@@ -24,7 +24,7 @@ public sealed class ScopedDiagramThemeTests {
         Assert.Equal(source, document.SourceText);
         Assert.Empty(document.Diagnostics.ToArray());
         var host = modern ? DiagramTheme.Default : DiagramTheme.Classic;
-        var ignored = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = host }));
+        var ignored = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { Theme = host }));
         Assert.Equal(host.Background, ignored.Theme!.Background);
         Assert.Equal(scene.Parts.Select(part => (part.Kind, part.Id, part.Text)), ignored.Parts.Select(part => (part.Kind, part.Id, part.Text)));
     }
@@ -133,5 +133,5 @@ public sealed class ScopedDiagramThemeTests {
         _ => "requirementDiagram\nrequirement reliable {\nid: 1\ntext: Reliable output\nrisk: high\nverifymethod: test\n}",
     };
     private static PixelScene Arrange(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(
-        MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
+        OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
 }

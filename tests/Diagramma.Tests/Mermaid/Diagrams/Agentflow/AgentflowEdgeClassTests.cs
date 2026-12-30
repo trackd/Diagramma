@@ -25,7 +25,7 @@ public sealed class AgentflowEdgeClassTests {
         Assert.Equal(SyntaxKind.FlowchartEdge, written.Owner.Kind);
         Assert.Equal("L_A_B_0", new AgentflowEdge(written.Owner).Id.ToString());
         Assert.True(new AgentflowEdge(written.Owner).IdSpan.IsEmpty);
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document,
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document,
             new PixelLayoutOptions { DefaultTheme = mermaidTheme ? DiagramTheme.Default : DiagramTheme.Classic }));
         Assert.Equal("L_A_B_0", Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge).Id);
         var raster = new RgbaRaster();

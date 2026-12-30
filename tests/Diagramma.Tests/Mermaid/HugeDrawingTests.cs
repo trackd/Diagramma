@@ -41,7 +41,7 @@ public sealed class HugeDrawingTests {
             Diagnostic error = InTime(() => {
                 using var context = new MermaidParserContext();
                 MermaidDocument document = context.Parse(Blocks(levels, link));
-                if (MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxDepth = 1_000 }) is { } scene)
+                if (OrNull.Arrange(document, new PixelLayoutOptions { MaxDepth = 1_000 }) is { } scene)
                     _ = kind == "svg" ? new ImageRenderer().RenderSvg(scene).Length : new ImageRenderer().RenderPng(scene).Length;
                 return document.Diagnostics.ToArray().Single(static found => found.Severity == DiagnosticSeverity.Error);
             });
@@ -63,7 +63,7 @@ public sealed class HugeDrawingTests {
             Assert.True(InTime(() => {
                 using var context = new MermaidParserContext();
                 MermaidDocument document = context.Parse(Blocks(levels, link));
-                return MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 160 }) is null
+                return OrNull.ArrangeText(document, new TextLayoutOptions { Width = 160 }) is null
                     && document.Diagnostics.ToArray().Any(static found => found.Severity == DiagnosticSeverity.Error);
             }));
         }
@@ -73,7 +73,7 @@ public sealed class HugeDrawingTests {
     public void BlocksAtTheEdgeOfThat_AreDrawn() {
         Assert.True(InTime(static () => {
             using var context = new MermaidParserContext();
-            return MermaidDiagram.Arrange(context.Parse(Blocks(17, "-- \"tag\" -->"))) is { } scene && new ImageRenderer().RenderSvg(scene).Length > 0;
+            return OrNull.Arrange(context.Parse(Blocks(17, "-- \"tag\" -->"))) is { } scene && new ImageRenderer().RenderSvg(scene).Length > 0;
         }));
     }
 
@@ -89,7 +89,7 @@ public sealed class HugeDrawingTests {
         Assert.True(InTime(() => {
             using var context = new MermaidParserContext();
             MermaidDocument document = context.Parse(source);
-            PixelScene? scene = MermaidDiagram.Arrange(document);
+            PixelScene? scene = OrNull.Arrange(document);
             return scene is not null ? new ImageRenderer().RenderSvg(scene).Length > 0 : document.Diagnostics.ToArray().Any(static found => found.Severity == DiagnosticSeverity.Error);
         }));
     }
@@ -104,7 +104,7 @@ public sealed class HugeDrawingTests {
 
         static (int, int)? Size(int width) => InTime(() => {
             using var context = new MermaidParserContext();
-            return MermaidDiagram.ArrangeText(context.Parse(Source), new TextLayoutOptions { Width = width }) is { } scene ? (scene.Width, scene.Height) : ((int, int)?)null;
+            return OrNull.ArrangeText(context.Parse(Source), new TextLayoutOptions { Width = width }) is { } scene ? (scene.Width, scene.Height) : ((int, int)?)null;
         });
     }
 }

@@ -33,7 +33,7 @@ public sealed class AgentflowSvgTests {
     [Fact]
     public void Encoding_DoesNotChangeRasterPixelsOrRetainPriorSceneMetadata() {
         using var context = new MermaidParserContext();
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(context.Parse("agentflow-beta\nA\nclick A href \"/first\" \"First\"")));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(context.Parse("agentflow-beta\nA\nclick A href \"/first\" \"First\"")));
         var before = new RgbaRaster();
         var after = new RgbaRaster();
         scene.Rasterize(before, new RasterOptions { Labels = RasterLabels.Bake });
@@ -41,7 +41,7 @@ public sealed class AgentflowSvgTests {
         SvgEncoder.Encode(buffer, scene, new RasterOptions());
         scene.Rasterize(after, new RasterOptions { Labels = RasterLabels.Bake });
         Assert.Equal(before.Pixels.ToArray(), after.Pixels.ToArray());
-        PixelScene other = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(context.Parse("agentflow-beta\nB")));
+        PixelScene other = Assert.IsType<PixelScene>(OrNull.Arrange(context.Parse("agentflow-beta\nB")));
         buffer.Clear();
         SvgEncoder.Encode(buffer, other, new RasterOptions());
         string output = System.Text.Encoding.UTF8.GetString(buffer.Span);
@@ -71,7 +71,7 @@ public sealed class AgentflowSvgTests {
         Assert.True(context.Parse("agentflow-beta\nA\nclick A href \"/orders\" popup").HasErrors);
         MermaidDocument document = context.Parse("flowchart TD\nA\nclick A href \"/orders\" popup");
         Assert.False(document.HasErrors);
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         // Mermaid keeps the link and drops the unknown window.
         string svgText = SvgEncoder.EncodeToString(scene, new RasterOptions());
         Assert.Contains("href=\"/orders\"", svgText);
@@ -87,10 +87,10 @@ public sealed class AgentflowSvgTests {
         MermaidDocument document = context.Parse(entry.GetProperty("source").GetString()!);
         if (expected.TryGetProperty("error", out _)) {
             Assert.True(document.HasErrors);
-            Assert.Null(MermaidDiagram.Arrange(document));
+            Assert.Null(OrNull.Arrange(document));
             return;
         }
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         SceneLink? original = scene.Parts.FirstOrDefault(part => part.Link is not null)?.Link;
         string? rawUrl = original?.Url;
         var options = new SvgOptions { RelativeLinksOnly = entry.TryGetProperty("hostStrict", out var strict) && strict.GetBoolean() };

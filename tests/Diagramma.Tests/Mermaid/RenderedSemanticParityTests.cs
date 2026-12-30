@@ -78,7 +78,7 @@ public sealed class RenderedSemanticParityTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(entry.GetProperty("source").GetString()!);
         var before = SyntaxSnapshot(document);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
         var expected = entry.GetProperty("expected");
         Assert.Equal(Strings(expected.GetProperty("blocks")), scene.Parts.Where(part => part.Kind is ScenePartKind.Node or ScenePartKind.Group).Select(part => part.Id).Order(StringComparer.Ordinal));
         var edges = scene.Parts.Select((part, index) => (Part: part, Index: index)).Where(item => item.Part.Kind == ScenePartKind.Edge).ToArray();
@@ -106,7 +106,7 @@ public sealed class RenderedSemanticParityTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(entry.GetProperty("source").GetString()!);
         var before = SyntaxSnapshot(document);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
         var members = entry.GetProperty("expected").GetProperty("members").EnumerateArray().ToArray();
         Assert.Equal(members.Length, scene.Parts.Count);
         int Find(string key) => Assert.Single(scene.Parts.Select((part, index) => (Part: part, Index: index)), item => item.Part.Id == key).Index;

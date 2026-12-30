@@ -130,8 +130,8 @@ public sealed class SequenceNarrowSpacingAllocationTests {
         var ordinary = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 600 };
         var narrow = ordinary with { Width = 300 };
         PixelScene? last = null;
-        long baseline = Allocations.Measure(() => last = MermaidDiagram.Arrange(document, ordinary), warmup: 256);
-        long actual = Allocations.Measure(() => last = MermaidDiagram.Arrange(document, narrow), warmup: 256);
+        long baseline = Allocations.Measure(() => last = OrNull.Arrange(document, ordinary), warmup: 256);
+        long actual = Allocations.Measure(() => last = OrNull.Arrange(document, narrow), warmup: 256);
         Assert.Equal(baseline, actual);
         GC.KeepAlive(last);
     }

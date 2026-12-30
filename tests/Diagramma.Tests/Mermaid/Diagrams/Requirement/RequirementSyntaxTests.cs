@@ -147,7 +147,7 @@ public sealed class RequirementSyntaxTests {
         static string Svg(string source, out Diagnostic[] diagnostics) {
             using var context = new MermaidParserContext();
             MermaidDocument document = context.Parse(source);
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
             diagnostics = document.Diagnostics.ToArray();
             return FlatSvg.EncodeToString(scene, new RasterOptions());
         }
@@ -361,7 +361,7 @@ public sealed class RequirementSyntaxTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("requirementDiagram\nelement a {\n}\nclass a c0,c1,c2,c3\n");
         Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxStyleEntries = 4 }));
-        Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxStyleEntries = 3 }));
+        Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxStyleEntries = 3 }));
         Assert.Equal(DiagnosticCode.StyleLimitExceeded, Assert.Single(document.Diagnostics.ToArray()).Code);
     }
 

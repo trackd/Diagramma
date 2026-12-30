@@ -231,8 +231,8 @@ public sealed class SwimlaneNarrowLayoutTests {
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         var hinted = options with { Width = 10000 };
         PixelScene? last = null;
-        long baseline = Allocations.Measure(() => last = MermaidDiagram.Arrange(document, options));
-        long actual = Allocations.Measure(() => last = MermaidDiagram.Arrange(document, hinted));
+        long baseline = Allocations.Measure(() => last = OrNull.Arrange(document, options));
+        long actual = Allocations.Measure(() => last = OrNull.Arrange(document, hinted));
         Assert.Equal(baseline, actual);
         Assert.Equal(14, last!.Parts.Count);
     }
@@ -248,10 +248,10 @@ public sealed class SwimlaneNarrowLayoutTests {
         var document = context.Parse("swimlane-beta LR" + Body);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         var hinted = options with { Width = 10000 };
-        long first = Allocations.Measure(() => MermaidDiagram.Arrange(document, options));
+        long first = Allocations.Measure(() => OrNull.Arrange(document, options));
         for (int round = 0; round < 96; round++) {
-            Assert.Equal(first, Allocations.Measure(() => MermaidDiagram.Arrange(document, options)));
-            Assert.Equal(first, Allocations.Measure(() => MermaidDiagram.Arrange(document, hinted)));
+            Assert.Equal(first, Allocations.Measure(() => OrNull.Arrange(document, options)));
+            Assert.Equal(first, Allocations.Measure(() => OrNull.Arrange(document, hinted)));
         }
     }
 
@@ -262,8 +262,8 @@ public sealed class SwimlaneNarrowLayoutTests {
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         var hinted = options with { Width = 100 };
         PixelScene? last = null;
-        long baseline = Allocations.Measure(() => last = MermaidDiagram.Arrange(document, options));
-        long actual = Allocations.Measure(() => last = MermaidDiagram.Arrange(document, hinted));
+        long baseline = Allocations.Measure(() => last = OrNull.Arrange(document, options));
+        long actual = Allocations.Measure(() => last = OrNull.Arrange(document, hinted));
         // One more layout, with the boxes closer, and no text wrapped again.
         Assert.InRange(actual, baseline, baseline * 13 / 10);
         Assert.Equal(14, last!.Parts.Count);

@@ -12,7 +12,7 @@ public sealed class JsonTextOutputTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         Assert.False(document.HasErrors);
-        return Assert.IsType<TextScene>(MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 160 })).ToText(charset);
+        return Assert.IsType<TextScene>(OrNull.ArrangeText(document, new TextLayoutOptions { Width = 160 })).ToText(charset);
     }
 
     private const string Json = """

@@ -117,7 +117,7 @@ public sealed class JsonPresentationTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(Source("\"" + key + "\":" + value));
         for (int i = 0; i < 2; i++)
-            Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
+            Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         var warning = Assert.Single(document.Diagnostics.ToArray());
         // What Mermaid 13 drops, or what it takes and this library does not draw.
         Assert.Equal(key is "borderColorArray" or "dropShadow" || value == "1000" ? DiagnosticCode.NotRendered : DiagnosticCode.ThemeVariableDropped, warning.Code);
@@ -144,7 +144,7 @@ public sealed class JsonPresentationTests {
     public void ModernThemeNames_RenderWithoutFallbackWarnings(string theme) {
         using var context = new MermaidParserContext();
         var document = context.Parse("%%{init: {\"theme\":\"" + theme + "\"}}%%\njson\n{\"a\":{\"b\":42}}");
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(theme.Contains("dark", StringComparison.Ordinal), scene.Theme!.IsDark);
         var raster = new RgbaRaster();
@@ -172,9 +172,9 @@ public sealed class JsonPresentationTests {
         var document = context.Parse(source);
         var resolver = new Resolver();
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, ThemeValueResolver = resolver };
-        string first = SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options)), new RasterOptions());
+        string first = SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(OrNull.Arrange(document, options)), new RasterOptions());
         resolver.Ink = "#654321";
-        string second = SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options)), new RasterOptions());
+        string second = SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(OrNull.Arrange(document, options)), new RasterOptions());
         Assert.Contains("#123456", first);
         Assert.Contains("#654321", second);
         Assert.Equal(2, resolver.Spans.Count);

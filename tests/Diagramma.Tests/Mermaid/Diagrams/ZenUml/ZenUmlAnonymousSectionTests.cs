@@ -43,8 +43,8 @@ public sealed class ZenUmlAnonymousSectionTests {
             Assert.Equal(sections, found);
             foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
                 var options = new PixelLayoutOptions { DefaultTheme = theme, Width = 300 };
-                var expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(control, options));
-                var actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+                var expected = Assert.IsType<PixelScene>(OrNull.Arrange(control, options));
+                var actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
                 Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
                 var frames = actual.Parts.Where(part => part.Kind == ScenePartKind.Group && part.Text == "section").ToArray();
                 Assert.Equal(sections, frames.Length);
@@ -84,7 +84,7 @@ public sealed class ZenUmlAnonymousSectionTests {
         using var parser = new MermaidParserContext();
         var document = parser.Parse(source, ZenUmlParser.Instance);
         Assert.True(document.HasErrors);
-        Assert.Null(MermaidDiagram.Arrange(document));
+        Assert.Null(OrNull.Arrange(document));
         foreach (var diagnostic in document.Diagnostics) {
             Assert.InRange(diagnostic.Span.Start, 7, source.Length);
             Assert.InRange(diagnostic.Span.End, diagnostic.Span.Start, source.Length);

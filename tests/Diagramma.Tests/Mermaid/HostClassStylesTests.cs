@@ -68,10 +68,10 @@ public sealed class HostClassStylesTests {
         var resolver = new Resolver();
         var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
             ClassResolver = resolver };
-        var first = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+        var first = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         string original = SvgEncoder.EncodeToString(first, new RasterOptions());
         resolver.Fill = 0x7a3bc1;
-        var second = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+        var second = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.Contains("#7a3bc1", SvgEncoder.EncodeToString(second, new RasterOptions()), StringComparison.Ordinal);
         Assert.Equal(original, SvgEncoder.EncodeToString(first, new RasterOptions()));
         Assert.Equal(8, resolver.Calls.Count);
@@ -84,7 +84,7 @@ public sealed class HostClassStylesTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(Body(family));
         var resolver = new Resolver();
-        Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { ClassResolver = resolver, MaxStyleEntries = 2 }));
+        Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { ClassResolver = resolver, MaxStyleEntries = 2 }));
         Assert.Equal(new[] { "column", "accent" }, resolver.Calls.Select(call => call.Name));
         var error = Assert.Single(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.StyleLimitExceeded);
         Assert.Equal("quiet", document.Text(error.Span).ToString());
@@ -100,7 +100,7 @@ public sealed class HostClassStylesTests {
         Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { ClassResolver = resolver, MaxStyleEntries = 4 }));
         Assert.Equal(4, resolver.Calls.Count);
         resolver.Calls.Clear();
-        MermaidDiagram.Arrange(document, new PixelLayoutOptions { ClassResolver = resolver, Mode = LayoutMode.Cells });
+        OrNull.Arrange(document, new PixelLayoutOptions { ClassResolver = resolver, Mode = LayoutMode.Cells });
         Assert.Empty(resolver.Calls);
     }
 
@@ -161,7 +161,7 @@ public sealed class HostClassStylesTests {
         : "kanban\n  root[Root]\n  :::column\n    a[Alpha]\n    :::accent quiet\n    b[Beta]\n    :::unknown";
 
     private static PixelScene Arrange(MermaidDocument document, bool modern, IDiagramClassResolver? resolver) =>
-        Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
+        Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, ClassResolver = resolver,
         }));
 

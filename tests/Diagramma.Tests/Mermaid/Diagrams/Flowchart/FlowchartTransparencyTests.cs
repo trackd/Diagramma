@@ -130,7 +130,7 @@ public sealed class FlowchartTransparencyTests {
 
         static string Cells(string source) {
             using var context = new MermaidParserContext();
-            return MermaidDiagram.ArrangeText(context.Parse(source))!.ToText(CellCharset.Unicode);
+            return MermaidDiagram.ArrangeText(context.Parse(source)).ToText(CellCharset.Unicode);
         }
     }
 
@@ -179,7 +179,7 @@ public sealed class FlowchartTransparencyTests {
 
         string Svg(string text) {
             MermaidDocument document = context.Parse(text);
-            PixelScene? scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
+            PixelScene? scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
             Assert.Empty(document.Diagnostics.ToArray());
             return SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(scene), new RasterOptions());
         }

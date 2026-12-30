@@ -32,7 +32,7 @@ public sealed class StateDiagnosticStabilityTests {
         int rows = document.NodeCount;
         Diagnostic? first = null;
         for (int i = 0; i < 8; i++) {
-            Assert.Null(MermaidDiagram.Arrange(document, options));
+            Assert.Null(OrNull.Arrange(document, options));
             var actual = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(expected, actual.Code);
             Assert.Equal(DiagnosticSeverity.Error, actual.Severity);
@@ -50,12 +50,12 @@ public sealed class StateDiagnosticStabilityTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("stateDiagram-v2\nA\nB\nC");
         for (int i = 0; i < 6; i++) {
-            Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxNodes = (i % 2) + 1 }));
+            Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxNodes = (i % 2) + 1 }));
             var error = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.TooManyNodes, error.Code);
             Assert.Equal(i % 2 == 0 ? "B" : "C", document.Text(error.Span).ToString());
         }
-        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxNodes = 3 });
+        var scene = OrNull.Arrange(document, new PixelLayoutOptions { MaxNodes = 3 });
         Assert.NotNull(scene);
         Assert.Equal(3, scene.Parts.Count(part => part.Kind == ScenePartKind.Node));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -66,9 +66,9 @@ public sealed class StateDiagnosticStabilityTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("stateDiagram-v2\nA\nBB");
         for (int i = 0; i < 3; i++) {
-            Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxNodes = 1 }));
+            Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxNodes = 1 }));
             var nodes = Assert.Single(document.Diagnostics.ToArray());
-            Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 1 }));
+            Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 1 }));
             var text = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.TooManyNodes, nodes.Code);
             Assert.Equal(DiagnosticCode.TextTooLong, text.Code);
@@ -85,8 +85,8 @@ public sealed class StateDiagnosticStabilityTests {
         const string source = "stateDiagram-v2\nA\nB";
         var options = new PixelLayoutOptions { MaxNodes = 1 };
         var document = context.Parse(source);
-        Assert.Null(MermaidDiagram.Arrange(document, options));
-        Assert.Null(MermaidDiagram.Arrange(document, options));
+        Assert.Null(OrNull.Arrange(document, options));
+        Assert.Null(OrNull.Arrange(document, options));
         Assert.Single(document.Diagnostics.ToArray());
         document = context.Parse("stateDiagram-v2\nA");
         Assert.False(document.HasErrors);
@@ -94,7 +94,7 @@ public sealed class StateDiagnosticStabilityTests {
         Assert.NotNull(MermaidDiagram.Arrange(document, options));
         document = context.Parse(source);
         Assert.Empty(document.Diagnostics.ToArray());
-        Assert.Null(MermaidDiagram.Arrange(document, options));
+        Assert.Null(OrNull.Arrange(document, options));
         Assert.Single(document.Diagnostics.ToArray());
     }
 }

@@ -61,12 +61,12 @@ public sealed class TenDiagramCompletionTests {
             Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Severity == DiagnosticSeverity.Warning && diagnostic.Code == DiagnosticCode.SankeyInvalidValue);
             if (id == "malformed")
                 Assert.Equal("Recovered", All<SankeyLink>(document)[1].From.Name.ToString());
-            Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+            Assert.IsType<PixelScene>(OrNull.Arrange(document));
             return;
         }
         bool expectedError = entry.GetProperty("error").GetBoolean();
         if (expectedError && !document.HasErrors)
-            MermaidDiagram.Arrange(document);
+            OrNull.Arrange(document);
         Assert.Equal(expectedError, document.HasErrors);
         if (document.HasErrors) {
             if (type == "quadrant")
@@ -89,11 +89,11 @@ public sealed class TenDiagramCompletionTests {
         }
         if (id == "empty") {
             if (type is "cynefin" or "quadrant" or "treeview" or "venn" or "packet" or "radar" or "treemap" or "mindmap" or "ishikawa") {
-                Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+                Assert.IsType<PixelScene>(OrNull.Arrange(document));
                 Assert.False(document.HasErrors);
             }
             else {
-                Assert.Null(MermaidDiagram.Arrange(document));
+                Assert.Null(OrNull.Arrange(document));
                 Assert.True(document.HasErrors);
             }
             return;
@@ -304,7 +304,7 @@ public sealed class TenDiagramCompletionTests {
             }
         }
         var snapshot = All<SyntaxNode>(document).Select(item => (item.Kind, item.Span, Parent: item.Parent.Index, Text: item.Text.ToString())).ToArray();
-        var rendered = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
+        var rendered = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         var scene = Assert.IsType<PixelScene>(rendered);
         Assert.False(document.HasErrors);
         if (type == "radar" && id is "missing" or "repeated" or "badKey" or "duplicateKey" or "mixed") {
@@ -337,7 +337,7 @@ public sealed class TenDiagramCompletionTests {
         Assert.False(domains[0].IsEffective);
         Assert.True(domains[1].IsEffective);
         Assert.Equal(new[] { "First", "Second" }, All<CynefinItem>(document).Select(item => item.Label.ToString()));
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
         Assert.Contains("Second", svg);
         Assert.DoesNotContain("First", svg);
@@ -349,7 +349,7 @@ public sealed class TenDiagramCompletionTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("radar-beta\naxis a,b,c\ncurve wrong{1,2}\ncurve right{2,3,4}");
         for (int i = 0; i < 3; i++) {
-            Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+            Assert.IsType<PixelScene>(OrNull.Arrange(document));
             var warning = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticSeverity.Warning, warning.Severity);
             Assert.Equal(DiagnosticCode.InvalidCurve, warning.Code);
@@ -364,7 +364,7 @@ public sealed class TenDiagramCompletionTests {
         using var context = new MermaidParserContext();
         var document = context.Parse($"venn-beta\nset A: {value}\nset B: 0");
         for (int i = 0; i < 2; i++) {
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
             string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
             Assert.DoesNotContain("NaN", svg);
             Assert.DoesNotContain("Infinity", svg);
@@ -383,7 +383,7 @@ public sealed class TenDiagramCompletionTests {
         var fields = All<PacketField>(document);
         Assert.Equal("Single", fields[0].Label.ToString());
         Assert.Equal("A \\\"quote\\\"", fields[1].Label.ToString());
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         var labels = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value).ToArray();
         Assert.Contains("Single", labels);
         Assert.Contains("A \"quote\"", labels);
@@ -407,7 +407,7 @@ public sealed class TenDiagramCompletionTests {
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             using var context = new MermaidParserContext();
             var document = context.Parse(source);
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, Width = width }));
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, Width = width }));
             Assert.False(document.HasErrors);
             var labels = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value).ToArray();
             string[] expectedLabels = type switch {

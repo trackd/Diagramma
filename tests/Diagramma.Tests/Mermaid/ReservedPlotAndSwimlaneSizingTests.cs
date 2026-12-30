@@ -13,7 +13,7 @@ public sealed class ReservedPlotAndSwimlaneSizingTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("%%{init:{\"flowchart\":{\"useMaxWidth\":false},\"swimlane\":{\"useMaxWidth\":\"invalid\"}}}%%\n" + Lanes);
         for (int retry = 0; retry < 2; retry++) {
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
             Assert.True(scene.UseMaxWidth);
             var warning = Assert.Single(document.Diagnostics.ToArray());
             Assert.Contains("invalid", document.Text(warning.Span).ToString(), StringComparison.Ordinal);
@@ -79,7 +79,7 @@ public sealed class ReservedPlotAndSwimlaneSizingTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("%%{init:{\"xyChart\":{\"plotReservedSpacePercent\":" + percent + "}}}%%\n" + Chart);
         for (int retry = 0; retry < 2; retry++) {
-            Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+            Assert.IsType<PixelScene>(OrNull.Arrange(document));
             var warning = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticSeverity.Warning, warning.Severity);
             Assert.Equal(percent.ToString(System.Globalization.CultureInfo.InvariantCulture), document.Text(warning.Span).ToString());
@@ -112,7 +112,7 @@ public sealed class ReservedPlotAndSwimlaneSizingTests {
     private static PixelScene Render(string source, bool modern) {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
         }));
         Assert.Empty(document.Diagnostics.ToArray());

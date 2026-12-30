@@ -59,7 +59,7 @@ public sealed class PreambleDirectiveCandidateTests {
         var document = context.Parse(source);
         Assert.False(document.HasErrors);
         Assert.Empty(All<Directive>(document));
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal(2, scene.Parts.Count(part => part.Kind == ScenePartKind.Node));
         Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
         Assert.All(scene.Parts, part => {
@@ -77,7 +77,7 @@ public sealed class PreambleDirectiveCandidateTests {
         document = context.Parse("zenuml\n%%{;init:{theme:'dark'}}%%\nA->B: Read");
         Assert.False(document.HasErrors);
         Assert.Empty(All<Directive>(document));
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         var plain = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(body));
         Assert.Equal(SvgEncoder.EncodeToString(plain, new RasterOptions()), SvgEncoder.EncodeToString(scene, new RasterOptions()));
     }

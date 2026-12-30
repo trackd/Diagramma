@@ -73,14 +73,14 @@ public sealed class ClassLollipopTests {
         Assert.True(Assert.Single(both.Boxes, static box => box.Shape == ShapeKind.Text).Style.Stroke.IsDefault);
 
         using var context = new MermaidParserContext();
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(context.Parse("classDiagram\nA --() bar\nclass bar\nclick bar href \"https://example.com\"")));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(context.Parse("classDiagram\nA --() bar\nclass bar\nclick bar href \"https://example.com\"")));
         Assert.Equal("bar", Assert.Single(scene.Parts, static part => part.Link is not null).Id);
     }
 
     [Fact]
     public void LinkOnAnInterface_IsForNothing() {
         using var context = new MermaidParserContext();
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(context.Parse("classDiagram\nA --() bar\nclick bar href \"https://example.com\"")));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(context.Parse("classDiagram\nA --() bar\nclick bar href \"https://example.com\"")));
         Assert.DoesNotContain(scene.Parts, static part => part.Link is not null);
     }
 

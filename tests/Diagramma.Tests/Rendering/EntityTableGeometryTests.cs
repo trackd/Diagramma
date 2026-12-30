@@ -37,7 +37,7 @@ public sealed class EntityTableGeometryTests {
                     string name PK "the full name"
                     int age
                 }
-            """))!;
+            """));
         SceneShape table = Assert.Single(scene.Shapes.ToArray(), shape => shape.Id == "CUSTOMER");
         string[] rows = scene.ToText().Split('\n');
         int rule = table.Y + table.HeaderRows + 1, bottom = table.Y + table.Height - 1;
@@ -64,7 +64,7 @@ public sealed class EntityTableGeometryTests {
                     string name PK "the full name"
                     int age
                 }
-            """))!;
+            """));
         SceneShape table = Assert.Single(scene.Shapes.ToArray(), shape => shape.Id == "CUSTOMER");
         string[] rows = scene.ToText().Split('\n');
         int rule = table.Y + table.HeaderRows + 1, bottom = table.Y + table.Height - 1;

@@ -24,7 +24,7 @@ public sealed class ArchitectureBodyYamlPolicyTests {
             AssertVisibleNodes(document);
             foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
                 var options = new PixelLayoutOptions { DefaultTheme = theme, Width = 300 };
-                var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+                var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
                 var control = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Prefix + Suffix, options));
                 Assert.Equal("Visible", scene.AccessibleTitle);
                 Assert.Equal(SvgEncoder.EncodeToString(control, new RasterOptions()), SvgEncoder.EncodeToString(scene, new RasterOptions()));
@@ -47,7 +47,7 @@ public sealed class ArchitectureBodyYamlPolicyTests {
             var diagnostic = document.Diagnostics.ToArray()[0];
             Assert.Equal(DiagnosticCode.UnexpectedToken, diagnostic.Code);
             Assert.Equal(source.IndexOf("---", StringComparison.Ordinal), diagnostic.Span.Start);
-            Assert.Null(MermaidDiagram.Arrange(document));
+            Assert.Null(OrNull.Arrange(document));
             Assert.Equal(0, Allocations.Measure(() => context.Parse(source), warmup: 256));
             document = context.Parse(Prefix + Suffix);
             Assert.False(document.HasErrors);

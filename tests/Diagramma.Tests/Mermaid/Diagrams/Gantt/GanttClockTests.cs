@@ -27,7 +27,7 @@ public sealed class GanttClockTests {
         // Every text call takes it.
         Assert.True(MermaidDiagram.TryArrangeText(Marker, out TextScene? parsed, new TextLayoutOptions { Width = 160, Now = inside }));
         Assert.Equal(drawn, parsed.ToText(CellCharset.Unicode));
-        Assert.Equal(drawn, MermaidDiagram.ArrangeText(new MermaidParserContext().Parse(Marker), new TextLayoutOptions { Width = 160, Now = inside })!.ToText(CellCharset.Unicode));
+        Assert.Equal(drawn, MermaidDiagram.ArrangeText(new MermaidParserContext().Parse(Marker), new TextLayoutOptions { Width = 160, Now = inside }).ToText(CellCharset.Unicode));
         GanttBuilder builder = MermaidDiagram.Gantt().Task("Task", new DateTime(2026, 1, 1), TimeSpan.FromDays(10));
         Assert.Contains("Today", builder.ToText(160, CellCharset.Unicode, layout: new TextLayoutOptions { Now = inside }), StringComparison.Ordinal);
         Assert.DoesNotContain("Today", builder.ToText(160, CellCharset.Unicode, layout: new TextLayoutOptions { Now = outside }), StringComparison.Ordinal);

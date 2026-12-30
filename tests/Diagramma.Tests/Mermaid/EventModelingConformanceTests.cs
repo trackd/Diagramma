@@ -175,11 +175,11 @@ public sealed class EventModelingConformanceTests {
         if (expected.GetProperty("errors").GetInt32() > 0) {
             Assert.True(document.HasErrors);
             Diagnostic[] errors = document.Diagnostics.ToArray();
-            Assert.Null(MermaidDiagram.Arrange(document));
+            Assert.Null(OrNull.Arrange(document));
             Assert.Equal(errors, document.Diagnostics.ToArray());
             return;
         }
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         JsonElement[] frames = expected.GetProperty("model").GetProperty("frames").EnumerateArray().ToArray();
         ScenePart[] nodes = scene.Parts.Where(part => part.Kind == ScenePartKind.Node).ToArray();
         Assert.Equal(frames.Select(frame => frame.GetProperty("id").GetString()), nodes.Select(node => node.Id));
@@ -221,7 +221,7 @@ public sealed class EventModelingConformanceTests {
         string source = $"%%{{init: {{'themeVariables': {{'{key}': 'invalid-color'}}}}}}%%\neventmodeling tf 1 evt Order";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Diagnostic warning = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.NotRendered, warning.Code);
         Assert.Contains("invalid-color", document.Text(warning.Span).ToString());
@@ -234,7 +234,7 @@ public sealed class EventModelingConformanceTests {
             + "eventmodeling tf 1 ui Start tf 2 pcr Worker tf 3 cmd Place tf 4 rmo Orders tf 5 evt Done";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Empty(document.Diagnostics.ToArray());
         XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
         Assert.Contains(root.Descendants().Attributes(), attribute => attribute.Value == "#123abc");
@@ -260,7 +260,7 @@ public sealed class EventModelingConformanceTests {
         PixelScene baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(model, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse($"%%{{init: {{'eventmodeling': {{'{key}': {value}}}}}}}%%\n" + model);
-        PixelScene actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        PixelScene actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(baseline.GetSize(), actual.GetSize());
         Assert.Equal(baseline.Parts.Select(part => (part.Kind, part.Id, part.Text)), actual.Parts.Select(part => (part.Kind, part.Id, part.Text)));
@@ -292,7 +292,7 @@ public sealed class EventModelingConformanceTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         CheckModel();
-        Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Empty(document.Diagnostics.ToArray());
         CheckModel();
 
@@ -322,7 +322,7 @@ public sealed class EventModelingConformanceTests {
         Assert.Single(All<EventModelingDataBlock>(document));
         Assert.Single(All<EventModelingNote>(document));
         Assert.Single(All<EventModelingScenario>(document));
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Single(scene.Parts);
         Assert.Equal("1", scene.Parts[0].Id);
         string output = SvgEncoder.EncodeToString(scene, new RasterOptions());

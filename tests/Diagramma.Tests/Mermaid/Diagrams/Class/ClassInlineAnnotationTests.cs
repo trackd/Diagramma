@@ -23,7 +23,7 @@ public sealed class ClassInlineAnnotationTests {
         Assert.Equal(9, annotation.NameSpan.Length);
         Assert.Equal(annotation.Node, Assert.Single(Children(declaration)).Node);
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             Assert.Equal("«interface»\n" + label, Assert.Single(scene.Parts).Text);
         }
         Assert.Empty(document.Diagnostics.ToArray());
@@ -45,7 +45,7 @@ public sealed class ClassInlineAnnotationTests {
         Assert.Equal(declarations[0].Owner.Node, declarations[1].Owner.Node);
         Assert.Equal(namespaced, declarations[0].Owner.TryGetNamespace(out _));
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             Assert.Equal("«interface»\n«my service»\nRenamed<T>\n+run()", Assert.Single(scene.Parts, part => part.Id == "A").Text);
         }
         Assert.Empty(document.Diagnostics.ToArray());
@@ -66,7 +66,7 @@ public sealed class ClassInlineAnnotationTests {
         Assert.Equal(source.IndexOf("<<", StringComparison.Ordinal) + 2, annotation.NameSpan.Start);
         Assert.Equal(payload.Length, annotation.NameSpan.Length);
         Assert.Equal("<<" + payload + ">>", annotation.Node.Text.ToString());
-        Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Empty(document.Diagnostics.ToArray());
     }
 
@@ -115,12 +115,12 @@ public sealed class ClassInlineAnnotationTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("classDiagram\nclass A << interface >>");
         for (int retry = 0; retry < 2; retry++) {
-            Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 12 }));
+            Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 12 }));
             var error = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.TextTooLong, error.Code);
             Assert.Equal("interface", document.Text(error.Span).ToString());
         }
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 13 }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 13 }));
         Assert.Equal("«interface»\nA", Assert.Single(scene.Parts).Text);
     }
 
@@ -136,7 +136,7 @@ public sealed class ClassInlineAnnotationTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("classDiagram\n" + body);
         Assert.Equal(payload, Assert.Single(All<ClassAnnotation>(document)).Name.ToString());
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal("«" + drawn + "»\nA", Assert.Single(scene.Parts).Text);
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Matches(System.Text.RegularExpressions.Regex.Escape("«" + drawn + "»") + " *│\n *│ *A ", MermaidDiagram.ArrangeText("classDiagram\n" + body)!.ToText());

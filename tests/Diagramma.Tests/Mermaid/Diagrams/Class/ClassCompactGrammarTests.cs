@@ -25,7 +25,7 @@ public sealed class ClassCompactGrammarTests {
             Assert.Equal(source.IndexOf(member.Text.ToString(), StringComparison.Ordinal), member.TextSpan.Start);
         }
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             Assert.Equal(expected, Assert.Single(scene.Parts).Text);
         }
         Assert.Empty(document.Diagnostics.ToArray());
@@ -48,7 +48,7 @@ public sealed class ClassCompactGrammarTests {
         var member = Assert.Single(All<ClassMember>(document));
         Assert.Equal("+field", member.Text.ToString());
         Assert.Equal(source.IndexOf("+field", StringComparison.Ordinal), member.TextSpan.Start);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal("X\n+field", Assert.Single(scene.Parts, part => part.Id == "X").Text);
         Assert.Equal(2, scene.Parts.Count(part => part.Kind == ScenePartKind.Group));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -78,7 +78,7 @@ public sealed class ClassCompactGrammarTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("classDiagram\n" + body + "\nclass Recovered");
         Assert.True(document.HasErrors);
-        Assert.Null(MermaidDiagram.Arrange(document));
+        Assert.Null(OrNull.Arrange(document));
         // An unclosed class consumes subsequent member lines, as in the multiline grammar.
         if (!body.EndsWith("+field", StringComparison.Ordinal) && !body.Contains("{ data", StringComparison.Ordinal))
             Assert.Contains(All<ClassNode>(document), node => node.Id.SequenceEqual("Recovered"));
@@ -94,7 +94,7 @@ public sealed class ClassCompactGrammarTests {
         var document = context.Parse("classDiagram\n" + body);
         var node = Assert.Single(All<ClassNode>(document));
         Assert.Equal(expected, node.Id.ToString());
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal(expected, Assert.Single(scene.Parts).Text);
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -117,7 +117,7 @@ public sealed class ClassCompactGrammarTests {
         var document = context.Parse(source);
         Assert.False(document.HasErrors);
         for (int retry = 0; retry < 2; retry++) {
-            Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 512 }));
+            Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 512 }));
             var error = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.TextTooLong, error.Code);
             Assert.Equal(name, document.Text(error.Span).ToString());
@@ -125,7 +125,7 @@ public sealed class ClassCompactGrammarTests {
         Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 513 }));
         document = context.Parse(source);
         // Text breaks a name wider than any drawing.
-        Assert.Equal(513, MermaidDiagram.ArrangeText(document)!.ToText(CellCharset.Unicode).AsSpan().Count('A'));
+        Assert.Equal(513, MermaidDiagram.ArrangeText(document).ToText(CellCharset.Unicode).AsSpan().Count('A'));
     }
 
     [Fact]
@@ -133,7 +133,7 @@ public sealed class ClassCompactGrammarTests {
         string name = new('A', 700);
         using var context = new MermaidParserContext();
         var document = context.Parse("classDiagram\nclass " + name + "[\"Short\"] {}");
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 5 }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 5 }));
         Assert.Equal(name, Assert.Single(scene.Parts).Id);
         Assert.Equal("Short", Assert.Single(scene.Parts).Text);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -176,7 +176,7 @@ public sealed class ClassCompactGrammarTests {
         Assert.Equal("**{ Important }**", declaration.Label.ToString());
         Assert.Equal(source.IndexOf("**", StringComparison.Ordinal), declaration.LabelSpan.Start);
         Assert.Equal(statement, declaration.Node.Text.ToString());
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal("{ Important }" + (compact ? "\n+field" : ""), Assert.Single(scene.Parts).Text);
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -194,7 +194,7 @@ public sealed class ClassCompactGrammarTests {
         Assert.Equal(expected, note.Text.ToString());
         Assert.Equal(source.IndexOf(expected, StringComparison.Ordinal), note.TextSpan.Start);
         Assert.EndsWith("\"", note.Node.Text.ToString());
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Contains(scene.Parts, part => part.Text == expected);
         Assert.Empty(document.Diagnostics.ToArray());
     }

@@ -60,7 +60,7 @@ public sealed partial class PartedEndsTests {
     // Links are the open curves and rounded steps; a cross or a head has no curve in it.
     private static List<(float X, float Y)[]> Lines(string source) {
         using var context = new MermaidParserContext();
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         XElement svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         List<(float X, float Y)[]> lines = [];
         foreach (XElement path in svg.Descendants().Where(static e => e.Name.LocalName == "path" && (string?)e.Attribute("fill") == "none" && ((string)e.Attribute("d")!).Contains('C'))) {

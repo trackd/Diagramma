@@ -12,7 +12,7 @@ public sealed class C4ArgumentBindingTests {
         const string source = "C4Container\nContainer(a, \"Gateway\", $descr=\"first\", \"Retained description\", $tags=\"db\")";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
         var node = Assert.Single(scene.Parts);
         Assert.Equal("Gateway\n[Container]\nRetained description", node.Text);
@@ -34,9 +34,9 @@ public sealed class C4ArgumentBindingTests {
     public void EscapedQuotes_AreQuotesInEveryOutput(string source, string name, string description) {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal($"{name}\n[Person]\n{description}", Assert.Single(scene.Parts).Text);
-        string text = MermaidDiagram.ArrangeText(document)!.ToText(CellCharset.Unicode);
+        string text = MermaidDiagram.ArrangeText(document).ToText(CellCharset.Unicode);
         foreach (string line in $"{name}\n{description}".Split('\n'))
             Assert.Contains(line, text, StringComparison.Ordinal);
         Assert.DoesNotContain(document.Diagnostics.ToArray(), diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
@@ -93,7 +93,7 @@ public sealed class C4ArgumentBindingTests {
             Assert.Contains("[Person]", box.Label, StringComparison.Ordinal);
             if (expected != "person")
                 Assert.InRange(graph.Graph.Items[0].Height, 1, 200);
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
             var node = Assert.Single(scene.Parts);
             Assert.Contains("[Person]", node.Text, StringComparison.Ordinal);
             Assert.Equal(call, document.Text(node.SourceSpan!.Value).ToString());
@@ -123,7 +123,7 @@ public sealed class C4ArgumentBindingTests {
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             using var context = new MermaidParserContext();
             var document = context.Parse("C4Container\n" + call);
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             var node = Assert.Single(scene.Parts);
             Assert.Equal(expected, node.Text);
             Assert.Equal(call, document.Text(node.SourceSpan!.Value).ToString());
@@ -141,7 +141,7 @@ public sealed class C4ArgumentBindingTests {
     public void RelationshipArguments_UseTheSameSlotAndAssignmentRules(string arguments, string expected) {
         using var context = new MermaidParserContext();
         var document = context.Parse("C4Context\nPerson(a, \"A\")\nSystem(b, \"B\")\nRel(a, b, \"Uses\", " + arguments + ")");
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         var edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
         Assert.Equal(expected, edge.Text);
         Assert.Equal("a", scene.Parts[edge.From].Id);

@@ -81,7 +81,7 @@ public sealed class ThemeRoleSettingsTests {
         using var context = new MermaidParserContext();
         int dropped = 0;
         MermaidDocument document = context.Parse($"---\nconfig: {config}\n---\n{Body}");
-        Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         foreach (Diagnostic item in document.Diagnostics)
             dropped += item.Code == DiagnosticCode.ThemeVariableDropped ? 1 : 0;
         Assert.Equal(warnings, dropped);

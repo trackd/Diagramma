@@ -74,7 +74,7 @@ public sealed class UnpaintedThemeTests {
     public void TextColorThatPaintsNothing_KeepsTheThemes(string section, string name, string value, string source) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse($"---\nconfig: {{\"{section}\": {{\"{name}\": \"{value}\"}}}}\n---\n{source}");
-        string Draw(MermaidDocument parsed) => SvgEncoder.EncodeToString(MermaidDiagram.Arrange(parsed, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })!, new RasterOptions());
+        string Draw(MermaidDocument parsed) => SvgEncoder.EncodeToString(MermaidDiagram.Arrange(parsed, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions());
         string svg = Draw(document);
         Assert.Single(document.Diagnostics.ToArray(), static item => item.Severity == DiagnosticSeverity.Warning);
         using var plain = new MermaidParserContext();

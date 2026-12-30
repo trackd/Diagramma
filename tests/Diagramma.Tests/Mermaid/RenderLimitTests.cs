@@ -21,7 +21,7 @@ public sealed class RenderLimitTests {
         Limit(source, code);
         using var context = new MermaidParserContext();
         MermaidDocument under = context.Parse(string.Format(CultureInfo.InvariantCulture, format, new string('a', limit)));
-        MermaidDiagram.ArrangeText(under, new TextLayoutOptions { Width = 100 });
+        OrNull.ArrangeText(under, new TextLayoutOptions { Width = 100 });
         Assert.DoesNotContain(code, Codes(under));
     }
 
@@ -63,7 +63,7 @@ public sealed class RenderLimitTests {
         MermaidDocument document = context.Parse(source);
         // The pixel scene draws the bits up to the cap; the terminal grid has no room for 4096 of them.
         Assert.NotNull(MermaidDiagram.Arrange(source));
-        MermaidDiagram.ArrangeText(document);
+        OrNull.ArrangeText(document);
         Assert.Single(document.Diagnostics.ToArray(), d => d.Code == DiagnosticCode.ValueOutOfRange && d.Severity == DiagnosticSeverity.Warning);
     }
 
@@ -72,7 +72,7 @@ public sealed class RenderLimitTests {
         const string source = "---\ntitle: Caption\n---\nflowchart LR\naccTitle: Access\nA --> B";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        TextScene scene = MermaidDiagram.ArrangeText(document)!;
+        TextScene scene = MermaidDiagram.ArrangeText(document);
         TextScene expected = MermaidDiagram.ArrangeText(source)!;
         Assert.Equal(expected.ToText(), scene.ToText());
         Assert.Equal(expected.AccessibleTitle, scene.AccessibleTitle);
@@ -81,7 +81,7 @@ public sealed class RenderLimitTests {
     [Fact]
     public void Render_ReturnsNullForADocumentWithErrors() {
         using var context = new MermaidParserContext();
-        Assert.Null(MermaidDiagram.ArrangeText(context.Parse("nothing here")));
+        Assert.Null(OrNull.ArrangeText(context.Parse("nothing here")));
     }
 
     [Theory]
@@ -111,7 +111,7 @@ public sealed class RenderLimitTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         Assert.Empty(Codes(document));
-        Assert.Null(MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 100 }));
+        Assert.Null(OrNull.ArrangeText(document, new TextLayoutOptions { Width = 100 }));
         Assert.Equal([code], Codes(document));
         Assert.True((int)code is >= 300 and < 400);
         Assert.False(MermaidDiagram.TryArrangeText(source, out _, new TextLayoutOptions { Width = 100 }));

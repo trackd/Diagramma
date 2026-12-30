@@ -94,7 +94,7 @@ public sealed class HostileTypeTests {
         string source = Source(text);
         HostileInputTests.Within(() => {
             using var context = new MermaidParserContext();
-            MermaidDiagram.Arrange(context.Parse(source));
+            OrNull.Arrange(context.Parse(source));
         });
     }
 
@@ -189,7 +189,7 @@ public sealed class HostileTypeTests {
                 }
                 LabelWarnings.t_imageLabels = false;
                 using var context = new MermaidParserContext();
-                MermaidDiagram.Arrange(context.Parse(source), new PixelLayoutOptions { ImageLabels = images });
+                OrNull.Arrange(context.Parse(source), new PixelLayoutOptions { ImageLabels = images });
             }
         }, TimeSpan.FromSeconds(60));
     }
@@ -215,7 +215,7 @@ public sealed class HostileTypeTests {
     public void EmptyGridPlacement_DrawsTheMarginsAlone() {
         using var context = new Diagramma.Mermaid.MermaidParserContext();
         var document = context.Parse("---\nconfig:\n  layout: grid\n---\nusecase");
-        var scene = Assert.IsType<Diagramma.Rendering.PixelScene>(Diagramma.Mermaid.MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<Diagramma.Rendering.PixelScene>(OrNull.Arrange(document));
         (int width, int height) = scene.GetSize(new Diagramma.Rendering.RasterOptions());
         Assert.True(width > 0 && height > 0);
     }

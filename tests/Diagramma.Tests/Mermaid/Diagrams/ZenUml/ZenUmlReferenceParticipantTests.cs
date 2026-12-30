@@ -21,7 +21,7 @@ public sealed class ZenUmlReferenceParticipantTests {
             Assert.Equal("Review", new ZenUmlStatement(reference.Node.Parent).GetLabelText());
         }
         Assert.Equal(2, count);
-        var scene = MermaidDiagram.Arrange(document);
+        var scene = OrNull.Arrange(document);
         Assert.NotNull(scene);
         var frame = Assert.Single(scene!.Parts, part => part.Kind == ScenePartKind.Group && part.Text == "Review");
         Assert.Equal("ref(\n\"Review\",\n\"A,B\",\n\"C)D\",\n)", document.Text(Assert.IsType<SourceSpan>(frame.SourceSpan)).ToString());

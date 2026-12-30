@@ -28,25 +28,25 @@ public class PixelLayoutBenchmarks {
     public void Setup() {
         _source = Samples.Blocks[Family];
         _document = _context.Parse(_source);
-        _scene = MermaidDiagram.Arrange(_document) ?? throw new InvalidOperationException(Family);
+        _scene = MermaidDiagram.Arrange(_document);
     }
 
     [GlobalCleanup]
     public void Cleanup() => _context.Dispose();
 
     [Benchmark(Baseline = true)]
-    public TextScene? CellLayout() => MermaidDiagram.ArrangeText(_document);
+    public TextScene CellLayout() => MermaidDiagram.ArrangeText(_document);
 
     /// <summary>Source to syntax tree only, using the parser context reused by the host.</summary>
     [Benchmark]
     public int ParseAst() => _context.Parse(_source).NodeCount;
 
     [Benchmark]
-    public PixelScene? PixelLayout() => MermaidDiagram.Arrange(_document);
+    public PixelScene PixelLayout() => MermaidDiagram.Arrange(_document);
 
     /// <summary>One-shot source to arranged scene, including parsing and pixel layout.</summary>
     [Benchmark]
-    public PixelScene? ParseAndArrange() => MermaidDiagram.Arrange(_source);
+    public PixelScene ParseAndArrange() => MermaidDiagram.Arrange(_source);
 
     [Benchmark]
     public int SvgRetainedScene() {

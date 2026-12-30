@@ -32,7 +32,7 @@ public sealed class CurrentHeaderAliasTests {
         Assert.Equal(ArchitecturePort.Left, edge.ToPort);
         Assert.False(edge.FromEnd == FlowchartArrowHead.Arrow);
         Assert.True(edge.ToEnd == FlowchartArrowHead.Arrow);
-        var scene = MermaidDiagram.Arrange(document);
+        var scene = OrNull.Arrange(document);
         Assert.NotNull(scene);
         string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
         Assert.Contains(">API</text>", svg);
@@ -60,7 +60,7 @@ public sealed class CurrentHeaderAliasTests {
             var edge = Assert.Single(All<AgentflowEdge>(document));
             Assert.Equal("a", edge.From.Id.ToString());
             Assert.Equal("b", edge.To.Id.ToString());
-            var scene = MermaidDiagram.Arrange(document);
+            var scene = OrNull.Arrange(document);
             Assert.NotNull(scene);
             string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
             Assert.Contains(">First</text>", svg);
@@ -81,7 +81,7 @@ public sealed class CurrentHeaderAliasTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(header + "\na --> b");
         Assert.True(document.HasErrors);
-        Assert.Null(MermaidDiagram.Arrange(document));
+        Assert.Null(OrNull.Arrange(document));
     }
 
     [Fact]

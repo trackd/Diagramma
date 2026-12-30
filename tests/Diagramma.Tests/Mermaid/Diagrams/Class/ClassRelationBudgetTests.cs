@@ -12,14 +12,14 @@ public sealed class ClassRelationBudgetTests {
         var document = context.Parse(source);
         Assert.False(document.HasErrors);
         for (int retry = 0; retry < 2; retry++) {
-            Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 4 }));
+            Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 4 }));
             var error = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.TextTooLong, error.Code);
             Assert.Equal(encoded, document.Text(error.Span).ToString());
             Assert.Equal(source.IndexOf(encoded, StringComparison.Ordinal), error.Span.Start);
         }
         foreach (int budget in new[] { 5, 6 }) {
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = budget }));
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = budget }));
             var edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
             Assert.Equal("AB\nCD", edge.Text);
             Assert.Equal(arrow == "()--" ? "B" : "A", scene.Parts[edge.From].Text);
@@ -41,7 +41,7 @@ public sealed class ClassRelationBudgetTests {
         string label = string.Join(' ', Enumerable.Repeat("Readable relationship", 30));
         using var context = new MermaidParserContext();
         var document = context.Parse(Source(arrow, label));
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
             Width = 600,
         }));
@@ -58,9 +58,9 @@ public sealed class ClassRelationBudgetTests {
         string decoded = string.Concat(Enumerable.Repeat("\U0001F600", 65));
         using var context = new MermaidParserContext();
         var document = context.Parse(Source(arrow, encoded));
-        Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 129 }));
+        Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 129 }));
         Assert.Equal(DiagnosticCode.TextTooLong, Assert.Single(document.Diagnostics.ToArray()).Code);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 130 }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 130 }));
         Assert.Equal(decoded, Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge).Text);
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -73,7 +73,7 @@ public sealed class ClassRelationBudgetTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(Source(arrow, "First&#7;Second"));
         for (int retry = 0; retry < 2; retry++)
-            Assert.Contains(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document)).Parts, part => part.Text == "FirstSecond");
+            Assert.Contains(Assert.IsType<PixelScene>(OrNull.Arrange(document)).Parts, part => part.Text == "FirstSecond");
         Assert.Empty(document.Diagnostics.ToArray());
     }
 
@@ -84,7 +84,7 @@ public sealed class ClassRelationBudgetTests {
     public void EmptyRelations_RemainValidAtTheMinimumHostBudget(string arrow) {
         using var context = new MermaidParserContext();
         var document = context.Parse("classDiagram\nA " + arrow + " B");
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 1 }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 1 }));
         Assert.Equal(string.Empty, Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge).Text);
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -106,9 +106,9 @@ public sealed class ClassRelationBudgetTests {
     public void RichRelationBudget_CountsVisibleTextAndRetainsFormatting(string arrow) {
         using var context = new MermaidParserContext();
         var document = context.Parse(Source(arrow, "\"`**Important**`\""));
-        Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 8 }));
+        Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 8 }));
         Assert.Equal(DiagnosticCode.TextTooLong, Assert.Single(document.Diagnostics.ToArray()).Code);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 9 }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 9 }));
         Assert.Equal("Important", Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge).Text);
         var svg = System.Xml.Linq.XDocument.Parse(Diagramma.Imaging.SvgEncoder.EncodeToString(scene, new RasterOptions()));
         Assert.Contains(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Important" && (string?)element.Attribute("font-weight") == "bold");

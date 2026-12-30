@@ -50,7 +50,7 @@ public sealed class KanbanConfigurationTests {
             var expected = entry.GetProperty("expected");
             Assert.Equal(expected.TryGetProperty("padding", out var padding) ? padding.GetSingle() : (float?)null, settings.Padding);
             Assert.Equal(expected.TryGetProperty("sectionWidth", out var width) ? width.GetSingle() : (float?)null, settings.SectionWidth);
-            Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
+            Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             Assert.Equal(before, Snapshot(document));
             Assert.Equal(id is "width-25" or "width-26" ? 1 : 0, document.Diagnostics.ToArray().Length);
         }
@@ -118,7 +118,7 @@ public sealed class KanbanConfigurationTests {
             var options = new PixelLayoutOptions { DefaultTheme = theme };
             string baseline = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(Body, options), new RasterOptions());
             for (int repeat = 0; repeat < 2; repeat++) {
-                var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+                var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
                 Assert.Equal(baseline, SvgEncoder.EncodeToString(scene, new RasterOptions()));
                 var warnings = document.Diagnostics.ToArray();
                 Assert.Equal(2, warnings.Length);

@@ -39,7 +39,7 @@ public sealed class C4BetaThemeTests {
         var line = Assert.Single(graph.Lines);
         Assert.Equal(0x336699, line.Stroke);
         Assert.Equal(0xb02060, line.Color);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
         Assert.Contains("#fff0d0", svg);
         Assert.Contains("#a04020", svg);

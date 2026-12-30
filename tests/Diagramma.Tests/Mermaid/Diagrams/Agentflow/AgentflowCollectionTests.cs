@@ -50,7 +50,7 @@ public sealed class AgentflowCollectionTests {
             properties.Add(property);
         Assert.Equal(entry.GetProperty("keys").EnumerateArray().Select(key => key.GetString()), properties.Select(property => property.Key.ToString()));
         var spans = properties.Select(property => (property.Node.Span, property.ValueSpan)).ToArray();
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal(spans, properties.Select(property => (property.Node.Span, property.ValueSpan)).ToArray());
         foreach (AgentflowNode node in nodes)
             Assert.Equal(node.GetLabelText(), Assert.Single(scene.Parts, part => part.Id == node.Id.ToString()).Text);
@@ -73,7 +73,7 @@ public sealed class AgentflowCollectionTests {
         Assert.Contains("Recovered", recovered);
         MermaidDocument next = context.Parse("agentflow-beta\nFresh[Fresh]");
         Assert.False(next.HasErrors);
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(next));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(next));
         Assert.Equal("Fresh", Assert.Single(scene.Parts).Text);
     }
 }

@@ -75,6 +75,8 @@ The first release: a .NET 10 library that reads Mermaid diagrams and draws them,
   A built-in theme is a new object each time it is read, so a change to one, which PowerShell allows, reaches no other drawing.
 - `ToPng` and `WritePng` take a `scale` before the `layout`, and so does `Results.Extensions.Diagram`. The limits hold for the scaled picture.
   `RasterOptions.Scale` can be a fraction now, such as 1.5. The builders have `WriteSvg` and `WritePng` too.
+- `MermaidDiagram.Arrange` and `ArrangeText` throw a `MermaidException` for a parsed document that can't be drawn, as they do for a text, and never return null.
+  `TryArrange` and `TryArrangeText` take a document too, and return false instead.
 
 ### Not in this version
 

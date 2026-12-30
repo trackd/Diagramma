@@ -212,7 +212,7 @@ public sealed class StateSpacingTests {
     private static string Init(string settings, string body) => "%%{init:{'state':{" + settings + "}}}%%\n" + body;
     private static PixelLayoutOptions Options(bool modern) => new() { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, NodeSpacing = 30, RankSpacing = 60 };
     private static PixelGraph Graph(MermaidDocument document, PixelLayoutOptions options) => Assert.IsType<PixelGraph>(StateLowering.Arrange(document, options));
-    private static PixelScene Scene(MermaidDocument document, PixelLayoutOptions options) => Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+    private static PixelScene Scene(MermaidDocument document, PixelLayoutOptions options) => Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
     private static string Svg(PixelScene scene) => SvgEncoder.EncodeToString(scene, new RasterOptions());
     private static int Index(PixelScene scene, string id) => scene.Parts.ToList().FindIndex(part => part.Id == id);
     private static LayeredGraph.Item Item(PixelGraph graph, string id) => graph.Graph.Items[graph.Boxes.ToList().FindIndex(box => box.Id == id)];

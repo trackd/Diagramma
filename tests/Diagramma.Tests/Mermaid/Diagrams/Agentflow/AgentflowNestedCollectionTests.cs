@@ -41,7 +41,7 @@ public sealed class AgentflowNestedCollectionTests {
             warnings.Select(item => document.Text(item.Span).ToString()));
         Assert.All(document.Diagnostics.ToArray(), diagnostic => Assert.InRange(diagnostic.Span.End, diagnostic.Span.Start, source.Length));
         if (!document.HasErrors) {
-            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+            PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
             Assert.Equal("Recovered", Assert.Single(scene.Parts, part => part.Id == "B").Text);
             Assert.Equal(Assert.Single(nodes, node => node.Id.SequenceEqual("A")).GetLabelText().Replace("&amp;", "&", StringComparison.Ordinal),
                 Assert.Single(scene.Parts, part => part.Id == "A").Text);
@@ -70,7 +70,7 @@ public sealed class AgentflowNestedCollectionTests {
         Assert.Equal("Recovered", Assert.Single(nodes, node => node.Id.SequenceEqual("B")).GetLabelText());
         if (!error) {
             Assert.Equal("item", Assert.Single(nodes, node => node.Id.SequenceEqual("A")).GetLabelText());
-            Assert.Equal("item", Assert.Single(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document)).Parts, part => part.Id == "A").Text);
+            Assert.Equal("item", Assert.Single(Assert.IsType<PixelScene>(OrNull.Arrange(document)).Parts, part => part.Id == "A").Text);
         }
         Assert.All(document.Diagnostics.ToArray(), diagnostic => Assert.InRange(diagnostic.Span.End, diagnostic.Span.Start, source.Length));
         MermaidDocument fresh = context.Parse("agentflow-beta\nFresh@{label: Fresh}");
@@ -93,7 +93,7 @@ public sealed class AgentflowNestedCollectionTests {
         Assert.DoesNotContain("payload", properties[0].Value.ToString());
         Assert.Contains("\"name\": value", properties[1].Value.ToString());
         var before = properties.Select(property => (property.Node.Span, property.KeySpan, property.ValueSpan, Raw: property.Value.ToString())).ToArray();
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal("one,two,three,four", Assert.Single(scene.Parts).Text);
         Assert.Single(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.AgentflowNodeDataCoerced);
         Assert.Equal(before, properties.Select(property => (property.Node.Span, property.KeySpan, property.ValueSpan, Raw: property.Value.ToString())).ToArray());

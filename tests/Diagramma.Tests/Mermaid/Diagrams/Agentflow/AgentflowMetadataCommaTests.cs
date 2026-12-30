@@ -46,7 +46,7 @@ public sealed class AgentflowMetadataCommaTests {
                 warnings.Select(item => document.Text(item.Span).ToString()));
         Assert.All(document.Diagnostics.ToArray(), diagnostic => Assert.InRange(diagnostic.Span.End, diagnostic.Span.Start, source.Length));
         if (!document.HasErrors) {
-            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+            PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
             Assert.Equal("Recovered", Assert.Single(scene.Parts, part => part.Id == "B").Text);
             Assert.Equal(Assert.Single(nodes, node => node.Id.SequenceEqual("A")).GetLabelText().Replace("<br/>", "\n", StringComparison.Ordinal),
                 Assert.Single(scene.Parts, part => part.Id == "A").Text);
@@ -71,7 +71,7 @@ public sealed class AgentflowMetadataCommaTests {
         var spans = properties.Select(property => (property.Node.Span, property.KeySpan, property.ValueSpan)).ToArray();
         Diagnostic warning = Assert.Single(document.Diagnostics.ToArray(), item => item.Code == DiagnosticCode.AgentflowNodeDataCoerced);
         Assert.Equal(source[source.IndexOf("@{", StringComparison.Ordinal)..(source.LastIndexOf('}') + 1)], document.Text(warning.Span).ToString());
-        Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal(spans, properties.Select(property => (property.Node.Span, property.KeySpan, property.ValueSpan)).ToArray());
         Assert.Equal(source, document.Source);
     }
@@ -82,7 +82,7 @@ public sealed class AgentflowMetadataCommaTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         Assert.False(document.HasErrors);
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal("one", Assert.Single(scene.Parts, part => part.Id == "A").Text);
         Assert.Equal("first, second", Assert.Single(scene.Parts, part => part.Id == "B").Text);
         Assert.Equal("third", Assert.Single(scene.Parts, part => part.Id == "C").Text);
@@ -115,6 +115,6 @@ public sealed class AgentflowMetadataCommaTests {
         MermaidDocument fresh = context.Parse("agentflow-beta\nFresh@{label: Fresh}");
         Assert.False(fresh.HasErrors);
         Assert.Empty(fresh.Diagnostics.ToArray());
-        Assert.Equal("Fresh", Assert.Single(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(fresh)).Parts).Text);
+        Assert.Equal("Fresh", Assert.Single(Assert.IsType<PixelScene>(OrNull.Arrange(fresh)).Parts).Text);
     }
 }

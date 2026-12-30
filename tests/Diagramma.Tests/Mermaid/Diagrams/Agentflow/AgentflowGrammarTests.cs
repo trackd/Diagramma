@@ -134,7 +134,7 @@ public sealed class AgentflowGrammarTests {
                 _ = $"{edge.Label}{document.Text(edge.LabelSpan)}";
             foreach (Click click in document.Descendants<Click>())
                 _ = $"{click.Value}{click.Tooltip}{click.Arguments}";
-            MermaidDiagram.Arrange(document);
+            OrNull.Arrange(document);
         }
     }
 

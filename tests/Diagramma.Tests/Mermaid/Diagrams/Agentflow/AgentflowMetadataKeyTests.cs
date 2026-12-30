@@ -45,7 +45,7 @@ public sealed class AgentflowMetadataKeyTests {
             warnings.Select(item => document.Text(item.Span).ToString()));
         Assert.All(document.Diagnostics.ToArray(), diagnostic => Assert.InRange(diagnostic.Span.End, diagnostic.Span.Start, source.Length));
         if (!document.HasErrors) {
-            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+            PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
             Assert.Equal("Recovered", Assert.Single(scene.Parts, part => part.Id == "B").Text);
         }
         MermaidDocument fresh = context.Parse("agentflow-beta\nFresh[Fresh]");
@@ -65,7 +65,7 @@ public sealed class AgentflowMetadataKeyTests {
         Assert.Equal(new[] { "label", "a:b" }, properties.Select(property => property.GetKeyText()));
         Assert.Equal(new[] { "\\u006cabel", "a:b" }, properties.Select(property => property.Key.ToString()));
         var raw = properties.Select(property => (property.KeySpan, property.ValueSpan, Key: property.Key.ToString(), Value: property.Value.ToString())).ToArray();
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal("Changed", Assert.Single(scene.Parts).Text);
         Assert.DoesNotContain(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
         Assert.Equal(raw, properties.Select(property => (property.KeySpan, property.ValueSpan, Key: property.Key.ToString(), Value: property.Value.ToString())).ToArray());

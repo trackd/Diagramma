@@ -66,7 +66,7 @@ public sealed class DiagramEditor : IDisposable {
             Limit(source);
             MermaidDocument document = _reader.Parse(source);
             if (Errors(document) == 0)
-                _ = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Security = SecurityProfile.Strict, IncludeSource = false });
+                _ = MermaidDiagram.TryArrange(document, out _, new PixelLayoutOptions { Security = SecurityProfile.Strict, IncludeSource = false });
             return MermaidDiagram.GetFixes(document);
         }
         catch (Exception exception) when (exception is not OutOfMemoryException) {

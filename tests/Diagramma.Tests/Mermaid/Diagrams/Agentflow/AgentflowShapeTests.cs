@@ -44,7 +44,7 @@ public sealed class AgentflowShapeTests {
             Assert.Equal(expectedWarnings[index].GetProperty("message").GetString(), warnings[index].Message);
             Assert.Equal(expectedWarnings[index].GetProperty("text").GetString(), document.Text(warnings[index].Span).ToString());
         }
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         foreach (AgentflowNode node in nodes.Where(node => !node.TryGetCollapsedInto(out _)))
             Assert.Equal(node.GetLabelText(), Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Node && part.Id == node.Id.ToString()).Text);
         Assert.DoesNotContain(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);

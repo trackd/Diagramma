@@ -18,7 +18,7 @@ public sealed class PixelTerminalSizingTests {
     public void NaturalTerminalFrames_KeepIntrinsicPixelsAndColumnsDespiteTheLayoutHint(string source, bool modern) {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
             Width = 300,
         }));

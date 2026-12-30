@@ -186,14 +186,14 @@ public sealed class TreeViewHostIconTests {
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         var hosted = options with { IconResolver = new DecliningHost() };
         PixelScene? last = null;
-        long baseline = Allocations.Measure(() => last = MermaidDiagram.Arrange(document, options));
-        long actual = Allocations.Measure(() => last = MermaidDiagram.Arrange(document, hosted));
+        long baseline = Allocations.Measure(() => last = OrNull.Arrange(document, options));
+        long actual = Allocations.Measure(() => last = OrNull.Arrange(document, hosted));
         Assert.Equal(baseline, actual);
         Assert.Equal(3, last!.Parts.Count);
     }
 
     private static PixelScene Arrange(MermaidDocument document, bool modern, IDiagramIconResolver? resolver) =>
-        Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
+        Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, IconResolver = resolver,
         }));
     private static XDocument Svg(PixelScene scene) => XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));

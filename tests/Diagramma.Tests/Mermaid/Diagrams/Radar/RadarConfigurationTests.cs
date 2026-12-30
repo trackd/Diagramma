@@ -51,7 +51,7 @@ public sealed class RadarConfigurationTests {
             var expected = entry.GetProperty("expected");
             foreach (var pair in new Dictionary<string, float?> { ["axisScaleFactor"] = factors.AxisScale, ["axisLabelFactor"] = factors.LabelScale, ["curveTension"] = factors.Tension })
                 Assert.Equal(expected.TryGetProperty(pair.Key, out var number) ? number.GetSingle() : (float?)null, pair.Value);
-            Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
+            Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             Assert.Empty(document.Diagnostics.ToArray());
             Assert.Equal(before, Snapshot(document));
         }
@@ -192,7 +192,7 @@ public sealed class RadarConfigurationTests {
             var document = context.Parse(Init("\"" + key + "\":" + value));
             var options = new PixelLayoutOptions { DefaultTheme = theme };
             string held = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(Init("\"" + key + "\":10"), options), new RasterOptions());
-            Assert.Equal(held, SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options)), new RasterOptions()));
+            Assert.Equal(held, SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(OrNull.Arrange(document, options)), new RasterOptions()));
             // A drawing this large also warns that its raster is past the budget.
             var warning = Assert.Single(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.ValueOutOfRange);
             Assert.Contains(value, document.Text(warning.Span).ToString());
@@ -207,7 +207,7 @@ public sealed class RadarConfigurationTests {
             var options = new PixelLayoutOptions { DefaultTheme = theme };
             string baseline = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(Body, options), new RasterOptions());
             for (int repeat = 0; repeat < 2; repeat++) {
-                var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+                var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
                 Assert.Equal(baseline, SvgEncoder.EncodeToString(scene, new RasterOptions()));
                 var warning = Assert.Single(document.Diagnostics.ToArray());
                 Assert.Equal(DiagnosticCode.NotRendered, warning.Code);

@@ -46,12 +46,12 @@ public sealed class MindmapOutlineTests {
         const string source = "mindmap\n  root\n    L1\n      L2\n        L3\n          L4\n            L5\n              L6";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        TextScene scene = Assert.IsType<TextScene>(MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 13 }));
+        TextScene scene = Assert.IsType<TextScene>(OrNull.ArrangeText(document, new TextLayoutOptions { Width = 13 }));
         Assert.Equal(Draw(source, 14), scene.ToText());
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.CellsTooWide);
         using var fits = new MermaidParserContext();
         MermaidDocument fitting = fits.Parse(source);
-        MermaidDiagram.ArrangeText(fitting, new TextLayoutOptions { Width = 14 });
+        OrNull.ArrangeText(fitting, new TextLayoutOptions { Width = 14 });
         Assert.DoesNotContain(fitting.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.CellsTooWide);
     }
 

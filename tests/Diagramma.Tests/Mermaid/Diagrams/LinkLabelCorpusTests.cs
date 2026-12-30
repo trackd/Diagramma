@@ -31,7 +31,7 @@ public sealed class LinkLabelCorpusTests {
                 || !entry.GetProperty("accepted").GetBoolean())
                 continue;
             using var context = new MermaidParserContext();
-            if (MermaidDiagram.Arrange(context.Parse(WithEngine(source, engine)), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }) is not { } scene)
+            if (OrNull.Arrange(context.Parse(WithEngine(source, engine)), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }) is not { } scene)
                 continue;
             List<(float Left, float Top, float Right, float Bottom)> pills = Pills(XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!);
             labels += pills.Count;

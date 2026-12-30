@@ -105,7 +105,7 @@ public sealed class AgentflowTypographyTests {
         Assert.True(FlowchartPixelLowering.Lower(document, options, null, false, out _, out _, out var lowering));
         Assert.Equal(kind, Assert.Single(lowering.Boxes).Text.Font.Kind);
         Assert.Empty(document.Diagnostics.ToArray());
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         Assert.Contains(kind == LabelFontKind.Monospace ? "Liberation Mono" : "Liberation Sans", SvgEncoder.EncodeToString(scene, new RasterOptions()));
     }
 
@@ -114,7 +114,7 @@ public sealed class AgentflowTypographyTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("%%{init: {'fontFamily': 'Unknown Root', 'themeVariables': {'fontFamily': 'Host Agent Sans', 'fontSize': '24px'}}}%%\nagentflow-beta\nA -->|Edge| B");
         var face = new HostFont();
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, FontResolver = face }));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, FontResolver = face }));
         Assert.Equal([face.Family], face.Requests);
         Assert.Contains(face.Family, SvgEncoder.EncodeToString(scene, new RasterOptions()));
         scene.Rasterize(new RgbaRaster(), new RasterOptions { Labels = RasterLabels.Bake });
@@ -127,7 +127,7 @@ public sealed class AgentflowTypographyTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("%%{init: {'fontFamily': 'Missing Family'}}%%\nagentflow-beta\nA");
         var face = new HostFont();
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document,
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document,
             new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Font = new LabelFont { Face = face } }));
         // Mermaid 13 writes the family it is given; the host face measures and draws it.
         Assert.Empty(document.Diagnostics.ToArray());
@@ -153,7 +153,7 @@ public sealed class AgentflowTypographyTests {
         PixelScene expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(body, options));
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("%%{init: {'themeVariables': {'fontSize': '0px', 'fontFamily': 'Missing'}}}%%\n" + body);
-        PixelScene actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+        PixelScene actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
         Assert.Empty(document.Diagnostics.ToArray());
     }

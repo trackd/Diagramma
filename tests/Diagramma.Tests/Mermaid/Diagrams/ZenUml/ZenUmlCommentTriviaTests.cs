@@ -22,7 +22,7 @@ public sealed class ZenUmlCommentTriviaTests {
         Assert.Equal(expected, call.GetCommentText());
         string raw = "// First" + between;
         Assert.Equal(raw, document.Text(call.CommentSpan).ToString());
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         var note = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Note);
         // A drawing has no blank line where a comment line is empty, as in Mermaid 13.
         Assert.Equal(expected.Replace("\n\n", "\n", StringComparison.Ordinal), note.Text);
@@ -37,11 +37,11 @@ public sealed class ZenUmlCommentTriviaTests {
         string source = "zenuml\n// First" + between + "\nClient->Api: Read";
         using var context = new MermaidParserContext();
         var document = context.Parse(source, ZenUmlParser.Instance);
-        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 11 });
+        var scene = OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 11 });
         Assert.NotNull(scene);
         Assert.Equal("First\nThird", Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Note).Text);
         document = context.Parse(source, ZenUmlParser.Instance);
-        Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 10 }));
+        Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 10 }));
         var error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TextTooLong, error.Code);
         Assert.Equal("// First" + between, document.Text(error.Span).ToString());

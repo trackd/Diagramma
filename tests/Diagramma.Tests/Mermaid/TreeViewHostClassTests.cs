@@ -102,11 +102,11 @@ public sealed class TreeViewHostClassTests {
         Assert.Equal(2, host.Calls.Count);
         Assert.Empty(document.Diagnostics.ToArray());
         host.Calls.Clear();
-        MermaidDiagram.Arrange(document, options with { Mode = LayoutMode.Cells });
+        OrNull.Arrange(document, options with { Mode = LayoutMode.Cells });
         Assert.Empty(host.Calls);
         // Text output says once that it leaves out classes other than highlight, as Mermaid 13 warns ASCII_DROPPED.
         Assert.Equal(DiagnosticCode.AsciiDropped, Assert.Single(document.Diagnostics.ToArray()).Code);
-        Assert.Null(MermaidDiagram.Arrange(document, options with { MaxStyleEntries = 2 }));
+        Assert.Null(OrNull.Arrange(document, options with { MaxStyleEntries = 2 }));
         var warning = Assert.Single(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
         Assert.Equal(DiagnosticCode.StyleLimitExceeded, warning.Code);
         Assert.Equal("quiet", document.Text(warning.Span).ToString());
@@ -154,14 +154,14 @@ public sealed class TreeViewHostClassTests {
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         var hosted = options with { ClassResolver = new DecliningHost() };
         PixelScene? last = null;
-        long baseline = Allocations.Measure(() => last = MermaidDiagram.Arrange(document, options));
-        long actual = Allocations.Measure(() => last = MermaidDiagram.Arrange(document, hosted));
+        long baseline = Allocations.Measure(() => last = OrNull.Arrange(document, options));
+        long actual = Allocations.Measure(() => last = OrNull.Arrange(document, hosted));
         Assert.Equal(baseline, actual);
         Assert.Equal(4, last!.Parts.Count);
     }
 
     private static PixelScene Arrange(MermaidDocument document, bool modern, IDiagramClassResolver? host) =>
-        Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, ClassResolver = host }));
+        Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, ClassResolver = host }));
     private static XDocument Svg(PixelScene scene) => XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
     private static XElement Text(XDocument svg, string value) => Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == value);
     private static float Number(XElement element, string name) => float.Parse(element.Attribute(name)!.Value, CultureInfo.InvariantCulture);

@@ -15,7 +15,7 @@ public sealed class CellTextAllocationTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         var options = new TextLayoutOptions { Width = 120 };
-        long bytes = Allocations.Measure(() => MermaidDiagram.ArrangeText(document, options));
+        long bytes = Allocations.Measure(() => OrNull.ArrangeText(document, options));
         Assert.True(bytes / 32 <= budget, $"{bytes / 32} bytes a render, budget {budget}");
     }
 }

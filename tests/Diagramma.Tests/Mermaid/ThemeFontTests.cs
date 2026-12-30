@@ -11,7 +11,7 @@ public sealed class ThemeFontTests {
     private static List<GeometryLabel> Labels(string theme, string body, PixelLayoutOptions options) {
         using var parser = new MermaidParserContext();
         var document = parser.Parse($"---\nconfig:\n  theme: {theme}\n---\n{body}");
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.False(document.HasErrors);
         var sink = new Recorder();
         scene.Draw(new RasterOptions(), ref sink);

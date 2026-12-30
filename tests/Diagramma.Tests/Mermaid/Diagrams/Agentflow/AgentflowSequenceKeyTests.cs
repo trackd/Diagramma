@@ -44,7 +44,7 @@ public sealed class AgentflowSequenceKeyTests {
             Assert.Equal(expected.GetProperty("collapsed").GetBoolean(), Assert.Single(nodes, node => node.Id.SequenceEqual(expected.GetProperty("id").GetString())).IsCollapsed);
         Assert.All(document.Diagnostics.ToArray(), diagnostic => Assert.InRange(diagnostic.Span.End, diagnostic.Span.Start, source.Length));
         if (!document.HasErrors) {
-            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+            PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
             Assert.Equal("Recovered", Assert.Single(scene.Parts, part => part.Id == "B").Text);
         }
         MermaidDocument fresh = context.Parse("agentflow-beta\nFresh[Fresh]");
@@ -63,7 +63,7 @@ public sealed class AgentflowSequenceKeyTests {
         Assert.Equal(new[] { "label", "a:b," }, properties.Select(property => property.GetKeyText()));
         Assert.Equal(new[] { "[\"\\u006cabel\"]", "[\"a:b\", null]" }, properties.Select(property => property.Key.ToString()));
         var raw = properties.Select(property => (property.KeySpan, property.ValueSpan, Key: property.Key.ToString(), Value: property.Value.ToString())).ToArray();
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal("Work", Assert.Single(scene.Parts).Text);
         Assert.Equal(raw, properties.Select(property => (property.KeySpan, property.ValueSpan, Key: property.Key.ToString(), Value: property.Value.ToString())).ToArray());
     }
@@ -80,7 +80,7 @@ public sealed class AgentflowSequenceKeyTests {
         Assert.Equal("label", actualProperty.GetKeyText());
         Assert.Equal("[la}@{bel]", actualProperty.Key.ToString());
         Assert.Equal("Work", actualProperty.Value.ToString());
-        Assert.Equal("Work", Assert.Single(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document)).Parts).Text);
+        Assert.Equal("Work", Assert.Single(Assert.IsType<PixelScene>(OrNull.Arrange(document)).Parts).Text);
     }
 
     [Theory]
@@ -95,9 +95,9 @@ public sealed class AgentflowSequenceKeyTests {
         MermaidDocument document = context.Parse($"agentflow-beta\nA[Original]\nA@{{{key}: Work}}\nB[Recovered]");
         Assert.Equal(rejected, document.HasErrors);
         if (!rejected)
-            Assert.Equal("Work", Assert.Single(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document)).Parts, part => part.Id == "A").Text);
+            Assert.Equal("Work", Assert.Single(Assert.IsType<PixelScene>(OrNull.Arrange(document)).Parts, part => part.Id == "A").Text);
         MermaidDocument fresh = context.Parse("agentflow-beta\nFresh[Fresh]");
         Assert.Empty(fresh.Diagnostics.ToArray());
-        Assert.Equal("Fresh", Assert.Single(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(fresh)).Parts).Text);
+        Assert.Equal("Fresh", Assert.Single(Assert.IsType<PixelScene>(OrNull.Arrange(fresh)).Parts).Text);
     }
 }

@@ -10,8 +10,8 @@ public sealed class MetadataTests {
         string value = tooLong ? new string('x', SceneParser.MaxMetadataLength + 1) : "Bad \u0001 title";
         using var context = new MermaidParserContext();
         var document = context.Parse("flowchart LR\naccTitle: " + value + "\nA-->B");
-        Assert.Null(MermaidDiagram.Arrange(document));
-        long allocated = Allocations.Measure(() => MermaidDiagram.Arrange(document));
+        Assert.Null(OrNull.Arrange(document));
+        long allocated = Allocations.Measure(() => OrNull.Arrange(document));
         Assert.Equal(0, allocated);
         Assert.Single(document.Diagnostics.ToArray());
     }
@@ -23,7 +23,7 @@ public sealed class MetadataTests {
         string value = tooLong ? new string('x', SceneParser.MaxMetadataLength + 1) : "Bad \u0001 title";
         using var context = new MermaidParserContext();
         var document = context.Parse("flowchart LR\naccTitle: " + value + "\naccTitle: Safe\nA-->B");
-        Assert.Null(MermaidDiagram.Arrange(document));
+        Assert.Null(OrNull.Arrange(document));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(tooLong ? DiagnosticCode.MetadataTooLong : DiagnosticCode.InvalidLabelText, diagnostic.Code);
         Assert.Equal(value, document.Text(diagnostic.Span).ToString());
@@ -33,7 +33,7 @@ public sealed class MetadataTests {
     public void RepeatedAccessibleTitles_KeepTheLastOwnedValueAfterContextReuse() {
         using var context = new MermaidParserContext();
         var document = context.Parse("flowchart LR\naccTitle: First\naccTitle: Last\nA-->B");
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         context.Parse("flowchart LR\naccTitle: Different\nX-->Y");
         Assert.Equal("Last", scene.AccessibleTitle);
     }
@@ -45,9 +45,9 @@ public sealed class MetadataTests {
         string value = tooLong ? new string('x', SceneParser.MaxMetadataLength + 1) : "Bad \u0001 title";
         using var context = new MermaidParserContext();
         var document = context.Parse("flowchart LR\naccTitle: " + value + "\nA-->B");
-        Assert.Null(MermaidDiagram.Arrange(document));
-        Assert.Null(MermaidDiagram.Arrange(document));
-        Assert.Null(MermaidDiagram.Arrange(document));
+        Assert.Null(OrNull.Arrange(document));
+        Assert.Null(OrNull.Arrange(document));
+        Assert.Null(OrNull.Arrange(document));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(tooLong ? DiagnosticCode.MetadataTooLong : DiagnosticCode.InvalidLabelText, diagnostic.Code);
         Assert.Equal(value, document.Text(diagnostic.Span).ToString());

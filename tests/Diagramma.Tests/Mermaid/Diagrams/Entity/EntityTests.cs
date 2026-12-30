@@ -255,7 +255,7 @@ public sealed class EntityTests {
     private static (string? View, XElement Svg, DiagnosticCode[] Codes) Probe(string source) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         XElement svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         return ((string?)svg.Attribute("viewBox"), svg, [.. document.Diagnostics.ToArray().Select(static diagnostic => diagnostic.Code)]);
     }

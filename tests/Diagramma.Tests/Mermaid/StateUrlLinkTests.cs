@@ -128,7 +128,7 @@ public sealed class StateUrlLinkTests {
         Assert.Empty(document.Diagnostics.ToArray());
     }
 
-    private static PixelScene Render(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document,
+    private static PixelScene Render(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(OrNull.Arrange(document,
         new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
     private static XDocument Xml(PixelScene scene) => XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
 }

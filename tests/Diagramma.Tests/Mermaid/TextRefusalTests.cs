@@ -46,13 +46,13 @@ public sealed class TextRefusalTests {
 
     [Fact]
     public void TreeViewNodeWithAnEmptyName_IsWrittenInQuotes() =>
-        Assert.Equal("\"\"", MermaidDiagram.ArrangeText(new MermaidParserContext().Parse("treeView-beta\n  \"\""))!.ToText(CellCharset.Unicode).TrimEnd());
+        Assert.Equal("\"\"", MermaidDiagram.ArrangeText(new MermaidParserContext().Parse("treeView-beta\n  \"\"")).ToText(CellCharset.Unicode).TrimEnd());
 
     /// <summary>The errors a source is refused with, or null when it is drawn.</summary>
     private static DiagnosticCode[]? Refusal(MermaidParserContext context, string source, out SourceSpan first) {
         first = default;
         MermaidDocument document = context.Parse(source);
-        if (!document.HasErrors && MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 160 }) is not null)
+        if (!document.HasErrors && OrNull.ArrangeText(document, new TextLayoutOptions { Width = 160 }) is not null)
             return null;
         var errors = new List<DiagnosticCode>();
         foreach (Diagnostic diagnostic in document.Diagnostics) {

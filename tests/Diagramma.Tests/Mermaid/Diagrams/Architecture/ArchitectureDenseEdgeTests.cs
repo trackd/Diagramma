@@ -11,7 +11,7 @@ public sealed class ArchitectureDenseEdgeTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
-            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
+            PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             SceneArea route = Assert.Single(scene.PartAreas.ToArray(), area => area.Line);
             Assert.InRange(Vector2.DistanceSquared(Way(from), Vector2.Normalize(route.Points![1] - route.Points[0])), 0, 0.0001f);
             Assert.InRange(Vector2.DistanceSquared(Way(to), Vector2.Normalize(route.Points[^2] - route.Points[^1])), 0, 0.0001f);

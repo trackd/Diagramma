@@ -67,7 +67,7 @@ public sealed class SequenceConfigurationTests {
                 Assert.Equal(mirror.GetBoolean(), SequenceConfiguration.SequenceMirrorActors(document));
             if (expected.TryGetProperty("showSequenceNumbers", out var numbers))
                 Assert.Equal(numbers.GetBoolean(), SequenceConfiguration.SequenceShowNumbers(document));
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             Assert.Empty(document.Diagnostics.ToArray());
             Assert.Equal(before, Syntax(document));
             Assert.Equal(2, scene.Parts.Count(part => part.Kind == ScenePartKind.Node));
@@ -178,7 +178,7 @@ public sealed class SequenceConfigurationTests {
     private static void AssertSize(string source, int width, int height) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Empty(document.Diagnostics.ToArray());
         (int actualWidth, int actualHeight) = scene.GetSize();
         Assert.InRange(actualWidth, width - 1, width + 1);
@@ -206,7 +206,7 @@ public sealed class SequenceConfigurationTests {
             var options = new PixelLayoutOptions { DefaultTheme = theme };
             var baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Body, options));
             for (int repeat = 0; repeat < 2; repeat++) {
-                var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+                var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
                 Assert.Equal(baseline.GetSize(), scene.GetSize());
                 var warning = Assert.Single(document.Diagnostics.ToArray());
                 Assert.Equal(DiagnosticCode.NotRendered, warning.Code);

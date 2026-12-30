@@ -123,7 +123,7 @@ public sealed class DiagramEditorTests {
         const string source = "stateDiagram-v2\n    [*] --> Idle\n    Idle --> [*]\n";
         using MermaidParserContext reader = new();
         using MermaidDocument document = reader.Parse(source);
-        PixelScene scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions())!;
+        PixelScene scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions());
         var model = DiagramModel.From(document);
         var found = new List<string>();
         for (int i = 0; i < scene.Parts.Count; i++) {

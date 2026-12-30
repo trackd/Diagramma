@@ -51,7 +51,7 @@ public sealed class GraphLimitTests {
         Assert.False(document.HasErrors, $"{type} {seed} {size}: {document.Diagnostics.ToArray().FirstOrDefault()}\n{source}");
         TextScene? scene = null;
         if (Record.Exception(() => {
-            scene = MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = width });
+            scene = OrNull.ArrangeText(document, new TextLayoutOptions { Width = width });
             scene?.ToText(CellCharset.Unicode);
             scene?.ToText(CellCharset.Ascii);
         }) is { } thrown)

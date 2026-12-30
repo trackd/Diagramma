@@ -161,7 +161,7 @@ public sealed class TreemapSyntaxTests {
             string source = "treemap-beta\n" + string.Concat(Enumerable.Range(0, sections).Select(i => new string(' ', i) + $"\"s{i}\"\n")) + new string(' ', sections) + "\"leaf\": 1\n";
             MermaidDocument document = context.Parse(source, TreemapParser.Instance);
             Assert.False(document.HasErrors);
-            bool drawn = pixels ? MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }) is not null : TreemapLowering.Lower(document, 400, null, out _);
+            bool drawn = pixels ? OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }) is not null : TreemapLowering.Lower(document, 400, null, out _);
             Assert.Equal(sections == MermaidLimits.MaxDepth, drawn);
             if (drawn)
                 continue;
@@ -178,7 +178,7 @@ public sealed class TreemapSyntaxTests {
         const string source = "treemap-beta\n\"s0\"\n \"s1\"\n  \"s2\"\n   \"s3\"\n    \"leaf\": 1\n";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        PixelScene? scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxDepth = limit });
+        PixelScene? scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxDepth = limit });
         Assert.Equal(offending is null, scene is not null);
         if (offending is not null)
             Assert.Equal(source.IndexOf(offending, StringComparison.Ordinal), Assert.Single(document.Diagnostics.ToArray()).Span.Start);
@@ -191,7 +191,7 @@ public sealed class TreemapSyntaxTests {
         MermaidDocument document = context.Parse(source);
         Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = 5 }));
         document = context.Parse(source);
-        Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = 3 }));
+        Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = 3 }));
         Diagnostic error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal((DiagnosticCode.TooManyNodes, source.IndexOf("\"D\"", StringComparison.Ordinal)), (error.Code, error.Span.Start));
     }

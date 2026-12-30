@@ -45,7 +45,7 @@ public sealed class AgentflowMetadataFragmentTests {
             warnings.Select(item => document.Text(item.Span).ToString()));
         Assert.All(document.Diagnostics.ToArray(), diagnostic => Assert.InRange(diagnostic.Span.End, diagnostic.Span.Start, source.Length));
         if (!document.HasErrors) {
-            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+            PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
             Assert.Equal("Recovered", Assert.Single(scene.Parts, part => part.Id == "B").Text);
             Assert.Equal(Assert.Single(nodes, node => node.Id.SequenceEqual("A")).GetLabelText().Replace("&amp;", "&", StringComparison.Ordinal),
                 Assert.Single(scene.Parts, part => part.Id == "A").Text);
@@ -75,7 +75,7 @@ public sealed class AgentflowMetadataFragmentTests {
             Assert.Equal("fir}@{st", document.Text(new FlowchartNode(node.Node).LabelSpan).ToString());
             Assert.Equal(FlowchartNodeShape.Subroutine, new FlowchartNode(node.Node).Shape);
         }
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal("first", Assert.Single(scene.Parts).Text);
         Assert.DoesNotContain(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
         Assert.Equal(source, document.Source);
@@ -94,7 +94,7 @@ public sealed class AgentflowMetadataFragmentTests {
         Assert.Equal(new[] { "curve", "curve" }, properties.Select(property => property.GetKeyText()));
         Assert.All(properties, property => Assert.True(property.IsOnEdge));
         Assert.Equal("ba}@{sis", properties[1].Value.ToString());
-        Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
         Assert.Equal(source, document.Source);
     }

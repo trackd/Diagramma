@@ -54,7 +54,7 @@ public sealed class DecodedRichLineTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             var svg = System.Xml.Linq.XDocument.Parse(Diagramma.Imaging.SvgEncoder.EncodeToString(scene, new RasterOptions()));
             var text = svg.Descendants().Where(element => element.Name.LocalName == "text" && element.Value is "Basic" or "Shapes").ToArray();
             Assert.Equal(new[] { "Basic", "Shapes" }, text.Select(element => element.Value));
@@ -82,12 +82,12 @@ public sealed class DecodedRichLineTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         for (int retry = 0; retry < 2; retry++) {
-            Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 11 }));
+            Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 11 }));
             var error = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.TextTooLong, error.Code);
             Assert.Equal(authored, document.Text(error.Span).ToString());
         }
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 12 }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 12 }));
         Assert.Contains(scene.Parts, part => part.Text == "Basic\nShapes");
         Assert.Equal(source, document.SourceText);
         Assert.Empty(document.Diagnostics.ToArray());

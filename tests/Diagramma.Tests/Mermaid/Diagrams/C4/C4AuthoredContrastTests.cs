@@ -154,7 +154,7 @@ public sealed class C4AuthoredContrastTests {
         string source = body.Replace("FILL", fill, StringComparison.Ordinal).Replace("FONT", "", StringComparison.Ordinal);
         var document = context.Parse(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
-        var automatic = MermaidDiagram.Arrange(document, options);
+        var automatic = OrNull.Arrange(document, options);
         Assert.NotNull(automatic);
         var svg = XDocument.Parse(FlatSvg.EncodeToString(automatic, new RasterOptions()));
         var label = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Target");

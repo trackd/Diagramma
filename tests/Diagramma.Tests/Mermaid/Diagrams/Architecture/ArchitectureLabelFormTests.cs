@@ -46,7 +46,7 @@ public sealed class ArchitectureLabelFormTests {
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             using var context = new MermaidParserContext();
             var document = context.Parse("architecture-beta\n" + body);
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
             var label = Assert.Single(svg.Descendants().Where(element => element.Name.LocalName == "text" && element.Value == expected));
             if (bold)

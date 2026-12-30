@@ -175,7 +175,7 @@ public sealed class C4ConfigurationTests {
     public void ConfiguredRows_KeepNodeAndRelationshipContentThroughSvgAndCpuRendering(bool modern, bool boundaries) {
         using var context = new MermaidParserContext();
         var document = context.Parse(boundaries ? Init("\"c4BoundaryInRow\":1", Groups) : Init("\"c4ShapeInRow\":1"));
-        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
+        var scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.NotNull(scene);
         Assert.Equal(3, scene.Parts.Count(part => part.Kind == ScenePartKind.Node));
         Assert.Equal(boundaries ? 0 : 2, scene.Parts.Count(part => part.Kind == ScenePartKind.Edge));

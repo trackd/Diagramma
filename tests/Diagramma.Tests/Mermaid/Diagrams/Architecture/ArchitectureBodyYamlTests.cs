@@ -23,7 +23,7 @@ public sealed class ArchitectureBodyYamlTests {
         }
         Assert.Equal(new[] { "a", "b" }, names);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
-        PixelScene actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+        PixelScene actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         PixelScene expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(control, options));
         Assert.Equal("Visible", actual.AccessibleTitle);
         Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));

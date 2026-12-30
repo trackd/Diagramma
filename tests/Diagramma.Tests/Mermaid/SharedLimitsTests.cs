@@ -29,7 +29,7 @@ public sealed class SharedLimitsTests : IDisposable {
     public void SequenceWithSeventeenParticipants_DrawsCells() {
         // The old cap was 16 participants: the 17th left the terminal with no drawing.
         MermaidDocument document = Parse(Lines("sequenceDiagram", 17, i => string.Create(CultureInfo.InvariantCulture, $"p{i}->>p{(i + 1) % 17}: m")));
-        TextScene? scene = MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 240 });
+        TextScene? scene = OrNull.ArrangeText(document, new TextLayoutOptions { Width = 240 });
         Assert.True(scene is not null, string.Join("; ", document.Diagnostics.ToArray()));
     }
 
@@ -37,7 +37,7 @@ public sealed class SharedLimitsTests : IDisposable {
     public void SequenceWithManyMessagesAndNotes_DrawsCells() {
         // Past the old caps of 128 events and 32 notes.
         MermaidDocument document = Parse(Lines("sequenceDiagram", 150, i => i % 3 == 0 ? "Note over a: n" : "a->>b: m"));
-        TextScene? scene = MermaidDiagram.ArrangeText(document);
+        TextScene? scene = OrNull.ArrangeText(document);
         Assert.True(scene is not null, string.Join("; ", document.Diagnostics.ToArray()));
     }
 
@@ -50,14 +50,14 @@ public sealed class SharedLimitsTests : IDisposable {
         for (int i = 0; i < 9; i++)
             source.Append("end\n");
         MermaidDocument document = Parse(source.ToString());
-        TextScene? scene = MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 240 });
+        TextScene? scene = OrNull.ArrangeText(document, new TextLayoutOptions { Width = 240 });
         Assert.True(scene is not null, string.Join("; ", document.Diagnostics.ToArray()));
     }
 
     [Fact]
     public void GraphPastTheLayeredCellLayout_ReportsTooManyNodesWithTheReason() {
         MermaidDocument document = Parse(Lines("flowchart TD", MermaidLimits.MaxLayeredNodes + 1, i => string.Create(CultureInfo.InvariantCulture, $"n{i}")));
-        Assert.Null(MermaidDiagram.ArrangeText(document));
+        Assert.Null(OrNull.ArrangeText(document));
         Diagnostic error = Assert.Single(document.Diagnostics.ToArray(), diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
         Assert.Equal(DiagnosticCode.TooManyNodes, error.Code);
         Assert.Contains("1,024", error.Message, StringComparison.Ordinal);
@@ -86,7 +86,7 @@ public sealed class SharedLimitsTests : IDisposable {
             for (int i = groups; i < nodes; i++)
                 source.AppendFormat(CultureInfo.InvariantCulture, node, i);
             MermaidDocument document = Parse(source.ToString());
-            bool drawn = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = 2 }) is not null;
+            bool drawn = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = 2 }) is not null;
             DiagnosticCode[] errors = [.. document.Diagnostics.ToArray().Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error).Select(diagnostic => diagnostic.Code)];
             Assert.Equal(drawn ? [] : [DiagnosticCode.TooManyNodes], errors);
             return drawn;
@@ -96,13 +96,13 @@ public sealed class SharedLimitsTests : IDisposable {
     [Fact]
     public void AsManyNodesAsMermaidTakes_DrawInGroups() {
         MermaidDocument document = Parse(Lines("flowchart TB", 2500, i => string.Create(CultureInfo.InvariantCulture, $"subgraph g{i}\na{i} --> b{i}\nc{i} --> d{i}\nend")));
-        Assert.True(MermaidDiagram.Arrange(document) is not null, string.Join("; ", document.Diagnostics.ToArray()));
+        Assert.True(OrNull.Arrange(document) is not null, string.Join("; ", document.Diagnostics.ToArray()));
     }
 
     [Fact]
     public void BlockPastItsOwnCap_ReportsTheCapAndWhy() {
         MermaidDocument document = Parse(Lines("block-beta\ncolumns 8", BlockLowering.MaxNodes + 1, i => string.Create(CultureInfo.InvariantCulture, $"b{i}")));
-        Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxNodes = MermaidLimits.MaxNodes }));
+        Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxNodes = MermaidLimits.MaxNodes }));
         Diagnostic error = Assert.Single(document.Diagnostics.ToArray(), diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
         Assert.Equal(DiagnosticCode.TooManyNodes, error.Code);
         Assert.Contains("At most 10,000 blocks", error.Message, StringComparison.Ordinal);
@@ -115,7 +115,7 @@ public sealed class SharedLimitsTests : IDisposable {
     public void BlockAtMermaidsLimits_DrawsWithDefaultOptions(int blocks) {
         string nodes = Lines("block-beta\ncolumns 40", blocks, i => string.Create(CultureInfo.InvariantCulture, $"b{i}"));
         MermaidDocument document = Parse(Lines(nodes.TrimEnd('\n'), 5000, i => string.Create(CultureInfo.InvariantCulture, $"b{i * 7 % blocks} --> b{((i * 13) + 5) % blocks}")));
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal(5000, scene.Parts.Count(part => part.Kind == ScenePartKind.Edge));
         Assert.All(document.Diagnostics.ToArray(), diagnostic => Assert.Equal(DiagnosticSeverity.Warning, diagnostic.Severity));
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.StraightRoutes);
@@ -124,7 +124,7 @@ public sealed class SharedLimitsTests : IDisposable {
     [Fact]
     public void LabelPastTheSharedLabelLimit_IsRefused() {
         MermaidDocument document = Parse("mindmap\n  root[\"" + new string('x', MermaidLimits.MaxLabelLength + 1) + "\"]\n");
-        Assert.Null(MermaidDiagram.ArrangeText(document));
+        Assert.Null(OrNull.ArrangeText(document));
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
     }
 }

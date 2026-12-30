@@ -168,7 +168,7 @@ public sealed class FlowchartGroupTitleTests {
     [InlineData("flowchart TD\nA --> B\nsubgraph S[A title as wide as its frame is]\nB\nend", 5)]
     public void ACrossedTitle_IsBackedOnlyWhereItHasText(string source, int rectangles) {
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(SceneParser.Parse(source), options));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(SceneParser.Parse(source), options));
         // The canvas, two boxes and the frame, and the backing.
         Assert.Equal(rectangles, new ImageRenderer().RenderSvg(scene).Split("<rect ").Length - 1);
     }

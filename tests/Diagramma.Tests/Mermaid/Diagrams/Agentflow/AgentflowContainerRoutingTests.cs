@@ -81,11 +81,11 @@ public sealed class AgentflowContainerRoutingTests {
         Assert.IsType<PixelScene>(MermaidDiagram.Arrange(baseline, new PixelLayoutOptions { MaxVertices = 2 }));
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(baseline + "\nwork --> A");
-        Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxVertices = 2 }));
+        Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxVertices = 2 }));
         Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TooManyVertices, diagnostic.Code);
         MermaidDocument fits = context.Parse(baseline + "\nwork --> A");
-        Assert.IsType<PixelScene>(MermaidDiagram.Arrange(fits, new PixelLayoutOptions { MaxVertices = 100 }));
+        Assert.IsType<PixelScene>(OrNull.Arrange(fits, new PixelLayoutOptions { MaxVertices = 100 }));
     }
 
     [Theory]

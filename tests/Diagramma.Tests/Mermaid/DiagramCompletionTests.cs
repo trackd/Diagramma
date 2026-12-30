@@ -22,7 +22,7 @@ public sealed class DiagramCompletionTests {
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             using var context = new MermaidParserContext();
             MermaidDocument document = context.Parse(source);
-            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, Width = width }));
+            PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, Width = width }));
             Assert.False(document.HasErrors);
             Assert.NotEmpty(XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants().Where(element => element.Name.LocalName == "text"));
             var raster = new RgbaRaster();
@@ -134,7 +134,7 @@ public sealed class DiagramCompletionTests {
                 Assert.Equal(reference.GetProperty("lhsInto").GetBoolean(), edges[i].FromEnd == FlowchartArrowHead.Arrow);
                 Assert.Equal(reference.GetProperty("rhsInto").GetBoolean(), edges[i].ToEnd == FlowchartArrowHead.Arrow);
             }
-            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+            PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
             Assert.Equal(items.Count, scene.Parts.Count(part => part.Kind is ScenePartKind.Node or ScenePartKind.Group));
             Assert.Equal(edges.Count, scene.Parts.Count(part => part.Kind == ScenePartKind.Edge));
             foreach (var item in items)
@@ -201,7 +201,7 @@ public sealed class DiagramCompletionTests {
                 }
                 Assert.Equal(expected.GetProperty("members").EnumerateArray().Select(item => item.GetString()).Order(), members.Order());
             }
-            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+            PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
             Assert.Equal(rawGroups, groups.Select(group => (group.NameSpan, group.TitleSpan, Text: group.Node.Text.ToString())).ToArray());
             if (id == "relationshipClasses")
                 Assert.Contains("#123456", SvgEncoder.EncodeToString(scene, new RasterOptions()));
@@ -280,7 +280,7 @@ public sealed class DiagramCompletionTests {
             var expected = entry.GetProperty("model").GetProperty("sections").EnumerateArray().Select(slice => (MermaidText.Decode(slice.GetProperty("label").GetString()), slice.GetProperty("value").GetDouble())).ToArray();
             Assert.Equal(expected, actual);
             var raw = slices.Select(slice => (slice.LabelSpan, slice.ValueSpan, Label: slice.Label.ToString())).ToArray();
-            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+            PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
             string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
             string text = string.Join('\n', XDocument.Parse(svg).Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value));
             foreach (var slice in expected)

@@ -14,7 +14,7 @@ public sealed class TreeViewTextOutputTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         Assert.False(document.HasErrors);
-        return Assert.IsType<TextScene>(MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 160 })).ToText(charset);
+        return Assert.IsType<TextScene>(OrNull.ArrangeText(document, new TextLayoutOptions { Width = 160 })).ToText(charset);
     }
 
     /// <summary>
@@ -32,7 +32,7 @@ public sealed class TreeViewTextOutputTests {
         string source = "treeView-beta\n" + string.Join('\n', lines);
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        TextScene? scene = MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 160 });
+        TextScene? scene = OrNull.ArrangeText(document, new TextLayoutOptions { Width = 160 });
         if (offending < 0) {
             Assert.NotNull(scene);
             Assert.False(document.HasErrors);

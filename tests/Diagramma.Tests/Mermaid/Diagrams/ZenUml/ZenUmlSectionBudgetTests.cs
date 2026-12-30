@@ -12,7 +12,7 @@ public sealed class ZenUmlSectionBudgetTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
-        Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 3 }));
+        Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 3 }));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TextTooLong, diagnostic.Code);
         Assert.Equal(raw, document.Text(diagnostic.Span).ToString());

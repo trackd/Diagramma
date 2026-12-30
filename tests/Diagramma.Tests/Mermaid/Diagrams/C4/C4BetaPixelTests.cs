@@ -14,7 +14,7 @@ public sealed class C4BetaPixelTests {
         string source = "c4-beta " + view + "\nlegend off\naccTitle: System view\naccDescr: Describes the system\nperson user \"User\"\nsoftwareSystem system \"System\"\ngroup group1 \"Group\" {\ncontainer app \"Application\" \"Serves requests\" \"C#\"\ncomponent component1 \"Component\"\n}\ndeploymentNode host \"Host\" \"Region\" \"Linux\" instances \"3\" {\ninfrastructureNode proxy \"Proxy\"\n}\nuser --> app : \"Uses\" \"HTTPS\"";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.False(document.HasErrors);
         Assert.Equal("System view", scene.AccessibleTitle);
         Assert.Equal("Describes the system", scene.AccessibleDescription);
@@ -39,7 +39,7 @@ public sealed class C4BetaPixelTests {
     public void Page_IsFramedOnWhatIsDrawn() {
         using var context = new MermaidParserContext();
         var document = context.Parse("c4-beta\nlegend off\ngroup a \"Shop\" {\n  component b \"Cart\"\n}\na --> a : \"again\"\na --> a : \"once more\"");
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Equal((525, 184), scene.GetSize(new Diagramma.Rendering.RasterOptions()));
     }
 
@@ -68,7 +68,7 @@ public sealed class C4BetaPixelTests {
     public void DynamicSteps_KeepDeclarationOrderAndDecodeEscapes() {
         using var context = new MermaidParserContext();
         var document = context.Parse("c4-beta dynamic\nlegend off\nperson a \"A\\nUser\"\nsoftwareSystem b \"B\"\n2: a --> b : \"Second\"\n1: b --> a : \"First\"");
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal(new[] { "2. Second", "1. First" }, scene.Parts.Where(part => part.Kind == ScenePartKind.Edge).Select(part => part.Text));
         Assert.Contains(scene.Parts, part => part.Id == "a" && part.Text.StartsWith("A\nUser\n", StringComparison.Ordinal));
     }
@@ -115,7 +115,7 @@ public sealed class C4BetaPixelTests {
         const string source = "c4-beta\ngroup g \"G\" {\ngroup h \"H\" {\nperson a \"A\"\n}\n}\nsoftwareSystem b \"B\"\na --> b";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxNodes = nodes, MaxEdges = edges, MaxDepth = depth }));
+        Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxNodes = nodes, MaxEdges = edges, MaxDepth = depth }));
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == code);
         Assert.Equal(source, document.SourceText.ToString());
     }
@@ -148,7 +148,7 @@ public sealed class C4BetaPixelTests {
             + string.Concat(Enumerable.Repeat("style person fill:red, stroke:blue\n", 5_000)) + "style person fill:#123456";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        PixelScene? scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxStyleEntries = 1 });
+        PixelScene? scene = OrNull.Arrange(document, new PixelLayoutOptions { MaxStyleEntries = 1 });
         Assert.True(scene is not null, string.Join(", ", document.Diagnostics.ToArray()));
         Assert.Contains("#123456", Diagramma.Imaging.SvgEncoder.EncodeToString(scene, new RasterOptions()), StringComparison.OrdinalIgnoreCase);
     }
@@ -159,7 +159,7 @@ public sealed class C4BetaPixelTests {
     public void TextAndStyleBudgets_AreCheckedBeforeRendering(string body, int text, int styles, DiagnosticCode code) {
         using var context = new MermaidParserContext();
         var document = context.Parse("c4-beta\n" + body);
-        Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = text, MaxStyleEntries = styles }));
+        Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = text, MaxStyleEntries = styles }));
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == code);
     }
 
@@ -221,7 +221,7 @@ public sealed class C4BetaPixelTests {
     public void UndrawableControlCharacters_ProduceSourceDiagnosticsInsteadOfBrokenOutput(string body) {
         using var context = new MermaidParserContext();
         var document = context.Parse("c4-beta\n" + body);
-        Assert.Null(MermaidDiagram.Arrange(document));
+        Assert.Null(OrNull.Arrange(document));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray(), item => item.Code == DiagnosticCode.InvalidLabelText);
         Assert.Contains('\u0001', document.Text(diagnostic.Span).ToString());
     }

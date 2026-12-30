@@ -176,7 +176,7 @@ public sealed class ZenUmlParserTests {
         Assert.Equal(1, identities);
         Assert.Equal(3, declarations);
         Assert.True(mentions > 0);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         var header = Assert.Single(scene.Parts, part => part.Id == "Api");
         Assert.Equal(first, document.Text(header.SourceSpan!.Value).ToString());
     }

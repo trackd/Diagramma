@@ -13,7 +13,7 @@ public sealed class ArchitectureHeaderStatementTests {
         Assert.Empty(document.Diagnostics.ToArray());
         foreach (var diagram in document.Descendants<ArchitectureDiagram>())
             Assert.Equal("architecture-beta", diagram.Keyword.ToString());
-        Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        Assert.IsType<PixelScene>(OrNull.Arrange(document));
     }
 
     [Fact]
@@ -92,7 +92,7 @@ public sealed class ArchitectureHeaderStatementTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         Assert.Empty(document.Diagnostics.ToArray());
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal(title, scene.AccessibleTitle);
         Assert.Equal(description, scene.AccessibleDescription?.Trim());
         Assert.Single(scene.Parts, part => part.Id == "a");
@@ -131,7 +131,7 @@ public sealed class ArchitectureHeaderStatementTests {
         Assert.True(found);
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             var options = new PixelLayoutOptions { DefaultTheme = theme };
-            PixelScene actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+            PixelScene actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
             PixelScene expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(control, options));
             Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
         }

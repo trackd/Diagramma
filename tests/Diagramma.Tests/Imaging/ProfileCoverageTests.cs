@@ -49,7 +49,7 @@ public sealed partial class ProfileCoverageTests {
         SecurityProfile profile = SecurityProfile.Standard with { MaxSourceLength = 20 };
         using var context = new MermaidParserContext();
         MermaidDocument arranged = context.Parse(source);
-        Assert.Null(MermaidDiagram.Arrange(arranged, new PixelLayoutOptions { Security = profile }));
+        Assert.Null(OrNull.Arrange(arranged, new PixelLayoutOptions { Security = profile }));
         Diagnostic error = Assert.Single(arranged.Diagnostics.ToArray(), static d => d.Severity == DiagnosticSeverity.Error);
         Assert.Equal(DiagnosticCode.SourceOverSecurityLimit, error.Code);
 
@@ -57,7 +57,7 @@ public sealed partial class ProfileCoverageTests {
         Assert.Equal(("LIMIT", error), (thrown.Code, Assert.Single(thrown.Diagnostics.ToArray())));
         Assert.False(MermaidDiagram.TryArrangeText(source, out _, new TextLayoutOptions { Security = profile }));
         MermaidDocument rendered = context.Parse(source);
-        Assert.Null(MermaidDiagram.ArrangeText(rendered, new TextLayoutOptions { Security = profile }));
+        Assert.Null(OrNull.ArrangeText(rendered, new TextLayoutOptions { Security = profile }));
         Assert.Equal(error, Assert.Single(rendered.Diagnostics.ToArray()));
         Assert.False(MermaidDiagram.TryArrange(source, out _, new PixelLayoutOptions { Security = profile }));
         FlowchartBuilder builder = MermaidDiagram.Flowchart().Nodes("alpha", "beta", "gamma");
@@ -75,7 +75,7 @@ public sealed partial class ProfileCoverageTests {
     public void Text_AppliesTheOtherLimitsOfReading() {
         using var context = new MermaidParserContext();
         MermaidDocument late = context.Parse(Links);
-        Assert.Null(MermaidDiagram.ArrangeText(late, new TextLayoutOptions { Security = SecurityProfile.Standard with { Deadline = TimeSpan.FromTicks(1) } }));
+        Assert.Null(OrNull.ArrangeText(late, new TextLayoutOptions { Security = SecurityProfile.Standard with { Deadline = TimeSpan.FromTicks(1) } }));
         Assert.Contains(late.Diagnostics.ToArray(), static d => d.Code == DiagnosticCode.DeadlineExceeded);
         Assert.False(MermaidDiagram.TryArrangeText(Links, out _, new TextLayoutOptions { Security = SecurityProfile.Standard with { Deadline = TimeSpan.FromTicks(1) } }));
 

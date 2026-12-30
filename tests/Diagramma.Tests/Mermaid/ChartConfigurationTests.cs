@@ -57,7 +57,7 @@ public sealed class ChartConfigurationTests {
             var document = context.Parse(source);
             var before = Syntax(document);
             var expected = entry.GetProperty("config");
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             Assert.Empty(document.Diagnostics.ToArray());
             Assert.Equal(before, Syntax(document));
             if (Authored("width") && expected.TryGetProperty("width", out var width))
@@ -190,7 +190,7 @@ public sealed class ChartConfigurationTests {
             var options = new PixelLayoutOptions { DefaultTheme = theme };
             var baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(type == "xychart" ? XY : Sankey, options));
             for (int repeat = 0; repeat < 2; repeat++) {
-                var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+                var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
                 Assert.Equal(baseline.GetSize(), scene.GetSize());
                 var warning = Assert.Single(document.Diagnostics.ToArray());
                 Assert.Equal(DiagnosticCode.NotRendered, warning.Code);

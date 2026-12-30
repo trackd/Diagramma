@@ -30,7 +30,7 @@ public class ArchitectureRouteBudgetTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         PixelRouter.SearchWork.t_taken = 0;
-        PixelScene? scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Security = security ?? SecurityProfile.Standard });
+        PixelScene? scene = OrNull.Arrange(document, new PixelLayoutOptions { Security = security ?? SecurityProfile.Standard });
         Assert.NotNull(scene);
         int edges = 0;
         foreach (ScenePart part in scene.Parts)
@@ -110,9 +110,9 @@ public class ArchitectureRouteBudgetTests {
     public void TextUnderADeadline_HasFewerSteps(string type) {
         string source = type == "block" ? Block(400, 250) : Swimlane();
         using var context = new MermaidParserContext();
-        MermaidDiagram.ArrangeText(context.Parse(source), new TextLayoutOptions { Width = 160 });
+        OrNull.ArrangeText(context.Parse(source), new TextLayoutOptions { Width = 160 });
         Assert.InRange(Router.Spent, Router.StrictRenderSteps + 1, Router.RenderSteps);
-        MermaidDiagram.ArrangeText(context.Parse(source), new TextLayoutOptions { Width = 160, Security = SecurityProfile.Standard with { Deadline = TimeSpan.FromMinutes(5) } });
+        OrNull.ArrangeText(context.Parse(source), new TextLayoutOptions { Width = 160, Security = SecurityProfile.Standard with { Deadline = TimeSpan.FromMinutes(5) } });
         // The searches' own are gone; the last layout, with plain links, may leave some of what is held back for it, which is up to a third.
         Assert.InRange(Router.Spent, Router.StrictRenderSteps * 2 / 3, Router.StrictRenderSteps);
     }

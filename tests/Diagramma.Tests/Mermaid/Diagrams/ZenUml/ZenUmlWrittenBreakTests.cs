@@ -57,7 +57,7 @@ public sealed class ZenUmlWrittenBreakTests {
         var texts = new List<string>();
         foreach (var label in drawing.Labels)
             texts.Add(label.Value);
-        foreach (var part in Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document)).Parts)
+        foreach (var part in Assert.IsType<PixelScene>(OrNull.Arrange(document)).Parts)
             texts.Add(part.Text);
         return texts;
     }

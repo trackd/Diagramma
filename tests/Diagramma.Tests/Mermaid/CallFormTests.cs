@@ -24,16 +24,16 @@ public sealed class CallFormTests {
         Assert.Equal(wanted, Svg(MermaidDiagram.Arrange(Source, layout: options)));
         Assert.Equal(wanted, Svg(MermaidDiagram.Arrange(Source, options)));
         Assert.Equal(wanted, Svg(MermaidDiagram.Arrange(source: Source, options)));
-        Assert.Equal(wanted, Svg(MermaidDiagram.Arrange(document, options)));
-        Assert.Equal(wanted, Svg(MermaidDiagram.Arrange(document, options)));
-        Assert.Equal(wanted, Svg(MermaidDiagram.Arrange(document, new() { NodeSpacing = 80 })));
-        Assert.Equal(wanted, Svg(MermaidDiagram.Arrange(document, options)));
+        Assert.Equal(wanted, Svg(OrNull.Arrange(document, options)));
+        Assert.Equal(wanted, Svg(OrNull.Arrange(document, options)));
+        Assert.Equal(wanted, Svg(OrNull.Arrange(document, new() { NodeSpacing = 80 })));
+        Assert.Equal(wanted, Svg(OrNull.Arrange(document, options)));
 
         string plain = Svg(MermaidDiagram.Arrange(Source));
         Assert.Equal(plain, Svg(MermaidDiagram.Arrange(Source)));
         Assert.Equal(plain, Svg(MermaidDiagram.Arrange(source: Source)));
-        Assert.Equal(plain, Svg(MermaidDiagram.Arrange(document)));
-        Assert.Equal(plain, Svg(MermaidDiagram.Arrange(document)));
+        Assert.Equal(plain, Svg(OrNull.Arrange(document)));
+        Assert.Equal(plain, Svg(OrNull.Arrange(document)));
     }
 
     /// <summary>An unset theme is Mermaid 13's, whatever else is set; a null one is the host's colours, with no background.</summary>

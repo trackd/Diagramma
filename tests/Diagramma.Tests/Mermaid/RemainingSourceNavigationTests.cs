@@ -223,7 +223,7 @@ public sealed class RemainingSourceNavigationTests {
     }
 
     private static PixelScene Arrange(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(
-        MermaidDiagram.Arrange(document, new PixelLayoutOptions {
+        OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 600,
         }));
 

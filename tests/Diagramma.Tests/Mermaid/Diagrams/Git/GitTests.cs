@@ -609,7 +609,7 @@ public sealed class GitTests {
         using var context = new MermaidParserContext();
         string config = "\"theme\": \"" + theme + "\"" + (variables is null ? "" : ", \"themeVariables\": {" + variables + "}");
         MermaidDocument document = context.Parse("%%{init: {" + config + "}}%%\ngitGraph\ncommit id: \"a\"\nbranch b1\ncommit id: \"b\"\nbranch b2\ncommit id: \"c\"\nbranch b3\ncommit id: \"d\"");
-        PixelScene scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })!;
+        PixelScene scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         var bullets = root.Descendants().Where(static element => element.Name.LocalName == "circle" && (string?)element.Attribute("r") is "7" or "10").ToList();
         Assert.Equal(4, bullets.Count);
@@ -695,7 +695,7 @@ public sealed class GitTests {
         const string body = "gitGraph\ncommit id: \"a\"\nbranch dev\ncommit id: \"b\"";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("%%{init: {\"gitGraph\": {\"useMaxWidth\": " + value + "}}}%%\n" + body);
-        PixelScene scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })!;
+        PixelScene scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Assert.Empty(document.Diagnostics.ToArray());
         XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         Assert.Equal("203", (string?)root.Attribute("width"));

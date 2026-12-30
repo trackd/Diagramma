@@ -19,6 +19,6 @@ public sealed class InfoTextOutputTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         Assert.False(document.HasErrors);
-        Assert.Equal(Version, Assert.IsType<TextScene>(MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 160 })).ToText(charset));
+        Assert.Equal(Version, Assert.IsType<TextScene>(OrNull.ArrangeText(document, new TextLayoutOptions { Width = 160 })).ToText(charset));
     }
 }

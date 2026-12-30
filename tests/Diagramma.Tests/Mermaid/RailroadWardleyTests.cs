@@ -193,7 +193,7 @@ public sealed class RailroadWardleyTests {
             options = options with { MaxEdges = maxEdges };
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        PixelScene? scene = MermaidDiagram.Arrange(document, options);
+        PixelScene? scene = OrNull.Arrange(document, options);
         Diagnostic[] errors = [.. document.Diagnostics.ToArray().Where(static d => d.Severity == DiagnosticSeverity.Error)];
         if (offending is null) {
             Assert.Empty(errors);
@@ -299,7 +299,7 @@ public sealed class RailroadWardleyTests {
         const string body = "railroad-ebnf-beta\na = b ;";
         using MermaidDocument document = Parse("%%{init: {'railroad': {'useMaxWidth': " + value + "}}}%%\n" + body);
         Assert.Empty(Codes(document));
-        string svg = SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })), new RasterOptions());
+        string svg = SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })), new RasterOptions());
         string plain = SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(body, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })), new RasterOptions());
         Assert.Contains(root, svg[..svg.IndexOf('>')], StringComparison.Ordinal);
         Assert.Equal(plain[plain.IndexOf('>')..], svg[svg.IndexOf('>')..]);
@@ -495,7 +495,7 @@ public sealed class RailroadWardleyTests {
     [InlineData("size [800, 9000]", DiagnosticCode.ValueOutOfRange, false)]
     public void WhatCannotBeDrawn_IsSaid(string line, DiagnosticCode code, bool drawn) {
         using MermaidDocument document = Parse("wardley-beta\n" + line);
-        Assert.Equal(drawn, MermaidDiagram.Arrange(document) is not null);
+        Assert.Equal(drawn, OrNull.Arrange(document) is not null);
         Assert.Equal([code], Codes(document));
     }
 

@@ -162,7 +162,7 @@ public sealed class C4RowIndentTests {
     public void IndentedScenes_KeepRelationshipsAndSvgCpuContent(bool modern) {
         using var context = new MermaidParserContext();
         var document = context.Parse(Init("\"c4ShapeInRow\":2,\"nextLinePaddingX\":-60", "C4Context\n" + Nodes + "\nRel(a,e,\"Calls\")"));
-        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
+        var scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.NotNull(scene);
         Assert.Equal(6, scene.Parts.Count(part => part.Kind == ScenePartKind.Node));
         Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);

@@ -10,7 +10,7 @@ public sealed class JourneyYamlPaletteTests {
     private const string Body = "journey\ntitle Work\nsection Start\nPlan: 5: First, Second\nsection Finish\nRest: 2: Third";
     private static (XElement Svg, MermaidDocument Document) Render(MermaidParserContext context, string source) {
         var document = context.Parse(source);
-        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
+        var scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Assert.NotNull(scene);
         return (XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!, document);
     }
@@ -105,7 +105,7 @@ public sealed class JourneyYamlPaletteTests {
         using var context = new MermaidParserContext();
         string source = "---\nconfig:\n  journey:\n    actorColours:\n      - '#123456'\n---\n" + Body;
         var document = context.Parse(source);
-        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
+        var scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Assert.NotNull(scene);
         var raster = new RgbaRaster();
         scene.Rasterize(raster, new RasterOptions { Labels = RasterLabels.Bake });
@@ -146,7 +146,7 @@ public sealed class JourneyYamlPaletteTests {
         string source = "---\n" + string.Concat(Enumerable.Range(0, 64).Select(index => $"key{index}: value\n")) + "---\n" + Body;
         var document = context.Parse(source);
         Assert.False(document.HasErrors);
-        Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.MetadataTooLong);
     }
 

@@ -18,7 +18,7 @@ public sealed class JourneyPixelPreparationTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source.ToString());
         Assert.False(document.HasErrors);
-        var scene = MermaidDiagram.Arrange(document, Options(true) with { MaxNodes = 64 });
+        var scene = OrNull.Arrange(document, Options(true) with { MaxNodes = 64 });
         if (tasks + (section ? 1 : 0) <= 64) {
             Assert.NotNull(scene);
             Assert.Equal(tasks, scene.Parts.Count(part => part.Kind == ScenePartKind.Node));

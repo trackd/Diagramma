@@ -77,7 +77,7 @@ public sealed class ClassCardinalityTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         for (int retry = 0; retry < 2; retry++) {
-            Assert.Null(MermaidDiagram.Arrange(document, Options(true) with { MaxLabelLength = 4 }));
+            Assert.Null(OrNull.Arrange(document, Options(true) with { MaxLabelLength = 4 }));
             var error = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.TextTooLong, error.Code);
             Assert.Equal(authored, document.Text(error.Span).ToString());
@@ -97,7 +97,7 @@ public sealed class ClassCardinalityTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(Source("--()", to ? "1" : authored, to ? authored : "1"));
         for (int retry = 0; retry < 2; retry++)
-            Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+            Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Empty(document.Diagnostics.ToArray());
     }
 

@@ -10,7 +10,7 @@ public sealed class ZenUmlAssignedCreationTests {
         using var parser = new MermaidParserContext();
         var document = parser.Parse("zenuml\nfirst = new Api()\n\"first:Api\" as Api", ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
-        var scene = MermaidDiagram.Arrange(document);
+        var scene = OrNull.Arrange(document);
         Assert.NotNull(scene);
         Assert.Contains(scene!.Parts, part => part.Text == "Api");
         Assert.DoesNotContain(scene.Parts, part => part.Text == "first:Api");
@@ -79,7 +79,7 @@ public sealed class ZenUmlAssignedCreationTests {
         // The constructor caption also contains the qualified identity.
         Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = length + 6 }));
         document = parser.Parse(source, ZenUmlParser.Instance);
-        Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = length - 1 }));
+        Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = length - 1 }));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TextTooLong, diagnostic.Code);
         Assert.Equal("Api", document.Text(diagnostic.Span).ToString());

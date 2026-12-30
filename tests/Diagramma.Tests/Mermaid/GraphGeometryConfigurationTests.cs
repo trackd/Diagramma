@@ -28,7 +28,7 @@ public sealed class GraphGeometryConfigurationTests {
         var document = context.Parse("%%{init:{\"architecture\":{\"iconSize\":-1}}}%%\narchitecture-beta\nservice A(server)[Alpha]");
         PixelScene? first = null;
         for (int retry = 0; retry < 2; retry++) {
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
             first ??= scene;
             var diagnostic = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticSeverity.Warning, diagnostic.Severity);
@@ -131,7 +131,7 @@ public sealed class GraphGeometryConfigurationTests {
     private static PixelScene Render(string family, string settings, string body, bool modern) {
         using var context = new MermaidParserContext();
         var document = context.Parse("%%{init:{\"" + family + "\":{" + settings + "}}}%%\n" + body);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
         }));
         Assert.Empty(document.Diagnostics.ToArray());

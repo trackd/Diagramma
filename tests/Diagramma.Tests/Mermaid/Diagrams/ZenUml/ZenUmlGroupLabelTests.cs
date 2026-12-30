@@ -10,7 +10,7 @@ public sealed class ZenUmlGroupLabelTests {
         const string source = "zenuml\ngroup \"Data\" #f00 services {Api}\nApi.read()";
         using var context = new MermaidParserContext();
         var document = context.Parse(source, ZenUmlParser.Instance);
-        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = limit });
+        var scene = OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = limit });
         if (accepted) {
             Assert.NotNull(scene);
             Assert.False(document.HasErrors);
@@ -79,7 +79,7 @@ public sealed class ZenUmlGroupLabelTests {
 
     private static string Svg(string source) {
         using var context = new MermaidParserContext();
-        PixelScene? scene = MermaidDiagram.Arrange(context.Parse(source, ZenUmlParser.Instance), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
+        PixelScene? scene = OrNull.Arrange(context.Parse(source, ZenUmlParser.Instance), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         return FlatSvg.EncodeToString(scene!, new RasterOptions());
     }
 

@@ -12,7 +12,7 @@ public sealed class ZenUmlParticipantBudgetTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
-        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = limit });
+        var scene = OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = limit });
         Assert.NotNull(scene);
         var part = Assert.Single(scene!.Parts, part => part.Kind == ScenePartKind.Node);
         Assert.Equal(expected, part.Text);
@@ -25,7 +25,7 @@ public sealed class ZenUmlParticipantBudgetTests {
         }
         Assert.Equal(1, participants);
         document = context.Parse(source, ZenUmlParser.Instance);
-        Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = limit - 1 }));
+        Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = limit - 1 }));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TextTooLong, diagnostic.Code);
         Assert.Equal(literal[0] == '"' ? literal[1..^1] : literal, document.Text(diagnostic.Span).ToString());

@@ -173,7 +173,7 @@ public sealed class JsonSyntaxTests {
         Assert.Equal(DiagnosticCode.InvalidJson, error.Code);
         Assert.InRange(error.Span.Start, 0, source.Length);
         Assert.InRange(error.Span.End, error.Span.Start, source.Length);
-        Assert.Null(MermaidDiagram.Arrange(document));
+        Assert.Null(OrNull.Arrange(document));
     }
 
     [Theory]

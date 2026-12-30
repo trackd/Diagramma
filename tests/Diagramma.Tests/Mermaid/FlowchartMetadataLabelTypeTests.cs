@@ -144,7 +144,7 @@ public sealed class FlowchartMetadataLabelTypeTests {
             PixelScene scene = Arrange(document, true);
             Assert.Equal(text, Assert.Single(scene.Parts, static part => part.Kind == ScenePartKind.Node).Text);
             Assert.Equal(boldAlone, BoldStrong(scene));
-            string cells = MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 200 })!.ToText();
+            string cells = MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 200 }).ToText();
             foreach (string line in text.Split('\n'))
                 Assert.Contains(line, cells);
             Assert.DoesNotContain("tick", cells);
@@ -162,5 +162,5 @@ public sealed class FlowchartMetadataLabelTypeTests {
     private static bool BoldStrong(PixelScene scene) => XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants()
         .Any(element => element.Name.LocalName == "text" && element.Value == "Strong" && (string?)element.Attribute("font-weight") == "bold");
     private static PixelScene Arrange(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(
-        MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
+        OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
 }

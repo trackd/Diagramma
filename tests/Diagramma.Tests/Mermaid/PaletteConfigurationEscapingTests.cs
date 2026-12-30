@@ -98,7 +98,7 @@ public sealed class PaletteConfigurationEscapingTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(Init(palette));
         var capture = new Capture { Override = replace };
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { ThemeValueResolver = capture }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { ThemeValueResolver = capture }));
         var call = Assert.Single(capture.Calls);
         Assert.Equal("borderColorArray", call.Name);
         Assert.Equal(palette, call.Value);
@@ -115,7 +115,7 @@ public sealed class PaletteConfigurationEscapingTests {
         var options = new PixelLayoutOptions();
         var baseline = SvgEncoder.EncodeToString(MermaidDiagram.Arrange("%%{init: {\"agentflow\":{\"theme\":\"redux-color\"}}}%%\n" + Agent, options), new RasterOptions());
         for (int repeat = 0; repeat < 2; repeat++) {
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
             Assert.Equal(baseline, SvgEncoder.EncodeToString(scene, new RasterOptions()));
             var warning = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.AgentflowConfigInvalid, warning.Code);
@@ -127,7 +127,7 @@ public sealed class PaletteConfigurationEscapingTests {
         string source = "---\nconfig:\n  agentflow: {theme: redux-color}\n  themeVariables:\n    borderColorArray: ['\\u0023123456']\n---\n" + Agent;
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         var warning = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.AgentflowConfigInvalid, warning.Code);
         Assert.Equal("['\\u0023123456']", document.Text(warning.Span).ToString());
@@ -145,7 +145,7 @@ public sealed class PaletteConfigurationEscapingTests {
             var options = new PixelLayoutOptions { DefaultTheme = theme };
             string baseline = SvgEncoder.EncodeToString(MermaidDiagram.Arrange("%%{init: {\"theme\":\"base\"}}%%\n" + body, options), new RasterOptions());
             for (int repeat = 0; repeat < 2; repeat++) {
-                var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+                var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
                 Assert.Equal(baseline, SvgEncoder.EncodeToString(scene, new RasterOptions()));
                 Assert.Equal(DiagnosticCode.ThemeVariableDropped, Assert.Single(document.Diagnostics.ToArray()).Code);
             }
@@ -157,7 +157,7 @@ public sealed class PaletteConfigurationEscapingTests {
         var document = context.Parse(Init("[\"\\u0023123456\"]"));
         var capture = new Capture();
         var options = new PixelLayoutOptions { Theme = DiagramTheme.Default, ThemeValueResolver = capture };
-        var actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+        var actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         var baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Agent, options));
         Assert.Equal(SvgEncoder.EncodeToString(baseline, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
         Assert.Empty(capture.Calls);

@@ -10,7 +10,7 @@ public sealed class ZenUmlReferenceTitleTests {
         // fixtures/ZenUml/reference-title-first.json#ref-only-title: Mermaid 13's text draws the frame alone; the text crashed.
         using var parser = new MermaidParserContext();
         var document = parser.Parse("zenuml\nref(\"Review\")", ZenUmlParser.Instance);
-        string text = Assert.IsType<TextScene>(MermaidDiagram.ArrangeText(document)).ToText(CellCharset.Unicode);
+        string text = Assert.IsType<TextScene>(OrNull.ArrangeText(document)).ToText(CellCharset.Unicode);
         Assert.Contains("Review", text, StringComparison.Ordinal);
         Assert.Contains("ref", text, StringComparison.Ordinal);
     }

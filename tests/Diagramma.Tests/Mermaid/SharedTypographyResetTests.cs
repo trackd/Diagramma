@@ -16,8 +16,8 @@ public sealed class SharedTypographyResetTests {
             var document = parser.Parse(pair.Item1 + body);
             var control = controlParser.Parse(pair.Item2 + body);
             var options = new PixelLayoutOptions();
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
-            var expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(control, options));
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
+            var expected = Assert.IsType<PixelScene>(OrNull.Arrange(control, options));
             Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(scene, new RasterOptions()));
             Assert.Empty(document.Diagnostics.ToArray());
         }
@@ -33,8 +33,8 @@ public sealed class SharedTypographyResetTests {
         var control = controlParser.Parse(prefix + body);
         var document = parser.Parse(prefix + "%%{init:{\"themeVariables\":{\"fontFamily\":null,\"fontSize\":null}}}%%\n" + body);
         var options = new PixelLayoutOptions();
-        var expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(control, options));
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+        var expected = Assert.IsType<PixelScene>(OrNull.Arrange(control, options));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(scene, new RasterOptions()));
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -68,9 +68,9 @@ public sealed class SharedTypographyResetTests {
             var document = parser.Parse(source);
             foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
                 var options = new PixelLayoutOptions { DefaultTheme = theme, Width = 600 };
-                var expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(control, options));
+                var expected = Assert.IsType<PixelScene>(OrNull.Arrange(control, options));
                 for (int retry = 0; retry < 2; retry++) {
-                    var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+                    var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
                     Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(scene, new RasterOptions()));
                     Assert.Empty(document.Diagnostics.ToArray());
                     Assert.True(document.SourceText.SequenceEqual(source));

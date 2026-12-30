@@ -17,7 +17,7 @@ public sealed class RailroadCorpusGapTests {
     public void AccessibleText_IsKeptInEveryNotation(string source, string title, string description) {
         using MermaidDocument document = SceneParser.Parse(source);
         Assert.Empty(document.Diagnostics.ToArray());
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal(title, scene.AccessibleTitle);
         Assert.Equal(description, scene.AccessibleDescription);
     }
@@ -103,7 +103,7 @@ public sealed class RailroadCorpusGapTests {
             using var context = new MermaidParserContext();
             MermaidDocument document = context.Parse(Nested(open, close, levels));
             long before = GC.GetAllocatedBytesForCurrentThread();
-            Assert.Null(MermaidDiagram.ArrangeText(document));
+            Assert.Null(OrNull.ArrangeText(document));
             Assert.InRange(GC.GetAllocatedBytesForCurrentThread() - before, 0, 400_000_000);
             Assert.Contains(document.Diagnostics.ToArray(), static d => d.Severity == DiagnosticSeverity.Error);
         }

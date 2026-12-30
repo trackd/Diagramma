@@ -15,7 +15,7 @@ public sealed class ClassInteractionTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(row.GetProperty("source").GetString()!);
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             foreach (JsonElement expected in row.GetProperty("classes").EnumerateArray()) {
                 var part = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Node && part.Id == expected.GetProperty("id").GetString());
                 Assert.Equal(expected.GetProperty("link").GetString(), part.Link?.Url);
@@ -42,7 +42,7 @@ public sealed class ClassInteractionTests {
         string source = "classDiagram\nclass test { }\nnote for test \"" + text + "\"";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         var note = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Note);
         Assert.Equal(url, note.Link?.Url);
         Assert.Equal(target, note.Link?.Target);
@@ -58,7 +58,7 @@ public sealed class ClassInteractionTests {
         string source = "classDiagram\nnamespace N { class A }\n" + link + "\n" + callback;
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         int index = scene.Parts.ToList().FindIndex(part => part.Id == "A");
         var part = scene.Parts[index];
         Assert.Equal(link, source[part.Link!.SourceSpan!.Value.Start..part.Link.SourceSpan.Value.End]);
@@ -148,7 +148,7 @@ public sealed class ClassInteractionTests {
         var error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.InvalidClick, error.Code);
         Assert.Equal(statement, document.Text(error.Span).ToString());
-        Assert.Null(MermaidDiagram.Arrange(document));
+        Assert.Null(OrNull.Arrange(document));
         bool recovered = false;
         foreach (ClassNode node in document.Descendants<ClassNode>())
             recovered |= node.Id.SequenceEqual("B");
@@ -161,7 +161,7 @@ public sealed class ClassInteractionTests {
     public void EmptyActionValues_PreserveAuthoredFieldsInsteadOfNativeEmptyTokenShift(string action) {
         using var context = new MermaidParserContext();
         var document = context.Parse($"classDiagram\nclass A\n{action} A \"\" \"Details\"");
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         var part = Assert.Single(scene.Parts);
         Assert.Equal("Details", part.Tooltip);
         if (action == "link")

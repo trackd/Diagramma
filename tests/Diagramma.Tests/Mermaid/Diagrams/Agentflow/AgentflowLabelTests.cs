@@ -31,7 +31,7 @@ public sealed class AgentflowLabelTests {
         AgentflowNode first = Assert.Single(nodes, node => node.Id.SequenceEqual("A"));
         string expected = entry.GetProperty("expected").GetString()!;
         Assert.Equal(expected, first.GetLabelText());
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         // The model keeps the scalar; the drawing leaves its blank lines and the breaks at its end out, as 13.0.0 does.
         Assert.Equal(string.Join('\n', expected.Split('\n').Where(line => line.Trim().Length > 0)), Assert.Single(scene.Parts, part => part.Id == "A").Text);
         FlowchartNode raw = first.Node.As<FlowchartNode>();

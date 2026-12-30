@@ -42,7 +42,7 @@ public sealed class AgentflowScalarKeyTests {
         }
         Assert.All(document.Diagnostics.ToArray(), diagnostic => Assert.InRange(diagnostic.Span.End, diagnostic.Span.Start, source.Length));
         if (!document.HasErrors) {
-            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+            PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
             Assert.Equal("Recovered", Assert.Single(scene.Parts, part => part.Id == "B").Text);
             Assert.Equal(entry.GetProperty("nodes")[0].GetProperty("label").GetString(), Assert.Single(scene.Parts, part => part.Id == "A").Text);
         }
@@ -63,7 +63,7 @@ public sealed class AgentflowScalarKeyTests {
         Assert.Equal(new[] { "null", "16", "false", "~", "", "label" }, properties.Select(property => property.GetKeyText()));
         var raw = properties.Select(property => (property.KeySpan, property.ValueSpan, Key: property.Key.ToString(), Value: property.Value.ToString())).ToArray();
         Assert.Equal(new[] { "", "0x10", "FALSE", "~", "[null]", "label" }, raw.Select(property => property.Key));
-        Assert.Equal("Work", Assert.Single(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document)).Parts).Text);
+        Assert.Equal("Work", Assert.Single(Assert.IsType<PixelScene>(OrNull.Arrange(document)).Parts).Text);
         Assert.Equal(raw, properties.Select(property => (property.KeySpan, property.ValueSpan, Key: property.Key.ToString(), Value: property.Value.ToString())).ToArray());
     }
 }

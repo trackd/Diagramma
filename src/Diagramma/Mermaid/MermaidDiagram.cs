@@ -212,8 +212,8 @@ public static class MermaidDiagram {
     /// <summary>
     /// Parses supported Mermaid syntax into a retained scene; returns false for unsupported input or layout, and for sources
     /// longer than 50,000 UTF-16 code units or than <see cref="TextLayoutOptions.Security"/> allows; no source makes it throw. To learn why one
-    /// failed, call <see cref="ArrangeText(string, TextLayoutOptions?, CancellationToken)"/>, whose exception has the diagnostics, or <see cref="ArrangeText(MermaidDocument, TextLayoutOptions?, CancellationToken)"/> on a parsed document, which adds
-    /// them to <see cref="MermaidDocument.Diagnostics"/>.
+    /// failed, call <see cref="ArrangeText(string, TextLayoutOptions?, CancellationToken)"/>, whose exception has the diagnostics, or <see cref="TryArrangeText(MermaidDocument, out TextScene?, TextLayoutOptions?, CancellationToken)"/> on a parsed document, which
+    /// adds them to <see cref="MermaidDocument.Diagnostics"/>.
     /// </summary>
     /// <param name="source">The Mermaid source.</param>
     /// <param name="scene">The scene, when the source can be drawn as cells.</param>
@@ -233,37 +233,82 @@ public static class MermaidDiagram {
     }
 
     /// <summary>
-    /// Lowers a parsed document to a retained scene without parsing again; returns null when the document has errors or
-    /// Diagramma cannot draw it. Renderer limits are added to <see cref="MermaidDocument.Diagnostics"/> as 3xx codes; a
-    /// source longer than 50,000 UTF-16 code units reports <see cref="DiagnosticCode.SourceTooLarge"/>. The document must come
-    /// from a <see cref="MermaidParserContext"/> whose parser is a built-in one.
+    /// Lays out a parsed document as text, without reading it again. What stops the drawing, a limit too, is in the exception and
+    /// is added to <see cref="MermaidDocument.Diagnostics"/>; a source longer than 50,000 UTF-16 code units reports
+    /// <see cref="DiagnosticCode.SourceTooLarge"/>.
     /// </summary>
-    /// <param name="document">A document a built-in parser produced.</param>
+    /// <exception cref="MermaidException">
+    /// The document has an error, breaks a limit, or cannot be drawn as cells, as for <see cref="ArrangeText(string, TextLayoutOptions?, CancellationToken)"/>.
+    /// </exception>
+    /// <param name="document">What a <see cref="MermaidParserContext"/> has read.</param>
     /// <param name="layout">
     /// The width to fit into and the rest of the layout; the defaults when null. The document has been read by now, so a host that must
     /// not read a long source checks its length first, or calls <see cref="ArrangeText(string, TextLayoutOptions?, CancellationToken)"/>.
     /// </param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
-    public static TextScene? ArrangeText(MermaidDocument document, TextLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
+    public static TextScene ArrangeText(MermaidDocument document, TextLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
+        ArgumentNullException.ThrowIfNull(document);
+        // Until it ends, the document shows what this drawing found, and not what one on another thread did.
+        bool started = document.StartDraw();
+        try {
+            return TryArrangeText(document, out TextScene? scene, layout, cancellationToken) ? scene : throw MermaidException.From(document.Source, document.Diagnostics);
+        }
+        finally {
+            MermaidDocument.EndDraw(started);
+        }
+    }
+
+    /// <summary>
+    /// Lays out a parsed document as text, without reading it again; returns false when it has an error, breaks a limit, or cannot be
+    /// drawn as cells. <see cref="MermaidDocument.Diagnostics"/> then says why.
+    /// </summary>
+    /// <param name="document">What a <see cref="MermaidParserContext"/> has read.</param>
+    /// <param name="scene">The scene, when the document can be drawn as cells.</param>
+    /// <param name="layout">The width to fit into and the rest of the layout; the defaults when null.</param>
+    /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
+    public static bool TryArrangeText(MermaidDocument document, [NotNullWhen(true)] out TextScene? scene, TextLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
         using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
         ArgumentNullException.ThrowIfNull(document);
         layout ??= TextLayoutOptions.Default;
         ArgumentOutOfRangeException.ThrowIfLessThan(layout.Width, 8);
-        return SceneParser.TryLower(document, layout.Width, layout.Culture, layout.Now, layout.Security, out TextScene? scene) ? scene : null;
+        scene = SceneParser.TryLower(document, layout.Width, layout.Culture, layout.Now, layout.Security, out TextScene? created) ? created : null;
+        return scene is not null;
     }
 
     /// <summary>
-    /// Arranges a document for images and SVG. Types with a pixel layout (flowchart) get boxes sized to their text and
-    /// spaced in pixels; others, and every type under <see cref="LayoutMode.Cells"/>, use their cell scene. Null when the
-    /// document has errors or cannot be drawn; limits are added to <see cref="MermaidDocument.Diagnostics"/> as 3xx codes.
+    /// Arranges a parsed document for images and SVG, without reading it again. What stops the drawing, a limit too, is in the
+    /// exception and is added to <see cref="MermaidDocument.Diagnostics"/>, as are its warnings.
     /// </summary>
-    /// <param name="document">A document a built-in parser produced.</param>
+    /// <exception cref="MermaidException">
+    /// The document has an error, breaks a limit, or cannot be drawn, as for <see cref="Arrange(string, PixelLayoutOptions?, CancellationToken)"/>.
+    /// </exception>
+    /// <param name="document">What a <see cref="MermaidParserContext"/> has read.</param>
     /// <param name="layout">The layout; the defaults when null.</param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
-    public static PixelScene? Arrange(MermaidDocument document, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
+    public static PixelScene Arrange(MermaidDocument document, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
+        ArgumentNullException.ThrowIfNull(document);
+        bool started = document.StartDraw();
+        try {
+            return TryArrange(document, out PixelScene? scene, layout, cancellationToken) ? scene : throw MermaidException.From(document.Source, document.Diagnostics);
+        }
+        finally {
+            MermaidDocument.EndDraw(started);
+        }
+    }
+
+    /// <summary>
+    /// Arranges a parsed document for images and SVG, without reading it again; returns false when it has an error, breaks a limit, or
+    /// cannot be drawn. <see cref="MermaidDocument.Diagnostics"/> then says why.
+    /// </summary>
+    /// <param name="document">What a <see cref="MermaidParserContext"/> has read.</param>
+    /// <param name="scene">The scene, when the document can be drawn.</param>
+    /// <param name="layout">The layout; the defaults when null.</param>
+    /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
+    public static bool TryArrange(MermaidDocument document, [NotNullWhen(true)] out PixelScene? scene, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
         using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
         ArgumentNullException.ThrowIfNull(document);
-        return SceneParser.Arrange(document, layout);
+        scene = SceneParser.Arrange(document, layout);
+        return scene is not null;
     }
 
     /// <summary>Parses Mermaid source and arranges it for images and SVG.</summary>

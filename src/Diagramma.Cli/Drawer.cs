@@ -157,12 +157,12 @@ internal sealed class Drawer(DrawSettings settings, Action<Finding> say) : IDisp
         var options = new TextLayoutOptions { Security = settings.Layout.Security };
         if (settings.Columns is { } columns)
             options = options with { Width = columns };
-        return MermaidDiagram.ArrangeText(document, options, stop) is { } scene
+        return MermaidDiagram.TryArrangeText(document, out TextScene? scene, options, stop)
             ? new(Shell.Utf8.GetBytes((settings.Charset is { } charset ? scene.ToText(charset) : scene.ToText()).TrimEnd('\n') + "\n"), scene.AccessibleTitle, scene.AccessibleDescription) : null;
     }
 
     private Drawing? Picture(MermaidDocument document, Format format, CancellationToken stop) =>
-        MermaidDiagram.Arrange(document, settings.Layout with { ForPicture = format != Format.Svg }, stop) is { } scene ? Picture(scene, format, stop) : null;
+        MermaidDiagram.TryArrange(document, out PixelScene? scene, settings.Layout with { ForPicture = format != Format.Svg }, stop) ? Picture(scene, format, stop) : null;
 
     private Drawing Picture(PixelScene scene, Format format, CancellationToken stop) {
         int scale = settings.Scale ?? (settings.Size is { } size && scene.CanRasterize(out int width, out int height) ? Math.Clamp(size / Math.Max(1, Math.Max(width, height)), 1, 8) : 1);

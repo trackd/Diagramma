@@ -20,7 +20,7 @@ public sealed class RemainingGeometryConfigurationTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("%%{init:{\"" + family + "\":{\"" + key + "\":-1}}}%%\n" + body);
         for (int retry = 0; retry < 2; retry++) {
-            Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+            Assert.IsType<PixelScene>(OrNull.Arrange(document));
             var warning = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticSeverity.Warning, warning.Severity);
             Assert.Equal("-1", document.Text(warning.Span).ToString());
@@ -31,7 +31,7 @@ public sealed class RemainingGeometryConfigurationTests {
     public void WardleyExcessivePadding_WarnsAndUsesAUsablePlot() {
         using var context = new MermaidParserContext();
         var document = context.Parse("%%{init:{\"wardley-beta\":{\"padding\":500}}}%%\n" + Wardley);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         var warning = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal("500", document.Text(warning.Span).ToString());
         var circle = Xml(scene).Descendants().First(element => element.Name.LocalName == "circle");
@@ -43,10 +43,10 @@ public sealed class RemainingGeometryConfigurationTests {
     public void TreemapGroupDepth_AllowsLeavesInsideTheLastPermittedGroup() {
         using var context = new MermaidParserContext();
         var document = context.Parse(Tree);
-        Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxDepth = 1 }));
+        Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { MaxDepth = 1 }));
         Assert.Empty(document.Diagnostics.ToArray());
         document = context.Parse("treemap-beta\n\"Outer\"\n  \"Inner\"\n    \"Leaf\": 1");
-        Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxDepth = 1 }));
+        Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxDepth = 1 }));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.NestingTooDeep, diagnostic.Code);
         Assert.Contains("Leaf", document.Text(diagnostic.Span).ToString(), StringComparison.Ordinal);
@@ -109,10 +109,10 @@ public sealed class RemainingGeometryConfigurationTests {
         var document = context.Parse(source.ToString());
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = 64 };
         for (int retry = 0; retry < 2; retry++) {
-            Assert.Null(MermaidDiagram.Arrange(document, options));
+            Assert.Null(OrNull.Arrange(document, options));
             Assert.Equal(DiagnosticCode.TooManyNodes, Assert.Single(document.Diagnostics.ToArray()).Code);
         }
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options with { MaxNodes = 65 }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options with { MaxNodes = 65 }));
         Assert.Equal(65, Assert.IsType<TreeContent>(scene.Chart!.Model.Content).Items.Count);
     }
 
@@ -199,7 +199,7 @@ public sealed class RemainingGeometryConfigurationTests {
     private static PixelScene Render(string family, string settings, string body, bool modern) {
         using var context = new MermaidParserContext();
         var document = context.Parse("%%{init:{\"" + family + "\":{" + settings + "}}}%%\n" + body);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
         }));
         Assert.Empty(document.Diagnostics.ToArray());

@@ -16,7 +16,7 @@ public sealed class ClassNamespaceReferenceTests {
         var document = context.Parse(source);
         if (row.GetProperty("rejected").GetBoolean()) {
             Assert.True(document.HasErrors);
-            Assert.Null(MermaidDiagram.Arrange(document));
+            Assert.Null(OrNull.Arrange(document));
             return;
         }
         foreach (bool modern in new[] { false, true }) {

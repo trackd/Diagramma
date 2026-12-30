@@ -14,7 +14,7 @@ public sealed class CynefinWidthExportTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width };
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.True(CynefinLowering.Lower(document, options, null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         XNamespace ns = "http://www.w3.org/2000/svg";

@@ -66,7 +66,7 @@ public sealed class ConformanceAcceptanceTests {
             return "rejects-valid";
         if (!entry.Accepted && !errors)
             return "accepts-invalid";
-        if (entry.Accepted && entry.Rendered && MermaidDiagram.Arrange(document) is null)
+        if (entry.Accepted && entry.Rendered && OrNull.Arrange(document) is null)
             return "no-scene";
         return null;
     }

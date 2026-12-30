@@ -18,7 +18,7 @@ public sealed class PacketWidthExportTests {
         var options = new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width,
         };
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.Empty(document.Diagnostics.ToArray());
         XNamespace ns = "http://www.w3.org/2000/svg";
         var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));

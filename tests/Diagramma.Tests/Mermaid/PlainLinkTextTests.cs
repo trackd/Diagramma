@@ -46,7 +46,7 @@ public sealed class PlainLinkTextTests {
         int drawn = source.Split("-->").Length - 1;
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        TextScene? scene = MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 160 });
+        TextScene? scene = OrNull.ArrangeText(document, new TextLayoutOptions { Width = 160 });
         Assert.NotNull(scene);
         Assert.False(document.HasErrors);
         Diagnostic warning = Assert.Single(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.StraightRoutes);
@@ -86,7 +86,7 @@ public sealed class PlainLinkTextTests {
             Router.t_renderSteps = 25;
             using var context = new MermaidParserContext();
             MermaidDocument document = context.Parse(source);
-            TextScene? scene = MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 160 });
+            TextScene? scene = OrNull.ArrangeText(document, new TextLayoutOptions { Width = 160 });
             Assert.NotNull(scene);
             Assert.False(document.HasErrors);
             for (int link = 0; link < labels; link++)
@@ -131,7 +131,7 @@ public sealed class PlainLinkTextTests {
     public void InvisibleLink_PlacesItsBoxes(string source, string rows) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        TextScene? scene = MermaidDiagram.ArrangeText(document);
+        TextScene? scene = OrNull.ArrangeText(document);
         Assert.NotNull(scene);
         Assert.True(document.Diagnostics.IsEmpty);
         IEnumerable<string> drawn = scene.ToText().Split('\n').Select(static row => string.Join(' ', row.Split([' ', '│', '─', '┼', '▶', '┌', '┐'], StringSplitOptions.RemoveEmptyEntries)))
@@ -159,7 +159,7 @@ public sealed class PlainLinkTextTests {
             source.Append(CultureInfo.InvariantCulture, $"a{box}-->a{box + 10}\n");
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source.ToString());
-        TextScene? scene = MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 160 });
+        TextScene? scene = OrNull.ArrangeText(document, new TextLayoutOptions { Width = 160 });
         Assert.NotNull(scene);
         Assert.DoesNotContain(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.StraightRoutes);
         foreach (SceneShape lane in scene.Shapes.ToArray().Where(static shape => shape.Kind == ShapeKind.Cluster))
@@ -202,7 +202,7 @@ public sealed class PlainLinkTextTests {
         document = context.Parse(Lanes(64, 0, 1, false));
         Router.t_renderSteps = 100;
         try {
-            Assert.Null(MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 160 }));
+            Assert.Null(OrNull.ArrangeText(document, new TextLayoutOptions { Width = 160 }));
             Assert.InRange(Router.Spent, 96, 100);
         }
         finally {
@@ -234,6 +234,6 @@ public sealed class PlainLinkTextTests {
     public void PlainRoutes_AreTheSameEachTime() {
         string source = Lanes(14, 0, 1, true);
         using var context = new MermaidParserContext();
-        Assert.Equal(MermaidDiagram.ArrangeText(context.Parse(source), new TextLayoutOptions { Width = 160 })!.ToText(), MermaidDiagram.ArrangeText(context.Parse(source), new TextLayoutOptions { Width = 160 })!.ToText());
+        Assert.Equal(MermaidDiagram.ArrangeText(context.Parse(source), new TextLayoutOptions { Width = 160 }).ToText(), MermaidDiagram.ArrangeText(context.Parse(source), new TextLayoutOptions { Width = 160 }).ToText());
     }
 }

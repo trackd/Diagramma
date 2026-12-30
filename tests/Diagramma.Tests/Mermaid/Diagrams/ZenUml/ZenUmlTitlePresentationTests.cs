@@ -90,7 +90,7 @@ public sealed class ZenUmlTitlePresentationTests {
         var document = context.Parse(source);
         Assert.NotNull(MermaidDiagram.Arrange(document, Options(false) with { MaxLabelLength = limit }));
         document = context.Parse(source);
-        Assert.Null(MermaidDiagram.Arrange(document, Options(false) with { MaxLabelLength = limit - 1 }));
+        Assert.Null(OrNull.Arrange(document, Options(false) with { MaxLabelLength = limit - 1 }));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TextTooLong, diagnostic.Code);
         Assert.Equal(raw, document.Text(diagnostic.Span).ToString());
@@ -102,7 +102,7 @@ public sealed class ZenUmlTitlePresentationTests {
         const string raw = "Read <span>account</span>";
         using var context = new MermaidParserContext();
         var document = context.Parse("zenuml\ntitle " + raw);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.NotNull(MermaidDiagram.Arrange(document));
         Assert.Equal(DiagnosticCode.HtmlNotRendered, Assert.Single(document.Diagnostics.ToArray()).Code);
         Assert.Contains("Read &lt;span&gt;account&lt;/span&gt;", SvgEncoder.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);

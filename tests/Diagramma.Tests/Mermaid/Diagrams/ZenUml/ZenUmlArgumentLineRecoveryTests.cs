@@ -42,7 +42,7 @@ public sealed class ZenUmlArgumentLineRecoveryTests {
                 }
             }
             Assert.Equal(nested ? 4 : 2, calls);
-            Assert.Null(MermaidDiagram.Arrange(document));
+            Assert.Null(OrNull.Arrange(document));
             Assert.True(document.SourceText.SequenceEqual(source));
         }
     }

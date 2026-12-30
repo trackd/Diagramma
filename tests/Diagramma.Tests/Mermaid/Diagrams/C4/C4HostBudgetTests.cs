@@ -32,13 +32,13 @@ public sealed class C4HostBudgetTests {
         string source = Nodes(count);
         var document = context.Parse(source);
         int rows = document.NodeCount;
-        var scene = MermaidDiagram.Arrange(document, Options(true) with { MaxNodes = 3 });
+        var scene = OrNull.Arrange(document, Options(true) with { MaxNodes = 3 });
         if (count > 3) {
             Assert.Null(scene);
             var diagnostic = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.TooManyNodes, diagnostic.Code);
             Assert.Equal("System(n3, \"System 3\")", document.Text(diagnostic.Span).ToString());
-            scene = MermaidDiagram.Arrange(document, Options(true) with { MaxNodes = 4 });
+            scene = OrNull.Arrange(document, Options(true) with { MaxNodes = 4 });
         }
         Assert.NotNull(scene);
         Assert.Equal(count, scene.Parts.Count(part => part.Kind == ScenePartKind.Node));
@@ -51,11 +51,11 @@ public sealed class C4HostBudgetTests {
     public void Boundaries_ConsumeTheSameNodeBudgetAsTheirMembers() {
         using var context = new MermaidParserContext();
         var document = context.Parse(Nested(1));
-        Assert.Null(MermaidDiagram.Arrange(document, Options(true) with { MaxNodes = 1 }));
+        Assert.Null(OrNull.Arrange(document, Options(true) with { MaxNodes = 1 }));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TooManyNodes, diagnostic.Code);
         Assert.Equal("System(a, \"Leaf\")", document.Text(diagnostic.Span).ToString());
-        var scene = MermaidDiagram.Arrange(document, Options(true) with { MaxNodes = 2 });
+        var scene = OrNull.Arrange(document, Options(true) with { MaxNodes = 2 });
         Assert.NotNull(scene);
         Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Group);
         Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Node);
@@ -71,13 +71,13 @@ public sealed class C4HostBudgetTests {
         string source = Nodes(2) + "\n" + string.Join('\n', Enumerable.Range(0, count).Select(i => $"Rel(n0, n1, \"Link {i}\")"));
         var document = context.Parse(source);
         int budget = count == 0 ? 0 : count - 1;
-        var scene = MermaidDiagram.Arrange(document, Options(true) with { MaxEdges = budget });
+        var scene = OrNull.Arrange(document, Options(true) with { MaxEdges = budget });
         if (count > budget) {
             Assert.Null(scene);
             var diagnostic = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.TooManyEdges, diagnostic.Code);
             Assert.Equal($"Rel(n0, n1, \"Link {budget}\")", document.Text(diagnostic.Span).ToString());
-            scene = MermaidDiagram.Arrange(document, Options(true) with { MaxEdges = count });
+            scene = OrNull.Arrange(document, Options(true) with { MaxEdges = count });
         }
         Assert.NotNull(scene);
         Assert.Equal(count, scene.Parts.Count(part => part.Kind == ScenePartKind.Edge));
@@ -96,13 +96,13 @@ public sealed class C4HostBudgetTests {
         using var context = new MermaidParserContext();
         string source = Nested(depth);
         var document = context.Parse(source);
-        var scene = MermaidDiagram.Arrange(document, Options(true) with { MaxDepth = 2 });
+        var scene = OrNull.Arrange(document, Options(true) with { MaxDepth = 2 });
         if (depth > 2) {
             Assert.Null(scene);
             var diagnostic = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.NestingTooDeep, diagnostic.Code);
             Assert.StartsWith("System_Boundary(g2,", document.Text(diagnostic.Span).ToString());
-            scene = MermaidDiagram.Arrange(document, Options(true) with { MaxDepth = depth });
+            scene = OrNull.Arrange(document, Options(true) with { MaxDepth = depth });
         }
         Assert.NotNull(scene);
         Assert.Equal(depth, scene.Parts.Count(part => part.Kind == ScenePartKind.Group));
@@ -116,7 +116,7 @@ public sealed class C4HostBudgetTests {
     public void DefaultPixels_RenderMoreThan64Elements(bool modern) {
         using var context = new MermaidParserContext();
         var document = context.Parse(Nodes(65));
-        var scene = MermaidDiagram.Arrange(document, Options(modern));
+        var scene = OrNull.Arrange(document, Options(modern));
         Assert.NotNull(scene);
         Assert.Equal(65, scene.Parts.Count(part => part.Kind == ScenePartKind.Node));
         Assert.Contains(scene.Parts, part => part.Id == "n64" && part.Text.Contains("System 64", StringComparison.Ordinal));
@@ -130,7 +130,7 @@ public sealed class C4HostBudgetTests {
         using var context = new MermaidParserContext();
         string source = Nodes(2) + "\n" + string.Join('\n', Enumerable.Range(0, Count).Select(i => $"Rel(n0, n1, \"Link {i}\")"));
         var document = context.Parse(source);
-        var scene = MermaidDiagram.Arrange(document, Options(true));
+        var scene = OrNull.Arrange(document, Options(true));
         Assert.NotNull(scene);
         Assert.Equal(Count, scene.Parts.Count(part => part.Kind == ScenePartKind.Edge));
         Assert.Contains(scene.Parts, part => part.Kind == ScenePartKind.Edge && part.Text == $"Link {Count - 1}" && part.From == 0 && part.To == 1);
@@ -138,7 +138,7 @@ public sealed class C4HostBudgetTests {
         Assert.DoesNotContain(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code != DiagnosticCode.RasterTooLarge);
         // One more is past C4's own cap, which says why.
         document = context.Parse(source + $"\nRel(n0, n1, \"Link {Count}\")");
-        Assert.Null(MermaidDiagram.Arrange(document, Options(true)));
+        Assert.Null(OrNull.Arrange(document, Options(true)));
         Diagnostic error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TooManyEdges, error.Code);
         Assert.Contains("relations", error.Message, StringComparison.Ordinal);
@@ -150,7 +150,7 @@ public sealed class C4HostBudgetTests {
         using var context = new MermaidParserContext();
         var options = Options(true) with { MaxNodes = 2 * MermaidLimits.MaxNodes };
         var document = context.Parse(Nodes(C4Lowering.MaxElements + 1));
-        Assert.Null(MermaidDiagram.Arrange(document, options));
+        Assert.Null(OrNull.Arrange(document, options));
         Diagnostic error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TooManyNodes, error.Code);
         Assert.Contains("At most 10,000 elements", error.Message, StringComparison.Ordinal);
@@ -161,7 +161,7 @@ public sealed class C4HostBudgetTests {
     public void DefaultPixels_RenderMoreThanEightBoundaryLevels() {
         using var context = new MermaidParserContext();
         var document = context.Parse(Nested(9));
-        var scene = MermaidDiagram.Arrange(document, Options(true));
+        var scene = OrNull.Arrange(document, Options(true));
         Assert.NotNull(scene);
         Assert.Equal(9, scene.Parts.Count(part => part.Kind == ScenePartKind.Group));
         Assert.Single(scene.Parts, part => part.Id == "a");
@@ -173,7 +173,7 @@ public sealed class C4HostBudgetTests {
         using var context = new MermaidParserContext();
         string source = Nodes(1) + "\n%% " + new string('x', 32_768);
         var document = context.Parse(source);
-        var scene = MermaidDiagram.Arrange(document, Options(true));
+        var scene = OrNull.Arrange(document, Options(true));
         Assert.NotNull(scene);
         Assert.Single(scene.Parts, part => part.Id == "n0");
         Assert.Equal(source, document.SourceText);
@@ -186,7 +186,7 @@ public sealed class C4HostBudgetTests {
     public void VertexBudget_StillLimitsExpandedPixelGeometry(bool modern) {
         using var context = new MermaidParserContext();
         var document = context.Parse(Nodes(3));
-        Assert.Null(MermaidDiagram.Arrange(document, Options(modern) with { MaxVertices = 2 }));
+        Assert.Null(OrNull.Arrange(document, Options(modern) with { MaxVertices = 2 }));
         Assert.Equal(DiagnosticCode.TooManyVertices, Assert.Single(document.Diagnostics.ToArray()).Code);
         Assert.NotNull(MermaidDiagram.Arrange(document, Options(modern) with { MaxVertices = 3 }));
     }
@@ -248,13 +248,13 @@ public sealed class C4HostBudgetTests {
     public void SharedGraphDepth_ChargesContainersAndNotTheirLeaf(string allowed, string rejected, DiagnosticCode expected) {
         using var context = new MermaidParserContext();
         var document = context.Parse(allowed);
-        var scene = MermaidDiagram.Arrange(document, Options(true) with { MaxDepth = 1 });
+        var scene = OrNull.Arrange(document, Options(true) with { MaxDepth = 1 });
         Assert.NotNull(scene);
         Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Group);
         Assert.Single(scene.Parts, part => part.Id == "A");
         Assert.Empty(document.Diagnostics.ToArray());
         document = context.Parse(rejected);
-        Assert.Null(MermaidDiagram.Arrange(document, Options(true) with { MaxDepth = 1 }));
+        Assert.Null(OrNull.Arrange(document, Options(true) with { MaxDepth = 1 }));
         Assert.Equal(expected, Assert.Single(document.Diagnostics.ToArray()).Code);
         Assert.NotNull(MermaidDiagram.Arrange(document, Options(true) with { MaxDepth = 2 }));
     }

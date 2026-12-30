@@ -10,7 +10,7 @@ public sealed class ArchitectureCaptionPlacementTests {
     public void TightHeadingClearance_DoesNotFallBackThroughServiceBodies(string alignment) {
         string source = "architecture-beta\ngroup g1(cloud)[Left]\ngroup g2(cloud)[Right]\nservice a(server)[Alpha] in g1\nservice b(database)[Beta] in g2\na:T -- T:b" + alignment;
         using var context = new MermaidParserContext();
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         foreach (var area in scene.PartAreas) {
             if (!area.Line)
                 continue;

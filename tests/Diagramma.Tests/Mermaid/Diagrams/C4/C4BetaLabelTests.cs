@@ -81,7 +81,7 @@ public sealed class C4BetaLabelTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("c4-beta\nlegend off\nsoftwareSystem app \"App\" \"<span>Retained</span>\"");
         for (int repeat = 0; repeat < 2; repeat++) {
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
             Assert.Contains(scene.Parts, part => part.Text.EndsWith("\n<span>Retained</span>", StringComparison.Ordinal));
             Assert.Equal(DiagnosticCode.HtmlNotRendered, Assert.Single(document.Diagnostics.ToArray()).Code);
         }

@@ -28,7 +28,7 @@ public sealed class ArchitectureIconNameTests {
         var service = SingleService(document);
         Assert.Equal("recovered", service.Id.ToString());
         Assert.True(document.HasErrors);
-        Assert.Null(MermaidDiagram.Arrange(document));
+        Assert.Null(OrNull.Arrange(document));
     }
 
     [Theory]

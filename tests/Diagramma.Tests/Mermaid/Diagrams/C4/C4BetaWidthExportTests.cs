@@ -16,7 +16,7 @@ public sealed class C4BetaWidthExportTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300 };
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.True(C4BetaLowering.Lower(document, options, null, out var drawing, out var size));
         Assert.InRange(size.X, 160, 301);
         string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
@@ -60,7 +60,7 @@ public sealed class C4BetaWidthExportTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width };
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         XNamespace ns = "http://www.w3.org/2000/svg";
         var labels = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants(ns + "text").Select(label => label.Value);
         Assert.Contains(word, string.Concat(labels));

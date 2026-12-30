@@ -10,7 +10,7 @@ public sealed class JourneyPaletteTests {
     private static string Init(string settings) => "%%{init:{\"journey\":{" + settings + "}}}%%\n" + Body;
     private static (XElement Svg, MermaidDocument Document) Render(MermaidParserContext context, string source, bool modern) {
         var document = context.Parse(source);
-        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
+        var scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.NotNull(scene);
         return (XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!, document);
     }
@@ -61,7 +61,7 @@ public sealed class JourneyPaletteTests {
         Assert.Equal(2, diagnostics.Length);
         Assert.Contains(diagnostics, diagnostic => actual.Document.Text(diagnostic.Span).SequenceEqual("12"));
         Assert.Contains(diagnostics, diagnostic => actual.Document.Text(diagnostic.Span).SequenceEqual("\"bad-color\""));
-        _ = MermaidDiagram.Arrange(actual.Document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
+        _ = OrNull.Arrange(actual.Document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.Equal(2, actual.Document.Diagnostics.Length);
     }
 
@@ -194,7 +194,7 @@ public sealed class JourneyPaletteTests {
     public void AlphaColors_AgreeInSvgAndCpuPixels(bool modern) {
         using var context = new MermaidParserContext();
         var document = context.Parse(Init("\"actorColours\":[\"rgba(255, 0, 0, 0.5)\"]"));
-        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
+        var scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.NotNull(scene);
         var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         Assert.Equal(8, Dots(svg, "#ff7f7f"));

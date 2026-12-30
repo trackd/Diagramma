@@ -31,7 +31,7 @@ public sealed class LayeredMermaidOrderTests {
     public void Mermaid13_BoxesOfGroups_StandInItsPlaces(string source, string places) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         var middles = new Dictionary<string, Vector2>();
         for (int i = 0; i < scene.Parts.Count; i++) {
             if (scene.Parts[i].Kind != ScenePartKind.Node)

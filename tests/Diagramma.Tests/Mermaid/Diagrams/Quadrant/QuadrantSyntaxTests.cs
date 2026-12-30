@@ -287,7 +287,7 @@ public sealed class QuadrantSyntaxTests {
         const string source = "quadrantChart\nA: [0, 1]\nD: [0x5, 0.5]\nE: [0a5, 0b1]\nF: [0.000, 0.999]";
         using MermaidDocument document = Parse(source);
         Assert.Equal([5, double.NaN, 0], All<QuadrantPoint>(document).Skip(1).Select(point => point.X));
-        var scene = MermaidDiagram.Arrange(document)!;
+        var scene = MermaidDiagram.Arrange(document);
         Assert.Equal(["A", "F"], Assert.IsType<QuadrantContent>(scene.Chart!.Model.Content).Items.Select(item => item.Name));
         Diagnostic[] warnings = document.Diagnostics.ToArray();
         Assert.Equal(2, warnings.Length);
@@ -390,7 +390,7 @@ public sealed class QuadrantSyntaxTests {
         foreach ((int budget, string at) in new[] { (4, ""), (2, "C:") }) {
             using var context = new MermaidParserContext();
             MermaidDocument document = context.Parse(chart);
-            PixelScene? scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = budget });
+            PixelScene? scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = budget });
             if (at.Length == 0) {
                 Assert.NotNull(scene);
                 continue;

@@ -59,7 +59,7 @@ public sealed class ControlCharacterTests {
         int drawn = 0;
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        if (MermaidDiagram.ArrangeText(document) is { } cells) {
+        if (OrNull.ArrangeText(document) is { } cells) {
             string text = cells.ToText(CellCharset.Unicode);
             drawn = text.Contains(Marker, StringComparison.Ordinal) ? 1 : 0;
             Clean(name + " text", text);
@@ -73,7 +73,7 @@ public sealed class ControlCharacterTests {
         ReadDiagnostics(name, source, document);
 
         document = context.Parse(source);
-        if (MermaidDiagram.Arrange(document, new PixelLayoutOptions { Now = new DateTime(2026, 1, 7) }) is { } scene) {
+        if (OrNull.Arrange(document, new PixelLayoutOptions { Now = new DateTime(2026, 1, 7) }) is { } scene) {
             Clean(name + " pixel title", scene.AccessibleTitle);
             Clean(name + " pixel description", scene.AccessibleDescription);
             _ = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));

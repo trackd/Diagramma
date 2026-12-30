@@ -109,7 +109,7 @@ public sealed class StateLayoutOptionTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(Init("'wrappingWidth':600,'minNodeWidth':320"));
         var options = Options(true) with { WrapWidth = 30, Theme = useSourceTheme ? null : DiagramTheme.Default };
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         var graph = StateLowering.Arrange(document, options);
         Assert.NotNull(graph);
         Assert.Single(Assert.Single(graph.Boxes, box => box.Id == "Active").Text.Lines.ToArray());
@@ -125,7 +125,7 @@ public sealed class StateLayoutOptionTests {
         using var context = new MermaidParserContext();
         var baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Body, Options(true)));
         var document = context.Parse("%%{init:{'flowchart':{'wrappingWidth':20,'minNodeWidth':800}}}%%\n" + Body);
-        var actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, Options(true)));
+        var actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(true)));
         Assert.Equal(SvgEncoder.EncodeToString(baseline, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -278,7 +278,7 @@ public sealed class StateLayoutOptionTests {
         var baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Body, Options(true)));
         string source = Init("'" + key + "':" + value);
         var document = context.Parse(source);
-        var actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, Options(true)));
+        var actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(true)));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.NotRendered, diagnostic.Code);
         Assert.Equal(DiagnosticSeverity.Warning, diagnostic.Severity);
@@ -293,7 +293,7 @@ public sealed class StateLayoutOptionTests {
         using var context = new MermaidParserContext();
         string plain = Assert.IsType<TextScene>(MermaidDiagram.ArrangeText(Body, new TextLayoutOptions { Width = 160 })).ToText();
         var document = context.Parse(Init("'wrappingWidth':60,'minNodeWidth':320"));
-        var cells = Assert.IsType<TextScene>(MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 160 }));
+        var cells = Assert.IsType<TextScene>(OrNull.ArrangeText(document, new TextLayoutOptions { Width = 160 }));
         Assert.Equal(plain, cells.ToText());
         Assert.Empty(document.Diagnostics.ToArray());
     }

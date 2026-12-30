@@ -120,8 +120,8 @@ foreach (Diagnostic found in document.Diagnostics) {
     Console.WriteLine($"{found.Severity} at {line}:{column}: {found.Message}");
 }
 
-PixelScene? scene = MermaidDiagram.Arrange(document);
-Console.WriteLine(scene is null ? "Not drawn" : "Drawn");
+bool isDrawn = MermaidDiagram.TryArrange(document, out PixelScene? scene);
+Console.WriteLine(isDrawn ? "Drawn" : "Not drawn");
 ```
 
 It prints:

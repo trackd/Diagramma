@@ -17,7 +17,7 @@ public sealed class AdditionalEmptyPixelDiagramTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(header);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Empty(scene.Parts);
         var size = scene.GetSize();
@@ -44,7 +44,7 @@ public sealed class AdditionalEmptyPixelDiagramTests {
         const string caption = "A readable empty diagram title";
         using var context = new MermaidParserContext();
         var document = context.Parse("---\ntitle: " + caption + "\n---\n" + header + "\naccTitle: Empty sample\naccDescr: No data yet");
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document,
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document,
             new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal("Empty sample", scene.AccessibleTitle);

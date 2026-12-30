@@ -89,7 +89,7 @@ public sealed class ZenUmlThemeTests {
         string source = "zenuml\nApi " + authored + "\nApi.read()";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         var warnings = document.Diagnostics.ToArray();
         Assert.Equal(drawn ? 0 : 1, warnings.Length);
         Assert.All(warnings, warning => {
@@ -199,7 +199,7 @@ public sealed class ZenUmlThemeTests {
         string source = "%%{init:{'themeVariables':{'" + role + "':'#123456'}}}%%\n" + (role == "zenumlStarterColor" ? "zenuml\nApi.read()" : Body);
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.False(document.HasErrors);
         string svg = FlatSvg.EncodeToString(scene, new RasterOptions());
         Assert.Contains("#123456", svg, StringComparison.OrdinalIgnoreCase);
@@ -264,7 +264,7 @@ public sealed class ZenUmlThemeTests {
 
     private static string Svg(string source) {
         using var context = new MermaidParserContext();
-        return FlatSvg.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })), new RasterOptions());
+        return FlatSvg.EncodeToString(Assert.IsType<PixelScene>(OrNull.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })), new RasterOptions());
     }
 
     public enum ThemeRole { Lifeline, FrameBorder, DividerBorder, ActivationBorder }

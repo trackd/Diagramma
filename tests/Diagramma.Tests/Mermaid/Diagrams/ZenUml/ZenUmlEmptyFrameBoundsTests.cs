@@ -18,7 +18,7 @@ public sealed class ZenUmlEmptyFrameBoundsTests {
         Assert.False(document.HasErrors);
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             foreach (int width in new[] { 300, 600 }) {
-                var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, Width = width }));
+                var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, Width = width }));
                 int frame = Find(scene, part => part.Kind == ScenePartKind.Group && part.Text == "alt [if ready]");
                 var (min, max) = scene.PartBounds(frame);
                 var (callerMin, callerMax) = scene.PartBounds(Find(scene, part => part.Id == caller));

@@ -47,7 +47,7 @@ public sealed class LayoutBudgetTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(Source(type, engine));
         Assert.False(document.HasErrors);
-        Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxVertices = 2 }));
+        Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxVertices = 2 }));
         Diagnostic error = Assert.Single(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
         Assert.Equal(DiagnosticCode.TooManyVertices, error.Code);
         // The limit, and what this graph has, which is always more.
@@ -70,7 +70,7 @@ public sealed class LayoutBudgetTests {
         Assert.False(document.HasErrors);
         var options = new PixelLayoutOptions();
         options = code == DiagnosticCode.TooManyNodes ? options with { MaxNodes = 2 } : options with { MaxEdges = 1 };
-        Assert.Null(MermaidDiagram.Arrange(document, options));
+        Assert.Null(OrNull.Arrange(document, options));
         Assert.Equal(code, Assert.Single(document.Diagnostics.ToArray()).Code);
         Assert.NotNull(MermaidDiagram.Arrange(document));
     }
@@ -79,9 +79,9 @@ public sealed class LayoutBudgetTests {
     [Fact]
     public void FailureOfAnotherKind_DoesNotNameTheLimit() {
         using var context = new MermaidParserContext();
-        Assert.Null(MermaidDiagram.Arrange(context.Parse(Source("flowchart", "default")), new PixelLayoutOptions { MaxVertices = 2 }));
+        Assert.Null(OrNull.Arrange(context.Parse(Source("flowchart", "default")), new PixelLayoutOptions { MaxVertices = 2 }));
         MermaidDocument document = context.Parse("%%{init: {'eventmodeling': {'padding': '3e9'}}}%%\neventmodeling");
-        Assert.Null(MermaidDiagram.Arrange(document));
+        Assert.Null(OrNull.Arrange(document));
         Assert.Equal(DiagnosticCode.LayoutFailed, Assert.Single(document.Diagnostics.ToArray()).Code);
         Assert.False(Diagramma.Mermaid.Diagrams.MermaidLimits.FailRoute(document, default));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.TooManyVertices);

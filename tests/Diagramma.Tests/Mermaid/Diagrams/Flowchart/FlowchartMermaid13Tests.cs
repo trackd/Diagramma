@@ -132,7 +132,7 @@ public sealed class FlowchartMermaid13Tests {
         Assert.False(document.HasErrors);
         foreach (Directive directive in document.Descendants<Directive>())
             Assert.Equal("{\"theme\":\"dark\"}", directive.Arguments.ToString());
-        Assert.Equal(DiagramTheme.ClassicDark.Background, MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal })!.Theme!.Background);
+        Assert.Equal(DiagramTheme.ClassicDark.Background, MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }).Theme!.Background);
         foreach (FlowchartNode node in document.Descendants<FlowchartNode>())
             Assert.Equal(node.Id.ToString(), node.IdSpan.Of(source).ToString());
     }
@@ -141,7 +141,7 @@ public sealed class FlowchartMermaid13Tests {
     [Fact]
     public void Scene_SurvivesTheNextParse() {
         using var context = new MermaidParserContext();
-        TextScene scene = MermaidDiagram.ArrangeText(context.Parse("flowchart LR\n%% c\nAlpha --> Beta"))!;
+        TextScene scene = MermaidDiagram.ArrangeText(context.Parse("flowchart LR\n%% c\nAlpha --> Beta"));
         string before = scene.SourceMemory.ToString();
         context.Parse("flowchart LR\n%% c\nOther --> Words");
         Assert.Equal(before, scene.SourceMemory.ToString());

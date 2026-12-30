@@ -46,7 +46,7 @@ public sealed class SequenceAlignmentConfigurationTests {
             var expected = entry.GetProperty("sequence");
             Assert.Equal(expected.TryGetProperty("messageAlign", out var message) ? message.GetString() : null, align.Message);
             Assert.Equal(expected.TryGetProperty("noteAlign", out var note) ? note.GetString() : null, align.Note);
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             Assert.Empty(document.Diagnostics.ToArray());
             Assert.Equal(before, Snapshot(document));
             Assert.Equal(2, scene.Parts.Count(part => part.Kind == ScenePartKind.Node));
@@ -147,7 +147,7 @@ public sealed class SequenceAlignmentConfigurationTests {
             var options = new PixelLayoutOptions { DefaultTheme = theme };
             string expected = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(Body, options), new RasterOptions());
             for (int repeat = 0; repeat < 2; repeat++) {
-                var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+                var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
                 Assert.Equal(expected, SvgEncoder.EncodeToString(scene, new RasterOptions()));
                 var warning = Assert.Single(document.Diagnostics.ToArray());
                 Assert.Equal(DiagnosticCode.NotRendered, warning.Code);

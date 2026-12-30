@@ -54,7 +54,7 @@ public sealed partial class LabelRuleTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         Assert.False(document.HasErrors);
-        string text = Assert.IsType<TextScene>(MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 160 })).ToText(CellCharset.Unicode);
+        string text = Assert.IsType<TextScene>(OrNull.ArrangeText(document, new TextLayoutOptions { Width = 160 })).ToText(CellCharset.Unicode);
         return string.Join(' ', text.Split((char[])[' ', '\n', '\r', '│', '┆', '─'], StringSplitOptions.RemoveEmptyEntries));
     }
 
@@ -293,7 +293,7 @@ public sealed partial class LabelRuleTests {
     public void SankeyLabels_KeepTheirBreaks(string source) {
         Assert.Contains(Labels(source), static label => label.Value.Trim() == "one");
         using var context = new MermaidParserContext();
-        string text = Assert.IsType<TextScene>(MermaidDiagram.ArrangeText(context.Parse(source))).ToText(CellCharset.Unicode);
+        string text = Assert.IsType<TextScene>(OrNull.ArrangeText(context.Parse(source))).ToText(CellCharset.Unicode);
         Assert.Contains("two", text, StringComparison.Ordinal);
         Assert.DoesNotContain(text.Split('\n'), static line => line.Contains("one", StringComparison.Ordinal) && line.Contains("two", StringComparison.Ordinal));
     }
@@ -376,11 +376,11 @@ public sealed partial class LabelRuleTests {
     public void IconReferences_AreDrawnAsWrittenAndWarn(string source) {
         using var context = new MermaidParserContext();
         MermaidDocument pixels = context.Parse(source);
-        string svg = TagsAndBlanks().Replace(SvgEncoder.EncodeToString(MermaidDiagram.Arrange(pixels)!, new RasterOptions()), "");
+        string svg = TagsAndBlanks().Replace(SvgEncoder.EncodeToString(MermaidDiagram.Arrange(pixels), new RasterOptions()), "");
         Assert.Contains("fa:fa-userPerson", svg, StringComparison.Ordinal);
         Assert.Single(pixels.Diagnostics.ToArray(), static item => item.Code == DiagnosticCode.IconNotRendered);
         MermaidDocument cells = context.Parse(source);
-        Assert.Contains("fa:fa-user", Assert.IsType<TextScene>(MermaidDiagram.ArrangeText(cells, new TextLayoutOptions { Width = 160 })).ToText(CellCharset.Unicode), StringComparison.Ordinal);
+        Assert.Contains("fa:fa-user", Assert.IsType<TextScene>(OrNull.ArrangeText(cells, new TextLayoutOptions { Width = 160 })).ToText(CellCharset.Unicode), StringComparison.Ordinal);
         Assert.Single(cells.Diagnostics.ToArray(), static item => item.Code == DiagnosticCode.IconNotRendered);
     }
 
@@ -393,11 +393,11 @@ public sealed partial class LabelRuleTests {
     public void IconReferences_InPlainTextDoNotWarn(string source) {
         using var context = new MermaidParserContext();
         MermaidDocument pixels = context.Parse(source);
-        string svg = TagsAndBlanks().Replace(SvgEncoder.EncodeToString(MermaidDiagram.Arrange(pixels)!, new RasterOptions()), "");
+        string svg = TagsAndBlanks().Replace(SvgEncoder.EncodeToString(MermaidDiagram.Arrange(pixels), new RasterOptions()), "");
         Assert.Contains("fa:fa-userPerson", svg, StringComparison.Ordinal);
         Assert.DoesNotContain(pixels.Diagnostics.ToArray(), static item => item.Code == DiagnosticCode.IconNotRendered);
         MermaidDocument cells = context.Parse(source);
-        Assert.Contains("fa:fa-user", Assert.IsType<TextScene>(MermaidDiagram.ArrangeText(cells, new TextLayoutOptions { Width = 160 })).ToText(CellCharset.Unicode), StringComparison.Ordinal);
+        Assert.Contains("fa:fa-user", Assert.IsType<TextScene>(OrNull.ArrangeText(cells, new TextLayoutOptions { Width = 160 })).ToText(CellCharset.Unicode), StringComparison.Ordinal);
         Assert.DoesNotContain(cells.Diagnostics.ToArray(), static item => item.Code == DiagnosticCode.IconNotRendered);
     }
 
@@ -409,7 +409,7 @@ public sealed partial class LabelRuleTests {
         List<GeometryLabel> labels = Labels(source);
         Assert.Equal(labels.Single(static label => label.Value.StartsWith("longer", StringComparison.Ordinal)).X, labels.Single(static label => label.Value == "two").X, 1);
         using var context = new MermaidParserContext();
-        string[] lines = Assert.IsType<TextScene>(MermaidDiagram.ArrangeText(context.Parse(source))).ToText(CellCharset.Unicode).Split('\n');
+        string[] lines = Assert.IsType<TextScene>(OrNull.ArrangeText(context.Parse(source))).ToText(CellCharset.Unicode).Split('\n');
         Assert.Equal(lines.Single(static line => line.Contains("longer", StringComparison.Ordinal)).IndexOf("longer", StringComparison.Ordinal),
             lines.Single(static line => line.Contains("two", StringComparison.Ordinal)).IndexOf("two", StringComparison.Ordinal));
     }
@@ -434,7 +434,7 @@ public sealed partial class LabelRuleTests {
     [InlineData("treeView-beta\n\"`a b`/\"\n  c", "\"`a b`/\"")]
     public void TextLists_KeepANameWhole(string source, string expected) {
         using var context = new MermaidParserContext();
-        Assert.Contains(expected, Assert.IsType<TextScene>(MermaidDiagram.ArrangeText(context.Parse(source), new TextLayoutOptions { Width = 60 })).ToText(CellCharset.Unicode), StringComparison.Ordinal);
+        Assert.Contains(expected, Assert.IsType<TextScene>(OrNull.ArrangeText(context.Parse(source), new TextLayoutOptions { Width = 60 })).ToText(CellCharset.Unicode), StringComparison.Ordinal);
     }
 
     /// <summary>A number is a value, not a list item: <c>1.</c> as a category stays under the setting.</summary>

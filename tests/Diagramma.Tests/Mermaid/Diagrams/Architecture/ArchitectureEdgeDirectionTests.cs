@@ -20,7 +20,7 @@ public sealed class ArchitectureEdgeDirectionTests {
             Assert.Equal(edgeSource, edge.Node.Text.ToString());
         }
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
-            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
+            PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             var item = Assert.Single(scene.Parts.Select((part, index) => (Part: part, Index: index)), item => item.Part.Kind == ScenePartKind.Edge);
             Assert.Equal(from, scene.Parts[item.Part.From].Id);
             Assert.Equal(to, scene.Parts[item.Part.To].Id);

@@ -173,12 +173,12 @@ public sealed class SequenceCaptionWrappingAllocationTests {
         var automatic = autoContext.Parse(prefix + "read write read write read write" + suffix);
         var authored = authoredContext.Parse(prefix + "read write<br/>read write<br/>read write" + suffix);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300, WrapWidth = 80 };
-        var first = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(automatic, options));
-        var second = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(authored, options));
+        var first = Assert.IsType<PixelScene>(OrNull.Arrange(automatic, options));
+        var second = Assert.IsType<PixelScene>(OrNull.Arrange(authored, options));
         Assert.Equal(SvgEncoder.EncodeToString(second, new RasterOptions()), SvgEncoder.EncodeToString(first, new RasterOptions()));
         PixelScene? last = null;
-        long baseline = Allocations.Measure(() => last = MermaidDiagram.Arrange(authored, options), warmup: 256);
-        long actual = Allocations.Measure(() => last = MermaidDiagram.Arrange(automatic, options), warmup: 256);
+        long baseline = Allocations.Measure(() => last = OrNull.Arrange(authored, options), warmup: 256);
+        long actual = Allocations.Measure(() => last = OrNull.Arrange(automatic, options), warmup: 256);
         Assert.True(actual <= baseline, $"Automatic wrapping allocated {actual} bytes against {baseline} for equivalent authored lines.");
         GC.KeepAlive(last);
     }

@@ -345,7 +345,7 @@ public sealed class TextLabelTests {
     private static TextScene Draw(string source) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        TextScene? scene = MermaidDiagram.ArrangeText(document);
+        TextScene? scene = OrNull.ArrangeText(document);
         Assert.True(scene is not null, string.Join(", ", document.Diagnostics.ToArray().Select(static diagnostic => diagnostic.Code)));
         return scene;
     }

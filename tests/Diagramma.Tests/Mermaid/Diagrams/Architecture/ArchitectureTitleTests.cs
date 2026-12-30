@@ -51,7 +51,7 @@ public sealed class ArchitectureTitleTests {
             var options = new PixelLayoutOptions { DefaultTheme = theme, Width = 300 };
             using var context = new MermaidParserContext();
             var document = context.Parse(source);
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
             Assert.Equal(expected, scene.AccessibleTitle ?? string.Empty);
             Assert.True(document.TryGetTitle(out var span));
             Assert.Equal(raw, document.Text(span).ToString());
@@ -91,7 +91,7 @@ public sealed class ArchitectureTitleTests {
     public void RetainedTitles_UseOneDecodeAndSurviveParserContextReuse() {
         using var context = new MermaidParserContext();
         var document = context.Parse("architecture-beta\ntitle &amp;lt;Literal&amp;gt;\n" + Service);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         context.Parse("architecture-beta\ntitle Different\nservice other[Other]");
         Assert.Equal("&lt;Literal&gt;", scene.AccessibleTitle);
         var root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
@@ -105,8 +105,8 @@ public sealed class ArchitectureTitleTests {
         var document = context.Parse("architecture-beta\ntitle " + title + "\n" + Service);
         Assert.NotNull(MermaidDiagram.Arrange(document));
         document = context.Parse("architecture-beta\ntitle " + title + "x\n" + Service);
-        Assert.Null(MermaidDiagram.Arrange(document));
-        Assert.Null(MermaidDiagram.Arrange(document));
+        Assert.Null(OrNull.Arrange(document));
+        Assert.Null(OrNull.Arrange(document));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.MetadataTooLong, diagnostic.Code);
         Assert.Equal(title + "x", document.Text(diagnostic.Span).ToString());
@@ -117,7 +117,7 @@ public sealed class ArchitectureTitleTests {
         string title = new('x', SceneParser.MaxMetadataLength + 1);
         using var context = new MermaidParserContext();
         var document = context.Parse("architecture-beta\ntitle " + title + "\naccTitle: Safe\naccDescr {\n First\n Second\n}\n" + Service);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal("Safe", scene.AccessibleTitle);
         Assert.Equal("First\nSecond", scene.AccessibleDescription);
         Assert.Empty(document.Diagnostics.ToArray());

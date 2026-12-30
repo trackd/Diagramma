@@ -91,7 +91,7 @@ public sealed class AgentflowQuotedAttributeTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         Assert.False(document.HasErrors);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
             Width = 600
         }));

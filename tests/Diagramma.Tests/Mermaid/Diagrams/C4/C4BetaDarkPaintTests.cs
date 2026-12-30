@@ -13,7 +13,7 @@ public sealed class C4BetaDarkPaintTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         var effective = ThemeReader.Apply(document, options);
         Assert.True(C4BetaLowering.Lower(document, effective, null, out var builder, out _));
         var label = Assert.Single(builder.Labels, label => label.Value == "User");

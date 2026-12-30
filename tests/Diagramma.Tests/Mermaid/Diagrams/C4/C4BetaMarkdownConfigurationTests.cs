@@ -33,10 +33,10 @@ public sealed class C4BetaMarkdownConfigurationTests {
         const string source = "---\nconfig:\n  c4beta:\n    markdownAlwaysOn: true\n---\n%%{init:{\"markdownAlwaysOn\":false,\"c4beta\":{\"markdownAlwaysOn\":null}}}%%\nc4-beta\nlegend off\nperson user \"*User*\"";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal("User\n[Person]", Assert.Single(scene.Parts).Text);
         document = context.Parse("c4-beta\nlegend off\nperson user \"*User*\"");
-        scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal("*User*\n[Person]", Assert.Single(scene.Parts).Text);
     }
 
@@ -44,7 +44,7 @@ public sealed class C4BetaMarkdownConfigurationTests {
     public void ExplicitMarkdown_RemainsActiveWhenEveryConfiguredFlagIsFalse() {
         using var context = new MermaidParserContext();
         var document = context.Parse("%%{init:{\"markdownAlwaysOn\":false,\"c4\":{\"markdownAlwaysOn\":false},\"c4beta\":{\"markdownAlwaysOn\":false}}}%%\nc4-beta\nlegend off\nperson user \"`*User*`\"");
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal("User\n[Person]", Assert.Single(scene.Parts).Text);
     }
 
@@ -66,7 +66,7 @@ public sealed class C4BetaMarkdownConfigurationTests {
     public void SharedSvgSizing_UsesBetaBeforeTheMacroFallback(string settings, bool responsive) {
         using var context = new MermaidParserContext();
         var document = context.Parse("%%{init:{" + settings + "}}%%\nc4-beta\nlegend off\nperson user \"User\"");
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal(responsive, scene.UseMaxWidth);
     }
 }

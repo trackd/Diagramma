@@ -23,7 +23,7 @@ public sealed class ComparisonCorpusTests {
         using var context = new MermaidParserContext();
         foreach (string file in Fixtures()) {
             MermaidDocument document = context.Parse(File.ReadAllText(file));
-            PixelScene? scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions {
+            PixelScene? scene = OrNull.Arrange(document, new PixelLayoutOptions {
                 DefaultTheme = mermaid13 ? DiagramTheme.Default : DiagramTheme.Classic,
                 Now = new DateTime(2026, 1, 7),
             });

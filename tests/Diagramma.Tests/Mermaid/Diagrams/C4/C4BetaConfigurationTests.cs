@@ -18,7 +18,7 @@ public sealed class C4BetaConfigurationTests {
     public void Stereotypes_OnlyBooleanFalseHidesTheKindWhileTechnologyRemains(string value, bool shown) {
         using var context = new MermaidParserContext();
         var document = context.Parse(Init("\"showStereotypes\":" + value));
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Contains(scene.Parts, part => part.Id == "user" && part.Text.Contains("[Person]", StringComparison.Ordinal) == shown);
         Assert.Contains(scene.Parts, part => part.Id == "app" && part.Text == (shown ? "App\n[Container: C#]\nDescription" : "App\n[C#]\nDescription"));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -33,7 +33,7 @@ public sealed class C4BetaConfigurationTests {
     public void HiddenKinds_UseExactDecodedArrayMembersWithoutTreatingOtherValuesAsLists(string value, bool person, bool container) {
         using var context = new MermaidParserContext();
         var document = context.Parse(Init("\"hideStereotypes\":" + value));
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Contains(scene.Parts, part => part.Id == "user" && part.Text.Contains("[Person]", StringComparison.Ordinal) != person);
         Assert.Contains(scene.Parts, part => part.Id == "app" && part.Text.Contains("[Container: C#]", StringComparison.Ordinal) != container);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -47,7 +47,7 @@ public sealed class C4BetaConfigurationTests {
         string source = "---\nconfig:\n  c4beta:\n    hideStereotypes: " + value + "\n---\n" + Body;
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.DoesNotContain(scene.Parts, part => part.Text.Contains("[Person]", StringComparison.Ordinal) || part.Text.Contains("[Container:", StringComparison.Ordinal));
         Assert.Contains(scene.Parts, part => part.Id == "app" && part.Text.Contains("[C#]", StringComparison.Ordinal));
         Assert.Equal(source, document.SourceText.ToString());
@@ -78,7 +78,7 @@ public sealed class C4BetaConfigurationTests {
     public void SvgSizing_UsesTheBetaSectionAndOnlyBooleanFalseDisablesIt(string value, bool responsive) {
         using var context = new MermaidParserContext();
         var document = context.Parse(Init("\"useMaxWidth\":" + value));
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal(responsive, scene.UseMaxWidth);
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -87,7 +87,7 @@ public sealed class C4BetaConfigurationTests {
     public void MacroSection_SuppliesSharedSvgSizingWithoutSupplyingBetaSpecificSettings() {
         using var context = new MermaidParserContext();
         var document = context.Parse("%%{init:{\"c4\":{\"showStereotypes\":false,\"diagramPadding\":60,\"personWrappingWidth\":30,\"useMaxWidth\":false}}}%%\n" + Body);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.False(scene.UseMaxWidth);
         Assert.Contains(scene.Parts, part => part.Id == "user" && part.Text.Contains("[Person]", StringComparison.Ordinal));
         Assert.Empty(document.Diagnostics.ToArray().WithoutConfigKeys());
@@ -132,7 +132,7 @@ public sealed class C4BetaConfigurationTests {
         string source = "---\nconfig:\n  c4beta:\n    hideStereotypes: [person]\n---\n" + Init("\"hideStereotypes\":" + later);
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Contains(scene.Parts, part => part.Id == "user" && part.Text.Contains("[Person]", StringComparison.Ordinal) != person);
         Assert.Contains(scene.Parts, part => part.Id == "app" && part.Text.Contains("[Container: C#]", StringComparison.Ordinal) != container);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -157,7 +157,7 @@ public sealed class C4BetaConfigurationTests {
     public void HiddenStereotypes_DoNotRemoveBoundaryTechnologyOrDeploymentInstances() {
         using var context = new MermaidParserContext();
         var document = context.Parse(Init("\"showStereotypes\":false", "c4-beta deployment\nlegend off\ndeploymentNode host \"Host\" \"Region\" \"Linux\" instances \"3\" {\ncontainer app \"App\" \"Description\" \"C#\"\n}"));
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Contains(scene.Parts, part => part.Id == "host" && part.Text == "Host\n[Linux] x3\nRegion");
         Assert.Contains(scene.Parts, part => part.Id == "app" && part.Text == "App\n[C#]\nDescription");
         Assert.Empty(document.Diagnostics.ToArray());
@@ -174,7 +174,7 @@ public sealed class C4BetaConfigurationTests {
         string source = "---\nconfig:\n  c4beta:\n    showStereotypes: false\n    diagramPadding: 30\n    useMaxWidth: false\n---\n%%{init:{\"c4beta\":" + later + "}}%%\n" + Body;
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Contains(scene.Parts, part => part.Id == "user" && part.Text.Contains("[Person]", StringComparison.Ordinal) == resets);
         var metrics = C4Configuration.C4BetaGeometry(document);
         Assert.Equal(resets ? null : (float?)30, metrics.Padding);

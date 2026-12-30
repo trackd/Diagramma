@@ -38,7 +38,7 @@ public sealed class FlowchartMetadataConformanceTests {
         Assert.False(document.HasErrors);
         foreach (FlowchartSubgraph group in document.Descendants<FlowchartSubgraph>())
             Assert.Equal(!expanded, group.IsCollapsed);
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
             Width = 600,
         }));
@@ -58,7 +58,7 @@ public sealed class FlowchartMetadataConformanceTests {
         // hidden and their edges ending at the box; the text refused it (UnsupportedAttribute).
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("flowchart LR\na --> x\nsubgraph S [Big group]\n  x --> y\nend\ny --> b\nS@{ view: collapsed }");
-        string[] lines = Assert.IsType<TextScene>(MermaidDiagram.ArrangeText(document)).ToText(CellCharset.Unicode).Split('\n');
+        string[] lines = Assert.IsType<TextScene>(OrNull.ArrangeText(document)).ToText(CellCharset.Unicode).Split('\n');
         Assert.False(document.HasErrors);
         Assert.Contains(lines, line => line.Contains("┌+──────────┐", StringComparison.Ordinal));
         Assert.Contains(lines, line => line.Contains("│ a │─────▶│ Big group │─────▶│ b │", StringComparison.Ordinal));

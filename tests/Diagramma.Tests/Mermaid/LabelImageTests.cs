@@ -18,7 +18,7 @@ public sealed class LabelImageTests {
     private static (MermaidDocument Document, PixelScene Scene) Arrange(string source, PixelLayoutOptions options) {
         var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        return (document, Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options)));
+        return (document, Assert.IsType<PixelScene>(OrNull.Arrange(document, options)));
     }
 
     private static XDocument SvgOf(PixelScene scene, SvgOptions svg = default) =>

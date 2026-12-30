@@ -12,7 +12,7 @@ public sealed class ZenUmlLexicalModeTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         var edges = scene.Parts.Where(part => part.Kind == ScenePartKind.Edge).ToArray();
         Assert.Equal(2, edges.Length);
         Assert.Equal(string.Empty, edges[0].Text);

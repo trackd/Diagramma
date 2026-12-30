@@ -61,7 +61,7 @@ public sealed class IshikawaSyntaxTests {
         Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal((DiagnosticCode.UnexpectedToken, at), (diagnostic.Code, document.Text(diagnostic.Span).ToString()));
         Assert.Equal(["0:E", "1:a"], Lines(document));
-        Assert.Null(MermaidDiagram.Arrange(document));
+        Assert.Null(OrNull.Arrange(document));
     }
 
     [Theory]

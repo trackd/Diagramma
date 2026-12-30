@@ -28,7 +28,7 @@ public sealed class JsonConfigurationTests {
     public void DepthLimit_CountsVisibleTableLevelsAndKeepsTheBoundary(int depth, int edges) {
         using var context = new MermaidParserContext();
         var document = context.Parse(Config("collapseDepth", depth.ToString(CultureInfo.InvariantCulture)) + "json\n{\"a\":{\"b\":{\"c\":1}}}");
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(edges, scene.Parts.Count(p => p.Kind == ScenePartKind.Edge));
         Assert.Equal(depth == 2, scene.Parts.Any(p => p.Text == "c: 1"));
@@ -43,7 +43,7 @@ public sealed class JsonConfigurationTests {
     public void Expansion_OpensItsSubtreeButCannotOpenAHiddenAncestor(string path, int edges) {
         using var context = new MermaidParserContext();
         var document = context.Parse(Config("collapseDepth", "0") + "json\n{\"a\":{\"b\":{\"c\":1}}}\n" + path + "@{ view: expanded }");
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(edges, scene.Parts.Count(p => p.Kind == ScenePartKind.Edge));
         Assert.Equal(edges == 2, scene.Parts.Any(p => p.Text == "c: 1"));
@@ -53,7 +53,7 @@ public sealed class JsonConfigurationTests {
     public void ExplicitDescendantCollapse_WinsInsideAnExpandedSubtree() {
         using var context = new MermaidParserContext();
         var document = context.Parse(Config("collapseDepth", "0") + "json\n{\"a\":{\"b\":{\"c\":1}}}\na@{ view: expanded }\na.b@{ view: collapsed }");
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Single(scene.Parts.Where(p => p.Kind == ScenePartKind.Edge));
         Assert.Contains(scene.Parts, p => p.Text == "b: {1 key} …");
         Assert.DoesNotContain(scene.Parts, p => p.Text == "c: 1");
@@ -80,7 +80,7 @@ public sealed class JsonConfigurationTests {
     public void DepthBeyondTheSyntaxLimit_RemainsFullyOpenWithoutOverflow(string depth) {
         using var context = new MermaidParserContext();
         var document = context.Parse(Config("collapseDepth", depth) + "json\n{\"a\":{\"b\":1}}");
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Single(scene.Parts.Where(p => p.Kind == ScenePartKind.Edge));
         Assert.Contains(scene.Parts, p => p.Text == "b: 1");
@@ -96,7 +96,7 @@ public sealed class JsonConfigurationTests {
     public void FanOutDepth_UsesVisibleLevelsAndOnlyKeepsEligibleItemStubs(int depth, string statement, int edges, bool firstContents) {
         using var context = new MermaidParserContext();
         var document = context.Parse(Config("collapseDepth", depth.ToString(CultureInfo.InvariantCulture)) + "json\n{\"items\":[{\"first\":1},{\"second\":2}]}\n" + statement);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(edges, scene.Parts.Count(p => p.Kind == ScenePartKind.Edge));
         Assert.Equal(firstContents, scene.Parts.Any(p => p.Text == "first: 1"));
@@ -198,7 +198,7 @@ public sealed class JsonConfigurationTests {
         var document = context.Parse(Config(key, value) + "json\n{\"a\":{\"b\":1}}");
         Assert.Equal(default, ThemeReader.JsonGeometry(document));
         Assert.Equal(default, ThemeReader.JsonGeometry(document));
-        Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        Assert.IsType<PixelScene>(OrNull.Arrange(document));
         var warning = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.NotRendered, warning.Code);
         Assert.InRange(warning.Span.Start, 0, document.SourceText.Length);

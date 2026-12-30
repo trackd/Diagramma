@@ -26,7 +26,7 @@ public sealed class C4BetaTextTests {
             """;
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        string text = MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 160 })!.ToText(CellCharset.Unicode);
+        string text = MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 160 }).ToText(CellCharset.Unicode);
         foreach (string said in new[] { "Sign in", "User", "[Person]", "Shop", "Sells things.", "API", "[Container: Kotlin]", "Serves orders.", "Store", "[Container]",
             "Data centre", "[Linux] x2..4", "Load balancer", "[Infrastructure Node]", "1. Signs in [HTTPS]", "Shares" })
             Assert.Contains(said, text, StringComparison.Ordinal);

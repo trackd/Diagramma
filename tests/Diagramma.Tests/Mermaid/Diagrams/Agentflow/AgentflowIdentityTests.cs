@@ -67,7 +67,7 @@ public sealed class AgentflowIdentityTests {
             edges.Add((new AgentflowNode(edge.From.Node).Id.ToString(), new AgentflowNode(edge.To.Node).Id.ToString()));
         Assert.Equal(expected.GetProperty("edges").EnumerateArray().Select(edge =>
             (edge.GetProperty("from").GetString()!, edge.GetProperty("to").GetString()!)), edges);
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         foreach (JsonElement reference in referenceNodes.Where(node => node.GetProperty("hidden").ValueKind == JsonValueKind.Null)) {
             ScenePart part = Assert.Single(scene.Parts, part => part.Kind is ScenePartKind.Node or ScenePartKind.Group && part.Id == reference.GetProperty("id").GetString());
             Assert.Equal(reference.GetProperty("label").GetString(), part.Text);

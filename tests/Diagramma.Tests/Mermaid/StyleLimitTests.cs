@@ -28,7 +28,7 @@ public sealed class StyleLimitTests {
         string source = "flowchart LR\nA\nclassDef " + string.Join(",", Enumerable.Range(0, 4_200).Select(static i => $"c{i}")) + " fill:red";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.Null(MermaidDiagram.ArrangeText(document));
+        Assert.Null(OrNull.ArrangeText(document));
         Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray(), static item => item.Code == DiagnosticCode.StyleLimitExceeded);
         Assert.Contains("class definitions", diagnostic.Message, StringComparison.Ordinal);
         Assert.DoesNotContain("MaxStyleEntries", diagnostic.Message, StringComparison.Ordinal);
@@ -37,7 +37,7 @@ public sealed class StyleLimitTests {
     private static Diagnostic Limit(string source, int most) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxStyleEntries = most }));
+        Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxStyleEntries = most }));
         return Assert.Single(document.Diagnostics.ToArray(), static item => item.Code == DiagnosticCode.StyleLimitExceeded);
     }
 }

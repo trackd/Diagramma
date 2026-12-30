@@ -15,7 +15,7 @@ public sealed class CartesianAxisHistoryPaintTests {
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+        var actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         var expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(equivalent, options));
         var actualRaster = new RgbaRaster();
         var expectedRaster = new RgbaRaster();

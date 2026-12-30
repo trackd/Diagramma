@@ -27,7 +27,7 @@ public sealed class AgentflowReservedTests {
         Assert.Equal(["label", "shape", "view"], properties.Select(property => property.Key.ToString()));
         Assert.Equal(["123", "banana", "collapsed"], properties.Select(property => property.Value.ToString()));
         var spans = properties.Select(property => property.ValueSpan).ToArray();
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal("connectors", Assert.Single(scene.Parts, part => part.Id == "connectors").Text);
         Assert.Equal(spans, properties.Select(property => property.ValueSpan));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -62,7 +62,7 @@ public sealed class AgentflowReservedTests {
             Assert.Equal(DiagnosticCode.AgentflowReservedId, warnings[index].Code);
             Assert.Equal(expectedWarnings[index].GetProperty("text").GetString(), document.Text(warnings[index].Span).ToString());
         }
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal(reference.Length, scene.Parts.Count(part => part.Kind is ScenePartKind.Node or ScenePartKind.Group));
         foreach (JsonElement expected in reference)
             Assert.Equal(expected.GetProperty("label").GetString(), Assert.Single(scene.Parts, part => part.Id == expected.GetProperty("id").GetString()).Text);
@@ -70,6 +70,6 @@ public sealed class AgentflowReservedTests {
         MermaidDocument fresh = context.Parse("agentflow-beta\nFresh[Fresh]");
         Assert.False(fresh.HasErrors);
         Assert.Empty(fresh.Diagnostics.ToArray());
-        Assert.Equal("Fresh", Assert.Single(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(fresh)).Parts).Text);
+        Assert.Equal("Fresh", Assert.Single(Assert.IsType<PixelScene>(OrNull.Arrange(fresh)).Parts).Text);
     }
 }

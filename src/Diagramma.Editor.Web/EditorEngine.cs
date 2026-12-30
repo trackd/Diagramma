@@ -53,8 +53,7 @@ public sealed partial class EditorEngine : IDisposable {
                 document = _reader.Parse(source);
                 (_drawnSource, _drawn) = (source, document);
                 type = Name(document.Type);
-                scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, Width = width, Security = security, IncludeSource = includeSource });
-                if (scene is not null)
+                if (MermaidDiagram.TryArrange(document, out scene, new PixelLayoutOptions { DefaultTheme = theme, Width = width, Security = security, IncludeSource = includeSource }))
                     _images.WriteSvg(scene, json, new ImageOptions { Security = security });
             }
         }

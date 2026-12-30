@@ -72,24 +72,24 @@ public sealed class LastElevenCompletionTests {
             Assert.False(document.HasErrors);
             Assert.Contains(All<ClassNode>(document), item => item.Id.SequenceEqual("Recovered"));
             Assert.Contains(All<ClassNode>(document), item => item.Id.SequenceEqual("wat B"));
-            var spacedScene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+            var spacedScene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
             var edge = Assert.Single(spacedScene.Parts, part => part.Kind == ScenePartKind.Edge);
             Assert.Equal(("A", "watB"), (spacedScene.Parts[edge.From].Id, spacedScene.Parts[edge.To].Id));
             return;
         }
         bool expectedError = entry.GetProperty("error").GetBoolean();
         if (expectedError && !document.HasErrors)
-            MermaidDiagram.Arrange(document);
+            OrNull.Arrange(document);
         Assert.Equal(expectedError, document.HasErrors);
         if (document.HasErrors)
             return;
         if (id == "empty") {
             if (type is "info" or "wardley" or "agentflow" or "flowchart" or "flowchart-lanes" or "railroad" or "usecase" or "gantt" or "block") {
-                Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+                Assert.IsType<PixelScene>(OrNull.Arrange(document));
                 Assert.False(document.HasErrors);
             }
             else {
-                Assert.Null(MermaidDiagram.Arrange(document));
+                Assert.Null(OrNull.Arrange(document));
                 Assert.True(document.HasErrors);
             }
             return;
@@ -201,7 +201,7 @@ public sealed class LastElevenCompletionTests {
             }
         }
         var snapshot = All<SyntaxNode>(document).Select(item => (item.Kind, item.Span, Parent: item.Parent.Index, Text: item.Text.ToString())).ToArray();
-        var rendered = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
+        var rendered = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         if (type == "gantt" && id == "cycle") {
             // Cyclic intervals diagnose rather than inventing task dates.
             Assert.Null(rendered);
@@ -278,7 +278,7 @@ public sealed class LastElevenCompletionTests {
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             using var context = new MermaidParserContext();
             var document = context.Parse($"swimlane-beta {direction}\nsubgraph L\na[Request]\nend\nsubgraph M\nb[Reply]\nend\na --> M\nL --> b\nL --> M\na --> b");
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             Assert.Empty(document.Diagnostics.ToArray());
             Assert.Equal(4, scene.Parts.Count(part => part.Kind == ScenePartKind.Edge));
             for (int i = 0; i < scene.Parts.Count; i++) {
@@ -298,7 +298,7 @@ public sealed class LastElevenCompletionTests {
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             using var context = new MermaidParserContext();
             var document = context.Parse(source);
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, Width = width }));
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, Width = width }));
             Assert.False(document.HasErrors);
             var labels = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value).ToArray();
             string[] expectedLabels = type switch {

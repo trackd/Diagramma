@@ -185,7 +185,7 @@ public sealed class StateCurveTests {
         string baseline = Svg(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(body)));
         using var context = new MermaidParserContext();
         var document = context.Parse(Init("'state':{'curve':'step'}", body));
-        Assert.Equal(baseline, Svg(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document))));
+        Assert.Equal(baseline, Svg(Assert.IsType<PixelScene>(OrNull.Arrange(document))));
         Assert.Empty(document.Diagnostics.ToArray());
     }
 

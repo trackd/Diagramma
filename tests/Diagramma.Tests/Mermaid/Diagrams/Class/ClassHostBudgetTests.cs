@@ -12,7 +12,7 @@ public sealed class ClassHostBudgetTests {
         int rows = document.NodeCount;
         PixelScene? scene = null;
         for (int retry = 0; retry < 2; retry++) {
-            scene = MermaidDiagram.Arrange(document, Options(true) with { MaxNodes = 3 });
+            scene = OrNull.Arrange(document, Options(true) with { MaxNodes = 3 });
             if (count > 3) {
                 Assert.Null(scene);
                 var error = Assert.Single(document.Diagnostics.ToArray());
@@ -20,7 +20,7 @@ public sealed class ClassHostBudgetTests {
                 Assert.Equal("C3", document.Text(error.Span).ToString());
             }
         }
-        scene ??= MermaidDiagram.Arrange(document, Options(true) with { MaxNodes = 4 });
+        scene ??= OrNull.Arrange(document, Options(true) with { MaxNodes = 4 });
         Assert.NotNull(scene);
         Assert.Equal(count, scene.Parts.Count(part => part.Kind == ScenePartKind.Node));
         Assert.Equal(rows, document.NodeCount);
@@ -35,12 +35,12 @@ public sealed class ClassHostBudgetTests {
         const string note = "note for A \"One\"\nnote for A \"Two\"";
         string source = "classDiagram\nclass A\n" + (noteFirst ? note + "\nclass B" : "class B\n" + note);
         using var context = new MermaidParserContext();
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(context.Parse(source), Options(true) with { MaxNodes = 2 }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(context.Parse(source), Options(true) with { MaxNodes = 2 }));
         Assert.Equal(2, scene.Parts.Count(part => part.Kind == ScenePartKind.Node));
         Assert.Equal(2, scene.Parts.Count(part => part.Kind == ScenePartKind.Note));
         foreach (string excess in (string[])["class C", "note for A \"Three\""]) {
             var document = context.Parse(source + "\n" + excess);
-            Assert.Null(MermaidDiagram.Arrange(document, Options(true) with { MaxNodes = 2 }));
+            Assert.Null(OrNull.Arrange(document, Options(true) with { MaxNodes = 2 }));
             var error = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.TooManyNodes, error.Code);
             Assert.EndsWith(document.Text(error.Span).ToString(), excess, StringComparison.Ordinal);
@@ -55,12 +55,12 @@ public sealed class ClassHostBudgetTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("classDiagram\nA " + op + " B");
         for (int retry = 0; retry < 2; retry++) {
-            Assert.Null(MermaidDiagram.Arrange(document, Options(true) with { MaxEdges = 0 }));
+            Assert.Null(OrNull.Arrange(document, Options(true) with { MaxEdges = 0 }));
             var error = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.TooManyEdges, error.Code);
             Assert.Equal(op, document.Text(error.Span).ToString());
         }
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, Options(true) with { MaxEdges = 1 }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(true) with { MaxEdges = 1 }));
         Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
     }
 
@@ -72,7 +72,7 @@ public sealed class ClassHostBudgetTests {
         const string note = "note for A \"Important\"";
         using var context = new MermaidParserContext();
         var document = context.Parse("classDiagram\nclass A\nclass B\n" + (noteFirst ? note + "\nA --> B" : "A --> B\n" + note));
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, Options(true) with { MaxEdges = 1 }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(true) with { MaxEdges = 1 }));
         Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Note);
         Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -84,12 +84,12 @@ public sealed class ClassHostBudgetTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         for (int retry = 0; retry < 2; retry++) {
-            Assert.Null(MermaidDiagram.Arrange(document, Options(true) with { MaxDepth = 1 }));
+            Assert.Null(OrNull.Arrange(document, Options(true) with { MaxDepth = 1 }));
             var error = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.NestingTooDeep, error.Code);
             Assert.Equal("namespace Inner {\nclass A\n}", document.Text(error.Span).ToString());
         }
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, Options(true) with { MaxDepth = 2, MaxNodes = 3 }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(true) with { MaxDepth = 2, MaxNodes = 3 }));
         Assert.Contains(scene.Parts, part => part.Id == "A");
     }
 
@@ -98,12 +98,12 @@ public sealed class ClassHostBudgetTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("classDiagram\nclass A {\n+one\n+two\n+three()\n}");
         for (int retry = 0; retry < 2; retry++) {
-            Assert.Null(MermaidDiagram.Arrange(document, Options(true) with { MaxNodes = 2 }));
+            Assert.Null(OrNull.Arrange(document, Options(true) with { MaxNodes = 2 }));
             var error = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.TooManyStatements, error.Code);
             Assert.Equal("+three()", document.Text(error.Span).ToString());
         }
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, Options(true) with { MaxNodes = 3 }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(true) with { MaxNodes = 3 }));
         Assert.Equal("A\n+one\n+two\n+three()", Assert.Single(scene.Parts).Text);
     }
 
@@ -117,7 +117,7 @@ public sealed class ClassHostBudgetTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("classDiagram\nclass A\nclass B\n" + styles);
         for (int retry = 0; retry < 2; retry++) {
-            Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxStyleEntries = 1 }));
+            Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxStyleEntries = 1 }));
             var error = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.StyleLimitExceeded, error.Code);
             Assert.Equal(offending, document.Text(error.Span).ToString());

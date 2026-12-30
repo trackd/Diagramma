@@ -11,7 +11,7 @@ public sealed class ClassCellCompartmentTests {
     private static string Draw(string source, CellCharset charset = CellCharset.Unicode) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        TextScene scene = Assert.IsType<TextScene>(MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 160 }));
+        TextScene scene = Assert.IsType<TextScene>(OrNull.ArrangeText(document, new TextLayoutOptions { Width = 160 }));
         return scene.ToText(charset);
     }
 

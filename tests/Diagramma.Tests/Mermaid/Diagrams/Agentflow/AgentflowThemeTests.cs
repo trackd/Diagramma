@@ -26,7 +26,7 @@ public sealed class AgentflowThemeTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(entry.GetProperty("source").GetString()!);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.Empty(document.Diagnostics.ToArray());
         LayoutSettings themed = ThemeReader.Apply(document, options);
         Assert.True(FlowchartPixelLowering.Lower(document, themed, null, false, out _, out _, out var lowering));
@@ -83,7 +83,7 @@ public sealed class AgentflowThemeTests {
     public void InvalidTheme_ReportsItsSourceAndRetainsHostTheme(string value) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse($"%%{{init: {{'agentflow': {{'theme': {value}}}}}}}%%\nagentflow-beta\nA");
-        PixelScene actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        PixelScene actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.NotRendered, diagnostic.Code);
         Assert.Equal(value, document.Text(diagnostic.Span).ToString());
@@ -97,7 +97,7 @@ public sealed class AgentflowThemeTests {
     public void NeoThemes_UseGradientBordersInSvgAndCpuRaster(string name, string fill) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse($"%%{{init: {{'agentflow': {{'theme': '{name}'}}}}}}%%\nagentflow-beta\nA");
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Contains(fill, SvgEncoder.EncodeToString(scene, new RasterOptions()));
         Assert.DoesNotContain("#2dd4bf", SvgEncoder.EncodeToString(scene, new RasterOptions()));
@@ -123,7 +123,7 @@ public sealed class AgentflowThemeTests {
     public void InvalidPalette_ReportsItsSourceAndFallsBackWithoutPartialApplication(string value) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse($"%%{{init: {{'themeVariables': {{'borderColorArray': {value}}}}}}}%%\nagentflow-beta\nA");
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.AgentflowConfigInvalid, diagnostic.Code);
         Assert.Equal(value, document.Text(diagnostic.Span).ToString());
@@ -162,7 +162,7 @@ public sealed class AgentflowThemeTests {
     public void InvalidNeoGradientStop_ReportsItsSourceAndUsesDefaultStop(string key, string fallback) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse($"%%{{init: {{'theme': 'neo', 'themeVariables': {{'{key}': 'unknown-color'}}}}}}%%\nagentflow-beta\nA");
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.ThemeVariableDropped, diagnostic.Code);
         Assert.Equal("'unknown-color'", document.Text(diagnostic.Span).ToString());
@@ -202,7 +202,7 @@ public sealed class AgentflowThemeTests {
     public void DisablingSourceTheme_PreservesHostPaletteAndIgnoresInvalidValues() {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("%%{init: {'agentflow': {'theme': 'unrecognized'}, 'themeVariables': {'borderColorArray': ['invalid']}}}%%\nagentflow-beta\nA");
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document,
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document,
             new PixelLayoutOptions { Theme = DiagramTheme.Default }));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Contains("#2dd4bf", SvgEncoder.EncodeToString(scene, new RasterOptions()));
@@ -214,7 +214,7 @@ public sealed class AgentflowThemeTests {
         const string source = "%%{init: {'themeVariables': {'borderColorArray': 'var(--role-colors)'}}}%%\nagentflow-beta\nA";
         MermaidDocument document = context.Parse(source);
         var resolver = new PaletteResolver();
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document,
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document,
             new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, ThemeValueResolver = resolver }));
         var call = Assert.Single(resolver.Calls);
         Assert.Equal("borderColorArray", call.Name);

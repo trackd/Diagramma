@@ -218,9 +218,9 @@ public sealed class C4NarrowGridTests {
         var document = context.Parse(Body);
         var original = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         var hinted = original with { Width = 10000 };
-        var last = MermaidDiagram.Arrange(document, original);
-        long baseline = Allocations.Measure(() => last = MermaidDiagram.Arrange(document, original));
-        long actual = Allocations.Measure(() => last = MermaidDiagram.Arrange(document, hinted));
+        var last = OrNull.Arrange(document, original);
+        long baseline = Allocations.Measure(() => last = OrNull.Arrange(document, original));
+        long actual = Allocations.Measure(() => last = OrNull.Arrange(document, hinted));
         Assert.Equal(baseline, actual);
         Assert.Equal(7, last!.Parts.Count);
     }

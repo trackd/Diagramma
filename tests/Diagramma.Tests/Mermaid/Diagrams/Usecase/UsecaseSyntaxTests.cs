@@ -31,7 +31,7 @@ public sealed class UsecaseSyntaxTests {
     [Fact]
     public void DefaultClass_StylesTheLines() {
         using MermaidDocument document = Parse("usecase\nactor A\nA --> B\nA e1@--> C\nclassDef hot, default stroke:#123456,stroke-width:4px\nstyle e1 stroke:#654321\n");
-        string svg = FlatSvg.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document)), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(Assert.IsType<PixelScene>(OrNull.Arrange(document)), new RasterOptions());
         Assert.Contains("fill=\"none\" stroke=\"#123456\" stroke-width=\"4\"", svg);
         Assert.Contains("fill=\"none\" stroke=\"#654321\" stroke-width=\"4\"", svg);
     }
@@ -45,7 +45,7 @@ public sealed class UsecaseSyntaxTests {
         foreach (Directive directive in document.Descendants<Directive>())
             directives++;
         Assert.Equal(1, directives);
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         string svg = FlatSvg.EncodeToString(scene, new RasterOptions());
         Assert.Contains("&amp;", svg);
         Assert.DoesNotContain("init", svg);

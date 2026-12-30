@@ -25,7 +25,7 @@ public sealed class GanttUnixDateTests {
         Assert.Equal(from, document.Text(task.StartSpan).ToString());
         Assert.Equal(to, document.Text(task.EndSpan).ToString());
         foreach (DiagramTheme theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
-            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, Width = 600 }));
+            PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, Width = 600 }));
             Assert.Contains("Task", SvgEncoder.EncodeToString(scene, new RasterOptions()));
         }
         for (int i = 0; i < 4; i++)

@@ -52,11 +52,11 @@ public sealed class ZenUmlReplyCommentTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source, ZenUmlParser.Instance);
         var theme = modern ? DiagramTheme.Default : DiagramTheme.Classic;
-        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, MaxLabelLength = 12 });
+        var scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, MaxLabelLength = 12 });
         Assert.NotNull(scene);
         Assert.Equal("Before\nAfter", Assert.Single(scene!.Parts, part => part.Kind == ScenePartKind.Note).Text);
         document = context.Parse(source, ZenUmlParser.Instance);
-        Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, MaxLabelLength = 11 }));
+        Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, MaxLabelLength = 11 }));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TextTooLong, diagnostic.Code);
         Assert.Equal("// After", document.Text(diagnostic.Span).ToString());
@@ -74,7 +74,7 @@ public sealed class ZenUmlReplyCommentTests {
         }
         Assert.Equal(new SourceSpan(source.IndexOf("// Before", StringComparison.Ordinal), 9), first);
         Assert.Equal(new SourceSpan(source.IndexOf("// After", StringComparison.Ordinal), 8), second);
-        var scene = MermaidDiagram.Arrange(document);
+        var scene = OrNull.Arrange(document);
         Assert.NotNull(scene);
         var note = Assert.Single(scene!.Parts, part => part.Kind == ScenePartKind.Note);
         Assert.Equal(SourceSpan.FromBounds(first.Start, second.End), Assert.IsType<SourceSpan>(note.SourceSpan));
@@ -85,7 +85,7 @@ public sealed class ZenUmlReplyCommentTests {
         const string source = "zenuml\n// Before\n@return\n// After\0\nA->B: Done";
         using var context = new MermaidParserContext();
         var document = context.Parse(source, ZenUmlParser.Instance);
-        Assert.Null(MermaidDiagram.Arrange(document));
+        Assert.Null(OrNull.Arrange(document));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.InvalidLabelText, diagnostic.Code);
         Assert.Equal("// After\0", document.Text(diagnostic.Span).ToString());
@@ -96,7 +96,7 @@ public sealed class ZenUmlReplyCommentTests {
         const string source = "zenuml\n// Before\n@return\n// After\nA->B: Done";
         using var context = new MermaidParserContext();
         var document = context.Parse(source, ZenUmlParser.Instance);
-        Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 5 }));
+        Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 5 }));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TextTooLong, diagnostic.Code);
         Assert.Equal("// Before", document.Text(diagnostic.Span).ToString());

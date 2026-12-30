@@ -127,7 +127,7 @@ public sealed class YamlReferenceTests {
         Assert.Equal(DiagnosticSeverity.Error, error.Severity);
         Assert.InRange(error.Span.Start, 0, document.SourceText.Length);
         Assert.InRange(error.Span.End, error.Span.Start, document.SourceText.Length);
-        Assert.Null(MermaidDiagram.Arrange(document));
+        Assert.Null(OrNull.Arrange(document));
     }
 
     [Theory]
@@ -191,7 +191,7 @@ public sealed class YamlReferenceTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("yaml\ntext: " + body);
         Assert.True(document.HasErrors);
-        Assert.Null(MermaidDiagram.Arrange(document));
+        Assert.Null(OrNull.Arrange(document));
     }
 
     [Fact]

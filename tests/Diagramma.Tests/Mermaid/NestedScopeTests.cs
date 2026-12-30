@@ -22,7 +22,7 @@ public sealed class NestedScopeTests {
     private static TextScene? Render(string source, int width, out string? error) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        TextScene? scene = MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = width });
+        TextScene? scene = OrNull.ArrangeText(document, new TextLayoutOptions { Width = width });
         // One scope more than the limit may be laid out, never a drawing's worth of them.
         Assert.InRange(GraphLayout.Router.t_scopeWork, 0, GraphLayout.Router.ScopeLimit + 1_000_000);
         error = null;

@@ -16,7 +16,7 @@ public sealed class FlowchartRecoveryTests {
         MermaidDocument fresh = context.Parse(header + "\nFresh[Fresh]");
         Assert.False(fresh.HasErrors);
         Assert.Empty(fresh.Diagnostics.ToArray());
-        Assert.Equal("Fresh", Assert.Single(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(fresh)).Parts).Text);
+        Assert.Equal("Fresh", Assert.Single(Assert.IsType<PixelScene>(OrNull.Arrange(fresh)).Parts).Text);
     }
 
     [Theory]

@@ -30,7 +30,7 @@ public sealed class LayeredOrientTests {
     private static XElement Svg(string source) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         return XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
     }
 }

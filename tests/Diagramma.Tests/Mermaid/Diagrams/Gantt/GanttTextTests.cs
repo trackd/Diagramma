@@ -104,7 +104,7 @@ public sealed class GanttTextTests {
             a  █ 2024-01-03 .. 2024-01-04
             b  █ 2024-01-04 .. 2024-01-03
             c                                                                 █ 2026-01-07 .. 2026-01-08
-            """.ReplaceLineEndings("\n"), MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 160, Now = now })!.ToText(CellCharset.Unicode));
+            """.ReplaceLineEndings("\n"), MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 160, Now = now }).ToText(CellCharset.Unicode));
         Assert.Equal(DiagnosticCode.GanttUnknownReference, Assert.Single(document.Diagnostics.ToArray()).Code);
     }
 

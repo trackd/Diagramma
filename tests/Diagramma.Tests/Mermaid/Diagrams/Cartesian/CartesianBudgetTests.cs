@@ -48,7 +48,7 @@ public sealed class CartesianBudgetTests {
         Assert.Equal(2, scene.Chart!.Model.Series[0].Data.Count);
         Assert.Equal(source, document.SourceText);
         Assert.Empty(document.Diagnostics.ToArray());
-        Assert.Null(MermaidDiagram.ArrangeText(context.Parse(source), new TextLayoutOptions { Width = 160 }));
+        Assert.Null(OrNull.ArrangeText(context.Parse(source), new TextLayoutOptions { Width = 160 }));
     }
 
     [Theory]
@@ -58,7 +58,7 @@ public sealed class CartesianBudgetTests {
         using var context = new MermaidParserContext();
         const string source = "xychart\nx-axis [A,B,C]\ny-axis 0 --> 10\nbar [1,2,3]";
         var document = context.Parse(source);
-        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = budget, MaxEdges = 0 });
+        var scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = budget, MaxEdges = 0 });
         Assert.Equal(success, scene is not null);
         if (success) {
             Assert.Empty(document.Diagnostics.ToArray());
@@ -80,10 +80,10 @@ public sealed class CartesianBudgetTests {
         using var context = new MermaidParserContext();
         string source = Points(10_010, false);
         var document = context.Parse(source);
-        Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
+        Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
         Assert.Equal(DiagnosticCode.TooManyNodes, Assert.Single(document.Diagnostics.ToArray()).Code);
         var larger = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(larger, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, MaxNodes = 10_011 }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(larger, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, MaxNodes = 10_011 }));
         Assert.Equal(10_010, scene.Chart!.Model.Series[0].Data.Count);
         Assert.Empty(larger.Diagnostics.ToArray());
     }
@@ -93,12 +93,12 @@ public sealed class CartesianBudgetTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(Points(4, false));
         var small = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = 3 };
-        Assert.Null(MermaidDiagram.Arrange(document, small));
-        Assert.Null(MermaidDiagram.Arrange(document, small));
+        Assert.Null(OrNull.Arrange(document, small));
+        Assert.Null(OrNull.Arrange(document, small));
         var error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TooManyNodes, error.Code);
         Assert.Equal("3", document.Text(error.Span).ToString());
-        var retry = MermaidDiagram.Arrange(document, small with { MaxNodes = 4 });
+        var retry = OrNull.Arrange(document, small with { MaxNodes = 4 });
         Assert.NotNull(retry);
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -111,7 +111,7 @@ public sealed class CartesianBudgetTests {
     public void BudgetOverflow_IdentifiesTheAuthoredItemBeforeReplacementOrClipping(string source, int budget, string offending) {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxNodes = budget }));
+        Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxNodes = budget }));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TooManyNodes, diagnostic.Code);
         Assert.Equal(offending, document.Text(diagnostic.Span).ToString());
@@ -136,7 +136,7 @@ public sealed class CartesianBudgetTests {
         Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Empty(document.Diagnostics.ToArray());
         document = context.Parse(Points(10_001, false));
-        Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Equal(DiagnosticCode.TooManyNodes, Assert.Single(document.Diagnostics.ToArray()).Code);
     }
 
@@ -171,6 +171,6 @@ public sealed class CartesianBudgetTests {
         }
         return source.Append(']').ToString();
     }
-    private static PixelScene Arrange(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document,
+    private static PixelScene Arrange(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(OrNull.Arrange(document,
         new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
 }

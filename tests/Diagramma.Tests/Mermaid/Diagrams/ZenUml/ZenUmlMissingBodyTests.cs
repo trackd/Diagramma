@@ -81,7 +81,7 @@ public sealed class ZenUmlMissingBodyTests {
         Assert.False(document.HasErrors, string.Join("; ", document.Diagnostics.ToArray()));
         Assert.NotEmpty(document.Diagnostics.ToArray());
         Assert.Equal(expected, Outline(document));
-        Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        Assert.IsType<PixelScene>(OrNull.Arrange(document));
     }
 
     /// <summary>Mermaid 13.0.0 shows the statement outside the fragment, which changes the meaning. Here it is an error that says what to do.</summary>
@@ -101,7 +101,7 @@ public sealed class ZenUmlMissingBodyTests {
         Assert.Equal(DiagnosticCode.UnbalancedBracket, error.Code);
         Assert.Contains("put it in '{ }'", error.Message, StringComparison.Ordinal);
         Assert.Contains("on its own line", error.Message, StringComparison.Ordinal);
-        Assert.Null(MermaidDiagram.Arrange(document));
+        Assert.Null(OrNull.Arrange(document));
     }
 
     /// <summary>Mermaid 13.0.0 rejects only a bare `if` whose block is on the next line.</summary>

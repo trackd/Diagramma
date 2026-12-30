@@ -168,7 +168,7 @@ public sealed class C4WrappingTests {
             Assert.True(item.Top >= items[item.Parent].Top && item.Bottom <= items[item.Parent].Bottom);
         }
         Assert.Equal(Long, string.Join(' ', actual.Graph.Lines.ToArray()[0].Text!.Lines.ToArray().Select(line => line.Text)));
-        var scene = MermaidDiagram.Arrange(actual.Document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, WrapWidth = 100 });
+        var scene = OrNull.Arrange(actual.Document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, WrapWidth = 100 });
         Assert.NotNull(scene);
         var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
         string content = string.Join(' ', svg.Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value));

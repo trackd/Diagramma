@@ -15,7 +15,7 @@ public sealed class ZenUmlRichLabelTests {
         string source = "zenuml\nApi as \"" + label + "\"\nApi.read()";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.False(document.HasErrors);
         Assert.Equal(expected, Assert.Single(scene.Parts, part => part.Id == "Api").Text);
         foreach (var participant in document.Descendants<ZenUmlParticipant>())

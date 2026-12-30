@@ -123,7 +123,7 @@ public sealed class WardleySyntaxTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("wardley-beta\ncomponent Tea [0.5, 0.5]\nevolve Tea 120.0");
         Assert.True(document.HasErrors); // a parse error, as Mermaid's parse() rejects it
-        Assert.Null(MermaidDiagram.Arrange(document));
+        Assert.Null(OrNull.Arrange(document));
         Assert.Equal([DiagnosticCode.InvalidValue], Errors(document));
     }
 

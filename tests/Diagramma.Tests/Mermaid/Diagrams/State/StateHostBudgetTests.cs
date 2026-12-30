@@ -20,13 +20,13 @@ public sealed class StateHostBudgetTests {
         string source = Nodes(count);
         var document = context.Parse(source);
         int rows = document.NodeCount;
-        var scene = MermaidDiagram.Arrange(document, Options(true) with { MaxNodes = 3 });
+        var scene = OrNull.Arrange(document, Options(true) with { MaxNodes = 3 });
         if (count > 3) {
             Assert.Null(scene);
             var diagnostic = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.TooManyNodes, diagnostic.Code);
             Assert.Equal("S3", document.Text(diagnostic.Span).ToString());
-            scene = MermaidDiagram.Arrange(document, Options(true) with { MaxNodes = 4 });
+            scene = OrNull.Arrange(document, Options(true) with { MaxNodes = 4 });
         }
         Assert.NotNull(scene);
         Assert.Equal(count, scene.Parts.Count(part => part.Kind == ScenePartKind.Node));
@@ -39,11 +39,11 @@ public sealed class StateHostBudgetTests {
     public void InitialAndFinalMarkers_ConsumeTheNodeBudget() {
         using var context = new MermaidParserContext();
         var document = context.Parse("stateDiagram-v2\n[*] --> A\nA --> [*]");
-        Assert.Null(MermaidDiagram.Arrange(document, Options(true) with { MaxNodes = 2 }));
+        Assert.Null(OrNull.Arrange(document, Options(true) with { MaxNodes = 2 }));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TooManyNodes, diagnostic.Code);
         Assert.Equal("[*]", document.Text(diagnostic.Span).ToString());
-        var scene = MermaidDiagram.Arrange(document, Options(true) with { MaxNodes = 3 });
+        var scene = OrNull.Arrange(document, Options(true) with { MaxNodes = 3 });
         Assert.NotNull(scene);
         Assert.Equal(3, scene.Parts.Count(part => part.Kind == ScenePartKind.Node));
         Assert.Equal(2, scene.Parts.Count(part => part.Kind == ScenePartKind.Edge));
@@ -57,17 +57,17 @@ public sealed class StateHostBudgetTests {
         using var context = new MermaidParserContext();
         string source = "stateDiagram-v2\nA\nB\n" + string.Join('\n', Enumerable.Range(0, count).Select(i => $"A --> B: Link {i}"));
         var document = context.Parse(source);
-        var scene = MermaidDiagram.Arrange(document, Options(true) with { MaxEdges = 1 });
+        var scene = OrNull.Arrange(document, Options(true) with { MaxEdges = 1 });
         if (count > 1) {
             Assert.Null(scene);
             var diagnostic = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.TooManyEdges, diagnostic.Code);
             Assert.Equal("-->", document.Text(diagnostic.Span).ToString());
             Assert.Equal(source.LastIndexOf("-->", StringComparison.Ordinal), diagnostic.Span.Start);
-            scene = MermaidDiagram.Arrange(document, Options(true) with { MaxEdges = 2 });
+            scene = OrNull.Arrange(document, Options(true) with { MaxEdges = 2 });
         }
         if (count == 0)
-            scene = MermaidDiagram.Arrange(document, Options(true) with { MaxEdges = 0 });
+            scene = OrNull.Arrange(document, Options(true) with { MaxEdges = 0 });
         Assert.NotNull(scene);
         Assert.Equal(count, scene.Parts.Count(part => part.Kind == ScenePartKind.Edge));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -81,7 +81,7 @@ public sealed class StateHostBudgetTests {
         using var context = new MermaidParserContext();
         const string note = "note right of A: Important";
         var document = context.Parse("stateDiagram-v2\nA\nB\n" + (noteFirst ? note + "\nA --> B" : "A --> B\n" + note));
-        var scene = MermaidDiagram.Arrange(document, Options(true) with { MaxEdges = 1 });
+        var scene = OrNull.Arrange(document, Options(true) with { MaxEdges = 1 });
         Assert.NotNull(scene);
         Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Note && part.Text == "Important");
         Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
@@ -107,11 +107,11 @@ public sealed class StateHostBudgetTests {
         using var context = new MermaidParserContext();
         string source = "stateDiagram-v2\nA\n" + string.Join('\n', Enumerable.Range(0, 17).Select(i => $"note right of A: Note {i}"));
         var document = context.Parse(source);
-        Assert.Null(MermaidDiagram.Arrange(document, Options(modern) with { MaxNodes = 16 }));
+        Assert.Null(OrNull.Arrange(document, Options(modern) with { MaxNodes = 16 }));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TooManyNodes, diagnostic.Code);
         Assert.Equal("note right of A: Note 16", document.Text(diagnostic.Span).ToString());
-        var scene = MermaidDiagram.Arrange(document, Options(modern) with { MaxNodes = 17, MaxEdges = 0 });
+        var scene = OrNull.Arrange(document, Options(modern) with { MaxNodes = 17, MaxEdges = 0 });
         Assert.NotNull(scene);
         Assert.Equal(17, scene.Parts.Count(part => part.Kind == ScenePartKind.Note));
         Assert.Contains("Note 16", SvgEncoder.EncodeToString(scene, new RasterOptions()));
@@ -124,13 +124,13 @@ public sealed class StateHostBudgetTests {
     public void DepthBudget_IsInclusiveAndReportsTheExcessComposite(int depth) {
         using var context = new MermaidParserContext();
         var document = context.Parse(Nested(depth));
-        var scene = MermaidDiagram.Arrange(document, Options(true) with { MaxDepth = 2 });
+        var scene = OrNull.Arrange(document, Options(true) with { MaxDepth = 2 });
         if (depth > 2) {
             Assert.Null(scene);
             var diagnostic = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.SubgraphTooDeep, diagnostic.Code);
             Assert.StartsWith("state G2", document.Text(diagnostic.Span).ToString());
-            scene = MermaidDiagram.Arrange(document, Options(true) with { MaxDepth = 3 });
+            scene = OrNull.Arrange(document, Options(true) with { MaxDepth = 3 });
         }
         Assert.NotNull(scene);
         Assert.Equal(depth, scene.Parts.Count(part => part.Kind == ScenePartKind.Group));
@@ -143,14 +143,14 @@ public sealed class StateHostBudgetTests {
         const string source = "stateDiagram-v2\nstate Parallel {\nA\n--\nB\n}";
         var document = context.Parse(source);
         // The composite, A and B, as 13.0.0 counts them with limits.maxNodes.
-        Assert.Null(MermaidDiagram.Arrange(document, Options(true) with { MaxNodes = 2 }));
+        Assert.Null(OrNull.Arrange(document, Options(true) with { MaxNodes = 2 }));
         Assert.Equal(DiagnosticCode.TooManyNodes, Assert.Single(document.Diagnostics.ToArray()).Code);
         document = context.Parse(source);
-        Assert.Null(MermaidDiagram.Arrange(document, Options(true) with { MaxDepth = 1 }));
+        Assert.Null(OrNull.Arrange(document, Options(true) with { MaxDepth = 1 }));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.SubgraphTooDeep, diagnostic.Code);
         Assert.False(diagnostic.Span.IsEmpty);
-        var scene = MermaidDiagram.Arrange(document, Options(true) with { MaxNodes = 3, MaxDepth = 2 });
+        var scene = OrNull.Arrange(document, Options(true) with { MaxNodes = 3, MaxDepth = 2 });
         Assert.NotNull(scene);
         Assert.Equal(3, scene.Parts.Count(part => part.Kind == ScenePartKind.Group));
         Assert.Equal(2, scene.Parts.Count(part => part.Kind == ScenePartKind.Node));
@@ -161,7 +161,7 @@ public sealed class StateHostBudgetTests {
         using var context = new MermaidParserContext();
         string source = Nested(9) + "%% " + new string('x', 32_768);
         var document = context.Parse(source);
-        var scene = MermaidDiagram.Arrange(document, Options(true));
+        var scene = OrNull.Arrange(document, Options(true));
         Assert.NotNull(scene);
         Assert.Equal(9, scene.Parts.Count(part => part.Kind == ScenePartKind.Group));
         Assert.Single(scene.Parts, part => part.Id == "Leaf");
@@ -177,7 +177,7 @@ public sealed class StateHostBudgetTests {
         string source = transitions ? "stateDiagram-v2\n" + string.Join('\n', Enumerable.Range(0, 1025).Select(i => $"A --> B: Link {i}")) : Nodes(513);
         var document = context.Parse(source);
         Assert.False(document.HasErrors);
-        Assert.Null(MermaidDiagram.Arrange(document, Options(true) with { MaxVertices = 1 }));
+        Assert.Null(OrNull.Arrange(document, Options(true) with { MaxVertices = 1 }));
         Assert.Equal(DiagnosticCode.TooManyVertices, Assert.Single(document.Diagnostics.ToArray()).Code);
         Assert.Equal(source, document.SourceText);
     }
@@ -188,7 +188,7 @@ public sealed class StateHostBudgetTests {
     public void DefaultPixels_RenderMoreThan512IndependentStates(bool modern) {
         using var context = new MermaidParserContext();
         var document = context.Parse(Nodes(513));
-        var scene = MermaidDiagram.Arrange(document, Options(modern));
+        var scene = OrNull.Arrange(document, Options(modern));
         Assert.NotNull(scene);
         Assert.Equal(513, scene.Parts.Count(part => part.Kind == ScenePartKind.Node));
         Assert.Contains(scene.Parts, part => part.Id == "S512" && part.Text == "S512");

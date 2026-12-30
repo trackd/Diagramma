@@ -14,7 +14,7 @@ public sealed class DiagnosticLimitTests {
         Assert.Equal(source.Length, diagnostics[^1].Span.Start);
         Assert.Single(diagnostics, static diagnostic => diagnostic.Code == DiagnosticCode.TooManyDiagnostics);
         Assert.True(document.HasErrors);
-        Assert.Null(MermaidDiagram.Arrange(document));
+        Assert.Null(OrNull.Arrange(document));
     }
 
     [Fact]
@@ -36,7 +36,7 @@ public sealed class DiagnosticLimitTests {
         Diagnostic[] diagnostics = document.Diagnostics.ToArray();
         Assert.Single(diagnostics, static diagnostic => diagnostic.Code == DiagnosticCode.TooManyDiagnostics);
         Assert.Contains(diagnostics, static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
-        Assert.Null(MermaidDiagram.Arrange(document));
+        Assert.Null(OrNull.Arrange(document));
     }
 
     // An embedded diagram's reports reach its host through a set, not a scan of every host diagnostic.

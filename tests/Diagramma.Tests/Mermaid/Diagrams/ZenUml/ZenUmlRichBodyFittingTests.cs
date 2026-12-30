@@ -45,7 +45,7 @@ public sealed class ZenUmlRichBodyFittingTests {
         const string source = "%%{init:{\"zenuml\":{\"actorMargin\":75}}}%%\nzenuml\nA 180\nB\nC\nD\nE\nF\nG\nH\nA->H: <sub>Probe</sub>";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300
         }));
         var a = scene.PartBounds(scene.Parts.ToList().FindIndex(part => part.Id == "A"));

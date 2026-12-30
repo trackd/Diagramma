@@ -98,7 +98,7 @@ public sealed class ZenUmlPixelTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         Assert.False(document.HasErrors);
-        Assert.Null(MermaidDiagram.Arrange(document));
+        Assert.Null(OrNull.Arrange(document));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.InvalidLabelText, diagnostic.Code);
         Assert.Contains(invalid, document.Text(diagnostic.Span).ToString(), StringComparison.Ordinal);
@@ -360,7 +360,7 @@ public sealed class ZenUmlPixelTests {
     public void OutOfRangeAuthoredWidth_WarnsAtItsOriginalValueAndUsesAReadableDefault() {
         using var context = new MermaidParserContext();
         var document = context.Parse("zenuml\nApi 3000000000\nClient->Api: Read");
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.False(document.HasErrors);
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.ZenUmlInvalidWidth, diagnostic.Code);
@@ -448,7 +448,7 @@ public sealed class ZenUmlPixelTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source, ZenUmlParser.Instance);
         JsonNode before = ZenUmlConformanceTests.Model(document);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             Width = width, DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
         }));
         Assert.False(document.HasErrors);
@@ -477,7 +477,7 @@ public sealed class ZenUmlPixelTests {
         const string source = "zenuml\nApi.run() {\nStore.read()\nreturn result\n}";
         PixelScene scene;
         using (var context = new MermaidParserContext()) {
-            scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(context.Parse(source, ZenUmlParser.Instance), new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
+            scene = Assert.IsType<PixelScene>(OrNull.Arrange(context.Parse(source, ZenUmlParser.Instance), new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
             context.Parse("pie\n\"Other\":1");
         }
         var edges = scene.Parts.Where(part => part.Kind == ScenePartKind.Edge).ToArray();
@@ -503,7 +503,7 @@ public sealed class ZenUmlPixelTests {
         const string source = "zenuml\nApi.run() {\nStore.read() {\nreturn value\n}\n}";
         using var context = new MermaidParserContext();
         var document = context.Parse(source, ZenUmlParser.Instance);
-        Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxNodes = nodes, MaxEdges = edges, MaxDepth = depth }));
+        Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxNodes = nodes, MaxEdges = edges, MaxDepth = depth }));
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == expected && diagnostic.Span.Length > 0 && diagnostic.Span.End <= source.Length);
     }
 

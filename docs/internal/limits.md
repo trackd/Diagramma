@@ -2,8 +2,8 @@
 
 Diagramma parses untrusted source in-process, so every path is bounded. When a
 limit is hit, the source still parses, the limit is reported as a diagnostic
-on `MermaidDocument.Diagnostics`, and `Arrange` or `Render` returns null
-(`ArrangeText` throws, `TryArrangeText` returns false). The three warnings below, MD329,
+on `MermaidDocument.Diagnostics`, and `Arrange` and `ArrangeText` throw
+(`TryArrange` and `TryArrangeText` return false). The three warnings below, MD329,
 MD331 and MD332, still draw. Each layout or render of a document replaces what
 the one before it reported; what the parse found stays.
 Limits are reported by lowering, never by the parser: a parser rejects only
@@ -319,7 +319,7 @@ names; null is `Standard`, which draws exactly what no profile draws.
 - `HonourDiagramConfig = false` leaves the front matter `config` and `%%{init}%%` unread: theme, numbers, fonts and layout keys.
 - A source over `MaxSourceLength` is `SourceOverSecurityLimit` (MD372), refused before it is copied or read; an arrange or a text call past
   `Deadline` is `DeadlineExceeded` (MD373). Both are limit codes (`LIMIT`). `ArrangeText` throws them; to read the reason without an
-  exception, parse with a `MermaidParserContext` and `Render` the document, which has the diagnostic. The
+  exception, parse with a `MermaidParserContext` and call `TryArrange`: the document has the diagnostic. The
   layout is stopped where it is: the loops that can get long call `WorkWatch.Check`, which also looks at a caller's `CancellationToken`. The
   longest stretch without a check takes about 0.1 s, for a diagram at the size limits. The lower step budgets that a `Deadline` sets, and the
   budgets for hostile input, bound the work as well.
@@ -339,10 +339,10 @@ profile that the scene was laid out under.
 
 | Call | Overloads | Profile | What it applies |
 |---|---|---|---|
-| `MermaidDiagram.ArrangeText` | 2 | `TextLayoutOptions.Security` | reading; of a string, the length before it is read, and it throws; of a document, which is parsed already, it returns null |
-| `MermaidDiagram.TryArrangeText` | 1 | `TextLayoutOptions.Security` | reading; the length before the source is read; returns false |
-| `MermaidDiagram.Arrange` | 2 | `PixelLayoutOptions.Security` | reading and resources; of a string, the length before it is read, and it throws; of a document it returns null |
-| `MermaidDiagram.TryArrange` | 1 | `PixelLayoutOptions.Security` | as `Arrange` of a string; returns false |
+| `MermaidDiagram.ArrangeText` | 2 | `TextLayoutOptions.Security` | reading; of a string, the length before it is read; a document is parsed already; throws |
+| `MermaidDiagram.TryArrangeText` | 2 | `TextLayoutOptions.Security` | as `ArrangeText`; returns false |
+| `MermaidDiagram.Arrange` | 2 | `PixelLayoutOptions.Security` | reading and resources; of a string, the length before it is read; throws |
+| `MermaidDiagram.TryArrange` | 2 | `PixelLayoutOptions.Security` | as `Arrange`; returns false |
 | `MermaidDiagram.ToSvg` | 1 | `layout.Security` | reading, resources, `Links`, `MaxOutputLength` |
 | `MermaidDiagram.ToPng` | 1 | `layout.Security` | reading, resources, `MaxRasterPixels` |
 | `MermaidDiagram.ToTerminal` | 1 | `layout.Security` | reading, resources, `MaxRasterPixels` |

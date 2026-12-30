@@ -82,7 +82,7 @@ public sealed class Mermaid13AsciiMeaningTests {
         Golden golden = Data.Value[id];
         using var context = new MermaidParserContext();
         var document = context.Parse(golden.Input);
-        TextScene scene = Assert.IsType<TextScene>(MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = golden.MaxWidth!.Value }));
+        TextScene scene = Assert.IsType<TextScene>(OrNull.ArrangeText(document, new TextLayoutOptions { Width = golden.MaxWidth!.Value }));
         Assert.Equal(golden.Unicode, scene.ToText(CellCharset.Unicode));
         Assert.Equal(golden.Ascii, scene.ToText(CellCharset.Ascii));
     }
@@ -99,7 +99,7 @@ public sealed class Mermaid13AsciiMeaningTests {
     public void ClassGolden_DrawsMermaid13sBoxes(string id) {
         Golden golden = Data.Value[id];
         using var context = new MermaidParserContext();
-        TextScene scene = Assert.IsType<TextScene>(MermaidDiagram.ArrangeText(context.Parse(golden.Input), new TextLayoutOptions { Width = Width }));
+        TextScene scene = Assert.IsType<TextScene>(OrNull.ArrangeText(context.Parse(golden.Input), new TextLayoutOptions { Width = Width }));
         List<string> boxes = Boxes(golden.Unicode!);
         Assert.NotEmpty(boxes);
         Assert.Equal(boxes, Boxes(scene.ToText(CellCharset.Unicode)));
@@ -172,7 +172,7 @@ public sealed class Mermaid13AsciiMeaningTests {
         var document = context.Parse(golden.Input);
         if (document.HasErrors)
             return ["rejected"];
-        if (MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = Math.Max(8, golden.MaxWidth ?? Width) }) is not { } scene)
+        if (OrNull.ArrangeText(document, new TextLayoutOptions { Width = Math.Max(8, golden.MaxWidth ?? Width) }) is not { } scene)
             return ["not drawn: " + string.Join(", ", document.Diagnostics.ToArray().Where(d => d.Severity == DiagnosticSeverity.Error).Select(d => d.Code))];
         return GridFacts.Compare(GridFacts.Read(golden.Drawing!, golden.Er, golden.Class), GridFacts.Read(Text(scene, golden.Charset), golden.Er, golden.Class));
     }

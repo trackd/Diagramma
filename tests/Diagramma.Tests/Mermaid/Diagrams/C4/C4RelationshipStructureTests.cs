@@ -171,8 +171,8 @@ public sealed class C4RelationshipStructureTests {
         string source = Body + "Rel(a,b,\"Original\")\nUpdateRelStyle(a,b," + role + "=\"missing\")";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        Assert.Null(MermaidDiagram.Arrange(document, Options(true)));
-        Assert.Null(MermaidDiagram.Arrange(document, Options(true)));
+        Assert.Null(OrNull.Arrange(document, Options(true)));
+        Assert.Null(OrNull.Arrange(document, Options(true)));
         var error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.InvalidEdge, error.Code);
         Assert.Equal(DiagnosticSeverity.Error, error.Severity);
@@ -210,7 +210,7 @@ public sealed class C4RelationshipStructureTests {
     }
 
     private static PixelLayoutOptions Options(bool modern) => new() { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
-    private static PixelScene Scene(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, Options(modern)));
+    private static PixelScene Scene(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(modern)));
 
     [Fact]
     public void AnAliasOfAnElementAndABoundary_IsTheElementsInText() {

@@ -259,7 +259,7 @@ public sealed class NewTypeTests {
     [InlineData("venn-beta\ntitle only")]
     public void EmptyInput_UsesEachFormatsOwnResult(string source) {
         using MermaidDocument document = Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         string svg = FlatSvg.EncodeToString(scene, new RasterOptions());
         string[] expected = source == "treeView-beta" ? ["/"] : source.EndsWith("title only", StringComparison.Ordinal) ? ["only"] : [];
         Assert.Equal(expected, XDocument.Parse(svg).Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value));
@@ -757,7 +757,7 @@ public sealed class NewTypeTests {
                 int at = random.Next(source.Length), length = random.Next(1, 12);
                 string broken = round % 2 == 0 ? source.Remove(at, Math.Min(length, source.Length - at)) : source.Insert(at, "\"[]:,#- \n├│/"[random.Next(12)].ToString());
                 MermaidDocument document = context.Parse(broken);
-                if (MermaidDiagram.Arrange(document) is null && !document.Diagnostics.IsEmpty)
+                if (OrNull.Arrange(document) is null && !document.Diagnostics.IsEmpty)
                     Assert.Contains(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
             }
         }

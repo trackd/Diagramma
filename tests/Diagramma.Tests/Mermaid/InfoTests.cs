@@ -20,7 +20,7 @@ public sealed class InfoTests {
         Assert.Equal(0, titles);
         foreach (var diagram in document.Descendants<InfoDiagram>())
             Assert.True(diagram.HasShowInfo);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         var control = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("info\nshowInfo"));
         Assert.Equal(SvgEncoder.EncodeToString(control, new RasterOptions()), SvgEncoder.EncodeToString(scene, new RasterOptions()));
     }
@@ -34,7 +34,7 @@ public sealed class InfoTests {
         var diagnostic = document.Diagnostics.ToArray()[0];
         Assert.Equal(DiagnosticCode.UnexpectedToken, diagnostic.Code);
         Assert.Equal(source.IndexOf("---", StringComparison.Ordinal), diagnostic.Span.Start);
-        Assert.Null(MermaidDiagram.Arrange(document));
+        Assert.Null(OrNull.Arrange(document));
     }
 
     [Theory]
@@ -53,7 +53,7 @@ public sealed class InfoTests {
         foreach (InfoDiagram diagram in document.Descendants<InfoDiagram>())
             diagrams.Add(diagram);
         Assert.Equal(showInfo, Assert.Single(diagrams).HasShowInfo);
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal((400, 100), scene.GetSize());
         ScenePart part = Assert.Single(scene.Parts);
         Assert.Equal("info", part.Id);

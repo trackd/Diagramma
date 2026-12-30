@@ -201,7 +201,7 @@ public sealed class C4FontWeightTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(Init("\"messageFontWeight\":\"bold\",\"systemFontWeight\":\"bold\",\"messageFontSize\":24"));
         var face = new HostFace();
-        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Font = new LabelFont { Face = face } });
+        var scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Font = new LabelFont { Face = face } });
         Assert.NotNull(scene);
         var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         var label = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Calls");

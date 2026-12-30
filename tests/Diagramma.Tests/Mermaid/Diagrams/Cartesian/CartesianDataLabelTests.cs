@@ -129,7 +129,7 @@ public sealed class CartesianDataLabelTests {
         using var context = new MermaidParserContext();
         string source = Source("'showDataLabel':" + value);
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.NotRendered, diagnostic.Code);
         Assert.Equal(value, document.Text(diagnostic.Span).ToString());
@@ -144,8 +144,8 @@ public sealed class CartesianDataLabelTests {
             .Replace("[3,6,9]", "[0.01,0.02,0.03]", StringComparison.Ordinal);
         var document = context.Parse(source);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
-        _ = MermaidDiagram.Arrange(document, options);
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
+        _ = OrNull.Arrange(document, options);
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.NotRendered, diagnostic.Code);
         Assert.Equal(DiagnosticSeverity.Warning, diagnostic.Severity);

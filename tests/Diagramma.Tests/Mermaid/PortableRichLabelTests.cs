@@ -212,7 +212,7 @@ public sealed class PortableRichLabelTests {
         Assert.NotEqual(plain, linked);
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("flowchart TD\nA[\"`go [a](https://x.org) now`\"] --> B[\"`[b](https://y.org)`\"]\n");
-        PixelScene cells = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Mode = LayoutMode.Cells }));
+        PixelScene cells = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { Mode = LayoutMode.Cells }));
         Assert.Contains("go a now", cells.Cells!.ToText(CellCharset.Unicode), StringComparison.Ordinal);
         Diagnostic warning = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal("ASCII_DROPPED", warning.MermaidCode);
@@ -233,5 +233,5 @@ public sealed class PortableRichLabelTests {
     }
 
     private static PixelScene Scene(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(
-        MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
+        OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
 }

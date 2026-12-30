@@ -29,7 +29,7 @@ public sealed class PixelLabelWhitespaceTests {
         Assert.False(document.HasErrors);
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default, DiagramTheme.Dark }) {
             var options = new PixelLayoutOptions { DefaultTheme = theme, Width = 300 };
-            var actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+            var actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
             var expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(spaced, options));
             Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
             Assert.Equal(expected.Parts.Select(part => (part.Kind, part.Id, part.Text, part.From, part.To, part.Directed, part.SourceSpan)),
@@ -51,7 +51,7 @@ public sealed class PixelLabelWhitespaceTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         Assert.False(document.HasErrors);
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Contains(scene.Parts, part => part.Text == "Badlabel");
     }

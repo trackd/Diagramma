@@ -43,7 +43,7 @@ public sealed class AgentflowPlainLabelTests {
             var raw = new List<(SourceSpan Span, string Text)>();
             foreach (FlowchartNodeProperty property in document.Descendants<FlowchartNodeProperty>())
                 raw.Add((property.ValueSpan, document.Text(property.ValueSpan).ToString()));
-            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+            PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
             Assert.Equal("Recovered", Assert.Single(scene.Parts, part => part.Id == "B").Text);
             AgentflowNode first = Assert.Single(nodes, node => node.Id.SequenceEqual("A"));
             Assert.Equal(first.GetLabelText().Replace("&amp;", "&", StringComparison.Ordinal).Replace('\t', ' ').Replace("\n\n", "\n", StringComparison.Ordinal),

@@ -223,7 +223,7 @@ public sealed partial class DiagnosticFormatterTests {
     public void Limits_AnArrangeStoppedByALimitReportsALimit(int index) {
         string source = Diagramma.Tests.Imaging.ImagingSamples.FixtureBlocks().ElementAt(index);
         using var context = new MermaidParserContext();
-        if (MermaidDiagram.Arrange(context.Parse(source)) is null)
+        if (OrNull.Arrange(context.Parse(source)) is null)
             return;
         PixelLayoutOptions[] tight = [
             new() { MaxNodes = 1 }, new() { MaxEdges = 0 }, new() { MaxDepth = 1 }, new() { MaxLabelLength = 1 }, new() { MaxStyleEntries = 1 },
@@ -231,7 +231,7 @@ public sealed partial class DiagnosticFormatterTests {
         ];
         foreach (PixelLayoutOptions options in tight) {
             MermaidDocument document = context.Parse(source);
-            if (MermaidDiagram.Arrange(document, options) is not null)
+            if (OrNull.Arrange(document, options) is not null)
                 continue;
             Diagnostic error = document.Diagnostics.ToArray().First(d => d.Severity == DiagnosticSeverity.Error);
             Assert.True(error.Code.IsLimit(), $"{error} under {options.MaxNodes}/{options.MaxEdges}/{options.MaxDepth}/{options.MaxLabelLength}/{options.MaxStyleEntries}/{options.MaxVertices}");

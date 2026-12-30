@@ -15,13 +15,13 @@ public sealed class BlockLabelBudgetTests {
         var document = context.Parse(source);
         Assert.False(document.HasErrors);
         for (int retry = 0; retry < 2; retry++) {
-            Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 3 }));
+            Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 3 }));
             var error = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.TextTooLong, error.Code);
             Assert.Contains(encoded, document.Text(error.Span).ToString(), StringComparison.Ordinal);
         }
         foreach (int budget in new[] { 4, 5 }) {
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = budget }));
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = budget }));
             Assert.Contains(scene.Parts, part => part.Text == "ABCD");
         }
         Assert.Empty(document.Diagnostics.ToArray());
@@ -39,7 +39,7 @@ public sealed class BlockLabelBudgetTests {
         string label = string.Join(' ', Enumerable.Repeat("Readable", 80));
         using var context = new MermaidParserContext();
         var document = context.Parse(Source(kind, label));
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
             Width = 600,
         }));
@@ -61,9 +61,9 @@ public sealed class BlockLabelBudgetTests {
     public void ImplicitIdentifierLabels_UseHostBudget(string body) {
         using var context = new MermaidParserContext();
         var document = context.Parse("block-beta\n" + body);
-        Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 13 }));
+        Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 13 }));
         Assert.Equal(DiagnosticCode.TextTooLong, Assert.Single(document.Diagnostics.ToArray()).Code);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 14 }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 14 }));
         Assert.Contains(scene.Parts, part => part.Text == "LongIdentifier");
     }
 
@@ -76,9 +76,9 @@ public sealed class BlockLabelBudgetTests {
         string decoded = string.Concat(Enumerable.Repeat("\U0001F600", 65));
         using var context = new MermaidParserContext();
         var document = context.Parse(Source(kind, encoded));
-        Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 129 }));
+        Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 129 }));
         Assert.Equal(DiagnosticCode.TextTooLong, Assert.Single(document.Diagnostics.ToArray()).Code);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 130 }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 130 }));
         Assert.Contains(scene.Parts, part => part.Text == decoded);
         Assert.Empty(document.Diagnostics.ToArray());
     }

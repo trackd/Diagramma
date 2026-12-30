@@ -31,7 +31,7 @@ public sealed class YamlGrammarTests {
         if (!invalid)
             Assert.Equal("value", At(Root(document), "x").GetString());
         else
-            Assert.Null(MermaidDiagram.Arrange(document));
+            Assert.Null(OrNull.Arrange(document));
     }
 
     [Fact]
@@ -67,7 +67,7 @@ public sealed class YamlGrammarTests {
             Assert.Equal("value", value.GetString());
         }
         Assert.Equal(1, members);
-        Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        Assert.IsType<PixelScene>(OrNull.Arrange(document));
     }
 
     [Fact]
@@ -140,7 +140,7 @@ public sealed class YamlGrammarTests {
         var error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal((DiagnosticSeverity.Error, DiagnosticCode.InvalidYaml), (error.Severity, error.Code));
         Assert.Equal(at, document.Text(error.Span).ToString());
-        Assert.Null(MermaidDiagram.Arrange(document));
+        Assert.Null(OrNull.Arrange(document));
     }
 
     [Theory]
@@ -230,7 +230,7 @@ public sealed class YamlGrammarTests {
         Assert.StartsWith("[\n", At(root, "items").RawText.ToString());
         Assert.EndsWith("]", At(root, "items").RawText.ToString());
         Assert.Equal("done", At(root, "next").GetString());
-        Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        Assert.IsType<PixelScene>(OrNull.Arrange(document));
     }
 
     [Theory]
@@ -242,7 +242,7 @@ public sealed class YamlGrammarTests {
         var document = context.Parse("yaml\n" + body);
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(expected, At(Root(document), path).GetString());
-        Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        Assert.IsType<PixelScene>(OrNull.Arrange(document));
     }
 
     [Theory]
@@ -324,7 +324,7 @@ public sealed class YamlGrammarTests {
         Assert.Equal(DiagnosticSeverity.Error, error.Severity);
         Assert.InRange(error.Span.Start, 0, document.SourceText.Length);
         Assert.InRange(error.Span.End, error.Span.Start, document.SourceText.Length);
-        Assert.Null(MermaidDiagram.Arrange(document));
+        Assert.Null(OrNull.Arrange(document));
     }
 
     [Theory]
@@ -338,7 +338,7 @@ public sealed class YamlGrammarTests {
         foreach (string body in new[] { "text: " + (char)scalar, "text: '" + (char)scalar + "'", "text: |-\n  " + (char)scalar }) {
             var document = context.Parse("yaml\n" + body);
             Assert.True(document.HasErrors);
-            Assert.Null(MermaidDiagram.Arrange(document));
+            Assert.Null(OrNull.Arrange(document));
         }
     }
 

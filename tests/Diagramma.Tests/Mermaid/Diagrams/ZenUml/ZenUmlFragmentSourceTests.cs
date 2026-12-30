@@ -26,7 +26,7 @@ public sealed class ZenUmlFragmentSourceTests {
         Assert.False(document.HasErrors);
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             foreach (int width in new[] { 300, 600, 1200 }) {
-                var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, Width = width }));
+                var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, Width = width }));
                 var frame = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Group && part.SourceSpan is { Start: >= 7 });
                 Assert.Equal(expected, frame.Text);
                 Assert.Equal(statement, document.Text(frame.SourceSpan!.Value).ToString());
@@ -46,7 +46,7 @@ public sealed class ZenUmlFragmentSourceTests {
         const string outer = "if(Ready){" + inner + "}";
         using var context = new MermaidParserContext();
         var document = context.Parse("zenuml\n" + outer);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300
         }));
         var frames = scene.Parts.Where(part => part.Kind == ScenePartKind.Group && part.SourceSpan is { Start: >= 7 }).ToArray();

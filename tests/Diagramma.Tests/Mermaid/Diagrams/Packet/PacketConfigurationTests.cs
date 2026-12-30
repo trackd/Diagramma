@@ -57,7 +57,7 @@ public sealed class PacketConfigurationTests {
             Assert.Equal(expected.TryGetProperty("showBits", out var show) ? show.GetBoolean() : (bool?)null, settings.ShowBits);
             Assert.Equal(expected.TryGetProperty("bitOrder", out var order) ? order.GetBoolean() : (bool?)null, settings.Descending);
             var (scene, boxes, labels) = Lower(source, theme);
-            _ = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme });
+            _ = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme });
             Assert.Equal(before, Snapshot(document));
             Assert.Empty(document.Diagnostics.ToArray());
             Assert.Equal(2, scene.Parts.Count);
@@ -141,7 +141,7 @@ public sealed class PacketConfigurationTests {
             var options = new PixelLayoutOptions { DefaultTheme = theme };
             string baseline = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(Body, options), new RasterOptions());
             for (int repeat = 0; repeat < 2; repeat++) {
-                var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+                var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
                 Assert.Equal(baseline, SvgEncoder.EncodeToString(scene, new RasterOptions()));
                 var warning = Assert.Single(document.Diagnostics.ToArray());
                 Assert.Equal(DiagnosticCode.NotRendered, warning.Code);
@@ -224,7 +224,7 @@ public sealed class PacketConfigurationTests {
         static string[] Text(string settings) {
             using var context = new MermaidParserContext();
             MermaidDocument document = context.Parse(Init(settings));
-            return Assert.IsType<TextScene>(MermaidDiagram.ArrangeText(document)).ToText(CellCharset.Unicode).Split('\n');
+            return Assert.IsType<TextScene>(OrNull.ArrangeText(document)).ToText(CellCharset.Unicode).Split('\n');
         }
 
         string[] rows = Text("\"bitsPerRow\":8");

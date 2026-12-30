@@ -37,7 +37,7 @@ public sealed partial class ZenUmlShortcodeTests {
         Assert.False(document.HasErrors);
         Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = length }));
         document = parser.Parse(source, ZenUmlParser.Instance);
-        Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = length - 1 }));
+        Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = length - 1 }));
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.TextTooLong);
     }
 
@@ -50,7 +50,7 @@ public sealed partial class ZenUmlShortcodeTests {
         using var parser = new MermaidParserContext();
         var document = parser.Parse("zenuml\n" + body, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
-        Assert.Null(MermaidDiagram.Arrange(document));
+        Assert.Null(OrNull.Arrange(document));
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.InvalidLabelText);
     }
 

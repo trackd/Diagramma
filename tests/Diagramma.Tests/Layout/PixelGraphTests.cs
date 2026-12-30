@@ -973,7 +973,7 @@ public sealed class PixelGraphTests {
         LayeredGraph.Item circleItem = graph.Graph.Items[2];
         Assert.Equal("fa fa-skull", circle.IconText!.Lines[0].Text);
         Assert.True(circleItem.Height >= circleItem.Width - 1 && circleItem.Height > 60);
-        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal })!, new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }), new RasterOptions());
         Assert.Contains(">fa fa-book</text>", svg, StringComparison.Ordinal);
         Assert.Contains(">fa fa-skull</text>", svg, StringComparison.Ordinal);
     }

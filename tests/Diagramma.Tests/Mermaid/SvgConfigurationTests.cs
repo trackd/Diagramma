@@ -47,7 +47,7 @@ public sealed class SvgConfigurationTests {
             using var context = new MermaidParserContext();
             var document = context.Parse(source);
             var before = Syntax(document);
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, Options(theme)));
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(theme)));
             var baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Body(type), Options(theme)));
             Assert.Empty(document.Diagnostics.ToArray());
             Assert.Equal(before, Syntax(document));
@@ -83,7 +83,7 @@ public sealed class SvgConfigurationTests {
             var document = context.Parse("%%{init: {\"" + section + "\":{\"useMaxWidth\":" + value + "}}}%%\n" + Body(type));
             var baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Body(type), Options(theme)));
             for (int repeat = 0; repeat < 2; repeat++) {
-                var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, Options(theme)));
+                var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(theme)));
                 // 13.0.0 writes width="100%" for each of them; three types take the number 0 for false.
                 Assert.Equal(!(value == "0" && (section is "treemap" or "treeView" or "wardley-beta")), scene.UseMaxWidth);
                 Assert.Equal(baseline.GetSize(), scene.GetSize());

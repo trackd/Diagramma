@@ -19,7 +19,7 @@ public sealed class KanbanTicketLinkTests {
         string source = Source("https://example.test/issues/#TICKET#", "assigned: 'Ada', ticket: 'APP-42', priority: 'High'");
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
         Assert.Empty(document.Diagnostics.ToArray());
         int card = scene.Parts.ToList().FindIndex(part => part.Id == "task");
         var ticket = Assert.Single(scene.Parts.Select((part, index) => (Part: part, Index: index)), item => item.Part.Link is not null);
@@ -92,7 +92,7 @@ public sealed class KanbanTicketLinkTests {
         string source = "%%{init: {\"kanban\": {\"ticketBaseUrl\":" + value + "}}}%%\nkanban\n  todo[Todo]\n    task[Fix]@{ ticket: 42 }";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.DoesNotContain(scene.Parts, part => part.Link is not null);
         var warning = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.NotRendered, warning.Code);

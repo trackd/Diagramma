@@ -135,7 +135,7 @@ public sealed class C4SyntaxTests {
     public void HeaderAlone_IsRejected(string source) {
         using MermaidDocument document = Parse(source);
         Assert.Equal(DiagnosticCode.EmptyDiagram, Assert.Single(Codes(document)));
-        Assert.Null(MermaidDiagram.Arrange(document));
+        Assert.Null(OrNull.Arrange(document));
         Assert.Single(Codes(document));
     }
 
@@ -156,7 +156,7 @@ public sealed class C4SyntaxTests {
     public void Strings_RunOverLines_AndAreDrawnOnThem() {
         using MermaidDocument document = Parse("C4Context\nPerson(a, \"First\n  Second\")");
         Assert.Empty(document.Diagnostics.ToArray());
-        Assert.Contains("First\nSecond", MermaidDiagram.Arrange(document)!.Parts[0].Text, StringComparison.Ordinal);
+        Assert.Contains("First\nSecond", MermaidDiagram.Arrange(document).Parts[0].Text, StringComparison.Ordinal);
     }
 
     [Fact]

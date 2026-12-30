@@ -51,7 +51,7 @@ public sealed class AgentflowQuotedLabelTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse($"agentflow-beta\nA@{{\n label: {value}\n}}");
         Assert.False(document.HasErrors);
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal(expected, Assert.Single(scene.Parts, part => part.Id == "A").Text);
     }
 

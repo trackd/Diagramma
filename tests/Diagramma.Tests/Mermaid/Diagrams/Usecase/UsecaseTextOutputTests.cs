@@ -14,7 +14,7 @@ public sealed class UsecaseTextOutputTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         Assert.False(document.HasErrors);
-        return Assert.IsType<TextScene>(MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 160 })).ToText(charset);
+        return Assert.IsType<TextScene>(OrNull.ArrangeText(document, new TextLayoutOptions { Width = 160 })).ToText(charset);
     }
 
     [Fact]
@@ -54,8 +54,8 @@ public sealed class UsecaseTextOutputTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         Assert.False(document.HasErrors);
-        Assert.Null(MermaidDiagram.ArrangeText(document));
-        Assert.Null(MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 160 }));
+        Assert.Null(OrNull.ArrangeText(document));
+        Assert.Null(OrNull.ArrangeText(document, new TextLayoutOptions { Width = 160 }));
     }
 
     /// <summary>Backticks alone are text, as in every label (core text/label-source.ts); <c>markdownAlwaysOn</c> makes them code and the other marks markdown.</summary>

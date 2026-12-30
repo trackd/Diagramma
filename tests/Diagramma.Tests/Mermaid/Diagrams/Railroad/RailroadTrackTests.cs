@@ -48,7 +48,7 @@ public sealed class RailroadTrackTests {
         // Mermaid 13.0.0 railroadTerminalTextColor: secondaryTextColor.
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse($"---\nconfig:\n  theme: {theme}\n---\nrailroad-ebnf-beta\na = \"x\" ;");
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Contains($"fill=\"{colour}\">x</text>", FlatSvg.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);
     }
 

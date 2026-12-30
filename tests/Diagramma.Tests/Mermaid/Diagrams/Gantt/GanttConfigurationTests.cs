@@ -20,7 +20,7 @@ public sealed class GanttConfigurationTests {
         Assert.Equal(DiagnosticCode.NotRendered, warning.Code);
         Assert.Equal(css, document.Text(warning.Span).ToString());
         foreach (DiagramTheme theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
-            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, Width = 600 }));
+            PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, Width = 600 }));
             XNamespace ns = "http://www.w3.org/2000/svg";
             string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
             // The dates are drawn above the tasks as well as below them. Mermaid 13 repeats a date on ticks hours apart.

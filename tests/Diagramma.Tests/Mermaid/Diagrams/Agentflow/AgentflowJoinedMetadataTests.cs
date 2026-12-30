@@ -41,7 +41,7 @@ public sealed class AgentflowJoinedMetadataTests {
             warnings.Select(item => document.Text(item.Span).ToString()));
         Assert.All(document.Diagnostics.ToArray(), diagnostic => Assert.InRange(diagnostic.Span.End, diagnostic.Span.Start, source.Length));
         if (!document.HasErrors) {
-            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+            PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
             Assert.Equal("Recovered", Assert.Single(scene.Parts, part => part.Id == "B").Text);
         }
         MermaidDocument fresh = context.Parse("agentflow-beta\nFresh[Fresh]");

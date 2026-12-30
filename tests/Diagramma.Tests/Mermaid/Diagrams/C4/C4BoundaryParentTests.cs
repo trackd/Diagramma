@@ -20,7 +20,7 @@ public sealed class C4BoundaryParentTests {
         for (int row = 1; row < document.NodeCount; row++)
             if (document.Row(row).Kind == SyntaxKind.C4Element && document.Text(document.Table<C4CallData>().Items[document.Row(row).Payload].Id) is "a")
                 Assert.Equal("left", document.Text(document.Table<C4CallData>().Items[document.Row(document.Row(row).Parent).Payload].Id).ToString());
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, Options(modern)));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(modern)));
         AssertInside(scene, "a", "right");
         var edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
         Assert.Equal("a", scene.Parts[edge.From].Id);
@@ -40,7 +40,7 @@ public sealed class C4BoundaryParentTests {
         var graph = Arrange(document, modern);
         AssertParent(graph, "inner", "right");
         AssertParent(graph, "a", "inner");
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, Options(modern)));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(modern)));
         AssertInside(scene, "inner", "right");
         AssertInside(scene, "a", "inner");
         Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
@@ -132,8 +132,8 @@ public sealed class C4BoundaryParentTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         Assert.False(document.HasErrors);
-        Assert.Null(MermaidDiagram.Arrange(document, Options(true)));
-        Assert.Null(MermaidDiagram.Arrange(document, Options(true)));
+        Assert.Null(OrNull.Arrange(document, Options(true)));
+        Assert.Null(OrNull.Arrange(document, Options(true)));
         var error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.CyclicContainment, error.Code);
         Assert.Equal(DiagnosticSeverity.Error, error.Severity);
@@ -161,12 +161,12 @@ public sealed class C4BoundaryParentTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = Options(modern) with { MaxDepth = 2 };
-        Assert.Null(MermaidDiagram.Arrange(document, options));
-        Assert.Null(MermaidDiagram.Arrange(document, options));
+        Assert.Null(OrNull.Arrange(document, options));
+        Assert.Null(OrNull.Arrange(document, options));
         var error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.NestingTooDeep, error.Code);
         Assert.Equal("inner", document.Text(error.Span).ToString());
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options with { MaxDepth = 3 }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options with { MaxDepth = 3 }));
         AssertInside(scene, "moved", "inner");
         AssertInside(scene, "b", "moved");
         Assert.Empty(document.Diagnostics.ToArray());
@@ -206,7 +206,7 @@ public sealed class C4BoundaryParentTests {
         AssertParent(Arrange(unknownFirst, true), "panel", null);
         Assert.Equal("panel", unknownFirst.Text(Assert.Single(unknownFirst.Diagnostics.ToArray()).Span).ToString());
         var knownFirst = context.Parse(Groups + "UpdateElementStyle(left,$alias=\"panel\",$parentBoundary=\"panel\")");
-        Assert.Null(MermaidDiagram.Arrange(knownFirst, Options(true)));
+        Assert.Null(OrNull.Arrange(knownFirst, Options(true)));
         Assert.Equal(DiagnosticCode.CyclicContainment, Assert.Single(knownFirst.Diagnostics.ToArray()).Code);
     }
 

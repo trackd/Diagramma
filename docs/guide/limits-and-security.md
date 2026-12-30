@@ -243,7 +243,7 @@ using Diagramma.Mermaid.Syntax;
 using var context = new MermaidParserContext();
 MermaidDocument document = context.Parse("flowchart LR\nA --> B --> C --> D");
 
-if (MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxNodes = 3 }) is null)
+if (!MermaidDiagram.TryArrange(document, out _, new PixelLayoutOptions { MaxNodes = 3 }))
     foreach (Diagnostic message in document.Diagnostics)
         Console.WriteLine($"{(message.Code.IsLimit() ? "Too large" : "Mistake")}: {message.Message}");
 ```
@@ -254,7 +254,7 @@ It prints:
 Too large: At most 3 nodes are drawn (MaxNodes).
 ```
 
-`MermaidDiagram.ArrangeText` throws a `MermaidException` instead. Its `Code` is then `LIMIT`.
+`MermaidDiagram.Arrange` and `ArrangeText` throw a `MermaidException` instead. Its `Code` is then `LIMIT`.
 
 A few limits only give a warning, and the diagram is still drawn. For example, a line is drawn straight when finding a way round
 the boxes takes too long.

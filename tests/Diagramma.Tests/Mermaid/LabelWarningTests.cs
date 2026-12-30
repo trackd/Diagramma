@@ -187,7 +187,7 @@ public sealed class LabelWarningTests {
     public void ImgTag_IsShownAsWrittenWithAWarning_UnlessImagesAreDrawn(bool imageLabels) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("flowchart LR\nA[\"<img src='a.png'>\"]");
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { ImageLabels = imageLabels }));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { ImageLabels = imageLabels }));
         Assert.Equal(imageLabels ? "" : "<img src='a.png'>", Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Node).Text);
         Assert.Equal(imageLabels ? 0 : 1, document.Diagnostics.ToArray().Count(item => item.Code == DiagnosticCode.HtmlNotRendered));
     }
@@ -206,7 +206,7 @@ public sealed class LabelWarningTests {
     public void TextOutput_ShowsTheTagWithoutWarning() {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("flowchart LR\nA[\"<div>x</div>\"]");
-        TextScene scene = Assert.IsType<TextScene>(MermaidDiagram.ArrangeText(document));
+        TextScene scene = Assert.IsType<TextScene>(OrNull.ArrangeText(document));
         Assert.Contains("<div>x</div>", scene.ToText(CellCharset.Unicode), StringComparison.Ordinal);
         Assert.DoesNotContain(document.Diagnostics.ToArray(), item => item.Code == DiagnosticCode.HtmlNotRendered);
     }

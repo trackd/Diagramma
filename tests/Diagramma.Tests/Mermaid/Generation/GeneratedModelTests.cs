@@ -67,7 +67,7 @@ public class GeneratedModelTests {
             (MermaidBuilder builder, List<string> expected) = GenerateParts(type, random);
             string source = builder.ToMermaid();
             MermaidDocument document = SceneParser.Parse(source);
-            if (MermaidDiagram.Arrange(document) is not { } scene || !document.Diagnostics.IsEmpty) {
+            if (OrNull.Arrange(document) is not { } scene || !document.Diagnostics.IsEmpty) {
                 broken.Add($"{index}: {(document.Diagnostics.IsEmpty ? "no scene" : document.Diagnostics[0].ToString())}\n{source}");
                 continue;
             }

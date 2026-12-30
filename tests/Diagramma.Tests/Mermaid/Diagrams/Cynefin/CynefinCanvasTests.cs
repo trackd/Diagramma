@@ -59,7 +59,7 @@ public sealed class CynefinCanvasTests {
             var options = new PixelLayoutOptions { DefaultTheme = Theme(modern) };
             string expected = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(Empty, options), new RasterOptions());
             for (int repeat = 0; repeat < 2; repeat++) {
-                var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+                var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
                 Assert.Equal(expected, SvgEncoder.EncodeToString(scene, new RasterOptions()));
                 var warnings = document.Diagnostics.ToArray();
                 Assert.Equal(3, warnings.Length);
@@ -91,7 +91,7 @@ public sealed class CynefinCanvasTests {
             var before = Snapshot(document);
             Assert.Equal((1200f, 700f, 12.5f), CynefinConfiguration.CynefinCanvas(document));
             foreach (bool modern in new[] { false, true })
-                Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = Theme(modern) }));
+                Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = Theme(modern) }));
             Assert.Equal(before, Snapshot(document));
             Assert.Empty(document.Diagnostics.ToArray());
         }
@@ -105,7 +105,7 @@ public sealed class CynefinCanvasTests {
         Assert.Null(CynefinConfiguration.CynefinCanvas(document));
         foreach (bool modern in new[] { false, true }) {
             var options = new PixelLayoutOptions { DefaultTheme = Theme(modern) };
-            Assert.Equal(SvgEncoder.EncodeToString(MermaidDiagram.Arrange(Empty, options), new RasterOptions()), SvgEncoder.EncodeToString(MermaidDiagram.Arrange(document, options)!, new RasterOptions()));
+            Assert.Equal(SvgEncoder.EncodeToString(MermaidDiagram.Arrange(Empty, options), new RasterOptions()), SvgEncoder.EncodeToString(MermaidDiagram.Arrange(document, options), new RasterOptions()));
         }
         Assert.Empty(document.Diagnostics.ToArray());
     }

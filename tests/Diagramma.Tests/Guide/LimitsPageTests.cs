@@ -56,7 +56,7 @@ public sealed class LimitsPageTests {
         Assert.Contains(Number(limit), Assert.Single(Row("MaxNodes")), StringComparison.Ordinal);
         using var context = new MermaidParserContext();
         using MermaidDocument document = context.Parse(header + "\n" + string.Join('\n', Enumerable.Range(0, limit + 1).Select(static i => "n" + i)));
-        Assert.Null(MermaidDiagram.Arrange(document));
+        Assert.Null(OrNull.Arrange(document));
         Assert.Contains($"At most {Number(limit)} ", Assert.Single(document.Diagnostics.ToArray()).Message, StringComparison.Ordinal);
     }
 }

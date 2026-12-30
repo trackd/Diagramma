@@ -57,7 +57,7 @@ public sealed class RadarTests {
         using MermaidDocument document = SceneParser.Parse(header + body);
         Assert.False(document.HasErrors);
         Assert.Equal(FlatSvg.EncodeToString(MermaidDiagram.Arrange("radar-beta" + body, options), new RasterOptions()),
-            FlatSvg.EncodeToString(MermaidDiagram.Arrange(document, options)!, new RasterOptions()));
+            FlatSvg.EncodeToString(MermaidDiagram.Arrange(document, options), new RasterOptions()));
     }
 
     [Fact]
@@ -68,7 +68,7 @@ public sealed class RadarTests {
         foreach ((int budget, string at) in new[] { (5, ""), (4, "d{"), (1, "B") }) {
             using var context = new MermaidParserContext();
             MermaidDocument document = context.Parse(chart);
-            PixelScene? scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = budget });
+            PixelScene? scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = budget });
             if (at.Length == 0) {
                 Assert.NotNull(scene);
                 continue;

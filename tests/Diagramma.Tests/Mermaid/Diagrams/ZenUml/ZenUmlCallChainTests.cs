@@ -25,7 +25,7 @@ public sealed class ZenUmlCallChainTests {
         Assert.Equal(body + " { Store.load() }", calls[0].Node.Text.ToString());
         Assert.Equal("Api", calls[1].From.GetNameText());
         Assert.Equal("Store", calls[1].To.GetNameText());
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         if (drawn is not null)
             Assert.Contains(scene.Parts, part => part.Kind == ScenePartKind.Edge && part.Text == drawn);
     }
@@ -58,7 +58,7 @@ public sealed class ZenUmlCallChainTests {
         const string source = "zenuml\nApi.one(a).two(b)";
         Assert.NotNull(MermaidDiagram.Arrange(parser.Parse(source, ZenUmlParser.Instance), new PixelLayoutOptions { MaxLabelLength = 13 }));
         var document = parser.Parse(source, ZenUmlParser.Instance);
-        Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 12 }));
+        Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 12 }));
         Assert.Equal(DiagnosticCode.TextTooLong, Assert.Single(document.Diagnostics.ToArray()).Code);
     }
 

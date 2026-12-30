@@ -62,7 +62,7 @@ public sealed class AgentflowShadowTests {
     public void UnsupportedShadowContext_ReportsItsSourceAndRetainsDefault(string value) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse($"%%{{init: {{'theme': 'neo', 'themeVariables': {{'dropShadow': '{value}'}}}}}}%%\nagentflow-beta\nA");
-        PixelScene actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        PixelScene actual = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         PixelScene expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("%%{init: {'theme': 'neo'}}%%\nagentflow-beta\nA"));
         Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(value[0] == 'd' ? DiagnosticCode.NotRendered : DiagnosticCode.ThemeVariableDropped, diagnostic.Code);
@@ -75,7 +75,7 @@ public sealed class AgentflowShadowTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("%%{init: {'theme': 'neo', 'themeVariables': {'dropShadow': 'var(--shadow)'}}}%%\nagentflow-beta\nA");
         var resolver = new ShadowResolver();
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { ThemeValueResolver = resolver }));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { ThemeValueResolver = resolver }));
         Assert.Equal("'var(--shadow)'", document.Text(resolver.Span).ToString());
         Assert.DoesNotContain("fill-opacity", SvgEncoder.EncodeToString(scene, new RasterOptions()));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -88,7 +88,7 @@ public sealed class AgentflowShadowTests {
         PixelScene expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(body, options));
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("%%{init: {'themeVariables': {'dropShadow': 'unsupported'}}}%%\n" + body);
-        PixelScene actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+        PixelScene actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
     }
@@ -97,10 +97,10 @@ public sealed class AgentflowShadowTests {
     public void UnsupportedShadowWarning_RemainsSingleAcrossRetainedDocumentRedraws() {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("%%{init: {'theme': 'neo', 'themeVariables': {'dropShadow': 'var(--shadow)'}}}%%\nagentflow-beta\nA --> B");
-        Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Single(document.Diagnostics.ToArray());
         foreach (float width in new[] { 320f, 640f, 960f })
-            Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Width = width }));
+            Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { Width = width }));
         Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.ThemeVariableDropped, diagnostic.Code);
         Assert.Equal("'var(--shadow)'", document.Text(diagnostic.Span).ToString());
@@ -131,7 +131,7 @@ public sealed class AgentflowShadowTests {
         Assert.Equal(2, lowering.Boxes.Count);
         Assert.Single(lowering.Drawn);
         Assert.Empty(document.Diagnostics.ToArray());
-        PixelScene rendered = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        PixelScene rendered = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         var raster = new RgbaRaster();
         rendered.Rasterize(raster, new RasterOptions { Labels = RasterLabels.Bake, Scale = 2 });
         Assert.True(ContainsColor(raster, 0x123456));
@@ -149,7 +149,7 @@ public sealed class AgentflowShadowTests {
     public void UnsupportedLiteralShadow_IsAtomicAndKeepsDefault(string value) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse($"%%{{init: {{'theme': 'neo', 'themeVariables': {{'dropShadow': '{value}'}}}}}}%%\nagentflow-beta\nA");
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.NotRendered, diagnostic.Code);
         Assert.Equal($"'{value}'", document.Text(diagnostic.Span).ToString());
@@ -207,7 +207,7 @@ public sealed class AgentflowShadowTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("%%{init: {'theme': 'neo', 'themeVariables': {'dropShadow': 'var(--shadow)'}}}%%\nagentflow-beta\nA");
         var resolver = new ShadowResolver("drop-shadow(20px 20px #123456)");
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { ThemeValueResolver = resolver }));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { ThemeValueResolver = resolver }));
         Assert.Contains("#123456", SvgEncoder.EncodeToString(scene, new RasterOptions()));
         Assert.Equal("'var(--shadow)'", document.Text(resolver.Span).ToString());
         Assert.Empty(document.Diagnostics.ToArray());
@@ -253,7 +253,7 @@ public sealed class AgentflowShadowTests {
         Assert.True(outline.Dotted);
         Assert.Equal((6f, 3f), outline.Pattern);
         Assert.Equal(128, outline.Ink.Alpha);
-        PixelScene rendered = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        PixelScene rendered = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Contains("stroke-dasharray=\"6 3\"", SvgEncoder.EncodeToString(rendered, new RasterOptions()));
         var raster = new RgbaRaster();
         rendered.Rasterize(raster, new RasterOptions { Labels = RasterLabels.Bake });

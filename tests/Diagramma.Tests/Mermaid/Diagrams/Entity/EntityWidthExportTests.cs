@@ -13,7 +13,7 @@ public sealed class EntityWidthExportTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width };
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.True(EntityLowering.Lower(document, options, null, out var drawing, out var size));
         Assert.True(size.X <= 450);
         XNamespace ns = "http://www.w3.org/2000/svg";

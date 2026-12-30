@@ -48,7 +48,7 @@ public sealed class ArchitectureTextTests {
             """;
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(Source);
-        TextScene scene = MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 160 })!;
+        TextScene scene = MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 160 });
         Assert.InRange(scene.Width, 161, 240);
         Assert.DoesNotContain(document.Diagnostics.ToArray(), diagnostic => diagnostic.Severity == DiagnosticSeverity.Error || diagnostic.Code == DiagnosticCode.StraightRoutes);
         string text = scene.ToText(CellCharset.Unicode);
@@ -92,7 +92,7 @@ public sealed class ArchitectureTextTests {
                     └───┘
 
             [1] a.R --> b.L
-            """.ReplaceLineEndings("\n"), MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 160 })!.ToText(CellCharset.Unicode));
+            """.ReplaceLineEndings("\n"), MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 160 }).ToText(CellCharset.Unicode));
         Assert.Equal(DiagnosticCode.AsciiDropped, Assert.Single(document.Diagnostics.ToArray()).Code);
     }
 

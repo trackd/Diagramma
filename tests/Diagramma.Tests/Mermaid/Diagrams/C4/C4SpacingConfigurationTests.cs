@@ -142,7 +142,7 @@ public sealed class C4SpacingConfigurationTests {
         using var context = new MermaidParserContext();
         string body = Body.Replace("C4Context", "C4Context\ntitle Spacing", StringComparison.Ordinal) + "\nRel(a, b, \"Calls\")\nRel(b, c, \"Uses\")";
         var document = context.Parse(Init("\"diagramMarginX\":75,\"diagramMarginY\":45,\"c4ShapeMargin\":0", body));
-        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
+        var scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.NotNull(scene);
         Assert.Equal(3, scene.Parts.Count(part => part.Kind == ScenePartKind.Node));
         Assert.Equal(2, scene.Parts.Count(part => part.Kind == ScenePartKind.Edge));

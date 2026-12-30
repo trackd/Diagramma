@@ -78,7 +78,7 @@ public sealed class ConfigKeyWarningTests {
     public void Warning_NamesNoPlugin(string source, DiagnosticCode code) {
         using var context = new MermaidParserContext();
         using MermaidDocument document = context.Parse(source);
-        MermaidDiagram.Arrange(document);
+        OrNull.Arrange(document);
         Assert.Contains(document.Diagnostics.ToArray(), warning => warning.Code == code);
         foreach (DiagnosticCode any in Enum.GetValues<DiagnosticCode>())
             AssertPlain(new Diagnostic(DiagnosticSeverity.Warning, default, any).Message);
@@ -149,9 +149,9 @@ public sealed class ConfigKeyWarningTests {
     [InlineData("flowchart LR\n  a --> b", "---\nconfig:\n  flowchart:\n    - nodeSpacing: 5\n      curve: linear\n      padding: 40\n---\n")]
     public void IgnoredValues_DrawAsUnset(string body, string config) {
         using var context = new MermaidParserContext();
-        string plain = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(context.Parse(body))!, new RasterOptions());
+        string plain = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(context.Parse(body)), new RasterOptions());
         MermaidDocument document = context.Parse(config + body);
-        Assert.Equal(plain, SvgEncoder.EncodeToString(MermaidDiagram.Arrange(document)!, new RasterOptions()));
+        Assert.Equal(plain, SvgEncoder.EncodeToString(MermaidDiagram.Arrange(document), new RasterOptions()));
         Assert.All(document.Diagnostics.ToArray(), item => Assert.Contains(item.Code, s_codes));
     }
 
@@ -193,8 +193,8 @@ public sealed class ConfigKeyWarningTests {
         Diagnostic warning = Assert.Single(Warnings(scoped));
         Assert.Equal("Unknown config key \"zenuml.theme\"; ignored.", warning.Message);
         using var context = new MermaidParserContext();
-        string plain = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(context.Parse("zenuml\n  A.method()"))!, new RasterOptions());
-        Assert.Equal(plain, SvgEncoder.EncodeToString(MermaidDiagram.Arrange(context.Parse(scoped))!, new RasterOptions()));
+        string plain = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(context.Parse("zenuml\n  A.method()")), new RasterOptions());
+        Assert.Equal(plain, SvgEncoder.EncodeToString(MermaidDiagram.Arrange(context.Parse(scoped)), new RasterOptions()));
     }
 
     /// <summary>True when Mermaid 13's schema knows <paramref name="path"/> (or an open object holds it).</summary>

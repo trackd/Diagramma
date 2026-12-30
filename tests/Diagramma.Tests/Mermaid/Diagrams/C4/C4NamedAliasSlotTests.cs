@@ -109,7 +109,7 @@ public sealed class C4NamedAliasSlotTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         Assert.True(document.HasErrors);
-        Assert.Null(MermaidDiagram.Arrange(document, Options(true)));
+        Assert.Null(OrNull.Arrange(document, Options(true)));
         var error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.InvalidEdge, error.Code);
         Assert.StartsWith("Rel(", document.Text(error.Span).ToString());
@@ -120,9 +120,9 @@ public sealed class C4NamedAliasSlotTests {
         const string source = "C4Context\nSystem($alias=\"a\",$label=\"First\")\nSystem($alias=\"a\",$label=\"Second\")";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        Assert.Null(MermaidDiagram.Arrange(document, Options(true) with { MaxNodes = 1 }));
+        Assert.Null(OrNull.Arrange(document, Options(true) with { MaxNodes = 1 }));
         Assert.Equal(DiagnosticCode.TooManyNodes, Assert.Single(document.Diagnostics.ToArray()).Code);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, Options(true) with { MaxNodes = 2 }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(true) with { MaxNodes = 2 }));
         Assert.Equal(2, scene.Parts.Count(part => part.Kind == ScenePartKind.Node));
     }
 
@@ -174,7 +174,7 @@ public sealed class C4NamedAliasSlotTests {
     }
 
     private static PixelLayoutOptions Options(bool modern) => new() { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
-    private static PixelScene Scene(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, Options(modern)));
+    private static PixelScene Scene(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(modern)));
     private static PixelGraph Arrange(MermaidDocument document, bool modern) {
         string? title = null;
         return Assert.IsType<PixelGraph>(C4Lowering.Arrange(document, Options(modern), ref title));

@@ -126,7 +126,7 @@ public sealed class HostIconResolverTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(Body(family, "fa fa-star"));
         var resolver = new Resolver();
-        MermaidDiagram.Arrange(document, new PixelLayoutOptions { Mode = LayoutMode.Cells, IconResolver = resolver });
+        OrNull.Arrange(document, new PixelLayoutOptions { Mode = LayoutMode.Cells, IconResolver = resolver });
         Assert.Empty(resolver.Calls);
     }
 
@@ -138,10 +138,10 @@ public sealed class HostIconResolverTests {
         var document = context.Parse(Body(family, "custom logo"));
         var resolver = new Resolver();
         var options = new PixelLayoutOptions { IconResolver = resolver, Theme = DiagramTheme.Default };
-        var first = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+        var first = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         string original = FlatSvg.EncodeToString(first, new RasterOptions());
         resolver.Glyph = "\ue002";
-        var second = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+        var second = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.Single(Svg(second).Descendants(), element => element.Name.LocalName == "text" && element.Value == "\ue002");
         Assert.Equal(original, FlatSvg.EncodeToString(first, new RasterOptions()));
         Assert.Equal(2, resolver.Calls.Count);
@@ -181,7 +181,7 @@ public sealed class HostIconResolverTests {
     public void IconFontSize_StaysInsideTheSupportedFontRange(float size, float expected) {
         using var context = new MermaidParserContext();
         var document = context.Parse(Body("mindmap", "custom logo"));
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             Font = new LabelFont { Size = size }, IconResolver = new Resolver(),
         }));
         var icon = Assert.Single(Svg(scene).Descendants(), element => element.Name.LocalName == "text" && element.Value == "\ue001");
@@ -211,7 +211,7 @@ public sealed class HostIconResolverTests {
         : "kanban\n  root[Root]\n    a[Alpha]\n    ::icon(" + icon + ")";
 
     private static PixelScene Arrange(MermaidDocument document, bool modern, IDiagramIconResolver? resolver) =>
-        Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
+        Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, IconResolver = resolver,
         }));
 

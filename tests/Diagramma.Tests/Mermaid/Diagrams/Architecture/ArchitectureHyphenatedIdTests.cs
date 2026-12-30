@@ -28,7 +28,7 @@ public sealed class ArchitectureHyphenatedIdTests {
         Assert.Equal(left.Length != 0, relation.FromEnd == FlowchartArrowHead.Arrow);
         Assert.Equal(right.Length != 0, relation.ToEnd == FlowchartArrowHead.Arrow);
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             var part = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
             bool reverse = left.Length != 0 && right.Length == 0;
             Assert.Equal(reverse ? "c--d" : "a--b", scene.Parts[part.From].Id);
@@ -59,7 +59,7 @@ public sealed class ArchitectureHyphenatedIdTests {
         Assert.Equal(operation, relation.Operator.ToString());
         if (operation.Contains("query", StringComparison.Ordinal))
             Assert.Equal("read -- query", relation.Title.ToString());
-        Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Empty(document.Diagnostics.ToArray());
     }
 

@@ -83,7 +83,7 @@ public sealed class CartesianHeightTests {
         string source = "%%{init:{'xyChart':{'height':180}}}%%\n" + Body;
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 }));
         var view = scene.Chart!;
         Assert.Equal(11, view.Model.YAxis.Ticks!.Count);
         Assert.Equal((0d, 100d), view.YRange);

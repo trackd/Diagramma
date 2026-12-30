@@ -161,7 +161,7 @@ public sealed class QuadrantTextTests {
         const string source = "quadrantChart\ntitle T\nclassDef big color: #ff0000, radius: 10\nA:::big: [0.3, 0.6]\nB: [0.7, 0.2] radius: 5, color: #00ff00\nC: [0.1, 0.1]\n";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        TextScene scene = Assert.IsType<TextScene>(MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 160 }));
+        TextScene scene = Assert.IsType<TextScene>(OrNull.ArrangeText(document, new TextLayoutOptions { Width = 160 }));
         Assert.Equal("""
             T
             ┌──────────────┬──────────────┐
@@ -233,7 +233,7 @@ public sealed class QuadrantTextTests {
         string source = "quadrantChart\n" + string.Join('\n', Enumerable.Range(0, count).Select(i => "  P" + i.ToString(CultureInfo.InvariantCulture) + ": [0.5, 0.5]"));
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        TextScene scene = Assert.IsType<TextScene>(MermaidDiagram.ArrangeText(document));
+        TextScene scene = Assert.IsType<TextScene>(OrNull.ArrangeText(document));
         Assert.False(document.HasErrors);
         Assert.True(scene.Width <= 240);
         string text = scene.ToText(CellCharset.Unicode);

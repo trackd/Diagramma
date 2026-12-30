@@ -19,7 +19,7 @@ public sealed class ModernDarkThemeTests {
         }) {
             using var context = new MermaidParserContext();
             var document = context.Parse(source);
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             Assert.Empty(document.Diagnostics.ToArray());
             var edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
             string prefix = source.StartsWith("flowchart", StringComparison.Ordinal) ? "service:" : string.Empty;
@@ -84,7 +84,7 @@ public sealed class ModernDarkThemeTests {
         Assert.Equal(0xaabbcc, resolved.Theme.Line);
         Assert.Equal(0x112233, resolved.Theme.Pie[1]);
         var host = DiagramTheme.Dark with { NodeFill = 0x112233, NodeText = 0xffffff };
-        var scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = host })!;
+        var scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = host });
         Assert.Equal(host, scene.Theme);
         Assert.Equal(DiagramTheme.ClassicDark.NodeFill, DiagramTheme.FromMermaid("classic-dark")!.NodeFill);
         Assert.False(DiagramTheme.ClassicDark.ReduxColorSlots);

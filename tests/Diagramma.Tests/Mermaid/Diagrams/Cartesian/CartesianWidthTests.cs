@@ -40,8 +40,8 @@ public sealed class CartesianWidthTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
-        var baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
-        var hinted = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options with { Width = 300 }));
+        var baseline = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
+        var hinted = Assert.IsType<PixelScene>(OrNull.Arrange(document, options with { Width = 300 }));
         Assert.Equal(SvgEncoder.EncodeToString(baseline, new RasterOptions()), SvgEncoder.EncodeToString(hinted, new RasterOptions()));
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -54,8 +54,8 @@ public sealed class CartesianWidthTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
-        var baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
-        var hinted = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options with { Width = 300 }));
+        var baseline = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
+        var hinted = Assert.IsType<PixelScene>(OrNull.Arrange(document, options with { Width = 300 }));
         Assert.Equal(SvgEncoder.EncodeToString(baseline, new RasterOptions()), SvgEncoder.EncodeToString(hinted, new RasterOptions()));
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -69,8 +69,8 @@ public sealed class CartesianWidthTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
-        var baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
-        var hinted = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options with { Width = 300 }));
+        var baseline = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
+        var hinted = Assert.IsType<PixelScene>(OrNull.Arrange(document, options with { Width = 300 }));
         Assert.Equal(SvgEncoder.EncodeToString(baseline, new RasterOptions()), SvgEncoder.EncodeToString(hinted, new RasterOptions()));
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -84,8 +84,8 @@ public sealed class CartesianWidthTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(Body);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
-        var baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
-        var hinted = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options with { Width = width }));
+        var baseline = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
+        var hinted = Assert.IsType<PixelScene>(OrNull.Arrange(document, options with { Width = width }));
         Assert.Equal(SvgEncoder.EncodeToString(baseline, new RasterOptions()), SvgEncoder.EncodeToString(hinted, new RasterOptions()));
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -100,8 +100,8 @@ public sealed class CartesianWidthTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
-        var baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
-        var hinted = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options with { Width = 300 }));
+        var baseline = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
+        var hinted = Assert.IsType<PixelScene>(OrNull.Arrange(document, options with { Width = 300 }));
         Assert.Equal(SvgEncoder.EncodeToString(baseline, new RasterOptions()), SvgEncoder.EncodeToString(hinted, new RasterOptions()));
         Assert.Equal((int)Math.Ceiling(double.Parse(width, System.Globalization.CultureInfo.InvariantCulture)), hinted.GetSize().Width);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -114,7 +114,7 @@ public sealed class CartesianWidthTests {
         string source = "%%{init:{\"xyChart\":{\"height\":300,\"showLegend\":false,\"xAxis\":{\"showTitle\":false}}}}%%\n" + Body;
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300 }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300 }));
         Assert.Equal((300, 300), scene.GetSize());
         var labels = Labels(scene);
         Assert.Contains("Revenue", labels);
@@ -133,7 +133,7 @@ public sealed class CartesianWidthTests {
         const string source = "xychart\nx-axis 10 --> 20\nline [2,8]\nx-axis 0 --> 30\nline [3,7]";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300 }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300 }));
         double[] x = [], y = [];
         Assert.Equal(2, scene.Chart!.Model.Series[0].Data.CopyTo(ref x, ref y));
         Assert.Equal(new double[] { 10, 20 }, x.Take(2));
@@ -154,7 +154,7 @@ public sealed class CartesianWidthTests {
         var document = context.Parse(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300 };
         for (int attempt = 0; attempt < 2; attempt++) {
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
             Assert.Equal(300, scene.GetSize().Width);
             var warning = Assert.Single(document.Diagnostics.ToArray());
             Assert.Contains("invalid", document.Text(warning.Span).ToString());
@@ -171,7 +171,7 @@ public sealed class CartesianWidthTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300 };
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         var size = scene.GetSize();
         Assert.True(size.Width <= 301, $"Ordinary implicit charts should fit300px, actual {size.Width}.");
         string[] labels = Labels(scene);

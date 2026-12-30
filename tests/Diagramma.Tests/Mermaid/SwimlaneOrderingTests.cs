@@ -14,7 +14,7 @@ public sealed class SwimlaneOrderingTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         foreach (float? width in new float?[] { null, 300, 600 }) {
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
                 DefaultTheme = DiagramTheme.Default, Width = width,
             }));
             var edges = scene.Parts.Where(part => part.Kind == ScenePartKind.Edge).ToArray();
@@ -45,7 +45,7 @@ public sealed class SwimlaneOrderingTests {
             CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(culture);
             const string Names = "ä i Z a I";
             using var context = new MermaidParserContext();
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(context.Parse("swimlane-beta TB\nsubgraph Team\n" + string.Concat(Names.Split(' ').Select(static n => n + " --> end1\n")) + "end"),
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(context.Parse("swimlane-beta TB\nsubgraph Team\n" + string.Concat(Names.Split(' ').Select(static n => n + " --> end1\n")) + "end"),
                 new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
             string[] ranked = [.. Names.Split(' ').OrderBy(n => Rank(scene, n, "TB")).ThenBy(static n => n, StringComparer.Ordinal)];
             Assert.Equal(["I", "Z", "a", "i", "ä"], ranked);
@@ -82,7 +82,7 @@ public sealed class SwimlaneOrderingTests {
         var document = context.Parse(source);
         ScenePart[]? original = null;
         foreach (float? width in new float?[] { null, 300, 600 }) {
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
                 DefaultTheme = DiagramTheme.Default, Width = width,
             }));
             (string From, string To)[] before = topology == "chains"

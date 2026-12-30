@@ -13,7 +13,7 @@ public sealed class ZenUmlInvocationBudgetTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
-        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = limit });
+        var scene = OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = limit });
         Assert.NotNull(scene);
         var edges = scene!.Parts.Where(part => part.Kind == ScenePartKind.Edge).ToArray();
         Assert.Equal(2, edges.Length);
@@ -24,7 +24,7 @@ public sealed class ZenUmlInvocationBudgetTests {
         Assert.Equal(edges[0].SourceSpan, edges[1].SourceSpan);
         Assert.Equal(body, document.Text(Assert.IsType<SourceSpan>(edges[0].SourceSpan)).ToString());
         document = context.Parse(source, ZenUmlParser.Instance);
-        Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = limit - 1 }));
+        Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = limit - 1 }));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TextTooLong, diagnostic.Code);
         Assert.Equal(raw, document.Text(diagnostic.Span).ToString());
@@ -37,14 +37,14 @@ public sealed class ZenUmlInvocationBudgetTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("zenuml\n" + body, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
-        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 22 });
+        var scene = OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 22 });
         Assert.NotNull(scene);
         Assert.Equal(["x()", "ok", "VeryLongAssignmentName"], scene!.Parts.Where(part => part.Kind == ScenePartKind.Edge).Select(part => part.Text));
         foreach (var statement in document.Descendants<ZenUmlStatement>())
             if (statement.Kind == ZenUmlStatementKind.Sync)
                 Assert.Equal("VeryLongAssignmentName", document.Text(statement.AssigneeSpan).ToString());
         Assert.False(document.HasErrors);
-        Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 21 }));
+        Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 21 }));
         Assert.Equal("VeryLongAssignmentName", document.Text(Assert.Single(document.Diagnostics.ToArray()).Span).ToString());
     }
 
@@ -54,7 +54,7 @@ public sealed class ZenUmlInvocationBudgetTests {
         using var context = new MermaidParserContext();
         Assert.NotNull(MermaidDiagram.Arrange(context.Parse(source, ZenUmlParser.Instance), new PixelLayoutOptions { MaxLabelLength = 8 }));
         var document = context.Parse(source, ZenUmlParser.Instance);
-        Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 7 }));
+        Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 7 }));
         Assert.Equal("ab", document.Text(Assert.Single(document.Diagnostics.ToArray()).Span).ToString());
     }
 
@@ -68,11 +68,11 @@ public sealed class ZenUmlInvocationBudgetTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
-        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = limit });
+        var scene = OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = limit });
         Assert.NotNull(scene);
         Assert.Equal(expected, Assert.Single(scene!.Parts, part => part.Kind == ScenePartKind.Edge).Text);
         document = context.Parse(source, ZenUmlParser.Instance);
-        Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = limit - 1 }));
+        Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = limit - 1 }));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TextTooLong, diagnostic.Code);
         Assert.Equal(body, document.Text(diagnostic.Span).ToString());

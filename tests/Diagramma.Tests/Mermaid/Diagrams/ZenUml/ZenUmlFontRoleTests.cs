@@ -43,9 +43,9 @@ public sealed class ZenUmlFontRoleTests {
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             foreach (int width in new[] { 300, 600 }) {
                 var options = new PixelLayoutOptions { DefaultTheme = theme, Width = width };
-                var expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(control, options));
+                var expected = Assert.IsType<PixelScene>(OrNull.Arrange(control, options));
                 for (int retry = 0; retry < 2; retry++) {
-                    var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+                    var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
                     Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(scene, new RasterOptions()));
                     Assert.Empty(document.Diagnostics.ToArray());
                     Assert.True(document.SourceText.SequenceEqual(source));
@@ -94,7 +94,7 @@ public sealed class ZenUmlFontRoleTests {
         // Mermaid 13 writes the family it is given and measures it with the default table (core/src/text/table.ts).
         using var parser = new MermaidParserContext();
         var document = parser.Parse(Source("\"zenumlFontFamily\":\"" + family + "\""));
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Contains("font-family=\"" + family + ", Arimo, ", SvgEncoder.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -125,12 +125,12 @@ public sealed class ZenUmlFontRoleTests {
         var resolver = new ThemeResolver();
         var fonts = new FontResolver();
         var options = new PixelLayoutOptions { ThemeValueResolver = resolver, FontResolver = fonts };
-        var first = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+        var first = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.Contains(LabelFont.MonospaceFamily.Replace("\"", "&quot;"), SvgEncoder.EncodeToString(first, new RasterOptions()), StringComparison.Ordinal);
         Assert.Equal("monospace", fonts.Requested);
         Assert.Equal("\"var(--font)\"", document.Text(resolver.Span).ToString());
         resolver.Family = "Arial";
-        var second = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+        var second = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.Contains(LabelFont.SansFamily.Replace("\"", "&quot;"), SvgEncoder.EncodeToString(second, new RasterOptions()), StringComparison.Ordinal);
         Assert.Equal("Arial", fonts.Requested);
         Assert.Empty(document.Diagnostics.ToArray());

@@ -14,8 +14,8 @@ public sealed class C4BetaThemePaintTests {
         const string styled = "%%{init: {'theme': 'base'}}%%\n";
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         using var context = new MermaidParserContext();
-        var actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(context.Parse(themed + body), options));
-        var expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(context.Parse(styled + body + " :::wire\nstyle person color:#b02060, stroke:#207040\nstyle wire color:#654321"), options));
+        var actual = Assert.IsType<PixelScene>(OrNull.Arrange(context.Parse(themed + body), options));
+        var expected = Assert.IsType<PixelScene>(OrNull.Arrange(context.Parse(styled + body + " :::wire\nstyle person color:#b02060, stroke:#207040\nstyle wire color:#654321"), options));
         Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
         var actualRaster = new RgbaRaster();
         var expectedRaster = new RgbaRaster();

@@ -98,7 +98,7 @@ public sealed class EmbeddedDiagramTests {
         // Every type has a text drawing now, venn the last of them: its table is drawn in the block, not its type's name.
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("flowchart LR\n  mermaid x[\"T\"] {\n    venn-beta\n      set A\n  }\n");
-        TextScene scene = MermaidDiagram.ArrangeText(document)!;
+        TextScene scene = MermaidDiagram.ArrangeText(document);
         Assert.Contains("Region", scene.ToText(), StringComparison.Ordinal);
         Assert.DoesNotContain("[venn]", scene.ToText(), StringComparison.Ordinal);
         Assert.DoesNotContain(document.Diagnostics.ToArray(), static d => d.Code == DiagnosticCode.NotRendered);
@@ -134,7 +134,7 @@ public sealed class EmbeddedDiagramTests {
         (string Svg, bool Warns) Draw(string configuration) {
             using var context = new MermaidParserContext();
             MermaidDocument document = context.Parse(host + "\nmermaid B[\"In\"] {\n" + inner.Replace("{0}", configuration, StringComparison.Ordinal) + "\n}\n");
-            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+            PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
             bool warns = Blocks(document).Any(static block => block.Document!.Diagnostics.ToArray().Any(static diagnostic => diagnostic.Code == DiagnosticCode.EmbeddedConfigurationIgnored))
                 || document.Diagnostics.ToArray().Any(static diagnostic => diagnostic.Code == DiagnosticCode.EmbeddedConfigurationIgnored);
             return (SvgEncoder.EncodeToString(scene, new RasterOptions()), warns);
@@ -170,8 +170,8 @@ public sealed class EmbeddedDiagramHostileTests {
         HostileInputTests.Within(() => {
             using var context = new MermaidParserContext();
             MermaidDocument document = context.Parse(source);
-            MermaidDiagram.Arrange(document);
-            MermaidDiagram.ArrangeText(document);
+            OrNull.Arrange(document);
+            OrNull.ArrangeText(document);
         });
     }
 }

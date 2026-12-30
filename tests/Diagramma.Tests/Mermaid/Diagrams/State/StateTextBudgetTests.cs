@@ -32,13 +32,13 @@ public sealed class StateTextBudgetTests {
             var document = context.Parse(source);
             Assert.False(document.HasErrors);
             int rows = document.NodeCount;
-            var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 8 });
+            var scene = OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 8 });
             if (length > 8) {
                 Assert.Null(scene);
                 var diagnostic = Assert.Single(document.Diagnostics.ToArray());
                 Assert.Equal(DiagnosticCode.TextTooLong, diagnostic.Code);
                 Assert.Contains(label, document.Text(diagnostic.Span).ToString());
-                scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 9 });
+                scene = OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 9 });
             }
             Assert.NotNull(scene);
             Assert.Contains(">" + label + "</text>", FlatSvg.EncodeToString(scene, new RasterOptions()));
@@ -57,7 +57,7 @@ public sealed class StateTextBudgetTests {
         using var context = new MermaidParserContext();
         string encoded = string.Concat(Enumerable.Repeat("&#65;", 8));
         var document = context.Parse(Source(kind, encoded));
-        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 8 });
+        var scene = OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 8 });
         Assert.NotNull(scene);
         Assert.Contains(">AAAAAAAA</text>", FlatSvg.EncodeToString(scene, new RasterOptions()));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -67,9 +67,9 @@ public sealed class StateTextBudgetTests {
     public void TextBudget_CountsUtf16CodeUnitsForSupplementaryCharacters() {
         using var context = new MermaidParserContext();
         var document = context.Parse(Source("alias", "😀"));
-        Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 1 }));
+        Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 1 }));
         Assert.Equal(DiagnosticCode.TextTooLong, Assert.Single(document.Diagnostics.ToArray()).Code);
-        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 2 });
+        var scene = OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 2 });
         Assert.NotNull(scene);
         Assert.Contains(scene.Parts, part => part.Id == "A" && part.Text == "😀");
     }
@@ -82,13 +82,13 @@ public sealed class StateTextBudgetTests {
         string source = kind == "description" ? "stateDiagram-v2\nA: abc\nA: defg"
             : Source("block-note", "abc\ndefg");
         var document = context.Parse(source);
-        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 8 });
+        var scene = OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 8 });
         Assert.NotNull(scene);
         string svg = FlatSvg.EncodeToString(scene, new RasterOptions());
         Assert.Contains(">abc</text>", svg);
         Assert.Contains(">defg</text>", svg);
         document = context.Parse(source.Replace("defg", "defgh", StringComparison.Ordinal));
-        Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 8 }));
+        Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 8 }));
         Assert.Equal(DiagnosticCode.TextTooLong, Assert.Single(document.Diagnostics.ToArray()).Code);
         Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 9 }));
     }
@@ -102,7 +102,7 @@ public sealed class StateTextBudgetTests {
     public void DecodedControls_AreDroppedAsMermaidDrawsThem(string kind) {
         using var context = new MermaidParserContext();
         var document = context.Parse(Source(kind, "bad&#7;text"));
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 100_000 }));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 100_000 }));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.InvalidLabelText);
         Assert.Contains(scene.Parts, part => part.Text?.Contains("badtext", StringComparison.Ordinal) == true);
     }
@@ -116,7 +116,7 @@ public sealed class StateTextBudgetTests {
         using var context = new MermaidParserContext();
         string label = string.Join(' ', Enumerable.Repeat("word", 110)) + " End";
         var document = context.Parse(Source(kind, label));
-        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
+        var scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.NotNull(scene);
         var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         string painted = string.Join(' ', svg.Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value));
@@ -142,7 +142,7 @@ public sealed class StateTextBudgetTests {
         };
         var document = context.Parse("stateDiagram-v2\nA\nB\nC\n" + styles);
         Assert.False(document.HasErrors);
-        Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxStyleEntries = 2 }));
+        Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxStyleEntries = 2 }));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.StyleLimitExceeded, diagnostic.Code);
         Assert.False(diagnostic.Span.IsEmpty);
@@ -154,7 +154,7 @@ public sealed class StateTextBudgetTests {
     public void ExistingStyleUpdates_DoNotConsumeAnotherTableEntry() {
         using var context = new MermaidParserContext();
         var document = context.Parse("stateDiagram-v2\nA:::hot\nclassDef hot fill:red\nclassDef hot fill:blue\nstyle A stroke:red\nstyle A stroke:green");
-        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxStyleEntries = 1 });
+        var scene = OrNull.Arrange(document, new PixelLayoutOptions { MaxStyleEntries = 1 });
         Assert.NotNull(scene);
         string svg = FlatSvg.EncodeToString(scene, new RasterOptions());
         Assert.Contains("fill=\"#0000ff\"", svg);
@@ -170,7 +170,7 @@ public sealed class StateTextBudgetTests {
         string definitions = string.Join('\n', Enumerable.Range(0, 33).Select(i => $"classDef c{i} fill:#{i:x6}"));
         string classes = string.Join('\n', Enumerable.Range(24, 9).Select(i => $"A:::c{i}"));
         var document = context.Parse("stateDiagram-v2\nA\n" + definitions + "\n" + classes);
-        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
+        var scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.NotNull(scene);
         Assert.Contains("fill=\"#000020\"", FlatSvg.EncodeToString(scene, new RasterOptions()));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -185,7 +185,7 @@ public sealed class StateTextBudgetTests {
         string styles = assignment ? "classDef hot fill:red\nclass " + string.Join(',', Enumerable.Range(0, 65).Select(i => "S" + i)) + " hot"
             : string.Join('\n', Enumerable.Range(0, 65).Select(i => $"style S{i} fill:red"));
         var document = context.Parse("stateDiagram-v2\n" + nodes + "\n" + styles);
-        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
+        var scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Assert.NotNull(scene);
         Assert.Equal(65, scene.Parts.Count(part => part.Kind == ScenePartKind.Node));
         var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
@@ -198,7 +198,7 @@ public sealed class StateTextBudgetTests {
         using var context = new MermaidParserContext();
         string definitions = string.Join('\n', Enumerable.Range(0, 9).Select(i => $"classDef c{i} fill:#{i:x6}"));
         var document = context.Parse("stateDiagram-v2\nA\n" + definitions + "\nclass A " + string.Join(',', Enumerable.Range(0, 9).Select(i => "c" + i)));
-        var scene = MermaidDiagram.Arrange(document);
+        var scene = OrNull.Arrange(document);
         Assert.NotNull(scene);
         Assert.Contains("fill=\"#000008\"", FlatSvg.EncodeToString(scene, new RasterOptions()));
         Assert.Empty(document.Diagnostics.ToArray());

@@ -23,7 +23,7 @@ public sealed class BlockMixedArrowTests {
     [InlineData("&nbsp;", "down", 40, 28)]
     public void ArrowWithABlankLabel_IsAsLargeAsMermaidDrawsIt(string label, string direction, float width, float height) {
         using var context = new MermaidParserContext();
-        PixelScene? scene = MermaidDiagram.Arrange(context.Parse($"block\n  columns 3\n  A r<[\"{label}\"]>({direction}) B\n"), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
+        PixelScene? scene = OrNull.Arrange(context.Parse($"block\n  columns 3\n  A r<[\"{label}\"]>({direction}) B\n"), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Assert.NotNull(scene);
         (Vector2 min, Vector2 max) = scene.PartBounds(scene.Parts.ToList().FindIndex(static part => part.Id == "r"));
         // The bounds hold the outline's width too.
@@ -55,7 +55,7 @@ public sealed class BlockMixedArrowTests {
         Assert.Equal(expected, arrow.Arrow);
         Assert.Equal(directions, document.Text(arrow.ArrowDirectionsSpan).ToString());
         foreach (DiagramTheme theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
-            var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme });
+            var scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme });
             Assert.NotNull(scene);
             XNamespace ns = "http://www.w3.org/2000/svg";
             XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
@@ -142,7 +142,7 @@ public sealed class BlockMixedArrowTests {
     public void Text_DrawsAHeadOnEachNamedSide(string directions, string heads) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("block\n  a<[\"Route\"]>(" + directions + ")");
-        string text = Assert.IsType<TextScene>(MermaidDiagram.ArrangeText(document)).ToText(CellCharset.Unicode);
+        string text = Assert.IsType<TextScene>(OrNull.ArrangeText(document)).ToText(CellCharset.Unicode);
         Assert.False(document.HasErrors);
         Assert.Contains("Route", text, StringComparison.Ordinal);
         foreach (char head in "▲▼◀▶")

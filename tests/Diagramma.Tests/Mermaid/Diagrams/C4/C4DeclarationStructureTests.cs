@@ -9,7 +9,7 @@ public sealed class C4DeclarationStructureTests {
         const string source = "C4Context\nSystem(a,\"Original\",$alias=\"renamed\")\nSystem(b,\"B\")\nRel(renamed,b,\"Uses\")";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, Options(true)));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(true)));
         var edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
         Assert.Equal("renamed", scene.Parts[edge.From].Id);
         Assert.Equal("Original\n[Software System]", scene.Parts[edge.From].Text);

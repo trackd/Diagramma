@@ -88,7 +88,7 @@ public sealed class TerminalCycleLayoutTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         Assert.False(document.HasErrors);
-        return MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 160 }) ?? throw new InvalidOperationException("No scene.");
+        return OrNull.ArrangeText(document, new TextLayoutOptions { Width = 160 }) ?? throw new InvalidOperationException("No scene.");
     }
 
     private static Dictionary<string, SceneShape> Boxes(TextScene scene) {

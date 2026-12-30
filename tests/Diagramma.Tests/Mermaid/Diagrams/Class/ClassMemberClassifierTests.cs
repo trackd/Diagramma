@@ -76,11 +76,11 @@ public sealed class ClassMemberClassifierTests {
     public void HostBudget_CountsDisplayedTextAfterRemovingTheClassifier(string authored, string expected) {
         using var context = new MermaidParserContext();
         var document = context.Parse(Source(authored));
-        Assert.Null(MermaidDiagram.Arrange(document, Options(false) with { MaxLabelLength = expected.Length - 1 }));
+        Assert.Null(OrNull.Arrange(document, Options(false) with { MaxLabelLength = expected.Length - 1 }));
         var error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TextTooLong, error.Code);
         Assert.Equal(authored, document.Text(error.Span).ToString());
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, Options(false) with { MaxLabelLength = expected.Length }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(false) with { MaxLabelLength = expected.Length }));
         Assert.Equal("A\n" + expected, Assert.Single(scene.Parts).Text);
         Assert.Empty(document.Diagnostics.ToArray());
     }

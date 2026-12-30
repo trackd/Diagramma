@@ -12,7 +12,7 @@ public sealed class JourneyFontFamilyTests {
     private static string Init(string settings, string body = Body) => "%%{init:{\"journey\":{" + settings + "}}}%%\n" + body;
     private static (PixelScene Scene, XElement Svg, MermaidDocument Document) Render(MermaidParserContext context, string source, bool modern, ILabelFontResolver? resolver = null, LabelFont? font = null) {
         var document = context.Parse(source);
-        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, FontResolver = resolver, Font = font ?? new LabelFont() });
+        var scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, FontResolver = resolver, Font = font ?? new LabelFont() });
         Assert.NotNull(scene);
         return (scene, XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!, document);
     }
@@ -141,7 +141,7 @@ public sealed class JourneyFontFamilyTests {
         Assert.Equal("Missing, " + LabelFont.SansFamily, Family(actual.Svg, "Plan"));
         Assert.Equal(1, host.Requests.Count(value => value == "Missing"));
         Assert.Empty(actual.Document.Diagnostics.ToArray());
-        _ = MermaidDiagram.Arrange(actual.Document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, FontResolver = host });
+        _ = OrNull.Arrange(actual.Document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, FontResolver = host });
         Assert.Empty(actual.Document.Diagnostics.ToArray());
     }
 

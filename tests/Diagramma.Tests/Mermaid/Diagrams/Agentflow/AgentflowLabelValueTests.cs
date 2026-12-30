@@ -47,7 +47,7 @@ public sealed class AgentflowLabelValueTests {
         Assert.Equal(reference.Length, warnings.Length);
         for (int index = 0; index < reference.Length; index++)
             Assert.Equal(reference[index].GetProperty("text").GetString(), document.Text(warnings[index].Span).ToString());
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal(expected, Assert.Single(scene.Parts, part => part.Id == "A").Text);
         Assert.DoesNotContain(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
         Assert.Equal(expectedRaw, document.Text(label.ValueSpan).ToString());

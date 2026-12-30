@@ -39,7 +39,7 @@ public sealed class FiveDiagramCompletionTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         if ((type == "gitgraph" && id is "missingBranch" or "selfMerge") || (type == "c4" && id == "unknownRelation"))
-            Assert.Null(MermaidDiagram.Arrange(document));
+            Assert.Null(OrNull.Arrange(document));
         if (type == "journey" && id == "badScore") {
             // Mermaid 13 keeps the NaN, warns, and draws the task at the middle score.
             Assert.False(document.HasErrors);
@@ -188,7 +188,7 @@ public sealed class FiveDiagramCompletionTests {
         string raw = document.SourceText.ToString();
         var syntax = All<SyntaxNode>(document).Select(item => (item.Kind, item.Span, Parent: item.Parent.Index, Text: item.Text.ToString())).ToArray();
         // The native service can retain unresolved commands; rendering validates topology separately.
-        var rendered = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
+        var rendered = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         if (type == "gitgraph" && id == "duplicate") {
             var scene = Assert.IsType<PixelScene>(rendered);
             Assert.False(document.HasErrors);
@@ -242,7 +242,7 @@ public sealed class FiveDiagramCompletionTests {
         Assert.False(definitions[0].IsEffective);
         Assert.True(definitions[1].IsEffective);
         Assert.Contains("First", definitions[0].Node.Text.ToString());
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         var node = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Node);
         Assert.Contains("Second", node.Text);
         Assert.DoesNotContain("First", node.Text);
@@ -267,7 +267,7 @@ public sealed class FiveDiagramCompletionTests {
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             using var context = new MermaidParserContext();
             var document = context.Parse(source);
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, Width = width }));
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, Width = width }));
             Assert.False(document.HasErrors);
             var labels = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value).ToArray();
             string[] expectedLabels = type switch {

@@ -81,7 +81,7 @@ public sealed class ChartSourceNavigationTests {
     public void BoundaryMilestones_KeepTheirDrawnDiamondAndHitRegionInsideTheCanvas(bool modern, int width) {
         using var context = new MermaidParserContext();
         var document = context.Parse("gantt\ntodayMarker off\nStart: milestone, start, 2026-01-01, 0d\nWork: work, 2026-01-01, 2d\nEnd: milestone, end, 2026-01-03, 0d");
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width,
         }));
         var size = scene.GetSize();
@@ -127,6 +127,6 @@ public sealed class ChartSourceNavigationTests {
     }
 
     private static PixelScene Arrange(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(
-        MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
+        OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
             Now = new DateTime(2026, 1, 7), Width = 600 }));
 }

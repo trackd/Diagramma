@@ -27,7 +27,7 @@ public sealed class LongTextLimitTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         Assert.False(document.HasErrors);
-        TextScene? scene = MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 240 });
+        TextScene? scene = OrNull.ArrangeText(document, new TextLayoutOptions { Width = 240 });
         errors = [.. document.Diagnostics.ToArray().Where(static d => d.Severity == DiagnosticSeverity.Error)];
         return scene;
     }

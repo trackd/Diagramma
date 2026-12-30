@@ -40,7 +40,7 @@ public sealed class CartesianWidthExportTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300 };
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.True(CartesianLowering.Lower(document, options, null, out var drawing, out var size));
         Assert.Equal(300, size.X);
         Assert.Equal(14, Assert.Single(drawing.Labels, label => label.Value == "Feb").FontSize);

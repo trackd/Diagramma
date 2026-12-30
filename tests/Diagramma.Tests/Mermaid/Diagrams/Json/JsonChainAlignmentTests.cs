@@ -13,7 +13,7 @@ public sealed class JsonChainAlignmentTests {
     public void HorizontalChains_JoinOwningRowsToHeadersWithOneStraightSegment(string source, bool reverse) {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.True(JsonLowering.Lower(document, new PixelLayoutOptions(), null, out var builder, out _));
         var routes = scene.PartAreas.ToArray().Where(area => area.Line).ToArray();
         Assert.NotEmpty(routes);
@@ -79,7 +79,7 @@ public sealed class JsonChainAlignmentTests {
         }) {
             using var context = new MermaidParserContext();
             var document = context.Parse(source);
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
             Assert.Empty(document.Diagnostics.ToArray());
             Assert.Equal(3, scene.PartAreas.ToArray().Count(area => area.Line));
             var tables = scene.PartAreas.ToArray().Where(area => !area.Line && scene.Parts[area.Part].From < 0).ToArray();

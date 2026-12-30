@@ -26,7 +26,7 @@ public sealed class ZenUmlTrailingCommentTests {
             Assert.Equal(source.Length, warning.Span.End);
             foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
                 var options = new PixelLayoutOptions { DefaultTheme = theme, Width = 300 };
-                var actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+                var actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
                 var expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(control, options));
                 Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
                 Assert.Equal(expected.Parts.Select(part => (part.Kind, part.Id, part.Text, part.From, part.To, part.SourceSpan)),
@@ -53,9 +53,9 @@ public sealed class ZenUmlTrailingCommentTests {
         Assert.Equal(source.IndexOf("/*", StringComparison.Ordinal), warning.Span.Start);
         Assert.Equal(source.Length, warning.Span.End);
         if (hasErrors)
-            Assert.Null(MermaidDiagram.Arrange(document));
+            Assert.Null(OrNull.Arrange(document));
         else {
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
             // The comment hides the call; an open argument list takes it into its text instead.
             Assert.Equal(structuralCode == DiagnosticCode.UnbalancedBracket,
                 scene.Parts.Any(part => part.Text.Contains("hidden", StringComparison.Ordinal)));

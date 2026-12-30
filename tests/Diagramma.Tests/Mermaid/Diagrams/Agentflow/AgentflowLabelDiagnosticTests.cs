@@ -17,7 +17,7 @@ public sealed class AgentflowLabelDiagnosticTests {
         MermaidDocument document = context.Parse(source);
         Assert.False(document.HasErrors);
         Assert.DoesNotContain(document.Diagnostics.ToArray(), IsLabelWarning);
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Diagnostic[] warnings = document.Diagnostics.ToArray().Where(IsLabelWarning).ToArray();
         string[] expected = entry.GetProperty("warnings").EnumerateArray().Select(item => item.GetProperty("code").GetString()!).Order().ToArray();
         Assert.Equal(expected, warnings.Select(item => item.Code switch {
@@ -46,7 +46,7 @@ public sealed class AgentflowLabelDiagnosticTests {
     public void UnsupportedLabelFeatures_KeepReadableTextAndShowOtherTagsAsWritten() {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("agentflow-beta\nA@{label: '<u>Under</u> $$x$$ fa:fa-user'}\nB@{label: '<span>Span</span>'}");
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal("Under $$x$$ fa:fa-user", Assert.Single(scene.Parts, part => part.Id == "A").Text);
         Assert.Equal("<span>Span</span>", Assert.Single(scene.Parts, part => part.Id == "B").Text);
         Assert.DoesNotContain(document.Diagnostics.ToArray(), item => item.Code == DiagnosticCode.NotRendered);

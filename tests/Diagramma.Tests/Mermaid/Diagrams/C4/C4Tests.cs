@@ -75,7 +75,7 @@ public sealed class C4Tests {
     public void Text_ReadsNamedArgumentsByRole(string element, string expected, string absent) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("C4Context\n" + element);
-        string text = Assert.IsType<TextScene>(MermaidDiagram.ArrangeText(document)).ToText(CellCharset.Unicode);
+        string text = Assert.IsType<TextScene>(OrNull.ArrangeText(document)).ToText(CellCharset.Unicode);
         Assert.Equal(expected.Split('|'), Inside(text));
         Assert.DoesNotContain(absent, text, StringComparison.Ordinal);
         // What is left out is said, and nothing fails.

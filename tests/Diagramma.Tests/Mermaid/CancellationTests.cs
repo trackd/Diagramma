@@ -28,9 +28,11 @@ public sealed class CancellationTests {
         ["WritePng"] = token => MermaidDiagram.WritePng(Source, new ArrayBufferWriter<byte>(), cancellationToken: token),
         ["Arrange"] = token => MermaidDiagram.Arrange(Source, cancellationToken: token),
         ["Arrange document"] = token => MermaidDiagram.Arrange(Parsed(), cancellationToken: token),
+        ["TryArrange document"] = token => MermaidDiagram.TryArrange(Parsed(), out _, cancellationToken: token),
         ["TryArrange"] = token => MermaidDiagram.TryArrange(Source, out _, cancellationToken: token),
         ["ArrangeText"] = token => MermaidDiagram.ArrangeText(Source, cancellationToken: token),
         ["ArrangeText document"] = token => MermaidDiagram.ArrangeText(Parsed(), cancellationToken: token),
+        ["TryArrangeText document"] = token => MermaidDiagram.TryArrangeText(Parsed(), out _, cancellationToken: token),
         ["TryArrangeText"] = token => MermaidDiagram.TryArrangeText(Source, out _, cancellationToken: token),
         ["builder ToSvg"] = token => Built().ToSvg(cancellationToken: token),
         ["builder ToPng"] = token => Built().ToPng(cancellationToken: token),
@@ -104,8 +106,8 @@ public sealed class CancellationTests {
         MermaidDocument document = context.Parse(Source);
         SecurityProfile late = SecurityProfile.Standard with { Deadline = TimeSpan.FromTicks(1) };
         bool Draw(SecurityProfile? security) => text
-            ? MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Security = security }) is not null
-            : MermaidDiagram.Arrange(document, new PixelLayoutOptions { Security = security }) is not null;
+            ? OrNull.ArrangeText(document, new TextLayoutOptions { Security = security }) is not null
+            : OrNull.Arrange(document, new PixelLayoutOptions { Security = security }) is not null;
 
         int all = 0, before = 0;
         using (WorkWatch.Begin(() => all++))
@@ -145,7 +147,7 @@ public sealed class CancellationTests {
         SecurityProfile security = SecurityProfile.Strict with { Deadline = TimeSpan.FromMinutes(5) };
         string? Draw(CancellationToken token) {
             MermaidDocument document = reader.Parse(source);
-            PixelScene? scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 400, Security = security }, token);
+            PixelScene? scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 400, Security = security }, token);
             return scene is not null && images.TryRenderSvg(scene, out string? svg, new ImageOptions { Security = security }, token) ? svg : null;
         }
 
@@ -185,8 +187,8 @@ public sealed class CancellationTests {
         using var rented = new RentedBuffers();
         foreach (string output in (string[])["svg", "png", "sixel", "text"]) {
             string Draw() {
-                string drawn = output == "text" ? MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Now = options.Now })?.ToString() ?? ""
-                    : MermaidDiagram.Arrange(document, options) is not { } scene ? ""
+                string drawn = output == "text" ? OrNull.ArrangeText(document, new TextLayoutOptions { Now = options.Now })?.ToString() ?? ""
+                    : OrNull.Arrange(document, options) is not { } scene ? ""
                     : output == "svg" ? renderer.RenderSvg(scene)
                     : output == "png" ? Convert.ToBase64String(renderer.RenderPng(scene))
                     : renderer.RenderToString(scene);

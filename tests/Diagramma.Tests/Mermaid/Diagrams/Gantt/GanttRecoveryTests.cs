@@ -107,7 +107,7 @@ public sealed class GanttRecoveryTests {
         var document = context.Parse("gantt\ntodayMarker off\n" + tasks);
         Assert.False(document.HasErrors);
         for (int retry = 0; retry < 2; retry++) {
-            Assert.Null(MermaidDiagram.Arrange(document));
+            Assert.Null(OrNull.Arrange(document));
             var error = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.GanttDependencyCycle, error.Code);
             Assert.Equal(DiagnosticSeverity.Error, error.Severity);
@@ -146,12 +146,12 @@ public sealed class GanttRecoveryTests {
         var document = context.Parse("gantt\ntodayMarker off\nA: a, 2026-01-10, until missing");
         var options = new PixelLayoutOptions { Now = new DateTime(2026, 1, 7) };
         for (int retry = 0; retry < 2; retry++) {
-            var early = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+            var early = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
             var task = Assert.Single(Content(early).Items);
             Assert.Equal(task.Start, task.End);
         }
         Assert.Single(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.GanttUnknownReference);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options with { Now = new DateTime(2026, 1, 12) }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options with { Now = new DateTime(2026, 1, 12) }));
         Assert.Equal(new DateTime(2026, 1, 12), Assert.Single(Content(scene).Items).End);
     }
 
@@ -165,20 +165,20 @@ public sealed class GanttRecoveryTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source.ToString());
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = count };
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.Equal(count, Content(scene).Items.Count);
         Assert.Equal(new DateTime(2026, 1, 1).AddDays(count - 1), Content(scene).Items[0].Start);
         Assert.Equal(new DateTime(2026, 1, 2), Content(scene).Items[^1].End);
         // A thousand tasks are over the 16-megapixel raster: the only warning is RasterTooLarge.
         Assert.DoesNotContain(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code != DiagnosticCode.RasterTooLarge);
-        Assert.Null(MermaidDiagram.Arrange(document, options with { MaxNodes = count - 1 }));
+        Assert.Null(OrNull.Arrange(document, options with { MaxNodes = count - 1 }));
         var error = Assert.Single(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code != DiagnosticCode.RasterTooLarge);
         Assert.Equal(DiagnosticCode.TooManyNodes, error.Code);
         Assert.Contains("a999", document.Text(error.Span).ToString(), StringComparison.Ordinal);
     }
 
     private static PixelScene Arrange(MermaidDocument document, bool modern, DateTime now) => Assert.IsType<PixelScene>(
-        MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Now = now }));
+        OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Now = now }));
     private static ScheduleContent Content(PixelScene scene) => Assert.IsType<ScheduleContent>(scene.Chart!.Model.Content);
     private static GanttReference[] References(MermaidDocument document) {
         var references = new List<GanttReference>();

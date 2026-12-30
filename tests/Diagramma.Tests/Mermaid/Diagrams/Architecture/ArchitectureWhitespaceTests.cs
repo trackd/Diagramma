@@ -20,7 +20,7 @@ public sealed class ArchitectureWhitespaceTests {
         Assert.Equal("a", document.Text(item.IdSpan).ToString());
         Assert.Equal("g", document.Text(item.ParentSpan).ToString());
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             var node = Assert.Single(scene.Parts, part => part.Id == "a");
             Assert.Equal("service" + separator + "a(server)[API]" + separator + "in" + separator + "g", document.Text(node.SourceSpan!.Value).ToString());
         }
@@ -39,7 +39,7 @@ public sealed class ArchitectureWhitespaceTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         Assert.False(document.HasErrors);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         var expected = MermaidDiagram.Arrange(declarations + "align " + axis + " a b", options);
         var renderer = new ImageRenderer();
         Assert.Equal(renderer.RenderSvg(expected), renderer.RenderSvg(scene));

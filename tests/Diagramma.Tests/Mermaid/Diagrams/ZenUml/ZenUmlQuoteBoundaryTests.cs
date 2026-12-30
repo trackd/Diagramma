@@ -23,7 +23,7 @@ public sealed class ZenUmlQuoteBoundaryTests {
                         var error = Assert.Single(document.Diagnostics.ToArray());
                         Assert.Equal(DiagnosticCode.UnterminatedString, error.Code);
                         Assert.Equal(new SourceSpan(opening, quoted.Length + suffix.Length), error.Span);
-                        Assert.Null(MermaidDiagram.Arrange(document));
+                        Assert.Null(OrNull.Arrange(document));
                     }
                     else
                         Assert.Empty(document.Diagnostics.ToArray());
@@ -46,7 +46,7 @@ public sealed class ZenUmlQuoteBoundaryTests {
                             recovered++;
                     Assert.Equal(1, recovered);
                     if (complete)
-                        Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+                        Assert.IsType<PixelScene>(OrNull.Arrange(document));
                     Assert.Equal(0, Allocations.Measure(() => parser.Parse(source), warmup: 256));
                 }
             }

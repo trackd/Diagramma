@@ -25,7 +25,7 @@ public sealed class CartesianPointLabelTests {
         Assert.False(values[1].TryGetLabel(out _));
         Assert.True(values[2].TryGetLabel(out CartesianValueLabel last));
         Assert.Equal("Target, Hit", last.Text.ToString());
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 600,
         }));
         Assert.False(document.HasErrors);
@@ -117,7 +117,7 @@ public sealed class CartesianPointLabelTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 600 };
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.False(document.HasErrors);
         Assert.InRange(scene.GetSize().Width, 0, 230);
         var warnings = document.Diagnostics.ToArray().Where(diagnostic => diagnostic.Code == DiagnosticCode.NotRendered).ToArray();

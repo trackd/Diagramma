@@ -185,7 +185,7 @@ public sealed class MindmapThemeTests {
         static string Svg(string source, out int diagnostics) {
             using var context = new MermaidParserContext();
             MermaidDocument document = context.Parse(source);
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
             diagnostics = document.Diagnostics.Length;
             return FlatSvg.EncodeToString(scene, new RasterOptions());
         }

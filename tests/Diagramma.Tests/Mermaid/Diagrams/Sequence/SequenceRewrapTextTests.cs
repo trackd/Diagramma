@@ -23,8 +23,8 @@ public sealed class SequenceRewrapTextTests {
         Assert.False(document.HasErrors);
         Assert.False(normalized.HasErrors);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 600 };
-        var actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
-        var expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(normalized, options));
+        var actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
+        var expected = Assert.IsType<PixelScene>(OrNull.Arrange(normalized, options));
         var renderer = new ImageRenderer();
         Assert.Equal(renderer.RenderSvg(expected), renderer.RenderSvg(actual));
         var part = Assert.Single(actual.Parts, part => part.Kind == (note ? ScenePartKind.Note : ScenePartKind.Edge));

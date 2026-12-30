@@ -23,7 +23,7 @@ public sealed class TypeLimitTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         var clock = Stopwatch.StartNew();
-        PixelScene? scene = MermaidDiagram.Arrange(document, options);
+        PixelScene? scene = OrNull.Arrange(document, options);
         Assert.True(clock.Elapsed < HangGuard, $"arranging took {clock.Elapsed}");
         return (scene, [.. document.Diagnostics.ToArray().Where(d => d.Severity == DiagnosticSeverity.Error).Select(d => d.Code)]);
     }

@@ -50,12 +50,12 @@ public sealed class ClassMemberGenericTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(Source(authored));
         for (int retry = 0; retry < 2; retry++) {
-            Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = expected.Length - 1 }));
+            Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = expected.Length - 1 }));
             var error = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.TextTooLong, error.Code);
             Assert.Equal(authored, document.Text(error.Span).ToString());
         }
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = expected.Length }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = expected.Length }));
         Assert.Equal("A\n" + expected, Assert.Single(scene.Parts).Text);
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -65,7 +65,7 @@ public sealed class ClassMemberGenericTests {
         const string authored = "A~B,C~D,E~";
         using var context = new MermaidParserContext();
         var document = context.Parse(Source(authored));
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         string text = Assert.Single(scene.Parts).Text[2..];
         Assert.Equal("A<B,C>D,E~", text);
         Assert.Equal(authored, text.Replace('<', '~').Replace('>', '~'));

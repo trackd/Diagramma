@@ -42,7 +42,7 @@ public sealed class ZenUmlQuotedKeywordTests {
             }
         }
         Assert.Equal(1, nested);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Contains(scene.Parts, part => part.Id == keyword && part.Text == "Readable keyword");
         Assert.Contains(scene.Parts, part => part.Kind == ScenePartKind.Edge && part.Text.Contains("Nested", StringComparison.Ordinal)
             && scene.Parts[part.From].Id == keyword && scene.Parts[part.To].Id == "Worker");

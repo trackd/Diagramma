@@ -18,8 +18,8 @@ public sealed class C4BetaWidthTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var natural = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
-        var first = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, natural));
-        var second = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, natural with { Width = 300 }));
+        var first = Assert.IsType<PixelScene>(OrNull.Arrange(document, natural));
+        var second = Assert.IsType<PixelScene>(OrNull.Arrange(document, natural with { Width = 300 }));
         Assert.Equal(SvgEncoder.EncodeToString(first, new RasterOptions()), SvgEncoder.EncodeToString(second, new RasterOptions()));
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -113,7 +113,7 @@ public sealed class C4BetaWidthTests {
             using var context = new MermaidParserContext();
             var document = context.Parse(source);
             var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300 };
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
             Assert.True(C4BetaLowering.Lower(document, options, null, out _, out var size));
             Assert.True(size.X <= 301, $"The implicit card should fit 300px, actual {size.X}.");
             var item = Assert.Single(scene.Parts, part => part.Id == "a");

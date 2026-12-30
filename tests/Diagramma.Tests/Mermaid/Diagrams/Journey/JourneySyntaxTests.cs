@@ -69,7 +69,7 @@ public sealed class JourneySyntaxTests {
     private static (string? View, string[] Texts, DiagnosticCode[] Codes) Probe(string source) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        XElement svg = XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })!, new RasterOptions())).Root!;
+        XElement svg = XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions())).Root!;
         return ((string?)svg.Attribute("viewBox"), [.. svg.Descendants().Where(static element => element.Name.LocalName == "text").Select(static element => element.Value)],
             [.. document.Diagnostics.ToArray().Select(static diagnostic => diagnostic.Code)]);
     }

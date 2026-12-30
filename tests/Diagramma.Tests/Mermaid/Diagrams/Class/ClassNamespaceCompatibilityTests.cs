@@ -15,7 +15,7 @@ public sealed class ClassNamespaceCompatibilityTests {
         var document = context.Parse(row.GetProperty("source").GetString()!);
         Assert.Equal(!row.GetProperty("valid").GetBoolean(), document.HasErrors);
         if (document.HasErrors) {
-            Assert.Null(MermaidDiagram.Arrange(document));
+            Assert.Null(OrNull.Arrange(document));
             return;
         }
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
@@ -94,7 +94,7 @@ public sealed class ClassNamespaceCompatibilityTests {
         Assert.Equal("}", document.Text(error.Span).ToString());
         int compact = source.IndexOf("{}", StringComparison.Ordinal);
         Assert.Equal(compact >= 0 ? compact + 1 : source.LastIndexOf('}'), error.Span.Start);
-        Assert.Null(MermaidDiagram.Arrange(document));
+        Assert.Null(OrNull.Arrange(document));
         bool recovered = false;
         foreach (ClassNode node in document.Descendants<ClassNode>())
             recovered |= node.Id.SequenceEqual("Recovered");
@@ -138,7 +138,7 @@ public sealed class ClassNamespaceCompatibilityTests {
         const string source = "classDiagram\n" + first + "\n" + second;
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Equal(2, scene.Parts.Count(part => part.Kind == ScenePartKind.Group));
         Assert.Single(scene.Parts, part => part.Id == "X");
         foreach (var part in scene.Parts.Where(part => part.Kind == ScenePartKind.Group))

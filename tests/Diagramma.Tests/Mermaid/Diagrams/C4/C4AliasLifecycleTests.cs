@@ -89,7 +89,7 @@ public sealed class C4AliasLifecycleTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         Assert.True(document.HasErrors);
-        Assert.Null(MermaidDiagram.Arrange(document, Options(true)));
+        Assert.Null(OrNull.Arrange(document, Options(true)));
         var error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.InvalidEdge, error.Code);
         Assert.Equal("Rel(a,b,\"Old name\")", document.Text(error.Span).ToString());
@@ -114,10 +114,10 @@ public sealed class C4AliasLifecycleTests {
         using var context = new MermaidParserContext();
         var options = Options(true) with { MaxNodes = 1 };
         var document = context.Parse(body);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.Equal("Final\n[Software System]", Assert.Single(Nodes(scene)).Text);
         var reused = context.Parse(body + "\nSystem(a,\"New\")");
-        Assert.Null(MermaidDiagram.Arrange(reused, options));
+        Assert.Null(OrNull.Arrange(reused, options));
         var error = Assert.Single(reused.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TooManyNodes, error.Code);
         Assert.Equal("System(a,\"New\")", reused.Text(error.Span).ToString());
@@ -193,7 +193,7 @@ public sealed class C4AliasLifecycleTests {
         var error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.InvalidArguments, error.Code);
         Assert.Equal(new SourceSpan(source.IndexOf("$alias=", StringComparison.Ordinal) + 8, 1), error.Span); // at the closing quote
-        Assert.Null(MermaidDiagram.Arrange(document, Options(true)));
+        Assert.Null(OrNull.Arrange(document, Options(true)));
     }
 
     [Theory]
@@ -343,5 +343,5 @@ public sealed class C4AliasLifecycleTests {
 
     private static ScenePart[] Nodes(PixelScene scene) => scene.Parts.Where(part => part.Kind == ScenePartKind.Node).ToArray();
     private static PixelLayoutOptions Options(bool modern) => new() { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
-    private static PixelScene Arrange(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, Options(modern)));
+    private static PixelScene Arrange(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(modern)));
 }

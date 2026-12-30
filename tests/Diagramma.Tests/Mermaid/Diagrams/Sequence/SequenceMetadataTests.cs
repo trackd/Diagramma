@@ -55,7 +55,7 @@ public sealed class SequenceMetadataTests {
         }
         Assert.Equal(expected.Count, participants);
         foreach (var theme in new[] { DiagramTheme.Default, DiagramTheme.Dark }) {
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             foreach (var value in expected) {
                 string participantId = value!["id"]!.GetValue<string>();
                 string label = value["label"]!.GetValue<string>().Replace('\n', ' ').Replace('\t', ' ');
@@ -79,7 +79,7 @@ public sealed class SequenceMetadataTests {
             Assert.Equal(raw.Length, participant.AliasSpan.Length);
             Assert.Equal("Read \"quoted, value\"\nNext", participant.GetLabelText());
         }
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
         // The decoded lines, which the participant's width may wrap further (Mermaid 13's one layout in every theme).
         string drawn = string.Join(' ', svg.Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value));
@@ -92,7 +92,7 @@ public sealed class SequenceMetadataTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         Assert.False(document.HasErrors);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Contains(scene.Parts, part => part.Kind == ScenePartKind.Node && part.Id == "target" && part.Text == "Read {value}");
     }
 }
@@ -114,15 +114,15 @@ public sealed class SequenceMetadataAllocationTests {
         Assert.False(metadataDocument.HasErrors);
         Assert.False(controlDocument.HasErrors);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
-        var metadataScene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(metadataDocument, options));
-        var controlScene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(controlDocument, options));
+        var metadataScene = Assert.IsType<PixelScene>(OrNull.Arrange(metadataDocument, options));
+        var controlScene = Assert.IsType<PixelScene>(OrNull.Arrange(controlDocument, options));
         Assert.Equal(controlScene.GetSize(), metadataScene.GetSize());
         Assert.Equal(SvgEncoder.EncodeToString(controlScene, new RasterOptions()), SvgEncoder.EncodeToString(metadataScene, new RasterOptions()));
         Assert.Equal(controlScene.Parts.Select(part => (part.Id, part.Text, part.Kind, part.From, part.To)),
             metadataScene.Parts.Select(part => (part.Id, part.Text, part.Kind, part.From, part.To)));
         PixelScene? last = null;
-        long baseline = Allocations.Measure(() => last = MermaidDiagram.Arrange(controlDocument, options), warmup: 256);
-        long actual = Allocations.Measure(() => last = MermaidDiagram.Arrange(metadataDocument, options), warmup: 256);
+        long baseline = Allocations.Measure(() => last = OrNull.Arrange(controlDocument, options), warmup: 256);
+        long actual = Allocations.Measure(() => last = OrNull.Arrange(metadataDocument, options), warmup: 256);
         Assert.Equal(baseline, actual);
         GC.KeepAlive(last);
     }

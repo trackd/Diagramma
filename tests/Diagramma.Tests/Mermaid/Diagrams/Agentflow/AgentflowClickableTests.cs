@@ -27,7 +27,7 @@ public sealed class AgentflowClickableTests {
         StyleClassReference authored = Assert.Single(written);
         Assert.Equal("authored", document.Text(authored.NameSpan).ToString());
         Assert.Equal(node.Node, authored.Owner);
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         var raster = new RgbaRaster();
         scene.Rasterize(raster, new RasterOptions { Labels = RasterLabels.Bake, Scale = 2 });
         Assert.True(ContainsColor(raster, 0x123456));
@@ -61,7 +61,7 @@ public sealed class AgentflowClickableTests {
             classes[node.Id.ToString()] = node.Classes.ToArray();
         Assert.Equal(new[] { "clickable", "clickable" }, classes["A"]);
         Assert.Equal(new[] { "clickable" }, classes["B"]);
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         ScenePart first = Assert.Single(scene.Parts, part => part.Id == "A");
         ScenePart second = Assert.Single(scene.Parts, part => part.Id == "B");
         Assert.Equal("/orders", first.Link!.Url);
@@ -79,7 +79,7 @@ public sealed class AgentflowClickableTests {
         const string body = "flowchart TD\nA:::before\nclass A after\nclassDef before fill:#abcdef\nclassDef after fill:#fedcba\nclassDef clickable fill:#123456";
         using var context = new MermaidParserContext();
         Assert.NotNull(MermaidDiagram.Arrange(context.Parse("agentflow-beta\nA\nclick A callback")));
-        PixelScene actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(context.Parse(body + "\nclick A callback")));
+        PixelScene actual = Assert.IsType<PixelScene>(OrNull.Arrange(context.Parse(body + "\nclick A callback")));
         PixelScene baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(body));
         Assert.Equal(SvgEncoder.EncodeToString(baseline, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
     }
@@ -110,7 +110,7 @@ public sealed class AgentflowClickableTests {
             Assert.Equal(reference.GetProperty("names").EnumerateArray().Select(value => value.GetString()), node.Classes.ToArray());
         }
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.True(FlowchartPixelLowering.Lower(document, ThemeReader.Apply(document, options), null, false, out _, out _, out var lowering));
         JsonElement[] colors = entry.GetProperty("expected").GetProperty("colors").EnumerateArray().ToArray();
         Assert.Equal(colors.Length, lowering.Boxes.Count);

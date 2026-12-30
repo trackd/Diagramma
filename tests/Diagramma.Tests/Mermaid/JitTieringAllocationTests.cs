@@ -91,13 +91,13 @@ public sealed class JitTieringAllocationTests {
         if (!warns)
             Assert.Empty(document.Diagnostics.ToArray());
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
-        var scene = MermaidDiagram.Arrange(document, options);
+        var scene = OrNull.Arrange(document, options);
         Assert.NotNull(scene);
         var raster = new RasterOptions();
-        long arrange = Allocations.Measure(() => MermaidDiagram.Arrange(document, options));
+        long arrange = Allocations.Measure(() => OrNull.Arrange(document, options));
         long svg = Allocations.Measure(() => SvgEncoder.EncodeToString(scene!, raster));
         for (int round = 0; round < rounds; round++) {
-            long arranged = Allocations.Measure(() => MermaidDiagram.Arrange(document, options));
+            long arranged = Allocations.Measure(() => OrNull.Arrange(document, options));
             Assert.True(arranged < arrange + Growth, $"{kind} arrange, round {round}: lowest {arrange}, actual {arranged}");
             arrange = Math.Min(arrange, arranged);
             long written = Allocations.Measure(() => SvgEncoder.EncodeToString(scene!, raster));

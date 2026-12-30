@@ -42,7 +42,7 @@ public sealed class SequenceCreatedActivationTests {
         // Cross, async, bidirectional and central ends, rect and box: text refused them (NotRendered).
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        TextScene scene = Assert.IsType<TextScene>(MermaidDiagram.ArrangeText(document));
+        TextScene scene = Assert.IsType<TextScene>(OrNull.ArrangeText(document));
         Assert.False(document.HasErrors);
         Assert.Contains(row, scene.ToText(CellCharset.Unicode), StringComparison.Ordinal);
     }
@@ -52,7 +52,7 @@ public sealed class SequenceCreatedActivationTests {
         const string source = "sequenceDiagram\nA->>B: x\ncreate participant C\nB->>C: hi\ndestroy B\nB->>A: z";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        string text = Assert.IsType<TextScene>(MermaidDiagram.ArrangeText(document)).ToText(CellCharset.Unicode);
+        string text = Assert.IsType<TextScene>(OrNull.ArrangeText(document)).ToText(CellCharset.Unicode);
         Assert.False(document.HasErrors);
         string[] lines = text.Split('\n');
         // C's header stands on the row of the message that creates it; B's footer on the row of the message after destroy B.
@@ -69,7 +69,7 @@ public sealed class SequenceCreatedActivationTests {
         const string source = "sequenceDiagram\nA->>B: x\ncreate actor D as Donald\nB->>D: hi\nactor E\nE->>A: y";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        string[] lines = Assert.IsType<TextScene>(MermaidDiagram.ArrangeText(document)).ToText(CellCharset.Unicode).Split('\n');
+        string[] lines = Assert.IsType<TextScene>(OrNull.ArrangeText(document)).ToText(CellCharset.Unicode).Split('\n');
         Assert.Contains(lines, line => line.Contains("├────────▶│Donald│", StringComparison.Ordinal));
         // E's header, Donald's at its creation, and the footer row with both.
         Assert.Equal(3, lines.Count(line => line.Contains("╭──────╮", StringComparison.Ordinal)));
@@ -84,7 +84,7 @@ public sealed class SequenceCreatedActivationTests {
     public void Text_DrawsARightNoteAndAWideHeaderWhole(string source, string row) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        string text = Assert.IsType<TextScene>(MermaidDiagram.ArrangeText(document)).ToText(CellCharset.Unicode);
+        string text = Assert.IsType<TextScene>(OrNull.ArrangeText(document)).ToText(CellCharset.Unicode);
         Assert.Contains(row, text, StringComparison.Ordinal);
     }
 

@@ -13,7 +13,7 @@ public sealed class ZenUmlRichCaptionSpacingTests {
             + "zenuml\nClient\nStore\nClient->Store: Read <b>current</b> account";
         using var context = new MermaidParserContext();
         var document = context.Parse(source, ZenUmlParser.Instance);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
             Width = 600, NodeSpacing = actorMargin ? 50 : 35,
         }));
@@ -52,7 +52,7 @@ public sealed class ZenUmlRichCaptionSpacingTests {
         const string source = "zenuml\nClient\nStore\n" + statement;
         using var context = new MermaidParserContext();
         var document = context.Parse(source, ZenUmlParser.Instance);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 600,
         }));
         // Mermaid 13 shows a tag it does not draw as written, and warns HTML_NOT_RENDERED once.

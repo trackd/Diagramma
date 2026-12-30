@@ -78,8 +78,8 @@ public sealed class C4CaptionTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("C4Context\ntitle Architecture\nSystem(a,\"API\")");
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
-        var first = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
-        var second = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options with { Width = 600 }));
+        var first = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
+        var second = Assert.IsType<PixelScene>(OrNull.Arrange(document, options with { Width = 600 }));
         Assert.Equal(SvgEncoder.EncodeToString(first, new RasterOptions()), SvgEncoder.EncodeToString(second, new RasterOptions()));
         Assert.Empty(document.Diagnostics.ToArray());
     }

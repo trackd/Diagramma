@@ -55,7 +55,7 @@ public sealed class ZenUmlCurrentGrammarTests {
                 Assert.Equal(expected, statement.GetLabelText());
             }
         Assert.Equal(1, returns);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Contains(scene.Parts, part => part.Kind == ScenePartKind.Edge && part.Text == expected);
     }
 

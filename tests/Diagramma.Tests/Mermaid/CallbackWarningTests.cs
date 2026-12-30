@@ -21,7 +21,7 @@ public sealed class CallbackWarningTests {
         Assert.Equal(message, warning.Message);
         Assert.Equal(statement, source.Substring(warning.Span.Start, warning.Span.Length));
         // The callbacks are still kept for the host, and arranging adds no second warning.
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Contains(scene.Parts, part => part.Callbacks.Count > 0);
         Assert.Single(document.Diagnostics.ToArray(), item => item.Code == DiagnosticCode.CallbackIgnored);
     }

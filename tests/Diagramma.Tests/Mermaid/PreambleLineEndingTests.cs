@@ -31,7 +31,7 @@ public sealed class PreambleLineEndingTests {
         Assert.Equal(2, calls.Length);
         var load = Assert.Single(calls, item => item.GetMethodText() == "load");
         Assert.Equal("Store.load()", load.Node.Text.ToString());
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal(2, scene.Parts.Count(part => part.Kind == ScenePartKind.Node));
         Assert.Equal(2, scene.Parts.Count(part => part.Kind == ScenePartKind.Edge));
     }
@@ -66,7 +66,7 @@ public sealed class PreambleLineEndingTests {
         var title = Assert.Single(All<AccessibleTitle>(document));
         Assert.Equal("Read flow", title.Text.ToString());
         Assert.Equal("accTitle: Read flow", title.Node.Text.ToString());
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal("Read flow", scene.AccessibleTitle);
         Assert.NotEmpty(scene.Parts);
     }
@@ -84,7 +84,7 @@ public sealed class PreambleLineEndingTests {
         Assert.True(document.TryGetFrontMatter(out var matter));
         Assert.Equal("Read flow", matter.Title.ToString());
         Assert.Equal("---" + newline + "title: Read flow" + newline + "---", matter.Node.Text.ToString());
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal(2, scene.Parts.Count(part => part.Kind == ScenePartKind.Node));
     }
 

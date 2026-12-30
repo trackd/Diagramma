@@ -132,7 +132,7 @@ public sealed class PieLegendSourceTests {
     public void MonospaceLegend_UsesCurrentHostFontBounds(bool modern) {
         using var context = new MermaidParserContext();
         var document = context.Parse("pie\n\"Alpha\": 1\n\"Beta\": 1");
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
             Font = new LabelFont { Kind = LabelFontKind.Monospace, Size = 20 },
         }));
@@ -189,7 +189,7 @@ public sealed class PieLegendSourceTests {
         Assert.Equal(225 - 176 + 9, first.Y, 1.5);
     }
 
-    private static PixelScene Arrange(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document,
+    private static PixelScene Arrange(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(OrNull.Arrange(document,
         new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
 
     private readonly record struct SvgLabel(string Value, float Left, float Y, float FontSize);

@@ -212,7 +212,7 @@ public sealed class C4FontSizeTests {
     public void RoleFonts_RetainSvgSizesAndSceneRelationships(bool modern) {
         using var context = new MermaidParserContext();
         var document = context.Parse(Init("\"systemFontSize\":32,\"boundaryFontSize\":24,\"messageFontSize\":24"));
-        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
+        var scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.NotNull(scene);
         var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         var target = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Target");
@@ -243,7 +243,7 @@ public sealed class C4FontSizeTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(Init("\"systemFontSize\":32,\"messageFontSize\":24"));
         var face = new HostFace();
-        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Font = new LabelFont { Face = face } });
+        var scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Font = new LabelFont { Face = face } });
         Assert.NotNull(scene);
         var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         var target = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Target");

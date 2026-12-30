@@ -19,12 +19,12 @@ public sealed class AgentflowContractTests {
         Assert.False(anonymous.Node.IsDefault);
         Assert.True(anonymous.IdSpan.IsEmpty);
         Assert.Equal("flow\nB\nend", document.Text(anonymous.Node.Span).ToString());
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         ScenePart part = Assert.Single(scene.Parts, part => part.Id == "subGraph1" && part.Kind == ScenePartKind.Group);
         Assert.Equal(anonymous.Node.Span, part.SourceSpan);
         Assert.Equal(string.Empty, part.Text);
         document = context.Parse("agentflow-beta\nflow\nD\nend");
-        scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Contains(scene.Parts, part => part.Id == "subGraph0" && part.Kind == ScenePartKind.Group);
         Assert.DoesNotContain(scene.Parts, part => part.Id == "subGraph1");
     }
@@ -42,7 +42,7 @@ public sealed class AgentflowContractTests {
         var raw = new FlowchartNode(node.Node);
         Assert.Equal(scalar[1..^1], document.Text(raw.LabelSpan).ToString());
         Assert.Equal(expected, node.GetLabelText());
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal(expected, Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Node).Text);
         Assert.Equal(scalar[1..^1], document.Text(raw.LabelSpan).ToString());
         Assert.Empty(document.Diagnostics.ToArray());
@@ -95,7 +95,7 @@ public sealed class AgentflowContractTests {
         string source = $"---\nconfig:\n  agentflow:\n    rankSpacing: 150\n---\n%%{{init: {{'agentflow': {{'rankSpacing': {value}}}}}}}%%\nagentflow-beta LR\nA --> B";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Diagnostic warning = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.AgentflowConfigInvalid, warning.Code);
         Assert.Equal(value, document.Text(warning.Span).ToString());
@@ -114,7 +114,7 @@ public sealed class AgentflowContractTests {
         const string body = "agentflow-beta LR\nA --> B";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("---\nconfig:\n  agentflow:\n    " + key + ": null\n---\n" + body);
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(Arrange(body).GetSize(), scene.GetSize());
     }
@@ -127,7 +127,7 @@ public sealed class AgentflowContractTests {
         string source = "agentflow-beta TD\n" + string.Concat(Enumerable.Range(0, depth).Select(static i => $"flow f{i}[\"F\"]\n")) + " a[\"A\"]\n" + string.Concat(Enumerable.Repeat("end\n", depth));
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.Equal(drawn, MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }) is not null);
+        Assert.Equal(drawn, OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }) is not null);
         if (!drawn)
             Assert.Equal(source.IndexOf("flow f100", StringComparison.Ordinal), Assert.Single(document.Diagnostics.ToArray()).Span.Start);
     }
@@ -164,10 +164,10 @@ public sealed class AgentflowContractTests {
             + (collapsed ? "@{ view: collapsed }" : "") + "\nA\nend";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(collapsed, FlatSvg.EncodeToString(scene, new RasterOptions()).Contains("#123456", StringComparison.Ordinal));
-        PixelScene disabled = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Default }));
+        PixelScene disabled = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Default }));
         Assert.DoesNotContain("#123456", FlatSvg.EncodeToString(disabled, new RasterOptions()));
     }
 
@@ -201,7 +201,7 @@ public sealed class AgentflowContractTests {
     public void Limits_NodeBudgetIsInclusiveAndCanBeRetried(int maximum, bool fits) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("agentflow-beta\nA --> B");
-        Assert.Equal(fits, MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxNodes = maximum }) is not null);
+        Assert.Equal(fits, OrNull.Arrange(document, new PixelLayoutOptions { MaxNodes = maximum }) is not null);
         if (!fits) {
             Assert.Equal(DiagnosticCode.TooManyNodes, Assert.Single(document.Diagnostics.ToArray()).Code);
             Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxNodes = 2 }));
@@ -214,7 +214,7 @@ public sealed class AgentflowContractTests {
     public void Limits_EdgeBudgetIsInclusive(int maximum, bool fits) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("agentflow-beta\nA --> B");
-        Assert.Equal(fits, MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxEdges = maximum }) is not null);
+        Assert.Equal(fits, OrNull.Arrange(document, new PixelLayoutOptions { MaxEdges = maximum }) is not null);
         if (!fits)
             Assert.Equal(DiagnosticCode.TooManyEdges, Assert.Single(document.Diagnostics.ToArray()).Code);
     }
@@ -225,7 +225,7 @@ public sealed class AgentflowContractTests {
     public void Limits_VisibleDepthIsInclusive(int maximum, bool fits) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("agentflow-beta\nflow outer[Outer]\nflow inner[Inner]\nA\nend\nend");
-        Assert.Equal(fits, MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxDepth = maximum }) is not null);
+        Assert.Equal(fits, OrNull.Arrange(document, new PixelLayoutOptions { MaxDepth = maximum }) is not null);
         if (!fits)
             Assert.Equal(DiagnosticCode.SubgraphTooDeep, Assert.Single(document.Diagnostics.ToArray()).Code);
     }
@@ -236,7 +236,7 @@ public sealed class AgentflowContractTests {
     public void Limits_LayoutVertexBudgetIsInclusive(int maximum, bool fits) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("agentflow-beta\nA --> B");
-        Assert.Equal(fits, MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxVertices = maximum }) is not null);
+        Assert.Equal(fits, OrNull.Arrange(document, new PixelLayoutOptions { MaxVertices = maximum }) is not null);
         if (!fits)
             Assert.Equal(DiagnosticCode.TooManyVertices, Assert.Single(document.Diagnostics.ToArray()).Code);
     }
@@ -246,7 +246,7 @@ public sealed class AgentflowContractTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("agentflow-beta\nflow work[Work]@{ view: collapsed }\n A --> B\nend");
         int count = document.NodeCount;
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxNodes = 1, MaxEdges = 0 }));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { MaxNodes = 1, MaxEdges = 0 }));
         Assert.Single(scene.Parts);
         Assert.Equal(count, document.NodeCount);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -268,7 +268,7 @@ public sealed class AgentflowContractTests {
     public void Limits_UnrepresentableHostFontReportsLayoutFailure() {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("agentflow-beta\nA[Task]");
-        Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Font = new LabelFont { Face = new WideFont() } }));
+        Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { Font = new LabelFont { Face = new WideFont() } }));
         Assert.Equal(DiagnosticCode.LayoutFailed, Assert.Single(document.Diagnostics.ToArray()).Code);
         Assert.NotNull(MermaidDiagram.Arrange(document));
     }

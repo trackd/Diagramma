@@ -133,7 +133,7 @@ public sealed class FlowchartGrammarTests {
             MermaidDocument document = context.Parse("flowchart LR\nC1 --> C2\nC*\nclassDef teal fill:#00ffff\n" + assignment);
             Assert.Empty(document.Diagnostics.ToArray());
             Assert.NotNull(MermaidDiagram.ArrangeText(document));
-            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+            PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
             Assert.Empty(document.Diagnostics.ToArray());
             string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
             return svg.Split("#00ffff").Length - 1;
@@ -251,7 +251,7 @@ public sealed class FlowchartGrammarTests {
     public void Pixels_ShowIconReferencesAsWrittenAndWarn(string body, string label) {
         using var context = new MermaidParserContext();
         MermaidDocument document = Parse(context, body);
-        Assert.Contains(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document)).Parts, part => part.Text == label);
+        Assert.Contains(Assert.IsType<PixelScene>(OrNull.Arrange(document)).Parts, part => part.Text == label);
         Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal((DiagnosticCode.IconNotRendered, DiagnosticSeverity.Warning), (diagnostic.Code, diagnostic.Severity));
         Assert.Contains(":fa-", document.Text(diagnostic.Span).ToString(), StringComparison.Ordinal);
@@ -275,7 +275,7 @@ public sealed class FlowchartGrammarTests {
         Assert.Equal(FlowchartNodeShape.Ellipse, node.Shape);
         Assert.Equal(label, node.Label.ToString());
         Assert.NotNull(MermaidDiagram.ArrangeText(document));
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
         Assert.Contains("<ellipse", svg, StringComparison.Ordinal);
     }
@@ -347,7 +347,7 @@ public sealed class FlowchartGrammarTests {
     public void Triangle_CellsReportTrapezoidApproximation(string name) {
         using var context = new MermaidParserContext();
         MermaidDocument document = Parse(context, $"A@{{ shape: {name}, label: \"Label\" }}");
-        TextScene scene = Assert.IsType<TextScene>(MermaidDiagram.ArrangeText(document));
+        TextScene scene = Assert.IsType<TextScene>(OrNull.ArrangeText(document));
         Assert.Contains(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
         Assert.Contains(scene.Shapes.ToArray(), shape => shape.Kind == (name == "tri" ? ShapeKind.Trapezoid : ShapeKind.TrapezoidAlternate));
         Assert.False(MermaidDiagram.TryArrangeText($"block\na@{{ shape: {name} }}", out _));
@@ -359,7 +359,7 @@ public sealed class FlowchartGrammarTests {
     public void Delay_CellsReportStadiumApproximation(string name) {
         using var context = new MermaidParserContext();
         MermaidDocument document = Parse(context, $"A@{{ shape: {name}, label: \"Wait\" }}");
-        TextScene scene = Assert.IsType<TextScene>(MermaidDiagram.ArrangeText(document));
+        TextScene scene = Assert.IsType<TextScene>(OrNull.ArrangeText(document));
         Assert.Contains(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
         Assert.Contains(scene.Shapes.ToArray(), static shape => shape.Kind == ShapeKind.Stadium);
         Assert.False(MermaidDiagram.TryArrangeText($"block\na@{{ shape: {name} }}", out _));
@@ -369,7 +369,7 @@ public sealed class FlowchartGrammarTests {
     public void Cloud_CellsReportRectangleApproximation() {
         using var context = new MermaidParserContext();
         MermaidDocument document = Parse(context, "A@{ shape: cloud, label: \"Cloud\" }");
-        TextScene scene = Assert.IsType<TextScene>(MermaidDiagram.ArrangeText(document));
+        TextScene scene = Assert.IsType<TextScene>(OrNull.ArrangeText(document));
         Assert.Contains(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
         Assert.Contains(scene.Shapes.ToArray(), static shape => shape.Kind == ShapeKind.Rectangle);
         Assert.False(MermaidDiagram.TryArrangeText("block\na@{ shape: cloud }", out _));
@@ -428,7 +428,7 @@ public sealed class FlowchartGrammarTests {
     [InlineData("agentflow\nG.h[one] --> B\nstyle G.h fill:#123456\n", "fill=\"#123456\"")]
     public void TagLabelsAndStyledIds_AreReadWhole(string source, string drawn) {
         using var context = new MermaidParserContext();
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(context.Parse(source)));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(context.Parse(source)));
         Assert.Contains(drawn, Diagramma.Imaging.SvgEncoder.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);
     }
 }

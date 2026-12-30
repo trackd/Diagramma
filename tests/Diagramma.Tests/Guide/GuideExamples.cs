@@ -144,8 +144,8 @@ public sealed partial class GuideExamples : IDisposable {
             Console.WriteLine($"{found.Severity} at {line}:{column}: {found.Message}");
         }
 
-        PixelScene? scene = MermaidDiagram.Arrange(document);
-        Console.WriteLine(scene is null ? "Not drawn" : "Drawn");
+        bool isDrawn = MermaidDiagram.TryArrange(document, out PixelScene? scene);
+        Console.WriteLine(isDrawn ? "Drawn" : "Not drawn");
         // end
         OnPage("getting-started.md");
     }
@@ -177,11 +177,11 @@ public sealed partial class GuideExamples : IDisposable {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("flowchart LR\nA --> B --> C");
 
-        TextScene? text = MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 60 });
-        PixelScene? picture = MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxNodes = 2 });
+        bool hasText = MermaidDiagram.TryArrangeText(document, out TextScene? text, new TextLayoutOptions { Width = 60 });
+        bool hasPicture = MermaidDiagram.TryArrange(document, out PixelScene? picture, new PixelLayoutOptions { MaxNodes = 2 });
 
-        Console.WriteLine(text is null ? "No text" : "Text");
-        Console.WriteLine(picture is null ? "No picture" : "Picture");
+        Console.WriteLine(hasText ? "Text" : "No text");
+        Console.WriteLine(hasPicture ? "Picture" : "No picture");
         foreach (Diagnostic message in document.Diagnostics)
             Console.WriteLine($"{message.Severity} {message.Code}: {message.Message}");
         // end
@@ -784,7 +784,7 @@ public sealed partial class GuideExamples : IDisposable {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("flowchart LR\nA --> B --> C --> D");
 
-        if (MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxNodes = 3 }) is null)
+        if (!MermaidDiagram.TryArrange(document, out _, new PixelLayoutOptions { MaxNodes = 3 }))
             foreach (Diagnostic message in document.Diagnostics)
                 Console.WriteLine($"{(message.Code.IsLimit() ? "Too large" : "Mistake")}: {message.Message}");
         // end

@@ -351,7 +351,7 @@ public sealed class MindmapPixelTests {
             "mindmap\n  [Root]\n    (Rounded)\n      Bare";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        PixelScene scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal })!;
+        PixelScene scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
         Assert.Contains("fill=\"#123456\"", svg);
         Assert.Contains("fill=\"#abcdef\"", svg);

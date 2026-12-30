@@ -14,7 +14,7 @@ public sealed class C4BoundaryParentPaintTests {
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         using var context = new MermaidParserContext();
         var document = context.Parse(original);
-        var moved = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+        var moved = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         var lexical = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(equivalent, options));
         Assert.Equal(SvgEncoder.EncodeToString(lexical, new RasterOptions()), SvgEncoder.EncodeToString(moved, new RasterOptions()));
         var movedRaster = new RgbaRaster();

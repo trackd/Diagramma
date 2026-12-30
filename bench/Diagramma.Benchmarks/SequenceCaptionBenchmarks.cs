@@ -30,7 +30,7 @@ public class SequenceCaptionBenchmarks {
     }
 
     [Benchmark]
-    public object? Arrange() => MermaidDiagram.Arrange(_document, _options);
+    public object Arrange() => MermaidDiagram.Arrange(_document, _options);
 
     [GlobalCleanup]
     public void Cleanup() => _context.Dispose();

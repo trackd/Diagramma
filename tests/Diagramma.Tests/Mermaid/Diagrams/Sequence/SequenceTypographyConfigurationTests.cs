@@ -89,7 +89,7 @@ public sealed class SequenceTypographyConfigurationTests {
             }
             foreach (var role in entry.GetProperty("weights").EnumerateArray())
                 Assert.Equal(entry.GetProperty("native").GetProperty(role.GetString()!).GetProperty("weight").GetInt32() >= 600, actual[role.GetString()!].Bold);
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             Assert.Empty(document.Diagnostics.ToArray());
             Assert.Equal(before, Snapshot(document));
             Assert.Equal(2, scene.Parts.Count(part => part.Kind == ScenePartKind.Node));
@@ -166,7 +166,7 @@ public sealed class SequenceTypographyConfigurationTests {
         var face = new HostFace();
         using var context = new MermaidParserContext();
         var document = context.Parse(Init("\"fontFamily\":\"Missing\",\"sequence\":{\"actorFontSize\":false}"));
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { FontResolver = face, Theme = DiagramTheme.Default }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { FontResolver = face, Theme = DiagramTheme.Default }));
         Assert.Equal([LabelFont.SansFamily], face.Requests);
         Assert.Contains(face.Family, FlatSvg.EncodeToString(scene, new RasterOptions()));
         scene.Rasterize(new RgbaRaster(), new RasterOptions { Labels = RasterLabels.Bake });
@@ -207,7 +207,7 @@ public sealed class SequenceTypographyConfigurationTests {
             var options = new PixelLayoutOptions { DefaultTheme = theme };
             var baseline = FlatSvg.EncodeToString(MermaidDiagram.Arrange(Body, options), new RasterOptions());
             for (int repeat = 0; repeat < 2; repeat++) {
-                var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+                var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
                 Assert.Equal(baseline, FlatSvg.EncodeToString(scene, new RasterOptions()));
                 var warning = Assert.Single(document.Diagnostics.ToArray());
                 Assert.Contains(value, document.Text(warning.Span).ToString());
@@ -235,7 +235,7 @@ public sealed class SequenceTypographyConfigurationTests {
             var options = new PixelLayoutOptions { DefaultTheme = theme, Font = new LabelFont { Face = face } };
             string baseline = FlatSvg.EncodeToString(MermaidDiagram.Arrange(Body, options), new RasterOptions());
             for (int repeat = 0; repeat < 2; repeat++) {
-                var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+                var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
                 string svg = FlatSvg.EncodeToString(scene, new RasterOptions());
                 Assert.Contains("font-family=\"Missing Sequence Font, Host Sequence Sans\"", svg, StringComparison.Ordinal);
                 Assert.Equal(baseline, svg.Replace("Missing Sequence Font, Host Sequence Sans", "Host Sequence Sans", StringComparison.Ordinal));
@@ -253,7 +253,7 @@ public sealed class SequenceTypographyConfigurationTests {
         // (core/src/text/table.ts), else the default one.
         using var context = new MermaidParserContext();
         var document = context.Parse(Init("\"sequence\":{\"" + key + "\":\"" + value + "\"}"));
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Contains("font-family=\"" + System.Security.SecurityElement.Escape(written).Replace("&apos;", "'", StringComparison.Ordinal) + "\"",
             FlatSvg.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -282,7 +282,7 @@ public sealed class SequenceTypographyConfigurationTests {
             var options = new PixelLayoutOptions { DefaultTheme = theme };
             string baseline = FlatSvg.EncodeToString(MermaidDiagram.Arrange(Body, options), new RasterOptions());
             for (int repeat = 0; repeat < 2; repeat++) {
-                var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+                var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
                 Assert.Equal(baseline, FlatSvg.EncodeToString(scene, new RasterOptions()));
                 var warning = Assert.Single(document.Diagnostics.ToArray());
                 Assert.Equal(DiagnosticCode.NotRendered, warning.Code);
@@ -320,7 +320,7 @@ public sealed class SequenceTypographyConfigurationTests {
             using var context = new MermaidParserContext();
             var document = context.Parse(Init("\"fontSize\":30,\"fontFamily\":\"Missing\",\"sequence\":{\"actorFontSize\":99,\"messageFontWeight\":true,\"noteFontSize\":false}"));
             var options = new PixelLayoutOptions { Theme = theme, Font = new LabelFont { Size = 20, Kind = LabelFontKind.Monospace } };
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
             var baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Body, options));
             Assert.Equal(FlatSvg.EncodeToString(baseline, new RasterOptions()), FlatSvg.EncodeToString(scene, new RasterOptions()));
             Assert.Empty(document.Diagnostics.ToArray());

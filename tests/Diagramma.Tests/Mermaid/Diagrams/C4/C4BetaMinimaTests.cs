@@ -37,9 +37,9 @@ public sealed class C4BetaMinimaTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var natural = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
-        var first = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, natural));
+        var first = Assert.IsType<PixelScene>(OrNull.Arrange(document, natural));
         foreach (int width in new[] { 600, 1600 }) {
-            var other = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, natural with { Width = width }));
+            var other = Assert.IsType<PixelScene>(OrNull.Arrange(document, natural with { Width = width }));
             Assert.Equal(SvgEncoder.EncodeToString(first, new RasterOptions()), SvgEncoder.EncodeToString(other, new RasterOptions()));
         }
         Assert.Empty(document.Diagnostics.ToArray());

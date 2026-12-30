@@ -247,7 +247,7 @@ public sealed class SyntaxNamesTests {
         Assert.Throws<ObjectDisposedException>(() => document.Root);
         Assert.Throws<ObjectDisposedException>(() => document.GetLineColumn(0));
         Assert.Throws<ObjectDisposedException>(() => document.TryGetTitle(out _));
-        Assert.Throws<ObjectDisposedException>(() => MermaidDiagram.Arrange(document));
+        Assert.Throws<ObjectDisposedException>(() => OrNull.Arrange(document));
         Assert.Throws<ObjectDisposedException>(() => context.Parse("pie"));
     }
 

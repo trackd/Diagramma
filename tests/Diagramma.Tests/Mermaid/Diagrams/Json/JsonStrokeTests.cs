@@ -28,7 +28,7 @@ public sealed class JsonStrokeTests {
         Assert.All(builder.Labels, l => Assert.True(l.Alpha is null or 255));
         Assert.All(builder.Commands.Where(c => c.Kind is PixelCommandKind.StrokeLine or PixelCommandKind.StrokePolyline or PixelCommandKind.StrokeEllipse), c => Assert.Equal(255, c.Ink.Alpha));
         Assert.Single(builder.Commands.Where(c => c.Kind == PixelCommandKind.StrokeEllipse && c.Ink.Rgb == 0x123456));
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         Assert.Contains(svg.Descendants(), e => (string?)e.Attribute("stroke") == "#123456" && (string?)e.Attribute("stroke-width") == "1.25" && e.Attribute("stroke-opacity") is not null);
     }

@@ -20,8 +20,8 @@ public sealed class SwimlaneVerticalAllocationTests {
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         var hinted = options with { Width = minimum ? 100 : 10000 };
         PixelScene? last = null;
-        long baseline = Allocations.Measure(() => last = MermaidDiagram.Arrange(document, options), warmup: 256);
-        long actual = Allocations.Measure(() => last = MermaidDiagram.Arrange(document, hinted), warmup: 256);
+        long baseline = Allocations.Measure(() => last = OrNull.Arrange(document, options), warmup: 256);
+        long actual = Allocations.Measure(() => last = OrNull.Arrange(document, hinted), warmup: 256);
         Assert.True(actual <= baseline, $"Hint allocated {actual} bytes; baseline allocated {baseline} bytes.");
         Assert.NotNull(last);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -34,7 +34,7 @@ public sealed class SwimlaneVerticalAllocationTests {
         var document = context.Parse("swimlane-beta LR\nsubgraph Lane\nA\nB\nend\n" + string.Concat(Enumerable.Range(0, 40).Select(static i => $"A -->|L{i}| B\n")));
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         PixelScene? last = null;
-        long allocated = Allocations.Measure(() => last = MermaidDiagram.Arrange(document, options), warmup: 4, iterations: 1);
+        long allocated = Allocations.Measure(() => last = OrNull.Arrange(document, options), warmup: 4, iterations: 1);
         Assert.InRange(allocated, 1, 600_000);
         Assert.NotNull(last);
     }
@@ -44,7 +44,7 @@ public sealed class SwimlaneVerticalAllocationTests {
     public void ManyLinks_LookAtEachRunOnce() {
         using var context = new MermaidParserContext();
         var document = context.Parse("swimlane-beta LR\n" + string.Concat(Enumerable.Repeat("A -->|x| B\n", 40)));
-        MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
+        OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Assert.InRange(Diagramma.Layout.Pixels.LaneWork.Spent, 1, 1_500_000);
     }
 }

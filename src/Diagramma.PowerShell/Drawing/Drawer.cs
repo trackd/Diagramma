@@ -108,9 +108,9 @@ internal sealed class Drawer : IDisposable {
         // A document of its own: what the drawing finds is added to it.
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        PixelScene? scene = MermaidDiagram.Arrange(document, _layout, stop);
+        bool isDrawn = MermaidDiagram.TryArrange(document, out _, _layout, stop);
         Diagnostic[] found = document.Diagnostics.ToArray();
-        return scene is null && !Array.Exists(found, diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
+        return !isDrawn && !Array.Exists(found, diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
             ? (source, [.. found, new Diagnostic(DiagnosticSeverity.Error, default, DiagnosticCode.NotRendered)]) : (source, found);
     }
 }

@@ -187,7 +187,7 @@ public sealed class JourneyDerivedColorsTests {
         string source = Source("base", new() { ["primaryColor"] = "var(--primary)", ["secondaryColor"] = "var(--secondary)" });
         var document = context.Parse(source);
         var resolver = new Resolver();
-        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions {
+        var scene = OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, ThemeValueResolver = resolver
         });
         Assert.NotNull(scene);
@@ -207,7 +207,7 @@ public sealed class JourneyDerivedColorsTests {
     private static (PixelScene Scene, XElement Svg, MermaidDocument Document) Render(MermaidParserContext context, string source, bool modern, bool useSourceTheme = true) {
         var document = context.Parse(source);
         DiagramTheme host = modern ? DiagramTheme.Default : DiagramTheme.Classic;
-        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = useSourceTheme ? null : host, DefaultTheme = host });
+        var scene = OrNull.Arrange(document, new PixelLayoutOptions { Theme = useSourceTheme ? null : host, DefaultTheme = host });
         Assert.NotNull(scene);
         return (scene, XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!, document);
     }

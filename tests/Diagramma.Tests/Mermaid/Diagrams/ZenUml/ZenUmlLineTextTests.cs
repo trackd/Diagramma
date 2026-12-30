@@ -41,7 +41,7 @@ public sealed class ZenUmlLineTextTests {
         Assert.Equal(1, messages);
         Assert.Equal(1, nested);
         Assert.Equal(1, following);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         var message = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge && part.Text == label);
         Assert.Equal("Client", scene.Parts[message.From].Id);
         Assert.Equal("Api", scene.Parts[message.To].Id);

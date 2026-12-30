@@ -59,7 +59,7 @@ public class HostileGrowthTests {
             using var context = new MermaidParserContext();
             long before = GC.GetAllocatedBytesForCurrentThread();
             MermaidDocument document = context.Parse(source);
-            PixelScene? scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Now = new DateTime(2026, 1, 7) });
+            PixelScene? scene = OrNull.Arrange(document, new PixelLayoutOptions { Now = new DateTime(2026, 1, 7) });
             Assert.True(scene is not null, string.Join("; ", document.Diagnostics.ToArray().Select(static diagnostic => diagnostic.Message)));
             new ImageRenderer().RenderSvg(scene);
             least = Math.Min(least, GC.GetAllocatedBytesForCurrentThread() - before);
@@ -116,7 +116,7 @@ public class HostileGrowthTests {
     [Fact]
     public void GanttMarkersOnOneDay_HaveTheirLabelsApart() {
         using var context = new MermaidParserContext();
-        PixelScene? scene = MermaidDiagram.Arrange(context.Parse(Lines("gantt\ndateFormat YYYY-MM-DD\nsection S\ntask :t, 2024-01-01, 30d", 300, i => I($"v{i} :vert, v{i}, 2024-01-15, 0d"))));
+        PixelScene? scene = OrNull.Arrange(context.Parse(Lines("gantt\ndateFormat YYYY-MM-DD\nsection S\ntask :t, 2024-01-01, 30d", 300, i => I($"v{i} :vert, v{i}, 2024-01-15, 0d"))));
         Assert.NotNull(scene);
         // 300 labels of at least 15 px each.
         string svg = new ImageRenderer().RenderSvg(scene), box = svg[(svg.IndexOf("viewBox=\"", StringComparison.Ordinal) + 9)..];

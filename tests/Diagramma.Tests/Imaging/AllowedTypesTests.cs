@@ -18,8 +18,8 @@ public sealed class AllowedTypesTests {
         Assert.Equal(drawn, MermaidDiagram.TryArrange(source, out _, new PixelLayoutOptions { Security = profile, Mode = LayoutMode.Cells }));
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.Equal(drawn, MermaidDiagram.Arrange(document, pixels) is not null);
-        Assert.Equal(drawn, MermaidDiagram.ArrangeText(document, cells) is not null);
+        Assert.Equal(drawn, OrNull.Arrange(document, pixels) is not null);
+        Assert.Equal(drawn, OrNull.ArrangeText(document, cells) is not null);
         foreach (Action call in (Action[])[() => MermaidDiagram.Arrange(source, pixels), () => MermaidDiagram.ArrangeText(source, cells),
             () => MermaidDiagram.ToSvg(source, layout: pixels), () => MermaidDiagram.ToPng(source, layout: pixels), () => MermaidDiagram.ToTerminal(source, layout: pixels)]) {
             if (drawn)

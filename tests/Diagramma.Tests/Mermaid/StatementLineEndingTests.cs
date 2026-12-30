@@ -34,7 +34,7 @@ public sealed class StatementLineEndingTests {
             Assert.False(document.HasErrors);
             foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
                 var options = new PixelLayoutOptions { DefaultTheme = theme, Width = 300 };
-                var actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+                var actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
                 var expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, options));
                 Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
                 Assert.Equal(expected.Parts.Select(part => (part.Kind, part.Id, part.Text, part.From, part.To)),

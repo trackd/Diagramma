@@ -161,7 +161,7 @@ public sealed class ConfigGapKeyTests {
         // Mermaid: CURVE_UNKNOWN, and the paths of curve rounded.
         using var context = new MermaidParserContext();
         var document = context.Parse("%%{init:{\"eventmodeling\":{\"curve\":\"wobbly\"}}}%%\n" + Frames);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         using var other = new MermaidParserContext();
         var known = other.Parse("%%{init:{\"eventmodeling\":{\"curve\":\"rounded\"}}}%%\n" + Frames);
         Assert.NotNull(MermaidDiagram.Arrange(known, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
@@ -189,7 +189,7 @@ public sealed class ConfigGapKeyTests {
         // Mermaid: RAILROAD_CONFIG_INVALID names both keys, and the drawing is the default's.
         using var context = new MermaidParserContext();
         var document = context.Parse("%%{init:{\"railroad\":{\"fontSize\":-3,\"fontFamily\":\"a;b{\"}}}%%\n" + Rule);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Equal(2, document.Diagnostics.ToArray().Length);
         Assert.Equal(Svg(Rule), FlatSvg.Of(new ImageRenderer().RenderSvg(scene)));
     }
@@ -254,7 +254,7 @@ public sealed class ConfigGapKeyTests {
     /// <summary>The SVG of a source whose warnings are not this test's matter.</summary>
     private static string Drawn(string source) {
         using var context = new MermaidParserContext();
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         return FlatSvg.Of(new ImageRenderer().RenderSvg(scene));
     }
 
@@ -267,7 +267,7 @@ public sealed class ConfigGapKeyTests {
     private static string Svg(string source) {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Empty(document.Diagnostics.ToArray());
         return FlatSvg.Of(new ImageRenderer().RenderSvg(scene));
     }

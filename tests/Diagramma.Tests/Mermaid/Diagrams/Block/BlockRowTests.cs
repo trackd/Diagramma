@@ -23,7 +23,7 @@ public sealed class BlockRowTests {
     public void ReservedWords_AreRefusedWhereMermaid13RefusesThem(string source, int offset) {
         using var context = new MermaidParserContext();
         using MermaidDocument document = context.Parse(source);
-        Assert.Null(MermaidDiagram.Arrange(document));
+        Assert.Null(OrNull.Arrange(document));
         Assert.Equal(offset, document.Diagnostics.ToArray().First(static d => d.Severity == DiagnosticSeverity.Error).Span.Start);
     }
 

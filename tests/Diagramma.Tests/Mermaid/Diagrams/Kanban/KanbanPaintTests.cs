@@ -144,7 +144,7 @@ public sealed class KanbanPaintTests {
         var squares = built.Commands.Where(command => command.Kind == PixelCommandKind.FillRectangle && command.Ink.Rgb == 0x087ebf).ToArray();
         Assert.Equal(2, squares.Length);
         Assert.All(squares, square => Assert.Equal(line, square.B.X - square.A.X, 0.01f));
-        var svg = System.Xml.Linq.XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options)), new RasterOptions()));
+        var svg = System.Xml.Linq.XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(OrNull.Arrange(document, options)), new RasterOptions()));
         var marks = svg.Descendants().Where(element => element.Name.LocalName == "text" && element.Value == "?").ToArray();
         Assert.Equal(2, marks.Length);
         Assert.All(marks, mark => Assert.Equal("#FFFFFF", ((string?)mark.Attribute("fill"))?.ToUpperInvariant()));

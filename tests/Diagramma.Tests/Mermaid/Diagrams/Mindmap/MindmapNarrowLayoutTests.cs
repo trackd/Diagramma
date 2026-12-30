@@ -135,9 +135,9 @@ public sealed class MindmapNarrowLayoutTests {
         var document = context.Parse("mindmap\nroot[Project]\n  a[Plan]\n  b[Ship]");
         var original = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         var hinted = original with { Width = 1200 };
-        var last = MermaidDiagram.Arrange(document, original);
-        long baseline = Allocations.Measure(() => last = MermaidDiagram.Arrange(document, original));
-        long actual = Allocations.Measure(() => last = MermaidDiagram.Arrange(document, hinted));
+        var last = OrNull.Arrange(document, original);
+        long baseline = Allocations.Measure(() => last = OrNull.Arrange(document, original));
+        long actual = Allocations.Measure(() => last = OrNull.Arrange(document, hinted));
         Assert.Equal(baseline, actual);
         Assert.Equal(5, last!.Parts.Count);
     }

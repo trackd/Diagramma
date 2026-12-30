@@ -43,7 +43,7 @@ public sealed class ZenUmlStrokeWidthTests {
         var document = parser.Parse(source);
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             for (int retry = 0; retry < 2; retry++) {
-                var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
+                var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
                 var root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
                 // The first outline is the frame around the drawing.
                 var border = Assert.Single(root.Descendants().Where(element => element.Name.LocalName == "rect" && element.Attribute("stroke") is not null).Skip(1));

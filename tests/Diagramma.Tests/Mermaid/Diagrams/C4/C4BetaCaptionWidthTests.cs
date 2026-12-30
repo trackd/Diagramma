@@ -42,8 +42,8 @@ public sealed class C4BetaCaptionWidthTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var natural = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
-        var first = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, natural));
-        var second = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, natural with { Width = 300 }));
+        var first = Assert.IsType<PixelScene>(OrNull.Arrange(document, natural));
+        var second = Assert.IsType<PixelScene>(OrNull.Arrange(document, natural with { Width = 300 }));
         // The frame's padding closes up on a narrow page; the texts stay on their one line.
         string? title = null;
         float whole = Assert.IsType<PixelGraph>(C4BetaLowering.Arrange(document, natural, ref title)).Graph.Width;

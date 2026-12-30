@@ -22,8 +22,8 @@ public sealed class FlowchartIconAllocationTests {
         // Discard transient tiering/pool work while still detecting a persistent
         // allocation added to every hosted arrangement.
         for (int batch = 0; batch < 3; batch++) {
-            baseline = Math.Min(baseline, Allocations.Measure(() => MermaidDiagram.Arrange(document, normal), warmup: 256));
-            withResolver = Math.Min(withResolver, Allocations.Measure(() => MermaidDiagram.Arrange(document, hosted), warmup: 256));
+            baseline = Math.Min(baseline, Allocations.Measure(() => OrNull.Arrange(document, normal), warmup: 256));
+            withResolver = Math.Min(withResolver, Allocations.Measure(() => OrNull.Arrange(document, hosted), warmup: 256));
         }
         Assert.True(withResolver <= baseline, $"Resolver allocated {withResolver} bytes; baseline allocated {baseline} bytes.");
         Assert.Equal(0, resolver.Calls);

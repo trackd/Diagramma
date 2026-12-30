@@ -21,7 +21,7 @@ public sealed class ReferenceExceptionTests {
             names.Add(node.Id.ToString());
         Assert.Contains("Recovered", names);
         Assert.Contains("wat B", names);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         var edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
         Assert.Equal(("A", "watB"), (scene.Parts[edge.From].Id, scene.Parts[edge.To].Id));
         Assert.Equal(source, document.SourceText);
@@ -38,7 +38,7 @@ public sealed class ReferenceExceptionTests {
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         var edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
         Assert.Equal("A", scene.Parts[edge.From].Id);
         Assert.Equal(explicitLabel ? "B" : "Readable class", scene.Parts[edge.To].Id);
@@ -63,7 +63,7 @@ public sealed class ReferenceExceptionTests {
         foreach (var commit in document.Descendants<GitCommit>())
             commits.Add(commit);
         Assert.Equal(3, commits.Count);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal(new[] { "A", "Recovered" }, scene.Parts.Where(part => part.Kind == ScenePartKind.Node).Select(part => part.Id));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal((DiagnosticSeverity.Warning, DiagnosticCode.GitCommitReplaced), (diagnostic.Severity, diagnostic.Code));
@@ -76,7 +76,7 @@ public sealed class ReferenceExceptionTests {
     public void UniqueGitIds_KeepBothCommitsAndTheirConnection() {
         using var context = new MermaidParserContext();
         var document = context.Parse("gitGraph\ncommit id: \"First\"\ncommit id: \"Second\"");
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         var commits = scene.Parts.Where(part => part.Kind == ScenePartKind.Node).ToArray();
         Assert.Equal(new[] { "First", "Second" }, commits.Select(part => part.Id));
         var edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);

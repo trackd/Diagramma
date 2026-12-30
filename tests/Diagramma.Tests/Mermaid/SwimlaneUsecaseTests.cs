@@ -353,7 +353,7 @@ public sealed class SwimlaneUsecaseTests {
     [Fact]
     public void GroupEndpoints_RetainBothRelationships() {
         using MermaidDocument document = Parse("swimlane-beta\nsubgraph L\na\nend\nsubgraph M\nb\nend\na --> M\na --> b");
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Empty(document.Diagnostics.ToArray());
         var edges = scene.Parts.Where(part => part.Kind == ScenePartKind.Edge).ToArray();
         Assert.Equal(2, edges.Length);
@@ -546,7 +546,7 @@ public sealed class SwimlaneUsecaseTests {
     [InlineData("Nothing@{ type: hollow }", DiagnosticCode.InvalidIdentifier)]
     public void WrongMeanings_AreReported(string body, DiagnosticCode code) {
         using MermaidDocument document = Parse("usecase-beta\n" + body);
-        Assert.Null(MermaidDiagram.Arrange(document));
+        Assert.Null(OrNull.Arrange(document));
         Assert.Equal([code], Codes(document));
     }
 
@@ -655,7 +655,7 @@ public sealed class SwimlaneUsecaseTests {
                 int at = random.Next(source.Length), length = random.Next(1, 14);
                 string broken = round % 2 == 0 ? source.Remove(at, Math.Min(length, source.Length - at)) : source.Insert(at, "\"`[]{}():@<>-,'\n"[random.Next(16)].ToString());
                 MermaidDocument document = context.Parse(broken);
-                if (document.Parser is not null && MermaidDiagram.Arrange(document) is null)
+                if (document.Parser is not null && OrNull.Arrange(document) is null)
                     Assert.NotEmpty(Codes(document));
             }
         }

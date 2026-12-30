@@ -15,7 +15,7 @@ public sealed class SecurityProfileTests {
     private static (PixelScene? Scene, Diagnostic[] Diagnostics) Arrange(string source, PixelLayoutOptions options) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        PixelScene? scene = MermaidDiagram.Arrange(document, options);
+        PixelScene? scene = OrNull.Arrange(document, options);
         return (scene, document.Diagnostics.ToArray());
     }
 

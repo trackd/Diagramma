@@ -31,7 +31,7 @@ public sealed class AgentflowTests {
         Assert.Equal("agentflow-beta", document.Text(diagram.KeywordSpan).ToString());
         if (expected.GetProperty("errors").GetInt32() > 0) {
             Assert.True(document.HasErrors);
-            Assert.Null(MermaidDiagram.Arrange(document));
+            Assert.Null(OrNull.Arrange(document));
             return;
         }
         Assert.False(document.HasErrors);
@@ -90,7 +90,7 @@ public sealed class AgentflowTests {
         var sourceNodes = All<AgentflowNode>(document).Select(node => (node.Node.Index, Parent: node.Node.Parent.Index,
             Id: node.Id.ToString(), node.IsCollapsed, node.IsGlobal, node.IsConnector)).ToArray();
         var sourceEdges = edges.Select(edge => (edge.From.Node.Index, edge.To.Node.Index)).ToArray();
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Equal(sourceNodes, All<AgentflowNode>(document).Select(node => (node.Node.Index, Parent: node.Node.Parent.Index,
             Id: node.Id.ToString(), node.IsCollapsed, node.IsGlobal, node.IsConnector)).ToArray());
         Assert.Equal(sourceEdges, All<FlowchartEdge>(document).Select(edge => (edge.From.Node.Index, edge.To.Node.Index)).ToArray());
@@ -133,7 +133,7 @@ public sealed class AgentflowTests {
         MermaidDocument document = context.Parse("agentflow-beta\n" + body);
         Assert.True(document.HasErrors);
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.InvalidEdge);
-        Assert.Null(MermaidDiagram.Arrange(document));
+        Assert.Null(OrNull.Arrange(document));
     }
 
     [Fact]
@@ -163,7 +163,7 @@ public sealed class AgentflowTests {
         MermaidDocument document = context.Parse("agentflow-beta\nflow work[Work]@{ view: collapsed }\n A --> B\nend");
         Assert.False(document.HasErrors);
         int count = document.NodeCount;
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         ScenePart card = Assert.Single(scene.Parts);
         Assert.Equal("work", card.Id);
         Assert.Equal(ScenePartKind.Node, card.Kind);
@@ -178,7 +178,7 @@ public sealed class AgentflowTests {
         const string source = "agentflow-beta\nflow work[Work]@{ view: collapsed }\n A --> B\nend\nB --> C[Outside]\nlinkStyle 1 stroke:#123456";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         ScenePart edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
         Assert.Equal("work", scene.Parts[edge.From].Id);
         Assert.Equal("C", scene.Parts[edge.To].Id);
@@ -200,7 +200,7 @@ public sealed class AgentflowTests {
     public void CollapsedFlows_NavigationRetainsOriginalEdgeSourceAfterParserReuse() {
         const string source = "agentflow-beta LR\nflow work[Work]@{ view: collapsed }\n A[Hidden]\nend\nC[Outside] --> A";
         using var context = new MermaidParserContext();
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(context.Parse(source)));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(context.Parse(source)));
         ScenePart edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
         Assert.Equal("C", scene.Parts[edge.From].Id);
         Assert.Equal("work", scene.Parts[edge.To].Id);
@@ -273,7 +273,7 @@ public sealed class AgentflowTests {
             + "style service stroke:#00ff00\nconnector service[New]\nstyle service fill:#123456\nconnector service[Latest]\nA --> service";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal(DiagnosticCode.AgentflowConnectorReplaced, Assert.Single(document.Diagnostics.ToArray()).Code);
         string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
         Assert.Contains("#123456", svg);

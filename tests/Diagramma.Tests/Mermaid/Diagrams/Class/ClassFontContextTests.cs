@@ -69,9 +69,9 @@ public sealed class ClassFontContextTests {
         var document = context.Parse(source);
         var resolver = new Resolver(new("ContextOne"));
         var options = new PixelLayoutOptions { FontResolver = resolver, WrapWidth = 100 };
-        PixelScene first = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+        PixelScene first = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         resolver.Face = new("ContextTwo", 1.4f);
-        PixelScene second = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+        PixelScene second = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         string firstSvg = SvgEncoder.EncodeToString(first, new RasterOptions(), new SvgOptions());
         string secondSvg = SvgEncoder.EncodeToString(second, new RasterOptions(), new SvgOptions());
         Assert.Contains("ContextOne", firstSvg);
@@ -153,7 +153,7 @@ public sealed class ClassFontContextTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("%%{init: {\"fontFamily\":\"Unknown Family\"}}%%\nclassDiagram\nclass A");
         var face = new ContextFace("ExplicitHost");
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Default, Font = new LabelFont { Face = face } }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Default, Font = new LabelFont { Face = face } }));
         Assert.Contains("ExplicitHost", SvgEncoder.EncodeToString(scene, new RasterOptions(), new SvgOptions()));
         Assert.Empty(document.Diagnostics.ToArray());
     }

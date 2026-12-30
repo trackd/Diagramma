@@ -113,7 +113,7 @@ public sealed class HostileInputTests {
         string source = Source(header, text);
         Within(() => {
             using var context = new MermaidParserContext();
-            MermaidDiagram.Arrange(context.Parse(source));
+            OrNull.Arrange(context.Parse(source));
         });
     }
 
@@ -163,7 +163,7 @@ public sealed class HostileInputTests {
             Within(() => {
                 using var context = new MermaidParserContext();
                 MermaidDocument document = context.Parse(source);
-                TextScene? scene = MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = width });
+                TextScene? scene = OrNull.ArrangeText(document, new TextLayoutOptions { Width = width });
                 Assert.DoesNotContain(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.LayoutFailed);
                 // Not drawn only for a limit of its own: the size limit or a count limit, never the width.
                 if (scene is null)
@@ -194,7 +194,7 @@ public sealed class HostileInputTests {
             using var context = new MermaidParserContext();
             foreach (int width in (int[])[80, 240]) {
                 MermaidDocument document = context.Parse(text);
-                TextScene? scene = MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = width });
+                TextScene? scene = OrNull.ArrangeText(document, new TextLayoutOptions { Width = width });
                 // Up to twelve by twelve draws; thirty is refused for its size (MD330).
                 Assert.True(scene is not null || count > 12, string.Join('\n', document.Diagnostics.ToArray()));
                 Assert.InRange(Diagramma.Layout.GraphLayout.Router.Spent, 0, most);
@@ -236,7 +236,7 @@ public sealed class HostileInputTests {
         Diagramma.Layout.GraphLayout.Router.t_budget = 1;
         TextScene? scene;
         try {
-            scene = MermaidDiagram.ArrangeText(document);
+            scene = OrNull.ArrangeText(document);
         }
         finally {
             Diagramma.Layout.GraphLayout.Router.t_budget = 0;
@@ -254,7 +254,7 @@ public sealed class HostileInputTests {
         string source = "agentflow\n" + string.Concat(Enumerable.Range(0, 200).Select(static i => $"flow f{i}\na{i}\n")) + Repeat("end\n", 800);
         Within(() => {
             using var context = new MermaidParserContext();
-            MermaidDiagram.Arrange(context.Parse(source));
+            OrNull.Arrange(context.Parse(source));
         });
     }
 
@@ -319,9 +319,9 @@ public sealed class HostileInput {
     internal static Diagnostic[] EveryStage(string source) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        _ = MermaidDiagram.ArrangeText(document)?.ToText();
+        _ = OrNull.ArrangeText(document)?.ToText();
         Diagnostic[] text = document.Diagnostics.ToArray();
-        if (MermaidDiagram.Arrange(document) is { } scene) {
+        if (OrNull.Arrange(document) is { } scene) {
             var (renderer, options) = (new ImageRenderer(), new ImageOptions());
             _ = renderer.RenderSvg(scene, options);
             (int width, int height) = scene.GetSize(options.Raster);

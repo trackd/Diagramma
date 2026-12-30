@@ -21,7 +21,7 @@ public sealed class ClassAnnotationOwnershipTests {
         foreach (var _ in document.Descendants<ClassAnnotation>())
             annotations++;
         Assert.Equal(0, annotations);
-        Assert.Null(MermaidDiagram.Arrange(document));
+        Assert.Null(OrNull.Arrange(document));
     }
 
     [Theory]
@@ -41,7 +41,7 @@ public sealed class ClassAnnotationOwnershipTests {
         Assert.Equal("interface", actual.Name.ToString());
         Assert.Equal(annotation, document.Text(actual.Node.Span).ToString());
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             Assert.Contains(scene.Parts, part => part.Id == "A" && part.Text.Contains("«interface»", StringComparison.Ordinal));
         }
     }
@@ -81,7 +81,7 @@ public sealed class ClassAnnotationOwnershipTests {
             Assert.Equal("service", item.Name.ToString());
         }
         Assert.Equal(1, annotations);
-        Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        Assert.IsType<PixelScene>(OrNull.Arrange(document));
     }
 
     [Theory]

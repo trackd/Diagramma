@@ -47,7 +47,7 @@ public sealed class IshikawaConfigurationTests {
             var before = Snapshot(document);
             var expected = entry.GetProperty("expected");
             Assert.Equal(expected.ValueKind == JsonValueKind.Null ? (float?)null : expected.GetSingle(), IshikawaConfiguration.IshikawaPadding(document));
-            Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
+            Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             Assert.Empty(document.Diagnostics.ToArray());
             Assert.Equal(before, Snapshot(document));
         }
@@ -99,7 +99,7 @@ public sealed class IshikawaConfigurationTests {
             var options = new PixelLayoutOptions { DefaultTheme = theme };
             string baseline = FlatSvg.EncodeToString(MermaidDiagram.Arrange(Body, options), new RasterOptions());
             for (int repeat = 0; repeat < 2; repeat++) {
-                var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+                var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
                 Assert.Equal(baseline, FlatSvg.EncodeToString(scene, new RasterOptions()));
                 var warning = Assert.Single(document.Diagnostics.ToArray());
                 Assert.Equal(DiagnosticCode.NotRendered, warning.Code);

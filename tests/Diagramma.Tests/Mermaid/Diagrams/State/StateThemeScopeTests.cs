@@ -10,12 +10,12 @@ public sealed class StateThemeScopeTests {
         using var context = new MermaidParserContext();
         string source = Init("'theme':'dark','state':{'theme':'forest'}");
         var document = context.Parse(source);
-        string expected = FlatSvg.EncodeToString(MermaidDiagram.Arrange(document, Options(true))!, new RasterOptions());
+        string expected = FlatSvg.EncodeToString(MermaidDiagram.Arrange(document, Options(true)), new RasterOptions());
         for (int i = 0; i < 3; i++) {
-            var repeated = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, Options(true)));
+            var repeated = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(true)));
             Assert.Equal(expected, FlatSvg.EncodeToString(repeated, new RasterOptions()));
             document = context.Parse(source);
-            var reparsed = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, Options(true)));
+            var reparsed = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(true)));
             Assert.Equal(expected, FlatSvg.EncodeToString(reparsed, new RasterOptions()));
             Assert.Empty(document.Diagnostics.ToArray());
         }
@@ -25,7 +25,7 @@ public sealed class StateThemeScopeTests {
     public void ScopedDark_ActuallyPaintsTheStateFillInCpuOutput() {
         using var context = new MermaidParserContext();
         var document = context.Parse(Init("'state':{'theme':'dark'}"));
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, Options(true)));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(true)));
         int index = scene.Parts.ToList().FindIndex(part => part.Id == "B");
         Assert.True(index >= 0);
         var bounds = scene.PartBounds(index);
@@ -47,7 +47,7 @@ public sealed class StateThemeScopeTests {
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, Options(true)));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(true)));
         Assert.Equal(DiagramTheme.Dark.NodeFill, scene.Theme!.NodeFill);
         Assert.Equal(source, document.SourceText);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -73,7 +73,7 @@ public sealed class StateThemeScopeTests {
         string source = Init("'state':{'theme':'" + name + "'}");
         var document = context.Parse(source);
         int nodes = document.NodeCount;
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, Options(modern)));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(modern)));
         var expected = (modern, name) switch {
             (true, "dark") => DiagramTheme.Dark,
             (true, "default") => DiagramTheme.Default,
@@ -107,7 +107,7 @@ public sealed class StateThemeScopeTests {
     public void ScopedTheme_WinsIndependentlyOfRootOrOtherFamilyPropertyOrder(string settings) {
         using var context = new MermaidParserContext();
         var document = context.Parse(Init(settings));
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, Options(true)));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(true)));
         Assert.Equal(DiagramTheme.Forest.NodeFill, scene.Theme!.NodeFill);
         Assert.Equal(DiagramTheme.Forest.Background, scene.Theme.Background);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -122,7 +122,7 @@ public sealed class StateThemeScopeTests {
         using var context = new MermaidParserContext();
         string source = preamble + "\n" + Body;
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, Options(true)));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(true)));
         Assert.Equal(DiagramTheme.Dark.NodeFill, scene.Theme!.NodeFill);
         Assert.Equal(DiagramTheme.Dark.Background, scene.Theme.Background);
         Assert.Equal(source, document.SourceText);
@@ -139,7 +139,7 @@ public sealed class StateThemeScopeTests {
     public void NonStringOrEmptyScopedValues_LeaveTheRootThemeInPlace(string value) {
         using var context = new MermaidParserContext();
         var document = context.Parse(Init("'theme':'dark','state':{'theme':" + value + "}"));
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, Options(true)));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(true)));
         Assert.Equal(DiagramTheme.Dark.NodeFill, scene.Theme!.NodeFill);
         Assert.Equal(DiagramTheme.Dark.Background, scene.Theme.Background);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -149,7 +149,7 @@ public sealed class StateThemeScopeTests {
     public void ExplicitBackgroundAndTextVariables_KeepPrecedenceOverTheScopedPalette() {
         using var context = new MermaidParserContext();
         var document = context.Parse(Init("'theme':'dark','state':{'theme':'forest'},'themeVariables':{'background':'#123456','textColor':'#ffffff','mainBkg':'#abcdef'}"));
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, Options(true)));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(true)));
         Assert.Equal(0x123456, scene.Theme!.Background);
         Assert.Equal(0xffffff, scene.Theme.Text);
         Assert.Equal(0xabcdef, scene.Theme.NodeFill);
@@ -169,7 +169,7 @@ public sealed class StateThemeScopeTests {
         var options = Options(modern) with { Theme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         using var context = new MermaidParserContext();
         var document = context.Parse(Init("'state':{'theme':'dark'}"));
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.Equal(options.Theme, scene.Theme);
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -191,8 +191,8 @@ public sealed class StateThemeScopeTests {
     [Fact]
     public void ReusedContext_DoesNotKeepThePreviousScopedTheme() {
         using var context = new MermaidParserContext();
-        var first = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(context.Parse(Init("'state':{'theme':'dark'}")), Options(true)));
-        var second = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(context.Parse(Body), Options(true)));
+        var first = Assert.IsType<PixelScene>(OrNull.Arrange(context.Parse(Init("'state':{'theme':'dark'}")), Options(true)));
+        var second = Assert.IsType<PixelScene>(OrNull.Arrange(context.Parse(Body), Options(true)));
         Assert.Equal(DiagramTheme.Dark.Background, first.Theme!.Background);
         Assert.Equal(DiagramTheme.Default, second.Theme);
         Assert.Equal(DiagramTheme.Dark.NodeFill, first.Theme.NodeFill);
@@ -204,7 +204,7 @@ public sealed class StateThemeScopeTests {
     public void FamilyScopedThemes_StayWithTheirOwnParser(string body, string expectedName) {
         using var context = new MermaidParserContext();
         var document = context.Parse(Init("'flowchart':{'theme':'forest'},'state':{'theme':'dark'}", body));
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, Options(true)));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(true)));
         Assert.Equal(expectedName == "dark" ? DiagramTheme.Dark.NodeFill : DiagramTheme.FromMermaid(expectedName)!.NodeFill, scene.Theme!.NodeFill);
         Assert.Empty(document.Diagnostics.ToArray());
     }

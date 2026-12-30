@@ -108,7 +108,7 @@ public sealed class CartesianTypographyTests {
         using var context = new MermaidParserContext();
         string source = "---\nconfig:\n  xyChart:\n    titleFontSize: 24\n    xAxis:\n      labelFontSize: 22\n---\n%%{init:{\"xyChart\":{\"titleFontSize\":null,\"xAxis\":{\"labelFontSize\":26}}}}%%\n" + Body;
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Default, Font = new LabelFont { Size = 24 } }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Default, Font = new LabelFont { Size = 24 } }));
         AssertFont(scene, "Typography probe", 24);
         AssertFont(scene, "Jan", 26);
         AssertFont(scene, "0", 21);
@@ -199,7 +199,7 @@ public sealed class CartesianTypographyTests {
         using var context = new MermaidParserContext();
         var face = new HostFace();
         var document = context.Parse(Source("'titleFontSize':32,'legendFontSize':18,'xAxis':{'labelFontSize':22,'showTitle':false},'yAxis':{'labelFontSize':20,'showTitle':false}"));
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Font = new LabelFont { Face = face } }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Font = new LabelFont { Face = face } }));
         AssertFont(scene, "Typography probe", 32);
         AssertFont(scene, "Sales", 18);
         AssertFont(scene, "Jan", 22);
@@ -239,5 +239,5 @@ public sealed class CartesianTypographyTests {
         Assert.Empty(document.Diagnostics.ToArray());
         return scene;
     }
-    private static PixelScene Arrange(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
+    private static PixelScene Arrange(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
 }

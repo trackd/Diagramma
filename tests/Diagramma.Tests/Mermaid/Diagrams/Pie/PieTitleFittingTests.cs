@@ -22,7 +22,7 @@ public sealed class PieTitleFittingTests {
         var labels = drawing.Labels.Where(label => label.FontSize == fontSize * 25f / 16).ToArray();
         Assert.True(labels.Length > 1);
         Assert.Equal(Caption, string.Join(' ', labels.Select(label => label.Value)));
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.Equal(Caption, scene.AccessibleTitle);
         Assert.All(labels, label => Assert.True(label.Y + label.LineHeight / 2 < scene.Chart!.Plot.Min.Y));
         Assert.All(drawing.Labels, label => {
@@ -56,7 +56,7 @@ public sealed class PieTitleFittingTests {
         Assert.True(title.Length > 1);
         float bottom = title.Max(label => label.Y + label.LineHeight / 2);
         Assert.All(drawing.Labels.Where(label => label.Value is "Alpha" or "Beta"), label => Assert.True(label.Y - label.LineHeight / 2 > bottom));
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.True(scene.Chart!.Plot.Min.Y > bottom);
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -97,7 +97,7 @@ public sealed class PieTitleFittingTests {
         var labels = drawing.Labels.Where(label => label.FontSize == 25).ToArray();
         Assert.True(labels.Length > 1);
         Assert.Equal(Caption, string.Join(' ', labels.Select(label => label.Value)));
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.Equal(Caption, scene.AccessibleTitle);
         Assert.True(labels.Max(label => label.Y + label.LineHeight / 2) < scene.Chart!.Plot.Min.Y);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -113,7 +113,7 @@ public sealed class PieTitleFittingTests {
         Assert.True(PieLowering.Lower(document, options, null, out var drawing, out _));
         var labels = drawing.Labels.Where(label => label.FontSize == 25).ToArray();
         Assert.Equal(new[] { "First", "Second" }, labels.Select(label => label.Value));
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.True(labels.Max(label => label.Y + label.LineHeight / 2) < scene.Chart!.Plot.Min.Y);
         Assert.Empty(document.Diagnostics.ToArray());
     }

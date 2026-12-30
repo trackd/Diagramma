@@ -14,9 +14,9 @@ public sealed class LimitMessageTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         if (options is { } pixels)
-            Assert.Null(MermaidDiagram.Arrange(document, pixels));
+            Assert.Null(OrNull.Arrange(document, pixels));
         else
-            Assert.Null(MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 100, Security = security }));
+            Assert.Null(OrNull.ArrangeText(document, new TextLayoutOptions { Width = 100, Security = security }));
         return Assert.Single(document.Diagnostics.ToArray(), d => d.Code == code);
     }
 

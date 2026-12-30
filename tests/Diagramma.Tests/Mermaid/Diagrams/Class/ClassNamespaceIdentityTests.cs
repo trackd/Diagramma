@@ -148,7 +148,7 @@ public sealed class ClassNamespaceIdentityTests {
         var document = context.Parse(source);
         var limited = nodes ? Options(false) with { MaxNodes = 2 } : Options(false) with { MaxDepth = 2 };
         for (int retry = 0; retry < 2; retry++) {
-            Assert.Null(MermaidDiagram.Arrange(document, limited));
+            Assert.Null(OrNull.Arrange(document, limited));
             var error = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(nodes ? DiagnosticCode.TooManyNodes : DiagnosticCode.NestingTooDeep, error.Code);
             Assert.Equal("C", document.Text(error.Span).ToString());
@@ -227,7 +227,7 @@ public sealed class ClassNamespaceIdentityTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("classDiagram\nnamespace N[\"One\"] {\nclass X\n}\nnamespace N[" + authored + "] {\nclass Y\n}");
         for (int retry = 0; retry < 2; retry++) {
-            Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 4 }));
+            Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 4 }));
             var error = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.TextTooLong, error.Code);
             Assert.Equal(authored, document.Text(error.Span).ToString());
@@ -253,7 +253,7 @@ public sealed class ClassNamespaceIdentityTests {
     }
 
     internal static PixelGraph Graph(MermaidDocument document, bool modern, int maximum) => Assert.IsType<PixelGraph>(ClassLowering.Arrange(document, Options(modern) with { MaxNodes = maximum }));
-    private static PixelScene Scene(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, Options(modern)));
+    private static PixelScene Scene(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(modern)));
     private static PixelLayoutOptions Options(bool modern) => new() { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
     private static int Index(PixelGraph graph, string label) => Enumerable.Range(0, graph.Boxes.Count).Single(index => graph.Boxes[index].IsCluster && graph.Boxes[index].Label == label);
     private static List<ClassNamespace> Groups(MermaidDocument document) {
@@ -270,7 +270,7 @@ public sealed class ClassNamespaceIdentityTests {
         // As Mermaid 13's text draws them: a note box linked to nothing; text refused them (NotRendered).
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        TextScene scene = Assert.IsType<TextScene>(MermaidDiagram.ArrangeText(document));
+        TextScene scene = Assert.IsType<TextScene>(OrNull.ArrangeText(document));
         Assert.False(document.HasErrors);
         Assert.Contains("│ " + note + " │", scene.ToText(CellCharset.Unicode), StringComparison.Ordinal);
     }

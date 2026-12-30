@@ -148,7 +148,7 @@ public sealed class CartesianAxisSemanticsTests {
         using var context = new MermaidParserContext();
         const string source = "xychart\nx-axis [A,B,C]\nbar [2,4,6,100]\nline [3,5]";
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Equal((2d, 6d), scene.Chart!.YRange);
         AssertData(scene.Chart.Model.Series[0], [0, 1, 2], [2, 4, 6]);
         AssertData(scene.Chart.Model.Series[1], [0, 1], [3, 5]);
@@ -244,7 +244,7 @@ public sealed class CartesianAxisSemanticsTests {
 
     private static PixelScene Render(MermaidParserContext context, string source, bool modern) {
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
         Assert.Empty(document.Diagnostics.ToArray());
         return scene;
     }

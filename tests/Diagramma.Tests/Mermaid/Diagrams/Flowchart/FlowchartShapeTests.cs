@@ -283,7 +283,7 @@ public sealed class FlowchartShapeTests {
     public void Agentflow_DrawsOtherShapesAsTasksWithTheirLabel(string shape) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse($"agentflow-beta\nA@{{ shape: {shape}, label: \"Work\" }}");
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Contains(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.AgentflowShapeUnsupported);
         Assert.Contains("Work", FlatSvg.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);
     }
@@ -292,7 +292,7 @@ public sealed class FlowchartShapeTests {
     public void IconAndImageNodes_KeepTheLabelOfASymbolShape() {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("flowchart TD\nA@{ shape: bolt, icon: \"fa:user\", label: \"Kept\" }");
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Contains("Kept", FlatSvg.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);
     }
 }

@@ -112,7 +112,7 @@ public sealed class FrontMatterTitleTests {
         string nested = string.Concat(Enumerable.Repeat("<i><b><sub>", 1_000)) + "x" + string.Concat(Enumerable.Repeat("</sub></b></i>", 1_000));
         Assert.NotNull(MermaidDiagram.Arrange(Source("flowchart LR\nA --> B", nested), options));
         MermaidDocument tooLong = new MermaidParserContext().Parse(Source("flowchart LR\nA --> B", "<i>" + new string('x', 20_000) + "</i>"));
-        Assert.Null(MermaidDiagram.Arrange(tooLong, options));
+        Assert.Null(OrNull.Arrange(tooLong, options));
         Assert.Contains(tooLong.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.InvalidLabelText);
     }
 
@@ -120,7 +120,7 @@ public sealed class FrontMatterTitleTests {
 
     private static string Svg(string source, string config = "") {
         MermaidDocument document = new MermaidParserContext().Parse(Source(source, Title, config));
-        PixelScene? scene = MermaidDiagram.Arrange(document);
+        PixelScene? scene = OrNull.Arrange(document);
         Assert.True(scene is not null, string.Join(", ", document.Diagnostics.ToArray()));
         return SvgEncoder.EncodeToString(scene, new RasterOptions());
     }

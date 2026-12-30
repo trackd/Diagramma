@@ -120,7 +120,7 @@ public sealed class AgentflowStrokeSettingsTests {
         PixelScene expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(body, options));
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("%%{init: {'themeVariables': {'strokeWidth': 'invalid', 'radius': 0}}}%%\n" + body);
-        PixelScene actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+        PixelScene actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
         Assert.Empty(document.Diagnostics.ToArray());
     }

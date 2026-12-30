@@ -87,7 +87,7 @@ public sealed class CompletionTests {
         foreach (MermaidSetting setting in MermaidNames.GetSettings(DiagramType.Flowchart)) {
             foreach (string value in setting.Values) {
                 MermaidDocument read = reader.Parse($"---\nconfig:\n  {string.Join(": { ", setting.Key.Split('.'))}: {value}{new string('}', setting.Key.Count('.'))}\n---\nflowchart LR\nA --> B\n");
-                _ = MermaidDiagram.Arrange(read);
+                _ = MermaidDiagram.TryArrange(read, out _);
                 foreach (Diagnostic diagnostic in read.Diagnostics)
                     wrong.Add($"{setting.Key}: {value}: {diagnostic.Message}");
             }

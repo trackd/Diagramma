@@ -82,7 +82,7 @@ public sealed class WardleyWidthTests {
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300,
         }));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -179,7 +179,7 @@ public sealed class WardleyWidthTests {
         string source = "wardley-beta\ncomponent \"" + written + "\" [0.5, 0.3]\ncomponent Target [0.5, 0.8]\n\"" + written + "\" -> Target";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Width = 300 }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { Width = 300 }));
         Assert.Empty(document.Diagnostics.ToArray());
         var edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
         Assert.Equal(expected, scene.Parts[edge.From].Id);
@@ -194,7 +194,7 @@ public sealed class WardleyWidthTests {
         const string source = "wardley-beta\ncomponent FirstParent [0.5, 0.3]\ncomponent SecondParent [0.5, 0.7]\ncomponent Target [0.9, 0.5]\npipeline FirstParent {\ncomponent SecondParent_Child [0.4]\n}\npipeline SecondParent {\ncomponent Child [0.8]\n}\nSecondParent_Child -> Target";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300 }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300 }));
         Assert.Empty(document.Diagnostics.ToArray());
         var edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
         Assert.Equal("SecondParent_Child", scene.Parts[edge.From].Id);
@@ -209,7 +209,7 @@ public sealed class WardleyWidthTests {
         const string source = "wardley-beta\ncomponent Repeat [0.1, 0.1]\ncomponent Target [0.5, 0.9]\ncomponent Repeat [0.8, 0.2]\nRepeat -> Target";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300 }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300 }));
         Assert.Empty(document.Diagnostics.ToArray());
         var repeated = Assert.Single(scene.Parts, part => part.Id == "Repeat");
         Assert.Equal(source.IndexOf("component Repeat [0.8", StringComparison.Ordinal), repeated.SourceSpan!.Value.Start);

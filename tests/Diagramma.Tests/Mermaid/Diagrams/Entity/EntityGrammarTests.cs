@@ -126,7 +126,7 @@ public sealed class EntityGrammarTests {
         EntityRelationship[] relations = [.. All<EntityRelationship>(document)];
         Assert.Equal(["\"pq\nr\"", "two words"], relations.Select(static relation => relation.Label.ToString()));
         Assert.Equal("one or more--o{", relations[0].Operator.ToString());
-        Assert.Equal("x y", MermaidDiagram.Arrange(document)!.Parts.First(static part => part.Kind == ScenePartKind.Node).Text);
+        Assert.Equal("x y", MermaidDiagram.Arrange(document).Parts.First(static part => part.Kind == ScenePartKind.Node).Text);
     }
 
     [Fact]
@@ -295,7 +295,7 @@ public sealed class EntityGrammarTests {
         using MermaidDocument document = SceneParser.Parse($"erDiagram\nA {{ {attribute} }}");
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal("int?", Assert.Single(All<EntityField>(document)).Type.ToString());
-        Assert.Contains("int? x", MermaidDiagram.Arrange(document)!.Parts.First(static part => part.Kind == ScenePartKind.Node).Text);
+        Assert.Contains("int? x", MermaidDiagram.Arrange(document).Parts.First(static part => part.Kind == ScenePartKind.Node).Text);
     }
 
     [Fact]
@@ -354,7 +354,7 @@ public sealed class EntityGrammarTests {
         EntityRelationship relation = Assert.Single(All<EntityRelationship>(document));
         Assert.True(relation.IsFromSubgraph);
         Assert.False(relation.IsToSubgraph);
-        Assert.Contains("The title", MermaidDiagram.Arrange(document)!.Parts.Single(static part => part.Kind == ScenePartKind.Group && part.Text!.StartsWith("The", StringComparison.Ordinal)).Text);
+        Assert.Contains("The title", MermaidDiagram.Arrange(document).Parts.Single(static part => part.Kind == ScenePartKind.Group && part.Text!.StartsWith("The", StringComparison.Ordinal)).Text);
     }
 
     /// <summary>However a source is cut off, every span stays in it and every text can be read.</summary>
@@ -387,7 +387,7 @@ public sealed class EntityGrammarTests {
                 _ = direction.Value.ToString();
             foreach (StyleClassReference reference in document.Descendants<StyleClassReference>())
                 _ = reference.Name.ToString();
-            MermaidDiagram.Arrange(document);
+            OrNull.Arrange(document);
         }
     }
 

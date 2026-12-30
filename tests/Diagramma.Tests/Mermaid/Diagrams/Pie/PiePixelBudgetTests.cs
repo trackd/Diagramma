@@ -14,7 +14,7 @@ public sealed class PiePixelBudgetTests {
         string source = Slices(40);
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document,
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document,
             new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, MaxNodes = 40 }));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(40, scene.Parts.Count);
@@ -33,7 +33,7 @@ public sealed class PiePixelBudgetTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = 32 };
-        Assert.Null(MermaidDiagram.Arrange(document, options));
+        Assert.Null(OrNull.Arrange(document, options));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TooManyNodes, diagnostic.Code);
         Assert.Equal("\"Slice 32\": 1", document.Text(diagnostic.Span).ToString());
@@ -49,11 +49,11 @@ public sealed class PiePixelBudgetTests {
         string source = "pie\n%% " + new string('x', Diagramma.Mermaid.Parsing.SceneParser.MaxCellSourceLength) + "\n\"Visible\": 1";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document,
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document,
             new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Equal("Visible", Assert.Single(scene.Parts).Text);
         Assert.Empty(document.Diagnostics.ToArray());
-        Assert.Null(MermaidDiagram.ArrangeText(document));
+        Assert.Null(OrNull.ArrangeText(document));
         Assert.Equal(DiagnosticCode.SourceTooLarge, Assert.Single(document.Diagnostics.ToArray()).Code);
     }
 
@@ -68,7 +68,7 @@ public sealed class PiePixelBudgetTests {
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxLabelLength = 600 };
         Assert.NotNull(MermaidDiagram.Arrange(document, options));
         Assert.Empty(document.Diagnostics.ToArray());
-        Assert.Null(MermaidDiagram.Arrange(document, options with { MaxLabelLength = 599 }));
+        Assert.Null(OrNull.Arrange(document, options with { MaxLabelLength = 599 }));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TextTooLong, diagnostic.Code);
         Assert.Contains(label, document.Text(diagnostic.Span).ToString(), StringComparison.Ordinal);
@@ -86,10 +86,10 @@ public sealed class PiePixelBudgetTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxLabelLength = 600 };
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.Equal(new string('W', 600), Assert.Single(scene.Parts).Text);
         Assert.Empty(document.Diagnostics.ToArray());
-        Assert.Null(MermaidDiagram.Arrange(document, options with { MaxLabelLength = 599 }));
+        Assert.Null(OrNull.Arrange(document, options with { MaxLabelLength = 599 }));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TextTooLong, diagnostic.Code);
         Assert.Equal(raw, document.Text(diagnostic.Span).ToString());
@@ -133,7 +133,7 @@ public sealed class PiePixelBudgetTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(Slices(count));
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         var root = System.Xml.Linq.XDocument.Parse(new ImageRenderer().RenderSvg(scene));
         Assert.Equal(count, scene.Parts.Count);
         Assert.Equal(count, root.Descendants().Count(element => element.Name.LocalName == "text" && element.Value.StartsWith("Slice ", StringComparison.Ordinal)));

@@ -42,7 +42,7 @@ public sealed class SequenceTextColumnTests {
         const string Word = "supercalifragilisticexpialidocious_and_more";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("sequenceDiagram\nA->>B: " + Word);
-        string text = MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 30 })!.ToText(CellCharset.Unicode);
+        string text = MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 30 }).ToText(CellCharset.Unicode);
         Assert.Contains("┆ " + Word + " ┆", text, StringComparison.Ordinal);
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.CellsTooWide);
     }

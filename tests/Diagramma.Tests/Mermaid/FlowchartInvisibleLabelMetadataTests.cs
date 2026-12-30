@@ -10,7 +10,7 @@ public sealed class FlowchartInvisibleLabelMetadataTests {
         string source = ("flowchart LR\na[Alpha] ~~~|\"Read\"| b[Beta]").Replace("\n", newline, StringComparison.Ordinal);
         using var parser = new MermaidParserContext();
         var document = parser.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
         }));
         ScenePart edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);

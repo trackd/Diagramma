@@ -139,7 +139,7 @@ public sealed class ScenePartTests {
         string source = header + "\nsubgraph S [Group]\nA[😀] & B -->|go| C\nend";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         var nodeSpans = new Dictionary<string, SourceSpan>();
         foreach (FlowchartNode node in document.Descendants<FlowchartNode>())
             nodeSpans[node.Id.ToString()] = node.Node.Span;

@@ -106,7 +106,7 @@ public sealed class SwimlaneLinkRankTests {
     }
 
     private static PixelScene Arrange(MermaidParserContext context, string source) =>
-        MermaidDiagram.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })!;
+        MermaidDiagram.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
 
     private static (Vector2 Min, Vector2 Max) Bounds(PixelScene scene, ScenePartKind kind, string id) =>
         scene.PartBounds(Enumerable.Range(0, scene.Parts.Count).Single(i => scene.Parts[i].Kind == kind && scene.Parts[i].Id == id));

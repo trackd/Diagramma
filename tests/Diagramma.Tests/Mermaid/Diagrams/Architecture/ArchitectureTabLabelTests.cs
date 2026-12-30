@@ -25,7 +25,7 @@ public sealed class ArchitectureTabLabelTests {
         Assert.False(document.HasErrors);
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default, DiagramTheme.Dark }) {
             var options = new PixelLayoutOptions { DefaultTheme = theme, Width = 300 };
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
             var ordinary = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(normalized, options));
             Assert.Equal(SvgEncoder.EncodeToString(ordinary, new RasterOptions()), SvgEncoder.EncodeToString(scene, new RasterOptions()));
             var part = Assert.Single(scene.Parts, part => part.Text.Replace('\n', ' ').Contains(expected, StringComparison.Ordinal));
@@ -54,8 +54,8 @@ public sealed class ArchitectureTabLabelTests {
         var baseline = control.Parse("architecture-beta\n" + ordinary);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         PixelScene? last = null;
-        long expected = Allocations.Measure(() => last = MermaidDiagram.Arrange(baseline, options), warmup: 256);
-        long actual = Allocations.Measure(() => last = MermaidDiagram.Arrange(document, options), warmup: 256);
+        long expected = Allocations.Measure(() => last = OrNull.Arrange(baseline, options), warmup: 256);
+        long actual = Allocations.Measure(() => last = OrNull.Arrange(document, options), warmup: 256);
         Assert.Equal(expected, actual);
         GC.KeepAlive(last);
     }
@@ -67,7 +67,7 @@ public sealed class ArchitectureTabLabelTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("architecture-beta\n" + body);
         Assert.False(document.HasErrors);
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.InvalidLabelText);
         Assert.Contains(scene.Parts, part => part.Text?.Contains("Badlabel", StringComparison.Ordinal) == true);
     }

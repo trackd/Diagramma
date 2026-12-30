@@ -57,7 +57,7 @@ public sealed class PooledRentTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         Assert.NotNull(MermaidDiagram.Arrange(document));
-        AssertSame(() => MermaidDiagram.Arrange(document));
+        AssertSame(() => OrNull.Arrange(document));
     }
 
     [Theory]
@@ -68,7 +68,7 @@ public sealed class PooledRentTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         Assert.NotNull(MermaidDiagram.ArrangeText(document));
-        AssertSame(() => MermaidDiagram.ArrangeText(document));
+        AssertSame(() => OrNull.ArrangeText(document));
     }
 
     [Theory]

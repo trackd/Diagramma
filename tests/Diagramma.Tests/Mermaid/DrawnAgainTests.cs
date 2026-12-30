@@ -22,8 +22,8 @@ public sealed class DrawnAgainTests {
     }
 
     private static bool Draw(MermaidDocument document, bool text, SecurityProfile? security) => text
-        ? MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Security = security }) is not null
-        : MermaidDiagram.Arrange(document, new PixelLayoutOptions { Security = security }) is not null;
+        ? OrNull.ArrangeText(document, new TextLayoutOptions { Security = security }) is not null
+        : OrNull.Arrange(document, new PixelLayoutOptions { Security = security }) is not null;
 
     [Theory]
     [MemberData(nameof(Refusals))]
@@ -88,7 +88,7 @@ public sealed class DrawnAgainTests {
         if (drawnFirst)
             Assert.True(Draw(document, text, null));
         for (int i = 0; i < 3; i++) {
-            Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxNodes = 1 }));
+            Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxNodes = 1 }));
             Assert.Equal(DiagnosticCode.TooManyNodes, Assert.Single(document.Diagnostics.ToArray()).Code);
             Assert.True(document.HasErrors);
         }
@@ -128,10 +128,10 @@ public sealed class DrawnAgainTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse($"%%{{init:{{\"{section}\":{{{setting}}}}}}}%%\n{diagram}");
         for (int width = 8; width <= 160; width += 8) {
-            _ = MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = width });
+            _ = OrNull.ArrangeText(document, new TextLayoutOptions { Width = width });
             Diagnostic[] text = document.Diagnostics.ToArray();
             Assert.Equal(text.Distinct(), text);
-            Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Mode = LayoutMode.Cells, CellColumns = width }) ?? MermaidDiagram.Arrange(document));
+            Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Mode = LayoutMode.Cells, CellColumns = width }) ?? OrNull.Arrange(document));
             Assert.NotNull(MermaidDiagram.Arrange(document));
             Diagnostic[] pixels = document.Diagnostics.ToArray();
             Assert.Equal(pixels.Distinct(), pixels);
@@ -156,10 +156,10 @@ public sealed class DrawnAgainTests {
     public async Task ThreadsSharingADocument_DrawAsOneDoes(string source) {
         var refusing = new PixelLayoutOptions { MaxNodes = 1, MaxLabelLength = 1 };
         var calls = new Func<MermaidDocument, string>[] {
-            static document => SvgEncoder.EncodeToString(MermaidDiagram.Arrange(document)!, new RasterOptions()),
-            static document => MermaidDiagram.ArrangeText(document)!.ToText(),
-            document => MermaidDiagram.Arrange(document, refusing) is null ? "refused" : "drawn",
-            static document => MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Security = Refusing("deadline") }) is null ? "refused" : "drawn",
+            static document => SvgEncoder.EncodeToString(MermaidDiagram.Arrange(document), new RasterOptions()),
+            static document => MermaidDiagram.ArrangeText(document).ToText(),
+            document => OrNull.Arrange(document, refusing) is null ? "refused" : "drawn",
+            static document => OrNull.ArrangeText(document, new TextLayoutOptions { Security = Refusing("deadline") }) is null ? "refused" : "drawn",
         };
         using var context = new MermaidParserContext();
         string[] drawn = new string[calls.Length], said = new string[calls.Length];
@@ -211,7 +211,7 @@ public sealed class DrawnAgainTests {
         string source = "gitGraph\n" + string.Concat(Enumerable.Repeat("commit\n", 120));
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.Null(MermaidDiagram.ArrangeText(document));
+        Assert.Null(OrNull.ArrangeText(document));
         Assert.Contains(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.DrawingTooLarge);
         Assert.NotNull(MermaidDiagram.Arrange(document));
         Assert.False(document.HasErrors);

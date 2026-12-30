@@ -75,7 +75,7 @@ public sealed class PreambleTests {
         const string dark = "%%{init: { \"theme\":\n \"dark\" }}%%";
         int word = body.AsSpan().IndexOfAny(' ', '\n');
         using var context = new MermaidParserContext();
-        Assert.Equal(DiagramTheme.ClassicDark.Background, MermaidDiagram.Arrange(context.Parse(dark + "\n" + body), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal })!.Theme!.Background);
+        Assert.Equal(DiagramTheme.ClassicDark.Background, MermaidDiagram.Arrange(context.Parse(dark + "\n" + body), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }).Theme!.Background);
         foreach (string source in (string[])[body[..3] + dark + body[3..], body[..1] + dark + body[1..2] + "%%{wrap}%%" + body[2..],
             body[..word] + dark + body[word..], dark + body, dark + " " + body, "%% note\n" + body[..2] + dark + body[2..]]) {
             MermaidDocument document = context.Parse(source);
@@ -84,7 +84,7 @@ public sealed class PreambleTests {
             Assert.Equal((dark, "init", "{ \"theme\":\n \"dark\" }"), (directive.Node.Text.ToString(), directive.Name.ToString(), directive.Arguments.ToString()));
             Assert.Equal(source.IndexOf("%%{", StringComparison.Ordinal), directive.Node.Span.Start);
             Assert.Equal(source.Contains("wrap") ? 2 : 1, All<Directive>(document).Count);
-            Assert.Equal(DiagramTheme.ClassicDark.Background, MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal })!.Theme!.Background);
+            Assert.Equal(DiagramTheme.ClassicDark.Background, MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }).Theme!.Background);
         }
     }
 

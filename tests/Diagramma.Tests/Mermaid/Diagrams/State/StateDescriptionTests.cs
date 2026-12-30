@@ -75,7 +75,7 @@ public sealed class StateDescriptionTests {
         Assert.InRange(diagnostic.Span.Start, source.IndexOf(body, StringComparison.Ordinal), source.Length - 1);
         Assert.Contains(All<StateNode>(document), node => node.Id.SequenceEqual("Recovered"));
         Assert.Contains(All<StateNode>(document), node => node.Id.SequenceEqual("Done"));
-        Assert.Null(MermaidDiagram.Arrange(document));
+        Assert.Null(OrNull.Arrange(document));
         Assert.Equal(source, document.SourceText);
     }
 
@@ -106,9 +106,9 @@ public sealed class StateDescriptionTests {
     [Fact]
     public void ReusedContext_DoesNotLeakLabelsIntoAnotherDocument() {
         using var context = new MermaidParserContext();
-        var first = MermaidDiagram.Arrange(context.Parse("stateDiagram-v2\nA: First\nA: Second"));
+        var first = OrNull.Arrange(context.Parse("stateDiagram-v2\nA: First\nA: Second"));
         Assert.NotNull(first);
-        var second = MermaidDiagram.Arrange(context.Parse("stateDiagram-v2\nA --> B"));
+        var second = OrNull.Arrange(context.Parse("stateDiagram-v2\nA --> B"));
         Assert.NotNull(second);
         Assert.Equal("A", Assert.Single(second.Parts, part => part.Id == "A").Text);
         Assert.Equal("First\nSecond", Assert.Single(first.Parts, part => part.Id == "A").Text);

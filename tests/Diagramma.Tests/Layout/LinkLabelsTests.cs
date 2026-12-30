@@ -153,7 +153,7 @@ public sealed class LinkLabelsTests {
     public void ASelfLoop_HasItsLineInEveryEngine(string source) {
         foreach (string engine in (string[])["layered", "compass", "tidy-tree", "grid", "swimlane"]) {
             using var context = new MermaidParserContext();
-            PixelScene scene = MermaidDiagram.Arrange(context.Parse($"---\nconfig:\n  layout: {engine}\n---\n{source}"), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })!;
+            PixelScene scene = MermaidDiagram.Arrange(context.Parse($"---\nconfig:\n  layout: {engine}\n---\n{source}"), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
             XElement svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
             Assert.True(svg.Descendants().Any(static e => e.Name.LocalName == "path" && (string?)e.Attribute("fill") == "none" && Turns((string)e.Attribute("d")!)),
                 $"{engine} draws no line for {source}");
@@ -228,7 +228,7 @@ public sealed class LinkLabelsTests {
     [InlineData("BT")]
     public void AFlowchartsLane_MovesTheLabelsOfLinksBackAndForthApart(string direction) {
         using var context = new MermaidParserContext();
-        PixelScene scene = MermaidDiagram.Arrange(context.Parse($"---\nconfig:\n  layout: swimlane\n---\nflowchart {direction}\nA -->|This is the first link| B\nB -->|This is the link back| A\n"), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })!;
+        PixelScene scene = MermaidDiagram.Arrange(context.Parse($"---\nconfig:\n  layout: swimlane\n---\nflowchart {direction}\nA -->|This is the first link| B\nB -->|This is the link back| A\n"), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         XElement svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         Vector2[] at = [.. svg.Descendants().Where(static e => e.Name.LocalName == "text" && e.Value.StartsWith("This", StringComparison.Ordinal))
             .Select(static e => new Vector2(float.Parse((string)e.Attribute("x")!, CultureInfo.InvariantCulture), float.Parse((string)e.Attribute("y")!, CultureInfo.InvariantCulture)))];
@@ -255,7 +255,7 @@ public sealed class LinkLabelsTests {
     public void AFlowchartsLane_SetsTheLabelsOfManyLinksOnTheirOwnLinks(string direction, int count, bool two) {
         using var context = new MermaidParserContext();
         string links = string.Concat(Enumerable.Range(0, count).Select(static i => $"A -->|L{i}| B\n"));
-        PixelScene scene = MermaidDiagram.Arrange(context.Parse($"swimlane-beta {direction}\nsubgraph Lane\nA\n{(two ? "end\nsubgraph Other\n" : "")}B\nend\n{links}"), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })!;
+        PixelScene scene = MermaidDiagram.Arrange(context.Parse($"swimlane-beta {direction}\nsubgraph Lane\nA\n{(two ? "end\nsubgraph Other\n" : "")}B\nend\n{links}"), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         XElement svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         var at = svg.Descendants().Where(static e => e.Name.LocalName == "text" && e.Value.StartsWith('L') && e.Value != "Lane")
             .ToDictionary(static e => e.Value, static e => new Vector2(float.Parse((string)e.Attribute("x")!, CultureInfo.InvariantCulture), float.Parse((string)e.Attribute("y")!, CultureInfo.InvariantCulture)));
@@ -292,7 +292,7 @@ public sealed class LinkLabelsTests {
         using var context = new MermaidParserContext();
         string links = string.Concat(Enumerable.Range(0, count).Select(static i => $"A -->|L{i}| B\n"));
         PixelScene scene = MermaidDiagram.Arrange(context.Parse($"swimlane-beta TB\nsubgraph Lane\nA\nend\nsubgraph Other\nB\nend\n{links}"),
-            new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = available })!;
+            new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = available });
         Assert.InRange(scene.GetSize().Width, 1, most);
         (float left, float right) = (float.PositiveInfinity, float.NegativeInfinity);
         for (int i = 0; i < scene.Parts.Count; i++) {
@@ -328,7 +328,7 @@ public sealed class LinkLabelsTests {
         static (float Width, long Steps) Lane(int links) {
             using var context = new MermaidParserContext();
             string source = "swimlane-beta TB\nsubgraph Lane\nA\nB\nend\n" + string.Concat(Enumerable.Range(0, links).Select(static i => $"A -->|L{i}| B\n"));
-            PixelScene scene = MermaidDiagram.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })!;
+            PixelScene scene = MermaidDiagram.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
             return (scene.GetSize().Width, LaneWork.Spent);
         }
     }

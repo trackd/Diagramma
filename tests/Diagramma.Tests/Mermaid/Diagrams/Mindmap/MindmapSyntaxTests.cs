@@ -230,7 +230,7 @@ public sealed class MindmapSyntaxTests {
         using MermaidDocument document = Parse("mindmap\naccTitle: T\n  r\n  accDescr {\n a\n }\n    b accTitle: x");
         Assert.Empty(Codes(document));
         Assert.Equal(["r", "b accTitle: x"], Nodes(document).Select(node => node.Label.ToString()));
-        PixelScene scene = MermaidDiagram.Arrange(document)!;
+        PixelScene scene = MermaidDiagram.Arrange(document);
         Assert.Equal(("T", "a"), (scene.AccessibleTitle, scene.AccessibleDescription));
     }
 

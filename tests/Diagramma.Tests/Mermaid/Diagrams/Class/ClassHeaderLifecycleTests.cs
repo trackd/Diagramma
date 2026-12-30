@@ -75,12 +75,12 @@ public sealed class ClassHeaderLifecycleTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         for (int retry = 0; retry < 2; retry++) {
-            Assert.Null(MermaidDiagram.Arrange(document, Options(false) with { MaxLabelLength = expected.Length - 1 }));
+            Assert.Null(OrNull.Arrange(document, Options(false) with { MaxLabelLength = expected.Length - 1 }));
             var error = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.TextTooLong, error.Code);
             Assert.Equal(labelLast ? "\"Custom\"" : "service", document.Text(error.Span).ToString());
         }
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, Options(false) with { MaxLabelLength = expected.Length }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(false) with { MaxLabelLength = expected.Length }));
         Assert.Equal(expected, Assert.Single(scene.Parts).Text);
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -99,11 +99,11 @@ public sealed class ClassHeaderLifecycleTests {
         string source = "classDiagram\n" + (genericFirst ? "class A~T~" : "class A") + "\nclass A~" + new string('U', 700) + "~";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, Options(false) with { MaxLabelLength = 4 }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(false) with { MaxLabelLength = 4 }));
         Assert.Equal(genericFirst ? "A<T>" : "A", Assert.Single(scene.Parts).Text);
         Assert.Empty(document.Diagnostics.ToArray());
     }
 
     private static PixelLayoutOptions Options(bool modern) => new() { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
-    private static PixelScene Scene(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, Options(modern)));
+    private static PixelScene Scene(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(modern)));
 }

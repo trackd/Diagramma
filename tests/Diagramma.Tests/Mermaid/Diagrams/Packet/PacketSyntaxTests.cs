@@ -40,7 +40,7 @@ public sealed class PacketSyntaxTests {
         string source = "packet\n" + string.Join('\n', Enumerable.Range(0, 100).Select(i => "+1: \"a label too long for one bit\""));
         string drawn = pixels
             ? FlatSvg.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source)), new RasterOptions())
-            : Assert.IsType<TextScene>(MermaidDiagram.ArrangeText(new MermaidParserContext().Parse(source), new TextLayoutOptions { Width = 120 })).ToText(Diagramma.Rendering.CellCharset.Unicode);
+            : Assert.IsType<TextScene>(OrNull.ArrangeText(new MermaidParserContext().Parse(source), new TextLayoutOptions { Width = 120 })).ToText(Diagramma.Rendering.CellCharset.Unicode);
         Assert.Contains("AA: 64-64 a label too long for one bit", drawn, StringComparison.Ordinal);
         Assert.Contains("Aj: 99-99 a label too long for one bit", drawn, StringComparison.Ordinal);
     }
@@ -60,8 +60,8 @@ public sealed class PacketSyntaxTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         object? drawn = pixels
-            ? MermaidDiagram.Arrange(document, maxNodes > 0 ? new PixelLayoutOptions { MaxNodes = maxNodes } : new PixelLayoutOptions())
-            : MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 120 });
+            ? OrNull.Arrange(document, maxNodes > 0 ? new PixelLayoutOptions { MaxNodes = maxNodes } : new PixelLayoutOptions())
+            : OrNull.ArrangeText(document, new TextLayoutOptions { Width = 120 });
         Diagnostic[] errors = [.. document.Diagnostics.ToArray().Where(static d => d.Severity == DiagnosticSeverity.Error)];
         if (offending < 0) {
             Assert.Empty(errors);

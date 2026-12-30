@@ -82,7 +82,7 @@ public sealed class FlowchartMetadataIconTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var resolver = new Resolver();
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
             IconResolver = resolver,
         }));
@@ -295,7 +295,7 @@ public sealed class FlowchartMetadataIconTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(Source(family, "icon: \"test:service\", form: \"circle\", label: \"" + label + "\", h: 60"));
         foreach (int width in new[] { 180, 600 }) {
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
                 DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, IconResolver = new Resolver(), Width = width,
             }));
             var svg = Svg(scene);
@@ -320,7 +320,7 @@ public sealed class FlowchartMetadataIconTests {
             .Replace("swimlane-beta LR", "swimlane-beta " + direction, StringComparison.Ordinal);
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, IconResolver = new Resolver(), Width = 180,
         }));
         var svg = Svg(scene);
@@ -365,12 +365,12 @@ public sealed class FlowchartMetadataIconTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(Source(family, "icon: \"test:service\", label: \"Alpha\""));
         var resolver = new Resolver();
-        MermaidDiagram.Arrange(document, new PixelLayoutOptions { Mode = LayoutMode.Cells, IconResolver = resolver });
+        OrNull.Arrange(document, new PixelLayoutOptions { Mode = LayoutMode.Cells, IconResolver = resolver });
         Assert.Empty(resolver.Calls);
     }
 
     private static PixelScene Arrange(MermaidDocument document, bool modern, IDiagramIconResolver? resolver) =>
-        Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
+        Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, IconResolver = resolver,
         }));
 

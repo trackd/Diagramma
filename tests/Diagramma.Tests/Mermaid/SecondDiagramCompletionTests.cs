@@ -22,7 +22,7 @@ public sealed class SecondDiagramCompletionTests {
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             using var context = new MermaidParserContext();
             MermaidDocument document = context.Parse(source);
-            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, Width = width }));
+            PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, Width = width }));
             Assert.False(document.HasErrors);
             Assert.NotEmpty(XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants().Where(element => element.Name.LocalName == "text"));
             var raster = new RgbaRaster();
@@ -78,7 +78,7 @@ public sealed class SecondDiagramCompletionTests {
         Assert.Equal(new[] { "First", "Second" }, fields.Select(item => item.Value.ToString()));
         Assert.True(fields[0].IsEffective);
         Assert.False(fields[1].IsEffective);
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Contains("First", Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Node).Text);
         Assert.DoesNotContain("Second", scene.Parts[0].Text);
         Assert.DoesNotContain("Third", scene.Parts[0].Text);
@@ -89,7 +89,7 @@ public sealed class SecondDiagramCompletionTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("requirementDiagram\nrequirement A {\n}\nA - satisfies -> Missing");
         for (int i = 0; i < 3; i++) {
-            Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+            Assert.IsType<PixelScene>(OrNull.Arrange(document));
             var warning = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticSeverity.Warning, warning.Severity);
             Assert.Equal(DiagnosticCode.InvalidEdge, warning.Code);
@@ -203,7 +203,7 @@ public sealed class SecondDiagramCompletionTests {
                 Assert.Equal(head, messages[i].Head);
             }
             var raw = messages.Select(item => (item.OperatorSpan, item.TextSpan, Text: item.Node.Text.ToString())).ToArray();
-            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+            PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
             Assert.Equal(raw, messages.Select(item => (item.OperatorSpan, item.TextSpan, Text: item.Node.Text.ToString())).ToArray());
             var edges = scene.Parts.Where(part => part.Kind == ScenePartKind.Edge).ToArray();
             Assert.Equal(expected.Length, edges.Length);
@@ -257,7 +257,7 @@ public sealed class SecondDiagramCompletionTests {
                 }
             }
             var raw = definitions.Select(item => (item.NameSpan, Text: item.Node.Text.ToString())).ToArray();
-            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+            PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
             Assert.Equal(raw, definitions.Select(item => (item.NameSpan, Text: item.Node.Text.ToString())).ToArray());
             Assert.Equal(expected.Length, scene.Parts.Count(part => part.Kind == ScenePartKind.Node));
             var relations = model.GetProperty("relations").EnumerateArray().Where(item => item.TryGetProperty("from", out _) && item.TryGetProperty("to", out _)).ToArray();
@@ -312,7 +312,7 @@ public sealed class SecondDiagramCompletionTests {
                     Assert.Equal(sections[owner.GetInt32()].Node, periods[i].Node.Parent);
             }
             var raw = periods.Select(period => (period.TextSpan, Text: period.Node.Text.ToString())).ToArray();
-            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+            PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
             Assert.Equal(raw, periods.Select(period => (period.TextSpan, Text: period.Node.Text.ToString())).ToArray());
             Assert.Equal(periods.Count + model.GetProperty("periods").EnumerateArray().Sum(period => period.GetProperty("events").GetArrayLength()), scene.Parts.Count(part => part.Kind == ScenePartKind.Node));
             Assert.NotEmpty(XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants().Where(element => element.Name.LocalName == "text"));

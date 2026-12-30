@@ -83,11 +83,11 @@ using Diagramma.Rendering;
 using var context = new MermaidParserContext();
 MermaidDocument document = context.Parse("flowchart LR\nA --> B --> C");
 
-TextScene? text = MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 60 });
-PixelScene? picture = MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxNodes = 2 });
+bool hasText = MermaidDiagram.TryArrangeText(document, out TextScene? text, new TextLayoutOptions { Width = 60 });
+bool hasPicture = MermaidDiagram.TryArrange(document, out PixelScene? picture, new PixelLayoutOptions { MaxNodes = 2 });
 
-Console.WriteLine(text is null ? "No text" : "Text");
-Console.WriteLine(picture is null ? "No picture" : "Picture");
+Console.WriteLine(hasText ? "Text" : "No text");
+Console.WriteLine(hasPicture ? "Picture" : "No picture");
 foreach (Diagnostic message in document.Diagnostics)
     Console.WriteLine($"{message.Severity} {message.Code}: {message.Message}");
 ```

@@ -39,8 +39,8 @@ public sealed class ZenUmlUnclosedBlockTests {
             Assert.Equal(ZenUmlConformanceTests.Model(control).ToJsonString(), ZenUmlConformanceTests.Model(document).ToJsonString());
             foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
                 var options = new PixelLayoutOptions { DefaultTheme = theme, Width = 300 };
-                var expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(control, options));
-                var actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+                var expected = Assert.IsType<PixelScene>(OrNull.Arrange(control, options));
+                var actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
                 Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
                 foreach (var part in actual.Parts) {
                     if (part.SourceSpan is not { } span)
@@ -59,7 +59,7 @@ public sealed class ZenUmlUnclosedBlockTests {
         using var parser = new MermaidParserContext();
         var document = parser.Parse("zenuml\n" + body, ZenUmlParser.Instance);
         Assert.True(document.HasErrors);
-        Assert.Null(MermaidDiagram.Arrange(document));
+        Assert.Null(OrNull.Arrange(document));
     }
 
     [Fact]

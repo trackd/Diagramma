@@ -25,7 +25,7 @@ public sealed class ZenUmlWrapperNoteTests {
             Assert.Equal(raw, document.Text(statement.CommentSpan).ToString());
         }
         Assert.Equal(1, calls);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         var note = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Note);
         Assert.Equal("Before\nAfter", note.Text);
         Assert.Equal(raw, document.Text(note.SourceSpan!.Value).ToString());
@@ -39,7 +39,7 @@ public sealed class ZenUmlWrapperNoteTests {
         var document = context.Parse(source, ZenUmlParser.Instance);
         Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 12 }));
         document = context.Parse(source, ZenUmlParser.Instance);
-        Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 11 }));
+        Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 11 }));
         var error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TextTooLong, error.Code);
         Assert.Equal("// Before\n@startuml// After", document.Text(error.Span).ToString());

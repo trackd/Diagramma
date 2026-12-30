@@ -16,7 +16,7 @@ public sealed class AgentflowInteractionTests {
         const string callbackStatement = "click A call inspect(42, \"detail\") \"Inspect order\"";
         string source = "agentflow-beta\nA[Order]\n" + linkStatement + "\n" + callbackStatement;
         using var context = new MermaidParserContext();
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(context.Parse(source)));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(context.Parse(source)));
         ScenePart part = Assert.Single(scene.Parts);
         var bounds = scene.PartBounds(0);
         var point = (bounds.Min + bounds.Max) / 2;
@@ -93,7 +93,7 @@ public sealed class AgentflowInteractionTests {
         Assert.Equal("`click … callback` and `call` run nothing by themselves; the program that draws the diagram gets them if its security settings allow it.", warning.Message);
         Assert.Equal(first, document.Text(warning.Span).ToString());
         Assert.Equal(last, document.Text(Assert.Single(warning.Related.ToArray()).Span).ToString());
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal(new[] { "first", "last" }, Assert.Single(scene.Parts).Callbacks.Select(callback => callback.Name));
     }
 
@@ -105,7 +105,7 @@ public sealed class AgentflowInteractionTests {
         Assert.NotNull(MermaidDiagram.Arrange(context.Parse("agentflow-beta\nA\nclick A callback")));
         MermaidDocument document = context.Parse($"flowchart TD\nA\nclick A href \"/flowchart\" \"{tooltip}\"");
         Assert.False(document.HasErrors);
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         ScenePart part = Assert.Single(scene.Parts);
         Assert.Equal("/flowchart", part.Link?.Url);
         Assert.Null(part.Link?.Target);
@@ -122,9 +122,9 @@ public sealed class AgentflowInteractionTests {
         using var context = new MermaidParserContext();
         MermaidDocument invalid = context.Parse("agentflow-beta\nA\n" + statement);
         Assert.True(invalid.HasErrors);
-        Assert.Null(MermaidDiagram.Arrange(invalid));
+        Assert.Null(OrNull.Arrange(invalid));
         MermaidDocument valid = context.Parse("agentflow-beta\nA\nclick A href \"/valid\" \"Valid\"");
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(valid));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(valid));
         Assert.Equal("/valid", Assert.Single(scene.Parts).Link!.Url);
         Assert.Equal("Valid", scene.Parts[0].Tooltip);
         Assert.Empty(scene.Parts[0].Callbacks);
@@ -154,7 +154,7 @@ public sealed class AgentflowInteractionTests {
         MermaidDocument document = context.Parse(source);
         if (expected.GetProperty("errors").GetInt32() > 0) {
             Assert.True(document.HasErrors);
-            Assert.Null(MermaidDiagram.Arrange(document));
+            Assert.Null(OrNull.Arrange(document));
             return;
         }
         Assert.False(document.HasErrors);
@@ -191,7 +191,7 @@ public sealed class AgentflowInteractionTests {
             Assert.Equal(referenceCallbacks[index].GetProperty("name").GetString(), callbacks[index].Click.Value.ToString());
             Assert.Equal(referenceCallbacks[index].GetProperty("args").GetString(), callbacks[index].Click.Arguments.IsEmpty ? null : callbacks[index].Click.Arguments.ToString());
         }
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
         foreach (JsonElement reference in expected.GetProperty("parts").EnumerateArray()) {
             ScenePart part = Assert.Single(scene.Parts, part => part.Id == reference.GetProperty("id").GetString());

@@ -115,7 +115,7 @@ public sealed class GraphStepTests {
     public void LinksShutInAtFirst_AreGivenUpEarly(int count, int width, int columns, int rows) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(BackGroups(count));
-        TextScene? scene = MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = width });
+        TextScene? scene = OrNull.ArrangeText(document, new TextLayoutOptions { Width = width });
         Assert.NotNull(scene);
         Assert.Equal((columns, rows), (scene.Width, scene.Height));
         Assert.InRange(Router.Spent, 1, Router.StrictRenderSteps);
@@ -216,7 +216,7 @@ public sealed class GraphStepTests {
             source.Append(CultureInfo.InvariantCulture, $"a{i} --> a{i + 10}\n");
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source.ToString());
-        TextScene? scene = MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 160 });
+        TextScene? scene = OrNull.ArrangeText(document, new TextLayoutOptions { Width = 160 });
         Assert.NotNull(scene);
         Assert.InRange(scene.Width, 1, columns);
         string? warning = document.Diagnostics.ToArray().Where(static diagnostic => diagnostic.Code == DiagnosticCode.StraightRoutes).Select(static diagnostic => diagnostic.Message).SingleOrDefault();
@@ -251,7 +251,7 @@ public sealed class GraphStepTests {
         string source = BackGroups(120);
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        TextScene? scene = MermaidDiagram.ArrangeText(document);
+        TextScene? scene = OrNull.ArrangeText(document);
         Assert.NotNull(scene);
         Assert.False(document.HasErrors);
         Assert.InRange(Router.Spent, Router.RenderSteps * 2 / 3, Router.RenderSteps);
@@ -328,7 +328,7 @@ public sealed class GraphStepTests {
             foreach (string source in (string[])[BackGroups(count), Lanes(count, 1), Lanes(count, 8), Lanes(Math.Min(count, 80), count)]) {
                 MermaidDocument document = context.Parse(source);
                 // Refused for its size alone, which strict has less of.
-                if (MermaidDiagram.Arrange(document, options) is null)
+                if (OrNull.Arrange(document, options) is null)
                     Assert.Contains(" over the ", Assert.Single(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error).Message, StringComparison.Ordinal);
                 Assert.InRange(Router.Spent, 0, most);
                 largest = Math.Max(largest, Router.Spent);
@@ -392,8 +392,8 @@ public sealed class GraphStepTests {
         Router.StartRender();
         try {
             using var context = new MermaidParserContext();
-            MermaidDiagram.ArrangeText(context.Parse(source));
-            MermaidDiagram.ArrangeText(context.Parse(source));
+            OrNull.ArrangeText(context.Parse(source));
+            OrNull.ArrangeText(context.Parse(source));
             Assert.Equal(2 * one, Router.Spent);
         }
         finally {
@@ -405,7 +405,7 @@ public sealed class GraphStepTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         Assert.False(document.HasErrors, source);
-        TextScene? scene = MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = width });
+        TextScene? scene = OrNull.ArrangeText(document, new TextLayoutOptions { Width = width });
         Assert.InRange(Router.Spent, 0, Router.RenderSteps);
         return (scene, Router.Spent);
     }

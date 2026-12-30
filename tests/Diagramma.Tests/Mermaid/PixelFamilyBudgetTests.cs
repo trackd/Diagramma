@@ -13,9 +13,9 @@ public sealed class PixelFamilyBudgetTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         Assert.False(document.HasErrors);
-        Assert.Null(MermaidDiagram.Arrange(document, Options(true) with { MaxDepth = 1 }));
+        Assert.Null(OrNull.Arrange(document, Options(true) with { MaxDepth = 1 }));
         Assert.Equal(DiagnosticCode.NestingTooDeep, Assert.Single(document.Diagnostics.ToArray()).Code);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, Options(true) with { MaxDepth = 2 }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(true) with { MaxDepth = 2 }));
         Assert.Equal(2, scene.Parts.Count(part => part.Kind == ScenePartKind.Group));
         Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Node);
     }
@@ -40,7 +40,7 @@ public sealed class PixelFamilyBudgetTests {
         var document = context.Parse(source);
         Assert.False(document.HasErrors);
         int cost = Cost(family, 3);
-        var scene = MermaidDiagram.Arrange(document, Options(true) with { MaxNodes = cost + delta });
+        var scene = OrNull.Arrange(document, Options(true) with { MaxNodes = cost + delta });
         if (delta < 0) {
             Assert.Null(scene);
             var error = Assert.Single(document.Diagnostics.ToArray());
@@ -60,7 +60,7 @@ public sealed class PixelFamilyBudgetTests {
     public void MoreThanSixtyFourItems_RenderWhenTheHostBudgetAllowsThem(string family) {
         using var context = new MermaidParserContext();
         var document = context.Parse(Source(family, 65));
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, Options(true)));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(true)));
         Assert.Equal(Parts(family, 65), scene.Parts.Count(part => part.Kind is ScenePartKind.Node or ScenePartKind.Group));
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -72,10 +72,10 @@ public sealed class PixelFamilyBudgetTests {
         var document = context.Parse(Source(family, 3));
         int cost = Cost(family, 3);
         for (int retry = 0; retry < 2; retry++) {
-            Assert.Null(MermaidDiagram.Arrange(document, Options(true) with { MaxNodes = cost - 1 }));
+            Assert.Null(OrNull.Arrange(document, Options(true) with { MaxNodes = cost - 1 }));
             Assert.Equal(DiagnosticCode.TooManyNodes, Assert.Single(document.Diagnostics.ToArray()).Code);
         }
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, Options(true) with { MaxNodes = cost }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(true) with { MaxNodes = cost }));
         Assert.Equal(Parts(family, 3), scene.Parts.Count(part => part.Kind is ScenePartKind.Node or ScenePartKind.Group));
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -93,18 +93,18 @@ public sealed class PixelFamilyBudgetTests {
         };
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        Assert.Null(MermaidDiagram.Arrange(document, Options(true) with { MaxEdges = 1 }));
+        Assert.Null(OrNull.Arrange(document, Options(true) with { MaxEdges = 1 }));
         var error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TooManyEdges, error.Code);
         Assert.Contains("2", document.Text(error.Span).ToString(), StringComparison.Ordinal);
-        Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, Options(true) with { MaxEdges = 2 }));
+        Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(true) with { MaxEdges = 2 }));
     }
 
     [Fact]
     public void Timeline_HasNoEdgeBudget_AsMermaid13() {
         using var context = new MermaidParserContext();
         var document = context.Parse(Source("timeline", 3));
-        Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, Options(true) with { MaxEdges = 0 }));
+        Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(true) with { MaxEdges = 0 }));
         Assert.Empty(document.Diagnostics.ToArray());
     }
 

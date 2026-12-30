@@ -19,14 +19,14 @@ public sealed class ZenUmlCaptionBudgetTests {
             Assert.Equal(expected, statement.GetCommentText());
         }
         Assert.Equal(source.IndexOf("//", StringComparison.Ordinal), span.Start);
-        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = limit });
+        var scene = OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = limit });
         Assert.NotNull(scene);
         var note = Assert.Single(scene!.Parts, part => part.Kind == ScenePartKind.Note);
         // Mermaid reads a comment as Markdown, which collapses the spaces around a tab.
         Assert.Equal(expected.Contains('\t') ? " Read\nWrite" : expected, note.Text);
         Assert.Equal(span, Assert.IsType<SourceSpan>(note.SourceSpan));
         document = context.Parse(source, ZenUmlParser.Instance);
-        Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = limit - 1 }));
+        Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = limit - 1 }));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TextTooLong, diagnostic.Code);
         Assert.Equal(span, diagnostic.Span);
@@ -45,7 +45,7 @@ public sealed class ZenUmlCaptionBudgetTests {
         Assert.False(document.HasErrors);
         Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = limit }));
         document = context.Parse(source, ZenUmlParser.Instance);
-        Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = limit - 1 }));
+        Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = limit - 1 }));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TextTooLong, diagnostic.Code);
         Assert.Equal(raw, document.Text(diagnostic.Span).ToString());

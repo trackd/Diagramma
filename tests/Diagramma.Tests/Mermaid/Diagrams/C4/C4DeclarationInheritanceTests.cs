@@ -26,7 +26,7 @@ public sealed class C4DeclarationInheritanceTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("C4Context\nSystem(a, \"A\")\n" + call);
         Assert.Empty(document.Diagnostics.ToArray());
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal("A\n[Software System]", Assert.Single(scene.Parts).Text);
         Assert.False(document.HasErrors);
     }
@@ -39,7 +39,7 @@ public sealed class C4DeclarationInheritanceTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("C4Context\nSystem(a, \"A\")\nSystem(b, \"B\")\n" + call);
         Assert.Empty(document.Diagnostics.ToArray());
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal(["A\n[Software System]", "B\n[Software System]"], scene.Parts.Select(static part => part.Text));
         var dropped = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal((DiagnosticCode.NotRendered, call), (dropped.Code, document.Text(dropped.Span).ToString()));
@@ -61,7 +61,7 @@ public sealed class C4DeclarationInheritanceTests {
             + "Rel(a, b, \"Calls\")";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal(new[] { "a", "b" }, scene.Parts.Where(part => part.Kind == ScenePartKind.Node).Select(part => part.Id));
         var edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
         Assert.Equal("a", scene.Parts[edge.From].Id);
@@ -91,11 +91,11 @@ public sealed class C4DeclarationInheritanceTests {
         Assert.False(extra);
         Assert.Equal("\"T\"", document.Text(fields[(int)C4Arguments.Role.Technology]).ToString());
         Assert.Equal(source.IndexOf("\"T\"", StringComparison.Ordinal), fields[(int)C4Arguments.Role.Technology].Start);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxNodes = 1 }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { MaxNodes = 1 }));
         Assert.Equal("Name 999\n[Container: T]\nD", Assert.Single(scene.Parts).Text);
         Assert.Empty(document.Diagnostics.ToArray());
         var next = context.Parse("C4Container\nContainer(a, \"Fresh\")");
-        var fresh = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(next));
+        var fresh = Assert.IsType<PixelScene>(OrNull.Arrange(next));
         Assert.Equal("Fresh\n[Container]", Assert.Single(fresh.Parts).Text);
         Assert.Equal("Name 999\n[Container: T]\nD", Assert.Single(scene.Parts).Text);
     }
@@ -123,7 +123,7 @@ public sealed class C4DeclarationInheritanceTests {
             var graph = Assert.IsType<PixelGraph>(C4Lowering.Arrange(document, options, ref caption));
             var box = Assert.Single(graph.Boxes);
             Assert.Equal(shape switch { "queue" => PixelShapes.C4Queue, "person" => PixelShapes.C4Person, "cylinder" => PixelShapes.Mermaid13Cylinder, _ => PixelShapes.C4Box }, box.Shape);
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
             var node = Assert.Single(scene.Parts);
             Assert.Equal(expected, node.Text);
             Assert.Equal(body[(body.IndexOf('\n') + 1)..], document.Text(node.SourceSpan!.Value).ToString());

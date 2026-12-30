@@ -36,7 +36,7 @@ public sealed class GeneratedTextTests {
             using var context = new MermaidParserContext();
             MermaidDocument document = context.Parse(source);
             Assert.False(document.HasErrors, $"{type} {seed}: {document.Diagnostics.ToArray().FirstOrDefault()}\n{source}");
-            if (MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 120 }) is not TextScene scene) {
+            if (OrNull.ArrangeText(document, new TextLayoutOptions { Width = 120 }) is not TextScene scene) {
                 failures.Append(CultureInfo.InvariantCulture, $"{type} {seed} refused: {document.Diagnostics[^1].Code}, {source.AsSpan().Count('\n')} lines\n");
                 continue;
             }

@@ -26,7 +26,7 @@ public sealed class ArchitecturePortWhitespaceTests {
         }
         Assert.Equal(1, count);
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
-            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
+            PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             var edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
             Assert.Equal(id, scene.Parts[edge.From].Id);
             Assert.Equal("b", scene.Parts[edge.To].Id);

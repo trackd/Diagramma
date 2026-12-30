@@ -29,7 +29,7 @@ public sealed class FlowchartIdentifierTests {
             Assert.Equal("sink", edge.To.Id.ToString());
         }
         Assert.Equal(1, edges);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Node && part.Id == id);
     }
 
@@ -42,7 +42,7 @@ public sealed class FlowchartIdentifierTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         Assert.False(document.HasErrors);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Node && part.Id == id);
         Assert.DoesNotContain(scene.Parts, part => part.Id.Contains(":::hot", StringComparison.Ordinal));
         int classes = 0;

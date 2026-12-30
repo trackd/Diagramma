@@ -21,7 +21,7 @@ public sealed class SequencePixelTextBudgetTests {
             var document = context.Parse(source);
             Assert.False(document.HasErrors);
             var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, MaxLabelLength = label.Length };
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
             Assert.Empty(document.Diagnostics.ToArray());
             string svg = new ImageRenderer().RenderSvg(scene);
             Assert.Contains("Account", svg, StringComparison.Ordinal);
@@ -30,7 +30,7 @@ public sealed class SequencePixelTextBudgetTests {
                 Assert.InRange(part.SourceSpan.Value.Start, 0, source.Length);
                 Assert.InRange(part.SourceSpan.Value.End, 0, source.Length);
             });
-            Assert.Null(MermaidDiagram.Arrange(document, options with { MaxLabelLength = label.Length - 1 }));
+            Assert.Null(OrNull.Arrange(document, options with { MaxLabelLength = label.Length - 1 }));
             var diagnostic = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.TextTooLong, diagnostic.Code);
             Assert.Equal(role == "rich-note" ? "<b>" + label + "</b>" : label, document.Text(diagnostic.Span).ToString());
@@ -51,9 +51,9 @@ public sealed class SequencePixelTextBudgetTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("sequenceDiagram\nNote over A: " + label);
         var options = new PixelLayoutOptions { MaxLabelLength = 600 };
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.Equal(new string('W', 600), Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Note).Text);
-        Assert.Null(MermaidDiagram.Arrange(document, options with { MaxLabelLength = 599 }));
+        Assert.Null(OrNull.Arrange(document, options with { MaxLabelLength = 599 }));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TextTooLong, diagnostic.Code);
         Assert.Equal(label, document.Text(diagnostic.Span).ToString());
@@ -74,7 +74,7 @@ public sealed class SequencePixelTextBudgetTests {
     public void ControlCharacters_AreDroppedAsMermaidDrawsThem() {
         using var context = new MermaidParserContext();
         var document = context.Parse(Source("note", "Read#1;account"));
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 1000 }));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 1000 }));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.InvalidLabelText);
         Assert.Contains(scene.Parts, part => part.Text == "Readaccount");
     }

@@ -54,7 +54,7 @@ public sealed class SequenceDetailConfigurationTests {
             foreach (var pair in actual)
                 Assert.Equal(expected.TryGetProperty(pair.Key, out var value) ? MathF.Max(pair.Key == "activationWidth" ? 1 : 0, value.GetSingle()) : (float?)null, pair.Value);
             Assert.Equal(expected.TryGetProperty("rightAngles", out var square) ? square.GetBoolean() : (bool?)null, details.RightAngles);
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             Assert.Empty(document.Diagnostics.ToArray());
             Assert.Equal(before, Snapshot(document));
             Assert.Equal(2, scene.Parts.Count(part => part.Kind == ScenePartKind.Node));
@@ -264,7 +264,7 @@ public sealed class SequenceDetailConfigurationTests {
             var options = new PixelLayoutOptions { DefaultTheme = theme };
             var baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Body, options));
             for (int repeat = 0; repeat < 2; repeat++) {
-                var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+                var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
                 Assert.Equal(FlatSvg.EncodeToString(baseline, new RasterOptions()), FlatSvg.EncodeToString(scene, new RasterOptions()));
                 var warning = Assert.Single(document.Diagnostics.ToArray());
                 Assert.Equal(DiagnosticCode.NotRendered, warning.Code);

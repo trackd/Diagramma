@@ -17,7 +17,7 @@ public sealed class GanttScheduleTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         Assert.False(document.HasErrors);
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Now = Now }));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { Now = Now }));
         ScheduleContent content = Assert.IsType<ScheduleContent>(scene.Chart!.Model.Content);
         return ([.. content.Items.Select(item => Text(item.Start) + ".." + Text(item.End))], Text(content.Minimum!.Value) + ".." + Text(content.Maximum!.Value));
     }
@@ -95,7 +95,7 @@ public sealed class GanttScheduleTests {
         Assert.Equal(["2020-01-01 10:00..2020-01-01 13:00"], bars);
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("gantt\nexcludes monday, tuesday, wednesday, thursday, friday, weekends\nA: 2020-01-01, 1d");
-        Assert.Null(MermaidDiagram.Arrange(document));
+        Assert.Null(OrNull.Arrange(document));
         Assert.Contains(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.InvalidValue);
     }
 }
@@ -134,7 +134,7 @@ public sealed class GanttPartialDateTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         Assert.False(document.HasErrors);
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Now = now }));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { Now = now }));
         ScheduleContent content = Assert.IsType<ScheduleContent>(scene.Chart!.Model.Content);
         return [.. content.Items.Select(item => Text(item.Start) + ".." + Text(item.End))];
     }

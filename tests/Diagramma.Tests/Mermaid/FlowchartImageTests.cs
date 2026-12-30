@@ -23,7 +23,7 @@ public sealed class FlowchartImageTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var resolver = new Images();
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, ImageResolver = resolver,
         }));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -77,7 +77,7 @@ public sealed class FlowchartImageTests {
         var document = context.Parse(source);
         var resolver = new Images();
         for (int attempt = 0; attempt < 3; attempt++) {
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { ImageResolver = resolver }));
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { ImageResolver = resolver }));
             var image = Assert.Single(XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants(Svg + "image"));
             Assert.Equal(120, Number(image, "width"));
             Assert.Equal(60, Number(image, "height"));
@@ -96,8 +96,8 @@ public sealed class FlowchartImageTests {
         var document = context.Parse(source);
         var red = new Images();
         var blue = new Images(solidBlue: true);
-        var first = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { ImageResolver = red }));
-        var second = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { ImageResolver = blue }));
+        var first = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { ImageResolver = red }));
+        var second = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { ImageResolver = blue }));
         Assert.Equal(1, red.Calls);
         Assert.Equal(1, blue.Calls);
         Assert.Equal(red.Span, blue.Span);
@@ -115,7 +115,7 @@ public sealed class FlowchartImageTests {
         var document = context.Parse(source);
         var resolver = unusableAnswer ? new Images(unavailable: true) : null;
         for (int attempt = 0; attempt < 3; attempt++) {
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { ImageResolver = resolver }));
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { ImageResolver = resolver }));
             var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
             Assert.Empty(svg.Descendants(Svg + "image"));
             Assert.Contains(svg.Descendants(Svg + "text"), label => label.Value == "Photo");

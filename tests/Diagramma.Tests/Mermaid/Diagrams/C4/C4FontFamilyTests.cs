@@ -96,7 +96,7 @@ public sealed class C4FontFamilyTests {
         foreach (var node in actual.Graph.Graph.Items)
             if (node.Kind == LayeredGraph.ItemKind.Node)
                 Assert.True(max.X <= node.Left || min.X >= node.Right || max.Y <= node.Top || min.Y >= node.Bottom);
-        var scene = MermaidDiagram.Arrange(actual.Document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, FontResolver = resolver });
+        var scene = OrNull.Arrange(actual.Document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, FontResolver = resolver });
         Assert.NotNull(scene);
         var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
         var text = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Target");

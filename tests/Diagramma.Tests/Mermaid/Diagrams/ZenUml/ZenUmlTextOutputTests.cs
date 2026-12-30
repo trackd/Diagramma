@@ -16,7 +16,7 @@ public sealed class ZenUmlTextOutputTests {
     }
 
     private static string Draw(MermaidDocument document, CellCharset charset = CellCharset.Unicode) =>
-        Assert.IsType<TextScene>(MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 160 })).ToText(charset);
+        Assert.IsType<TextScene>(OrNull.ArrangeText(document, new TextLayoutOptions { Width = 160 })).ToText(charset);
 
     /// <summary>Reading order of the drawing's words, for checking what comes before what.</summary>
     private static int At(string text, string word) {

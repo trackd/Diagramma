@@ -55,7 +55,7 @@ public sealed class VennConfigurationTests {
                 Assert.Equal(expected.GetProperty("padding").GetSingle(), canvas.Padding);
             }
             var options = new PixelLayoutOptions { DefaultTheme = theme };
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
             if (entry.TryGetProperty("theme", out var name)) {
                 string rootSource = "%%{init: {\"theme\":" + JsonSerializer.Serialize(name.GetString()) + "}}%%\n" + Body;
                 var root = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(rootSource, options));
@@ -201,7 +201,7 @@ public sealed class VennConfigurationTests {
             var options = new PixelLayoutOptions { DefaultTheme = theme };
             string baseline = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(Body, options), new RasterOptions());
             for (int repeat = 0; repeat < 2; repeat++) {
-                var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+                var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
                 Assert.Equal(baseline, SvgEncoder.EncodeToString(scene, new RasterOptions()));
                 var warning = Assert.Single(document.Diagnostics.ToArray());
                 Assert.Equal(DiagnosticCode.NotRendered, warning.Code);
@@ -221,7 +221,7 @@ public sealed class VennConfigurationTests {
             var options = new PixelLayoutOptions { DefaultTheme = theme };
             string baseline = SvgEncoder.EncodeToString(MermaidDiagram.Arrange("%%{init: {\"theme\":\"forest\"}}%%\n" + Body, options), new RasterOptions());
             for (int repeat = 0; repeat < 2; repeat++) {
-                var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+                var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
                 Assert.Equal(baseline, SvgEncoder.EncodeToString(scene, new RasterOptions()));
                 var warning = Assert.Single(document.Diagnostics.ToArray());
                 Assert.Equal(DiagnosticCode.NotRendered, warning.Code);
@@ -252,7 +252,7 @@ public sealed class VennConfigurationTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("venn-beta\nset A: 0\nset B: 10");
         var before = Snapshot(document);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
         XNamespace ns = "http://www.w3.org/2000/svg";
         var root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
         Assert.Equal("B", Assert.Single(root.Descendants(ns + "text")).Value);
@@ -316,7 +316,7 @@ public sealed class VennConfigurationTests {
                 using var context = new MermaidParserContext();
                 var document = context.Parse(Init("\"width\":400,\"height\":300,\"theme\":\"" + name + "\""));
                 var options = new PixelLayoutOptions { Theme = theme };
-                var actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+                var actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
                 var baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Init("\"width\":400,\"height\":300"), options));
                 Assert.Equal(SvgEncoder.EncodeToString(baseline, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
                 Assert.Empty(document.Diagnostics.ToArray());
@@ -328,7 +328,7 @@ public sealed class VennConfigurationTests {
             using var context = new MermaidParserContext();
             var document = context.Parse(Init("\"width\":400,\"padding\":\"wide\""));
             var options = new PixelLayoutOptions { DefaultTheme = theme };
-            var actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+            var actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
             var baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Init("\"width\":400"), options));
             Assert.Equal(SvgEncoder.EncodeToString(baseline, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
             Assert.Single(document.Diagnostics.ToArray());

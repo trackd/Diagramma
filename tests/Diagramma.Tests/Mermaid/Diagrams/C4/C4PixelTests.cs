@@ -38,7 +38,7 @@ public sealed class C4PixelTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         for (int repeat = 0; repeat < 2; repeat++) {
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
             var boundary = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Group);
             Assert.Equal("Host\n[Linux]\nRegion EU", boundary.Text);
             var diagnostic = Assert.Single(document.Diagnostics.ToArray());

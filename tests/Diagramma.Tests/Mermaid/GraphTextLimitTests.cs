@@ -28,9 +28,9 @@ public sealed class GraphTextLimitTests {
         source.Insert(source.Length, "}\n", 16);
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source.ToString());
-        string? wide = MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 1_000_000 })?.ToText();
+        string? wide = OrNull.ArrangeText(document, new TextLayoutOptions { Width = 1_000_000 })?.ToText();
         Assert.NotNull(wide);
-        Assert.Equal(wide, MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = int.MaxValue })?.ToText());
+        Assert.Equal(wide, OrNull.ArrangeText(document, new TextLayoutOptions { Width = int.MaxValue })?.ToText());
     }
 
     private static string Source(string type, string shape, int n) {
@@ -79,7 +79,7 @@ public sealed class GraphTextLimitTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         Assert.False(document.HasErrors);
-        TextScene? scene = MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = width, Security = security });
+        TextScene? scene = OrNull.ArrangeText(document, new TextLayoutOptions { Width = width, Security = security });
         return (scene, document.Diagnostics.ToArray());
     }
 

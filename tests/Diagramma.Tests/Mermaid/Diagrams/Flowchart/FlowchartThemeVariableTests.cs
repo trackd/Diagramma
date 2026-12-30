@@ -101,7 +101,7 @@ public sealed class FlowchartThemeVariableTests {
     public void Gradient_AnUnreadableVariableIsReported(string variable) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("---\nconfig:\n  theme: neo\n  themeVariables:\n    " + variable + "\n---\nflowchart LR\n  A\n");
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Equal(DiagnosticCode.ThemeVariableDropped, Assert.Single(document.Diagnostics.ToArray()).Code);
         Assert.Contains("#0042eb", FlatSvg.EncodeToString(scene, new RasterOptions()));
     }

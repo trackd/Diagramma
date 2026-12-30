@@ -41,7 +41,7 @@ public sealed class HostIconPaintTests {
         const string source = "%%{init:{'kanban':{'ticketBaseUrl':'https://example.test/#TICKET#'}}}%%\nkanban\n  todo[To do]\n    a[Alpha]@{ticket: '42', priority: 'High'}\n    ::icon(custom logo)";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, IconResolver = new Resolver(),
         }));
         int ticket = Enumerable.Range(0, scene.Parts.Count).Single(i => scene.Parts[i].Link is not null);

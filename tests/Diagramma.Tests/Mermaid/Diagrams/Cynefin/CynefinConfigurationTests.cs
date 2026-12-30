@@ -50,7 +50,7 @@ public sealed class CynefinConfigurationTests {
             var actual = Lower(source, theme);
             Assert.Equal(entry.GetProperty("subtitles").GetInt32(), actual.Builder.Labels.Count(label => Descriptions.Contains(label.Value)));
             Assert.Equal(5, actual.Builder.Labels.Count(label => new[] { "Complex", "Complicated", "Clear", "Chaotic", "Confusion" }.Contains(label.Value)));
-            Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
+            Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             Assert.Empty(document.Diagnostics.ToArray());
             Assert.Equal(before, Snapshot(document));
         }
@@ -102,7 +102,7 @@ public sealed class CynefinConfigurationTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(Init("\"bad\\q\""));
         for (int repeat = 0; repeat < 2; repeat++) {
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
             string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
             Assert.Contains("Emergent Practices", svg);
             Assert.Contains("Investigate", svg);

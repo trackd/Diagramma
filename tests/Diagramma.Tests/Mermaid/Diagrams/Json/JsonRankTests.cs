@@ -217,7 +217,7 @@ public sealed class JsonRankTests {
     public void ACap_IsNamedWithWhatTheDataHas(int nodes, int edges, DiagnosticCode code, string message) {
         using var context = new MermaidParserContext();
         var document = context.Parse(ManyBoxes(5, 2, "LR"));
-        Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxNodes = nodes, MaxEdges = edges }));
+        Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxNodes = nodes, MaxEdges = edges }));
         Assert.Equal((code, message), Assert.Single(document.Diagnostics.ToArray().Select(diagnostic => (diagnostic.Code, diagnostic.Message))));
     }
 

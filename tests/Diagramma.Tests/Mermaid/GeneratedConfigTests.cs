@@ -6,7 +6,7 @@ namespace Diagramma.Tests.Mermaid;
 public class GeneratedConfigTests {
     private static (string Svg, string Codes) Draw(string config, string body) {
         MermaidDocument document = SceneParser.Parse($"---\nconfig:\n{config}\n---\n{body}");
-        PixelScene scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })!;
+        PixelScene scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         return (FlatSvg.EncodeToString(scene, new RasterOptions()), string.Join(' ', document.Diagnostics.ToArray().Select(item => item.Code)));
     }
 

@@ -11,7 +11,7 @@ public sealed class YamlPixelTests {
     public void AliasLinks_JoinTheirRowToAPlaceOfTheirOwnBesideTheBoxesLink() {
         using var context = new MermaidParserContext();
         var document = context.Parse("yaml\noriginal: &a {name: A}\ncopy: *a");
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Empty(document.Diagnostics.ToArray());
         var route = Assert.Single(scene.PartAreas.ToArray().Where(area => area.Line && document.Text(scene.Parts[area.Part].SourceSpan!.Value).SequenceEqual("*a")));
         Assert.Equal(4, route.Points!.Length);
@@ -26,7 +26,7 @@ public sealed class YamlPixelTests {
     public void ReferencesBack_GoRoundTheBoxAsInMermaid13() {
         using var context = new MermaidParserContext();
         var document = context.Parse("yaml\nk1: &a1\n  k2: *a1\n  k3: *a1\nk4: *a1\n");
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         var routes = scene.PartAreas.ToArray().Where(area => area.Line && document.Text(scene.Parts[area.Part].SourceSpan!.Value).StartsWith("*")).Select(area => area.Points!).ToArray();
         Assert.Equal([88, 258, 290], routes.Select(Length));
         Assert.Equal([4, 6, 6], routes.Select(points => points.Length));
@@ -46,7 +46,7 @@ public sealed class YamlPixelTests {
     public void ReferenceBack_DoesNotCrossALinkForNothing() {
         using var context = new MermaidParserContext();
         var document = context.Parse("yaml\nroot.extra@{ view: collapsed }\nroot: &rootNode\n  name: alpha\n  next:\n    back: *rootNode\n  extra:\n    hidden: &sub\n      secret: folded\nrefHidden: *sub\n");
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         var routes = scene.PartAreas.ToArray().Where(area => area.Line).ToArray();
         var back = Assert.Single(routes, area => document.Text(scene.Parts[area.Part].SourceSpan!.Value).SequenceEqual("*rootNode")).Points!;
         foreach (var other in routes.Where(area => area.Points != back))
@@ -90,7 +90,7 @@ public sealed class YamlPixelTests {
     public void CyclicAliases_DrawDashedReferencesToExistingTables(string direction) {
         using var context = new MermaidParserContext();
         var document = context.Parse("yaml\ndirection " + direction + "\nroot: &r\n  name: Root\n  self: *r\n  child: &c\n    parent: *r\ncopy: *c");
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Empty(document.Diagnostics.ToArray());
         var edges = scene.Parts.Where(p => p.Kind == ScenePartKind.Edge).ToArray();
         Assert.Equal(5, edges.Length);
@@ -122,7 +122,7 @@ public sealed class YamlPixelTests {
     public void FanOutAliases_ConnectOnlyToVisibleTargets(string view, int expectedEdges) {
         using var context = new MermaidParserContext();
         var document = context.Parse("yaml\n" + view + "items: &items [{name: A}, {name: B}]\ncopy: *items");
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(expectedEdges, scene.Parts.Count(p => p.Kind == ScenePartKind.Edge));
         Assert.Contains(scene.Parts, p => p.Text == "copy: *items");
@@ -156,7 +156,7 @@ public sealed class YamlPixelTests {
     public void DataDirectives_AfterTheHeaderApplyToBothLanguages(string header, string body) {
         using var context = new MermaidParserContext();
         var document = context.Parse(header + "\n%%{init: {\"json\":{\"collapseDepth\":0}}}%%\n" + body);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.DoesNotContain(scene.Parts, p => p.Kind == ScenePartKind.Edge);
         Assert.Contains(scene.Parts, p => p.Text == "a: {1 key} …");
@@ -170,7 +170,7 @@ public sealed class YamlPixelTests {
     public void NestedYaml_UsesTheSameTableSemanticsAndSourceOwnership(string direction) {
         using var context = new MermaidParserContext();
         var document = context.Parse("yaml\ndirection " + direction + "\ntasks:\n  - name: Build\n    ready: true\n  - name: Test\nempty: []\n");
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Empty(document.Diagnostics.ToArray());
         var edges = scene.Parts.Where(p => p.Kind == ScenePartKind.Edge).ToArray();
         Assert.Equal(2, edges.Length);
@@ -237,7 +237,7 @@ public sealed class YamlPixelTests {
         const string source = "yaml\ndirection TB\nclassDef hot fill:#fff5ad\nclass a hot\nstyle a.b color:#aa0000\naccTitle: T\naccDescr: D\na:\n  b: 1\n  c: false\n  d: ~\n";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal("T", scene.AccessibleTitle);
         Assert.Equal("D", scene.AccessibleDescription);

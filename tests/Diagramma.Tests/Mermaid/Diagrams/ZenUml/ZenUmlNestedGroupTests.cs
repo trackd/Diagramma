@@ -37,7 +37,7 @@ public sealed class ZenUmlNestedGroupTests {
             if (participant.IsCanonical)
                 foundMembers.Add(participant.GetNameText() + "@" + (participant.Group.Node.IsDefault ? "" : participant.Group.GetLabelText()));
         Assert.Equal(members, string.Join(' ', foundMembers));
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal(foundGroups.Count, scene.Parts.Count(part => part.Kind == ScenePartKind.Group));
     }
 

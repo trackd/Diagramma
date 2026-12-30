@@ -15,9 +15,9 @@ public sealed class SharedTypographyPrecedenceTests {
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             foreach (int width in new[] { 300, 600 }) {
                 var options = new PixelLayoutOptions { DefaultTheme = theme, Width = width };
-                var expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(control, options));
+                var expected = Assert.IsType<PixelScene>(OrNull.Arrange(control, options));
                 for (int retry = 0; retry < 2; retry++) {
-                    var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+                    var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
                     Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(scene, new RasterOptions()));
                     Assert.Empty(document.Diagnostics.ToArray());
                     Assert.True(document.SourceText.SequenceEqual(source));

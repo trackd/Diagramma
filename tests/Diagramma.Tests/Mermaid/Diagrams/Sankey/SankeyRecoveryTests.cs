@@ -36,7 +36,7 @@ public sealed class SankeyRecoveryTests {
         Assert.Equal(text, document.Text(links[0].ValueSpan).ToString());
         Assert.Equal(3, links[1].Value);
         foreach (bool modern in new[] { false, true }) {
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document,
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document,
                 new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
             var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
             XNamespace ns = "http://www.w3.org/2000/svg";
@@ -61,7 +61,7 @@ public sealed class SankeyRecoveryTests {
         Assert.Equal(text, document.Text(warning.Span).ToString());
         foreach (var link in document.Descendants<SankeyLink>())
             Assert.Equal(expected, link.Value);
-        Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        Assert.IsType<PixelScene>(OrNull.Arrange(document));
     }
 
     [Fact]
@@ -73,7 +73,7 @@ public sealed class SankeyRecoveryTests {
             Assert.Equal(2.5, link.Value);
             Assert.Equal("2.5", document.Text(link.ValueSpan).ToString());
         }
-        Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        Assert.IsType<PixelScene>(OrNull.Arrange(document));
     }
 
     [Fact]

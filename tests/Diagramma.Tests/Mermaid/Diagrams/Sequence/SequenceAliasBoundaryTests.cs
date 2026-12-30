@@ -45,7 +45,7 @@ public sealed class SequenceAliasBoundaryTests {
         }
         Assert.Equal(1, found);
         foreach (var theme in new[] { DiagramTheme.Default, DiagramTheme.Dark }) {
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             Assert.Contains(scene.Parts, part => part.Kind == ScenePartKind.Node && part.Id == "target" && part.Text == label);
             var edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
             Assert.Equal("client", scene.Parts[edge.From].Id);

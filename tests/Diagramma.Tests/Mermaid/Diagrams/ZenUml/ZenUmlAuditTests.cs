@@ -52,7 +52,7 @@ public sealed class ZenUmlAuditTests {
             options = options with { MaxDepth = maxDepth };
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var scene = MermaidDiagram.Arrange(document, options);
+        var scene = OrNull.Arrange(document, options);
         var errors = document.Diagnostics.ToArray().Where(static d => d.Severity == DiagnosticSeverity.Error).ToArray();
         if (expected is null) {
             Assert.Empty(errors);

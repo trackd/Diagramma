@@ -54,7 +54,7 @@ public sealed class AgentflowLabelTypeTests {
         Assert.Equal(referenceWarnings.Length, warnings.Length);
         for (int index = 0; index < warnings.Length; index++)
             Assert.Equal(referenceWarnings[index].GetProperty("text").GetString(), document.Text(warnings[index].Span).ToString());
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         foreach (AgentflowNode node in nodes) {
             string expected = node.GetLabelText();
             if (node.LabelType == AgentflowLabelType.Markdown)

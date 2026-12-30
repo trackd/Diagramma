@@ -20,7 +20,7 @@ public sealed class CartesianTextBudgetTests {
         string source = Source(role, text);
         var document = context.Parse(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, MaxLabelLength = 600 };
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.True(CartesianLowering.Lower(context.Parse(source), options, null, out var builder, out _));
         var labels = builder.Labels.Where(label => label.Value.Contains('A')).ToArray();
         if (role == "series") {
@@ -58,8 +58,8 @@ public sealed class CartesianTextBudgetTests {
         string text = new('A', 33);
         var document = context.Parse(Source(role, text));
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxLabelLength = 32 };
-        Assert.Null(MermaidDiagram.Arrange(document, options));
-        Assert.Null(MermaidDiagram.Arrange(document, options));
+        Assert.Null(OrNull.Arrange(document, options));
+        Assert.Null(OrNull.Arrange(document, options));
         var error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TextTooLong, error.Code);
         Assert.Equal(DiagnosticSeverity.Error, error.Severity);
@@ -73,7 +73,7 @@ public sealed class CartesianTextBudgetTests {
         using var context = new MermaidParserContext();
         string source = Source("title", string.Concat(Enumerable.Repeat("&#65;", 33)));
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 33 }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 33 }));
         Assert.Equal(new string('A', 33), scene.Chart!.Model.Title);
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -93,11 +93,11 @@ public sealed class CartesianTextBudgetTests {
         string source = "---\ntitle: " + title + "\n---\nxychart\nline [1,2]";
         var document = context.Parse(source);
         var options = new PixelLayoutOptions { MaxLabelLength = 32 };
-        Assert.Null(MermaidDiagram.Arrange(document, options));
+        Assert.Null(OrNull.Arrange(document, options));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TextTooLong, diagnostic.Code);
         Assert.Equal(title, document.Text(diagnostic.Span).ToString());
-        var replacement = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(context.Parse(source + "\ntitle Short"), options));
+        var replacement = Assert.IsType<PixelScene>(OrNull.Arrange(context.Parse(source + "\ntitle Short"), options));
         Assert.Equal("Short", replacement.Chart!.Model.Title);
     }
 
@@ -108,7 +108,7 @@ public sealed class CartesianTextBudgetTests {
         string source = Source("title", text).Replace("'width':700", "'width':300", StringComparison.Ordinal);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.True(CartesianLowering.Lower(context.Parse(source), options, null, out var builder, out _));
         var labels = builder.Labels.Where(label => label.FontSize == 20).ToArray();
         Assert.True(labels.Length > 1);

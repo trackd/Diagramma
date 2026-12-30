@@ -66,8 +66,8 @@ public sealed class EntityWidthTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(Source);
         var natural = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
-        var first = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, natural));
-        var second = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, natural with { Width = width }));
+        var first = Assert.IsType<PixelScene>(OrNull.Arrange(document, natural));
+        var second = Assert.IsType<PixelScene>(OrNull.Arrange(document, natural with { Width = width }));
         Assert.Equal(SvgEncoder.EncodeToString(first, new RasterOptions()), SvgEncoder.EncodeToString(second, new RasterOptions()));
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -80,9 +80,9 @@ public sealed class EntityWidthTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(Source);
         var natural = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
-        string unset = SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, natural)), new RasterOptions());
-        string gap40 = SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, natural with { NodeSpacing = 40 })), new RasterOptions());
-        string gap140 = SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, natural with { NodeSpacing = 140 })), new RasterOptions());
+        string unset = SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(OrNull.Arrange(document, natural)), new RasterOptions());
+        string gap40 = SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(OrNull.Arrange(document, natural with { NodeSpacing = 40 })), new RasterOptions());
+        string gap140 = SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(OrNull.Arrange(document, natural with { NodeSpacing = 140 })), new RasterOptions());
         Assert.Equal(gap40, unset);
         Assert.NotEqual(gap140, unset);
     }

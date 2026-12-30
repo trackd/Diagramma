@@ -116,7 +116,7 @@ public sealed class StyleValueTests {
             $"{Numbered(style, 0)} fill:red\n{Numbered(style, 1)} fill:red\n{Numbered(style, 2)} fill:red" }) {
             using var context = new MermaidParserContext();
             using MermaidDocument document = context.Parse(head[..at] + Lines(3, i => Numbered(box, i)) + (over.StartsWith(assign, StringComparison.Ordinal) ? box + "\n" : "") + over);
-            Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxStyleEntries = 2 }));
+            Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxStyleEntries = 2 }));
             Diagnostic error = Assert.Single(document.Diagnostics.ToArray(), static item => item.Severity == DiagnosticSeverity.Error);
             Assert.Equal(DiagnosticCode.StyleLimitExceeded, error.Code);
             Assert.Equal(over[(over.LastIndexOf('\n') + 1)..], document.Text(error.Span).ToString());
@@ -135,7 +135,7 @@ public sealed class StyleValueTests {
         Assert.Contains("#00012b", svg, StringComparison.Ordinal);
         using var context = new MermaidParserContext();
         using MermaidDocument document = context.Parse(source);
-        Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxStyleEntries = 299 }));
+        Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxStyleEntries = 299 }));
         Diagnostic error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.StyleLimitExceeded, error.Code);
         Assert.Equal("classDef c299 fill:#00012b", document.Text(error.Span).ToString());
@@ -152,7 +152,7 @@ public sealed class StyleValueTests {
         using (MermaidDocument most = context.Parse(source))
             Assert.NotNull(MermaidDiagram.Arrange(most));
         using MermaidDocument document = context.Parse(source + update);
-        Assert.Null(MermaidDiagram.Arrange(document));
+        Assert.Null(OrNull.Arrange(document));
         Diagnostic error = Assert.Single(document.Diagnostics.ToArray(), static item => item.Severity == DiagnosticSeverity.Error);
         Assert.Equal(DiagnosticCode.StyleLimitExceeded, error.Code);
         Assert.Equal(source.Length, error.Span.Start);
@@ -220,7 +220,7 @@ public sealed class StyleValueTests {
     private static async Task Bounded(string source, bool? draws) {
         string svg = await Task.Run(() => {
             using var context = new MermaidParserContext();
-            return MermaidDiagram.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }) is PixelScene scene
+            return OrNull.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }) is PixelScene scene
                 ? FlatSvg.EncodeToString(scene, new RasterOptions()) : string.Empty;
         }).WaitAsync(TimeSpan.FromSeconds(30));
         if (draws is { } drawn)
@@ -502,7 +502,7 @@ public sealed class StyleValueTests {
     private static XElement Draw(string source, out Diagnostic[] diagnostics) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         diagnostics = document.Diagnostics.ToArray();
         return XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
     }

@@ -124,7 +124,7 @@ public sealed class C4RelationshipOffsetTests {
         using var context = new MermaidParserContext();
         string source = Body + $"UpdateRelStyle(a,b,\"\",\"\",\"{sign * 350}\",\"{sign * 180}\")";
         var document = context.Parse(source);
-        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
+        var scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.NotNull(scene);
         var part = Assert.Single(scene.Parts, item => item.Kind == ScenePartKind.Edge);
         Assert.Contains("Rel(a,b", document.Text(part.SourceSpan!.Value).ToString());

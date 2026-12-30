@@ -34,7 +34,7 @@ public sealed class ArchitectureBracketPolicyTests {
                 edges++;
             }
             Assert.Equal(1, edges);
-            Assert.Null(MermaidDiagram.Arrange(document));
+            Assert.Null(OrNull.Arrange(document));
             Assert.Equal(0, Allocations.Measure(() => context.Parse(source), warmup: 256));
         }
     }
@@ -52,7 +52,7 @@ public sealed class ArchitectureBracketPolicyTests {
         var document = context.Parse(source);
         Assert.False(document.HasErrors);
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, Width = 300 }));
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, Width = 300 }));
             var part = Assert.Single(scene.Parts, part => part.Text == text);
             Assert.Equal(statement, document.Text(part.SourceSpan!.Value).ToString());
             var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));

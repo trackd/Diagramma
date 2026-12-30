@@ -48,7 +48,7 @@ public sealed class MermaidNamesTests {
     private static (int Remarks, string Svg) Read(MermaidParserContext reader, string source, string value) {
         source = source.Replace("¦", value, StringComparison.Ordinal);
         MermaidDocument read = reader.Parse(source);
-        _ = MermaidDiagram.Arrange(read);
+        _ = Diagramma.Tests.OrNull.Arrange(read);
         return read.Diagnostics.Length > 0 ? (read.Diagnostics.Length, "") : (0, MermaidDiagram.ToSvg(source, layout: new() { IdPrefix = "x", IncludeSource = false }));
     }
 

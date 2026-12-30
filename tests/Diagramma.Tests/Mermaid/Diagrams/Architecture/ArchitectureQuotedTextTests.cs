@@ -44,7 +44,7 @@ public sealed class ArchitectureQuotedTextTests {
         }
         Assert.Equal(1, count);
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
-            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
+            PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             Assert.Equal(visible, Assert.Single(scene.Parts, part => part.Id == "a").Text);
             Assert.Empty(document.Diagnostics.ToArray());
         }
@@ -64,7 +64,7 @@ public sealed class ArchitectureQuotedTextTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         Assert.Empty(document.Diagnostics.ToArray());
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         string[] painted = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants()
             .Where(element => element.Name.LocalName == "text").Select(element => element.Value).ToArray();
         foreach (string line in visible.Split('\n'))
@@ -100,7 +100,7 @@ public sealed class ArchitectureQuotedTextTests {
             edges++;
         }
         Assert.Equal(1, edges);
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal("API\nicon\nReceive\nrequests", Assert.Single(scene.Parts, part => part.Id == "a").Text);
         Assert.Equal("Read\nrecord", Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge).Text);
         Assert.Empty(document.Diagnostics.ToArray().Where(static diagnostic => diagnostic.Code != DiagnosticCode.MultilineString));
