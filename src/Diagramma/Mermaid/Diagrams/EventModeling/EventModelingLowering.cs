@@ -179,7 +179,7 @@ internal static partial class EventModelingLowering {
                 lanes.Add(lane);
             }
             float nameWidth = 430;
-            if (options.AvailableWidth is float hostWidth) {
+            if (options.Width is float hostWidth) {
                 float minimum = MathF.Max(160, layout.Font.Size * 8);
                 // A title turned along its lane takes a line's height of the width.
                 float header = options.Engine == GraphEngine.Swimlane ? laneFont.LineHeight : headerWidth + 50;
@@ -263,7 +263,7 @@ internal static partial class EventModelingLowering {
             naturalRight = MathF.Max(naturalRight, lane.Right);
         }
         float rightPadding = lanes.Count > 0 ? 25 : 0;
-        if (boxes.Count > 0 && headerWidth < 200 && options.AvailableWidth is float available
+        if (boxes.Count > 0 && headerWidth < 200 && options.Width is float available
             && naturalRight + shift + rightPadding + padding > available)
             shift = 50 + headerWidth - 250;
         if (shift != 0) {

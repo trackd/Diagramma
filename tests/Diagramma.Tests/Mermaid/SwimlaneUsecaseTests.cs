@@ -93,7 +93,7 @@ public sealed class SwimlaneUsecaseTests {
     public void NestedLaneBoxes_ContainTheFullNodeWidthAtEveryHostBudget(string direction, bool modern) {
         string source = "swimlane-beta " + direction + "\nsubgraph Client\nsubgraph Browser\nA[Request] --> B[Validate]\nend\nC[Confirm]\nend\nsubgraph Server\nD[Process]\nend\nB --> C\nC --> D";
         foreach (float width in new[] { 300f, 600f, 1200f }) {
-            var scene = Arrange(source, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = width });
+            var scene = Arrange(source, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = width });
             var group = Bounds(scene, "Browser");
             foreach (string id in new[] { "A", "B" }) {
                 var node = Bounds(scene, id);
@@ -585,13 +585,13 @@ public sealed class SwimlaneUsecaseTests {
     }
 
     [Fact]
-    public void AvailableWidth_TightensAndTurnsWideUsecaseGraphs() {
+    public void Width_TightensAndTurnsWideUsecaseGraphs() {
         const string source = "usecase-beta\ndirection LR\nactor Customer\nCustomer --> Browse\nBrowse --> Checkout\nCheckout --> Review\nReview --> Search\nSearch --> Pay";
         PixelScene baseline = Arrange(source);
-        PixelScene wide = Arrange(source, new PixelLayoutOptions { AvailableWidth = 1200 });
+        PixelScene wide = Arrange(source, new PixelLayoutOptions { Width = 1200 });
         Assert.Equal(FlatSvg.EncodeToString(baseline, new RasterOptions()), FlatSvg.EncodeToString(wide, new RasterOptions()));
 
-        PixelScene narrow = Arrange(source, new PixelLayoutOptions { AvailableWidth = 300 });
+        PixelScene narrow = Arrange(source, new PixelLayoutOptions { Width = 300 });
         Vector2 way = Middle(narrow, "Pay") - Middle(narrow, "Customer");
         Assert.True(MathF.Abs(way.Y) > MathF.Abs(way.X), $"Pay is at {way}; narrow width is {narrow.GetSize().Width}, baseline width is {baseline.GetSize().Width}");
         Assert.True(narrow.GetSize().Width < baseline.GetSize().Width);

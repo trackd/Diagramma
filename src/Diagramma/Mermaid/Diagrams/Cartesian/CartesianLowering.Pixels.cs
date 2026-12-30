@@ -97,7 +97,7 @@ internal static partial class CartesianLowering {
         }
         try {
             (int width, int height) = CartesianConfiguration.CartesianSize(document, out bool authoredWidth);
-            float? available = authoredWidth ? null : chart.Options.AvailableWidth;
+            float? available = authoredWidth ? null : chart.Options.Width;
             if (available.HasValue && model.Annotations.Count > 0) {
                 float captionWidth = 0;
                 for (int i = 0; i < model.Annotations.Count; i++)

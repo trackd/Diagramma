@@ -18,7 +18,7 @@ public sealed class SwimlaneVerticalAllocationTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
-        var hinted = options with { AvailableWidth = minimum ? 100 : 10000 };
+        var hinted = options with { Width = minimum ? 100 : 10000 };
         PixelScene? last = null;
         long baseline = Allocations.Measure(() => last = MermaidDiagram.Arrange(document, options), warmup: 256);
         long actual = Allocations.Measure(() => last = MermaidDiagram.Arrange(document, hinted), warmup: 256);

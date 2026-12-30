@@ -11,8 +11,8 @@ public sealed class TreemapWidthAllocationTests(ITestOutputHelper output) {
         using var context = new MermaidParserContext();
         var document = context.Parse("treemap-beta\n\"Budget\"\n  \"Build\": 6\n  \"Test\": 3\n  \"Docs\": 1");
         var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
-        var hinted = options with { AvailableWidth = 1600 };
-        var constrained = options with { AvailableWidth = 300 };
+        var hinted = options with { Width = 1600 };
+        var constrained = options with { Width = 300 };
         long baseline = Allocations.Measure(() => TreemapLowering.Lower(document, options, null, out _, out _), warmup: 256);
         long wide = Allocations.Measure(() => TreemapLowering.Lower(document, hinted, null, out _, out _), warmup: 256);
         long narrow = Allocations.Measure(() => TreemapLowering.Lower(document, constrained, null, out _, out _), warmup: 256);

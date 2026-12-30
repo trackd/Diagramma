@@ -318,7 +318,7 @@ internal sealed partial class PixelGraph {
         float basePadding = clusterPadding;
         baseOptions.Grid?.Remember();
         PixelGraph? graph = Candidate(nodes, edges, notes, flow, baseOptions, clusterPadding, mindmapEdges, c4Grid, c4ShapesPerRow, c4BoundariesPerRow, classDiagram, usecaseDiagram, requirementDiagram, stateDiagram, c4Spacing, stateWrappingWidth, richLabels, noteParents, routing);
-        if (graph is null || !responsiveLayout || baseOptions.Engine is not (GraphEngine.Default or GraphEngine.Layered) || baseOptions.AvailableWidth is not float available || graph.Graph.Width <= available) {
+        if (graph is null || !responsiveLayout || baseOptions.Engine is not (GraphEngine.Default or GraphEngine.Layered) || baseOptions.Width is not float available || graph.Graph.Width <= available) {
             baseOptions.Grid?.Forget();
             return graph;
         }
@@ -342,7 +342,7 @@ internal sealed partial class PixelGraph {
             var tightOptions = baseOptions with {
                 NodeSpacing = baseOptions.NodeSpacing * 0.5f,
                 RankSpacing = baseOptions.RankSpacing * 0.75f,
-                AvailableWidth = classDiagram ? baseOptions.AvailableWidth : null,
+                Width = classDiagram ? baseOptions.Width : null,
             };
             PixelGraph? tight = Candidate(nodes, edges, notes, direction, tightOptions, clusterPadding * TightPad, mindmapEdges, c4Grid, c4ShapesPerRow, c4BoundariesPerRow, classDiagram, usecaseDiagram, requirementDiagram, stateDiagram, c4Spacing, stateWrappingWidth, richLabels, noteParents, routing);
             return tight is null ? loose : Narrower(tight, loose);

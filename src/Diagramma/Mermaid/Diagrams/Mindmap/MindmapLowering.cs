@@ -190,7 +190,7 @@ internal static class MindmapLowering {
         // Source is bounded to 32K characters; only width-hinted arrangements need the widths. The scratch is on this frame,
         // apart from the loops, which then stay quick-jitted on a cold start (a stackalloc would have them fully optimised).
         int count = nodes.Count;
-        Span<float> widths = stackalloc float[options.AvailableWidth.HasValue ? count : 0];
+        Span<float> widths = stackalloc float[options.Width.HasValue ? count : 0];
         Span<int> links = stackalloc int[2 * count];
         BalanceBranches(nodes, edges, rich, ref options, compactDefaultRanks, widths, links);
     }
@@ -270,7 +270,7 @@ internal static class MindmapLowering {
             if (left[edge.To])
                 edges[i] = edge with { ReverseRanking = true };
         }
-        if (options.AvailableWidth is not float available)
+        if (options.Width is not float available)
             return;
         // The child-count array is no longer needed. Reuse it for signed columns,
         // preserving the branch sides chosen before any width adaptation.

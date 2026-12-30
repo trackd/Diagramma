@@ -100,7 +100,7 @@ public sealed class AgentflowShadowTests {
         Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
         Assert.Single(document.Diagnostics.ToArray());
         foreach (float width in new[] { 320f, 640f, 960f })
-            Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { AvailableWidth = width }));
+            Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Width = width }));
         Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.ThemeVariableDropped, diagnostic.Code);
         Assert.Equal("'var(--shadow)'", document.Text(diagnostic.Span).ToString());

@@ -93,7 +93,7 @@ public sealed class AgentflowQuotedAttributeTests {
         Assert.False(document.HasErrors);
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
             Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic,
-            AvailableWidth = 600
+            Width = 600
         }));
         var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
         Assert.Contains(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Overview");

@@ -167,7 +167,7 @@ internal static class C4BetaLowering {
         if (graph is not null && (direction is "BT" || graph.RunsDown) && graph.ReserveHeaderRoom(nodes))
             graph = Arranged() ?? graph;
         graph?.Graph.FrameDrawn(options.Margin);
-        if (graph is not null && options.AvailableWidth is float available && graph.Graph.Width > available
+        if (graph is not null && options.Width is float available && graph.Graph.Width > available
             && metrics.Width is null && metrics.WrapElements is not false) {
             bool changed = false;
             for (int i = 0; i < nodes.Count; i++) {
@@ -374,7 +374,7 @@ internal static class C4BetaLowering {
         title.Draw(scene, new(margin + (title.Size.X / 2), top + (title.Size.Y / 2)), PixelScene.Foreground, LabelDecoration.Bold);
         float width = MathF.Max(size.X, title.Size.X + (margin * 2));
         top += title.Size.Y + gap;
-        float wrap = options.AvailableWidth is float available ? MathF.Max(font.Size * 4, available - (margin * 2) - side - gap) : options.WrapWidth;
+        float wrap = options.Width is float available ? MathF.Max(font.Size * 4, available - (margin * 2) - side - gap) : options.WrapWidth;
         foreach (var entry in entries) {
             var text = new PixelText(entry.Label.AsMemory(), font, wrap, rowBold, breakLongWords: true);
             float height = MathF.Max(side, text.Size.Y);

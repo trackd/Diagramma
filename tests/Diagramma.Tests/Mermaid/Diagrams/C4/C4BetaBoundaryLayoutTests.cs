@@ -27,7 +27,7 @@ public sealed class C4BetaBoundaryLayoutTests {
     public void RelationLabels_WrapForTheHost() {
         const string source = "c4-beta\ncontainer a \"A\"\ncontainer b \"B\"\na --> b : \"A label long enough that it has to wrap somewhere, or run past the box it was written for\"";
         using var context = new MermaidParserContext();
-        Assert.True(Width(new PixelLayoutOptions { AvailableWidth = 300 }) <= 300);
+        Assert.True(Width(new PixelLayoutOptions { Width = 300 }) <= 300);
         Assert.True(Width(new PixelLayoutOptions { WrapWidth = 200 }) < 541);
 
         float Width(PixelLayoutOptions options) => Assert.IsType<PixelScene>(MermaidDiagram.Arrange(context.Parse(source), options)).GetSize().Width;

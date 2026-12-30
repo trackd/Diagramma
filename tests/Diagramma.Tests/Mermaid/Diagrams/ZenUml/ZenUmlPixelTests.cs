@@ -49,7 +49,7 @@ public sealed class ZenUmlPixelTests {
         const string note = "The request carries the original source location and must stay readable next to the interaction it describes.";
         const string source = "zenuml\n// " + note + "\nif(ready){Api.read()}";
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions {
-            AvailableWidth = width,
+            Width = width,
             Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic,
         }));
         int part = Enumerable.Range(0, scene.Parts.Count).Single(index => scene.Parts[index].Kind == ScenePartKind.Note);
@@ -72,7 +72,7 @@ public sealed class ZenUmlPixelTests {
             var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, options));
             return scene.PartBounds(Enumerable.Range(0, scene.Parts.Count).Single(index => scene.Parts[index].Kind == ScenePartKind.Note));
         }
-        var (min, max) = Note(new PixelLayoutOptions { WrapWidth = wrapWidth, AvailableWidth = hostWidth });
+        var (min, max) = Note(new PixelLayoutOptions { WrapWidth = wrapWidth, Width = hostWidth });
         var (freeMin, freeMax) = Note(new PixelLayoutOptions());
         Assert.Equal(freeMax.X - freeMin.X, max.X - min.X, 0.01f);
         Assert.Equal(20, max.Y - min.Y, 0.01f);
@@ -315,7 +315,7 @@ public sealed class ZenUmlPixelTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         Assert.False(document.HasErrors);
-        Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions { AvailableWidth = width }, null, out var drawing, out _));
+        Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions { Width = width }, null, out var drawing, out _));
         float headerTop = drawing.Labels.Where(label => label.Value is "Api" or "Store").Min(label => label.Y - label.FontSize / 2);
         var caption = drawing.Labels.Where(label => label.Value.Contains("caption", StringComparison.Ordinal) || label.Value.Contains("boundary", StringComparison.Ordinal)).ToArray();
         Assert.True(caption.Length > 1);
@@ -449,7 +449,7 @@ public sealed class ZenUmlPixelTests {
         var document = context.Parse(source, ZenUmlParser.Instance);
         JsonNode before = ZenUmlConformanceTests.Model(document);
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
-            AvailableWidth = width, Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic,
+            Width = width, Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic,
         }));
         Assert.False(document.HasErrors);
         Assert.True(JsonNode.DeepEquals(before, ZenUmlConformanceTests.Model(document)));
@@ -512,7 +512,7 @@ public sealed class ZenUmlPixelTests {
     public void FrameSide_IsClearedBehindANumber() {
         using var context = new MermaidParserContext();
         var document = context.Parse("zenuml\nA\nB\nC\nD\nE\nF\nA.a() {\nB.b() {\nif(x) {\nB->C: go\n}\n}\n}");
-        Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Classic, AvailableWidth = 300 }, null, out var drawing, out var size));
+        Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Classic, Width = 300 }, null, out var drawing, out var size));
         var number = Assert.Single(drawing.Labels, label => label.Value == "1.1.1.1");
         var scene = drawing.Build(size.X, size.Y, theme: DiagramTheme.Classic);
         float side = Assert.Single(Enumerable.Range(0, scene.Parts.Count).Where(index => scene.Parts[index].Kind == ScenePartKind.Group).Select(index => scene.PartBounds(index).Min.X), x => x > number.X && x < number.X + number.Width);

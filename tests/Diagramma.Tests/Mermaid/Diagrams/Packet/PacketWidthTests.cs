@@ -18,7 +18,7 @@ public sealed class PacketWidthTests {
         string source = "packet-beta\ntitle Header\n" + fields;
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = width };
+        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = width };
         Assert.True(PacketLowering.Lower(document, options, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.InRange(size.X, width / 2f, width + 0.1f);
@@ -76,7 +76,7 @@ public sealed class PacketWidthTests {
         const string source = "packet-beta\n0-4091: \"Earlier\"\n4092-4095: \"Last field\"";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = 300 };
+        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 300 };
         Assert.True(PacketLowering.Lower(document, options, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(258, builder.Labels.Count(IsNumber));
@@ -93,7 +93,7 @@ public sealed class PacketWidthTests {
         const string source = "packet-beta\n0-95: \"Earlier\"\n96-99: \"Offset\"\n100-105: \"Reserved\"\n106: \"URG\"\n107: \"ACK\"\n108: \"PSH\"\n109: \"RST\"\n110: \"SYN\"\n111: \"FIN\"\n112-127: \"Window\"";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = 600 };
+        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 600 };
         Assert.True(PacketLowering.Lower(document, options, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(18, builder.Labels.Count(IsNumber));
@@ -110,7 +110,7 @@ public sealed class PacketWidthTests {
         string source = (explicitWidth ? "%%{init: {\"packet\": {\"bitWidth\":40,\"bitsPerRow\":8,\"paddingX\":6}}}%%\n" : "") + "packet-beta\n" + Fields;
         var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
         var natural = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, options));
-        var hinted = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, options with { AvailableWidth = explicitWidth ? 200 : 8192 }));
+        var hinted = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, options with { Width = explicitWidth ? 200 : 8192 }));
         Assert.Equal(FlatSvg.EncodeToString(natural, new RasterOptions()), FlatSvg.EncodeToString(hinted, new RasterOptions()));
         Assert.Equal(natural.Parts.Select(part => part.SourceSpan), hinted.Parts.Select(part => part.SourceSpan));
     }
@@ -125,7 +125,7 @@ public sealed class PacketWidthTests {
         string source = "%%{init: {\"packet\": {\"bitOrder\":\"" + (descending ? "descending" : "ascending") + "\"}}}%%\npacket-beta\n" + fields;
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = 160 });
+        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 160 });
         Assert.True(PacketLowering.Lower(document, options, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         var numbers = builder.Labels.Where(IsNumber).ToArray();
@@ -151,7 +151,7 @@ public sealed class PacketWidthTests {
         var document = context.Parse(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions {
             Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic,
-            Font = new LabelFont { Kind = LabelFontKind.Monospace, Size = 20 }, AvailableWidth = 400,
+            Font = new LabelFont { Kind = LabelFontKind.Monospace, Size = 20 }, Width = 400,
         });
         Assert.True(PacketLowering.Lower(document, options, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());

@@ -61,7 +61,7 @@ public sealed class SequenceSeparatorTests {
         var participants = All<SequenceParticipant>(document);
         Assert.Equal(2, participants.Count);
         Assert.Contains("First; %% still alias", participants[0].Node.Text.ToString());
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = 600 };
+        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 600 };
         PixelScene actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
         const string expanded = "sequenceDiagram\nparticipant A@{\"type\":\"boundary\",\"alias\":\"First; %% still alias\"}\nparticipant B\nA->>B: Read #59; write\nB-->>A: Done";
         PixelScene expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(expanded, options));

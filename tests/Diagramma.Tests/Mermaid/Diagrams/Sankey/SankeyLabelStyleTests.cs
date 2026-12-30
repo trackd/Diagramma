@@ -149,7 +149,7 @@ public sealed class SankeyLabelStyleTests {
         const string source = "sankey\nAveryveryverylongwordwithoutanyplacetobreakitanywhere 0,Cache,76\nAveryveryverylongwordwithoutanyplacetobreakitanywhere 0,Billing,71\nBilling,Averyveryverylongwordwithoutanyplacetobreakitanywhere,104\nAveryveryverylongwordwithoutanyplacetobreakitanywhere,Cache,19\n";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.True(SankeyLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, AvailableWidth = 300 }, null, out var builder, out var size));
+        Assert.True(SankeyLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = 300 }, null, out var builder, out var size));
         Assert.All(builder.Labels, label => Assert.True(label.Left >= 0 && label.Left + label.Width <= size.X, $"{label.Value} at {label.Left}"));
     }
 }

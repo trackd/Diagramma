@@ -358,7 +358,7 @@ public sealed class EventModelingRuntimeTests {
             + "\n}\ntf 1 evt Order [[Lines]]";
         var face = new ContentFont();
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions {
-            Theme = (modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic) with { Text = 0x223344 }, FontResolver = face, AvailableWidth = width,
+            Theme = (modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic) with { Text = 0x223344 }, FontResolver = face, Width = width,
         }));
         (Vector2 min, Vector2 max) = scene.PartBounds(0);
         Assert.True(max.Y - min.Y > 750);

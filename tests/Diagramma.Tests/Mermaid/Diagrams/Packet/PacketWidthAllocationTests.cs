@@ -11,7 +11,7 @@ public sealed class PacketWidthAllocationTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("packet-beta\n0-7: \"Version\"\n8-15: \"Length\"\n16-31: \"Payload\"");
         var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
-        var wide = options with { AvailableWidth = 8192 };
+        var wide = options with { Width = 8192 };
         long baseline = Allocations.Measure(() => PacketLowering.Lower(document, options, null, out _, out _), warmup: 256);
         long hinted = Allocations.Measure(() => PacketLowering.Lower(document, wide, null, out _, out _), warmup: 256);
         Assert.True(baseline > 0);
@@ -26,7 +26,7 @@ public sealed class PacketWidthAllocationTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("packet-beta\n0-7: \"Version\"\n8-15: \"Length\"\n16-31: \"Payload\"");
         var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
-        var narrow = options with { AvailableWidth = 300 };
+        var narrow = options with { Width = 300 };
         long baseline = Allocations.Measure(() => PacketLowering.Lower(document, options, null, out _, out _), warmup: 256);
         long hinted = Allocations.Measure(() => PacketLowering.Lower(document, narrow, null, out _, out _), warmup: 256);
         Assert.True(baseline > 0);

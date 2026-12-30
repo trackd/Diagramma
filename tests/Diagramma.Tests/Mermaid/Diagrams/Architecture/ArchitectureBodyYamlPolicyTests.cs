@@ -23,7 +23,7 @@ public sealed class ArchitectureBodyYamlPolicyTests {
             Assert.False(document.HasErrors);
             AssertVisibleNodes(document);
             foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
-                var options = new PixelLayoutOptions { Theme = theme, AvailableWidth = 300 };
+                var options = new PixelLayoutOptions { Theme = theme, Width = 300 };
                 var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
                 var control = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Prefix + Suffix, options));
                 Assert.Equal("Visible", scene.AccessibleTitle);

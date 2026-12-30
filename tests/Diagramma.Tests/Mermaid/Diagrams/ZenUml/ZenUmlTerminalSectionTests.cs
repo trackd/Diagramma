@@ -43,7 +43,7 @@ public sealed class ZenUmlTerminalSectionTests {
             foreach (var unused in branches[^1].Statements)
                 Assert.Fail("The incomplete terminal branch must be empty.");
             foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
-                var options = new PixelLayoutOptions { Theme = theme, AvailableWidth = 300 };
+                var options = new PixelLayoutOptions { Theme = theme, Width = 300 };
                 var expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(control, options));
                 var actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
                 Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));

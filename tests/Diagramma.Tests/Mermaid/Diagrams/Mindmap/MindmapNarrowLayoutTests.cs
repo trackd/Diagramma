@@ -134,7 +134,7 @@ public sealed class MindmapNarrowLayoutTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("mindmap\nroot[Project]\n  a[Plan]\n  b[Ship]");
         var original = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
-        var hinted = original with { AvailableWidth = 1200 };
+        var hinted = original with { Width = 1200 };
         var last = MermaidDiagram.Arrange(document, original);
         long baseline = Allocations.Measure(() => last = MermaidDiagram.Arrange(document, original));
         long actual = Allocations.Measure(() => last = MermaidDiagram.Arrange(document, hinted));
@@ -146,7 +146,7 @@ public sealed class MindmapNarrowLayoutTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = width, RankSpacing = rankSpacing,
+            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = width, RankSpacing = rankSpacing,
             ClassResolver = assets, IconResolver = assets,
         });
         string? caption = null;

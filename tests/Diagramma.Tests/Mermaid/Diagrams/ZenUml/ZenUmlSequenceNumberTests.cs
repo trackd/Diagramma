@@ -9,7 +9,7 @@ public sealed class ZenUmlSequenceNumberTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
-        Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions { AvailableWidth = width, MaxDepth = depth }, null, out var drawing, out size));
+        Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions { Width = width, MaxDepth = depth }, null, out var drawing, out size));
         return [.. drawing.Labels];
     }
 

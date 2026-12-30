@@ -19,7 +19,7 @@ public sealed class ClassNarrowLayoutTests {
         string source = "classDiagram\n" + body;
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        Assert.True(ClassLowering.Lower(document, new PixelLayoutOptions { AvailableWidth = 160, WrapWidth = 500, Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }, null, out var builder, out var size));
+        Assert.True(ClassLowering.Lower(document, new PixelLayoutOptions { Width = 160, WrapWidth = 500, Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }, null, out var builder, out var size));
         Assert.InRange(size.X, 1, 160.1f);
         var scene = builder.Build(size.X, size.Y);
         Assert.Equal(value + "\n+" + value, Assert.Single(scene.Parts, part => part.Id == "A").Text);
@@ -51,7 +51,7 @@ public sealed class ClassNarrowLayoutTests {
         };
         using var context = new MermaidParserContext();
         var document = context.Parse("classDiagram\n" + body);
-        Assert.True(ClassLowering.Lower(document, new PixelLayoutOptions { Theme = null, AvailableWidth = 160, WrapWidth = 500 }, null, out var builder, out _));
+        Assert.True(ClassLowering.Lower(document, new PixelLayoutOptions { Theme = null, Width = 160, WrapWidth = 500 }, null, out var builder, out _));
         var labels = builder.Labels.Where(label => label.Value.Contains('W')).ToArray();
         Assert.True(labels.Length > 1);
         Assert.Equal(value, string.Concat(labels.Select(label => label.Value)));
@@ -69,10 +69,10 @@ public sealed class ClassNarrowLayoutTests {
         Assert.Contains(unwrapped.Labels, label => label.Value == new string('W', 60) && label.Width > 80);
         Assert.Contains(unwrapped.Labels, label => label.Value.StartsWith("+aVeryLongMethodName(", StringComparison.Ordinal) && label.Value.EndsWith("List<String>", StringComparison.Ordinal));
         Assert.Contains(unwrapped.Labels, label => label.Value == "a note that is longer than the wrap width of eighty");
-        Assert.True(ClassLowering.Lower(document, new PixelLayoutOptions { Theme = null, AvailableWidth = 180 }, null, out var narrow, out _));
+        Assert.True(ClassLowering.Lower(document, new PixelLayoutOptions { Theme = null, Width = 180 }, null, out var narrow, out _));
         Assert.All(narrow.Labels, label => Assert.InRange(label.Width, 0, 180.1f));
         var unconstrained = ClassLowering.Arrange(document, new PixelLayoutOptions { Theme = null, WrapWidth = 200 })!;
-        var wide = ClassLowering.Arrange(document, new PixelLayoutOptions { Theme = null, AvailableWidth = 4000, WrapWidth = 200 })!;
+        var wide = ClassLowering.Arrange(document, new PixelLayoutOptions { Theme = null, Width = 4000, WrapWidth = 200 })!;
         Assert.Equal(unconstrained.Graph.Width, wide.Graph.Width);
         Assert.Equal(unconstrained.Graph.Height, wide.Graph.Height);
     }
@@ -103,7 +103,7 @@ public sealed class ClassNarrowLayoutTests {
         string value = new('W', 60);
         using var context = new MermaidParserContext();
         var document = context.Parse("classDiagram\ndirection " + direction + "\nclass A[\"" + value + "\"]\nclass B[\"" + value + "\"]\nA --> B");
-        var graph = ClassLowering.Arrange(document, new PixelLayoutOptions { Theme = null, AvailableWidth = 160, WrapWidth = 500 })!;
+        var graph = ClassLowering.Arrange(document, new PixelLayoutOptions { Theme = null, Width = 160, WrapWidth = 500 })!;
         var builder = new PixelSceneBuilder();
         var size = graph.Draw(builder, null, keep: true);
         Assert.InRange(size.X, 1, 160.1f);
@@ -117,7 +117,7 @@ public sealed class ClassNarrowLayoutTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("classDiagram\nclass A { +field }");
         var baseline = new PixelLayoutOptions { Theme = null };
-        var wide = baseline with { AvailableWidth = 1000 };
+        var wide = baseline with { Width = 1000 };
         Assert.Equal(Allocations.Measure(() => ClassLowering.Arrange(document, baseline)), Allocations.Measure(() => ClassLowering.Arrange(document, wide)));
     }
 
@@ -126,7 +126,7 @@ public sealed class ClassNarrowLayoutTests {
         const string value = "👩‍💻";
         using var context = new MermaidParserContext();
         var document = context.Parse("classDiagram\nclass A[\"" + value + "\"]");
-        Assert.True(ClassLowering.Lower(document, new PixelLayoutOptions { Theme = null, AvailableWidth = 32, WrapWidth = 500 }, null, out var builder, out var size));
+        Assert.True(ClassLowering.Lower(document, new PixelLayoutOptions { Theme = null, Width = 32, WrapWidth = 500 }, null, out var builder, out var size));
         var label = Assert.Single(builder.Labels);
         Assert.Equal(value, label.Value);
         Assert.Equal(16, label.FontSize);

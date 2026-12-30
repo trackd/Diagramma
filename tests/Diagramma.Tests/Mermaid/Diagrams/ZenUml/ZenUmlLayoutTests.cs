@@ -13,11 +13,11 @@ public sealed class ZenUmlLayoutTests {
     private const string Order = "zenuml\ntitle Order\nClient->Api.create(order) {\n  if(valid) {\n    id = Store.save(order)\n    new Mail(id)\n    while(more) {\n      check()\n    }\n  } else {\n    return error\n  }\n}\n== Done ==\nApi->Client: ok";
 
     private static PixelScene Draw(string source, float? width = null) =>
-        MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, AvailableWidth = width });
+        MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = width });
 
     private static GeometryLabel[] Labels(string source, float? width = null) {
         using var context = new MermaidParserContext();
-        Assert.True(ZenUmlPixelLowering.Lower(context.Parse(source), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, AvailableWidth = width }, null, out var drawing, out _));
+        Assert.True(ZenUmlPixelLowering.Lower(context.Parse(source), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = width }, null, out var drawing, out _));
         return [.. drawing.Labels];
     }
 

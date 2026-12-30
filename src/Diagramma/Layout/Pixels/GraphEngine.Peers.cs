@@ -10,7 +10,7 @@ internal static partial class GraphEngines {
     private static bool TryArrangePeer(LayeredGraph graph, FlowDirection direction, in LayeredSpacing spacing, in LayoutSettings options, bool twoSided, ReadOnlyMemory<char>[]? ids, out bool placed) {
         switch (options.Engine) {
             case GraphEngine.Swimlane when TidyTree.Supports(graph):
-                placed = LaneLayout.Arrange(graph, direction, spacing, options.AvailableWidth, twoSided, options.LaneTuning, ids);
+                placed = LaneLayout.Arrange(graph, direction, spacing, options.Width, twoSided, options.LaneTuning, ids);
                 return true;
             case GraphEngine.Compass when CompassEngine.Supports(graph):
                 placed = CompassEngine.Arrange(graph, direction, spacing, twoSided);

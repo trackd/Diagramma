@@ -14,7 +14,7 @@ public sealed class ClassComponentLayoutTests {
             source.Append("class").Append(from).Append(" --> class").Append((char)(from + 1)).Append(" : Link\n");
         using var context = new MermaidParserContext();
         var document = context.Parse(source.ToString());
-        var graph = Assert.IsType<PixelGraph>(ClassLowering.Arrange(document, new PixelLayoutOptions { AvailableWidth = width }));
+        var graph = Assert.IsType<PixelGraph>(ClassLowering.Arrange(document, new PixelLayoutOptions { Width = width }));
         for (int i = 0; i < 16; i += 2)
             Assert.True(graph.Graph.Items[i].Bottom < graph.Graph.Items[i + 1].Top, $"pair {i / 2} is not top to bottom");
         Assert.True(graph.Graph.Width > graph.Graph.Height);
@@ -37,7 +37,7 @@ public sealed class ClassComponentLayoutTests {
             """;
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var graph = Assert.IsType<PixelGraph>(ClassLowering.Arrange(document, new PixelLayoutOptions { AvailableWidth = 800 }));
+        var graph = Assert.IsType<PixelGraph>(ClassLowering.Arrange(document, new PixelLayoutOptions { Width = 800 }));
         float aspect = graph.Graph.Width / graph.Graph.Height;
         Assert.InRange(aspect, 0.7f, 1.6f);
         // Across the top rank no two neighbouring classes are further apart than 13.0.0 puts them: its widest gap is 139.4 px

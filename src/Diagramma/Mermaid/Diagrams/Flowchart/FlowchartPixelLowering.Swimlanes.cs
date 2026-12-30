@@ -214,7 +214,7 @@ internal sealed partial class FlowchartPixelLowering {
         if (_bareLabels is null && LaneWork.Affords(steps) && (_bareLabels = LabelsOffTheirLinks(lanes, out labelSizes)) is not null)
             lanes = Arranged(_options.NodeSpacing, _options.RankSpacing);
         // A drawing whose routes took most of the work budget stays as wide as it is, rather than lose them.
-        if (_options.AvailableWidth is not float available || lanes.Size.X + (2 * _options.Margin) <= available || !LaneWork.Affords(steps))
+        if (_options.Width is not float available || lanes.Size.X + (2 * _options.Margin) <= available || !LaneWork.Affords(steps))
             return lanes;
         // As many boxes stand beside each other as there are lanes, or ranks.
         bool across = _direction is FlowDirection.Left or FlowDirection.Right;

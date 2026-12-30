@@ -19,7 +19,7 @@ public sealed class SequenceCaptionWrappingTests {
         string source = Source(keyword, divider, Prose);
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = dark ? DiagramTheme.Mermaid13Dark : DiagramTheme.Mermaid13, AvailableWidth = 300 });
+        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = dark ? DiagramTheme.Mermaid13Dark : DiagramTheme.Mermaid13, Width = 300 });
         Assert.True(SequencePixelLowering.Lower(document, options, null, out var drawing, out var size, out var chart));
         Assert.Empty(document.Diagnostics.ToArray());
         var branch = Assert.Single(chart.Items, item => item.Kind == SequencePixelLowering.ItemKind.Branch);
@@ -71,7 +71,7 @@ public sealed class SequenceCaptionWrappingTests {
         string source = "sequenceDiagram\nparticipant A\nparticipant B\nloop " + word + "\nalt Ready\nA->>B: Read\nelse " + word + "\nB-->>A: Result\nend\nend";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = appearance switch { 0 => DiagramTheme.Classic, 1 => DiagramTheme.Mermaid13, _ => DiagramTheme.Mermaid13Dark }, AvailableWidth = 300 });
+        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = appearance switch { 0 => DiagramTheme.Classic, 1 => DiagramTheme.Mermaid13, _ => DiagramTheme.Mermaid13Dark }, Width = 300 });
         Assert.True(SequencePixelLowering.Lower(document, options, null, out var drawing, out var size, out var chart));
         var loop = Assert.Single(chart.Frames, frame => frame.Kind == SequenceBlockKind.Loop);
         var branch = Assert.Single(chart.Items, item => item.Kind == SequencePixelLowering.ItemKind.Branch);
@@ -105,7 +105,7 @@ public sealed class SequenceCaptionWrappingTests {
             source = "%%{init: {\"sequence\":{\"wrap\":false}}}%%\n" + source;
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = classic ? DiagramTheme.Classic : DiagramTheme.Mermaid13, AvailableWidth = noWrap ? 300 : null });
+        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = classic ? DiagramTheme.Classic : DiagramTheme.Mermaid13, Width = noWrap ? 300 : null });
         Assert.True(SequencePixelLowering.Lower(document, options, null, out _, out _, out var chart));
         var branch = Assert.Single(chart.Items, item => item.Kind == SequencePixelLowering.ItemKind.Branch);
         Assert.NotNull(branch.Text);
@@ -123,7 +123,7 @@ public sealed class SequenceCaptionWrappingTests {
         string source = Source(keyword, divider, Prose);
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = DiagramTheme.Classic, AvailableWidth = width });
+        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = DiagramTheme.Classic, Width = width });
         Assert.True(SequencePixelLowering.Lower(document, options, null, out var drawing, out var size, out var chart));
         Assert.Empty(document.Diagnostics.ToArray());
         var branch = Assert.Single(chart.Items, item => item.Kind == SequencePixelLowering.ItemKind.Branch);
@@ -172,7 +172,7 @@ public sealed class SequenceCaptionWrappingAllocationTests {
         using var authoredContext = new MermaidParserContext();
         var automatic = autoContext.Parse(prefix + "read write read write read write" + suffix);
         var authored = authoredContext.Parse(prefix + "read write<br/>read write<br/>read write" + suffix);
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = 300, WrapWidth = 80 };
+        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 300, WrapWidth = 80 };
         var first = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(automatic, options));
         var second = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(authored, options));
         Assert.Equal(SvgEncoder.EncodeToString(second, new RasterOptions()), SvgEncoder.EncodeToString(first, new RasterOptions()));

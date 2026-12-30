@@ -13,7 +13,7 @@ public sealed class ZenUmlGroupLayoutTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source, ZenUmlParser.Instance);
         Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = width,
+            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = width,
         }, null, out var drawing, out _));
         var first = Assert.Single(drawing.Labels, label => label.Value == "First");
         var second = Assert.Single(drawing.Labels, label => label.Value == "Second");
@@ -33,7 +33,7 @@ public sealed class ZenUmlGroupLayoutTests {
         Assert.False(document.HasErrors);
         Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions {
             Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic,
-            Font = new LabelFont { Size = fontSize }, AvailableWidth = 600,
+            Font = new LabelFont { Size = fontSize }, Width = 600,
         }, null, out var drawing, out var size));
         var captions = drawing.Labels.Where(label => label.Value is "First" or "Second" or "layer").ToArray();
         Assert.Equal(4, captions.Length);
@@ -60,7 +60,7 @@ public sealed class ZenUmlGroupLayoutTests {
         Assert.False(document.HasErrors);
         Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions {
             Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic,
-            Font = new LabelFont { Size = fontSize }, AvailableWidth = 600,
+            Font = new LabelFont { Size = fontSize }, Width = 600,
         }, null, out var drawing, out var size));
         var labels = drawing.Labels.Where(label => label.Value is "First" or "Second" or "Third").ToArray();
         Assert.Equal(3, labels.Length);
@@ -86,7 +86,7 @@ public sealed class ZenUmlGroupLayoutTests {
         const string source = "zenuml\ngroup First {A}\nB\ngroup Second {A\nC}\nA->C: Read";
         using var context = new MermaidParserContext();
         var document = context.Parse(source, ZenUmlParser.Instance);
-        Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions { AvailableWidth = 600 }, null, out var drawing, out var size));
+        Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions { Width = 600 }, null, out var drawing, out var size));
         var label = Assert.Single(drawing.Labels, label => label.Value == "First");
         var scene = drawing.Build(size.X, size.Y);
         int hit = scene.HitTest(new(label.Left + label.Width / 2, label.Y), 0);
@@ -108,7 +108,7 @@ public sealed class ZenUmlGroupLayoutTests {
         var document = context.Parse(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = 600,
+            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 600,
         }));
         var groups = scene.Parts.Select((part, index) => (part, index))
             .Where(item => item.part.Kind == ScenePartKind.Group && item.part.Text is "First" or "Second").ToArray();

@@ -83,7 +83,7 @@ public sealed class CartesianHeightTests {
         string source = "%%{init:{'xyChart':{'height':180}}}%%\n" + Body;
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, AvailableWidth = 300 }));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = 300 }));
         var view = scene.Chart!;
         Assert.Equal(11, view.Model.YAxis.Ticks!.Count);
         Assert.Equal((0d, 100d), view.YRange);
@@ -110,7 +110,7 @@ public sealed class CartesianHeightTests {
         string source = "%%{init:{'xyChart':{'height':" + height + "}}}%%\n" + Body;
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = 300 };
+        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 300 };
         Assert.True(CartesianLowering.Lower(document, options, null, out var drawing, out var size));
         var labels = drawing.Labels.Where(label => double.TryParse(label.Value, CultureInfo.InvariantCulture, out _)).OrderBy(label => label.Y).ToArray();
         Assert.Contains(labels, label => label.Value == "0");

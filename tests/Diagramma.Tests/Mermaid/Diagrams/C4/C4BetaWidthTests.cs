@@ -19,7 +19,7 @@ public sealed class C4BetaWidthTests {
         var document = context.Parse(source);
         var natural = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
         var first = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, natural));
-        var second = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, natural with { AvailableWidth = 300 }));
+        var second = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, natural with { Width = 300 }));
         Assert.Equal(SvgEncoder.EncodeToString(first, new RasterOptions()), SvgEncoder.EncodeToString(second, new RasterOptions()));
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -33,7 +33,7 @@ public sealed class C4BetaWidthTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var font = new LabelFont { Kind = LabelFontKind.Monospace, Size = 20 };
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = 300, Font = font };
+        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 300, Font = font };
         string? title = null;
         var graph = Assert.IsType<PixelGraph>(C4BetaLowering.Arrange(document, options, ref title));
         var text = Assert.Single(graph.Boxes).Text;
@@ -64,7 +64,7 @@ public sealed class C4BetaWidthTests {
             + " " + (field == 1 ? rich : "\"Description\"") + " " + (field == 2 ? rich : "\"C#\"");
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = 300 };
+        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 300 };
         Assert.True(C4BetaLowering.Lower(document, options, null, out var drawing, out var size));
         Assert.InRange(size.X, 160, 301);
         Assert.Contains(word, Assert.Single(drawing.Build(size.X, size.Y).Parts).Text);
@@ -90,7 +90,7 @@ public sealed class C4BetaWidthTests {
         var document = context.Parse(source);
         string? title = null;
         var graph = Assert.IsType<PixelGraph>(C4BetaLowering.Arrange(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = 300,
+            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 300,
         }, ref title));
         var from = graph.Graph.Items[0].Center;
         var to = graph.Graph.Items[1].Center;
@@ -112,7 +112,7 @@ public sealed class C4BetaWidthTests {
             string source = "c4-beta\nlegend off\n" + (nested ? "group g \"Delivery\" {\n" : "") + "container a \"" + name + "\"" + (nested ? "\n}" : "");
             using var context = new MermaidParserContext();
             var document = context.Parse(source);
-            var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = 300 };
+            var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 300 };
             var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
             Assert.True(C4BetaLowering.Lower(document, options, null, out _, out var size));
             Assert.True(size.X <= 301, $"The implicit card should fit 300px, actual {size.X}.");

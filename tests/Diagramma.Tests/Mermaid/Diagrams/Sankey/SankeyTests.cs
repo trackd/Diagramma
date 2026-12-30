@@ -181,7 +181,7 @@ public sealed class SankeyTests {
         Assert.InRange(topOfTest - bottomOfBuild, 26.98f, 27.02f);
         Assert.All(root.Descendants(svg + "text"), label => Assert.Equal("14", label.Attribute("font-size")!.Value));
         Assert.NotNull(scene.Chart!.HitTest(new System.Numerics.Vector2(5, 200)));
-        Assert.Equal(320, MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, AvailableWidth = 320 }).GetSize().Width);
+        Assert.Equal(320, MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = 320 }).GetSize().Width);
         Assert.Equal(600, MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null }).GetSize().Width);
     }
 
@@ -242,7 +242,7 @@ public sealed class SankeyTests {
             + float.Parse(nodes[1].Attribute("height")!.Value, System.Globalization.CultureInfo.InvariantCulture);
         float next = float.Parse(nodes[2].Attribute("y")!.Value, System.Globalization.CultureInfo.InvariantCulture);
         Assert.InRange(next - bottom, 23.98f, 24.02f);
-        Assert.Equal(320, MermaidDiagram.Arrange(source, options with { AvailableWidth = 320 }).GetSize().Width);
+        Assert.Equal(320, MermaidDiagram.Arrange(source, options with { Width = 320 }).GetSize().Width);
     }
 
     [Fact]
@@ -547,5 +547,5 @@ public sealed class SankeyTests {
     [InlineData("", 600)]
     [InlineData("---\nconfig:\n  sankey:\n    width: 900\n---\n", 900)]
     public void WidePage_LeavesTheNetworkItsWidth(string front, int width) =>
-        Assert.Equal(width, MermaidDiagram.Arrange(front + "sankey\nA,B,10\nB,C,5", new PixelLayoutOptions { AvailableWidth = 3000 }).GetSize().Width);
+        Assert.Equal(width, MermaidDiagram.Arrange(front + "sankey\nA,B,10\nB,C,5", new PixelLayoutOptions { Width = 3000 }).GetSize().Width);
 }

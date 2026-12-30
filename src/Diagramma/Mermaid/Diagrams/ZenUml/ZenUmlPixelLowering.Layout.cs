@@ -38,7 +38,7 @@ internal sealed partial class ZenUmlPixelLowering {
         var rented = ArrayPool<ZenUmlColumnSpacing.Constraint>.Shared.Rent(capacity);
         try {
             float width = Solve(rented, 1);
-            if (_options.AvailableWidth is float host && width > Room(host)) {
+            if (_options.Width is float host && width > Room(host)) {
                 // Too wide for the host: the texts give way, evenly, down to their longest words.
                 float room = Room(host), least = Solve(rented, 0);
                 Solve(rented, least >= room ? 0 : (room - least) / (width - least));
@@ -243,7 +243,7 @@ internal sealed partial class ZenUmlPixelLowering {
 
     /// <summary>Wraps a message's text to the room that a narrow host leaves it.</summary>
     private void NarrowText(Item item, bool self) {
-        float room = self ? MathF.Max(80, Room(_options.AvailableWidth ?? _rightEdge) - _columns[item.From].X - 16)
+        float room = self ? MathF.Max(80, Room(_options.Width ?? _rightEdge) - _columns[item.From].X - 16)
             : MathF.Abs(_columns[item.To].X - _columns[item.From].X) - LabelRoom - (Creates(item) ? _columns[item.To].Slot / 2 : 0);
         var runs = (item as StyledMessage)?.Runs;
         room = MathF.Max(room, MathF.Max(_messageFont.Size * 5, MathF.Min(WordWidth(item.Label, runs, _messageFont) + 1, _wrapCap)));
@@ -344,7 +344,7 @@ internal sealed partial class ZenUmlPixelLowering {
     }
 
     private PixelText? Measured(string? number) => number is null ? null
-        : _chart.WrapBounded(number, _numberFont, _options.AvailableWidth is float host ? MathF.Max(40, host / 4) : float.PositiveInfinity);
+        : _chart.WrapBounded(number, _numberFont, _options.Width is float host ? MathF.Max(40, host / 4) : float.PositiveInfinity);
 
     private void BeginFrame(int index, FrameItem item, ref Rows rows) {
         item.Outer = rows.Frame;
@@ -466,7 +466,7 @@ internal sealed partial class ZenUmlPixelLowering {
             var outer = item as FrameItem ?? (FrameItem)_items[item.Match];
             float left = outer.LeftColumn < _columns.Count ? _columns[outer.LeftColumn].X - _columns[outer.LeftColumn].Slot / 2 : 0;
             room = MathF.Min(room, MathF.Max(MathF.Max(_options.Font.Size * 5, WordWidth(plain, runs, _options.Font) + 1),
-                Room(_options.AvailableWidth ?? 0) - left - 30 - (titled ? NumberInset(item) + 40 : item.Guard?.Size.X ?? 0)));
+                Room(_options.Width ?? 0) - left - 30 - (titled ? NumberInset(item) + 40 : item.Guard?.Size.X ?? 0)));
         }
         PixelText text = Wrapped(plain, runs, _options.Font, room);
         if (titled)

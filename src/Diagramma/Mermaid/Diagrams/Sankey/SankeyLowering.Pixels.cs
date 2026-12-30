@@ -72,7 +72,7 @@ internal static partial class SankeyLowering {
             look.Suffix = labels.Suffix ?? string.Empty;
             look.Alignment = SankeyConfiguration.SankeyAlignment(document);
             look.OutlinedLabels = SankeyConfiguration.SankeyOutlinedLabels(document);
-            if (chart.Options.AvailableWidth is float available)
+            if (chart.Options.Width is float available)
                 width = Math.Min(width, (int)Math.Clamp(MathF.Ceiling(available), 1, 16384)); // A wider page leaves the drawing its own width, as in 13.0.0.
             int first = chart.Scene.PartCount;
             foreach (Node node in nodes)

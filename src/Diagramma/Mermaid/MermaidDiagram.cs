@@ -190,21 +190,21 @@ public static class MermaidDiagram {
     /// is one line.
     /// </exception>
     /// <param name="source">The Mermaid source.</param>
-    /// <param name="options">The width to fit into and the rest of the layout; the defaults when null.</param>
+    /// <param name="layout">The width to fit into and the rest of the layout; the defaults when null.</param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
-    public static TextScene ArrangeText(string source, TextLayoutOptions? options = null, CancellationToken cancellationToken = default) {
+    public static TextScene ArrangeText(string source, TextLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
         using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
         ArgumentNullException.ThrowIfNull(source);
-        options ??= TextLayoutOptions.Default;
-        return ArrangeText(source, options.Width, options);
+        layout ??= TextLayoutOptions.Default;
+        return ArrangeText(source, layout.Width, layout);
     }
 
-    private static TextScene ArrangeText(string source, int width, TextLayoutOptions options) {
+    private static TextScene ArrangeText(string source, int width, TextLayoutOptions layout) {
         ArgumentOutOfRangeException.ThrowIfLessThan(width, 8);
-        if (SceneParser.Refused(source.Length, options.Security) is { } limit)
-            throw MermaidException.From(source, [SceneParser.Refusal(limit, source.Length, options.Security)]);
-        MermaidDocument document = SceneParser.ParseCached(source, options.Security);
-        if (SceneParser.TryLower(document, width, options.Culture, options.Now, options.Security, out TextScene? scene))
+        if (SceneParser.Refused(source.Length, layout.Security) is { } limit)
+            throw MermaidException.From(source, [SceneParser.Refusal(limit, source.Length, layout.Security)]);
+        MermaidDocument document = SceneParser.ParseCached(source, layout.Security);
+        if (SceneParser.TryLower(document, width, layout.Culture, layout.Now, layout.Security, out TextScene? scene))
             return scene!;
         throw MermaidException.From(source, document.Diagnostics);
     }
@@ -217,14 +217,14 @@ public static class MermaidDiagram {
     /// </summary>
     /// <param name="source">The Mermaid source.</param>
     /// <param name="scene">The scene, when the source can be drawn as cells.</param>
-    /// <param name="options">The width to fit into and the rest of the layout; the defaults when null.</param>
+    /// <param name="layout">The width to fit into and the rest of the layout; the defaults when null.</param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
-    public static bool TryArrangeText(string source, [NotNullWhen(true)] out TextScene? scene, TextLayoutOptions? options = null, CancellationToken cancellationToken = default) {
+    public static bool TryArrangeText(string source, [NotNullWhen(true)] out TextScene? scene, TextLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
         using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
         ArgumentNullException.ThrowIfNull(source);
-        options ??= TextLayoutOptions.Default;
-        ArgumentOutOfRangeException.ThrowIfLessThan(options.Width, 8);
-        if (SceneParser.TryCreateScene(source, options.Width, options.Culture, options.Now, options.Security, out TextScene? created)) {
+        layout ??= TextLayoutOptions.Default;
+        ArgumentOutOfRangeException.ThrowIfLessThan(layout.Width, 8);
+        if (SceneParser.TryCreateScene(source, layout.Width, layout.Culture, layout.Now, layout.Security, out TextScene? created)) {
             scene = created!;
             return true;
         }
@@ -239,17 +239,17 @@ public static class MermaidDiagram {
     /// from a <see cref="MermaidParserContext"/> whose parser is a built-in one.
     /// </summary>
     /// <param name="document">A document a built-in parser produced.</param>
-    /// <param name="options">
+    /// <param name="layout">
     /// The width to fit into and the rest of the layout; the defaults when null. The document has been read by now, so a host that must
     /// not read a long source checks its length first, or calls <see cref="ArrangeText(string, TextLayoutOptions?, CancellationToken)"/>.
     /// </param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
-    public static TextScene? ArrangeText(MermaidDocument document, TextLayoutOptions? options = null, CancellationToken cancellationToken = default) {
+    public static TextScene? ArrangeText(MermaidDocument document, TextLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
         using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
         ArgumentNullException.ThrowIfNull(document);
-        options ??= TextLayoutOptions.Default;
-        ArgumentOutOfRangeException.ThrowIfLessThan(options.Width, 8);
-        return SceneParser.TryLower(document, options.Width, options.Culture, options.Now, options.Security, out TextScene? scene) ? scene : null;
+        layout ??= TextLayoutOptions.Default;
+        ArgumentOutOfRangeException.ThrowIfLessThan(layout.Width, 8);
+        return SceneParser.TryLower(document, layout.Width, layout.Culture, layout.Now, layout.Security, out TextScene? scene) ? scene : null;
     }
 
     /// <summary>
@@ -258,12 +258,12 @@ public static class MermaidDiagram {
     /// document has errors or cannot be drawn; limits are added to <see cref="MermaidDocument.Diagnostics"/> as 3xx codes.
     /// </summary>
     /// <param name="document">A document a built-in parser produced.</param>
-    /// <param name="options">The layout; the defaults when null.</param>
+    /// <param name="layout">The layout; the defaults when null.</param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
-    public static PixelScene? Arrange(MermaidDocument document, PixelLayoutOptions? options = null, CancellationToken cancellationToken = default) {
+    public static PixelScene? Arrange(MermaidDocument document, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
         using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
         ArgumentNullException.ThrowIfNull(document);
-        return SceneParser.Arrange(document, options);
+        return SceneParser.Arrange(document, layout);
     }
 
     /// <summary>Parses Mermaid source and arranges it for images and SVG.</summary>
@@ -272,21 +272,21 @@ public static class MermaidDiagram {
     /// <see cref="ArrangeText(string, TextLayoutOptions?, CancellationToken)"/>.
     /// </exception>
     /// <param name="source">The Mermaid source.</param>
-    /// <param name="options">The layout; the defaults when null.</param>
+    /// <param name="layout">The layout; the defaults when null.</param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
-    public static PixelScene Arrange(string source, PixelLayoutOptions? options = null, CancellationToken cancellationToken = default) {
+    public static PixelScene Arrange(string source, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
         using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
-        return ArrangeWith(source, options);
+        return ArrangeWith(source, layout);
     }
 
-    private static PixelScene.Once ArrangeOnce(string source, in LayoutSettings options) => new(ArrangeWith(source, options with { DrawnOnce = true }));
+    private static PixelScene.Once ArrangeOnce(string source, in LayoutSettings layout) => new(ArrangeWith(source, layout with { DrawnOnce = true }));
 
-    private static PixelScene ArrangeWith(string source, in LayoutSettings options) {
+    private static PixelScene ArrangeWith(string source, in LayoutSettings layout) {
         ArgumentNullException.ThrowIfNull(source);
-        if (SceneParser.RefusedForPixels(source.Length, options.Security))
-            throw MermaidException.From(source, [SceneParser.Refusal(DiagnosticCode.SourceOverSecurityLimit, source.Length, options.Security)]);
-        MermaidDocument document = SceneParser.ParseCached(source, options.Security);
-        return SceneParser.Arrange(document, options) ?? throw MermaidException.From(source, document.Diagnostics);
+        if (SceneParser.RefusedForPixels(source.Length, layout.Security))
+            throw MermaidException.From(source, [SceneParser.Refusal(DiagnosticCode.SourceOverSecurityLimit, source.Length, layout.Security)]);
+        MermaidDocument document = SceneParser.ParseCached(source, layout.Security);
+        return SceneParser.Arrange(document, layout) ?? throw MermaidException.From(source, document.Diagnostics);
     }
 
     /// <summary>
@@ -295,12 +295,12 @@ public static class MermaidDiagram {
     /// </summary>
     /// <param name="source">The Mermaid source.</param>
     /// <param name="scene">The scene, when the source can be drawn.</param>
-    /// <param name="options">The layout; the defaults when null.</param>
+    /// <param name="layout">The layout; the defaults when null.</param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
-    public static bool TryArrange(string source, [NotNullWhen(true)] out PixelScene? scene, PixelLayoutOptions? options = null, CancellationToken cancellationToken = default) {
+    public static bool TryArrange(string source, [NotNullWhen(true)] out PixelScene? scene, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
         using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
         ArgumentNullException.ThrowIfNull(source);
-        scene = SceneParser.Arrange(source, options);
+        scene = SceneParser.Arrange(source, layout);
         return scene is not null;
     }
 

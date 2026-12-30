@@ -9,7 +9,7 @@ internal static partial class GanttLowering {
     private static bool Draw(MermaidDocument document, PixelChart chart, List<Task> tasks, string? title, List<PixelTextLine>? titleRuns, string axisFormat, AxisSettings axis, DateTime minimum, DateTime maximum, DateTime now) {
         var content = new ScheduleContent {
             Look = new() {
-                Narrow = axis.UseWidth is null && chart.Options.AvailableWidth < 1200,
+                Narrow = axis.UseWidth is null && chart.Options.Width < 1200,
                 Label = time => GanttFormats.Axis(time, axisFormat, chart.Options.Culture),
                 CurrentTime = axis.Today ? now : null,
                 CurrentTimeInk = new RgbaColor(axis.TodayColor, (byte)MathF.Round(axis.TodayOpacity * axis.TodayStrokeOpacity * 255)),
@@ -38,7 +38,7 @@ internal static partial class GanttLowering {
         }
         // Mermaid 13 draws at the host's width, else 1200, unless gantt.useWidth sets it (diagram-gantt layout/env.ts:131-134).
         int width = axis.UseWidth is float useWidth ? (int)Math.Clamp(MathF.Ceiling(useWidth), 1, 16384)
-            : chart.Options.AvailableWidth is float available ? (int)Math.Clamp(MathF.Ceiling(available), 1, 16384) : 1200;
+            : chart.Options.Width is float available ? (int)Math.Clamp(MathF.Ceiling(available), 1, 16384) : 1200;
         ChartView view = ChartView.Draw(new ChartModel { Title = title, TitleRuns = titleRuns, Content = content }, chart, width);
         int firstPart = -1;
         int unnamed = 0;

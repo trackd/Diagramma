@@ -41,7 +41,7 @@ public sealed class BlockLabelBudgetTests {
         var document = context.Parse(Source(kind, label));
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
             Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic,
-            AvailableWidth = 600,
+            Width = 600,
         }));
         Assert.Contains(scene.Parts, part => part.Text == label);
         Assert.Empty(document.Diagnostics.ToArray());

@@ -25,7 +25,7 @@ internal readonly record struct LayoutSettings {
         RankSpacing = options.RankSpacing;
         EdgeSpacing = options.EdgeSpacing;
         Padding = options.Padding;
-        AvailableWidth = options.AvailableWidth;
+        Width = options.Width;
         MaxLabelLength = options.MaxLabelLength;
         MaxStyleEntries = options.MaxStyleEntries;
         MaxVertices = options.MaxVertices;
@@ -88,7 +88,7 @@ internal readonly record struct LayoutSettings {
     private readonly float _wrapWidth = 200;
     /// <summary>Whether the host set <see cref="WrapWidth"/>; a type whose Mermaid wrap width is its own uses that until then.</summary>
     internal bool HasWrapWidth { get; private init; }
-    public float? AvailableWidth { get; init; }
+    public float? Width { get; init; }
     public int MaxNodes { get => _maxNodes ?? 2000; init => _maxNodes = value; }
     private readonly int? _maxNodes;
     public int MaxEdges { get => _maxEdges ?? 4000; init => _maxEdges = value; }
@@ -153,8 +153,8 @@ internal readonly record struct LayoutSettings {
         Range(Padding, 0, 200, nameof(Padding));
         Range(Margin, 8, 1000, nameof(Margin));
         Range(WrapWidth, 1, 1_000_000, nameof(WrapWidth));
-        if (AvailableWidth is float available && (!float.IsFinite(available) || available <= 0))
-            throw new ArgumentOutOfRangeException(nameof(AvailableWidth));
+        if (Width is float available && (!float.IsFinite(available) || available <= 0))
+            throw new ArgumentOutOfRangeException(nameof(Width));
         if (Background is { } page && (page.Rgb is < 0 or > 0xffffff || page.Alpha is not (0 or 255)))
             throw new ArgumentOutOfRangeException(nameof(Background));
         Security?.Validate();

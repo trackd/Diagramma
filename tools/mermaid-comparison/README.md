@@ -698,7 +698,7 @@ The v13 **per-render** option is `availableWidth` in pixels, not a browser
 viewport or an `initialize` config property. Its DOM `mount` also supports
 `availableWidth: true` for container-driven rerenders. This sweep calls the
 Node API afresh at 300, 600 and 1200 px, without a Gantt `useWidth` override.
-It renders Diagramma once without `AvailableWidth` as a baseline, and again
+It renders Diagramma once without `Width` as a baseline, and again
 for each width with that option set. `WrapWidth` remains a separate label
 wrapping setting. Diagramma responds to the budget in flowchart, class and
 usecase pixel layouts, and in Gantt's timeline geometry; swimlanes, cell

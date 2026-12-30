@@ -247,11 +247,11 @@ internal static partial class TimelineLowering {
         float titleShift = titleText is null ? 0 : MathF.Max(0, titleText.Size.Y - titleFont.Ascent - (32 * 0.245f));
         float top = 50 + shiftY + titleShift;
         float naturalRight = MathF.Max(axisEnd, titleText is null ? axisEnd : titleX + titleText.Size.X) + shiftX + margin;
-        fitting = chart.Options.AvailableWidth is { } available && float.IsFinite(available) && available > 0 && available + margin * 2 < naturalRight;
+        fitting = chart.Options.Width is { } available && float.IsFinite(available) && available > 0 && available + margin * 2 < naturalRight;
         if (fitting) {
             margin = chart.Margin;
             (gap, pad) = (chart.Em(0.4f), chart.Em(0.4f));
-            width = MathF.Max(chart.Em(3), (chart.Options.AvailableWidth!.Value - margin * 2 - gap * (periods.Count - 1) - chart.Em(0.8f)) / periods.Count);
+            width = MathF.Max(chart.Em(3), (chart.Options.Width!.Value - margin * 2 - gap * (periods.Count - 1) - chart.Em(0.8f)) / periods.Count);
             wrap = MathF.Max(1, width - pad * 2);
             (x, periodHeight, stackHeight, shiftX) = (margin, 0, 0, 0);
             for (int i = 0; i < periods.Count; i++) {
@@ -274,7 +274,7 @@ internal static partial class TimelineLowering {
             }
             axisEnd = x - gap + chart.Em(0.8f);
             top = chart.Begin(title, titleFont, center: (axisEnd + margin) / 2,
-                wrapWidth: MathF.Max(1, chart.Options.AvailableWidth!.Value - margin * 2), runs: titleRuns);
+                wrapWidth: MathF.Max(1, chart.Options.Width!.Value - margin * 2), runs: titleRuns);
         }
         else {
             chart.Begin(title, titleFont, center: titleX + shiftX + ((titleText?.Size.X ?? 0) / 2),
@@ -372,7 +372,7 @@ internal static partial class TimelineLowering {
             float blocks = 50 + leftMargin, titleX = ((high - low) / 2) - leftMargin, titleTop = 20 - titleFont.Ascent;
             float x = MathF.Min(blocks + low, titleText is null ? blocks : titleX), right = MathF.Max(blocks + high, titleText is null ? blocks : titleX + titleText.Size.X);
             float shiftX = margin - x, natural = right + shiftX + margin;
-            if (chart.Options.AvailableWidth is { } available && float.IsFinite(available) && available > 0 && available + (margin * 2) < natural)
+            if (chart.Options.Width is { } available && float.IsFinite(available) && available > 0 && available + (margin * 2) < natural)
                 return DrawDown(chart, title, titleRuns, sections, periods, multicolor);
             float titleShift = titleText is null ? 0 : MathF.Max(0, titleText.Size.Y - titleFont.Ascent - (32 * 0.245f));
             float content = 50 + titleShift, bodyBase = chart.Font.Size;

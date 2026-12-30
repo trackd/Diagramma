@@ -17,7 +17,7 @@ internal static class Measure {
 
     /// <summary>Mermaid 13's limits, which an integrator may set for pixels: the hostile sources are measured at these.</summary>
     internal static PixelLayoutOptions Options(DiagramTheme theme, bool hostile) {
-        var options = new PixelLayoutOptions { Theme = theme, AvailableWidth = 800, Now = Now, IncludeSource = false };
+        var options = new PixelLayoutOptions { Theme = theme, Width = 800, Now = Now, IncludeSource = false };
         return hostile ? options with { MaxNodes = 10_000, MaxEdges = 5_000, MaxDepth = 100 } : options;
     }
 

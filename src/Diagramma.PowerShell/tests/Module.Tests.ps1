@@ -142,7 +142,7 @@ Describe 'The library' {
 
     It 'has all its settings behind -Option, -Security and -Setting' {
         # Each name is found; the value is wrong on purpose where it needs an object.
-        $own = 'Theme', 'Security', 'AvailableWidth', 'Width', 'Protocol', 'ForPicture'
+        $own = 'Theme', 'Security', 'Width', 'Protocol', 'ForPicture'
         foreach ($type in [Diagramma.Layout.PixelLayoutOptions], [Diagramma.Imaging.ImageOptions], [Diagramma.Layout.TextLayoutOptions], [Diagramma.Charts.ChartOptions]) {
             foreach ($property in $type.GetProperties() | Where-Object { $_.SetMethod.IsPublic -and $_.Name -notin $own }) {
                 # What has no value now takes one of another kind; that the name is known is the point.

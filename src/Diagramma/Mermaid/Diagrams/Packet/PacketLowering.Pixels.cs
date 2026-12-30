@@ -214,7 +214,7 @@ internal static partial class PacketLowering {
         PacketConfiguration.PacketSettings settings, float natural) {
         int bits = settings.BitsPerRow ?? 32;
         float margin = 2;
-        if (settings.BitWidth.HasValue || chart.Options.AvailableWidth is not { } available ||
+        if (settings.BitWidth.HasValue || chart.Options.Width is not { } available ||
             !float.IsFinite(available) || available <= 0 || (bits * natural) + margin <= available)
             return natural;
         LabelFont numbers = chart.Font with { Size = 10 };

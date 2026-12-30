@@ -42,7 +42,7 @@ internal sealed partial class JsonLowering {
     private bool FitRows(ref FlowDirection flow, in LayeredSpacing spacing) {
         if (!ArrangeRows(flow, spacing))
             return false;
-        if (_chart.Options.AvailableWidth is not { } available || _graph.Width <= available)
+        if (_chart.Options.Width is not { } available || _graph.Width <= available)
             return true;
         LayeredSpacing tight = spacing with { Node = spacing.Node * 0.5f, Rank = spacing.Rank * 0.75f };
         Narrow(flow, tight);

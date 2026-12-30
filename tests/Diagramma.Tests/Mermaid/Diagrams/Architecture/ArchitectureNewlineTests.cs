@@ -27,7 +27,7 @@ public sealed class ArchitectureNewlineTests {
         }
         Assert.Equal(2, services);
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
-            var options = new PixelLayoutOptions { Theme = theme, AvailableWidth = 300 };
+            var options = new PixelLayoutOptions { Theme = theme, Width = 300 };
             var actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
             var expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Source, options));
             Assert.Equal("Services", actual.AccessibleTitle);

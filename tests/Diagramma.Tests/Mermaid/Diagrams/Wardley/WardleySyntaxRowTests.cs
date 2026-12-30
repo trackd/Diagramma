@@ -204,7 +204,7 @@ public sealed class WardleySyntaxRowTests {
     [InlineData(600f)]
     public void ArrowAtTheRightEnd_StaysInsideTheCanvas(float? availableWidth) {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("wardley\ncomponent X [0.5, 0.5]\naccelerator Faster [0.3, 0.98]\n",
-            new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, AvailableWidth = availableWidth }));
+            new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = availableWidth }));
         XElement svg = Xml(scene);
         XElement arrow = svg.Descendants(Svg + "polygon").First(static polygon => ((string)polygon.Attribute("points")!).Split(' ').Length == 7);
         float tip = ((string)arrow.Attribute("points")!).Split(' ').Max(static pair => float.Parse(pair.Split(',')[0], CultureInfo.InvariantCulture));

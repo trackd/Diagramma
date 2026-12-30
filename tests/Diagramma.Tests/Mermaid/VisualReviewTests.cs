@@ -165,7 +165,7 @@ public sealed class VisualReviewTests {
     [InlineData("stateDiagram-v2\nstate G {\na --> b\n}\nG --> a\nb --> G", 192, 259, "M96,36.1 ", "M96,210.3 ")]
     public void LinksOfAGroupToItsOwnMembers_RunAsInMermaid13(string source, int width, int height, string into, string outOf) {
         using var context = new MermaidParserContext();
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(context.Parse(source), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, AvailableWidth = 1_000_000 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(context.Parse(source), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = 1_000_000 }));
         string svg = FlatSvg.Of(new ImageRenderer().RenderSvg(scene));
         Assert.Contains(FormattableString.Invariant($"viewBox=\"0 0 {width} {height}\""), svg, StringComparison.Ordinal);
         Assert.Contains($"d=\"{into}", svg, StringComparison.Ordinal);
@@ -227,5 +227,5 @@ public sealed class VisualReviewTests {
     private static float Number(XElement element, string name) => float.Parse(element.Attribute(name)!.Value, CultureInfo.InvariantCulture);
 
     private static XElement Render(string source, DiagramTheme? theme = null) => XDocument.Parse(FlatSvg.EncodeToString(
-        MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme ?? DiagramTheme.Mermaid13, AvailableWidth = 800 }), new RasterOptions())).Root!;
+        MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme ?? DiagramTheme.Mermaid13, Width = 800 }), new RasterOptions())).Root!;
 }

@@ -411,7 +411,7 @@
         },
         {
           "output": "gantt at a host's width below 1,200 px",
-          "ruling": "With `AvailableWidth` below 1,200 a task's name stands in its bar, else beside it where it stays on the canvas and right of the section's name, else on several lines or in smaller letters, 8 px at least, in a row as high as it needs; section names wrap to the column before the plot, the title wraps, and a grid line stops at a name beside its bar.",
+          "ruling": "With `Width` below 1,200 a task's name stands in its bar, else beside it where it stays on the canvas and right of the section's name, else on several lines or in smaller letters, 8 px at least, in a row as high as it needs; section names wrap to the column before the plot, the title wraps, and a grid line stops at a name beside its bar.",
           "mermaid": "has no narrow host: its places hold at 1,200 px, and without a width Diagramma draws them"
         },
         {
@@ -1011,7 +1011,7 @@
         },
         {
           "output": "swimlanes wider than the host allows",
-          "ruling": "Where `AvailableWidth` is less than swimlanes need, in any type, the gaps along the width close up as far as it takes, from 50 px to no less than 20 px between boxes in lanes that run down and 40 px between ranks in lanes that run across; where that is not enough, a flowchart's texts wrap. Gaps the source or the host asks for stay. Without a width, or with enough of it, the drawing is Mermaid's (`4-car-fun-sales-tb`: 1276 px in both, and 800 px where the host has 800).",
+          "ruling": "Where `Width` is less than swimlanes need, in any type, the gaps along the width close up as far as it takes, from 50 px to no less than 20 px between boxes in lanes that run down and 40 px between ranks in lanes that run across; where that is not enough, a flowchart's texts wrap. Gaps the source or the host asks for stay. Without a width, or with enough of it, the drawing is Mermaid's (`4-car-fun-sales-tb`: 1276 px in both, and 800 px where the host has 800).",
           "mermaid": "knows no width: it draws them as wide as they are and leaves the page to scale them down"
         },
         {

@@ -22,7 +22,7 @@ public sealed class SequenceRewrapTextTests {
         var normalized = normalizedContext.Parse(source.Replace('\t', ' '));
         Assert.False(document.HasErrors);
         Assert.False(normalized.HasErrors);
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = 600 };
+        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 600 };
         var actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
         var expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(normalized, options));
         var renderer = new ImageRenderer();

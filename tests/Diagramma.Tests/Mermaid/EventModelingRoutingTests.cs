@@ -15,7 +15,7 @@ public sealed class EventModelingRoutingTests {
         };
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, AvailableWidth = 300 }));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = 300 }));
         int edge = Enumerable.Range(0, scene.Parts.Count).Single(index => scene.Parts[index] is { Kind: ScenePartKind.Edge } part
             && scene.Parts[part.From].Id == from && scene.Parts[part.To].Id == to);
         var (min, max) = scene.PartBounds(edge);

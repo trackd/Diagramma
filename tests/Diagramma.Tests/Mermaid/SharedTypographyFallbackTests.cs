@@ -43,7 +43,7 @@ public sealed class SharedTypographyFallbackTests {
                     using var parser = new MermaidParserContext();
                     var document = parser.Parse(source);
                     var face = new HostFont();
-                    var options = new PixelLayoutOptions { Theme = theme, FontResolver = face, AvailableWidth = 300 };
+                    var options = new PixelLayoutOptions { Theme = theme, FontResolver = face, Width = 300 };
                     for (int retry = 0; retry < 2; retry++) {
                         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
                         Assert.Contains(face.Family, SvgEncoder.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);

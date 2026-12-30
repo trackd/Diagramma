@@ -60,11 +60,11 @@ public sealed class GanttTests {
     }
 
     [Fact]
-    public void AvailableWidth_ChangesTimelineGeometryWithoutChangingDefault() {
+    public void Width_ChangesTimelineGeometryWithoutChangingDefault() {
         const string source = "gantt\n  dateFormat YYYY-MM-DD\n  todayMarker off\n  Compile: 2026-01-01, 2d\n  Test: 2026-01-03, 3d";
         PixelScene baseline = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null });
-        PixelScene narrow = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null, AvailableWidth = 300 });
-        PixelScene wide = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null, AvailableWidth = 1200 });
+        PixelScene narrow = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null, Width = 300 });
+        PixelScene wide = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null, Width = 1200 });
         Assert.Equal(300, narrow.GetSize().Width);
         Assert.Equal(1200, wide.GetSize().Width);
         Assert.Equal(baseline.GetSize(), MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null }).GetSize());
@@ -86,7 +86,7 @@ public sealed class GanttTests {
         foreach (PixelLayoutOptions options in (PixelLayoutOptions[])[new(), new() { Theme = DiagramTheme.Mermaid13 }, new() { Theme = DiagramTheme.Classic },
             new() { Theme = DiagramTheme.Forest }, new() { Theme = DiagramTheme.Neutral }, new() { Theme = DiagramTheme.Base }, new() { Theme = DiagramTheme.ClassicDark }]) {
             Assert.Equal(1200, Assert.IsType<PixelScene>(MermaidDiagram.Arrange(MarkerSource, options)).GetSize().Width);
-            Assert.Equal(300, Assert.IsType<PixelScene>(MermaidDiagram.Arrange(MarkerSource, options with { AvailableWidth = 300 })).GetSize().Width);
+            Assert.Equal(300, Assert.IsType<PixelScene>(MermaidDiagram.Arrange(MarkerSource, options with { Width = 300 })).GetSize().Width);
         }
         foreach (string theme in (string[])["default", "forest", "neutral", "base", "dark"])
             Assert.Equal(1200, Assert.IsType<PixelScene>(MermaidDiagram.Arrange($"%%{{init: {{'theme': '{theme}'}}}}%%\n" + MarkerSource, new PixelLayoutOptions { Theme = null })).GetSize().Width);
@@ -249,7 +249,7 @@ public sealed class GanttTests {
     }
 
     private static XElement[] Texts800(string source) {
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, AvailableWidth = 800 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = 800 }));
         return XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants(Svg + "text").ToArray();
     }
 
@@ -289,8 +289,8 @@ public sealed class GanttTests {
     [Theory]
     [InlineData(300.1f, 301)]
     [InlineData(50000f, 16384)]
-    public void AvailableWidth_RoundsAndCapsTimelineWidth(float available, int expected) {
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(MarkerSource, new PixelLayoutOptions { Theme = null, AvailableWidth = available }));
+    public void Width_RoundsAndCapsTimelineWidth(float available, int expected) {
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(MarkerSource, new PixelLayoutOptions { Theme = null, Width = available }));
         Assert.Equal(expected, scene.GetSize().Width);
     }
 
@@ -747,7 +747,7 @@ public sealed class GanttTests {
     public void TaskThatEndsBeforeItStarts_ShowsItsName() =>
         Assert.NotNull(Label(Mermaid13("Audit :t0, 2024-01-01, 10d\nAPI gateway :2024-03-28, until t1\nb :t1, 2024-01-05, 1d\n"), "API gateway"));
 
-    private static XElement AtWidth(string source, float width) => XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange("gantt\ndateFormat YYYY-MM-DD\ntodayMarker off\n" + source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, AvailableWidth = width }), new RasterOptions())).Root!;
+    private static XElement AtWidth(string source, float width) => XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange("gantt\ndateFormat YYYY-MM-DD\ntodayMarker off\n" + source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = width }), new RasterOptions())).Root!;
 
     /// <summary>In a chart narrower than Mermaid 13's own every name keeps on the canvas, whole, in letters of 8 px or more, and right of its section's name.</summary>
     [Theory]

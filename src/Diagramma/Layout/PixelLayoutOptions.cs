@@ -99,7 +99,7 @@ public sealed record PixelLayoutOptions {
     /// <summary>Node labels wrap at spaces beyond this width; at least 1. Null is the type's own, 200 for most.
     /// As in Mermaid 13, class text (names, members and notes) and block labels are not wrapped; only class headers, member
     /// rows and notes above 512 characters use this width, preferring comma boundaries and splitting oversized words at
-    /// grapheme boundaries. <see cref="AvailableWidth"/> still narrows class text to fit the host. Until the host sets it, a state
+    /// grapheme boundaries. <see cref="Width"/> still narrows class text to fit the host. Until the host sets it, a state
     /// diagram wraps its labels, and an ER diagram the name of an entity without attributes, at Mermaid 13's 120 (or the source's
     /// <c>state.wrappingWidth</c> or <c>er.wrappingWidth</c>).
     /// </summary>
@@ -145,7 +145,7 @@ public sealed record PixelLayoutOptions {
     /// Dense interactions can retain intrinsic overflow.
     /// Other diagram layouts may retain intrinsic sizes; cell layouts ignore it.
     /// </summary>
-    public float? AvailableWidth { get; init; }
+    public float? Width { get; init; }
     /// <summary>Maximum nodes, as Mermaid 13 counts them: a flowchart's or agentflow's nodes, a class diagram's classes, a state
     /// diagram's states and an ER diagram's entities. Their groups and notes, each kind apart, may be as many again.
     /// Other graph types count their groups and notes with their nodes.

@@ -99,7 +99,7 @@ public sealed class ClassDecorationResetTests {
             Assert.Equal(node.Node.Text.ToString(), document.Text(node.Node.Span).ToString());
         // Side by side, the classes keep the line straight only with room beside each other: no host width there.
         float? host = direction is "TB" or "BT" ? 140 : null;
-        var graph = ClassLowering.Arrange(document, new PixelLayoutOptions { AvailableWidth = host })!;
+        var graph = ClassLowering.Arrange(document, new PixelLayoutOptions { Width = host })!;
         var builder = new PixelSceneBuilder();
         var size = graph.Draw(builder, null, keep: true);
         var labels = builder.Labels.Where(label => label.Value.Contains('W')).ToArray();
@@ -201,7 +201,7 @@ public sealed class ClassDecorationResetTests {
         };
         using var context = new MermaidParserContext();
         var document = context.Parse("classDiagram\n" + statement);
-        var options = new PixelLayoutOptions { AvailableWidth = 140, Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+        var options = new PixelLayoutOptions { Width = 140, Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
         Assert.True(ClassLowering.Lower(document, options, null, out var builder, out var size));
         Assert.Equal(expected, Assert.Single(builder.Build(size.X, size.Y).Parts).Text);
         Assert.Equal(expected.Replace("\n", "", StringComparison.Ordinal), string.Concat(builder.Labels.Select(label => label.Value)));

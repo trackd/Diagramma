@@ -15,7 +15,7 @@ public sealed class SwimlaneOrderingTests {
         var document = context.Parse(source);
         foreach (float? width in new float?[] { null, 300, 600 }) {
             var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
-                Theme = DiagramTheme.Mermaid13, AvailableWidth = width,
+                Theme = DiagramTheme.Mermaid13, Width = width,
             }));
             var edges = scene.Parts.Where(part => part.Kind == ScenePartKind.Edge).ToArray();
             Assert.Equal(new[] { "A>B", "B>C", "C>A", "D>C" }, edges.Select(edge => scene.Parts[edge.From].Id + ">" + scene.Parts[edge.To].Id));
@@ -83,7 +83,7 @@ public sealed class SwimlaneOrderingTests {
         ScenePart[]? original = null;
         foreach (float? width in new float?[] { null, 300, 600 }) {
             var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
-                Theme = DiagramTheme.Mermaid13, AvailableWidth = width,
+                Theme = DiagramTheme.Mermaid13, Width = width,
             }));
             (string From, string To)[] before = topology == "chains"
                 ? [("A", "B"), ("C", "D"), ("A", "C")]

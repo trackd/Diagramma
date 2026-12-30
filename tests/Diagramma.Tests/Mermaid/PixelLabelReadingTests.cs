@@ -14,7 +14,7 @@ public sealed class PixelLabelReadingTests {
     private static GeometryLabel[] Labels(string source, DiagramTheme? theme = null, float? availableWidth = null) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.True(((IPixelLowering)document.Parser!).Lower(document, new PixelLayoutOptions { Theme = theme ?? DiagramTheme.Mermaid13, AvailableWidth = availableWidth }, null, out PixelSceneBuilder scene, out Vector2 _),
+        Assert.True(((IPixelLowering)document.Parser!).Lower(document, new PixelLayoutOptions { Theme = theme ?? DiagramTheme.Mermaid13, Width = availableWidth }, null, out PixelSceneBuilder scene, out Vector2 _),
             string.Join("; ", document.Diagnostics.ToArray().Select(d => $"{d.Code}: {document.Text(d.Span)}")));
         Assert.False(document.HasErrors);
         return [.. scene.Labels];

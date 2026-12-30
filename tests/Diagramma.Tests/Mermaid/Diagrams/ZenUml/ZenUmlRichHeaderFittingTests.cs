@@ -24,7 +24,7 @@ public sealed class ZenUmlRichHeaderFittingTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("zenuml\n" + declaration + "\nB\nC\nD\nE\nF\nG\nH\nA->H: Work");
         Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = 300
+            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 300
         }, null, out var drawing, out var size));
         float fitted = MathF.Min(1, 300 / size.X);
         Assert.All(drawing.Labels, label => Assert.True(label.FontSize * fitted >= 8));
@@ -56,7 +56,7 @@ public sealed class ZenUmlRichHeaderFittingTests {
         string declaration = "A as \"<" + tag + ">Authentication gateway</" + tag + ">\"";
         using var context = new MermaidParserContext();
         var document = context.Parse("zenuml\n" + declaration + "\nB\nC\nD\nE\nA->E: Work");
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = 300 };
+        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 300 };
         Assert.True(ZenUmlPixelLowering.Lower(document, options, null, out var drawing, out var size));
         Assert.Single(drawing.Labels, label => label.Value == "Authentication");
         Assert.Single(drawing.Labels, label => label.Value == "gateway");
@@ -78,7 +78,7 @@ public sealed class ZenUmlRichHeaderFittingTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("zenuml\nA as \"Authen<i>tication</i> gateway\"\nB\nC\nD\nE\nA->E: Work");
         Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = 300
+            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 300
         }, null, out var drawing, out var size));
         var first = Assert.Single(drawing.Labels, label => label.Value == "Authen");
         var second = Assert.Single(drawing.Labels, label => label.Value == "tication");
@@ -97,7 +97,7 @@ public sealed class ZenUmlRichHeaderFittingTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = 300
+            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 300
         }, null, out var drawing, out var size));
         var scene = drawing.Build(size.X, size.Y);
         var a = scene.PartBounds(scene.Parts.ToList().FindIndex(part => part.Id == "A"));
@@ -114,7 +114,7 @@ public sealed class ZenUmlRichHeaderFittingTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("zenuml\nA as \"<u>Alpha</u>\" 180\nB\nC\nD\nE\nA->E: Work");
         Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = 300
+            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 300
         }, null, out var drawing, out var size));
         var scene = drawing.Build(size.X, size.Y);
         var a = scene.PartBounds(scene.Parts.ToList().FindIndex(part => part.Id == "A"));
@@ -134,7 +134,7 @@ public sealed class ZenUmlRichHeaderFittingTests {
         var font = scenario == "face" ? new LabelFont { Face = new HeaderFace() } : new LabelFont();
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions { AvailableWidth = 300, Font = font }, null, out var drawing, out var size));
+        Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions { Width = 300, Font = font }, null, out var drawing, out var size));
         var scene = drawing.Build(size.X, size.Y);
         foreach (var node in scene.Parts.Select((part, index) => (part, index)).Where(value => value.part.Kind == ScenePartKind.Node)) {
             var (min, max) = scene.PartBounds(node.index);

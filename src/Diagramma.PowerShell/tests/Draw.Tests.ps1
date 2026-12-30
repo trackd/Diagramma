@@ -152,7 +152,7 @@ Describe '-Option' {
     It 'takes an object of the library, and changes nothing in it' {
         $layout = [Diagramma.Layout.PixelLayoutOptions]::new()
         $null = $flow | Convert-Diagram Svg -Option $layout -Theme Dark -Width 100
-        $layout.AvailableWidth | Should -BeNullOrEmpty
+        $layout.Width | Should -BeNullOrEmpty
         $layout.Theme | Should -Be ([Diagramma.Layout.PixelLayoutOptions]::new().Theme)
     }
 

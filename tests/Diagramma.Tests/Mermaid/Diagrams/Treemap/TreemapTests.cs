@@ -447,7 +447,7 @@ public sealed class TreemapTests {
     [InlineData("treemap-beta\n\"a\": 1")]
     [InlineData("treemap-beta\n\"Main\"\n  \"A\": 20\n  \"B\": 12")]
     public void NarrowLeaf_KeepsItsValueReadableInside(string source) {
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, AvailableWidth = 300 }));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = 300 }));
         System.Xml.Linq.XNamespace ns = "http://www.w3.org/2000/svg";
         var root = System.Xml.Linq.XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         static float Value(System.Xml.Linq.XElement element, string name) => float.Parse((string?)element.Attribute(name) ?? "0", System.Globalization.CultureInfo.InvariantCulture);

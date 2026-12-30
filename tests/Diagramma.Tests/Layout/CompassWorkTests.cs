@@ -37,7 +37,7 @@ public sealed class CompassWorkTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         PixelRouter.SearchWork.t_taken = 0;
-        PixelScene? scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { AvailableWidth = width, Security = security });
+        PixelScene? scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Width = width, Security = security });
         Assert.NotNull(scene);
         int edges = 0;
         foreach (ScenePart part in scene.Parts)

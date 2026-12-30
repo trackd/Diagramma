@@ -103,7 +103,7 @@ public sealed class EntityTests {
         const string source = "erDiagram\nA ||--o| B : optional\nA ||--|{ C : required\nA ||--o{ D : several";
         XNamespace ns = "http://www.w3.org/2000/svg";
         XElement root = XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source,
-            new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, AvailableWidth = width }), new RasterOptions())).Root!;
+            new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = width }), new RasterOptions())).Root!;
         XElement top = Assert.Single(root.Descendants(ns + "rect"), rect => (string?)rect.Attribute("stroke") == "#e879f9");
         float bottom = (float)top.Attribute("y")! + (float)top.Attribute("height")!;
         XElement[] bars = root.Descendants(ns + "line").Where(line =>

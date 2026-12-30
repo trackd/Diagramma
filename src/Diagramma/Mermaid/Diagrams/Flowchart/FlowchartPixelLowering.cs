@@ -1099,7 +1099,7 @@ internal sealed partial class FlowchartPixelLowering : IBoxPainter, ITitledDrawi
         (Graph.Curved, Graph.Linear) = (!_stepped, _routing == EdgeRouting.Straight);
         Graph.HeadRoom = OrthogonalRoutes.HeadRoom;
         var spacing = new LayeredSpacing(_options.NodeSpacing, _options.RankSpacing, _options.EdgeSpacing, _options.Margin, _options.MaxVertices);
-        LayeredGraph.Item[]? items = _options.AvailableWidth is null ? null : Graph.Items.ToArray();
+        LayeredGraph.Item[]? items = _options.Width is null ? null : Graph.Items.ToArray();
         LayeredGraph.Edge[]? edges = items is null ? null : Graph.Edges.ToArray();
         ReadOnlyMemory<char>[]? ids = GridIds();
         GridRawPlacement[]? gridOwn = GridOwn();
@@ -1107,7 +1107,7 @@ internal sealed partial class FlowchartPixelLowering : IBoxPainter, ITitledDrawi
         if (!GraphEngines.Arrange(Graph, _direction, spacing, _options, ids: ids, own: gridOwn))
             return MermaidLimits.FailLayout(_document, _directionSpan);
         // The lanes engine closes its gaps itself.
-        if (_options.AvailableWidth is float available && items is not null && edges is not null && Graph.Width > available && Graph.LaneFacts.Length == 0) {
+        if (_options.Width is float available && items is not null && edges is not null && Graph.Width > available && Graph.LaneFacts.Length == 0) {
             LayeredGraph across = Tighten(_direction, Graph);
             Graph = across;
             if (_direction is FlowDirection.Left or FlowDirection.Right && available < 640 && across.Width > available) {

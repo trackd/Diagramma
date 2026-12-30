@@ -24,7 +24,7 @@ public sealed class ArchitectureTabLabelTests {
         var document = context.Parse(source);
         Assert.False(document.HasErrors);
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13, DiagramTheme.Mermaid13Dark }) {
-            var options = new PixelLayoutOptions { Theme = theme, AvailableWidth = 300 };
+            var options = new PixelLayoutOptions { Theme = theme, Width = 300 };
             var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
             var ordinary = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(normalized, options));
             Assert.Equal(SvgEncoder.EncodeToString(ordinary, new RasterOptions()), SvgEncoder.EncodeToString(scene, new RasterOptions()));

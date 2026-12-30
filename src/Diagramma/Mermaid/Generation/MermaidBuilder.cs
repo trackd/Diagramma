@@ -207,7 +207,7 @@ public abstract class MermaidBuilder {
     /// <summary>The layout for an output: the theme and the width given here go before the options' own.</summary>
     internal static LayoutSettings Options(DiagramTheme? theme, float? width, PixelLayoutOptions? layout) {
         LayoutSettings options = layout;
-        options = options with { AvailableWidth = width ?? options.AvailableWidth };
+        options = options with { Width = width ?? options.Width };
         // A theme given here wins over one in the source; otherwise the source's own theme still replaces the default.
         return theme is not null ? options with { Theme = theme, UseSourceTheme = false } : options;
     }

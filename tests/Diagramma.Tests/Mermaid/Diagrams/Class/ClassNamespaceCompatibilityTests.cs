@@ -67,7 +67,7 @@ public sealed class ClassNamespaceCompatibilityTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
-            var graph = ClassLowering.Arrange(document, new PixelLayoutOptions { Theme = theme, AvailableWidth = 800 })!;
+            var graph = ClassLowering.Arrange(document, new PixelLayoutOptions { Theme = theme, Width = 800 })!;
             for (int index = 0; index < graph.Boxes.Count; index++) {
                 var box = graph.Boxes[index];
                 if (!box.IsCluster)
@@ -157,7 +157,7 @@ public sealed class ClassNamespaceCompatibilityTests {
         // Only the host's width breaks a title: Mermaid 13 lays it out on one line, whatever the wrapping width.
         Assert.True(ClassLowering.Lower(document, new PixelLayoutOptions { WrapWidth = 160, Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }, null, out var whole, out _));
         Assert.Equal(name, Assert.Single(whole.Labels, label => label.Value != "X").Value);
-        Assert.True(ClassLowering.Lower(document, new PixelLayoutOptions { AvailableWidth = 200, Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }, null, out var builder, out var size));
+        Assert.True(ClassLowering.Lower(document, new PixelLayoutOptions { Width = 200, Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }, null, out var builder, out var size));
         var labels = builder.Labels.Where(label => label.Value != "X").ToArray();
         Assert.True(labels.Length > 1);
         Assert.All(labels, label => Assert.InRange(label.Width, 0, 160.1f));

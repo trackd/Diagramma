@@ -66,6 +66,10 @@ The first release: a .NET 10 library that reads Mermaid diagrams and draws them,
 - A PowerShell module, `Diagramma`: nine commands that draw diagrams in the terminal and to files, make them from any objects, types, files and
   processes, and read, check and change them. [PowerShell](docs/guide/powershell.md)
 
+### Changed since the previews
+
+- `PixelLayoutOptions.AvailableWidth` is `Width`, as in `TextLayoutOptions`, and the parameter with the layout options is `layout` in every call.
+
 ### Not in this version
 
 - Math in labels: the formula is shown as written, with a warning.

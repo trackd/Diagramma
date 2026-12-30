@@ -14,8 +14,8 @@ public sealed class TimelinePreparationAllocationTests(ITestOutputHelper output)
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
-        var hinted = options with { AvailableWidth = 4096 };
-        var constrained = options with { AvailableWidth = 300 };
+        var hinted = options with { Width = 4096 };
+        var constrained = options with { Width = 300 };
         long baseline = Allocations.Measure(() => TimelineLowering.Lower(document, options, null, out _, out _), warmup: 256);
         long wide = Allocations.Measure(() => TimelineLowering.Lower(document, hinted, null, out _, out _), warmup: 256);
         long narrow = Allocations.Measure(() => TimelineLowering.Lower(document, constrained, null, out _, out _), warmup: 256);

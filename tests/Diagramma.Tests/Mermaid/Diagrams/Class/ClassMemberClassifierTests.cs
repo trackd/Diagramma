@@ -92,7 +92,7 @@ public sealed class ClassMemberClassifierTests {
         string parameters = string.Join(',', Enumerable.Repeat("parameter", 65));
         using var context = new MermaidParserContext();
         var document = context.Parse(Source("+run(" + parameters + ")$ Result"));
-        var options = Options(modern) with { AvailableWidth = 160 };
+        var options = Options(modern) with { Width = 160 };
         Assert.True(ClassLowering.Lower(document, options, null, out var builder, out var size));
         var rows = builder.Labels.Where(label => label.Value != "A").ToArray();
         Assert.True(rows.Length > 2);

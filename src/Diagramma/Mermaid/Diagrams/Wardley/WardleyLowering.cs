@@ -231,10 +231,10 @@ internal static class WardleyLowering {
         if (stages.Count == 0)
             stages.AddRange((ReadOnlySpan<(string Name, double? End)>)[("Genesis", null), ("Custom Built", null), ("Product", null), ("Commodity", null)]);
         LabelFont captionFont = stageFont;
-        bool responsive = !authoredSize && !geometry.Width.HasValue && options.AvailableWidth is { } available &&
+        bool responsive = !authoredSize && !geometry.Width.HasValue && options.Width is { } available &&
             float.IsFinite(available) && available > 0 && available < width;
         if (responsive) {
-            float requested = MathF.Min(width, MathF.Max(options.AvailableWidth!.Value, (2 * padding) + (stages.Count * captionFont.Size)));
+            float requested = MathF.Min(width, MathF.Max(options.Width!.Value, (2 * padding) + (stages.Count * captionFont.Size)));
             responsive = requested < width;
             width = requested;
         }
@@ -254,7 +254,7 @@ internal static class WardleyLowering {
         bool measuredAxes = responsive || geometry.AxisFontSize.HasValue || header > padding;
         float left = padding, right = width - padding, floor = top + height - padding, ceiling = top + header;
         if (!DrawAxes())
-            return Lower(document, options with { AvailableWidth = null }, caption, out scene, out size);
+            return Lower(document, options with { Width = null }, caption, out scene, out size);
         foreach (Node node in nodes) {
             node.At = Place(node.Visibility, node.Evolution);
             node.Part = on.Part(node.Kind == WardleyComponentKind.Anchor ? ScenePartKind.Group : ScenePartKind.Node, node.Id, node.Label, sourceSpan: node.SourceSpan);
@@ -272,7 +272,7 @@ internal static class WardleyLowering {
             parent.At = new((low.X + high.X) / 2, low.Y - (square / 6));
         }
         // A label or an arrow stands where 13.0.0 puts it, over the frame too, and the drawing grows for it as far as a host's width goes.
-        bool grows = options.AvailableWidth is not { } host || !responsive && !(Reach() > host);
+        bool grows = options.Width is not { } host || !responsive && !(Reach() > host);
         // A map narrower than 13.0.0's keeps its type size, so its labels meet where 13.0.0's stand apart.
         bool settles = responsive && nodes.Count + marks.Count + links.Count <= 128;
         PooledBuffer<Plate> plates = default;

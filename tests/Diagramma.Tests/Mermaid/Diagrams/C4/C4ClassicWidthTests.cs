@@ -26,7 +26,7 @@ public sealed class C4ClassicWidthTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var natural = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
-        var narrow = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options with { AvailableWidth = 300 }));
+        var narrow = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options with { Width = 300 }));
         Assert.Equal(Svg(natural), Svg(narrow));
         Assert.False(document.HasErrors);
     }
@@ -37,7 +37,7 @@ public sealed class C4ClassicWidthTests {
         var document = context.Parse(Body);
         var options = new PixelLayoutOptions { Theme = DiagramTheme.Classic };
         var natural = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
-        var roomy = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options with { AvailableWidth = 2000 }));
+        var roomy = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options with { Width = 2000 }));
         Assert.Equal(Svg(natural), Svg(roomy));
         Assert.Empty(document.Diagnostics.ToArray());
     }

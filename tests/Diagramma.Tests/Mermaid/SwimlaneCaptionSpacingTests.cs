@@ -171,7 +171,7 @@ public sealed class SwimlaneCaptionSpacingTests {
 
     private static PixelScene Render(MermaidDocument document, bool modern, float? width) =>
         Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = width,
+            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = width,
         }));
 
     private static void AssertHierarchy(PixelScene scene, int depth) {

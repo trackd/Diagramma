@@ -88,7 +88,7 @@ public sealed class FlowchartConfigurationTests {
         using var corpus = Corpus();
         string source = corpus.RootElement.GetProperty("cases").EnumerateArray().Single(item => item.GetProperty("id").GetString() == id).GetProperty("source").GetString()!;
         foreach (var theme in Themes) {
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme, AvailableWidth = width }));
+            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme, Width = width }));
             string text = string.Join(" ", XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants()
                 .Where(element => element.Name.LocalName == "text").Select(element => element.Value));
             foreach (var node in scene.Parts.Where(part => part.Kind == ScenePartKind.Node))

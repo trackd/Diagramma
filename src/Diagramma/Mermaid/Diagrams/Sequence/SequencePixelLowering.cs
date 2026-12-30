@@ -235,7 +235,7 @@ internal sealed class SequencePixelLowering {
         _ => _wrap == true ? SequenceWrapWidth : float.PositiveInfinity,
     };
 
-    private float TitleWrapWidth => _wrap != false && _options.AvailableWidth is float available
+    private float TitleWrapWidth => _wrap != false && _options.Width is float available
         ? MathF.Max(1, available - 2 * (_diagramMarginX ?? _options.Margin))
         : float.PositiveInfinity;
 
@@ -1166,7 +1166,7 @@ internal sealed class SequencePixelLowering {
             if (!frame.IsRect)
                 visibleFont = MathF.Min(visibleFont, FrameFont.Size);
         // Participants are Mermaid 13's size in every theme, so a narrow host narrows them in every theme too.
-        if (_options.AvailableWidth is float available
+        if (_options.Width is float available
             && _actorMargin is null && _diagramMarginX is null && _options.NodeSpacing == 50 && !_options.HasMargin) {
             float intrinsicWidth = 2 * MathF.Max(_options.Margin, 50 * _options.Font.Size / 16) + Math.Max(0, _columns.Count - 1) * ActorMargin;
             foreach (Column column in _columns)
@@ -1272,7 +1272,7 @@ internal sealed class SequencePixelLowering {
         }
         // Frames and self calls may extend beyond the columns used by the initial fit probe.
         // Reclaim only implicit outside margins after measuring that overhang; no second layout pass.
-        if (!_compactSpacing && _groups.Count == 0 && _options.AvailableWidth is float hostWidth
+        if (!_compactSpacing && _groups.Count == 0 && _options.Width is float hostWidth
             && _actorMargin is null && _diagramMarginX is null && _options.NodeSpacing == 50 && !_options.HasMargin
             && hostWidth * state.VisibleFont < (high - low + sideMargin * 2) * 8)
             sideMargin = _options.Margin;

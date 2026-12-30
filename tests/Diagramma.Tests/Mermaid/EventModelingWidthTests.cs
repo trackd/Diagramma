@@ -151,7 +151,7 @@ public sealed class EventModelingWidthTests {
         private static (PixelSceneBuilder Drawing, PixelScene Scene, Vector2 Size) Render(string source, bool modern, float? width) {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = width });
+        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = width });
         Assert.True(EventModelingLowering.Lower(document, options, null, out var drawing, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         return (drawing, drawing.Build(size.X, size.Y, theme: options.Theme), size);

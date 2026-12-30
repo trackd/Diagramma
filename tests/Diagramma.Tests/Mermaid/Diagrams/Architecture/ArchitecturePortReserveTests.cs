@@ -41,7 +41,7 @@ public sealed class ArchitecturePortReserveTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(text);
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
-            Assert.True(ArchitectureLowering.Lower(document, new PixelLayoutOptions { Theme = theme, AvailableWidth = 300 }, null, out var builder, out var size));
+            Assert.True(ArchitectureLowering.Lower(document, new PixelLayoutOptions { Theme = theme, Width = 300 }, null, out var builder, out var size));
             Assert.All(builder.Labels, label => Assert.Equal(theme == DiagramTheme.Mermaid13 ? 14 : 16, label.FontSize));
             for (int i = 0; i < builder.Labels.Count; i++) {
                 (Vector2 low, Vector2 high) = Box(builder.Labels[i]);

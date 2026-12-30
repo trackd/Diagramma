@@ -20,7 +20,7 @@ public sealed class SequenceCreatedActivationTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         Assert.True(SequencePixelLowering.Lower(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = 600,
+            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 600,
         }, null, out var scene, out _, out var lowering));
         var bar = Assert.Single(lowering.Bars);
         // The name's last line, which a classic theme's 16 px name may wrap to under the host's automatic wrap.

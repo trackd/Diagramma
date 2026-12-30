@@ -824,7 +824,7 @@ internal sealed partial class PixelGraph {
     private float ClassTextBound(int length) => length > 512 && !_requirement13 ? _options.WrapWidth : float.PositiveInfinity;
 
     private float ClassWrapWidth(float desired, float padding, int parent, IReadOnlyList<GraphLayout.Node> nodes) {
-        if (!_classDiagram || _options.AvailableWidth is not float available)
+        if (!_classDiagram || _options.Width is not float available)
             return desired;
         float inner = available - _options.Margin * 2 - padding;
         for (int ancestor = parent; ancestor >= 0; ancestor = nodes[ancestor].Parent)
@@ -841,7 +841,7 @@ internal sealed partial class PixelGraph {
         float wrap = _c4Spacing.WrapOthers is true ? 160 : float.PositiveInfinity;
         if (_c4Spacing.WrapOthers is not false && _options.HasWrapWidth)
             wrap = MathF.Min(wrap, _options.WrapWidth);
-        return _c4Spacing.WrapOthers is null && _options.AvailableWidth is float available
+        return _c4Spacing.WrapOthers is null && _options.Width is float available
             ? MathF.Min(wrap, MathF.Max(200, available - (_options.Margin * 2) - (LabelPadding * 2))) : wrap;
     }
 

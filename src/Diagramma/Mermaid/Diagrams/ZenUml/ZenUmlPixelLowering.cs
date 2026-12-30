@@ -183,7 +183,7 @@ internal sealed partial class ZenUmlPixelLowering {
         int total = state.Count + (state.ImplicitStarter ? 1 : 0);
         state.CompactHeaders = state.GroupCount == 0 && _options.Font.Face is null
             && !_settings.ActorMargin.HasValue && _options.NodeSpacing == 50 && _options.Padding == 10
-            && _options.AvailableWidth is float headerHost
+            && _options.Width is float headerHost
             && total * 56 + Math.Max(0, total - 1) * 18 + (_outerMargin + 29) * 2 > headerHost;
         if (state.Count == 0 && !HasStatements()) {
             _bottom = Begin(state.Title, state.TitleRuns);
@@ -196,7 +196,7 @@ internal sealed partial class ZenUmlPixelLowering {
         state.HeaderPadding = state.CompactHeaders ? 8 : HeaderPad;
         _iconGap = state.CompactHeaders ? 4 : 8;
         state.Wrap = _headerCap;
-        if (_options.AvailableWidth is float available)
+        if (_options.Width is float available)
             state.Wrap = MathF.Min(state.Wrap, MathF.Max(_options.Font.Size * 5, (available - _options.Margin * 2 - state.Gap * (total - 1)) / Math.Max(1, total) - 24));
         int statements = 0;
         if (!AddColumns(in state) || _invalidText || !Walk(state.Root, 0, string.Empty, ref statements) || _invalidText)
@@ -405,7 +405,7 @@ internal sealed partial class ZenUmlPixelLowering {
 
     /// <summary>Narrows headers without an authored width, and the gap between them, when they overflow the host width.</summary>
     private void FitHeaders(ref RunState state) {
-        if (_options.AvailableWidth is not float hostWidth)
+        if (_options.Width is not float hostWidth)
             return;
         float headers = 0;
         foreach (var column in _columns)
@@ -701,7 +701,7 @@ internal sealed partial class ZenUmlPixelLowering {
     /// </summary>
     private float Begin(string? title, List<PixelTextLine>? runs) {
         float top = _chart.Begin(title, bold: false, color: _actorText, runs: runs,
-            wrapWidth: _options.AvailableWidth is float host ? MathF.Max(40, host - MathF.Max(_options.Margin * 2, TabTextLeft * 2 + TabCut)) : float.PositiveInfinity);
+            wrapWidth: _options.Width is float host ? MathF.Max(40, host - MathF.Max(_options.Margin * 2, TabTextLeft * 2 + TabCut)) : float.PositiveInfinity);
         if (_chart.TitleWidth <= 0)
             return top;
         float height = top - _options.Margin * 2;

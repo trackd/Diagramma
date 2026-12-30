@@ -23,7 +23,7 @@ public sealed class WindowsFontResolverTests {
         var document = context.Parse(source);
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
             Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic,
-            AvailableWidth = 300, FontResolver = new WindowsFontResolver(),
+            Width = 300, FontResolver = new WindowsFontResolver(),
         }));
         Assert.False(document.HasErrors);
         XNamespace svg = "http://www.w3.org/2000/svg";

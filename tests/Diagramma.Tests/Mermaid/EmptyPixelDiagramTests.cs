@@ -156,7 +156,7 @@ public sealed class EmptyPixelDiagramTests {
         Assert.Empty(document.Diagnostics.ToArray());
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
             Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic,
-            AvailableWidth = 160,
+            Width = 160,
         }));
         Assert.Null(scene.Cells);
         Assert.Equal(titled ? "Empty diagram" : null, scene.AccessibleTitle);

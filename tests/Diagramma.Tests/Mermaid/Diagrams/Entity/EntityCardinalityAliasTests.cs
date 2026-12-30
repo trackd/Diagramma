@@ -39,7 +39,7 @@ public sealed class EntityCardinalityAliasTests {
             foreach (StyleClassReference reference in classes)
                 Assert.Equal(reference.Name.ToString(), document.Text(reference.Node.Span).ToString());
             foreach (DiagramTheme theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
-                var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme, AvailableWidth = 600 });
+                var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme, Width = 600 });
                 Assert.NotNull(scene);
                 string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
                 Assert.Contains("#123456", svg);

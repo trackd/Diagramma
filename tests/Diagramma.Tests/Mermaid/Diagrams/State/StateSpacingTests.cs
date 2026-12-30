@@ -250,7 +250,7 @@ public sealed class StateSpacingTests {
         using var context = new MermaidParserContext();
         var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
         Assert.Contains("viewBox=\"0 0 " + natural + "\"", Svg(Scene(context.Parse(body), options)));
-        Assert.Contains("viewBox=\"0 0 " + narrow + "\"", Svg(Scene(context.Parse(body), options with { AvailableWidth = 380 })));
+        Assert.Contains("viewBox=\"0 0 " + narrow + "\"", Svg(Scene(context.Parse(body), options with { Width = 380 })));
     }
 
     /// <summary>Mermaid 13.0.0's sizes: an empty title takes no line, a composite's leaves an empty band, not its id.</summary>

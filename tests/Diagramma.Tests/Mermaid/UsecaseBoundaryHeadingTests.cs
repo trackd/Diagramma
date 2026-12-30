@@ -60,7 +60,7 @@ public sealed class UsecaseBoundaryHeadingTests {
     public void ThickRelationships_KeepClearanceAfterNarrowLayout(bool modern) {
         using var context = new MermaidParserContext();
         var document = context.Parse("usecase-beta\ndirection LR\nactor Customer\nsystemBoundary Shop[Shopping and checkout]\nBrowse\nend\nCustomer route@--> Browse\nstyle route stroke-width:8px");
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = 200 };
+        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 200 };
         Assert.True(UsecaseLowering.Lower(document, options, null, out var builder, out _));
         Assert.Contains(builder.Commands, command => command.Kind == PixelCommandKind.StrokeBezier && command.Width == 8 * PixelScene.LinePixel);
         ClearOfCurves(builder, Assert.Single(builder.Labels, label => label.Value == "Shopping and checkout"));
@@ -128,7 +128,7 @@ public sealed class UsecaseBoundaryHeadingTests {
         string source = "usecase-beta\ndirection " + direction + "\nactor Customer\nsystemBoundary Shop\nBrowse\nend\n" + (reverse ? "Browse --> Customer" : "Customer --> Browse");
         var document = context.Parse(source);
         Assert.Empty(document.Diagnostics.ToArray());
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = direction == "LR" ? 200 : null };
+        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = direction == "LR" ? 200 : null };
         Assert.True(UsecaseLowering.Lower(document, options, null, out var builder, out var size));
         var header = Assert.Single(builder.Labels, label => label.Value == "Shop");
         ClearOfCurves(builder, header);

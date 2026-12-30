@@ -143,7 +143,7 @@ public sealed class CancellationTests {
         SecurityProfile security = SecurityProfile.Strict with { Deadline = TimeSpan.FromMinutes(5) };
         string? Draw(CancellationToken token) {
             MermaidDocument document = reader.Parse(source);
-            PixelScene? scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, AvailableWidth = 400, Security = security }, token);
+            PixelScene? scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = 400, Security = security }, token);
             return scene is not null && images.TryRenderSvg(scene, out string? svg, new ImageOptions { Security = security }, token) ? svg : null;
         }
 

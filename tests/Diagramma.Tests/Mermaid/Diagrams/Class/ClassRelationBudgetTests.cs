@@ -43,7 +43,7 @@ public sealed class ClassRelationBudgetTests {
         var document = context.Parse(Source(arrow, label));
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
             Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic,
-            AvailableWidth = 600,
+            Width = 600,
         }));
         Assert.Equal(label, Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge).Text);
         Assert.Empty(document.Diagnostics.ToArray());

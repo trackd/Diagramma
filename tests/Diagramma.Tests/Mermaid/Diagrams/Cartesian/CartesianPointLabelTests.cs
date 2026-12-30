@@ -26,7 +26,7 @@ public sealed class CartesianPointLabelTests {
         Assert.True(values[2].TryGetLabel(out CartesianValueLabel last));
         Assert.Equal("Target, Hit", last.Text.ToString());
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = 600,
+            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 600,
         }));
         Assert.False(document.HasErrors);
         string svg = FlatSvg.EncodeToString(scene, new RasterOptions());
@@ -68,7 +68,7 @@ public sealed class CartesianPointLabelTests {
     public void FirstCaption_ClearsTheRisingLine(bool modern) {
         const string source = "xychart\nx-axis [Q1,Q2,Q3,Q4]\ny-axis 0 --> 100\nline [25 \"Launch\",45,72,90 \"Target Hit\"]";
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = 600,
+            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 600,
         }));
         XNamespace ns = "http://www.w3.org/2000/svg";
         XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
@@ -88,7 +88,7 @@ public sealed class CartesianPointLabelTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = 300,
+            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 300,
         }, null, out var builder, out System.Numerics.Vector2 size));
         Assert.Empty(document.Diagnostics.ToArray());
         string[] names = ["PaLM", "LLaMA-65B", "Llama 2 34B", "Mistral 7B", "Phi-3-mini"];
@@ -116,7 +116,7 @@ public sealed class CartesianPointLabelTests {
         string source = "---\nconfig:\n  xyChart:\n    width: 220\n    height: 100\n---\nxychart\nx-axis [A,B,C]\ny-axis 0 --> 100\nline [50 \"" + caption + "\",50 \"" + caption + "\",50 \"" + caption + "\"]";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = 600 };
+        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 600 };
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
         Assert.False(document.HasErrors);
         Assert.InRange(scene.GetSize().Width, 0, 230);
@@ -168,7 +168,7 @@ public sealed class CartesianPointLabelTests {
     }
 
     private static ((double Left, double Top, double Right, double Bottom) Caption, (double Left, double Top, double Right, double Bottom)[] Bars, XElement? Plate) Drawn(string source, float width) {
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, AvailableWidth = width }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = width }));
         XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace ns = "http://www.w3.org/2000/svg";
         XElement text = Assert.Single(root.Descendants(ns + "text"), element => element.Value == "note");

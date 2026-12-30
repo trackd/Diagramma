@@ -33,7 +33,7 @@ public sealed class EntityWidthTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var font = new LabelFont { Kind = monospace ? LabelFontKind.Monospace : LabelFontKind.Sans, Size = 20 };
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Font = font, AvailableWidth = 300 });
+        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Font = font, Width = 300 });
         var graph = Assert.IsType<PixelGraph>(EntityLowering.Arrange(document, options));
         float expectedSize = options.Theme!.ReduxColorSlots ? font.Size * 14 / 16 : font.Size;
         Assert.All(graph.Boxes, box => {
@@ -54,7 +54,7 @@ public sealed class EntityWidthTests {
         var document = context.Parse(source);
         var natural = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, NodeSpacing = spacing };
         var first = Assert.IsType<PixelGraph>(EntityLowering.Arrange(document, natural));
-        var second = Assert.IsType<PixelGraph>(EntityLowering.Arrange(document, natural with { AvailableWidth = 300 }));
+        var second = Assert.IsType<PixelGraph>(EntityLowering.Arrange(document, natural with { Width = 300 }));
         Assert.True(second.Graph.Width < first.Graph.Width, $"{second.Graph.Width} is not less than {first.Graph.Width}.");
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -67,7 +67,7 @@ public sealed class EntityWidthTests {
         var document = context.Parse(Source);
         var natural = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
         var first = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, natural));
-        var second = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, natural with { AvailableWidth = width }));
+        var second = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, natural with { Width = width }));
         Assert.Equal(SvgEncoder.EncodeToString(first, new RasterOptions()), SvgEncoder.EncodeToString(second, new RasterOptions()));
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -94,7 +94,7 @@ public sealed class EntityWidthTests {
         var document = context.Parse("%%{init:{\"er\":{\"nodeSpacing\":140}}}%%\n" + Source);
         var natural = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
         var first = Assert.IsType<PixelGraph>(EntityLowering.Arrange(document, natural));
-        var second = Assert.IsType<PixelGraph>(EntityLowering.Arrange(document, natural with { AvailableWidth = 300 }));
+        var second = Assert.IsType<PixelGraph>(EntityLowering.Arrange(document, natural with { Width = 300 }));
         Assert.Equal(first.Graph.Width - (2 * 140 / 2), second.Graph.Width, 1f);
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -106,7 +106,7 @@ public sealed class EntityWidthTests {
         string source = Source.Replace("erDiagram\n", "erDiagram\ndirection " + direction + "\n", StringComparison.Ordinal);
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var graph = Assert.IsType<PixelGraph>(EntityLowering.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, AvailableWidth = 300 }));
+        var graph = Assert.IsType<PixelGraph>(EntityLowering.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = 300 }));
         Assert.True(graph.Graph.Width <= 450, $"The implicit modern spacing should leave readable text; actual {graph.Graph.Width}.");
         Assert.All(graph.Boxes, box => Assert.Equal(14, box.Text.Font.Size));
         Assert.Equal(new[] { "A", "B", "C", "D" }, graph.Boxes.Select(box => box.Id));

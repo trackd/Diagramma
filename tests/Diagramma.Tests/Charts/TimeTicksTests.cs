@@ -66,7 +66,7 @@ public sealed class TimeTicksTests {
 
     [Fact]
     public void Gantt_AxisLabelsAreMermaidsTicks() {
-        PixelScene scene = MermaidDiagram.Arrange("gantt\ndateFormat YYYY-MM-DD\nsection S\nA task :a1, 2014-01-01, 30d\nAnother :after a1, 20d", new PixelLayoutOptions { AvailableWidth = 800 });
+        PixelScene scene = MermaidDiagram.Arrange("gantt\ndateFormat YYYY-MM-DD\nsection S\nA task :a1, 2014-01-01, 30d\nAnother :after a1, 20d", new PixelLayoutOptions { Width = 800 });
         string svg = Diagramma.Imaging.SvgEncoder.EncodeToString(scene, new RasterOptions());
         foreach (string day in (ReadOnlySpan<string>)["2014-01-05", "2014-01-12", "2014-01-19", "2014-01-26", "2014-02-02", "2014-02-09", "2014-02-16"])
             Assert.Contains(">" + day + "<", svg, StringComparison.Ordinal);

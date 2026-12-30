@@ -28,7 +28,7 @@ public sealed class ClassRichWidthTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("classDiagram\n" + statement);
         // A namespace title breaks at the host's width only, as Mermaid 13 lays it out on one line.
-        Assert.True(ClassLowering.Lower(document, new PixelLayoutOptions { WrapWidth = 140, AvailableWidth = role == "namespace" ? 180 : 140, Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }, null, out var builder, out var size));
+        Assert.True(ClassLowering.Lower(document, new PixelLayoutOptions { WrapWidth = 140, Width = role == "namespace" ? 180 : 140, Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }, null, out var builder, out var size));
         var labels = builder.Labels.Where(label => label.Value.Length > 0 && label.Value.All(character => character is 'M' or 'n')).ToArray();
         Assert.True(labels.Length > 2);
         Assert.Equal(text, string.Concat(labels.Select(label => label.Value)));
@@ -152,7 +152,7 @@ public sealed class ClassRichWidthTests {
         string value = new('W', 80);
         using var context = new MermaidParserContext();
         var document = context.Parse("classDiagram\nclass A[\"<i>" + value + "</i>\"]\nstyle A fill:#fff8df,color:#123456,stroke:#445566,stroke-width:3px");
-        var options = new PixelLayoutOptions { AvailableWidth = 140, Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+        var options = new PixelLayoutOptions { Width = 140, Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
         var graph = ClassLowering.Arrange(document, options)!;
         var box = Assert.Single(graph.Boxes);
         Assert.Equal(0x445566, box.Style.Stroke.Rgb);

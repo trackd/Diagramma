@@ -38,7 +38,7 @@ public sealed class EventModelingSwimlaneTests {
     [InlineData(500)]
     public void Time_RunsToTheRight_AndRelationsKeepOffOtherFrames(int? width) {
         using var context = new MermaidParserContext();
-        PixelScene scene = MermaidDiagram.Arrange(context.Parse(Swimlane + Dense), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, AvailableWidth = width })!;
+        PixelScene scene = MermaidDiagram.Arrange(context.Parse(Swimlane + Dense), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = width })!;
         (Vector2 Min, Vector2 Max)[] boxes = Boxes(scene);
         for (int i = 1; i < boxes.Length; i++)
             Assert.True(Middle(boxes[i]) >= Middle(boxes[i - 1]) - 1, $"frame {i + 1} stands before frame {i}");

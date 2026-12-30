@@ -262,7 +262,7 @@ public sealed partial class ChartView {
             _radius = PieRadius;
             _center = new(PieMiddle + shiftX, PieMiddle + shiftY);
             string? heading = string.IsNullOrEmpty(_model.Title) ? chart.Caption : _model.Title;
-            float availableWidth = chart.Options.AvailableWidth ?? 0;
+            float availableWidth = chart.Options.Width ?? 0;
             float titleWidth = MathF.Max(PieCanvas, availableWidth) - chart.Margin * 2;
             float titleWrap = title && availableWidth > 0 && !string.IsNullOrEmpty(heading) && titleFont.Measure(heading) > titleWidth
                 ? MathF.Max(titleFont.Size, titleWidth) : float.PositiveInfinity;

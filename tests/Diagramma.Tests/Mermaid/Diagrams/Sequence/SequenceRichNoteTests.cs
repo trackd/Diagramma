@@ -158,7 +158,7 @@ public sealed class SequenceRichNoteTests {
 
     private static PixelLayoutOptions Options(bool modern) => new() {
         Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic,
-        AvailableWidth = 300,
+        Width = 300,
         WrapWidth = 160
     };
 }

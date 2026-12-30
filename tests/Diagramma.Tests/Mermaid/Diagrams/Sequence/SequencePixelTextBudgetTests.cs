@@ -88,7 +88,7 @@ public sealed class SequencePixelTextBudgetTests {
         string title = string.Concat(Enumerable.Repeat("Account history ", 40)).TrimEnd();
         using var context = new MermaidParserContext();
         var document = context.Parse("sequenceDiagram\ntitle " + title + "\nA->>B: Read");
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = width };
+        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = width };
         Assert.True(SequencePixelLowering.Lower(document, options, null, out var drawing, out var size));
         var rows = drawing.Labels.Where(label => label.Value.StartsWith("Account", StringComparison.Ordinal) || label.Value.StartsWith("history", StringComparison.Ordinal)).ToArray();
         Assert.True(rows.Length > 1);
@@ -111,7 +111,7 @@ public sealed class SequencePixelTextBudgetTests {
             string source = (host ? "%%{init:{\"sequence\":{\"wrap\":false}}}%%\n" : "") + "sequenceDiagram\ntitle " + title + "\nA->>B: Read";
             using var context = new MermaidParserContext();
             var document = context.Parse(source);
-            var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = host ? 300 : null };
+            var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = host ? 300 : null };
             Assert.True(SequencePixelLowering.Lower(document, options, null, out var drawing, out var size));
             var label = Assert.Single(drawing.Labels, label => label.Value == title);
             Assert.True(label.Width > 300);

@@ -9,7 +9,7 @@ public sealed class C4GridMarginAllocationTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("%%{init:{'c4':{'diagramMarginY':10}}}%%\nC4Context\nSystem(a,\"Alpha\")");
         var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
-        var hinted = options with { AvailableWidth = 100 };
+        var hinted = options with { Width = 100 };
         string? title = null;
         var natural = C4Lowering.Arrange(document, options, ref title)!;
         var compact = C4Lowering.Arrange(document, hinted, ref title)!;

@@ -18,7 +18,7 @@ public sealed class WardleyWidthAllocationTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("wardley-beta\ntitle Tea\nanchor User [0.95, 0.63]\ncomponent Tea [0.79, 0.61]\ncomponent Kettle [0.43, 0.35]\nUser -> Tea\nTea -> Kettle");
         var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
-        var hinted = options with { AvailableWidth = width };
+        var hinted = options with { Width = width };
         long baseline = Allocations.Measure(() => WardleyLowering.Lower(document, options, null, out _, out _), warmup: 256);
         long withHint = Allocations.Measure(() => WardleyLowering.Lower(document, hinted, null, out _, out _), warmup: 256);
         _output.WriteLine($"Natural: {baseline / 32} bytes/render; hinted: {withHint / 32} bytes/render.");

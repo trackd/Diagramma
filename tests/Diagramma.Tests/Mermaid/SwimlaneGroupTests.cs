@@ -103,7 +103,7 @@ public sealed class SwimlaneGroupTests {
         source = source.Insert(at, $"%%{{init: {{\"layout\": \"{engine}\"}}}}%%\n");
         if (engine == "layered")
             source = source.Replace("swimlane-beta", "flowchart", StringComparison.Ordinal);
-        return MermaidDiagram.Arrange(context.Parse(source), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, AvailableWidth = width });
+        return MermaidDiagram.Arrange(context.Parse(source), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = width });
     }
 
     // Two or three groups with boxes and groups in them, and links between any of them.

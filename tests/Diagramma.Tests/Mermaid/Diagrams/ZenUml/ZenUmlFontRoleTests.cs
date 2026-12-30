@@ -42,7 +42,7 @@ public sealed class ZenUmlFontRoleTests {
         var control = controlParser.Parse(Source("\"fontFamily\":\"monospace\""));
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
             foreach (int width in new[] { 300, 600 }) {
-                var options = new PixelLayoutOptions { Theme = theme, AvailableWidth = width };
+                var options = new PixelLayoutOptions { Theme = theme, Width = width };
                 var expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(control, options));
                 for (int retry = 0; retry < 2; retry++) {
                     var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));

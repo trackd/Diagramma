@@ -292,7 +292,7 @@ public sealed class LinkLabelsTests {
         using var context = new MermaidParserContext();
         string links = string.Concat(Enumerable.Range(0, count).Select(static i => $"A -->|L{i}| B\n"));
         PixelScene scene = MermaidDiagram.Arrange(context.Parse($"swimlane-beta TB\nsubgraph Lane\nA\nend\nsubgraph Other\nB\nend\n{links}"),
-            new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, AvailableWidth = available })!;
+            new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = available })!;
         Assert.InRange(scene.GetSize().Width, 1, most);
         (float left, float right) = (float.PositiveInfinity, float.NegativeInfinity);
         for (int i = 0; i < scene.Parts.Count; i++) {

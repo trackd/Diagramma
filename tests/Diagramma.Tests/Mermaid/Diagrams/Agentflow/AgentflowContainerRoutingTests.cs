@@ -142,7 +142,7 @@ public sealed class AgentflowContainerRoutingTests {
             + "\nA[Task] --> B[Another task]\nend\nC[Unrelated task]\nend\n" + statement;
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, AvailableWidth = 240 };
+        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = 240 };
         Assert.True(FlowchartPixelLowering.Lower(document, options, null, true, out var builder, out var size, out var lowering));
         PixelScene scene = builder.Build(size.X, size.Y);
         ScenePart edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge && part.Text.Length > 0);

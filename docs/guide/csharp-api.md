@@ -61,7 +61,7 @@ Settings you are most likely to need:
 |---|---|---|
 | `Theme` | the colours and the look, see [Themes](themes.md) | Mermaid 13's light look |
 | `UseSourceTheme` | whether a theme written in the diagram wins over `Theme` | yes |
-| `AvailableWidth` | the width in pixels to fit into; some types can, others keep their own size | the diagram's own size |
+| `Width` | the width in pixels to fit into; some types can, others keep their own size | the diagram's own size |
 | `NodeSpacing`, `RankSpacing` | room between boxes, and between their rows or columns | 50 pixels each |
 | `Margin` | room around the drawing | what Mermaid leaves for the type |
 | `Culture` | the language of dates and numbers | as Mermaid writes them, in English |

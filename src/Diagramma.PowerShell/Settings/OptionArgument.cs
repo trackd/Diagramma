@@ -9,7 +9,7 @@ namespace Diagramma.PowerShell;
 /// <summary>What <c>-Option</c> means: the library's settings for the layout, the picture, the text and charts, by their names or as an object.</summary>
 internal sealed class OptionArgument {
     // They have parameters of their own, or are for the module to set.
-    private static readonly string[] s_parameters = ["Theme", "Security", "Width", "AvailableWidth", "Protocol", "ForPicture"];
+    private static readonly string[] s_parameters = ["Theme", "Security", "Width", "Protocol", "ForPicture"];
 
     internal PixelLayoutOptions Layout { get; private set; } = new();
     internal ImageOptions Image { get; private set; } = new();

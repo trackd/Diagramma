@@ -149,7 +149,7 @@ public sealed class ZenUmlThemeTests {
     }
 
     private static XElement[] Labels(string source, out PixelScene scene, DiagramTheme? theme = null, float? width = null) {
-        scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme ?? DiagramTheme.Mermaid13, AvailableWidth = width });
+        scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme ?? DiagramTheme.Mermaid13, Width = width });
         return [.. XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!.Descendants().Where(static element => element.Name.LocalName == "text")];
     }
 

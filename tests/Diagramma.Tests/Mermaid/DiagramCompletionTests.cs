@@ -22,7 +22,7 @@ public sealed class DiagramCompletionTests {
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
             using var context = new MermaidParserContext();
             MermaidDocument document = context.Parse(source);
-            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme, AvailableWidth = width }));
+            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme, Width = width }));
             Assert.False(document.HasErrors);
             Assert.NotEmpty(XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants().Where(element => element.Name.LocalName == "text"));
             var raster = new RgbaRaster();

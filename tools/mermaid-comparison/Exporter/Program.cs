@@ -88,7 +88,7 @@ foreach (string file in files) {
     try {
         scene = MermaidDiagram.Arrange(document, Clock.Layout with {
             Theme = hostTheme,
-            AvailableWidth = availableWidth,
+            Width = availableWidth,
             ImageResolver = imageResolver,
             // DIAGRAMMA_IMAGE_LABELS=1 turns on the integrator-only image labels (Mermaid's imageLabels).
             ImageLabels = imageLabels,

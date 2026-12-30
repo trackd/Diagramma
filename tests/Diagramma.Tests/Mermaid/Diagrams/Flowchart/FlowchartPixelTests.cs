@@ -1125,19 +1125,19 @@ public sealed class FlowchartPixelTests {
     [Theory]
     [InlineData("LR")]
     [InlineData("RL")]
-    public void AvailableWidth_TightensThenTurnsOnlyBelowBreakpoint(string direction) {
+    public void Width_TightensThenTurnsOnlyBelowBreakpoint(string direction) {
         string source = $"flowchart {direction}\nA[First] --> B[Second] --> C[Third] --> D[Fourth] --> E[Fifth] --> F[Sixth] --> G[Seventh] --> H[Eighth]";
         FlowchartPixelLowering baseline = Lower(source, out PixelScene normal);
-        FlowchartPixelLowering wide = Lower(source, out PixelScene wideScene, new PixelLayoutOptions { Theme = null, AvailableWidth = 10_000 });
+        FlowchartPixelLowering wide = Lower(source, out PixelScene wideScene, new PixelLayoutOptions { Theme = null, Width = 10_000 });
         Assert.Equal(FlatSvg.EncodeToString(normal, new RasterOptions()), FlatSvg.EncodeToString(wideScene, new RasterOptions()));
         Assert.Equal(baseline.Graph.Width, wide.Graph.Width);
 
-        FlowchartPixelLowering atBreakpoint = Lower(source, out _, new PixelLayoutOptions { Theme = null, AvailableWidth = 640 });
+        FlowchartPixelLowering atBreakpoint = Lower(source, out _, new PixelLayoutOptions { Theme = null, Width = 640 });
         Assert.True(atBreakpoint.Graph.Width < baseline.Graph.Width);
         Vector2 across = atBreakpoint.Graph.Items[7].Center - atBreakpoint.Graph.Items[0].Center;
         Assert.True(MathF.Abs(across.X) > MathF.Abs(across.Y));
 
-        FlowchartPixelLowering narrow = Lower(source, out _, new PixelLayoutOptions { Theme = null, AvailableWidth = 200 });
+        FlowchartPixelLowering narrow = Lower(source, out _, new PixelLayoutOptions { Theme = null, Width = 200 });
         Vector2 down = narrow.Graph.Items[7].Center - narrow.Graph.Items[0].Center;
         Assert.True(down.Y > MathF.Abs(down.X));
         Assert.True(narrow.Graph.Width < atBreakpoint.Graph.Width);
@@ -1146,30 +1146,30 @@ public sealed class FlowchartPixelTests {
     }
 
     [Fact]
-    public void AvailableWidth_KeepsHorizontalLayoutWhenItFits() {
+    public void Width_KeepsHorizontalLayoutWhenItFits() {
         const string source = "flowchart LR\nA --> B";
         FlowchartPixelLowering baseline = Lower(source, out PixelScene normal);
         float width = baseline.Graph.Width;
-        FlowchartPixelLowering fitting = Lower(source, out PixelScene adaptive, new PixelLayoutOptions { Theme = null, AvailableWidth = width });
+        FlowchartPixelLowering fitting = Lower(source, out PixelScene adaptive, new PixelLayoutOptions { Theme = null, Width = width });
         Assert.Equal(FlatSvg.EncodeToString(normal, new RasterOptions()), FlatSvg.EncodeToString(adaptive, new RasterOptions()));
         Assert.True(fitting.Graph.Items[1].X > fitting.Graph.Items[0].X);
     }
 
     [Fact]
-    public void AvailableWidth_DoesNotTurnIfTightLayoutFits() {
+    public void Width_DoesNotTurnIfTightLayoutFits() {
         const string source = "flowchart LR\nA[First] --> B[Second]";
         FlowchartPixelLowering loose = Lower(source, out _);
         FlowchartPixelLowering tightReference = Lower(source, out _, new PixelLayoutOptions { Theme = null, NodeSpacing = 25, RankSpacing = 37.5f });
         float budget = (loose.Graph.Width + tightReference.Graph.Width) / 2;
         Assert.True(budget < 640 && tightReference.Graph.Width < budget);
-        FlowchartPixelLowering adaptive = Lower(source, out _, new PixelLayoutOptions { Theme = null, AvailableWidth = budget });
+        FlowchartPixelLowering adaptive = Lower(source, out _, new PixelLayoutOptions { Theme = null, Width = budget });
         Assert.Equal(tightReference.Graph.Width, adaptive.Graph.Width, 3);
         Assert.True(adaptive.Graph.Items[1].X > adaptive.Graph.Items[0].X);
     }
 
     [Fact]
-    public void AvailableWidth_ProducesValidNestedRoutes() {
-        FlowchartPixelLowering adaptive = Lower(WithDirection("clusters", "LR"), out _, new PixelLayoutOptions { Theme = null, AvailableWidth = 160 });
+    public void Width_ProducesValidNestedRoutes() {
+        FlowchartPixelLowering adaptive = Lower(WithDirection("clusters", "LR"), out _, new PixelLayoutOptions { Theme = null, Width = 160 });
         LayeredGraphTests.CheckBoxes(adaptive.Graph);
         LayeredGraphTests.CheckRoutes(adaptive.Graph);
         Assert.All(adaptive.Drawn.Where(static edge => edge.Route.Length > 0),
@@ -1177,9 +1177,9 @@ public sealed class FlowchartPixelTests {
     }
 
     [Fact]
-    public void AvailableWidth_RejectsInvalidBudgets() {
+    public void Width_RejectsInvalidBudgets() {
         foreach (float width in (float[])[0, -1, float.NaN, float.PositiveInfinity])
-            Assert.Throws<ArgumentOutOfRangeException>(() => MermaidDiagram.Arrange("flowchart LR\nA --> B", new PixelLayoutOptions { Theme = null, AvailableWidth = width }));
+            Assert.Throws<ArgumentOutOfRangeException>(() => MermaidDiagram.Arrange("flowchart LR\nA --> B", new PixelLayoutOptions { Theme = null, Width = width }));
     }
 
     [Theory]

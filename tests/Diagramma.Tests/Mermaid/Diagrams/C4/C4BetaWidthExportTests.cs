@@ -15,7 +15,7 @@ public sealed class C4BetaWidthExportTests {
             + "\ngroup g \"" + header + "\" {\ncontainer a \"API\"\n}";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = 300 };
+        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 300 };
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
         Assert.True(C4BetaLowering.Lower(document, options, null, out var drawing, out var size));
         Assert.InRange(size.X, 160, 301);
@@ -59,7 +59,7 @@ public sealed class C4BetaWidthExportTests {
         string source = "c4-beta\nlegend off\n" + declaration;
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = width };
+        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = width };
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
         XNamespace ns = "http://www.w3.org/2000/svg";
         var labels = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants(ns + "text").Select(label => label.Value);

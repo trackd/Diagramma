@@ -697,10 +697,10 @@ Diagramma.Charts.TimeSeries.Window.get -> System.TimeSpan?
 static Diagramma.Layout.DiagramTheme.FromMermaid(Diagramma.Mermaid.MermaidTheme theme, System.Collections.Generic.IReadOnlyDictionary<string!, string!>? variables = null) -> Diagramma.Layout.DiagramTheme!
 static Diagramma.Layout.DiagramTheme.VariableNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
 static Diagramma.Mermaid.MermaidDiagram.EntityDiagram(Diagramma.Mermaid.Syntax.DiagramDirection direction = Diagramma.Mermaid.Syntax.DiagramDirection.TopToBottom, Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.EntityDiagramBuilder!
-static Diagramma.Mermaid.MermaidDiagram.Arrange(Diagramma.Mermaid.Syntax.MermaidDocument! document, Diagramma.Layout.PixelLayoutOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Diagramma.Rendering.PixelScene?
-static Diagramma.Mermaid.MermaidDiagram.Arrange(string! source, Diagramma.Layout.PixelLayoutOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Diagramma.Rendering.PixelScene!
-static Diagramma.Mermaid.MermaidDiagram.ArrangeText(Diagramma.Mermaid.Syntax.MermaidDocument! document, Diagramma.Layout.TextLayoutOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Diagramma.Rendering.TextScene?
-static Diagramma.Mermaid.MermaidDiagram.ArrangeText(string! source, Diagramma.Layout.TextLayoutOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Diagramma.Rendering.TextScene!
+static Diagramma.Mermaid.MermaidDiagram.Arrange(Diagramma.Mermaid.Syntax.MermaidDocument! document, Diagramma.Layout.PixelLayoutOptions? layout = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Diagramma.Rendering.PixelScene?
+static Diagramma.Mermaid.MermaidDiagram.Arrange(string! source, Diagramma.Layout.PixelLayoutOptions? layout = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Diagramma.Rendering.PixelScene!
+static Diagramma.Mermaid.MermaidDiagram.ArrangeText(Diagramma.Mermaid.Syntax.MermaidDocument! document, Diagramma.Layout.TextLayoutOptions? layout = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Diagramma.Rendering.TextScene?
+static Diagramma.Mermaid.MermaidDiagram.ArrangeText(string! source, Diagramma.Layout.TextLayoutOptions? layout = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Diagramma.Rendering.TextScene!
 static Diagramma.Mermaid.MermaidDiagram.EventModeling(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.EventModelingBuilder!
 static Diagramma.Mermaid.MermaidDiagram.Cynefin(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.CynefinBuilder!
 static Diagramma.Mermaid.MermaidDiagram.GitGraph(Diagramma.Mermaid.Syntax.DiagramDirection direction = Diagramma.Mermaid.Syntax.DiagramDirection.LeftToRight, string! mainBranch = "main", Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.GitGraphBuilder!
@@ -729,8 +729,8 @@ static Diagramma.Mermaid.MermaidDiagram.ToTerminal(string! source, Diagramma.Lay
 static Diagramma.Mermaid.MermaidDiagram.ToText(string! source, int? width = null, Diagramma.Rendering.CellCharset? charset = null, Diagramma.Layout.TextLayoutOptions? layout = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> string!
 static Diagramma.Mermaid.MermaidDiagram.TreeView(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.TreeViewBuilder!
 static Diagramma.Mermaid.MermaidDiagram.Treemap(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.TreemapBuilder!
-static Diagramma.Mermaid.MermaidDiagram.TryArrange(string! source, out Diagramma.Rendering.PixelScene? scene, Diagramma.Layout.PixelLayoutOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
-static Diagramma.Mermaid.MermaidDiagram.TryArrangeText(string! source, out Diagramma.Rendering.TextScene? scene, Diagramma.Layout.TextLayoutOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+static Diagramma.Mermaid.MermaidDiagram.TryArrange(string! source, out Diagramma.Rendering.PixelScene? scene, Diagramma.Layout.PixelLayoutOptions? layout = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+static Diagramma.Mermaid.MermaidDiagram.TryArrangeText(string! source, out Diagramma.Rendering.TextScene? scene, Diagramma.Layout.TextLayoutOptions? layout = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
 static Diagramma.Mermaid.MermaidDiagram.WritePng(string! source, System.Buffers.IBufferWriter<byte>! output, Diagramma.Layout.DiagramTheme? theme = null, float? width = null, Diagramma.Layout.PixelLayoutOptions? layout = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> void
 static Diagramma.Mermaid.MermaidDiagram.WriteSvg(string! source, System.Buffers.IBufferWriter<byte>! output, Diagramma.Layout.DiagramTheme? theme = null, float? width = null, Diagramma.Layout.PixelLayoutOptions? layout = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> void
 static Diagramma.Mermaid.MermaidDiagram.ZenUml(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.ZenUmlBuilder!
@@ -982,8 +982,8 @@ Diagramma.Layout.LayoutMode
 Diagramma.Layout.LayoutMode.Cells = 1 -> Diagramma.Layout.LayoutMode
 Diagramma.Layout.LayoutMode.Pixels = 0 -> Diagramma.Layout.LayoutMode
 Diagramma.Layout.PixelLayoutOptions
-Diagramma.Layout.PixelLayoutOptions.AvailableWidth.get -> float?
-Diagramma.Layout.PixelLayoutOptions.AvailableWidth.init -> void
+Diagramma.Layout.PixelLayoutOptions.Width.get -> float?
+Diagramma.Layout.PixelLayoutOptions.Width.init -> void
 Diagramma.Layout.PixelLayoutOptions.CellColumns.get -> int
 Diagramma.Layout.PixelLayoutOptions.CellColumns.init -> void
 Diagramma.Layout.PixelLayoutOptions.ClassResolver.get -> Diagramma.Layout.IDiagramClassResolver?

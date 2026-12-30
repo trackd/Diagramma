@@ -40,7 +40,7 @@ public sealed class ClassFieldBudgetTests {
         var document = context.Parse(Source(kind, field));
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
             Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic,
-            AvailableWidth = 600,
+            Width = 600,
         }));
         string expected = kind == "generic" ? "A<" + field + ">" : kind == "member" ? "A\n" + field : field;
         Assert.Equal(expected, Assert.Single(scene.Parts, part => part.Id == "A").Text);
@@ -223,11 +223,11 @@ public sealed class ClassFieldBudgetTests {
     public void LongFields_WrapIntoVisibleGeometryWithoutLosingCharacters(string kind, bool modern) {
         string field = kind == "generic" ? string.Join(',', Enumerable.Repeat("Type", 110)) : string.Join(' ', Enumerable.Repeat("Readable field", 45));
         string expected = kind == "generic" ? "A<" + field + ">" : kind == "member" ? "A\n" + field : field;
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = modern ? 160 : 240 };
+        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = modern ? 160 : 240 };
         using var context = new MermaidParserContext();
         var document = context.Parse(Source(kind, field));
         Assert.True(ClassLowering.Lower(document, options, null, out var builder, out var size));
-        Assert.InRange(size.X, 1, options.AvailableWidth!.Value + 100);
+        Assert.InRange(size.X, 1, options.Width!.Value + 100);
         Assert.True(builder.Labels.Count > 2);
         Assert.Equal(expected.Replace(" ", "", StringComparison.Ordinal).Replace("\n", "", StringComparison.Ordinal), string.Concat(builder.Labels.Select(label => label.Value)).Replace(" ", "", StringComparison.Ordinal));
         foreach (var label in builder.Labels) {

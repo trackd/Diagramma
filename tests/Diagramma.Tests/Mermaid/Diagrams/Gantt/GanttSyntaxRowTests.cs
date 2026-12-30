@@ -160,7 +160,7 @@ public sealed class GanttSyntaxRowTests {
     public void ClickableNames_CanBeReadInADarkTheme(string name) {
         string source = "%%{init: {\"theme\": \"" + name + "\"}}%%\n" + Head + "section A\nPlain :a, 2026-01-01, 9d\nDone :done, b, 2026-01-01, 9d\nsection B\nBeside its bar :c, 2026-01-01, 1d\nBeside done :done, d, 2026-01-01, 1d\nsection C\nBeside third :e, 2026-01-01, 1d\nsection D\nBeside fourth :f, 2026-01-01, 1d\n"
             + "click a,b,c,d,e,f href \"https://example.com\"";
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, UseSourceTheme = true, AvailableWidth = 300 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, UseSourceTheme = true, Width = 300 }));
         XElement svg = Xml(scene);
         XElement[] rects = [.. svg.Descendants(Svg + "rect").Where(static rect => ((string?)rect.Attribute("fill"))?.StartsWith('#') == true)];
         foreach (XElement text in svg.Descendants(Svg + "text").Where(static text => (string?)text.Attribute("font-weight") == "bold")) {
@@ -211,7 +211,7 @@ public sealed class GanttSyntaxRowTests {
     }
 
     private static PixelScene Arrange(string source, DiagramTheme theme) => Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source,
-        new PixelLayoutOptions { Theme = theme, AvailableWidth = 800, Now = new DateTime(2026, 1, 7) }));
+        new PixelLayoutOptions { Theme = theme, Width = 800, Now = new DateTime(2026, 1, 7) }));
     // LineWidth 1 draws strokes at the scene's widths, as Mermaid writes them (the host default thickens them by 1.25).
     private static XElement Xml(PixelScene scene) => XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions { LineWidth = 1 })).Root!;
     private static XElement Draw(string source) => Xml(Arrange(source, DiagramTheme.Mermaid13));

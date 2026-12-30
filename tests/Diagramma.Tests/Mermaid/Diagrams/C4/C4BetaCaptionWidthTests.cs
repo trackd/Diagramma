@@ -20,7 +20,7 @@ public sealed class C4BetaCaptionWidthTests {
         var document = context.Parse(source);
         string? title = null;
         var graph = Assert.IsType<PixelGraph>(C4BetaLowering.Arrange(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = 300,
+            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 300,
         }, ref title));
         graph.Draw(new PixelSceneBuilder(), null);
         var header = graph.Boxes[0];
@@ -43,11 +43,11 @@ public sealed class C4BetaCaptionWidthTests {
         var document = context.Parse(source);
         var natural = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
         var first = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, natural));
-        var second = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, natural with { AvailableWidth = 300 }));
+        var second = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, natural with { Width = 300 }));
         // The frame's padding closes up on a narrow page; the texts stay on their one line.
         string? title = null;
         float whole = Assert.IsType<PixelGraph>(C4BetaLowering.Arrange(document, natural, ref title)).Graph.Width;
-        float tight = Assert.IsType<PixelGraph>(C4BetaLowering.Arrange(document, natural with { AvailableWidth = 300 }, ref title)).Graph.Width;
+        float tight = Assert.IsType<PixelGraph>(C4BetaLowering.Arrange(document, natural with { Width = 300 }, ref title)).Graph.Width;
         Assert.InRange(tight, 2_000, whole - 1);
         Assert.Equal(first.Parts.Select(part => part.Text), second.Parts.Select(part => part.Text));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -64,7 +64,7 @@ public sealed class C4BetaCaptionWidthTests {
         string source = (rich ? "%%{init:{\"markdownAlwaysOn\":true}}%%\n" : "") + "c4-beta\nlegend off\ntitle " + raw + "\ncontainer a \"API\"";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = 300 };
+        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 300 };
         Assert.True(C4BetaLowering.Lower(document, options, null, out var drawing, out var size));
         Assert.InRange(size.X, 160, 301);
         var titleLabels = drawing.Labels.Where(label => label.Value != "API" && label.Value != "[Container]").ToArray();
@@ -98,7 +98,7 @@ public sealed class C4BetaCaptionWidthTests {
             + "group g \"" + raw + "\" {\ncontainer a \"API\"\n}" + (nested ? "\n}" : "");
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = 300 };
+        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 300 };
         Assert.True(C4BetaLowering.Lower(document, options, null, out var drawing, out var size));
         Assert.True(size.X <= 301, $"The compound header should fit its 300px host; actual {size.X}.");
         var scene = drawing.Build(size.X, size.Y);

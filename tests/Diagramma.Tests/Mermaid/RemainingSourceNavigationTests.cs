@@ -224,7 +224,7 @@ public sealed class RemainingSourceNavigationTests {
 
     private static PixelScene Arrange(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(
         MermaidDiagram.Arrange(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = 600,
+            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 600,
         }));
 
     private static bool HasInteriorHit(PixelScene scene, int part, Vector2 min, Vector2 max) {

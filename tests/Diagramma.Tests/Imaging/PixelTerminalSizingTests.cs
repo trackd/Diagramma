@@ -20,7 +20,7 @@ public sealed class PixelTerminalSizingTests {
         var document = context.Parse(source);
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
             Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic,
-            AvailableWidth = 300,
+            Width = 300,
         }));
         Assert.Empty(document.Diagnostics.ToArray());
         var raster = new RasterOptions { CellWidth = 10, CellHeight = 20 };
@@ -46,7 +46,7 @@ public sealed class PixelTerminalSizingTests {
     public void ExplicitDisplayWidth_ChangesPlacementFieldsWithoutResizingTheRasterOrScene(string source, bool modern) {
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions {
             Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic,
-            AvailableWidth = 300,
+            Width = 300,
         }));
         var raster = new RasterOptions { CellWidth = 10, CellHeight = 20 };
         var size = scene.GetSize(raster);

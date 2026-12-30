@@ -297,7 +297,7 @@ public sealed class LaneLayoutTests {
 
         static string Drawn(float? available) {
             using MermaidDocument document = SceneParser.Parse("---\nconfig:\n  layout: grid\n---\nflowchart TB\n  a[One] -->|first| b[Two]\n  b --> c[Three]\n  c -->|back| a\n  c --> d[Four]\n");
-            PixelScene? scene = SceneParser.Arrange(document, new PixelLayoutOptions { AvailableWidth = available });
+            PixelScene? scene = SceneParser.Arrange(document, new PixelLayoutOptions { Width = available });
             Assert.NotNull(scene);
             return new ImageRenderer().RenderSvg(scene);
         }

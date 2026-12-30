@@ -11,7 +11,7 @@ public sealed class ZenUmlTitlePresentationTests {
     [InlineData("One<br/>Two<br/>Three", 3)]
     public void Title_StandsInATabAtTheTopLeftOfTheFrame(string title, int lines) {
         using var context = new MermaidParserContext();
-        Assert.True(ZenUmlPixelLowering.Lower(context.Parse("zenuml\ntitle " + title + "\nA->B: x"), Options(true) with { AvailableWidth = null }, null, out var drawing, out var size));
+        Assert.True(ZenUmlPixelLowering.Lower(context.Parse("zenuml\ntitle " + title + "\nA->B: x"), Options(true) with { Width = null }, null, out var drawing, out var size));
         GeometryLabel[] rows = [.. drawing.Labels.Where(static label => label.Value is not ("A" or "B" or "x" or "1"))];
         Assert.Equal(lines, rows.Length);
         Assert.Equal(5, rows.Min(static row => row.Left), 2);
@@ -160,7 +160,7 @@ public sealed class ZenUmlTitlePresentationTests {
 
     private static PixelLayoutOptions Options(bool modern) => new() {
         Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic,
-        AvailableWidth = 300
+        Width = 300
     };
 
     /// <summary>A directive's line leaves the next line a line of its own: a title there is a title, and a comment above the directive goes to the next statement.</summary>

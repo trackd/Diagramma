@@ -98,7 +98,7 @@ public sealed class ClassFontContextTests {
         var document = context.Parse("classDiagram\ndirection " + direction + "\nclass A[\"<i>" + value + "</i>\"]\nclass B[\"<i>" + value + "</i>\"]\nA --> B");
         // Side by side, the classes keep the line straight only with room beside each other: no host width there.
         float? host = direction is "TB" or "BT" ? 100 : null;
-        var graph = ClassLowering.Arrange(document, new PixelLayoutOptions { Font = new LabelFont { Face = face }, AvailableWidth = host })!;
+        var graph = ClassLowering.Arrange(document, new PixelLayoutOptions { Font = new LabelFont { Face = face }, Width = host })!;
         var builder = new PixelSceneBuilder();
         var size = graph.Draw(builder, null, keep: true);
         Assert.All(builder.Labels, label => {

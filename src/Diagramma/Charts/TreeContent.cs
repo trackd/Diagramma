@@ -140,10 +140,10 @@ internal sealed class TreeContent : ChartContent {
             PaletteSlots(root, first, next, totals, section);
         float wantedWidth = Look?.NodeWidth is > 0 ? Look.NodeWidth.Value * 10 : HasLook ? chart.Em(62.5f) : chart.Em(70);
         bool fitting = HasLook && !canvas.HasWidth && Look?.NodeWidth is not > 0 &&
-            chart.Options.AvailableWidth is { } available && float.IsFinite(available) && available > 0 &&
+            chart.Options.Width is { } available && float.IsFinite(available) && available > 0 &&
             available < wantedWidth + chart.Margin * 2;
         if (fitting)
-            wantedWidth = MathF.Max(chart.Em(10), chart.Options.AvailableWidth!.Value - chart.Margin * 2);
+            wantedWidth = MathF.Max(chart.Em(10), chart.Options.Width!.Value - chart.Margin * 2);
         // Mermaid's view takes in half the outline of the outer cells, by the theme's widths (diagram-treemap layout/layout.ts computeBounds).
         float edge = 0;
         for (int i = root; painted && i >= 0; i = next[i])

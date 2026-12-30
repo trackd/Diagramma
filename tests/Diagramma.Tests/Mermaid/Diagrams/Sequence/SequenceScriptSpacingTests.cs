@@ -15,7 +15,7 @@ public sealed class SequenceScriptSpacingTests {
         var document = context.Parse("%%{init:{\"sequence\":{\"wrap\":true}}}%%\nsequenceDiagram\nparticipant A\nparticipant B\n" + statement + "\nA->>B: Read");
         var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
         Assert.True(SequencePixelLowering.Lower(document, options, null, out var natural, out var naturalSize));
-        Assert.True(SequencePixelLowering.Lower(document, options with { AvailableWidth = 300 }, null, out var bounded, out var boundedSize));
+        Assert.True(SequencePixelLowering.Lower(document, options with { Width = 300 }, null, out var bounded, out var boundedSize));
         Assert.True(boundedSize.X < naturalSize.X);
         float fitted = MathF.Min(1, 300 / boundedSize.X);
         Assert.All(bounded.Labels, label => Assert.True(label.FontSize * fitted >= 8));
@@ -37,7 +37,7 @@ public sealed class SequenceScriptSpacingTests {
         var document = context.Parse(source);
         var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
         Assert.True(SequencePixelLowering.Lower(document, options, null, out var natural, out var naturalSize));
-        Assert.True(SequencePixelLowering.Lower(document, options with { AvailableWidth = 300 }, null, out var bounded, out var boundedSize));
+        Assert.True(SequencePixelLowering.Lower(document, options with { Width = 300 }, null, out var bounded, out var boundedSize));
         Assert.Equal(naturalSize, boundedSize);
         Assert.Equal(560, boundedSize.X, 3);
         Assert.Equal(Assert.Single(natural.Labels, label => label.Value == "2").FontSize,
@@ -57,7 +57,7 @@ public sealed class SequenceScriptSpacingTests {
         var document = context.Parse("sequenceDiagram\nparticipant A\nparticipant B\nNote over A,B: <ins>Under</ins>\nA->>B: Read");
         var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
         Assert.True(SequencePixelLowering.Lower(document, options, null, out _, out var naturalSize));
-        Assert.True(SequencePixelLowering.Lower(document, options with { AvailableWidth = 300 }, null, out var bounded, out var boundedSize));
+        Assert.True(SequencePixelLowering.Lower(document, options with { Width = 300 }, null, out var bounded, out var boundedSize));
         Assert.Equal(naturalSize, boundedSize);
         Assert.Equal(450, boundedSize.X, 3);
         Assert.Contains(bounded.Labels, label => label.Value == "Under" && label.Decoration.HasFlag(LabelDecoration.Underline));

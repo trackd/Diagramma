@@ -22,7 +22,7 @@ public sealed class SequenceGroupCaptionSpacingTests {
             + "end\nA->>C: Read\nC-->>A: Result";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = width };
+        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = width };
         Assert.True(SequencePixelLowering.Lower(document, options, null, out var drawing, out var size));
         var scene = drawing.Build(size.X, size.Y);
         var groups = Enumerable.Range(0, scene.Parts.Count)

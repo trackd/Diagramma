@@ -46,7 +46,7 @@ public sealed partial class LabelRuleTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         Assert.False(document.HasErrors);
-        Assert.True(((IPixelLowering)document.Parser!).Lower(document, new PixelLayoutOptions { AvailableWidth = 900 }, null, out PixelSceneBuilder scene, out _));
+        Assert.True(((IPixelLowering)document.Parser!).Lower(document, new PixelLayoutOptions { Width = 900 }, null, out PixelSceneBuilder scene, out _));
         return [.. scene.Labels];
     }
 
@@ -224,7 +224,7 @@ public sealed partial class LabelRuleTests {
     public void SoftHyphen_BreaksAWordInEveryLabel(string source, string lines) {
         string[] expected = lines.Split('|');
         string text = source.Replace("@", Soft, StringComparison.Ordinal).Replace("A" + Soft + "{", "A@{", StringComparison.Ordinal);
-        PixelScene scene = MermaidDiagram.Arrange(text, new PixelLayoutOptions { AvailableWidth = 800, Theme = DiagramTheme.Mermaid13 });
+        PixelScene scene = MermaidDiagram.Arrange(text, new PixelLayoutOptions { Width = 800, Theme = DiagramTheme.Mermaid13 });
         string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
         Assert.Equal(expected, DrawnText().Matches(svg).Select(static match => match.Groups[1].Value).Where(expected.Contains).Distinct());
     }

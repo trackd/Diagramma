@@ -28,7 +28,7 @@ public sealed class ZenUmlFiniteStyleTests {
             using var context = new MermaidParserContext();
             var document = context.Parse(source);
             Assert.False(document.HasErrors);
-            var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = 600 };
+            var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 600 };
             Assert.True(ZenUmlPixelLowering.Lower(document, options, null, out var drawing, out var size));
             var target = Assert.Single(drawing.Labels, label => label.Value.Contains("Probe", StringComparison.Ordinal));
             Assert.Equal("Probe", target.Value);

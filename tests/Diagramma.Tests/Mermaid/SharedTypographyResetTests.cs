@@ -67,7 +67,7 @@ public sealed class SharedTypographyResetTests {
             string source = prefix + "%%{init:{" + setting.Item2 + "}}%%\n" + body;
             var document = parser.Parse(source);
             foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
-                var options = new PixelLayoutOptions { Theme = theme, AvailableWidth = 600 };
+                var options = new PixelLayoutOptions { Theme = theme, Width = 600 };
                 var expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(control, options));
                 for (int retry = 0; retry < 2; retry++) {
                     var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));

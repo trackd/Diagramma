@@ -20,7 +20,7 @@ public sealed class ZenUmlHostSpacingTests {
         string source = (sourceGap.HasValue ? "%%{init:{'zenuml':{'actorMargin':" + sourceGap + "}}}%%\n" : string.Empty)
             + "zenuml\nA 170\nA->B: Read\nB->C: Load\nC->D: Finish";
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions {
-            AvailableWidth = 300,
+            Width = 300,
             NodeSpacing = hostGap,
             Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic,
         }));

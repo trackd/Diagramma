@@ -15,7 +15,7 @@ public sealed class ZenUmlDenseLayoutTests {
         string source = Source(count);
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = width };
+        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = width };
         Assert.True(ZenUmlPixelLowering.Lower(document, options, null, out var drawing, out var size));
         Assert.True(MathF.Min(1, width / size.X) >= 0.8125f, "Implicit minima must leave the ordinary fitted labels readable.");
         ZenUmlFonts.AreWhole(drawing.Labels, modern);
@@ -48,7 +48,7 @@ public sealed class ZenUmlDenseLayoutTests {
     [Fact]
     public void ExplicitWidthsAndActorMargins_RemainLowerBoundsInNarrowHosts() {
         string source = "%%{init: {'zenuml':{'actorMargin':75}}}%%\n" + Source(5).Replace("P0\n", "P0 160\n", StringComparison.Ordinal);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { AvailableWidth = 300 }));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Width = 300 }));
         var nodes = scene.Parts.Select((part, index) => (part, index)).Where(item => item.part.Kind == ScenePartKind.Node).ToArray();
         var (firstMin, firstMax) = scene.PartBounds(nodes[0].index);
         Assert.True(firstMax.X - firstMin.X >= 160);
@@ -63,7 +63,7 @@ public sealed class ZenUmlDenseLayoutTests {
     public void UnconstrainedAndGenerousHosts_RetainIntrinsicPresentation() {
         string source = Source(5);
         var natural = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source));
-        var generous = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { AvailableWidth = 2000 }));
+        var generous = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Width = 2000 }));
         Assert.Equal(SvgEncoder.EncodeToString(natural, new RasterOptions()), SvgEncoder.EncodeToString(generous, new RasterOptions()));
     }
 

@@ -217,7 +217,7 @@ public sealed class C4NarrowGridTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(Body);
         var original = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
-        var hinted = original with { AvailableWidth = 10000 };
+        var hinted = original with { Width = 10000 };
         var last = MermaidDiagram.Arrange(document, original);
         long baseline = Allocations.Measure(() => last = MermaidDiagram.Arrange(document, original));
         long actual = Allocations.Measure(() => last = MermaidDiagram.Arrange(document, hinted));
@@ -235,7 +235,7 @@ public sealed class C4NarrowGridTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = width,
+            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = width,
         });
         string? title = null;
         var graph = Assert.IsType<PixelGraph>(C4Lowering.Arrange(document, options, ref title));

@@ -122,13 +122,13 @@ internal static class CynefinLowering {
             var headingFont = chart.Font with { Size = (paint.DomainFontSize + 2) * s };
             // Item lines are 14 px apart at the 12 px item font.
             float itemLine = paint.ItemFontSize * 7 / 6 * s;
-            bool fitting = !canvas.HasValue && chart.Options.AvailableWidth is { } hint && float.IsFinite(hint) && hint > 0 && hint < width + (2 * padding);
+            bool fitting = !canvas.HasValue && chart.Options.Width is { } hint && float.IsFinite(hint) && hint > 0 && hint < width + (2 * padding);
             if (fitting) {
                 padding = MathF.Min(padding, 8 * s);
                 float minimum = 0;
                 foreach (string name in s_names)
                     minimum = MathF.Max(minimum, domainFont.Measure(name, true) + (16 * s));
-                width = MathF.Min(width, MathF.Max(2 * minimum, chart.Options.AvailableWidth!.Value - (2 * padding)));
+                width = MathF.Min(width, MathF.Max(2 * minimum, chart.Options.Width!.Value - (2 * padding)));
             }
             PixelText?[]? descriptions = fitting && showDescriptions ? new PixelText?[5] : null;
             if (descriptions is not null)

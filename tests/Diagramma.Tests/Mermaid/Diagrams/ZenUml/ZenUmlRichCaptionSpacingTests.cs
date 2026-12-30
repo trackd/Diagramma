@@ -15,7 +15,7 @@ public sealed class ZenUmlRichCaptionSpacingTests {
         var document = context.Parse(source, ZenUmlParser.Instance);
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
             Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic,
-            AvailableWidth = 600, NodeSpacing = actorMargin ? 50 : 35,
+            Width = 600, NodeSpacing = actorMargin ? 50 : 35,
         }));
         var edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
         var (_, fromMax) = scene.PartBounds(edge.From);
@@ -35,7 +35,7 @@ public sealed class ZenUmlRichCaptionSpacingTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source, ZenUmlParser.Instance);
         Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = 600,
+            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 600,
         }, null, out var drawing, out var size));
         var label = Assert.Single(drawing.Labels, label => label.Value == "<b>literal</b> & verify");
         Assert.Equal(LabelDecoration.None, label.Decoration);
@@ -53,7 +53,7 @@ public sealed class ZenUmlRichCaptionSpacingTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source, ZenUmlParser.Instance);
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = 600,
+            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 600,
         }));
         // Mermaid 13 shows a tag it does not draw as written, and warns HTML_NOT_RENDERED once.
         Assert.Equal(DiagnosticCode.HtmlNotRendered, Assert.Single(document.Diagnostics.ToArray()).Code);
@@ -68,7 +68,7 @@ public sealed class ZenUmlRichCaptionSpacingTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source, ZenUmlParser.Instance);
         Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = 600,
+            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 600,
         }, null, out var drawing, out var size));
         var first = Assert.Single(drawing.Labels, label => label.Value.StartsWith("First", StringComparison.Ordinal));
         var second = Assert.Single(drawing.Labels, label => label.Value.StartsWith("Second", StringComparison.Ordinal));
@@ -93,7 +93,7 @@ public sealed class ZenUmlRichCaptionSpacingTests {
         var document = context.Parse(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = 600,
+            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 600,
         }, null, out var drawing, out var size));
         var caption = drawing.Labels.Where(label => label.Value.Contains("Read", StringComparison.Ordinal)
             || label.Value.Contains("current", StringComparison.Ordinal) || label.Value.Contains("account", StringComparison.Ordinal)).ToArray();
@@ -121,7 +121,7 @@ public sealed class ZenUmlRichCaptionSpacingTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source, ZenUmlParser.Instance);
         Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = 600,
+            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 600,
         }, null, out var drawing, out var size));
         var prefix = Assert.Single(drawing.Labels, label => label.Value.StartsWith("«a", StringComparison.Ordinal));
         var suffix = Assert.Single(drawing.Labels, label => label.Value.EndsWith("id»", StringComparison.Ordinal));
@@ -145,7 +145,7 @@ public sealed class ZenUmlRichCaptionSpacingTests {
         var document = context.Parse(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = 600,
+            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 600,
         }, null, out var drawing, out var size));
         Assert.Contains(drawing.Labels, label => label.Value == "«first,");
         var scene = drawing.Build(size.X, size.Y);

@@ -13,7 +13,7 @@ public sealed class CartesianWidthExportTests {
         const string source = "xychart\ntitle Load\nx-axis Time 0 --> 100\ny-axis Value -0.4 --> 0.4\nline [-0.3,0,0.3]";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { AvailableWidth = width }, null, out var drawing, out var size));
+        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { Width = width }, null, out var drawing, out var size));
         var endpoint = Assert.Single(drawing.Labels, label => label.Value == "100");
         Assert.True(endpoint.Left + endpoint.Width <= size.X, $"Numeric endpoint exceeds {size.X}: {endpoint.Left + endpoint.Width}.");
         Assert.Empty(document.Diagnostics.ToArray());
@@ -39,7 +39,7 @@ public sealed class CartesianWidthExportTests {
         string source = "xychart" + (horizontal ? " horizontal" : "") + "\ntitle Revenue\nx-axis Months [Jan,Feb,Mar]\ny-axis Sales 0 --> 100\nbar Orders [20,40,60]\nline Trend [30,50,70]";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = 300 };
+        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 300 };
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
         Assert.True(CartesianLowering.Lower(document, options, null, out var drawing, out var size));
         Assert.Equal(300, size.X);

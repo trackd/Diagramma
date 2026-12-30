@@ -21,7 +21,7 @@ public sealed class CallFormTests {
         Assert.Equal(wanted, Svg(MermaidDiagram.Arrange(Source, options)));
         Assert.Equal(wanted, Svg(MermaidDiagram.Arrange(Source, new PixelLayoutOptions { NodeSpacing = 80 })));
         Assert.Equal(wanted, Svg(MermaidDiagram.Arrange(Source, new() { NodeSpacing = 80 })));
-        Assert.Equal(wanted, Svg(MermaidDiagram.Arrange(Source, options: options)));
+        Assert.Equal(wanted, Svg(MermaidDiagram.Arrange(Source, layout: options)));
         Assert.Equal(wanted, Svg(MermaidDiagram.Arrange(Source, options)));
         Assert.Equal(wanted, Svg(MermaidDiagram.Arrange(source: Source, options)));
         Assert.Equal(wanted, Svg(MermaidDiagram.Arrange(document, options)));

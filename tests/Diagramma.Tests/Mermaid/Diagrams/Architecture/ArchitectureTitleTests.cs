@@ -48,7 +48,7 @@ public sealed class ArchitectureTitleTests {
     [MemberData(nameof(Titles))]
     public void Titles_AreMetadataOnlyAndLeaveServicePaintAndSourceOwnershipIntact(string source, string expected, string raw) {
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
-            var options = new PixelLayoutOptions { Theme = theme, AvailableWidth = 300 };
+            var options = new PixelLayoutOptions { Theme = theme, Width = 300 };
             using var context = new MermaidParserContext();
             var document = context.Parse(source);
             var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));

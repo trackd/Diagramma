@@ -833,14 +833,14 @@ public sealed class PixelGraphTests {
     }
 
     [Fact]
-    public void AvailableWidth_TightensAndTurnsWideClassGraphs() {
+    public void Width_TightensAndTurnsWideClassGraphs() {
         const string source = "classDiagram\ndirection LR\nA --> B\nB --> C\nC --> D\nD --> E\nE --> F";
         PixelGraph baseline = Arrange(source);
-        PixelGraph wide = Arrange(source, new PixelLayoutOptions { Theme = null, AvailableWidth = 1200 });
+        PixelGraph wide = Arrange(source, new PixelLayoutOptions { Theme = null, Width = 1200 });
         Assert.Equal(baseline.Graph.Width, wide.Graph.Width);
         Assert.Equal(baseline.Graph.Items.ToArray().Select(static item => item.Center), wide.Graph.Items.ToArray().Select(static item => item.Center));
 
-        PixelGraph narrow = Arrange(source, new PixelLayoutOptions { Theme = null, AvailableWidth = 300 });
+        PixelGraph narrow = Arrange(source, new PixelLayoutOptions { Theme = null, Width = 300 });
         Vector2 start = narrow.Graph.Items[0].Center, end = narrow.Graph.Items[^1].Center;
         Assert.True(MathF.Abs(end.Y - start.Y) > MathF.Abs(end.X - start.X));
         Assert.True(narrow.Graph.Width < baseline.Graph.Width);
@@ -849,10 +849,10 @@ public sealed class PixelGraphTests {
     }
 
     [Fact]
-    public void AvailableWidth_KeepsC4RowsAndMeaning() {
+    public void Width_KeepsC4RowsAndMeaning() {
         const string source = "C4Context\nPerson(user, \"User\")\nSystem(api, \"API\")\nRel(user, api, \"Uses\")";
         PixelScene baseline = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null });
-        PixelScene withBudget = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null, AvailableWidth = 100 });
+        PixelScene withBudget = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null, Width = 100 });
         Assert.Equal(baseline.GetSize().Width, withBudget.GetSize().Width);
         Assert.Equal(baseline.Parts, withBudget.Parts);
     }

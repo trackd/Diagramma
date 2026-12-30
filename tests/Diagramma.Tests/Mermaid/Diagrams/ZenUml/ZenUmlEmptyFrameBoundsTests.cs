@@ -18,7 +18,7 @@ public sealed class ZenUmlEmptyFrameBoundsTests {
         Assert.False(document.HasErrors);
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
             foreach (int width in new[] { 300, 600 }) {
-                var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme, AvailableWidth = width }));
+                var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme, Width = width }));
                 int frame = Find(scene, part => part.Kind == ScenePartKind.Group && part.Text == "alt [if ready]");
                 var (min, max) = scene.PartBounds(frame);
                 var (callerMin, callerMax) = scene.PartBounds(Find(scene, part => part.Id == caller));
@@ -44,7 +44,7 @@ public sealed class ZenUmlEmptyFrameBoundsTests {
         var document = parser.Parse(source, ZenUmlParser.Instance);
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
             foreach (int width in new[] { 300, 600 }) {
-                Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions { Theme = theme, AvailableWidth = width }, null, out var drawing, out var size));
+                Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions { Theme = theme, Width = width }, null, out var drawing, out var size));
                 var scene = drawing.Build(size.X, size.Y);
                 int outer = Find(scene, part => part.Kind == ScenePartKind.Group && part.Text == "alt [if outer]");
                 var (min, max) = scene.PartBounds(outer);

@@ -137,7 +137,7 @@ Other bounds on pixel output:
   on one core. It is over 2.7 times what any graph type at Mermaid's limits
   takes under the engine, so it only stops a diagram whose host raised the
   edge budget far past them; that render reports `TooManyEdges`.
-- Gantt rounds `AvailableWidth` up to a whole pixel and caps it at 16,384.
+- Gantt rounds `Width` up to a whole pixel and caps it at 16,384.
 - Gantt excludes: as in Mermaid 13, a task whose end excluded days push more
   than 10,000 days fails (`InvalidValue`), and a chart walks at most
   1,500,000 days for excluded days (Mermaid's default `maxLayoutWork`;
@@ -215,10 +215,10 @@ Diagramma's own floor, beyond Mermaid's meaning: no clipped text, no
 overlapping labels, and text of at least 8 px in the default layout.
 
 - **The default (intrinsic) layout meets the floor.** With
-  `AvailableWidth` unset, every diagram is laid out at its natural size.
-- **Fitting a narrow host is best effort.** With `AvailableWidth` set, some
+  `Width` unset, every diagram is laid out at its natural size.
+- **Fitting a narrow host is best effort.** With `Width` set, some
   types tighten spacing, wrap text or turn a horizontal layout downward; the
-  XML docs on `AvailableWidth` list what each type does. Types with a
+  XML docs on `Width` list what each type does. Types with a
   narrow-host policy today: flowchart, agentflow, class, state, requirement,
   ER, JSON, use case, swimlane, mindmap, C4 (classic grid and c4-beta), sankey, sequence titles, eventmodeling,
   xychart, packet, wardley, cynefin, treemap, timeline, ZenUML and gantt.

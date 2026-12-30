@@ -200,6 +200,6 @@ public sealed class C4RouterTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         string? title = null;
-        return Assert.IsType<PixelGraph>(C4Lowering.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, AvailableWidth = width }, ref title));
+        return Assert.IsType<PixelGraph>(C4Lowering.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = width }, ref title));
     }
 }

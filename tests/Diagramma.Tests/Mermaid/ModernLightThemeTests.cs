@@ -57,5 +57,5 @@ public sealed class ModernLightThemeTests {
         .OfType<string>().Distinct().Order(StringComparer.Ordinal)];
 
     private static string Render(string source) => FlatSvg.EncodeToString(
-        MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, AvailableWidth = 800 }), new RasterOptions());
+        MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = 800 }), new RasterOptions());
 }

@@ -52,7 +52,7 @@ public sealed class ArchitectureBracketPolicyTests {
         var document = context.Parse(source);
         Assert.False(document.HasErrors);
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme, AvailableWidth = 300 }));
+            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme, Width = 300 }));
             var part = Assert.Single(scene.Parts, part => part.Text == text);
             Assert.Equal(statement, document.Text(part.SourceSpan!.Value).ToString());
             var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
