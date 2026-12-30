@@ -87,7 +87,7 @@ internal static class HelpText {
         The options are those of Mermaid's mmdc:
           -i, --input <file>             The file, or - for what is piped in. Without -o it writes <file>.svg, as mmdc does.
           -o, --output <file>            Where to write, or - for the output of the command
-          -e, --outputFormat <format>    svg, png, txt, sixel, kitty or iterm2; else the ending of the file decides
+          -e, --outputFormat <format>    svg, png, txt, sixel, kitty or iterm2; else the ending of the file, or what the terminal shows
           -t, --theme <name>             default, dark, forest, neutral, base, neo, redux, ... A theme in the diagram wins.
           -b, --backgroundColor <color>  The page: transparent, a CSS name or '#f0f0f0'; else the theme's
           -c, --configFile <file>        Mermaid's configuration as JSON, for what a diagram does not say itself

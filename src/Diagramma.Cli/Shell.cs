@@ -15,6 +15,9 @@ internal sealed class Shell(Stream input, Stream output, TextWriter error) {
     /// <summary>How wide the terminal is, in characters.</summary>
     internal int? Columns { get; init; }
 
+    /// <summary>What the terminal shows pictures with; null for text. It is asked only when somebody wants to know.</summary>
+    internal Func<TerminalPicture?> Pictures { get; init; } = static () => null;
+
     /// <summary>Whether what was done stays unsaid.</summary>
     internal bool IsQuiet { get; set; }
 

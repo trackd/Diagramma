@@ -51,7 +51,8 @@ diagramma flow.mmd
 └──────┘      └──────┘
 ```
 
-In a terminal that is known to show pictures you get a picture. `-e txt` always gives text. If the characters come out wrong on
+In a terminal that shows pictures you get a picture, as in Windows Terminal, kitty, Ghostty, WezTerm and iTerm2: `diagramma` asks the terminal. `-e txt`
+always gives text. [I get text and no picture](troubleshooting.md#i-get-text-and-no-picture) says where it doesn't ask. If the characters come out wrong on
 Windows, run `chcp 65001` first, or add `--charset ascii`.
 
 The ending of the output file says what to write: `.svg`, `.png` or `.txt`.

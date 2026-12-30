@@ -33,7 +33,7 @@ public sealed class ShowDiagramCommand : DrawingCommand {
             DiagramTerminalFormat.Sixel => DiagramFormat.Sixel,
             DiagramTerminalFormat.Kitty => DiagramFormat.Kitty,
             DiagramTerminalFormat.ITerm2 => DiagramFormat.ITerm2,
-            _ => Detect(),
+            _ => DiagramFormat.Text,
         };
         try {
             // The last column stays free, or some terminals start a new line.
@@ -42,6 +42,15 @@ public sealed class ShowDiagramCommand : DrawingCommand {
         catch (Exception exception) when (exception is HostException or NotImplementedException or IOException or PlatformNotSupportedException or InvalidOperationException) {
             // A host without a window: the drawing has the width of the settings.
         }
+        if (As == DiagramTerminalFormat.Auto)
+            _format = Detect();
+    }
+
+    /// <inheritdoc/>
+    protected override void EndProcessing() {
+        base.EndProcessing();
+        if (As == DiagramTerminalFormat.Auto)
+            Terminal.TakeLateAnswer();
     }
 
     /// <inheritdoc/>
@@ -56,14 +65,15 @@ public sealed class ShowDiagramCommand : DrawingCommand {
             WriteObject(drawn);
     }
 
-    /// <summary>The picture protocol that the environment names. Nothing is asked of the terminal, and one that is not known gets text.</summary>
-    private static DiagramFormat Detect() {
-        if (Console.IsOutputRedirected)
+    /// <summary>What the terminal shows. Only PowerShell's own console has it for itself while a command runs: a job in the same process has not, and gets text.</summary>
+    private DiagramFormat Detect() {
+        if (Host.Name != "ConsoleHost" || Terminal.Picture() is not { } picture)
             return DiagramFormat.Text;
-        return Terminal.Pictures() switch {
+        Drawer.Fit(picture, _columns);
+        return picture.Protocol switch {
+            ImageProtocol.Sixel => DiagramFormat.Sixel,
             ImageProtocol.Kitty => DiagramFormat.Kitty,
-            ImageProtocol.ITerm2 => DiagramFormat.ITerm2,
-            _ => DiagramFormat.Text,
+            _ => DiagramFormat.ITerm2,
         };
     }
 }

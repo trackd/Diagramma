@@ -129,11 +129,13 @@ internal static class DrawCommand {
     /// <summary>Draws to the terminal, or to whoever reads from the run.</summary>
     private static int Print(SourceText[] sources, Format? asked, DrawSettings settings, Shell shell, bool isPiped) {
         // Nobody who reads from a pipe expects a terminal's pictures.
-        Format format = asked ?? (isPiped ? Format.Text : Terminal.Pictures() switch {
+        TerminalPicture? picture = asked is null && !isPiped && sources.Length > 0 ? shell.Pictures() : null;
+        Format format = asked ?? picture?.Protocol switch {
+            Imaging.ImageProtocol.Sixel => Format.Sixel,
             Imaging.ImageProtocol.Kitty => Format.Kitty,
             Imaging.ImageProtocol.ITerm2 => Format.ITerm2,
             _ => Format.Text,
-        });
+        };
         if (format == Format.Png && !isPiped)
             throw new ToolException("A terminal does not show PNG. Name a file with --output.");
         if (sources.Length > 1 && format is Format.Svg or Format.Png)
@@ -142,8 +144,11 @@ internal static class DrawCommand {
             shell.Warn("The Markdown has no Mermaid diagram.");
         if (settings.Columns is null && !isPiped)
             settings = settings with { Columns = shell.Columns };
+        if (picture is { CellHeight: > 0 } known)
+            settings = settings with { Terminal = known, Layout = settings.Layout with { Width = settings.Layout.Width ?? shell.Columns * known.Cell.Width } };
         using var drawer = new Drawer(settings, shell.Error);
         int code = Tool.Good;
+        using TerminalConsole.Restore restore = isPiped || format is not (Format.Sixel or Format.Kitty or Format.ITerm2) ? default : TerminalConsole.TakeSequences();
         for (int i = 0; i < sources.Length; i++) {
             if (drawer.Draw(sources[i], format) is not { } drawing) {
                 code = Tool.Mistake;

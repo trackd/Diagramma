@@ -67,6 +67,8 @@ The first release: a .NET 10 library that reads Mermaid diagrams and draws them,
   limits for text from outside, an `ETag`, safe headers, and status 422 for a mistake. [Diagrams from ASP.NET Core](docs/guide/aspnet-core.md)
 - A PowerShell module, `Diagramma`: nine commands that draw diagrams in the terminal and to files, make them from any objects, types, files and
   processes, and read, check and change them. [PowerShell](docs/guide/powershell.md)
+- `diagramma` and `Show-Diagram` ask the terminal which pictures it shows, so Windows Terminal and others with sixel get a picture in place of text. It is
+  made for the width of the window and the size of its characters. [I get text and no picture](docs/guide/troubleshooting.md#i-get-text-and-no-picture)
 
 ### Changed since the previews
 

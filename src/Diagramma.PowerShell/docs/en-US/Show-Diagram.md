@@ -31,9 +31,9 @@ This cmdlet has no aliases.
 
 ## DESCRIPTION
 
-Draws a diagram as a picture where the environment names a terminal that is known to show one, and as characters everywhere else. The output is a string, so it can go into a variable or a file.
+Draws a diagram as a picture in a terminal that shows one, and as characters everywhere else. The output is a string, so it can go into a variable or a file.
 
-The terminal itself is not asked. If yours shows sixel pictures and you get characters, say -As Sixel. If characters come out as question marks, set [Console]::OutputEncoding to UTF-8 first.
+The terminal is asked once in a session what it shows. It is not asked in tmux and screen, over SSH, in jobs and remote sessions, and in VS Code on Windows. If yours shows sixel pictures and you get characters, say -As Sixel. If characters come out as question marks, set [Console]::OutputEncoding to UTF-8 first.
 
 A chart has no form in characters, so it needs a terminal with pictures.
 

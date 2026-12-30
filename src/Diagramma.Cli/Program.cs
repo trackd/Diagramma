@@ -18,9 +18,10 @@ try {
         // No window.
     }
     using Stream input = Console.OpenStandardInput(), output = Console.OpenStandardOutput();
-    return Tool.Run(args, new Shell(input, output, Console.Error) { IsTerminal = !Console.IsOutputRedirected, HasInput = Console.IsInputRedirected, Columns = columns });
+    return Tool.Run(args, new Shell(input, output, Console.Error) { IsTerminal = !Console.IsOutputRedirected, HasInput = Console.IsInputRedirected, Columns = columns, Pictures = Terminal.Picture });
 }
 finally {
+    Terminal.TakeLateAnswer();
     if (before is not null && before.CodePage != Encoding.UTF8.CodePage)
         Console.OutputEncoding = before;
 }

@@ -33,8 +33,8 @@ It prints:
 └──────┘      └──────┘      └──────┘
 ```
 
-Without `-As`, kitty, Ghostty, WezTerm and iTerm2 get a picture, and every other terminal gets text. If yours shows sixel images, as
-Windows Terminal does, ask for them with `-As Sixel`.
+Without `-As`, a terminal that shows pictures gets a picture, as Windows Terminal, kitty, Ghostty, WezTerm and iTerm2 do, and every other one gets
+text. `-As Text` always gives text. In a job, in a remote session and where the output goes to a file or another program, it is text as well.
 
 A diagram is one string. For a file, use `Import-Diagram`, or `Get-Content -Raw`: without `-Raw`, each line would be a diagram of its own.
 

@@ -39,6 +39,8 @@ internal sealed record DrawSettings {
     internal int? Scale { get; init; }
     /// <summary>What the longest side of a PNG may have, in pixels.</summary>
     internal int? Size { get; init; }
+    /// <summary>The terminal that a picture is for, when it has said how large its characters are.</summary>
+    internal TerminalPicture? Terminal { get; init; }
     internal string? SvgId { get; init; }
     /// <summary>Mermaid's configuration, for what a diagram does not say itself.</summary>
     internal string? Config { get; init; }
@@ -165,8 +167,9 @@ internal sealed class Drawer(DrawSettings settings, Action<Finding> say) : IDisp
         MermaidDiagram.TryArrange(document, out PixelScene? scene, settings.Layout with { ForPicture = format != Format.Svg }, stop) ? Picture(scene, format, stop) : null;
 
     private Drawing Picture(PixelScene scene, Format format, CancellationToken stop) {
-        int scale = settings.Scale ?? (settings.Size is { } size && scene.CanRasterize(out int width, out int height) ? Math.Clamp(size / Math.Max(1, Math.Max(width, height)), 1, 8) : 1);
-        var options = new ImageOptions { Raster = new() { Scale = scale }, Security = settings.Layout.Security, Svg = new() { IdPrefix = settings.SvgId } };
+        int scale = settings.Scale ?? (settings.Size is { } size && scene.CanRasterize(out int width, out int height) ? Math.Clamp(size / Math.Max(1, Math.Max(width, height)), 1, 8) : settings.Terminal?.Scale ?? 1);
+        (int cellWidth, int cellHeight) = (settings.Terminal ?? default).Cell;
+        var options = new ImageOptions { Raster = new() { Scale = scale, CellWidth = cellWidth, CellHeight = cellHeight }, Security = settings.Layout.Security, Svg = new() { IdPrefix = settings.SvgId } };
         byte[] bytes = format switch {
             Format.Svg => Shell.Utf8.GetBytes(_renderer.RenderSvg(scene, options, stop)),
             Format.Png => _renderer.RenderPng(scene, options, stop),

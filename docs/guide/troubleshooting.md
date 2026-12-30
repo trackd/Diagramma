@@ -110,17 +110,23 @@ your numbers. Make the window wider or the font smaller, or write a picture to a
 
 ### I get text and no picture
 
-Only kitty, Ghostty, WezTerm and iTerm2 get a picture by themselves. Others may show one if you ask:
+The terminal is asked which pictures it shows, and has a fifth of a second to answer. It isn't asked, and you get text, in these places:
+
+- in tmux and screen, and in VS Code's terminal on Windows, whose answers say nothing about the pictures you would see
+- over SSH, except in kitty and Ghostty
+- in a job or a remote session of PowerShell, and in a build
+- when the output goes to a file or another program
+
+Newer versions of Windows Terminal show pictures; older ones and the plain console window of Windows don't. If you know that yours does, say so:
 
 - PowerShell: `Show-Diagram -As Sixel`, `Kitty` or `ITerm2`.
 - The command line: `diagramma flow.mmd -e sixel`, `kitty` or `iterm2`.
 - C#: `MermaidDiagram.ToTerminal(source, protocol: ImageProtocol.Sixel)`.
 
-Newer versions of Windows Terminal show sixel. Inside tmux and screen, and when the output goes to a file or another program, you get text.
-
 ### A lot of random characters, or nothing
 
-The terminal doesn't know the protocol you asked for. Try another one, or ask for text: `-As Text`, `-e txt` or `ToText`.
+The terminal doesn't know the protocol you asked for. Try another one, or ask for text: `-As Text`, `-e txt` or `ToText`. VS Code's terminal
+shows pictures only with its setting `terminal.integrated.enableImages`, whose text says what else it needs.
 
 ### Question marks or strange letters in place of the lines
 

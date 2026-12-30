@@ -11,13 +11,14 @@ namespace Diagramma.PowerShell;
 /// <summary>Draws diagrams and charts, all with the same settings.</summary>
 internal sealed class Drawer : IDisposable {
     private readonly ImageRenderer _renderer = new();
-    private readonly PixelLayoutOptions _layout;
-    private readonly ImageOptions _image;
+    private PixelLayoutOptions _layout;
+    private ImageOptions _image;
     private readonly TextLayoutOptions _text;
     private readonly ChartOptions _chart;
     private readonly ThemeArgument? _theme;
     private readonly DiagramEditor? _editor;
     private readonly int? _width;
+    private readonly bool _hasScale;
 
     internal Drawer(object? theme, int? width, int? scale, string? background, object? option, object? security, Action<string> warn, bool leavesOutSource = false) {
         var options = OptionArgument.Read(option);
@@ -33,6 +34,7 @@ internal sealed class Drawer : IDisposable {
         RasterOptions raster = options.Image.Raster;
         if (scale is { } times)
             raster = raster with { Scale = times };
+        _hasScale = scale is not null || raster.Scale != 1;
         if (page is { } color)
             raster = raster with { Background = color };
         _image = options.Image with { Raster = raster, Security = profile ?? options.Image.Security ?? options.Layout.Security };
@@ -44,6 +46,15 @@ internal sealed class Drawer : IDisposable {
         // them has them all, so they are written into the text that is drawn, where the profile lets that text say anything.
         if (_theme is { Name: not null, Variables.Count: > 0 } && _layout.Security is not { UseSourceConfig: false })
             _editor = new();
+    }
+
+    /// <summary>Makes pictures for a terminal that has said how large its characters are; what the user sets stays.</summary>
+    internal void Fit(TerminalPicture terminal, int? columns) {
+        if (terminal.CellHeight == 0 || _image.Raster is { CellWidth: not 10 } or { CellHeight: not 20 })
+            return;
+        (int width, int height) = terminal.Cell;
+        _image = _image with { Raster = _image.Raster with { CellWidth = width, CellHeight = height, Scale = _hasScale ? _image.Raster.Scale : terminal.Scale } };
+        _layout = _layout with { Width = _layout.Width ?? columns * width };
     }
 
     internal string Text(Diagram diagram, int? width, CellCharset? charset, CancellationToken stop) =>
