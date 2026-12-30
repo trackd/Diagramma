@@ -31,13 +31,8 @@ internal static partial class ThemeReader {
         string[] known = ConfigKeySchema.Rule(ConfigKeySchema.Find(ConfigKeySchema.Root, "theme")).Choices;
         string meant = NearWords.Nearest(name, known) is not { } near ? ""
             : near.Equals(name, StringComparison.OrdinalIgnoreCase) ? $" Did you mean \"{near}\"? Large and small letters count." : $" Did you mean \"{near}\"?";
-        return $"Theme \"{Written(name)}\" is not available; using {drawn}.{meant} There are: {string.Join(", ", known)}.";
-
         // Mermaid 13 too says no more than 40 letters of it.
-        static string Written(string name) => string.Create(Math.Min(name.Length, 40), name, static (span, name) => {
-            for (int i = 0; i < span.Length; i++)
-                span[i] = char.IsControl(name[i]) ? ' ' : name[i];
-        });
+        return $"Theme \"{name.AsSpan(0, Math.Min(name.Length, 40))}\" is not available; using {drawn}.{meant} There are: {string.Join(", ", known)}.";
     }
 
     private static string? ThemeSection(MermaidDocument document) => DiagramProfile.Of(document).ThemeSection;

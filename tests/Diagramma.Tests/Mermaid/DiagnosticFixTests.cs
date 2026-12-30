@@ -7,6 +7,35 @@ namespace Diagramma.Tests.Mermaid;
 
 /// <summary><see cref="MermaidDiagram.GetFixes"/>: the likely correction of each kind of mistake, and the rules that every one keeps.</summary>
 public sealed class DiagnosticFixTests(ITestOutputHelper output) {
+    /// <summary>The message about a header names the one that was probably meant, the same as the first correction.</summary>
+    [Theory]
+    [InlineData("Flowchart LR\nA --> B", " Did you mean 'flowchart'? Large and small letters count.")]
+    [InlineData("sequencediagram\nA->>B: hi", " Did you mean 'sequenceDiagram'? Large and small letters count.")]
+    [InlineData("gitgraph\ncommit", " Did you mean 'gitGraph'? Large and small letters count.")]
+    [InlineData("Pie\n\"a\": 1", " Did you mean 'pie'? Large and small letters count.")]
+    [InlineData("flowchrt LR\nA --> B", " Did you mean 'flowchart'?")]
+    [InlineData("---\ntitle: T\n---\n%% a comment\n  sequence\nA->>B: hi", " Did you mean 'sequenceDiagram'?")]
+    [InlineData("%%{init: {}}%%\ngant\nT :2026-01-01, 3d", " Did you mean 'gantt'?")]
+    public void AHeader_IsNamedInTheMessage(string source, string meant) {
+        using var context = new MermaidParserContext();
+        MermaidDocument document = context.Parse(source);
+        Assert.Equal("Expected a diagram header such as 'flowchart TD'." + meant, Assert.Single(document.GetDiagnostics()).Message);
+        string word = meant.Split('\'')[1];
+        Assert.Equal($"Change to '{word}'", MermaidDiagram.GetFixes(document)[0].Title);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("flow.mmd")]
+    [InlineData("```mermaid\nflowchart LR\nA --> B\n```")]
+    [InlineData("Dear reader")]
+    [InlineData("x")]
+    [InlineData("flowchartflowchartflowchartflowchartflowchart")]
+    public void AHeaderNearNone_IsNotGuessed(string source) {
+        using var context = new MermaidParserContext();
+        Assert.Equal("Expected a diagram header such as 'flowchart TD'.", Assert.Single(context.Parse(source).GetDiagnostics()).Message);
+    }
+
     [Theory]
     [InlineData("flowchart LR\nsubgraph Shop\nA --> B", "Add 'end'", "flowchart LR\nsubgraph Shop\nA --> B\nend")]
     [InlineData("flowchart LR\n  subgraph Shop\n    A --> B\n  C --> D\n", "Add 'end'", "flowchart LR\n  subgraph Shop\n    A --> B\n  end\n  C --> D\n")]

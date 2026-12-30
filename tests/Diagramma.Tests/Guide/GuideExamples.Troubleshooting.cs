@@ -35,10 +35,7 @@ public sealed class TroubleshootingExamples {
     }
 
     [Theory]
-    [InlineData("Flowchart LR\nA --> B", "Expected a diagram header such as 'flowchart TD'.")]
-    [InlineData("sequencediagram\nA->>B: x", "Expected a diagram header such as 'flowchart TD'.")]
-    [InlineData("gitgraph\ncommit", "Expected a diagram header such as 'flowchart TD'.")]
-    [InlineData("Pie\n\"a\": 1", "Expected a diagram header such as 'flowchart TD'.")]
+    [InlineData("Flowchart LR\nA --> B", "Expected a diagram header such as 'flowchart TD'. Did you mean 'flowchart'? Large and small letters count.")]
     [InlineData("```mermaid\nflowchart LR\nA --> B\n```", "Expected a diagram header such as 'flowchart TD'.")]
     [InlineData("", "Expected a diagram header such as 'flowchart TD'.")]
     [InlineData("flow.mmd", "Expected a diagram header such as 'flowchart TD'.")]

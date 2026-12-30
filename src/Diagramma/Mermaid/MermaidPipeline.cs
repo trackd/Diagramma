@@ -140,8 +140,22 @@ internal sealed class MermaidPipeline {
         SourceSpan at = UnknownHeader(source);
         if (Preamble.AtFurtherBlock(document, at.Start))
             document.Report(DiagnosticSeverity.Error, at, DiagnosticCode.ExpectedHeader, SecondFrontMatter, default);
+        else if (Meant(source, HeaderStart(source)) is { } meant)
+            document.Report(DiagnosticSeverity.Error, at, DiagnosticCode.ExpectedHeader, string.Concat(DiagnosticMessages.Get(DiagnosticCode.ExpectedHeader), meant), default);
         else
             document.Error(at, DiagnosticCode.ExpectedHeader);
+    }
+
+    /// <summary>The question whether a known header was meant by the word at <paramref name="start"/>; null for a word that is near none, or that is no word of its own, as in <c>flow.mmd</c>.</summary>
+    private static string? Meant(ReadOnlySpan<char> source, int start) {
+        int end = start;
+        while (end < source.Length && end - start <= NearWords.MaxLength && (char.IsAsciiLetterOrDigit(source[end]) || source[end] is '-' or '_'))
+            end++;
+        if (end < source.Length && !(JavaScriptWhitespace.IsSpace(source[end]) || source[end] is ':' or ';'))
+            return null;
+        ReadOnlySpan<char> written = source[start..end];
+        return NearWords.Nearest(written, [.. MermaidNames.Headers]) is not { } near ? null
+            : written.Equals(near, StringComparison.OrdinalIgnoreCase) ? $" Did you mean '{near}'? Large and small letters count." : $" Did you mean '{near}'?";
     }
 
     private IDiagramParser? Find(ReadOnlySpan<char> source, ReadOnlySpan<char> header) {

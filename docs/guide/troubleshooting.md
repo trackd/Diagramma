@@ -33,7 +33,8 @@ In PowerShell, `Test-Diagram -Detailed` lists the messages of a text. On the com
 The text doesn't start with a type of diagram that Mermaid has.
 
 - **Large and small letters count.** It is `flowchart` and not `Flowchart`, `sequenceDiagram` and not `sequencediagram`, `gitGraph`
-  and not `gitgraph`, `pie` and not `Pie`.
+  and not `gitgraph`, `pie` and not `Pie`. When the first word is near one that Mermaid has, the message names that:
+  `Expected a diagram header such as 'flowchart TD'. Did you mean 'flowchart'? Large and small letters count.`
 - The text is still in its Markdown fence. Leave out the lines with ```` ``` ````. The command line reads a whole Markdown file by itself.
 - The text is empty, or a file name was given in place of the text that is in the file.
 - In PowerShell, `Get-Content flow.mmd` gives each line as a text of its own. Use `Import-Diagram flow.mmd` or `Get-Content -Raw flow.mmd`.
