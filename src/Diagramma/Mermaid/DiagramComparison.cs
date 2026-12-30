@@ -15,6 +15,8 @@ public sealed partial class DiagramComparison {
     /// <summary>What happened to each part of the newer version.</summary>
     private readonly DiagramChangeKind?[] _kinds;
     private readonly SecurityProfile? _security;
+    /// <summary>What happened to the members of the classes and entities that changed.</summary>
+    private readonly List<MemberChange> _members = [];
 
     private DiagramComparison(DiagramType type, DiagramVersion old, DiagramVersion @new, SecurityProfile? security) {
         (Type, _old, _new, _security) = (type, old, @new, security);
@@ -94,7 +96,7 @@ public sealed partial class DiagramComparison {
             if (_kinds[i] == DiagramChangeKind.Changed && (@new[i].Syntax is SyntaxKind.ClassNode or SyntaxKind.EntityNode)) {
                 oldMembers ??= _old.Members.ToLookup(static member => member.Part);
                 newMembers ??= _new.Members.ToLookup(static member => member.Part);
-                ListMembers(changes, i, oldMembers[_match.ToOld[i]], newMembers[i]);
+                ListMembers(changes, i, [.. oldMembers[_match.ToOld[i]].Where(static member => !member.Name.IsEmpty)], [.. newMembers[i].Where(static member => !member.Name.IsEmpty)]);
             }
         }
         if (changes.Count == 0)
@@ -111,33 +113,47 @@ public sealed partial class DiagramComparison {
     }
 
     /// <summary>The members of a class or an entity behind it: those of one name are the same one, and of several, first those that are written alike.</summary>
-    private void ListMembers(List<(int After, DiagramChange Change)> changes, int part, IEnumerable<VersionMember> before, IEnumerable<VersionMember> after) {
-        var known = new Dictionary<(ulong Name, ulong Text), Queue<VersionMember>>();
-        var named = new Dictionary<ulong, List<VersionMember>>();
+    private void ListMembers(List<(int After, DiagramChange Change)> changes, int part, VersionMember[] before, VersionMember[] after) {
+        var alike = new Dictionary<(ulong Name, ulong Text), Queue<int>>();
+        var named = new Dictionary<ulong, Queue<int>>();
+        int[] toNew = new int[before.Length], toOld = new int[after.Length];
+        toNew.AsSpan().Fill(-1);
+        toOld.AsSpan().Fill(-1);
+        for (int i = 0; i < before.Length; i++)
+            (CollectionsMarshal.GetValueRefOrAddDefault(alike, Key(_old, before[i]), out _) ??= new()).Enqueue(i);
+        for (int i = 0; i < after.Length; i++) {
+            if (alike.TryGetValue(Key(_new, after[i]), out Queue<int>? same) && same.TryDequeue(out int known))
+                (toOld[i], toNew[known]) = (known, i);
+        }
+        for (int i = 0; i < before.Length; i++) {
+            if (toNew[i] < 0)
+                (CollectionsMarshal.GetValueRefOrAddDefault(named, Key(_old, before[i]).Name, out _) ??= new()).Enqueue(i);
+        }
         string owner = Name(_new, part);
-        foreach (VersionMember member in before.Where(static member => !member.Name.IsEmpty)) {
-            ulong name = TextHash.Of(_old.Text(member.Name));
-            (CollectionsMarshal.GetValueRefOrAddDefault(known, (name, TextHash.Of(_old.Text(member.Text))), out _) ??= new()).Enqueue(member);
-        }
-        var rest = new List<VersionMember>();
-        foreach (VersionMember member in after.Where(static member => !member.Name.IsEmpty)) {
-            if (!known.TryGetValue((TextHash.Of(_new.Text(member.Name)), TextHash.Of(_new.Text(member.Text))), out Queue<VersionMember>? alike) || !alike.TryDequeue(out _))
-                rest.Add(member);
-        }
-        foreach (((ulong name, _), Queue<VersionMember> left) in known)
-            (CollectionsMarshal.GetValueRefOrAddDefault(named, name, out _) ??= []).AddRange(left);
-        foreach (List<VersionMember> left in named.Values)
-            left.Sort(static (a, b) => b.Text.Start.CompareTo(a.Text.Start));
-        foreach (VersionMember member in rest) {
+        for (int i = 0; i < after.Length; i++) {
+            if (toOld[i] >= 0)
+                continue;
+            VersionMember member = after[i];
             VersionMember? old = null;
-            if (named.TryGetValue(TextHash.Of(_new.Text(member.Name)), out List<VersionMember>? same) && same.Count > 0) {
-                old = same[^1];
-                same.RemoveAt(same.Count - 1);
+            if (named.TryGetValue(Key(_new, member).Name, out Queue<int>? same) && same.TryDequeue(out int known)) {
+                toNew[known] = i;
+                old = before[known];
             }
-            changes.Add((part, new(old is null ? DiagramChangeKind.Added : DiagramChangeKind.Changed, DiagramPartKind.Member, $"{owner}.{Shown(_new, member.Name)}", old?.Text, member.Text)));
+            DiagramChangeKind kind = old is null ? DiagramChangeKind.Added : DiagramChangeKind.Changed;
+            _members.Add(new(part, kind, old ?? default, member));
+            changes.Add((part, new(kind, DiagramPartKind.Member, $"{owner}.{Shown(_new, member.Name)}", old?.Text, member.Text)));
         }
-        foreach (VersionMember member in named.Values.SelectMany(static left => left).OrderBy(static member => member.Text.Start))
-            changes.Add((part, new(DiagramChangeKind.Removed, DiagramPartKind.Member, $"{owner}.{Shown(_old, member.Name)}", member.Text, null)));
+        VersionMember? behind = null;
+        for (int i = 0; i < before.Length; i++) {
+            if (toNew[i] >= 0) {
+                behind = after[toNew[i]];
+                continue;
+            }
+            _members.Add(new(part, DiagramChangeKind.Removed, before[i], default, behind, after.Length > 0 ? after[0] : null));
+            changes.Add((part, new(DiagramChangeKind.Removed, DiagramPartKind.Member, $"{owner}.{Shown(_old, before[i].Name)}", before[i].Text, null)));
+        }
+
+        static (ulong Name, ulong Text) Key(DiagramVersion version, in VersionMember member) => (TextHash.Of(version.Text(member.Name)), TextHash.Of(version.Text(member.Text)));
     }
 
     private static string Name(DiagramVersion version, int at) {

@@ -1,5 +1,6 @@
 using System.Numerics;
 using Diagramma.Mermaid;
+using Diagramma.Mermaid.Comparison;
 
 namespace Diagramma.Rendering;
 
@@ -15,6 +16,22 @@ public sealed partial class PixelScene {
             _marksAt = _count;
         (_changes, MarkedPart) = (changes, -2);
         MarkPart(-1);
+        InkNotes();
+    }
+
+    private static int InkOf(DiagramChangeKind kind, bool dark) => kind switch {
+        DiagramChangeKind.Added => dark ? 0x3fb950 : 0x1a7f37,
+        DiagramChangeKind.Removed => dark ? 0xf85149 : 0xcf222e,
+        _ => dark ? 0xd29922 : 0x9a6700,
+    };
+
+    /// <summary>Gives the members of classes and entities that changed the colour of their mark, which the layout has carried this far.</summary>
+    private void InkNotes() {
+        bool dark = Look is { DarkPage: true };
+        foreach (ref GeometryLabel label in _labels.AsSpan(0, _labelCount)) {
+            if (MemberNote.KindOf(label.Decoration) is { } kind)
+                label = label with { Color = InkOf(kind, dark), Alpha = null, Decoration = label.Decoration & ~MemberNote.Bits };
+        }
     }
 
     private void OutlineChanges(DiagramChangeKind?[] changes) {
@@ -28,9 +45,9 @@ public sealed partial class PixelScene {
             if ((uint)area.Part >= (uint)changes.Length || changes[area.Part] is not { } kind)
                 continue;
             (int rgb, float width, StrokePattern? pattern) = kind switch {
-                DiagramChangeKind.Added => (dark ? 0x3fb950 : 0x1a7f37, 3f, default(StrokePattern?)),
-                DiagramChangeKind.Removed => (dark ? 0xf85149 : 0xcf222e, 2.4f, gone),
-                _ => (dark ? 0xd29922 : 0x9a6700, 2.8f, other),
+                DiagramChangeKind.Added => (InkOf(kind, dark), 3f, default(StrokePattern?)),
+                DiagramChangeKind.Removed => (InkOf(kind, dark), 2.4f, gone),
+                _ => (InkOf(kind, dark), 2.8f, other),
             };
             // What is under a broken line would show in its gaps, so the page's colour goes under it.
             if (!area.Line) {
@@ -44,6 +61,9 @@ public sealed partial class PixelScene {
             // Its markers are drawn again over it, and it stops in them: a thick line would show on both sides of a tip.
             ends ??= new LineEnds(this);
             ends.Clear();
+            // A new line that is broken itself, as a reply is, stays so.
+            if (kind == DiagramChangeKind.Added)
+                pattern = ends.PatternOf(line[0], line[^1]);
             (float first, float last) = (ends.Find(area.Part, line[0], line[1], line[^1]), ends.Find(area.Part, line[^1], line[^2], line[0]));
             line = Shortened(Shortened(line, last), first);
             _partMarks!.StrokePolyline(line, new RgbaColor(Backdrop), width + 1, false);
@@ -93,6 +113,8 @@ public sealed partial class PixelScene {
         /// <summary>The first area of each part, and behind each area the next of its part.</summary>
         private readonly int[] _first, _next;
         private readonly List<int> _found = [];
+        /// <summary>The broken lines, by the squares that they start in.</summary>
+        private Dictionary<(int, int), List<(int Command, Vector2 From, Vector2 To)>>? _broken;
 
         public LineEnds(PixelScene scene) {
             _scene = scene;
@@ -138,6 +160,43 @@ public sealed partial class PixelScene {
         }
 
         public void Clear() => _found.Clear();
+
+        /// <summary>The dashes of the line drawn between two points, or null when it is solid.</summary>
+        public StrokePattern? PatternOf(Vector2 from, Vector2 to) {
+            if (_broken is null) {
+                _broken = [];
+                for (int i = 0; i < _scene._count; i++) {
+                    PixelCommand command = _scene._commands[i];
+                    if (!command.Dotted || command.Kind is not (PixelCommandKind.StrokeLine or PixelCommandKind.StrokePolyline or PixelCommandKind.StrokeBezier))
+                        continue;
+                    (Vector2 first, Vector2 last) = command.Kind == PixelCommandKind.StrokeLine ? (command.A, command.B)
+                        : (_scene._points[command.First], _scene._points[command.First + command.Count - 1]);
+                    if (!_broken.TryGetValue(Square(first), out var lines))
+                        _broken[Square(first)] = lines = [];
+                    lines.Add((i, first, last));
+                }
+            }
+            for (int turn = 0; turn < 2 && _broken.Count > 0; turn++) {
+                (int column, int row) = Square(from);
+                for (int x = column - 1; x <= column + 1; x++) {
+                    for (int y = row - 1; y <= row + 1; y++) {
+                        if (!_broken.TryGetValue((x, y), out var lines))
+                            continue;
+                        foreach ((int command, Vector2 first, Vector2 last) in lines) {
+                            // It may stop before its head does.
+                            if (Vector2.Distance(first, from) < 14 && Vector2.Distance(last, to) < 14)
+                                return Wider(_scene._commands[command]);
+                        }
+                    }
+                }
+                (from, to) = (to, from);
+            }
+            return null;
+        }
+
+        /// <summary>The dashes of a line for one drawn thick, so that its gaps stay open.</summary>
+        private StrokePattern Wider(in PixelCommand command) =>
+            command.PatternIn(_scene._dashes, Math.Clamp(3 / Math.Max(command.Width, 1), 1, 2)) ?? new StrokePattern(4, 4);
 
         /// <summary>Finds the marker at one end, which is nearer to it than to the <paramref name="other"/>; returns how much of the line it covers.</summary>
         public float Find(int part, Vector2 end, Vector2 before, Vector2 other) {

@@ -51,3 +51,12 @@ internal sealed record DiagramVersion(string Source, VersionPart[] Parts, Versio
 /// <param name="Text">All of it.</param>
 /// <param name="Syntax">What it is written as.</param>
 internal readonly record struct VersionMember(int Part, SourceSpan Name, SourceSpan Text, SyntaxKind Syntax);
+
+/// <summary>A member of a class or an entity that is in both versions, and what happened to it, or that is in one of them.</summary>
+/// <param name="Part">The class or entity in the newer version.</param>
+/// <param name="Kind">What happened to it.</param>
+/// <param name="Before">It in the older version, unless it is new.</param>
+/// <param name="After">It in the newer version, unless it is gone.</param>
+/// <param name="Behind">For a removed one, the member of the newer version that it stood behind; null when it stood before all that are left.</param>
+/// <param name="First">For a removed one, the first member of the newer version, or null when that has none.</param>
+internal readonly record struct MemberChange(int Part, DiagramChangeKind Kind, VersionMember Before, VersionMember After, VersionMember? Behind = null, VersionMember? First = null);

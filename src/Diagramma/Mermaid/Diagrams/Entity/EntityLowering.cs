@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Diagramma.Layout.Pixels;
@@ -228,6 +229,9 @@ internal static class EntityLowering {
             string type = TypeCell(field.Type);
             if (type.Contains('<') && text.StartsWith(Raw(field.Type), StringComparison.Ordinal))
                 text = string.Concat(type, text.AsSpan(type.Length));
+            Comparison.MemberNote note = default;
+            bool noted = document.MemberNotes?.TryGetValue(Row(row).Span.Start, out note) == true;
+            text += note.Text;
             if (!ValidDiagramLabel(text))
                 return document.Fail(Row(row).Span, DiagnosticCode.InvalidLabelText);
             int entity = graphIndex[Data<EntityFieldData>(row).Entity];
@@ -237,9 +241,13 @@ internal static class EntityLowering {
                 return document.Fail(Row(row).Span, DiagnosticCode.TooManyStatements, Cap.Nodes(MaxAttributes, "attributes of an entity", host: false));
             if (!_tables.TryGetValue(entity, out var table))
                 _tables[entity] = table = [];
-            table.Add([type, field.Name.IsEmpty ? string.Empty : CellText(field.Name), Keys(field.Keys), comment.IsEmpty ? string.Empty : CommentCell(comment)]);
+            string[] shown = [type, field.Name.IsEmpty ? string.Empty : CellText(field.Name), Keys(field.Keys), comment.IsEmpty ? string.Empty : CommentCell(comment)];
+            table.Add(shown);
             if (pixels) {
-                if ((_markdown || Marks(field.Type) || Marks(field.Name) || Marks(comment)) && StyledCells(field, comment) is { } cells) {
+                List<PixelTextRun>?[]? cells = _markdown || Marks(field.Type) || Marks(field.Name) || Marks(comment) ? StyledCells(field, comment) : null;
+                if (noted)
+                    cells = Noted(cells, shown, note);
+                if (cells is not null) {
                     _cellRuns ??= [];
                     if (!_cellRuns.TryGetValue(entity, out var rows))
                         _cellRuns[entity] = rows = [];
@@ -248,8 +256,25 @@ internal static class EntityLowering {
                     rows.Add(cells);
                 }
             }
+            if (noted)
+                shown[3] = string.Concat(shown[3], shown[3].Length > 0 ? note.Text : note.Text.AsSpan(1));
             values.Add(text);
             return true;
+        }
+
+        /// <summary>The cells of a field in a comparison, each with the mark of what happened to it, and the words behind the last.</summary>
+        private static List<PixelTextRun>?[] Noted(List<PixelTextRun>?[]? cells, string[] shown, in Comparison.MemberNote note) {
+            cells ??= new List<PixelTextRun>?[shown.Length];
+            for (int i = 0; i < shown.Length; i++) {
+                List<PixelTextRun> runs = cells[i] ??= shown[i].Length > 0 ? [new(shown[i])] : [];
+                if (i == 3)
+                    runs.Add(new(shown[i].Length > 0 ? note.Text : note.Text[1..]));
+                foreach (ref PixelTextRun run in CollectionsMarshal.AsSpan(runs))
+                    run = run with { Decoration = run.Decoration | note.Mark };
+                if (runs.Count == 0)
+                    cells[i] = null;
+            }
+            return cells;
         }
 
         /// <summary>A cell as drawn, before generics: read as markdown when er reads it so, its blanks and line breaks one space each.</summary>

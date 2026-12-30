@@ -15,15 +15,15 @@ public sealed partial class DiagramComparison {
     /// <summary>
     /// Whether the pictures and the text show all that was removed, or nothing was. When false, only <see cref="Changes"/> says what is gone: the newer
     /// diagram is drawn with the rest marked. So it is for the types where a removed part would change what the others say, as in a pie or a gantt chart, for
-    /// those whose names are their texts, as in a git graph, and where the two versions do not go into one. It is about elements, groups and links: a class
-    /// or an entity has the mark for its members.
+    /// those whose names are their texts, as in a git graph, and where the two versions do not go into one.
     /// </summary>
-    public bool ShowsRemovedParts => _showsRemovedParts ??= !Changes.Any(static change => change is { Kind: DiagramChangeKind.Removed, Part: not DiagramPartKind.Member })
+    public bool ShowsRemovedParts => _showsRemovedParts ??= !Changes.Any(static change => change.Kind == DiagramChangeKind.Removed)
         || (SourceOf(0, signLinks: false, out UnionSource.Written? union) is var source && union is { Complete: true } && !HasErrors(SceneParser.ParseCached(source, _security)));
 
     /// <summary>
     /// Arranges the newer diagram with its changes marked, and with the removed parts still in it. What was added has a thick green line and a "+" before its text,
-    /// what was removed a dashed red line and a "−", and what was changed or moved a dotted amber line, a "~" and the older text under the newer. Without
+    /// what was removed a dashed red line and a "−", and what was changed or moved a dotted amber line, a "~" and the older text under the newer. The members of a class and the fields of an entity have these colours and say it behind them, as
+    /// "(added)", "(removed)" and "(was: +int total)". Without
     /// <see cref="Changes"/> it is the newer diagram as it is. The picture never holds its source, whatever <see cref="PixelLayoutOptions.IncludeSource"/>
     /// says: it is neither of the two.
     /// </summary>
@@ -87,8 +87,9 @@ public sealed partial class DiagramComparison {
         }
         TextScene? scene = null;
         for (int attempt = 0; attempt < 3; attempt++) {
-            string source = SourceOf(attempt, signLinks: true, out _);
+            string source = SourceOf(attempt, signLinks: true, out UnionSource.Written? union);
             MermaidDocument document = SceneParser.ParseCached(source, security);
+            document.MemberNotes = union?.Notes;
             if ((attempt == 2 || !HasErrors(document)) && SceneParser.TryLower(document, columns, layout.Culture, layout.Now, Unmeasured(security), out scene)) {
                 scene!.Security = security;
                 break;
@@ -110,11 +111,12 @@ public sealed partial class DiagramComparison {
         for (int attempt = 0; ; attempt++) {
             string source = SourceOf(attempt, signLinks: false, out UnionSource.Written? union);
             MermaidDocument document = SceneParser.ParseCached(source, security);
+            document.MemberNotes = union?.Notes;
             if (attempt < 2 && HasErrors(document))
                 continue;
             // The layout can refuse what the parser took.
             if (attempt == 1 && ShowsRemovedParts)
-                _showsRemovedParts = !Changes.Any(static change => change is { Kind: DiagramChangeKind.Removed, Part: not DiagramPartKind.Member });
+                _showsRemovedParts = !Changes.Any(static change => change.Kind == DiagramChangeKind.Removed);
             if (SceneParser.Arrange(document, options) is { } scene) {
                 scene.Security = security;
                 if (Changes.Count > 0)
@@ -129,7 +131,7 @@ public sealed partial class DiagramComparison {
     /// <summary>What to draw: both versions in one, or if that cannot be drawn, the newer one with its signs, or at last as it is.</summary>
     internal string SourceOf(int attempt, bool signLinks, out UnionSource.Written? union) {
         union = Changes.Count == 0 || attempt == 2 || !UnionSource.CanSign(Type) ? null
-            : UnionSource.Write(Type, _old, _new, _match, signLinks, removed: attempt == 0 && UnionSource.CanPutBack(Type));
+            : UnionSource.Write(Type, _old, _new, _match, _members, signLinks, removed: attempt == 0 && UnionSource.CanPutBack(Type));
         return union?.Source ?? _new.Source;
     }
 

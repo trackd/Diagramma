@@ -10,6 +10,9 @@ public sealed class DiagramComparisonDrawingTests {
     private const string Before = "flowchart LR\nA[Cart] --> B[Pay]\nB -->|ok| C[Ship]\nB --> D[Old]", After = "flowchart LR\nA[Cart] --> B[Pay by card]\nB -->|paid| C[Ship]\nB --> E[New]";
     private static readonly PixelLayoutOptions s_plain = new() { IncludeSource = false };
 
+    private static GeometryLabel[] Labels(PixelScene scene) =>
+        [.. ((GeometryLabel[])typeof(PixelScene).GetField("_labels", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(scene)!).Where(static label => label.Value is not null)];
+
     private static string[] Texts(PixelScene scene, ScenePartKind? kind = null) => [.. scene.Parts.Where(part => part.Text.Length > 0 && (kind is null || part.Kind == kind)).Select(static part => part.Text)];
 
     [Fact]
@@ -133,6 +136,48 @@ public sealed class DiagramComparisonDrawingTests {
     public void Heads_HaveTheColourOfTheirLine(string source, string link, int heads) {
         string svg = MermaidDiagram.Compare(source, source + "\n" + link).ToSvg();
         Assert.Equal(heads, svg.Split("fill=\"#1a7f37\"", StringSplitOptions.None).Length - 1);
+    }
+
+    /// <summary>What happened to a member is said behind it, as a sign before it is its visibility, and the removed ones stay where they were.</summary>
+    [Theory]
+    [InlineData("classDiagram\nclass A {\n+int id\n+int total\n+go()\n+List~int~ rows\n}", "classDiagram\nclass A {\n+int id\n+int sum\n+List~string~ rows\n+stop()\n}",
+        "+int id|+int total (removed)|+int sum (added)|+List<string> rows (was: +List<int> rows)|+go() (removed)|+stop() (added)")]
+    [InlineData("classDiagram\nA : +int first\nA : +int id\nA : +int last", "classDiagram\nA : +int id", "+int first (removed)|+int id|+int last (removed)")]
+    [InlineData("classDiagram\nclass A {\n+int id\n+go()\n}", "classDiagram\nclass A", "+int id (removed)|+go() (removed)")]
+    [InlineData("classDiagram\nclass A {\n+go()\n}", "classDiagram\nclass A {\n+go()$\n}", "+go() (was: +go())")]
+    [InlineData("erDiagram\nA {\nint id\nint total\n}", "erDiagram\nA {\nint id PK \"key\"\nint sum\n}", "int|id|PK|key| (was: int id)|int|total|(removed)|int|sum|(added)")]
+    [InlineData("erDiagram\nA {\nint id\n}", "erDiagram\nA", "int|id|(removed)")]
+    public void ChangedMembers_SayItBehindThem(string before, string after, string rows) {
+        DiagramComparison changes = MermaidDiagram.Compare(before, after);
+        Assert.True(changes.ShowsRemovedParts);
+        GeometryLabel[] labels = [.. Labels(changes.Arrange()).Where(static label => label.Value != "~ A")];
+        Assert.Equal(rows, string.Join('|', labels.Select(static label => label.Value)));
+        foreach (GeometryLabel label in labels) {
+            // The words of a field are in its last cell, and all its cells have the colour.
+            string row = string.Join(' ', labels.Where(other => MathF.Abs(other.Y - label.Y) < 1).Select(static other => other.Value));
+            int? ink = row.EndsWith("(added)", StringComparison.Ordinal) ? 0x1a7f37 : row.EndsWith("(removed)", StringComparison.Ordinal) ? 0xcf222e : row.Contains("(was:", StringComparison.Ordinal) ? 0x9a6700 : null;
+            Assert.True(ink is null ? label.Color is not (0x1a7f37 or 0xcf222e or 0x9a6700) : label.Color == ink, row);
+            Assert.Equal(LabelDecoration.None, label.Decoration & ~LabelDecoration.Underline);
+        }
+        // As text a long row goes on in the next line.
+        string text = changes.ToText();
+        foreach (string words in (string[])["(added)", "(removed)", "(was:"])
+            Assert.Equal(rows.Split(words).Length, text.Split(words).Length);
+        // The same text elsewhere has none of it.
+        Assert.DoesNotContain("(removed)", MermaidDiagram.ToSvg(after), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("sequenceDiagram\nA->>B: x", "B-->>A: y", true)]
+    [InlineData("sequenceDiagram\nA->>B: x", "B->>A: y", false)]
+    [InlineData("flowchart LR\nA\nB", "A -.-> B", true)]
+    [InlineData("flowchart LR\nA\nB", "A --> B", false)]
+    [InlineData("classDiagram\nclass A\nclass B", "A ..> B", true)]
+    public void AddedLine_KeepsItsDashes(string source, string line, bool dashed) {
+        string svg = MermaidDiagram.Compare(source, source + "\n" + line).ToSvg();
+        string[] added = [.. svg.Split('<').Where(static tag => tag.StartsWith("polyline", StringComparison.Ordinal) && tag.Contains("stroke=\"#1a7f37\"", StringComparison.Ordinal))];
+        Assert.NotEmpty(added);
+        Assert.Equal(dashed, added.Any(static tag => tag.Contains("stroke-dasharray", StringComparison.Ordinal)));
     }
 
     [Fact]

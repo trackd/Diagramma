@@ -32,6 +32,9 @@ internal sealed partial class UnionSource {
     private readonly DiagramVersion _old, _new;
     private readonly VersionMatcher _match;
     private readonly bool _signLinks;
+    private readonly List<MemberChange> _members;
+    /// <summary>The words behind members: each where it starts in the newer source, or so far into one of <see cref="_inserts"/>.</summary>
+    private readonly List<(int At, int Insert, MemberNote Note)> _notes = [];
     private readonly List<Insert> _inserts = [];
     /// <summary>The removed parts in each removed one, linked in their order; the last place is for those in none.</summary>
     private readonly int[] _firstInside, _nextInside;
@@ -61,8 +64,8 @@ internal sealed partial class UnionSource {
     public static bool CanPutBack(DiagramType type) => CanSign(type) && type is not (DiagramType.Pie or DiagramType.Treemap or DiagramType.XyChart or DiagramType.Radar
         or DiagramType.Packet or DiagramType.Venn or DiagramType.Gantt);
 
-    private UnionSource(DiagramType type, DiagramVersion old, DiagramVersion @new, VersionMatcher match, bool signLinks) {
-        (_type, _old, _new, _match, _signLinks) = (type, old, @new, match, signLinks);
+    private UnionSource(DiagramType type, DiagramVersion old, DiagramVersion @new, VersionMatcher match, List<MemberChange> members, bool signLinks) {
+        (_type, _old, _new, _match, _members, _signLinks) = (type, old, @new, match, members, signLinks);
         (_firstInside, _nextInside, _anchor) = (new int[old.Parts.Length], new int[old.Parts.Length], new int[old.Parts.Length]);
         _holds = new bool[old.Parts.Length];
         // No name of either version starts with it.
@@ -75,7 +78,8 @@ internal sealed partial class UnionSource {
     /// <param name="Source">The source.</param>
     /// <param name="Shifts">Where each text was put in, in the order of the source, and how much was put in before it.</param>
     /// <param name="Complete">Whether all removed parts are in it.</param>
-    internal sealed record Written(string Source, (int Start, int Length, bool Removed, int Before)[] Shifts, bool Complete) {
+    /// <param name="Notes">What to say behind members of classes and entities, by where each starts in the source; null for none.</param>
+    internal sealed record Written(string Source, (int Start, int Length, bool Removed, int Before)[] Shifts, bool Complete, Dictionary<int, MemberNote>? Notes) {
         /// <summary>Whether a place is in the statement of a removed part; else <paramref name="place"/> is where it is in the newer source.</summary>
         public bool IsRemoved(int at, out int place) {
             int low = 0, high = Shifts.Length;
@@ -101,10 +105,12 @@ internal sealed partial class UnionSource {
     /// <param name="old">The older version.</param>
     /// <param name="new">The newer version.</param>
     /// <param name="match">Which parts are the same.</param>
+    /// <param name="members">What happened to the members of classes and entities.</param>
     /// <param name="signLinks">Whether a link without a text gets one for its sign, for an output with no other way to tell.</param>
     /// <param name="removed">Whether the removed parts are put in.</param>
-    public static Written Write(DiagramType type, DiagramVersion old, DiagramVersion @new, VersionMatcher match, bool signLinks, bool removed) {
-        var union = new UnionSource(type, old, @new, match, signLinks);
+    public static Written Write(DiagramType type, DiagramVersion old, DiagramVersion @new, VersionMatcher match, List<MemberChange> members, bool signLinks, bool removed) {
+        var union = new UnionSource(type, old, @new, match, members, signLinks);
+        union.SignMembers(removed);
         union.Sign();
         if (removed)
             union.PutBack();
@@ -118,16 +124,35 @@ internal sealed partial class UnionSource {
         var output = new StringBuilder(_new.Source.Length + 256);
         var shifts = new (int, int, bool, int)[_inserts.Count];
         int from = 0, before = 0;
+        int[] starts = new int[_notes.Count > 0 ? shifts.Length : 0];
         for (int i = 0; i < shifts.Length; i++) {
             Insert insert = _inserts[i];
             output.Append(_new.Source, from, insert.At - from);
             from = insert.At;
             shifts[i] = (output.Length, insert.Text.Length, insert.Removed, before);
+            if (starts.Length > 0)
+                starts[insert.Number] = output.Length;
             before += insert.Text.Length;
             output.Append(insert.Text);
         }
         output.Append(_new.Source, from, _new.Source.Length - from);
-        return new(output.ToString(), shifts, _complete);
+        Dictionary<int, MemberNote>? notes = null;
+        foreach ((int at, int number, MemberNote note) in _notes)
+            (notes ??= new(_notes.Count))[number >= 0 ? starts[number] + at : at + Shift(at)] = note;
+        return new(output.ToString(), shifts, _complete, notes);
+
+        // How much was put in up to a place of the newer source.
+        int Shift(int at) {
+            int low = 0, high = _inserts.Count;
+            while (low < high) {
+                int middle = (low + high) / 2;
+                if (_inserts[middle].At <= at)
+                    low = middle + 1;
+                else
+                    high = middle;
+            }
+            return low == 0 ? 0 : shifts[low - 1].Item4 + shifts[low - 1].Item2;
+        }
     }
 
     private void Put(int at, string text, bool removed = false) => _inserts.Add(new(at, _inserts.Count, text, removed));

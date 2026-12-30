@@ -454,6 +454,18 @@ internal static class ClassLowering {
                 text = builder.ToString();
             }
 
+            Comparison.MemberNote note = default;
+            if (document.MemberNotes?.TryGetValue(data.Text.Start, out note) == true) {
+                if (text.Contains('('))
+                    note = note with { Mark = note.Mark | Comparison.MemberNote.Operation };
+                text += note.Text;
+                if (styled is { Count: > 0 })
+                    styled[^1].Runs.Add(new(note.Text));
+                foreach (PixelTextLine line in styled ?? [])
+                    foreach (ref PixelTextRun run in CollectionsMarshal.AsSpan(line.Runs))
+                        run = run with { Decoration = run.Decoration | note.Mark };
+            }
+
             if (pixels && !ValidText(data.Text, text))
                 return false;
 
@@ -477,7 +489,7 @@ internal static class ClassLowering {
             if (pixels) {
                 List<LabelDecoration>? decorations = null;
                 _memberDecorations?.TryGetValue(owner, out decorations);
-                if (data.Classifier != ClassMemberClassifier.None || decorations is not null) {
+                if (data.Classifier != ClassMemberClassifier.None || note.Mark != LabelDecoration.None || decorations is not null) {
                     if (decorations is null) {
                         decorations = [];
                         foreach (string previous in lines)
@@ -489,7 +501,7 @@ internal static class ClassLowering {
                         ClassMemberClassifier.Static => LabelDecoration.Underline,
                         ClassMemberClassifier.Abstract => LabelDecoration.Italic,
                         _ => LabelDecoration.None,
-                    };
+                    } | note.Mark;
                     foreach (Range _ in text.AsSpan().Split('\n'))
                         decorations.Add(decoration);
                 }

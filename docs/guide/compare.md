@@ -38,7 +38,7 @@ The picture is the newer diagram with the removed parts still in it:
 
 | | Line | Sign | Text |
 |---|---|---|---|
-| Added | thick, green | `+` | |
+| Added | thick, green; a dashed or dotted link stays so | `+` | |
 | Removed | dashed, red | `−` | |
 | Changed or moved | dotted, amber | `~` | the older text or value: "was: Pay" |
 
@@ -76,7 +76,8 @@ Changed Member Order.total
 Added Member Order.pay
 ```
 
-In the picture the class has the mark, and its rows have none.
+In the picture and in `ToText` the class has the sign, and the words are behind its rows, since a `+` or `-` before a member is its visibility:
+`+decimal total (was: +int total)`, `+pay() (added)`. A removed row stays in its place, with `(removed)`. The rows have the colours of the table above.
 
 ## What each type shows
 

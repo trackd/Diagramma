@@ -31,6 +31,8 @@ public sealed partial class MermaidDocument : IDisposable {
     internal Parsing.DirectiveCloses ViewCloses;
     /// <summary>The directive closes in <see cref="AuthoredText"/>.</summary>
     internal Parsing.DirectiveCloses AuthoredCloses;
+    /// <summary>In a comparison, what is said behind the members of classes and entities, by where each starts; null in any other drawing.</summary>
+    internal Dictionary<int, Comparison.MemberNote>? MemberNotes;
     private int _version;
     private bool _disposed;
 
@@ -572,6 +574,7 @@ public sealed partial class MermaidDocument : IDisposable {
             _hasSourceView = true;
         }
         ForgetDraws();
+        MemberNotes = null;
         BodyStart = 0;
         Parser = null;
         Configuration = null;

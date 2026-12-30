@@ -1,3 +1,4 @@
+using Diagramma.Mermaid.Comparison;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using Diagramma.Mermaid.Syntax;
@@ -596,7 +597,9 @@ internal sealed partial class PixelGraph {
             if (box.Shape == ShapeKind.Entity)
                 first.Add(SplitColumns(row));
             else {
-                List<string[]> section = operations && row.IndexOf('(') >= 0 ? second : first;
+                // The words behind a member in a comparison are in brackets too.
+                bool operation = (decoration & MemberNote.Changed) != 0 ? (decoration & MemberNote.Operation) != 0 : row.IndexOf('(') >= 0;
+                List<string[]> section = operations && operation ? second : first;
                 string text = row.ToString();
                 bool rowBold = bold || (decoration & LabelDecoration.Bold) != 0;
                 float rowWrap = MathF.Min(wrapWidth, ClassTextBound(text.Length));
