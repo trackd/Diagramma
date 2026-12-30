@@ -200,7 +200,7 @@ function looks(list) {
       seen += '\n' + element.localName + [...element.attributes].filter(({ name }) => /^(?:d|x|y|x1|y1|x2|y2|dx|dy|cx|cy|r|rx|ry|width|height|points|transform)$/.test(name)).map(({ name, value }) => name === 'd' ? straight(value) : value).join() + paint.join() + (text ? [style.fontSize, style.fontWeight, style.fontStyle, style.fontFamily, element.textContent].join() : '');
       for (let at = element.parentElement; at && at !== root; at = at.parentElement) if (at.getAttribute('transform')) seen += at.getAttribute('transform');
     }
-    return { seen, words: Object.fromEntries(Object.entries(words).map(([word, set]) => [word, [...set].sort()])), widths: [...widths].sort((a, b) => a - b), gradient: !!root.querySelector('linearGradient'), root: `${/%$/.test(root.getAttribute('width') ?? '100%') ? 'fluid' : 'fixed'}` };
+    return { seen, words: Object.fromEntries(Object.entries(words).map(([word, set]) => [word, [...set].sort()])), widths: [...widths].sort((a, b) => a - b), gradient: !!root.querySelector('linearGradient'), root: root.style.width === '100%' || /%$/.test(root.getAttribute('width') ?? '100%') ? 'fluid' : 'fixed' };
   });
 }
 
