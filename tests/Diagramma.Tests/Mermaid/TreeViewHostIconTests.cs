@@ -183,7 +183,7 @@ public sealed class TreeViewHostIconTests {
     public void DecliningHost_DoesNotAddArrangementAllocations() {
         using var context = new MermaidParserContext();
         var document = context.Parse("%%{init:{'treeView':{'showIcons':true,'extensionIcons':{'js':\"pack:code\"}}}}%%\ntreeView-beta\na.js\nb icon(pack:other)");
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         var hosted = options with { IconResolver = new DecliningHost() };
         PixelScene? last = null;
         long baseline = Allocations.Measure(() => last = MermaidDiagram.Arrange(document, options));
@@ -194,7 +194,7 @@ public sealed class TreeViewHostIconTests {
 
     private static PixelScene Arrange(MermaidDocument document, bool modern, IDiagramIconResolver? resolver) =>
         Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, IconResolver = resolver,
+            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, IconResolver = resolver,
         }));
     private static XDocument Svg(PixelScene scene) => XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
     private static XElement[] Glyphs(PixelScene scene) => Svg(scene).Descendants().Where(element => element.Name.LocalName == "text" && element.Value is "\ue001" or "\ue002").ToArray();

@@ -12,7 +12,7 @@ public sealed class C4BetaPaintTests {
         const string prefix = "c4-beta dynamic\nlegend off\naccTitle: Dynamic view\nperson a \"A\"\nsoftwareSystem b \"B\"\n";
         const string source = prefix + "2: a <-- b : \"Second\"\n1: a --> b : \"First\"";
         const string equivalent = prefix + "b --> a : \"2. Second\"\na --> b : \"1. First\"";
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+        var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));

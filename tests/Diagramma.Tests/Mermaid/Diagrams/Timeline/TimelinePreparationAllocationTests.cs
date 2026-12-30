@@ -13,7 +13,7 @@ public sealed class TimelinePreparationAllocationTests(ITestOutputHelper output)
         string source = "timeline\ntitle Release\n2025 : Design\n2026" + string.Concat(Enumerable.Range(0, events).Select(i => " : Task " + i));
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+        var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         var hinted = options with { Width = 4096 };
         var constrained = options with { Width = 300 };
         long baseline = Allocations.Measure(() => TimelineLowering.Lower(document, options, null, out _, out _), warmup: 256);

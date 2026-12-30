@@ -18,7 +18,7 @@ public sealed class EntityAttributeColumnsTests {
     [InlineData("a~b~c~ a", "a<b~c>")]
     public void GenericTypes_AreDrawnWithBrackets(string attribute, string type) {
         string source = "erDiagram\nCAR {\n  " + attribute + "\n}";
-        Assert.Equal(type, Assert.Single(Rows(source, DiagramTheme.Mermaid13))[0]);
+        Assert.Equal(type, Assert.Single(Rows(source, DiagramTheme.Default))[0]);
         Assert.Equal(type, Rows(source, DiagramTheme.Classic)[0][0]);
         Assert.Contains(MermaidDiagram.Arrange(source).Parts, part => part.Text == "CAR\n" + type + " a");
         // The terminal draws the type in its own column, as Mermaid 13's text output does.
@@ -37,7 +37,7 @@ public sealed class EntityAttributeColumnsTests {
 
     [Fact]
     public void KeysAndComment_TakeColumnsOfTheirOwn() {
-        var rows = Rows("erDiagram\nCAR {\n  string name PK, FK \"the comment\"\n  int x\n}", DiagramTheme.Mermaid13);
+        var rows = Rows("erDiagram\nCAR {\n  string name PK, FK \"the comment\"\n  int x\n}", DiagramTheme.Default);
         Assert.Equal([["string", "name", "PK,FK", "the comment"], ["int", "x", "", ""]], rows);
     }
 
@@ -46,7 +46,7 @@ public sealed class EntityAttributeColumnsTests {
     [InlineData(true)]
     public void EmptyColumns_TakeNoRoom(bool modern) {
         // No row has keys: the comment column follows the name, as in Mermaid 13.
-        var (labels, width) = Draw("erDiagram\nC {\n  int a\n  string b \"c\"\n}", modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic);
+        var (labels, width) = Draw("erDiagram\nC {\n  int a\n  string b \"c\"\n}", modern ? DiagramTheme.Default : DiagramTheme.Classic);
         float name = labels.Single(label => label.Value == "b").Left, comment = labels.Single(label => label.Value == "c").Left;
         Assert.True(comment > name);
         Assert.True(comment - name < 60, $"{name} {comment} {width}");
@@ -55,7 +55,7 @@ public sealed class EntityAttributeColumnsTests {
     [Fact]
     public void Cells_StartAPaddingIntoTheirColumn() {
         // Mermaid 13.0.0 draws this entity 139.01 px wide with its cells at 15.0 (type), 79.23 (name) and 117.02 (comment).
-        var (labels, width) = Draw("erDiagram\nC {\n  int a\n  string b \"c\"\n}", DiagramTheme.Mermaid13);
+        var (labels, width) = Draw("erDiagram\nC {\n  int a\n  string b \"c\"\n}", DiagramTheme.Default);
         float left = labels.Single(label => label.Value == "int").Left - 15;
         Assert.Equal(139.01, width, 0.05);
         Assert.Equal(15, labels.Single(label => label.Value == "string").Left - left, 0.05);
@@ -72,7 +72,7 @@ public sealed class EntityAttributeColumnsTests {
         // Mermaid 13.0.0 draws this entity 200.5 px high: rows of 62.2 and twice 46.1 px. The comment's lines are centred on each
         // other, 16.1 px apart, and the other cells of the row stand between them.
         string source = $"erDiagram\nA {{\n string name PK \"{comment}\"\n int age\n string x \"one\"\n}}";
-        var (labels, width) = Draw(source, DiagramTheme.Mermaid13);
+        var (labels, width) = Draw(source, DiagramTheme.Default);
         GeometryLabel first = labels.Single(label => label.Value == "first"), second = labels.Single(label => label.Value == "second line");
         GeometryLabel name = labels.Single(label => label.Value == "name"), age = labels.Single(label => label.Value == "age");
         Assert.Equal(278.73, width, 0.05);
@@ -85,20 +85,20 @@ public sealed class EntityAttributeColumnsTests {
 
     [Fact]
     public void AStyledCommentOnTwoLines_KeepsItsStyle() {
-        var (labels, _) = Draw("---\nconfig:\n  markdownAlwaysOn: true\n---\nerDiagram\nA {\n string name \"plain<br/>and **bold**\"\n}", DiagramTheme.Mermaid13);
+        var (labels, _) = Draw("---\nconfig:\n  markdownAlwaysOn: true\n---\nerDiagram\nA {\n string name \"plain<br/>and **bold**\"\n}", DiagramTheme.Default);
         Assert.NotEqual(0, (int)(labels.Single(label => label.Value == "bold").Decoration & LabelDecoration.Bold));
         Assert.True(labels.Single(label => label.Value == "plain").Y < labels.Single(label => label.Value == "bold").Y);
     }
 
     private static float Height(string source) {
         using var context = new MermaidParserContext();
-        return EntityLowering.Arrange(context.Parse(source), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })!.Boxes[0].Size.Y;
+        return EntityLowering.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })!.Boxes[0].Size.Y;
     }
 
     private static List<string[]> Rows(string source, DiagramTheme theme) {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var graph = EntityLowering.Arrange(document, new PixelLayoutOptions { Theme = theme });
+        var graph = EntityLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme });
         Assert.False(document.HasErrors);
         return Assert.Single(graph!.Boxes[0].Sections);
     }
@@ -106,8 +106,8 @@ public sealed class EntityAttributeColumnsTests {
     private static (GeometryLabel[] Labels, float Width) Draw(string source, DiagramTheme theme) {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        Assert.True(EntityLowering.Lower(document, new PixelLayoutOptions { Theme = theme }, null, out var drawing, out _));
-        var graph = EntityLowering.Arrange(document, new PixelLayoutOptions { Theme = theme })!;
+        Assert.True(EntityLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out var drawing, out _));
+        var graph = EntityLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme })!;
         return ([.. drawing.Labels], graph.Boxes[0].Size.X);
     }
 }

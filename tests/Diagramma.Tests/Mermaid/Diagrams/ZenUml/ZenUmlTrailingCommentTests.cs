@@ -24,8 +24,8 @@ public sealed class ZenUmlTrailingCommentTests {
             Assert.Equal(DiagnosticCode.ZenUmlUnterminatedComment, warning.Code);
             Assert.Equal(source.IndexOf("/*", StringComparison.Ordinal), warning.Span.Start);
             Assert.Equal(source.Length, warning.Span.End);
-            foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
-                var options = new PixelLayoutOptions { Theme = theme, Width = 300 };
+            foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
+                var options = new PixelLayoutOptions { DefaultTheme = theme, Width = 300 };
                 var actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
                 var expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(control, options));
                 Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));

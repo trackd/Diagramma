@@ -72,7 +72,7 @@ public sealed class FrameShadowTests {
 
     private static XElement Svg(string theme, string source, string extra = "") {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("---\nconfig:\n  theme: " + theme + extra + "\n---\n" + source,
-            new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+            new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         return XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
     }
 }

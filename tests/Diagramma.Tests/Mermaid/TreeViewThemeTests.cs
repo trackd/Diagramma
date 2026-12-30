@@ -111,7 +111,7 @@ public sealed class TreeViewThemeTests {
         var host = new ThemeHost();
         var baseline = Arrange(context.Parse(Body), modern);
         var document = context.Parse(Init("'treeViewLabelColor':'currentColor','treeViewLabelFontSize':'var(--size)'", Body));
-        var actual = Arrange(document, modern, new PixelLayoutOptions { UseSourceTheme = false, ThemeValueResolver = host });
+        var actual = Arrange(document, modern, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Default : DiagramTheme.Classic, ThemeValueResolver = host });
         Assert.Equal(FlatSvg.EncodeToString(baseline, new RasterOptions()), FlatSvg.EncodeToString(actual, new RasterOptions()));
         Assert.Empty(host.Calls);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -280,7 +280,7 @@ public sealed class TreeViewThemeTests {
 
     private static string Init(string variables, string body) => "%%{init:{'themeVariables':{" + variables + "}}}%%\n" + body;
     private static PixelScene Arrange(MermaidDocument document, bool modern, PixelLayoutOptions? options = null) =>
-        Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, (options ?? new PixelLayoutOptions()) with { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }));
+        Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, (options ?? new PixelLayoutOptions()) with { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
     /// <summary>An icon nothing draws is v12's `?` square in the icon's slot (13.0.0 render/assets.ts `drawIcon`).</summary>
     [Fact]
     public void UnknownIcon_IsTheQuestionMarkSquare() {

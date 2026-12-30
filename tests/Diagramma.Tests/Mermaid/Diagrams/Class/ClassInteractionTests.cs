@@ -14,8 +14,8 @@ public sealed class ClassInteractionTests {
         JsonElement row = Corpus.RootElement.GetProperty("cases").EnumerateArray().Single(row => row.GetProperty("id").GetString() == id);
         using var context = new MermaidParserContext();
         var document = context.Parse(row.GetProperty("source").GetString()!);
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme }));
+        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
+            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             foreach (JsonElement expected in row.GetProperty("classes").EnumerateArray()) {
                 var part = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Node && part.Id == expected.GetProperty("id").GetString());
                 Assert.Equal(expected.GetProperty("link").GetString(), part.Link?.Url);

@@ -82,7 +82,7 @@ public sealed class ClassBareReferenceTests {
         string source = "classDiagram\n" + (future ? "" : "class A\n") + "namespace Group {\nA\n}\n" + (future ? "class A" : "");
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         var error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.UnexpectedToken, error.Code);
         Assert.Equal("A", document.Text(error.Span).ToString());
@@ -262,5 +262,5 @@ public sealed class ClassBareReferenceTests {
         Assert.Empty(document.Diagnostics.ToArray());
     }
 
-    private static PixelScene Scene(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }));
+    private static PixelScene Scene(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
 }

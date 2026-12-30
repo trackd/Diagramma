@@ -87,7 +87,7 @@ public sealed class Diagram : ComponentBase {
             return;
         try {
             PixelLayoutOptions layout = (Layout ?? new()) with { IdPrefix = Id ?? _id, IncludeSource = false, Security = Security() };
-            layout = layout with { Theme = Theme ?? layout.Theme, UseSourceTheme = Theme is null && layout.UseSourceTheme, Width = Width ?? layout.Width };
+            layout = layout with { Theme = Theme ?? layout.Theme, Width = Width ?? layout.Width };
             PixelScene scene = MermaidDiagram.Arrange(drawn.Text, layout);
             string svg = new ImageRenderer().RenderSvg(scene);
             // An SVG of its own has a fixed size unless the diagram says useMaxWidth. In a page it shrinks with its place, as Mermaid's does.

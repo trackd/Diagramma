@@ -24,7 +24,7 @@ public sealed class ComparisonCorpusTests {
         foreach (string file in Fixtures()) {
             MermaidDocument document = context.Parse(File.ReadAllText(file));
             PixelScene? scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions {
-                Theme = mermaid13 ? DiagramTheme.Mermaid13 : DiagramTheme.Classic,
+                DefaultTheme = mermaid13 ? DiagramTheme.Default : DiagramTheme.Classic,
                 Now = new DateTime(2026, 1, 7),
             });
             string diagnostics = string.Join(", ", document.Diagnostics.ToArray().Select(diagnostic => $"{diagnostic.Severity}: {diagnostic.Code}"));

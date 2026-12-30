@@ -4,8 +4,8 @@ namespace Diagramma.Layout;
 
 /// <summary>
 /// The colors of a pixel layout, as 0xRRGGBB. The built-in themes are Mermaid's, calculated as Mermaid calculates them. A
-/// themed drawing paints its own <see cref="Background"/>; with a null theme, drawings use the host's colors
-/// (<see cref="RasterOptions.Foreground"/>) and fill nothing. Color lists (<see cref="Pie"/>, <see cref="Scale"/> and the
+/// themed drawing paints its own <see cref="Background"/>; with <see cref="Terminal"/>, drawings use the host's colors
+/// (<see cref="RasterOptions.Foreground"/>) and fill nothing. Each of the built-in ones is a new object every time it is read. Color lists (<see cref="Pie"/>, <see cref="Scale"/> and the
 /// others) are copied into read-only lists when the theme is created, so a shared theme cannot be changed through them.
 /// </summary>
 public sealed record DiagramTheme {
@@ -417,10 +417,10 @@ public sealed record DiagramTheme {
 
     /// <summary>A redux or neo theme without an item palette: its slots are the box (<see cref="SlotStyle"/>).</summary>
     internal bool MonochromeSlots => !ReduxColorSlots && Tokens.Family is ThemeFamily.Redux or ThemeFamily.Neo;
-    internal DiagramTheme ModernDefaults => IsDark == true ? Mermaid13Dark : Mermaid13;
+    internal DiagramTheme ModernDefaults => IsDark == true ? SharedDark : SharedDefault;
     /// <summary><see cref="IsDark"/>, or for a custom theme without it whether the background is dark (YIQ brightness under half).</summary>
     internal bool DarkPage => IsDark ?? ((Background >> 16 & 255) * 299 + (Background >> 8 & 255) * 587 + (Background & 255) * 114) < 128000;
-    // Every named theme but the two a render starts from (Default, and Mermaid13 over it) is built on first use, in a holder
+    // Every named theme but the two a render starts from (Default, and the modern one over it) is built on first use, in a holder
     // class of its own: deriving them all with this class costs a cold start the JIT of each palette's code.
     internal static IReadOnlyList<int> DarkScale => DarkScaleTable.Value;
     private static class DarkScaleTable {
@@ -431,31 +431,46 @@ public sealed record DiagramTheme {
     /// <summary>The colors of Mermaid 12's <c>default</c>, as literal values: for what is drawn without a theme.</summary>
     internal static DiagramTheme Mermaid12 { get; } = ThemeTable.Default();
 
-    /// <summary>Mermaid's <c>classic</c>, its look before version 13: light, lavender nodes. <see cref="Mermaid13"/> is what draws by default.</summary>
-    public static DiagramTheme Classic => ClassicTheme.Value;
+    /// <summary>Mermaid's <c>classic</c>, its look before version 13: light, lavender nodes. <see cref="Default"/> is what draws by default.</summary>
+    public static DiagramTheme Classic => ClassicTheme.Value with { };
     private static class ClassicTheme { internal static readonly DiagramTheme Value = BuiltIn("classic")!; }
     /// <summary>Mermaid's <c>classic-dark</c>, its dark look before version 13.</summary>
-    public static DiagramTheme ClassicDark => DarkTheme.Value;
-    private static class DarkTheme { internal static readonly DiagramTheme Value = BuiltIn("classic-dark")!; }
+    public static DiagramTheme ClassicDark => ClassicDarkTheme.Value with { };
+    private static class ClassicDarkTheme { internal static readonly DiagramTheme Value = BuiltIn("classic-dark")!; }
     /// <summary>Mermaid's <c>forest</c>: light, green.</summary>
-    public static DiagramTheme Forest => ForestTheme.Value;
+    public static DiagramTheme Forest => ForestTheme.Value with { };
     private static class ForestTheme { internal static readonly DiagramTheme Value = BuiltIn("forest")!; }
     /// <summary>Mermaid's <c>neutral</c>: light, gray.</summary>
-    public static DiagramTheme Neutral => NeutralTheme.Value;
+    public static DiagramTheme Neutral => NeutralTheme.Value with { };
     private static class NeutralTheme { internal static readonly DiagramTheme Value = BuiltIn("neutral")!; }
     /// <summary>Mermaid's <c>base</c>: the one whose variables follow from <c>primaryColor</c>.</summary>
-    public static DiagramTheme Base => BaseTheme.Value;
+    public static DiagramTheme Base => BaseTheme.Value with { };
     private static class BaseTheme { internal static readonly DiagramTheme Value = BuiltIn("base")!; }
 
     private static class NeoTheme { internal static readonly DiagramTheme Value = BuiltIn("neo")!; }
     private static class NeoDarkTheme { internal static readonly DiagramTheme Value = BuiltIn("neo-dark")!; }
 
-    /// <summary>Mermaid 13's own look, light: what draws where nothing else is asked for.</summary>
-    public static DiagramTheme Mermaid13 { get; } = ThemeTable.Mermaid13();
+    /// <summary>Mermaid's own look, light: what draws where nothing else is asked for.</summary>
+    public static DiagramTheme Default => SharedDefault with { };
+    // PowerShell can set init properties, so what the library draws with never leaves it: every public getter gives a copy. A copy is one object
+    // without its lists, which are read-only, and it equals the original.
+    internal static DiagramTheme SharedDefault { get; } = ThemeTable.Modern();
 
-    /// <summary>Mermaid 13's own look in the dark, with colored accents on dark surfaces.</summary>
-    public static DiagramTheme Mermaid13Dark => Mermaid13DarkTheme.Value;
-    private static class Mermaid13DarkTheme { internal static readonly DiagramTheme Value = ThemeVariables.ModernDark(); }
+    /// <summary>Mermaid's own look in the dark, with colored accents on dark surfaces.</summary>
+    public static DiagramTheme Dark => SharedDark with { };
+    internal static DiagramTheme SharedDark => DarkTheme.Value;
+    private static class DarkTheme { internal static readonly DiagramTheme Value = ThemeVariables.ModernDark(); }
+
+    /// <summary>
+    /// For a picture in a terminal: lines and texts in the host's own color, which is light, and no page. Its own values are those of <see cref="Dark"/>, so that
+    /// a copy with a change, as <c>Terminal with { Line = 0xFF0000 }</c>, is <see cref="Dark"/> with that change, page and all.
+    /// </summary>
+    public static DiagramTheme Terminal => TerminalTheme.Value with { };
+    private static class TerminalTheme { internal static readonly DiagramTheme Value = SharedDark with { IsTerminal = true }; }
+    private bool IsTerminal { get; init; }
+
+    /// <summary>The theme as the layouts take it, for which <see cref="Terminal"/> is none.</summary>
+    internal static DiagramTheme? ForLayout(DiagramTheme? theme) => theme is { IsTerminal: true } && theme == TerminalTheme.Value ? null : theme;
 
     /// <summary>
     /// A theme by Mermaid 13's name (<c>default</c>, <c>dark</c>, <c>neo</c>, <c>redux-dark-color</c>, …), which draws as a diagram that names it, with variables
@@ -467,8 +482,8 @@ public sealed record DiagramTheme {
         if (variables is { Count: > 0 })
             return BuiltIn(name, variables)?.Painted();
         return name switch {
-            "default" => Mermaid13, "dark" => Mermaid13Dark, "classic" => Classic, "classic-dark" => ClassicDark, "forest" => Forest, "neutral" => Neutral, "base" => Base,
-            "neo" => NeoTheme.Value, "neo-dark" => NeoDarkTheme.Value, _ => BuiltIn(name),
+            "default" => Default, "dark" => Dark, "classic" => Classic, "classic-dark" => ClassicDark, "forest" => Forest, "neutral" => Neutral, "base" => Base,
+            "neo" => NeoTheme.Value with { }, "neo-dark" => NeoDarkTheme.Value with { }, _ => BuiltIn(name),
         };
     }
 
@@ -562,7 +577,7 @@ public sealed record DiagramTheme {
     internal void Validate() {
         // The two themes a render starts from are fixed and valid (ThemeTableTests checks them); reading every color of them would
         // cost a cold start the JIT of each accessor.
-        if (ReferenceEquals(this, Mermaid13) || ReferenceEquals(this, Mermaid12))
+        if (ReferenceEquals(this, SharedDefault) || ReferenceEquals(this, Mermaid12))
             return;
         Check();
     }

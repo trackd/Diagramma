@@ -19,7 +19,7 @@ public sealed class AgentflowStrokeSettingsTests {
     public void StrokeAndRadius_ApplyBeforeAuthoredNodeAndLinkStyles() {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("%%{init: {'theme': 'default', 'themeVariables': {'strokeWidth': '5px', 'radius': 18}}}%%\nagentflow-beta\nA -->|Edge| B\nstyle A stroke-width:2px\nlinkStyle default stroke-width:7px");
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = null });
+        var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         Assert.True(FlowchartPixelLowering.Lower(document, options, null, false, out var scene, out _, out var lowering));
         Assert.Equal(2 * PixelScene.LinePixel, lowering.Boxes[0].StrokeWidth);
         Assert.Equal(5 * PixelScene.LinePixel, lowering.Boxes[1].StrokeWidth);
@@ -34,7 +34,7 @@ public sealed class AgentflowStrokeSettingsTests {
     public void ZeroRadius_UsesSquareContoursForGradientDrawingAndHitAreas() {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("%%{init: {'theme': 'neo', 'themeVariables': {'strokeWidth': 5, 'radius': 0}}}%%\nagentflow-beta\nA");
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = null });
+        var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         Assert.True(FlowchartPixelLowering.Lower(document, options, null, false, out var scene, out _, out var lowering));
         var box = Assert.Single(lowering.Boxes);
         Assert.Equal(0, box.CornerRadius);
@@ -48,7 +48,7 @@ public sealed class AgentflowStrokeSettingsTests {
     public void ZeroStrokeWidth_LeavesFillAndTextWithoutGradientInk() {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("%%{init: {'theme': 'neo', 'themeVariables': {'strokeWidth': 0}}}%%\nagentflow-beta\nA[Visible task]");
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = null });
+        var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         Assert.True(FlowchartPixelLowering.Lower(document, options, null, false, out var scene, out _, out var lowering));
         Assert.Equal(0, Assert.Single(lowering.Boxes).StrokeWidth);
         Assert.DoesNotContain(scene.Commands, command => command.Kind == PixelCommandKind.FillGradientPolygon);
@@ -61,7 +61,7 @@ public sealed class AgentflowStrokeSettingsTests {
     public void OversizedRadius_IsClampedToTheAvailableNodeHeight() {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("%%{init: {'theme': 'default', 'themeVariables': {'radius': 10000}}}%%\nagentflow-beta\nA");
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = null });
+        var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         Assert.True(FlowchartPixelLowering.Lower(document, options, null, false, out var scene, out _, out var lowering));
         var box = Assert.Single(lowering.Boxes);
         Assert.Equal(1, lowering.Graph.Items.Length);
@@ -79,7 +79,7 @@ public sealed class AgentflowStrokeSettingsTests {
     public void GlobalMetrics_RetainFixedFlowFrameAndCollapsedCardConventions() {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("%%{init: {'theme': 'neo', 'themeVariables': {'strokeWidth': 8, 'radius': 0}}}%%\nagentflow-beta\nflow expanded[Expanded]\nA\nend\nflow card[Card]@{view: collapsed}\nB\nend");
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = null });
+        var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         Assert.True(FlowchartPixelLowering.Lower(document, options, null, false, out _, out _, out var lowering));
         // Mermaid 13 draws the expanded frame 0.75 wide whatever the theme's strokeWidth (render.ts FRAME_WIDTH).
         Assert.Equal(0.75f * PixelScene.LinePixel, Assert.Single(lowering.Boxes, box => box.IsCluster).StrokeWidth);
@@ -103,7 +103,7 @@ public sealed class AgentflowStrokeSettingsTests {
     public void UnsupportedMetric_ReportsOriginalValueAndKeepsThemeDefaults(string key, string value) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse($"%%{{init: {{'theme': 'neo', 'themeVariables': {{'{key}': '{value}'}}}}}}%%\nagentflow-beta\nA");
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = null });
+        var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         Assert.True(FlowchartPixelLowering.Lower(document, options, null, false, out _, out _, out var lowering));
         var box = Assert.Single(lowering.Boxes);
         Assert.Equal(2 * PixelScene.LinePixel, box.StrokeWidth);
@@ -116,7 +116,7 @@ public sealed class AgentflowStrokeSettingsTests {
     [Fact]
     public void SourceThemeOptOut_IgnoresStrokeAndRadiusOverrides() {
         const string body = "agentflow-beta\nA --> B";
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, UseSourceTheme = false };
+        var options = new PixelLayoutOptions { Theme = DiagramTheme.Default };
         PixelScene expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(body, options));
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("%%{init: {'themeVariables': {'strokeWidth': 'invalid', 'radius': 0}}}%%\n" + body);
@@ -130,7 +130,7 @@ public sealed class AgentflowStrokeSettingsTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("%%{init: {'theme': 'default', 'themeVariables': {'strokeWidth': 'var(--width)', 'radius': 'var(--radius)'}}}%%\nagentflow-beta\nA --> B");
         var resolver = new MetricResolver();
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = null, ThemeValueResolver = resolver });
+        var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, ThemeValueResolver = resolver });
         Assert.True(FlowchartPixelLowering.Lower(document, options, null, false, out var scene, out _, out var lowering));
         Assert.All(lowering.Boxes, box => {
             Assert.Equal(2.5f * PixelScene.LinePixel, box.StrokeWidth);
@@ -150,7 +150,7 @@ public sealed class AgentflowStrokeSettingsTests {
     public void ThemeDefaults_UseTheirNodeAndEdgeStrokeWidths(string theme, float width) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse($"%%{{init: {{'theme': '{theme}'}}}}%%\nagentflow-beta\nA --> B");
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = null });
+        var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         Assert.True(FlowchartPixelLowering.Lower(document, options, null, false, out var scene, out _, out var lowering));
         Assert.All(lowering.Boxes, box => Assert.Equal(width * PixelScene.LinePixel, box.StrokeWidth));
         Assert.Contains(scene.Commands, command => command.Kind is PixelCommandKind.StrokeBezier or PixelCommandKind.StrokePolyline && command.Width == width * PixelScene.LinePixel);

@@ -14,14 +14,14 @@ public sealed class StateDescriptionTests {
     public void DescribedMembers_KeepCompositeContainmentAndHits(bool modern) {
         using var context = new MermaidParserContext();
         var document = context.Parse("stateDiagram-v2\nstate Outer {\nA: First\nA: Second\nA --> B\n}\nOuter --> Done");
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+        var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         var graph = StateLowering.Arrange(document, options);
         Assert.NotNull(graph);
         var builder = new PixelSceneBuilder();
         var size = graph.Draw(builder, null);
         var labels = builder.Labels.Where(label => label.Value is "First" or "Second").ToArray();
         Assert.Equal(new[] { "First", "Second" }, labels.Select(label => label.Value));
-        var scene = builder.Build(size.X, size.Y, null, null, options.Theme);
+        var scene = builder.Build(size.X, size.Y, null, null, options.DefaultTheme);
         int member = scene.Parts.ToList().FindIndex(part => part.Id == "A");
         int group = scene.Parts.ToList().FindIndex(part => part.Id == "Outer");
         var inner = scene.PartBounds(member);
@@ -85,7 +85,7 @@ public sealed class StateDescriptionTests {
     public void MultilineHeaderAndBody_FitTheirOwnStateAndDivider(bool modern) {
         using var context = new MermaidParserContext();
         var document = context.Parse("stateDiagram-v2\nA: First<br/>Header\nA: Body<br/>Tail\nA --> B");
-        var graph = StateLowering.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, WrapWidth = 100 });
+        var graph = StateLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, WrapWidth = 100 });
         Assert.NotNull(graph);
         var builder = new PixelSceneBuilder();
         graph.Draw(builder, null);
@@ -121,7 +121,7 @@ public sealed class StateDescriptionTests {
     public void StyledHeaderAndBody_ReachSvgAndCpu(bool modern) {
         using var context = new MermaidParserContext();
         var document = context.Parse("stateDiagram-v2\nA: Header\nA: Body\nA --> B\nstyle A color:#ff0000,stroke:#0000ff,font-weight:bold");
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+        var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         var graph = StateLowering.Arrange(document, options);
         Assert.NotNull(graph);
         var builder = new PixelSceneBuilder();
@@ -132,7 +132,7 @@ public sealed class StateDescriptionTests {
             Assert.Equal(0xff0000, label.Color);
             Assert.True((label.Decoration & LabelDecoration.Bold) != 0);
         });
-        var scene = builder.Build(size.X, size.Y, null, null, options.Theme);
+        var scene = builder.Build(size.X, size.Y, null, null, options.DefaultTheme);
         var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         foreach (string value in new[] { "Header", "Body" })
             Assert.Equal("#ff0000", (string?)Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == value).Attribute("fill"));
@@ -188,7 +188,7 @@ public sealed class StateDescriptionTests {
         string source = "stateDiagram-v2\n" + body + "\nA --> B";
         var document = context.Parse(source);
         Assert.Empty(document.Diagnostics.ToArray());
-        var graph = StateLowering.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic });
+        var graph = StateLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.NotNull(graph);
         var builder = new PixelSceneBuilder();
         var size = graph.Draw(builder, null);
@@ -197,7 +197,7 @@ public sealed class StateDescriptionTests {
         Assert.True(labels[0].Y < labels[1].Y);
         Assert.Contains(builder.Commands, command => command.Kind == PixelCommandKind.StrokeLine
             && MathF.Abs(command.A.Y - command.B.Y) < 0.01f && command.A.Y > labels[0].Y && command.A.Y < labels[1].Y);
-        var scene = builder.Build(size.X, size.Y, null, null, modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic);
+        var scene = builder.Build(size.X, size.Y, null, null, modern ? DiagramTheme.Default : DiagramTheme.Classic);
         var part = Assert.Single(scene.Parts, part => part.Id == "A");
         Assert.Equal(string.Join('\n', expected), part.Text);
         var edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
@@ -222,7 +222,7 @@ public sealed class StateDescriptionTests {
         Assert.Equal(StateNodeKind.State, state.Kind);
         Assert.Equal("Label", state.Label.ToString());
         Assert.Contains(All<StateDeclaration>(document), declaration => declaration.Stereotype == StateNodeKind.Choice);
-        var graph = StateLowering.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        var graph = StateLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Assert.NotNull(graph);
         Assert.Equal(ShapeKind.RoundedRectangle, graph.Boxes[0].Shape);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -236,7 +236,7 @@ public sealed class StateDescriptionTests {
     [InlineData("", 56.2f)]
     [InlineData("\nstyle S font-size:28px", 88.4f)]
     public void DescribedState_HasEightPixelsUnderItsTitle(string style, float height) {
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("stateDiagram-v2\nS : this is a string\nS : this is another string" + style, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("stateDiagram-v2\nS : this is a string\nS : this is another string" + style, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         (Vector2 min, Vector2 max) = scene.PartBounds(0);
         Assert.Equal(height, max.Y - min.Y, 0.1f);
         if (style.Length == 0)

@@ -24,7 +24,7 @@ internal static class KanbanConfiguration {
             fills[i] = dark ? ThemeVariables.Mix(outline, background, 0.16) : Charts.TreemapPaint.Tints[i];
             strokes[i] = outline;
         }
-        if (!options.UseSourceTheme || !HasConfiguration(document))
+        if (!options.ReadsSourceTheme || !HasConfiguration(document))
             return true;
         Found found = Read(document);
         if (found.Theme is not (null or "default" or "dark"))
@@ -59,7 +59,7 @@ internal static class KanbanConfiguration {
         bool outlined = tinted;
         float width = tinted ? 1.5f : 1;
         int? low = tinted ? 0x60a5fa : null;
-        if (options.UseSourceTheme && HasConfiguration(document)) {
+        if (options.ReadsSourceTheme && HasConfiguration(document)) {
             Found found = Read(document);
             Buffer16<int> columnBuffer = default, strokeBuffer = default;
             Span<int> column = columnBuffer[..Charts.TreemapPaint.Slots], stroke = strokeBuffer[..Charts.TreemapPaint.Slots];

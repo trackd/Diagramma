@@ -38,7 +38,7 @@ public sealed class StateSpacingTests {
     [InlineData("#nbsp;", 32.1f)]
     public void Mermaid13_LabelWithoutText_HasNoHeight(string label, float height) {
         using var context = new MermaidParserContext();
-        var graph = Graph(context.Parse($"stateDiagram-v2\nstate \"{label}\" as A"), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        var graph = Graph(context.Parse($"stateDiagram-v2\nstate \"{label}\" as A"), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Assert.Equal(136, Size(graph, "A").Width, 0.05f);
         Assert.Equal(height, Size(graph, "A").Height, 0.05f);
     }
@@ -162,7 +162,7 @@ public sealed class StateSpacingTests {
         var geometry = StateConfiguration.StateGeometry(document);
         Assert.Equal(180, geometry.NodeSpacing);
         Assert.Equal(240, geometry.RankSpacing);
-        var graph = Graph(document, Options(true) with { UseSourceTheme = false });
+        var graph = Graph(document, Options(true) with { Theme = DiagramTheme.Default });
         Assert.Equal(180, Gap(graph, "B", "C", true), 3);
         Assert.Equal(240, Gap(graph, "A", "B", false), 3);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -210,7 +210,7 @@ public sealed class StateSpacingTests {
     private static bool AcrossX(string direction) => direction is "TB" or "BT";
     private static string Body(string direction, string body) => "stateDiagram-v2\ndirection " + direction + "\n" + body;
     private static string Init(string settings, string body) => "%%{init:{'state':{" + settings + "}}}%%\n" + body;
-    private static PixelLayoutOptions Options(bool modern) => new() { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, NodeSpacing = 30, RankSpacing = 60 };
+    private static PixelLayoutOptions Options(bool modern) => new() { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, NodeSpacing = 30, RankSpacing = 60 };
     private static PixelGraph Graph(MermaidDocument document, PixelLayoutOptions options) => Assert.IsType<PixelGraph>(StateLowering.Arrange(document, options));
     private static PixelScene Scene(MermaidDocument document, PixelLayoutOptions options) => Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
     private static string Svg(PixelScene scene) => SvgEncoder.EncodeToString(scene, new RasterOptions());
@@ -230,7 +230,7 @@ public sealed class StateSpacingTests {
     [Fact]
     public void ATitle_IsMermaidsSizeWeightAndPlace() {
         const string body = "stateDiagram\n[*] --> Idle\nIdle --> Run";
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         using var context = new MermaidParserContext();
         Assert.True(((IPixelLowering)context.Parse(body).Parser!).Lower(context.Parse(body), options, null, out _, out System.Numerics.Vector2 plain));
         MermaidDocument document = context.Parse(body);
@@ -248,7 +248,7 @@ public sealed class StateSpacingTests {
     [InlineData("requirementDiagram\nelement a {\ntype: x\n}\nelement b {\ntype: x\n}\nelement c {\ntype: x\n}\nelement d {\ntype: x\n}", "583 105", "508 105")]
     public void APageTooWide_IsLaidOutTightly(string body, string natural, string narrow) {
         using var context = new MermaidParserContext();
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         Assert.Contains("viewBox=\"0 0 " + natural + "\"", Svg(Scene(context.Parse(body), options)));
         Assert.Contains("viewBox=\"0 0 " + narrow + "\"", Svg(Scene(context.Parse(body), options with { Width = 380 })));
     }
@@ -262,7 +262,7 @@ public sealed class StateSpacingTests {
     [InlineData("state \"#nbsp;\" as A\nA : second\nA : third", "0 0 152 89")]
     public void AnEmptyTitle_HasNoHeightAndIsNotTheId(string body, string viewBox) {
         using var context = new MermaidParserContext();
-        string svg = Svg(Scene(context.Parse("stateDiagram-v2\n" + body), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        string svg = Svg(Scene(context.Parse("stateDiagram-v2\n" + body), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Contains("viewBox=\"" + viewBox + "\"", svg);
         Assert.DoesNotContain(">A<", svg);
         // The frame has the states' outline, not the dashes of a region.
@@ -279,6 +279,6 @@ public sealed class StateSpacingTests {
     [InlineData("A --> B : x\\n\\ny\nstate \"a\n\nb\" as A\nA : c<br><br>d\nA : e\n", "152 243")]
     public void BlankLines_AreLeftOut(string body, string viewBox) {
         using var context = new MermaidParserContext();
-        Assert.Contains("viewBox=\"0 0 " + viewBox + "\"", Svg(Scene(context.Parse("stateDiagram-v2\n" + body), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })));
+        Assert.Contains("viewBox=\"0 0 " + viewBox + "\"", Svg(Scene(context.Parse("stateDiagram-v2\n" + body), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })));
     }
 }

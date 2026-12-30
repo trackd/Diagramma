@@ -11,7 +11,7 @@ public sealed class FlowchartInvisibleLabelMetadataTests {
         using var parser = new MermaidParserContext();
         var document = parser.Parse(source);
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic,
+            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
         }));
         ScenePart edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
         Assert.Equal("Read", edge.Text);
@@ -31,7 +31,7 @@ public sealed class FlowchartInvisibleLabelMetadataTests {
     [Fact]
     public void UnlabeledInvisibleLinks_DoNotInventVisibleHitRegions() {
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("flowchart LR\na[Alpha] ~~~ b[Beta]", new PixelLayoutOptions {
-            Theme = DiagramTheme.Mermaid13,
+            DefaultTheme = DiagramTheme.Default,
         }));
         Assert.DoesNotContain(scene.Parts, part => part.Kind == ScenePartKind.Edge);
     }

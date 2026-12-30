@@ -107,7 +107,7 @@ public sealed class RemainingGeometryConfigurationTests {
             source.Append('"').Append('A').Append(i).Append("\": 1\n");
         using var context = new MermaidParserContext();
         var document = context.Parse(source.ToString());
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, MaxNodes = 64 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = 64 };
         for (int retry = 0; retry < 2; retry++) {
             Assert.Null(MermaidDiagram.Arrange(document, options));
             Assert.Equal(DiagnosticCode.TooManyNodes, Assert.Single(document.Diagnostics.ToArray()).Code);
@@ -200,7 +200,7 @@ public sealed class RemainingGeometryConfigurationTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("%%{init:{\"" + family + "\":{" + settings + "}}}%%\n" + body);
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic,
+            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
         }));
         Assert.Empty(document.Diagnostics.ToArray());
         return scene;

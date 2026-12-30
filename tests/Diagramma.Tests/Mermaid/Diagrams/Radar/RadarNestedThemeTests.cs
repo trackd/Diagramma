@@ -8,7 +8,7 @@ public sealed class RadarNestedThemeTests {
 
     private static PixelSceneBuilder Lower(string source) {
         using MermaidDocument document = SceneParser.Parse(source);
-        Assert.True(RadarLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, out PixelSceneBuilder scene, out _));
+        Assert.True(RadarLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         return scene;
     }
@@ -28,7 +28,7 @@ public sealed class RadarNestedThemeTests {
     [Fact]
     public void NestedColors_PaintAxesAndGraticule() {
         string svg = SvgEncoder.EncodeToString(MermaidDiagram.Arrange("%%{init: {'themeVariables': {'radar': {'axisColor': '#ff0000', 'graticuleColor': '#00ff00'}}}}%%\n" + Body,
-            new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+            new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions());
         Assert.Equal(4, svg.Split("#ff0000").Length);
         Assert.Contains("#00ff00", svg, StringComparison.Ordinal);
     }

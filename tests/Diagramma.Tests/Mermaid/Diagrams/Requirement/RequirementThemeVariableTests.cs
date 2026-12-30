@@ -68,7 +68,7 @@ public sealed class RequirementThemeVariableTests {
     public void UnreadableValue_IsReportedAndDropped() {
         using var context = new MermaidParserContext();
         var document = context.Parse(Themed("relationColor: 'nope'", "relationStrokeWidth: wide"));
-        Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Equal(2, document.Diagnostics.ToArray().Count(static d => d.Code == DiagnosticCode.ThemeVariableDropped));
     }
 
@@ -150,14 +150,14 @@ public sealed class RequirementThemeVariableTests {
         Assert.Equal(["#eeeeee", "#f0fdfa", "#eeeeee"], fills);
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Equal(2, document.Diagnostics.ToArray().Count(static diagnostic => diagnostic.Code == DiagnosticCode.NotRendered));
     }
 
     private static string? Ink(XElement svg, string label) => (string?)svg.Descendants(Svg + "text").First(text => text.Value == label).Attribute("fill");
 
     private static XElement Draw(string source, bool classic) => XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(
-        MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = classic ? DiagramTheme.Classic : DiagramTheme.Mermaid13 })), new RasterOptions())).Root!;
+        MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = classic ? DiagramTheme.Classic : DiagramTheme.Default })), new RasterOptions())).Root!;
 
     private static int Graded(XElement svg) => svg.Descendants().Count(static e => ((string?)e.Attribute("stroke"))?.StartsWith("url(#", StringComparison.Ordinal) == true);
 

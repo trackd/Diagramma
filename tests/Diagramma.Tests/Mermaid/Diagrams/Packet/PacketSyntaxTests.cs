@@ -17,7 +17,7 @@ public sealed class PacketSyntaxTests {
     [InlineData("---\nconfig:\n  packet:\n    bitsPerRow: 16\n    showBits: false\n---\npacket\n  0-7: \"a\"\n  8-23: \"b\"", 514, 79)]
     [InlineData("packet\n  title TCP\n  0-15: \"Source Port\"\n  16-31: \"Destination Port\"\n  32-63: \"Sequence Number\"\n  64-67: \"Off\"\n  68: \"x\"", 1026, 188)]
     public void Canvas_IsMermaid13s(string source, int width, int height) {
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Equal((width, height), scene.GetSize());
     }
 
@@ -77,9 +77,9 @@ public sealed class PacketSyntaxTests {
     [Fact]
     public void Mermaid13_PaintsPastelSeparatedFieldsAndClassicThemesTheirOneFill() {
         const string source = "packet\n0-7: \"First\"\n8-15: \"Second\"";
-        string Render(DiagramTheme theme) => FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }), new RasterOptions());
+        string Render(DiagramTheme theme) => FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme }), new RasterOptions());
         XNamespace svg = "http://www.w3.org/2000/svg";
-        XElement[] fields = XDocument.Parse(Render(DiagramTheme.Mermaid13)).Descendants(svg + "rect")
+        XElement[] fields = XDocument.Parse(Render(DiagramTheme.Default)).Descendants(svg + "rect")
             .Where(rect => (string?)rect.Attribute("fill") is "#fdf4ff" or "#f0fdfa").ToArray();
         Assert.Equal(2, fields.Length);
         float right = float.Parse(fields[0].Attribute("x")!.Value, CultureInfo.InvariantCulture) + float.Parse(fields[0].Attribute("width")!.Value, CultureInfo.InvariantCulture);
@@ -213,7 +213,7 @@ public sealed class PacketSyntaxTests {
         // Mermaid 13 (diagram-packet layout/layout.ts, D740): a row is as tall as its tallest label, and the rows below
         // move down by what it grew.
         static Dictionary<string, float> Ys(string source) {
-            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
             return XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants(XName.Get("text", "http://www.w3.org/2000/svg"))
                 .GroupBy(text => text.Value).ToDictionary(group => group.Key, group => float.Parse(group.First().Attribute("y")!.Value, CultureInfo.InvariantCulture));
         }

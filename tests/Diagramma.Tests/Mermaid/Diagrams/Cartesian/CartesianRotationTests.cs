@@ -77,7 +77,7 @@ public sealed class CartesianRotationTests {
         using var context = new MermaidParserContext();
         string source = Source("'xAxis':{'labelRotation':" + value + "}");
         var document = context.Parse(source);
-        Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.NotRendered, diagnostic.Code);
         Assert.Equal(value, document.Text(diagnostic.Span).ToString());
@@ -89,7 +89,7 @@ public sealed class CartesianRotationTests {
         using var context = new MermaidParserContext();
         string source = "---\nconfig: {xyChart: {xAxis: {labelRotation: '-4.5e1'}}}\n---\n%%{init:{\"xyChart\":{\"xAxis\":{\"labelRotation\":null}}}}%%\n" + Body;
         var document = context.Parse(source);
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, UseSourceTheme = false };
+        var options = new PixelLayoutOptions { Theme = DiagramTheme.Default };
         Assert.NotNull(MermaidDiagram.Arrange(document, options));
         Assert.True(CartesianLowering.Lower(document, options, null, out var builder, out _));
         Assert.All(builder.Labels.Where(label => Categories.Contains(label.Value)), label => Assert.Equal(-45, label.Rotation));
@@ -145,12 +145,12 @@ public sealed class CartesianRotationTests {
     private static string Source(string settings, bool horizontal = false) => "%%{init:{'xyChart':{'width':700,'height':500" + (settings.Length == 0 ? "" : "," + settings) + "}}}%%\n" + (horizontal ? Body.Replace("xychart\n", "xychart horizontal\n", StringComparison.Ordinal) : Body);
     private static PixelScene Render(MermaidParserContext context, string source, bool modern) {
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
         Assert.Empty(document.Diagnostics.ToArray());
         return scene;
     }
     private static PixelSceneBuilder Lower(MermaidParserContext context, string source, bool modern) {
-        Assert.True(CartesianLowering.Lower(context.Parse(source), new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }, null, out var builder, out _));
+        Assert.True(CartesianLowering.Lower(context.Parse(source), new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, null, out var builder, out _));
         return builder;
     }
 }

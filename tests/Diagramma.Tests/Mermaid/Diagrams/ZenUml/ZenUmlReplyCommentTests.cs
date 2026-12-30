@@ -51,12 +51,12 @@ public sealed class ZenUmlReplyCommentTests {
         const string source = "zenuml\n// Before\n@return\n// After\nA->B: Done";
         using var context = new MermaidParserContext();
         var document = context.Parse(source, ZenUmlParser.Instance);
-        var theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic;
-        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme, MaxLabelLength = 12 });
+        var theme = modern ? DiagramTheme.Default : DiagramTheme.Classic;
+        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, MaxLabelLength = 12 });
         Assert.NotNull(scene);
         Assert.Equal("Before\nAfter", Assert.Single(scene!.Parts, part => part.Kind == ScenePartKind.Note).Text);
         document = context.Parse(source, ZenUmlParser.Instance);
-        Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme, MaxLabelLength = 11 }));
+        Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, MaxLabelLength = 11 }));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TextTooLong, diagnostic.Code);
         Assert.Equal("// After", document.Text(diagnostic.Span).ToString());

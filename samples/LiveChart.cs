@@ -28,7 +28,7 @@ chart.YAxis.Minimum = 0;
 chart.Add(ChartKind.Area, null, memory);
 
 // The chart is laid out once, then updated in the same memory; only what changed is sent to the terminal.
-ChartView view = chart.Arrange(new ChartOptions { Width = 800, Height = 240, Theme = DiagramTheme.Mermaid13Dark, TimeZone = TimeZoneInfo.Local });
+ChartView view = chart.Arrange(new ChartOptions { Width = 800, Height = 240, Theme = DiagramTheme.Dark, TimeZone = TimeZoneInfo.Local });
 var frames = new FrameRenderer();
 var output = new ArrayBufferWriter<char>();
 long drawn = -1;

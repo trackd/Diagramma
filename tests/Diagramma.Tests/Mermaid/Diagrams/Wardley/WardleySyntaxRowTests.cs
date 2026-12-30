@@ -204,7 +204,7 @@ public sealed class WardleySyntaxRowTests {
     [InlineData(600f)]
     public void ArrowAtTheRightEnd_StaysInsideTheCanvas(float? availableWidth) {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("wardley\ncomponent X [0.5, 0.5]\naccelerator Faster [0.3, 0.98]\n",
-            new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = availableWidth }));
+            new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = availableWidth }));
         XElement svg = Xml(scene);
         XElement arrow = svg.Descendants(Svg + "polygon").First(static polygon => ((string)polygon.Attribute("points")!).Split(' ').Length == 7);
         float tip = ((string)arrow.Attribute("points")!).Split(' ').Max(static pair => float.Parse(pair.Split(',')[0], CultureInfo.InvariantCulture));
@@ -212,14 +212,14 @@ public sealed class WardleySyntaxRowTests {
     }
 
     private static PixelScene Arrange(string source) =>
-        Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Classic }));
+        Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic }));
     private static XElement Xml(PixelScene scene) => XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
     private static XElement Draw(string source) => Xml(Arrange(source));
 
     /// <summary>The lines as wide as 13.0.0's: an axis, a link and a component 1 px, an annotation 1.5, a market dot 2 (layout/metrics.ts).</summary>
     [Fact]
     public void Lines_AreAsWideAsMermaids() {
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("wardley-beta\nanchor B [0.9, 0.6]\ncomponent Cup [0.7, 0.6]\ncomponent D [0.5, 0.8] (market)\nB -> Cup\nevolve Cup 0.8\nannotation 1,[0.4, 0.4] \"Std\"", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("wardley-beta\nanchor B [0.9, 0.6]\ncomponent Cup [0.7, 0.6]\ncomponent D [0.5, 0.8] (market)\nB -> Cup\nevolve Cup 0.8\nannotation 1,[0.4, 0.4] \"Std\"", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         Assert.Equal(["1", "1.5", "2"], root.Descendants().Select(static element => (string?)element.Attribute("stroke-width")).OfType<string>().Distinct().Order(StringComparer.Ordinal));
     }

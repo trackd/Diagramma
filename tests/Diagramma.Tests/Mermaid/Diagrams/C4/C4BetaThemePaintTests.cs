@@ -12,7 +12,7 @@ public sealed class C4BetaThemePaintTests {
         const string body = "c4-beta\nlegend off\nperson a \"A\"\ncontainer b \"B\"\na --> b : \"Uses\"";
         const string themed = "%%{init: {'theme': 'base', 'themeVariables': {'c4PersonColor': '#b02060', 'c4PersonBorder': '#207040', 'c4EdgeLabelColor': '#654321'}}}%%\n";
         const string styled = "%%{init: {'theme': 'base'}}%%\n";
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+        var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         using var context = new MermaidParserContext();
         var actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(context.Parse(themed + body), options));
         var expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(context.Parse(styled + body + " :::wire\nstyle person color:#b02060, stroke:#207040\nstyle wire color:#654321"), options));

@@ -75,7 +75,7 @@ public sealed class PreambleTests {
         const string dark = "%%{init: { \"theme\":\n \"dark\" }}%%";
         int word = body.AsSpan().IndexOfAny(' ', '\n');
         using var context = new MermaidParserContext();
-        Assert.Equal(DiagramTheme.ClassicDark.Background, MermaidDiagram.Arrange(context.Parse(dark + "\n" + body), new PixelLayoutOptions { Theme = null })!.Theme!.Background);
+        Assert.Equal(DiagramTheme.ClassicDark.Background, MermaidDiagram.Arrange(context.Parse(dark + "\n" + body), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal })!.Theme!.Background);
         foreach (string source in (string[])[body[..3] + dark + body[3..], body[..1] + dark + body[1..2] + "%%{wrap}%%" + body[2..],
             body[..word] + dark + body[word..], dark + body, dark + " " + body, "%% note\n" + body[..2] + dark + body[2..]]) {
             MermaidDocument document = context.Parse(source);
@@ -84,7 +84,7 @@ public sealed class PreambleTests {
             Assert.Equal((dark, "init", "{ \"theme\":\n \"dark\" }"), (directive.Node.Text.ToString(), directive.Name.ToString(), directive.Arguments.ToString()));
             Assert.Equal(source.IndexOf("%%{", StringComparison.Ordinal), directive.Node.Span.Start);
             Assert.Equal(source.Contains("wrap") ? 2 : 1, All<Directive>(document).Count);
-            Assert.Equal(DiagramTheme.ClassicDark.Background, MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null })!.Theme!.Background);
+            Assert.Equal(DiagramTheme.ClassicDark.Background, MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal })!.Theme!.Background);
         }
     }
 
@@ -240,7 +240,7 @@ public sealed class PreambleTests {
         MermaidDocument document = context.Parse(source);
         Assert.False(document.HasErrors);
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.InvalidDirective && diagnostic.Severity == DiagnosticSeverity.Warning);
-        Assert.Equal(nodes, string.Join(',', MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null }).Parts.Where(p => p.Kind == ScenePartKind.Node).Select(p => p.Id)));
+        Assert.Equal(nodes, string.Join(',', MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }).Parts.Where(p => p.Kind == ScenePartKind.Node).Select(p => p.Id)));
     }
 
     /// <summary>Mermaid 13's YAML reader (core/preprocess/yaml-scalar.ts) decodes a quoted front-matter scalar's escapes.</summary>

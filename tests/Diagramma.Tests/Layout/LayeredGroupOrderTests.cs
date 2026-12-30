@@ -23,7 +23,7 @@ public sealed partial class LayeredGroupOrderTests {
         source.Append("end\n");
         for (int i = 0; i < 40; i++)
             source.Append("g --> n").Append(i).Append('\n');
-        Assert.NotNull(MermaidDiagram.Arrange(source.ToString(), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        Assert.NotNull(MermaidDiagram.Arrange(source.ToString(), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
     }
 
     /// <summary>Links between a group and boxes in it, or in groups inside it, either way or both, alone and past the room of the box and the group.</summary>
@@ -51,7 +51,7 @@ public sealed partial class LayeredGroupOrderTests {
                             bool outward = ways == 1 || (ways == 3 && i % 2 == 1);
                             source.Append(outward ? "g --> n" : "n").Append(i % boxes).Append(outward ? "\n" : " --> g\n");
                         }
-                        Assert.True(MermaidDiagram.TryArrange(source.ToString(), out _, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), source.ToString());
+                        Assert.True(MermaidDiagram.TryArrange(source.ToString(), out _, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), source.ToString());
                     }
                 }
     }
@@ -340,7 +340,7 @@ public sealed partial class LayeredGroupOrderTests {
     private static XElement Svg(string source) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         return XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
     }
 }

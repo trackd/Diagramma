@@ -17,7 +17,7 @@ public sealed class HostIconPaintTests {
         string source = family == "mindmap" ? "mindmap\nroot[Root]\n  a[Alpha]\n  ::icon(custom logo)\n  :::ink"
             : "kanban\n  todo[To do]\n    a[Alpha]\n    ::icon(custom logo)\n    :::ink";
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, IconResolver = resolver, ClassResolver = resolver,
+            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, IconResolver = resolver, ClassResolver = resolver,
         }));
         var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         var icon = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "\ue001");
@@ -42,7 +42,7 @@ public sealed class HostIconPaintTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, IconResolver = new Resolver(),
+            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, IconResolver = new Resolver(),
         }));
         int ticket = Enumerable.Range(0, scene.Parts.Count).Single(i => scene.Parts[i].Link is not null);
         var (min, max) = scene.PartBounds(ticket);

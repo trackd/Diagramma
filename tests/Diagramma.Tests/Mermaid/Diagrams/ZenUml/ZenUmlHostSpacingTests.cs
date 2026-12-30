@@ -22,7 +22,7 @@ public sealed class ZenUmlHostSpacingTests {
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions {
             Width = 300,
             NodeSpacing = hostGap,
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic,
+            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
         }));
         var nodes = scene.Parts.Select((part, index) => (part, index)).Where(item => item.part.Kind == ScenePartKind.Node).ToArray();
         Assert.Equal(new[] { "A", "B", "C", "D" }, nodes.Select(item => item.part.Id));

@@ -14,7 +14,7 @@ public sealed class C4BetaPixelTests {
         string source = "c4-beta " + view + "\nlegend off\naccTitle: System view\naccDescr: Describes the system\nperson user \"User\"\nsoftwareSystem system \"System\"\ngroup group1 \"Group\" {\ncontainer app \"Application\" \"Serves requests\" \"C#\"\ncomponent component1 \"Component\"\n}\ndeploymentNode host \"Host\" \"Region\" \"Linux\" instances \"3\" {\ninfrastructureNode proxy \"Proxy\"\n}\nuser --> app : \"Uses\" \"HTTPS\"";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.False(document.HasErrors);
         Assert.Equal("System view", scene.AccessibleTitle);
         Assert.Equal("Describes the system", scene.AccessibleDescription);
@@ -39,7 +39,7 @@ public sealed class C4BetaPixelTests {
     public void Page_IsFramedOnWhatIsDrawn() {
         using var context = new MermaidParserContext();
         var document = context.Parse("c4-beta\nlegend off\ngroup a \"Shop\" {\n  component b \"Cart\"\n}\na --> a : \"again\"\na --> a : \"once more\"");
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Equal((525, 184), scene.GetSize(new Diagramma.Rendering.RasterOptions()));
     }
 

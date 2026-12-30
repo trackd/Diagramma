@@ -38,7 +38,7 @@ public sealed class KanbanAccessibilityTests {
         Assert.Equal(new[] { "todo", "done" }, cards.Select(card => card.Owner.Id.ToString()));
         Assert.Equal(new[] { "Delivery board" }, All<AccessibleTitle>(document).TakeLast(1).Select(title => title.Text.ToString()));
         Assert.All(All<AccessibleDescription>(document), description => Assert.Equal(description.Text.ToString(), document.Text(description.TextSpan).ToString()));
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
         string description = placement == "between" ? "Work queue\nTeam review" : "Work queue";
         Assert.Equal("Delivery board", scene.AccessibleTitle);
         Assert.Equal(description, scene.AccessibleDescription);
@@ -62,7 +62,7 @@ public sealed class KanbanAccessibilityTests {
         using var context = new MermaidParserContext();
         string source = "---\ntitle: Empty delivery\n---\nkanban\n" + metadata;
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
         Assert.Equal(title, scene.AccessibleTitle);
         Assert.Equal(description, scene.AccessibleDescription);
         Assert.Empty(scene.Parts);

@@ -19,8 +19,8 @@ public sealed class GanttConfigurationTests {
         var warning = Assert.Single(document.Diagnostics.ToArray().WithoutConfigKeys());
         Assert.Equal(DiagnosticCode.NotRendered, warning.Code);
         Assert.Equal(css, document.Text(warning.Span).ToString());
-        foreach (DiagramTheme theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
-            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme, Width = 600 }));
+        foreach (DiagramTheme theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
+            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, Width = 600 }));
             XNamespace ns = "http://www.w3.org/2000/svg";
             string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
             // The dates are drawn above the tasks as well as below them. Mermaid 13 repeats a date on ticks hours apart.
@@ -45,7 +45,7 @@ public sealed class GanttConfigurationTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(preamble + tasks);
         Assert.Equal(compact, GanttConfiguration.GanttOptions(document).Compact == true);
-        Assert.True(GanttLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, out var builder, out _));
+        Assert.True(GanttLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out _));
         float Row(string label) => builder.Labels.Single(item => item.Value == label).Y;
         // Compact packs B after A on one row; C overlaps A and takes the next.
         Assert.Equal(compact, Row("A") == Row("B"));
@@ -58,7 +58,7 @@ public sealed class GanttConfigurationTests {
         const string source = "gantt\ndateFormat YYYY-MM-DD\nsection <b>S</b> one\nA : a, 2026-01-01, 4d\nsection \"`<b>S</b> one`\"\nB : b, after a, 4d\nsection `x **y**`\nC : c, after b, 4d";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.True(GanttLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, out var builder, out _));
+        Assert.True(GanttLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out _));
         Assert.Equal(2, builder.Labels.Count(item => item.Value.Trim() == "S" && (item.Decoration & LabelDecoration.Bold) != 0));
         Assert.Contains(builder.Labels, item => item.Value == "`x **y**`");
         Assert.DoesNotContain(builder.Labels, item => item.Value.Contains('<'));
@@ -70,7 +70,7 @@ public sealed class GanttConfigurationTests {
         const string source = "gantt\ndateFormat YYYY-MM-DD\nsection Three<br/>four</br>five\nA : a, 2026-01-01, 4d";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.True(GanttLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, out var builder, out _));
+        Assert.True(GanttLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out _));
         Assert.Contains(builder.Labels, item => item.Value.Trim() == "four");
         Assert.Contains(builder.Labels, item => item.Value.Trim() == "five");
     }
@@ -80,7 +80,7 @@ public sealed class GanttConfigurationTests {
         // Mermaid 13.0.0 draws the whole tick at 0.8 opacity (diagram-gantt render/render.ts).
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("gantt\ndateFormat YYYY-MM-DD\nA : a, 2026-01-01, 4d");
-        Assert.True(GanttLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, out var builder, out _));
+        Assert.True(GanttLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out _));
         Assert.All(builder.Labels.Where(item => item.Value.StartsWith("2026-", StringComparison.Ordinal)), item => Assert.Equal((byte)204, item.Alpha));
         Assert.Null(Assert.Single(builder.Labels, item => item.Value == "A").Alpha);
     }

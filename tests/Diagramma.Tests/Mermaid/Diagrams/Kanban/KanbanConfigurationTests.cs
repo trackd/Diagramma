@@ -11,13 +11,13 @@ namespace Diagramma.Tests.Mermaid.Diagrams.Kanban;
 [Collection(SerialImaging.Name)]
 public sealed class KanbanConfigurationTests {
     private const string Body = "kanban\n  todo[To do]\n    a[Design]\n    b[Build]\n  done[Done]\n    c[Ship]";
-    private static IEnumerable<DiagramTheme> Themes => [DiagramTheme.Classic, DiagramTheme.Mermaid13];
+    private static IEnumerable<DiagramTheme> Themes => [DiagramTheme.Classic, DiagramTheme.Default];
     private static string Init(string settings, string body = Body) => "%%{init: {\"kanban\": {" + settings + "}}}%%\n" + body;
     private static JsonDocument Corpus() => JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Completion", "kanban-geometry.json")));
     private static (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size) Lower(string source, DiagramTheme theme) {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = theme });
+        var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = theme });
         Assert.True(KanbanLowering.Lower(document, options, null, out var builder, out var size));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
         return (builder.Build(size.X, size.Y), builder, size);
@@ -50,7 +50,7 @@ public sealed class KanbanConfigurationTests {
             var expected = entry.GetProperty("expected");
             Assert.Equal(expected.TryGetProperty("padding", out var padding) ? padding.GetSingle() : (float?)null, settings.Padding);
             Assert.Equal(expected.TryGetProperty("sectionWidth", out var width) ? width.GetSingle() : (float?)null, settings.SectionWidth);
-            Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme }));
+            Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             Assert.Equal(before, Snapshot(document));
             Assert.Equal(id is "width-25" or "width-26" ? 1 : 0, document.Diagnostics.ToArray().Length);
         }
@@ -115,7 +115,7 @@ public sealed class KanbanConfigurationTests {
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
             var document = context.Parse(Init("\"padding\":" + value + ",\"sectionWidth\":" + value));
-            var options = new PixelLayoutOptions { Theme = theme };
+            var options = new PixelLayoutOptions { DefaultTheme = theme };
             string baseline = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(Body, options), new RasterOptions());
             for (int repeat = 0; repeat < 2; repeat++) {
                 var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
@@ -132,7 +132,7 @@ public sealed class KanbanConfigurationTests {
     [Fact]
     public void NarrowColumns_ExpandForReadableTitlesAndStackMetadata() {
         const string board = "kanban\n  todo[Todo]\n    card[Card]@{assigned: 'VeryLongAssigneeName', ticket: VERYLONGTICKETNUMBER}";
-        var actual = Lower(Init("\"sectionWidth\":26,\"padding\":0", board), DiagramTheme.Mermaid13);
+        var actual = Lower(Init("\"sectionWidth\":26,\"padding\":0", board), DiagramTheme.Default);
         var ticket = Assert.Single(actual.Builder.Labels, label => label.Value == "VERYLONGTICKETNUMBER");
         var assigned = Assert.Single(actual.Builder.Labels, label => label.Value == "VeryLongAssigneeName");
         // The column widens for the longest word, and the two that one row does not hold are stacked (Mermaid 13 D647).
@@ -177,7 +177,7 @@ public sealed class KanbanConfigurationTests {
     [Fact]
     public void ColumnWithoutCards_IsFiftyPixelsTall() {
         // Mermaid 13.0.0 diagram-kanban layout/metrics.ts stackMin, its 1.5 px outline and 8 px of padding round it.
-        var actual = Lower("kanban\n  todo[To do]", DiagramTheme.Mermaid13);
+        var actual = Lower("kanban\n  todo[To do]", DiagramTheme.Default);
         Assert.Equal(50 + 17.5f, actual.Size.Y, 0.01f);
     }
 
@@ -190,6 +190,6 @@ public sealed class KanbanConfigurationTests {
     public void Boards_HaveTheReferenceHeight(string source, int height) {
         // Measured from 13.0.0: a title keeps the room under its lines, a ticket and a person add half their row or, stacked, all of
         // it, a blank line in a label goes and a lone CR breaks a line.
-        Assert.Equal(height, MathF.Ceiling(Lower(source, DiagramTheme.Mermaid13).Size.Y));
+        Assert.Equal(height, MathF.Ceiling(Lower(source, DiagramTheme.Default).Size.Y));
     }
 }

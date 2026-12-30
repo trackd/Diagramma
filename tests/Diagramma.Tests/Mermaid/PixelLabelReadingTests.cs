@@ -14,7 +14,7 @@ public sealed class PixelLabelReadingTests {
     private static GeometryLabel[] Labels(string source, DiagramTheme? theme = null, float? availableWidth = null) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.True(((IPixelLowering)document.Parser!).Lower(document, new PixelLayoutOptions { Theme = theme ?? DiagramTheme.Mermaid13, Width = availableWidth }, null, out PixelSceneBuilder scene, out Vector2 _),
+        Assert.True(((IPixelLowering)document.Parser!).Lower(document, new PixelLayoutOptions { DefaultTheme = theme ?? DiagramTheme.Default, Width = availableWidth }, null, out PixelSceneBuilder scene, out Vector2 _),
             string.Join("; ", document.Diagnostics.ToArray().Select(d => $"{d.Code}: {document.Text(d.Span)}")));
         Assert.False(document.HasErrors);
         return [.. scene.Labels];
@@ -26,7 +26,7 @@ public sealed class PixelLabelReadingTests {
     [InlineData(true)]
     [InlineData(false)]
     public void JourneyQuotesAndBackticks_AreDrawnAsWritten(bool mermaid13) {
-        string[] values = Values("journey\n  title \"T\"\n  section \"S\"\n    `t`: 3: \"A\", `B`", mermaid13 ? DiagramTheme.Mermaid13 : DiagramTheme.Classic);
+        string[] values = Values("journey\n  title \"T\"\n  section \"S\"\n    `t`: 3: \"A\", `B`", mermaid13 ? DiagramTheme.Default : DiagramTheme.Classic);
         Assert.Contains("\"T\"", values);
         Assert.Contains("\"S\"", values);
         Assert.Contains("`t`", values);
@@ -38,7 +38,7 @@ public sealed class PixelLabelReadingTests {
     [InlineData(true)]
     [InlineData(false)]
     public void TimelineQuotesAndBackticks_AreDrawnAsWritten(bool mermaid13) {
-        string[] values = Values("timeline\n  title \"T\"\n  section \"S\"\n    \"2002\" : `e`", mermaid13 ? DiagramTheme.Mermaid13 : DiagramTheme.Classic);
+        string[] values = Values("timeline\n  title \"T\"\n  section \"S\"\n    \"2002\" : `e`", mermaid13 ? DiagramTheme.Default : DiagramTheme.Classic);
         Assert.Contains("\"T\"", values);
         Assert.Contains("\"S\"", values);
         Assert.Contains("\"2002\"", values);
@@ -59,7 +59,7 @@ public sealed class PixelLabelReadingTests {
     [InlineData(false, " TD")]
     public void TimelineLabels_DrawTheirStyles(bool mermaid13, string direction) {
         GeometryLabel[] labels = Labels($"timeline{direction}\n  title <i>t</i> x\n  section <i>s</i> x\n    <i>p</i> x : \"`*e* x`\"",
-            mermaid13 ? DiagramTheme.Mermaid13 : DiagramTheme.Classic);
+            mermaid13 ? DiagramTheme.Default : DiagramTheme.Classic);
         foreach (string part in (string[])["t", "s", "p", "e"])
             Assert.Contains(labels, label => label.Value.Trim() == part && (label.Decoration & LabelDecoration.Italic) != 0);
         Assert.Contains(labels, static label => label.Value.Trim() == "x" && (label.Decoration & LabelDecoration.Italic) == 0);
@@ -77,7 +77,7 @@ public sealed class PixelLabelReadingTests {
     [InlineData(true)]
     [InlineData(false)]
     public void ALongTimelineWord_StaysWhole(bool mermaid13) {
-        DiagramTheme theme = mermaid13 ? DiagramTheme.Mermaid13 : DiagramTheme.Classic;
+        DiagramTheme theme = mermaid13 ? DiagramTheme.Default : DiagramTheme.Classic;
         const string Source = "timeline\n  section <span class=\"s\">Late</span>\n    2004 : averyveryveryveryverylongevent\n  section Next\n    2005 : e";
         GeometryLabel[] labels = Labels(Source, theme);
         GeometryLabel section = Assert.Single(labels, static label => label.Value.Contains("class='s'>Late</span>", StringComparison.Ordinal));

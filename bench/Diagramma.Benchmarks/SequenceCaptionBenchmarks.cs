@@ -24,7 +24,7 @@ public class SequenceCaptionBenchmarks {
             + "\nalt " + caption + "\nA->>B: Read\nelse " + caption + "\nB-->>A: Result\nend\nend";
         _context = new MermaidParserContext();
         _document = _context.Parse(source);
-        _options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = 600 };
+        _options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 600 };
         if (_document.HasErrors)
             throw new InvalidOperationException("The caption benchmark source must parse.");
     }

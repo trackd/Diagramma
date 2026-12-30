@@ -115,7 +115,7 @@ public sealed class LayeredBudgetTests {
             }
             using var context = new MermaidParserContext();
             MermaidDocument document = context.Parse(source.ToString());
-            Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+            Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
             Diagnostic[] warnings = [.. document.Diagnostics.ToArray().Where(diagnostic => diagnostic.Code == DiagnosticCode.StraightRoutes)];
             Assert.Equal(straight ? 1 : 0, warnings.Length);
             Assert.All(warnings, warning => Assert.Matches("^[0-9]+ edges are drawn straight", warning.Message));
@@ -145,7 +145,7 @@ public sealed class LayeredBudgetTests {
     private static Diagnostic[] Warnings(string source, int vertices) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, MaxVertices = vertices }));
+        Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxVertices = vertices }));
         return [.. document.Diagnostics.ToArray().Where(diagnostic => diagnostic.Code == DiagnosticCode.StraightRoutes)];
     }
 }

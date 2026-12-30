@@ -58,7 +58,7 @@ public sealed partial class ErMarkSizeTests {
     [InlineData("erDiagram\nCUSTOMER }|..|{ DELIVERY-ADDRESS : uses", "DELIVERY-ADDRESS", 103.9f, 62.2f)]
     [InlineData("erDiagram\nCUSTOMER }|..|{ DELIVERY-ADDRESS : uses", "CUSTOMER", 110.1f, 46.1f)]
     public void AnEntitysName_WrapsAsInMermaid13(string source, string name, float width, float height) {
-        Vector2 size = Size(source, name, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        Vector2 size = Size(source, name, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Assert.Equal(width, size.X, 0.1f);
         Assert.Equal(height, size.Y, 0.1f);
     }
@@ -66,7 +66,7 @@ public sealed partial class ErMarkSizeTests {
     [Fact]
     public void AnEntitysName_StaysOnOneLineWithAttributesOrWhereTheHostHasRoom() {
         const string Name = "DELIVERY-ADDRESS";
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         float wrapped = Size("erDiagram\n" + Name, Name, options).X;
         Assert.True(Size("erDiagram\n" + Name + " { string id }", Name, options).X > wrapped + 40);
         Assert.True(Size("erDiagram\n" + Name, Name, options with { WrapWidth = 400 }).X > wrapped + 40);
@@ -83,7 +83,7 @@ public sealed partial class ErMarkSizeTests {
     [InlineData("TB", "HUB ||--o{ A : a\nHUB ||--o{ B : b\nHUB ||--o{ C : c", 100, 46.1f)]
     [InlineData("TB", "HUB ||--o{ A : a\nHUB ||--o{ B : b\nHUB ||--o{ C : c\nHUB ||--o{ D : d\nHUB ||--o{ E : e\nHUB ||--o{ F : f", 124, 46.1f)]
     public void AnEntity_GrowsOnlyAsFarAsItsMarksNeed(string direction, string relations, float width, float height) {
-        Vector2 size = Size($"erDiagram\ndirection {direction}\n{relations}", "HUB", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        Vector2 size = Size($"erDiagram\ndirection {direction}\n{relations}", "HUB", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Assert.Equal(width, size.X, 0.1f);
         Assert.Equal(height, size.Y, 0.1f);
     }
@@ -100,7 +100,7 @@ public sealed partial class ErMarkSizeTests {
     }
 
     private static XDocument Svg(string source) =>
-        XDocument.Parse(SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })), new RasterOptions()));
+        XDocument.Parse(SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })), new RasterOptions()));
 
     // One half of a crow's foot: a single curve, from the box to the line.
     [GeneratedRegex(@"^M([-\d.]+),([-\d.]+) C[-\d.]+,[-\d.]+ [-\d.]+,[-\d.]+ ([-\d.]+),([-\d.]+)$")]

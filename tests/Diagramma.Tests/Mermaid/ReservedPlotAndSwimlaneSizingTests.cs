@@ -113,7 +113,7 @@ public sealed class ReservedPlotAndSwimlaneSizingTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic,
+            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
         }));
         Assert.Empty(document.Diagnostics.ToArray());
         return scene;

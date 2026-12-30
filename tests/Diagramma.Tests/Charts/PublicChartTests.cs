@@ -21,10 +21,10 @@ public class PublicChartTests {
         var chart = new ChartModel { Title = "Load" };
         ChartSeries series = chart.Add(kind, "web", [1, 3, 2, 5]);
         Assert.Same(series, Assert.Single(chart.Series));
-        string svg = chart.ToSvg(DiagramTheme.Mermaid13, 480, 300);
+        string svg = chart.ToSvg(DiagramTheme.Default, 480, 300);
         Assert.StartsWith("<svg", svg, StringComparison.Ordinal);
         Assert.Contains("Load", svg, StringComparison.Ordinal);
-        Assert.Equal(svg, chart.ToSvg(options: s_sized with { Theme = DiagramTheme.Mermaid13 }));
+        Assert.Equal(svg, chart.ToSvg(options: s_sized with { Theme = DiagramTheme.Default }));
         Assert.Equal("PNG"u8.ToArray(), chart.ToPng(width: 200, height: 100)[1..4]);
         Assert.StartsWith("\eP", chart.ToTerminal(width: 200, height: 100), StringComparison.Ordinal);
         Assert.StartsWith("\e_G", chart.ToTerminal(protocol: ImageProtocol.Kitty), StringComparison.Ordinal);
@@ -34,8 +34,8 @@ public class PublicChartTests {
     public void ThemeWidthAndHeight_GoBeforeThoseInTheOptions() {
         var chart = new ChartModel();
         chart.Add(ChartKind.Line, null, [1, 2]);
-        var options = new ChartOptions { Width = 200, Height = 100, Theme = DiagramTheme.Mermaid13 };
-        Assert.Equal(chart.ToSvg(DiagramTheme.Mermaid13Dark, 300, 100), chart.ToSvg(DiagramTheme.Mermaid13Dark, 300, options: options));
+        var options = new ChartOptions { Width = 200, Height = 100, Theme = DiagramTheme.Default };
+        Assert.Equal(chart.ToSvg(DiagramTheme.Dark, 300, 100), chart.ToSvg(DiagramTheme.Dark, 300, options: options));
         Assert.Equal((200, 100), chart.Arrange(options).Scene.GetSize());
     }
 

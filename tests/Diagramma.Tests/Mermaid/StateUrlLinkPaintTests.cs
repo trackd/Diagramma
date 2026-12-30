@@ -9,7 +9,7 @@ public sealed class StateUrlLinkPaintTests {
     [InlineData(true)]
     public void StateUrlLinks_AddInteractiveMetadataWithoutChangingCpuInkOrGeometry(bool modern) {
         const string body = "stateDiagram-v2\nA --> B";
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+        var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         var plain = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(body, options));
         var linked = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(body + "\nclick A \"https://example.test/a\" \"Details\"", options));
         Assert.Equal(plain.GetSize(), linked.GetSize());

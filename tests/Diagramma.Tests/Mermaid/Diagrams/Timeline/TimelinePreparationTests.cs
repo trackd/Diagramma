@@ -20,7 +20,7 @@ public sealed class TimelinePreparationTests {
         };
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, MaxLabelLength = value.Length };
+        var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, MaxLabelLength = value.Length };
         Assert.True(TimelineLowering.Lower(document, options, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         var scene = builder.Build(size.X, size.Y);
@@ -47,7 +47,7 @@ public sealed class TimelinePreparationTests {
         const string source = "timeline\nsection Research\n2024 : Explore\n2025 : Test\nsection Delivery\n2026 : Build : Ship";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, MaxNodes = 9, MaxEdges = 2 };
+        var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, MaxNodes = 9, MaxEdges = 2 };
         Assert.True(TimelineLowering.Lower(document, options, null, out var builder, out var size));
         var scene = builder.Build(size.X, size.Y);
         Assert.Equal(9, scene.Parts.Count);

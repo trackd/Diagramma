@@ -17,7 +17,7 @@ public sealed class SvgConfigurationTests {
             result.Add((node.Kind, node.Span, Parent: node.Parent.Index, Text: node.Text.ToString()));
         return result.ToArray();
     }
-    private static PixelLayoutOptions Options(DiagramTheme theme) => new() { Theme = theme, Now = new DateTime(2026, 1, 7) };
+    private static PixelLayoutOptions Options(DiagramTheme theme) => new() { DefaultTheme = theme, Now = new DateTime(2026, 1, 7) };
     private static (bool Responsive, string? Style) Root(PixelScene scene) {
         var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
         return (svg.Root!.Attribute("style")?.Value.Contains("width:100%", StringComparison.Ordinal) == true, svg.Root.Attribute("style")?.Value);
@@ -43,7 +43,7 @@ public sealed class SvgConfigurationTests {
         string type = entry.GetProperty("type").GetString()!;
         bool expected = entry.GetProperty("responsive").GetBoolean();
         Assert.Equal(expected, entry.GetProperty("effective").GetBoolean());
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
+        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             using var context = new MermaidParserContext();
             var document = context.Parse(source);
             var before = Syntax(document);
@@ -78,7 +78,7 @@ public sealed class SvgConfigurationTests {
     [Theory]
     [MemberData(nameof(InvalidValues))]
     public void InvalidResponsiveSettings_WarnOnceAndAreTheDefault(string type, string section, string value) {
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
+        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             using var context = new MermaidParserContext();
             var document = context.Parse("%%{init: {\"" + section + "\":{\"useMaxWidth\":" + value + "}}}%%\n" + Body(type));
             var baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Body(type), Options(theme)));
@@ -101,7 +101,7 @@ public sealed class SvgConfigurationTests {
             string type = entry.GetProperty("type").GetString()!, section = entry.GetProperty("section").GetString()!;
             string source = "---\nconfig:\n  " + section + ": {useMaxWidth: false}\n---\n"
                 + "%%{init: {\"" + section + "\":{\"useMaxWidth\":null},\"unrelated\":{\"useMaxWidth\":true}}}%%\n" + Body(type);
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, Options(DiagramTheme.Classic) with { UseSourceTheme = false }));
+            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, Options(DiagramTheme.Classic) with { Theme = DiagramTheme.Classic }));
             Assert.False(scene.UseMaxWidth);
             Assert.False(Root(scene).Responsive);
             var other = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("%%{init: {\"unrelated\":{\"useMaxWidth\":false}}}%%\n" + Body(type), Options(DiagramTheme.Classic)));

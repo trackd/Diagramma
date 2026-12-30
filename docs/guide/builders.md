@@ -525,7 +525,7 @@ var agents = MermaidDiagram.Agentflow()
 | `ToMermaid()` | the Mermaid text |
 
 `ToSvg`, `ToPng` and `ToTerminal` take a [theme](themes.md) and a width in pixels:
-`flow.ToSvg(DiagramTheme.Mermaid13Dark, width: 800)`. The width counts only for the types that can fit one.
+`flow.ToSvg(DiagramTheme.Dark, width: 800)`. The width counts only for the types that can fit one.
 
 You can add more after a call and write the diagram again.
 

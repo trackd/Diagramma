@@ -311,11 +311,11 @@ public sealed class StateMarkdownTests {
     }
 
     // The host's 200 px wrap, which these tests were written for: unset, a state wraps at Mermaid 13's 120.
-    private static PixelLayoutOptions Options(bool modern) => new() { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, WrapWidth = 200 };
+    private static PixelLayoutOptions Options(bool modern) => new() { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, WrapWidth = 200 };
     private static (PixelGraph Graph, PixelSceneBuilder Builder, PixelScene Scene) Render(MermaidDocument document, PixelLayoutOptions options) {
         var graph = Assert.IsType<PixelGraph>(StateLowering.Arrange(document, options));
         var builder = new PixelSceneBuilder();
         var size = graph.Draw(builder, null);
-        return (graph, builder, builder.Build(size.X, size.Y, theme: options.Theme));
+        return (graph, builder, builder.Build(size.X, size.Y, theme: options.DefaultTheme));
     }
 }

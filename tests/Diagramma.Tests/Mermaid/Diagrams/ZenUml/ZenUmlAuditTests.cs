@@ -43,7 +43,7 @@ public sealed class ZenUmlAuditTests {
     public void Limits_AreMermaid13s(bool nested, int maxNodes, int maxEdges, int maxDepth, DiagnosticCode? expected) {
         string source = nested ? "zenuml\nA.m1() {\n  B.m2() {\n    if(x) {\n      C.m3()\n    }\n  }\n}"
             : "zenuml\n  P0->P1: msg0\n  P1->P2: msg1\n  P2->P3: msg2\n  P3->P4: msg3\n  P4->P5: msg4\n  P5->P6: msg5";
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         if (maxNodes > 0)
             options = options with { MaxNodes = maxNodes };
         if (maxEdges > 0)
@@ -94,7 +94,7 @@ public sealed class ZenUmlAuditTests {
     public void Drawings_HaveMermaidsSize(string body, float width, float height) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("zenuml\ntitle T\n" + body);
-        Assert.True(((IPixelLowering)document.Parser!).Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, out _, out var size));
+        Assert.True(((IPixelLowering)document.Parser!).Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out _, out var size));
         Assert.Equal((width, height), (MathF.Ceiling(size.X), size.Y));
     }
 

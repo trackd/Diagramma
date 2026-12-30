@@ -28,7 +28,7 @@ internal static class EventModelingConfiguration {
         LabelFont font = options.Font;
         bool sourceFamily = false;
         IReadOnlyDictionary<string, string> variables = options.ResolvedThemeVariables ?? found.Variables;
-        if (options.UseSourceTheme) {
+        if (options.ReadsSourceTheme) {
             if (variables.TryGetValue("fontSize", out string? size)) {
                 if (TrySize(size, out float parsed))
                     fontSize = parsed;
@@ -66,7 +66,7 @@ internal static class EventModelingConfiguration {
             font.Validate();
         }
         return (padding, useMaxWidth, fontSize, font,
-            options.UseSourceTheme ? variables : new Dictionary<string, string>(StringComparer.Ordinal));
+            options.ReadsSourceTheme ? variables : new Dictionary<string, string>(StringComparer.Ordinal));
     }
 
     /// <summary>A theme length as Mermaid 13 takes one: up to six digits, an optional fraction of up to six, an optional <c>px</c>.</summary>

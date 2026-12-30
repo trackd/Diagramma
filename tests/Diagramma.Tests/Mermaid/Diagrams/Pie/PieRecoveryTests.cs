@@ -49,7 +49,7 @@ public sealed class PieRecoveryTests {
     public void OversizedOnlyValues_RenderTheCaptionWithoutInventedSlices(bool modern) {
         using var context = new MermaidParserContext();
         var document = context.Parse("pie title Empty data\n\"Ignored\": " + new string('9', 400));
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
         var labels = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value);
         Assert.Equal(new[] { "Empty data" }, labels);
         Assert.Empty(scene.Parts);
@@ -67,7 +67,7 @@ public sealed class PieRecoveryTests {
         string value = "1" + new string('0', 308);
         using var context = new MermaidParserContext();
         var document = context.Parse("pie\n\"First\": " + value + "\n\"Second\": " + value);
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+        var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
         var expected = MermaidDiagram.Arrange("pie\n\"First\": 1\n\"Second\": 1", options);
         Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(scene, new RasterOptions()));
@@ -94,7 +94,7 @@ public sealed class PieRecoveryTests {
         Assert.True(double.IsPositiveInfinity(slices[0].Value));
         Assert.Equal(oversized, document.Text(slices[0].ValueSpan).ToString());
         Assert.Equal(new[] { 2d, 3d }, slices.Skip(1).Select(slice => slice.Value));
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+        var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
         string expected = SvgEncoder.EncodeToString(MermaidDiagram.Arrange("pie\n\"Same\": 2\n\"Other\": 3", options), new RasterOptions());
         Assert.Equal(expected, SvgEncoder.EncodeToString(scene, new RasterOptions()));
@@ -108,14 +108,14 @@ public sealed class PieRecoveryTests {
     public void ZeroValues_KeepTheirLegendWithoutDrawingSectorsOrNonfiniteCoordinates(bool modern) {
         using var context = new MermaidParserContext();
         var document = context.Parse("pie\n\"First\": 0\n\"Second\": 0");
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
         string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
         var labels = XDocument.Parse(svg).Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value).ToArray();
         Assert.Contains("First", labels);
         Assert.Contains("Second", labels);
         Assert.DoesNotContain("NaN", svg);
         Assert.DoesNotContain("Infinity", svg);
-        Assert.True(PieLowering.Lower(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }, null, out var commands, out _));
+        Assert.True(PieLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, null, out var commands, out _));
         Assert.DoesNotContain(commands.Commands, command => command.Kind == PixelCommandKind.FillSector);
         Assert.Empty(document.Diagnostics.ToArray());
     }

@@ -22,8 +22,8 @@ public sealed class ClassInlineAnnotationTests {
         Assert.Equal(source.IndexOf("interface", StringComparison.Ordinal), annotation.NameSpan.Start);
         Assert.Equal(9, annotation.NameSpan.Length);
         Assert.Equal(annotation.Node, Assert.Single(Children(declaration)).Node);
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme }));
+        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
+            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             Assert.Equal("«interface»\n" + label, Assert.Single(scene.Parts).Text);
         }
         Assert.Empty(document.Diagnostics.ToArray());
@@ -44,8 +44,8 @@ public sealed class ClassInlineAnnotationTests {
         Assert.Equal(new[] { "interface", "my service" }, Children(declarations[0]).Select(item => item.Name.ToString()));
         Assert.Equal(declarations[0].Owner.Node, declarations[1].Owner.Node);
         Assert.Equal(namespaced, declarations[0].Owner.TryGetNamespace(out _));
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme }));
+        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
+            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             Assert.Equal("«interface»\n«my service»\nRenamed<T>\n+run()", Assert.Single(scene.Parts, part => part.Id == "A").Text);
         }
         Assert.Empty(document.Diagnostics.ToArray());

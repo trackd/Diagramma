@@ -1030,7 +1030,7 @@ public sealed partial class ChartView {
     /// <summary>The share of a slot's strong colour in its Mermaid 13 tint; an authored slot colour is drawn whole.</summary>
     private byte SlotAlpha(int i) {
         DiagramTheme theme = _chart.Options.Theme!;
-        IReadOnlyList<int> defaults = DiagramTheme.Mermaid13.Pie;
+        IReadOnlyList<int> defaults = DiagramTheme.SharedDefault.Pie;
         bool authored = theme.Pie.Count > 0 && theme.Pie[i % theme.Pie.Count] != defaults[i % defaults.Count];
         return authored ? (byte)255 : MarkStyle.TintAlpha(theme);
     }

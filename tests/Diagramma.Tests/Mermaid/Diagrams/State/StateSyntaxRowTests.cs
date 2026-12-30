@@ -138,7 +138,7 @@ public sealed class StateSyntaxRowTests {
     }
 
     private static XElement Draw(string source) => XDocument.Parse(SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(
-        MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Classic })), new RasterOptions())).Root!;
+        MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic })), new RasterOptions())).Root!;
 
     private static (float X, float Y) At(XElement svg, string label) {
         XElement text = svg.Descendants(Svg + "text").First(text => text.Value == label);

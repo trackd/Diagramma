@@ -134,7 +134,7 @@ public sealed class EmbeddedDiagramTests {
         (string Svg, bool Warns) Draw(string configuration) {
             using var context = new MermaidParserContext();
             MermaidDocument document = context.Parse(host + "\nmermaid B[\"In\"] {\n" + inner.Replace("{0}", configuration, StringComparison.Ordinal) + "\n}\n");
-            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
             bool warns = Blocks(document).Any(static block => block.Document!.Diagnostics.ToArray().Any(static diagnostic => diagnostic.Code == DiagnosticCode.EmbeddedConfigurationIgnored))
                 || document.Diagnostics.ToArray().Any(static diagnostic => diagnostic.Code == DiagnosticCode.EmbeddedConfigurationIgnored);
             return (SvgEncoder.EncodeToString(scene, new RasterOptions()), warns);

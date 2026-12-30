@@ -140,5 +140,5 @@ public sealed class ClassMemberClassifierTests {
     }
 
     private static string Source(string members) => "classDiagram\nclass A {\n" + members + "\n}";
-    private static PixelLayoutOptions Options(bool modern) => new() { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+    private static PixelLayoutOptions Options(bool modern) => new() { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
 }

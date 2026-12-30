@@ -11,14 +11,14 @@ public sealed class C4BetaDarkThemeTests {
     public void ActualBackground_IsResolvedPerRenderWithoutCachingTheHostTheme() {
         using var context = new MermaidParserContext();
         var document = context.Parse("c4-beta\nlegend off\nperson item \"Item\"");
-        var light = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, UseSourceTheme = false };
-        var dark = light with { Theme = DiagramTheme.Mermaid13 with { Background = 0x101418, NodeStroke = 0xaabbcc } };
+        var light = new PixelLayoutOptions { Theme = DiagramTheme.Default };
+        var dark = light with { Theme = DiagramTheme.Default with { Background = 0x101418, NodeStroke = 0xaabbcc } };
         foreach (var options in new[] { light, dark, light }) {
             string? title = null;
             var graph = Assert.IsType<PixelGraph>(C4BetaLowering.Arrange(document, options, ref title));
             var box = Assert.Single(graph.Boxes);
             // Mermaid 13 (beta/paint.ts) fills a card with the page's background.
-            Assert.Equal(options == dark ? 0x101418 : DiagramTheme.Mermaid13.Background, box.Fill);
+            Assert.Equal(options == dark ? 0x101418 : DiagramTheme.Default.Background, box.Fill);
             Assert.Equal(options == dark ? 0x449ff4 : 0x08427b, box.Style.Color.Rgb);
         }
         Assert.Empty(document.Diagnostics.ToArray());
@@ -30,7 +30,7 @@ public sealed class C4BetaDarkThemeTests {
     public void RepeatedDefaultPaintReads_AllocateNothing(bool dark) {
         using var context = new MermaidParserContext();
         var document = context.Parse("c4-beta\nperson item \"Item\"");
-        var options = new PixelLayoutOptions { Theme = dark ? DiagramTheme.Mermaid13 with { Background = 0x101418 } : DiagramTheme.Mermaid13 };
+        var options = new PixelLayoutOptions { DefaultTheme = dark ? DiagramTheme.Default with { Background = 0x101418 } : DiagramTheme.Default };
         for (int i = 0; i < 128; i++)
             C4Configuration.C4BetaPaint(document, options);
         int observed = 0;
@@ -56,7 +56,7 @@ public sealed class C4BetaDarkThemeTests {
         foreach (bool modern in new[] { false, true }) {
             using var context = new MermaidParserContext();
             var document = context.Parse(source);
-            var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic });
+            var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
             string? caption = null;
             var graph = Assert.IsType<PixelGraph>(C4BetaLowering.Arrange(document, options, ref caption));
             var box = Assert.Single(graph.Boxes);
@@ -80,7 +80,7 @@ public sealed class C4BetaDarkThemeTests {
         const string source = "%%{init:{\"theme\":\"dark\",\"themeVariables\":{\"c4PersonColor\":\"#123456\",\"c4PersonBorder\":\"#654321\"}}}%%\nc4-beta\nlegend off\nperson a \"Authored\"\ncontainer b \"Styled\" :::bright\nstyle bright fill:#fff0d0, stroke:#654321";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic });
+        var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         string? title = null;
         var graph = Assert.IsType<PixelGraph>(C4BetaLowering.Arrange(document, options, ref title));
         Assert.Equal(0x123456, graph.Boxes[0].Style.Color.Rgb);
@@ -100,7 +100,7 @@ public sealed class C4BetaDarkThemeTests {
         string source = "%%{init:{\"theme\":\"" + themeName + "\"}}%%\nc4-beta\nlegend off\nperson a \"A\"\nperson b \"B\"\na --> b : \"Uses\"";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic });
+        var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         var theme = options.Theme!;
         int tag = theme.EdgeLabelBackground ?? theme.Background;
         var colors = C4Configuration.C4BetaPaint(document, options);
@@ -120,7 +120,7 @@ public sealed class C4BetaDarkThemeTests {
         static int Ink(string variables) {
             using var context = new MermaidParserContext();
             var document = context.Parse("%%{init:{\"theme\":\"dark\",\"themeVariables\":{" + variables + "}}}%%\nc4-beta\nperson a \"A\"");
-            var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+            var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
             return C4Configuration.C4BetaPaint(document, options)[C4BetaThemeColors.Role.EdgeLabel].Rgb;
         }
         Assert.Equal(0x000000, Ink("\"c4EdgeLabelBackground\":\"#ffffff\""));

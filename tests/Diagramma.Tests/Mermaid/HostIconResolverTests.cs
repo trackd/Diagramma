@@ -137,7 +137,7 @@ public sealed class HostIconResolverTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(Body(family, "custom logo"));
         var resolver = new Resolver();
-        var options = new PixelLayoutOptions { IconResolver = resolver, UseSourceTheme = false };
+        var options = new PixelLayoutOptions { IconResolver = resolver, Theme = DiagramTheme.Default };
         var first = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
         string original = FlatSvg.EncodeToString(first, new RasterOptions());
         resolver.Glyph = "\ue002";
@@ -212,7 +212,7 @@ public sealed class HostIconResolverTests {
 
     private static PixelScene Arrange(MermaidDocument document, bool modern, IDiagramIconResolver? resolver) =>
         Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, IconResolver = resolver,
+            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, IconResolver = resolver,
         }));
 
     private static XDocument Svg(PixelScene scene) => XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));

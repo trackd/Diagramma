@@ -19,10 +19,10 @@ public sealed class SecondDiagramCompletionTests {
     public void CoreExports_PreserveReadableContentBoundsAndCpuPixels(string type, string id, int width) {
         using var corpus = Corpus(type);
         string source = Source(Entry(corpus, id), false);
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
+        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             using var context = new MermaidParserContext();
             MermaidDocument document = context.Parse(source);
-            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme, Width = width }));
+            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, Width = width }));
             Assert.False(document.HasErrors);
             Assert.NotEmpty(XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants().Where(element => element.Name.LocalName == "text"));
             var raster = new RgbaRaster();
@@ -46,7 +46,7 @@ public sealed class SecondDiagramCompletionTests {
     }
     [Fact]
     public void Sequence_LargeNumberBadgesKeepReadableDigitsInsideTheirBackground() {
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("sequenceDiagram\nautonumber 3000000000\nA->>B: Hello", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("sequenceDiagram\nautonumber 3000000000\nA->>B: Hello", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
         var number = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "3000000000");
         float Read(XElement element, string name) => float.Parse(element.Attribute(name)!.Value, System.Globalization.CultureInfo.InvariantCulture);
@@ -203,7 +203,7 @@ public sealed class SecondDiagramCompletionTests {
                 Assert.Equal(head, messages[i].Head);
             }
             var raw = messages.Select(item => (item.OperatorSpan, item.TextSpan, Text: item.Node.Text.ToString())).ToArray();
-            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
             Assert.Equal(raw, messages.Select(item => (item.OperatorSpan, item.TextSpan, Text: item.Node.Text.ToString())).ToArray());
             var edges = scene.Parts.Where(part => part.Kind == ScenePartKind.Edge).ToArray();
             Assert.Equal(expected.Length, edges.Length);

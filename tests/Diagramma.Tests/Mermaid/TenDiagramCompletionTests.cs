@@ -304,7 +304,7 @@ public sealed class TenDiagramCompletionTests {
             }
         }
         var snapshot = All<SyntaxNode>(document).Select(item => (item.Kind, item.Span, Parent: item.Parent.Index, Text: item.Text.ToString())).ToArray();
-        var rendered = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        var rendered = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         var scene = Assert.IsType<PixelScene>(rendered);
         Assert.False(document.HasErrors);
         if (type == "radar" && id is "missing" or "repeated" or "badKey" or "duplicateKey" or "mixed") {
@@ -404,10 +404,10 @@ public sealed class TenDiagramCompletionTests {
     public void CoreExports_ReadableSvgFiniteBoundsAndCpuPixels(string type, int width) {
         using var corpus = Corpus(type);
         string source = corpus.RootElement.GetProperty("cases").EnumerateArray().Single(item => item.GetProperty("id").GetString() == "basic").GetProperty("source").GetString()!;
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
+        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             using var context = new MermaidParserContext();
             var document = context.Parse(source);
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme, Width = width }));
+            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, Width = width }));
             Assert.False(document.HasErrors);
             var labels = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value).ToArray();
             string[] expectedLabels = type switch {

@@ -133,7 +133,7 @@ public sealed class PieLegendSourceTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("pie\n\"Alpha\": 1\n\"Beta\": 1");
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic,
+            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
             Font = new LabelFont { Kind = LabelFontKind.Monospace, Size = 20 },
         }));
         var label = Assert.Single(Labels(scene), label => label.Value == "Beta");
@@ -148,7 +148,7 @@ public sealed class PieLegendSourceTests {
         var model = new ChartModel();
         model.XAxis.Categories = ["Alpha", "Beta"];
         model.Plots.Add(new ChartSeries(ChartData.From(new double[] { 1, 1 }), PlotKind.Pie));
-        var view = model.Arrange(new ChartSettings { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic });
+        var view = model.Arrange(new ChartSettings { Theme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.Empty(view.Scene.Parts);
         var plot = view.Plot;
         Vector2 center = (plot.Min + plot.Max) / 2;
@@ -190,7 +190,7 @@ public sealed class PieLegendSourceTests {
     }
 
     private static PixelScene Arrange(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document,
-        new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }));
+        new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
 
     private readonly record struct SvgLabel(string Value, float Left, float Y, float FontSize);
 
@@ -203,7 +203,7 @@ public sealed class PieLegendSourceTests {
     /// <summary>A break before a legend entry's first letter leaves its text beside its swatch.</summary>
     [Fact]
     public void EntryThatStartsWithABreak_StandsBesideItsSwatch() {
-        XElement svg = XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange("pie\n\"One\" : 3\n\"<br>Two\" : 4\n", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions())).Root!;
+        XElement svg = XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange("pie\n\"One\" : 3\n\"<br>Two\" : 4\n", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions())).Root!;
         XElement swatch = svg.Descendants().Last(static element => element.Name.LocalName == "rect"), entry = svg.Descendants().Single(static element => element.Value == "Two");
         Assert.Equal((float)swatch.Attribute("y")! + 9, (float)entry.Attribute("y")!, 0.01f);
     }

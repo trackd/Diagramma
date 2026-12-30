@@ -66,7 +66,7 @@ public sealed class QuadrantSeparatorTests {
     [InlineData(true)]
     public void QuotedAndEncodedSemicolons_StayInText(bool modern) {
         const string body = "x-axis Low #59; cost --> High #59; cost\n\"Keep; this\": [0.2,0.3]\nOther: [0.8,0.7]";
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+        var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         PixelScene expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("quadrantChart\n" + body, options));
         PixelScene actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("quadrantChart;" + body.Replace('\n', ';') + ";", options));
         Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));

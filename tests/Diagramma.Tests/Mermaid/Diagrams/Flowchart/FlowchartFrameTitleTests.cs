@@ -20,7 +20,7 @@ public sealed class FlowchartFrameTitleTests {
     [InlineData("default", "subGraphTitleMargin: {top: 20, bottom: 6}", 420, 361.5, 40.85)]
     public void AFramesTitle_StandsMidwayDownItsBand(string theme, string setting, int? width, float x, float y) {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange($"---\nconfig:\n  theme: {theme}\n  flowchart:\n    {setting}\n---\nflowchart TB\n{Body}",
-            new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = width }));
+            new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width }));
         XElement title = Assert.Single(XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants(), static element => element.Name.LocalName == "text" && element.Value == "Group");
         Assert.Equal(x, Number("x"), 0.1f);
         Assert.Equal(y, Number("y"), 0.1f);

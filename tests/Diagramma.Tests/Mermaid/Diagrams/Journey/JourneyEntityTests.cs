@@ -140,7 +140,7 @@ public sealed class JourneyEntityTests {
     private static string[] Text(XElement svg) => svg.Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value).ToArray();
 
     private static (PixelScene Scene, XElement Svg) Render(MermaidDocument document, bool modern) {
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
         return (scene, XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!);
     }
 }

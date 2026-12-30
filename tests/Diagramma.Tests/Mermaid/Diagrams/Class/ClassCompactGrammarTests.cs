@@ -24,8 +24,8 @@ public sealed class ClassCompactGrammarTests {
             Assert.DoesNotContain('}', member.Text.ToString());
             Assert.Equal(source.IndexOf(member.Text.ToString(), StringComparison.Ordinal), member.TextSpan.Start);
         }
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme }));
+        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
+            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             Assert.Equal(expected, Assert.Single(scene.Parts).Text);
         }
         Assert.Empty(document.Diagnostics.ToArray());
@@ -154,7 +154,7 @@ public sealed class ClassCompactGrammarTests {
         string name = new('A', 513);
         using var context = new MermaidParserContext();
         var document = context.Parse("classDiagram\nnamespace " + name + " { class X }");
-        Assert.True(ClassLowering.Lower(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, WrapWidth = 160 }, null, out var builder, out var size));
+        Assert.True(ClassLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, WrapWidth = 160 }, null, out var builder, out var size));
         var lines = builder.Labels.Where(label => label.Value != "X").ToArray();
         Assert.True(lines.Length > 2);
         Assert.Equal(name, string.Concat(lines.Select(label => label.Value)));

@@ -22,7 +22,7 @@ public sealed class HeadRoomTests {
     // 250 in 13.0.0, whose circles hang beside the bends: a deliberate difference, the lines turn past them.
     [InlineData("erDiagram\nA ||--o{ C : x\nA ||--o{ D : y\nB ||--o{ C : z\nB ||--o{ D : w", 264)]
     public void AGapGrows_WhereAHeadStandsBesideItsOuterTrack(string source, int height) {
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         string viewBox = (string)XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!.Attribute("viewBox")!;
         Assert.Equal(height, float.Parse(viewBox.Split(' ')[3], CultureInfo.InvariantCulture), 1f);
     }

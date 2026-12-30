@@ -74,10 +74,10 @@ public sealed class C4ArgumentBindingTests {
     [InlineData("Person(a, \"A\", \"Description\", \"PiPe\")", "queue", false)]
     [InlineData("Person(a, \"A\", $shape=\"rounded\")", "box", false)]
     public void BuiltInShapeFields_KeepPriorityAndTheAuthoredMacroMeaning(string call, string expected, bool omitted) {
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
+        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             using var context = new MermaidParserContext();
             var document = context.Parse("C4Context\n" + call);
-            var options = new PixelLayoutOptions { Theme = theme };
+            var options = new PixelLayoutOptions { DefaultTheme = theme };
             string? caption = null;
             var graph = Assert.IsType<PixelGraph>(C4Lowering.Arrange(document, options, ref caption));
             var box = Assert.Single(graph.Boxes);
@@ -89,7 +89,7 @@ public sealed class C4ArgumentBindingTests {
                 _ => PixelShapes.C4Person,
             };
             Assert.Equal(kind, box.Shape);
-            Assert.Equal(C4Palette.Fill(theme == DiagramTheme.Mermaid13, "person", false), box.Fill);
+            Assert.Equal(C4Palette.Fill(theme == DiagramTheme.Default, "person", false), box.Fill);
             Assert.Contains("[Person]", box.Label, StringComparison.Ordinal);
             if (expected != "person")
                 Assert.InRange(graph.Graph.Items[0].Height, 1, 200);
@@ -120,10 +120,10 @@ public sealed class C4ArgumentBindingTests {
     [InlineData("System(a, \"A\", $techn=\"SQL\")", "A\n[Software System: SQL]")]
     [InlineData("Container(a, \"A\", $descr=\"D\", \"\")", "A\n[Container]")]
     public void MixedOptionalArguments_KeepAuthoredSlotsAndLastAssignment(string call, string expected) {
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
+        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             using var context = new MermaidParserContext();
             var document = context.Parse("C4Container\n" + call);
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme }));
+            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             var node = Assert.Single(scene.Parts);
             Assert.Equal(expected, node.Text);
             Assert.Equal(call, document.Text(node.SourceSpan!.Value).ToString());

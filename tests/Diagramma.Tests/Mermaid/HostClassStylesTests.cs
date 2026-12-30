@@ -66,8 +66,8 @@ public sealed class HostClassStylesTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(Body(family).Replace("\n", newline, StringComparison.Ordinal));
         var resolver = new Resolver();
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic,
-            ClassResolver = resolver, UseSourceTheme = false };
+        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
+            ClassResolver = resolver };
         var first = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
         string original = SvgEncoder.EncodeToString(first, new RasterOptions());
         resolver.Fill = 0x7a3bc1;
@@ -162,7 +162,7 @@ public sealed class HostClassStylesTests {
 
     private static PixelScene Arrange(MermaidDocument document, bool modern, IDiagramClassResolver? resolver) =>
         Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, ClassResolver = resolver,
+            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, ClassResolver = resolver,
         }));
 
     private static XDocument Svg(PixelScene scene) => XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));

@@ -11,37 +11,73 @@ public sealed class ThemeOptionTests {
     [MemberData(nameof(BuiltIn))]
     public void Option_DrawsAsTheNameInTheText(MermaidTheme name) {
         DiagramTheme theme = DiagramTheme.FromMermaid(name);
-        Assert.Same(theme, DiagramTheme.FromMermaid(Written(name)));
+        Assert.Equal(theme, DiagramTheme.FromMermaid(Written(name)));
         foreach (string source in ThemeTests.OneOfEachType()) {
             if (source.StartsWith("---", StringComparison.Ordinal))
                 continue;
             string text = Svg($"---\nconfig:\n  theme: {Written(name)}\n---\n{source}", new());
+            Assert.Equal(text, Svg(source, new() { DefaultTheme = theme }));
             Assert.Equal(text, Svg(source, new() { Theme = theme }));
-            Assert.Equal(text, Svg(source, new() { Theme = theme, UseSourceTheme = false }));
         }
     }
 
     [Fact]
     public void ReadyMadeThemes_AreThoseOfMermaid13() {
-        Assert.Same(DiagramTheme.Mermaid13, DiagramTheme.FromMermaid(MermaidTheme.Default));
-        Assert.Same(DiagramTheme.Mermaid13, DiagramTheme.FromMermaid(MermaidTheme.Auto));
-        Assert.Same(DiagramTheme.Mermaid13Dark, DiagramTheme.FromMermaid(MermaidTheme.Dark));
-        Assert.Same(DiagramTheme.Classic, DiagramTheme.FromMermaid(MermaidTheme.Classic));
-        Assert.Same(DiagramTheme.ClassicDark, DiagramTheme.FromMermaid(MermaidTheme.ClassicDark));
-        Assert.Same(DiagramTheme.Forest, DiagramTheme.FromMermaid(MermaidTheme.Forest));
-        Assert.Same(DiagramTheme.Neutral, DiagramTheme.FromMermaid(MermaidTheme.Neutral));
-        Assert.Same(DiagramTheme.Base, DiagramTheme.FromMermaid(MermaidTheme.Base));
+        Assert.Equal(DiagramTheme.Default, DiagramTheme.FromMermaid(MermaidTheme.Default));
+        Assert.Equal(DiagramTheme.Default, DiagramTheme.FromMermaid(MermaidTheme.Auto));
+        Assert.Equal(DiagramTheme.Dark, DiagramTheme.FromMermaid(MermaidTheme.Dark));
+        Assert.Equal(DiagramTheme.Classic, DiagramTheme.FromMermaid(MermaidTheme.Classic));
+        Assert.Equal(DiagramTheme.ClassicDark, DiagramTheme.FromMermaid(MermaidTheme.ClassicDark));
+        Assert.Equal(DiagramTheme.Forest, DiagramTheme.FromMermaid(MermaidTheme.Forest));
+        Assert.Equal(DiagramTheme.Neutral, DiagramTheme.FromMermaid(MermaidTheme.Neutral));
+        Assert.Equal(DiagramTheme.Base, DiagramTheme.FromMermaid(MermaidTheme.Base));
         Assert.Null(DiagramTheme.FromMermaid("neon"));
+    }
+
+    [Fact]
+    public void BuiltInThemes_CannotBeSpoiledForOthers() {
+        // PowerShell sets init properties as reflection does.
+        var line = typeof(DiagramTheme).GetProperty(nameof(DiagramTheme.Line))!;
+        const string Source = "flowchart LR\nA --> B";
+        string plain = Svg(Source, new());
+        foreach (Func<DiagramTheme> read in (Func<DiagramTheme>[])[() => DiagramTheme.Default, () => DiagramTheme.Dark, () => DiagramTheme.Terminal, () => DiagramTheme.Classic,
+            () => DiagramTheme.ClassicDark, () => DiagramTheme.Forest, () => DiagramTheme.Neutral, () => DiagramTheme.Base, () => DiagramTheme.FromMermaid(MermaidTheme.Neo),
+            () => DiagramTheme.FromMermaid(MermaidTheme.NeoDark), () => MermaidDiagram.Arrange(Source).Theme!]) {
+            DiagramTheme theme = read(), untouched = theme with { };
+            line.SetValue(theme, 0xabcdef);
+            Assert.NotEqual(theme, read());
+            Assert.Equal(untouched, read());
+        }
+        Assert.Equal(plain, Svg(Source, new()));
+    }
+
+    [Fact]
+    public void Theme_WinsOverTheText_AndDefaultThemeDoesNot() {
+        const string Source = "flowchart LR\nA --> B", Named = "---\nconfig:\n  theme: forest\n---\n" + Source;
+        string dark = Svg(Source, new() { Theme = DiagramTheme.Dark }), forest = Svg(Source, new() { Theme = DiagramTheme.Forest });
+        Assert.Equal(dark, Svg(Named, new() { Theme = DiagramTheme.Dark }));
+        Assert.Equal(forest, Svg(Named, new() { DefaultTheme = DiagramTheme.Dark }));
+        Assert.Equal(dark, Svg(Source, new() { DefaultTheme = DiagramTheme.Dark }));
+        Assert.Equal(dark, Svg(Named, new() { Theme = DiagramTheme.Dark, DefaultTheme = DiagramTheme.Neutral }));
+        Assert.Equal(Svg(Source, new() { Theme = DiagramTheme.Default }), Svg(Source, new()));
+    }
+
+    [Fact]
+    public void Terminal_HasNoPage_UntilItIsChanged() {
+        const string Source = "flowchart LR\nA --> B";
+        Assert.Null(MermaidDiagram.Arrange(Source, new() { Theme = DiagramTheme.Terminal }).Theme);
+        Assert.NotEqual(DiagramTheme.Dark, DiagramTheme.Terminal);
+        Assert.Equal(Svg(Source, new() { Theme = DiagramTheme.Dark with { Line = 0xff0000 } }), Svg(Source, new() { Theme = DiagramTheme.Terminal with { Line = 0xff0000 } }));
     }
 
     [Fact]
     public void Gradient_IsAnOptionToo() {
         const string Source = "flowchart LR\nA --> B";
-        Assert.DoesNotContain("linearGradient", Svg(Source, new() { Theme = DiagramTheme.FromMermaid(MermaidTheme.Neo, new Dictionary<string, string> { ["useGradient"] = "false" }) }), StringComparison.Ordinal);
-        Assert.Contains("#00ff00", Svg(Source, new() { Theme = DiagramTheme.FromMermaid(MermaidTheme.Neo, new Dictionary<string, string> { ["gradientStart"] = "#00ff00" }) }), StringComparison.Ordinal);
-        Assert.Contains("linearGradient", Svg(Source, new() { Theme = DiagramTheme.FromMermaid(MermaidTheme.Redux, new Dictionary<string, string> { ["useGradient"] = "true" }) }), StringComparison.Ordinal);
+        Assert.DoesNotContain("linearGradient", Svg(Source, new() { DefaultTheme = DiagramTheme.FromMermaid(MermaidTheme.Neo, new Dictionary<string, string> { ["useGradient"] = "false" }) }), StringComparison.Ordinal);
+        Assert.Contains("#00ff00", Svg(Source, new() { DefaultTheme = DiagramTheme.FromMermaid(MermaidTheme.Neo, new Dictionary<string, string> { ["gradientStart"] = "#00ff00" }) }), StringComparison.Ordinal);
+        Assert.Contains("linearGradient", Svg(Source, new() { DefaultTheme = DiagramTheme.FromMermaid(MermaidTheme.Redux, new Dictionary<string, string> { ["useGradient"] = "true" }) }), StringComparison.Ordinal);
         // The text's own word is the last one.
-        Assert.DoesNotContain("linearGradient", Svg("---\nconfig:\n  theme: redux\n---\n" + Source, new() { Theme = DiagramTheme.FromMermaid(MermaidTheme.Neo) }), StringComparison.Ordinal);
+        Assert.DoesNotContain("linearGradient", Svg("---\nconfig:\n  theme: redux\n---\n" + Source, new() { DefaultTheme = DiagramTheme.FromMermaid(MermaidTheme.Neo) }), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -51,7 +87,7 @@ public sealed class ThemeOptionTests {
         Assert.Equal(plain.Theme! with { Background = 0x123456 }, scene.Theme);
         Assert.Contains("#123456", new ImageRenderer().RenderSvg(scene), StringComparison.Ordinal);
         Assert.Equal(DiagramTheme.Forest.Background, plain.Theme.Background);
-        Assert.Null(MermaidDiagram.Arrange("flowchart LR\nA --> B", new() { Theme = null, Background = new(0x123456) }).Theme);
+        Assert.Null(MermaidDiagram.Arrange("flowchart LR\nA --> B", new() { DefaultTheme = DiagramTheme.Terminal, Background = new(0x123456) }).Theme);
         Assert.Throws<ArgumentOutOfRangeException>(() => MermaidDiagram.Arrange(Source, new() { Background = new(0x1000000) }));
         Assert.Throws<ArgumentOutOfRangeException>(() => MermaidDiagram.Arrange(Source, new() { Background = new(0x123456, 128) }));
     }

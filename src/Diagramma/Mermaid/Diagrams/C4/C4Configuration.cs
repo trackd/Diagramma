@@ -34,7 +34,7 @@ internal static class C4Configuration {
 
     internal static C4BetaThemeColors C4BetaPaint(MermaidDocument document, in LayoutSettings options) {
         C4BetaThemeColors colors = C4BetaThemeColors.Defaults(options.Theme);
-        if (!options.UseSourceTheme || !HasConfiguration(document))
+        if (!options.ReadsSourceTheme || !HasConfiguration(document))
             return colors;
         ReadOnlySpan<RoleSetting<C4BetaThemeColors.Role>> source = RoleSettings(document, C4BetaThemeColors.Parse);
         foreach (var setting in source) {
@@ -127,7 +127,7 @@ internal static class C4Configuration {
             int? weight = C4Weight(document, values[(int)Key.C4PersonFontWeight + i]);
             if (i < fontWeights.Length)
                 fontWeights[i] = weight;
-            if (i < colors.Length && fontOptions.UseSourceTheme)
+            if (i < colors.Length && fontOptions.ReadsSourceTheme)
                 colors[i] = new(Stroke: C4Color(document, values[(int)Key.C4PersonBorder + i]),
                     Fill: C4Color(document, values[(int)Key.C4PersonBackground + i]));
         }

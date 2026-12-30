@@ -59,7 +59,7 @@ public sealed class BlockTests {
     /// <summary>A composite whose blocks all stand elsewhere already is drawn as a block of its own, with its title (13.0.0: 169 by 51).</summary>
     [Fact]
     public void CompositeThatHoldsNothing_IsDrawnAsABlock() {
-        PixelScene scene = MermaidDiagram.Arrange("block\nn2\nblock:g[\"T\"]\n  n2\nend\nb\n", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        PixelScene scene = MermaidDiagram.Arrange("block\nn2\nblock:g[\"T\"]\n  n2\nend\nb\n", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Assert.InRange(scene.GetSize().Width, 168, 170);
         Assert.Equal(["n2", "T", "b"], scene.Parts.Where(static part => part.Kind is ScenePartKind.Node or ScenePartKind.Group).Select(static part => part.Text));
         Assert.NotNull(MermaidDiagram.Arrange("block\nn2\nblock\n  n2\nend\n"));
@@ -74,7 +74,7 @@ public sealed class BlockTests {
     [InlineData("block:g\ncolumns 4\nend", 10, 10)]
     [InlineData("a\nblock:g[\"Mail\"]\na\nend", 106, 51)]
     public void CompositeWithNothingInIt_IsItsTitlesBand(string blocks, float width, float height) {
-        PixelScene scene = MermaidDiagram.Arrange("block\n" + blocks, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        PixelScene scene = MermaidDiagram.Arrange("block\n" + blocks, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         var size = scene.GetSize();
         Assert.InRange(size.Width, width - 2, width + 2);
         Assert.InRange(size.Height, height - 1, height + 1);
@@ -91,7 +91,7 @@ public sealed class BlockTests {
     [InlineData("a{{\"x\"}}")]
     [InlineData("a>\"x\"]")]
     public void SlantedBlockInATallRow_KeepsItsSidesApart(string block) {
-        PixelScene scene = MermaidDiagram.Arrange($"block\n{block}\nblock:g\ncolumns 1\nb\nc\nd\ne\nf\ng1\nh\ni\nj\nk\nend", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        PixelScene scene = MermaidDiagram.Arrange($"block\n{block}\nblock:g\ncolumns 1\nb\nc\nd\ne\nf\ng1\nh\ni\nj\nk\nend", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Vector2[] points = scene.PartAreas.ToArray().First(area => scene.Parts[area.Part].Id == "a").Points!;
         float left = points.Min(static point => point.X), right = points.Max(static point => point.X);
         var neighbour = scene.PartAreas.ToArray().First(area => scene.Parts[area.Part].Id == "g");
@@ -112,7 +112,7 @@ public sealed class BlockTests {
     [InlineData("a[\"One\"] b a(\"other\"):2", "a(\"other\") b")]
     [InlineData("a[\"One\"]:2 b a(\"other\")", "a(\"other\"):2 b")]
     public void BlockWrittenAgain_IsOneBlock(string twice, string once) {
-        var drawn = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
+        var drawn = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         Assert.Equal(new ImageRenderer().RenderSvg(MermaidDiagram.Arrange("block\n" + once, drawn)),
             new ImageRenderer().RenderSvg(MermaidDiagram.Arrange("block\n" + twice, drawn)));
     }

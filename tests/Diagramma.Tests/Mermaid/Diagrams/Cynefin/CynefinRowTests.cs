@@ -55,7 +55,7 @@ public sealed partial class CynefinRowTests {
     [Fact]
     public void ALongWord_BreaksInsideItsDomain() {
         string word = string.Concat(Enumerable.Repeat("unbreakable", 9));
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange($"cynefin-beta\nclear \"{word}\"", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange($"cynefin-beta\nclear \"{word}\"", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         string svg = new ImageRenderer().RenderSvg(scene);
         Assert.DoesNotContain(word, svg);
         MatchCollection lines = LineOfWord().Matches(svg);

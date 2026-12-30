@@ -12,7 +12,7 @@ public sealed class C4BetaDarkPaintTests {
         const string source = "%%{init:{\"theme\":\"dark\"}}%%\nc4-beta\nlegend off\nperson user \"User\"\ncontainer api \"API\"\nuser --> api : \"Uses\"";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+        var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
         var effective = ThemeReader.Apply(document, options);
         Assert.True(C4BetaLowering.Lower(document, effective, null, out var builder, out _));

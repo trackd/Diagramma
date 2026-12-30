@@ -114,7 +114,7 @@ public sealed class DefaultMarkdownTests {
     [Fact]
     public void KanbanTicketLink_NamesTheTicketAsWritten() {
         const string source = "%%{init: {\"kanban\": {\"ticketBaseUrl\": \"https://x.y/#TICKET#\"}}}%%\nkanban\n  a\n    b[c]@{ ticket: \"*T* 1\" }";
-        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Assert.Contains(scene.Parts, static part => part.Text == "T 1" && part.Link?.Url == "https://x.y/*T* 1");
     }
 
@@ -132,7 +132,7 @@ public sealed class DefaultMarkdownTests {
     private static GeometryLabel[] Labels(string source) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         PixelSceneBuilder scene;
         Assert.True(source[0] switch {
             's' => StateLowering.Lower(document, options, null, out scene, out _),

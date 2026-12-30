@@ -15,11 +15,11 @@ public sealed class RenderingGapTests {
         MermaidDocument document = context.Parse(source);
         Assert.False(document.HasErrors, string.Join("; ", document.Diagnostics.ToArray().Select(d => $"{d.Code}: {document.Text(d.Span)}")));
         int before = document.Diagnostics.Length;
-        Assert.True(((IPixelLowering)document.Parser!).Lower(document, new PixelLayoutOptions { Theme = null }, null, out PixelSceneBuilder scene, out Vector2 _),
+        Assert.True(((IPixelLowering)document.Parser!).Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out PixelSceneBuilder scene, out Vector2 _),
             string.Join("; ", document.Diagnostics.ToArray().Select(d => $"{d.Code}: {document.Text(d.Span)}")));
         Assert.False(document.HasErrors);
         Assert.Equal(reported, document.Diagnostics.Length - before);
-        Assert.Null(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null }).Cells);
+        Assert.Null(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }).Cells);
         return scene;
     }
 
@@ -30,14 +30,14 @@ public sealed class RenderingGapTests {
         return new(found.X, found.Y);
     }
 
-    private static string Svg(string source) => FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null }), new RasterOptions());
+    private static string Svg(string source) => FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }), new RasterOptions());
 
     // ----- class
 
     private static PixelGraph Class(string source) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        return ClassLowering.Arrange(document, new PixelLayoutOptions { Theme = null })!;
+        return ClassLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal })!;
     }
 
     [Theory]
@@ -132,7 +132,7 @@ public sealed class RenderingGapTests {
 
     [Fact]
     public void NodeDashArray_ScalesWithTheScene() {
-        PixelScene scene = MermaidDiagram.Arrange("flowchart TD\nA\nstyle A stroke-dasharray:7 3", new PixelLayoutOptions { Theme = null });
+        PixelScene scene = MermaidDiagram.Arrange("flowchart TD\nA\nstyle A stroke-dasharray:7 3", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         string svg = FlatSvg.EncodeToString(scene, new RasterOptions { Scale = 2 });
         Assert.Contains("stroke-dasharray=\"14 6\"", svg);
     }
@@ -144,7 +144,7 @@ public sealed class RenderingGapTests {
         const string source = "flowchart TD\nA[Long enough label]\nstyle A stroke-dasharray:8 6";
         PixelCommand border = Assert.Single(Scene(source).Commands, command => command.Kind == PixelCommandKind.StrokeRectangle && command.Pattern is not null);
         var raster = new RgbaRaster();
-        MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null }).Rasterize(raster, new RasterOptions { Scale = scale, Labels = RasterLabels.Overlay });
+        MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }).Rasterize(raster, new RasterOptions { Scale = scale, Labels = RasterLabels.Overlay });
         int x = (int)(border.A.X * scale), y = (int)(border.A.Y * scale);
         Assert.True(ImagingSamples.Alpha(raster, x + (3 * scale), y) > 0);
         Assert.Equal(0, ImagingSamples.Alpha(raster, x + (10 * scale), y));
@@ -197,7 +197,7 @@ public sealed class RenderingGapTests {
         PixelCommand edge = Assert.Single(Scene(source).Commands, static command => command.Kind == PixelCommandKind.StrokeBezier);
         Assert.True(edge.Dotted);
         Assert.Contains($"stroke-dasharray=\"{expected}\"", Svg(source));
-        string scaled = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null }), new RasterOptions { Scale = 2 });
+        string scaled = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }), new RasterOptions { Scale = 2 });
         Assert.Contains($"stroke-dasharray=\"{string.Join(' ', expected.Split(' ').Select(static length => int.Parse(length, System.Globalization.CultureInfo.InvariantCulture) * 2))}\"", scaled);
     }
 
@@ -239,7 +239,7 @@ public sealed class RenderingGapTests {
     public void LinkDashArray_UnsupportedPatternReportsDeclarationAndKeepsDottedEdge() {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("flowchart LR\nA -.-> B\nlinkStyle 0 stroke-dasharray:9\\, 4");
-        Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null }));
+        Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.NotRendered && document.Text(diagnostic.Span) is "stroke-dasharray:9\\, 4");
         PixelCommand edge = Assert.Single(Scene("flowchart LR\nA -.-> B\nlinkStyle 0 stroke-dasharray:9\\, 4", reported: 1).Commands, static command => command.Kind == PixelCommandKind.StrokeBezier);
         Assert.True(edge.Dotted);
@@ -423,7 +423,7 @@ public sealed class RenderingGapTests {
             click b1 call go(1)
             c :c1, 2024-01-03, 1d
             click c1 href "/c"
-            """, new PixelLayoutOptions { Theme = null });
+            """, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         ScenePart a = scene.Parts.Single(static part => part.Id == "a1"), b = scene.Parts.Single(static part => part.Id == "b1");
         Assert.Equal("/a", a.Link?.Url);
         Assert.Null(a.Link?.Target);
@@ -437,16 +437,16 @@ public sealed class RenderingGapTests {
     [InlineData("pie\n", "pie title Own\n")]
     [InlineData("radar-beta\naxis a, b, c\n", "radar-beta\ntitle Own\naxis a, b, c\n")]
     public void ChartHeading_FallsBackToTheFrontMatterTitle(string body, string titled) {
-        Assert.Equal("Front", MermaidDiagram.Arrange("---\ntitle: Front\n---\n" + body, new PixelLayoutOptions { Theme = null }).Heading);
-        Assert.Equal("Own", MermaidDiagram.Arrange("---\ntitle: Front\n---\n" + titled, new PixelLayoutOptions { Theme = null }).Heading);
+        Assert.Equal("Front", MermaidDiagram.Arrange("---\ntitle: Front\n---\n" + body, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }).Heading);
+        Assert.Equal("Own", MermaidDiagram.Arrange("---\ntitle: Front\n---\n" + titled, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }).Heading);
     }
 
     private static string[] Texts(string source, ScenePartKind kind) =>
-        [.. MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null }).Parts.Where(part => part.Kind == kind).Select(static part => part.Text)];
+        [.. MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }).Parts.Where(part => part.Kind == kind).Select(static part => part.Text)];
 
     [Fact]
     public void SequenceText_EndsAtAHashThatStartsNoEntity() {
-        PixelScene scene = MermaidDiagram.Arrange("sequenceDiagram\nA#b->>B: x # y\nNote over A#b: n # z\nopt q # c\nA#b->>B: e #35; f\nend", new PixelLayoutOptions { Theme = null });
+        PixelScene scene = MermaidDiagram.Arrange("sequenceDiagram\nA#b->>B: x # y\nNote over A#b: n # z\nopt q # c\nA#b->>B: e #35; f\nend", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         Assert.Equal(["x", "e # f"], scene.Parts.Where(static part => part.Kind == ScenePartKind.Edge).Select(static part => part.Text));
         Assert.Equal("n", Assert.Single(scene.Parts, static part => part.Kind == ScenePartKind.Note).Text);
         Assert.Equal("opt q", Assert.Single(scene.Parts, static part => part.Kind == ScenePartKind.Group).Text);
@@ -462,7 +462,7 @@ public sealed class RenderingGapTests {
 
     [Fact]
     public void TimelineHashComments_EndAPeriodAndABareTitleTakesTheNextLine() {
-        PixelScene scene = MermaidDiagram.Arrange("timeline\n# a whole line\n2002 # after : x\n2003 : #tag : y#\ntitle\nfoo", new PixelLayoutOptions { Theme = null });
+        PixelScene scene = MermaidDiagram.Arrange("timeline\n# a whole line\n2002 # after : x\n2003 : #tag : y#\ntitle\nfoo", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         Assert.Equal(["2002", "2003", "#tag", "y#"], scene.Parts.Where(static part => part.Kind == ScenePartKind.Node).Select(static part => part.Text));
         Assert.Equal("foo", scene.Heading);
     }
@@ -488,14 +488,14 @@ public sealed class RenderingGapTests {
     [InlineData("timeline TD")]
     public void TimelineSectionsWithoutPeriods_KeepAnEmptyColumn(string header) {
         PixelScene scene = MermaidDiagram.Arrange(header + "\nsection A\nsection B\n2002 : b\nsection C",
-            new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+            new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         ScenePart[] groups = [.. scene.Parts.Where(static part => part.Kind == ScenePartKind.Group)];
         Assert.Equal(["A", "B", "C"], groups.Select(static part => part.Text));
         Assert.Equal(["2002", "b"], scene.Parts.Where(static part => part.Kind == ScenePartKind.Node).Select(static part => part.Text));
     }
 
     private static string[] SvgTexts(string source) =>
-        [.. System.Xml.Linq.XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null }), new RasterOptions()))
+        [.. System.Xml.Linq.XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }), new RasterOptions()))
             .Descendants().Where(static element => element.Name.LocalName == "text").Select(static element => element.Value)];
 
     [Fact]
@@ -512,7 +512,7 @@ public sealed class RenderingGapTests {
 
     [Fact]
     public void KanbanRepeatedColumnIds_ShareOneColumn() {
-        PixelScene scene = MermaidDiagram.Arrange("kanban\ndocs\n  a@{ label: 'it''s' }\ndocs\n  b\nx[docs]\n  \uFEFFc", new PixelLayoutOptions { Theme = null });
+        PixelScene scene = MermaidDiagram.Arrange("kanban\ndocs\n  a@{ label: 'it''s' }\ndocs\n  b\nx[docs]\n  \uFEFFc", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         Assert.Equal(["docs", "x"], scene.Parts.Where(static part => part.Kind == ScenePartKind.Group).Select(static part => part.Id));
         Assert.Equal(["it's", "b", "c"], scene.Parts.Where(static part => part.Kind == ScenePartKind.Node).Select(static part => part.Text));
     }
@@ -521,13 +521,13 @@ public sealed class RenderingGapTests {
     public void KanbanRepeatedColumnWithAShape_TakesTheLastLabel() {
         // e2e kanban/pr-check/columns-only-multiple-sections.mmd (Mermaid 13 D855): the column stays where it was first
         // written and takes the label of the last definition with a shape; a bare repeat keeps it.
-        PixelScene scene = MermaidDiagram.Arrange("kanban\n  id1[Todo]\n  docs[Create Documentation]\n  id2\n  docs[Create Blog about the new diagram]\n  id1", new PixelLayoutOptions { Theme = null });
+        PixelScene scene = MermaidDiagram.Arrange("kanban\n  id1[Todo]\n  docs[Create Documentation]\n  id2\n  docs[Create Blog about the new diagram]\n  id1", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         Assert.Equal(["Todo", "Create Blog about the new diagram", "id2"], scene.Parts.Where(static part => part.Kind == ScenePartKind.Group).Select(static part => part.Text));
     }
 
     [Fact]
     public void MindmapIndentation_CountsTabsAsOneColumnAndTakesByteOrderMarks() {
-        PixelScene scene = MermaidDiagram.Arrange("mindmap\nroot\n  a\n\tb\n\t\tc\n \uFEFFd", new PixelLayoutOptions { Theme = null });
+        PixelScene scene = MermaidDiagram.Arrange("mindmap\nroot\n  a\n\tb\n\t\tc\n \uFEFFd", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         ScenePart[] parts = [.. scene.Parts];
         int Index(string text) => Array.FindIndex(parts, part => part.Kind == ScenePartKind.Node && part.Text == text);
         (int, int)[] edges = [.. parts.Where(static part => part.Kind == ScenePartKind.Edge).Select(static part => (part.From, part.To))];
@@ -545,7 +545,7 @@ public sealed class RenderingGapTests {
     [InlineData("packet\n0-15: \"Source\\nPort\"\n16-31: \"Dest\\\\nAddr\"", "Source|Port|Dest|Addr")]
     [InlineData("wardley-beta\ncomponent \"Cu\\np\" [0.5, 0.6]\nnote \"No\\\\nte\" [0.3, 0.3]", "Cu|p|No|te")]
     public void Mermaid13_LabelsBreakAtAWrittenLineBreak(string source, string lines) {
-        string[] texts = [.. System.Xml.Linq.XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions()))
+        string[] texts = [.. System.Xml.Linq.XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions()))
             .Descendants().Where(static element => element.Name.LocalName == "text").Select(static element => element.Value)];
         Assert.All(lines.Split('|'), line => Assert.Contains(line, texts));
         Assert.DoesNotContain(texts, static text => text.Contains('\n') || text.Contains('\\'));
@@ -561,7 +561,7 @@ public sealed class RenderingGapTests {
     [InlineData("radar-beta\naxis A\ncurve c{A 1}")]
     [InlineData("radar-beta\naxis A, B\ncurve c{1, 2}")]
     public void RadarWithFewerThanThreeAxes_IsDrawn(string source) {
-        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null });
+        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         Assert.DoesNotContain("NaN", FlatSvg.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);
         Assert.NotEmpty(scene.Parts.Where(static part => part.Kind == ScenePartKind.Group));
     }
@@ -577,14 +577,14 @@ public sealed class RenderingGapTests {
     [InlineData("radar-beta\ncurve c{1, 2}")]
     [InlineData("radar-beta\nticks 32")]
     public void RadarOptionsAndCurves_AreDrawnAsMermaidDrawsThem(string source) {
-        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null });
+        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         Assert.DoesNotContain("NaN", FlatSvg.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);
     }
 
     [Fact]
     public void RadarWithManyCurves_IsDrawn() {
         string source = "radar-beta\naxis A, B" + string.Concat(Enumerable.Range(0, 14).Select(static i => $"\ncurve c{i}{{1, 2}}"));
-        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null });
+        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         Assert.Equal(16, scene.Parts.Count(static part => part.Kind == ScenePartKind.Group));
     }
 
@@ -603,7 +603,7 @@ public sealed class RenderingGapTests {
     [InlineData("requirementDiagram\na - traces -> b")]
     [InlineData("requirementDiagram\nstyle a fill:red\ndirection LR")]
     public void RequirementDiagramWithNoBoxes_IsAnEmptyDrawing(string source) {
-        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null });
+        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         Assert.DoesNotContain(scene.Parts, static part => part.Kind is ScenePartKind.Node or ScenePartKind.Edge);
     }
 
@@ -612,7 +612,7 @@ public sealed class RenderingGapTests {
     [InlineData("journey\ntitle x")]
     [InlineData("journey\ntitle a b\nsection S")]
     public void JourneyWithNoTasks_IsItsTitleAlone(string source) {
-        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null });
+        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         Assert.DoesNotContain(scene.Parts, static part => part.Kind is ScenePartKind.Node or ScenePartKind.Edge);
     }
 
@@ -622,7 +622,7 @@ public sealed class RenderingGapTests {
     [InlineData("kanban\n")]
     [InlineData("mindmap\n   \n\n  ")]
     public void DiagramWithNothingInIt_IsAnEmptyDrawing(string source) {
-        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null });
+        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         Assert.DoesNotContain(scene.Parts, static part => part.Kind is ScenePartKind.Node or ScenePartKind.Edge);
     }
 
@@ -635,7 +635,7 @@ public sealed class RenderingGapTests {
     [InlineData("treemap\n\"s\"\n\"t\"\n  \"u\"\n  \"a\": 4\n\"b\": 2", new[] { "s", "t", "u" })]
     public void TreemapSectionWithNoItem_IsAnEmptySection(string source, string[] sections) {
         Assert.Equal(sections, Texts(source, ScenePartKind.Group));
-        Assert.DoesNotContain("NaN", FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null }), new RasterOptions()), StringComparison.Ordinal);
+        Assert.DoesNotContain("NaN", FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }), new RasterOptions()), StringComparison.Ordinal);
     }
 
     [Theory]
@@ -664,7 +664,7 @@ public sealed class RenderingGapTests {
     [InlineData("cynefin-beta\ntitle a\t\tb")]
     [InlineData("treeView-beta\n  a\tb", "a b")]
     public void TabsInLabels_AreDrawnAsSpaces(string source, string? label = null) {
-        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null });
+        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         if (label is not null)
             Assert.Contains(scene.Parts, part => part.Text == label);
     }
@@ -674,7 +674,7 @@ public sealed class RenderingGapTests {
     [InlineData("flowchart TD\nA[\"&#27;[2J\"] --> B", "[2J")]
     [InlineData("flowchart TD\nA[\"a&#0;b&#127;c&#x9f;d\"] --> B", "a\uFFFDbcd")]
     public void Controls_AreDroppedAsMermaidDrawsThem(string source, string label) =>
-        Assert.Contains(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null }).Parts, part => part.Text == label);
+        Assert.Contains(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }).Parts, part => part.Text == label);
 
     [Theory]
     [InlineData("class a, b,c ,d e", new[] { "a", "b", "c", "d" }, new[] { "e" })]
@@ -712,7 +712,7 @@ public sealed class RenderingGapTests {
     [InlineData("stateDiagram-v2\n  note left of A : one #semi; two\n", new[] { "A", "one ; two" })]
     [InlineData("stateDiagram-v2\n  note right of A\n  a\n  END NOTE\n", new[] { "A", "a" })]
     public void NoteOnAStateNothingElseNames_DrawsTheState(string source, string[] texts) {
-        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null });
+        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         foreach (string text in texts)
             Assert.Contains(scene.Parts, part => part.Text == text);
     }
@@ -730,12 +730,12 @@ public sealed class RenderingGapTests {
     [InlineData("xychart\ntitle \"a; b\"\nbar [1]", "a; b")]
     [InlineData("xychart\ntitle \"a #35; b\"\nbar [1]", "a # b")]
     public void XyChartSemicolon_EndsAStatement(string source, string title) =>
-        Assert.Equal(title, MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null }).Heading);
+        Assert.Equal(title, MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }).Heading);
 
     [Theory]
     [InlineData("block-beta\n  columns 1\n  A:1\n  B:2\n  C:3")]
     [InlineData("block\n  a\n  class a #35;c")]
-    public void BlockQuirks_AreDrawn(string source) => Assert.NotNull(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null }));
+    public void BlockQuirks_AreDrawn(string source) => Assert.NotNull(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
 
     [Theory]
     [InlineData("pie\ntitle style a:#f00;\n\"A\": 1", "pie\ntitle style a:#f00 \n\"A\": 1")]
@@ -767,7 +767,7 @@ public sealed class RenderingGapTests {
     [InlineData("agentflow\na;style a fill:#f96;b-->c")]
     [InlineData("agentflow\na;classDef k fill:#f96,stroke-width:3px;b-->c")]
     public void AStatementBehindAStyleWithAColour_IsRead(string source) {
-        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null });
+        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         Assert.Equal(["a", "b", "c"], scene.Parts.Where(part => part.Kind == ScenePartKind.Node).Select(part => part.Text).Order());
     }
 
@@ -786,38 +786,38 @@ public sealed class RenderingGapTests {
     [InlineData("venn-beta\nset A", "#00ff00", 0x333333)]
     public void TitleAboveADrawing_HasMermaidsColour(string source, string authored = "#ff0000", int neutral = 0) {
         static string Ink(string source, DiagramTheme theme) {
-            XElement svg = XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }), new RasterOptions())).Root!;
+            XElement svg = XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme }), new RasterOptions())).Root!;
             XElement title = svg.Descendants().Last(element => element.Name.LocalName is "text" or "tspan" && element.Value == "Zq");
             return title.AncestorsAndSelf().Select(element => (string?)element.Attribute("fill")).First(fill => fill is not null)!;
         }
-        Assert.Equal(authored, Ink("---\ntitle: Zq\nconfig:\n  themeVariables:\n    textColor: '#ff0000'\n    titleColor: '#00ff00'\n---\n" + source, DiagramTheme.Mermaid13));
-        Assert.Equal($"#{neutral:x6}", Ink("---\ntitle: Zq\nconfig:\n  theme: neutral\n---\n" + source, DiagramTheme.Mermaid13));
+        Assert.Equal(authored, Ink("---\ntitle: Zq\nconfig:\n  themeVariables:\n    textColor: '#ff0000'\n    titleColor: '#00ff00'\n---\n" + source, DiagramTheme.Default));
+        Assert.Equal($"#{neutral:x6}", Ink("---\ntitle: Zq\nconfig:\n  theme: neutral\n---\n" + source, DiagramTheme.Default));
         if (neutral == 0)
             Assert.Equal("#123456", Ink("---\ntitle: Zq\n---\n" + source, DiagramTheme.Neutral with { Title = 0x123456 }));
     }
 
     [Fact]
     public void StyleLinesInLabels_KeepTheirCodesAsText() =>
-        Assert.Equal("style x:#fff", MermaidDiagram.Arrange("architecture-beta\nservice a[style x:#fff;]", new PixelLayoutOptions { Theme = null }).Parts[0].Text);
+        Assert.Equal("style x:#fff", MermaidDiagram.Arrange("architecture-beta\nservice a[style x:#fff;]", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }).Parts[0].Text);
 
     [Theory]
     [InlineData("kanban\n  a\n    b@{ shape: 0, label: '', ticket: false, assigned: 0, icon: null }", "b")]
     [InlineData("kanban\n  a\n    b[x]@{ label: \"\", priority: ~, ticket: 0.0e1 }", "x")]
     [InlineData("kanban\n  a\n    b@{ label: '0' }", "0")]
     public void FalsyKanbanData_ChangesNothing(string source, string card) =>
-        Assert.Equal(card, MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null }).Parts[1].Text);
+        Assert.Equal(card, MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }).Parts[1].Text);
 
     [Fact]
     public void EmptyGitTags_AreNotDrawn() {
-        PixelScene scene = MermaidDiagram.Arrange("gitGraph\n  commit id: \"a\" tag: \"\"\n  commit id: \"b\" tag: \"v1\" tag: \"\" tag: \"v2\"", new PixelLayoutOptions { Theme = null });
+        PixelScene scene = MermaidDiagram.Arrange("gitGraph\n  commit id: \"a\" tag: \"\"\n  commit id: \"b\" tag: \"v1\" tag: \"\" tag: \"v2\"", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         Assert.Equal(["a", "b\nv1\nv2"], scene.Parts.Take(2).Select(p => p.Text));
     }
 
     [Fact]
     public void GitMainBranchName_RenamesTheFirstBranch() {
         const string front = "---\nconfig:\n  gitGraph:\n    mainBranchName: trunk\n---\ngitGraph\n  commit\n  branch dev\n  commit\n";
-        Assert.Contains(MermaidDiagram.Arrange(front + "  checkout trunk\n  merge dev", new PixelLayoutOptions { Theme = null }).Parts, p => p.Text == "trunk");
-        Assert.False(MermaidDiagram.TryArrange(front + "  checkout main", out _, new PixelLayoutOptions { Theme = null }));
+        Assert.Contains(MermaidDiagram.Arrange(front + "  checkout trunk\n  merge dev", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }).Parts, p => p.Text == "trunk");
+        Assert.False(MermaidDiagram.TryArrange(front + "  checkout main", out _, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
     }
 
     [Fact]
@@ -833,11 +833,11 @@ public sealed class RenderingGapTests {
     [InlineData("erDiagram extra", "extra")]
     [InlineData("erDiagram\nCUSTOMER:::a,b", "CUSTOMER")]
     public void EntityNames_FollowMermaidsLexer(string source, string name) =>
-        Assert.Equal(name, MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null }).Parts[0].Text);
+        Assert.Equal(name, MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }).Parts[0].Text);
 
     [Fact]
     public void EntityAttributeLines_MayCloseTheBody() {
-        PixelScene scene = MermaidDiagram.Arrange("erDiagram\nBOOK{\nstring *title}\nBOOK ||--o{ X : y", new PixelLayoutOptions { Theme = null });
+        PixelScene scene = MermaidDiagram.Arrange("erDiagram\nBOOK{\nstring *title}\nBOOK ||--o{ X : y", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         Assert.Equal("BOOK\nstring *title", scene.Parts[0].Text);
         Assert.Contains(scene.Parts, p => p.Text == "X");
     }
@@ -845,7 +845,7 @@ public sealed class RenderingGapTests {
     [Theory]
     [InlineData("erDiagram\n A+B")]
     [InlineData("erDiagram\n A:::a,,b")]
-    public void EntityNamesOutsideMermaidsLexer_AreRefused(string source) => Assert.False(MermaidDiagram.TryArrange(source, out _, new PixelLayoutOptions { Theme = null }));
+    public void EntityNamesOutsideMermaidsLexer_AreRefused(string source) => Assert.False(MermaidDiagram.TryArrange(source, out _, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
 
     [Theory]
     [InlineData("requirementDiagram\nrequirement myReq {\n}\nclassDef hot fill:#123456\nmyReq:::hot", true)]
@@ -859,10 +859,10 @@ public sealed class RenderingGapTests {
     [InlineData("requirementDiagram\ndirection lr\nrequirement a {\n}")]
     [InlineData("requirementDiagram\ndirection\tRL # c\nrequirement a {\n}")]
     [InlineData("requirementDiagram\n% c\nrequirement a { # c\n  risk: high # c\n  text: \"x\" % c\n} # c")]
-    public void RequirementCommentsAndDirections_FollowMermaidsLexer(string source) => Assert.NotNull(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null }));
+    public void RequirementCommentsAndDirections_FollowMermaidsLexer(string source) => Assert.NotNull(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
 
     [Theory]
     [InlineData("requirementDiagram\ndirection TD\nrequirement a {\n}")]
     [InlineData("requirementDiagram\ndirection LRx\nrequirement a {\n}")]
-    public void RequirementDirectionsMermaidRefuses_AreRefused(string source) => Assert.False(MermaidDiagram.TryArrange(source, out _, new PixelLayoutOptions { Theme = null }));
+    public void RequirementDirectionsMermaidRefuses_AreRefused(string source) => Assert.False(MermaidDiagram.TryArrange(source, out _, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
 }

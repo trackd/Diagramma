@@ -104,6 +104,6 @@ public sealed class ClassHeaderLifecycleTests {
         Assert.Empty(document.Diagnostics.ToArray());
     }
 
-    private static PixelLayoutOptions Options(bool modern) => new() { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+    private static PixelLayoutOptions Options(bool modern) => new() { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
     private static PixelScene Scene(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, Options(modern)));
 }

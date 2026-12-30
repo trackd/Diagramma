@@ -254,7 +254,7 @@ public sealed class ClassNamespaceIdentityTests {
 
     internal static PixelGraph Graph(MermaidDocument document, bool modern, int maximum) => Assert.IsType<PixelGraph>(ClassLowering.Arrange(document, Options(modern) with { MaxNodes = maximum }));
     private static PixelScene Scene(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, Options(modern)));
-    private static PixelLayoutOptions Options(bool modern) => new() { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+    private static PixelLayoutOptions Options(bool modern) => new() { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
     private static int Index(PixelGraph graph, string label) => Enumerable.Range(0, graph.Boxes.Count).Single(index => graph.Boxes[index].IsCluster && graph.Boxes[index].Label == label);
     private static List<ClassNamespace> Groups(MermaidDocument document) {
         var result = new List<ClassNamespace>();

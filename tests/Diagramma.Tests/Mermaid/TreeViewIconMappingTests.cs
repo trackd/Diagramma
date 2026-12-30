@@ -128,7 +128,7 @@ public sealed class TreeViewIconMappingTests {
     }
 
     private static PixelScene Arrange(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(
-        MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }));
+        MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
     private static int Polygons(PixelScene scene) => XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants()
         .Count(element => element.Name.LocalName == "polygon");
 }

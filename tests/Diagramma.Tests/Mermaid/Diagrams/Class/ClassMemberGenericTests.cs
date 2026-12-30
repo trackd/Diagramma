@@ -30,7 +30,7 @@ public sealed class ClassMemberGenericTests {
         Assert.False(document.HasErrors);
         foreach (bool modern in new[] { false, true }) {
             // Keep this formatting check independent of the narrow-width wrapping policy.
-            Assert.True(ClassLowering.Lower(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, WrapWidth = 1024 }, null, out var builder, out var size));
+            Assert.True(ClassLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, WrapWidth = 1024 }, null, out var builder, out var size));
             Assert.Equal("A\n" + expected, Assert.Single(builder.Build(size.X, size.Y).Parts).Text);
             Assert.Contains(builder.Labels, label => label.Value == expected);
         }

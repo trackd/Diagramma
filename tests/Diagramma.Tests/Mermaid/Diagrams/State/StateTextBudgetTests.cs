@@ -116,7 +116,7 @@ public sealed class StateTextBudgetTests {
         using var context = new MermaidParserContext();
         string label = string.Join(' ', Enumerable.Repeat("word", 110)) + " End";
         var document = context.Parse(Source(kind, label));
-        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic });
+        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.NotNull(scene);
         var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         string painted = string.Join(' ', svg.Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value));
@@ -170,7 +170,7 @@ public sealed class StateTextBudgetTests {
         string definitions = string.Join('\n', Enumerable.Range(0, 33).Select(i => $"classDef c{i} fill:#{i:x6}"));
         string classes = string.Join('\n', Enumerable.Range(24, 9).Select(i => $"A:::c{i}"));
         var document = context.Parse("stateDiagram-v2\nA\n" + definitions + "\n" + classes);
-        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic });
+        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.NotNull(scene);
         Assert.Contains("fill=\"#000020\"", FlatSvg.EncodeToString(scene, new RasterOptions()));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -185,7 +185,7 @@ public sealed class StateTextBudgetTests {
         string styles = assignment ? "classDef hot fill:red\nclass " + string.Join(',', Enumerable.Range(0, 65).Select(i => "S" + i)) + " hot"
             : string.Join('\n', Enumerable.Range(0, 65).Select(i => $"style S{i} fill:red"));
         var document = context.Parse("stateDiagram-v2\n" + nodes + "\n" + styles);
-        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Assert.NotNull(scene);
         Assert.Equal(65, scene.Parts.Count(part => part.Kind == ScenePartKind.Node));
         var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));

@@ -5,7 +5,7 @@ namespace Diagramma.Tests.Mermaid.Diagrams.State;
 
 [Collection(SerialImaging.Name)]
 public sealed class StateHostBudgetTests {
-    private static PixelLayoutOptions Options(bool modern) => new() { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+    private static PixelLayoutOptions Options(bool modern) => new() { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
     private static string Nodes(int count) => "stateDiagram-v2\n" + string.Join('\n', Enumerable.Range(0, count).Select(i => "S" + i));
     private static string Nested(int count) => "stateDiagram-v2\n"
         + string.Concat(Enumerable.Range(0, count).Select(i => $"state G{i} {{\n"))

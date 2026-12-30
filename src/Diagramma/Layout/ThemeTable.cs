@@ -1,7 +1,7 @@
 namespace Diagramma.Layout;
 
 /// <summary>
-/// <see cref="DiagramTheme.Classic"/> and <see cref="DiagramTheme.Mermaid13"/> as literal values. Every render starts from one of
+/// <see cref="DiagramTheme.Classic"/> and <see cref="DiagramTheme.Default"/> as literal values. Every render starts from one of
 /// them, and deriving them (<see cref="ThemeVariables"/>, then <see cref="ThemeVariables.DeriveMermaid13"/>) costs a cold start
 /// the JIT of the whole calculation, though its result never changes. ThemeTableTests derives both and compares them with these
 /// tables field by field, so the two cannot drift: after a change to the derivation, update the values here to match.
@@ -124,7 +124,7 @@ internal static class ThemeTable {
     };
 
     /// <summary>Mermaid 13's modern light palette: <see cref="ThemeVariables.DeriveMermaid13"/> over <see cref="Default"/>.</summary>
-    internal static DiagramTheme Mermaid13() => new() {
+    internal static DiagramTheme Modern() => new() {
         IsDark = false,
         Background = 0xffffff,
         Text = 0x1f2240,

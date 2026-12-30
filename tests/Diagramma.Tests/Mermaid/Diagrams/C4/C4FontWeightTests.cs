@@ -14,7 +14,7 @@ public sealed class C4FontWeightTests {
     private static (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) Draw(MermaidParserContext context, string source, bool modern) {
         var document = context.Parse(source);
         string? title = null;
-        var graph = C4Lowering.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }, ref title);
+        var graph = C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref title);
         Assert.NotNull(graph);
         var builder = new PixelSceneBuilder();
         graph.Draw(builder, title);
@@ -201,7 +201,7 @@ public sealed class C4FontWeightTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(Init("\"messageFontWeight\":\"bold\",\"systemFontWeight\":\"bold\",\"messageFontSize\":24"));
         var face = new HostFace();
-        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Font = new LabelFont { Face = face } });
+        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Font = new LabelFont { Face = face } });
         Assert.NotNull(scene);
         var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         var label = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Calls");

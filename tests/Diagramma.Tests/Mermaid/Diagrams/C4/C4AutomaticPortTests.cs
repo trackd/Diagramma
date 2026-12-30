@@ -20,7 +20,7 @@ public sealed class C4AutomaticPortTests {
             source = source.Replace("C4Container\n", "C4Container\ndirection LR\n", StringComparison.Ordinal);
         var document = context.Parse(source);
         string? caption = null;
-        var graph = Assert.IsType<PixelGraph>(C4Lowering.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }, ref caption));
+        var graph = Assert.IsType<PixelGraph>(C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref caption));
         var builder = new PixelSceneBuilder();
         graph.Draw(builder, caption, keep: true);
         Vector2[] route = Assert.Single(graph.Drawn).Route;
@@ -41,7 +41,7 @@ public sealed class C4AutomaticPortTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(Source("A long application management title that occupies the shared columns"));
         string? caption = null;
-        var graph = Assert.IsType<PixelGraph>(C4Lowering.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, ref caption));
+        var graph = Assert.IsType<PixelGraph>(C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption));
         graph.Draw(new PixelSceneBuilder(), caption, keep: true);
         Vector2[] route = Assert.Single(graph.Drawn).Route;
         Assert.True(route.Length > 2);
@@ -66,7 +66,7 @@ public sealed class C4AutomaticPortTests {
             using var context = new MermaidParserContext();
             var document = context.Parse(source);
             string? caption = null;
-            var graph = Assert.IsType<PixelGraph>(C4Lowering.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }, ref caption));
+            var graph = Assert.IsType<PixelGraph>(C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref caption));
             graph.Draw(new PixelSceneBuilder(), caption, keep: true);
             Assert.Empty(document.Diagnostics.ToArray());
             return Assert.Single(graph.Drawn).Route;

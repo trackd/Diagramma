@@ -22,7 +22,7 @@ const string source = """
     """;
 using var context = new MermaidParserContext();
 var document = context.Parse(source);
-var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Default });
 if (scene is null)
     throw new InvalidOperationException("The sample could not be arranged.");
 var renderer = new ImageRenderer();

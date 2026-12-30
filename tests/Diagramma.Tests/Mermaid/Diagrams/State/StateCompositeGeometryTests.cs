@@ -66,5 +66,5 @@ public sealed class StateCompositeGeometryTests {
     private static float Number(XElement element, string name) => float.Parse((string)element.Attribute(name)!, CultureInfo.InvariantCulture);
 
     private static XElement Draw(string source) => XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(
-        MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })), new RasterOptions())).Root!;
+        MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })), new RasterOptions())).Root!;
 }

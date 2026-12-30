@@ -110,7 +110,7 @@ public sealed class BlockSyntaxTests {
     [InlineData("block-beta\na b\nstyle a,\nb fill:#f00", "block-beta\na b\nstyle a,b fill:#f00")]
     public void OpenDecisions_FollowMermaid13(string source, string same) {
         static string Svg(string text) =>
-            SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(text, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })), new RasterOptions());
+            SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(text, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })), new RasterOptions());
         Assert.Equal(Svg(same), Svg(source));
     }
 

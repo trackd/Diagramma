@@ -47,8 +47,8 @@ public sealed class ArchitectureTitleTests {
     [Theory]
     [MemberData(nameof(Titles))]
     public void Titles_AreMetadataOnlyAndLeaveServicePaintAndSourceOwnershipIntact(string source, string expected, string raw) {
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
-            var options = new PixelLayoutOptions { Theme = theme, Width = 300 };
+        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
+            var options = new PixelLayoutOptions { DefaultTheme = theme, Width = 300 };
             using var context = new MermaidParserContext();
             var document = context.Parse(source);
             var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
@@ -77,7 +77,7 @@ public sealed class ArchitectureTitleTests {
     [InlineData(false)]
     [InlineData(true)]
     public void TitleOnlyDiagrams_KeepMetadataWithoutAddingVisibleHeadingSpace(bool modern) {
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+        var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("architecture-beta\ntitle Empty shop", options));
         var control = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("architecture-beta", options));
         Assert.Equal("Empty shop", scene.AccessibleTitle);

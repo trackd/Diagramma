@@ -11,7 +11,7 @@ public sealed class FlowchartShapeTests {
     private static FlowchartPixelLowering Lower(string source, out PixelScene scene, DiagramTheme? theme = null) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.True(FlowchartPixelLowering.Lower(document, new PixelLayoutOptions { Theme = theme }, null, true, out var builder, out Vector2 size, out var lowering));
+        Assert.True(FlowchartPixelLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = theme ?? DiagramTheme.Terminal }, null, true, out var builder, out Vector2 size, out var lowering));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
         scene = builder.Build(size.X, size.Y);
         return lowering;
@@ -58,7 +58,7 @@ public sealed class FlowchartShapeTests {
         var kind = (ShapeKind)kindCase;
         foreach (string name in names.Split(' ')) {
             foreach (string header in (string[])["flowchart", "swimlane-beta"]) {
-                FlowchartPixelLowering chart = Lower($"{header} TD\nA@{{ shape: {name}, label: \"Text\" }}", out _, DiagramTheme.Mermaid13);
+                FlowchartPixelLowering chart = Lower($"{header} TD\nA@{{ shape: {name}, label: \"Text\" }}", out _, DiagramTheme.Default);
                 Assert.Equal(kind, Assert.Single(chart.Boxes).Shape);
             }
         }
@@ -69,7 +69,7 @@ public sealed class FlowchartShapeTests {
     [InlineData("bolt", 36, 56, 6)]
     [InlineData("choice", 28, 28, 4)]
     public void Symbols_KeepTheirSizeAndHideTheirLabel(string shape, float width, float height, int corners) {
-        foreach (DiagramTheme theme in (DiagramTheme[])[DiagramTheme.Classic, DiagramTheme.Mermaid13]) {
+        foreach (DiagramTheme theme in (DiagramTheme[])[DiagramTheme.Classic, DiagramTheme.Default]) {
             FlowchartPixelLowering chart = Lower($"flowchart TD\nA@{{ shape: {shape}, label: \"A label that is never drawn\" }} --> B", out PixelScene scene, theme);
             Assert.Equal((width, height), (chart.Graph.Items[0].Width, chart.Graph.Items[0].Height));
             Assert.Equal(corners, chart.Boxes[0].Outline.Length);
@@ -169,7 +169,7 @@ public sealed class FlowchartShapeTests {
     [InlineData("brace-r", 1)]
     [InlineData("braces", 2)]
     public void Braces_HaveNoBoxAndNoFill(string shape, int braces) {
-        foreach (DiagramTheme theme in (DiagramTheme[])[DiagramTheme.Classic, DiagramTheme.Mermaid13]) {
+        foreach (DiagramTheme theme in (DiagramTheme[])[DiagramTheme.Classic, DiagramTheme.Default]) {
             FlowchartPixelLowering chart = Lower($"flowchart TD\nA@{{ shape: {shape}, label: \"Note\" }}\nstyle A fill:#123456,stroke:#abcdef", out PixelScene scene, theme);
             XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
             Assert.DoesNotContain(root.Descendants(), static element => (string?)element.Attribute("fill") == "#123456");
@@ -185,7 +185,7 @@ public sealed class FlowchartShapeTests {
     [InlineData("flowchart TD", "text", "#111122", "#ffffff")]
     [InlineData("swimlane-beta TD", "brace-r", "#111122", "#ffffff")]
     public void LabelsWithoutABox_StayReadableOnADarkSubgraph(string header, string shape, string fill, string ink) {
-        Lower($"{header}\nsubgraph G\nA@{{ shape: {shape}, label: \"Note\" }}\nend\nstyle G fill:{fill}", out PixelScene scene, DiagramTheme.Mermaid13);
+        Lower($"{header}\nsubgraph G\nA@{{ shape: {shape}, label: \"Note\" }}\nend\nstyle G fill:{fill}", out PixelScene scene, DiagramTheme.Default);
         XElement label = Assert.Single(XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!.Descendants(), static element => element.Name.LocalName == "text" && element.Value == "Note");
         Assert.Equal(ink, (string?)label.Attribute("fill"));
     }
@@ -214,7 +214,7 @@ public sealed class FlowchartShapeTests {
     [InlineData("tri", 4)]
     [InlineData("flip-tri", 4)]
     public void Mermaid13_SizesFollowItsFormulas(string shape, int formula) {
-        foreach (DiagramTheme theme in (DiagramTheme[])[DiagramTheme.Mermaid13, DiagramTheme.Mermaid13Dark]) {
+        foreach (DiagramTheme theme in (DiagramTheme[])[DiagramTheme.Default, DiagramTheme.Dark]) {
             FlowchartPixelLowering chart = Lower($"flowchart TD\nA@{{ shape: {shape}, label: \"x\" }}", out _, theme);
             float text = chart.Boxes[0].Text.Size.Y, cap = Math.Clamp(144 / 14f, 6, 12);
             Vector2 expected = formula switch {
@@ -243,7 +243,7 @@ public sealed class FlowchartShapeTests {
     public void Mermaid13_LabelsStayInsideTheOutlineThatFillsTheBox(string shape) {
         foreach (string header in (string[])["flowchart TB", "flowchart BT", "flowchart LR", "flowchart RL", "swimlane-beta TB", "swimlane-beta LR"]) {
             foreach (string label in (string[])["x", "A label that is long enough to wrap over several lines", "one<br/>two<br/>three<br/>four<br/>five<br/>six<br/>seven"]) {
-                FlowchartPixelLowering chart = Lower($"{header}\nA[a] --> B@{{ shape: {shape}, label: \"{label}\" }} --> C[c]", out _, DiagramTheme.Mermaid13);
+                FlowchartPixelLowering chart = Lower($"{header}\nA[a] --> B@{{ shape: {shape}, label: \"{label}\" }} --> C[c]", out _, DiagramTheme.Default);
                 FlowchartPixelLowering.Box box = chart.Boxes[1];
                 Vector2 half = box.Text.Size / 2, min = new(float.MaxValue), max = new(float.MinValue);
                 foreach (Vector2 point in box.Outline) {

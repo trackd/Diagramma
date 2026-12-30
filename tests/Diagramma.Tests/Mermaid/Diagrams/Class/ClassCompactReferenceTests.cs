@@ -13,8 +13,8 @@ public sealed class ClassCompactReferenceTests {
         string source = row.GetProperty("source").GetString()!;
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme }));
+        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
+            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             var classes = scene.Parts.Where(part => part.Kind == ScenePartKind.Node).OrderBy(part => part.Id, StringComparer.Ordinal).ToArray();
             var expected = row.GetProperty("classes").EnumerateArray().OrderBy(part => part.GetProperty("id").GetString(), StringComparer.Ordinal).ToArray();
             Assert.Equal(expected.Length, classes.Length);

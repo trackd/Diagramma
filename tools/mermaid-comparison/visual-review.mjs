@@ -14,7 +14,7 @@
 //              e2e/rendering/**/*.spec.{ts,js} (literals, dedent, arrays, const names; see e2e-rendering.mjs)
 // --theme draws both sides in one host theme: default, forest, neutral, dark or base (Diagramma's classic host themes,
 // against Mermaid 13's classic, forest, neutral, classic-dark and base), or mermaid13 / mermaid13-dark (Mermaid's
-// default and dark). Unset, Diagramma draws with DiagramTheme.Mermaid13 and Mermaid with its default.
+// default and dark). Unset, Diagramma draws with DiagramTheme.Default and Mermaid with its default.
 // Output: index.html, sheets/<type>.html, img/*.png, ranking.json, summary.json. Images never go into the repository.
 // Flagged pairs (visual-metrics.mjs `flagged`) listed in visual-reviewed.json are marked reviewed with their verdict; the
 // summary counts the flagged pairs not yet reviewed. Under --theme a verdict keyed "<theme>:<id>" wins over the plain one.

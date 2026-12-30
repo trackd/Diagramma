@@ -37,7 +37,7 @@ public sealed class BlockRowTests {
         const string source = "block-beta\n  columns 3\n  a[\"Start\"] space b((\"Round\"))\n  block:grp:2\n    columns 2\n    c d\n  end\n"
             + "  e>\"Flag\"]\n  f<[\"Arrow\"]>(right)\n  a --> b\n  b -- \"label\" --> c\n  d --- e\n"
             + "  classDef hot fill:#f96,stroke:#333,stroke-width:3px\n  class a hot\n  style b fill:#9cf,stroke:#036\n";
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Classic }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic }));
         string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
         Assert.Contains("#ff9966", svg, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("#99ccff", svg, StringComparison.OrdinalIgnoreCase);
@@ -90,7 +90,7 @@ public sealed class BlockRowTests {
     public void Padding_WidensTheGapsBetweenCells() {
         const string body = "block-beta\n  columns 2\n  block:g\n    a b\n  end\n  c\n";
         float Gap(string source) {
-            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Classic }));
+            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic }));
             return Bounds(scene, "b").Min.X - Bounds(scene, "a").Max.X;
         }
         float narrow = Gap(body), wide = Gap("---\nconfig:\n  block:\n    padding: 30\n---\n" + body);
@@ -110,7 +110,7 @@ public sealed class BlockRowTests {
     [InlineData("block\n  id1>\"This is the text in the box\"]", 217, 51)]
     [InlineData(AllShapes, 488, 1036)]
     public void Sizes_AreMermaids(string source, float width, float height) {
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         (int drawnWidth, int drawnHeight) = scene.GetSize();
         Assert.InRange(drawnWidth, width - 1, width + 1);
         Assert.InRange(drawnHeight, height - 1, height + 1);
@@ -136,7 +136,7 @@ public sealed class BlockRowTests {
     /// <summary>An arrow's part is its outline: 13.0.0's heads are half the height deep to a side, and the drawing ends at the outline.</summary>
     [Fact]
     public void SideArrow_HasMermaidsHead() {
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("block\n  a<[\"Go\"]>(right)", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("block\n  a<[\"Go\"]>(right)", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         System.Numerics.Vector2[] outline = Assert.Single(scene.PartAreas.ToArray()).Points!;
         float left = outline.Min(static p => p.X), right = outline.Max(static p => p.X), top = outline.Min(static p => p.Y), bottom = outline.Max(static p => p.Y);
         Assert.Equal(5, left, 0.01f);
@@ -170,7 +170,7 @@ public sealed class BlockRowTests {
     [InlineData("block:g:3\ncolumns 3\na b c\nd e f\nend\nh i j\na -- \"yes\" --> c", 8, 26, 45)]
     [InlineData("a b c\nd e f\na -- \"yes\" --> c", 8, 8, 45)]
     public void LabelledDetour_HasRoomForItsHead(string source, int first, int second, int row) {
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("block\ncolumns 3\n" + source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("block\ncolumns 3\n" + source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         var a = Bounds(scene, "a");
         var b = Bounds(scene, "b");
         var c = Bounds(scene, "c");
@@ -188,7 +188,7 @@ public sealed class BlockRowTests {
     [InlineData("a space c\nd e f\na -- \"yes\" --> c", "8 8 8")]
     [InlineData("a b c\nd e f\na -- \"yes\" --> c", "8 8 45")]
     public void Label_WidensOnlyItsGutter(string source, string gutters) {
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("block\ncolumns 3\n" + source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("block\ncolumns 3\n" + source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         (System.Numerics.Vector2 _, System.Numerics.Vector2 a) = Bounds(scene, "a");
         var d = Bounds(scene, "d");
         var e = Bounds(scene, "e");
@@ -202,7 +202,7 @@ public sealed class BlockRowTests {
     [InlineData("columns 3\na b c\nd e f\nh i j\na -- \"a longer label\" --> h\nb -- \"no\" --> i")]
     [InlineData("columns 2\nblock:g\ncolumns 2\na b\nc d\nend\ne\nf\nb -- \"in\" --> e\nc -- \"down\" --> f")]
     public void Label_CoversNoBlock(string source) {
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("block\n" + source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("block\n" + source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         int labels = 0;
         foreach (SceneArea label in scene.PartAreas) {
             if (label.Line || scene.Parts[label.Part].Kind != ScenePartKind.Edge)

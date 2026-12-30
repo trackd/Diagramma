@@ -105,7 +105,7 @@ public sealed class UsecaseColorSchemeTests {
     }
 
     private static PixelScene Arrange(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(
-        MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }));
+        MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
     private static XDocument Xml(PixelScene scene) => XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
 
     /// <summary>
@@ -138,7 +138,7 @@ public sealed class UsecaseColorSchemeTests {
     }
 
     private static Vector2 PartSize(string source, string id) {
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         for (int i = 0; i < scene.Parts.Count; i++) {
             if (scene.Parts[i].Id != id)
                 continue;

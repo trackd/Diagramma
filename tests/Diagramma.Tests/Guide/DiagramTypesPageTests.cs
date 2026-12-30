@@ -79,7 +79,7 @@ public sealed partial class DiagramTypesPageTests {
                 string source = $"{line}\n{s_bodies.GetValueOrDefault(line, s_types[type].Body)}\n";
                 Assert.True(MermaidDiagram.TryArrangeText(source, out TextScene? scene), $"{line}: no text");
                 Assert.NotEmpty(scene!.ToText(CellCharset.Unicode));
-                PixelScene? picture = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+                PixelScene? picture = MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
                 Assert.True(picture is not null, $"{line}: no picture");
                 Assert.StartsWith("<svg", new ImageRenderer().RenderSvg(picture));
             }

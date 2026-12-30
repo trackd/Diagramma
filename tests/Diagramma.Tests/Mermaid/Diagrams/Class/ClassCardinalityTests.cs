@@ -226,5 +226,5 @@ public sealed class ClassCardinalityTests {
     }
 
     private static string Source(string arrow, string from, string to) => "classDiagram\nA \"" + from + "\" " + arrow + " \"" + to + "\" B";
-    private static PixelLayoutOptions Options(bool modern) => new() { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+    private static PixelLayoutOptions Options(bool modern) => new() { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
 }

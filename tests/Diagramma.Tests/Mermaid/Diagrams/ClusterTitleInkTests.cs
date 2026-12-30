@@ -6,7 +6,7 @@ namespace Diagramma.Tests.Mermaid.Diagrams;
 /// <summary>The color of the text on a fill the author gave a group or a node: Mermaid 13's <c>Theme.ink</c>.</summary>
 public sealed class ClusterTitleInkTests {
     private static string? Ink(string source, DiagramTheme theme) {
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme }));
         return (string?)Assert.Single(XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!.Descendants(),
             static element => element.Name.LocalName == "text" && element.Value == "Title").Attribute("fill");
     }
@@ -24,8 +24,8 @@ public sealed class ClusterTitleInkTests {
     [InlineData("#ffffff", null, "#000000")]
     public void Fill_DecidesTheTitle(string fill, string? light, string? dark) {
         string source = $"flowchart TD\nsubgraph G [Title]\na\nend\nstyle G fill:{fill}";
-        Assert.Equal(light ?? Hex(DiagramTheme.Mermaid13.Title), Ink(source, DiagramTheme.Mermaid13));
-        Assert.Equal(dark ?? Hex(DiagramTheme.Mermaid13Dark.Title), Ink(source, DiagramTheme.Mermaid13Dark));
+        Assert.Equal(light ?? Hex(DiagramTheme.Default.Title), Ink(source, DiagramTheme.Default));
+        Assert.Equal(dark ?? Hex(DiagramTheme.Dark.Title), Ink(source, DiagramTheme.Dark));
     }
 
     [Theory]
@@ -48,7 +48,7 @@ public sealed class ClusterTitleInkTests {
     [InlineData("erDiagram\nsubgraph G [Title]\nA\nend\nstyle G fill:#ffffcc", "#1f2240")]
     [InlineData("block\nblock:G[\"Title\"]\na\nend\nstyle G fill:#222244", "#ffffff")]
     [InlineData("block\nblock:G[\"Title\"]\na\nend\nstyle G fill:#ffffcc", "#1f2240")]
-    public void EveryTypeThatMermaidDoesItFor(string source, string ink) => Assert.Equal(ink, Ink(source, DiagramTheme.Mermaid13));
+    public void EveryTypeThatMermaidDoesItFor(string source, string ink) => Assert.Equal(ink, Ink(source, DiagramTheme.Default));
 
     // Every text of the node, as its rows stand on the same fill.
     [Theory]
@@ -69,18 +69,18 @@ public sealed class ClusterTitleInkTests {
     [InlineData("requirementDiagram\nrequirement Need {\nid: 1\ntext: words\n}\nstyle Need ")]
     [InlineData("requirementDiagram\nelement Need {\ntype: simulation\n}\nclass Need d\nclassDef d ")]
     public void Nodes_FollowTheSameRule(string source) {
-        Assert.Equal(["#ffffff"], Inks(source + "fill:#222244", DiagramTheme.Mermaid13));
-        Assert.Equal([Hex(DiagramTheme.Mermaid13.NodeText)], Inks(source + "fill:#ffffcc", DiagramTheme.Mermaid13));
-        Assert.Equal([Hex(DiagramTheme.Mermaid13Dark.NodeText)], Inks(source + "fill:#222244", DiagramTheme.Mermaid13Dark));
-        Assert.Equal(["#000000"], Inks(source + "fill:#ffffcc", DiagramTheme.Mermaid13Dark));
-        Assert.Equal(["#ff77aa"], Inks(source + "fill:#222244,color:#ff77aa", DiagramTheme.Mermaid13));
-        Assert.Equal([Hex(DiagramTheme.Mermaid13.NodeText)], Inks(source + "stroke:#222244", DiagramTheme.Mermaid13));
+        Assert.Equal(["#ffffff"], Inks(source + "fill:#222244", DiagramTheme.Default));
+        Assert.Equal([Hex(DiagramTheme.Default.NodeText)], Inks(source + "fill:#ffffcc", DiagramTheme.Default));
+        Assert.Equal([Hex(DiagramTheme.Dark.NodeText)], Inks(source + "fill:#222244", DiagramTheme.Dark));
+        Assert.Equal(["#000000"], Inks(source + "fill:#ffffcc", DiagramTheme.Dark));
+        Assert.Equal(["#ff77aa"], Inks(source + "fill:#222244,color:#ff77aa", DiagramTheme.Default));
+        Assert.Equal([Hex(DiagramTheme.Default.NodeText)], Inks(source + "stroke:#222244", DiagramTheme.Default));
     }
 
     [Fact]
     public void OnlyTheClassBoxItselfTakesTheInkOfItsFill() {
         const string source = "classDiagram\nnamespace Space {\nclass Title\n}\nTitle --> Other : uses\nTitle ()-- Socket\nnote for Title \"A note\"\nstyle Title fill:#222244";
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Equal(["Title"], XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!.Descendants()
             .Where(static element => element.Name.LocalName == "text" && (string?)element.Attribute("fill") == "#ffffff").Select(static element => element.Value));
     }
@@ -90,10 +90,10 @@ public sealed class ClusterTitleInkTests {
     [InlineData("#ffffcc", "#0055aa")]
     [InlineData("#222244", "#ffffff")]
     public void ClassTextOfTheTheme_GivesWayOnlyToTheInk(string fill, string ink) =>
-        Assert.Equal(ink, Ink("%%{init:{'themeVariables':{'classText':'#0055aa'}}}%%\nclassDiagram\nclass Title\nstyle Title fill:" + fill, DiagramTheme.Mermaid13));
+        Assert.Equal(ink, Ink("%%{init:{'themeVariables':{'classText':'#0055aa'}}}%%\nclassDiagram\nclass Title\nstyle Title fill:" + fill, DiagramTheme.Default));
 
     private static string[] Inks(string source, DiagramTheme theme) {
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme }));
         return [.. XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!.Descendants()
             .Where(static element => element.Name.LocalName == "text").Select(static element => (string)element.Attribute("fill")!).Distinct()];
     }

@@ -14,12 +14,12 @@ public sealed class ColdStartTests {
 
     [Fact]
     public void NamedThemes_AreBuiltOnce() {
-        Assert.Same(DiagramTheme.ClassicDark, DiagramTheme.ClassicDark);
-        Assert.Same(DiagramTheme.Forest, DiagramTheme.Forest);
-        Assert.Same(DiagramTheme.Neutral, DiagramTheme.Neutral);
-        Assert.Same(DiagramTheme.Base, DiagramTheme.Base);
-        Assert.Same(DiagramTheme.Mermaid13Dark, DiagramTheme.Mermaid13Dark);
-        Assert.True(DiagramTheme.Mermaid13Dark.IsDark == true);
-        Assert.Same(DiagramTheme.FromMermaid("neo"), DiagramTheme.FromMermaid("neo"));
+        Assert.Same(DiagramTheme.ClassicDark.Scale, DiagramTheme.ClassicDark.Scale);
+        Assert.Same(DiagramTheme.Forest.Scale, DiagramTheme.Forest.Scale);
+        Assert.Same(DiagramTheme.Neutral.Scale, DiagramTheme.Neutral.Scale);
+        Assert.Same(DiagramTheme.Base.Scale, DiagramTheme.Base.Scale);
+        Assert.Same(DiagramTheme.Dark.Scale, DiagramTheme.Dark.Scale);
+        Assert.True(DiagramTheme.Dark.IsDark == true);
+        Assert.Same(DiagramTheme.FromMermaid("neo")!.Scale, DiagramTheme.FromMermaid("neo")!.Scale);
     }
 }

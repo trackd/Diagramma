@@ -10,14 +10,14 @@ public sealed class ArchitectureDenseEdgeTests {
         string source = "architecture-beta\nservice a(server)[Alpha]\nservice b(database)[Beta]\na:" + from + " --> " + to + ":b";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
-            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme }));
+        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
+            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             SceneArea route = Assert.Single(scene.PartAreas.ToArray(), area => area.Line);
             Assert.InRange(Vector2.DistanceSquared(Way(from), Vector2.Normalize(route.Points![1] - route.Points[0])), 0, 0.0001f);
             Assert.InRange(Vector2.DistanceSquared(Way(to), Vector2.Normalize(route.Points[^2] - route.Points[^1])), 0, 0.0001f);
             foreach (int node in new[] { scene.Parts[route.Part].From, scene.Parts[route.Part].To }) {
                 var body = scene.PartBounds(node);
-                if (theme == DiagramTheme.Mermaid13)
+                if (theme == DiagramTheme.Default)
                     body.Max.Y = body.Min.Y + 80;
                 for (int i = 1; i < route.Points.Length; i++)
                     Assert.False(PixelRoutes.Crosses(route.Points[i - 1], route.Points[i], body.Min, body.Max));
@@ -37,8 +37,8 @@ public sealed class ArchitectureDenseEdgeTests {
         string source = "architecture-beta\nservice a(server)[API]\na:" + port + " -[Self]- " + port + ":a";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
-            Assert.True(ArchitectureLowering.Lower(document, new PixelLayoutOptions { Theme = theme }, null, out var builder, out var size));
+        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
+            Assert.True(ArchitectureLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out var builder, out var size));
             PixelScene scene = builder.Build(size.X, size.Y);
             SceneArea route = Assert.Single(scene.PartAreas.ToArray(), area => area.Line);
             float length = 0;
@@ -74,8 +74,8 @@ public sealed class ArchitectureDenseEdgeTests {
         source += reverse ? "b:L -[Reply]-> R:a" : "a" + modifier + ":R -[Write]-> L:b" + modifier + "\na" + modifier + ":R -[Sync]-> L:b" + modifier;
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
-            Assert.True(ArchitectureLowering.Lower(document, new PixelLayoutOptions { Theme = theme }, null, out var builder, out var size));
+        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
+            Assert.True(ArchitectureLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out var builder, out var size));
             PixelScene scene = builder.Build(size.X, size.Y);
             SceneArea[] routes = scene.PartAreas.ToArray().Where(area => area.Line).ToArray();
             Assert.Equal(reverse ? 2 : 3, routes.Length);
@@ -106,7 +106,7 @@ public sealed class ArchitectureDenseEdgeTests {
                     node = scene.Parts.Select((part, index) => (Part: part, Index: index)).Single(item => item.Part.Id == (right ? "g1" : "g2")).Index;
                 var bounds = scene.PartBounds(node);
                 Assert.Equal(right ? bounds.Max.X : bounds.Min.X, point.X, 2);
-                float bottom = !grouped && theme == DiagramTheme.Mermaid13 ? bounds.Min.Y + 80 : bounds.Max.Y;
+                float bottom = !grouped && theme == DiagramTheme.Default ? bounds.Min.Y + 80 : bounds.Max.Y;
                 Assert.InRange(point.Y, bounds.Min.Y + PixelRouter.Clear - 0.05f, bottom - PixelRouter.Clear + 0.05f);
             }
         }

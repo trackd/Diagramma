@@ -41,8 +41,8 @@ public sealed class ZenUmlAnonymousSectionTests {
                 }
             }
             Assert.Equal(sections, found);
-            foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
-                var options = new PixelLayoutOptions { Theme = theme, Width = 300 };
+            foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
+                var options = new PixelLayoutOptions { DefaultTheme = theme, Width = 300 };
                 var expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(control, options));
                 var actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
                 Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));

@@ -10,7 +10,7 @@ public sealed class BlockTitleTests {
     private static (PixelScene Scene, PixelSceneBuilder Builder) Lower(string source, bool modern, float? available = null) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.True(BlockLowering.Lower(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = available }, null, out var builder, out Vector2 size),
+        Assert.True(BlockLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = available }, null, out var builder, out Vector2 size),
             string.Join("; ", document.Diagnostics.ToArray().Select(static d => d.Code.ToString())));
         return (builder.Build(size.X, size.Y), builder);
     }

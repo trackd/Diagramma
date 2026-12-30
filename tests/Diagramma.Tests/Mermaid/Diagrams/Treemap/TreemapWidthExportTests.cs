@@ -14,7 +14,7 @@ public sealed class TreemapWidthExportTests {
         const string source = "treemap-beta\n\"Budget\"\n  \"Build\": 6\n  \"Test\": 3\n  \"Docs\": 1";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = width };
+        var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width };
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
         Assert.Empty(document.Diagnostics.ToArray());
         XNamespace ns = "http://www.w3.org/2000/svg";

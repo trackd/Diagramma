@@ -33,12 +33,12 @@ if (classic)
     args = args[..^1];
 // --theme <name> draws with a built-in host theme: default, forest, neutral, dark and base (the classic family), mermaid13
 // or mermaid13-dark. Unset, Mermaid 13's (with --classic, the classic default).
-DiagramTheme hostTheme = classic ? DiagramTheme.Classic : DiagramTheme.Mermaid13;
+DiagramTheme hostTheme = classic ? DiagramTheme.Classic : DiagramTheme.Default;
 if (args.Length > 2 && args[^2] == "--theme") {
     DiagramTheme? named = args[^1] switch {
         "default" => DiagramTheme.Classic, "forest" => DiagramTheme.Forest, "neutral" => DiagramTheme.Neutral,
-        "dark" => DiagramTheme.ClassicDark, "base" => DiagramTheme.Base, "mermaid13" => DiagramTheme.Mermaid13,
-        "mermaid13-dark" => DiagramTheme.Mermaid13Dark, _ => null,
+        "dark" => DiagramTheme.ClassicDark, "base" => DiagramTheme.Base, "mermaid13" => DiagramTheme.Default,
+        "mermaid13-dark" => DiagramTheme.Dark, _ => null,
     };
     if (named is null) {
         Console.Error.WriteLine($"Unknown theme {args[^1]}.");
@@ -87,7 +87,7 @@ foreach (string file in files) {
     PixelScene? scene;
     try {
         scene = MermaidDiagram.Arrange(document, Clock.Layout with {
-            Theme = hostTheme,
+            DefaultTheme = hostTheme,
             Width = availableWidth,
             ImageResolver = imageResolver,
             // DIAGRAMMA_IMAGE_LABELS=1 turns on the integrator-only image labels (Mermaid's imageLabels).
@@ -323,7 +323,7 @@ static class Projection {
             writer.WriteString("id"u8, entry.GetProperty("id").GetString());
             try {
                 MermaidDocument document = context.Parse(entry.GetProperty("source").GetString() ?? string.Empty);
-                PixelScene? scene = document.HasErrors ? null : MermaidDiagram.Arrange(document, Clock.Layout with { Theme = DiagramTheme.Mermaid13 });
+                PixelScene? scene = document.HasErrors ? null : MermaidDiagram.Arrange(document, Clock.Layout with { DefaultTheme = DiagramTheme.Default });
                 if (scene is null)
                     writer.WriteBoolean("arranged"u8, false);
                 else {

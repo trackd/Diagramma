@@ -9,7 +9,7 @@ public sealed class KanbanTicketLinkTests {
     private static readonly XNamespace Svg = "http://www.w3.org/2000/svg";
     private static string Source(string url, string metadata = "ticket: 'APP-42'", string title = "Fix rendering") =>
         "%%{init: {\"kanban\": {\"ticketBaseUrl\":" + JsonSerializer.Serialize(url) + "}}}%%\nkanban\n  todo[Todo]\n    task[" + title + "]@{ " + metadata + " }";
-    private static PixelScene Render(string source, bool modern) => Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }));
+    private static PixelScene Render(string source, bool modern) => Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
     private static XElement Xml(PixelScene scene, SvgOptions options = default) => XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions(), options)).Root!;
 
     [Theory]
@@ -19,7 +19,7 @@ public sealed class KanbanTicketLinkTests {
         string source = Source("https://example.test/issues/#TICKET#", "assigned: 'Ada', ticket: 'APP-42', priority: 'High'");
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
         Assert.Empty(document.Diagnostics.ToArray());
         int card = scene.Parts.ToList().FindIndex(part => part.Id == "task");
         var ticket = Assert.Single(scene.Parts.Select((part, index) => (Part: part, Index: index)), item => item.Part.Link is not null);

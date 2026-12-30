@@ -19,8 +19,8 @@ public sealed class ArchitectureWhitespaceTests {
         Assert.Equal("g", item.Parent.ToString());
         Assert.Equal("a", document.Text(item.IdSpan).ToString());
         Assert.Equal("g", document.Text(item.ParentSpan).ToString());
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme }));
+        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
+            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             var node = Assert.Single(scene.Parts, part => part.Id == "a");
             Assert.Equal("service" + separator + "a(server)[API]" + separator + "in" + separator + "g", document.Text(node.SourceSpan!.Value).ToString());
         }
@@ -35,7 +35,7 @@ public sealed class ArchitectureWhitespaceTests {
     public void AlignmentSeparators_PreserveTheAuthoredAxisAndRenderedPositions(string axis, string separator) {
         const string declarations = "architecture-beta\nservice a[API]\nservice b[Data]\n";
         string source = declarations + "align" + separator + axis + separator + "a" + separator + "b";
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         Assert.False(document.HasErrors);

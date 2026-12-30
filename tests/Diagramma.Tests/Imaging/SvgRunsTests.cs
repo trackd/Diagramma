@@ -27,7 +27,7 @@ public class SvgRunsTests {
     [InlineData("pie\ntitle P\n\"a\": 1\n\"b\": 2")]
     [InlineData("json\n{\"a\":[1,true,null,\"x\"]}")]
     public void EveryElement_HasItsPaintFromItselfOrAGroup(string source) {
-        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         XElement[] flat = [.. XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants()];
         XElement[] texts = [.. flat.Where(static element => element.Name.LocalName == "text")];
         Assert.NotEmpty(texts);

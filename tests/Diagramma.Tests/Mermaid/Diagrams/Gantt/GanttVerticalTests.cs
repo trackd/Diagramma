@@ -24,7 +24,7 @@ public sealed class GanttVerticalTests {
         Assert.Equal("v1", document.Text(tasks[0].IdSpan).ToString());
         Assert.Equal(new DateTime(2026, 1, 1), tasks[0].StartDate);
         Assert.Equal("2026-01-01", document.Text(tasks[0].StartSpan).ToString());
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 600 };
+        var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 600 };
         Assert.True(GanttLowering.Lower(document, options, null, out var builder, out Vector2 size));
         PixelScene scene = builder.Build(size.X, size.Y);
         Assert.False(document.HasErrors);

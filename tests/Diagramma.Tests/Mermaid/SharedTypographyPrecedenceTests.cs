@@ -12,9 +12,9 @@ public sealed class SharedTypographyPrecedenceTests {
         string source = actualPrefix + body;
         var document = parser.Parse(source);
         var control = controlParser.Parse(expectedPrefix + body);
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
+        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             foreach (int width in new[] { 300, 600 }) {
-                var options = new PixelLayoutOptions { Theme = theme, Width = width };
+                var options = new PixelLayoutOptions { DefaultTheme = theme, Width = width };
                 var expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(control, options));
                 for (int retry = 0; retry < 2; retry++) {
                     var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));

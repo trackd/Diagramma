@@ -111,7 +111,7 @@ public sealed class ClassParallelLayoutTests {
     public void SelfLoopEndpointLabels_StayInsideCanvasAndOutsideTheirClass(bool modern, string direction) {
         using var context = new MermaidParserContext();
         var document = context.Parse("classDiagram\ndirection " + direction + "\nclass A\nA \"one<br/>or more\" --> \"zero<br/>or one\" A");
-        var graph = ClassLowering.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic })!;
+        var graph = ClassLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic })!;
         var builder = new PixelSceneBuilder();
         var size = graph.Draw(builder, null, keep: true);
         var bounds = builder.Build(size.X, size.Y).PartBounds(0);

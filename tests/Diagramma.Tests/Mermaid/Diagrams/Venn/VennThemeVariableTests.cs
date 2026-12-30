@@ -60,13 +60,13 @@ public sealed class VennThemeVariableTests {
     private static string? Fill(XElement svg, string value) => (string?)svg.Descendants(Svg + "text").First(e => e.Value == value).Attribute("fill");
 
     private static XElement Draw(string source, bool classic) => XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(
-        MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = classic ? DiagramTheme.Classic : DiagramTheme.Mermaid13 })), new RasterOptions())).Root!;
+        MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = classic ? DiagramTheme.Classic : DiagramTheme.Default })), new RasterOptions())).Root!;
 
     /// <summary>13.0.0's dark theme draws the sets in the light theme's colours, their labels lightened 30 points.</summary>
     [Fact]
     public void Dark_KeepsTheSetColours() {
         string svg = FlatSvg.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange("---\nconfig:\n  theme: dark\n---\nvenn-beta\n  set A\n  set B\n  union A, B\n",
-            new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })), new RasterOptions());
+            new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })), new RasterOptions());
         XElement[] circles = [.. XDocument.Parse(svg).Descendants(Svg + "circle")];
         Assert.Equal(["#e879f9", "#2dd4bf"], circles.Select(static c => (string)c.Attribute("stroke")!));
         Assert.Equal(["#ffffff", "#aceee6"], XDocument.Parse(svg).Descendants(Svg + "text").Select(static t => (string)t.Attribute("fill")!));
@@ -82,7 +82,7 @@ public sealed class VennThemeVariableTests {
     public void LabelsAndOutlines_ScaleWithTheCanvas(int width, int height, string font, string stroke) {
         string source = $"---\nconfig:\n  venn:\n    width: {width}\n    height: {height}\n---\nvenn-beta\n  set A\n  set B\n";
         XDocument svg = XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source,
-            new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })), new RasterOptions()));
+            new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })), new RasterOptions()));
         Assert.All(svg.Descendants(Svg + "circle"), c => Assert.Equal(stroke, (string?)c.Attribute("stroke-width")));
         Assert.All(svg.Descendants(Svg + "text"), t => Assert.Equal(font, (string?)t.Attribute("font-size")));
     }
@@ -102,7 +102,7 @@ public sealed class VennThemeVariableTests {
     [InlineData("themeVariables:\n    tertiaryTextColor: '#123456'", "#123456")]
     public void Title_InvertsTheTertiaryColour(string config, string expected) {
         foreach (string sets in (string[])["", "set A\nset B\n"]) {
-            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange($"---\nconfig:\n  {config}\n---\nvenn\ntitle Overlap\n{sets}", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange($"---\nconfig:\n  {config}\n---\nvenn\ntitle Overlap\n{sets}", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
             XElement svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
             XElement title = svg.Descendants().Single(static element => element.Name.LocalName == "text" && element.Value == "Overlap");
             Assert.Equal(expected, (string?)title.Attribute("fill"));

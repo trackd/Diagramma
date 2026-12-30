@@ -132,7 +132,7 @@ public sealed class FlowchartMermaid13Tests {
         Assert.False(document.HasErrors);
         foreach (Directive directive in document.Descendants<Directive>())
             Assert.Equal("{\"theme\":\"dark\"}", directive.Arguments.ToString());
-        Assert.Equal(DiagramTheme.ClassicDark.Background, MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null })!.Theme!.Background);
+        Assert.Equal(DiagramTheme.ClassicDark.Background, MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal })!.Theme!.Background);
         foreach (FlowchartNode node in document.Descendants<FlowchartNode>())
             Assert.Equal(node.Id.ToString(), node.IdSpan.Of(source).ToString());
     }

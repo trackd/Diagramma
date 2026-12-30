@@ -22,7 +22,7 @@ public sealed class WindowsFontResolverTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic,
+            Theme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
             Width = 300, FontResolver = new WindowsFontResolver(),
         }));
         Assert.False(document.HasErrors);

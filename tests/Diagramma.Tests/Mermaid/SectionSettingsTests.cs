@@ -23,7 +23,7 @@ public sealed class SectionSettingsTests {
     private static (string Svg, List<Diagnostic> Warnings) Draw(string body, string config = "{}") {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse($"---\nconfig: {config}\n---\n{body}");
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         return (FlatSvg.EncodeToString(scene, new RasterOptions()), [.. document.Diagnostics]);
     }
 

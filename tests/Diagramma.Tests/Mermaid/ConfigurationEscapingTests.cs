@@ -42,18 +42,18 @@ public sealed class ConfigurationEscapingTests {
         string source = entry.GetProperty("source").GetString()!;
         if (crlf)
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
+        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             using var context = new MermaidParserContext();
             var document = context.Parse(source);
             var before = Syntax(document);
             var expected = entry.GetProperty("expected");
             var path = entry.GetProperty("path").EnumerateArray().Select(item => item.GetString()).ToArray();
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme }));
+            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             Assert.Empty(document.Diagnostics.ToArray());
             Assert.Equal(before, Syntax(document));
             if (path[0] == "theme") {
                 Assert.Equal("dark", expected.GetString());
-                Assert.Equal((theme.Tokens.Family != ThemeFamily.Classic ? DiagramTheme.Mermaid13Dark : DiagramTheme.ClassicDark).Background, scene.Theme!.Background);
+                Assert.Equal((theme.Tokens.Family != ThemeFamily.Classic ? DiagramTheme.Dark : DiagramTheme.ClassicDark).Background, scene.Theme!.Background);
             }
             else if (path[0] == "flowchart")
                 Assert.Equal(expected.GetSingle(), FlowchartConfiguration.FlowchartGeometry(document).NodeSpacing);
@@ -93,7 +93,7 @@ public sealed class ConfigurationEscapingTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         for (int repeat = 0; repeat < 2; repeat++) {
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null }));
+            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
             Assert.Equal(DiagramTheme.ClassicDark.Background, scene.Theme!.Background);
             Assert.Null(FlowchartConfiguration.FlowchartGeometry(document).NodeSpacing);
             var warning = Assert.Single(document.Diagnostics.ToArray());
@@ -110,7 +110,7 @@ public sealed class ConfigurationEscapingTests {
         var document = context.Parse(source);
         var before = Syntax(document);
         for (int repeat = 0; repeat < 2; repeat++) {
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null }));
+            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
             Assert.Equal(DiagramTheme.ClassicDark.Background, scene.Theme!.Background);
             Assert.Equal(90, FlowchartConfiguration.FlowchartGeometry(document).NodeSpacing);
             var warning = Assert.Single(document.Diagnostics.ToArray());
@@ -128,7 +128,7 @@ public sealed class ConfigurationEscapingTests {
             """;
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null }));
+        Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         var geometry = FlowchartConfiguration.FlowchartGeometry(document);
         Assert.Null(geometry.NodeSpacing);
         Assert.Null(geometry.RankSpacing);
@@ -141,7 +141,7 @@ public sealed class ConfigurationEscapingTests {
     public void MalformedYamlQuotedValues_WarnAndKeepFollowingSettings(string value) {
         using var context = new MermaidParserContext();
         var document = context.Parse("---\nconfig:\n  sankey:\n    prefix: " + value + "\n    height: 360\n---\nsankey-beta\nSource,Target,12");
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null }));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         Assert.Equal(360, scene.GetSize().Height);
         Assert.Null(SankeyConfiguration.SankeyLabels(document).Prefix);
         var warning = Assert.Single(document.Diagnostics.ToArray());
@@ -157,7 +157,7 @@ public sealed class ConfigurationEscapingTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var capture = new CaptureValues();
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null, ThemeValueResolver = capture }));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, ThemeValueResolver = capture }));
         Assert.Equal(0x123456, scene.Theme!.NodeFill);
         Assert.Equal("#123456", capture.Values["mainBkg"].Value);
         Assert.Equal("\"\\u0023123456\"", document.Text(capture.Values["mainBkg"].Span).ToString());
@@ -170,7 +170,7 @@ public sealed class ConfigurationEscapingTests {
         const string source = "---\nconfig: {theme: dark}\n---\n%%{init: {\"flowchart: 90}}%%\nflowchart TD\nA-->B";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null }));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         Assert.Equal(DiagramTheme.ClassicDark.Background, scene.Theme!.Background);
         var warning = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.InvalidDirective, warning.Code);
@@ -181,7 +181,7 @@ public sealed class ConfigurationEscapingTests {
             using var context = new MermaidParserContext();
             var document = context.Parse("%%{init: {\"sankey\":{\"prefix\":\"" + escape + "\"}}}%%\nsankey-beta\nSource,Target,12");
             for (int repeat = 0; repeat < 2; repeat++) {
-                var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null }));
+                var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
                 var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
                 Assert.Contains(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value.Contains("Source 12", StringComparison.Ordinal));
                 var warning = Assert.Single(document.Diagnostics.ToArray());
@@ -200,7 +200,7 @@ public sealed class ConfigurationEscapingTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var before = Syntax(document);
-        Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null }));
+        Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         var labels = SankeyConfiguration.SankeyLabels(document);
         Assert.Equal("it's ", labels.Prefix);
         Assert.Equal(" path\\", labels.Suffix);

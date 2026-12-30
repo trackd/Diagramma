@@ -18,8 +18,8 @@ public sealed class ClassNamespaceCompatibilityTests {
             Assert.Null(MermaidDiagram.Arrange(document));
             return;
         }
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
-            var graph = ClassLowering.Arrange(document, new PixelLayoutOptions { Theme = theme })!;
+        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
+            var graph = ClassLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme })!;
             var groups = graph.Boxes.Select((box, index) => (box, index)).Where(item => item.box.IsCluster).ToArray();
             var expected = row.GetProperty("expected");
             var namespaces = expected.GetProperty("groups").EnumerateArray().ToArray();
@@ -32,7 +32,7 @@ public sealed class ClassNamespaceCompatibilityTests {
                 var box = Assert.Single(graph.Boxes, box => box.Id == item.GetProperty("id").GetString());
                 Assert.Equal(item.GetProperty("parent").GetInt32(), Array.FindIndex(groups, group => group.index == box.Parent));
             }
-            Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme }));
+            Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
         }
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -66,8 +66,8 @@ public sealed class ClassNamespaceCompatibilityTests {
             + "namespace Company {\n  class CEO\n}\nCEO --> Developer : oversees\nCEO --> Designer : oversees";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
-            var graph = ClassLowering.Arrange(document, new PixelLayoutOptions { Theme = theme, Width = 800 })!;
+        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
+            var graph = ClassLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, Width = 800 })!;
             for (int index = 0; index < graph.Boxes.Count; index++) {
                 var box = graph.Boxes[index];
                 if (!box.IsCluster)
@@ -138,7 +138,7 @@ public sealed class ClassNamespaceCompatibilityTests {
         const string source = "classDiagram\n" + first + "\n" + second;
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Equal(2, scene.Parts.Count(part => part.Kind == ScenePartKind.Group));
         Assert.Single(scene.Parts, part => part.Id == "X");
         foreach (var part in scene.Parts.Where(part => part.Kind == ScenePartKind.Group))
@@ -155,9 +155,9 @@ public sealed class ClassNamespaceCompatibilityTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         // Only the host's width breaks a title: Mermaid 13 lays it out on one line, whatever the wrapping width.
-        Assert.True(ClassLowering.Lower(document, new PixelLayoutOptions { WrapWidth = 160, Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }, null, out var whole, out _));
+        Assert.True(ClassLowering.Lower(document, new PixelLayoutOptions { WrapWidth = 160, DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, null, out var whole, out _));
         Assert.Equal(name, Assert.Single(whole.Labels, label => label.Value != "X").Value);
-        Assert.True(ClassLowering.Lower(document, new PixelLayoutOptions { Width = 200, Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }, null, out var builder, out var size));
+        Assert.True(ClassLowering.Lower(document, new PixelLayoutOptions { Width = 200, DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, null, out var builder, out var size));
         var labels = builder.Labels.Where(label => label.Value != "X").ToArray();
         Assert.True(labels.Length > 1);
         Assert.All(labels, label => Assert.InRange(label.Width, 0, 160.1f));

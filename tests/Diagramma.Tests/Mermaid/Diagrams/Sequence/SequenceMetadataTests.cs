@@ -54,8 +54,8 @@ public sealed class SequenceMetadataTests {
             Assert.Equal(source.AsSpan(participant.LabelSpan.Start, participant.LabelSpan.Length).ToString(), participant.Label.ToString());
         }
         Assert.Equal(expected.Count, participants);
-        foreach (var theme in new[] { DiagramTheme.Mermaid13, DiagramTheme.Mermaid13Dark }) {
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme }));
+        foreach (var theme in new[] { DiagramTheme.Default, DiagramTheme.Dark }) {
+            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             foreach (var value in expected) {
                 string participantId = value!["id"]!.GetValue<string>();
                 string label = value["label"]!.GetValue<string>().Replace('\n', ' ').Replace('\t', ' ');
@@ -113,7 +113,7 @@ public sealed class SequenceMetadataAllocationTests {
         var controlDocument = controlContext.Parse(control);
         Assert.False(metadataDocument.HasErrors);
         Assert.False(controlDocument.HasErrors);
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         var metadataScene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(metadataDocument, options));
         var controlScene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(controlDocument, options));
         Assert.Equal(controlScene.GetSize(), metadataScene.GetSize());

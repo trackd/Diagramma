@@ -13,7 +13,7 @@ public sealed class C4DarkInkTests {
 
     [Fact]
     public void DarkTheme_RelationsLabelsAndBoundariesReadOnThePage() {
-        DiagramTheme theme = DiagramTheme.Mermaid13Dark;
+        DiagramTheme theme = DiagramTheme.Dark;
         var drawing = Draw(theme, out PixelGraph graph);
         var line = Assert.Single(graph.Lines);
         Assert.Equal(theme.Text, line.Stroke);
@@ -28,7 +28,7 @@ public sealed class C4DarkInkTests {
 
     [Fact]
     public void LightTheme_RelationsTakeThePageTextAndBoundariesTheFamilyInk() {
-        DiagramTheme theme = DiagramTheme.Mermaid13;
+        DiagramTheme theme = DiagramTheme.Default;
         var drawing = Draw(theme, out PixelGraph graph);
         Assert.Equal(theme.Text, Assert.Single(graph.Lines).Stroke);
         Assert.Equal(theme.Text, Assert.Single(drawing.Labels, item => item.Value == "Uses").Color);
@@ -41,7 +41,7 @@ public sealed class C4DarkInkTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(Source);
         string? caption = null;
-        graph = Assert.IsType<PixelGraph>(C4Lowering.Arrange(document, new PixelLayoutOptions { Theme = theme }, ref caption));
+        graph = Assert.IsType<PixelGraph>(C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, ref caption));
         var drawing = new PixelSceneBuilder();
         graph.Draw(drawing, null);
         return drawing;

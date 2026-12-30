@@ -18,7 +18,7 @@ public sealed partial class CynefinBoundaryTests {
     private static (PixelScene Scene, PixelSceneBuilder Builder, string Svg) Lower(string source, bool modern, int warnings = 0, float? fontSize = null) {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic });
+        var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         if (fontSize.HasValue)
             options = options with { Font = options.Font with { Size = fontSize.Value } };
         Assert.True(CynefinLowering.Lower(document, options, null, out var builder, out var size));
@@ -148,7 +148,7 @@ public sealed partial class CynefinBoundaryTests {
             string source = Init("\"boundaryAmplitude\":" + value + ",\"seed\":" + value);
             using var context = new MermaidParserContext();
             var document = context.Parse(source);
-            var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+            var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
             string baseline = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(Empty, options), new RasterOptions());
             for (int repeat = 0; repeat < 2; repeat++) {
                 var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
@@ -264,7 +264,7 @@ public sealed partial class CynefinBoundaryTests {
             Assert.Equal(0, settings.Amplitude);
             Assert.Equal(-1.5, settings.Seed);
             foreach (bool modern in new[] { false, true })
-                Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }));
+                Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
             Assert.Equal(before, Snapshot(document));
             Assert.Empty(document.Diagnostics.ToArray());
         }

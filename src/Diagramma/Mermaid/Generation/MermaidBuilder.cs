@@ -209,7 +209,7 @@ public abstract class MermaidBuilder {
         LayoutSettings options = layout;
         options = options with { Width = width ?? options.Width };
         // A theme given here wins over one in the source; otherwise the source's own theme still replaces the default.
-        return theme is not null ? options with { Theme = theme, UseSourceTheme = false } : options;
+        return theme is not null ? options with { Theme = DiagramTheme.ForLayout(theme), ReadsSourceTheme = false } : options;
     }
 
     private void ThrowIfIncomplete() {

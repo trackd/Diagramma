@@ -20,7 +20,7 @@ public sealed class SequenceCreatedActivationTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         Assert.True(SequencePixelLowering.Lower(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 600,
+            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 600,
         }, null, out var scene, out _, out var lowering));
         var bar = Assert.Single(lowering.Bars);
         // The name's last line, which a classic theme's 16 px name may wrap to under the host's automatic wrap.
@@ -93,7 +93,7 @@ public sealed class SequenceCreatedActivationTests {
     public void DestroyedLifeline_StaysEnded_BelowAFragmentsLabel() {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(
             "sequenceDiagram\nparticipant A\ncreate participant N\nA->>N: Start\nA->>C: Next\ndestroy N\nN-xC: Done\nalt Several words over the middle column\n  A->>C: More\nend\nalt And as many below it here\n  A->>C: More\nend\n",
-            new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+            new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         XElement[] lines = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants("{http://www.w3.org/2000/svg}line").ToArray();
         XElement[] columns = lines.Where(line => (string?)line.Attribute("x1") == (string?)line.Attribute("x2") && (string?)line.Attribute("stroke-width") == "2").ToArray();
         Assert.All(columns, line => Assert.True((double)line.Attribute("y2")! > (double)line.Attribute("y1")!));
@@ -108,7 +108,7 @@ public sealed class SequenceCreatedActivationTests {
         using var context = new MermaidParserContext();
         Assert.True(SequencePixelLowering.Lower(context.Parse(
             $"sequenceDiagram\nautonumber\nparticipant A\ncreate participant N as Name\nA->>N: Start\nA->>C: Next\ndestroy N\n{message}\n"),
-            new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, out var scene, out _, out _));
+            new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var scene, out _, out _));
         var name = scene.Labels.Where(label => label.Value == "Name").MaxBy(label => label.Y);
         var number = Assert.Single(scene.Labels, label => label.Value == "3");
         Assert.Equal(name.Y, number.Y, 1f);

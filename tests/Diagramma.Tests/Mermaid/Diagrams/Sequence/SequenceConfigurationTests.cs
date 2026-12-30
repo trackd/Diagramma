@@ -11,7 +11,7 @@ namespace Diagramma.Tests.Mermaid.Diagrams.Sequence;
 public sealed class SequenceConfigurationTests {
     private const string Body = "sequenceDiagram\nparticipant A\nparticipant B\nA->>B: Hello";
     private static JsonDocument Corpus() => JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Completion", "sequence-configuration.json")));
-    private static IEnumerable<DiagramTheme> Themes => [DiagramTheme.Classic, DiagramTheme.Mermaid13];
+    private static IEnumerable<DiagramTheme> Themes => [DiagramTheme.Classic, DiagramTheme.Default];
     private static string Init(string settings, string body = Body) => "%%{init: {\"sequence\": {" + settings + "}}}%%\n" + body;
     private static object[] Syntax(MermaidDocument document) {
         var result = new List<object>();
@@ -22,7 +22,7 @@ public sealed class SequenceConfigurationTests {
     private static SequencePixelLowering Lower(string source, DiagramTheme theme, out PixelScene scene) {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        Assert.True(SequencePixelLowering.Lower(document, new PixelLayoutOptions { Theme = theme }, null, out var builder, out var size, out var lowering));
+        Assert.True(SequencePixelLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out var builder, out var size, out var lowering));
         Assert.Empty(document.Diagnostics.ToArray());
         scene = builder.Build(size.X, size.Y);
         return lowering;
@@ -67,13 +67,13 @@ public sealed class SequenceConfigurationTests {
                 Assert.Equal(mirror.GetBoolean(), SequenceConfiguration.SequenceMirrorActors(document));
             if (expected.TryGetProperty("showSequenceNumbers", out var numbers))
                 Assert.Equal(numbers.GetBoolean(), SequenceConfiguration.SequenceShowNumbers(document));
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme }));
+            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             Assert.Empty(document.Diagnostics.ToArray());
             Assert.Equal(before, Syntax(document));
             Assert.Equal(2, scene.Parts.Count(part => part.Kind == ScenePartKind.Node));
             Assert.Equal(2, scene.Parts.Count(part => part.Kind == ScenePartKind.Edge));
             if (id == "scopedTheme")
-                Assert.Equal(theme.Tokens.Family != ThemeFamily.Classic ? DiagramTheme.Mermaid13Dark.Background : DiagramTheme.ClassicDark.Background, scene.Theme!.Background);
+                Assert.Equal(theme.Tokens.Family != ThemeFamily.Classic ? DiagramTheme.Dark.Background : DiagramTheme.ClassicDark.Background, scene.Theme!.Background);
             if (presentation.UseMaxWidth.HasValue) {
                 var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
                 Assert.Equal(presentation.UseMaxWidth.Value, svg.Root!.Attribute("style")?.Value.Contains("width:100%", StringComparison.Ordinal) == true);
@@ -178,7 +178,7 @@ public sealed class SequenceConfigurationTests {
     private static void AssertSize(string source, int width, int height) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Empty(document.Diagnostics.ToArray());
         (int actualWidth, int actualHeight) = scene.GetSize();
         Assert.InRange(actualWidth, width - 1, width + 1);
@@ -203,7 +203,7 @@ public sealed class SequenceConfigurationTests {
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
             var document = context.Parse(Init("\"" + key + "\": " + value));
-            var options = new PixelLayoutOptions { Theme = theme };
+            var options = new PixelLayoutOptions { DefaultTheme = theme };
             var baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Body, options));
             for (int repeat = 0; repeat < 2; repeat++) {
                 var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
@@ -241,8 +241,8 @@ public sealed class SequenceConfigurationTests {
         foreach (var theme in Themes) {
             foreach (bool mirror in new[] { false, true }) {
                 var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Init($"\"theme\": \"dark\", \"mirrorActors\": {mirror.ToString().ToLowerInvariant()}, \"width\": 220, \"useMaxWidth\": false"),
-                    new PixelLayoutOptions { Theme = theme, UseSourceTheme = false }));
-                Assert.Same(theme, scene.Theme);
+                    new PixelLayoutOptions { Theme = theme }));
+                Assert.Equal(theme, scene.Theme);
                 Assert.False(scene.UseMaxWidth);
                 var labels = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value).ToArray();
                 Assert.Equal(mirror ? 2 : 1, labels.Count(label => label == "A"));
@@ -258,7 +258,7 @@ public sealed class SequenceConfigurationTests {
         foreach (string id in new[] { "dimensions", "presentation", "yaml", "enabled", "disabled", "zero" }) {
             string source = corpus.RootElement.GetProperty("cases").EnumerateArray().Single(item => item.GetProperty("id").GetString() == id).GetProperty("source").GetString()!;
             foreach (var theme in Themes) {
-                var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }));
+                var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme }));
                 string text = string.Join(" ", XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value));
                 foreach (string word in new[] { "Request", "client", "Processing", "service", "record", "Waiting", "response" })
                     Assert.Contains(word, text);

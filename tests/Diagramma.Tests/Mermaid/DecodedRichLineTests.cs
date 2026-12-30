@@ -53,8 +53,8 @@ public sealed class DecodedRichLineTests {
     public void SharedConsumers_PaintSeparateStyledPhysicalLines(string source) {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme }));
+        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
+            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             var svg = System.Xml.Linq.XDocument.Parse(Diagramma.Imaging.SvgEncoder.EncodeToString(scene, new RasterOptions()));
             var text = svg.Descendants().Where(element => element.Name.LocalName == "text" && element.Value is "Basic" or "Shapes").ToArray();
             Assert.Equal(new[] { "Basic", "Shapes" }, text.Select(element => element.Value));

@@ -38,12 +38,12 @@ public sealed class SharedTypographyFallbackTests {
     public void UnavailableSourceFamily_UsesTheHostFallback_AndWarnsOnlyOfAnUnreadableOne(string body) {
         foreach (bool variable in new[] { false, true }) {
             foreach (string family in new[] { "Source Face", "var(--missing)", "'Missing, monospace, Face'", "'monospace'" }) {
-                foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
+                foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
                     string source = Source(body, family, variable);
                     using var parser = new MermaidParserContext();
                     var document = parser.Parse(source);
                     var face = new HostFont();
-                    var options = new PixelLayoutOptions { Theme = theme, FontResolver = face, Width = 300 };
+                    var options = new PixelLayoutOptions { DefaultTheme = theme, FontResolver = face, Width = 300 };
                     for (int retry = 0; retry < 2; retry++) {
                         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
                         Assert.Contains(face.Family, SvgEncoder.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);
@@ -86,7 +86,7 @@ public sealed class SharedTypographyFallbackTests {
         using var parser = new MermaidParserContext();
         var document = parser.Parse(Source("zenuml\nApi.read()", "var(--missing)", true));
         var face = new HostFont();
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { FontResolver = face, UseSourceTheme = false }));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { FontResolver = face, Theme = DiagramTheme.Default }));
         Assert.Contains(face.Family, SvgEncoder.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);
         Assert.Equal(1, face.DefaultRequests);
         Assert.Equal(0, face.SourceRequests);

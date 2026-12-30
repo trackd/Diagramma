@@ -24,7 +24,7 @@ public sealed class FlowchartImageTests {
         var document = context.Parse(source);
         var resolver = new Images();
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, ImageResolver = resolver,
+            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, ImageResolver = resolver,
         }));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(1, resolver.Calls);

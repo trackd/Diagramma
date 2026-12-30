@@ -166,14 +166,14 @@ The four outputs take the same optional arguments, in the same order:
 
 ```csharp
 string svg = flow.ToSvg();                                   // Mermaid's look, readable on a white page
-string dark = flow.ToSvg(DiagramTheme.Mermaid13Dark, width: 800);
+string dark = flow.ToSvg(DiagramTheme.Dark, width: 800);
 string kitty = flow.ToTerminal(protocol: ImageProtocol.Kitty);
 PixelScene scene = flow.Arrange(layout: new PixelLayoutOptions { MaxDepth = 8 });
 ```
 
 | Argument | Meaning |
 |---|---|
-| `theme` | colours and fonts; Mermaid's own look (`DiagramTheme.Mermaid13`) when left out |
+| `theme` | colours and fonts; Mermaid's own look (`DiagramTheme.Default`) when left out |
 | `width` | the width in pixels to fit into; only the types that can fit a width use it, the others ignore it |
 | `protocol` | `ToTerminal()` only: what the terminal shows, sixel when left out |
 | `layout` | everything else of `PixelLayoutOptions`; `theme` and `width` win over its own |
@@ -183,7 +183,7 @@ columns, and `charset` is `CellCharset.Unicode` or `CellCharset.Ascii`; when lef
 decides, or else Unicode. `layout` is a `TextLayoutOptions` with everything else.
 
 The theme is chosen in this order: the `theme` argument, then the theme in the diagram's settings, then the one in `layout`,
-then Mermaid's look. A `layout` with `UseSourceTheme = false` leaves out the settings' theme.
+then Mermaid's look. A `layout` with a `Theme` leaves out the settings' theme.
 
 ### Settings
 

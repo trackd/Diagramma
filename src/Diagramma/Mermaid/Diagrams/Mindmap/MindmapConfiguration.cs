@@ -44,7 +44,7 @@ internal static class MindmapConfiguration {
         int scale = 0;
         fills.Fill(-1);
         borders.Fill(-1);
-        if (options.UseSourceTheme && HasConfiguration(document)) {
+        if (options.ReadsSourceTheme && HasConfiguration(document)) {
             foreach ((string key, string value) in options.ResolvedThemeVariables ?? Read(document).Variables) {
                 int? color = null;
                 float? size = null;

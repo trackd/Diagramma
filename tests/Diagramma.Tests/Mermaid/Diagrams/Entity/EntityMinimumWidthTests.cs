@@ -14,7 +14,7 @@ public sealed class EntityMinimumWidthTests {
     [InlineData("  er:\n    minEntityWidth: 200\n", "E {\nint a\n}", 240)]
     public void AnEntityWithAttributes_IsAsWideAsItsColumns(string config, string body, int width) {
         string source = (config.Length == 0 ? "" : "---\nconfig:\n" + config + "---\n") + "erDiagram\n" + body + "\n";
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
         Assert.Equal(width, (int)root.Attribute("width")!);
     }
@@ -30,7 +30,7 @@ public sealed class EntityMinimumWidthTests {
     [InlineData("RL", 5)]
     public void CardinalityBars_KeepClearInkSpaceInEveryDirection(string direction, int children) {
         string source = "erDiagram\ndirection " + direction + "\n" + string.Join('\n', Enumerable.Range(0, children).Select(index => "A ||--o{ " + (char)('B' + index) + " : has"));
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = 300 }));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 }));
         XNamespace ns = "http://www.w3.org/2000/svg";
         XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
         XElement parent = Assert.Single(root.Descendants(ns + "rect"), rect => (string?)rect.Attribute("stroke") == "#e879f9");
@@ -60,7 +60,7 @@ public sealed class EntityMinimumWidthTests {
         string source = "%%{init:{\"er\":{\"minEntityWidth\":" + minimum + "}}}%%\nerDiagram\nA ||--o{ B : owns\nA ||--o{ C : uses\nA ||--o{ D : has";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var graph = Assert.IsType<PixelGraph>(EntityLowering.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = 300 }));
+        var graph = Assert.IsType<PixelGraph>(EntityLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 }));
         foreach (var item in graph.Graph.Items)
             Assert.True(item.Width >= minimum);
         Assert.All(graph.Boxes, box => Assert.Equal(14, box.Text.Font.Size));
@@ -74,7 +74,7 @@ public sealed class EntityMinimumWidthTests {
     [InlineData(5, 300)]
     public void CompactedEmptyTables_KeepEveryCrowFootBarSeparate(int children, int? width) {
         string source = "erDiagram\n" + string.Join('\n', Enumerable.Range(0, children).Select(index => "A ||--o{ " + (char)('B' + index) + " : has"));
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = width }));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width }));
         XNamespace ns = "http://www.w3.org/2000/svg";
         XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
         XElement parent = Assert.Single(root.Descendants(ns + "rect"), rect => (string?)rect.Attribute("stroke") == "#e879f9");
@@ -91,7 +91,7 @@ public sealed class EntityMinimumWidthTests {
         const string source = "erDiagram\nA {\nstring very_long_required_name \"Retained comment\"\n}\nA ||--o{ B : owns\nA ||--o{ C : uses";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        Assert.True(EntityLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = 300 }, null, out var drawing, out var size));
+        Assert.True(EntityLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 }, null, out var drawing, out var size));
         var scene = drawing.Build(size.X, size.Y);
         int table = Enumerable.Range(0, scene.Parts.Count).Single(index => scene.Parts[index].Id == "A");
         var (min, max) = scene.PartBounds(table);
@@ -110,7 +110,7 @@ public sealed class EntityMinimumWidthTests {
         string source = "erDiagram\n" + string.Join('\n', Enumerable.Range(0, children).Select(index => "A ||--o{ " + (char)('B' + index) + " : has"));
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var graph = Assert.IsType<PixelGraph>(EntityLowering.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = 300 }));
+        var graph = Assert.IsType<PixelGraph>(EntityLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 }));
         Assert.True(graph.Graph.Width <= maximumWidth, $"The implicit empty tables should retain readable content; actual {graph.Graph.Width}.");
         Assert.All(graph.Boxes, box => Assert.Equal(14, box.Text.Font.Size));
         Assert.Equal(children, graph.Lines.Count);

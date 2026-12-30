@@ -148,7 +148,7 @@ public sealed class SettingsTests {
             MermaidDocument document = GeneratedDiagram.Parse(builder);
             Assert.Equal(theme == MermaidTheme.Auto ? "default" : name, ThemeReader.Read(document).Theme);
             // A theme Diagramma did not know would warn here.
-            _ = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+            _ = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
             // Diagramma draws every one of them, the redux and neo themes as 13.0.0 does (core/src/theme/registry.ts).
             Assert.Empty(document.Diagnostics.ToArray());
         }
@@ -204,9 +204,9 @@ public sealed class SettingsTests {
     [Fact]
     public void Theme_FromSettings_WinsOverTheDefault_AndLosesToTheOutput() {
         var dark = MermaidDiagram.Flowchart(settings: new() { Theme = MermaidTheme.Dark }).Node("a");
-        Assert.Equal(DiagramTheme.Mermaid13Dark.Background, dark.Arrange().Theme!.Background);
-        Assert.Equal(DiagramTheme.Mermaid13.Background, MermaidDiagram.Flowchart().Node("a").Arrange().Theme!.Background);
+        Assert.Equal(DiagramTheme.Dark.Background, dark.Arrange().Theme!.Background);
+        Assert.Equal(DiagramTheme.Default.Background, MermaidDiagram.Flowchart().Node("a").Arrange().Theme!.Background);
         Assert.Equal(DiagramTheme.Classic.Background, dark.Arrange(DiagramTheme.Classic).Theme!.Background);
-        Assert.Equal(DiagramTheme.Mermaid13.Background, dark.Arrange(DiagramTheme.Mermaid13).Theme!.Background);
+        Assert.Equal(DiagramTheme.Default.Background, dark.Arrange(DiagramTheme.Default).Theme!.Background);
     }
 }

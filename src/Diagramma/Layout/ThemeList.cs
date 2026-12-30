@@ -4,7 +4,7 @@ namespace Diagramma.Layout;
 
 /// <summary>
 /// A read-only copy of a <see cref="DiagramTheme"/> color list. A host cannot cast it back to a mutable collection, so a
-/// shared theme such as <see cref="DiagramTheme.Mermaid13"/> cannot be changed through it. The copy is made once, when the
+/// shared theme such as <see cref="DiagramTheme.Default"/> cannot be changed through it. The copy is made once, when the
 /// theme is created; a list that is already a <see cref="ThemeList{T}"/> is kept as is, so <c>with</c> and themes built
 /// from another theme's lists keep their identity.
 /// </summary>

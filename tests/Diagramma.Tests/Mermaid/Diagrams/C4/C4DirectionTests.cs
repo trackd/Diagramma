@@ -78,7 +78,7 @@ public sealed class C4DirectionTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         string? title = null;
-        var graph = Assert.IsType<PixelGraph>(C4Lowering.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }, ref title));
+        var graph = Assert.IsType<PixelGraph>(C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref title));
         Assert.Empty(document.Diagnostics.ToArray());
         int directives = 0;
         for (int row = 1; row < document.NodeCount; row++)

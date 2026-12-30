@@ -129,7 +129,7 @@ public sealed class GanttSyntaxRowTests {
     [InlineData("click a,b call doIt() href \"https://example.com\"", "https://example.com", "doIt", null)]
     public void Clicks_LinkAndCallTheirTasks_AndBoldTheirLabels(string click, string? link, string? call, string? arguments) {
         string source = Head + "section S\nA :a, 2026-01-01, 3d\nB :b, after a, 2d\nC :c, after b, 1d\n" + click;
-        foreach (DiagramTheme theme in new[] { DiagramTheme.Mermaid13, DiagramTheme.Classic, DiagramTheme.Mermaid13Dark }) {
+        foreach (DiagramTheme theme in new[] { DiagramTheme.Default, DiagramTheme.Classic, DiagramTheme.Dark }) {
             PixelScene scene = Arrange(source, theme);
             ScenePart a = scene.Parts.Single(static part => part.Id == "a");
             Assert.Equal(link, a.Link?.Url);
@@ -143,7 +143,7 @@ public sealed class GanttSyntaxRowTests {
             Assert.Null(labels.Single(static text => text.Value == "C").Attribute("font-weight"));
             Assert.NotEqual(colour, (string?)labels.Single(static text => text.Value == "C").Attribute("fill"));
         }
-        string[] clickedMilestone = [.. Xml(Arrange(Head + "section S\nD :milestone, m, 2026-01-05, 0d\nE :e, 2026-01-01, 6d\nclick m call go()", DiagramTheme.Mermaid13))
+        string[] clickedMilestone = [.. Xml(Arrange(Head + "section S\nD :milestone, m, 2026-01-05, 0d\nE :e, 2026-01-01, 6d\nclick m call go()", DiagramTheme.Default))
             .Descendants(Svg + "text").Where(static text => text.Value == "D").Select(static text => $"{(string?)text.Attribute("font-weight")} {(string?)text.Attribute("font-style")} {(string?)text.Attribute("fill")}")];
         Assert.Equal(["bold italic #003163"], clickedMilestone);
     }
@@ -160,7 +160,7 @@ public sealed class GanttSyntaxRowTests {
     public void ClickableNames_CanBeReadInADarkTheme(string name) {
         string source = "%%{init: {\"theme\": \"" + name + "\"}}%%\n" + Head + "section A\nPlain :a, 2026-01-01, 9d\nDone :done, b, 2026-01-01, 9d\nsection B\nBeside its bar :c, 2026-01-01, 1d\nBeside done :done, d, 2026-01-01, 1d\nsection C\nBeside third :e, 2026-01-01, 1d\nsection D\nBeside fourth :f, 2026-01-01, 1d\n"
             + "click a,b,c,d,e,f href \"https://example.com\"";
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, UseSourceTheme = true, Width = 300 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 }));
         XElement svg = Xml(scene);
         XElement[] rects = [.. svg.Descendants(Svg + "rect").Where(static rect => ((string?)rect.Attribute("fill"))?.StartsWith('#') == true)];
         foreach (XElement text in svg.Descendants(Svg + "text").Where(static text => (string?)text.Attribute("font-weight") == "bold")) {
@@ -211,10 +211,10 @@ public sealed class GanttSyntaxRowTests {
     }
 
     private static PixelScene Arrange(string source, DiagramTheme theme) => Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source,
-        new PixelLayoutOptions { Theme = theme, Width = 800, Now = new DateTime(2026, 1, 7) }));
+        new PixelLayoutOptions { DefaultTheme = theme, Width = 800, Now = new DateTime(2026, 1, 7) }));
     // LineWidth 1 draws strokes at the scene's widths, as Mermaid writes them (the host default thickens them by 1.25).
     private static XElement Xml(PixelScene scene) => XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions { LineWidth = 1 })).Root!;
-    private static XElement Draw(string source) => Xml(Arrange(source, DiagramTheme.Mermaid13));
+    private static XElement Draw(string source) => Xml(Arrange(source, DiagramTheme.Default));
     private static IEnumerable<string> Texts(XElement svg) => svg.Descendants(Svg + "text").Select(static text => text.Value);
     private static float F(XElement element, string name) => float.Parse((string)element.Attribute(name)!, CultureInfo.InvariantCulture);
     private static bool Near(XElement element, string name, float value) => element.Attribute(name) is not null && MathF.Abs(F(element, name) - value) < 0.6f;

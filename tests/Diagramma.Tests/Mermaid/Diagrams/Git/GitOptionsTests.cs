@@ -7,7 +7,7 @@ public sealed class GitOptionsTests {
     private static readonly XNamespace Svg = "http://www.w3.org/2000/svg";
 
     private static XElement Render(string source) =>
-        XDocument.Parse(SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions())).Root!;
+        XDocument.Parse(SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions())).Root!;
 
     private static string[] Texts(XElement root) => [.. root.Descendants(Svg + "text").Select(static text => text.Value)];
 
@@ -90,8 +90,8 @@ public sealed class GitOptionsTests {
     [Fact]
     public void MultiLineBranchName_StacksItsLines() {
         const string source = "gitGraph LR:\n  commit id: \"1\"\n  branch \"Feature A\n  (ongoing)\"\n  commit id: \"2\"\n  checkout main\n  commit id: \"4\"";
-        foreach (DiagramTheme theme in new[] { DiagramTheme.Mermaid13, DiagramTheme.Classic }) {
-            PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme });
+        foreach (DiagramTheme theme in new[] { DiagramTheme.Default, DiagramTheme.Classic }) {
+            PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme });
             var root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
             string[] texts = Texts(root);
             Assert.Contains("Feature A", texts);
@@ -106,9 +106,9 @@ public sealed class GitOptionsTests {
     public void MainBranchOrder_PlacesTheMainBranchAmongTheOthers() {
         // Mermaid 13 diagram-gitgraph parser/build.ts: the main branch takes `gitGraph.mainBranchOrder`.
         const string body = "gitGraph\n commit\n branch dev order: 1\n commit";
-        PixelScene first = MermaidDiagram.Arrange(body, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        PixelScene first = MermaidDiagram.Arrange(body, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Assert.True(first.PartBounds(Index(first, static part => part.Id == "main")).Min.Y < first.PartBounds(Index(first, static part => part.Id == "dev")).Min.Y);
-        PixelScene moved = MermaidDiagram.Arrange("%%{init:{\"gitGraph\":{\"mainBranchOrder\":2}}}%%\n" + body, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        PixelScene moved = MermaidDiagram.Arrange("%%{init:{\"gitGraph\":{\"mainBranchOrder\":2}}}%%\n" + body, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Assert.True(moved.PartBounds(Index(moved, static part => part.Id == "dev")).Min.Y < moved.PartBounds(Index(moved, static part => part.Id == "main")).Min.Y);
     }
 
@@ -122,7 +122,7 @@ public sealed class GitOptionsTests {
         Assert.DoesNotContain(level.Descendants(Svg + "text"), text => ((string?)text.Attribute("transform"))?.Contains("rotate", StringComparison.Ordinal) == true);
         Assert.Contains("a-rather-long-commit-identifier-2", Texts(level));
         Assert.True((float)turned.Attribute("width")! < (float)level.Attribute("width")!);
-        PixelScene scene = MermaidDiagram.Arrange(body, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        PixelScene scene = MermaidDiagram.Arrange(body, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         var commits = scene.Parts.Where(static part => part.Kind == ScenePartKind.Node && part.Id.StartsWith("a-rather", StringComparison.Ordinal)).Select(part => scene.PartBounds(scene.Parts.ToList().IndexOf(part)).Max.X).ToArray();
         Assert.Equal(3, commits.Length);
         Assert.Equal(50, commits[1] - commits[0], 0.5f);
@@ -139,7 +139,7 @@ public sealed class GitOptionsTests {
         string body = "gitGraph " + direction + ":\ncommit id: \"a\"\ncommit id: \"b\"";
         (float Gap, float Center) Measure(string variables) {
             PixelScene scene = MermaidDiagram.Arrange((variables.Length > 0 ? "%%{init:{\"themeVariables\":{" + variables + "}}}%%\n" : "") + body,
-                new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+                new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
             var label = scene.PartBounds(Index(scene, static part => part.Kind == ScenePartKind.Group && part.Id == "main"));
             var commit = scene.PartBounds(Index(scene, part => part.Kind == ScenePartKind.Node && part.Id == (direction == "TB" ? "a" : "b")));
             // The part's bounds take its lane line too: TB keeps the label at the top and moves the commits down, BT moves the
@@ -166,7 +166,7 @@ public sealed class GitOptionsTests {
 
     [Fact]
     public void MarkupInAMessage_IsAccepted() =>
-        Assert.NotNull(MermaidDiagram.Arrange("gitGraph\ncommit msg:\"a = b < c > d <br> e\"\nbranch x\ncommit tag:\"a=b\"", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        Assert.NotNull(MermaidDiagram.Arrange("gitGraph\ncommit msg:\"a = b < c > d <br> e\"\nbranch x\ncommit tag:\"a=b\"", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
 
     /// <summary>Langium's string converter reads a written <c>\n</c> in a quoted branch name as a line break (shared
     /// parser/common-values.ts <c>unquote</c>), and the name is drawn on its lines (diagram-gitgraph layout/place.ts <c>nameLines</c>).</summary>

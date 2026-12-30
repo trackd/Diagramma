@@ -142,7 +142,7 @@ public sealed class LabelFontTests {
     [Fact]
     public void Layout_LineSeparatorWidensNoBox() {
         static string ViewBox(string source) {
-            string svg = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+            string svg = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions());
             int at = svg.IndexOf("viewBox=\"", StringComparison.Ordinal);
             return svg[at..svg.IndexOf('"', at + 9)];
         }

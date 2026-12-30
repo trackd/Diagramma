@@ -137,7 +137,7 @@ public sealed class FlowchartSyntaxRowTests {
         return (min + max) / 2;
     }
     private static PixelScene Arrange(string source) =>
-        Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Classic }));
+        Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic }));
     private static XElement Xml(PixelScene scene) => XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
     private static XElement Draw(string source) => Xml(Arrange(source));
 }

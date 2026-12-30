@@ -342,6 +342,6 @@ public sealed class C4AliasLifecycleTests {
     }
 
     private static ScenePart[] Nodes(PixelScene scene) => scene.Parts.Where(part => part.Kind == ScenePartKind.Node).ToArray();
-    private static PixelLayoutOptions Options(bool modern) => new() { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+    private static PixelLayoutOptions Options(bool modern) => new() { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
     private static PixelScene Arrange(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, Options(modern)));
 }

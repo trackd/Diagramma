@@ -69,7 +69,7 @@ public sealed class ClassMarkerShapeTests {
     [InlineData(false)]
     public void SvgAndCpuRaster_PaintTheSameBoxesAndMarkers(bool classic) {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("classDiagram\n  class A {\n    +int x\n  }\n  A *-- B\n  S --() T\n",
-            new PixelLayoutOptions { Theme = classic ? DiagramTheme.Classic : DiagramTheme.Mermaid13 }));
+            new PixelLayoutOptions { DefaultTheme = classic ? DiagramTheme.Classic : DiagramTheme.Default }));
         XElement svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         var raster = new RgbaRaster();
         scene.Rasterize(raster, new RasterOptions { Labels = RasterLabels.Bake });
@@ -96,5 +96,5 @@ public sealed class ClassMarkerShapeTests {
         .Select(static pair => pair.Split(',')).Select(static xy => (float.Parse(xy[0], CultureInfo.InvariantCulture), float.Parse(xy[1], CultureInfo.InvariantCulture)))];
 
     private static XElement Draw(string source, bool classic) => XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(
-        MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = classic ? DiagramTheme.Classic : DiagramTheme.Mermaid13 })), new RasterOptions())).Root!;
+        MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = classic ? DiagramTheme.Classic : DiagramTheme.Default })), new RasterOptions())).Root!;
 }

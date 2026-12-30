@@ -9,7 +9,7 @@ public sealed class RadarTests {
     [Fact]
     public void Mermaid13_RadarUsesReferenceCanvasAxesAndLegend() {
         const string source = "radar-beta\ntitle Comparison\naxis speed[\"Speed\"], memory[\"Memory\"], usability[\"Usability\"]\ncurve a[\"First\"]{8,6,9}, b[\"Second\"]{6,9,7}\nmax 10";
-        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         string svg = FlatSvg.EncodeToString(scene, new RasterOptions());
         XNamespace ns = "http://www.w3.org/2000/svg";
         XElement root = XDocument.Parse(svg).Root!;
@@ -31,7 +31,7 @@ public sealed class RadarTests {
         const string source = "radar-beta\n  title Grades\n  axis m[\"Math\"], s[\"Science\"], e[\"English\"]\n  axis h[\"History\"], g[\"Geography\"], a[\"Art\"]\n"
             + "  curve a[\"Alice\"]{85, 90, 80, 70, 75, 90}\n  curve b[\"Bob\"]{70, 75, 85, 80, 90, 85}\n  max 100\n  min 0";
         using MermaidDocument document = SceneParser.Parse(source);
-        Assert.True(RadarLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, out PixelSceneBuilder scene, out var size));
+        Assert.True(RadarLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out var size));
         Assert.Equal(new System.Numerics.Vector2(700, 700), size);
         (string Text, float MiddleX, float Baseline)[] expected = [
             ("Math", 350, 31), ("Science", 647.61f, 190.5f), ("English", 645.94f, 520.36f), ("History", 350, 679.86f),
@@ -53,7 +53,7 @@ public sealed class RadarTests {
     public void Headers_DrawTheChartRadarBetaDraws(string header) {
         // Each spelling Mermaid 13 accepts starts the same chart (diagram-radar docs.ts T.Radar, T.RadarBetaColon).
         const string body = "\naxis a[\"Speed\"], b[\"Quality\"], c[\"Cost\"]\ncurve x[\"Current\"]{4,10,2}\nmax 10";
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         using MermaidDocument document = SceneParser.Parse(header + body);
         Assert.False(document.HasErrors);
         Assert.Equal(FlatSvg.EncodeToString(MermaidDiagram.Arrange("radar-beta" + body, options), new RasterOptions()),
@@ -68,7 +68,7 @@ public sealed class RadarTests {
         foreach ((int budget, string at) in new[] { (5, ""), (4, "d{"), (1, "B") }) {
             using var context = new MermaidParserContext();
             MermaidDocument document = context.Parse(chart);
-            PixelScene? scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, MaxNodes = budget });
+            PixelScene? scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = budget });
             if (at.Length == 0) {
                 Assert.NotNull(scene);
                 continue;
@@ -93,13 +93,13 @@ public sealed class RadarTests {
         for (int i = 0; i < 9_998; i++)
             source.Append(i % 7).Append(i == 9_997 ? "}\n" : ", ");
         using (MermaidDocument document = SceneParser.Parse(source.ToString())) {
-            Assert.True(RadarLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, MaxNodes = 10_000 }, null, out PixelSceneBuilder scene, out _));
+            Assert.True(RadarLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = 10_000 }, null, out PixelSceneBuilder scene, out _));
             Assert.False(document.HasErrors);
             Assert.Equal(9_998, scene.Labels.Count(label => label.Value.StartsWith('a')));
         }
         source.Append("curve z{1}\n");
         using (MermaidDocument over = SceneParser.Parse(source.ToString())) {
-            Assert.False(RadarLowering.Lower(over, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, MaxNodes = 10_000 }, null, out _, out _));
+            Assert.False(RadarLowering.Lower(over, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = 10_000 }, null, out _, out _));
             Assert.Equal(DiagnosticCode.TooManyNodes, Assert.Single(over.Diagnostics.ToArray(), diagnostic => diagnostic.Severity == DiagnosticSeverity.Error).Code);
         }
     }
@@ -108,7 +108,7 @@ public sealed class RadarTests {
     public void Mermaid13_LongRadarLabelsExpandCanvasInsteadOfClipping() {
         const string source = "radar-beta\naxis A[\"Top\"], B[\"An exceptionally long axis label that needs room\"], C[\"Other\"]\ncurve a[\"An exceptionally long legend label\"]{1,2,3}";
         using MermaidDocument document = SceneParser.Parse(source);
-        Assert.True(RadarLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, out PixelSceneBuilder scene, out var size));
+        Assert.True(RadarLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out var size));
         Assert.True(size.X >= 700 && size.Y >= 700);
         Assert.True(size.X > 700);
         Assert.All(scene.Labels, label => {
@@ -120,7 +120,7 @@ public sealed class RadarTests {
     [Fact]
     public void Mermaid13_RadarHonorsSourceAxisAndGraticuleColors() {
         const string source = "%%{init: {'theme': 'dark', 'themeVariables': {'radarAxisColor': '#123456', 'radarGraticuleColor': '#abcdef'}}}%%\nradar-beta\naxis A,B,C\ncurve a{1,2,3}";
-        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         string svg = FlatSvg.EncodeToString(scene, new RasterOptions());
         Assert.Contains("stroke=\"#123456\"", svg, StringComparison.Ordinal);
         Assert.Contains("fill=\"#abcdef\" fill-opacity=\"0.3\"", svg, StringComparison.Ordinal);
@@ -130,7 +130,7 @@ public sealed class RadarTests {
     [Fact]
     public void Mermaid13_DarkRadarKeepsTheLightCurvePalette() {
         const string source = "%%{init: {'theme': 'dark'}}%%\nradar-beta\naxis A,B,C\ncurve a{1,2,3}, b{3,2,1}";
-        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions());
         Assert.Contains("fill=\"#f4a8ff\" fill-opacity=\"0.5\"", svg, StringComparison.Ordinal);
         Assert.Contains("fill=\"#46ecd5\" fill-opacity=\"0.5\"", svg, StringComparison.Ordinal);
     }
@@ -140,7 +140,7 @@ public sealed class RadarTests {
         const string source = "%%{init: {'themeVariables': {'radarAxisStrokeWidth': 5, 'radarCurveStrokeWidth': 6, 'radarCurveOpacity': 0.9, 'radarGraticuleOpacity': 0.6, "
             + "'radarGraticuleStrokeWidth': 4, 'radarLegendBoxSize': 30, 'radarAxisLabelFontSize': 20, 'radarLegendFontSize': 22}}}%%\n"
             + "radar-beta\naxis A[\"Speed\"],B,C\ncurve a[\"Alpha\"]{1,2,3}";
-        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions());
         XNamespace ns = "http://www.w3.org/2000/svg";
         XElement root = XDocument.Parse(svg).Root!;
         Assert.Equal(3, root.Descendants(ns + "line").Count(line => (string?)line.Attribute("stroke-width") == "5"));
@@ -157,7 +157,7 @@ public sealed class RadarTests {
     public void Mermaid13_UnreadableRadarTokenWarnsAndKeepsTheDefault() {
         const string source = "%%{init: {'themeVariables': {'radarCurveOpacity': 3}}}%%\nradar-beta\naxis A,B,C\ncurve a{1,2,3}";
         using MermaidDocument document = SceneParser.Parse(source);
-        Assert.True(RadarLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, out PixelSceneBuilder scene, out _));
+        Assert.True(RadarLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out _));
         Assert.NotNull(MermaidDiagram.Arrange(document));
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.ThemeVariableDropped);
         Assert.Contains(scene.Commands, command => command.Kind == PixelCommandKind.FillPolygon && command.Ink.Rgb == 0xf4a8ff && command.Ink.Alpha == 128);
@@ -167,7 +167,7 @@ public sealed class RadarTests {
     public void Mermaid13_RoundedRadarCurveHasSmoothOutline() {
         const string source = "radar-beta\naxis A,B,C\ncurve a{8,6,9}\nmax 10";
         using MermaidDocument document = SceneParser.Parse(source);
-        Assert.True(RadarLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, out PixelSceneBuilder scene, out _));
+        Assert.True(RadarLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out _));
         PixelCommand curve = Assert.Single(scene.Commands.Where(command => command.Kind == PixelCommandKind.FillPolygon && command.Ink.Alpha == 128));
         var points = scene.Points.Skip(curve.First).Take(curve.Count).ToArray();
         float maxTurn = 0;
@@ -186,7 +186,7 @@ public sealed class RadarTests {
         // The classic theme draws Mermaid 13's one radar layout too: its rounded curve has 32 steps a side.
         string source = $"radar-beta\naxis A,B,C\ncurve a{{1,2,3}}\ngraticule {graticule}";
         using MermaidDocument document = SceneParser.Parse(source);
-        Assert.True(RadarLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Classic }, null, out PixelSceneBuilder scene, out _));
+        Assert.True(RadarLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic }, null, out PixelSceneBuilder scene, out _));
         PixelCommand curve = Assert.Single(scene.Commands.Where(command => command.Kind == PixelCommandKind.FillPolygon && command.Ink.Rgb == 0x8686ff));
         Assert.Equal(128, curve.Ink.Alpha);
         Assert.Equal(points, curve.Count);
@@ -197,7 +197,7 @@ public sealed class RadarTests {
     public void RadarPixelSeries_UseThemeScaleRatherThanXyChartPalette() {
         const string source = "radar-beta\naxis A,B,C\ncurve a{1,2,3}, b{3,2,1}";
         var theme = DiagramTheme.Classic with { Scale = [0x123456, 0xabcdef], Series = [0x654321, 0xfedcba] };
-        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme, UseSourceTheme = false });
+        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme });
         string svg = FlatSvg.EncodeToString(scene, new RasterOptions());
         Assert.Contains("fill=\"#123456\"", svg);
         Assert.Contains("fill=\"#abcdef\"", svg);
@@ -262,7 +262,7 @@ public sealed class RadarTests {
     /// <summary>13.0.0 (diagram-radar layout.ts) leaves a curve with too few values out of the circle and keeps its legend row and colour.</summary>
     [Fact]
     public void Mermaid13_ACurveLeftOut_KeepsItsLegendRow() {
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("radar-beta\naxis A,B,C\ncurve a{1,2,3}\ncurve b{1}\ncurve c{2,1,1}", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("radar-beta\naxis A,B,C\ncurve a{1,2,3}\ncurve b{1}\ncurve c{2,1,1}", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         Assert.Equal(["A", "B", "C", "a", "b", "c"], svg.Descendants().Where(static element => element.Name.LocalName == "text").Select(static element => element.Value));
         Assert.Contains("70,236,213", svg.ToString().Replace("#46ecd5", "70,236,213", StringComparison.OrdinalIgnoreCase), StringComparison.Ordinal);
@@ -272,7 +272,7 @@ public sealed class RadarTests {
     /// <summary>A curve whose name is empty keeps its row in the legend (diagram-radar layout.ts).</summary>
     [Fact]
     public void CurveWithAnEmptyName_KeepsItsLegendRow() {
-        static int Boxes(string name) => XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange($"radar-beta\naxis a, b, c\ncurve x[\"{name}\"]{{1, 2, 3}}\n", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions())).Root!
+        static int Boxes(string name) => XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange($"radar-beta\naxis a, b, c\ncurve x[\"{name}\"]{{1, 2, 3}}\n", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions())).Root!
             .Descendants().Count(static element => element.Name.LocalName == "rect");
         Assert.Equal(Boxes("One"), Boxes(string.Empty));
     }

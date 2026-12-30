@@ -26,7 +26,7 @@ internal sealed class Drawer : IDisposable {
         _theme = theme is null ? null : ThemeArgument.Read(theme, warn);
         int? page = background is null ? null : Records.Color(background, "Background");
         // A theme that is asked for wins over one in the diagram.
-        _layout = _theme is null ? options.Layout : options.Layout with { Theme = _theme.Theme, UseSourceTheme = false };
+        _layout = _theme is null ? options.Layout : options.Layout with { Theme = _theme.Theme ?? DiagramTheme.Terminal };
         _layout = _layout with { Width = width ?? options.Layout.Width, Security = profile ?? options.Layout.Security, Background = page is { } painted ? new(painted) : options.Layout.Background };
         if (leavesOutSource)
             _layout = _layout with { IncludeSource = false };
@@ -37,8 +37,8 @@ internal sealed class Drawer : IDisposable {
             raster = raster with { Background = color };
         _image = options.Image with { Raster = raster, Security = profile ?? options.Image.Security ?? options.Layout.Security };
         _text = options.Text with { Width = width ?? options.Text.Width, Security = profile ?? options.Text.Security };
-        _chart = options.Chart with { Width = width ?? options.Chart.Width, Theme = _theme is null ? options.Chart.Theme ?? DiagramTheme.Mermaid13 : _theme.Theme };
-        if (page is { } chartPage && _chart.Theme is { } chartTheme)
+        _chart = options.Chart with { Width = width ?? options.Chart.Width, Theme = _theme is null ? options.Chart.Theme ?? DiagramTheme.Default : _theme.Theme };
+        if (page is { } chartPage && _chart.Theme is { } chartTheme && chartTheme != DiagramTheme.Terminal)
             _chart = _chart with { Theme = chartTheme with { Background = chartPage } };
         // Mermaid's variables are more than colours: sizes and fonts too, which depend on the type of the diagram. A diagram that sets
         // them has them all, so they are written into the text that is drawn, where the profile lets that text say anything.
@@ -66,7 +66,7 @@ internal sealed class Drawer : IDisposable {
     private PixelScene Arrange(string source, PixelLayoutOptions layout, CancellationToken stop) {
         if (Themed(source) is { } themed) {
             try {
-                return MermaidDiagram.Arrange(themed, layout with { Theme = DiagramTheme.Mermaid13, UseSourceTheme = true }, stop);
+                return MermaidDiagram.Arrange(themed, layout with { Theme = null, DefaultTheme = null }, stop);
             }
             catch (MermaidException) {
                 // Told of the text as it was given, with its own lines.

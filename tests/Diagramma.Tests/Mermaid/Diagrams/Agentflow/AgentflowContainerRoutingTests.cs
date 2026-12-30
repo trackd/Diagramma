@@ -14,7 +14,7 @@ public sealed class AgentflowContainerRoutingTests {
             + $"linkStyle 1,2 interpolate {curve} stroke:#123456,stroke-width:3px";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.True(FlowchartPixelLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, true,
+        Assert.True(FlowchartPixelLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, true,
             out var builder, out var size, out var lowering));
         PixelScene scene = builder.Build(size.X, size.Y);
         Assert.Equal(3, scene.Parts.Count(part => part.Kind == ScenePartKind.Edge));
@@ -64,7 +64,7 @@ public sealed class AgentflowContainerRoutingTests {
             """;
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(Source);
-        Assert.True(FlowchartPixelLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, true,
+        Assert.True(FlowchartPixelLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, true,
             out _, out _, out var lowering));
         Assert.Equal(7, lowering.Drawn.Count);
         foreach ((Vector2[] route, _) in lowering.Drawn) {
@@ -102,7 +102,7 @@ public sealed class AgentflowContainerRoutingTests {
         string source = $"agentflow-beta {direction}\nflow work[Order processing]\nA[Receive order] --> B[Store order]\nend\n{statement}";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         Assert.True(FlowchartPixelLowering.Lower(document, options, null, true, out var builder, out var size, out var lowering));
         PixelScene scene = builder.Build(size.X, size.Y);
         ScenePart edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge && part.Text == (reverse ? "Return" : "Start"));
@@ -142,7 +142,7 @@ public sealed class AgentflowContainerRoutingTests {
             + "\nA[Task] --> B[Another task]\nend\nC[Unrelated task]\nend\n" + statement;
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = 240 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 240 };
         Assert.True(FlowchartPixelLowering.Lower(document, options, null, true, out var builder, out var size, out var lowering));
         PixelScene scene = builder.Build(size.X, size.Y);
         ScenePart edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge && part.Text.Length > 0);

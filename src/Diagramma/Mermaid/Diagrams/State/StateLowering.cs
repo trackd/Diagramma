@@ -710,7 +710,7 @@ internal static class StateLowering {
         /// </summary>
         private LayoutSettings Bands(DiagramTheme theme, in LayoutSettings options) {
             int? themeBand = theme.State.CompositeTitleFill
-                ?? (theme.Tokens.Family == ThemeFamily.Indigo ? (theme.IsDark == true ? StateThemeColors.ModernDarkComposite : DiagramTheme.Mermaid13.NodeFill)
+                ?? (theme.Tokens.Family == ThemeFamily.Indigo ? (theme.IsDark == true ? StateThemeColors.ModernDarkComposite : DiagramTheme.SharedDefault.NodeFill)
                 // Neo bands it in mainBkg, the redux family in its cluster fill (compositeTitleBackground).
                 : theme.Tokens.Family == ThemeFamily.Neo ? theme.NodeFill : theme.MonochromeSlots
                 ? theme.IsDark == true && theme.ClusterFill == theme.ModernDefaults.ClusterFill ? StateThemeColors.ModernDarkComposite : theme.ClusterFill

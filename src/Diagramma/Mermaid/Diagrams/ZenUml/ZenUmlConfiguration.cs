@@ -32,7 +32,7 @@ internal static class ZenUmlConfiguration {
         string? StrokeWidth, SourceSpan StrokeWidthSpan);
 
     internal static (float? Radius, float? GlyphBand, float? StrokeWidth) ZenUmlThemeGeometry(MermaidDocument document, in LayoutSettings options) {
-        if (!options.UseSourceTheme || !HasConfiguration(document))
+        if (!options.ReadsSourceTheme || !HasConfiguration(document))
             return default;
         if (document.Filled<ZenUmlThemeLengthSource>() is not { } cache) {
             using var caching = document.CacheConfiguration();
@@ -68,7 +68,7 @@ internal static class ZenUmlConfiguration {
 
     internal static ZenUmlThemeColors ZenUmlPaint(MermaidDocument document, in LayoutSettings options) {
         ZenUmlThemeColors colors = default;
-        if (!options.UseSourceTheme || !HasConfiguration(document))
+        if (!options.ReadsSourceTheme || !HasConfiguration(document))
             return colors;
         foreach (var setting in RoleSettings(document, ZenUmlThemeColors.Parse)) {
             if (setting.Value is not { } value)

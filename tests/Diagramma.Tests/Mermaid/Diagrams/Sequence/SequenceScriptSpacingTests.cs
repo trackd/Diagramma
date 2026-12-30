@@ -13,7 +13,7 @@ public sealed class SequenceScriptSpacingTests {
         string statement = $"Note over A,B: X<{tag}>2</{tag}>Y";
         using var context = new MermaidParserContext();
         var document = context.Parse("%%{init:{\"sequence\":{\"wrap\":true}}}%%\nsequenceDiagram\nparticipant A\nparticipant B\n" + statement + "\nA->>B: Read");
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         Assert.True(SequencePixelLowering.Lower(document, options, null, out var natural, out var naturalSize));
         Assert.True(SequencePixelLowering.Lower(document, options with { Width = 300 }, null, out var bounded, out var boundedSize));
         Assert.True(boundedSize.X < naturalSize.X);
@@ -35,7 +35,7 @@ public sealed class SequenceScriptSpacingTests {
         const string source = "%%{init:{\"sequence\":{\"wrap\":true,\"width\":180,\"actorMargin\":100,\"diagramMarginX\":50}}}%%\nsequenceDiagram\nparticipant A\nparticipant B\nNote over A,B: X<sup>2</sup>Y\nA->>B: Read";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         Assert.True(SequencePixelLowering.Lower(document, options, null, out var natural, out var naturalSize));
         Assert.True(SequencePixelLowering.Lower(document, options with { Width = 300 }, null, out var bounded, out var boundedSize));
         Assert.Equal(naturalSize, boundedSize);
@@ -55,7 +55,7 @@ public sealed class SequenceScriptSpacingTests {
     public void OrdinaryStyledNotes_KeepTheirExistingImplicitSpacing() {
         using var context = new MermaidParserContext();
         var document = context.Parse("sequenceDiagram\nparticipant A\nparticipant B\nNote over A,B: <ins>Under</ins>\nA->>B: Read");
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         Assert.True(SequencePixelLowering.Lower(document, options, null, out _, out var naturalSize));
         Assert.True(SequencePixelLowering.Lower(document, options with { Width = 300 }, null, out var bounded, out var boundedSize));
         Assert.Equal(naturalSize, boundedSize);

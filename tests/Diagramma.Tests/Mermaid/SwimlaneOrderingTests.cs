@@ -15,7 +15,7 @@ public sealed class SwimlaneOrderingTests {
         var document = context.Parse(source);
         foreach (float? width in new float?[] { null, 300, 600 }) {
             var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
-                Theme = DiagramTheme.Mermaid13, Width = width,
+                DefaultTheme = DiagramTheme.Default, Width = width,
             }));
             var edges = scene.Parts.Where(part => part.Kind == ScenePartKind.Edge).ToArray();
             Assert.Equal(new[] { "A>B", "B>C", "C>A", "D>C" }, edges.Select(edge => scene.Parts[edge.From].Id + ">" + scene.Parts[edge.To].Id));
@@ -46,7 +46,7 @@ public sealed class SwimlaneOrderingTests {
             const string Names = "ä i Z a I";
             using var context = new MermaidParserContext();
             var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(context.Parse("swimlane-beta TB\nsubgraph Team\n" + string.Concat(Names.Split(' ').Select(static n => n + " --> end1\n")) + "end"),
-                new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+                new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
             string[] ranked = [.. Names.Split(' ').OrderBy(n => Rank(scene, n, "TB")).ThenBy(static n => n, StringComparer.Ordinal)];
             Assert.Equal(["I", "Z", "a", "i", "ä"], ranked);
         }
@@ -83,7 +83,7 @@ public sealed class SwimlaneOrderingTests {
         ScenePart[]? original = null;
         foreach (float? width in new float?[] { null, 300, 600 }) {
             var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
-                Theme = DiagramTheme.Mermaid13, Width = width,
+                DefaultTheme = DiagramTheme.Default, Width = width,
             }));
             (string From, string To)[] before = topology == "chains"
                 ? [("A", "B"), ("C", "D"), ("A", "C")]

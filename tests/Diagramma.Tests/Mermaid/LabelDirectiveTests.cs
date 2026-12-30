@@ -29,7 +29,7 @@ public sealed class LabelDirectiveTests {
     [InlineData("cynefin-beta\ncomplex\n  \"ab" + Directive + "cd\"")]
     [InlineData("xychart\nx-axis [\"ab" + Directive + "cd\", b]\nbar [1,2]")]
     public void DirectiveInsideALabel_IsCutFromIt(string source) {
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
         Assert.Contains(">abcd<", svg, StringComparison.Ordinal);
         Assert.DoesNotContain("%%{", svg, StringComparison.Ordinal);

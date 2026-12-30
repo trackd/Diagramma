@@ -20,7 +20,7 @@ public sealed class TextGapTests {
     [InlineData("xychart\nx-axis t accDescr {} u [c accDescr {} d]\nbar [1]", "t u")]
     [InlineData("xychart\nx-axis t accDescr {} u [c accDescr {} d]\nbar [1]", "c d")]
     public void GlueInsideText_IsNotDrawn(string source, string expected) {
-        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         XNamespace svg = "http://www.w3.org/2000/svg";
         string[] texts = [.. XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants(svg + "text")
             .Select(static text => string.Join(' ', text.Value.Split(' ', StringSplitOptions.RemoveEmptyEntries)))];

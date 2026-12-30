@@ -13,7 +13,7 @@ public sealed partial class SequenceMessageLabelTests {
     private const float Central = 0.3465f * 14;
 
     private static string Svg(string source) =>
-        FlatSvg.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })), new RasterOptions());
+        FlatSvg.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })), new RasterOptions());
 
     private static float LabelY(string svg, string text) {
         Match label = Regex.Match(svg, "<text x=\"[\\d.]+\" y=\"([\\d.]+)\"[^>]*>" + Regex.Escape(text) + "<");

@@ -20,10 +20,10 @@ public sealed class EmptyPixelDiagramTests {
     [InlineData("C4Context\ntitle Empty architecture", "Empty architecture")]
     [InlineData("C4Context\naccTitle: Empty architecture", null)]
     public void EmptyPixels_WithAcceptedStatementsDoNotRequireInventedNodes(string source, string? caption) {
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
+        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             using var context = new MermaidParserContext();
             var document = context.Parse(source);
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme }));
+            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             Assert.Empty(document.Diagnostics.ToArray());
             Assert.Empty(scene.Parts);
             var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
@@ -77,7 +77,7 @@ public sealed class EmptyPixelDiagramTests {
     public void TreeViewTitle_IsTheHeadingButNotDrawn(bool modern) {
         using var context = new MermaidParserContext();
         var document = context.Parse("treeView-beta\ntitle Project files\nroot\n  child.txt");
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
         var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
         // Mermaid 13 draws no tree view title (D484); it stays the scene's heading.
         Assert.Equal(new[] { "/", "child.txt", "root" }.Order(), svg.Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value).Order());
@@ -93,7 +93,7 @@ public sealed class EmptyPixelDiagramTests {
         // e2e ishikawa/nightly-check/front-matter-title.mmd: the effect overrides the title, so Mermaid 13 draws none.
         using var context = new MermaidParserContext();
         var document = context.Parse("---\ntitle: Front-matter title\n---\nishikawa-beta\n  Effect wins\n  Cause\n    Sub-cause");
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
         var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
         string[] texts = [.. svg.Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value)];
         Assert.DoesNotContain(texts, text => text.Contains("Front-matter", StringComparison.Ordinal));
@@ -155,7 +155,7 @@ public sealed class EmptyPixelDiagramTests {
         var document = context.Parse(source);
         Assert.Empty(document.Diagnostics.ToArray());
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic,
+            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
             Width = 160,
         }));
         Assert.Null(scene.Cells);
@@ -220,7 +220,7 @@ public sealed class EmptyPixelDiagramTests {
     public void EmptyPixels_KeepTheirAuthoredLocalTitleAsHeading(string header, bool modern) {
         using var context = new MermaidParserContext();
         var document = context.Parse(header + "\ntitle No entries yet");
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
         var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
         // Mermaid 13 draws no railroad (D218) or tree view (D484) title: there it stays the heading only.
         bool drawn = header == "venn-beta";

@@ -16,7 +16,7 @@ public sealed class AdditionalEmptyPixelDiagramTests {
     public void EmptySupportedFamily_RendersWithoutInventingData(string header, bool modern) {
         using var context = new MermaidParserContext();
         var document = context.Parse(header);
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+        var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Empty(scene.Parts);
@@ -45,7 +45,7 @@ public sealed class AdditionalEmptyPixelDiagramTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("---\ntitle: " + caption + "\n---\n" + header + "\naccTitle: Empty sample\naccDescr: No data yet");
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document,
-            new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }));
+            new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal("Empty sample", scene.AccessibleTitle);
         var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));

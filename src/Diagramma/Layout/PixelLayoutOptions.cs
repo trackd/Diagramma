@@ -201,25 +201,27 @@ public sealed record PixelLayoutOptions {
     /// every other type takes 32. A value set here applies to every type.
     /// </summary>
     public int? MaxDepth { get; init; }
-    /// <summary>The colors and the look to draw with: Mermaid 13's (<see cref="DiagramTheme.Mermaid13"/>) unless another is set. Null draws in
-    /// the host's colors, for a picture in a terminal: light lines and no background, unless the source names a theme.
-    /// A source's <c>theme: auto</c>, which a browser answers from the system's color scheme, asks this theme: a dark one (<see cref="DiagramTheme.Mermaid13Dark"/>)
-    /// draws it dark, any other or none light.</summary>
-    public DiagramTheme? Theme { get; init; } = DiagramTheme.Mermaid13;
     /// <summary>
-    /// Whether a theme in the source (<c>%%{init: {"theme": "dark"}}%%</c>, or <c>config</c> in front matter) replaces
-    /// <see cref="Theme"/>. True by default; a themed drawing has its own background, which a host may not want.
+    /// The colors and the look to draw with. It wins over a theme in the source (<c>%%{init: {"theme": "dark"}}%%</c>, or <c>config</c> in front matter),
+    /// whose <c>themeVariables</c> are then left out too. When null, the source's own theme draws, or else <see cref="DefaultTheme"/>.
+    /// <see cref="DiagramTheme.Terminal"/> draws in the host's colors: light lines and no page.
     /// </summary>
-    public bool UseSourceTheme { get; init; } = true;
+    public DiagramTheme? Theme { get; init; }
+    /// <summary>
+    /// The colors and the look for a source that names no theme; <see cref="DiagramTheme.Default"/> when null. The source's <c>themeVariables</c> change it.
+    /// A source's <c>theme: auto</c>, which a browser answers from the system's color scheme, asks this theme: a dark one (<see cref="DiagramTheme.Dark"/>)
+    /// draws it dark, any other light. <see cref="Theme"/> wins over it.
+    /// </summary>
+    public DiagramTheme? DefaultTheme { get; init; }
     /// <summary>
     /// The page's color, as <c>new(0xFFFFFF)</c>, in place of the theme's, also of a theme that the source names; the theme's when null.
     /// <see cref="RgbaColor.Transparent"/> leaves the page out, and nothing between that and an opaque color is allowed. What is drawn on the
-    /// page keeps its colors. A drawing without a theme has no page: <see cref="RasterOptions.Background"/> gives it one.
+    /// page keeps its colors. A drawing with <see cref="DiagramTheme.Terminal"/> has no page: <see cref="RasterOptions.Background"/> gives it one.
     /// </summary>
     public RgbaColor? Background { get; init; }
     /// <summary>
     /// Optional host CSS context for source <c>themeVariables</c> and the top-level <c>fontFamily</c>.
-    /// Called once per effective value on pixel layout when <see cref="UseSourceTheme"/> is true.
+    /// Called once per effective value on pixel layout when <see cref="Theme"/> is null.
     /// Unresolved values retain the usual behavior and diagnostics; resolved values must be supported
     /// by the corresponding renderer. This does not resolve other source CSS or diagram options.
     /// </summary>

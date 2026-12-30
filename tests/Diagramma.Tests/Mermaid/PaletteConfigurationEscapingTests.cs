@@ -11,7 +11,7 @@ namespace Diagramma.Tests.Mermaid;
 [Collection(SerialImaging.Name)]
 public sealed class PaletteConfigurationEscapingTests {
     private const string Agent = "agentflow-beta LR\nA@{shape: tool, label: Start}\nB@{shape: task, label: Finish}\nA --> B";
-    private static IEnumerable<DiagramTheme> Themes => [DiagramTheme.Classic, DiagramTheme.Mermaid13];
+    private static IEnumerable<DiagramTheme> Themes => [DiagramTheme.Classic, DiagramTheme.Default];
     private static string Init(string palette) => "%%{init: {\"agentflow\":{\"theme\":\"redux-color\"},\"themeVariables\":{\"borderColorArray\":" + palette + "}}}%%\n" + Agent;
     private static JsonDocument Corpus() => JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Completion", "palette-escaping.json")));
     private sealed class Capture : IThemeValueResolver {
@@ -45,7 +45,7 @@ public sealed class PaletteConfigurationEscapingTests {
             using var context = new MermaidParserContext();
             var document = context.Parse(source);
             var before = Snapshot(document);
-            var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = theme });
+            var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = theme });
             var expected = entry.GetProperty("expected").EnumerateArray().ToArray();
             PixelScene scene;
             if (entry.GetProperty("type").GetString() == "agentflow") {
@@ -142,7 +142,7 @@ public sealed class PaletteConfigurationEscapingTests {
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
             var document = context.Parse("%%{init: {\"theme\":\"base\",\"themeVariables\":{\"xyChartPlotColorPalette\":" + palette + "}}}%%\n" + body);
-            var options = new PixelLayoutOptions { Theme = theme };
+            var options = new PixelLayoutOptions { DefaultTheme = theme };
             string baseline = SvgEncoder.EncodeToString(MermaidDiagram.Arrange("%%{init: {\"theme\":\"base\"}}%%\n" + body, options), new RasterOptions());
             for (int repeat = 0; repeat < 2; repeat++) {
                 var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
@@ -156,7 +156,7 @@ public sealed class PaletteConfigurationEscapingTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(Init("[\"\\u0023123456\"]"));
         var capture = new Capture();
-        var options = new PixelLayoutOptions { UseSourceTheme = false, ThemeValueResolver = capture };
+        var options = new PixelLayoutOptions { Theme = DiagramTheme.Default, ThemeValueResolver = capture };
         var actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
         var baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Agent, options));
         Assert.Equal(SvgEncoder.EncodeToString(baseline, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));

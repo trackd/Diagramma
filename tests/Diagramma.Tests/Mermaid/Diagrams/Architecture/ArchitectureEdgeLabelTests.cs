@@ -69,7 +69,7 @@ public sealed class ArchitectureEdgeLabelTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         Assert.False(document.HasErrors);
-        Assert.True(ArchitectureLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, out var builder, out var size));
+        Assert.True(ArchitectureLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out var size));
         List<GeometryLabel> labels = [.. builder.Labels.Where(static label => label.Value is not ("Alpha" or "Beta"))];
         PixelScene scene = builder.Build(size.X, size.Y);
         return (labels, scene.PartAreas.ToArray().First(static area => area.Line).Points!, scene);

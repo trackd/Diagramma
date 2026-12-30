@@ -32,7 +32,7 @@ public sealed class RailroadCorpusGapTests {
     [InlineData("railroad-ebnf-beta\na = \"  x   y  \" , \"\\n\\tz\" ;", 201, 87)]
     [InlineData("railroad-ebnf\ngreeting = \"Hello\" \" \" \"World\" ;", 291, 87)]
     public void Canvas_IsMermaid13s(string source, int width, int height) =>
-        Assert.Equal((width, height), MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }).GetSize());
+        Assert.Equal((width, height), MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }).GetSize());
 
     /// <summary>Past 32 stacked postfixes the loops so far are taken together: what the rule matches stays.</summary>
     [Fact]

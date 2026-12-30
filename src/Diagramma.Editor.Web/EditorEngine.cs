@@ -53,7 +53,7 @@ public sealed partial class EditorEngine : IDisposable {
                 document = _reader.Parse(source);
                 (_drawnSource, _drawn) = (source, document);
                 type = Name(document.Type);
-                scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme, Width = width, Security = security, IncludeSource = includeSource });
+                scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, Width = width, Security = security, IncludeSource = includeSource });
                 if (scene is not null)
                     _images.WriteSvg(scene, json, new ImageOptions { Security = security });
             }
@@ -528,7 +528,7 @@ public sealed partial class EditorEngine : IDisposable {
     }
 
     private static PixelScene? Arrange(string source, bool includeSource = false) =>
-        MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Security = SecurityProfile.Strict, ForPicture = true, IncludeSource = includeSource });
+        MermaidDiagram.Arrange(source, new PixelLayoutOptions { Security = SecurityProfile.Strict, ForPicture = true, IncludeSource = includeSource });
 
     private static int? Background(PixelScene scene, string name) => name switch {
         "theme" => scene.Theme?.Background ?? 0xffffff,
@@ -537,7 +537,7 @@ public sealed partial class EditorEngine : IDisposable {
     };
 
     private static (DiagramTheme Theme, float? Width, SecurityProfile Security, bool IncludeSource) ReadOptions(string options) {
-        DiagramTheme theme = DiagramTheme.Mermaid13;
+        DiagramTheme theme = DiagramTheme.Default;
         float? width = null;
         SecurityProfile security = SecurityProfile.Strict;
         if (string.IsNullOrWhiteSpace(options))
@@ -548,7 +548,7 @@ public sealed partial class EditorEngine : IDisposable {
         if (json.RootElement.TryGetProperty("theme", out JsonElement name) && name.ValueKind == JsonValueKind.String) {
             theme = name.GetString() switch {
                 null or "" or "mermaid13" => theme,
-                "mermaid13-dark" => DiagramTheme.Mermaid13Dark,
+                "mermaid13-dark" => DiagramTheme.Dark,
                 { } other => DiagramTheme.FromMermaid(other) ?? theme,
             };
         }

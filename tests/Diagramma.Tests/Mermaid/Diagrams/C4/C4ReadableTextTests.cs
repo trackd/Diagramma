@@ -26,7 +26,7 @@ public sealed class C4ReadableTextTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("C4Context\n" + macro + "(a,\"Target\")");
         string? title = null;
-        var graph = C4Lowering.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }, ref title);
+        var graph = C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref title);
         Assert.NotNull(graph);
         var builder = new PixelSceneBuilder();
         graph.Draw(builder, title);
@@ -43,7 +43,7 @@ public sealed class C4ReadableTextTests {
     public void ExplicitFontColor_OverridesTheAutomaticDefault(bool modern) {
         using var context = new MermaidParserContext();
         var document = context.Parse("C4Context\nComponent_Ext(a,\"Target\")\nUpdateElementStyle(a,$fontColor=\"#112233\")");
-        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic });
+        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.NotNull(scene);
         var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         var label = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Target");
@@ -57,7 +57,7 @@ public sealed class C4ReadableTextTests {
     public void PaleExternalCards_KeepDarkTextThroughSvgAndCpu(bool modern) {
         using var context = new MermaidParserContext();
         var document = context.Parse("C4Context\nComponent_Ext(a,\"Target\")");
-        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic });
+        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.NotNull(scene);
         var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         var label = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Target");
@@ -90,7 +90,7 @@ public sealed class C4ReadableTextTests {
     public void LabelOfALoop_StandsClearOfTheLoop() {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("C4Component\nContainerDb(a, \"Cache\", \"Stock\")\nSystem_Ext(b, \"Queue\", \"Queue\")\nRel_U(b, a, \"Reads\", \"Mail\")\nRelIndex(5, a, a, \"Web\")");
-        Assert.True(((IPixelLowering)document.Parser!).Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, out PixelSceneBuilder scene, out _));
+        Assert.True(((IPixelLowering)document.Parser!).Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out _));
         // The curve ends 14 px below the line between the elements.
         float line = Assert.Single(scene.Labels, label => label.Value == "Reads").Y + 8;
         Assert.InRange(Assert.Single(scene.Labels, label => label.Value == "Web").Y - line, 24, 40);
@@ -105,7 +105,7 @@ public sealed class C4ReadableTextTests {
         Assert.True(Size("System(a, \"Orders\")\nSystem(b, \"Ledger\")\nRel(a, a, \"Retries\")\nRel(a, b, \"Uses\")").Width > 632);
 
         static (int Width, int Height) Size(string body) {
-            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("C4Context\n" + body, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("C4Context\n" + body, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
             var size = scene.GetSize();
             return ((int)MathF.Round(size.Width), (int)MathF.Round(size.Height));
         }

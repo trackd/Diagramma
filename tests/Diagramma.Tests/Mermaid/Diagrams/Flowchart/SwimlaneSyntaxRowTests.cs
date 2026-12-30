@@ -224,6 +224,6 @@ public sealed class SwimlaneSyntaxRowTests {
         return (min + max) / 2;
     }
     private static PixelScene Arrange(string source, DiagramTheme? theme = null) =>
-        Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme ?? DiagramTheme.Mermaid13 }));
+        Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme ?? DiagramTheme.Default }));
     private static XElement Xml(PixelScene scene) => XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
 }

@@ -39,7 +39,7 @@ public sealed class FlowchartMetadataConformanceTests {
         foreach (FlowchartSubgraph group in document.Descendants<FlowchartSubgraph>())
             Assert.Equal(!expanded, group.IsCollapsed);
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic,
+            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
             Width = 600,
         }));
         Assert.Empty(document.Diagnostics.ToArray());

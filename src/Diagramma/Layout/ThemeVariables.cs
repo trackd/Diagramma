@@ -562,11 +562,11 @@ internal sealed partial class ThemeVariables {
         int? Z(string name, int rule, int? own = null) => V(name, rule) is var color && color != (own ?? rule) ? color : null;
     }
 
-    /// <summary>Mermaid 13's default theme's ZenUML rules where they differ from <see cref="DiagramTheme.Mermaid13"/>'s own colours.</summary>
+    /// <summary>Mermaid 13's default theme's ZenUML rules where they differ from <see cref="DiagramTheme.Default"/>'s own colours.</summary>
     internal static ZenUmlThemeRoles ModernZenUml() => new() { ActivationFill = 0xcccccc, ActivationBorder = 0xb3b3b3 };
 
     /// <summary>
-    /// Mermaid 13 beta.6's modern light palette over the classic <paramref name="classic"/> (<see cref="DiagramTheme.Mermaid13"/>,
+    /// Mermaid 13 beta.6's modern light palette over the classic <paramref name="classic"/> (<see cref="DiagramTheme.Default"/>,
     /// which <see cref="ThemeTable"/> holds precomputed).
     /// </summary>
     internal static DiagramTheme DeriveMermaid13(DiagramTheme classic) => classic with {
@@ -743,12 +743,12 @@ internal sealed partial class ThemeVariables {
 
     /// <summary>Mermaid 13's modern light <c>default</c>, the base its <c>themeVariables</c> override when no theme is named.</summary>
     internal static DiagramTheme ModernLight(IReadOnlyDictionary<string, string>? authored = null) =>
-        authored is null or { Count: 0 } ? DiagramTheme.Mermaid13 : Modern(authored, dark: false);
+        authored is null or { Count: 0 } ? DiagramTheme.SharedDefault : Modern(authored, dark: false);
 
     /// <summary>Mermaid 13's modern <c>dark</c>, with <paramref name="authored"/> variables over it.</summary>
     internal static DiagramTheme ModernDark(IReadOnlyDictionary<string, string>? authored = null) =>
         // Classic Calculate("dark") stays unchanged. Only unconfigured modern defaults are shared.
-        authored is { Count: 0 } ? DiagramTheme.Mermaid13Dark : Modern(authored, dark: true);
+        authored is { Count: 0 } ? DiagramTheme.SharedDark : Modern(authored, dark: true);
 
     private static readonly (string Key, string Value)[] ModernLightValues = [
         ("background", "#ffffff"), ("mainBkg", "#f0f1fe"), ("nodeBorder", "#6a6fdc"),
@@ -941,7 +941,7 @@ internal sealed partial class ThemeVariables {
             values["nodeTextColor"] = primaryText;
         DiagramTheme theme = Derive(dark ? "dark" : "default", values, mermaid13: true, deriveJourney: dark)!;
         var variables = new ThemeVariables(values, mermaid13: true) { _backdrop = theme.Background };
-        DiagramTheme modern = DiagramTheme.Mermaid13;
+        DiagramTheme modern = DiagramTheme.SharedDefault;
         bool Has(string key) => authored?.ContainsKey(key) == true || spec.Pins(key);
         bool HasPrefix(string prefix) {
             if (authored is not null)

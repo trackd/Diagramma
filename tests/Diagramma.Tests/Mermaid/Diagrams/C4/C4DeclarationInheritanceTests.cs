@@ -114,12 +114,12 @@ public sealed class C4DeclarationInheritanceTests {
     [InlineData("Container(a, \"First\", \"T\", \"D\")\nContainer(a, \"Second\",,,)", "Second\n[Container]\nD", "box")]
     [InlineData("Container(a, \"First\", \"T\", \"D\", \"queue\")\nContainer(a, \"Second\",,,,)", "Second\n[Container]", "queue")]
     public void RepeatedDeclarations_InheritOmittedFieldsAndClearExplicitEmptyValues(string body, string expected, string shape) {
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
+        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             using var context = new MermaidParserContext();
             string source = "C4Container\n" + body;
             var document = context.Parse(source);
             string? caption = null;
-            var options = new PixelLayoutOptions { Theme = theme };
+            var options = new PixelLayoutOptions { DefaultTheme = theme };
             var graph = Assert.IsType<PixelGraph>(C4Lowering.Arrange(document, options, ref caption));
             var box = Assert.Single(graph.Boxes);
             Assert.Equal(shape switch { "queue" => PixelShapes.C4Queue, "person" => PixelShapes.C4Person, "cylinder" => PixelShapes.Mermaid13Cylinder, _ => PixelShapes.C4Box }, box.Shape);

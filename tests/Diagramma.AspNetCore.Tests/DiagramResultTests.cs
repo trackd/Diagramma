@@ -42,9 +42,9 @@ public sealed class DiagramResultTests {
 
     [Fact]
     public async Task AnSvg_HasTheBytesOfTheLibraryAndSafeHeaders() {
-        Answer answer = await Get(static () => Results.Extensions.Diagram(Flow, DiagramFormat.Svg, DiagramTheme.Mermaid13Dark));
+        Answer answer = await Get(static () => Results.Extensions.Diagram(Flow, DiagramFormat.Svg, DiagramTheme.Dark));
         Assert.Equal(HttpStatusCode.OK, answer.Status);
-        Assert.Equal(MermaidDiagram.ToSvg(Flow, DiagramTheme.Mermaid13Dark, layout: new() { Security = SecurityProfile.Strict }), answer.Text);
+        Assert.Equal(MermaidDiagram.ToSvg(Flow, DiagramTheme.Dark, layout: new() { Security = SecurityProfile.Strict }), answer.Text);
         Assert.Equal("image/svg+xml", answer["Content-Type"]);
         Assert.Equal(answer.Body.Length.ToString(System.Globalization.CultureInfo.InvariantCulture), answer["Content-Length"]);
         Assert.Equal("nosniff", answer["X-Content-Type-Options"]);

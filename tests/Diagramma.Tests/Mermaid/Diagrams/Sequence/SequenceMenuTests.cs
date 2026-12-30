@@ -14,7 +14,7 @@ public sealed class SequenceMenuTests {
         + "link A: Repo @ https://repo.contoso.com/\nproperties A: {\"class\": \"internal-service-actor\", \"icon\": \"@clock\"}\ndetails A: {\"x\":1}\n";
 
     private static string Svg(string source) =>
-        SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })), new RasterOptions());
+        SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })), new RasterOptions());
 
     private static List<Setting> Settings(MermaidDocument document) {
         var list = new List<Setting>();

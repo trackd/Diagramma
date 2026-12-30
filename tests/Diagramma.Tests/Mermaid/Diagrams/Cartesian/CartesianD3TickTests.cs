@@ -17,7 +17,7 @@ public sealed class CartesianD3TickTests {
         foreach (float height in new[] { 300f, 500f }) {
             string svg = SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(
                 "%%{init: {\"xyChart\": {\"height\": " + height.ToString(CultureInfo.InvariantCulture) + "}}}%%\n" + source,
-                new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })), new RasterOptions());
+                new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })), new RasterOptions());
             double[] numbers = XDocument.Parse(svg).Descendants(Svg + "text")
                 .Select(static text => double.TryParse(text.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out double value) ? value : double.NaN)
                 .Where(static value => !double.IsNaN(value)).Order().ToArray();

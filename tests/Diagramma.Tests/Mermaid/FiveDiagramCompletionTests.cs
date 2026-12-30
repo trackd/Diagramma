@@ -188,7 +188,7 @@ public sealed class FiveDiagramCompletionTests {
         string raw = document.SourceText.ToString();
         var syntax = All<SyntaxNode>(document).Select(item => (item.Kind, item.Span, Parent: item.Parent.Index, Text: item.Text.ToString())).ToArray();
         // The native service can retain unresolved commands; rendering validates topology separately.
-        var rendered = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        var rendered = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         if (type == "gitgraph" && id == "duplicate") {
             var scene = Assert.IsType<PixelScene>(rendered);
             Assert.False(document.HasErrors);
@@ -264,10 +264,10 @@ public sealed class FiveDiagramCompletionTests {
     public void CoreExports_ReadableLabelsFiniteBoundsAndCpuPixels(string type, int width) {
         using var corpus = Corpus(type);
         string source = corpus.RootElement.GetProperty("cases").EnumerateArray().Single(item => item.GetProperty("id").GetString() == "basic").GetProperty("source").GetString()!;
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
+        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             using var context = new MermaidParserContext();
             var document = context.Parse(source);
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme, Width = width }));
+            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, Width = width }));
             Assert.False(document.HasErrors);
             var labels = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value).ToArray();
             string[] expectedLabels = type switch {

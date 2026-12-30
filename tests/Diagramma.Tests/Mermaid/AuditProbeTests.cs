@@ -60,14 +60,14 @@ public sealed class AuditProbeTests {
     public void AccessibleTitleAndDescription_AreTheSvgsTitleAndDesc(string source, string bare) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.False(document.HasErrors);
         Assert.Equal("Quarterly sales", scene.AccessibleTitle);
         Assert.Equal("Bars for each month", scene.AccessibleDescription);
         string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
         Assert.Contains("<title>Quarterly sales</title>", svg, StringComparison.Ordinal);
         Assert.Contains("<desc>Bars for each month</desc>", svg, StringComparison.Ordinal);
-        PixelScene plain = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(context.Parse(bare), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene plain = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(context.Parse(bare), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Equal(plain.GetSize(), scene.GetSize());
     }
 
@@ -109,7 +109,7 @@ public sealed class AuditProbeTests {
     [MemberData(nameof(Limits))]
     public void Limits_AreMermaid13s(string module, string source, int maxNodes, int maxDepth, string? offending) {
         _ = module;
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         if (maxNodes > 0)
             options = options with { MaxNodes = maxNodes };
         if (maxDepth > 0)

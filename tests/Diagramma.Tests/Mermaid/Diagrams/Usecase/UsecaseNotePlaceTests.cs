@@ -17,7 +17,7 @@ public sealed class UsecaseNotePlaceTests {
     [InlineData("tidy-tree", AmongOthers, "One", true)]
     [InlineData("layered", InABoundary, "Login", false)]
     public void ANote_StandsBesideItsTarget(string engine, string body, string target, bool after) {
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange($"---\nconfig:\n  layout: {engine}\n---\n{body}", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange($"---\nconfig:\n  layout: {engine}\n---\n{body}", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         int note = Find(static part => part.Kind == ScenePartKind.Note), named = Find(part => part.Kind == ScenePartKind.Node && part.Id == target);
         Vector2 from = Middle(note), to = Middle(named);
         Assert.Equal(after, from.X > to.X);

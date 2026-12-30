@@ -69,7 +69,7 @@ public sealed class C4KindColorConfigurationTests {
     [Fact]
     public void DisabledSourceTheme_IgnoresConfiguredKindColors() {
         const string prefix = "%%{init:{\"c4\":{\"person_bg_color\":\"#123456\"}}}%%\n";
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, UseSourceTheme = false };
+        var options = new PixelLayoutOptions { Theme = DiagramTheme.Default };
         string baseline = SvgEncoder.EncodeToString(MermaidDiagram.Arrange("C4Context\nPerson(a,\"A\")", options), new RasterOptions());
         string configured = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(prefix + "C4Context\nPerson(a,\"A\")", options), new RasterOptions());
         Assert.Equal(baseline, configured);
@@ -86,5 +86,5 @@ public sealed class C4KindColorConfigurationTests {
     }
 
     private static PixelScene Scene(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(
-        MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }));
+        MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
 }

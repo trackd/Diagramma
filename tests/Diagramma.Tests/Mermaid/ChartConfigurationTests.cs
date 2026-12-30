@@ -14,7 +14,7 @@ public sealed class ChartConfigurationTests {
     private const string XY = "xychart\nx-axis [Jan,Feb,Mar]\ny-axis \"Orders\" 0 --> 100\nbar [20,60,80]\nline [30,50,90]";
     private const string Sankey = "sankey-beta\nSource,First,8\nSource,Second,4\nFirst,Finish,8\nSecond,Finish,4";
     private static JsonDocument Corpus(string type) => JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Completion", type + "-configuration.json")));
-    private static IEnumerable<DiagramTheme> Themes => [DiagramTheme.Classic, DiagramTheme.Mermaid13];
+    private static IEnumerable<DiagramTheme> Themes => [DiagramTheme.Classic, DiagramTheme.Default];
     private static string Init(string type, string settings, string? body = null) => "%%{init: {\"" + (type == "xychart" ? "xyChart" : type) + "\": {" + settings + "}}}%%\n" + (body ?? (type == "xychart" ? XY : Sankey));
     private static object[] Syntax(MermaidDocument document) {
         var result = new List<object>();
@@ -57,7 +57,7 @@ public sealed class ChartConfigurationTests {
             var document = context.Parse(source);
             var before = Syntax(document);
             var expected = entry.GetProperty("config");
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme }));
+            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             Assert.Empty(document.Diagnostics.ToArray());
             Assert.Equal(before, Syntax(document));
             if (Authored("width") && expected.TryGetProperty("width", out var width))
@@ -65,7 +65,7 @@ public sealed class ChartConfigurationTests {
             if (Authored("height") && expected.TryGetProperty("height", out var height))
                 Assert.Equal(height.GetInt32(), scene.GetSize().Height);
             if (id == "scopedTheme")
-                Assert.Equal((theme.Tokens.Family != ThemeFamily.Classic ? DiagramTheme.Mermaid13Dark : DiagramTheme.ClassicDark).Background, scene.Theme!.Background);
+                Assert.Equal((theme.Tokens.Family != ThemeFamily.Classic ? DiagramTheme.Dark : DiagramTheme.ClassicDark).Background, scene.Theme!.Background);
             var model = scene.Chart!.Model;
             if (type == "xychart") {
                 Assert.Equal([20d, 60d, 80d], Values(model.Series[0].Data));
@@ -99,7 +99,7 @@ public sealed class ChartConfigurationTests {
     public void CartesianOrientation_ControlsActualBarsAndHonorsHeader(string configured, string header, bool horizontal) {
         foreach (var theme in Themes) {
             var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Init("xychart", "\"chartOrientation\": \"" + configured + "\", \"width\":520, \"height\":360",
-                header + "\nx-axis [A,B]\ny-axis 0 --> 100\nbar [20,80]"), new PixelLayoutOptions { Theme = theme }));
+                header + "\nx-axis [A,B]\ny-axis 0 --> 100\nbar [20,80]"), new PixelLayoutOptions { DefaultTheme = theme }));
             Assert.Equal(horizontal, scene.Chart!.Model.Horizontal);
             Assert.Equal((520, 360), scene.GetSize());
             var bars = Svg(scene).Descendants().Where(element => element.Name.LocalName == "rect" && element.Attribute("x") is not null
@@ -111,7 +111,7 @@ public sealed class ChartConfigurationTests {
     [Fact]
     public void SankeyMetricsAndLabels_ChangeNodeWidthsGapsAndVisibleText() {
         foreach (var theme in Themes) {
-            PixelScene Arrange(int padding, bool values) => Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Init("sankey", $"\"width\":700, \"height\":400, \"nodeWidth\":24, \"nodePadding\":{padding}, \"showValues\":{values.ToString().ToLowerInvariant()}, \"prefix\":\"$\", \"suffix\":\" units\""), new PixelLayoutOptions { Theme = theme }));
+            PixelScene Arrange(int padding, bool values) => Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Init("sankey", $"\"width\":700, \"height\":400, \"nodeWidth\":24, \"nodePadding\":{padding}, \"showValues\":{values.ToString().ToLowerInvariant()}, \"prefix\":\"$\", \"suffix\":\" units\""), new PixelLayoutOptions { DefaultTheme = theme }));
             var small = Arrange(2, true);
             var large = Arrange(40, true);
             var hidden = Arrange(40, false);
@@ -153,7 +153,7 @@ public sealed class ChartConfigurationTests {
     public void SankeyAlignment_MovesShortBranchesWithoutChangingFlows() {
         const string body = "sankey-beta\nA,B,4\nB,C,4\nA,D,2\nE,C,1";
         foreach (var theme in Themes) {
-            PixelScene Arrange(string alignment) => Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Init("sankey", $"\"width\":800, \"height\":500, \"nodeAlignment\":\"{alignment}\"", body), new PixelLayoutOptions { Theme = theme }));
+            PixelScene Arrange(string alignment) => Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Init("sankey", $"\"width\":800, \"height\":500, \"nodeAlignment\":\"{alignment}\"", body), new PixelLayoutOptions { DefaultTheme = theme }));
             float X(PixelScene scene, string color) => Number(Svg(scene).Descendants().Single(element => element.Name.LocalName == "rect" && element.Attribute("fill")?.Value == color), "x");
             var left = Arrange("left");
             var right = Arrange("right");
@@ -187,7 +187,7 @@ public sealed class ChartConfigurationTests {
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
             var document = context.Parse(Init(type, "\"" + key + "\":" + value));
-            var options = new PixelLayoutOptions { Theme = theme };
+            var options = new PixelLayoutOptions { DefaultTheme = theme };
             var baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(type == "xychart" ? XY : Sankey, options));
             for (int repeat = 0; repeat < 2; repeat++) {
                 var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
@@ -202,7 +202,7 @@ public sealed class ChartConfigurationTests {
     public void ConfiguredExports_RetainLabelsAndCpuInk() {
         foreach (string type in new[] { "xychart", "sankey" }) {
             foreach (var theme in Themes) {
-                var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Init(type, "\"width\":520, \"height\":360"), new PixelLayoutOptions { Theme = theme }));
+                var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Init(type, "\"width\":520, \"height\":360"), new PixelLayoutOptions { DefaultTheme = theme }));
                 string text = string.Join(" ", Svg(scene).Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value));
                 foreach (string label in type == "xychart" ? new[] { "Jan", "Feb", "Mar", "Orders" } : new[] { "Source", "First", "Second", "Finish" })
                     Assert.Contains(label, text);

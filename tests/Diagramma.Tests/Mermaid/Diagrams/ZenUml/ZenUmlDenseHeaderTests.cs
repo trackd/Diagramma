@@ -11,7 +11,7 @@ public sealed class ZenUmlDenseHeaderTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source, ZenUmlParser.Instance);
         Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 300,
+            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300,
         }, null, out var drawing, out var size));
         Assert.Single(drawing.Labels, label => label.Value == "Authentication");
         Assert.Single(drawing.Labels, label => label.Value == "gateway");
@@ -64,7 +64,7 @@ public sealed class ZenUmlDenseHeaderTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = width };
+        var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width };
         Assert.True(ZenUmlPixelLowering.Lower(document, options, null, out var drawing, out var size));
         float scale = MathF.Min(1, width / size.X);
         ZenUmlFonts.AreWhole(drawing.Labels, modern);
@@ -74,7 +74,7 @@ public sealed class ZenUmlDenseHeaderTests {
             Assert.True(label.FontSize * scale >= floor, "Default headers must not force ordinary fitted text below the readable floor.");
             Assert.True(label.Left >= -0.5f && label.Left + label.Width <= size.X + 0.5f);
         });
-        var scene = drawing.Build(size.X, size.Y, theme: options.Theme);
+        var scene = drawing.Build(size.X, size.Y, theme: options.DefaultTheme);
         Assert.Equal(nodes, scene.Parts.Count(part => part.Kind == ScenePartKind.Node));
         Assert.Equal(edges, scene.Parts.Count(part => part.Kind == ScenePartKind.Edge));
         for (int index = 0; index < scene.Parts.Count; index++) {
@@ -96,7 +96,7 @@ public sealed class ZenUmlDenseHeaderTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(Source("figures"), ZenUmlParser.Instance);
         Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 300,
+            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300,
         }, null, out var drawing, out _));
         foreach (string word in new[] { "Client", "Gateway", "Service", "Domain", "Store", "Cache", "Bus", "Remote", "@Cloud" })
             Assert.Single(drawing.Labels, label => label.Value == word);

@@ -11,7 +11,7 @@ internal static class AgentflowTypography {
         // Labels in the theme's fontSize (16 px in the classic family, 14 in redux and neo).
         float themeSize = options.Theme?.Tokens.FontSize ?? 16;
         float labelSize = themeSize == 16 ? font.Size : MathF.Max(1, font.Size * themeSize / 16);
-        if (!options.UseSourceTheme) {
+        if (!options.ReadsSourceTheme) {
             if (font.Face is null && options.FontResolver is { } hostResolver)
                 font = font with { Face = hostResolver.Resolve(font.Family, font.Kind) };
             font.Validate();

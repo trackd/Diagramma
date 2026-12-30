@@ -124,7 +124,7 @@ internal static class McpTools {
         PixelLayoutOptions layout = s_layout;
         try {
             if (Text(arguments, "theme") is { } theme)
-                layout = layout with { Theme = DrawCommand.ThemeNamed(theme) };
+                layout = layout with { DefaultTheme = DrawCommand.ThemeNamed(theme) };
         }
         catch (ToolException exception) {
             return ToolResult.Mistake(exception.Message);

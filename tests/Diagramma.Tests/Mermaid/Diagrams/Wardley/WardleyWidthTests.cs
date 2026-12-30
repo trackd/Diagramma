@@ -16,7 +16,7 @@ public sealed class WardleyWidthTests {
     public void ImplicitMaps_FitHostWidthAndSeparateStageCaptions(bool modern, int width) {
         using var context = new MermaidParserContext();
         var document = context.Parse(Body);
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = width };
+        var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width };
         Assert.True(WardleyLowering.Lower(document, options, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.InRange(size.X, width / 2f, width + 0.1f);
@@ -65,7 +65,7 @@ public sealed class WardleyWidthTests {
     [InlineData(true, true)]
     public void AuthoredCanvasAndWideHints_RetainTheirOriginalGeometry(bool modern, bool authored) {
         string source = authored ? Body + "\nsize [800, 500]" : Body;
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+        var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         var baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, options));
         var hinted = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, options with { Width = authored ? 300 : 1200 }));
         Assert.Equal(FlatSvg.EncodeToString(baseline, new RasterOptions()), FlatSvg.EncodeToString(hinted, new RasterOptions()));
@@ -83,7 +83,7 @@ public sealed class WardleyWidthTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 300,
+            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300,
         }));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.All(scene.Parts, part => {
@@ -118,7 +118,7 @@ public sealed class WardleyWidthTests {
         string source = "%%{init: {\"wardley-beta\":{\"axisFontSize\":24,\"labelFontSize\":18,\"showGrid\":true}}}%%\nwardley-beta\ntitle Read this longer strategy title without losing visibility or evolution\n" + stages + "component Service [0.5, 0.5]";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = Diagramma.Mermaid.Parsing.ThemeReader.Apply(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = width });
+        var options = Diagramma.Mermaid.Parsing.ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width });
         Assert.True(WardleyLowering.Lower(document, options, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.InRange(size.X, 200, width + 0.1f);
@@ -143,7 +143,7 @@ public sealed class WardleyWidthTests {
         string source = "wardley-beta\n" + (anchor ? "anchor" : "component") + " \"" + name + "\" [0.5, 0.5]";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 300 };
+        var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300 };
         Assert.True(WardleyLowering.Lower(document, options, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         var vertical = builder.Commands.First(command => command.Kind == PixelCommandKind.StrokeLine && command.A.X == command.B.X);
@@ -194,7 +194,7 @@ public sealed class WardleyWidthTests {
         const string source = "wardley-beta\ncomponent FirstParent [0.5, 0.3]\ncomponent SecondParent [0.5, 0.7]\ncomponent Target [0.9, 0.5]\npipeline FirstParent {\ncomponent SecondParent_Child [0.4]\n}\npipeline SecondParent {\ncomponent Child [0.8]\n}\nSecondParent_Child -> Target";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 300 }));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300 }));
         Assert.Empty(document.Diagnostics.ToArray());
         var edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
         Assert.Equal("SecondParent_Child", scene.Parts[edge.From].Id);
@@ -209,7 +209,7 @@ public sealed class WardleyWidthTests {
         const string source = "wardley-beta\ncomponent Repeat [0.1, 0.1]\ncomponent Target [0.5, 0.9]\ncomponent Repeat [0.8, 0.2]\nRepeat -> Target";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 300 }));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300 }));
         Assert.Empty(document.Diagnostics.ToArray());
         var repeated = Assert.Single(scene.Parts, part => part.Id == "Repeat");
         Assert.Equal(source.IndexOf("component Repeat [0.8", StringComparison.Ordinal), repeated.SourceSpan!.Value.Start);
@@ -223,7 +223,7 @@ public sealed class WardleyWidthTests {
         // e2e wardley/nightly-check/parser-evolution-last-wins.mmd: only the second `evolution`'s stages are drawn.
         using var context = new MermaidParserContext();
         var document = context.Parse("wardley-beta\nevolution A@0.25 -> B -> C@0.75 -> D\ncomponent A [0.5, 0.5]\nevolution Genesis / Concept -> Custom@0.4 / Emerging -> Product");
-        Assert.True(WardleyLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, out var builder, out _));
+        Assert.True(WardleyLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out _));
         string[] labels = [.. builder.Labels.Select(static label => label.Value)];
         Assert.Contains("Genesis / Concept", labels);
         Assert.Contains("Custom / Emerging", labels);
@@ -241,7 +241,7 @@ public sealed class WardleyWidthTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         Assert.True(WardleyLowering.Lower(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 300,
+            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300,
         }, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         var captions = builder.Labels.Where(label => label.Value.StartsWith("Stage", StringComparison.Ordinal)).ToArray();
@@ -264,7 +264,7 @@ public sealed class WardleyWidthTests {
     [InlineData("component \"User Need\" [0.90, 0.95]", 900, 819.8f)]
     [InlineData("component \"A need with a longer name\" [0.90, 0.99]", 971, 852)]
     public void Labels_StayBesideTheirPointAndTheCanvasGrows(string statement, int width, float left) {
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("wardley-beta\n" + statement, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("wardley-beta\n" + statement, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         string svg = FlatSvg.EncodeToString(scene, new RasterOptions());
         var root = System.Xml.Linq.XDocument.Parse(svg).Root!;
         Assert.InRange(float.Parse(root.Attribute("width")!.Value, System.Globalization.CultureInfo.InvariantCulture), width - 3, width + 3);
@@ -279,7 +279,7 @@ public sealed class WardleyWidthTests {
     [InlineData("note \"A long note that goes on\" [0.5, 0.95]")]
     public void WideHost_LetsTheCanvasGrow(string statement) {
         string Draw(float? width) => FlatSvg.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange("wardley-beta\n" + statement,
-            new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = width })), new RasterOptions());
+            new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width })), new RasterOptions());
         float Width(string svg) => float.Parse(System.Xml.Linq.XDocument.Parse(svg).Root!.Attribute("width")!.Value, System.Globalization.CultureInfo.InvariantCulture);
         Assert.True(Width(Draw(null)) > 902);
         Assert.Equal(Draw(null), Draw(1200));
@@ -291,7 +291,7 @@ public sealed class WardleyWidthTests {
     public void StageLines_LeaveTheLabelsFree() {
         System.Xml.Linq.XNamespace ns = "http://www.w3.org/2000/svg";
         System.Xml.Linq.XElement Draw(string body) => System.Xml.Linq.XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(
-            MermaidDiagram.Arrange("wardley-beta\n" + body, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })), new RasterOptions())).Root!;
+            MermaidDiagram.Arrange("wardley-beta\n" + body, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })), new RasterOptions())).Root!;
         int Dashed(System.Xml.Linq.XElement root) => root.Descendants().Count(static element => (string?)element.Attribute("stroke-dasharray") == "5 5");
         Assert.Equal(3, Dashed(Draw("component A [0.5, 0.05]")));
         Assert.Equal(4, Dashed(Draw("component Campfire Kettle [0.5, 0.2]")));
@@ -306,7 +306,7 @@ public sealed class WardleyWidthTests {
     public void NarrowMaps_KeepTheirNamesApartAndOffTheLines(string body) {
         using var context = new MermaidParserContext();
         var document = context.Parse("wardley-beta\n" + body);
-        Assert.True(WardleyLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = 300 }, null, out var builder, out var size));
+        Assert.True(WardleyLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 }, null, out var builder, out var size));
         var scene = builder.Build(size.X, size.Y);
         float floor = builder.Commands.First(command => command.Kind == PixelCommandKind.StrokeLine && command.A.Y == command.B.Y).A.Y;
         var names = builder.Labels.Where(label => label.Rotation == 0 && label.Y < floor).ToArray();
@@ -337,7 +337,7 @@ public sealed class WardleyWidthTests {
         GeometryLabel Name(string source) {
             using var context = new MermaidParserContext();
             MermaidDocument document = context.Parse("wardley-beta\n" + source);
-            Assert.True(WardleyLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, out var builder, out _));
+            Assert.True(WardleyLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out _));
             return Assert.Single(builder.Labels, label => label.Value == "SQL b");
         }
         GeometryLabel free = Name(body), moved = Name("annotations [0.20, 0.77]\n" + body);
@@ -349,7 +349,7 @@ public sealed class WardleyWidthTests {
     private static GeometryLabel[] Narrow(string body, float width, out Vector2 size) {
         using var context = new MermaidParserContext();
         var document = context.Parse("wardley-beta\n" + body);
-        Assert.True(WardleyLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = width }, null, out var builder, out size));
+        Assert.True(WardleyLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width }, null, out var builder, out size));
         return [.. builder.Labels];
     }
 

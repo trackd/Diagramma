@@ -13,7 +13,7 @@ public sealed partial class SequenceParOverTests {
         const string source = "sequenceDiagram\n    par_over Alice to Bob\n        Alice->>Bob: Hello\n    and Alice to John\n"
             + "        Alice->>John: Hi\n    end";
         string svg = SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source,
-            new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })), new RasterOptions());
+            new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })), new RasterOptions());
         Assert.Contains(">par<", svg, StringComparison.Ordinal);
         Assert.DoesNotContain(">par_over<", svg, StringComparison.Ordinal);
         Assert.Contains(">[Alice to Bob]<", svg, StringComparison.Ordinal);

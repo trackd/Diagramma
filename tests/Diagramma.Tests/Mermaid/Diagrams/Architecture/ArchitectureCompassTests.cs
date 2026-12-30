@@ -126,7 +126,7 @@ public sealed class ArchitectureCompassTests {
     private static (PixelScene Scene, Vector2[][] Routes) Render(string source, bool modern) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+        var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         Assert.True(ArchitectureLowering.Lower(document, options, null, out var builder, out var size));
         PixelScene scene = builder.Build(size.X, size.Y);
         Vector2[][] routes = [.. scene.PartAreas.ToArray().Where(area => area.Line).OrderBy(area => area.Part).Select(area => area.Points!)];
@@ -144,13 +144,13 @@ public sealed class ArchitectureCompassTests {
     [InlineData("service a\nservice b\nservice c\na:R --> L:b\na:R --> L:c\nb:B --> T:c", 300, 300)] // Moved to where every link holds.
     [InlineData("service o\ngroup g(cloud)[G]\nservice a in g\nservice b in g\no:R --> L:a\no:B --> T:b", 520, 382)] // Two members one service reaches by two sides.
     public void Canvas_IsMermaids(string body, int width, int height) =>
-        Assert.Equal((width, height), Assert.IsType<PixelScene>(MermaidDiagram.Arrange("architecture-beta\n" + body, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })).GetSize());
+        Assert.Equal((width, height), Assert.IsType<PixelScene>(MermaidDiagram.Arrange("architecture-beta\n" + body, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })).GetSize());
 
     /// <summary>A line that comes down through a group's top has the title beside it (compass.ts <c>groupBox</c>).</summary>
     [Fact]
     public void Title_StandsBesideTheLineThroughItsPlace() {
         using var context = new MermaidParserContext();
-        Assert.True(ArchitectureLowering.Lower(context.Parse("architecture-beta\nservice o\nservice p\ngroup g(cloud)[Store]\nservice a[A] in g\nservice b in g\no:B --> T:a\no:R -- L:p\na:R -- L:b"), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, out var builder, out _));
+        Assert.True(ArchitectureLowering.Lower(context.Parse("architecture-beta\nservice o\nservice p\ngroup g(cloud)[Store]\nservice a[A] in g\nservice b in g\no:B --> T:a\no:R -- L:p\na:R -- L:b"), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out _));
         GeometryLabel title = Assert.Single(builder.Labels, static label => label.Value == "Store"), service = Assert.Single(builder.Labels, static label => label.Value == "A");
         // The line comes down over the middle of the service, and the title's icon, 30 px wide, stands before its text.
         Assert.True(title.Left - 34 > service.Left + (service.Width / 2), $"{title.Left} {service.Left}");

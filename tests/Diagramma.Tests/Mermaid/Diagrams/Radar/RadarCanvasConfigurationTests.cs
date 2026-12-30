@@ -12,13 +12,13 @@ namespace Diagramma.Tests.Mermaid.Diagrams.Radar;
 public sealed class RadarCanvasConfigurationTests {
     private const string Axes = "radar-beta\naxis a[\"Speed\"], b[\"Quality\"], c[\"Cost\"], d[\"Safety\"], e[\"Reach\"]";
     private const string Body = Axes + "\ncurve x[\"Current\"]{4,10,2,8,6}\nmin 0, max 10, ticks 5";
-    private static IEnumerable<DiagramTheme> Themes => [DiagramTheme.Classic, DiagramTheme.Mermaid13];
+    private static IEnumerable<DiagramTheme> Themes => [DiagramTheme.Classic, DiagramTheme.Default];
     private static string Init(string settings, string body = Body) => "%%{init: {\"radar\": {" + settings + "}}}%%\n" + body;
     private static JsonDocument Corpus() => JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Completion", "radar-canvas.json")));
     private static (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size, Vector2 Center, float Radius) Lower(string source, DiagramTheme theme, string? caption = null) {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = theme });
+        var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = theme });
         Assert.True(RadarLowering.Lower(document, options, caption, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         var outer = builder.Commands.Where(command => command.Kind == PixelCommandKind.StrokeEllipse).MaxBy(command => command.B.X);
@@ -55,7 +55,7 @@ public sealed class RadarCanvasConfigurationTests {
                 foreach (var pair in new Dictionary<string, float> { ["width"] = canvas.Value.Width, ["height"] = canvas.Value.Height, ["marginTop"] = canvas.Value.Top, ["marginRight"] = canvas.Value.Right, ["marginBottom"] = canvas.Value.Bottom, ["marginLeft"] = canvas.Value.Left })
                     Assert.Equal(expected.GetProperty(pair.Key).GetSingle(), pair.Value);
             }
-            Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme }));
+            Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             Assert.Empty(document.Diagnostics.ToArray());
             Assert.Equal(before, Snapshot(document));
         }
@@ -80,8 +80,8 @@ public sealed class RadarCanvasConfigurationTests {
     }
     [Fact]
     public void ModernAxesOnly_UseTheSameDefaultPlotRadiusAsCurves() {
-        var empty = Lower(Axes, DiagramTheme.Mermaid13);
-        var populated = Lower(Body, DiagramTheme.Mermaid13);
+        var empty = Lower(Axes, DiagramTheme.Default);
+        var populated = Lower(Body, DiagramTheme.Default);
         Assert.Equal(300, empty.Radius);
         Assert.Equal(populated.Radius, empty.Radius);
         Assert.Equal(populated.Center, empty.Center);
@@ -135,7 +135,7 @@ public sealed class RadarCanvasConfigurationTests {
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
             var document = context.Parse(Init("\"" + key + "\":20000"));
-            var options = new PixelLayoutOptions { Theme = theme };
+            var options = new PixelLayoutOptions { DefaultTheme = theme };
             string held = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(Init("\"" + key + "\":16384"), options), new RasterOptions());
             Assert.Equal(held, SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options)), new RasterOptions()));
             // A drawing this large also warns that its raster is past the budget.
@@ -149,7 +149,7 @@ public sealed class RadarCanvasConfigurationTests {
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
             var document = context.Parse(Init("\"" + key + "\":" + value));
-            var options = new PixelLayoutOptions { Theme = theme };
+            var options = new PixelLayoutOptions { DefaultTheme = theme };
             string baseline = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(Body, options), new RasterOptions());
             for (int repeat = 0; repeat < 2; repeat++) {
                 var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
@@ -295,7 +295,7 @@ public sealed class RadarCanvasConfigurationTests {
     /// <summary>An axis label with an emoji, which a reader's own font may draw wider than it is measured, is held at its middle as in Mermaid 13.</summary>
     [Fact]
     public void AnAxisLabelWithAnEmoji_IsAnchoredInTheMiddle() {
-        GeometryLabel[] labels = [.. Lower("radar-beta\naxis a[\"Billing\"], b[\"\U0001F469 family\"], c[\"Cache\"]\ncurve d{1,2,3}", DiagramTheme.Mermaid13, null).Builder.Labels];
+        GeometryLabel[] labels = [.. Lower("radar-beta\naxis a[\"Billing\"], b[\"\U0001F469 family\"], c[\"Cache\"]\ncurve d{1,2,3}", DiagramTheme.Default, null).Builder.Labels];
         Assert.Equal(GeometryAnchor.Middle, Assert.Single(labels, label => label.Value.EndsWith("family", StringComparison.Ordinal)).Anchor);
         Assert.Equal(GeometryAnchor.Start, Assert.Single(labels, label => label.Value == "Cache").Anchor);
     }

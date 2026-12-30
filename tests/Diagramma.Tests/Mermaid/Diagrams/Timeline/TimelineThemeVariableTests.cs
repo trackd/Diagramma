@@ -24,7 +24,7 @@ public sealed class TimelineThemeVariableTests {
     [InlineData(false, false)]
     public void SlotVariables_PaintTheirSlotsBoxes(bool dark, bool modern) {
         const string variables = "%%{init: {\"themeVariables\": {\"timelineSlotFill1\": \"#13579b\", \"timelineSlotBorder1\": \"#9b5713\", \"timelineSlotFill3\": \"#135713\"}}}%%\n";
-        XElement svg = Draw(variables + Body, modern ? dark ? DiagramTheme.Mermaid13Dark : DiagramTheme.Mermaid13 : DiagramTheme.Classic);
+        XElement svg = Draw(variables + Body, modern ? dark ? DiagramTheme.Dark : DiagramTheme.Default : DiagramTheme.Classic);
         int fills = svg.Descendants(Svg + "rect").Count(static e => (string?)e.Attribute("fill") == "#13579b");
         int strokes = svg.Descendants(Svg + "rect").Count(static e => (string?)e.Attribute("stroke") == "#9b5713");
         int other = svg.Descendants(Svg + "rect").Count(static e => (string?)e.Attribute("fill") == "#135713");
@@ -38,7 +38,7 @@ public sealed class TimelineThemeVariableTests {
     /// </summary>
     [Fact]
     public void AuthoredVariable_KeepsTheTintedLabelsInTheTextColour() {
-        XElement svg = Draw("%%{init: {\"themeVariables\": {\"timelineSlotFill5\": \"#13579b\"}}}%%\n" + Body, DiagramTheme.Mermaid13);
+        XElement svg = Draw("%%{init: {\"themeVariables\": {\"timelineSlotFill5\": \"#13579b\"}}}%%\n" + Body, DiagramTheme.Default);
         foreach (string label in (string[])["2002", "LinkedIn", "2006", "Twitter", "2004"])
             Assert.Equal("#1f2240", (string?)svg.Descendants(Svg + "text").First(e => e.Value == label).Attribute("fill"));
     }
@@ -61,7 +61,7 @@ public sealed class TimelineThemeVariableTests {
     [InlineData("\"timelineLabelOffset\": \"2*padding\", \"timelineEventLabelShift\": \"1e1\"", false, 34, 27)]
     [InlineData("\"timelineLabelOffset\": \"-3\", \"timelineEventLabelShift\": \"big\"", true, 26, 26)]
     public void LabelOffsets_FollowTheFamilyAndTheVariables(string variables, bool classic, float period, float eventDrop) {
-        XElement svg = Draw(Init(variables, classic ? "classic" : null) + Body, DiagramTheme.Mermaid13);
+        XElement svg = Draw(Init(variables, classic ? "classic" : null) + Body, DiagramTheme.Default);
         Assert.Equal(period, Drop(svg, "2002"), 0.01f);
         Assert.Equal(eventDrop, Drop(svg, "LinkedIn"), 0.01f);
     }
@@ -72,17 +72,17 @@ public sealed class TimelineThemeVariableTests {
     /// </summary>
     [Fact]
     public void Radius_RoundsTheTopCorners() {
-        XElement classic = Draw(Init("\"timelineRadius\": 12", "classic") + Body, DiagramTheme.Mermaid13);
+        XElement classic = Draw(Init("\"timelineRadius\": 12", "classic") + Body, DiagramTheme.Default);
         Assert.Equal(9, classic.Descendants(Svg + "rect").Count(static e => (string?)e.Attribute("rx") == "12"));
         Assert.DoesNotContain(classic.Descendants(Svg + "rect"), static e => (string?)e.Attribute("rx") == "5");
-        XElement square = Draw(Init("\"timelineRadius\": 0", "classic") + Body, DiagramTheme.Mermaid13);
+        XElement square = Draw(Init("\"timelineRadius\": 0", "classic") + Body, DiagramTheme.Default);
         Assert.DoesNotContain(square.Descendants(Svg + "rect"), static e => e.Attribute("rx") is not null);
-        XElement modern = Draw(Init("\"timelineRadius\": \"9px\"") + Body, DiagramTheme.Mermaid13);
+        XElement modern = Draw(Init("\"timelineRadius\": \"9px\"") + Body, DiagramTheme.Default);
         // Nine boxes, each one outlined shape that casts the shadow, as 13.0.0 writes it; slot 0 is 2002 and its event.
         XElement[] outlines = [.. modern.Descendants(Svg + "polygon").Where(static e => (string?)e.Attribute("stroke") == "#e879f9")];
         Assert.Equal(2, outlines.Length);
         Assert.Equal(9, modern.Descendants(Svg + "polygon").Count(static e => ((string?)e.Attribute("points"))!.Split(' ').Length == 16));
-        Assert.Empty(Draw(Body, DiagramTheme.Mermaid13).Descendants(Svg + "polygon").Where(static e => ((string?)e.Attribute("points"))!.Split(' ').Length == 16));
+        Assert.Empty(Draw(Body, DiagramTheme.Default).Descendants(Svg + "polygon").Where(static e => ((string?)e.Attribute("points"))!.Split(' ').Length == 16));
     }
 
     /// <summary>
@@ -91,12 +91,12 @@ public sealed class TimelineThemeVariableTests {
     /// </summary>
     [Fact]
     public void ScaleColors_PaintTheCScalePalettesInTheModernFamily() {
-        XElement light = Draw(Init("\"timelineScaleColors\": true") + Body, DiagramTheme.Mermaid13);
+        XElement light = Draw(Init("\"timelineScaleColors\": true") + Body, DiagramTheme.Default);
         Assert.Equal("#f4a8ff", Box(light, "2002"));
         Assert.Equal("#ffcaff", Box(light, "LinkedIn"));
         Assert.Contains(light.Descendants(Svg + "line"), static e => (string?)e.Attribute("stroke") == "#0b5700");
         Assert.Equal(("#1f2240", "#25294d"), (Ink(light, "2002"), Ink(light, "LinkedIn")));
-        XElement dark = Draw(Init("\"timelineScaleColors\": \"TRUE\"", "dark") + Body, DiagramTheme.Mermaid13);
+        XElement dark = Draw(Init("\"timelineScaleColors\": \"TRUE\"", "dark") + Body, DiagramTheme.Default);
         Assert.Equal(("#f4a8ff", "#230029", "#2a0031"), (Box(dark, "2002"), Ink(dark, "2002"), Ink(dark, "LinkedIn")));
         // 13.0.0 draws the axis and connectors in the last slot's label colour, #220004 on the dark canvas; Diagramma keeps them in
         // the line colour (deliberate-differences.json).
@@ -115,7 +115,7 @@ public sealed class TimelineThemeVariableTests {
     [InlineData("\"timelineScaleColors\": false", "classic", "#ececff", "#9370db", "#ffffff", "#b086ff")]
     [InlineData("\"timelineScaleColors\": false, \"timelineTintedBoxes\": true", "forest", "#cde498", "#13540c", "#f6ffb6", "#17650e")]
     public void PlainBoxes_TakeMainBkgAndNodeBorder(string variables, string? theme, string fill, string text, string eventFill, string eventText) {
-        XElement svg = Draw(Init(variables, theme) + Body, DiagramTheme.Mermaid13);
+        XElement svg = Draw(Init(variables, theme) + Body, DiagramTheme.Default);
         Assert.Equal((fill, text, eventFill, eventText), (Box(svg, "2002"), Ink(svg, "2002"), Box(svg, "LinkedIn"), Ink(svg, "LinkedIn")));
         Assert.DoesNotContain(svg.Descendants(Svg + "line"), static e => (string?)e.Attribute("stroke-width") == "3.75");
     }
@@ -125,7 +125,7 @@ public sealed class TimelineThemeVariableTests {
     [InlineData("\"timelineScaleColors\": true", "2,3,4")]
     [InlineData("\"timelineTintedBoxes\": false", "2")]
     public void Lines_HaveMermaidsWidths(string variables, string widths) =>
-        Assert.Equal(widths, string.Join(',', Draw(Init(variables, null) + Body, DiagramTheme.Mermaid13).Descendants()
+        Assert.Equal(widths, string.Join(',', Draw(Init(variables, null) + Body, DiagramTheme.Default).Descendants()
             .Select(static e => (string?)e.Attribute("stroke-width")).OfType<string>().Distinct().Order()));
 
     /// <summary>
@@ -137,7 +137,7 @@ public sealed class TimelineThemeVariableTests {
     [InlineData("base", "#333333", "#3d3d3d", "#333333")]
     [InlineData("forest", "#000000", "#000000", "#000000")]
     public void ClassicScaleLabels_FollowTheirTheme(string theme, string first, string firstEvent, string second) {
-        XElement svg = Draw(Init("", theme) + Body, DiagramTheme.Mermaid13);
+        XElement svg = Draw(Init("", theme) + Body, DiagramTheme.Default);
         Assert.Equal((first, firstEvent, second), (Ink(svg, "2002"), Ink(svg, "LinkedIn"), Ink(svg, "2004")));
     }
 
@@ -148,13 +148,13 @@ public sealed class TimelineThemeVariableTests {
     [InlineData("redux-color", "#28253d")]
     [InlineData("neo", "#333333")]
     public void AuthoredScaleColours_PaintTheirSlot(string? theme, string first) {
-        XElement svg = Draw(Init("\"cScale0\": \"#ff0000\", \"cScaleLabel1\": \"#00aa00\"", theme) + Body, DiagramTheme.Mermaid13);
+        XElement svg = Draw(Init("\"cScale0\": \"#ff0000\", \"cScaleLabel1\": \"#00aa00\"", theme) + Body, DiagramTheme.Default);
         Assert.Equal(("#ff0000", first, "#00aa00"), (Box(svg, "2002"), Ink(svg, "2002"), Ink(svg, "2004")));
     }
 
     [Fact]
     public void ReduxBoxes_AreFilledAsNodes_SoTheirTextReads() {
-        XElement svg = Draw(Init("", "redux") + Body, DiagramTheme.Mermaid13);
+        XElement svg = Draw(Init("", "redux") + Body, DiagramTheme.Default);
         Assert.Equal(("#ffffff", "#28253d"), (Box(svg, "2004"), Ink(svg, "2004")));
     }
 
@@ -164,7 +164,7 @@ public sealed class TimelineThemeVariableTests {
     [InlineData("  2002 : [event](http://example.com)", 590, 426)]
     [InlineData("  2005 : what?yes so-and-so-on-and-on-forever", 590, 426)]
     public void Canvas_IsMermaids(string body, int width, int height) {
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("timeline\n" + body, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("timeline\n" + body, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Equal((width, height), scene.GetSize());
     }
 
@@ -203,7 +203,7 @@ public sealed class TimelineThemeVariableTests {
     private static float Number(XElement e, string name) => float.Parse((string)e.Attribute(name)!, CultureInfo.InvariantCulture);
 
     private static XElement Draw(string source, DiagramTheme theme) => XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(
-        MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme })), new RasterOptions())).Root!;
+        MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme })), new RasterOptions())).Root!;
 
     private static int Graded(XElement svg) => svg.Descendants().Count(static e => ((string?)e.Attribute("stroke"))?.StartsWith("url(#", StringComparison.Ordinal) == true);
 
@@ -213,10 +213,10 @@ public sealed class TimelineThemeVariableTests {
     /// </summary>
     [Fact]
     public void Mermaid13_Neo_OutlinesBoxesInTheGradient() {
-        XElement svg = Draw("---\nconfig:\n  theme: neo\n---\n" + Body, DiagramTheme.Mermaid13);
+        XElement svg = Draw("---\nconfig:\n  theme: neo\n---\n" + Body, DiagramTheme.Default);
         // Four periods and five events.
         Assert.Equal(9, Graded(svg));
         Assert.Equal(9, svg.Descendants(Svg + "line").Count(static e => (string?)e.Attribute("stroke") == "#000000"));
-        Assert.Equal(0, Graded(Draw("---\nconfig:\n  themeVariables:\n    useGradient: true\n---\n" + Body, DiagramTheme.Mermaid13)));
+        Assert.Equal(0, Graded(Draw("---\nconfig:\n  themeVariables:\n    useGradient: true\n---\n" + Body, DiagramTheme.Default)));
     }
 }

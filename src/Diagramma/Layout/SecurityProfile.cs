@@ -6,7 +6,7 @@ namespace Diagramma.Layout;
 /// <summary>Which links a drawing keeps (<see cref="SecurityProfile.Links"/>).</summary>
 public enum LinkPolicy : byte {
     /// <summary>What Mermaid 13 allows: http, https, mailto and relative URLs.</summary>
-    Mermaid13,
+    Default,
     /// <summary>Relative URLs only, as Mermaid 13's <c>stricter</c> (<see cref="SvgOptions.RelativeLinksOnly"/>).</summary>
     RelativeOnly,
     /// <summary>No link and no interaction (<see cref="SvgOptions.DisableInteractions"/>).</summary>

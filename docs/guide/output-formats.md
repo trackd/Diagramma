@@ -17,7 +17,7 @@ using Diagramma.Layout;
 using Diagramma.Mermaid;
 using Diagramma.Rendering;
 
-PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA --> B", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA --> B", new PixelLayoutOptions { Theme = DiagramTheme.Default });
 var options = new ImageOptions { Svg = new SvgOptions { IdPrefix = "cart" } };
 File.WriteAllText("cart.svg", new ImageRenderer().RenderSvg(scene, options));
 ```
@@ -83,7 +83,7 @@ using Diagramma.Layout;
 using Diagramma.Mermaid;
 using Diagramma.Rendering;
 
-PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA --> B", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA --> B", new PixelLayoutOptions { Theme = DiagramTheme.Default });
 var options = new ImageOptions { Raster = new RasterOptions { Scale = 2 } };
 File.WriteAllBytes("diagram.png", new ImageRenderer().RenderPng(scene, options));
 ```

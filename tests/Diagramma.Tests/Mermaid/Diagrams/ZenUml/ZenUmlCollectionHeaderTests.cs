@@ -11,7 +11,7 @@ public sealed class ZenUmlCollectionHeaderTests {
     public void CollectionHeader_LeavesItsStackVisibleInsideTheParticipantBounds(bool modern) {
         const string source = "zenuml\n@Collections Cache\nCache.read()";
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source,
-            new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }));
+            new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
         int participant = Enumerable.Range(0, scene.Parts.Count).Single(index => scene.Parts[index].Id == "Cache");
         Assert.Equal("@Collections Cache", source.AsSpan(scene.Parts[participant].SourceSpan!.Value.Start,
             scene.Parts[participant].SourceSpan!.Value.Length).ToString());

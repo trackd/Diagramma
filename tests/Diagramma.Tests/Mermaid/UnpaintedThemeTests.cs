@@ -41,7 +41,7 @@ public sealed class UnpaintedThemeTests {
     public void FromMermaid_UnpaintedColors_AreTheColorBehindAndCanBePassedBack(string name) {
         DiagramTheme theme = DiagramTheme.FromMermaid(name, All("none"))!;
         AssertPlain(theme);
-        Assert.IsType<PixelScene>(MermaidDiagram.Arrange("flowchart LR\nA --> B", new PixelLayoutOptions { Theme = theme }));
+        Assert.IsType<PixelScene>(MermaidDiagram.Arrange("flowchart LR\nA --> B", new PixelLayoutOptions { DefaultTheme = theme }));
     }
 
     public static TheoryData<string> Types => [.. Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Comparison"), "*.mmd")
@@ -53,7 +53,7 @@ public sealed class UnpaintedThemeTests {
         string config = "%%{init: {\"theme\": \"base\", \"themeVariables\": {" + string.Join(',', All("transparent").Select(static pair => $"\"{pair.Key}\": \"{pair.Value}\"")) + "}}}%%\n";
         foreach (string file in Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Comparison"), type + "*.mmd")) {
             string source = File.ReadAllText(file);
-            if (source.StartsWith("---", StringComparison.Ordinal) || !MermaidDiagram.TryArrange(config + source, out PixelScene? scene, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }))
+            if (source.StartsWith("---", StringComparison.Ordinal) || !MermaidDiagram.TryArrange(config + source, out PixelScene? scene, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }))
                 continue;
             AssertPlain(scene.Theme!);
             var sink = new PlainSink();
@@ -74,7 +74,7 @@ public sealed class UnpaintedThemeTests {
     public void TextColorThatPaintsNothing_KeepsTheThemes(string section, string name, string value, string source) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse($"---\nconfig: {{\"{section}\": {{\"{name}\": \"{value}\"}}}}\n---\n{source}");
-        string Draw(MermaidDocument parsed) => SvgEncoder.EncodeToString(MermaidDiagram.Arrange(parsed, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })!, new RasterOptions());
+        string Draw(MermaidDocument parsed) => SvgEncoder.EncodeToString(MermaidDiagram.Arrange(parsed, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })!, new RasterOptions());
         string svg = Draw(document);
         Assert.Single(document.Diagnostics.ToArray(), static item => item.Severity == DiagnosticSeverity.Warning);
         using var plain = new MermaidParserContext();

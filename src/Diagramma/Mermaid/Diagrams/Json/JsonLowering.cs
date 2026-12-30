@@ -69,7 +69,7 @@ internal sealed partial class JsonLowering : IDisposable {
     private JsonLowering(MermaidDocument document, in LayoutSettings options, string? caption) {
         _document = document;
         LayoutSettings resolved = options;
-        if (options.UseSourceTheme && !options.JsonThemeResolved && ThemeReader.HasConfiguration(document))
+        if (options.ReadsSourceTheme && !options.JsonThemeResolved && ThemeReader.HasConfiguration(document))
             resolved = ThemeReader.Apply(document, options);
         _appearance = resolved.JsonAppearance;
         LabelFont font = _appearance?.Font ?? resolved.Theme?.Tokens.Font(resolved.Font) ?? resolved.Font;

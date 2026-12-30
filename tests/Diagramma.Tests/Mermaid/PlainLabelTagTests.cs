@@ -27,7 +27,7 @@ public sealed class PlainLabelTagTests {
         foreach (string label in new[] { One, Two })
             foreach (string always in new[] { "true", "false" }) {
                 string text = "---\nconfig:\n  markdownAlwaysOn: " + always + "\n---\n" + source.Replace("¤", label, StringComparison.Ordinal);
-                PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(text, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+                PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(text, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
                 Run[] drawn = Runs(scene);
                 Assert.Equal(labels, drawn.Count(static run => run.Value.Trim() == "bold" && run.Bold));
                 Assert.Equal(labels, drawn.Count(static run => run.Value.Trim() == "ital" && run.Italic));
@@ -42,7 +42,7 @@ public sealed class PlainLabelTagTests {
     [InlineData("requirementDiagram\nrequirement r {\ntext: \"**a** <b>bold</b>\"\n}", "Text: **a**")]
     [InlineData("erDiagram\nA {\nint n \"**a** <b>bold</b>\"\n}", "**a**")]
     public void WithMarkdownOff_ItsMarksStayAsWritten(string source, string written) {
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("---\nconfig:\n  markdownAlwaysOn: false\n---\n" + source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("---\nconfig:\n  markdownAlwaysOn: false\n---\n" + source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Contains(Runs(scene), run => run.Value.Trim() == written);
         Assert.Contains(Runs(scene), static run => run.Value.Trim() == "bold" && run.Bold);
     }
@@ -50,7 +50,7 @@ public sealed class PlainLabelTagTests {
     [Fact]
     public void MarkdownString_IsReadWithMarkdownOff() {
         foreach (string source in new[] { "requirementDiagram\nrequirement r {\ntext: \"`**bold** x`\"\n}", "erDiagram\nA {\nint n \"`**bold** x`\"\n}" }) {
-            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("---\nconfig:\n  markdownAlwaysOn: false\n---\n" + source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("---\nconfig:\n  markdownAlwaysOn: false\n---\n" + source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
             Assert.Contains(Runs(scene), static run => run.Value.Trim() == "bold" && run.Bold);
         }
     }
@@ -61,7 +61,7 @@ public sealed class PlainLabelTagTests {
     [InlineData("a < b", "a < b")]
     [InlineData("one<br/>two", "one")]
     public void NoStyle_LeavesTheTextWhole(string label, string drawn) {
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("sequenceDiagram\nA->>B: " + label, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("sequenceDiagram\nA->>B: " + label, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Contains(Runs(scene), run => run.Value == drawn && !run.Bold && !run.Italic);
     }
 

@@ -90,7 +90,7 @@ public sealed class AgentflowTests {
         var sourceNodes = All<AgentflowNode>(document).Select(node => (node.Node.Index, Parent: node.Node.Parent.Index,
             Id: node.Id.ToString(), node.IsCollapsed, node.IsGlobal, node.IsConnector)).ToArray();
         var sourceEdges = edges.Select(edge => (edge.From.Node.Index, edge.To.Node.Index)).ToArray();
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Equal(sourceNodes, All<AgentflowNode>(document).Select(node => (node.Node.Index, Parent: node.Node.Parent.Index,
             Id: node.Id.ToString(), node.IsCollapsed, node.IsGlobal, node.IsConnector)).ToArray());
         Assert.Equal(sourceEdges, All<FlowchartEdge>(document).Select(edge => (edge.From.Node.Index, edge.To.Node.Index)).ToArray());
@@ -222,7 +222,7 @@ public sealed class AgentflowTests {
         string source = "agentflow-beta LR\nflow work[Work]@{ view: collapsed }\n A[Hidden]\nend\n"
             + "D@{ shape: refdoc, label: Policy }\nwork --> D\nstyle work stroke:#123456,fill:#ffffff\nstyle D stroke:#123456,fill:#ffffff";
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic,
+            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
         }));
         XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";

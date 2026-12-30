@@ -97,7 +97,7 @@ using Diagramma.Layout;
 string svg = context.Model.ToEntityDiagram()
     .Entity("Warehouse")
     .OneToMany("Warehouse", "Order", "sends")
-    .ToSvg(DiagramTheme.Mermaid13Dark);
+    .ToSvg(DiagramTheme.Dark);
 ```
 
 ## What the diagram says

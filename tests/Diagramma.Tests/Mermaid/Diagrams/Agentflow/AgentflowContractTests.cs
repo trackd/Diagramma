@@ -55,7 +55,7 @@ public sealed class AgentflowContractTests {
         public void Rasterize(in GeometryLabel label, Span<byte> coverage, int width, int height) { }
     }
     private static PixelScene Arrange(string source) => Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source,
-        new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
 
     [Theory]
     [InlineData("nodeSpacing", "A --> B & C", false)]
@@ -95,7 +95,7 @@ public sealed class AgentflowContractTests {
         string source = $"---\nconfig:\n  agentflow:\n    rankSpacing: 150\n---\n%%{{init: {{'agentflow': {{'rankSpacing': {value}}}}}}}%%\nagentflow-beta LR\nA --> B";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Diagnostic warning = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.AgentflowConfigInvalid, warning.Code);
         Assert.Equal(value, document.Text(warning.Span).ToString());
@@ -114,7 +114,7 @@ public sealed class AgentflowContractTests {
         const string body = "agentflow-beta LR\nA --> B";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("---\nconfig:\n  agentflow:\n    " + key + ": null\n---\n" + body);
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(Arrange(body).GetSize(), scene.GetSize());
     }
@@ -127,7 +127,7 @@ public sealed class AgentflowContractTests {
         string source = "agentflow-beta TD\n" + string.Concat(Enumerable.Range(0, depth).Select(static i => $"flow f{i}[\"F\"]\n")) + " a[\"A\"]\n" + string.Concat(Enumerable.Repeat("end\n", depth));
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.Equal(drawn, MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }) is not null);
+        Assert.Equal(drawn, MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }) is not null);
         if (!drawn)
             Assert.Equal(source.IndexOf("flow f100", StringComparison.Ordinal), Assert.Single(document.Diagnostics.ToArray()).Span.Start);
     }
@@ -164,10 +164,10 @@ public sealed class AgentflowContractTests {
             + (collapsed ? "@{ view: collapsed }" : "") + "\nA\nend";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(collapsed, FlatSvg.EncodeToString(scene, new RasterOptions()).Contains("#123456", StringComparison.Ordinal));
-        PixelScene disabled = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { UseSourceTheme = false }));
+        PixelScene disabled = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Default }));
         Assert.DoesNotContain("#123456", FlatSvg.EncodeToString(disabled, new RasterOptions()));
     }
 
@@ -277,7 +277,7 @@ public sealed class AgentflowContractTests {
     public void Configuration_InvalidSharedPaddingIsDiagnosedOnce() {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("%%{init: {'flowchart': {'padding': '20px'}}}%%\nagentflow-beta\nA");
-        Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Equal(DiagnosticCode.AgentflowConfigInvalid, Assert.Single(document.Diagnostics.ToArray()).Code);
     }
 

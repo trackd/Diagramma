@@ -317,7 +317,7 @@ It records 36 cases across nine named themes, custom/empty palettes, collapse,
 author styles and source selection. Source `agentflow.theme` overrides the root
 theme; init wins over front matter, as in the pinned renderer. Use strict JSON
 in init directives for reference comparisons; Diagramma also accepts lenient syntax.
-`DiagramTheme.Mermaid13` opts into role colors when no source theme is selected;
+`DiagramTheme.Default` opts into role colors when no source theme is selected;
 the host's default theme remains monochrome. Palette outlines override
 `flowContainerStroke`, which still colors card trim. Expanded frames stay
 unfilled without palette/author fills. The earlier host extension also tints
@@ -458,7 +458,7 @@ source directory, and `--output path` uses a new empty output directory.
 `DIAGRAMMA_SVG_EXPORTER` can name an already built exporter DLL to avoid rebuilding.
 
 Mermaid uses its default theme; Diagramma uses the
-opt-in `DiagramTheme.Mermaid13` approximation unless source configuration
+opt-in `DiagramTheme.Default` approximation unless source configuration
 overrides it. SVGs are fit independently into the same
 960 × 640 white viewport, and are rasterized by the same browser. When the
 Diagramma SVG has a solid background, reference previews are composited over

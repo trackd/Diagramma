@@ -69,5 +69,5 @@ public sealed class ThemeTextColorTests {
     }
 
     private static XElement Draw(string body, string theme, string variables) => XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(
-        MermaidDiagram.Arrange($"---\nconfig:\n  theme: {theme}\n  themeVariables: {{{variables}}}\n---\n{body}", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })), new RasterOptions())).Root!;
+        MermaidDiagram.Arrange($"---\nconfig:\n  theme: {theme}\n  themeVariables: {{{variables}}}\n---\n{body}", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })), new RasterOptions())).Root!;
 }

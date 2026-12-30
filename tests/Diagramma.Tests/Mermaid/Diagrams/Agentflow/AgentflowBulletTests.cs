@@ -15,7 +15,7 @@ public sealed class AgentflowBulletTests {
         string original = "";
         foreach (AgentflowNode node in document.Descendants<AgentflowNode>())
             original = node.GetLabelText();
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         Assert.True(FlowchartPixelLowering.Lower(document, options, null, true, out var builder, out var size, out _));
         GeometryLabel[][] lines = builder.Labels.GroupBy(label => label.Y).OrderBy(line => line.Key).Select(line => line.ToArray()).ToArray();
         Assert.True(lines.Length >= 4);
@@ -30,7 +30,7 @@ public sealed class AgentflowBulletTests {
         Assert.Equal(left + firstHang, lines[nested][0].X, 3);
         for (int line = nested + 1; line < lines.Length; line++)
             Assert.Equal(left + firstHang + nestedHang, lines[line][0].X, 3);
-        PixelScene scene = builder.Build(size.X, size.Y, theme: options.Theme);
+        PixelScene scene = builder.Build(size.X, size.Y, theme: options.DefaultTheme);
         Assert.Contains("• One", Assert.Single(scene.Parts).Text);
         Assert.StartsWith("- One **bold**", original, StringComparison.Ordinal);
         foreach (AgentflowNode node in document.Descendants<AgentflowNode>())
@@ -43,7 +43,7 @@ public sealed class AgentflowBulletTests {
     public void LiteralLabelTypes_KeepListMarkers(string type) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("agentflow-beta\nA@{label: \"- First\\n  - Second\",labelType: " + type + "}");
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         Assert.True(FlowchartPixelLowering.Lower(document, options, null, true, out var builder, out _, out _));
         Assert.Equal(new[] { "- First", "- Second" }, builder.Labels.Select(label => label.Value));
         Assert.All(builder.Labels, label => Assert.Equal(LabelDecoration.None, label.Decoration));
@@ -56,7 +56,7 @@ public sealed class AgentflowBulletTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("%%{init: {\"agentflow\":{\"wrappingWidth\":1000}}}%%\n" + entry.GetProperty("source").GetString()!);
         Assert.False(document.HasErrors);
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         Assert.True(FlowchartPixelLowering.Lower(document, options, null, true, out var builder, out _, out _));
         float[] baselines = builder.Labels.Select(label => label.Y).Distinct().Order().ToArray();
         var actual = builder.Labels.Select(label => (label.Value, (label.Decoration & LabelDecoration.Bold) != 0,

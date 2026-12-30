@@ -174,7 +174,7 @@ public sealed class StateCurveTests {
             Read();
         Assert.Equal(0, Allocations.Measure(Read));
         Assert.Equal(first, read);
-        Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, UseSourceTheme = false }));
+        Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Default }));
         Assert.Equal(first, StateConfiguration.StateGeometry(document).Curve);
         Assert.Equal(ThemeReader.CurveKind.Absent, StateConfiguration.StateGeometry(context.Parse(Body)).Curve.Kind);
     }
@@ -190,7 +190,7 @@ public sealed class StateCurveTests {
     }
 
     private static string Init(string settings, string body = Body) => "%%{init:{" + settings + "}}%%\n" + body;
-    private static PixelGraph Graph(MermaidDocument document, bool modern) => Assert.IsType<PixelGraph>(StateLowering.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }));
+    private static PixelGraph Graph(MermaidDocument document, bool modern) => Assert.IsType<PixelGraph>(StateLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
     private static PixelScene Draw(PixelGraph graph) {
         var builder = new PixelSceneBuilder();
         var size = graph.Draw(builder, null, keep: true);

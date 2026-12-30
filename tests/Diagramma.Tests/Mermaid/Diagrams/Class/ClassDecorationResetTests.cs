@@ -46,8 +46,8 @@ public sealed class ClassDecorationResetTests {
         string name = new('W', 12);
         using var context = new MermaidParserContext();
         var document = context.Parse("classDiagram\nclass A[\"" + name + "\"] {\n+field\n}\n" + styles);
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
-            var options = new PixelLayoutOptions { Theme = theme };
+        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
+            var options = new PixelLayoutOptions { DefaultTheme = theme };
             var graph = ClassLowering.Arrange(document, options)!;
             var builder = new PixelSceneBuilder();
             var size = graph.Draw(builder, null);
@@ -201,7 +201,7 @@ public sealed class ClassDecorationResetTests {
         };
         using var context = new MermaidParserContext();
         var document = context.Parse("classDiagram\n" + statement);
-        var options = new PixelLayoutOptions { Width = 140, Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+        var options = new PixelLayoutOptions { Width = 140, DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         Assert.True(ClassLowering.Lower(document, options, null, out var builder, out var size));
         Assert.Equal(expected, Assert.Single(builder.Build(size.X, size.Y).Parts).Text);
         Assert.Equal(expected.Replace("\n", "", StringComparison.Ordinal), string.Concat(builder.Labels.Select(label => label.Value)));
@@ -229,7 +229,7 @@ public sealed class ClassDecorationResetTests {
     public void ATagInANote_StylesItsWords() {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("classDiagram\nclass A\nnote for A \"one <b>two</b> <i>three</i>\"");
-        Assert.True(((IPixelLowering)document.Parser!).Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, out var scene, out _));
+        Assert.True(((IPixelLowering)document.Parser!).Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var scene, out _));
         Assert.Equal(LabelDecoration.Bold, Assert.Single(scene.Labels, label => label.Value == "two").Decoration);
         Assert.Equal(LabelDecoration.Italic, Assert.Single(scene.Labels, label => label.Value == "three").Decoration);
         Assert.DoesNotContain(scene.Labels, label => label.Value.Contains('<'));

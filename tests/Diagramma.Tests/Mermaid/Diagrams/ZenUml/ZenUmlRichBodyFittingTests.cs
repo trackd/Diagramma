@@ -22,10 +22,10 @@ public sealed class ZenUmlRichBodyFittingTests {
             _ => "== " + markup + " ==\nA->H: Work",
         };
         string source = "zenuml\nA\nB\nC\nD\nE\nF\nG\nH\n" + body;
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
+        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             using var context = new MermaidParserContext();
             var document = context.Parse(source);
-            Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions { Theme = theme, Width = 300 }, null, out var drawing, out var size));
+            Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = theme, Width = 300 }, null, out var drawing, out var size));
             float fitted = MathF.Min(1, 300 / size.X);
             Assert.All(drawing.Labels, label => Assert.True(label.FontSize * fitted >= 8));
             Assert.Contains(drawing.Labels, label => label.Value == "Probe");
@@ -46,7 +46,7 @@ public sealed class ZenUmlRichBodyFittingTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 300
+            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300
         }));
         var a = scene.PartBounds(scene.Parts.ToList().FindIndex(part => part.Id == "A"));
         var b = scene.PartBounds(scene.Parts.ToList().FindIndex(part => part.Id == "B"));

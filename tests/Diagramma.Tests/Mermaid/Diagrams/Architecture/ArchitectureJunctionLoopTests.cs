@@ -20,8 +20,8 @@ public sealed class ArchitectureJunctionLoopTests {
             + "junction j" + (grouped ? " in g" : "") + "\nj:" + from + " -[Loop]-> " + to + ":j";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
-            Assert.True(ArchitectureLowering.Lower(document, new PixelLayoutOptions { Theme = theme }, null, out var builder, out var size));
+        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
+            Assert.True(ArchitectureLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out var builder, out var size));
             PixelScene scene = builder.Build(size.X, size.Y);
             SceneArea route = Assert.Single(scene.PartAreas.ToArray(), area => area.Line);
             Vector2[] points = route.Points!;

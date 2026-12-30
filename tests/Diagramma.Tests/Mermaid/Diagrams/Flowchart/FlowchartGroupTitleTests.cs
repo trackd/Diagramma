@@ -13,7 +13,7 @@ public sealed class FlowchartGroupTitleTests {
 
     private static (MermaidDocument Document, FlowchartPixelLowering Lowering) Lower(string source) {
         MermaidDocument document = SceneParser.Parse(source);
-        Assert.True(FlowchartPixelLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, true, out _, out _, out var lowering));
+        Assert.True(FlowchartPixelLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, true, out _, out _, out var lowering));
         return (document, lowering);
     }
 
@@ -167,7 +167,7 @@ public sealed class FlowchartGroupTitleTests {
     [InlineData("agentflow-beta\nglobal\nA\nend\nflow\nA --> B\nend", 4)]
     [InlineData("flowchart TD\nA --> B\nsubgraph S[A title as wide as its frame is]\nB\nend", 5)]
     public void ACrossedTitle_IsBackedOnlyWhereItHasText(string source, int rectangles) {
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(SceneParser.Parse(source), options));
         // The canvas, two boxes and the frame, and the backing.
         Assert.Equal(rectangles, new ImageRenderer().RenderSvg(scene).Split("<rect ").Length - 1);

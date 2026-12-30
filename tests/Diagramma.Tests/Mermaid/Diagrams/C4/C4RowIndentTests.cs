@@ -13,7 +13,7 @@ public sealed class C4RowIndentTests {
     private static (PixelGraph Graph, MermaidDocument Document) Draw(MermaidParserContext context, string source, bool modern) {
         var document = context.Parse(source);
         string? title = null;
-        var graph = C4Lowering.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }, ref title);
+        var graph = C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref title);
         Assert.NotNull(graph);
         return (graph, document);
     }
@@ -162,7 +162,7 @@ public sealed class C4RowIndentTests {
     public void IndentedScenes_KeepRelationshipsAndSvgCpuContent(bool modern) {
         using var context = new MermaidParserContext();
         var document = context.Parse(Init("\"c4ShapeInRow\":2,\"nextLinePaddingX\":-60", "C4Context\n" + Nodes + "\nRel(a,e,\"Calls\")"));
-        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic });
+        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.NotNull(scene);
         Assert.Equal(6, scene.Parts.Count(part => part.Kind == ScenePartKind.Node));
         Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);

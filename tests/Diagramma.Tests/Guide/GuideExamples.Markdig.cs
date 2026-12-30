@@ -60,8 +60,8 @@ public sealed class MarkdigExamples {
     public void MarkdownOptions() {
         // example: MarkdownOptions
         var options = new DiagrammaMarkdownOptions {
-            Theme = DiagramTheme.Mermaid13,
-            DarkTheme = DiagramTheme.Mermaid13Dark,
+            Theme = DiagramTheme.Default,
+            DarkTheme = DiagramTheme.Dark,
             Layout = new PixelLayoutOptions { WrapWidth = 160 },
             CssClass = "wide",
         };

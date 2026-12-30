@@ -62,7 +62,7 @@ public sealed class FlowchartThemeVariableTests {
     }
 
     private static XElement Draw(string source, bool classic) => XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(
-        MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = classic ? DiagramTheme.Classic : DiagramTheme.Mermaid13 })), new RasterOptions())).Root!;
+        MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = classic ? DiagramTheme.Classic : DiagramTheme.Default })), new RasterOptions())).Root!;
 
     private const string Neo = "---\nconfig:\n  theme: neo\n---\n";
 
@@ -101,7 +101,7 @@ public sealed class FlowchartThemeVariableTests {
     public void Gradient_AnUnreadableVariableIsReported(string variable) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("---\nconfig:\n  theme: neo\n  themeVariables:\n    " + variable + "\n---\nflowchart LR\n  A\n");
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Equal(DiagnosticCode.ThemeVariableDropped, Assert.Single(document.Diagnostics.ToArray()).Code);
         Assert.Contains("#0042eb", FlatSvg.EncodeToString(scene, new RasterOptions()));
     }
@@ -148,7 +148,7 @@ public sealed class FlowchartThemeVariableTests {
     public void Gradient_IsTheSameInTheRasterAndSafeInOnePage() {
         static PixelScene Scene(string variables) => Assert.IsType<PixelScene>(MermaidDiagram.Arrange(
             "---\nconfig:\n  theme: neo\n  themeVariables:\n    dropShadow: none\n" + variables + "---\nflowchart LR\n  A[a wide enough label]\n",
-            new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+            new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         static string Id(PixelScene scene) => (string)XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants(Svg + "linearGradient").Single().Attribute("id")!;
         PixelScene blue = Scene("");
         Assert.Equal(Id(blue), Id(Scene("")));
@@ -202,7 +202,7 @@ public sealed class FlowchartThemeVariableTests {
     [InlineData("nodePaddingX", "999999", 0)]
     [InlineData("stadiumPaddingX", "10", 0)]
     public void PaddingVariables_SizeTheBox(string name, string value, float grown) {
-        static float Width(string source) => ((PixelScene)MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })).GetSize().Width;
+        static float Width(string source) => ((PixelScene)MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })).GetSize().Width;
         const string body = "flowchart LR\nA[A label wider than the least width of a box]";
         Assert.Equal(Width(body) + grown, Width($"---\nconfig:\n  themeVariables:\n    {name}: \"{value}\"\n---\n" + body), 1f);
     }
@@ -213,7 +213,7 @@ public sealed class FlowchartThemeVariableTests {
     [InlineData("transparent")]
     public void UnpaintedNodeFill_ShowsTheGroupBehind(string value) {
         var scene = (PixelScene)MermaidDiagram.Arrange($"---\nconfig: {{\"themeVariables\": {{\"mainBkg\": \"{value}\"}}}}\n---\nflowchart LR\nsubgraph G\nA[Order]\nend",
-            new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+            new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         string svg = FlatSvg.EncodeToString(scene, new RasterOptions());
         Assert.Contains("fill-opacity=\"0\"", svg, StringComparison.Ordinal);
         var raster = new RgbaRaster();

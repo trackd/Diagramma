@@ -26,7 +26,7 @@ public sealed class C4FontSizeTests {
     private static (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) Draw(MermaidParserContext context, string source, bool modern) {
         var document = context.Parse(source);
         string? title = null;
-        var graph = C4Lowering.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }, ref title);
+        var graph = C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref title);
         Assert.NotNull(graph);
         var builder = new PixelSceneBuilder();
         graph.Draw(builder, title);
@@ -212,7 +212,7 @@ public sealed class C4FontSizeTests {
     public void RoleFonts_RetainSvgSizesAndSceneRelationships(bool modern) {
         using var context = new MermaidParserContext();
         var document = context.Parse(Init("\"systemFontSize\":32,\"boundaryFontSize\":24,\"messageFontSize\":24"));
-        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic });
+        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.NotNull(scene);
         var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         var target = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Target");
@@ -243,7 +243,7 @@ public sealed class C4FontSizeTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(Init("\"systemFontSize\":32,\"messageFontSize\":24"));
         var face = new HostFace();
-        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Font = new LabelFont { Face = face } });
+        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Font = new LabelFont { Face = face } });
         Assert.NotNull(scene);
         var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         var target = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Target");

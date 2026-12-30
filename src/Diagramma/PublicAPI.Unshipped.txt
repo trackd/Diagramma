@@ -1034,8 +1034,8 @@ Diagramma.Layout.PixelLayoutOptions.Theme.get -> Diagramma.Layout.DiagramTheme?
 Diagramma.Layout.PixelLayoutOptions.Theme.init -> void
 Diagramma.Layout.PixelLayoutOptions.ThemeValueResolver.get -> Diagramma.Layout.IThemeValueResolver?
 Diagramma.Layout.PixelLayoutOptions.ThemeValueResolver.init -> void
-Diagramma.Layout.PixelLayoutOptions.UseSourceTheme.get -> bool
-Diagramma.Layout.PixelLayoutOptions.UseSourceTheme.init -> void
+Diagramma.Layout.PixelLayoutOptions.DefaultTheme.get -> Diagramma.Layout.DiagramTheme?
+Diagramma.Layout.PixelLayoutOptions.DefaultTheme.init -> void
 Diagramma.Layout.PixelLayoutOptions.WrapWidth.init -> void
 Diagramma.Layout.PixelLayoutOptions.WrapWidth.get -> float?
 Diagramma.Mermaid.ClassBuilder
@@ -4304,8 +4304,9 @@ static Diagramma.Layout.DiagramIcon.operator ==(Diagramma.Layout.DiagramIcon lef
 static Diagramma.Layout.DiagramTheme.Base.get -> Diagramma.Layout.DiagramTheme!
 static Diagramma.Layout.DiagramTheme.Forest.get -> Diagramma.Layout.DiagramTheme!
 static Diagramma.Layout.DiagramTheme.FromMermaid(string! name, System.Collections.Generic.IReadOnlyDictionary<string!, string!>? variables = null) -> Diagramma.Layout.DiagramTheme?
-static Diagramma.Layout.DiagramTheme.Mermaid13.get -> Diagramma.Layout.DiagramTheme!
-static Diagramma.Layout.DiagramTheme.Mermaid13Dark.get -> Diagramma.Layout.DiagramTheme!
+static Diagramma.Layout.DiagramTheme.Default.get -> Diagramma.Layout.DiagramTheme!
+static Diagramma.Layout.DiagramTheme.Dark.get -> Diagramma.Layout.DiagramTheme!
+static Diagramma.Layout.DiagramTheme.Terminal.get -> Diagramma.Layout.DiagramTheme!
 static Diagramma.Layout.DiagramTheme.Neutral.get -> Diagramma.Layout.DiagramTheme!
 static Diagramma.Layout.DiagramTheme.operator !=(Diagramma.Layout.DiagramTheme? left, Diagramma.Layout.DiagramTheme? right) -> bool
 static Diagramma.Layout.DiagramTheme.operator ==(Diagramma.Layout.DiagramTheme? left, Diagramma.Layout.DiagramTheme? right) -> bool
@@ -4460,7 +4461,7 @@ Diagramma.Layout.BidiPolicy.Isolate = 2 -> Diagramma.Layout.BidiPolicy
 Diagramma.Layout.BidiPolicy.Keep = 1 -> Diagramma.Layout.BidiPolicy
 Diagramma.Layout.BidiPolicy.Strip = 3 -> Diagramma.Layout.BidiPolicy
 Diagramma.Layout.LinkPolicy
-Diagramma.Layout.LinkPolicy.Mermaid13 = 0 -> Diagramma.Layout.LinkPolicy
+Diagramma.Layout.LinkPolicy.Default = 0 -> Diagramma.Layout.LinkPolicy
 Diagramma.Layout.LinkPolicy.None = 2 -> Diagramma.Layout.LinkPolicy
 Diagramma.Layout.LinkPolicy.RelativeOnly = 1 -> Diagramma.Layout.LinkPolicy
 Diagramma.Layout.PixelLayoutOptions.Security.get -> Diagramma.Layout.SecurityProfile?

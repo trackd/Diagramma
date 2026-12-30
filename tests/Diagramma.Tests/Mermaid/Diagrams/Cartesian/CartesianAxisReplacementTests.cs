@@ -95,5 +95,5 @@ public sealed class CartesianAxisReplacementTests {
         Assert.Equal(expectedY, y[..count]);
     }
 
-    private static PixelScene Scene(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }));
+    private static PixelScene Scene(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
 }

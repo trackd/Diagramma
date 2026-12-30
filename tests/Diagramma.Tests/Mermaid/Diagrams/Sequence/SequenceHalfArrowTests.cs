@@ -10,7 +10,7 @@ namespace Diagramma.Tests.Mermaid.Diagrams.Sequence;
 /// </summary>
 public sealed partial class SequenceHalfArrowTests {
     private static string Svg(string body) => FlatSvg.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(
-        "sequenceDiagram\nparticipant A\nparticipant B\n" + body, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })), new RasterOptions());
+        "sequenceDiagram\nparticipant A\nparticipant B\n" + body, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })), new RasterOptions());
 
     // The head's points, after the one message line drawn at that height.
     private static (float LineY, float[] Ys, float[] Xs) Head(string svg) {
@@ -94,7 +94,7 @@ public sealed partial class SequenceHalfArrowTests {
     [InlineData("A-x()B: x", true, 5f)]
     public void Heads_StopWhere13StopsThem(string message, bool classic, float short_) {
         string svg = FlatSvg.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange("sequenceDiagram\nparticipant A\nparticipant B\n" + message,
-            new PixelLayoutOptions { Theme = classic ? DiagramTheme.Classic : DiagramTheme.Mermaid13 })), new RasterOptions());
+            new PixelLayoutOptions { DefaultTheme = classic ? DiagramTheme.Classic : DiagramTheme.Default })), new RasterOptions());
         (_, float[] ys, float[] xs) = Head(svg);
         float lifeline = LifelinePattern().Matches(svg).Select(match => float.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture)).Max();
         Assert.Equal(short_, lifeline - xs.Max(), 0.01f);
@@ -177,7 +177,7 @@ public sealed partial class SequenceHalfArrowTests {
     [InlineData("A<<->>B: x", true, 4, 4)]
     public void MessageLine_StartsAndEndsWhere13DrawsIt(string message, bool classic, float start, float end) {
         string svg = FlatSvg.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange("sequenceDiagram\nparticipant A\nparticipant B\n" + message,
-            new PixelLayoutOptions { Theme = classic ? DiagramTheme.Classic : DiagramTheme.Mermaid13 })), new RasterOptions());
+            new PixelLayoutOptions { DefaultTheme = classic ? DiagramTheme.Classic : DiagramTheme.Default })), new RasterOptions());
         float[] lifelines = [.. LifelinePattern().Matches(svg).Select(match => float.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture))];
         Match line = MessageLineEndsPattern().Match(svg);
         Assert.True(line.Success);

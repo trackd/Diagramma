@@ -7,7 +7,7 @@ public sealed class ZenUmlCreationSpacingTests {
     public void MonospaceCreation_UsesTheMeasuredHostFont() {
         using var context = new MermaidParserContext();
         var document = context.Parse("zenuml\nnew Entry(id)", ZenUmlParser.Instance);
-        var options = new PixelLayoutOptions { Theme = null, Width = 600, Font = new LabelFont { Kind = LabelFontKind.Monospace } };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Width = 600, Font = new LabelFont { Kind = LabelFontKind.Monospace } };
         Assert.True(ZenUmlPixelLowering.Lower(document, options, null, out var drawing, out var size));
         Assert.Single(drawing.Labels, label => label.Value == "«id»");
         Assert.InRange(size.X, 1, 600);
@@ -24,7 +24,7 @@ public sealed class ZenUmlCreationSpacingTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
-        Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions { Theme = null, Width = width }, null, out var drawing, out var size));
+        Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Width = width }, null, out var drawing, out var size));
         var label = Assert.Single(drawing.Labels, label => label.Value == expected);
         Assert.InRange(size.X, 1, width);
         Assert.True(label.Left >= 0 && label.Left + label.Width <= size.X);
@@ -39,7 +39,7 @@ public sealed class ZenUmlCreationSpacingTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
-        Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions { Theme = null, Width = 600 }, null, out var drawing, out var size));
+        Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Width = 600 }, null, out var drawing, out var size));
         var label = Assert.Single(drawing.Labels, label => label.Value == "«id»");
         var scene = drawing.Build(size.X, size.Y);
         int target = Enumerable.Range(0, scene.Parts.Count).Single(index => scene.Parts[index].Id == "Entry");
@@ -53,7 +53,7 @@ public sealed class ZenUmlCreationSpacingTests {
     [InlineData(true)]
     public void AuthoredSpacing_PreservesTheRequestedCreationGap(bool sourceSetting) {
         string source = sourceSetting ? "%%{init:{'zenuml':{'actorMargin':10}}}%%\nzenuml\nnew Entry(id)" : "zenuml\nnew Entry(id)";
-        var options = new PixelLayoutOptions { Theme = null, Width = 600, NodeSpacing = sourceSetting ? 50 : 10 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Width = 600, NodeSpacing = sourceSetting ? 50 : 10 };
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, options));
         int caller = Enumerable.Range(0, scene.Parts.Count).Single(index => scene.Parts[index].Text == "External caller");
         int target = Enumerable.Range(0, scene.Parts.Count).Single(index => scene.Parts[index].Id == "Entry");

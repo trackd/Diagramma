@@ -153,7 +153,7 @@ public sealed class FrameRendererTests {
     public void Marks_OfEveryDiagram(int? background, int scale, int cellWidth, int cellHeight) {
         ImageOptions options = Options(background, scale, cellWidth: cellWidth, cellHeight: cellHeight);
         foreach (string source in Rendering.ScenePartTests.Sources.Select<object[], string>(static row => (string)row[0])) {
-            PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null });
+            PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
             (int width, int height) = scene.GetSize(options.Raster);
             (width, height) = (width + 200, height + 200);
             var screen = new Screen(width, height, (options.Raster.CellWidth * options.Raster.Scale), (options.Raster.CellHeight * options.Raster.Scale));
@@ -212,7 +212,7 @@ public sealed class FrameRendererTests {
     [InlineData(ImageProtocol.Kitty, LayoutMode.Cells)]
     [InlineData(ImageProtocol.ITerm2, LayoutMode.Cells)]
     public void WholeFrame_IsTheImageRenderersImage(ImageProtocol protocol, LayoutMode mode) {
-        PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA[one] --> B[two]", new PixelLayoutOptions { Theme = null, Mode = mode });
+        PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA[one] --> B[two]", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Mode = mode });
         Assert.Equal(mode == LayoutMode.Cells, scene.Cells is not null);
         ImageOptions options = Options(protocol: protocol);
         string image = new ImageRenderer().RenderToString(scene, options);
@@ -228,7 +228,7 @@ public sealed class FrameRendererTests {
     [InlineData(ImageProtocol.ITerm2)]
     [InlineData(ImageProtocol.Kitty)]
     public void WholeFrameOfCells_IsTheCellRastersImage(ImageProtocol protocol) {
-        PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA[one] --> B[two]", new PixelLayoutOptions { Theme = null, Mode = LayoutMode.Cells });
+        PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA[one] --> B[two]", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Mode = LayoutMode.Cells });
         ImageOptions options = Options(protocol: protocol);
         options = options with { Raster = options.Raster with { Mode = RasterMode.Cells } };
         string image = new ImageRenderer().RenderToString(scene, options);
@@ -242,7 +242,7 @@ public sealed class FrameRendererTests {
         ImageOptions options = Options();
         var renderer = new FrameRenderer();
         // The same size, with nodes of other names.
-        PixelScene first = MermaidDiagram.Arrange("flowchart LR\nA[aaa] --> B[bbb]", new PixelLayoutOptions { Theme = null }), second = MermaidDiagram.Arrange("flowchart LR\nA[aaa] --> B[ddd]", new PixelLayoutOptions { Theme = null });
+        PixelScene first = MermaidDiagram.Arrange("flowchart LR\nA[aaa] --> B[bbb]", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }), second = MermaidDiagram.Arrange("flowchart LR\nA[aaa] --> B[ddd]", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         Assert.Equal(first.GetSize(options.Raster), second.GetSize(options.Raster));
         (int width, int height) = first.GetSize(options.Raster);
         (width, height) = (width + 20, height + 40);
@@ -252,7 +252,7 @@ public sealed class FrameRendererTests {
         Same(renderer, screen, second, options, 0, 0, width, height);
         Assert.InRange(renderer.SentCells, 1, whole / 4);
         Same(renderer, screen, first, options, 0, 0, width, height);
-        Assert.Equal(string.Empty, Frame(renderer, MermaidDiagram.Arrange("flowchart LR\nA[aaa] --> B[bbb]", new PixelLayoutOptions { Theme = null }), options));
+        Assert.Equal(string.Empty, Frame(renderer, MermaidDiagram.Arrange("flowchart LR\nA[aaa] --> B[bbb]", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }), options));
         Assert.Equal(0, renderer.SentCells);
     }
 
@@ -260,7 +260,7 @@ public sealed class FrameRendererTests {
     public void OnlyWhatChanged_IsSent() {
         ImageOptions options = Options();
         var renderer = new FrameRenderer();
-        PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA[Start] --> B[One] --> C[Two] --> D[Three] --> E[End]", new PixelLayoutOptions { Theme = null });
+        PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA[Start] --> B[One] --> C[Two] --> D[Three] --> E[End]", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         int whole = Frame(renderer, scene, options).Length;
         scene.MarkPart(0);
         Assert.InRange(Frame(renderer, scene, options).Length, 1, whole / 2);
@@ -274,7 +274,7 @@ public sealed class FrameRendererTests {
     [Fact]
     public void OtherPlacesAndOptions_SendAll() {
         var renderer = new FrameRenderer();
-        PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA --> B", new PixelLayoutOptions { Theme = null });
+        PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA --> B", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         int whole = Frame(renderer, scene, Options()).Length;
         Assert.Equal(string.Empty, Frame(renderer, scene, Options()));
         Assert.NotEmpty(Frame(renderer, scene, Options(), 1));
@@ -285,17 +285,17 @@ public sealed class FrameRendererTests {
         renderer.Invalidate();
         Assert.NotEmpty(Frame(renderer, scene, Options(0x202020, 2), 1, 1));
         Assert.Equal(whole, Frame(new FrameRenderer(), scene, Options()).Length);
-        Assert.NotEmpty(Frame(renderer, MermaidDiagram.Arrange("flowchart LR\nA --> B", new PixelLayoutOptions { Theme = DiagramTheme.ClassicDark }), Options(0x202020, 2), 1, 1));
+        Assert.NotEmpty(Frame(renderer, MermaidDiagram.Arrange("flowchart LR\nA --> B", new PixelLayoutOptions { DefaultTheme = DiagramTheme.ClassicDark }), Options(0x202020, 2), 1, 1));
     }
 
     [Fact]
     public void CellScenes_AreComparedByTheirPixels() {
         var renderer = new FrameRenderer();
-        PixelScene first = MermaidDiagram.Arrange("flowchart LR\nA --> B", new PixelLayoutOptions { Theme = null, Mode = LayoutMode.Cells });
+        PixelScene first = MermaidDiagram.Arrange("flowchart LR\nA --> B", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Mode = LayoutMode.Cells });
         Assert.NotEmpty(Frame(renderer, first, Options()));
         Assert.Equal(string.Empty, Frame(renderer, first, Options()));
         // From cells to pixels and back, whether or not the sizes are the same.
-        PixelScene pixels = MermaidDiagram.Arrange("flowchart LR\nA --> B", new PixelLayoutOptions { Theme = null });
+        PixelScene pixels = MermaidDiagram.Arrange("flowchart LR\nA --> B", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         Assert.NotEmpty(Frame(renderer, pixels, Options()));
         Assert.NotEmpty(Frame(renderer, first, Options()));
         Assert.NotEmpty(Frame(renderer, pixels, Options()));
@@ -307,7 +307,7 @@ public sealed class FrameRendererTests {
     public void OtherProtocols_SendTheWholeImage_WhenItChanged(ImageProtocol protocol) {
         ImageOptions options = Options(protocol: protocol) with { Compression = PngCompression.Stored };
         var renderer = new FrameRenderer();
-        PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA --> B", new PixelLayoutOptions { Theme = null });
+        PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA --> B", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         string first = Frame(renderer, scene, options, 3, 4);
         Assert.StartsWith("\e7\e[5;4H", first, StringComparison.Ordinal);
         Assert.Contains(new ImageRenderer().RenderToString(scene, options), first, StringComparison.Ordinal);
@@ -319,7 +319,7 @@ public sealed class FrameRendererTests {
     /// <summary>A transparent image only has those cells erased that lose pixels.</summary>
     [Fact]
     public void OnlyCellsThatLosePixels_AreErased() {
-        PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA[Start] --> B[One] --> C[End]", new PixelLayoutOptions { Theme = null });
+        PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA[Start] --> B[One] --> C[End]", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         var renderer = new FrameRenderer();
         Frame(renderer, scene, Options(null));
         Assert.Equal(renderer.SentCells, renderer.ErasedCells);
@@ -341,7 +341,7 @@ public sealed class FrameRendererTests {
     /// <summary>Where every color is its own, the screen is the same pixel for pixel.</summary>
     [Fact]
     public void FewColors_AreExact() {
-        PixelScene scene = MermaidDiagram.Arrange("block-beta\ncolumns 3\na b c\nd e f\ng h i", new PixelLayoutOptions { Theme = null });
+        PixelScene scene = MermaidDiagram.Arrange("block-beta\ncolumns 3\na b c\nd e f\ng h i", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         ImageOptions options = Options();
         var pixels = new RgbaRaster();
         scene.Rasterize(pixels, options.Raster);
@@ -388,7 +388,7 @@ public sealed class FrameRendererTests {
 
     [Fact]
     public void UnknownProtocolsAndPlaces_AreRefused() {
-        PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA --> B", new PixelLayoutOptions { Theme = null });
+        PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA --> B", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         Assert.Throws<ArgumentOutOfRangeException>(() => Frame(new FrameRenderer(), scene, Options(protocol: ImageProtocol.ITerm2 + 1)));
         Assert.Throws<ArgumentOutOfRangeException>(() => Frame(new FrameRenderer(), scene, Options(), -1));
         Assert.Throws<ArgumentOutOfRangeException>(() => Frame(new FrameRenderer(), scene, Options(), 0, -1));
@@ -396,7 +396,7 @@ public sealed class FrameRendererTests {
 
     [Fact]
     public void Frames_AllocateNothing() {
-        PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA[Start] -->|go| B{Choose} --> C((Round))", new PixelLayoutOptions { Theme = null });
+        PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA[Start] -->|go| B{Choose} --> C((Round))", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         double[] values = new double[60];
         var model = new ChartModel();
         model.YAxis.Maximum = 100;

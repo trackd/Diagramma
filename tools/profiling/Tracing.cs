@@ -32,7 +32,7 @@ internal static class Tracing {
         var prepared = new List<(MermaidDocument? Doc, PixelScene? Scene, Corpus.Item Item)>();
         // Prepared scenes for svg/png-only runs; a warm-up pass for everything.
         foreach (var item in items) {
-            PixelScene? scene = stage is "svg" or "png" ? MermaidDiagram.Arrange(context.Parse(item.Source), Measure.Options(DiagramTheme.Mermaid13, item.Hostile)) : null;
+            PixelScene? scene = stage is "svg" or "png" ? MermaidDiagram.Arrange(context.Parse(item.Source), Measure.Options(DiagramTheme.Default, item.Hostile)) : null;
             prepared.Add((null, scene, item));
         }
         void Once() {
@@ -41,7 +41,7 @@ internal static class Tracing {
                     MermaidDiagram.ArrangeText(context.Parse(item.Source), new TextLayoutOptions { Width = 160 });
                 var pixelScene = scene;
                 if (stage is "pixels" or "all")
-                    pixelScene = MermaidDiagram.Arrange(context.Parse(item.Source), Measure.Options(DiagramTheme.Mermaid13, item.Hostile));
+                    pixelScene = MermaidDiagram.Arrange(context.Parse(item.Source), Measure.Options(DiagramTheme.Default, item.Hostile));
                 if (pixelScene is null)
                     continue;
                 if (svg)

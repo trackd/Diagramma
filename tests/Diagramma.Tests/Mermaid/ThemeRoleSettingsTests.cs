@@ -14,7 +14,7 @@ public sealed class ThemeRoleSettingsTests {
     private static string Svg(string body, string config) => Draw($"---\nconfig: {config}\n---\n{body}");
 
     private static string Draw(string source) =>
-        SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })), new RasterOptions());
+        SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })), new RasterOptions());
 
     private static int Count(string svg, string part) => svg.AsSpan().Count(part);
 
@@ -81,7 +81,7 @@ public sealed class ThemeRoleSettingsTests {
         using var context = new MermaidParserContext();
         int dropped = 0;
         MermaidDocument document = context.Parse($"---\nconfig: {config}\n---\n{Body}");
-        Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         foreach (Diagnostic item in document.Diagnostics)
             dropped += item.Code == DiagnosticCode.ThemeVariableDropped ? 1 : 0;
         Assert.Equal(warnings, dropped);

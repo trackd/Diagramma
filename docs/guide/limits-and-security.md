@@ -16,7 +16,7 @@ using Diagramma.Mermaid;
 using Diagramma.Rendering;
 
 string source = "flowchart LR\nA[Read me] --> B";
-var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Security = SecurityProfile.Strict };
+var options = new PixelLayoutOptions { Theme = DiagramTheme.Default, Security = SecurityProfile.Strict };
 
 var renderer = new ImageRenderer();
 if (MermaidDiagram.TryArrange(source, out PixelScene? scene, options) && renderer.TryRenderSvg(scene, out string? svg))
@@ -56,7 +56,7 @@ If you set no profile, you get `Standard`.
 | `MaxOutputLength` | bytes of an SVG | no limit | 10,000,000 | 2,000,000 |
 | `MaxRasterPixels` | pixels of a PNG or terminal image | 16,777,216 | 16,777,216 | 4,194,304 |
 | `Deadline` | seconds that a layout may take | no limit | 2 | 1 |
-| `Links` | links in an SVG | `Mermaid13` | `Mermaid13` | `RelativeOnly` |
+| `Links` | links in an SVG | `Default` | `Default` | `RelativeOnly` |
 | `AllowedHosts` | the hosts that links and images may name | all | all | all |
 | `KeepUncheckedLinks` | whether your program is given links that an SVG leaves out | yes | no | no |
 | `KeepCallbacks` | whether your program is given the functions that a click names | yes | no | no |
@@ -64,7 +64,7 @@ If you set no profile, you get `Standard`.
 | `HonourDiagramConfig` | whether the diagram may set its own theme and settings | yes | yes | no |
 | `Bidi` | hidden characters that change the reading direction | `Default` | `Isolate` | `Strip` |
 
-- **Links:** `Mermaid13` keeps `http`, `https`, `mailto` and relative links. `RelativeOnly` keeps relative links alone. An SVG
+- **Links:** `Default` keeps `http`, `https`, `mailto` and relative links. `RelativeOnly` keeps relative links alone. An SVG
   never has a `javascript:` link, with or without a profile.
 - **Hosts:** see [Links to your own hosts only](#links-to-your-own-hosts-only).
 - **References:** `Checked` asks for an icon only by a plain name. It asks for an image only if the address is a web address

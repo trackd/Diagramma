@@ -226,7 +226,7 @@ internal static class DrawCommand {
         int? size = given.Number(Size, 1, 16384), width = given.Number(Width, 1, 100_000);
         var layout = new PixelLayoutOptions { Security = security, Width = width ?? size, Background = Page(given[Background]), IncludeSource = !given.Has(NoSource) };
         if (given[Theme] is { } theme)
-            layout = layout with { Theme = ThemeNamed(theme) };
+            layout = layout with { DefaultTheme = ThemeNamed(theme) };
         var settings = new DrawSettings {
             Layout = layout,
             Scale = given.Has(Scale) ? ScaleOf(given[Scale]!) : null,

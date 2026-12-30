@@ -10,7 +10,7 @@ public sealed class SequenceNarrowSpacingTests {
     [InlineData(true)]
     public void NarrowFrameOverhang_ReclaimsImplicitOutsideMarginsWithoutMovingLifelines(bool dark) {
         const string source = "sequenceDiagram\nactor caller\nparticipant service\nloop For each request\ncaller->>service: Read\nopt Cache miss\nservice->>service: Refresh the whole cached entry and index\nend\nservice-->>caller: Result\nend\ncaller->>service: Complete";
-        var options = new PixelLayoutOptions { Theme = dark ? DiagramTheme.Mermaid13Dark : DiagramTheme.Mermaid13, Width = 300 };
+        var options = new PixelLayoutOptions { DefaultTheme = dark ? DiagramTheme.Dark : DiagramTheme.Default, Width = 300 };
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, options));
         var wide = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, options with { Width = 600 }));
         float width = scene.GetSize().Width;
@@ -37,9 +37,9 @@ public sealed class SequenceNarrowSpacingTests {
     [InlineData(false)]
     [InlineData(true)]
     public void NarrowModernDefaults_KeepFittedTextReadableAndEndpointsInOrder(bool dark) {
-        var theme = dark ? DiagramTheme.Mermaid13Dark : DiagramTheme.Mermaid13;
-        var narrow = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Source, new PixelLayoutOptions { Theme = theme, Width = 300 }));
-        var ordinary = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Source, new PixelLayoutOptions { Theme = theme, Width = 600 }));
+        var theme = dark ? DiagramTheme.Dark : DiagramTheme.Default;
+        var narrow = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Source, new PixelLayoutOptions { DefaultTheme = theme, Width = 300 }));
+        var ordinary = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Source, new PixelLayoutOptions { DefaultTheme = theme, Width = 600 }));
         Assert.True(narrow.GetSize().Width < ordinary.GetSize().Width);
         var svg = XDocument.Parse(FlatSvg.EncodeToString(narrow, new RasterOptions()));
         float width = float.Parse(svg.Root!.Attribute("viewBox")!.Value.Split(' ')[2], CultureInfo.InvariantCulture);
@@ -54,7 +54,7 @@ public sealed class SequenceNarrowSpacingTests {
     [InlineData("""%%{init: {"sequence":{"actorMargin":24}}}%%""" + "\n")]
     [InlineData("""%%{init: {"sequence":{"diagramMarginX":30}}}%%""" + "\n")]
     public void AuthoredSpacing_RemainsAuthoritativeAtNarrowWidths(string prefix) {
-        var narrow = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = 300 };
+        var narrow = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 };
         var ordinary = narrow with { Width = 600 };
         var first = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(prefix + Source, narrow));
         var second = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(prefix + Source, ordinary));
@@ -64,7 +64,7 @@ public sealed class SequenceNarrowSpacingTests {
     [Fact]
     public void UnusedNoteFont_DoesNotChangeGeometry() {
         const string prefix = """%%{init: {"sequence":{"noteFontSize":2}}}%%""" + "\n";
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = 400 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 400 };
         var first = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Source, options));
         var second = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(prefix + Source, options));
         Assert.Equal(FlatSvg.EncodeToString(first, new RasterOptions()), FlatSvg.EncodeToString(second, new RasterOptions()));
@@ -74,9 +74,9 @@ public sealed class SequenceNarrowSpacingTests {
     public void HostSpacing_IsNotCompacted() {
         // Participants are Mermaid 13's 150 × 65 in every theme, so the classic appearance is compacted like the modern one.
         foreach (var options in new[] {
-            new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = 300, NodeSpacing = 73 },
-            new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = 300, Margin = 19 },
-            new PixelLayoutOptions { Theme = DiagramTheme.Classic, Width = 300, NodeSpacing = 73 },
+            new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300, NodeSpacing = 73 },
+            new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300, Margin = 19 },
+            new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic, Width = 300, NodeSpacing = 73 },
         }) {
             var first = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Source, options));
             var second = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Source, options with { Width = 600 }));
@@ -93,7 +93,7 @@ public sealed class SequenceNarrowSpacingTests {
     [InlineData(1200, false)]
     public void NarrowColumns_KeepAMessageLabelOffTheLifelinesItPasses(int width, bool moved) {
         const string source = "sequenceDiagram\nparticipant a as Alice\nparticipant b\nparticipant c as Donald\na->>b: Hello Bob?\na->>c: Hello Donald";
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = width }));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width }));
         XElement label = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants().Single(element => element.Name.LocalName == "text" && element.Value == "Hello Donald");
         float wide = new LabelFont { Size = float.Parse(label.Attribute("font-size")!.Value, CultureInfo.InvariantCulture) }.Measure("Hello Donald");
         float left = float.Parse(label.Attribute("x")!.Value, CultureInfo.InvariantCulture) - (label.Attribute("text-anchor") is null ? 0 : wide / 2), right = left + wide;
@@ -108,7 +108,7 @@ public sealed class SequenceNarrowSpacingTests {
     [Fact]
     public void NarrowQueue_KeepsItsNameOffItsOpenEnd() {
         const string source = "sequenceDiagram\nactor lead-actor@{ \"type\" : \"database\" }\nparticipant order-svc@{ \"type\" : \"queue\" }\nactor kebab-case@{ \"type\" : \"control\" } as Kebab-Cased\nparticipant web-ui@{ \"type\" : \"entity\" } as Web UI";
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = 300 }));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 }));
         XElement[] shapes = [.. XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants()];
         XElement label = shapes.First(element => element.Name.LocalName == "text" && element.Value == "order-svc");
         Assert.Equal("middle", label.Attribute("text-anchor")!.Value);
@@ -127,7 +127,7 @@ public sealed class SequenceNarrowSpacingAllocationTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(SequenceNarrowSpacingTests.Source);
         Assert.False(document.HasErrors);
-        var ordinary = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = 600 };
+        var ordinary = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 600 };
         var narrow = ordinary with { Width = 300 };
         PixelScene? last = null;
         long baseline = Allocations.Measure(() => last = MermaidDiagram.Arrange(document, ordinary), warmup: 256);

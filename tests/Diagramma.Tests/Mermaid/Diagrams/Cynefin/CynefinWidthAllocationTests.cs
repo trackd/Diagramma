@@ -14,7 +14,7 @@ public sealed class CynefinWidthAllocationTests {
     public void AlreadyFittingHints_KeepNaturalAllocationCost(bool modern) {
         using var context = new MermaidParserContext();
         var document = context.Parse("cynefin-beta\ntitle Work\ncomplex \"Discovery\"\ncomplicated \"Tuning\"\ncomplex --> complicated: \"Learn\"");
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+        var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         var hinted = options with { Width = 1200 };
         long baseline = Allocations.Measure(() => CynefinLowering.Lower(document, options, null, out _, out _), warmup: 256);
         long wide = Allocations.Measure(() => CynefinLowering.Lower(document, hinted, null, out _, out _), warmup: 256);

@@ -172,7 +172,7 @@ public sealed class SequenceScriptNoteTests {
     }
 
     private static PixelLayoutOptions Options(bool modern) => new() {
-        Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic,
+        DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
         Width = 300,
         WrapWidth = 160
     };

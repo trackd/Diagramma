@@ -2,7 +2,7 @@ namespace Diagramma.Tests.Mermaid.Diagrams.C4;
 
 /// <summary>
 /// Legacy C4's element palette as Mermaid 13 draws it (diagram-c4 theme/table.ts): v12's config defaults in the classic family,
-/// and in the indigo family (<see cref="DiagramTheme.Mermaid13"/>) the theme's box in four nuances, an external element a
+/// and in the indigo family (<see cref="DiagramTheme.Default"/>) the theme's box in four nuances, an external element a
 /// neutral grey, the text the page's ink.
 /// </summary>
 internal static class C4Palette {

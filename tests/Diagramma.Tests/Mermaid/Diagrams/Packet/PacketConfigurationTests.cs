@@ -14,13 +14,13 @@ public sealed class PacketConfigurationTests {
     private const string Body = "packet-beta\n0-3: \"Header\"\n4-15: \"Payload\"";
     private const string Geometry = "\"bitsPerRow\":8,\"bitWidth\":40,\"rowHeight\":48,\"paddingX\":6,\"paddingY\":12";
     // Mermaid 13 draws a packet alike in every theme (diagram-packet theme/table.ts, D227); the theme gives only colours.
-    private static IEnumerable<DiagramTheme> Themes => [DiagramTheme.Classic, DiagramTheme.Mermaid13];
+    private static IEnumerable<DiagramTheme> Themes => [DiagramTheme.Classic, DiagramTheme.Default];
     private static string Init(string settings, string body = Body) => "%%{init: {\"packet\": {" + settings + "}}}%%\n" + body;
     private static JsonDocument Corpus() => JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Completion", "packet-configuration.json")));
     private static (PixelScene Scene, PixelCommand[] Boxes, GeometryLabel[] Labels) Lower(string source, DiagramTheme theme) {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = theme });
+        var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = theme });
         Assert.True(PacketLowering.Lower(document, options, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         return (builder.Build(size.X, size.Y), builder.Commands.Where(command => command.Kind == PixelCommandKind.StrokeRectangle).ToArray(), builder.Labels.ToArray());
@@ -57,7 +57,7 @@ public sealed class PacketConfigurationTests {
             Assert.Equal(expected.TryGetProperty("showBits", out var show) ? show.GetBoolean() : (bool?)null, settings.ShowBits);
             Assert.Equal(expected.TryGetProperty("bitOrder", out var order) ? order.GetBoolean() : (bool?)null, settings.Descending);
             var (scene, boxes, labels) = Lower(source, theme);
-            _ = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme });
+            _ = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme });
             Assert.Equal(before, Snapshot(document));
             Assert.Empty(document.Diagnostics.ToArray());
             Assert.Equal(2, scene.Parts.Count);
@@ -138,7 +138,7 @@ public sealed class PacketConfigurationTests {
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
             var document = context.Parse(Init("\"" + key + "\":" + value));
-            var options = new PixelLayoutOptions { Theme = theme };
+            var options = new PixelLayoutOptions { DefaultTheme = theme };
             string baseline = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(Body, options), new RasterOptions());
             for (int repeat = 0; repeat < 2; repeat++) {
                 var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));

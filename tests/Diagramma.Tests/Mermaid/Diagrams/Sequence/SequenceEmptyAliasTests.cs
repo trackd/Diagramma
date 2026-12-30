@@ -56,7 +56,7 @@ public sealed class SequenceEmptyAliasTests {
     public void EmptyAlias_RendersOneTargetAndKeepsTheLogicalMessageEndpoint() {
         const string source = "sequenceDiagram\nparticipant client as Client\nparticipant target as\nclient->>target: Read";
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions {
-            Theme = DiagramTheme.Mermaid13,
+            DefaultTheme = DiagramTheme.Default,
         }));
         var target = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Node && part.Id == "target");
         Assert.Equal(string.Empty, target.Text);

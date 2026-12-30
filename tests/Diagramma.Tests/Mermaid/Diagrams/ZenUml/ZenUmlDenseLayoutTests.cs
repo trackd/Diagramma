@@ -15,12 +15,12 @@ public sealed class ZenUmlDenseLayoutTests {
         string source = Source(count);
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = width };
+        var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width };
         Assert.True(ZenUmlPixelLowering.Lower(document, options, null, out var drawing, out var size));
         Assert.True(MathF.Min(1, width / size.X) >= 0.8125f, "Implicit minima must leave the ordinary fitted labels readable.");
         ZenUmlFonts.AreWhole(drawing.Labels, modern);
         Assert.Equal(count - 1, drawing.Labels.Count(label => label.Value == "Read"));
-        var scene = drawing.Build(size.X, size.Y, theme: options.Theme);
+        var scene = drawing.Build(size.X, size.Y, theme: options.DefaultTheme);
         var nodes = scene.Parts.Select((part, index) => (part, index)).Where(item => item.part.Kind == ScenePartKind.Node).ToArray();
         Assert.Equal(count, nodes.Length);
         for (int i = 0; i < nodes.Length; i++) {

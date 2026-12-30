@@ -722,7 +722,7 @@ Links of any length with any heads (`FlowchartEdge.FromEnd`, `ToEnd`, `Length`; 
 ### Themes (audit R6, pixel layout)
 - **`DiagramTheme`:** colors by role. `default`, `dark`, `forest`, `neutral` and `base` are calculated as Mermaid's `themes/theme-*.js` at `6374e52` calculate them, with khroma's color arithmetic rewritten in `ThemeVariables`.
 - **Source:** `theme` and `themeVariables` of `%%{init}%%` (lenient JSON) and front matter `config` (nested YAML or a flow mapping). Directives win over front matter, later ones over earlier ones.
-- **Host:** `PixelLayoutOptions.Theme` sets a theme, and `UseSourceTheme = false` ignores the source's. Without either, drawings are in the host's colors as before.
+- **Host:** `PixelLayoutOptions.Theme` sets a theme and ignores the source's; `DefaultTheme` gives way to it. With `DiagramTheme.Terminal` drawings are in the host's colors as before.
 - **Background:** a themed drawing paints its own, whatever `RasterOptions.Background` is: its lines and text are only readable on it. Mermaid leaves it to the page.
 - **Roles:** `PixelScene.Foreground` becomes the theme's line color for geometry and its text color for labels, so only fills, borders and palettes are set where things are drawn.
 - **Differences:** text on palette colors is black or white, whichever reads, instead of Mermaid's label variables; radar uses the xychart palette (Mermaid's scale is nearly black in `dark`); edge label boxes take the color behind them; sankey keeps Tableau's colors, as in Mermaid. Variables of one diagram type (`quadrant1Fill`, `personBkg`, `fillType0`, …), fonts, `themeCSS` and `look` are not read. `neo` and `redux` themes are drawn as `default` or `dark`, with a warning. Cell layout has no themes.

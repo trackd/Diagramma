@@ -23,7 +23,7 @@ public sealed class BlockMixedArrowTests {
     [InlineData("&nbsp;", "down", 40, 28)]
     public void ArrowWithABlankLabel_IsAsLargeAsMermaidDrawsIt(string label, string direction, float width, float height) {
         using var context = new MermaidParserContext();
-        PixelScene? scene = MermaidDiagram.Arrange(context.Parse($"block\n  columns 3\n  A r<[\"{label}\"]>({direction}) B\n"), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        PixelScene? scene = MermaidDiagram.Arrange(context.Parse($"block\n  columns 3\n  A r<[\"{label}\"]>({direction}) B\n"), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Assert.NotNull(scene);
         (Vector2 min, Vector2 max) = scene.PartBounds(scene.Parts.ToList().FindIndex(static part => part.Id == "r"));
         // The bounds hold the outline's width too.
@@ -54,8 +54,8 @@ public sealed class BlockMixedArrowTests {
         BlockMention arrow = Arrow(document);
         Assert.Equal(expected, arrow.Arrow);
         Assert.Equal(directions, document.Text(arrow.ArrowDirectionsSpan).ToString());
-        foreach (DiagramTheme theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
-            var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme });
+        foreach (DiagramTheme theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
+            var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme });
             Assert.NotNull(scene);
             XNamespace ns = "http://www.w3.org/2000/svg";
             XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
@@ -122,7 +122,7 @@ public sealed class BlockMixedArrowTests {
         const string source = "block\ncolumns 2\na<[\"Review\"]>(up,left) b[\"Next\"]\na --> b";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+        var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         Assert.True(BlockLowering.Lower(document, options, null, out var builder, out Vector2 size));
         PixelScene scene = builder.Build(size.X, size.Y);
         int node = Assert.Single(scene.Parts.Select((part, index) => (Part: part, Index: index)), item => item.Part.Id == "a").Index;

@@ -106,7 +106,7 @@ internal static class RequirementLowering {
 
     /// <summary>The requirement theme variables the author set (diagram-requirement render/render.ts paints); an unreadable one is reported and dropped.</summary>
     private static Paints Read(MermaidDocument document, in LayoutSettings options, DiagramTheme theme) {
-        if (!options.UseSourceTheme || !Parsing.ThemeReader.HasConfiguration(document))
+        if (!options.ReadsSourceTheme || !Parsing.ThemeReader.HasConfiguration(document))
             return default;
         Parsing.ThemeReader.Found found = Parsing.ThemeReader.Read(document);
         IReadOnlyDictionary<string, string> variables = options.ResolvedThemeVariables ?? found.Variables;
@@ -148,7 +148,7 @@ internal static class RequirementLowering {
     /// author's, else the family's 2). Null where the source's theme is not read and the family has no token.
     /// </summary>
     private static float? BorderSize(MermaidDocument document, in LayoutSettings options, DiagramTheme theme) {
-        if (options.UseSourceTheme && Parsing.ThemeReader.HasConfiguration(document)) {
+        if (options.ReadsSourceTheme && Parsing.ThemeReader.HasConfiguration(document)) {
             Parsing.ThemeReader.Found found = Parsing.ThemeReader.Read(document);
             IReadOnlyDictionary<string, string> variables = options.ResolvedThemeVariables ?? found.Variables;
             if (Length("requirementBorderSize") is float own)

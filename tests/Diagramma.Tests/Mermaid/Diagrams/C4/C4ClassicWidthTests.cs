@@ -18,7 +18,7 @@ public sealed class C4ClassicWidthTests {
             "offset" => Body + "\nUpdateRelStyle(a,b,$offsetX=\"20\",$offsetY=\"10\")",
             _ => Body,
         };
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Classic };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic };
         if (form == "node")
             options = options with { NodeSpacing = 80 };
         if (form == "rank")
@@ -35,7 +35,7 @@ public sealed class C4ClassicWidthTests {
     public void AlreadyFittingClassicChain_KeepsItsOriginalDrawing() {
         using var context = new MermaidParserContext();
         var document = context.Parse(Body);
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Classic };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic };
         var natural = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
         var roomy = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options with { Width = 2000 }));
         Assert.Equal(Svg(natural), Svg(roomy));

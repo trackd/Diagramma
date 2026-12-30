@@ -9,7 +9,7 @@ namespace Diagramma.Tests.Mermaid.Diagrams.C4;
 
 [Collection(SerialImaging.Name)]
 public sealed class C4HostBudgetTests {
-    private static PixelLayoutOptions Options(bool modern) => new() { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+    private static PixelLayoutOptions Options(bool modern) => new() { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
 
     private static string Nodes(int count) => "C4Context\n" + string.Join('\n', Enumerable.Range(0, count).Select(i => $"System(n{i}, \"System {i}\")"));
 

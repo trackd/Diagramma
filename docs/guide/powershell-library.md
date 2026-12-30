@@ -38,7 +38,7 @@ If some characters come out as question marks, run this first: `[Console]::Outpu
 Options for `Arrange` come after the source:
 
 ```powershell
-$layout = [Diagramma.Layout.PixelLayoutOptions]@{ Theme = [Diagramma.Layout.DiagramTheme]::Mermaid13Dark }
+$layout = [Diagramma.Layout.PixelLayoutOptions]@{ Theme = [Diagramma.Layout.DiagramTheme]::Dark }
 $picture = [Diagramma.Mermaid.MermaidDiagram]::Arrange("flowchart LR`nA --> B", $layout)
 
 $renderer = [Diagramma.Imaging.ImageRenderer]::new()
@@ -88,8 +88,8 @@ Set-Content -Path orange.svg -Value $renderer.RenderSvg($picture)
 
 The names are Mermaid's `themeVariables`. The `base` theme works out the other colours from yours.
 
-Don't write `$theme.NodeFill = ...`. PowerShell allows it, but a built-in theme such as `Mermaid13` is shared, so every later drawing in the
-same session would change too.
+Don't write `$theme.NodeFill = ...`. PowerShell allows it, but it only works on the object you hold: each `[Diagramma.Layout.DiagramTheme]::Dark` is a new one,
+so no other drawing changes.
 
 ## Diagrams from strangers
 

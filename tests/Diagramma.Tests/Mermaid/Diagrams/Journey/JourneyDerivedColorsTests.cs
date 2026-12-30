@@ -146,7 +146,7 @@ public sealed class JourneyDerivedColorsTests {
     public void SourceAndHostClassicThemes_UseTheSameDefaultFills(string name) {
         using var context = new MermaidParserContext();
         var source = Render(context, Source(name, new()), false);
-        var host = MermaidDiagram.Arrange(Body, new PixelLayoutOptions { Theme = ThemeVariables.Calculate(name), UseSourceTheme = false });
+        var host = MermaidDiagram.Arrange(Body, new PixelLayoutOptions { Theme = ThemeVariables.Calculate(name) });
         Assert.NotNull(host);
         for (int slot = 0; slot < 8; slot++) {
             Assert.NotNull(host.Theme!.Journey.Fill(slot));
@@ -188,7 +188,7 @@ public sealed class JourneyDerivedColorsTests {
         var document = context.Parse(source);
         var resolver = new Resolver();
         var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, ThemeValueResolver = resolver
+            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, ThemeValueResolver = resolver
         });
         Assert.NotNull(scene);
         Assert.Equal(0x123456, scene.Theme!.Journey.Fill0);
@@ -206,7 +206,8 @@ public sealed class JourneyDerivedColorsTests {
 
     private static (PixelScene Scene, XElement Svg, MermaidDocument Document) Render(MermaidParserContext context, string source, bool modern, bool useSourceTheme = true) {
         var document = context.Parse(source);
-        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, UseSourceTheme = useSourceTheme });
+        DiagramTheme host = modern ? DiagramTheme.Default : DiagramTheme.Classic;
+        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = useSourceTheme ? null : host, DefaultTheme = host });
         Assert.NotNull(scene);
         return (scene, XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!, document);
     }

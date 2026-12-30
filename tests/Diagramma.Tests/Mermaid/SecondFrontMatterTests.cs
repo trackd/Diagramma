@@ -30,7 +30,7 @@ public sealed class SecondFrontMatterTests {
             Assert.Equal((First + between).Length, diagnostic.Span.Start);
             Assert.True(document.TryGetTitle(out SourceSpan title));
             Assert.Equal("First", document.Text(title).ToString());
-            Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+            Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         }
     }
 

@@ -70,7 +70,7 @@ public sealed class SwimlaneUsecaseTests {
     [InlineData("RL", true)]
     public void HorizontalLanes_StretchRanksByTheNodesAspectRatio(string direction, bool modern) {
         string source = "swimlane-beta " + direction + "\nsubgraph Client\nsubgraph Browser\nA[Request] --> B[Validate]\nend\nC[Confirm]\nend\nsubgraph Server\nD[Process]\nend\nB --> C\nC --> D";
-        var scene = Arrange(source, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, RankSpacing = 50 });
+        var scene = Arrange(source, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, RankSpacing = 50 });
         var a = Bounds(scene, "A");
         var b = Bounds(scene, "B");
         float gap = direction == "LR" ? b.Min.X - a.Max.X : a.Min.X - b.Max.X;
@@ -93,7 +93,7 @@ public sealed class SwimlaneUsecaseTests {
     public void NestedLaneBoxes_ContainTheFullNodeWidthAtEveryHostBudget(string direction, bool modern) {
         string source = "swimlane-beta " + direction + "\nsubgraph Client\nsubgraph Browser\nA[Request] --> B[Validate]\nend\nC[Confirm]\nend\nsubgraph Server\nD[Process]\nend\nB --> C\nC --> D";
         foreach (float width in new[] { 300f, 600f, 1200f }) {
-            var scene = Arrange(source, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = width });
+            var scene = Arrange(source, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width });
             var group = Bounds(scene, "Browser");
             foreach (string id in new[] { "A", "B" }) {
                 var node = Bounds(scene, id);
@@ -130,7 +130,7 @@ public sealed class SwimlaneUsecaseTests {
     [InlineData("BT", false)]
     public void Mermaid13_SwimlanesUsePaletteAndReferenceLabelOrientation(string direction, bool rotated) {
         string source = $"swimlane-beta {direction}\nsubgraph Client\nA[Request]\nend\nsubgraph Server\nB[Process]\nend\nA --> B";
-        PixelScene scene = Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        PixelScene scene = Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         XNamespace svg = "http://www.w3.org/2000/svg";
         XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         Assert.Contains(root.Descendants(svg + "rect"), element => (string?)element.Attribute("fill") == "#fdf4ff");
@@ -147,7 +147,7 @@ public sealed class SwimlaneUsecaseTests {
     [Fact]
     public void Mermaid13_SwimlaneExplicitStylesOverridePalette() {
         const string source = "swimlane-beta LR\nsubgraph Client\nA\nend\nstyle Client fill:#123456,stroke:#abcdef";
-        PixelScene scene = Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        PixelScene scene = Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         XNamespace svg = "http://www.w3.org/2000/svg";
         XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         Assert.Contains(root.Descendants(svg + "rect"), element => (string?)element.Attribute("fill") == "#123456");
@@ -159,7 +159,7 @@ public sealed class SwimlaneUsecaseTests {
     [InlineData("RL")]
     public void Mermaid13_HorizontalLanesReserveSpaceBetweenCrossLaneNodes(string direction) {
         string source = $"swimlane-beta {direction}\nsubgraph Client\nA[Request]\nend\nsubgraph Server\nB[Process]\nend\nA --> B";
-        PixelScene scene = Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        PixelScene scene = Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         (Vector2 clientMin, Vector2 clientMax) = Bounds(scene, "Client");
         (Vector2 serverMin, Vector2 serverMax) = Bounds(scene, "Server");
         Vector2 request = Middle(scene, "A"), process = Middle(scene, "B");
@@ -176,7 +176,7 @@ public sealed class SwimlaneUsecaseTests {
     [InlineData("RL")]
     public void Mermaid13_HorizontalSwimlaneNodesClearTheTitleBand(string direction) {
         string source = $"swimlane-beta {direction}\nsubgraph Client\nA[Request]\nend\nsubgraph Server\nB[Process]\nend\nA --> B";
-        PixelScene scene = Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        PixelScene scene = Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         (Vector2 laneMin, _) = Bounds(scene, "Client");
         float titleBandRight = laneMin.X + 36;
 
@@ -189,7 +189,7 @@ public sealed class SwimlaneUsecaseTests {
     [InlineData("RL", -1)]
     public void Mermaid13_HorizontalSwimlanesKeepDirectedOrder(string direction, int sign) {
         string source = $"swimlane-beta {direction}\nsubgraph Customer\nA[Browse] --> B[Place order]\nend\nsubgraph Fulfillment\nC[Validate] --> D{{In stock?}}\nD -->|yes| E[Pack]\nD -->|no| F[Backorder]\nend\nsubgraph Delivery\nG[Ship] --> H[Notify customer]\nend\nB --> C\nE --> G";
-        PixelScene scene = Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        PixelScene scene = Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
 
         foreach (var (from, to) in new[] { ("A", "B"), ("C", "D"), ("D", "E"), ("G", "H") })
             Assert.True((Middle(scene, to).X - Middle(scene, from).X) * sign > 0, $"{from} -> {to}: {Middle(scene, from)} -> {Middle(scene, to)} in {direction}");
@@ -205,7 +205,7 @@ public sealed class SwimlaneUsecaseTests {
     [InlineData("BT", false, -1)]
     public void Mermaid13_CrossLaneEdgesCanShareRankButSameLaneNodesCannot(string direction, bool across, int sign) {
         string source = $"swimlane-beta {direction}\nsubgraph First\nA --> C\nend\nsubgraph Second\nB --> D\nend\nA --> B\nC --> D";
-        PixelScene scene = Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        PixelScene scene = Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         float Rank(string id) => across ? Middle(scene, id).X : Middle(scene, id).Y;
         Assert.Equal(Rank("A"), Rank("B"), 2);
         Assert.Equal(Rank("C"), Rank("D"), 2);
@@ -222,7 +222,7 @@ public sealed class SwimlaneUsecaseTests {
     [InlineData("BT", false, -1)]
     public void Mermaid13_SwimlaneBranchesFollowDeclarationOrder(string direction, bool across, int sign) {
         string source = $"swimlane-beta {direction}\nsubgraph First\nA --> B{{Decision}}\nB -->|yes| C[Pack]\nB -->|no| D[Backorder]\nend\nsubgraph Second\nE[Ship]\nend\nC --> E";
-        PixelScene scene = Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        PixelScene scene = Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         float Rank(string id) => across ? Middle(scene, id).X : Middle(scene, id).Y;
         Assert.True((Rank("C") - Rank("B")) * sign > 0);
         Assert.True((Rank("D") - Rank("C")) * sign > 0);
@@ -233,7 +233,7 @@ public sealed class SwimlaneUsecaseTests {
     [InlineData("TB")]
     [InlineData("LR")]
     public void Mermaid13_CompactSwimlanesKeepNestedAndCyclicNodesSeparate(string direction) {
-        PixelScene scene = Arrange("swimlane-beta " + direction + Nested, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        PixelScene scene = Arrange("swimlane-beta " + direction + Nested, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         ScenePart[] nodes = [.. scene.Parts.Where(part => part.Kind == ScenePartKind.Node)];
         for (int i = 0; i < nodes.Length; i++) {
             (Vector2 amin, Vector2 amax) = Bounds(scene, nodes[i].Id);
@@ -247,7 +247,7 @@ public sealed class SwimlaneUsecaseTests {
     [Fact]
     public void Mermaid13_DecisionBranchAvoidsUnrelatedNodes() {
         const string source = "swimlane-beta LR\nsubgraph Customer\nA[Browse] --> B[Place order]\nend\nsubgraph Fulfillment\nC[Validate] --> D{In stock?}\nD -->|yes| E[Pack]\nD -->|no| F[Backorder]\nend\nsubgraph Delivery\nG[Ship] --> H[Notify customer]\nend\nB --> C\nE --> G";
-        PixelScene scene = Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        PixelScene scene = Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         int edge = scene.Parts.ToList().FindIndex(part => part.Kind == ScenePartKind.Edge && part.Text == "yes");
         Assert.True(edge >= 0);
         ScenePart branch = scene.Parts[edge];
@@ -377,15 +377,15 @@ public sealed class SwimlaneUsecaseTests {
     [Fact]
     public void Mermaid13_ColorsActorsBoundariesAndUsecasesAndRespectsStyles() {
         const string source = "usecase-beta\nactor Customer\nsystemBoundary Shop\nBrowse(\"Browse\")\nend\nCustomer --> Browse\nstyle Browse fill:#123456,stroke:#654321";
-        string Render(DiagramTheme theme) => FlatSvg.EncodeToString(Arrange(source, new PixelLayoutOptions { Theme = theme }), new RasterOptions());
-        string modern = Render(DiagramTheme.Mermaid13);
+        string Render(DiagramTheme theme) => FlatSvg.EncodeToString(Arrange(source, new PixelLayoutOptions { DefaultTheme = theme }), new RasterOptions());
+        string modern = Render(DiagramTheme.Default);
         Assert.Contains("fill=\"#fdf4ff\"", modern);
         Assert.Contains("stroke=\"#e879f9\"", modern);
         Assert.Contains("fill=\"#f5f3ff\"", modern);
         Assert.Contains("stroke=\"#a78bfa\"", modern);
         Assert.Contains("fill=\"#123456\"", modern);
         Assert.Contains("stroke=\"#654321\"", modern);
-        (Vector2 min, Vector2 max) = Bounds(Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), "Browse");
+        (Vector2 min, Vector2 max) = Bounds(Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), "Browse");
         Assert.True(max.X - min.X >= 160);
         Assert.True(max.Y - min.Y >= 53.8f - 0.01f);
         Assert.DoesNotContain("fill=\"#fdf4ff\"", Render(DiagramTheme.Classic));
@@ -393,7 +393,7 @@ public sealed class SwimlaneUsecaseTests {
 
     [Fact]
     public void Mermaid13_DefaultUsecaseHasTealFillAndBorder() {
-        string svg = FlatSvg.EncodeToString(Arrange("usecase-beta\nBrowse(\"Browse\")", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(Arrange("usecase-beta\nBrowse(\"Browse\")", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions());
         Assert.Contains("fill=\"#f0fdfa\"", svg);
         Assert.Contains("stroke=\"#2dd4bf\"", svg);
     }
@@ -403,7 +403,7 @@ public sealed class SwimlaneUsecaseTests {
         const string source = "usecase-beta\nactor Customer\nsystemBoundary Shop\n Browse(\"Browse\")\nend\nCustomer --> Browse";
         XNamespace ns = "http://www.w3.org/2000/svg";
         XElement Render(PixelLayoutOptions options) => XDocument.Parse(FlatSvg.EncodeToString(Arrange(source, options), new RasterOptions())).Root!;
-        XElement root = Render(new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        XElement root = Render(new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Assert.Equal("391", root.Attribute("width")!.Value);
         Assert.Equal("162", root.Attribute("height")!.Value);
         Assert.Contains(root.Descendants(ns + "circle"), circle => (string?)circle.Attribute("r") == "12" && (string?)circle.Attribute("stroke") == "#a78bfa");
@@ -412,7 +412,7 @@ public sealed class SwimlaneUsecaseTests {
         Assert.Equal("12", Assert.Single(root.Descendants(ns + "text"), text => text.Value == "Browse").Attribute("font-size")!.Value);
         // One layout in every theme: the classic family draws the same actor, with its 16 px base font for the boundary
         // and the fixed actor and use case sizes.
-        XElement classic = Render(new PixelLayoutOptions { Theme = DiagramTheme.Classic });
+        XElement classic = Render(new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic });
         Assert.Contains(classic.Descendants(ns + "circle"), circle => (string?)circle.Attribute("r") == "12");
         Assert.Equal("14", Assert.Single(classic.Descendants(ns + "text"), text => text.Value == "Customer").Attribute("font-size")!.Value);
         Assert.Equal("16", Assert.Single(classic.Descendants(ns + "text"), text => text.Value == "Shop").Attribute("font-size")!.Value);
@@ -633,7 +633,7 @@ public sealed class SwimlaneUsecaseTests {
     [MemberData(nameof(Sources))]
     public void EveryPart_IsInThePicture(string source) {
         foreach (DiagramTheme? theme in new[] { null, DiagramTheme.ClassicDark }) {
-            PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme });
+            PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme });
             string svg = FlatSvg.EncodeToString(scene, new RasterOptions());
             Assert.DoesNotContain("NaN", svg, StringComparison.Ordinal);
             (int width, int height) = scene.GetSize();

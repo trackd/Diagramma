@@ -12,7 +12,7 @@ public sealed class ClassBareReferencePaintTests {
         const string prefix = "classDiagram\naccTitle: Reference example\n";
         const string source = prefix + "Ignored~T~\ntitle Inline title\nnote for Ignored \"Note\"\nclass A";
         const string equivalent = prefix + "note \"Note\"\nclass A";
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+        var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));

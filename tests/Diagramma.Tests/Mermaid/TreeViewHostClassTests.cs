@@ -97,7 +97,7 @@ public sealed class TreeViewHostClassTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("treeView-beta\na :::highlight\nb :::accent\nc :::quiet");
         var host = new Resolver();
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, ClassResolver = host, MaxStyleEntries = 3 };
+        var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, ClassResolver = host, MaxStyleEntries = 3 };
         Assert.NotNull(MermaidDiagram.Arrange(document, options));
         Assert.Equal(2, host.Calls.Count);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -151,7 +151,7 @@ public sealed class TreeViewHostClassTests {
     public void DecliningHost_DoesNotAllocatePerRowStylesOrClassNames() {
         using var context = new MermaidParserContext();
         var document = context.Parse(Body);
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         var hosted = options with { ClassResolver = new DecliningHost() };
         PixelScene? last = null;
         long baseline = Allocations.Measure(() => last = MermaidDiagram.Arrange(document, options));
@@ -161,7 +161,7 @@ public sealed class TreeViewHostClassTests {
     }
 
     private static PixelScene Arrange(MermaidDocument document, bool modern, IDiagramClassResolver? host) =>
-        Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, ClassResolver = host }));
+        Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, ClassResolver = host }));
     private static XDocument Svg(PixelScene scene) => XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
     private static XElement Text(XDocument svg, string value) => Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == value);
     private static float Number(XElement element, string name) => float.Parse(element.Attribute(name)!.Value, CultureInfo.InvariantCulture);

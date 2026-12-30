@@ -45,7 +45,7 @@ internal static class RailroadConfiguration {
     /// </summary>
     internal static RailroadThemeColors RailroadPaint(MermaidDocument document, in LayoutSettings options) {
         RailroadThemeColors theme = options.Theme?.Railroad ?? default;
-        if (!options.UseSourceTheme || !HasConfiguration(document))
+        if (!options.ReadsSourceTheme || !HasConfiguration(document))
             return theme;
         Span<Setting> values = stackalloc Setting[(int)Key.Count];
         values.Clear();

@@ -46,13 +46,13 @@ static class WidthCases {
 
     private static string Draw(int n, string source, List<float> widths, bool places, MermaidParserContext context, ImageRenderer renderer) {
         var result = new System.Text.StringBuilder();
-        foreach (var (name, theme) in ((string, DiagramTheme)[])[("light", DiagramTheme.Mermaid13), ("dark", DiagramTheme.Mermaid13Dark)]) {
+        foreach (var (name, theme) in ((string, DiagramTheme)[])[("light", DiagramTheme.Default), ("dark", DiagramTheme.Dark)]) {
             List<(string Svg, List<float> Widths)> drawn = [];
             foreach (float width in widths) {
                 try {
                     MermaidDocument document = context.Parse(source);
                     PixelScene? scene = document.HasErrors ? null : MermaidDiagram.Arrange(document,
-                        Clock.Layout with { Theme = theme, Width = width > 0 ? width : null, DataAst = places });
+                        Clock.Layout with { DefaultTheme = theme, Width = width > 0 ? width : null, DataAst = places });
                     if (scene is null || scene.Cells is not null)
                         continue;
                     string svg = renderer.RenderSvg(scene);

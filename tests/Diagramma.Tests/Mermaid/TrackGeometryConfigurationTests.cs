@@ -117,7 +117,7 @@ public sealed class TrackGeometryConfigurationTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("%%{init:{\"" + family + "\":{\"" + key + "\":" + value + "}}}%%\n" + body);
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic,
+            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
         }));
         Assert.Empty(document.Diagnostics.ToArray());
         return scene;

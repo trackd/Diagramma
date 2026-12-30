@@ -67,7 +67,7 @@ public sealed class PieThemeVariableTests {
     private static float Size(XElement svg, string label) =>
         float.Parse((string)svg.Descendants(Svg + "text").First(text => text.Value.StartsWith(label, StringComparison.Ordinal)).Attribute("font-size")!, CultureInfo.InvariantCulture);
 
-    private static PixelLayoutOptions Options(bool classic) => new() { Theme = classic ? DiagramTheme.Classic : DiagramTheme.Mermaid13 };
+    private static PixelLayoutOptions Options(bool classic) => new() { DefaultTheme = classic ? DiagramTheme.Classic : DiagramTheme.Default };
 
     private static XElement Draw(string source, bool classic) =>
         XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, Options(classic))), new RasterOptions())).Root!;

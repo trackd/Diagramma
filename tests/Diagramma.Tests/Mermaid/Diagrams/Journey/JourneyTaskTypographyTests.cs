@@ -12,7 +12,7 @@ public sealed class JourneyTaskTypographyTests {
     private const string Body = "journey\ntitle Working day\nsection Work\nPlan: 5: User\nBuild: 2: Reviewer";
     private static string Init(string settings, string body = Body) => "%%{init:{\"journey\":{" + settings + "}}}%%\n" + body;
     private static (PixelScene Scene, XElement Svg) Render(string source, bool modern, float size = 16) {
-        var scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Font = new LabelFont { Size = size } });
+        var scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Font = new LabelFont { Size = size } });
         Assert.NotNull(scene);
         return (scene, XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!);
     }

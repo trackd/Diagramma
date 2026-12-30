@@ -272,7 +272,7 @@ public sealed class StrokePatternTests {
     [InlineData("5VH", 0f, new[] { 4f })]
     [InlineData("10% 5vw 3 1", -10f, new[] { 40f, 28f, 3f, 1f })]
     public void ARelativeLengthIsOfTheDrawingsSize(string value, float offset, float[] expected) {
-        PixelScene scene = MermaidDiagram.Arrange($"flowchart LR\nA --> B\nlinkStyle 0 stroke-dasharray:{value},stroke-dashoffset:{(offset == 0 ? "0" : "-2.5%")}", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        PixelScene scene = MermaidDiagram.Arrange($"flowchart LR\nA --> B\nlinkStyle 0 stroke-dasharray:{value},stroke-dashoffset:{(offset == 0 ? "0" : "-2.5%")}", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
         // The expected lengths are for a drawing of 560 x 80, scaled to what this one is.
         string[] box = svg.Split("viewBox=\"")[1].Split('"')[0].Split(' ');
@@ -290,7 +290,7 @@ public sealed class StrokePatternTests {
 
     [Fact]
     public void AnOffsetAloneMovesOnlyALineWithDashesOfItsOwn() {
-        string svg = SvgEncoder.EncodeToString(MermaidDiagram.Arrange("flowchart LR\nA -.-> B --> C\nstyle A stroke-dashoffset:4\nlinkStyle 0,1 stroke-dashoffset:4", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+        string svg = SvgEncoder.EncodeToString(MermaidDiagram.Arrange("flowchart LR\nA -.-> B --> C\nstyle A stroke-dashoffset:4\nlinkStyle 0,1 stroke-dashoffset:4", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions());
         Assert.Single(svg.Split("stroke-dasharray=\"2 2\" stroke-dashoffset=\"4\"")[1..]);
         Assert.Single(svg.Split("stroke-dasharray")[1..]);
     }

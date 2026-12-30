@@ -9,7 +9,7 @@ namespace Diagramma.Tests.Layout;
 public sealed partial class ThemeTests {
     private const string Flow = "flowchart TD\nsubgraph s [Sub]\nA --> B\nend\nB -- label --> C";
 
-    private static PixelScene Arrange(string source, PixelLayoutOptions? options = null) => MermaidDiagram.Arrange(source, options ?? new PixelLayoutOptions { Theme = null });
+    private static PixelScene Arrange(string source, PixelLayoutOptions? options = null) => MermaidDiagram.Arrange(source, options ?? new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
 
     private static string Svg(string source, PixelLayoutOptions? options = null) => FlatSvg.EncodeToString(Arrange(source, options), new RasterOptions());
 
@@ -47,7 +47,7 @@ public sealed partial class ThemeTests {
     public void SameTokens_DrawTheSameGeometry(string source) {
         Dictionary<ThemeTokens, (string Name, string Geometry)> first = [];
         foreach (string name in (ReadOnlySpan<string>)["default", "dark", "redux", "redux-dark", "redux-color", "redux-dark-color", "neo", "neo-dark", "classic", "classic-dark", "forest", "neutral", "base"]) {
-            string geometry = GeometryOf(Svg(Themed(name, source), new() { Theme = DiagramTheme.Mermaid13, UseSourceTheme = true }));
+            string geometry = GeometryOf(Svg(Themed(name, source), new() { DefaultTheme = DiagramTheme.Default }));
             ThemeTokens tokens = Named(name).Tokens;
             if (!first.TryAdd(tokens, (name, geometry)))
                 Assert.True(first[tokens].Geometry == geometry, $"{name} against {first[tokens].Name}:\n{geometry}\n---\n{first[tokens].Geometry}");
@@ -68,7 +68,7 @@ public sealed partial class ThemeTests {
     [InlineData("base", null)]
     public void Shadow_FallsWhereTheThemeWritesIt(string theme, string? offset) {
         foreach (string source in (string[])["flowchart TD\nA --> B", "gitGraph\ncommit tag: \"v\"\nbranch d\ncommit", "block\na b", "erDiagram\nA ||--|| B : x", "classDiagram\nA <|-- B"]) {
-            string svg = Svg(Themed(theme, source), new() { Theme = DiagramTheme.Mermaid13, UseSourceTheme = true });
+            string svg = Svg(Themed(theme, source), new() { DefaultTheme = DiagramTheme.Default });
             string[] offsets = [.. ShadowPlace().Matches(svg).Select(static match => match.Groups[1].Value).Distinct()];
             Assert.Equal(offset is null ? [] : [offset], offsets);
         }
@@ -79,7 +79,7 @@ public sealed partial class ThemeTests {
     [InlineData("brace")]
     [InlineData("braces")]
     public void Shadow_OfANodeWithoutABox_IsNone(string shape) {
-        string svg = Svg(Themed("redux", $"flowchart TD\nZ[Top] --> A@{{ shape: {shape}, label: \"Bare\" }}"), new() { Theme = DiagramTheme.Mermaid13, UseSourceTheme = true });
+        string svg = Svg(Themed("redux", $"flowchart TD\nZ[Top] --> A@{{ shape: {shape}, label: \"Bare\" }}"), new() { DefaultTheme = DiagramTheme.Default });
         Assert.Contains("Bare", svg);
         Assert.Single(ShadowPlace().Matches(svg));
         Assert.DoesNotContain("stroke-opacity", svg);
@@ -106,7 +106,7 @@ public sealed partial class ThemeTests {
             ("json\n{\"name\":\"x\",\"deps\":{\"a\":1,\"b\":[1,2]}}", json),
             ("timeline\n  section S\n  2002 : LinkedIn\n  2004 : Facebook : Google", timeline),
             ("requirementDiagram\n  requirement r {\n    id: 1\n  }\n  element e {\n    type: sim\n  }\n  e - satisfies -> r", requirement)]) {
-            XDocument svg = XDocument.Parse(Svg($"---\nconfig:\n  theme: {theme}\n---\n{source}", new() { Theme = DiagramTheme.Mermaid13, UseSourceTheme = true }));
+            XDocument svg = XDocument.Parse(Svg($"---\nconfig:\n  theme: {theme}\n---\n{source}", new() { DefaultTheme = DiagramTheme.Default }));
             XElement[] cast = [.. svg.Descendants().Where(static element => element.Attribute("filter") is not null)];
             Assert.Equal(count, cast.Length);
             Assert.All(cast, element => Assert.Equal(filter, (string?)element.Attribute("filter")));
@@ -192,8 +192,8 @@ public sealed partial class ThemeTests {
 
     // Theme's "default" and "dark" are the classic ones.
     private static DiagramTheme Named(string name) => name switch {
-        "default" => DiagramTheme.Mermaid13,
-        "dark" => DiagramTheme.Mermaid13Dark,
+        "default" => DiagramTheme.Default,
+        "dark" => DiagramTheme.Dark,
         "classic" => Theme("default"),
         "classic-dark" => Theme("dark"),
         _ => ThemeVariables.Named(name, null) ?? Theme(name),
@@ -204,7 +204,7 @@ public sealed partial class ThemeTests {
         ? source.Insert("---\nconfig:\n".Length, $"  theme: {name}\n") : $"---\nconfig:\n  theme: {name}\n---\n{source}";
 
     private static (float Width, float Height) View(string source) {
-        string[] view = ViewBox().Match(Svg(source, new() { Theme = DiagramTheme.Mermaid13, UseSourceTheme = true })).Value.TrimEnd('"').Split(' ');
+        string[] view = ViewBox().Match(Svg(source, new() { DefaultTheme = DiagramTheme.Default })).Value.TrimEnd('"').Split(' ');
         return (float.Parse(view[^2], System.Globalization.CultureInfo.InvariantCulture), float.Parse(view[^1], System.Globalization.CultureInfo.InvariantCulture));
     }
 
@@ -232,7 +232,7 @@ public sealed partial class ThemeTests {
 
     [Fact]
     public void ColorLists_AreReadOnlyCopies() {
-        DiagramTheme shared = DiagramTheme.Mermaid13;
+        DiagramTheme shared = DiagramTheme.Default;
         foreach (IReadOnlyList<int>? colors in (IReadOnlyList<int>?[])[shared.Pie, shared.Git, shared.Series, shared.Scale, shared.Venn, shared.KanbanColumns, shared.QuadrantFills]) {
             Assert.False(colors is int[]);
             Assert.False(colors is ICollection<int>);
@@ -247,7 +247,7 @@ public sealed partial class ThemeTests {
 
     [Fact]
     public void Mermaid13Theme_IsOptInAndColorsGraphsAndCharts() {
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         string flow = Svg("flowchart LR\nA --> B", options);
         Assert.Contains("fill=\"#ffffff\"", flow);
         Assert.Contains("stroke=\"#6a6fdc\"", flow);
@@ -262,12 +262,12 @@ public sealed partial class ThemeTests {
     [InlineData("%%{init: {\"themeVariables\": {\"background\": \"#123456\"}}}%%\n", 0x123456)]
     public void SourceTheme_PreservesOptedInMermaid13Layout(string preamble, int background) {
         string source = preamble + "xychart\nx-axis [A,B]\ny-axis 0 --> 10\nline [2,8]";
-        PixelScene modern = Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        PixelScene modern = Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Assert.Equal((700, 500), modern.GetSize());
         Assert.Equal(background, modern.Theme!.Background);
         Assert.NotEqual(ThemeFamily.Classic, modern.Theme.Tokens.Family);
         // A classic host theme keeps its classic style and draws the xychart with Mermaid 13's one layout too.
-        PixelScene classic = Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Classic });
+        PixelScene classic = Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic });
         Assert.Equal(ThemeFamily.Classic, classic.Theme!.Tokens.Family);
         Assert.Equal((700, 500), classic.GetSize());
     }
@@ -278,7 +278,7 @@ public sealed partial class ThemeTests {
     public void ClassicThemeNames_DrawVersion12Palettes(string name, int nodeFill, bool dark) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse($"---\nconfig:\n  theme: {name}\n---\nflowchart LR\nA --> B");
-        DiagramTheme theme = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }).Theme!;
+        DiagramTheme theme = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }).Theme!;
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(nodeFill, theme.NodeFill);
         Assert.Equal(dark, theme.IsDark == true);
@@ -292,7 +292,7 @@ public sealed partial class ThemeTests {
     public void ModernThemeNames_TakeTheirFamilysRadius(string name, float radius) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse($"---\nconfig:\n  theme: {name}\n---\nstateDiagram-v2\nA --> B");
-        DiagramTheme theme = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }).Theme!;
+        DiagramTheme theme = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }).Theme!;
         Assert.Equal(radius, theme.Tokens.Radius);
         Assert.Equal(0, theme.Tokens.DiamondRadius);
     }
@@ -302,11 +302,11 @@ public sealed partial class ThemeTests {
         using var context = new MermaidParserContext();
         MermaidDocument auto = context.Parse("---\nconfig:\n  theme: auto\n---\nflowchart LR\nA --> B");
         MermaidDocument named = context.Parse("---\nconfig:\n  theme: default\n---\nflowchart LR\nA --> B");
-        var host = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
+        var host = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         DiagramTheme drawn = ThemeReader.Apply(auto, host).Theme!;
         Assert.Empty(auto.Diagnostics.ToArray());
         Assert.Equal(ThemeReader.Apply(named, host).Theme!.NodeFill, drawn.NodeFill);
-        Assert.Equal(DiagramTheme.Mermaid13.NodeFill, drawn.NodeFill);
+        Assert.Equal(DiagramTheme.Default.NodeFill, drawn.NodeFill);
     }
 
     [Fact]
@@ -315,7 +315,7 @@ public sealed partial class ThemeTests {
         // primaryBorderColor (#6a6fdc), not the redux family's #28253d.
         const string body = "gantt\ndateFormat YYYY-MM-DD\nsection S\nA :a1, 2026-01-01, 3d\nB :crit, done, after a1, 2d\n" +
             "C :active, 2026-01-03, 2d\nRelease :vert, 2026-01-04, 0d\n";
-        var host = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Now = new DateTime(2026, 1, 4) };
+        var host = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Now = new DateTime(2026, 1, 4) };
         string Svg(string source) => FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, host), new RasterOptions());
         string plain = Svg(body);
         Assert.Equal(plain, Svg("---\nconfig:\n  theme: default\n---\n" + body));
@@ -335,15 +335,15 @@ public sealed partial class ThemeTests {
             MermaidDocument auto = autoContext.Parse(source);
             MermaidDocument dark = darkContext.Parse(source.Replace("auto", "dark", StringComparison.Ordinal));
             MermaidDocument light = lightContext.Parse(source.Replace("auto", "default", StringComparison.Ordinal));
-            foreach (DiagramTheme host in (DiagramTheme[])[DiagramTheme.Mermaid13Dark, DiagramTheme.ClassicDark]) {
-                var options = new PixelLayoutOptions { Theme = host };
+            foreach (DiagramTheme host in (DiagramTheme[])[DiagramTheme.Dark, DiagramTheme.ClassicDark]) {
+                var options = new PixelLayoutOptions { DefaultTheme = host };
                 DiagramTheme drawn = ThemeReader.Apply(auto, options).Theme!;
                 Assert.True(drawn.DarkPage, source);
                 Assert.Equal(ThemeReader.Apply(dark, options).Theme!.NodeFill, drawn.NodeFill);
             }
             // A light host draws it as default, the classic one too.
-            foreach (DiagramTheme host in (DiagramTheme[])[DiagramTheme.Mermaid13, DiagramTheme.Classic]) {
-                var options = new PixelLayoutOptions { Theme = host };
+            foreach (DiagramTheme host in (DiagramTheme[])[DiagramTheme.Default, DiagramTheme.Classic]) {
+                var options = new PixelLayoutOptions { DefaultTheme = host };
                 Assert.Equal(ThemeReader.Apply(light, options).Theme!.NodeFill, ThemeReader.Apply(auto, options).Theme!.NodeFill);
             }
             Assert.Empty(auto.Diagnostics.ToArray());
@@ -483,7 +483,7 @@ public sealed partial class ThemeTests {
 
     [Fact]
     public void DefaultPalettes_AppearInThemedMindmapGitAndRadar() {
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Classic };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic };
         string mindmap = Svg("mindmap\n  Root\n    Branch", options);
         Assert.Contains("fill=\"#0000ec\"", mindmap);
         Assert.Contains("fill=\"#ffff78\"", mindmap);
@@ -599,7 +599,7 @@ public sealed partial class ThemeTests {
         string source = "%%{init: " + arguments + "}%%\n" + Flow;
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null })!.Theme);
+        Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal })!.Theme);
         Diagnostic warning = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal((DiagnosticSeverity.Warning, DiagnosticCode.InvalidDirective), (warning.Severity, warning.Code));
         Assert.Equal(arguments, document.Text(warning.Span).ToString());
@@ -609,7 +609,7 @@ public sealed partial class ThemeTests {
     public void UnknownTheme_IsTheNearestOneWithAWarning() {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("%%{init: {\"theme\": \"redux-dark\"}}%%\n" + Flow);
-        Assert.Equal(DiagramTheme.ClassicDark.Background, MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null })!.Theme!.Background);
+        Assert.Equal(DiagramTheme.ClassicDark.Background, MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal })!.Theme!.Background);
         Assert.Equal(DiagnosticSeverity.Warning, Assert.Single(document.Diagnostics.ToArray()).Severity);
     }
 
@@ -628,7 +628,7 @@ public sealed partial class ThemeTests {
     public void Mermaid13_NamedThemes_DrawTheirOwnPalette(string name, string fill, string stroke, string background) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse($"---\nconfig:\n  theme: {name}\n---\nflowchart LR\nA --> B\n");
-        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })!, new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })!, new RasterOptions());
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Contains($"fill=\"{fill}\" stroke=\"{stroke}\"", svg, StringComparison.Ordinal);
         Assert.Contains($"<rect width=\"100%\" height=\"100%\" fill=\"{background}\"", svg, StringComparison.Ordinal);
@@ -650,7 +650,7 @@ public sealed partial class ThemeTests {
     [InlineData("redux-dark", "mindmap\n root\n  Mark", "#ffffff", null)]
     [InlineData("neo-dark", "mindmap\n root\n  Mark", "#e0dfdf", null)]
     public void Mermaid13_DarkThemes_WriteNotesTitlesAndMindmapsInTheirInk(string name, string body, string ink, string? fill) {
-        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange($"---\nconfig:\n  theme: {name}\n---\n{body}", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange($"---\nconfig:\n  theme: {name}\n---\n{body}", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions());
         System.Xml.Linq.XElement root = System.Xml.Linq.XDocument.Parse(svg).Root!;
         System.Xml.Linq.XElement label = Assert.Single(root.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Mark");
         Assert.Equal(ink, (string?)label.Attribute("fill"));
@@ -682,7 +682,7 @@ public sealed partial class ThemeTests {
     public void Mermaid13_PaletteThemes_PaintEachTypeInItsSlots(string name, string body, string fills, string strokes) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse($"---\nconfig:\n  theme: {name}\n---\n{body}\n");
-        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })!, new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })!, new RasterOptions());
         foreach (string fill in fills.Split(' '))
             Assert.Contains($"fill=\"{fill}\"", svg, StringComparison.Ordinal);
         foreach (string stroke in strokes.Split(' '))
@@ -700,19 +700,19 @@ public sealed partial class ThemeTests {
         const string group = "flowchart LR\nsubgraph g\n a@{shape: text}\nend", lane = "swimlane-beta LR\nsubgraph g\n a@{shape: text}\nend";
         foreach (string body in (string[])["classDiagram\nclass A", "erDiagram\nA", group, lane]) {
             foreach ((string name, string fill) in new[] { ("default", "#fdf4ff"), ("redux-color", "#fdf4ff"), ("redux-dark-color", "#ddeeff") }) {
-                string drawn = Draw($"---\nconfig:\n  theme: {name}\n{variables}---\n{body}\n", DiagramTheme.Mermaid13);
+                string drawn = Draw($"---\nconfig:\n  theme: {name}\n{variables}---\n{body}\n", DiagramTheme.Default);
                 Assert.Contains($"\"{fill}\"", drawn, StringComparison.Ordinal);
                 Assert.Contains("\"#e879f9\"", drawn, StringComparison.Ordinal);
                 Assert.DoesNotContain("\"#ff0000\"", drawn, StringComparison.Ordinal);
             }
-            string hosted = Draw(body + "\n", DiagramTheme.Mermaid13 with { NodeFill = 0xddeeff, ClusterFill = 0xddeeff });
+            string hosted = Draw(body + "\n", DiagramTheme.Default with { NodeFill = 0xddeeff, ClusterFill = 0xddeeff });
             Assert.Contains("\"#ddeeff\"", hosted, StringComparison.Ordinal);
             Assert.Contains("\"#e879f9\"", hosted, StringComparison.Ordinal);
         }
 
         static string Draw(string source, DiagramTheme theme) {
             using var context = new MermaidParserContext();
-            return FlatSvg.EncodeToString(MermaidDiagram.Arrange(context.Parse(source), new PixelLayoutOptions { Theme = theme })!, new RasterOptions());
+            return FlatSvg.EncodeToString(MermaidDiagram.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = theme })!, new RasterOptions());
         }
     }
 
@@ -744,7 +744,7 @@ public sealed partial class ThemeTests {
             string setting = section is null ? $"  theme: {name}\n" : $"  theme: forest\n  {section}:\n    theme: {name}\n";
             using var context = new MermaidParserContext();
             MermaidDocument document = context.Parse($"---\nconfig:\n{setting}---\n{body}\n");
-            string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })!, new RasterOptions());
+            string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })!, new RasterOptions());
             Diagnostic[] diagnostics = document.Diagnostics.ToArray();
             return (svg, diagnostics, diagnostics.Length == 0 ? "" : document.Text(diagnostics[0].Span).ToString());
         }
@@ -756,7 +756,7 @@ public sealed partial class ThemeTests {
     [InlineData("true", true)]
     [InlineData("null", false)]
     public void Mermaid13_ThemeThatIsNoName_KeepsTheTheme(string value, bool warns) {
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         foreach ((string section, string body) in new[] { ("flowchart", Flow), ("venn", "venn-beta\nset A\nset B"), ("agentflow", "agentflow-beta\na[A] --> b[B]") }) {
             string forest = Svg("%%{init: {\"theme\": \"forest\"}}%%\n" + body, options);
             foreach ((string settings, string expected) in new[] { ($"\"theme\": \"forest\", \"{section}\": {{\"theme\": {value}}}", forest), ($"\"theme\": {value}", Svg(body, options)) }) {
@@ -770,15 +770,15 @@ public sealed partial class ThemeTests {
 
     [Fact]
     public void Hosts_ChooseAndRefuse() {
-        Assert.Same(DiagramTheme.Forest, Arrange(Flow, new PixelLayoutOptions { Theme = DiagramTheme.Forest }).Theme);
+        Assert.Equal(DiagramTheme.Forest, Arrange(Flow, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Forest }).Theme);
         string dark = "%%{init: {\"theme\": \"dark\"}}%%\n" + Flow;
-        Assert.Equal(DiagramTheme.ClassicDark.Background, Arrange(dark, new PixelLayoutOptions { Theme = DiagramTheme.Forest }).Theme!.Background);
-        Assert.Null(Arrange(dark, new PixelLayoutOptions { Theme = null, UseSourceTheme = false }).Theme);
-        Assert.Same(DiagramTheme.Forest, Arrange(dark, new PixelLayoutOptions { UseSourceTheme = false, Theme = DiagramTheme.Forest }).Theme);
-        Assert.ThrowsAny<ArgumentException>(() => Arrange(Flow, new PixelLayoutOptions { Theme = DiagramTheme.ClassicDark with { Pie = [] } }));
-        Assert.ThrowsAny<ArgumentException>(() => Arrange(Flow, new PixelLayoutOptions { Theme = DiagramTheme.ClassicDark with { Line = -1 } }));
-        Assert.ThrowsAny<ArgumentException>(() => Arrange(Flow, new PixelLayoutOptions { Theme = DiagramTheme.ClassicDark with { Venn = [] } }));
-        Assert.ThrowsAny<ArgumentException>(() => Arrange(Flow, new PixelLayoutOptions { Theme = DiagramTheme.ClassicDark with { Venn = [-1] } }));
+        Assert.Equal(DiagramTheme.ClassicDark.Background, Arrange(dark, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Forest }).Theme!.Background);
+        Assert.Null(Arrange(dark, new PixelLayoutOptions { Theme = DiagramTheme.Terminal }).Theme);
+        Assert.Equal(DiagramTheme.Forest, Arrange(dark, new PixelLayoutOptions { Theme = DiagramTheme.Forest }).Theme);
+        Assert.ThrowsAny<ArgumentException>(() => Arrange(Flow, new PixelLayoutOptions { DefaultTheme = DiagramTheme.ClassicDark with { Pie = [] } }));
+        Assert.ThrowsAny<ArgumentException>(() => Arrange(Flow, new PixelLayoutOptions { DefaultTheme = DiagramTheme.ClassicDark with { Line = -1 } }));
+        Assert.ThrowsAny<ArgumentException>(() => Arrange(Flow, new PixelLayoutOptions { DefaultTheme = DiagramTheme.ClassicDark with { Venn = [] } }));
+        Assert.ThrowsAny<ArgumentException>(() => Arrange(Flow, new PixelLayoutOptions { DefaultTheme = DiagramTheme.ClassicDark with { Venn = [-1] } }));
     }
 
     // ----- what is drawn
@@ -828,7 +828,7 @@ public sealed partial class ThemeTests {
     public void EveryType_IsDrawnInTheThemesColors(string type, string name) {
         (string source, Func<DiagramTheme, int[]> colors) = s_drawn[type];
         DiagramTheme theme = Theme(name);
-        string svg = Svg(source, new PixelLayoutOptions { Theme = theme });
+        string svg = Svg(source, new PixelLayoutOptions { DefaultTheme = theme });
         foreach (int color in colors(theme).Append(theme.Background))
             Assert.True(svg.Contains(Hex(color), StringComparison.OrdinalIgnoreCase), $"{Hex(color)} is not in the {name} {type}.");
         // The host's foreground is not used for anything.
@@ -838,7 +838,7 @@ public sealed partial class ThemeTests {
     [Theory]
     [MemberData(nameof(Names))]
     public void TheSourcesOwnStyles_WinOverTheTheme(string name) {
-        string svg = Svg(Flow + "\nstyle A fill:#010203,stroke:#040506,color:#070809\nlinkStyle 0 stroke:#0a0b0c", new PixelLayoutOptions { Theme = Theme(name) });
+        string svg = Svg(Flow + "\nstyle A fill:#010203,stroke:#040506,color:#070809\nlinkStyle 0 stroke:#0a0b0c", new PixelLayoutOptions { DefaultTheme = Theme(name) });
         foreach (string color in new[] { "#010203", "#040506", "#070809", "#0a0b0c" })
             Assert.Contains(color, svg, StringComparison.OrdinalIgnoreCase);
     }
@@ -846,7 +846,7 @@ public sealed partial class ThemeTests {
     [Theory]
     [MemberData(nameof(Names))]
     public void TheBackground_IsTheThemes_WhateverTheHostSays(string name) {
-        PixelScene scene = Arrange(Flow, new PixelLayoutOptions { Theme = Theme(name) });
+        PixelScene scene = Arrange(Flow, new PixelLayoutOptions { DefaultTheme = Theme(name) });
         foreach (int? background in (int?[])[null, 0x123456]) {
             var target = new RgbaRaster();
             scene.Rasterize(target, new RasterOptions { Background = background });
@@ -861,7 +861,7 @@ public sealed partial class ThemeTests {
     [InlineData(ImageProtocol.ITerm2)]
     [InlineData(null)]
     public void EveryImage_DrawsTheSameWhateverTheHostsColors(ImageProtocol? protocol) {
-        PixelScene scene = Arrange(Flow, new PixelLayoutOptions { Theme = DiagramTheme.Forest });
+        PixelScene scene = Arrange(Flow, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Forest });
         var renderer = new ImageRenderer();
         string Draw(int? background, int foreground, bool indexed) {
             var options = new ImageOptions { Protocol = protocol ?? default, IndexedPng = indexed, Raster = new RasterOptions { Background = background, Foreground = foreground } };
@@ -873,7 +873,7 @@ public sealed partial class ThemeTests {
 
     [Fact]
     public void DrawingAllocatesNothing() {
-        PixelScene scene = Arrange(Flow, new PixelLayoutOptions { Theme = DiagramTheme.ClassicDark });
+        PixelScene scene = Arrange(Flow, new PixelLayoutOptions { DefaultTheme = DiagramTheme.ClassicDark });
         var renderer = new ImageRenderer();
         var output = new TextBufferWriter(1 << 20);
         var options = new ImageOptions { Protocol = ImageProtocol.Sixel };
@@ -896,14 +896,14 @@ public sealed partial class ThemeTests {
         foreach (string theme in (string[])["default", "classic", "neo"]) {
             string authored = Themed(theme + "\n  themeVariables:\n    fontSize: 19px", source);
             foreach (float host in (float[])[16, 32]) {
-                var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Font = new LabelFont { Size = host } };
+                var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Font = new LabelFont { Size = host } };
                 Assert.Equal(follows, Svg(authored, options).Contains("font-size=\"19\"", StringComparison.Ordinal));
             }
         }
     }
 
     [Fact]
-    public void Cells_HaveNoTheme() => Assert.Null(Arrange("%%{init: {\"theme\": \"dark\"}}%%\n" + Flow, new PixelLayoutOptions { Theme = null, Mode = LayoutMode.Cells }).Theme);
+    public void Cells_HaveNoTheme() => Assert.Null(Arrange("%%{init: {\"theme\": \"dark\"}}%%\n" + Flow, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Mode = LayoutMode.Cells }).Theme);
 
     // Palettes a named theme of 13.0.0 resolves for its own types, read from its theme tables.
     [Theory]
@@ -917,7 +917,7 @@ public sealed partial class ThemeTests {
     [InlineData("redux-dark", "quadrant", new[] { 0xe0dfdf, 0xdbdada, 0xd6d5d5, 0xd1d0d0 })]
     [InlineData("neutral", "quadrant", new[] { 0x111111, 0x0c0c0c, 0x070707, 0x020202 })]
     public void NamedThemes_ResolveTheirTypesPalettes(string name, string type, int[] expected) {
-        PixelScene scene = MermaidDiagram.Arrange("%%{init: {\"theme\": \"" + name + "\"}}%%\nkanban\n  a[A]", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        PixelScene scene = MermaidDiagram.Arrange("%%{init: {\"theme\": \"" + name + "\"}}%%\nkanban\n  a[A]", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         DiagramTheme theme = scene.Theme!;
         int[] actual = type switch {
             "venn" => [.. theme.Venn!], "kanban" => [.. theme.KanbanColumns!], _ => [.. theme.QuadrantTexts!.Select(static color => color!.Value)],
@@ -933,7 +933,7 @@ public sealed partial class ThemeTests {
     [InlineData("sequenceDiagram\nautonumber\nA->>B: x", "fill=\"#f4f4f4\">1<", "#ffffff")]
     public void Base_ColorsTheseAsTheReference(string body, string expected, string never) {
         string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange("%%{init: {\"theme\": \"base\"}}%%\n" + body,
-            new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+            new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions());
         Assert.Contains(expected, svg, StringComparison.Ordinal);
         Assert.DoesNotContain(never, svg, StringComparison.Ordinal);
     }
@@ -962,7 +962,7 @@ public sealed partial class ThemeTests {
     [InlineData("classic", "primaryColor", "gitGraph\ncommit type: HIGHLIGHT", "#336699")]
     public void OneVariable_ReachesWhatTheThemeDrawsFromIt(string name, string variable, string body, string expected) {
         string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange("%%{init: {\"theme\": \"" + name + "\", \"themeVariables\": {\"" + variable + "\": \"#336699\"}}}%%\n" + body,
-            new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+            new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions());
         if (expected[0] == '-')
             Assert.DoesNotContain(expected[1..], svg, StringComparison.Ordinal);
         else
@@ -977,7 +977,7 @@ public sealed partial class ThemeTests {
     [InlineData("redux-color", true)]
     public void RotatedUseCases_TakeAPaletteOnlyWhereTheThemeHasOne(string name, bool rotated) {
         string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange("%%{init: {\"theme\": \"" + name + "\", \"usecase\": {\"colorScheme\": \"rotate\"}}}%%\nusecase\nactor User\nusecase(Sign in)\nUser --> usecase",
-            new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+            new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions());
         Assert.Equal(rotated, svg.Contains("#2dd4bf", StringComparison.Ordinal));
     }
 }

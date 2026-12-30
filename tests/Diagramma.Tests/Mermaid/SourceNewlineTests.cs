@@ -9,7 +9,7 @@ public sealed class SourceNewlineTests {
     [InlineData("timeline\ntitle Work\n2025 : Start\n2026 : Finish")]
     [InlineData("journey\ntitle Work\nsection Work\nRead: 3: Me\nSave: 4: Me")]
     public void SharedLineCursor_HandlesCrAndCrLfWithoutChangingMeaningOrGeometry(string source) {
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = 600 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 600 };
         var expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, options));
         foreach (string newline in new[] { "\r", "\r\n" }) {
             using var context = new MermaidParserContext();

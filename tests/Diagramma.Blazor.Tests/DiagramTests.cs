@@ -41,8 +41,8 @@ public sealed partial class DiagramTests {
     [Fact]
     public async Task ABuilder_ThemeAndWidth_AreDrawnAsByTheLibrary() {
         PieChartBuilder pie = MermaidDiagram.PieChart().Slice("a", 1);
-        string html = await Html(new() { ["Builder"] = pie, ["Theme"] = DiagramTheme.Mermaid13Dark, ["Width"] = 300f, ["Id"] = "pie" });
-        string svg = pie.ToSvg(DiagramTheme.Mermaid13Dark, 300, new() { IdPrefix = "pie", IncludeSource = false, Security = SecurityProfile.Strict });
+        string html = await Html(new() { ["Builder"] = pie, ["Theme"] = DiagramTheme.Dark, ["Width"] = 300f, ["Id"] = "pie" });
+        string svg = pie.ToSvg(DiagramTheme.Dark, 300, new() { IdPrefix = "pie", IncludeSource = false, Security = SecurityProfile.Strict });
         Assert.Equal($"<div>{svg.Replace("<svg", "<svg style=\"max-width:100%;height:auto\"", StringComparison.Ordinal)}</div>", html);
     }
 
@@ -148,7 +148,7 @@ public sealed partial class DiagramTests {
             Expect(true, () => page.Parameters["Builder"] = flow);
             Expect(true, () => flow.Node("Order"));
             Assert.Contains("Order", root.ToHtmlString());
-            Expect(true, () => page.Parameters["Theme"] = DiagramTheme.Mermaid13Dark);
+            Expect(true, () => page.Parameters["Theme"] = DiagramTheme.Dark);
             Expect(true, () => page.Parameters["class"] = "wide");
             Expect(false, () => { });
             Expect(true, () => page.Parameters["Builder"] = null!);

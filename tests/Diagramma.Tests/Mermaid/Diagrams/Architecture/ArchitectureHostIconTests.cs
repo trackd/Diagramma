@@ -163,7 +163,7 @@ public sealed class ArchitectureHostIconTests {
 
     private static PixelScene Arrange(MermaidDocument document, bool modern, IDiagramIconResolver? resolver) =>
         Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, IconResolver = resolver,
+            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, IconResolver = resolver,
         }));
 
     private static XDocument Svg(PixelScene scene) => XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));

@@ -41,7 +41,7 @@ public sealed class AdvisoryTests {
     [Theory]
     [MemberData(nameof(Injections))]
     public void Injection_LeavesNoMarkupInTheSvg(string advisory, string source) {
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         bool drawn = MermaidDiagram.TryArrange(source, out PixelScene? scene, options);
         // A style that is no colour refuses the whole diagram.
         Assert.Equal(!advisory.EndsWith("refused", StringComparison.Ordinal), drawn);
@@ -72,7 +72,7 @@ public sealed class AdvisoryTests {
     [InlineData("CVE-2026-59869", "---\na: &a {x: 1}\nb: &b {<<: [*a, *a]}\nc: {<<: [*b, *b]}\n---\nflowchart LR\nA --> B")]
     public async Task EndlessDiagram_Ends(string advisory, string source) {
         Task<int> work = Task.Run(() => {
-            var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
+            var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
             return MermaidDiagram.TryArrange(source, out PixelScene? scene, options) ? new ImageRenderer().RenderSvg(scene).Length : 0;
         });
         Assert.True(await Task.WhenAny(work, Task.Delay(TimeSpan.FromSeconds(10))) == work, advisory);

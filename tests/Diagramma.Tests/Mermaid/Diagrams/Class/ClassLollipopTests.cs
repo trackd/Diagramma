@@ -9,7 +9,7 @@ public sealed class ClassLollipopTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("classDiagram\n" + body);
         Assert.False(document.HasErrors);
-        PixelGraph? graph = ClassLowering.Arrange(document, new PixelLayoutOptions { Theme = theme });
+        PixelGraph? graph = ClassLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme ?? DiagramTheme.Terminal });
         Assert.NotNull(graph);
         Assert.Equal(warnings, document.Diagnostics.ToArray().Select(static item => item.Code));
         return graph;
@@ -101,7 +101,7 @@ public sealed class ClassLollipopTests {
     [InlineData("LR")]
     public void ManyLollipops_DoNotOverlap(string direction) {
         string body = $"direction {direction}\n" + string.Join('\n', Enumerable.Range(0, 8).Select(static i => $"C{i % 3} --() service"));
-        PixelGraph graph = Arrange(body, DiagramTheme.Mermaid13);
+        PixelGraph graph = Arrange(body, DiagramTheme.Default);
         Assert.Equal(11, graph.Boxes.Count);
         for (int i = 0; i < graph.Boxes.Count; i++) {
             for (int j = 0; j < i; j++) {

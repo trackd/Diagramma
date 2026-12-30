@@ -27,7 +27,7 @@ public sealed class AgentflowClickableTests {
         StyleClassReference authored = Assert.Single(written);
         Assert.Equal("authored", document.Text(authored.NameSpan).ToString());
         Assert.Equal(node.Node, authored.Owner);
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         var raster = new RgbaRaster();
         scene.Rasterize(raster, new RasterOptions { Labels = RasterLabels.Bake, Scale = 2 });
         Assert.True(ContainsColor(raster, 0x123456));
@@ -109,7 +109,7 @@ public sealed class AgentflowClickableTests {
             AgentflowNode node = Assert.Single(nodes, node => node.Id.SequenceEqual(reference.GetProperty("id").GetString()));
             Assert.Equal(reference.GetProperty("names").EnumerateArray().Select(value => value.GetString()), node.Classes.ToArray());
         }
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
         Assert.True(FlowchartPixelLowering.Lower(document, ThemeReader.Apply(document, options), null, false, out _, out _, out var lowering));
         JsonElement[] colors = entry.GetProperty("expected").GetProperty("colors").EnumerateArray().ToArray();

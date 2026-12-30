@@ -18,7 +18,7 @@ public sealed class FlowchartIconPaintTests {
         var resolver = new Resolver();
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(FlowchartMetadataIconTests.Source(family,
             "icon: \"test:service\", label: \"Alpha\", form: \"rounded\", h: 60"), new PixelLayoutOptions {
-                Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, IconResolver = resolver,
+                DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, IconResolver = resolver,
             }));
         var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         var icon = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "\ue001");

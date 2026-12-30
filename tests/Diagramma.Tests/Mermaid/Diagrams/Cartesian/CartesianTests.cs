@@ -14,7 +14,7 @@ public sealed class CartesianTests {
         string source = $"xychart\nx-axis [A,B]\ny-axis {minimum} --> {maximum}\nline [0,1]";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, out PixelSceneBuilder scene, out Vector2 size));
+        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out Vector2 size));
         Assert.Equal(new Vector2(700, 500), size);
         Assert.Contains(scene.Labels, label => label.Value == firstExpected);
         Assert.Contains(scene.Labels, label => label.Value == secondExpected);
@@ -26,8 +26,8 @@ public sealed class CartesianTests {
         const string source = "xychart\nx-axis [A,B]\ny-axis 0 --> 100\nline [0,1]";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        foreach (DiagramTheme? theme in (DiagramTheme?[])[null, DiagramTheme.Classic, DiagramTheme.Forest, DiagramTheme.Neutral, DiagramTheme.Base, DiagramTheme.ClassicDark, DiagramTheme.Mermaid13]) {
-            Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { Theme = theme }, null, out _, out Vector2 size));
+        foreach (DiagramTheme? theme in (DiagramTheme?[])[null, DiagramTheme.Classic, DiagramTheme.Forest, DiagramTheme.Neutral, DiagramTheme.Base, DiagramTheme.ClassicDark, DiagramTheme.Default]) {
+            Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out _, out Vector2 size));
             Assert.Equal(new Vector2(700, 500), size);
         }
     }
@@ -37,7 +37,7 @@ public sealed class CartesianTests {
         const string source = "xychart\ntitle Sales\nx-axis [A,B]\ny-axis 0 --> 100\nline [20,80]";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, out PixelSceneBuilder scene, out _));
+        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out _));
         GeometryLabel title = Assert.Single(scene.Labels, label => label.Value == "Sales");
         Assert.Equal(20, title.FontSize);
         Assert.Equal(LabelDecoration.None, title.Decoration);
@@ -50,7 +50,7 @@ public sealed class CartesianTests {
         string source = $"xychart\n{(hasTitle ? "title Sales\n" : "")}x-axis [A,B]\ny-axis 0 --> 100\nline [20,80]";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, out PixelSceneBuilder scene, out _));
+        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out _));
         PixelCommand axis = scene.Commands.Where(command => command.Kind == PixelCommandKind.StrokeLine && command.A.X == command.B.X)
             .MaxBy(command => MathF.Abs(command.B.Y - command.A.Y));
         Assert.Equal(top, MathF.Min(axis.A.Y, axis.B.Y), 3);
@@ -64,7 +64,7 @@ public sealed class CartesianTests {
             + "xychart\ntitle Traffic\nx-axis [Mon,Tue,Wed]\ny-axis Requests 0 --> 100\nbar [30,60,80]";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, out PixelSceneBuilder scene, out _));
+        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out _));
         PixelCommand[] bars = scene.Commands.Where(command => command.Kind == PixelCommandKind.FillRectangle).ToArray();
         Assert.Equal(3, bars.Length);
         // Inside the configured 480 x 320 canvas, left to right, equally wide and spaced, on one baseline.
@@ -87,7 +87,7 @@ public sealed class CartesianTests {
         string source = $"{header}\ntitle Sales\nx-axis Month [A,B]\ny-axis Value 0 --> 100\nline [20,80]";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, out PixelSceneBuilder scene, out _));
+        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out _));
         GeometryLabel title = Assert.Single(scene.Labels, label => label.Value == "Sales");
         PixelCommand axis = scene.Commands.Where(command => command.Kind == PixelCommandKind.StrokeLine && command.A.Y == command.B.Y)
             .MaxBy(command => MathF.Abs(command.B.X - command.A.X));
@@ -100,7 +100,7 @@ public sealed class CartesianTests {
         string source = $"xychart\ntitle \"{titleText}\"\nx-axis [A,B]\ny-axis Value 0 --> 100\nline [20,80]";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, out PixelSceneBuilder scene, out Vector2 size));
+        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out Vector2 size));
         GeometryLabel title = Assert.Single(scene.Labels, label => label.Value == titleText);
         Assert.InRange(title.Left, 0, size.X);
         Assert.InRange(title.Left + title.Width, 0, size.X);
@@ -111,7 +111,7 @@ public sealed class CartesianTests {
         const string source = "xychart\nx-axis [A,B]\ny-axis 0 --> 100\nline [20,80]";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, out PixelSceneBuilder scene, out _));
+        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out _));
         PixelCommand[] axes = scene.Commands.Where(command => command.Kind == PixelCommandKind.StrokeLine).ToArray();
         Assert.NotEmpty(axes);
         Assert.All(axes, line => Assert.Equal(2, line.Width * new RasterOptions().LineWidth, 3));
@@ -127,7 +127,7 @@ public sealed class CartesianTests {
         string source = header + "\nx-axis [jan, feb, mar, apr]\ny-axis 0 --> 100\nbar \"Online\" [20, 40, 60, 80]\nline \"Retail\" [30, 50, 40, 70]";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, out PixelSceneBuilder scene, out var size));
+        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out var size));
         GeometryLabel online = Assert.Single(scene.Labels, label => label.Value == "Online");
         GeometryLabel retail = Assert.Single(scene.Labels, label => label.Value == "Retail");
         Assert.Equal(14, online.FontSize, 3);
@@ -153,7 +153,7 @@ public sealed class CartesianTests {
         string source = "%%{init: {" + theme + "}}%%\nxychart\nx-axis Month [A, B]\ny-axis 0 --> 100\nbar \"One\" [25, 45]\nbar \"Two\" [30, 50]";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.True(CartesianLowering.Lower(document, ThemeReader.Apply(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), null, out PixelSceneBuilder scene, out _));
+        Assert.True(CartesianLowering.Lower(document, ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), null, out PixelSceneBuilder scene, out _));
         PixelCommand[] bars = [.. scene.Commands.Where(command => command.Kind == PixelCommandKind.FillRectangle && command.B.Y - command.A.Y > 20 && command.B.X - command.A.X < 400)];
         Assert.Equal(new[] { first, first, second, second }, bars.Select(bar => bar.Ink.Rgb));
         Assert.All(bars, bar => Assert.Equal(255, bar.Ink.Alpha));
@@ -171,7 +171,7 @@ public sealed class CartesianTests {
         const string source = "%%{init: {'xyChart': {'plotReservedSpacePercent': 90}}}%%\nxychart\nx-axis [jan, feb]\ny-axis 0 --> 100\nbar \"Online\" [20, 40]";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.True(CartesianLowering.Lower(document, ThemeReader.Apply(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), null, out PixelSceneBuilder scene, out _));
+        Assert.True(CartesianLowering.Lower(document, ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), null, out PixelSceneBuilder scene, out _));
         Assert.DoesNotContain(scene.Labels, label => label.Value == "Online");
     }
 
@@ -180,7 +180,7 @@ public sealed class CartesianTests {
         const string source = "xychart horizontal\ntitle Sales\nx-axis [A,B]\ny-axis Value 0 --> 100\nbar [20,80]";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, out PixelSceneBuilder scene, out _));
+        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out _));
         PixelCommand axis = scene.Commands.Where(command => command.Kind == PixelCommandKind.StrokeLine && command.A.Y == command.B.Y)
             .MaxBy(command => MathF.Abs(command.B.X - command.A.X));
         PixelCommand bar = scene.Commands.First(command => command.Kind == PixelCommandKind.FillRectangle);
@@ -191,7 +191,7 @@ public sealed class CartesianTests {
         Assert.True(title.Y < tick.Y);
 
         // The same in a classic theme: the theme picks only colours and fonts.
-        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Forest }, null, out PixelSceneBuilder classic, out _));
+        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Forest }, null, out PixelSceneBuilder classic, out _));
         PixelCommand classicAxis = classic.Commands.Where(command => command.Kind == PixelCommandKind.StrokeLine && command.A.Y == command.B.Y)
             .MaxBy(command => MathF.Abs(command.B.X - command.A.X));
         PixelCommand classicBar = classic.Commands.First(command => command.Kind == PixelCommandKind.FillRectangle);
@@ -207,7 +207,7 @@ public sealed class CartesianTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions {
-            Theme = DiagramTheme.Mermaid13, Font = new LabelFont { Size = hostSize },
+            DefaultTheme = DiagramTheme.Default, Font = new LabelFont { Size = hostSize },
         }, null, out PixelSceneBuilder scene, out _));
         Assert.Equal(tickSize, Assert.Single(scene.Labels, label => label.Value == "A").FontSize);
         Assert.Equal(tickSize, Assert.Single(scene.Labels, label => label.Value == "100").FontSize);
@@ -220,7 +220,7 @@ public sealed class CartesianTests {
         string source = $"xychart{(horizontal ? " horizontal" : "")}\nx-axis Month [A,B]\ny-axis Value 0 --> 100\nbar [20,80]";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, out PixelSceneBuilder scene, out _));
+        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out _));
         GeometryLabel month = Assert.Single(scene.Labels, label => label.Value == "Month");
         GeometryLabel value = Assert.Single(scene.Labels, label => label.Value == "Value");
         Assert.Equal(horizontal ? -90 : 0, month.Rotation);
@@ -243,7 +243,7 @@ public sealed class CartesianTests {
         string source = $"%%{{init: {{\"xyChart\": {{\"width\": 480, \"height\": 320}}}}}}%%\nxychart\nx-axis [A,B]\ny-axis \"{title}\" 0 --> 100\nbar [20,80]";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, out PixelSceneBuilder scene, out Vector2 size));
+        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out Vector2 size));
         GeometryLabel[] labels = scene.Labels.Where(item => item.Value.Contains('W')).ToArray();
         Assert.True(labels.Length > 1);
         Assert.Equal(title, string.Concat(labels.Select(label => label.Value)));
@@ -265,7 +265,7 @@ public sealed class CartesianTests {
         const string source = "%%{init: {\"xyChart\": {\"width\": 1200, \"height\": 60}}}%%\nxychart\ntitle \"Too short for a title\"\nx-axis \"Elapsed Time\" 0 --> 10\ny-axis \"Percentage (%)\" 0 --> 100\nline [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, out PixelSceneBuilder scene, out Vector2 size));
+        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out Vector2 size));
         string[] values = scene.Labels.Select(label => label.Value).ToArray();
         Assert.DoesNotContain("Too short for a title", values);
         Assert.DoesNotContain("Elapsed Time", values);
@@ -283,11 +283,11 @@ public sealed class CartesianTests {
         const string init = "%%{init: {'theme': 'default', 'themeVariables': {'xyChartTitleColor': '#110001', 'xyChartXAxisLineColor': '#120002', "
             + "'xyChart': {'xAxisTitleColor': '#130003', 'xAxisLabelColor': '#140004', 'xAxisTickColor': '#150005', 'xAxisLineColor': '#ff0000', "
             + "'yAxisTitleColor': '#160006', 'yAxisLabelColor': '#170007', 'yAxisTickColor': '#180008', 'yAxisLineColor': '#190009'}}}}%%\n";
-        var theme = DiagramTheme.Mermaid13 with { XyChartTitle = 0x110001, XyChartXAxisLine = 0x120002,
+        var theme = DiagramTheme.Default with { XyChartTitle = 0x110001, XyChartXAxisLine = 0x120002,
             XyChartXAxisTitle = 0x130003, XyChartXAxisLabel = 0x140004, XyChartXAxisTick = 0x150005,
             XyChartYAxisTitle = 0x160006, XyChartYAxisLabel = 0x170007, XyChartYAxisTick = 0x180008, XyChartYAxisLine = 0x190009 };
-        Check(init + body, new LayoutSettings { Theme = DiagramTheme.Mermaid13 }, horizontal);
-        Check(body, new LayoutSettings { Theme = theme, UseSourceTheme = false }, horizontal);
+        Check(init + body, new LayoutSettings { Theme = DiagramTheme.Default }, horizontal);
+        Check(body, new LayoutSettings { Theme = theme, ReadsSourceTheme = false }, horizontal);
         Assert.Throws<ArgumentOutOfRangeException>(() => SceneParser.Arrange(body, new LayoutSettings { Theme = theme with { XyChartXAxisLine = -1 } }));
 
         static void Check(string source, LayoutSettings options, bool horizontal) {
@@ -317,7 +317,7 @@ public sealed class CartesianTests {
             + "'xyChartBarStrokeColor': '#130003', 'xyChartBarStrokeWidth': 5, 'xyChartLineWidth': '7px'}}}%%\n";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(init + body);
-        LayoutSettings options = ThemeReader.Apply(document, new LayoutSettings { Theme = DiagramTheme.Mermaid13 });
+        LayoutSettings options = ThemeReader.Apply(document, new LayoutSettings { Theme = DiagramTheme.Default });
         Assert.True(CartesianLowering.Lower(document, options, null, out PixelSceneBuilder scene, out Vector2 size));
         Assert.Empty(document.Diagnostics.ToArray());
         PixelCommand canvas = scene.Commands[0];
@@ -337,7 +337,7 @@ public sealed class CartesianTests {
             + "xychart\ntitle Sales\nx-axis Month [A,B]\ny-axis Value 0 --> 100\nbar [20,80]";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        LayoutSettings options = ThemeReader.Apply(document, new LayoutSettings { Theme = DiagramTheme.Mermaid13 });
+        LayoutSettings options = ThemeReader.Apply(document, new LayoutSettings { Theme = DiagramTheme.Default });
         Assert.True(CartesianLowering.Lower(document, options, null, out PixelSceneBuilder scene, out _));
         Assert.All(scene.Labels, label => Assert.Equal(0x123456, label.Color));
         Assert.All(scene.Commands.Where(command => command.Kind == PixelCommandKind.StrokeLine), line => Assert.Equal(0x123456, line.Ink.Rgb));
@@ -346,10 +346,10 @@ public sealed class CartesianTests {
     [Fact]
     public void Mermaid13_DefaultAxisInkUsesThemeTextRatherThanLineOrTitleColor() {
         const string source = "xychart\ntitle Sales\nx-axis Month [A,B]\ny-axis Value 0 --> 100\nbar [20,80]";
-        var theme = DiagramTheme.Mermaid13 with { Text = 0x123456, Title = 0xabcdef, Line = 0xff0000 };
+        var theme = DiagramTheme.Default with { Text = 0x123456, Title = 0xabcdef, Line = 0xff0000 };
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { Theme = theme }, null, out PixelSceneBuilder scene, out _));
+        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out PixelSceneBuilder scene, out _));
         Assert.All(scene.Labels, label => Assert.Equal(theme.Text, label.Color));
         Assert.All(scene.Commands.Where(command => command.Kind == PixelCommandKind.StrokeLine), line => Assert.Equal(theme.Text, line.Ink.Rgb));
     }
@@ -362,7 +362,7 @@ public sealed class CartesianTests {
     public void Mermaid13_SourcePlotPaletteColorsCycleAcrossSeries(string config, int first, int second) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(config + "xychart\nx-axis [A,B]\ny-axis 0 --> 100\nbar [20,80]\nbar [30,70]\nbar [40,60]");
-        LayoutSettings options = ThemeReader.Apply(document, new LayoutSettings { Theme = DiagramTheme.Mermaid13 });
+        LayoutSettings options = ThemeReader.Apply(document, new LayoutSettings { Theme = DiagramTheme.Default });
         Assert.True(CartesianLowering.Lower(document, options, null, out PixelSceneBuilder scene, out _));
         PixelCommand[] bars = scene.Commands.Where(command => command.Kind == PixelCommandKind.FillRectangle).ToArray();
         Assert.Equal(6, bars.Length);
@@ -376,7 +376,7 @@ public sealed class CartesianTests {
     public void Mermaid13_ConfiguredDimensionsSetPixelCanvas(string config, int width, int height) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(config + "xychart\nx-axis [A,B]\ny-axis 0 --> 100\nbar [20,80]");
-        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, out _, out Vector2 size));
+        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out _, out Vector2 size));
         Assert.Equal(new Vector2(width, height), size);
     }
 
@@ -385,7 +385,7 @@ public sealed class CartesianTests {
         const string source = "%%{init: {\"xyChart\": {\"width\": -2, \"height\": \"invalid\"}}}%%\nxychart\nx-axis [A,B]\ny-axis 0 --> 100\nbar [20,80]";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, out _, out Vector2 size));
+        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out _, out Vector2 size));
         Assert.Equal(new Vector2(700, 500), size);
         Assert.Equal(2, document.Diagnostics.ToArray().Count(diagnostic => diagnostic.Code == DiagnosticCode.NotRendered));
     }
@@ -399,7 +399,7 @@ public sealed class CartesianTests {
         string source = $"%%{{init: {{\"xyChart\": {{\"chartOrientation\": \"{configured}\"}}}}}}%%\n{header}\nx-axis [A,B]\ny-axis 0 --> 100\nbar [50,80]";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, out PixelSceneBuilder scene, out _));
+        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out _));
         PixelCommand[] bars = scene.Commands.Where(command => command.Kind == PixelCommandKind.FillRectangle).ToArray();
         Assert.Equal(2, bars.Length);
         Assert.Equal(horizontal, bars[0].A.Y != bars[1].A.Y && bars[0].A.X == bars[1].A.X);
@@ -410,7 +410,7 @@ public sealed class CartesianTests {
         const string source = "xychart\nx-axis [A,B,C]\ny-axis 0 --> 100\nline [20,50,80]";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, out PixelSceneBuilder scene, out _));
+        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out _));
         Assert.DoesNotContain(scene.Commands, command => command.Kind == PixelCommandKind.FillEllipse);
         // Mermaid 13 marks no points in any theme.
         Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions(), null, out PixelSceneBuilder plain, out _));
@@ -422,7 +422,7 @@ public sealed class CartesianTests {
         const string source = "%%{init: {\"xyChart\": {\"chartOrientation\": \"sideways\"}}}%%\nxychart\nx-axis [A,B]\ny-axis 0 --> 100\nbar [50,80]";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, out PixelSceneBuilder scene, out _));
+        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out _));
         PixelCommand[] bars = scene.Commands.Where(command => command.Kind == PixelCommandKind.FillRectangle).ToArray();
         Assert.NotEqual(bars[0].A.X, bars[1].A.X);
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
@@ -433,7 +433,7 @@ public sealed class CartesianTests {
         const string source = "xychart\nx-axis [A,B]\ny-axis 0 --> 100\nbar [20,80]";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, out PixelSceneBuilder scene, out _));
+        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out _));
         PixelCommand[] lines = scene.Commands.Where(command => command.Kind == PixelCommandKind.StrokeLine).ToArray();
         Assert.Equal(11, lines.Count(line => Vector2.Distance(line.A, line.B) == 5 && line.A.Y == line.B.Y));
         Assert.Equal(2, lines.Count(line => Vector2.Distance(line.A, line.B) == 5 && line.A.X == line.B.X));
@@ -445,7 +445,7 @@ public sealed class CartesianTests {
         const string source = "xychart\nx-axis 0 --> 100\ny-axis 0 --> 2\nline [0,1,2]";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, out PixelSceneBuilder scene, out _));
+        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out _));
         Assert.Contains(scene.Labels, label => label.Value == "20");
         Assert.Contains(scene.Labels, label => label.Value == "80");
     }
@@ -457,7 +457,7 @@ public sealed class CartesianTests {
         string source = $"{header}\nx-axis [A,B,C]\ny-axis 0 --> 100\nbar [20,50,80]";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, out PixelSceneBuilder scene, out _));
+        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out _));
         PixelCommand[] bars = scene.Commands.Where(command => command.Kind == PixelCommandKind.FillRectangle).ToArray();
         Assert.Equal(3, bars.Length);
         bool horizontal = header.EndsWith("horizontal", StringComparison.Ordinal);
@@ -480,7 +480,7 @@ public sealed class CartesianTests {
         string source = $"{header}\nx-axis [A]\ny-axis 0 --> 100\nbar [80]\nbar [50]";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, out PixelSceneBuilder scene, out _));
+        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out _));
         PixelCommand[] bars = scene.Commands.Where(command => command.Kind == PixelCommandKind.FillRectangle).ToArray();
         Assert.Equal(2, bars.Length);
         bool horizontal = header.EndsWith("horizontal", StringComparison.Ordinal);

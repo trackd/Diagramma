@@ -15,7 +15,7 @@ public sealed class SequenceMultilineFrameTests {
         string source = configured ? "%%{init: {\"sequence\":{\"boxTextMargin\":7,\"labelBoxHeight\":25}}}%%\n" + Source : Source;
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic });
+        var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.True(SequencePixelLowering.Lower(document, options, null, out var drawing, out var size, out var chart));
         Assert.Empty(document.Diagnostics.ToArray());
         var headings = drawing.Labels.Where(label => label.Value.Contains("first", StringComparison.Ordinal) || label.Value.Contains("last", StringComparison.Ordinal)).ToArray();

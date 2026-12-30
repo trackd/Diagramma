@@ -228,7 +228,7 @@ public sealed class SwimlaneNarrowLayoutTests {
     public void GenerousHint_DoesNotAddArrangementAllocations() {
         using var context = new MermaidParserContext();
         var document = context.Parse("swimlane-beta LR" + Body);
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         var hinted = options with { Width = 10000 };
         PixelScene? last = null;
         long baseline = Allocations.Measure(() => last = MermaidDiagram.Arrange(document, options));
@@ -246,7 +246,7 @@ public sealed class SwimlaneNarrowLayoutTests {
     public void Arrangement_AllocatesTheSameWhileTheJitTiersUp() {
         using var context = new MermaidParserContext();
         var document = context.Parse("swimlane-beta LR" + Body);
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         var hinted = options with { Width = 10000 };
         long first = Allocations.Measure(() => MermaidDiagram.Arrange(document, options));
         for (int round = 0; round < 96; round++) {
@@ -259,7 +259,7 @@ public sealed class SwimlaneNarrowLayoutTests {
     public void AuthoredMinimum_DoesNotAllocateSpeculativeWrappedLabels() {
         using var context = new MermaidParserContext();
         var document = context.Parse("%%{init:{'flowchart':{'minNodeWidth':240}}}%%\nswimlane-beta LR" + Body);
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         var hinted = options with { Width = 100 };
         PixelScene? last = null;
         long baseline = Allocations.Measure(() => last = MermaidDiagram.Arrange(document, options));
@@ -272,7 +272,7 @@ public sealed class SwimlaneNarrowLayoutTests {
     private static (FlowchartPixelLowering Graph, PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size) Render(string source, bool modern, float? width) {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = width });
+        var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width });
         Assert.True(FlowchartPixelLowering.Lower(document, options, null, true, out var builder, out Vector2 size, out var graph));
         var scene = builder.Build(size.X, size.Y, theme: options.Theme);
         Assert.Empty(document.Diagnostics.ToArray());

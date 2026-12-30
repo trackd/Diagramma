@@ -372,7 +372,7 @@ public sealed class SvgEncoderTests {
 
     [Fact]
     public void CssVariables_WriteMermaidsVariablesAndKeptClassNames() {
-        PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nsubgraph one\nA\nend\nA --> B", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nsubgraph one\nA\nend\nA --> B", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         string plain = SvgEncoder.EncodeToString(scene, new RasterOptions());
         Assert.DoesNotContain("var(", plain, StringComparison.Ordinal);
         Assert.DoesNotContain("class=", plain, StringComparison.Ordinal);
@@ -395,7 +395,7 @@ public sealed class SvgEncoderTests {
         Assert.Equal("mermaid mermaid-state statediagram", (string?)state.Attribute("class"));
         Assert.Contains(state.Descendants(), element => (string?)element.Attribute("class") == "statediagram-note");
         // Without part classes of its own, a type still has Mermaid's root classes.
-        XElement pie = Parse(SvgEncoder.EncodeToString(MermaidDiagram.Arrange("pie\n\"a\": 1\n\"b\": 2", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions(),
+        XElement pie = Parse(SvgEncoder.EncodeToString(MermaidDiagram.Arrange("pie\n\"a\": 1\n\"b\": 2", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions(),
             new SvgOptions { CssVariables = true })).Root!;
         Assert.Equal("mermaid mermaid-pie", (string?)pie.Attribute("class"));
         Assert.Contains(pie.Descendants(), element => ((string?)element.Attribute("fill"))?.StartsWith("var(--mermaid-pie1,", StringComparison.Ordinal) == true);

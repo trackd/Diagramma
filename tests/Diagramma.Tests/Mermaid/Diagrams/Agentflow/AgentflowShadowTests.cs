@@ -29,7 +29,7 @@ public sealed class AgentflowShadowTests {
         JsonElement entry = Corpus.RootElement.GetProperty("cases").EnumerateArray().Single(entry => entry.GetProperty("id").GetString() == id);
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(entry.GetProperty("source").GetString()!);
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Assert.True(FlowchartPixelLowering.Lower(document, options, null, false, out var scene, out _, out var lowering));
         bool expected = entry.GetProperty("expected").EnumerateArray().Any(node => node.GetProperty("shadow").GetBoolean());
         Assert.Equal(expected, scene.Commands.Any(command => command.Kind == PixelCommandKind.FillPolygon && command.Ink.Alpha is > 0 and < 255));
@@ -84,7 +84,7 @@ public sealed class AgentflowShadowTests {
     [Fact]
     public void SourceThemeOptOut_IgnoresShadowOverridesAndDiagnostics() {
         const string body = "agentflow-beta\nA";
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, UseSourceTheme = false };
+        var options = new PixelLayoutOptions { Theme = DiagramTheme.Default };
         PixelScene expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(body, options));
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("%%{init: {'themeVariables': {'dropShadow': 'unsupported'}}}%%\n" + body);

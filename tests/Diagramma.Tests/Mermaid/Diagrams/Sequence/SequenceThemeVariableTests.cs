@@ -24,7 +24,7 @@ public sealed class SequenceThemeVariableTests {
     [InlineData(true)]
     [InlineData(false)]
     public void AuthoredColours_InkTheirRolesInEveryFamily(bool classic) {
-        XElement svg = Draw(Authored + Body, classic ? DiagramTheme.Classic : DiagramTheme.Mermaid13);
+        XElement svg = Draw(Authored + Body, classic ? DiagramTheme.Classic : DiagramTheme.Default);
         Assert.Equal("#aa0000", Fill(svg, "A"));
         Assert.Equal("#aa00aa", Fill(svg, "hello"));
         Assert.Equal("#008888", Fill(svg, "loop"));
@@ -49,7 +49,7 @@ public sealed class SequenceThemeVariableTests {
     public void ColourlessAndRefusedRects_FillInRectBkgColor(string theme, string fill) {
         DiagramTheme drawn = theme switch {
             "classic" => DiagramTheme.Classic, "forest" => DiagramTheme.Forest, "neutral" => DiagramTheme.Neutral,
-            "classic-dark" => DiagramTheme.ClassicDark, "mermaid13" => DiagramTheme.Mermaid13, _ => DiagramTheme.Mermaid13Dark,
+            "classic-dark" => DiagramTheme.ClassicDark, "mermaid13" => DiagramTheme.Default, _ => DiagramTheme.Dark,
         };
         XElement svg = Draw("sequenceDiagram\n  A->>B: hi\n  rect\n    A->>B: plain\n  end\n  rect notacolour\n    A->>B: refused\n  end\n", drawn);
         XElement none = Draw("sequenceDiagram\n  A->>B: hi\n  A->>B: plain\n  A->>B: refused\n", drawn);
@@ -65,7 +65,7 @@ public sealed class SequenceThemeVariableTests {
     [Fact]
     public void IndigoFamily_KeepsSlotsAndDrawsLifelinesInTheSignalColour() {
         XElement svg = Draw("---\nconfig:\n  themeVariables:\n    actorBkg: '#ffeeee'\n    actorBorder: '#880000'\n---\n"
-            + "sequenceDiagram\n  participant A\n  participant B\n  A->>B: hello\n", DiagramTheme.Mermaid13);
+            + "sequenceDiagram\n  participant A\n  participant B\n  A->>B: hello\n", DiagramTheme.Default);
         Assert.DoesNotContain(svg.Descendants(), static e => (string?)e.Attribute("fill") == "#ffeeee");
         Assert.DoesNotContain(svg.Descendants(), static e => (string?)e.Attribute("stroke") == "#880000");
         XElement classic = Draw("---\nconfig:\n  themeVariables:\n    actorBkg: '#ffeeee'\n    actorBorder: '#880000'\n---\n"
@@ -83,10 +83,10 @@ public sealed class SequenceThemeVariableTests {
     [InlineData(false)]
     public void AuthoredLengths_ShapeTheirParts(bool classic) {
         const string body = "sequenceDiagram\n  participant A\n  participant B\n  loop every minute\n    A->>B: hello\n  end\n";
-        DiagramTheme theme = classic ? DiagramTheme.Classic : DiagramTheme.Mermaid13;
+        DiagramTheme theme = classic ? DiagramTheme.Classic : DiagramTheme.Default;
         string lengths = "---\nconfig:\n  themeVariables:\n    actorRadius: 20\n    messageEndGap: 12\n    labelBoxExtraHeight: 30\n    actorFooterPadding: 80\n---\n";
-        PixelScene plain = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(body, new PixelLayoutOptions { Theme = theme }));
-        PixelScene authored = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(lengths + body, new PixelLayoutOptions { Theme = theme }));
+        PixelScene plain = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(body, new PixelLayoutOptions { DefaultTheme = theme }));
+        PixelScene authored = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(lengths + body, new PixelLayoutOptions { DefaultTheme = theme }));
         int grown = authored.GetSize().Height - plain.GetSize().Height;
         // actorFooterPadding replaces the family's own: 0 in classic, 30 in the redux family; the taller tab sits in the frame.
         Assert.InRange(grown, (classic ? 80 : 50) - 2, (classic ? 80 : 50) + 2);
@@ -104,7 +104,7 @@ public sealed class SequenceThemeVariableTests {
         SequencePixelLowering Lower(DiagramTheme drawn) {
             using var context = new MermaidParserContext();
             MermaidDocument document = context.Parse(body);
-            Assert.True(SequencePixelLowering.Lower(document, new PixelLayoutOptions { Theme = drawn }, null, out _, out _, out SequencePixelLowering chart));
+            Assert.True(SequencePixelLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = drawn }, null, out _, out _, out SequencePixelLowering chart));
             return chart;
         }
     }
@@ -114,11 +114,11 @@ public sealed class SequenceThemeVariableTests {
     [InlineData(true)]
     [InlineData(false)]
     public void UnreadableValues_KeepTheFamilyDrawing(bool classic) {
-        DiagramTheme theme = classic ? DiagramTheme.Classic : DiagramTheme.Mermaid13;
-        string plain = FlatSvg.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Body, new PixelLayoutOptions { Theme = theme })), new RasterOptions());
+        DiagramTheme theme = classic ? DiagramTheme.Classic : DiagramTheme.Default;
+        string plain = FlatSvg.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Body, new PixelLayoutOptions { DefaultTheme = theme })), new RasterOptions());
         string bad = FlatSvg.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange("---\nconfig:\n  themeVariables:\n"
             + "    signalColor: 'notacolour'\n    rectBkgColor: 'nope'\n    labelBoxBkgColor: '#12'\n    actorRadius: 'round'\n"
-            + "    messageEndGap: -4\n    actorFooterPadding: 'tall'\n---\n" + Body, new PixelLayoutOptions { Theme = theme })), new RasterOptions());
+            + "    messageEndGap: -4\n    actorFooterPadding: 'tall'\n---\n" + Body, new PixelLayoutOptions { DefaultTheme = theme })), new RasterOptions());
         Assert.Equal(plain, bad);
     }
 
@@ -127,5 +127,5 @@ public sealed class SequenceThemeVariableTests {
     private static string? Fill(XElement svg, string value) => (string?)svg.Descendants(Svg + "text").First(e => e.Value == value).Attribute("fill");
 
     private static XElement Draw(string source, DiagramTheme theme) => XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(
-        MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme })), new RasterOptions())).Root!;
+        MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme })), new RasterOptions())).Root!;
 }

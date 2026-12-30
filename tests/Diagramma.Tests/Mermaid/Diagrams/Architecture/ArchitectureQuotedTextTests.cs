@@ -12,7 +12,7 @@ public sealed class ArchitectureQuotedTextTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         Assert.True(ArchitectureLowering.Lower(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic,
+            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
         }, null, out var builder, out var size));
         PixelScene scene = builder.Build(size.X, size.Y);
         int index = Assert.Single(scene.Parts.Select((part, index) => (Part: part, Index: index)), item => item.Part.Id == "a").Index;
@@ -43,8 +43,8 @@ public sealed class ArchitectureQuotedTextTests {
             count++;
         }
         Assert.Equal(1, count);
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
-            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme }));
+        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
+            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             Assert.Equal(visible, Assert.Single(scene.Parts, part => part.Id == "a").Text);
             Assert.Empty(document.Diagnostics.ToArray());
         }

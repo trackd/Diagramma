@@ -121,7 +121,7 @@ public sealed class CartesianVisibilityTests {
     public void PaletteOptOut_DoesNotDisableSourceVisibilityAndOtherScopesStaySeparate() {
         using var context = new MermaidParserContext();
         var document = context.Parse(Init("'showTitle':false,'showLegend':false"));
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, UseSourceTheme = false }));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Default }));
         Assert.DoesNotContain("Visibility probe", Labels(scene));
         Assert.DoesNotContain("Sales", Labels(scene));
         var isolated = Render(context, "%%{init:{'state':{'showTitle':false,'showLegend':false}}}%%\n" + Body, true);
@@ -189,6 +189,6 @@ public sealed class CartesianVisibilityTests {
         Assert.Empty(document.Diagnostics.ToArray().WithoutConfigKeys());
         return scene;
     }
-    private static PixelScene Arrange(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }));
+    private static PixelScene Arrange(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
     private static string[] Labels(PixelScene scene) => XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value).ToArray();
 }

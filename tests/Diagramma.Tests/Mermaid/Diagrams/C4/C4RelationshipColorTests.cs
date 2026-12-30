@@ -78,10 +78,10 @@ public sealed class C4RelationshipColorTests {
     }
 
     // Mermaid 13 inks a relation with the page's textColor in every theme (diagram-c4 theme/table.ts `c4RelationColor`, D714).
-    private static int DefaultInk(bool modern) => (modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic).Text;
+    private static int DefaultInk(bool modern) => (modern ? DiagramTheme.Default : DiagramTheme.Classic).Text;
 
     private static PixelGraph Arrange(MermaidDocument document, bool modern) {
         string? title = null;
-        return Assert.IsType<PixelGraph>(C4Lowering.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }, ref title));
+        return Assert.IsType<PixelGraph>(C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref title));
     }
 }

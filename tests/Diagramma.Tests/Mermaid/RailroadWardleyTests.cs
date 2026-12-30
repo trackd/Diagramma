@@ -186,7 +186,7 @@ public sealed class RailroadWardleyTests {
         string source = offending == "component c10000"
             ? "wardley-beta\n" + string.Join('\n', Enumerable.Range(0, 10_001).Select(static i => "component c" + i.ToString(CultureInfo.InvariantCulture) + " [0.5, 0.5]"))
             : "wardley-beta\nanchor U [0.9, 0.9]\ncomponent A [0.5, 0.5]\ncomponent B [0.4, 0.4]\npipeline B {\n  component C [0.3]\n  component D [0.6]\n}\nU -> A\nA -> B\nU -> B\n";
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         if (maxNodes > 0)
             options = options with { MaxNodes = maxNodes };
         if (maxEdges > 0)
@@ -276,7 +276,7 @@ public sealed class RailroadWardleyTests {
         const string source = "railroad-beta\na = sequence(terminal('x'), nonterminal('y'), special('z'), optional(terminal('o')), " +
             "zeroOrMore(terminal('m')), oneOrMore(terminal('p')), choice(terminal('c'), terminal('d')));";
         using MermaidDocument document = Parse(source);
-        Assert.True(RailroadLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, out PixelSceneBuilder scene, out Vector2 size));
+        Assert.True(RailroadLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out Vector2 size));
         PixelCommand[] stations = [.. scene.Commands.Where(command => command.Kind == PixelCommandKind.FillRectangle)];
         float[] widths = [27, 27, 50.35f, 27.78f, 31.66f, 27.78f, 27, 27.78f];
         float[] radii = [10, 0, 0, 10, 10, 10, 10, 10];
@@ -299,8 +299,8 @@ public sealed class RailroadWardleyTests {
         const string body = "railroad-ebnf-beta\na = b ;";
         using MermaidDocument document = Parse("%%{init: {'railroad': {'useMaxWidth': " + value + "}}}%%\n" + body);
         Assert.Empty(Codes(document));
-        string svg = SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })), new RasterOptions());
-        string plain = SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(body, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })), new RasterOptions());
+        string svg = SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })), new RasterOptions());
+        string plain = SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(body, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })), new RasterOptions());
         Assert.Contains(root, svg[..svg.IndexOf('>')], StringComparison.Ordinal);
         Assert.Equal(plain[plain.IndexOf('>')..], svg[svg.IndexOf('>')..]);
     }
@@ -309,7 +309,7 @@ public sealed class RailroadWardleyTests {
     public void Mermaid13_RailroadUsesReferenceStationsAndRepetitionSpacing() {
         const string source = "railroad-ebnf-beta\nexpr = term, { '+', term } ;";
         using MermaidDocument document = Parse(source);
-        Assert.True(RailroadLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, out PixelSceneBuilder scene, out Vector2 size));
+        Assert.True(RailroadLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out Vector2 size));
         PixelCommand[] stations = scene.Commands.Where(command => command.Kind == PixelCommandKind.FillRectangle).ToArray();
         Assert.Equal(3, stations.Length);
         Assert.Equal(0xf0f1fe, stations[0].Ink.Rgb);
@@ -333,8 +333,8 @@ public sealed class RailroadWardleyTests {
     [Fact]
     public void Mermaid13_RailroadTracksAndMarkersUseThemeLineColor() {
         using MermaidDocument document = Parse("railroad-ebnf-beta\nexpr = term, { '+' } ;");
-        var theme = DiagramTheme.Mermaid13 with { Line = 0x123456 };
-        Assert.True(RailroadLowering.Lower(document, new PixelLayoutOptions { Theme = theme }, null, out PixelSceneBuilder scene, out _));
+        var theme = DiagramTheme.Default with { Line = 0x123456 };
+        Assert.True(RailroadLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out PixelSceneBuilder scene, out _));
         PixelCommand[] tracks = scene.Commands.Where(command => command.Kind == PixelCommandKind.StrokeBezier).ToArray();
         PixelCommand[] markers = scene.Commands.Where(command => command.Kind == PixelCommandKind.FillEllipse).ToArray();
         Assert.NotEmpty(tracks);
@@ -346,7 +346,7 @@ public sealed class RailroadWardleyTests {
     [Fact]
     public void Mermaid13_RailroadMultipleRulesKeepTheirLabelsInsideTheCanvas() {
         using MermaidDocument document = Parse(Ebnf);
-        Assert.True(RailroadLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, out PixelSceneBuilder scene, out Vector2 size));
+        Assert.True(RailroadLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out Vector2 size));
         Assert.Contains(scene.Labels, label => label.Value == "expr =");
         Assert.Contains(scene.Labels, label => label.Value == "factor =");
         Assert.Contains(scene.Labels, label => label.Value == "name =");
@@ -507,7 +507,7 @@ public sealed class RailroadWardleyTests {
     [InlineData("wardley-beta\nsize [800, 500]\nanchor User [0.95, 0.63]", 800, 500)]
     public void Mermaid13_WardleyAxesAndTitleStayInsideConfiguredCanvas(string source, int width, int height) {
         using MermaidDocument document = Parse(source);
-        Assert.True(WardleyLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null,
+        Assert.True(WardleyLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null,
             out PixelSceneBuilder scene, out Vector2 size));
         Assert.Equal(new Vector2(width, height), size);
         GeometryLabel visibility = Assert.Single(scene.Labels, label => label.Value == "Visibility");

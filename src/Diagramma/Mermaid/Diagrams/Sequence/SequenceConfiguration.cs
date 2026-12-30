@@ -109,7 +109,7 @@ internal static class SequenceConfiguration {
 
     internal static SequenceFonts SequenceTypography(MermaidDocument document, in LayoutSettings options, LabelFont fallback) {
         LayoutSettings settings = options;
-        if (!settings.UseSourceTheme) {
+        if (!settings.ReadsSourceTheme) {
             bool resolved = false;
             if (fallback.Face is null && settings.FontResolver is { } hostResolver) {
                 fallback = fallback with { Face = hostResolver.Resolve(fallback.Family, fallback.Kind) };

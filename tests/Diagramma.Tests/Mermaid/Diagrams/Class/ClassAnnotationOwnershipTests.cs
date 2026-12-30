@@ -40,8 +40,8 @@ public sealed class ClassAnnotationOwnershipTests {
         Assert.Equal("A", actual.Owner.Id.ToString());
         Assert.Equal("interface", actual.Name.ToString());
         Assert.Equal(annotation, document.Text(actual.Node.Span).ToString());
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme }));
+        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
+            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             Assert.Contains(scene.Parts, part => part.Id == "A" && part.Text.Contains("«interface»", StringComparison.Ordinal));
         }
     }

@@ -155,5 +155,5 @@ public sealed class ClassMultilineHeaderTests {
         Assert.Contains(graph.Boxes, box => string.Join('\n', box.Text.Lines.ToArray().Select(line => line.Text)) == "This has\na newline!");
     }
 
-    private static PixelLayoutOptions Options(bool modern) => new() { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+    private static PixelLayoutOptions Options(bool modern) => new() { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
 }

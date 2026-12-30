@@ -14,13 +14,13 @@ public sealed class ThemeTableTests {
     [Fact]
     public void Mermaid13_EqualsTheDerivedModernPalette() {
         DiagramTheme classic = ThemeVariables.Derive("default", null, mermaid13: false, deriveJourney: true)!;
-        Assert.Empty(Differences(DiagramTheme.Mermaid13, ThemeVariables.DeriveMermaid13(classic)));
+        Assert.Empty(Differences(DiagramTheme.Default, ThemeVariables.DeriveMermaid13(classic)));
     }
 
     [Fact]
     public void BuiltInThemes_PassValidation() {
         DiagramTheme.Mermaid12.Check();
-        DiagramTheme.Mermaid13.Check();
+        DiagramTheme.Default.Check();
     }
 
     [Fact]

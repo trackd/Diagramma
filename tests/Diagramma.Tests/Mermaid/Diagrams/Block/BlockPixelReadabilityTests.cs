@@ -9,7 +9,7 @@ public sealed class BlockPixelReadabilityTests {
     private static (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size) Lower(string source, bool modern) {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        Assert.True(BlockLowering.Lower(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }, null, out var builder, out var size));
+        Assert.True(BlockLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         return (builder.Build(size.X, size.Y), builder, size);
     }
@@ -198,7 +198,7 @@ public sealed class BlockPixelReadabilityTests {
     [InlineData(true, 14)]
     [InlineData(false, 16)]
     public void EdgeLabel_HasTheThemesTextSize(bool modern, float size) {
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("block\n  columns 3\n  e space f\n  e -- \"yes\" --> f", new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("block\n  columns 3\n  e space f\n  e -- \"yes\" --> f", new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
         System.Xml.Linq.XElement label = System.Xml.Linq.XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants().Single(static element => element.Name.LocalName == "text" && element.Value == "yes");
         Assert.Equal(size, float.Parse(label.Attribute("font-size")!.Value, System.Globalization.CultureInfo.InvariantCulture));
     }
@@ -288,10 +288,10 @@ public sealed class BlockPixelReadabilityTests {
     [InlineData("==>")]
     [InlineData("-.->")]
     public void HeadsOfLinks_StayInsideTheDrawing(string link) {
-        foreach (DiagramTheme? theme in new[] { DiagramTheme.Mermaid13, DiagramTheme.Classic, null })
+        foreach (DiagramTheme? theme in new[] { DiagramTheme.Default, DiagramTheme.Classic, null })
             for (int loops = 1; loops <= 4; loops++) {
                 using var context = new MermaidParserContext();
-                var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(context.Parse("block-beta\na\n" + string.Concat(Enumerable.Repeat($"a {link} a\n", loops))), new PixelLayoutOptions { Theme = theme }));
+                var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(context.Parse("block-beta\na\n" + string.Concat(Enumerable.Repeat($"a {link} a\n", loops))), new PixelLayoutOptions { DefaultTheme = theme }));
                 System.Xml.Linq.XElement svg = System.Xml.Linq.XElement.Parse(FlatSvg.Of(new ImageRenderer().RenderSvg(scene)));
                 Vector2 size = new(Number(svg, "width"), Number(svg, "height"));
                 int heads = 0;
@@ -326,7 +326,7 @@ public sealed class BlockPixelReadabilityTests {
     [InlineData(2)]
     public void HeadsOfLinks_AreWholeInThePng(int scale) {
         using var context = new MermaidParserContext();
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(context.Parse("block-beta\na\n" + string.Concat(Enumerable.Repeat("a <--> a\n", 4))), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(context.Parse("block-beta\na\n" + string.Concat(Enumerable.Repeat("a <--> a\n", 4))), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         var image = new ImageRenderer();
         System.Xml.Linq.XElement svg = System.Xml.Linq.XElement.Parse(FlatSvg.Of(image.RenderSvg(scene)));
         var png = Diagramma.Tests.Imaging.PngReader.Read(image.RenderPng(scene, new ImageOptions { Raster = new RasterOptions { Scale = scale } }));

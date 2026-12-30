@@ -22,7 +22,7 @@ public sealed class ArchitectureBodyYamlTests {
                 Assert.Equal(source.IndexOf("service b", StringComparison.Ordinal), service.Node.Span.Start);
         }
         Assert.Equal(new[] { "a", "b" }, names);
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+        var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         PixelScene actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
         PixelScene expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(control, options));
         Assert.Equal("Visible", actual.AccessibleTitle);

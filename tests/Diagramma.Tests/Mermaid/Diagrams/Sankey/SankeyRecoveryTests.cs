@@ -37,7 +37,7 @@ public sealed class SankeyRecoveryTests {
         Assert.Equal(3, links[1].Value);
         foreach (bool modern in new[] { false, true }) {
             var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document,
-                new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }));
+                new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
             var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
             XNamespace ns = "http://www.w3.org/2000/svg";
             Assert.Equal(new[] { "Wrong 0", "B 0", "Recovered 3", "C 3" }, svg.Descendants(ns + "text").Select(label => label.Value));

@@ -36,7 +36,7 @@ namespace Diagramma.Tests.Guide {
             string svg = context.Model.ToEntityDiagram()
                 .Entity("Warehouse")
                 .OneToMany("Warehouse", "Order", "sends")
-                .ToSvg(DiagramTheme.Mermaid13Dark);
+                .ToSvg(DiagramTheme.Dark);
             // end
             GuidePageTests.Matches("entity-framework.md", nameof(ModelAndMore), "");
             Assert.Contains("Warehouse", svg);

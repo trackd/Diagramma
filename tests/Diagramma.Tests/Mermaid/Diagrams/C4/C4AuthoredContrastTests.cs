@@ -11,7 +11,7 @@ public sealed class C4AuthoredContrastTests {
     private static (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) Draw(MermaidParserContext context, string source, bool modern) {
         var document = context.Parse(source);
         string? title = null;
-        var graph = C4Lowering.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }, ref title);
+        var graph = C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref title);
         Assert.NotNull(graph);
         var builder = new PixelSceneBuilder();
         graph.Draw(builder, title);
@@ -153,7 +153,7 @@ public sealed class C4AuthoredContrastTests {
         const string body = "C4Context\nSystem(a,\"Target\")\nUpdateElementStyle(a,$bgColor=\"FILL\",$borderColor=\"#666666\"FONT)";
         string source = body.Replace("FILL", fill, StringComparison.Ordinal).Replace("FONT", "", StringComparison.Ordinal);
         var document = context.Parse(source);
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+        var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         var automatic = MermaidDiagram.Arrange(document, options);
         Assert.NotNull(automatic);
         var svg = XDocument.Parse(FlatSvg.EncodeToString(automatic, new RasterOptions()));

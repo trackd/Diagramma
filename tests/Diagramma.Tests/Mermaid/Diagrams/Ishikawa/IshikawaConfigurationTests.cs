@@ -12,13 +12,13 @@ namespace Diagramma.Tests.Mermaid.Diagrams.Ishikawa;
 [Collection(SerialImaging.Name)]
 public sealed class IshikawaConfigurationTests {
     private const string Body = "ishikawa-beta\nSlow delivery\n  People\n    Training\n    Capacity\n  Process\n    Review";
-    private static IEnumerable<DiagramTheme> Themes => [DiagramTheme.Classic, DiagramTheme.Mermaid13];
+    private static IEnumerable<DiagramTheme> Themes => [DiagramTheme.Classic, DiagramTheme.Default];
     private static string Init(string value) => "%%{init: {\"ishikawa\": {\"diagramPadding\":" + value + "}}}%%\n" + Body;
     private static JsonDocument Corpus() => JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Completion", "ishikawa-padding.json")));
     private static (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size) Lower(string source, DiagramTheme theme) {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = theme });
+        var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = theme });
         Assert.True(IshikawaLowering.Lower(document, options, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         return (builder.Build(size.X, size.Y), builder, size);
@@ -47,7 +47,7 @@ public sealed class IshikawaConfigurationTests {
             var before = Snapshot(document);
             var expected = entry.GetProperty("expected");
             Assert.Equal(expected.ValueKind == JsonValueKind.Null ? (float?)null : expected.GetSingle(), IshikawaConfiguration.IshikawaPadding(document));
-            Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme }));
+            Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             Assert.Empty(document.Diagnostics.ToArray());
             Assert.Equal(before, Snapshot(document));
         }
@@ -96,7 +96,7 @@ public sealed class IshikawaConfigurationTests {
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
             var document = context.Parse(Init(value));
-            var options = new PixelLayoutOptions { Theme = theme };
+            var options = new PixelLayoutOptions { DefaultTheme = theme };
             string baseline = FlatSvg.EncodeToString(MermaidDiagram.Arrange(Body, options), new RasterOptions());
             for (int repeat = 0; repeat < 2; repeat++) {
                 var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
@@ -125,7 +125,7 @@ public sealed class IshikawaConfigurationTests {
         foreach (var entry in corpus.RootElement.GetProperty("cases").EnumerateArray())
             foreach (var theme in Themes) {
                 string source = entry.GetProperty("source").GetString()!;
-                var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }));
+                var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme }));
                 string svg = FlatSvg.EncodeToString(scene, new RasterOptions());
                 _ = XDocument.Parse(svg);
                 Assert.Contains(entry.GetProperty("id").GetString() == "effect-only" ? "Single effect" : "Slow delivery", svg);
@@ -147,7 +147,7 @@ public sealed class IshikawaConfigurationTests {
     public void SubCauses_EndAtTheirBoneAndTheSpineAtTheLeftmostLabel() {
         // 13.0.0 layout/layout.ts `placeLabel` and `spineX`, render/render.ts `endAligned`; strokes are 2 px, a sub-cause's 1 px.
         const string source = "ishikawa\n Outage\n  Process\n   Shutter speed too slow\n   Lens\n    Dirty\n  People\n   Tools\n    Old";
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         XNamespace ns = "http://www.w3.org/2000/svg";
         XDocument svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         static float Number(XElement element, string name) => float.Parse(element.Attribute(name)!.Value, CultureInfo.InvariantCulture);
@@ -160,7 +160,7 @@ public sealed class IshikawaConfigurationTests {
         Assert.Contains(lines, line => MathF.Abs(Number(line, "x2") - Number(Text("Dirty"), "x")) < 0.02f && Number(line, "y2") - Number(Text("Dirty"), "y") is > 4 and < 5);
         Assert.Contains(lines, line => MathF.Abs(Number(line, "x2") - Number(Text("Old"), "x")) < 0.02f && Number(line, "y2") - Number(Text("Old"), "y") is > -8.1f and < -8);
         // The box of the leftmost cause is 20 px wider than its label on each side; the spine stops at the label.
-        scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("ishikawa\n P\n  Alone", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("ishikawa\n P\n  Alone", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Equal(41, Number(XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants(ns + "line").First(), "x1"), 0.01f);
     }
 }

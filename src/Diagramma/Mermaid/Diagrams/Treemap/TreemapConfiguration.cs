@@ -31,7 +31,7 @@ internal static class TreemapConfiguration {
     internal static Charts.TreemapPaint TreemapPaint(MermaidDocument document, in LayoutSettings options) {
         DiagramTheme theme = options.Theme ?? DiagramTheme.Mermaid12;
         var authored = new Charts.TreemapAuthored();
-        if (!options.UseSourceTheme || !HasConfiguration(document))
+        if (!options.ReadsSourceTheme || !HasConfiguration(document))
             return Charts.TreemapPaint.Resolve(theme, theme.Tokens.Family == ThemeFamily.Indigo, authored);
         Found found = Read(document);
         foreach ((string key, string value) in options.ResolvedThemeVariables ?? found.Variables)

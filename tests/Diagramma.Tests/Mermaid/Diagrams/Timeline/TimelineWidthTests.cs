@@ -14,7 +14,7 @@ public sealed class TimelineWidthTests {
     public void FittedCanvas_ContainsWholeEventBoxesAndConnectorEnds(bool modern, int width) {
         using var context = new MermaidParserContext();
         var document = context.Parse(Source);
-        Assert.True(TimelineLowering.Lower(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = width }, null, out var builder, out var size));
+        Assert.True(TimelineLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width }, null, out var builder, out var size));
         var scene = builder.Build(size.X, size.Y);
         for (int i = 0; i < scene.Parts.Count; i++) {
             var (min, max) = scene.PartBounds(i);
@@ -42,7 +42,7 @@ public sealed class TimelineWidthTests {
         var document = context.Parse(source);
         var font = new LabelFont { Kind = monospace ? LabelFontKind.Monospace : LabelFontKind.Sans, Size = monospace ? 20 : 16 };
         var options = Diagramma.Mermaid.Parsing.ThemeReader.Apply(document,
-            new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Font = font, Width = 300 });
+            new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Font = font, Width = 300 });
         Assert.True(TimelineLowering.Lower(document, options, null, out var builder, out var size));
         Assert.InRange(size.X, 200, 300.1f);
         // One layout in every theme: the indigo family's slot boxes write 7/8 of the font, the classic family's the font.
@@ -66,7 +66,7 @@ public sealed class TimelineWidthTests {
         string source = "timeline\n" + period + " : " + item + "\nLater : Done";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        Assert.True(TimelineLowering.Lower(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = width }, null, out var builder, out var size));
+        Assert.True(TimelineLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width }, null, out var builder, out var size));
         Assert.InRange(size.X, 150, width + 0.1f);
         var scene = builder.Build(size.X, size.Y);
         foreach (string value in new[] { period, item }) {
@@ -90,7 +90,7 @@ public sealed class TimelineWidthTests {
     public void HorizontalHostWidths_PreserveChronologySectionsAndEventOrder(bool modern, int width) {
         using var context = new MermaidParserContext();
         var document = context.Parse(Source);
-        Assert.True(TimelineLowering.Lower(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = width }, null, out var builder, out var size));
+        Assert.True(TimelineLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width }, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.InRange(size.X, width / 2f, width + 0.1f);
         var scene = builder.Build(size.X, size.Y);
@@ -130,7 +130,7 @@ public sealed class TimelineWidthTests {
     [InlineData(false)]
     [InlineData(true)]
     public void AlreadyFittingWidths_RetainTheirOriginalSvg(bool modern) {
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+        var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         var natural = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Source, options));
         var hinted = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Source, options with { Width = 4096 }));
         Assert.Equal(SvgEncoder.EncodeToString(natural, new RasterOptions()), SvgEncoder.EncodeToString(hinted, new RasterOptions()));
@@ -141,7 +141,7 @@ public sealed class TimelineWidthTests {
     [InlineData(true)]
     public void AuthoredDownwardDirection_KeepsItsPeriodAndEventSides(bool modern) {
         string source = Source.Replace("timeline", "timeline TD", StringComparison.Ordinal);
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+        var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         var natural = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, options));
         var hinted = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, options with { Width = 300 }));
         Assert.InRange(hinted.GetSize().Width, 1, 300);

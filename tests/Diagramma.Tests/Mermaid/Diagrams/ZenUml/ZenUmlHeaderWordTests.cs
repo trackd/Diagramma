@@ -19,7 +19,7 @@ public sealed class ZenUmlHeaderWordTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source, ZenUmlParser.Instance);
         Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = width,
+            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width,
         }, null, out var drawing, out var size));
         var label = Assert.Single(drawing.Labels, label => label.Value == "PaymentGateway");
         Assert.Equal(ZenUmlFonts.Name(modern), label.FontSize);
@@ -42,7 +42,7 @@ public sealed class ZenUmlHeaderWordTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source, ZenUmlParser.Instance);
         Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 600, WrapWidth = 80,
+            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 600, WrapWidth = 80,
         }, null, out var drawing, out var size));
         Assert.DoesNotContain(drawing.Labels, label => label.Value == "PaymentGateway");
         var scene = drawing.Build(size.X, size.Y);
@@ -60,7 +60,7 @@ public sealed class ZenUmlHeaderWordTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source, ZenUmlParser.Instance);
         Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic,
+            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
             Width = 600, WrapWidth = 320, Font = new LabelFont { Size = fontSize },
         }, null, out var drawing, out var size));
         Assert.Contains(drawing.Labels, label => label.Value == "PaymentGateway" && label.FontSize == ZenUmlFonts.Name(modern, fontSize));
@@ -81,7 +81,7 @@ public sealed class ZenUmlHeaderWordTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source, ZenUmlParser.Instance);
         Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 600, UseSourceTheme = useSource,
+            Theme = useSource ? null : modern ? DiagramTheme.Default : DiagramTheme.Classic, DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 600,
         }, null, out var drawing, out _));
         var label = Assert.Single(drawing.Labels, label => label.Value == "PaymentGateway");
         Assert.Equal(useSource ? 20 : ZenUmlFonts.Name(modern), label.FontSize);
@@ -94,7 +94,7 @@ public sealed class ZenUmlHeaderWordTests {
     [InlineData(true)]
     public void NaturalAndGenerousHeaders_KeepExistingGeometry(bool modern) {
         const string source = "zenuml\nA as \"<b>PaymentGateway</b>\"\nB\nC\nD\nE\nA->E: Work";
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+        var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         var natural = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, options));
         var generous = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, options with { Width = 2000 }));
         Assert.Equal(SvgEncoder.EncodeToString(natural, new RasterOptions()), SvgEncoder.EncodeToString(generous, new RasterOptions()));

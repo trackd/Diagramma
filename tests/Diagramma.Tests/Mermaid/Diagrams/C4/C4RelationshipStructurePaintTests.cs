@@ -12,7 +12,7 @@ public sealed class C4RelationshipStructurePaintTests {
         const string body = "C4Context\naccTitle: Updated relationship\nSystem(a,\"A\")\nSystem(b,\"B\")\nSystem(c,\"C\")\n";
         const string source = body + "Rel(a,b,\"Original\")\nUpdateRelStyle(a,b,$from=\"c\",$type=\"birel\",$label=\"Final\")";
         const string equivalent = body + "BiRel(c,b,\"Final\")";
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+        var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));

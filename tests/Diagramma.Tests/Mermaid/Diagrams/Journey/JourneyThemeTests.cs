@@ -11,7 +11,7 @@ public sealed class JourneyThemeTests {
     private static string Baseline => "%%{init:{\"theme\":\"default\"}}%%\n" + Body;
     private static (PixelScene Scene, XElement Svg, MermaidDocument Document) Render(MermaidParserContext context, string source, bool modern, IThemeValueResolver? resolver = null) {
         var document = context.Parse(source);
-        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, ThemeValueResolver = resolver });
+        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, ThemeValueResolver = resolver });
         Assert.NotNull(scene);
         return (scene, XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!, document);
     }
@@ -85,7 +85,7 @@ public sealed class JourneyThemeTests {
         var actual = Render(context, source, modern);
         Assert.Equal(baseline.Svg.ToString(), actual.Svg.ToString());
         Assert.Equal("\"bad-color\"", actual.Document.Text(Assert.Single(actual.Document.Diagnostics.ToArray()).Span).ToString());
-        _ = MermaidDiagram.Arrange(actual.Document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic });
+        _ = MermaidDiagram.Arrange(actual.Document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.Single(actual.Document.Diagnostics.ToArray());
     }
 
@@ -157,7 +157,7 @@ public sealed class JourneyThemeTests {
     public void DisabledSourceThemes_KeepHostColorsAndDoNotEmitRoleWarnings() {
         using var context = new MermaidParserContext();
         var document = context.Parse(Init("faceColor", "bad-color"));
-        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, UseSourceTheme = false });
+        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Default });
         Assert.NotNull(scene);
         var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         Assert.Equal(9, PaintCount(svg, "circle", "#fff8dc"));

@@ -108,7 +108,7 @@ public sealed class PixelFamilyBudgetTests {
         Assert.Empty(document.Diagnostics.ToArray());
     }
 
-    private static PixelLayoutOptions Options(bool modern) => new() { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+    private static PixelLayoutOptions Options(bool modern) => new() { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
     private static int Cost(string family, int count) => Parts(family, count);
     private static int Parts(string family, int count) => family == "timeline" ? count * 2 : family == "git" ? count + 1 : count;
     private static string Overflow(string family) => family switch {

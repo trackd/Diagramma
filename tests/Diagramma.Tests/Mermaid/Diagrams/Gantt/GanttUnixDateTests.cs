@@ -24,8 +24,8 @@ public sealed class GanttUnixDateTests {
         Assert.Equal(epoch.AddMilliseconds(endMilliseconds), task.EndDate);
         Assert.Equal(from, document.Text(task.StartSpan).ToString());
         Assert.Equal(to, document.Text(task.EndSpan).ToString());
-        foreach (DiagramTheme theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
-            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme, Width = 600 }));
+        foreach (DiagramTheme theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
+            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, Width = 600 }));
             Assert.Contains("Task", SvgEncoder.EncodeToString(scene, new RasterOptions()));
         }
         for (int i = 0; i < 4; i++)
@@ -77,6 +77,6 @@ public sealed class GanttUnixDateTests {
             Assert.Equal(TimeSpan.FromSeconds(20), read[0].EndDate - read[0].StartDate);
         if (body.Contains("202-12-01", StringComparison.Ordinal))
             Assert.Equal(new DateTime(202, 12, 1), read[1].StartDate);
-        Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = 800 }));
+        Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 800 }));
     }
 }

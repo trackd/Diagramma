@@ -12,7 +12,7 @@ public sealed class C4NodeSizingTests {
     private static (PixelGraph Graph, MermaidDocument Document) Arrange(MermaidParserContext context, string source, bool modern) {
         var document = context.Parse(source);
         string? title = null;
-        var graph = C4Lowering.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }, ref title);
+        var graph = C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref title);
         Assert.NotNull(graph);
         return (graph, document);
     }
@@ -193,7 +193,7 @@ public sealed class C4NodeSizingTests {
         using var context = new MermaidParserContext();
         string source = Init("\"width\":120,\"c4ShapePadding\":8", "C4Context\nPerson(p, \"P\")\nSystem(a, \"A\")\nSystemDb(d, \"DB\")\nSystemQueue(q, \"Q\")\nRel(p, a, \"Uses\")\nRel(a, d, \"Reads\")\nRel(a, q, \"Sends\")");
         var document = context.Parse(source);
-        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic });
+        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.NotNull(scene);
         Assert.Equal(4, scene.Parts.Count(part => part.Kind == ScenePartKind.Node));
         Assert.Equal(3, scene.Parts.Count(part => part.Kind == ScenePartKind.Edge));

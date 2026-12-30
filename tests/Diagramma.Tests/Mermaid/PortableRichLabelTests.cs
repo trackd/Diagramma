@@ -109,7 +109,7 @@ public sealed class PortableRichLabelTests {
     [InlineData("---\nconfig:\n  markdownAlwaysOn: true\n---\nvenn-beta\nset A[\"[a](https://x.org/a)\"]\n", "a=https://x.org/a")]
     [InlineData("venn-beta\nset A[\"[a](https://x.org/a)\"]\n", "")]
     public void Mermaid13_LabelLinks_AreAnchorsUnderlined(string source, string expected) {
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Equal(expected, string.Join(' ', Anchors(scene).Select(link => link.Value + "=" + (string?)link.Attribute("href"))));
         foreach (XElement link in Anchors(scene)) {
             Assert.Equal("_blank", (string?)link.Attribute("target"));
@@ -124,7 +124,7 @@ public sealed class PortableRichLabelTests {
     public void Mermaid13_LabelLink_KeepsItsTitleAndTarget() {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(
             "flowchart TD\nA[\"`[m](https://z.org 'a & b')`\"] --> B[\"<a href='https://q.org' target='_top'>h</a> <a href='/r' target='frame'>i</a>\"]\n",
-            new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+            new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         XElement[] links = Anchors(scene);
         Assert.Equal("a & b", links[0].Elements().First().Value);
         Assert.Equal(["_blank", "_top", "_blank"], links.Select(link => (string?)link.Attribute("target")));
@@ -137,7 +137,7 @@ public sealed class PortableRichLabelTests {
     [InlineData("treeView-beta\n\"a <b>b</b>\"\n", "b")]
     [InlineData("wardley-beta\ncomponent \"a <b>b</b>\" [0.5, 0.5]\n", "b")]
     public void Mermaid13_ChartLabels_KeepTheirTags(string source, string bold) {
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         XElement[] texts = [.. XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants().Where(element => element.Name.LocalName == "text")];
         XElement plain = Assert.Single(texts, text => text.Value.TrimEnd() == "a"), strong = Assert.Single(texts, text => text.Value == bold);
         Assert.Null(plain.Attribute("font-weight"));
@@ -196,7 +196,7 @@ public sealed class PortableRichLabelTests {
     public void Mermaid13_LabelLinks_ObeyTheSecurityProfileAndTheRelativeOnlyWriter() {
         const string source = "flowchart TD\nA[\"`[a](https://x.org) [r](/rel)`\"]\n";
         PixelScene Arranged(LinkPolicy links) => Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source,
-            new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Security = SecurityProfile.Standard with { Links = links, KeepUncheckedLinks = false } }));
+            new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Security = SecurityProfile.Standard with { Links = links, KeepUncheckedLinks = false } }));
         Assert.Equal(["a", "r"], Anchors(Arranged(SecurityProfile.Standard.Links)).Select(link => link.Value));
         Assert.Equal(["r"], Anchors(Arranged(LinkPolicy.RelativeOnly)).Select(link => link.Value));
         Assert.Empty(Anchors(Arranged(LinkPolicy.None)));
@@ -219,7 +219,7 @@ public sealed class PortableRichLabelTests {
         Assert.Equal("Text output has no links (<a>): shown as plain text.", warning.Message);
 
         static byte[] Raster(string label) => new ImageRenderer().RenderPng(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(
-            "flowchart TD\nA[\"`" + label + "`\"]\n", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })));
+            "flowchart TD\nA[\"`" + label + "`\"]\n", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })));
     }
 
     private static XElement[] Anchors(PixelScene scene) => [.. XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()))
@@ -233,5 +233,5 @@ public sealed class PortableRichLabelTests {
     }
 
     private static PixelScene Scene(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(
-        MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }));
+        MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
 }

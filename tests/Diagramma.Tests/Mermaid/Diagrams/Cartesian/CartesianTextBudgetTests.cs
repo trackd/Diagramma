@@ -19,7 +19,7 @@ public sealed class CartesianTextBudgetTests {
         string text = new('A', 600);
         string source = Source(role, text);
         var document = context.Parse(source);
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, MaxLabelLength = 600 };
+        var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, MaxLabelLength = 600 };
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
         Assert.True(CartesianLowering.Lower(context.Parse(source), options, null, out var builder, out _));
         var labels = builder.Labels.Where(label => label.Value.Contains('A')).ToArray();
@@ -57,7 +57,7 @@ public sealed class CartesianTextBudgetTests {
         using var context = new MermaidParserContext();
         string text = new('A', 33);
         var document = context.Parse(Source(role, text));
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, MaxLabelLength = 32 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxLabelLength = 32 };
         Assert.Null(MermaidDiagram.Arrange(document, options));
         Assert.Null(MermaidDiagram.Arrange(document, options));
         var error = Assert.Single(document.Diagnostics.ToArray());
@@ -106,7 +106,7 @@ public sealed class CartesianTextBudgetTests {
         using var context = new MermaidParserContext();
         string text = string.Concat(Enumerable.Repeat("e\u0301👩‍💻", 30));
         string source = Source("title", text).Replace("'width':700", "'width':300", StringComparison.Ordinal);
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         var document = context.Parse(source);
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
         Assert.True(CartesianLowering.Lower(context.Parse(source), options, null, out var builder, out _));

@@ -65,7 +65,7 @@ public sealed class AgentflowEdgeRouteTests {
     private static FlowchartPixelLowering Lower(string source, out PixelSceneBuilder scene, DiagramTheme? host = null) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = host });
+        var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = host ?? DiagramTheme.Terminal });
         Assert.True(FlowchartPixelLowering.Lower(document, options, null, true, out scene, out _, out var lowering));
         return lowering;
     }
@@ -159,7 +159,7 @@ public sealed class AgentflowEdgeRouteTests {
     [InlineData("a -->|label| b\n a --x|no| c", 0, 160, 72.1, 83)]
     [InlineData("a -->|label| b\n a --x|no| c", 1, 206, 72.1, 283)]
     public void LabelledFan_TakesMermaid13sTracks(string body, int edge, float leaves, float track, float arrives) {
-        Vector2[] route = Lower("agentflow-beta\n " + body, out _, DiagramTheme.Mermaid13).Drawn[edge].Route;
+        Vector2[] route = Lower("agentflow-beta\n " + body, out _, DiagramTheme.Default).Drawn[edge].Route;
         Assert.Equal(4, route.Length);
         Assert.Equal(leaves, route[0].X, 0.05f);
         Assert.Equal(track, route[1].Y, 0.05f);
@@ -173,7 +173,7 @@ public sealed class AgentflowEdgeRouteTests {
     /// </summary>
     [Fact]
     public void FanOverTwoRanks_NestsItsTracksAsMermaid13() {
-        var lowering = Lower("agentflow-beta\n a -- yes --> b\n a -- no --x c\n a -.- d\n a ---> e\n a -..- f\n a -->|ok| g", out _, DiagramTheme.Mermaid13);
+        var lowering = Lower("agentflow-beta\n a -- yes --> b\n a -- no --x c\n a -.- d\n a ---> e\n a -..- f\n a -->|ok| g", out _, DiagramTheme.Default);
         float?[] tracks = [72.1f, 82.1f, null, 92.1f, 82.1f, 72.1f];
         for (int e = 0; e < tracks.Length; e++) {
             Vector2[] route = lowering.Drawn[e].Route;
@@ -186,7 +186,7 @@ public sealed class AgentflowEdgeRouteTests {
     [Fact]
     public void SelfLoop_TurnsAtRightAngles() {
         // 13.0.0: M157.95,19.52 L184,19.52 L184,42.58 L157.95,42.58, its corners rounded.
-        Vector2[] route = Lower("agentflow-beta\n a --> a\n a --> b", out _, DiagramTheme.Mermaid13).Drawn[0].Route;
+        Vector2[] route = Lower("agentflow-beta\n a --> a\n a --> b", out _, DiagramTheme.Default).Drawn[0].Route;
         AssertSquare(route);
         Assert.Equal(184, route.Max(static point => point.X), 0.05f);
         Assert.Equal(19.52f, route.Min(static point => point.Y), 0.05f);
@@ -224,7 +224,7 @@ public sealed class AgentflowEdgeRouteTests {
                 read["Read issues"]
               end
               t --> read
-            """, out _, DiagramTheme.Mermaid13);
+            """, out _, DiagramTheme.Default);
         // In the redux family's 14 px the title leaves this frame room to step aside; the classic family's 16 px title
         // (83 of the frame's 190 px) has none and stays centred, as Mermaid 13 draws it.
         var frame = Assert.Single(lowering.Boxes, box => box.IsCluster);

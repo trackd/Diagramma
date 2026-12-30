@@ -39,7 +39,7 @@ public sealed class ClassFieldBudgetTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(Source(kind, field));
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic,
+            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
             Width = 600,
         }));
         string expected = kind == "generic" ? "A<" + field + ">" : kind == "member" ? "A\n" + field : field;
@@ -223,7 +223,7 @@ public sealed class ClassFieldBudgetTests {
     public void LongFields_WrapIntoVisibleGeometryWithoutLosingCharacters(string kind, bool modern) {
         string field = kind == "generic" ? string.Join(',', Enumerable.Repeat("Type", 110)) : string.Join(' ', Enumerable.Repeat("Readable field", 45));
         string expected = kind == "generic" ? "A<" + field + ">" : kind == "member" ? "A\n" + field : field;
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = modern ? 160 : 240 };
+        var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = modern ? 160 : 240 };
         using var context = new MermaidParserContext();
         var document = context.Parse(Source(kind, field));
         Assert.True(ClassLowering.Lower(document, options, null, out var builder, out var size));
@@ -248,7 +248,7 @@ public sealed class ClassFieldBudgetTests {
         string method = "+run(" + parameters + ") Result";
         using var context = new MermaidParserContext();
         var document = context.Parse(Source("member", "field\n" + method));
-        var graph = Assert.IsType<Diagramma.Layout.Pixels.PixelGraph>(ClassLowering.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        var graph = Assert.IsType<Diagramma.Layout.Pixels.PixelGraph>(ClassLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         var box = Assert.Single(graph.Boxes);
         Assert.Equal(2, box.Sections.Count);
         Assert.Equal("field", Assert.Single(Assert.Single(box.Sections[0])));

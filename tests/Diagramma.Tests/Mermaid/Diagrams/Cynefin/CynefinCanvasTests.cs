@@ -11,11 +11,11 @@ public sealed class CynefinCanvasTests {
     private const string Empty = "cynefin-beta\ncomplex\ncomplicated\nclear\nchaotic\nconfusion";
     private const string Body = "cynefin-beta\ntitle Decisions\ncomplex \"Experiment\"\ncomplicated \"Analyze\"\nclear \"Routine\"\nchaotic \"Act\"\nconfusion \"Investigate\"\ncomplex --> complicated: \"Learn\"";
     private static string Init(string settings, string body = Empty) => "%%{init: {\"cynefin\": {" + settings + "}}}%%\n" + body;
-    private static DiagramTheme Theme(bool modern) => modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic;
+    private static DiagramTheme Theme(bool modern) => modern ? DiagramTheme.Default : DiagramTheme.Classic;
     private static (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size) Lower(string source, bool modern) {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = Theme(modern) });
+        var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = Theme(modern) });
         Assert.True(CynefinLowering.Lower(document, options, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         return (builder.Build(size.X, size.Y), builder, size);
@@ -56,7 +56,7 @@ public sealed class CynefinCanvasTests {
             using var context = new MermaidParserContext();
             string source = Init("\"width\":" + value + ",\"height\":" + value + ",\"padding\":" + value);
             var document = context.Parse(source);
-            var options = new PixelLayoutOptions { Theme = Theme(modern) };
+            var options = new PixelLayoutOptions { DefaultTheme = Theme(modern) };
             string expected = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(Empty, options), new RasterOptions());
             for (int repeat = 0; repeat < 2; repeat++) {
                 var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
@@ -91,7 +91,7 @@ public sealed class CynefinCanvasTests {
             var before = Snapshot(document);
             Assert.Equal((1200f, 700f, 12.5f), CynefinConfiguration.CynefinCanvas(document));
             foreach (bool modern in new[] { false, true })
-                Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = Theme(modern) }));
+                Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = Theme(modern) }));
             Assert.Equal(before, Snapshot(document));
             Assert.Empty(document.Diagnostics.ToArray());
         }
@@ -104,7 +104,7 @@ public sealed class CynefinCanvasTests {
         var document = context.Parse(Init("\"width\":null,\"height\":null,\"padding\":null"));
         Assert.Null(CynefinConfiguration.CynefinCanvas(document));
         foreach (bool modern in new[] { false, true }) {
-            var options = new PixelLayoutOptions { Theme = Theme(modern) };
+            var options = new PixelLayoutOptions { DefaultTheme = Theme(modern) };
             Assert.Equal(SvgEncoder.EncodeToString(MermaidDiagram.Arrange(Empty, options), new RasterOptions()), SvgEncoder.EncodeToString(MermaidDiagram.Arrange(document, options)!, new RasterOptions()));
         }
         Assert.Empty(document.Diagnostics.ToArray());

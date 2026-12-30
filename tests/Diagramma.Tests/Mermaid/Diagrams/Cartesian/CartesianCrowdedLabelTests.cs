@@ -13,7 +13,7 @@ public sealed class CartesianCrowdedLabelTests {
     private static string[] Texts(string source) {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Assert.True(CartesianLowering.Lower(document, options, null, out var builder, out _));
         return [.. builder.Labels.Select(static label => label.Value)];
     }
@@ -45,7 +45,7 @@ public sealed class CartesianCrowdedLabelTests {
     [Fact]
     public void LongLastCategory_StaysInsideTheCanvas() {
         XElement svg = XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange("xychart\nx-axis [c0, \"Averyveryverylongwordwithoutanyplacetobreakitanywhere\"]\nline [41, 49]\n",
-            new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions())).Root!;
+            new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions())).Root!;
         XElement label = svg.Descendants().Single(static element => element.Name.LocalName == "text" && element.Value.StartsWith("Avery", StringComparison.Ordinal));
         Assert.Equal("0 0 700 500", (string?)svg.Attribute("viewBox"));
         float size = float.Parse(label.Attribute("font-size")!.Value, CultureInfo.InvariantCulture), width = new LabelFont { Size = size }.Measure(label.Value);

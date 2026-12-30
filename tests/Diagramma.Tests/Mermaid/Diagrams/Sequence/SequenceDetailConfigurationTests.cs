@@ -12,13 +12,13 @@ namespace Diagramma.Tests.Mermaid.Diagrams.Sequence;
 [Collection(SerialImaging.Name)]
 public sealed class SequenceDetailConfigurationTests {
     private const string Body = "sequenceDiagram\nparticipant A\nparticipant B\nA->>+B: Request\nactivate B\nB->>B: Validate\nB-->>A: Reply\ndeactivate B\ndeactivate B";
-    private static IEnumerable<DiagramTheme> Themes => [DiagramTheme.Classic, DiagramTheme.Mermaid13];
+    private static IEnumerable<DiagramTheme> Themes => [DiagramTheme.Classic, DiagramTheme.Default];
     private static string Init(string settings, string body = Body) => "%%{init: {\"sequence\": {" + settings + "}}}%%\n" + body;
     private static JsonDocument Corpus() => JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Completion", "sequence-details.json")));
     private static SequencePixelLowering Lower(string source, DiagramTheme theme, out PixelScene scene) {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        Assert.True(SequencePixelLowering.Lower(document, new PixelLayoutOptions { Theme = theme }, null, out var builder, out var size, out var lowering));
+        Assert.True(SequencePixelLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out var builder, out var size, out var lowering));
         Assert.Empty(document.Diagnostics.ToArray());
         scene = builder.Build(size.X, size.Y);
         return lowering;
@@ -54,7 +54,7 @@ public sealed class SequenceDetailConfigurationTests {
             foreach (var pair in actual)
                 Assert.Equal(expected.TryGetProperty(pair.Key, out var value) ? MathF.Max(pair.Key == "activationWidth" ? 1 : 0, value.GetSingle()) : (float?)null, pair.Value);
             Assert.Equal(expected.TryGetProperty("rightAngles", out var square) ? square.GetBoolean() : (bool?)null, details.RightAngles);
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme }));
+            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             Assert.Empty(document.Diagnostics.ToArray());
             Assert.Equal(before, Snapshot(document));
             Assert.Equal(2, scene.Parts.Count(part => part.Kind == ScenePartKind.Node));
@@ -129,7 +129,7 @@ public sealed class SequenceDetailConfigurationTests {
             Assert.All(large.Frames, frame => {
                 Assert.Equal(120, frame.TagWidth, 2);
                 // Mermaid 13 adds labelBoxExtraHeight to the tab: 15 in the redux family, 0 in the classic one (theme/table.ts).
-                Assert.Equal(theme == DiagramTheme.Mermaid13 ? 70 : 55, frame.TagHeight, 2);
+                Assert.Equal(theme == DiagramTheme.Default ? 70 : 55, frame.TagHeight, 2);
                 Assert.True(frame.Bottom >= frame.Top + frame.TagHeight);
                 Assert.True(frame.Right - frame.Left >= frame.TagWidth + frame.Label!.Size.X + 32);
             });
@@ -170,7 +170,7 @@ public sealed class SequenceDetailConfigurationTests {
     [InlineData("sequenceDiagram\nloop L\nA->>A: self\nend", 373, 333)]
     [InlineData("%%{init: {\"sequence\":{\"diagramMarginY\":0}}}%%\nsequenceDiagram\nA->>B: hi", 238, 198)]
     public void VerticalRoom_MatchesMermaid13(string source, int modern, int classic) {
-        Lower(source, DiagramTheme.Mermaid13, out var redux);
+        Lower(source, DiagramTheme.Default, out var redux);
         Lower(source, DiagramTheme.Classic, out var plain);
         Assert.Equal(modern, redux.GetSize().Height);
         Assert.Equal(classic, plain.GetSize().Height);
@@ -185,7 +185,7 @@ public sealed class SequenceDetailConfigurationTests {
         const string source = "sequenceDiagram\nbox Aqua Group\nparticipant A as Alice\nend\nactor B as Bob\nparticipant C\n"
             + "A->>+B: Hello Bob, how are you today?\nloop Every minute\nB-->>A: Fine thanks\nend\nNote right of C: A side note\n"
             + "Note over A,B: Shared note text\nB->>-C: Pass it on\nC->>C: self call";
-        Lower(header + source, DiagramTheme.Mermaid13, out var scene);
+        Lower(header + source, DiagramTheme.Default, out var scene);
         Assert.Equal((width, height), scene.GetSize());
     }
     [Fact]
@@ -228,7 +228,7 @@ public sealed class SequenceDetailConfigurationTests {
     public void WrappedMessageBetweenNeighbours_WrapsInsideItsSpan() {
         // Mermaid 13 wraps a label between neighbouring columns at the span less wrapPadding each side (diagram-sequence
         // layout/geometry.ts messageWrap, #1239): 13.0.0 draws "Hello Bob, how are you" / "today?".
-        var chart = Lower(Init("\"wrap\": true", "sequenceDiagram\nA->>B: Hello Bob, how are you today?"), DiagramTheme.Mermaid13, out _);
+        var chart = Lower(Init("\"wrap\": true", "sequenceDiagram\nA->>B: Hello Bob, how are you today?"), DiagramTheme.Default, out _);
         Assert.Equal(["Hello Bob, how are you", "today?"], chart.Items.Single().Text!.Lines.ToArray().Select(line => line.Text));
     }
     [Fact]
@@ -261,7 +261,7 @@ public sealed class SequenceDetailConfigurationTests {
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
             var document = context.Parse(Init("\"" + key + "\": " + value));
-            var options = new PixelLayoutOptions { Theme = theme };
+            var options = new PixelLayoutOptions { DefaultTheme = theme };
             var baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Body, options));
             for (int repeat = 0; repeat < 2; repeat++) {
                 var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
@@ -289,7 +289,7 @@ public sealed class SequenceDetailConfigurationTests {
         foreach (var entry in corpus.RootElement.GetProperty("cases").EnumerateArray()) {
             foreach (var theme in Themes) {
                 string source = entry.GetProperty("source").GetString()!;
-                var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }));
+                var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme }));
                 string labels = string.Join(' ', XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value));
                 foreach (string word in new[] { "Request", "Processing", "Waiting", "Validate", "Found", "missing", "Retry" })
                     Assert.Contains(word, labels);

@@ -25,7 +25,7 @@ public sealed class ClassMixedCycleTests {
         string source = "classDiagram\ndirection " + direction + "\n" + (kind == "nested" ? group + "\n" : string.Empty) + string.Join('\n', relations);
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var graph = ClassLowering.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic })!;
+        var graph = ClassLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic })!;
         var builder = new PixelSceneBuilder();
         var size = graph.Draw(builder, null, keep: true);
         var scene = builder.Build(size.X, size.Y);

@@ -11,7 +11,7 @@ public sealed class PacketThemeTests {
 
     private static XElement Render(string variables, string? theme = null) {
         string init = "%%{init:{" + (theme is null ? string.Empty : "\"theme\":\"" + theme + "\",") + "\"themeVariables\":{" + variables + "}}}%%\n";
-        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(init + Body, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(init + Body, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions());
         return XDocument.Parse(svg).Root!;
     }
 
@@ -68,7 +68,7 @@ public sealed class PacketThemeTests {
     public void UnreadableValuesWarnAndKeepTheDefaults() {
         using var context = new MermaidParserContext();
         var document = context.Parse("%%{init:{\"themeVariables\":{\"packetByteFontSize\":\"big\",\"packetBlockFill0\":\"nope\"}}}%%\n" + Body);
-        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })!, new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })!, new RasterOptions());
         Assert.Equal(2, document.Diagnostics.ToArray().Count(static d => d.Code == DiagnosticCode.NotRendered));
         XElement root = XDocument.Parse(svg).Root!;
         Assert.Equal("10", Size(root, "0"));
@@ -84,7 +84,7 @@ public sealed class PacketThemeTests {
     [InlineData("ab cdef", 0f, 0f, null)] // words under each other
     public void NarrowField_ShrinksItsLabelToTheBitNumberSize(string label, float least, float most, bool? legend) {
         using var context = new MermaidParserContext();
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(context.Parse($"packet\n0: \"{label}\""), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(context.Parse($"packet\n0: \"{label}\""), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         string svg = FlatSvg.EncodeToString(scene, new RasterOptions());
         Assert.Equal(legend is true, svg.Contains($": 0-0 {label}<", StringComparison.Ordinal));
         if (legend is not false)

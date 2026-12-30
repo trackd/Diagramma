@@ -342,7 +342,7 @@ internal sealed partial class PixelChart {
     internal int SeriesColor(int index) => Of(Options.Theme?.Series, index);
     /// <summary>An xychart plot's color: Mermaid 13's plotColorArray while the theme keeps its built-in series, else the series'.</summary>
     internal int PlotColor(int index) =>
-        Options.Theme is { XyChartPlotColors: { } plot } theme && ReferenceEquals(theme.Series, DiagramTheme.Mermaid13.Series) ? Of(plot, index) : SeriesColor(index);
+        Options.Theme is { XyChartPlotColors: { } plot } theme && ReferenceEquals(theme.Series, DiagramTheme.SharedDefault.Series) ? Of(plot, index) : SeriesColor(index);
     internal int PieColor(int index) => Of(Options.Theme?.Pie, index);
     /// <summary>
     /// A git branch's colour: the theme's git palette round by the branch index, or, where the theme family keeps slot 0 for

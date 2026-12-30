@@ -90,7 +90,7 @@ public sealed class JitTieringAllocationTests {
         var document = context.Parse(source);
         if (!warns)
             Assert.Empty(document.Diagnostics.ToArray());
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         var scene = MermaidDiagram.Arrange(document, options);
         Assert.NotNull(scene);
         var raster = new RasterOptions();

@@ -12,7 +12,7 @@ public sealed class LayeredLineHopsTests {
 
     private static string Svg(string source) {
         using var context = new MermaidParserContext();
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(context.Parse(source), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         return new ImageRenderer().RenderSvg(scene);
     }
 

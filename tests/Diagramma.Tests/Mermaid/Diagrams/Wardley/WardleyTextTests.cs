@@ -76,5 +76,5 @@ public sealed class WardleyTextTests {
     private static XElement Svg2Text(XElement svg, string text) => svg.Descendants(Svg + "text").First(e => e.Value == text);
 
     private static XElement Draw(string source) => XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(
-        MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })), new RasterOptions())).Root!;
+        MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })), new RasterOptions())).Root!;
 }

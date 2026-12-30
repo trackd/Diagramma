@@ -28,7 +28,7 @@ public sealed class BlankLabelLineTests {
 
     // The accessible title keeps the text as written.
     private static string Svg(string source, string label) {
-        string svg = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source.Replace("{0}", label, StringComparison.Ordinal), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+        string svg = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source.Replace("{0}", label, StringComparison.Ordinal), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions());
         int end = svg.IndexOf("</title>", StringComparison.Ordinal);
         return end < 0 ? svg : svg[end..];
     }

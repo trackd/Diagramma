@@ -21,13 +21,13 @@ public sealed class SequenceOutsideNoteLayoutTests {
     public void OutsideNotes_InANarrowImplicitHostKeepFittedTextReadableWithoutShrinkingFonts() {
         using var context = new MermaidParserContext();
         var document = context.Parse(Source);
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = 300 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 };
         Assert.True(SequencePixelLowering.Lower(document, options, null, out var drawing, out var size));
         Assert.True(SequencePixelLowering.Lower(document, options with { Width = null }, null, out var natural, out _));
         Assert.Equal(natural.Labels.Select(label => (label.Value, label.FontSize)), drawing.Labels.Select(label => (label.Value, label.FontSize)));
         Assert.All(drawing.Labels, label => Assert.True(label.FontSize * MathF.Min(1, 300 / size.X) >= 8,
             "Implicit outside-note spacing must retain readable fitted text without changing its font."));
-        var scene = drawing.Build(size.X, size.Y, theme: options.Theme);
+        var scene = drawing.Build(size.X, size.Y, theme: options.DefaultTheme);
         Assert.Equal(5, scene.Parts.Count(part => part.Kind == ScenePartKind.Note));
         var client = Part(scene, ScenePartKind.Node, "Client");
         var api = Part(scene, ScenePartKind.Node, "API");
@@ -61,7 +61,7 @@ public sealed class SequenceOutsideNoteLayoutTests {
     public void AuthoredSpacingAndClassicAppearance_KeepTheirNaturalGeometry(string constraint) {
         string source = constraint == "actorMargin" ? "%%{init:{'sequence':{'actorMargin':50}}}%%\n" + Source : Source;
         var options = new PixelLayoutOptions {
-            Theme = constraint == "classic" ? DiagramTheme.Classic : DiagramTheme.Mermaid13,
+            DefaultTheme = constraint == "classic" ? DiagramTheme.Classic : DiagramTheme.Default,
             NodeSpacing = constraint == "nodeSpacing" ? 75 : 50,
             Margin = constraint == "diagramMargin" ? 14 : 8,
         };
@@ -72,8 +72,8 @@ public sealed class SequenceOutsideNoteLayoutTests {
     [InlineData(false)]
     [InlineData(true)]
     public void NaturalAndGenerousHosts_KeepExistingGeometry(bool notes) => AssertSame(notes ? Source : "sequenceDiagram\nA->>B: Read",
-        new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 },
-        new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = 2000 });
+        new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default },
+        new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 2000 });
 
     [Theory]
     [InlineData("20px", "monospace")]
@@ -82,7 +82,7 @@ public sealed class SequenceOutsideNoteLayoutTests {
         string source = "%%{init:{'themeVariables':{'fontSize':'" + fontSize + "','fontFamily':'" + family + "'}}}%%\n" + Source;
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         Assert.True(SequencePixelLowering.Lower(document, ThemeReader.DiagramTypography(document, options), null, out var natural, out _));
         Assert.True(SequencePixelLowering.Lower(document, ThemeReader.DiagramTypography(document, options with { Width = 300 }), null, out var narrow, out _));
         Assert.Equal(natural.Labels.Select(label => (label.Value, label.FontSize, label.FontFamily)), narrow.Labels.Select(label => (label.Value, label.FontSize, label.FontFamily)));
@@ -97,7 +97,7 @@ public sealed class SequenceOutsideNoteLayoutTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         Assert.False(document.HasErrors);
-        Assert.True(SequencePixelLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = width },
+        Assert.True(SequencePixelLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width },
             null, out _, out _, out var lowering));
         var notes = lowering.Items.Where(item => item.Kind == SequencePixelLowering.ItemKind.Note).ToArray();
         Assert.True(notes[0].Max.X <= lowering.Columns[0].X - 40 - 10 + 0.01f);
@@ -109,13 +109,13 @@ public sealed class SequenceOutsideNoteLayoutTests {
         string source = Source.Replace("Before", "<b>Before</b>", StringComparison.Ordinal);
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = 300 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 };
         Assert.True(SequencePixelLowering.Lower(document, options, null, out var drawing, out var size));
         Assert.True(SequencePixelLowering.Lower(document, options with { Width = null }, null, out var natural, out _));
         var label = Assert.Single(drawing.Labels, label => label.Value == "Before");
         Assert.Equal(Assert.Single(natural.Labels, label => label.Value == "Before").Decoration, label.Decoration);
         Assert.True(label.FontSize * MathF.Min(1, 300 / size.X) >= 8);
-        var scene = drawing.Build(size.X, size.Y, theme: options.Theme);
+        var scene = drawing.Build(size.X, size.Y, theme: options.DefaultTheme);
         var note = scene.Parts[Part(scene, ScenePartKind.Note, "Before")];
         Assert.Equal("Note left of client: <b>Before</b>", document.Text(note.SourceSpan!.Value).ToString());
     }

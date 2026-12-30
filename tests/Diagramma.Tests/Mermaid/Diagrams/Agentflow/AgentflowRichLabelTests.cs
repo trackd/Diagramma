@@ -17,7 +17,7 @@ public sealed class AgentflowRichLabelTests {
     public void StyledWrapping_MeasuresAdjacentRunsAndKeepsLongWordsWhole(int width) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("%%{init: {\"agentflow\":{\"wrappingWidth\":" + width + "}}}%%\nagentflow-beta\nA@{label: 'One **bold word** and *italic ending*', labelType: markdown}");
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, WrapWidth = width };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, WrapWidth = width };
         Assert.True(FlowchartPixelLowering.Lower(document, options, null, true, out var builder, out _, out _));
         var words = string.Join(' ', builder.Labels.Select(label => label.Value)).Split(' ', StringSplitOptions.RemoveEmptyEntries);
         Assert.Equal(new[] { "One", "bold", "word", "and", "italic", "ending" }, words);
@@ -39,7 +39,7 @@ public sealed class AgentflowRichLabelTests {
     public void InlineStyles_ReachCpuRasterAndDoNotLeakAcrossParserReuse() {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("agentflow-beta\nA@{label: '**Bold** and *italic*', labelType: markdown}");
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         Assert.True(FlowchartPixelLowering.Lower(document, options, null, true, out var builder, out var size, out _));
         var styled = new PixelSceneBuilder();
         var plain = new PixelSceneBuilder();
@@ -49,9 +49,9 @@ public sealed class AgentflowRichLabelTests {
         }
         var raster = new RgbaRaster();
         var rasterOptions = new RasterOptions { Labels = RasterLabels.Bake, Scale = 2 };
-        styled.Build(size.X, size.Y, theme: options.Theme).Rasterize(raster, rasterOptions);
+        styled.Build(size.X, size.Y, theme: options.DefaultTheme).Rasterize(raster, rasterOptions);
         byte[] styledHash = SHA256.HashData(raster.Pixels.Span);
-        plain.Build(size.X, size.Y, theme: options.Theme).Rasterize(raster, rasterOptions);
+        plain.Build(size.X, size.Y, theme: options.DefaultTheme).Rasterize(raster, rasterOptions);
         Assert.NotEqual(styledHash, SHA256.HashData(raster.Pixels.Span));
         MermaidDocument fresh = context.Parse("agentflow-beta\nA[Plain]");
         Assert.True(FlowchartPixelLowering.Lower(fresh, options, null, true, out var clean, out _, out _));
@@ -68,9 +68,9 @@ public sealed class AgentflowRichLabelTests {
         var sourceSpans = new List<SourceSpan>();
         foreach (FlowchartNode node in document.Descendants<FlowchartNode>())
             sourceSpans.Add(node.LabelSpan);
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, WrapWidth = 1000 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, WrapWidth = 1000 };
         Assert.True(FlowchartPixelLowering.Lower(document, options, null, true, out var builder, out var size, out _));
-        PixelScene scene = builder.Build(size.X, size.Y, theme: options.Theme);
+        PixelScene scene = builder.Build(size.X, size.Y, theme: options.DefaultTheme);
         GeometryLabel[] labels = builder.Labels.Where(label => label.Value is not ("A" or "B")).ToArray();
         float[] baselines = labels.Select(label => label.Y).Distinct().Order().ToArray();
         var actual = labels.Select(label => (label.Value, (label.Decoration & LabelDecoration.Bold) != 0,

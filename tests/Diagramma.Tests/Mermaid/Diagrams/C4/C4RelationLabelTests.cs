@@ -142,7 +142,7 @@ public sealed class C4RelationLabelTests {
     [InlineData("`plain **bold**`", "`plain **bold**`")]
     [InlineData("\"`plain **bold**`\"", "plain bold")]
     public void BareBackticks_AreNoMarkdownString(string label, string drawn) {
-        PixelScene? scene = MermaidDiagram.Arrange(Between + $"Rel(a, b, {label})\nSystem(c, {label})", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        PixelScene? scene = MermaidDiagram.Arrange(Between + $"Rel(a, b, {label})\nSystem(c, {label})", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Assert.NotNull(scene);
         Assert.Equal(drawn, Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge).Text);
         Assert.StartsWith(drawn, Assert.Single(scene.Parts, part => part.Id == "c").Text, StringComparison.Ordinal);
@@ -176,7 +176,7 @@ public sealed class C4RelationLabelTests {
     [InlineData(true)]
     public void RelationsWithinABoundary_AreDrawn(bool modern) {
         const string source = Between + "Boundary(bank, \"Bank\") {\nSystem(vault, \"Vault\")\n}\nRel(bank, vault, \"Opens\")\nRel(bank, vault, \"Counts\")\nRel(vault, bank, \"Reports\")\nRel(b, b, \"Retries\")";
-        PixelScene? scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic });
+        PixelScene? scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.NotNull(scene);
         Assert.Equal(["Opens", "Counts", "Reports", "Retries"], scene.Parts.Where(part => part.Kind == ScenePartKind.Edge).Select(part => part.Text));
     }
@@ -184,7 +184,7 @@ public sealed class C4RelationLabelTests {
     [Fact]
     public void BetaRelationsWithinABoundary_AreDrawnInsideTheCanvas() {
         const string source = "c4-beta container\nsoftwareSystem bank \"Bank\" {\ncontainer vault \"Vault\"\ncontainer api \"API\"\n}\nbank --> vault : \"Opens\"\napi --> bank : \"Reports\"\napi --> vault : \"Uses\"";
-        PixelScene? scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        PixelScene? scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Assert.NotNull(scene);
         Assert.Equal(["Opens", "Reports", "Uses"], scene.Parts.Where(part => part.Kind == ScenePartKind.Edge).Select(part => part.Text));
         int width = scene.GetSize().Width;
@@ -201,7 +201,7 @@ public sealed class C4RelationLabelTests {
             source.Append("System(s").Append(i).Append(", \"System ").Append(i).Append("\")\n");
         for (int i = 0; i < C4Lowering.MaxRelationships; i++)
             source.Append("Rel(s").Append(i * 7 % C4Lowering.MaxElements).Append(", s").Append((i * 31 + 5) % C4Lowering.MaxElements).Append(", \"Relation ").Append(i).Append("\", \"HTTPS\")\n");
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = 800, MaxNodes = 10_000, MaxEdges = 10_000 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 800, MaxNodes = 10_000, MaxEdges = 10_000 };
         // The work budget bounds this drawing (about 2 s alone in Release, 3 s in Debug); the clock is only a hang guard,
         // loose enough that a loaded machine running the whole suite in parallel does not fail it.
         var watch = System.Diagnostics.Stopwatch.StartNew();
@@ -256,6 +256,6 @@ public sealed class C4RelationLabelTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         string? title = null;
-        return Assert.IsType<PixelGraph>(C4Lowering.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = width }, ref title));
+        return Assert.IsType<PixelGraph>(C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width }, ref title));
     }
 }

@@ -38,7 +38,7 @@ public sealed partial class ChartRuleTests {
     [MemberData(nameof(Charts))]
     public void Marks_AreSeenAndStayOnTheCanvas_InEveryTheme(string kind, bool horizontal, bool hard) {
         ChartModel model = Model(kind, horizontal, hard);
-        foreach (DiagramTheme theme in new[] { DiagramTheme.Classic, DiagramTheme.ClassicDark, DiagramTheme.Mermaid13, DiagramTheme.Mermaid13Dark })
+        foreach (DiagramTheme theme in new[] { DiagramTheme.Classic, DiagramTheme.ClassicDark, DiagramTheme.Default, DiagramTheme.Dark })
             foreach ((int width, int height) in new[] { (640, 400), (0, 0) }) {
                 ChartView view = model.Arrange(new ChartSettings { Width = width, Height = height, Theme = theme });
                 var drawn = new Drawn(theme.Background, view.Texts.Size) {
@@ -60,8 +60,8 @@ public sealed partial class ChartRuleTests {
                 if (horizontal && kind == PlotKind.Radar)
                     continue;
                 var series = new ChartSeries(ChartData.From(new double[] { 9, 1, 9, 0, 8, 1 }), kind) { Color = 0x0000c0, LineWidth = width };
-                ChartView view = new ChartModel { Horizontal = horizontal, Plots = { series } }.Arrange(new ChartSettings { Width = 480, Height = 300, Theme = DiagramTheme.Mermaid13 });
-                var drawn = new Drawn(DiagramTheme.Mermaid13.Background, view.Texts.Size);
+                ChartView view = new ChartModel { Horizontal = horizontal, Plots = { series } }.Arrange(new ChartSettings { Width = 480, Height = 300, Theme = DiagramTheme.Default });
+                var drawn = new Drawn(DiagramTheme.Default.Background, view.Texts.Size);
                 view.Scene.Draw(new RasterOptions(), ref drawn);
                 Assert.True(drawn.Faults.Count == 0, $"{kind} {horizontal}: {string.Join("; ", drawn.Faults.Take(4))}");
             }
@@ -70,7 +70,7 @@ public sealed partial class ChartRuleTests {
     public static TheoryData<bool, bool> Themes() => new() { { false, false }, { false, true }, { true, false }, { true, true } };
 
     private static DiagramTheme Theme(bool classic, bool dark) =>
-        classic ? dark ? DiagramTheme.ClassicDark : DiagramTheme.Classic : dark ? DiagramTheme.Mermaid13Dark : DiagramTheme.Mermaid13;
+        classic ? dark ? DiagramTheme.ClassicDark : DiagramTheme.Classic : dark ? DiagramTheme.Dark : DiagramTheme.Default;
 
     [Theory]
     [MemberData(nameof(Themes))]
@@ -131,8 +131,8 @@ public sealed partial class ChartRuleTests {
         foreach (bool horizontal in new[] { false, true }) {
             var series = new ChartSeries(ChartData.From(new double[] { 3, 8, 5, 9 }), Enum.Parse<PlotKind>(kind)) { Color = 0x0000c0, Lower = new double[] { 2, 7, 4, 8 }, Upper = new double[] { 4, 9, 6, 10 }, LineWidth = width };
             var model = new ChartModel { Horizontal = horizontal, XAxis = { Minimum = 0, Maximum = 3 }, Plots = { series } };
-            ChartView view = model.Arrange(new ChartSettings { Width = 480, Height = 300, Theme = DiagramTheme.Mermaid13 });
-            var drawn = new Drawn(DiagramTheme.Mermaid13.Background, view.Texts.Size);
+            ChartView view = model.Arrange(new ChartSettings { Width = 480, Height = 300, Theme = DiagramTheme.Default });
+            var drawn = new Drawn(DiagramTheme.Default.Background, view.Texts.Size);
             view.Scene.Draw(new RasterOptions(), ref drawn);
             Vector2 slack = new(5);
             Assert.All(drawn.Marks.FindAll(m => m.Rgb == 0x0000c0), mark => Assert.True(Vector2.Clamp(mark.Min, view.Plot.Min - slack, view.Plot.Max + slack) == mark.Min && Vector2.Clamp(mark.Max, view.Plot.Min - slack, view.Plot.Max + slack) == mark.Max, $"{mark} leaves {view.Plot}"));
@@ -312,8 +312,8 @@ public sealed partial class ChartRuleTests {
     [Fact]
     public void ARadarOfTwoValues_DrawsALine() {
         var model = new ChartModel { Plots = { new ChartSeries(ChartData.From(new double[] { 4, 9 }), PlotKind.Radar) { Color = 0x0000c0 } } };
-        ChartView view = model.Arrange(new ChartSettings { Width = 320, Height = 240, Theme = DiagramTheme.Mermaid13 });
-        var drawn = new Drawn(DiagramTheme.Mermaid13.Background, view.Texts.Size);
+        ChartView view = model.Arrange(new ChartSettings { Width = 320, Height = 240, Theme = DiagramTheme.Default });
+        var drawn = new Drawn(DiagramTheme.Default.Background, view.Texts.Size);
         view.Scene.Draw(new RasterOptions(), ref drawn);
 
         Assert.Contains(drawn.Marks, static mark => mark.Rgb == 0x0000c0 && mark.Max.Y - mark.Min.Y > 40);

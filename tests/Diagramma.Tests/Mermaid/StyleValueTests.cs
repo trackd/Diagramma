@@ -220,7 +220,7 @@ public sealed class StyleValueTests {
     private static async Task Bounded(string source, bool? draws) {
         string svg = await Task.Run(() => {
             using var context = new MermaidParserContext();
-            return MermaidDiagram.Arrange(context.Parse(source), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }) is PixelScene scene
+            return MermaidDiagram.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }) is PixelScene scene
                 ? FlatSvg.EncodeToString(scene, new RasterOptions()) : string.Empty;
         }).WaitAsync(TimeSpan.FromSeconds(30));
         if (draws is { } drawn)
@@ -502,7 +502,7 @@ public sealed class StyleValueTests {
     private static XElement Draw(string source, out Diagnostic[] diagnostics) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         diagnostics = document.Diagnostics.ToArray();
         return XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
     }

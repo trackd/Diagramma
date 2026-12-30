@@ -69,6 +69,10 @@ The first release: a .NET 10 library that reads Mermaid diagrams and draws them,
 ### Changed since the previews
 
 - `PixelLayoutOptions.AvailableWidth` is `Width`, as in `TextLayoutOptions`, and the parameter with the layout options is `layout` in every call.
+- `PixelLayoutOptions.Theme` always wins over a theme that the diagram names, as the argument `theme` does. `DefaultTheme` is for diagrams that name none.
+  `UseSourceTheme` is gone.
+- `DiagramTheme.Default`, `Dark` and `Terminal` in place of `Mermaid13`, `Mermaid13Dark` and null, and `LinkPolicy.Default` in place of `LinkPolicy.Mermaid13`.
+  A built-in theme is a new object each time it is read, so a change to one, which PowerShell allows, reaches no other drawing.
 
 ### Not in this version
 

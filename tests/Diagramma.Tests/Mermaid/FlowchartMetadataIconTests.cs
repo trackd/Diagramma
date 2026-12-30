@@ -83,7 +83,7 @@ public sealed class FlowchartMetadataIconTests {
         var document = context.Parse(source);
         var resolver = new Resolver();
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic,
+            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
             IconResolver = resolver,
         }));
         var call = Assert.Single(resolver.Calls);
@@ -296,7 +296,7 @@ public sealed class FlowchartMetadataIconTests {
         var document = context.Parse(Source(family, "icon: \"test:service\", form: \"circle\", label: \"" + label + "\", h: 60"));
         foreach (int width in new[] { 180, 600 }) {
             var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
-                Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, IconResolver = new Resolver(), Width = width,
+                DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, IconResolver = new Resolver(), Width = width,
             }));
             var svg = Svg(scene);
             var icon = Text(svg, "\ue001");
@@ -321,7 +321,7 @@ public sealed class FlowchartMetadataIconTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, IconResolver = new Resolver(), Width = 180,
+            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, IconResolver = new Resolver(), Width = 180,
         }));
         var svg = Svg(scene);
         var icon = Text(svg, "\ue001");
@@ -371,7 +371,7 @@ public sealed class FlowchartMetadataIconTests {
 
     private static PixelScene Arrange(MermaidDocument document, bool modern, IDiagramIconResolver? resolver) =>
         Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, IconResolver = resolver,
+            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, IconResolver = resolver,
         }));
 
     private static XDocument Svg(PixelScene scene) => XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));

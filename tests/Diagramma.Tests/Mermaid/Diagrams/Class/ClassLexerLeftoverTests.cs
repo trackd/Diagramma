@@ -12,7 +12,7 @@ public sealed class ClassLexerLeftoverTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("classDiagram\n" + statement);
         Assert.Empty(document.Diagnostics.ToArray());
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null }));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         Assert.Contains(scene.Parts, part => part.Text == label);
     }
 
@@ -87,7 +87,7 @@ public sealed class ClassLexerLeftoverTests {
         MermaidDocument document = context.Parse("classDiagram\nA --> B : x %% c\nclass C {\n+int y %% d\n}");
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal("+int y %% d", Assert.Single(All<ClassMember>(document)).Text.ToString());
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null }));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         Assert.Contains(scene.Parts, static part => part.Text == "x %% c");
     }
 
@@ -117,7 +117,7 @@ public sealed class ClassLexerLeftoverTests {
         MermaidDocument document = context.Parse(source);
         Assert.False(document.HasErrors);
         Assert.Single(All<ClassNode>(document));
-        Assert.Equal(DiagramTheme.ClassicDark.Background, MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null })!.Theme!.Background);
+        Assert.Equal(DiagramTheme.ClassicDark.Background, MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal })!.Theme!.Background);
     }
 
     private static List<T> All<T>(MermaidDocument document) where T : struct, ISyntaxNode<T> {

@@ -188,13 +188,13 @@ public sealed class ZenUmlThemeVariableTests {
 
     private static DiagramTheme Theme(string name) => name switch {
         "classic" => DiagramTheme.Classic,
-        "default" => DiagramTheme.Mermaid13,
+        "default" => DiagramTheme.Default,
         "classic-dark" => DiagramTheme.ClassicDark,
-        "dark" => DiagramTheme.Mermaid13Dark,
+        "dark" => DiagramTheme.Dark,
         "forest" => DiagramTheme.Forest,
         _ => DiagramTheme.Neutral,
     };
 
     private static XElement Draw(string source, bool classic) => XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(
-        MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = classic ? DiagramTheme.Classic : DiagramTheme.Mermaid13 })), new RasterOptions())).Root!;
+        MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = classic ? DiagramTheme.Classic : DiagramTheme.Default })), new RasterOptions())).Root!;
 }

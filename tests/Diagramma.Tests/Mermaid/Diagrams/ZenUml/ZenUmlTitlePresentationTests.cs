@@ -127,7 +127,7 @@ public sealed class ZenUmlTitlePresentationTests {
         const string source = "%%{init:{\"themeVariables\":{\"fontSize\":24,\"fontFamily\":\"monospace\"}}}%%\nzenuml\ntitle Read <i>current</i> account";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = Options(true) with { Font = new LabelFont { Size = 18 }, UseSourceTheme = useSourceTheme };
+        var options = Options(true) with { Font = new LabelFont { Size = 18 }, Theme = useSourceTheme ? null : DiagramTheme.Default };
         Assert.True(ZenUmlPixelLowering.Lower(document, options, null, out var drawing, out _));
         Assert.All(drawing.Labels, label => {
             Assert.Equal(useSourceTheme ? 24 : ZenUmlFonts.Name(modern: true, 18), label.FontSize);
@@ -159,7 +159,7 @@ public sealed class ZenUmlTitlePresentationTests {
     }
 
     private static PixelLayoutOptions Options(bool modern) => new() {
-        Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic,
+        DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
         Width = 300
     };
 

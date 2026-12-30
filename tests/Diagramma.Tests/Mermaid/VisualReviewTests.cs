@@ -12,7 +12,7 @@ public sealed class VisualReviewTests {
     public void Flowchart_GroupPalettePreservesHostAndAuthoredPaint() {
         const string source = "flowchart TB\nsubgraph GROUP\nA[ALPHA] --> B[BETA]\nend";
         Assert.Contains(Render(source).Descendants(Svg + "rect"), rect => (string?)rect.Attribute("fill") == "#fdf4ff");
-        var host = DiagramTheme.Mermaid13 with { ClusterFill = 0x112233, ClusterStroke = 0x445566 };
+        var host = DiagramTheme.Default with { ClusterFill = 0x112233, ClusterStroke = 0x445566 };
         XElement custom = Render(source, host);
         Assert.Contains(custom.Descendants(Svg + "rect"), rect => (string?)rect.Attribute("fill") == "#112233");
         Assert.Contains(custom.Descendants(Svg + "rect"), rect => (string?)rect.Attribute("stroke") == "#445566");
@@ -36,7 +36,7 @@ public sealed class VisualReviewTests {
         const string source = "stateDiagram-v2\n[*] --> Active\nstate Active {\n[*] --> Idle\nIdle --> Busy: START\n}\nActive --> [*]";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        PixelGraph graph = Assert.IsType<PixelGraph>(StateLowering.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelGraph graph = Assert.IsType<PixelGraph>(StateLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         int group = graph.Boxes.ToList().FindIndex(box => box.Id == "Active");
         int child = graph.Boxes.ToList().FindIndex(box => box.Id == "Idle");
         Assert.True(group >= 0 && child >= 0);
@@ -52,7 +52,7 @@ public sealed class VisualReviewTests {
     public void Class_EmptySubclassRetainsBothMemberCompartments() {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("classDiagram\nclass Account {\n+String name\n+save() bool\n}\nAccount <|-- Admin");
-        PixelGraph graph = Assert.IsType<PixelGraph>(ClassLowering.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelGraph graph = Assert.IsType<PixelGraph>(ClassLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         PixelGraph.Box admin = Assert.Single(graph.Boxes, box => box.Id == "Admin");
         Assert.Equal(2, admin.Sections.Count);
         Assert.All(admin.Sections, Assert.Empty);
@@ -66,7 +66,7 @@ public sealed class VisualReviewTests {
         const string source = "erDiagram\nCUSTOMER ||--o{ ORDER : places\nCUSTOMER {\nstring name\n}";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        PixelGraph graph = Assert.IsType<PixelGraph>(EntityLowering.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelGraph graph = Assert.IsType<PixelGraph>(EntityLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Equal(EdgeMarker.ExactlyOne, graph.Lines[0].Start);
         Assert.Equal(EdgeMarker.ZeroOrMore, graph.Lines[0].End);
         XElement root = Render(source);
@@ -98,7 +98,7 @@ public sealed class VisualReviewTests {
         const string source = "sequenceDiagram\nparticipant A\nparticipant B\nparticipant C\nloop RETRY UNTIL COMPLETE\nA->>C: REQUEST\nend";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.True(SequencePixelLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, out _, out _, out var sequence));
+        Assert.True(SequencePixelLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out _, out _, out var sequence));
         var frame = Assert.Single(sequence.Frames);
         // Mermaid 13 keeps it on one line: the A to C message gives the loop a 400 px reach (layout/rows.ts titleOf).
         Assert.Single(frame.Label!.Lines.ToArray());
@@ -129,9 +129,9 @@ public sealed class VisualReviewTests {
     public void Mindmap_HostPaletteRemainsAuthoritative() {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("mindmap\n  root((Root))\n    Child");
-        var theme = DiagramTheme.Mermaid13 with { Scale = new[] { 0x112233, 0xabcdef }, NodeText = 0x123456 };
+        var theme = DiagramTheme.Default with { Scale = new[] { 0x112233, 0xabcdef }, NodeText = 0x123456 };
         string? caption = null;
-        PixelGraph graph = Assert.IsType<PixelGraph>(MindmapLowering.Arrange(document, new PixelLayoutOptions { Theme = theme }, ref caption));
+        PixelGraph graph = Assert.IsType<PixelGraph>(MindmapLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, ref caption));
         // The tinted root is ringed in lineColor (render/paint.ts); a section takes the host's cScale.
         Assert.Equal(theme.Line, graph.Boxes[0].Stroke);
         Assert.Equal(0xabcdef, graph.Boxes[1].Fill);
@@ -144,7 +144,7 @@ public sealed class VisualReviewTests {
     public void Flowchart_EdgesBetweenASubgraphAndItsOwnMembersAreDrawn(string source) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.True(Diagramma.Mermaid.Diagrams.Flowchart.FlowchartPixelLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 },
+        Assert.True(Diagramma.Mermaid.Diagrams.Flowchart.FlowchartPixelLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default },
             null, true, out _, out _, out var lowering));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
         Assert.Equal(2, lowering.Drawn.Count);
@@ -165,7 +165,7 @@ public sealed class VisualReviewTests {
     [InlineData("stateDiagram-v2\nstate G {\na --> b\n}\nG --> a\nb --> G", 192, 259, "M96,36.1 ", "M96,210.3 ")]
     public void LinksOfAGroupToItsOwnMembers_RunAsInMermaid13(string source, int width, int height, string into, string outOf) {
         using var context = new MermaidParserContext();
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(context.Parse(source), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = 1_000_000 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 1_000_000 }));
         string svg = FlatSvg.Of(new ImageRenderer().RenderSvg(scene));
         Assert.Contains(FormattableString.Invariant($"viewBox=\"0 0 {width} {height}\""), svg, StringComparison.Ordinal);
         Assert.Contains($"d=\"{into}", svg, StringComparison.Ordinal);
@@ -227,5 +227,5 @@ public sealed class VisualReviewTests {
     private static float Number(XElement element, string name) => float.Parse(element.Attribute(name)!.Value, CultureInfo.InvariantCulture);
 
     private static XElement Render(string source, DiagramTheme? theme = null) => XDocument.Parse(FlatSvg.EncodeToString(
-        MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme ?? DiagramTheme.Mermaid13, Width = 800 }), new RasterOptions())).Root!;
+        MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme ?? DiagramTheme.Default, Width = 800 }), new RasterOptions())).Root!;
 }

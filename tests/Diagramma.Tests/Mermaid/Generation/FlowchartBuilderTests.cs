@@ -249,7 +249,7 @@ public sealed class FlowchartBuilderTests {
     public void SourceCalls_DrawWhatTheBuilderDraws() {
         var flow = MermaidDiagram.Flowchart().Nodes("a", "b").Edge("a", "b");
         string source = flow.ToMermaid();
-        DiagramTheme theme = DiagramTheme.Mermaid13Dark;
+        DiagramTheme theme = DiagramTheme.Dark;
         Assert.Equal(flow.ToSvg(theme, 300), MermaidDiagram.ToSvg(source, theme, 300));
         Assert.Equal(flow.ToPng(theme, 300), MermaidDiagram.ToPng(source, theme, 300));
         Assert.Equal(flow.ToTerminal(protocol: ImageProtocol.Kitty), MermaidDiagram.ToTerminal(source, protocol: ImageProtocol.Kitty));

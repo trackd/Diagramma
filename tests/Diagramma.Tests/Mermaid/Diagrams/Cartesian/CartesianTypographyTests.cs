@@ -108,7 +108,7 @@ public sealed class CartesianTypographyTests {
         using var context = new MermaidParserContext();
         string source = "---\nconfig:\n  xyChart:\n    titleFontSize: 24\n    xAxis:\n      labelFontSize: 22\n---\n%%{init:{\"xyChart\":{\"titleFontSize\":null,\"xAxis\":{\"labelFontSize\":26}}}}%%\n" + Body;
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Font = new LabelFont { Size = 24 }, UseSourceTheme = false }));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Default, Font = new LabelFont { Size = 24 } }));
         AssertFont(scene, "Typography probe", 24);
         AssertFont(scene, "Jan", 26);
         AssertFont(scene, "0", 21);
@@ -134,7 +134,7 @@ public sealed class CartesianTypographyTests {
         string source = Source("'titleFontSize':36,'titlePadding':8").Replace("Typography probe", "Readable heading that needs several lines", StringComparison.Ordinal)
             .Replace("'width':700,'height':500", "'width':300,'height':500", StringComparison.Ordinal);
         var scene = Render(context, source, true);
-        Assert.True(CartesianLowering.Lower(context.Parse(source), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, out var builder, out _));
+        Assert.True(CartesianLowering.Lower(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out _));
         var title = builder.Labels.Where(label => label.FontSize == 36).ToArray();
         Assert.True(title.Length > 1);
         Assert.Equal("Readable heading that needs several lines", string.Join(' ', title.Select(label => label.Value)));
@@ -169,7 +169,7 @@ public sealed class CartesianTypographyTests {
         using var context = new MermaidParserContext();
         string source = Source("'legendFontSize':20,'legendPadding':8").Replace("\"Sales\"", "\"Sales<br>for Q1\"", StringComparison.Ordinal);
         var scene = Render(context, source, true);
-        Assert.True(CartesianLowering.Lower(context.Parse(source), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, out var builder, out _));
+        Assert.True(CartesianLowering.Lower(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out _));
         var labels = builder.Labels.Where(label => label.FontSize == 20 && label.Value != "Typography probe").ToArray();
         Assert.Equal(new[] { "Sales", "for Q1", "Trend" }, labels.Select(label => label.Value));
         Assert.All(labels, label => {
@@ -189,7 +189,7 @@ public sealed class CartesianTypographyTests {
             .Replace("Sales", "Sales for a longer reporting interval", StringComparison.Ordinal)
             .Replace("'width':700,'height':500", "'width':300,'height':500", StringComparison.Ordinal);
         var scene = Render(context, source, true);
-        Assert.True(CartesianLowering.Lower(context.Parse(source), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, out var builder, out _));
+        Assert.True(CartesianLowering.Lower(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out _));
         Assert.DoesNotContain(builder.Labels, label => label.FontSize == 20 && label.Value != "Typography probe");
         Assert.Equal(new[] { "Sales for a longer reporting interval", "Trend" }, scene.Chart!.Model.Series.Select(series => series.Name));
     }
@@ -199,7 +199,7 @@ public sealed class CartesianTypographyTests {
         using var context = new MermaidParserContext();
         var face = new HostFace();
         var document = context.Parse(Source("'titleFontSize':32,'legendFontSize':18,'xAxis':{'labelFontSize':22,'showTitle':false},'yAxis':{'labelFontSize':20,'showTitle':false}"));
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Font = new LabelFont { Face = face } }));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Font = new LabelFont { Face = face } }));
         AssertFont(scene, "Typography probe", 32);
         AssertFont(scene, "Sales", 18);
         AssertFont(scene, "Jan", 22);
@@ -239,5 +239,5 @@ public sealed class CartesianTypographyTests {
         Assert.Empty(document.Diagnostics.ToArray());
         return scene;
     }
-    private static PixelScene Arrange(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }));
+    private static PixelScene Arrange(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
 }

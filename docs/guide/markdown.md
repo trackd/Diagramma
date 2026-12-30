@@ -67,8 +67,8 @@ using Diagramma.Markdig;
 using Markdig;
 
 var options = new DiagrammaMarkdownOptions {
-    Theme = DiagramTheme.Mermaid13,
-    DarkTheme = DiagramTheme.Mermaid13Dark,
+    Theme = DiagramTheme.Default,
+    DarkTheme = DiagramTheme.Dark,
     Layout = new PixelLayoutOptions { WrapWidth = 160 },
     CssClass = "wide",
 };

@@ -62,12 +62,12 @@ public sealed class GitDuplicateCommitTests {
     public void MergeDuplicateId_RemainsAnError() {
         using var context = new MermaidParserContext();
         var document = context.Parse("gitGraph\ncommit id: \"a\"\nbranch dev\ncommit id: \"b\"\ncheckout main\nmerge dev id: \"a\"");
-        Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal((DiagnosticSeverity.Error, DiagnosticCode.DuplicateIdentifier), (diagnostic.Severity, diagnostic.Code));
         Assert.Equal("\"a\"", document.Text(diagnostic.Span).ToString()); // the string, quotes and all, as Mermaid reports it
     }
 
     private static PixelScene Scene(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(
-        MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }));
+        MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
 }

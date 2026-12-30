@@ -13,7 +13,7 @@ public sealed class SankeyLabelStyleTests {
         // Right is where the label ends, against the drawing's width.
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("---\nconfig:\n  sankey:\n    showValues: false\n" + style + "---\n" + Flows);
-        Assert.True(SankeyLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, out var builder, out var size));
+        Assert.True(SankeyLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         var found = builder.Labels.Single(label => label.Value == name);
         return (found.Left, size.X - (found.Left + found.Width));
@@ -49,7 +49,7 @@ public sealed class SankeyLabelStyleTests {
 
     private static XElement Svg(string config) {
         string source = config.Length == 0 ? Energy : "---\nconfig:\n  sankey:\n" + config + "---\n" + Energy;
-        return XDocument.Parse(SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions())).Root!;
+        return XDocument.Parse(SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions())).Root!;
     }
 
     private static float Number(XElement element, string name) => float.Parse(element.Attribute(name)!.Value, CultureInfo.InvariantCulture);
@@ -130,10 +130,10 @@ public sealed class SankeyLabelStyleTests {
     [Fact]
     public void LabelOverFaintBar_HasThePageBehindIt() {
         const string Source = "---\nconfig:\n  sankey:\n    width: 200\n    showValues: false\n    nodeColors:\n      b: '#ffffcc'\n      a: '#111133'\n---\nsankey\na long name over the bar,b,10\nb,c,10\nc,d,10\n";
-        static int Plates(string source, DiagramTheme theme) => XDocument.Parse(SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }), new RasterOptions()))
+        static int Plates(string source, DiagramTheme theme) => XDocument.Parse(SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme }), new RasterOptions()))
             .Descendants().Count(static element => element.Name.LocalName == "rect" && (string?)element.Attribute("rx") == "2");
-        Assert.True(Plates(Source, DiagramTheme.Mermaid13Dark) > 0);
-        Assert.Equal(0, Plates(Source, DiagramTheme.Mermaid13));
+        Assert.True(Plates(Source, DiagramTheme.Dark) > 0);
+        Assert.Equal(0, Plates(Source, DiagramTheme.Default));
     }
 
     /// <summary>The links' outlines as the SVG has them: the upper edge from left to right, then the lower one back.</summary>
@@ -141,7 +141,7 @@ public sealed class SankeyLabelStyleTests {
         .Select(static element => element.Attribute("points")!.Value.Split(' ').Select(static point => point.Split(',')).Select(static point =>
             new Vector2(float.Parse(point[0], CultureInfo.InvariantCulture), float.Parse(point[1], CultureInfo.InvariantCulture))).ToArray())];
 
-    private static XElement Drawn(string source) => XDocument.Parse(SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions())).Root!;
+    private static XElement Drawn(string source) => XDocument.Parse(SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions())).Root!;
 
     /// <summary>A long label that needs room left of a narrow plot moves the plot, but no label of the first column to its other side: it was cut there.</summary>
     [Fact]
@@ -149,7 +149,7 @@ public sealed class SankeyLabelStyleTests {
         const string source = "sankey\nAveryveryverylongwordwithoutanyplacetobreakitanywhere 0,Cache,76\nAveryveryverylongwordwithoutanyplacetobreakitanywhere 0,Billing,71\nBilling,Averyveryverylongwordwithoutanyplacetobreakitanywhere,104\nAveryveryverylongwordwithoutanyplacetobreakitanywhere,Cache,19\n";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.True(SankeyLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = 300 }, null, out var builder, out var size));
+        Assert.True(SankeyLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 }, null, out var builder, out var size));
         Assert.All(builder.Labels, label => Assert.True(label.Left >= 0 && label.Left + label.Width <= size.X, $"{label.Value} at {label.Left}"));
     }
 }

@@ -26,7 +26,7 @@ public sealed class AgentflowEdgeClassTests {
         Assert.Equal("L_A_B_0", new AgentflowEdge(written.Owner).Id.ToString());
         Assert.True(new AgentflowEdge(written.Owner).IdSpan.IsEmpty);
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document,
-            new PixelLayoutOptions { Theme = mermaidTheme ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }));
+            new PixelLayoutOptions { DefaultTheme = mermaidTheme ? DiagramTheme.Default : DiagramTheme.Classic }));
         Assert.Equal("L_A_B_0", Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge).Id);
         var raster = new RgbaRaster();
         scene.Rasterize(raster, new RasterOptions { Labels = RasterLabels.Bake, Scale = 2 });
@@ -91,9 +91,9 @@ public sealed class AgentflowEdgeClassTests {
             Assert.Equal(reference[index].GetProperty("authored").GetBoolean(), edges[index].IsUserDefinedId);
         }
         // Pin the reference's default edge ink (13.0.0 `default` theme); theme defaults have separate visual contracts.
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 with { Line = 0x1f2240 } };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default with { Line = 0x1f2240 } };
         Assert.True(FlowchartPixelLowering.Lower(document, options, null, true, out var builder, out var size, out _));
-        PixelScene scene = builder.Build(size.X, size.Y, theme: options.Theme);
+        PixelScene scene = builder.Build(size.X, size.Y, theme: options.DefaultTheme);
         JsonElement[] painted = entry.GetProperty("painted").EnumerateArray().ToArray();
         PixelCommand[] strokes = builder.Commands.Where(command => command.Kind == PixelCommandKind.StrokeBezier).ToArray();
         Assert.NotEmpty(strokes);
@@ -101,7 +101,7 @@ public sealed class AgentflowEdgeClassTests {
             Assert.Equal(painted.Length, strokes.Length);
         for (int index = 0; index < strokes.Length; index++) {
             JsonElement expected = painted[painted.Length == 1 ? 0 : index];
-            int color = strokes[index].Ink.Rgb >= 0 ? strokes[index].Ink.Rgb : options.Theme.Line;
+            int color = strokes[index].Ink.Rgb >= 0 ? strokes[index].Ink.Rgb : options.DefaultTheme.Line;
             Assert.Equal(expected.GetProperty("stroke").GetString(), $"#{color:x6}");
             Assert.Equal(expected.GetProperty("width").GetSingle() * PixelScene.LinePixel, strokes[index].Width);
             string dash = expected.GetProperty("dash").GetString()!;

@@ -44,7 +44,7 @@ public sealed class SequenceImplicitHeaderPackingTests {
     [InlineData(false)]
     [InlineData(true)]
     public void NarrowBoxedLifecycle_ReclaimsImplicitHeaderRoomWithoutChangingTextOrOwnership(bool dark) {
-        var options = new PixelLayoutOptions { Theme = dark ? DiagramTheme.Mermaid13Dark : DiagramTheme.Mermaid13, Width = 300 };
+        var options = new PixelLayoutOptions { DefaultTheme = dark ? DiagramTheme.Dark : DiagramTheme.Default, Width = 300 };
         // Labels reflow into the narrow host only where they wrap: `wrap: true`, as Mermaid 13 wraps no label without it.
         const string source = "%%{init:{\"wrap\":true}}%%\n" + Source;
         var narrow = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, options));
@@ -68,7 +68,7 @@ public sealed class SequenceImplicitHeaderPackingTests {
     [InlineData("diagramMarginX", 30)]
     public void AuthoredSpacing_DisablesImplicitPacking(string property, int value) {
         string source = $"%%{{init:{{\"sequence\":{{\"{property}\":{value}}}}}}}%%\n" + Source;
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = 300 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 };
         Assert.Equal(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, options), new RasterOptions()),
             FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, options with { Width = 600 }), new RasterOptions()));
     }
@@ -77,7 +77,7 @@ public sealed class SequenceImplicitHeaderPackingTests {
     public void AuthoredParticipantWidth_RemainsIntactWhenMarginsAreReclaimed() {
         string source = "%%{init:{\"sequence\":{\"width\":180}}}%%\n" + Source;
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source,
-            new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = 300 }));
+            new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 }));
         int index = Enumerable.Range(0, scene.Parts.Count).Single(index => scene.Parts[index].Id == "api" && scene.Parts[index].Kind == ScenePartKind.Node);
         var bounds = scene.PartBounds(index);
         Assert.Equal(180, bounds.Max.X - bounds.Min.X, 3);
@@ -92,7 +92,7 @@ public sealed class SequenceImplicitHeaderPackingTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         Assert.False(document.HasErrors);
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Assert.True(SequencePixelLowering.Lower(document, options, null, out var natural, out _));
         Assert.True(SequencePixelLowering.Lower(document, options with { Width = 300 }, null, out var narrow, out _));
         var before = Assert.Single(natural.Labels, label => label.Value == "an");

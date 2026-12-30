@@ -11,7 +11,7 @@ public sealed class C4NodeKindPaintTests {
     public void StyledDeploymentFrame_MatchesEquivalentMacroSvgAndCpuWithoutChangingItsType(bool modern) {
         const string source = "C4Context\nSystem_Boundary(group,\"Group\") {\nSystem(a,\"A\")\n}\nUpdateElementStyle(group,$nodeType=\"nodeL\")";
         const string equivalent = "C4Context\nNode_L(group,\"Group\",\"SYSTEM\") {\nSystem(a,\"A\")\n}";
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+        var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));

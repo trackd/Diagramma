@@ -25,8 +25,8 @@ public sealed class ArchitecturePortWhitespaceTests {
             count++;
         }
         Assert.Equal(1, count);
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
-            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme }));
+        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
+            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             var edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
             Assert.Equal(id, scene.Parts[edge.From].Id);
             Assert.Equal("b", scene.Parts[edge.To].Id);
@@ -48,7 +48,7 @@ public sealed class ArchitecturePortWhitespaceTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         Assert.True(ArchitectureLowering.Lower(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic,
+            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
         }, null, out var builder, out var size));
         PixelScene scene = builder.Build(size.X, size.Y);
         foreach (string id in new[] { "a", "b" }) {

@@ -10,22 +10,22 @@ using Diagramma.Layout;
 using Diagramma.Mermaid;
 using Diagramma.Rendering;
 
-var layout = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13Dark };
+var layout = new PixelLayoutOptions { Theme = DiagramTheme.Dark };
 PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA --> B", layout);
 File.WriteAllText("dark.svg", new ImageRenderer().RenderSvg(scene));
 ```
 
 | `DiagramTheme` | Look | Page colour |
 |---|---|---|
-| `Mermaid13` | Mermaid 13's own look, light | white |
-| `Mermaid13Dark` | Mermaid 13's own look, dark | `#13141f` |
+| `Default` | Mermaid 13's own look, light | white |
+| `Dark` | Mermaid 13's own look, dark | `#13141f` |
 | `Classic` | the look of older Mermaid versions, with lavender boxes | white |
 | `ClassicDark` | the dark look of older versions | `#333333` |
 | `Forest` | green | white |
 | `Neutral` | grey, good for printing | white |
 | `Base` | made to be changed: most colours follow from one | `#f4f4f4` |
 
-`Mermaid13` is used when you don't say otherwise.
+`Default` is used when you don't say otherwise.
 
 These and all other themes of Mermaid 13 are there by name. The picture is the same as for a diagram that names the theme itself:
 
@@ -36,7 +36,7 @@ using Diagramma.Mermaid;
 var named = new PixelLayoutOptions { Theme = DiagramTheme.FromMermaid(MermaidTheme.Neo) };
 ```
 
-For a picture in a dark terminal you can also set `Theme = null`. The drawing then has light grey lines and no background, so the
+For a picture in a dark terminal you can also set `Theme = DiagramTheme.Terminal`. The drawing then has light grey lines and no background, so the
 terminal's own colour shows through. On a white page you can hardly see it.
 
 Terminal text has no theme.
@@ -54,20 +54,20 @@ flowchart LR
 A --> B
 ```
 
-That theme wins over yours. To always use your own, turn it off:
+It draws when you set no `Theme` of your own, for `Theme` always wins. For a theme that only draws diagrams without one, set `DefaultTheme`:
 
 ```csharp
 using Diagramma.Layout;
 
-var layout = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, UseSourceTheme = false };
+var layout = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Dark };
 ```
 
 Diagrams can use these names: `default`, `base`, `dark`, `forest`, `neutral`, `classic`, `classic-dark`, `neo`, `neo-dark`,
-`redux`, `redux-dark`, `redux-color`, `redux-dark-color` and `auto`. They have their Mermaid 13 look when your own
-theme is `Mermaid13`, as it is if you don't set one, or `Mermaid13Dark`. With any other theme, or with `null`, `default`, `neo` and
+`redux`, `redux-dark`, `redux-color`, `redux-dark-color` and `auto`. They have their Mermaid 13 look when your
+`DefaultTheme` is `Default`, as it is if you don't set one, or `Dark`. With any other, `Terminal` too, `default`, `neo` and
 `redux` all have the older look.
 
-`auto` is dark if your own theme is dark, and light otherwise.
+`auto` is dark if your `DefaultTheme` is dark, and light otherwise.
 
 ## Change colours
 
@@ -76,7 +76,7 @@ Start from a theme and change what you need. A colour is a number, red, green an
 ```csharp
 using Diagramma.Layout;
 
-DiagramTheme shop = DiagramTheme.Mermaid13 with {
+DiagramTheme shop = DiagramTheme.Default with {
     NodeFill = 0xFFF3E0,
     NodeStroke = 0xE65100,
     Line = 0x5D4037,

@@ -56,7 +56,7 @@ public sealed class CartesianTickMetricsTests {
     [InlineData(true, true)]
     public void AxisLineWidthReservesOnlyItsVisibleLogicalDepth(bool modern, bool horizontal) {
         using var context = new MermaidParserContext();
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+        var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         var baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(context.Parse(Source("'xAxis':{'axisLineWidth':0},'yAxis':{'axisLineWidth':0}", horizontal)), options));
         var wider = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(context.Parse(Source("'xAxis':{'axisLineWidth':4},'yAxis':{'axisLineWidth':6}", horizontal)), options));
         Assert.Equal(horizontal ? 4 : 6, wider.Chart!.Plot.Min.X - baseline.Chart!.Plot.Min.X, 3);
@@ -105,8 +105,8 @@ public sealed class CartesianTickMetricsTests {
         var expected = Render(context, Source(""));
         string source = Source("'xAxis':{'" + key + "':" + value + "}");
         var document = context.Parse(source);
-        var actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
-        _ = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        var actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        _ = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
         var warning = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.NotRendered, warning.Code);
@@ -133,10 +133,10 @@ public sealed class CartesianTickMetricsTests {
 
     private static float Length(PixelCommand command) => Vector2.Distance(command.A, command.B);
     private static string Source(string settings, bool horizontal = false) => "%%{init:{'xyChart':{'width':700,'height':500" + (settings.Length == 0 ? "" : "," + settings) + "}}}%%\n" + (horizontal ? Body.Replace("xychart\n", "xychart horizontal\n", StringComparison.Ordinal) : Body);
-    private static PixelScene Render(MermaidParserContext context, string source) => Assert.IsType<PixelScene>(MermaidDiagram.Arrange(context.Parse(source), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+    private static PixelScene Render(MermaidParserContext context, string source) => Assert.IsType<PixelScene>(MermaidDiagram.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
     private static PixelSceneBuilder Lower(MermaidParserContext context, string source, bool modern) {
         var document = context.Parse(source);
-        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }, null, out var builder, out _));
+        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         return builder;
     }

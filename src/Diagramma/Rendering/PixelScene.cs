@@ -165,8 +165,8 @@ public sealed partial class PixelScene {
     internal Charts.ChartView? Chart { get; set; }
     /// <summary>The heading a chart draws: its own title, else the front matter's; null when none is drawn.</summary>
     public string? Heading { get; internal set; }
-    /// <summary>The theme it was drawn with, which decides the background and text color; null for the host's colors.</summary>
-    public Layout.DiagramTheme? Theme => _hostTheme ??= Look?.Painted();
+    /// <summary>The theme it was drawn with, which decides the background and text color; null for the host's colors (<see cref="Layout.DiagramTheme.Terminal"/>).</summary>
+    public Layout.DiagramTheme? Theme => _hostTheme ??= Look is { } look ? look.Painted() with { } : null;
     private Layout.DiagramTheme? _hostTheme;
     /// <summary><see cref="Theme"/> with its colors that paint nothing.</summary>
     internal Layout.DiagramTheme? Look { get; set { field = value; _hostTheme = null; } }

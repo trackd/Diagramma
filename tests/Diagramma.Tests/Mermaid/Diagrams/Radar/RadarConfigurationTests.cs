@@ -12,13 +12,13 @@ namespace Diagramma.Tests.Mermaid.Diagrams.Radar;
 public sealed class RadarConfigurationTests {
     private const string Axes = "radar-beta\naxis a[\"Speed\"], b[\"Quality\"], c[\"Cost\"], d[\"Safety\"], e[\"Reach\"]";
     private const string Body = Axes + "\ncurve x[\"Current\"]{4,10,2,8,6}\nmin 0, max 10, ticks 5";
-    private static IEnumerable<DiagramTheme> Themes => [DiagramTheme.Classic, DiagramTheme.Mermaid13];
+    private static IEnumerable<DiagramTheme> Themes => [DiagramTheme.Classic, DiagramTheme.Default];
     private static string Init(string settings, string body = Body) => "%%{init: {\"radar\": {" + settings + "}}}%%\n" + body;
     private static JsonDocument Corpus() => JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Completion", "radar-factors.json")));
     private static (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Center, float Radius) Lower(string source, DiagramTheme theme) {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = theme });
+        var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = theme });
         Assert.True(RadarLowering.Lower(document, options, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         var circles = builder.Commands.Where(command => command.Kind == PixelCommandKind.StrokeEllipse).ToArray();
@@ -51,7 +51,7 @@ public sealed class RadarConfigurationTests {
             var expected = entry.GetProperty("expected");
             foreach (var pair in new Dictionary<string, float?> { ["axisScaleFactor"] = factors.AxisScale, ["axisLabelFactor"] = factors.LabelScale, ["curveTension"] = factors.Tension })
                 Assert.Equal(expected.TryGetProperty(pair.Key, out var number) ? number.GetSingle() : (float?)null, pair.Value);
-            Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme }));
+            Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             Assert.Empty(document.Diagnostics.ToArray());
             Assert.Equal(before, Snapshot(document));
         }
@@ -137,7 +137,7 @@ public sealed class RadarConfigurationTests {
         foreach (var theme in Themes) {
             string body = Body + "\ngraticule polygon";
             using var context = new MermaidParserContext();
-            var options = new PixelLayoutOptions { Theme = theme };
+            var options = new PixelLayoutOptions { DefaultTheme = theme };
             var first = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Init("\"curveTension\":0", body), options));
             var second = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Init("\"curveTension\":1", body), options));
             Assert.Equal(SvgEncoder.EncodeToString(first, new RasterOptions()), SvgEncoder.EncodeToString(second, new RasterOptions()));
@@ -190,7 +190,7 @@ public sealed class RadarConfigurationTests {
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
             var document = context.Parse(Init("\"" + key + "\":" + value));
-            var options = new PixelLayoutOptions { Theme = theme };
+            var options = new PixelLayoutOptions { DefaultTheme = theme };
             string held = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(Init("\"" + key + "\":10"), options), new RasterOptions());
             Assert.Equal(held, SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options)), new RasterOptions()));
             // A drawing this large also warns that its raster is past the budget.
@@ -204,7 +204,7 @@ public sealed class RadarConfigurationTests {
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
             var document = context.Parse(Init("\"" + key + "\":" + value));
-            var options = new PixelLayoutOptions { Theme = theme };
+            var options = new PixelLayoutOptions { DefaultTheme = theme };
             string baseline = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(Body, options), new RasterOptions());
             for (int repeat = 0; repeat < 2; repeat++) {
                 var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));

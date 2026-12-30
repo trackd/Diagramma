@@ -12,13 +12,13 @@ namespace Diagramma.Tests.Mermaid.Diagrams.Venn;
 public sealed class VennConfigurationTests {
     private const string Body = "venn-beta\nset A[Alpha]: 10\nset B[Beta]: 8\nunion A,B: 3";
     private const string Single = "venn-beta\nset A[Alpha]: 10";
-    private static IEnumerable<DiagramTheme> Themes => [DiagramTheme.Classic, DiagramTheme.Mermaid13];
+    private static IEnumerable<DiagramTheme> Themes => [DiagramTheme.Classic, DiagramTheme.Default];
     private static string Init(string settings, string body = Body) => "%%{init: {\"venn\": {" + settings + "}}}%%\n" + body;
     private static JsonDocument Corpus() => JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Completion", "venn-canvas.json")));
     private static (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size, PixelCommand[] Circles) Lower(string source, DiagramTheme theme, string? caption = null) {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = theme });
+        var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = theme });
         Assert.True(VennLowering.Lower(document, options, caption, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         return (builder.Build(size.X, size.Y), builder, size, builder.Commands.Where(command => command.Kind == PixelCommandKind.StrokeEllipse).ToArray());
@@ -54,7 +54,7 @@ public sealed class VennConfigurationTests {
                 Assert.Equal(expected.GetProperty("height").GetSingle(), canvas.Height);
                 Assert.Equal(expected.GetProperty("padding").GetSingle(), canvas.Padding);
             }
-            var options = new PixelLayoutOptions { Theme = theme };
+            var options = new PixelLayoutOptions { DefaultTheme = theme };
             var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
             if (entry.TryGetProperty("theme", out var name)) {
                 string rootSource = "%%{init: {\"theme\":" + JsonSerializer.Serialize(name.GetString()) + "}}%%\n" + Body;
@@ -170,7 +170,7 @@ public sealed class VennConfigurationTests {
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
             var document = context.Parse(source);
-            var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = theme });
+            var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = theme });
             Assert.True(VennLowering.Lower(document, options, null, out var builder, out var size));
             Assert.True(float.IsFinite(size.X) && float.IsFinite(size.Y) && size.X < 2000 && size.Y < 2000);
             var drawn = builder.Commands.Where(command => command.Kind == PixelCommandKind.StrokeEllipse).ToArray();
@@ -198,7 +198,7 @@ public sealed class VennConfigurationTests {
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
             var document = context.Parse(Init("\"" + key + "\":" + value));
-            var options = new PixelLayoutOptions { Theme = theme };
+            var options = new PixelLayoutOptions { DefaultTheme = theme };
             string baseline = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(Body, options), new RasterOptions());
             for (int repeat = 0; repeat < 2; repeat++) {
                 var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
@@ -218,7 +218,7 @@ public sealed class VennConfigurationTests {
             using var context = new MermaidParserContext();
             string source = "%%{init: {\"theme\":\"forest\",\"venn\":{\"theme\":" + value + "}}}%%\n" + Body;
             var document = context.Parse(source);
-            var options = new PixelLayoutOptions { Theme = theme };
+            var options = new PixelLayoutOptions { DefaultTheme = theme };
             string baseline = SvgEncoder.EncodeToString(MermaidDiagram.Arrange("%%{init: {\"theme\":\"forest\"}}%%\n" + Body, options), new RasterOptions());
             for (int repeat = 0; repeat < 2; repeat++) {
                 var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
@@ -248,11 +248,11 @@ public sealed class VennConfigurationTests {
     [InlineData(false)]
     [InlineData(true)]
     public void ZeroSizedSetsAndIntersections_DoNotInventVisibleAreas(bool modern) {
-        var theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic;
+        var theme = modern ? DiagramTheme.Default : DiagramTheme.Classic;
         using var context = new MermaidParserContext();
         var document = context.Parse("venn-beta\nset A: 0\nset B: 10");
         var before = Snapshot(document);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme }));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
         XNamespace ns = "http://www.w3.org/2000/svg";
         var root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
         Assert.Equal("B", Assert.Single(root.Descendants(ns + "text")).Value);
@@ -260,18 +260,18 @@ public sealed class VennConfigurationTests {
         Assert.InRange(float.Parse((circle.Attribute("r") ?? circle.Attribute("rx"))!.Value, System.Globalization.CultureInfo.InvariantCulture), 1, 300);
         Assert.Equal(before, Snapshot(document));
         Assert.Empty(document.Diagnostics.ToArray());
-        var empty = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("venn-beta\nset A: 0\nset B: 0", new PixelLayoutOptions { Theme = theme }));
+        var empty = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("venn-beta\nset A: 0\nset B: 0", new PixelLayoutOptions { DefaultTheme = theme }));
         var blank = XDocument.Parse(SvgEncoder.EncodeToString(empty, new RasterOptions()));
         Assert.Empty(blank.Descendants(ns + "text"));
         Assert.Empty(blank.Descendants(ns + "ellipse"));
         Assert.Empty(blank.Descendants(ns + "circle"));
         Assert.Empty(blank.Descendants(ns + "polygon"));
-        var titled = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Init("\"width\":200,\"height\":100", "venn-beta\ntitle Empty sets\nset A: 0"), new PixelLayoutOptions { Theme = theme }));
+        var titled = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Init("\"width\":200,\"height\":100", "venn-beta\ntitle Empty sets\nset A: 0"), new PixelLayoutOptions { DefaultTheme = theme }));
         var heading = XDocument.Parse(SvgEncoder.EncodeToString(titled, new RasterOptions()));
         Assert.Equal("Empty sets", Assert.Single(heading.Descendants(ns + "text")).Value);
         Assert.Empty(heading.Descendants(ns + "ellipse"));
         Assert.Empty(heading.Descendants(ns + "circle"));
-        var intersection = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("venn-beta\nset A: 10\nset B: 10\nunion A,B: 0\ntext A,B \"Shared\"", new PixelLayoutOptions { Theme = theme }));
+        var intersection = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("venn-beta\nset A: 10\nset B: 10\nunion A,B: 0\ntext A,B \"Shared\"", new PixelLayoutOptions { DefaultTheme = theme }));
         var separate = XDocument.Parse(SvgEncoder.EncodeToString(intersection, new RasterOptions()));
         Assert.Equal(2, separate.Descendants().Count(element => element.Name.LocalName is "ellipse" or "circle"));
         Assert.DoesNotContain(separate.Descendants(ns + "text"), label => label.Value == "Shared");
@@ -315,7 +315,7 @@ public sealed class VennConfigurationTests {
             foreach (string name in new[] { "dark", "ocean" }) {
                 using var context = new MermaidParserContext();
                 var document = context.Parse(Init("\"width\":400,\"height\":300,\"theme\":\"" + name + "\""));
-                var options = new PixelLayoutOptions { Theme = theme, UseSourceTheme = false };
+                var options = new PixelLayoutOptions { Theme = theme };
                 var actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
                 var baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Init("\"width\":400,\"height\":300"), options));
                 Assert.Equal(SvgEncoder.EncodeToString(baseline, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
@@ -327,7 +327,7 @@ public sealed class VennConfigurationTests {
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
             var document = context.Parse(Init("\"width\":400,\"padding\":\"wide\""));
-            var options = new PixelLayoutOptions { Theme = theme };
+            var options = new PixelLayoutOptions { DefaultTheme = theme };
             var actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
             var baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Init("\"width\":400"), options));
             Assert.Equal(SvgEncoder.EncodeToString(baseline, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
@@ -340,7 +340,7 @@ public sealed class VennConfigurationTests {
     [InlineData("set A[Alpha]: 20\nset B[Beta]: 12\nunion A,B[AB]: 3", "294.2,225 210; 553.1,225 162.7")]
     [InlineData("set A\nset B:20\nset C:3", "291.5,164.2 149.2; 291.5,377.2 57.8; 552.2,164.2 105.5")]
     public void Circles_StandWhereTheReferenceSolverPutsThem(string body, string expected) {
-        var circles = Lower("venn-beta\n" + body, DiagramTheme.Mermaid13).Circles.OrderBy(circle => MathF.Round(circle.A.X)).ThenBy(circle => circle.A.Y)
+        var circles = Lower("venn-beta\n" + body, DiagramTheme.Default).Circles.OrderBy(circle => MathF.Round(circle.A.X)).ThenBy(circle => circle.A.Y)
             .Select(circle => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{MathF.Round(circle.A.X, 1)},{MathF.Round(circle.A.Y, 1)} {MathF.Round(circle.B.X, 1)}"));
         Assert.Equal(expected, string.Join("; ", circles));
     }
@@ -352,26 +352,26 @@ public sealed class VennConfigurationTests {
             source.Append("set s").Append(i).Append('\n');
         for (int i = 0; i < 200; i++)
             source.Append("union ").AppendJoin(',', Enumerable.Range(0, 32).Where(set => set != i % 32 && set != i / 32 + 8).Select(set => "s" + set)).Append('\n');
-        var drawn = await Task.Run(() => MermaidDiagram.Arrange(source.ToString(), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })).WaitAsync(TimeSpan.FromSeconds(30));
+        var drawn = await Task.Run(() => MermaidDiagram.Arrange(source.ToString(), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })).WaitAsync(TimeSpan.FromSeconds(30));
         Assert.IsType<PixelScene>(drawn);
     }
     [Fact]
     public void UseDebugLayout_DrawsTheInnerCirclesAndCells() {
         const string body = "venn-beta\nset A[Alpha]: 20\n  text A1[React]\n  text A2[Design]\n  text A3[More]\nset B: 12\nunion A,B[AB]: 3";
-        int Dashed(string source) => Lower(source, DiagramTheme.Mermaid13).Builder.Commands.Count(command => command.Pattern is not null);
+        int Dashed(string source) => Lower(source, DiagramTheme.Default).Builder.Commands.Count(command => command.Pattern is not null);
         Assert.Equal(0, Dashed(body));
         Assert.Equal(4, Dashed(Init("\"useDebugLayout\":true", body)));
         Assert.Equal(0, Dashed(Init("\"useDebugLayout\":\"true\"", body)));
     }
     [Fact]
     public void Style_ColorsATextNodeByItsId() {
-        var labels = Lower("venn-beta\nset A\n  text a1[Node]\nstyle a1 color:red", DiagramTheme.Mermaid13).Builder.Labels;
+        var labels = Lower("venn-beta\nset A\n  text a1[Node]\nstyle a1 color:red", DiagramTheme.Default).Builder.Labels;
         Assert.Equal(0xff0000, labels.Single(label => label.Value == "Node").Color);
         Assert.NotEqual(0xff0000, labels.Single(label => label.Value == "A").Color);
     }
     [Fact]
     public void Style_KeepsAColorsAlpha() {
-        var lowered = Lower("venn-beta\nset A\nstyle A fill:rgba(255, 0, 128, 0.5)", DiagramTheme.Mermaid13);
+        var lowered = Lower("venn-beta\nset A\nstyle A fill:rgba(255, 0, 128, 0.5)", DiagramTheme.Default);
         Assert.Contains(lowered.Builder.Commands, command => command is { Kind: PixelCommandKind.FillPolygon, Ink: { Rgb: 0xff0080, Alpha: 13 } });
         Assert.Equal((byte)128, lowered.Builder.Labels.Single().Alpha);
     }
@@ -429,7 +429,7 @@ public sealed class VennConfigurationTests {
         using var corpus = Corpus();
         foreach (var entry in corpus.RootElement.GetProperty("cases").EnumerateArray())
             foreach (var theme in Themes) {
-                var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(entry.GetProperty("source").GetString()!, new PixelLayoutOptions { Theme = theme }));
+                var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(entry.GetProperty("source").GetString()!, new PixelLayoutOptions { DefaultTheme = theme }));
                 string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
                 _ = XDocument.Parse(svg);
                 Assert.Contains("Alpha", svg);

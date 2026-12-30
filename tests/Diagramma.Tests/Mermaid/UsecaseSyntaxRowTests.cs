@@ -285,7 +285,7 @@ public sealed class UsecaseSyntaxRowTests {
     }
 
     private static PixelScene Arrange(string source, bool modern) => Assert.IsType<PixelScene>(
-        MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }));
+        MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
     private static XDocument Xml(PixelScene scene) => XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
     private static int Part(PixelScene scene, string id) => scene.Parts.ToList().FindIndex(part => part.Id == id);
     private static Vector2 Middle(PixelScene scene, string id) {

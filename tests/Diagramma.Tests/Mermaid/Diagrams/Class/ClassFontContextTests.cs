@@ -153,7 +153,7 @@ public sealed class ClassFontContextTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("%%{init: {\"fontFamily\":\"Unknown Family\"}}%%\nclassDiagram\nclass A");
         var face = new ContextFace("ExplicitHost");
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { UseSourceTheme = false, Font = new LabelFont { Face = face } }));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Default, Font = new LabelFont { Face = face } }));
         Assert.Contains("ExplicitHost", SvgEncoder.EncodeToString(scene, new RasterOptions(), new SvgOptions()));
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -174,7 +174,7 @@ public sealed class ClassFontContextTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("%%{init: {\"themeVariables\":{\"fontSize\":\"" + value + "\"}}}%%\nclassDiagram\nclass A");
         for (int repeat = 0; repeat < 2; repeat++) {
-            var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = DiagramTheme.Classic });
+            var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic });
             Assert.Equal(expected, options.Theme!.Tokens.Font(options.Font).Size);
         }
         if (value == "20px")

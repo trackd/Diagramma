@@ -9,7 +9,7 @@ public sealed class ZenUmlCommentTests {
     private static readonly XNamespace Svg = "http://www.w3.org/2000/svg";
 
     private static XElement Root(string source) => XDocument.Parse(SvgEncoder.EncodeToString(
-        Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })), new RasterOptions())).Root!;
+        Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })), new RasterOptions())).Root!;
 
     [Fact]
     public void Comment_IsUnboxedUnwrappedTextAboveItsMessage() {

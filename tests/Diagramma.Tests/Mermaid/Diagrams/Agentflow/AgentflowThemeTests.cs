@@ -25,7 +25,7 @@ public sealed class AgentflowThemeTests {
         JsonElement entry = Corpus.RootElement.GetProperty("cases").EnumerateArray().Single(entry => entry.GetProperty("id").GetString() == id);
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(entry.GetProperty("source").GetString()!);
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
         Assert.Empty(document.Diagnostics.ToArray());
         LayoutSettings themed = ThemeReader.Apply(document, options);
@@ -52,7 +52,7 @@ public sealed class AgentflowThemeTests {
                 // 13.0.0's `default` theme draws #1f2240 text.
                 string? expectedText = text.GetString();
                 if (!entry.GetProperty("source").GetString()!.Contains("theme", StringComparison.Ordinal) && expectedText == "#1f2240")
-                    expectedText = $"#{options.Theme!.NodeText:x6}";
+                    expectedText = $"#{options.DefaultTheme!.NodeText:x6}";
                 Assert.Equal(expectedText, $"#{box.Color:x6}");
             }
             if (node.TryGetProperty("fontSize", out JsonElement fontSize))
@@ -67,12 +67,12 @@ public sealed class AgentflowThemeTests {
     [Fact]
     public void RolePalette_ReachesCpuRasterAndCanIgnoreSourceTheme() {
         const string source = "%%{init: {'agentflow': {'theme': 'redux-color'}}}%%\nagentflow-beta\nA@{ shape: input, label: Request }";
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         var raster = new RgbaRaster();
         scene.Rasterize(raster, new RasterOptions { Labels = RasterLabels.Bake, Scale = 2 });
         Assert.True(ContainsColor(raster, 0x22d3ee));
         Assert.True(ContainsColor(raster, 0xecfeff));
-        PixelScene disabled = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null, UseSourceTheme = false }));
+        PixelScene disabled = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Terminal }));
         Assert.DoesNotContain("#22d3ee", SvgEncoder.EncodeToString(disabled, new RasterOptions()));
     }
 
@@ -83,11 +83,11 @@ public sealed class AgentflowThemeTests {
     public void InvalidTheme_ReportsItsSourceAndRetainsHostTheme(string value) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse($"%%{{init: {{'agentflow': {{'theme': {value}}}}}}}%%\nagentflow-beta\nA");
-        PixelScene actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.NotRendered, diagnostic.Code);
         Assert.Equal(value, document.Text(diagnostic.Span).ToString());
-        PixelScene expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("agentflow-beta\nA", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("agentflow-beta\nA", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
     }
 
@@ -97,7 +97,7 @@ public sealed class AgentflowThemeTests {
     public void NeoThemes_UseGradientBordersInSvgAndCpuRaster(string name, string fill) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse($"%%{{init: {{'agentflow': {{'theme': '{name}'}}}}}}%%\nagentflow-beta\nA");
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Contains(fill, SvgEncoder.EncodeToString(scene, new RasterOptions()));
         Assert.DoesNotContain("#2dd4bf", SvgEncoder.EncodeToString(scene, new RasterOptions()));
@@ -123,7 +123,7 @@ public sealed class AgentflowThemeTests {
     public void InvalidPalette_ReportsItsSourceAndFallsBackWithoutPartialApplication(string value) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse($"%%{{init: {{'themeVariables': {{'borderColorArray': {value}}}}}}}%%\nagentflow-beta\nA");
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.AgentflowConfigInvalid, diagnostic.Code);
         Assert.Equal(value, document.Text(diagnostic.Span).ToString());
@@ -139,7 +139,7 @@ public sealed class AgentflowThemeTests {
     [InlineData("", "style A stroke-dasharray:6 3")]
     public void NeoAuthorStylesAndPalette_SuppressDefaultGradient(string config, string style) {
         string source = $"%%{{init: {{'theme': 'neo'{(config.Length == 0 ? "" : ", " + config)}}}}}%%\nagentflow-beta\nA\n{style}";
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
         Assert.DoesNotContain("<linearGradient", svg);
         Assert.Contains(config.Contains("#123456", StringComparison.Ordinal) || style.Contains("#123456", StringComparison.Ordinal) ? "#123456" : "#000000", svg);
@@ -150,7 +150,7 @@ public sealed class AgentflowThemeTests {
     [Fact]
     public void NeoSourceThemeOptOut_RetainsHostColorsWithoutGradient() {
         const string body = "agentflow-beta\nA --> B";
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, UseSourceTheme = false };
+        var options = new PixelLayoutOptions { Theme = DiagramTheme.Default };
         PixelScene expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(body, options));
         PixelScene actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("%%{init: {'theme': 'neo-dark'}}%%\n" + body, options));
         Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
@@ -162,7 +162,7 @@ public sealed class AgentflowThemeTests {
     public void InvalidNeoGradientStop_ReportsItsSourceAndUsesDefaultStop(string key, string fallback) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse($"%%{{init: {{'theme': 'neo', 'themeVariables': {{'{key}': 'unknown-color'}}}}}}%%\nagentflow-beta\nA");
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.ThemeVariableDropped, diagnostic.Code);
         Assert.Equal("'unknown-color'", document.Text(diagnostic.Span).ToString());
@@ -173,7 +173,7 @@ public sealed class AgentflowThemeTests {
     public void NeoTransparentGradient_DoesNotLeaveASolidBorderUnderneath() {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("%%{init: {'theme': 'neo', 'themeVariables': {'gradientStart': '#0042eb00', 'gradientStop': '#eb004200'}}}%%\nagentflow-beta\nA");
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = null });
+        var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         Assert.True(FlowchartPixelLowering.Lower(document, options, null, false, out var scene, out _, out _));
         var gradients = scene.Commands.Where(command => command.Kind == PixelCommandKind.FillGradientPolygon).ToArray();
         Assert.NotEmpty(gradients);
@@ -190,7 +190,7 @@ public sealed class AgentflowThemeTests {
     public void NeoGradient_RetainsRoleInteriorLines(string role, int lines) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse($"%%{{init: {{'theme': 'neo'}}}}%%\nagentflow-beta\nA@{{shape: {role}}}");
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = null });
+        var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         Assert.True(FlowchartPixelLowering.Lower(document, options, null, false, out var scene, out _, out _));
         var strokes = scene.Commands.Where(command => command.Kind == PixelCommandKind.StrokeLine).ToArray();
         Assert.Equal(lines, strokes.Length);
@@ -203,7 +203,7 @@ public sealed class AgentflowThemeTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("%%{init: {'agentflow': {'theme': 'unrecognized'}, 'themeVariables': {'borderColorArray': ['invalid']}}}%%\nagentflow-beta\nA");
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document,
-            new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, UseSourceTheme = false }));
+            new PixelLayoutOptions { Theme = DiagramTheme.Default }));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Contains("#2dd4bf", SvgEncoder.EncodeToString(scene, new RasterOptions()));
     }
@@ -215,7 +215,7 @@ public sealed class AgentflowThemeTests {
         MermaidDocument document = context.Parse(source);
         var resolver = new PaletteResolver();
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document,
-            new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, ThemeValueResolver = resolver }));
+            new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, ThemeValueResolver = resolver }));
         var call = Assert.Single(resolver.Calls);
         Assert.Equal("borderColorArray", call.Name);
         Assert.Equal("var(--role-colors)", call.Value);
@@ -227,7 +227,7 @@ public sealed class AgentflowThemeTests {
     [Fact]
     public void AgentflowTheme_DoesNotChangeFlowchartStyling() {
         const string body = "flowchart LR\nA --> B";
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         PixelScene baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(body, options));
         PixelScene actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("%%{init: {'agentflow': {'theme': 'redux-dark-color'}, 'themeVariables': {'borderColorArray': ['#123456']}}}%%\n" + body, options));
         Assert.Equal(SvgEncoder.EncodeToString(baseline, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
@@ -250,7 +250,7 @@ public sealed class AgentflowThemeTests {
     [InlineData("flow a\n b\nend\na --> c", 406, 103)]
     [InlineData("flow f[Title]\n a[A]\nend", 206, 115)]
     public void Mermaid13_ShapePaddingsAndUntitledFlows(string body, float width, float height) {
-        PixelScene scene = MermaidDiagram.Arrange("agentflow LR\n" + body, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        PixelScene scene = MermaidDiagram.Arrange("agentflow LR\n" + body, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         string view = (string)System.Xml.Linq.XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!.Attribute("viewBox")!;
         float[] box = [.. view.Split(' ').Select(static part => float.Parse(part, System.Globalization.CultureInfo.InvariantCulture))];
         Assert.InRange(box[2], width - 1, width + 1);

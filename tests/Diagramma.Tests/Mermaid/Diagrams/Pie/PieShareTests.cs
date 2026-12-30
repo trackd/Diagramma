@@ -37,15 +37,15 @@ public sealed partial class PieShareTests {
     [MemberData(nameof(Cases))]
     public void Shares_AreWrittenAsMermaid13WritesThem(string body, string drawn, string listed) {
         string source = "pie\n" + body;
-        Assert.Equal(drawn, Shares(source, DiagramTheme.Mermaid13));
-        Assert.Equal(drawn, Shares("pie showData\n" + body, DiagramTheme.Mermaid13));
+        Assert.Equal(drawn, Shares(source, DiagramTheme.Default));
+        Assert.Equal(drawn, Shares("pie showData\n" + body, DiagramTheme.Default));
         Assert.Equal(listed, Listed(MermaidDiagram.ArrangeText(source)!.ToText()));
     }
 
     [Fact]
     public void EmbeddedPie_WritesTheSameSharesAsAPlainOne() {
         const string pie = "pie\n  \"A\": 3\n  \"B\": 5\n";
-        Assert.Equal("38% 63%", Shares("flowchart LR\n  a --> p\n  mermaid p {\n  " + pie.Replace("\n", "\n  ", StringComparison.Ordinal) + "}\n", DiagramTheme.Mermaid13));
+        Assert.Equal("38% 63%", Shares("flowchart LR\n  a --> p\n  mermaid p {\n  " + pie.Replace("\n", "\n  ", StringComparison.Ordinal) + "}\n", DiagramTheme.Default));
         TextScene text = MermaidDiagram.ArrangeText("flowchart LR\n  a --> p\n  mermaid p {\n" + pie + "}\n", new TextLayoutOptions { Width = 120 })!;
         Assert.Equal("38% 63%", Listed(text.ToText()));
     }
@@ -58,7 +58,7 @@ public sealed partial class PieShareTests {
 
     private static string Shares(string source, DiagramTheme theme) {
         XNamespace svg = "http://www.w3.org/2000/svg";
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }), new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme }), new RasterOptions())).Root!;
         return string.Join(' ', root.Descendants(svg + "text").Select(static text => text.Value).Where(static text => text.EndsWith('%')));
     }
 

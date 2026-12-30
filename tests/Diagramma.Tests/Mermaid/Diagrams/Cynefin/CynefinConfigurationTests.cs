@@ -12,13 +12,13 @@ namespace Diagramma.Tests.Mermaid.Diagrams.Cynefin;
 public sealed class CynefinConfigurationTests {
     private const string Body = "cynefin-beta\ntitle Decisions\nclear \"Routine\"\ncomplicated \"Analyze\"\ncomplex \"Experiment\"\nchaotic \"Act\"\nconfusion \"Investigate\"\ncomplex --> complicated: \"Learn\"";
     private static readonly string[] Descriptions = ["Probe → Sense → Respond", "Sense → Analyse → Respond", "Sense → Categorise → Respond", "Act → Sense → Respond", "Emergent Practices", "Good Practices", "Best Practices", "Novel Practices", "Disorder"];
-    private static IEnumerable<DiagramTheme> Themes => [DiagramTheme.Classic, DiagramTheme.Mermaid13];
+    private static IEnumerable<DiagramTheme> Themes => [DiagramTheme.Classic, DiagramTheme.Default];
     private static string Init(string value, string body = Body) => "%%{init: {\"cynefin\": {\"showDomainDescriptions\":" + value + "}}}%%\n" + body;
     private static JsonDocument Corpus() => JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Completion", "cynefin-descriptions.json")));
     private static (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size) Lower(string source, DiagramTheme theme) {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = theme });
+        var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = theme });
         Assert.True(CynefinLowering.Lower(document, options, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray().WithoutConfigKeys());
         return (builder.Build(size.X, size.Y), builder, size);
@@ -50,7 +50,7 @@ public sealed class CynefinConfigurationTests {
             var actual = Lower(source, theme);
             Assert.Equal(entry.GetProperty("subtitles").GetInt32(), actual.Builder.Labels.Count(label => Descriptions.Contains(label.Value)));
             Assert.Equal(5, actual.Builder.Labels.Count(label => new[] { "Complex", "Complicated", "Clear", "Chaotic", "Confusion" }.Contains(label.Value)));
-            Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme }));
+            Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             Assert.Empty(document.Diagnostics.ToArray());
             Assert.Equal(before, Snapshot(document));
         }
@@ -63,8 +63,8 @@ public sealed class CynefinConfigurationTests {
     }
     [Fact]
     public void HiddenDescriptions_RecenterDomainNamesAndMoveBadgesIntoTheFreedSpace() {
-        var shown = Lower(Init("true"), DiagramTheme.Mermaid13);
-        var hidden = Lower(Init("false"), DiagramTheme.Mermaid13);
+        var shown = Lower(Init("true"), DiagramTheme.Default);
+        var hidden = Lower(Init("false"), DiagramTheme.Default);
         Assert.Equal(shown.Size, hidden.Size);
         foreach ((string text, float delta) in new[] { ("Complex", 30f), ("Confusion", 10f), ("Experiment", -10f), ("Investigate", -8f) }) {
             var first = Assert.Single(shown.Builder.Labels, label => label.Value == text);
@@ -102,7 +102,7 @@ public sealed class CynefinConfigurationTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(Init("\"bad\\q\""));
         for (int repeat = 0; repeat < 2; repeat++) {
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
             string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
             Assert.Contains("Emergent Practices", svg);
             Assert.Contains("Investigate", svg);

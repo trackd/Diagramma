@@ -10,9 +10,9 @@ public sealed class GitTests {
     [InlineData("TB")]
     public void Mermaid13_BranchesAndTagsCastTheThemesShadow(string direction) {
         string source = $"gitGraph {direction}:\ncommit id: \"a\" tag: \"v1\"";
-        string Render(DiagramTheme theme) => FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }), new RasterOptions());
+        string Render(DiagramTheme theme) => FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme }), new RasterOptions());
         XNamespace svg = "http://www.w3.org/2000/svg";
-        XElement root = XDocument.Parse(Render(DiagramTheme.Mermaid13)).Root!;
+        XElement root = XDocument.Parse(Render(DiagramTheme.Default)).Root!;
         // 13.0.0 (gitneo probe; render/paint.ts boxFilter, tag.filter): the branch label box and the tag carry the theme's
         // drop shadow, 4px 4px 0 black at 0.06 on the default theme. They had none.
         const string filter = "drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))";
@@ -21,7 +21,7 @@ public sealed class GitTests {
         // PNG draws the same shadow from the scene: 4 px right of the box, the white page a little darker.
         XElement box = root.Descendants(svg + "rect").Single(element => (string?)element.Attribute("filter") == filter);
         float Number(string name) => float.Parse((string)box.Attribute(name)!, System.Globalization.CultureInfo.InvariantCulture);
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         var raster = new RgbaRaster();
         scene.Rasterize(raster, new RasterOptions { Labels = RasterLabels.Bake });
         int Red(float x, float y) => raster.Pixels.Span[((((int)y * raster.Width) + (int)x) * 4)];
@@ -37,7 +37,7 @@ public sealed class GitTests {
     [Fact]
     public void Mermaid13_CherryPickOfTheBranchHead_HasOneLink() {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(
-            "gitGraph\ncommit id: \"A\"\nbranch feature\ncommit id: \"B\"\ncheckout main\nmerge feature id: \"M\"\nbranch release\ncherry-pick id: \"M\" parent: \"A\"\n", new PixelLayoutOptions { Theme = null }));
+            "gitGraph\ncommit id: \"A\"\nbranch feature\ncommit id: \"B\"\ncheckout main\nmerge feature id: \"M\"\nbranch release\ncherry-pick id: \"M\" parent: \"A\"\n", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         Assert.Equal(4, scene.Parts.Count(static part => part.Kind == ScenePartKind.Edge));
     }
 
@@ -93,12 +93,12 @@ public sealed class GitTests {
     }
 
     private static XElement Render(string source) =>
-        XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions())).Root!;
+        XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions())).Root!;
 
     [Fact]
     public void Mermaid13_UsesReferenceCommitSpacingAndRadius() {
         const string source = "gitGraph\ncommit id: \"a\"\nbranch feature\ncommit id: \"b\"\ncheckout main\nmerge feature";
-        string rendered = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+        string rendered = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions());
         XNamespace svg = "http://www.w3.org/2000/svg";
         XElement[] circles = XDocument.Parse(rendered).Descendants(svg + "circle").Take(3).ToArray();
         Assert.Equal(3, circles.Length);
@@ -113,7 +113,7 @@ public sealed class GitTests {
     [Fact]
     public void Mermaid13_UsesReferenceStrokeWidths() {
         const string source = "gitGraph\ncommit id: \"root\" tag: \"v1\"\nbranch feature\ncommit id: \"work\" type: REVERSE\ncheckout main\ncherry-pick id: \"work\" tag: \"picked\"";
-        string rendered = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+        string rendered = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions());
         XNamespace svg = "http://www.w3.org/2000/svg";
         XElement root = XDocument.Parse(rendered).Root!;
 
@@ -148,7 +148,7 @@ public sealed class GitTests {
             $"gitGraph {direction}:\ncommit id:\"ZERO\"\nbranch develop\ncommit id:\"A\"\ncheckout main\ncommit id:\"B\"\n" +
             (lanes.Length > 2 ? "branch feature\ncommit id:\"C\" tag:\"v1\"\ncheckout develop\ncommit id:\"D\"\ncheckout main\nmerge develop\n" : "");
         XNamespace svg = "http://www.w3.org/2000/svg";
-        XElement root = XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null }), new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }), new RasterOptions())).Root!;
         Assert.Equal(height, (int)(float)root.Attribute("height")!);
         (float X, float Y)[] bullets = [.. root.Descendants(svg + "circle").Where(static circle => (string?)circle.Attribute("r") == "10")
             .Select(static circle => ((float)circle.Attribute("cx")!, (float)circle.Attribute("cy")!))];
@@ -173,7 +173,7 @@ public sealed class GitTests {
         const string source = "%%{init: {\"gitGraph\": {\"rotateCommitLabel\": false}}}%%\ngitGraph TB:\n" +
             "commit id:\"start\"\nbranch dev\ncommit id:\"a commit with a rather long id\"\ncheckout main\nmerge dev";
         XNamespace svg = "http://www.w3.org/2000/svg";
-        XElement root = XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null }), new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }), new RasterOptions())).Root!;
         float[] lanes = [.. root.Descendants(svg + "circle").Where(static circle => (string?)circle.Attribute("r") == "10")
             .Select(static circle => (float)circle.Attribute("cx")!).Distinct().Order()];
         XElement id = Assert.Single(root.Descendants(svg + "text"), static text => text.Value == "a commit with a rather long id");
@@ -187,7 +187,7 @@ public sealed class GitTests {
     public void ClassicIds_AreMeasuredRegular() {
         const string source = "%%{init: {\"theme\": \"forest\", \"gitGraph\": {\"rotateCommitLabel\": false}}}%%\ngitGraph TB:\ncommit id:\"ZERO\"";
         XNamespace svg = "http://www.w3.org/2000/svg";
-        XElement root = XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null }), new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }), new RasterOptions())).Root!;
         // The level box is drawn as its four corners.
         Assert.Contains(root.Descendants(svg + "polygon"), static polygon => ((string)polygon.Attribute("points")!).Split(' ')
             .Select(static point => float.Parse(point.Split(',')[0], System.Globalization.CultureInfo.InvariantCulture)).ToArray() is { } xs && MathF.Abs(xs.Max() - xs.Min() - 31.78f) < 0.02f);
@@ -203,7 +203,7 @@ public sealed class GitTests {
     public void Mermaid13_CommitLabelsRotateInEveryDirectionAndRemainHittable(string direction) {
         const string id = "Long commit label";
         string source = $"gitGraph {direction}:\ncommit id: \"{id}\"";
-        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         XNamespace svg = "http://www.w3.org/2000/svg";
         XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XElement text = Assert.Single(root.Descendants(svg + "text"), element => element.Value == id);
@@ -215,7 +215,7 @@ public sealed class GitTests {
         Assert.True(max.X <= (float)root.Attribute("width")! && max.Y <= (float)root.Attribute("height")!);
         Assert.Equal(part, scene.HitTest((min + max) / 2));
         // A classic theme turns the label the same way: the layout is Mermaid 13's in every theme.
-        string classic = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Classic }), new RasterOptions());
+        string classic = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic }), new RasterOptions());
         XElement classicText = Assert.Single(XDocument.Parse(classic).Descendants(svg + "text"), element => element.Value == id);
         Assert.Equal(text.Attribute("transform")?.Value?.Split(' ')[0], classicText.Attribute("transform")?.Value?.Split(' ')[0]);
     }
@@ -226,8 +226,8 @@ public sealed class GitTests {
     [InlineData("BT")]
     public void Mermaid13_HidesSyntheticMergeAndCherryPickLabelsButKeepsExplicitLabelsAndTags(string direction) {
         string source = $"gitGraph {direction}:\ncommit id: \"root\"\nbranch feature\ncommit id: \"work\"\ncheckout main\ncherry-pick id: \"work\" tag: \"picked\"\nmerge feature id: \"named\"\nbranch other\ncommit id: \"another\"\ncheckout main\nmerge other";
-        string Render(DiagramTheme theme) => FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }), new RasterOptions());
-        string modern = Render(DiagramTheme.Mermaid13);
+        string Render(DiagramTheme theme) => FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme }), new RasterOptions());
+        string modern = Render(DiagramTheme.Default);
         Assert.Contains(">root</text>", modern);
         Assert.Contains(">named</text>", modern);
         Assert.Contains(">picked</text>", modern);
@@ -247,9 +247,9 @@ public sealed class GitTests {
     [InlineData("BT")]
     public void Mermaid13_DrawsHighlightCherryPickAndTagGlyphs(string direction) {
         string source = $"gitGraph {direction}:\ncommit id: \"root\"\nbranch feature\ncommit id: \"work\" type: HIGHLIGHT\ncheckout main\ncherry-pick id: \"work\" tag: \"picked\"";
-        string Render(string input, DiagramTheme theme) => FlatSvg.EncodeToString(MermaidDiagram.Arrange(input, new PixelLayoutOptions { Theme = theme }), new RasterOptions());
+        string Render(string input, DiagramTheme theme) => FlatSvg.EncodeToString(MermaidDiagram.Arrange(input, new PixelLayoutOptions { DefaultTheme = theme }), new RasterOptions());
         XNamespace svg = "http://www.w3.org/2000/svg";
-        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         Assert.Contains(root.Descendants(svg + "rect"), rectangle =>
             (string?)rectangle.Attribute("width") == "8" && (string?)rectangle.Attribute("height") == "8" && (string?)rectangle.Attribute("fill") == "#f0f1fe");
@@ -273,17 +273,17 @@ public sealed class GitTests {
             polygon => ((string?)polygon.Attribute("points"))?.Split(' ').Length == 6);
 
         const string init = "%%{init: {'theme': 'forest', 'themeVariables': {'gitCherryPickInk': '#123456', 'gitTagLabelColor': '#abcdef'}}}%%\n";
-        XElement themed = XDocument.Parse(Render(init + source, DiagramTheme.Mermaid13)).Root!;
+        XElement themed = XDocument.Parse(Render(init + source, DiagramTheme.Default)).Root!;
         Assert.Equal(2, themed.Descendants(svg + "circle").Count(circle => (string?)circle.Attribute("r") == "2.75" && (string?)circle.Attribute("fill") == "#123456"));
         Assert.Equal("#abcdef", (string?)Assert.Single(themed.Descendants(svg + "text"), text => text.Value == "picked").Attribute("fill"));
-        XElement forest = XDocument.Parse(Render("%%{init: {'theme': 'forest'}}%%\n" + source, DiagramTheme.Mermaid13)).Root!;
+        XElement forest = XDocument.Parse(Render("%%{init: {'theme': 'forest'}}%%\n" + source, DiagramTheme.Default)).Root!;
         Assert.Equal("#321b67", (string?)Assert.Single(forest.Descendants(svg + "text"), text => text.Value == "picked").Attribute("fill"));
     }
 
     [Fact]
     public void Mermaid13_LongTagStaysInsideTheScene() {
         string source = "gitGraph\ncommit id: \"a\" tag: \"" + new string('W', 120) + "\"";
-        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         XNamespace svg = "http://www.w3.org/2000/svg";
         XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XElement tag = Assert.Single(root.Descendants(svg + "polygon"), polygon => (string?)polygon.Attribute("fill") == "#f0f1fe");
@@ -297,7 +297,7 @@ public sealed class GitTests {
     [Fact]
     public void Mermaid13_LongRotatedCommitLabelStaysInsideTheScene() {
         string id = new('W', 100);
-        PixelScene scene = MermaidDiagram.Arrange($"gitGraph\ncommit id: \"{id}\"", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        PixelScene scene = MermaidDiagram.Arrange($"gitGraph\ncommit id: \"{id}\"", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         XNamespace svg = "http://www.w3.org/2000/svg";
         XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         Assert.Single(root.Descendants(svg + "text"), text => text.Value == id);
@@ -310,19 +310,19 @@ public sealed class GitTests {
     [Fact]
     public void Mermaid13_UsesNeutralMainBranchAndCyclesColoredBranches() {
         string source = "gitGraph\ncommit\n" + string.Concat(Enumerable.Range(1, 8).Select(i => $"branch b{i}\ncommit\n"));
-        string Render(DiagramTheme theme) => FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }), new RasterOptions());
+        string Render(DiagramTheme theme) => FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme }), new RasterOptions());
         XNamespace svg = "http://www.w3.org/2000/svg";
-        string[] fills = XDocument.Parse(Render(DiagramTheme.Mermaid13)).Descendants(svg + "circle")
+        string[] fills = XDocument.Parse(Render(DiagramTheme.Default)).Descendants(svg + "circle")
             .Select(circle => (string)circle.Attribute("fill")!).ToArray();
         Assert.Equal(["#1f2240", "#2dd4bf", "#fb923c", "#22d3ee", "#4ade80", "#a78bfa", "#f87171", "#facc15", "#2dd4bf"], fills);
         Assert.DoesNotContain("fill=\"#2dd4bf\"", Render(DiagramTheme.Classic));
 
-        string custom = Render(DiagramTheme.Mermaid13 with { Git = [0x010203, 0x123456] });
+        string custom = Render(DiagramTheme.Default with { Git = [0x010203, 0x123456] });
         Assert.Contains("fill=\"#010203\"", custom);
         Assert.Contains("fill=\"#123456\"", custom);
 
         const string merge = "gitGraph\ncommit\nbranch feature\ncommit\ncheckout main\nmerge feature";
-        string mergeSvg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(merge, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+        string mergeSvg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(merge, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions());
         string[] mergeFills = XDocument.Parse(mergeSvg).Descendants(svg + "circle").Select(circle => (string)circle.Attribute("fill")!).ToArray();
         Assert.Equal(["#1f2240", "#2dd4bf", "#1f2240", "#f0f1fe"], mergeFills);
     }
@@ -389,7 +389,7 @@ public sealed class GitTests {
     [InlineData("gitGraph TB:\ncommit\nbranch a\nbranch b order: 1\nbranch c\ncommit", "main,a,c,b", true)]
     [InlineData("%%{init: {'gitGraph': {'mainBranchOrder': 2}}}%%\ngitGraph\ncommit\nbranch a\nbranch b order: 3\nbranch c order: 1\ncommit", "a,c,main,b", false)]
     public void Pixels_OrderTheLanesAsMermaidDoes(string source, string expected, bool vertical) {
-        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         var lanes = new List<(float At, string Name)>();
         for (int part = 0; part < scene.Parts.Count; part++) {
             if (scene.Parts[part].Kind != ScenePartKind.Group)
@@ -609,7 +609,7 @@ public sealed class GitTests {
         using var context = new MermaidParserContext();
         string config = "\"theme\": \"" + theme + "\"" + (variables is null ? "" : ", \"themeVariables\": {" + variables + "}");
         MermaidDocument document = context.Parse("%%{init: {" + config + "}}%%\ngitGraph\ncommit id: \"a\"\nbranch b1\ncommit id: \"b\"\nbranch b2\ncommit id: \"c\"\nbranch b3\ncommit id: \"d\"");
-        PixelScene scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })!;
+        PixelScene scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })!;
         XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         var bullets = root.Descendants().Where(static element => element.Name.LocalName == "circle" && (string?)element.Attribute("r") is "7" or "10").ToList();
         Assert.Equal(4, bullets.Count);
@@ -695,7 +695,7 @@ public sealed class GitTests {
         const string body = "gitGraph\ncommit id: \"a\"\nbranch dev\ncommit id: \"b\"";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("%%{init: {\"gitGraph\": {\"useMaxWidth\": " + value + "}}}%%\n" + body);
-        PixelScene scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })!;
+        PixelScene scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })!;
         Assert.Empty(document.Diagnostics.ToArray());
         XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         Assert.Equal("203", (string?)root.Attribute("width"));
@@ -782,7 +782,7 @@ public sealed class GitTests {
 
     /// <summary>The corner points of the link between two commits, relative to its start.</summary>
     private static Vector2[] LinkPoints(string source, string from, string to) {
-        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null });
+        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         int a = scene.Parts.ToList().FindIndex(part => part.Kind == ScenePartKind.Node && part.Id == from), b = scene.Parts.ToList().FindIndex(part => part.Kind == ScenePartKind.Node && part.Id == to);
         int link = scene.Parts.ToList().FindIndex(part => part.Kind == ScenePartKind.Edge && part.From == a && part.To == b);
         Vector2[] points = [.. Assert.Single(scene.PartAreas.ToArray(), area => area.Part == link).Points!];
@@ -919,7 +919,7 @@ public sealed class GitTests {
     public void Mermaid13_Neo_OutlinesBranchLabelBoxesInTheGradient() {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(
             "%%{init: {\"theme\":\"neo\", \"themeVariables\": {\"dropShadow\": \"none\"}}}%%\ngitGraph\ncommit id:\"ZERO\"\nbranch develop\ncommit id:\"A\"\n",
-            new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+            new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions { Scale = 4 })).Root!;
         XElement[] boxes = [.. root.Descendants().Where(static e => e.Name.LocalName == "rect" && ((string?)e.Attribute("stroke"))?.StartsWith("url(#", StringComparison.Ordinal) == true)];
         Assert.Equal(2, boxes.Length);

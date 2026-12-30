@@ -38,7 +38,7 @@ public sealed partial class SvgArcTests {
     private static string[] Paths(XElement root) => [.. root.Descendants(Svg + "path").Select(static path => path.Attribute("d")!.Value)];
 
     private static string[] Paths(string source, DiagramTheme? theme = null) =>
-        Paths(XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }), new RasterOptions())).Root!);
+        Paths(XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme ?? DiagramTheme.Terminal }), new RasterOptions())).Root!);
 
     /// <summary>No arc command of the path ends where it starts: a browser leaves such an arc out.</summary>
     private static void AssertDrawable(string d) {
@@ -88,14 +88,14 @@ public sealed partial class SvgArcTests {
     [InlineData("%%{init: {\"pie\": {\"donutHole\": 0.5}}}%%\npie\n\"Only\" : 5")]
     [InlineData("pie\n\"All\" : 5\n\"None\" : 0")]
     public void AOneSlicePie_HasAnOutlineABrowserDraws(string source) {
-        foreach (DiagramTheme theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
-            XElement root = XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }), new RasterOptions())).Root!;
+        foreach (DiagramTheme theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
+            XElement root = XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme }), new RasterOptions())).Root!;
             string[] outlines = [.. Paths(root).Where(static d => !d.EndsWith('Z'))];
             Assert.All(outlines, AssertDrawable);
             // The slice's whole circle, as two half turns or as a circle element.
             int circles = root.Descendants(Svg + "circle").Count(static circle => circle.Attribute("fill")?.Value == "none" && circle.Attribute("stroke-opacity")?.Value != "0");
             Assert.True(outlines.Count(static d => WholeTurn().IsMatch(d)) + circles > 0);
-            if (theme == DiagramTheme.Mermaid13)
+            if (theme == DiagramTheme.Default)
                 Assert.Contains(outlines, static d => WholeTurn().IsMatch(d));
         }
     }
@@ -106,8 +106,8 @@ public sealed partial class SvgArcTests {
     [InlineData("sequenceDiagram\nparticipant D@{ \"type\": \"database\" }\nparticipant A\nA->>D: read", 2)]
     [InlineData("C4Context\nSystemDb(db, \"Store\", \"Keeps it\")\nSystemQueue(q, \"Queue\", \"Holds it\")", 2)]
     public void ACylinder_IsWrittenAsItsCapsArcs(string source, int cylinders) {
-        foreach (DiagramTheme? theme in new[] { null, DiagramTheme.Mermaid13 }) {
-            XElement root = XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }), new RasterOptions())).Root!;
+        foreach (DiagramTheme? theme in new[] { null, DiagramTheme.Default }) {
+            XElement root = XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme }), new RasterOptions())).Root!;
             // Two caps of the same radii, a side between them, and closed: fill and outline, on one element or two.
             string[] tubes = [.. Paths(root).Where(static d => Tube().IsMatch(d))];
             Assert.InRange(tubes.Length, cylinders, 2 * cylinders);

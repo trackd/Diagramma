@@ -14,7 +14,7 @@ public sealed class ZenUmlMinimumCaptionTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source, ZenUmlParser.Instance);
         Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 300, WrapWidth = 320,
+            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300, WrapWidth = 320,
         }, null, out var drawing, out var size));
         var fragments = drawing.Labels.Where(label => label.Value is "Fetch" or "CurrentAccount" or "Details").ToArray();
         Assert.Equal(3, fragments.Length);
@@ -33,7 +33,7 @@ public sealed class ZenUmlMinimumCaptionTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source, ZenUmlParser.Instance);
         Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 300, WrapWidth = 320,
+            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300, WrapWidth = 320,
         }, null, out var drawing, out var size));
         var label = Assert.Single(drawing.Labels, label => label.Value == "<b>CurrentAccountDetails</b>");
         Assert.Equal(LabelDecoration.None, label.Decoration);
@@ -48,7 +48,7 @@ public sealed class ZenUmlMinimumCaptionTests {
     [InlineData(true)]
     public void UnusedSoftHyphen_DoesNotReserveVisibleWidthOrChangeRenderedWords(bool modern) {
         const string prefix = "zenuml\nA\nB\nC\nD\nE\nA->B: <b>";
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 300 };
+        var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300 };
         using var plainContext = new MermaidParserContext();
         var plain = plainContext.Parse(prefix + "readaccount</b>", ZenUmlParser.Instance);
         Assert.True(ZenUmlPixelLowering.Lower(plain, options, null, out var plainDrawing, out var plainSize));
@@ -72,7 +72,7 @@ public sealed class ZenUmlMinimumCaptionTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source, ZenUmlParser.Instance);
         Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic,
+            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
             Width = 300, Font = new LabelFont { Size = fontSize },
         }, null, out var drawing, out var size));
         var prefix = Assert.Single(drawing.Labels, label => label.Value.StartsWith('«'));
@@ -94,7 +94,7 @@ public sealed class ZenUmlMinimumCaptionTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source, ZenUmlParser.Instance);
         Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 600,
+            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 600,
         }, null, out var drawing, out var size));
         Assert.Equal(14, drawing.Labels.Count(label => label.Value.StartsWith('«')));
         ZenUmlFonts.AreWhole(drawing.Labels, modern);
@@ -114,7 +114,7 @@ public sealed class ZenUmlMinimumCaptionTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source, ZenUmlParser.Instance);
         Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic,
+            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
             Width = 300, WrapWidth = capped ? 80 : 320,
         }, null, out var drawing, out var size));
         if (capped)

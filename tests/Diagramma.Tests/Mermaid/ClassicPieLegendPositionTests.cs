@@ -14,7 +14,7 @@ public sealed class ClassicPieLegendPositionTests {
     public void AuthoredLegendPosition_MovesTheClassicLegendAndPreservesTheSlices(string position) {
         using var context = new MermaidParserContext();
         var document = context.Parse("%%{init:{\"pie\":{\"legendPosition\":\"" + position + "\"}}}%%\npie\n\"Alpha\": 60\n\"Beta\": 40");
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Classic }));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic }));
         var labels = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants().Where(element => element.Name.LocalName == "text").ToArray();
         var alpha = Assert.Single(labels, element => element.Value == "Alpha");
         float x = float.Parse(alpha.Attribute("x")!.Value, CultureInfo.InvariantCulture);

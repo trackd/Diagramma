@@ -12,7 +12,7 @@ namespace Diagramma.Tests.Mermaid;
 [Collection(SerialImaging.Name)]
 public sealed class LabelImageTests {
     private static readonly XNamespace Svg = "http://www.w3.org/2000/svg";
-    private static readonly PixelLayoutOptions On = new() { Theme = null, ImageLabels = true };
+    private static readonly PixelLayoutOptions On = new() { DefaultTheme = DiagramTheme.Terminal, ImageLabels = true };
     private const string Payload = "iVBORw0KGgoiVBORw0KGgoiVBORw0KGgoiVBORw0KGgoiVBORw0KGgoiVBORw0KGgo";
 
     private static (MermaidDocument Document, PixelScene Scene) Arrange(string source, PixelLayoutOptions options) {
@@ -143,7 +143,7 @@ public sealed class LabelImageTests {
 
     [Fact]
     public void ImageLabelsOff_ShowsAMarkdownImageAsWritten() {
-        (MermaidDocument document, PixelScene scene) = Arrange("flowchart LR\nA[\"`![pic](https://example.com/a.png) and [link](https://example.com)`\"]", new PixelLayoutOptions { Theme = null });
+        (MermaidDocument document, PixelScene scene) = Arrange("flowchart LR\nA[\"`![pic](https://example.com/a.png) and [link](https://example.com)`\"]", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         XDocument svg = SvgOf(scene);
         Assert.Empty(svg.Descendants(Svg + "image"));
         Assert.Equal("![pic](https://example.com/a.png)andlink", Bare(Texts(svg)));
@@ -161,7 +161,7 @@ public sealed class LabelImageTests {
     [InlineData("<img alt='use src=data:x,y' src='data:image/png;base64,{0}'/>", "<img alt='use src=data:x,y' src='data:image/png;base64,…'/>")]
     public void ImageLabelsOff_DrawsADataUriPayloadAsAnEllipsis(string written, string drawn) {
         string label = string.Format(CultureInfo.InvariantCulture, written, Payload);
-        (MermaidDocument document, PixelScene scene) = Arrange("flowchart LR\nA[\"" + label + "\"]", new PixelLayoutOptions { Theme = null });
+        (MermaidDocument document, PixelScene scene) = Arrange("flowchart LR\nA[\"" + label + "\"]", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         XDocument svg = SvgOf(scene);
         Assert.Empty(svg.Descendants(Svg + "image"));
         Assert.Equal(Bare(drawn), Bare(Texts(svg)));
@@ -242,7 +242,7 @@ public sealed class LabelImageTests {
     public void Wardley_DrawnTextWithMarkdown_WarnsMarkdownNotReadOnce() {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("wardley-beta\ncomponent \"**Core**\" [0.5, 0.5]\ncomponent \"__Edge__\" [0.4, 0.6]");
-        Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null }));
+        Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         Diagnostic warning = Assert.Single(document.Diagnostics.ToArray(), item => item.Code == DiagnosticCode.MarkdownNotRead);
         Assert.Contains("**Core**", document.Text(warning.Span).ToString(), StringComparison.Ordinal);
     }

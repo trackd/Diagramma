@@ -42,7 +42,7 @@ public sealed class ClassNoteBudgetTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(Source(text, targeted));
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic,
+            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
             Width = 600,
         }));
         var note = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Note);

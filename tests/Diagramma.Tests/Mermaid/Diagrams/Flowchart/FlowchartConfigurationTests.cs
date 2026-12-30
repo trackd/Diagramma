@@ -11,7 +11,7 @@ namespace Diagramma.Tests.Mermaid.Diagrams.Flowchart;
 public sealed class FlowchartConfigurationTests {
     private const string Graph = "flowchart TD\nA[Read record] --> B[Validate record]\nA --> C[Store record]";
     private static JsonDocument Corpus() => JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Completion", "configuration.json")));
-    private static IEnumerable<DiagramTheme> Themes => [DiagramTheme.Classic, DiagramTheme.Mermaid13];
+    private static IEnumerable<DiagramTheme> Themes => [DiagramTheme.Classic, DiagramTheme.Default];
     private static string Init(string settings, string body = Graph) => "%%{init: {\"flowchart\": {" + settings + "}}}%%\n" + body;
     private static object[] Syntax(MermaidDocument document) {
         var result = new List<object>();
@@ -22,7 +22,7 @@ public sealed class FlowchartConfigurationTests {
     private static (Vector2 Min, Vector2 Max) Bounds(PixelScene scene, string id) =>
         scene.PartBounds(scene.Parts.ToList().FindIndex(part => part.Id == id && part.Kind == ScenePartKind.Node));
     private static PixelScene Arrange(string source, DiagramTheme theme) =>
-        Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }));
+        Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme }));
 
     public static TheoryData<string, bool> ReferenceCases {
         get {
@@ -64,13 +64,13 @@ public sealed class FlowchartConfigurationTests {
                 Assert.Equal(85, config.NodeSpacing);
             if (id is "json" or "yaml" or "inline" or "precedence" or "nullOmitted" or "lanes")
                 Assert.False(config.UseMaxWidth);
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme }));
+            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             Assert.Empty(document.Diagnostics.ToArray().WithoutConfigKeys());
             Assert.Equal(before, Syntax(document));
             Assert.Equal(id == "lanes" ? 2 : 3, scene.Parts.Count(part => part.Kind == ScenePartKind.Node));
             Assert.Equal(id == "lanes" ? 1 : 2, scene.Parts.Count(part => part.Kind == ScenePartKind.Edge));
             if (id is "scopedTheme" or "mergedTheme")
-                Assert.Equal(theme.Tokens.Family != ThemeFamily.Classic ? DiagramTheme.Mermaid13Dark.Background : DiagramTheme.ClassicDark.Background, scene.Theme!.Background);
+                Assert.Equal(theme.Tokens.Family != ThemeFamily.Classic ? DiagramTheme.Dark.Background : DiagramTheme.ClassicDark.Background, scene.Theme!.Background);
             if (config.UseMaxWidth.HasValue) {
                 Assert.Equal(expected.GetProperty("useMaxWidth").GetBoolean(), scene.UseMaxWidth);
                 var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
@@ -88,7 +88,7 @@ public sealed class FlowchartConfigurationTests {
         using var corpus = Corpus();
         string source = corpus.RootElement.GetProperty("cases").EnumerateArray().Single(item => item.GetProperty("id").GetString() == id).GetProperty("source").GetString()!;
         foreach (var theme in Themes) {
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme, Width = width }));
+            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme, Width = width }));
             string text = string.Join(" ", XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants()
                 .Where(element => element.Name.LocalName == "text").Select(element => element.Value));
             foreach (var node in scene.Parts.Where(part => part.Kind == ScenePartKind.Node))
@@ -207,7 +207,7 @@ public sealed class FlowchartConfigurationTests {
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
             var document = context.Parse(Init("\"" + key + "\": " + value));
-            var options = new PixelLayoutOptions { Theme = theme };
+            var options = new PixelLayoutOptions { DefaultTheme = theme };
             var normal = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Graph, options));
             for (int repeat = 0; repeat < 2; repeat++) {
                 var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
@@ -231,7 +231,7 @@ public sealed class FlowchartConfigurationTests {
                 source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
             var document = context.Parse(source);
             var before = Syntax(document);
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null }));
+            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
             Assert.Equal(Arrange(Graph, DiagramTheme.Classic).GetSize(), scene.GetSize());
             var warnings = document.Diagnostics.ToArray();
             Assert.Equal(4, warnings.Length);
@@ -258,7 +258,7 @@ public sealed class FlowchartConfigurationTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(Init("\"nodeSpacing\": {}, \"rankSpacing\": [], \"useMaxWidth\": {}"));
         for (int repeat = 0; repeat < 2; repeat++) {
-            Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null }));
+            Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
             var warnings = document.Diagnostics.ToArray();
             Assert.Equal(3, warnings.Length);
             Assert.Equal(new[] { "[]", "{}", "{}" }, warnings.Select(warning => document.Text(warning.Span).ToString()).Order(StringComparer.Ordinal));
@@ -269,8 +269,8 @@ public sealed class FlowchartConfigurationTests {
     [Fact]
     public void RefusingSourceTheme_KeepsLayoutConfiguration() {
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Init("\"theme\": \"dark\", \"useMaxWidth\": false, \"diagramPadding\": 32", "flowchart TD\nA[Work]"),
-            new PixelLayoutOptions { Theme = DiagramTheme.Forest, UseSourceTheme = false }));
-        Assert.Same(DiagramTheme.Forest, scene.Theme);
+            new PixelLayoutOptions { Theme = DiagramTheme.Forest }));
+        Assert.Equal(DiagramTheme.Forest, scene.Theme);
         Assert.False(scene.UseMaxWidth);
         Assert.Equal(32, Bounds(scene, "A").Min.X, 3);
     }

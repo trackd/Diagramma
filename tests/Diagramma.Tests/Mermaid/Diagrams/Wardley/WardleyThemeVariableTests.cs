@@ -146,12 +146,12 @@ public sealed class WardleyThemeVariableTests {
     [Fact]
     public void DarkTheme_FillsFromMainBkg() {
         XElement svg = XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(
-            MermaidDiagram.Arrange(Body, new PixelLayoutOptions { Theme = DiagramTheme.ClassicDark })), new RasterOptions())).Root!;
+            MermaidDiagram.Arrange(Body, new PixelLayoutOptions { DefaultTheme = DiagramTheme.ClassicDark })), new RasterOptions())).Root!;
         Assert.Contains(svg.Descendants(Svg + "circle"), static e => (string?)e.Attribute("fill") == "#1f2020");
         Assert.Contains(svg.Descendants(Svg + "circle"), static e => (string?)e.Attribute("stroke") == "#d3d3d3");
         Assert.Contains(svg.Descendants(), static e => (string?)e.Attribute("stroke") == "#ff6b6b");
     }
 
     private static XElement Draw(string source, bool classic) => XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(
-        MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = classic ? DiagramTheme.Classic : DiagramTheme.Mermaid13 })), new RasterOptions())).Root!;
+        MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = classic ? DiagramTheme.Classic : DiagramTheme.Default })), new RasterOptions())).Root!;
 }

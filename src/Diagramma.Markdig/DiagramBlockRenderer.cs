@@ -153,7 +153,7 @@ internal sealed class DiagramBlockRenderer(DiagrammaMarkdownOptions options, str
             return "The diagrams before this one took all the time that a text may take.";
         long start = Stopwatch.GetTimestamp();
         try {
-            PixelScene scene = MermaidDiagram.Arrange(source, _layout with { IdPrefix = id, Theme = theme ?? _layout.Theme, UseSourceTheme = theme is null && _layout.UseSourceTheme });
+            PixelScene scene = MermaidDiagram.Arrange(source, _layout with { IdPrefix = id, Theme = theme ?? _layout.Theme });
             _encoder.WriteSvg(scene, _svg);
             // An SVG of its own has a fixed size unless the diagram says useMaxWidth. In a page it shrinks with its place, as Mermaid's does.
             _shrinks = scene.UseMaxWidth is null;

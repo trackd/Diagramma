@@ -86,7 +86,7 @@ public sealed class SharedLimitsTests : IDisposable {
             for (int i = groups; i < nodes; i++)
                 source.AppendFormat(CultureInfo.InvariantCulture, node, i);
             MermaidDocument document = Parse(source.ToString());
-            bool drawn = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, MaxNodes = 2 }) is not null;
+            bool drawn = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = 2 }) is not null;
             DiagnosticCode[] errors = [.. document.Diagnostics.ToArray().Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error).Select(diagnostic => diagnostic.Code)];
             Assert.Equal(drawn ? [] : [DiagnosticCode.TooManyNodes], errors);
             return drawn;

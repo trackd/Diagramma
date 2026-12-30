@@ -37,7 +37,7 @@ public sealed partial class MarkdownTests {
     [InlineData(false)]
     [InlineData(true)]
     public void APage_NeverHoldsTheSource(bool asked) {
-        var options = new DiagrammaMarkdownOptions { DarkTheme = DiagramTheme.Mermaid13Dark, Layout = asked ? new() { IncludeSource = true } : null };
+        var options = new DiagrammaMarkdownOptions { DarkTheme = DiagramTheme.Dark, Layout = asked ? new() { IncludeSource = true } : null };
         string html = Html("```mermaid\nflowchart LR\n%% a secret\nA -->|yes| B\n```\n", options);
         Assert.Contains("<svg ", html);
         Assert.DoesNotContain("secret", html);
@@ -168,7 +168,7 @@ public sealed partial class MarkdownTests {
 
     [Fact]
     public void ADarkTheme_DrawsBoth_AndHidesTheDarkOne() {
-        string html = Html(Flow, new() { DarkTheme = DiagramTheme.Mermaid13Dark });
+        string html = Html(Flow, new() { DarkTheme = DiagramTheme.Dark });
         Assert.StartsWith("<div class=\"diagramma\">\n<div class=\"diagramma-light\">\n<svg ", html);
         int dark = html.IndexOf("</svg>\n</div>\n<div class=\"diagramma-dark\" hidden>\n<svg ", StringComparison.Ordinal);
         Assert.True(dark > 0);
@@ -177,14 +177,14 @@ public sealed partial class MarkdownTests {
         Assert.EndsWith("</svg>\n</div>\n</div>\n", html);
         string[] ids = Ids(html);
         Assert.Equal(ids.Length, ids.Distinct().Count());
-        Assert.StartsWith("<div class=\"diagramma-error\">", Html("```mermaid\nx\n```", new() { DarkTheme = DiagramTheme.Mermaid13Dark }));
+        Assert.StartsWith("<div class=\"diagramma-error\">", Html("```mermaid\nx\n```", new() { DarkTheme = DiagramTheme.Dark }));
     }
 
     [Fact]
     public void ATheme_WinsOverTheOneInTheDiagram() {
         const string dark = "```mermaid\n---\nconfig:\n  theme: dark\n---\nflowchart LR\nA --> B\n```";
         Assert.Contains("fill=\"#13141f\"", Html(dark));
-        Assert.DoesNotContain("fill=\"#13141f\"", Html(dark, new() { Theme = DiagramTheme.Mermaid13 }));
+        Assert.DoesNotContain("fill=\"#13141f\"", Html(dark, new() { Theme = DiagramTheme.Default }));
     }
 
     [Fact]

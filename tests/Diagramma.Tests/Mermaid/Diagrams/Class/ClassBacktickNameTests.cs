@@ -86,6 +86,6 @@ public sealed class ClassBacktickNameTests {
 
     private static (MermaidDocument, PixelScene) Arrange(string body) {
         MermaidDocument document = SceneParser.Parse("classDiagram\n" + body);
-        return (document, Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })));
+        return (document, Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })));
     }
 }

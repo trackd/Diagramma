@@ -60,7 +60,7 @@ internal static class GitConfiguration {
     /// </summary>
     internal static GitPaint GitPaint(MermaidDocument document, in LayoutSettings options) {
         DiagramTheme? theme = options.Theme;
-        Found? found = options.UseSourceTheme && HasConfiguration(document) ? Read(document) : null;
+        Found? found = options.ReadsSourceTheme && HasConfiguration(document) ? Read(document) : null;
         var paint = Git.GitPaint.For(theme?.Tokens.Family ?? ThemeFamily.Classic);
         // Mermaid 13's default and dark themes and the redux-color ones have a border palette (borderColorArray).
         paint.BorderPalette = theme?.ReduxColorSlots == true;

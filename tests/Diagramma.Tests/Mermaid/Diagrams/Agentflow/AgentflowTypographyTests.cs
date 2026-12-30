@@ -50,7 +50,7 @@ public sealed class AgentflowTypographyTests {
     public void NamedTheme_UsesItsReferenceLabelSize(string theme, float size) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse($"%%{{init: {{'theme': '{theme}'}}}}%%\nagentflow-beta\nA -->|Edge| B");
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = null });
+        var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         Assert.True(FlowchartPixelLowering.Lower(document, options, null, false, out var scene, out _, out var lowering));
         Assert.All(lowering.Boxes, box => Assert.Equal(size, box.Text.Font.Size));
         Assert.All(scene.Labels, label => Assert.Equal(size, label.FontSize));
@@ -65,7 +65,7 @@ public sealed class AgentflowTypographyTests {
     public void SourceFontSize_ReachesNodeEdgeAndFlowLabelsWithoutCompactRescaling(string value, float size) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse($"%%{{init: {{'theme': 'neo', 'themeVariables': {{'fontSize': '{value}'}}}}}}%%\nagentflow-beta\nflow work[Work]\nA -->|Edge| B\nend");
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = null });
+        var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         Assert.True(FlowchartPixelLowering.Lower(document, options, "Title", false, out var scene, out _, out var lowering));
         Assert.All(lowering.Boxes, box => Assert.Equal(size, box.Text.Font.Size));
         Assert.NotEmpty(scene.Labels);
@@ -86,7 +86,7 @@ public sealed class AgentflowTypographyTests {
     public void UnsupportedFontSize_ReportsAuthoredValueAndRetainsHostSize(string value) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse($"%%{{init: {{'themeVariables': {{'fontSize': '{value}'}}}}}}%%\nagentflow-beta\nA");
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = null, Font = new LabelFont { Size = 20 } });
+        var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Font = new LabelFont { Size = 20 } });
         Assert.True(FlowchartPixelLowering.Lower(document, options, null, false, out _, out _, out var lowering));
         Assert.Equal(20, Assert.Single(lowering.Boxes).Text.Font.Size);
         Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
@@ -101,11 +101,11 @@ public sealed class AgentflowTypographyTests {
     public void EmbeddedFamily_SelectsMatchingMeasurementAndSvgFont(string family, LabelFontKind kind) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse($"%%{{init: {{'fontFamily': '{family}'}}}}%%\nagentflow-beta\nA");
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = null });
+        var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         Assert.True(FlowchartPixelLowering.Lower(document, options, null, false, out _, out _, out var lowering));
         Assert.Equal(kind, Assert.Single(lowering.Boxes).Text.Font.Kind);
         Assert.Empty(document.Diagnostics.ToArray());
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         Assert.Contains(kind == LabelFontKind.Monospace ? "Liberation Mono" : "Liberation Sans", SvgEncoder.EncodeToString(scene, new RasterOptions()));
     }
 
@@ -114,7 +114,7 @@ public sealed class AgentflowTypographyTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("%%{init: {'fontFamily': 'Unknown Root', 'themeVariables': {'fontFamily': 'Host Agent Sans', 'fontSize': '24px'}}}%%\nagentflow-beta\nA -->|Edge| B");
         var face = new HostFont();
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null, FontResolver = face }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, FontResolver = face }));
         Assert.Equal([face.Family], face.Requests);
         Assert.Contains(face.Family, SvgEncoder.EncodeToString(scene, new RasterOptions()));
         scene.Rasterize(new RgbaRaster(), new RasterOptions { Labels = RasterLabels.Bake });
@@ -128,7 +128,7 @@ public sealed class AgentflowTypographyTests {
         MermaidDocument document = context.Parse("%%{init: {'fontFamily': 'Missing Family'}}%%\nagentflow-beta\nA");
         var face = new HostFont();
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document,
-            new PixelLayoutOptions { Theme = null, Font = new LabelFont { Face = face } }));
+            new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Font = new LabelFont { Face = face } }));
         // Mermaid 13 writes the family it is given; the host face measures and draws it.
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Contains("Missing Family, " + face.Family, SvgEncoder.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);
@@ -139,7 +139,7 @@ public sealed class AgentflowTypographyTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("%%{init: {'theme': 'neo', 'themeVariables': {'fontSize': 'var(--diagram-size)'}}}%%\nagentflow-beta\nA");
         var resolver = new SizeResolver();
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = null, ThemeValueResolver = resolver });
+        var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, ThemeValueResolver = resolver });
         Assert.True(FlowchartPixelLowering.Lower(document, options, null, false, out _, out _, out var lowering));
         Assert.Equal(24, Assert.Single(lowering.Boxes).Text.Font.Size);
         Assert.Equal("'var(--diagram-size)'", document.Text(resolver.Span).ToString());
@@ -149,7 +149,7 @@ public sealed class AgentflowTypographyTests {
     [Fact]
     public void SourceThemeOptOut_IgnoresFontSettingsAndPreservesHostFont() {
         const string body = "agentflow-beta\nA --> B";
-        var options = new PixelLayoutOptions { Theme = null, UseSourceTheme = false, Font = new LabelFont { Kind = LabelFontKind.Monospace, Size = 19 } };
+        var options = new PixelLayoutOptions { Theme = DiagramTheme.Terminal, Font = new LabelFont { Kind = LabelFontKind.Monospace, Size = 19 } };
         PixelScene expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(body, options));
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("%%{init: {'themeVariables': {'fontSize': '0px', 'fontFamily': 'Missing'}}}%%\n" + body);
@@ -163,8 +163,8 @@ public sealed class AgentflowTypographyTests {
     [InlineData(false)]
     public void HostDefaultResolver_RemainsActiveWithoutSourceTypography(bool useSourceTheme) {
         var face = new HostFont();
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("agentflow-beta\nA", new PixelLayoutOptions { Theme = null,
-            UseSourceTheme = useSourceTheme, FontResolver = face,
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("agentflow-beta\nA", new PixelLayoutOptions { Theme = useSourceTheme ? null : DiagramTheme.Terminal,
+            DefaultTheme = DiagramTheme.Terminal, FontResolver = face,
         }));
         Assert.Equal([LabelFont.SansFamily], face.Requests);
         Assert.Contains(face.Family, SvgEncoder.EncodeToString(scene, new RasterOptions()));
@@ -176,7 +176,7 @@ public sealed class AgentflowTypographyTests {
     public void ExplicitHostFace_IsPreservedWithoutResolvingDefaultFamilyAgain() {
         var face = new HostFont();
         var resolver = new HostFont();
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("agentflow-beta\nA", new PixelLayoutOptions { Theme = null,
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("agentflow-beta\nA", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal,
             Font = new LabelFont { Face = face }, FontResolver = resolver,
         }));
         Assert.Empty(resolver.Requests);
@@ -189,7 +189,7 @@ public sealed class AgentflowTypographyTests {
     public void InitFontSize_OverridesFrontMatterWhileRetainingItsFamily() {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("---\nconfig:\n  themeVariables:\n    fontSize: 18px\n    fontFamily: monospace\n---\n%%{init: {'theme': 'neo', 'themeVariables': {'fontSize': '24px'}}}%%\nagentflow-beta\nA");
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = null });
+        var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         Assert.True(FlowchartPixelLowering.Lower(document, options, null, false, out _, out _, out var lowering));
         var font = Assert.Single(lowering.Boxes).Text.Font;
         Assert.Equal(24, font.Size);

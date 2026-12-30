@@ -53,7 +53,7 @@ internal static class PieConfiguration {
     /// <c>pie&lt;n&gt;</c> keeps its slot.
     /// </summary>
     internal static LayoutSettings FamilyPalette(MermaidDocument document, in LayoutSettings options) {
-        if (!options.UseSourceTheme || options.Theme is not { } theme || !HasConfiguration(document))
+        if (!options.ReadsSourceTheme || options.Theme is not { } theme || !HasConfiguration(document))
             return options;
         Found found = Read(document);
         ReadOnlySpan<int> series = found.Theme switch {
@@ -72,7 +72,7 @@ internal static class PieConfiguration {
 
     /// <summary>The author's <c>pieOpacity</c>, 0 to 1, if set and readable; an unreadable value warns.</summary>
     internal static float? PieOpacity(MermaidDocument document, in LayoutSettings options) {
-        if (!options.UseSourceTheme || !HasConfiguration(document))
+        if (!options.ReadsSourceTheme || !HasConfiguration(document))
             return null;
         Found found = Read(document);
         if (!(options.ResolvedThemeVariables ?? found.Variables).TryGetValue("pieOpacity", out string? value))
@@ -88,7 +88,7 @@ internal static class PieConfiguration {
     /// an unreadable value warns and leaves its entry to the theme family.
     /// </summary>
     internal static Charts.PiePaint PiePaint(MermaidDocument document, in LayoutSettings options) {
-        if (!options.UseSourceTheme || !HasConfiguration(document))
+        if (!options.ReadsSourceTheme || !HasConfiguration(document))
             return Charts.PiePaint.None;
         Found found = Read(document);
         IReadOnlyDictionary<string, string> variables = options.ResolvedThemeVariables ?? found.Variables;

@@ -13,8 +13,8 @@ public sealed class QuadrantSyntaxTests {
     [Fact]
     public void Mermaid13_UsesNeutralQuadrantsAndPointsButRespectsPointStyles() {
         const string source = "quadrantChart\nquadrant-1 Plan\nA: [0.2, 0.3]\nB: [0.8, 0.6] color: #123456";
-        string Render(DiagramTheme theme) => FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }), new RasterOptions());
-        string svg = Render(DiagramTheme.Mermaid13);
+        string Render(DiagramTheme theme) => FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme }), new RasterOptions());
+        string svg = Render(DiagramTheme.Default);
         foreach (string fill in new[] { "#ececfe", "#f1f1ff", "#f6f6ff", "#fbfbff", "#1f2240", "#123456" })
             Assert.Contains($"fill=\"{fill}\"", svg);
         Assert.Contains("stroke=\"#6a6fdc\" stroke-width=\"2", svg);
@@ -31,7 +31,7 @@ public sealed class QuadrantSyntaxTests {
         const string source = "quadrantChart\nquadrant-2 Review\nItem: [0.3, 0.8]";
         XNamespace ns = "http://www.w3.org/2000/svg";
         XElement root = XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source,
-            new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Font = new LabelFont { Size = fontSize } }), new RasterOptions())).Root!;
+            new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Font = new LabelFont { Size = fontSize } }), new RasterOptions())).Root!;
         XElement quadrant = Assert.Single(root.Descendants(ns + "rect"), element => (string?)element.Attribute("fill") == "#f1f1ff");
         XElement label = Assert.Single(root.Descendants(ns + "text"), element => element.Value == "Review");
         // Mermaid 13 hangs the label quadrantTextTopPadding (5 px at 16 px to the em) below the quadrant's top; a browser's
@@ -47,7 +47,7 @@ public sealed class QuadrantSyntaxTests {
         const string source = "quadrantChart\nquadrant-2 Review";
         XNamespace ns = "http://www.w3.org/2000/svg";
         XElement root = XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source,
-            new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions())).Root!;
+            new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions())).Root!;
         XElement quadrant = Assert.Single(root.Descendants(ns + "rect"), element => (string?)element.Attribute("fill") == "#f1f1ff");
         XElement label = Assert.Single(root.Descendants(ns + "text"), element => element.Value == "Review");
         Assert.Equal((float)quadrant.Attribute("y")! + ((float)quadrant.Attribute("height")! / 2), (float)label.Attribute("y")!, 2);
@@ -58,7 +58,7 @@ public sealed class QuadrantSyntaxTests {
     [InlineData(24)]
     public void Mermaid13_UsesReferenceProportionsAndScaledText(float fontSize) {
         const string source = "quadrantChart\ntitle Priorities\nquadrant-1 Plan\nA: [0.25, 0.75]";
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Font = new LabelFont { Size = fontSize } };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Font = new LabelFont { Size = fontSize } };
         XNamespace ns = "http://www.w3.org/2000/svg";
         XElement root = XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, options), new RasterOptions())).Root!;
         XElement quadrant = Assert.Single(root.Descendants(ns + "rect"), element => (string?)element.Attribute("fill") == "#f1f1ff");
@@ -82,9 +82,9 @@ public sealed class QuadrantSyntaxTests {
     [InlineData(false)]
     public void Mermaid13_YAxisLabelsAreRotatedAndRespectTheme(bool split) {
         string source = "quadrantChart\ny-axis Difficult" + (split ? " --> Easy" : "") + "\nPoint: [0.5, 0.5]";
-        var theme = DiagramTheme.Mermaid13 with { QuadrantYAxisText = 0x123456 };
+        var theme = DiagramTheme.Default with { QuadrantYAxisText = 0x123456 };
         XNamespace ns = "http://www.w3.org/2000/svg";
-        XElement root = XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }), new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme }), new RasterOptions())).Root!;
         XElement low = Assert.Single(root.Descendants(ns + "text"), element => element.Value == "Difficult");
         Assert.StartsWith("rotate(-90 ", (string)low.Attribute("transform")!, StringComparison.Ordinal);
         Assert.Equal("middle", (string?)low.Attribute("text-anchor"));
@@ -95,7 +95,7 @@ public sealed class QuadrantSyntaxTests {
             Assert.True((float)high.Attribute("y")! < (float)low.Attribute("y")!);
         }
         // Every theme turns them: the layout does not follow the theme.
-        string classic = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Classic }), new RasterOptions());
+        string classic = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic }), new RasterOptions());
         Assert.StartsWith("rotate(-90 ", (string)Assert.Single(XDocument.Parse(classic).Descendants(ns + "text"), element => element.Value == "Difficult").Attribute("transform")!, StringComparison.Ordinal);
     }
 
@@ -104,7 +104,7 @@ public sealed class QuadrantSyntaxTests {
         string low = new('W', 100), high = new('M', 100);
         string source = $"quadrantChart\ny-axis {low} --> {high}\nPoint: [0.5, 0.5]";
         XNamespace ns = "http://www.w3.org/2000/svg";
-        XElement root = XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions())).Root!;
         float height = (float)root.Attribute("height")!;
         var font = new LabelFont();
         // A word longer than its half of the axis breaks, as in 13.0.0: every line is inside, and no letter is lost.
@@ -123,7 +123,7 @@ public sealed class QuadrantSyntaxTests {
     public void Mermaid13_QuadrantColorsRespectSourceHostAndPointStyles() {
         const string body = "quadrantChart\nA: [0.2, 0.3]\nB: [0.8, 0.6] color: #fedcba";
         const string init = "%%{init: {'theme': 'base', 'themeVariables': {'quadrant1Fill': '#123456', 'quadrant2Fill': '#345678', 'quadrant3Fill': '#56789a', 'quadrant4Fill': '#789abc', 'quadrantPointFill': '#ef1234', 'quadrantExternalBorderStrokeFill': '#abc123', 'quadrantInternalBorderStrokeFill': '#456789'}}}%%\n";
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         string Render(string source, PixelLayoutOptions layout) => FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, layout), new RasterOptions());
         string svg = Render(init + body, options);
         foreach (string fill in new[] { "#123456", "#345678", "#56789a", "#789abc", "#ef1234", "#fedcba" })
@@ -131,18 +131,18 @@ public sealed class QuadrantSyntaxTests {
         Assert.Contains("stroke=\"#abc123\"", svg);
         Assert.Contains("stroke=\"#456789\"", svg);
 
-        var theme = DiagramTheme.Mermaid13 with { QuadrantFills = [0x123456, 0x345678, 0x56789a, 0x789abc],
+        var theme = DiagramTheme.Default with { QuadrantFills = [0x123456, 0x345678, 0x56789a, 0x789abc],
             QuadrantPoint = 0xef1234, QuadrantExternalBorder = 0xabc123, QuadrantInternalBorder = 0x456789 };
-        string host = Render(body, options with { Theme = theme, UseSourceTheme = false });
+        string host = Render(body, options with { Theme = theme });
         foreach (string color in new[] { "#123456", "#345678", "#56789a", "#789abc", "#ef1234", "#abc123", "#456789" })
             Assert.Contains(color, host);
-        Assert.Throws<ArgumentException>(() => MermaidDiagram.Arrange(body, options with { Theme = theme with { QuadrantFills = [0] } }));
+        Assert.Throws<ArgumentException>(() => MermaidDiagram.Arrange(body, options with { DefaultTheme = theme with { QuadrantFills = [0] } }));
     }
 
     [Fact]
     public void Mermaid13_QuadrantFillsStepFromTheThemesColor() {
         const string source = "%%{init: {'theme': 'base', 'themeVariables': {'quadrant1Fill': '#f0f8fc'}}}%%\nquadrantChart\nA: [0.5, 0.5]";
-        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions());
         foreach (string color in new[] { "#f0f8fc", "#fff9e2", "#fffee7", "#ffffec" })
             Assert.Contains($"fill=\"{color}\"", svg);
     }
@@ -154,16 +154,16 @@ public sealed class QuadrantSyntaxTests {
         const string init = "%%{init: {'theme': 'base', 'themeVariables': {'quadrant1TextFill': '#a10001', 'quadrant2TextFill': '#a20002', "
             + "'quadrant3TextFill': '#a30003', 'quadrant4TextFill': '#a40004', 'quadrantPointTextFill': '#b10001', "
             + "'quadrantXAxisTextFill': '#b20002', 'quadrantYAxisTextFill': '#b30003', 'quadrantTitleFill': '#b40004'}}}%%\n";
-        var theme = DiagramTheme.Mermaid13 with { QuadrantTexts = [0xa10001, 0xa20002, 0xa30003, 0xa40004],
+        var theme = DiagramTheme.Default with { QuadrantTexts = [0xa10001, 0xa20002, 0xa30003, 0xa40004],
             QuadrantPointText = 0xb10001, QuadrantXAxisText = 0xb20002,
             QuadrantYAxisText = 0xb30003, QuadrantTitle = 0xb40004 };
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         Check(init + body, options);
-        Check(body, options with { Theme = theme, UseSourceTheme = false });
+        Check(body, options with { Theme = theme });
         // A classic host reads them too: every theme takes the quadrant variables.
-        Check(init + body, options with { Theme = DiagramTheme.Classic });
-        Assert.Throws<ArgumentException>(() => MermaidDiagram.Arrange(body, options with { Theme = theme with { QuadrantTexts = [0] } }));
-        Assert.Throws<ArgumentOutOfRangeException>(() => MermaidDiagram.Arrange(body, options with { Theme = theme with { QuadrantTexts = [0x1000000, null, null, null] } }));
+        Check(init + body, options with { DefaultTheme = DiagramTheme.Classic });
+        Assert.Throws<ArgumentException>(() => MermaidDiagram.Arrange(body, options with { DefaultTheme = theme with { QuadrantTexts = [0] } }));
+        Assert.Throws<ArgumentOutOfRangeException>(() => MermaidDiagram.Arrange(body, options with { DefaultTheme = theme with { QuadrantTexts = [0x1000000, null, null, null] } }));
 
         static void Check(string source, PixelLayoutOptions options) {
             XNamespace ns = "http://www.w3.org/2000/svg";
@@ -182,7 +182,7 @@ public sealed class QuadrantSyntaxTests {
             + "quadrantChart\nquadrant-1 One\nquadrant-2 Two\nquadrant-3 Three\nquadrant-4 Four";
         XNamespace ns = "http://www.w3.org/2000/svg";
         XElement root = XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source,
-            new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions())).Root!;
+            new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions())).Root!;
         foreach ((string text, string color) in new[] { ("One", "#507090"), ("Two", "#abcdef"), ("Three", "#466686"), ("Four", "#416181") })
             Assert.Equal(color, (string?)Assert.Single(root.Descendants(ns + "text"), element => element.Value == text).Attribute("fill"));
     }
@@ -195,7 +195,7 @@ public sealed class QuadrantSyntaxTests {
             + (hasPoints ? "\nItem: [0.2, 0.8]" : "");
         XNamespace ns = "http://www.w3.org/2000/svg";
         XElement root = XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source,
-            new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions())).Root!;
+            new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions())).Root!;
         XElement quadrant = Assert.Single(root.Descendants(ns + "rect"), element => (string?)element.Attribute("fill") == "#ececfe");
         XElement label = Assert.Single(root.Descendants(ns + "text"), element => element.Value == "One");
         float y = float.Parse(label.Attribute("y")!.Value, CultureInfo.InvariantCulture);
@@ -212,8 +212,8 @@ public sealed class QuadrantSyntaxTests {
     [Fact]
     public void Mermaid13_DefaultQuadrantShadesFollowHostTextColor() {
         const string source = "quadrantChart\nquadrant-1 One\nquadrant-2 Two";
-        var theme = DiagramTheme.Mermaid13 with { Text = 0x507090 };
-        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }), new RasterOptions());
+        var theme = DiagramTheme.Default with { Text = 0x507090 };
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme }), new RasterOptions());
         XNamespace ns = "http://www.w3.org/2000/svg";
         XElement root = XDocument.Parse(svg).Root!;
         Assert.Equal("#507090", (string?)Assert.Single(root.Descendants(ns + "text"), element => element.Value == "One").Attribute("fill"));
@@ -228,14 +228,14 @@ public sealed class QuadrantSyntaxTests {
     [InlineData("base", "#fff4dd")]
     public void Mermaid13_QuadrantFillsUseNamedThemeCanvas(string theme, string fill) {
         string source = $"%%{{init: {{'theme': '{theme}'}}}}%%\nquadrantChart\nA: [0.5, 0.5]";
-        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions());
         Assert.Contains($"fill=\"{fill}\"", svg);
     }
 
     [Fact]
     public void Mermaid13_QuadrantCanvasColorOverridesPrimaryColor() {
         const string source = "%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#123456', 'canvasItemBkg': '#abcdef', 'quadrant2Fill': '#345678'}}}%%\nquadrantChart\nA: [0.5, 0.5]";
-        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions());
         Assert.Contains("fill=\"#abcdef\"", svg);
         Assert.Contains("fill=\"#345678\"", svg);
         Assert.Contains("fill=\"#b5d7f9\"", svg);
@@ -390,7 +390,7 @@ public sealed class QuadrantSyntaxTests {
         foreach ((int budget, string at) in new[] { (4, ""), (2, "C:") }) {
             using var context = new MermaidParserContext();
             MermaidDocument document = context.Parse(chart);
-            PixelScene? scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, MaxNodes = budget });
+            PixelScene? scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = budget });
             if (at.Length == 0) {
                 Assert.NotNull(scene);
                 continue;
@@ -409,13 +409,13 @@ public sealed class QuadrantSyntaxTests {
         for (int i = 0; i < 10_000; i++)
             source.Append('p').Append(i).Append(": [").Append(((i % 100) / 100.0).ToString(CultureInfo.InvariantCulture)).Append(", 0.5]\n");
         using (MermaidDocument document = SceneParser.Parse(source.ToString())) {
-            Assert.True(QuadrantLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, MaxNodes = 10_000 }, null, out PixelSceneBuilder scene, out _));
+            Assert.True(QuadrantLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = 10_000 }, null, out PixelSceneBuilder scene, out _));
             Assert.False(document.HasErrors);
             Assert.Equal(10_000, scene.Labels.Count(label => label.Value.StartsWith('p')));
         }
         source.Append("over: [0.5, 0.5]\n");
         using (MermaidDocument over = SceneParser.Parse(source.ToString())) {
-            Assert.False(QuadrantLowering.Lower(over, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, MaxNodes = 10_000 }, null, out _, out _));
+            Assert.False(QuadrantLowering.Lower(over, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = 10_000 }, null, out _, out _));
             Assert.Equal(DiagnosticCode.TooManyNodes, Assert.Single(over.Diagnostics.ToArray(), diagnostic => diagnostic.Severity == DiagnosticSeverity.Error).Code);
         }
         var text = new StringBuilder("quadrantChart\n");
@@ -428,7 +428,7 @@ public sealed class QuadrantSyntaxTests {
     [Fact]
     public void AClassDefinedTwice_IsItsLastDefinition() {
         string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange("quadrantChart\nP:::c: [0.1, 0.2]\nclassDef c color: #ff0000, radius: 9\nclassDef c radius: 6",
-            new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+            new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions());
         Assert.DoesNotContain("#ff0000", svg, StringComparison.Ordinal);
         Assert.Contains("r=\"6\"", svg, StringComparison.Ordinal);
     }
@@ -437,7 +437,7 @@ public sealed class QuadrantSyntaxTests {
     [Fact]
     public void RingsAndArrowLabels_AreDrawnAsWritten() {
         string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange("quadrantChart\nx-axis C -->\ny-axis D -->\nP: [0.1, 0.2] stroke-color: #00ff00, stroke-width: 5px, radius: 10",
-            new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+            new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions());
         Assert.Contains("stroke=\"#00ff00\" stroke-width=\"5\"", svg, StringComparison.Ordinal);
         var texts = System.Xml.Linq.XDocument.Parse(svg).Descendants().Where(element => element.Name.LocalName == "text").ToDictionary(element => element.Value, element => element);
         Assert.Null(texts["D \u27f6"].Attribute("text-anchor"));

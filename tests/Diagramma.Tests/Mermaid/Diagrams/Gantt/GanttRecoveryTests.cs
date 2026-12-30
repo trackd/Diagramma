@@ -164,7 +164,7 @@ public sealed class GanttRecoveryTests {
         source.Append("A:a999,2026-01-01,1d");
         using var context = new MermaidParserContext();
         var document = context.Parse(source.ToString());
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, MaxNodes = count };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = count };
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
         Assert.Equal(count, Content(scene).Items.Count);
         Assert.Equal(new DateTime(2026, 1, 1).AddDays(count - 1), Content(scene).Items[0].Start);
@@ -178,7 +178,7 @@ public sealed class GanttRecoveryTests {
     }
 
     private static PixelScene Arrange(MermaidDocument document, bool modern, DateTime now) => Assert.IsType<PixelScene>(
-        MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Now = now }));
+        MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Now = now }));
     private static ScheduleContent Content(PixelScene scene) => Assert.IsType<ScheduleContent>(scene.Chart!.Model.Content);
     private static GanttReference[] References(MermaidDocument document) {
         var references = new List<GanttReference>();

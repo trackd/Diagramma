@@ -15,7 +15,7 @@ public sealed class C4FontFamilyTests {
         ILabelFontResolver? resolver = null, LabelFont? font = null) {
         var document = context.Parse(source);
         string? title = null;
-        var graph = C4Lowering.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic,
+        var graph = C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
             FontResolver = resolver, Font = font ?? new LabelFont() }, ref title);
         Assert.NotNull(graph);
         var builder = new PixelSceneBuilder();
@@ -96,7 +96,7 @@ public sealed class C4FontFamilyTests {
         foreach (var node in actual.Graph.Graph.Items)
             if (node.Kind == LayeredGraph.ItemKind.Node)
                 Assert.True(max.X <= node.Left || min.X >= node.Right || max.Y <= node.Top || min.Y >= node.Bottom);
-        var scene = MermaidDiagram.Arrange(actual.Document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, FontResolver = resolver });
+        var scene = MermaidDiagram.Arrange(actual.Document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, FontResolver = resolver });
         Assert.NotNull(scene);
         var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
         var text = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Target");

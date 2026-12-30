@@ -23,8 +23,8 @@ public sealed class ArchitectureTabLabelTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         Assert.False(document.HasErrors);
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13, DiagramTheme.Mermaid13Dark }) {
-            var options = new PixelLayoutOptions { Theme = theme, Width = 300 };
+        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default, DiagramTheme.Dark }) {
+            var options = new PixelLayoutOptions { DefaultTheme = theme, Width = 300 };
             var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
             var ordinary = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(normalized, options));
             Assert.Equal(SvgEncoder.EncodeToString(ordinary, new RasterOptions()), SvgEncoder.EncodeToString(scene, new RasterOptions()));
@@ -52,7 +52,7 @@ public sealed class ArchitectureTabLabelTests {
         using var control = new MermaidParserContext();
         var document = context.Parse("architecture-beta\n" + body);
         var baseline = control.Parse("architecture-beta\n" + ordinary);
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         PixelScene? last = null;
         long expected = Allocations.Measure(() => last = MermaidDiagram.Arrange(baseline, options), warmup: 256);
         long actual = Allocations.Measure(() => last = MermaidDiagram.Arrange(document, options), warmup: 256);

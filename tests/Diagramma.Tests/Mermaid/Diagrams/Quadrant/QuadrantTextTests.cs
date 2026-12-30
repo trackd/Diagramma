@@ -243,7 +243,7 @@ public sealed class QuadrantTextTests {
     /// <summary>A word wider than its quadrant breaks, as in 13.0.0, and so does not run over the next quadrant's label.</summary>
     [Fact]
     public void WordWiderThanItsQuadrant_Breaks() {
-        XElement svg = XDocument.Parse(SvgEncoder.EncodeToString(MermaidDiagram.Arrange("quadrantChart\nquadrant-1 API gateway\nquadrant-2 Averyveryverylongwordwithoutanyplacetobreakitanywhere\n", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions())).Root!;
+        XElement svg = XDocument.Parse(SvgEncoder.EncodeToString(MermaidDiagram.Arrange("quadrantChart\nquadrant-1 API gateway\nquadrant-2 Averyveryverylongwordwithoutanyplacetobreakitanywhere\n", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions())).Root!;
         Assert.Equal("0 0 500 500", (string?)svg.Attribute("viewBox"));
         Assert.Equal(["Averyveryverylongwordwithout", "anyplacetobreakitanywhere"],
             svg.Descendants().Where(static element => element.Name.LocalName == "text" && element.Value != "API gateway").Select(static element => element.Value));

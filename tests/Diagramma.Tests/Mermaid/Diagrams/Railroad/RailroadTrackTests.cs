@@ -48,7 +48,7 @@ public sealed class RailroadTrackTests {
         // Mermaid 13.0.0 railroadTerminalTextColor: secondaryTextColor.
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse($"---\nconfig:\n  theme: {theme}\n---\nrailroad-ebnf-beta\na = \"x\" ;");
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Contains($"fill=\"{colour}\">x</text>", FlatSvg.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);
     }
 
@@ -62,7 +62,7 @@ public sealed class RailroadTrackTests {
     [InlineData("neo-dark", "#584343", "#6c6d6d", "#2a2020", "#cccccc")]
     public void NamedThemes_PaintTheirTerminals(string theme, string fill, string stroke, string nonTerminalFill, string nonTerminalStroke) {
         string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange("%%{init: {\"theme\": \"" + theme + "\"}}%%\nrailroad-beta\na = sequence(terminal(\"x\"), nonterminal(\"y\")) ;",
-            new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+            new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions());
         foreach (string paint in new[] { $"fill=\"{fill}\"", $"stroke=\"{stroke}\"", $"fill=\"{nonTerminalFill}\"", $"stroke=\"{nonTerminalStroke}\"" })
             Assert.Contains(paint, svg, StringComparison.Ordinal);
     }
@@ -73,14 +73,14 @@ public sealed class RailroadTrackTests {
     /// </summary>
     [Fact]
     public void BranchCloseToTheTrack_MovesOutForItsBend() {
-        PixelScene scene = MermaidDiagram.Arrange("railroad-peg-beta\ne <- (!((expr)+) / \"Audit\" / ((\"Login\"))?) ;\n", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        PixelScene scene = MermaidDiagram.Arrange("railroad-peg-beta\ne <- (!((expr)+) / \"Audit\" / ((\"Login\"))?) ;\n", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Assert.Equal((230, 203), scene.GetSize());
     }
 
     /// <summary>A break in a description breaks its line, and one in a string is a blank.</summary>
     [Fact]
     public void Description_KeepsItsBreak() {
-        XElement svg = XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange("railroad-ebnf-beta\ne = ? x<br>y ?, \"p\\nq\" ;\n", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions())).Root!;
+        XElement svg = XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange("railroad-ebnf-beta\ne = ? x<br>y ?, \"p\\nq\" ;\n", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions())).Root!;
         Assert.Equal(["e =", "? x", "y ?", "p q"], svg.Descendants().Where(static element => element.Name.LocalName == "text").Select(static element => element.Value));
     }
 }

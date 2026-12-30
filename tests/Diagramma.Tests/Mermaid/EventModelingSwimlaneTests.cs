@@ -22,7 +22,7 @@ public sealed class EventModelingSwimlaneTests {
     public void Frames_StandAsInMermaid13(string source, float[] corners) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(Swimlane + source);
-        PixelScene scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })!;
+        PixelScene scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })!;
         (Vector2 Min, Vector2 Max)[] boxes = Boxes(scene);
         Assert.Equal(corners.Length, boxes.Length * 2);
         for (int i = 0; i < boxes.Length; i++) {
@@ -38,7 +38,7 @@ public sealed class EventModelingSwimlaneTests {
     [InlineData(500)]
     public void Time_RunsToTheRight_AndRelationsKeepOffOtherFrames(int? width) {
         using var context = new MermaidParserContext();
-        PixelScene scene = MermaidDiagram.Arrange(context.Parse(Swimlane + Dense), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = width })!;
+        PixelScene scene = MermaidDiagram.Arrange(context.Parse(Swimlane + Dense), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width })!;
         (Vector2 Min, Vector2 Max)[] boxes = Boxes(scene);
         for (int i = 1; i < boxes.Length; i++)
             Assert.True(Middle(boxes[i]) >= Middle(boxes[i - 1]) - 1, $"frame {i + 1} stands before frame {i}");
@@ -67,7 +67,7 @@ public sealed class EventModelingSwimlaneTests {
     [InlineData(", \"themeVariables\": {\"emSwimlaneBackgroundOdd\": \"#123456\"}", "#123456")]
     public void Lanes_HaveTheirTitlesTurnedAndTheirOwnColours(string more, string fill) {
         using var context = new MermaidParserContext();
-        PixelScene scene = MermaidDiagram.Arrange(context.Parse("%%{init: {\"layout\": \"swimlane\"" + more + "}}%%\n" + Translation), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })!;
+        PixelScene scene = MermaidDiagram.Arrange(context.Parse("%%{init: {\"layout\": \"swimlane\"" + more + "}}%%\n" + Translation), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })!;
         string svg = new ImageRenderer().RenderSvg(scene);
         Assert.Contains(fill, svg, StringComparison.OrdinalIgnoreCase);
         XElement title = XDocument.Parse(svg).Descendants().Single(static element => element.Name.LocalName == "text" && element.Value == "Command/Read Model");

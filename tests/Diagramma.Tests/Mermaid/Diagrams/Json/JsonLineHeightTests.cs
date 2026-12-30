@@ -22,7 +22,7 @@ public sealed class JsonLineHeightTests {
     public void InheritedLineHeight_UsesTheRightFontSizeAndKeepsWrappedRowsReadable(bool yaml, string height, float expected) {
         using var context = new MermaidParserContext();
         var document = context.Parse(Source(yaml, "style child font-size:20px,font-family:monospace,line-height:" + height + "\nstyle child.text font-size:10px", 30));
-        Assert.True(JsonLowering.Lower(document, new PixelLayoutOptions { Theme = null, WrapWidth = 100 }, null, out var builder, out _));
+        Assert.True(JsonLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, WrapWidth = 100 }, null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         var first = Assert.Single(builder.Labels.Where(l => l.Value == "one"));
         var second = Assert.Single(builder.Labels.Where(l => l.Value == "two"));
@@ -43,7 +43,7 @@ public sealed class JsonLineHeightTests {
     public void FontShorthand_ResolvesSlashSpacingAndResetsInheritedLeading(string shorthand, float expected) {
         using var context = new MermaidParserContext();
         var document = context.Parse(Source(true, "style child line-height:90px\nstyle child.text font:italic " + shorthand + " monospace"));
-        Assert.True(JsonLowering.Lower(document, new PixelLayoutOptions { Theme = null }, null, out var builder, out _));
+        Assert.True(JsonLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         var first = Assert.Single(builder.Labels.Where(l => l.Value == "one"));
         var second = Assert.Single(builder.Labels.Where(l => l.Value == "two"));
@@ -57,7 +57,7 @@ public sealed class JsonLineHeightTests {
     public void DirectAndRepeatedLeading_WinsOverLaterClassesAndNormalResets() {
         using var context = new MermaidParserContext();
         var document = context.Parse(Source(true, "classDef roomy line-height:80px\nstyle child.text line-height:50px,line-height:normal\nclass child.text roomy\nstyle child font-size:20px,line-height:60px"));
-        Assert.True(JsonLowering.Lower(document, new PixelLayoutOptions { Theme = null }, null, out var builder, out _));
+        Assert.True(JsonLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(23, Assert.Single(builder.Labels.Where(l => l.Value == "one")).LineHeight, 3);
     }
@@ -73,7 +73,7 @@ public sealed class JsonLineHeightTests {
     public void InvalidLeading_PreservesTheLastValidStyleAndOriginalSourceSpan(string invalid) {
         using var context = new MermaidParserContext();
         var document = context.Parse(Source(true, "style child.text line-height:40px," + invalid));
-        Assert.True(JsonLowering.Lower(document, new PixelLayoutOptions { Theme = null }, null, out var builder, out _));
+        Assert.True(JsonLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out var builder, out _));
         var warning = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.NotRendered, warning.Code);
         Assert.Equal(invalid, document.Text(warning.Span).ToString());

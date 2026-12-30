@@ -10,7 +10,7 @@ public sealed class EventModelingWidthAllocationTests {
     public void CompactedHeaders_KeepNaturalArrangementAllocationCost(bool modern) {
         using var context = new MermaidParserContext();
         var document = context.Parse("eventmodeling\ntf 01 ui Shop.Browse\ntf 02 command Shop.PlaceOrder\ntf 03 event Shop.OrderPlaced ->> 02\nrf 04 readmodel Shop.OrderView");
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+        var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         var hinted = options with { Width = 300 };
         Assert.True(EventModelingLowering.Lower(document, options, null, out _, out var natural));
         Assert.True(EventModelingLowering.Lower(document, hinted, null, out _, out var compact));

@@ -98,7 +98,7 @@ public sealed class C4BetaConfigurationTests {
     [InlineData(true)]
     public void PersonWrapping_ChangesOnlyPersonMeasurementAndHonorsWrapFalse(bool modern) {
         using var context = new MermaidParserContext();
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+        var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         string? title = null;
         var baseline = Assert.IsType<PixelGraph>(C4BetaLowering.Arrange(context.Parse(Body), options, ref title));
         var narrow = Assert.IsType<PixelGraph>(C4BetaLowering.Arrange(context.Parse(Init("\"personWrappingWidth\":60")), options, ref title));

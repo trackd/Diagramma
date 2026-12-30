@@ -170,7 +170,7 @@ public sealed class ClassNamespaceCaptionTests {
     }
 
     private static string Source(string header) => "classDiagram\nnamespace " + header + " {\nclass A\n}";
-    private static PixelLayoutOptions Options(bool modern) => new() { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+    private static PixelLayoutOptions Options(bool modern) => new() { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
     private static List<ClassNamespace> Groups(MermaidDocument document) {
         var result = new List<ClassNamespace>();
         foreach (var group in document.Descendants<ClassNamespace>())

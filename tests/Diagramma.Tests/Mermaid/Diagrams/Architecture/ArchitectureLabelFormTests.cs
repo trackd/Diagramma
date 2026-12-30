@@ -43,10 +43,10 @@ public sealed class ArchitectureLabelFormTests {
     [InlineData("service a(server)[**Bold**]", "Bold", true)]
     [InlineData("service a \"Plain icon\"[\"`**Title**`\"]", "Title", true)]
     public void AuthoredLabelForms_PreserveLiteralTextAndRenderMarkedEmphasis(string body, string expected, bool bold) {
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
+        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             using var context = new MermaidParserContext();
             var document = context.Parse("architecture-beta\n" + body);
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme }));
+            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
             var label = Assert.Single(svg.Descendants().Where(element => element.Name.LocalName == "text" && element.Value == expected));
             if (bold)

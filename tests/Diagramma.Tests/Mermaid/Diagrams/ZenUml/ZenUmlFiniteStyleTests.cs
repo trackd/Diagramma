@@ -28,7 +28,7 @@ public sealed class ZenUmlFiniteStyleTests {
             using var context = new MermaidParserContext();
             var document = context.Parse(source);
             Assert.False(document.HasErrors);
-            var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 600 };
+            var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 600 };
             Assert.True(ZenUmlPixelLowering.Lower(document, options, null, out var drawing, out var size));
             var target = Assert.Single(drawing.Labels, label => label.Value.Contains("Probe", StringComparison.Ordinal));
             Assert.Equal("Probe", target.Value);
@@ -80,7 +80,7 @@ public sealed class ZenUmlFiniteStyleTests {
         const string comment = "// <u>A<sub>2</sub></u><br/><s>B<sup>3</sup></s>";
         using var context = new MermaidParserContext();
         var document = context.Parse("%%{init:{\"themeVariables\":{\"fontSize\":24}}}%%\nzenuml\n" + comment + "\nApi.read()");
-        Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }, null, out var drawing, out var size));
+        Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, null, out var drawing, out var size));
         var sub = Assert.Single(drawing.Labels, label => label.Value == "2");
         var sup = Assert.Single(drawing.Labels, label => label.Value == "3");
         Assert.Equal(20, sub.FontSize);

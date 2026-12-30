@@ -11,7 +11,7 @@ public sealed class JourneyConfigurationTests {
     private const string Body = "journey\nsection Work\nPlan: 5: User\nBuild: 2: Other";
     private static string Init(string settings, string body = Body) => "%%{init:{\"journey\":{" + settings + "}}}%%\n" + body;
     private static (PixelScene Scene, XElement Svg) Render(string source, bool modern) {
-        var scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic });
+        var scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.NotNull(scene);
         return (scene, XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!);
     }
@@ -232,7 +232,7 @@ public sealed class JourneyConfigurationTests {
     [Fact]
     public void WrappedLegend_LargeHostFontKeepsRowsSeparateAndInsideCanvas() {
         string source = Init("\"maxLabelWidth\":80", "journey\nsection Work\nPlan: 5: Customer success representative, Quality assurance reviewer");
-        var scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Font = new LabelFont { Size = 32 } });
+        var scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Font = new LabelFont { Size = 32 } });
         Assert.NotNull(scene);
         XElement svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         var labels = svg.Descendants().Where(element => element.Name.LocalName == "text").ToArray();
@@ -245,7 +245,7 @@ public sealed class JourneyConfigurationTests {
     /// <summary>The lines as wide as 13.0.0's: a dot, a card, a task line and a level mouth 1 px, a smile (its band and outline) 1.68, a face 2, the axis 4 (layout/metrics.ts).</summary>
     [Fact]
     public void Lines_AreAsWideAsMermaids() {
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("journey\ntitle T\nsection S\nTea: 5: Me\nUp: 3: Me", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("journey\ntitle T\nsection S\nTea: 5: Me\nUp: 3: Me", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         Assert.Equal(["1", "1.68", "2", "4"], root.Descendants().Select(static element => (string?)element.Attribute("stroke-width")).OfType<string>().Distinct().Order(StringComparer.Ordinal));
     }

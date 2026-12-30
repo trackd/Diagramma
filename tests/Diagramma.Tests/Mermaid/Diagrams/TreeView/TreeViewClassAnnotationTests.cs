@@ -19,7 +19,7 @@ public sealed class TreeViewClassAnnotationTests {
     public void LastAnnotation_IsTheClassThatHighlights(bool modern) {
         const string source = "treeView\n  a.txt :::highlight :::other\n  b.txt :::other :::highlight\n  c.txt :::highlight\n";
         XElement svg = XDocument.Parse(SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source,
-            new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic })), new RasterOptions())).Root!;
+            new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic })), new RasterOptions())).Root!;
         float[] rows = [.. svg.Descendants(Svg + "rect").Where(static e => (string?)e.Attribute("stroke") == "#ffc107")
             .Select(static e => float.Parse((string)e.Attribute("y")!, System.Globalization.CultureInfo.InvariantCulture))];
         float[] labels = [.. ((string[])["a.txt", "b.txt", "c.txt"]).Select(name => float.Parse((string)svg.Descendants(Svg + "text")
@@ -37,7 +37,7 @@ public sealed class TreeViewClassAnnotationTests {
     [Fact]
     public void Highlights_RunPastTheWidthAndWidenIt() {
         const string source = "treeView-beta\n  src/\n    App.tsx :::highlight\n    index.js ## entry\n  README.md :::highlight\n";
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         XElement svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
         static float Read(XElement e, string name) => float.Parse((string)e.Attribute(name)!, System.Globalization.CultureInfo.InvariantCulture);
         float[] ends = [.. svg.Descendants(Svg + "rect").Where(static e => (string?)e.Attribute("stroke") == "#ffc107")
@@ -59,7 +59,7 @@ public sealed class TreeViewClassAnnotationTests {
     [InlineData("treeView-beta\n  /", 25, 38)]
     [InlineData("%%{init:{\"treeView\":{\"lineThickness\":3,\"paddingX\":1}}}%%\ntreeView-beta\n  a :::highlight\n  b ## desc", 82, 84)]
     public void Canvas_IsMermaids(string source, int width, int height) {
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Equal((width, height), scene.GetSize());
     }
 
@@ -68,7 +68,7 @@ public sealed class TreeViewClassAnnotationTests {
     public void Description_SitsOnItsNamesLine() {
         const string source = "treeView-beta\n  src/\n    index.js ## entry\n";
         XElement svg = XDocument.Parse(SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source,
-            new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })), new RasterOptions())).Root!;
+            new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })), new RasterOptions())).Root!;
         float Y(string text) => float.Parse((string)svg.Descendants(Svg + "text").First(e => e.Value == text).Attribute("y")!, System.Globalization.CultureInfo.InvariantCulture);
         Assert.Equal(Y("index.js"), Y("entry"), 0.6f);
     }

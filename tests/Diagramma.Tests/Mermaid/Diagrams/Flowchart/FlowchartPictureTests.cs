@@ -9,7 +9,7 @@ namespace Diagramma.Tests.Mermaid.Diagrams.Flowchart;
 public sealed class FlowchartPictureTests {
     private static FlowchartPixelLowering Lower(string source) {
         MermaidDocument document = SceneParser.Parse(source);
-        Assert.True(FlowchartPixelLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, true, out _, out _, out var lowering));
+        Assert.True(FlowchartPixelLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, true, out _, out _, out var lowering));
         return lowering;
     }
 
@@ -23,7 +23,7 @@ public sealed class FlowchartPictureTests {
         FlowchartPixelLowering lowering = Lower("flowchart TB\n" + body);
         int slot = 0;
         foreach (string id in order.Split(' ')) {
-            SceneStyle expected = DiagramTheme.Mermaid13.ClusterSlot(slot++, default, out _);
+            SceneStyle expected = DiagramTheme.Default.ClusterSlot(slot++, default, out _);
             Assert.Equal(expected.Stroke.Paint, lowering.Boxes.Single(box => box.IsCluster && box.Label == id).Stroke);
         }
     }
@@ -31,7 +31,7 @@ public sealed class FlowchartPictureTests {
     [Fact]
     public void PaletteSlots_OfLanesCountTheSubgraphsInThem() {
         FlowchartPixelLowering lowering = Lower("swimlane-beta LR\nsubgraph One\nsubgraph In\na\nend\nend\nsubgraph Two\nb\nend\na --> b");
-        Assert.Equal(DiagramTheme.Mermaid13.ClusterSlot(2, default, out _).Stroke.Paint, lowering.Boxes.Single(static box => box.Label == "Two").Stroke);
+        Assert.Equal(DiagramTheme.Default.ClusterSlot(2, default, out _).Stroke.Paint, lowering.Boxes.Single(static box => box.Label == "Two").Stroke);
     }
 
     [Theory]
@@ -60,7 +60,7 @@ public sealed class FlowchartPictureTests {
 
     [Fact]
     public void LaneTitle_TurnedKeepsItsBoldAndItalicRuns() {
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("swimlane-beta LR\nsubgraph s [\"`*Slow* **bold** lane`\"]\nA\nend", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("swimlane-beta LR\nsubgraph s [\"`*Slow* **bold** lane`\"]\nA\nend", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         XElement[] texts = [.. XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants().Where(static x => x.Name.LocalName == "text" && x.Attribute("transform") is not null)];
         Assert.Equal("Slow bold lane", string.Concat(texts.OrderByDescending(static x => (float)x.Attribute("y")!).Select(static x => x.Value)));
         Assert.Contains(texts, static x => x.Value.Trim() == "bold" && x.ToString().Contains("bold\"", StringComparison.Ordinal));

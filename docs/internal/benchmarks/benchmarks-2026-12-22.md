@@ -588,7 +588,7 @@ same bytes allocated on all ten inputs timed; the means moved both ways within t
   router, `LineHops.Find` and `SvgWriter.WriteScope`. Fixed scratch is now an inline buffer; scratch sized by the input
   is taken by a wrapper without loops.
 - **Phase timings.** A one-process phase split of `bench-flow-10` (6 processes each) shows the effect step by step:
-  - reading `DiagramTheme.Mermaid13`: 30–37 ms on the base, 9–12 ms on the lane;
+  - reading `DiagramTheme.Default`: 30–37 ms on the base, 9–12 ms on the lane;
   - building the pipeline: 6–10 ms, down to 0.3 ms.
 
 Start to first SVG, in ms: the median of fresh processes, after one discarded launch per build and input. Main

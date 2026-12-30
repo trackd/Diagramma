@@ -81,7 +81,7 @@ public sealed class DiagrammaEngine : Engine {
     private readonly Diagramma.Mermaid.MermaidParserContext _context = new();
     private readonly Diagramma.Imaging.ImageRenderer _renderer = new();
     private static readonly Diagramma.Layout.PixelLayoutOptions Options = new() {
-        Theme = Diagramma.Layout.DiagramTheme.Mermaid13, Width = 800, Now = new DateTime(2026, 1, 7), IncludeSource = false, // as no other engine writes it
+        DefaultTheme = Diagramma.Layout.DiagramTheme.Default, Width = 800, Now = new DateTime(2026, 1, 7), IncludeSource = false, // as no other engine writes it
     };
     public override string Name => "diagramma";
     public override string Package => "Diagramma (project reference)";

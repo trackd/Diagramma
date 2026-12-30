@@ -51,8 +51,8 @@ string svg = MermaidDiagram.Flowchart()
 that lays out or draws takes a `CancellationToken` last.
 
 `Arrange` returns a `PixelScene` for an `ImageRenderer`, and throws a
-`MermaidException` when the source has errors or cannot be drawn. Its `PixelLayoutOptions` set the theme (`DiagramTheme.Mermaid13` by default,
-`Mermaid13Dark`, `Forest` and the other Mermaid themes), the width to fit,
+`MermaidException` when the source has errors or cannot be drawn. Its `PixelLayoutOptions` set the theme (`DiagramTheme.Default` by default,
+`Dark`, `Forest` and the other Mermaid themes), the width to fit,
 budgets and the host resolvers. `ImageProtocol` is `Sixel`, `Kitty` or `ITerm2`
 for terminals; `samples/TerminalDemo.cs` also asks the terminal for its
 background colour.

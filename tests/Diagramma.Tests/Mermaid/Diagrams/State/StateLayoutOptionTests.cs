@@ -77,7 +77,7 @@ public sealed class StateLayoutOptionTests {
         string source = Init("'minNodeWidth':-1");
         var document = context.Parse(source);
         Assert.NotNull(MermaidDiagram.Arrange(document, Options(true)));
-        Assert.NotNull(MermaidDiagram.Arrange(document, Options(true) with { UseSourceTheme = false }));
+        Assert.NotNull(MermaidDiagram.Arrange(document, Options(true) with { Theme = DiagramTheme.Default }));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.NotRendered, diagnostic.Code);
         Assert.Equal("-1", document.Text(diagnostic.Span).ToString());
@@ -108,7 +108,7 @@ public sealed class StateLayoutOptionTests {
     public void WrappingOverride_WinsOverHostWidthOnlyForOrdinaryStates(bool useSourceTheme) {
         using var context = new MermaidParserContext();
         var document = context.Parse(Init("'wrappingWidth':600,'minNodeWidth':320"));
-        var options = Options(true) with { WrapWidth = 30, UseSourceTheme = useSourceTheme };
+        var options = Options(true) with { WrapWidth = 30, Theme = useSourceTheme ? null : DiagramTheme.Default };
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
         var graph = StateLowering.Arrange(document, options);
         Assert.NotNull(graph);
@@ -145,7 +145,7 @@ public sealed class StateLayoutOptionTests {
     private const string Label = "Handling a request with several detailed steps";
     private const string Body = "stateDiagram-v2\nstate \"" + Label + "\" as Active\nActive --> Done: Transition text remains separate\nnote right of Active: Note text remains separate";
     private static string Init(string settings, string body = Body) => "%%{init:{'state':{" + settings + "}}}%%\n" + body;
-    private static PixelLayoutOptions Options(bool modern) => new() { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Padding = 8, WrapWidth = 200 };
+    private static PixelLayoutOptions Options(bool modern) => new() { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Padding = 8, WrapWidth = 200 };
     private static PixelGraph Graph(MermaidParserContext context, string source, bool modern) {
         var document = context.Parse(source);
         var graph = StateLowering.Arrange(document, Options(modern));
@@ -156,7 +156,7 @@ public sealed class StateLayoutOptionTests {
     private static PixelScene Scene(PixelGraph graph, bool modern) {
         var builder = new PixelSceneBuilder();
         var size = graph.Draw(builder, null);
-        return builder.Build(size.X, size.Y, theme: modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic);
+        return builder.Build(size.X, size.Y, theme: modern ? DiagramTheme.Default : DiagramTheme.Classic);
     }
 
     [Theory]
@@ -309,7 +309,7 @@ public sealed class StateLayoutOptionTests {
     public void UnsetWrappingWidth_WrapsAt120UnlessTheHostSetsItsOwn(bool modern) {
         const string source = "stateDiagram-v2\nstate \"a long state name that should wrap here\" as C\nC --> D";
         using var context = new MermaidParserContext();
-        PixelGraph unset = Assert.IsType<PixelGraph>(StateLowering.Arrange(context.Parse(source), new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }));
+        PixelGraph unset = Assert.IsType<PixelGraph>(StateLowering.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
         PixelText text = Assert.Single(unset.Boxes, static box => box.Id == "C").Text;
         Assert.Equal(modern ? 3 : 4, text.Lines.Count);
         Assert.InRange(text.Size.X, 1, 120);

@@ -15,7 +15,7 @@ public sealed class GanttTests {
     [Fact]
     public void PixelGantt_UsesV13DefaultDateFormatUnlessSourceOverridesIt() {
         static string[] Labels(string source) {
-            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null }));
+            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
             return XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants(Svg + "text").Select(x => x.Value).ToArray();
         }
         Assert.Contains("2026-01-01", Labels(MarkerSource + "todayMarker off\n"));
@@ -26,7 +26,7 @@ public sealed class GanttTests {
     [Fact]
     public void ScheduleOfMilliseconds_FillsThePlot() {
         static float[] Bars(string format, string unit) => [.. XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(
-            $"gantt\ndateFormat {format}\ntodayMarker off\nA :a, 0, 30{unit}\nB :after a, 20{unit}", new PixelLayoutOptions { Theme = null })), new RasterOptions()))
+            $"gantt\ndateFormat {format}\ntodayMarker off\nA :a, 0, 30{unit}\nB :after a, 20{unit}", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal })), new RasterOptions()))
             .Descendants(Svg + "rect").Where(static x => x.Attribute("width") is not null).Select(static x => (float)x.Attribute("width")!)];
         float[] seconds = Bars("X", "s");
         Assert.NotEmpty(seconds);
@@ -36,9 +36,9 @@ public sealed class GanttTests {
     [Fact]
     public void CriticalDoneTask_IsFilledAsDoneWithTheCriticalBorder() {
         // Mermaid 13's gantt paint.ts: `doneCrit` takes doneTaskBkgColor and critBorderColor (docs/syntax/gantt.md#2).
-        DiagramTheme theme = DiagramTheme.Mermaid13;
+        DiagramTheme theme = DiagramTheme.Default;
         string Drawn(string tags) => FlatSvg.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(
-            $"gantt\ndateFormat YYYY-MM-DD\nT :{tags}a1, 2024-01-01, 3d", new PixelLayoutOptions { Theme = theme })), new RasterOptions());
+            $"gantt\ndateFormat YYYY-MM-DD\nT :{tags}a1, 2024-01-01, 3d", new PixelLayoutOptions { DefaultTheme = theme })), new RasterOptions());
         static string Hex(int rgb) => "#" + rgb.ToString("x6", CultureInfo.InvariantCulture);
         Assert.Contains(Hex(theme.TaskCritical), Drawn("crit, "));
         string both = Drawn("crit, done, ");
@@ -51,7 +51,7 @@ public sealed class GanttTests {
     public void ClickThenTaskOnOneLine_ReadsBothAsMermaidDoes() {
         // Mermaid's lexer ends a click after its `href "…"`, so the rest of the line is a task.
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(
-            "gantt\ndateFormat YYYY-MM-DD\na :a1, 2024-01-01, 1d\nclick a1 href \"u\" c :2024-01-03, 1d", new PixelLayoutOptions { Theme = null }));
+            "gantt\ndateFormat YYYY-MM-DD\na :a1, 2024-01-01, 1d\nclick a1 href \"u\" c :2024-01-03, 1d", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         XDocument svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         string[] labels = svg.Descendants(Svg + "text").Select(x => x.Value).ToArray();
         Assert.Contains("c", labels);
@@ -62,12 +62,12 @@ public sealed class GanttTests {
     [Fact]
     public void Width_ChangesTimelineGeometryWithoutChangingDefault() {
         const string source = "gantt\n  dateFormat YYYY-MM-DD\n  todayMarker off\n  Compile: 2026-01-01, 2d\n  Test: 2026-01-03, 3d";
-        PixelScene baseline = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null });
-        PixelScene narrow = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null, Width = 300 });
-        PixelScene wide = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null, Width = 1200 });
+        PixelScene baseline = MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
+        PixelScene narrow = MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Width = 300 });
+        PixelScene wide = MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Width = 1200 });
         Assert.Equal(300, narrow.GetSize().Width);
         Assert.Equal(1200, wide.GetSize().Width);
-        Assert.Equal(baseline.GetSize(), MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null }).GetSize());
+        Assert.Equal(baseline.GetSize(), MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }).GetSize());
         static float BarWidth(PixelScene scene) {
             XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
             // The bar's fill, not its outline (Mermaid 13 strokes a bar with its border colour).
@@ -83,19 +83,19 @@ public sealed class GanttTests {
     public void Mermaid13_DefaultWidthMatchesReferenceInEveryThemeAndHostBudgetWins() {
         // Mermaid 13's gantt is 1200 px wide without useWidth or availableWidth (diagram-gantt layout/metrics.ts width), in
         // every theme: the theme sets only colours and fonts.
-        foreach (PixelLayoutOptions options in (PixelLayoutOptions[])[new(), new() { Theme = DiagramTheme.Mermaid13 }, new() { Theme = DiagramTheme.Classic },
-            new() { Theme = DiagramTheme.Forest }, new() { Theme = DiagramTheme.Neutral }, new() { Theme = DiagramTheme.Base }, new() { Theme = DiagramTheme.ClassicDark }]) {
+        foreach (PixelLayoutOptions options in (PixelLayoutOptions[])[new(), new() { DefaultTheme = DiagramTheme.Default }, new() { DefaultTheme = DiagramTheme.Classic },
+            new() { DefaultTheme = DiagramTheme.Forest }, new() { DefaultTheme = DiagramTheme.Neutral }, new() { DefaultTheme = DiagramTheme.Base }, new() { DefaultTheme = DiagramTheme.ClassicDark }]) {
             Assert.Equal(1200, Assert.IsType<PixelScene>(MermaidDiagram.Arrange(MarkerSource, options)).GetSize().Width);
             Assert.Equal(300, Assert.IsType<PixelScene>(MermaidDiagram.Arrange(MarkerSource, options with { Width = 300 })).GetSize().Width);
         }
         foreach (string theme in (string[])["default", "forest", "neutral", "base", "dark"])
-            Assert.Equal(1200, Assert.IsType<PixelScene>(MermaidDiagram.Arrange($"%%{{init: {{'theme': '{theme}'}}}}%%\n" + MarkerSource, new PixelLayoutOptions { Theme = null })).GetSize().Width);
+            Assert.Equal(1200, Assert.IsType<PixelScene>(MermaidDiagram.Arrange($"%%{{init: {{'theme': '{theme}'}}}}%%\n" + MarkerSource, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal })).GetSize().Width);
     }
 
     [Fact]
     public void Mermaid13_DefaultWidthFitsDailyTicksForElevenDaySchedule() {
         const string source = "%%{init: {\"theme\": \"dark\"}}%%\ngantt\naxisFormat %m-%d\ntodayMarker off\nTask: 2026-01-05, 11d";
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         string[] labels = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants(Svg + "text").Select(x => x.Value).ToArray();
         for (int day = 5; day <= 16; day++)
             Assert.Contains($"01-{day:00}", labels);
@@ -104,7 +104,7 @@ public sealed class GanttTests {
     [Fact]
     public void Mermaid13_UsesReferencePlotPaddingAndRowPitch() {
         const string source = "gantt\ntitle Schedule\ntodayMarker off\nFirst: 2026-01-05, 2d\nSecond: 2026-01-07, 2d";
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         XElement[] bars = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants(Svg + "rect")
             .Where(rect => (string?)rect.Attribute("rx") == "3" && (string?)rect.Attribute("fill") != "none").ToArray();
         Assert.Equal(2, bars.Length);
@@ -118,7 +118,7 @@ public sealed class GanttTests {
     public void Mermaid13_GridUsesReferenceExtentsColorAndLayerOrder() {
         const string source = "%%{init: {\"themeVariables\": {\"gridColor\": \"#123456\"}}}%%\n"
             + "gantt\ntitle Schedule\ntodayMarker off\nsection Work\nFirst: 2026-01-05, 2d\nSecond: 2026-01-07, 2d";
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions { LineWidth = 1 })).Root!;
         XElement[] elements = root.Descendants().ToArray();
         XElement[] lines = elements.Where(element => element.Name == Svg + "line").ToArray();
@@ -137,7 +137,7 @@ public sealed class GanttTests {
     [Fact]
     public void Mermaid13_MilestoneUsesReferenceDiamondAndAccurateHitArea() {
         const string source = "gantt\ntitle Schedule\ntodayMarker off\nFirst: 2026-01-05, 2d\nFinish: milestone, 2026-01-07, 0d";
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Equal(148, scene.GetSize().Height);
         XElement diamond = Assert.Single(XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants(Svg + "polygon"), polygon => (string?)polygon.Attribute("fill") != "none");
         // The square's 3 px corners (rx/ry, scaled 0.8 with it) take the top point 2.4 × (√2 - 1) below the sharp 72.69.
@@ -151,12 +151,12 @@ public sealed class GanttTests {
     public void Mermaid13_SectionBandsUseReferenceColorsAndSourceOverrides() {
         const string body = "gantt\ntodayMarker off\nsection One\nA: 2026-01-05, 1d\nsection Two\nB: 2026-01-06, 1d\nsection Three\nC: 2026-01-07, 1d";
         const string preamble = "%%{init: {\"theme\": \"dark\", \"themeVariables\": {\"sectionBkgColor\": \"#123456\", \"altSectionBkgColor\": \"#abcdef\", \"sectionBkgColor2\": \"#654321\"}}}%%\n";
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(preamble + body, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(preamble + body, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         string[] colors = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants(Svg + "rect")
             .Where(rect => (string?)rect.Attribute("fill-opacity") == "0.2").Select(rect => rect.Attribute("fill")!.Value).ToArray();
         Assert.Equal(["#123456", "#abcdef", "#654321"], colors);
 
-        PixelScene dark = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("%%{init: {\"theme\": \"dark\"}}%%\n" + body, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene dark = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("%%{init: {\"theme\": \"dark\"}}%%\n" + body, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         string[] defaults = XDocument.Parse(FlatSvg.EncodeToString(dark, new RasterOptions())).Descendants(Svg + "rect")
             .Where(rect => (string?)rect.Attribute("fill-opacity") == "0.2").Select(rect => rect.Attribute("fill")!.Value).ToArray();
         // Mermaid 13's indigo dark band: the box border 80% over the page; its alternate band white (diagram-gantt theme/table.ts).
@@ -166,7 +166,7 @@ public sealed class GanttTests {
     [Fact]
     public void Mermaid13_UnsectionedTasksHaveReferenceSectionBand() {
         const string source = "gantt\ntodayMarker off\nFirst: 2026-01-05, 2d\nSecond: 2026-01-07, 2d";
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         XElement band = Assert.Single(XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants(Svg + "rect"),
             rect => (string?)rect.Attribute("fill-opacity") == "0.2");
         Assert.Equal("48", (string?)band.Attribute("height"));
@@ -176,7 +176,7 @@ public sealed class GanttTests {
     public void Mermaid13_DarkThemeUsesReferenceTaskColorsAndHonorsOverrides() {
         const string body = "gantt\ntodayMarker off\nPlain: 2026-01-05, 1d\nDone: done, 2026-01-06, 1d\nActive: active, 2026-01-07, 1d\nCritical: crit, 2026-01-08, 1d";
         static string[] Colors(string source) {
-            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
             return XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants(Svg + "rect")
                 .Where(rect => (string?)rect.Attribute("rx") == "3" && (string?)rect.Attribute("fill") != "none").Select(rect => rect.Attribute("fill")!.Value).ToArray();
         }
@@ -188,7 +188,7 @@ public sealed class GanttTests {
     public void Mermaid13_TaskBordersHonorSourceOverrides() {
         const string source = "%%{init: {\"theme\": \"dark\", \"themeVariables\": {\"taskBorderColor\": \"#123456\", \"doneTaskBorderColor\": \"#abcdef\", \"activeTaskBorderColor\": \"#654321\", \"critBorderColor\": \"#ff00ff\"}}}%%\n"
             + "gantt\ntodayMarker off\nPlain: 2026-01-05, 1d\nDone: done, 2026-01-06, 1d\nActive: active, 2026-01-07, 1d\nCritical: crit, 2026-01-08, 1d";
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         string[] colors = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants(Svg + "rect")
             .Where(rect => (string?)rect.Attribute("rx") == "3" && (string?)rect.Attribute("fill") == "none")
             .Select(rect => rect.Attribute("stroke")!.Value).ToArray();
@@ -199,7 +199,7 @@ public sealed class GanttTests {
     public void Mermaid13_TaskLabelColorsHonorSourceOverridesAndMilestonesAreItalic() {
         const string source = "%%{init: {'themeVariables': {'taskTextColor': '#123456', 'taskTextDarkColor': '#abcdef', 'critTextColor': '#654321', 'taskTextOutsideColor': '#ff00ff'}}}%%\n"
             + "gantt\ntodayMarker off\nPlain: 2026-01-05, 1d\nDone: done, 2026-01-06, 1d\nActive: active, 2026-01-07, 1d\nCritical: crit, 2026-01-08, 1d\nRelease: milestone, 2026-01-09, 0d";
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         XElement[] labels = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants(Svg + "text").ToArray();
         foreach ((string text, string color) in new[] { ("Plain", "#123456"), ("Done", "#abcdef"), ("Active", "#abcdef"), ("Critical", "#654321"), ("Release", "#ff00ff") })
             Assert.Equal(color, (string?)Assert.Single(labels, label => label.Value == text).Attribute("fill"));
@@ -211,7 +211,7 @@ public sealed class GanttTests {
         const string body = "gantt\ntodayMarker off\nPlain: 2026-01-05, 1d\nDone: done, 2026-01-06, 1d\nActive: active, 2026-01-07, 1d";
         const string settings = "---\nconfig:\n  themeVariables:\n    taskTextColor: \"#123456\"\n    taskTextDarkColor: \"#abcdef\"\n---\n";
         foreach (string source in new[] { body, settings + body }) {
-            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
             string[] fills = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants(Svg + "rect")
                 .Where(rect => (string?)rect.Attribute("rx") == "3" && (string?)rect.Attribute("fill") != "none")
                 .Select(rect => rect.Attribute("fill")!.Value).ToArray();
@@ -222,7 +222,7 @@ public sealed class GanttTests {
     [Fact]
     public void Mermaid13_UsesReferenceTaskSectionAndDateFontSizes() {
         const string source = "gantt\ntitle Schedule\naxisFormat %m-%d\ntodayMarker off\nsection Work\nTask: 2026-01-05, 2d";
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         XElement[] labels = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants(Svg + "text").ToArray();
         Assert.Equal("11", Assert.Single(labels, label => label.Value == "Task").Attribute("font-size")!.Value);
         XElement section = Assert.Single(labels, label => label.Value == "Work");
@@ -239,7 +239,7 @@ public sealed class GanttTests {
     [Fact]
     public void Mermaid13_DarkThemeUsesTaskAndSectionTextColors() {
         const string source = "%%{init: {\"theme\": \"dark\"}}%%\ngantt\naxisFormat %m-%d\ntodayMarker off\nsection Work\nTask: 2026-01-05, 2d\nDone: done, 2026-01-07, 2d";
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         XElement[] labels = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants(Svg + "text").ToArray();
         Assert.Equal("#e8e9f7", Assert.Single(labels, label => label.Value == "Task").Attribute("fill")!.Value);
         Assert.Equal("#e8e9f7", Assert.Single(labels, label => label.Value == "Done").Attribute("fill")!.Value);
@@ -249,7 +249,7 @@ public sealed class GanttTests {
     }
 
     private static XElement[] Texts800(string source) {
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = 800 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 800 }));
         return XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants(Svg + "text").ToArray();
     }
 
@@ -290,12 +290,12 @@ public sealed class GanttTests {
     [InlineData(300.1f, 301)]
     [InlineData(50000f, 16384)]
     public void Width_RoundsAndCapsTimelineWidth(float available, int expected) {
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(MarkerSource, new PixelLayoutOptions { Theme = null, Width = available }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(MarkerSource, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Width = available }));
         Assert.Equal(expected, scene.GetSize().Width);
     }
 
     private static (PixelScene Scene, XElement? Marker) Marker(string source, DateTime now, int scale = 1) {
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null, Now = now }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Now = now }));
         string svg = FlatSvg.EncodeToString(scene, new RasterOptions { Scale = scale, LineWidth = 1 });
         XElement root = XDocument.Parse(svg).Root!;
         return (scene, root.Descendants(Svg + "line").SingleOrDefault(static line => (string?)line.Attribute("stroke") is "#ff0000" or "#123456"));
@@ -339,7 +339,7 @@ public sealed class GanttTests {
     public void TodayMarker_SourceThemeColorsSvgAndRaster(string config) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(config + MarkerSource);
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null, Now = new DateTime(2026, 1, 6, 7, 7, 0) }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Now = new DateTime(2026, 1, 6, 7, 7, 0) }));
         Assert.False(document.HasErrors);
         XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions { LineWidth = 1 })).Root!;
         XElement marker = Assert.Single(root.Descendants(Svg + "line"), static line => (string?)line.Attribute("stroke") == "#123456");
@@ -382,7 +382,7 @@ public sealed class GanttTests {
         string source = "---\nconfig:\n  theme: default\n  themeVariables:\n    " + variable + ": '#13579b'\n---\n" + body;
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null, Now = new DateTime(2026, 12, 22) }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Now = new DateTime(2026, 12, 22) }));
         XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         Assert.Contains(root.Descendants(Svg + element), item => (string?)item.Attribute(attribute) == "#13579b");
     }
@@ -390,13 +390,13 @@ public sealed class GanttTests {
     [Fact]
     public void TodayMarker_SourceAndStrokePrecedenceAndHostThemeOptOut() {
         const string prefix = "---\nconfig:\n  themeVariables:\n    todayLineColor: '#123456'\n---\n%%{init: {'themeVariables': {'todayLineColor': '#abcdef'}}}%%\n";
-        var options = new PixelLayoutOptions { Theme = null, Now = new DateTime(2026, 1, 6) };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Now = new DateTime(2026, 1, 6) };
         string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(prefix + MarkerSource, options), new RasterOptions());
         Assert.Contains("stroke=\"#abcdef\"", svg);
         svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(prefix + MarkerSource + "todayMarker stroke:#123456", options), new RasterOptions());
         Assert.Contains("stroke=\"#123456\"", svg);
         Assert.DoesNotContain("stroke=\"#abcdef\"", svg);
-        options = options with { UseSourceTheme = false, Theme = DiagramTheme.Classic with { GanttToday = 0x456789 } };
+        options = options with { Theme = DiagramTheme.Classic with { GanttToday = 0x456789 } };
         svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(prefix + MarkerSource, options), new RasterOptions());
         Assert.Contains("stroke=\"#456789\"", svg);
         Assert.DoesNotContain("stroke=\"#abcdef\"", svg);
@@ -413,12 +413,12 @@ public sealed class GanttTests {
         Assert.Equal(0xdd4422, DiagramTheme.Neutral.GanttToday);
         Assert.Equal(DiagramTheme.ClassicDark.GanttToday, DiagramTheme.FromMermaid("dark", new Dictionary<string, string> { ["todayLineColor"] = "not-a-color" })!.GanttToday);
         Assert.Equal(0xfa7a7a, DiagramTheme.FromMermaid("base", new Dictionary<string, string> { ["todayLineColor"] = "rgba(255,0,0,0.5)" })!.GanttToday);
-        Assert.Throws<ArgumentOutOfRangeException>(() => MermaidDiagram.Arrange(MarkerSource, new PixelLayoutOptions { Theme = DiagramTheme.Classic with { GanttToday = -1 } }));
-        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(MarkerSource, new PixelLayoutOptions { Theme = DiagramTheme.ClassicDark, UseSourceTheme = false, Now = new DateTime(2026, 1, 6) }), new RasterOptions());
+        Assert.Throws<ArgumentOutOfRangeException>(() => MermaidDiagram.Arrange(MarkerSource, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic with { GanttToday = -1 } }));
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(MarkerSource, new PixelLayoutOptions { Theme = DiagramTheme.ClassicDark, Now = new DateTime(2026, 1, 6) }), new RasterOptions());
         Assert.Contains("stroke=\"#db5757\"", svg);
-        svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange("%%{init: {'theme': 'dark'}}%%\n" + MarkerSource, new PixelLayoutOptions { Theme = null, Now = new DateTime(2026, 1, 6) }), new RasterOptions());
+        svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange("%%{init: {'theme': 'dark'}}%%\n" + MarkerSource, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Now = new DateTime(2026, 1, 6) }), new RasterOptions());
         Assert.Contains("stroke=\"#db5757\"", svg);
-        svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(MarkerSource, new PixelLayoutOptions { Theme = DiagramTheme.Classic with { GanttToday = null }, UseSourceTheme = false, Now = new DateTime(2026, 1, 6) }), new RasterOptions());
+        svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(MarkerSource, new PixelLayoutOptions { Theme = DiagramTheme.Classic with { GanttToday = null }, Now = new DateTime(2026, 1, 6) }), new RasterOptions());
         Assert.Contains("stroke=\"#ff0000\"", svg);
     }
 
@@ -426,7 +426,7 @@ public sealed class GanttTests {
     public void TodayMarker_DefaultsToLocalClock() {
         DateTime date = DateTime.Today;
         string start = date.AddDays(-1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange($"gantt\nTask: {start}, 3d", new PixelLayoutOptions { Theme = null }), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange($"gantt\nTask: {start}, 3d", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }), new RasterOptions());
         Assert.Contains("stroke=\"#ff0000\"", svg, StringComparison.OrdinalIgnoreCase);
     }
 
@@ -437,7 +437,7 @@ public sealed class GanttTests {
     public void TodayMarker_ReportsUnsupportedStyle(string style) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(MarkerSource + style);
-        Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null, Now = new DateTime(2026, 1, 6) }));
+        Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Now = new DateTime(2026, 1, 6) }));
         Assert.Contains(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
     }
 
@@ -469,7 +469,7 @@ public sealed class GanttTests {
         const string body = "gantt\ntodayMarker off\nexcludes weekends\nTask: 2026-01-09, 3d";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(config + body);
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         Assert.False(document.HasErrors);
         XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XElement shade = Assert.Single(root.Descendants(Svg + "rect"), static element => (string?)element.Attribute("fill") == "#123456");
@@ -486,9 +486,9 @@ public sealed class GanttTests {
     [Fact]
     public void ExcludedDays_SourcePrecedenceAndHostThemeOptOut() {
         const string source = "---\nconfig:\n  themeVariables:\n    excludeBkgColor: '#123456'\n---\n%%{init: {'themeVariables': {'excludeBkgColor': '#abcdef'}}}%%\ngantt\ntodayMarker off\nexcludes weekends\nTask: 2026-01-09, 3d";
-        PixelScene sourceTheme = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null }));
+        PixelScene sourceTheme = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         Assert.Contains("fill=\"#abcdef\"", FlatSvg.EncodeToString(sourceTheme, new RasterOptions()));
-        var options = new PixelLayoutOptions { UseSourceTheme = false, Theme = DiagramTheme.Classic with { GanttExcluded = 0x456789 } };
+        var options = new PixelLayoutOptions { Theme = DiagramTheme.Classic with { GanttExcluded = 0x456789 } };
         PixelScene hostTheme = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, options));
         Assert.Contains("fill=\"#456789\"", FlatSvg.EncodeToString(hostTheme, new RasterOptions()));
         Assert.DoesNotContain("fill=\"#abcdef\"", FlatSvg.EncodeToString(hostTheme, new RasterOptions()));
@@ -498,9 +498,9 @@ public sealed class GanttTests {
     [Fact]
     public void ExcludedDays_DarkBandKeepsTheLabelsReadable() {
         const string body = "gantt\nexcludes weekends\nA task with a long name: 2026-01-09, 1d\nB: 2026-01-12, 1d";
-        XElement root = XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange("---\nconfig:\n  theme: dark\n---\n" + body, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange("---\nconfig:\n  theme: dark\n---\n" + body, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions())).Root!;
         Assert.Contains(root.Descendants(Svg + "rect"), static rect => (string?)rect.Attribute("fill") == "#353642");
-        Assert.Equal(0xeeeeee, DiagramTheme.Mermaid13.GanttExcluded);
+        Assert.Equal(0xeeeeee, DiagramTheme.Default.GanttExcluded);
     }
 
     [Fact]
@@ -510,7 +510,7 @@ public sealed class GanttTests {
         Assert.Equal(DiagramTheme.Classic.GanttExcluded, DiagramTheme.FromMermaid("default", new Dictionary<string, string> { ["excludeBkgColor"] = "not-a-color" })!.GanttExcluded);
         Assert.Equal(0x123456, DiagramTheme.FromMermaid("base", new Dictionary<string, string> { ["excludeBkgColor"] = "#123456" })!.GanttExcluded);
         Assert.Equal(0xff8080, DiagramTheme.FromMermaid("default", new Dictionary<string, string> { ["excludeBkgColor"] = "rgba(255,0,0,0.5)" })!.GanttExcluded);
-        Assert.Throws<ArgumentOutOfRangeException>(() => MermaidDiagram.Arrange("gantt\nA: 2026-01-01, 1d", new PixelLayoutOptions { Theme = DiagramTheme.Classic with { GanttExcluded = -1 } }));
+        Assert.Throws<ArgumentOutOfRangeException>(() => MermaidDiagram.Arrange("gantt\nA: 2026-01-01, 1d", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic with { GanttExcluded = -1 } }));
     }
 
     [Fact]
@@ -534,7 +534,7 @@ public sealed class GanttTests {
     public void ExcludedDays_LongRangeReportsOmittedShading() {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("gantt\ntodayMarker off\nexcludes weekends\nA: milestone, 2020-01-01, 0d\nB: milestone, 2026-01-01, 0d");
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         Assert.Contains(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
         XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         Assert.Empty(Shades(root));
@@ -553,14 +553,14 @@ public sealed class GanttTests {
     public void ExcludedDays_FiveYearsIsSupported() {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("gantt\ntodayMarker off\nexcludes weekends\nA: milestone, 2020-01-01, 0d\nB: milestone, 2025-01-01, 0d");
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
         XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         Assert.True(Shades(root).Count() > 200);
     }
 
     private static (PixelScene Scene, XElement Root) ExclusionScene(string source) {
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         return (scene, XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!);
     }
 
@@ -665,7 +665,7 @@ public sealed class GanttTests {
             using var context = new MermaidParserContext();
             MermaidDocument document = context.Parse("gantt\ntodayMarker off\nexcludes weekends\nTask :" + task);
             if (pixels) {
-                Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null }));
+                Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
                 Assert.False(document.HasErrors, string.Join('\n', document.Diagnostics.ToArray()));
                 continue;
             }
@@ -708,12 +708,12 @@ public sealed class GanttTests {
     [InlineData("gantt\ndateFormat yyyy-mm-dd\nsection Documentation")]
     [InlineData("gantt\nsection Empty\nsection Work\nTask: 2026-01-01, 1d")]
     public void SectionsWithoutTasks_DrawNoBand(string source) {
-        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null }), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }), new RasterOptions());
         Assert.DoesNotContain("Documentation", svg, StringComparison.Ordinal);
         Assert.DoesNotContain(">Empty<", svg, StringComparison.Ordinal);
     }
 
-    private static XElement Mermaid13(string source) => XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange("gantt\ndateFormat YYYY-MM-DD\ntodayMarker off\n" + source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions())).Root!;
+    private static XElement Mermaid13(string source) => XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange("gantt\ndateFormat YYYY-MM-DD\ntodayMarker off\n" + source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions())).Root!;
 
     private static XElement Label(XElement svg, string text) => svg.Descendants().Single(element => element.Name.LocalName == "text" && element.Value == text);
 
@@ -747,7 +747,7 @@ public sealed class GanttTests {
     public void TaskThatEndsBeforeItStarts_ShowsItsName() =>
         Assert.NotNull(Label(Mermaid13("Audit :t0, 2024-01-01, 10d\nAPI gateway :2024-03-28, until t1\nb :t1, 2024-01-05, 1d\n"), "API gateway"));
 
-    private static XElement AtWidth(string source, float width) => XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange("gantt\ndateFormat YYYY-MM-DD\ntodayMarker off\n" + source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = width }), new RasterOptions())).Root!;
+    private static XElement AtWidth(string source, float width) => XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange("gantt\ndateFormat YYYY-MM-DD\ntodayMarker off\n" + source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width }), new RasterOptions())).Root!;
 
     /// <summary>In a chart narrower than Mermaid 13's own every name keeps on the canvas, whole, in letters of 8 px or more, and right of its section's name.</summary>
     [Theory]

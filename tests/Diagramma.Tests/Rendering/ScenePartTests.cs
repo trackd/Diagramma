@@ -63,7 +63,7 @@ public sealed class ScenePartTests {
     [MemberData(nameof(Sources))]
     public void EveryPart_IsFoundWhereItIs(string source) {
         foreach (DiagramTheme? theme in new[] { null, DiagramTheme.ClassicDark }) {
-            PixelScene scene = Arrange(source, new PixelLayoutOptions { Theme = theme });
+            PixelScene scene = Arrange(source, new PixelLayoutOptions { DefaultTheme = theme });
             (int width, int height) = scene.GetSize(s_raster);
             HashSet<int> found = Sweep(scene);
             for (int i = 0; i < scene.Parts.Count; i++) {

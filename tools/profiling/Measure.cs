@@ -17,7 +17,7 @@ internal static class Measure {
 
     /// <summary>Mermaid 13's limits, which an integrator may set for pixels: the hostile sources are measured at these.</summary>
     internal static PixelLayoutOptions Options(DiagramTheme theme, bool hostile) {
-        var options = new PixelLayoutOptions { Theme = theme, Width = 800, Now = Now, IncludeSource = false };
+        var options = new PixelLayoutOptions { DefaultTheme = theme, Width = 800, Now = Now, IncludeSource = false };
         return hostile ? options with { MaxNodes = 10_000, MaxEdges = 5_000, MaxDepth = 100 } : options;
     }
 
@@ -48,7 +48,7 @@ internal static class Measure {
         using var context = new MermaidParserContext();
         // Warm up the shared paths.
         for (int i = 0; i < 3; i++) {
-            var warm = MermaidDiagram.Arrange(context.Parse("flowchart LR\n A-->B"), Options(DiagramTheme.Mermaid13, false));
+            var warm = MermaidDiagram.Arrange(context.Parse("flowchart LR\n A-->B"), Options(DiagramTheme.Default, false));
             new ImageRenderer().RenderPng(warm!);
             MermaidDiagram.ArrangeText(context.Parse("flowchart LR\n A-->B"));
         }
@@ -87,7 +87,7 @@ internal static class Measure {
                 var narrow = MermaidDiagram.ArrangeText(context.Parse(item.Source));
                 r["cells80"] = narrow is null ? "none" : Hash(narrow.ToText());
             });
-            foreach (var (theme, name) in new[] { (DiagramTheme.Mermaid13, "m13"), (DiagramTheme.Classic, "default") }) {
+            foreach (var (theme, name) in new[] { (DiagramTheme.Default, "m13"), (DiagramTheme.Classic, "default") }) {
                 bool time = name == "m13";
                 var options = Options(theme, item.Hostile);
                 PixelScene? pixels = null;

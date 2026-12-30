@@ -29,8 +29,9 @@ internal readonly record struct LayoutSettings {
         MaxLabelLength = options.MaxLabelLength;
         MaxStyleEntries = options.MaxStyleEntries;
         MaxVertices = options.MaxVertices;
-        Theme = options.Theme;
-        UseSourceTheme = options.UseSourceTheme;
+        ReadsSourceTheme = options.Theme is null;
+        if ((options.Theme ?? options.DefaultTheme) is { } theme)
+            Theme = DiagramTheme.ForLayout(theme);
         Background = options.Background;
         ThemeValueResolver = options.ThemeValueResolver;
         CellColumns = options.CellColumns;
@@ -98,8 +99,10 @@ internal readonly record struct LayoutSettings {
     public int MaxVertices { get; init; } = 200_000;
     public int MaxDepth { get => _maxDepth ?? 32; init => _maxDepth = value; }
     private readonly int? _maxDepth;
-    public DiagramTheme? Theme { get; init; } = DiagramTheme.Mermaid13;
-    public bool UseSourceTheme { get; init; } = true;
+    /// <summary>The theme, or null for the host's colours (<see cref="DiagramTheme.Terminal"/>).</summary>
+    public DiagramTheme? Theme { get; init; } = DiagramTheme.SharedDefault;
+    /// <summary>Whether a theme and its variables in the source count: the host named none of its own.</summary>
+    public bool ReadsSourceTheme { get; init; } = true;
     public RgbaColor? Background { get; init; }
     public IThemeValueResolver? ThemeValueResolver { get; init; }
     internal IReadOnlyDictionary<string, string>? ResolvedThemeVariables { get; init; }

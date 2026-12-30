@@ -6,7 +6,7 @@ public sealed record ChartOptions {
     public int? Width { get; init; }
     /// <summary>The height of the image in pixels, 1–16384, or null for what the chart needs.</summary>
     public int? Height { get; init; }
-    /// <summary>The colours, or null for a built-in palette on the background of the page or terminal.</summary>
+    /// <summary>The colours, or null for a built-in palette on the background of the page or terminal, as <see cref="DiagramTheme.Terminal"/>.</summary>
     public DiagramTheme? Theme { get; init; }
     /// <summary>The font of the labels, or null for the built-in one at 14 pixels.</summary>
     public LabelFont? Font { get; init; }
@@ -27,7 +27,7 @@ internal readonly record struct ChartSettings {
         ChartSettings settings = new() {
             Width = Side(width, nameof(width)) ?? Side(options?.Width, nameof(ChartOptions.Width)) ?? 0,
             Height = Side(height, nameof(height)) ?? Side(options?.Height, nameof(ChartOptions.Height)) ?? 0,
-            Theme = theme ?? options?.Theme, Culture = options?.Culture, TimeZone = options?.TimeZone,
+            Theme = DiagramTheme.ForLayout(theme ?? options?.Theme), Culture = options?.Culture, TimeZone = options?.TimeZone,
         };
         return options?.Font is { } font ? settings with { Font = font } : settings;
 

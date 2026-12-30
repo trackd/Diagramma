@@ -9,7 +9,7 @@ public sealed class GanttMilestoneTests {
     private static readonly XNamespace Svg = "http://www.w3.org/2000/svg";
 
     private static XElement Root(string source) => XDocument.Parse(SvgEncoder.EncodeToString(
-        Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })), new RasterOptions())).Root!;
+        Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })), new RasterOptions())).Root!;
 
     private static XElement[] Diamonds(XElement root) => root.Descendants().Where(static e => e.Name == Svg + "polygon" || e.Name == Svg + "path"
         && ((string?)e.Attribute("d"))?.Count(static c => c == 'L') == 3).Where(static e => (string?)e.Attribute("stroke") is not (null or "none")).ToArray();

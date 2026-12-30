@@ -98,7 +98,7 @@ public sealed class ClassMermaid13BoxTests {
     public void ClassicFamily_InksClassTextInPrimaryTextColor(string theme, string ink) {
         DiagramTheme chosen = theme switch { "forest" => DiagramTheme.Forest, "neutral" => DiagramTheme.Neutral, _ => DiagramTheme.Classic };
         XElement svg = XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange("classDiagram\n  class A {\n    +int x\n  }\n  A \"1\" --> \"many\" B\n",
-            new PixelLayoutOptions { Theme = chosen })), new RasterOptions())).Root!;
+            new PixelLayoutOptions { DefaultTheme = chosen })), new RasterOptions())).Root!;
         Assert.All(svg.Descendants(Svg + "text").Where(static t => t.Value is "A" or "+int x" or "1" or "many"), t => Assert.Equal(ink, (string?)t.Attribute("fill")));
     }
 
@@ -108,14 +108,14 @@ public sealed class ClassMermaid13BoxTests {
     }
 
     private static XElement Draw(string source, bool classic) => XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(
-        MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = classic ? DiagramTheme.Classic : DiagramTheme.Mermaid13 })), new RasterOptions())).Root!;
+        MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = classic ? DiagramTheme.Classic : DiagramTheme.Default })), new RasterOptions())).Root!;
 
     /// <summary>An annotation is not bold as the name under it is (diagram-class layout/box.ts): the sizes 13.0.0 draws.</summary>
     [Theory]
     [InlineData("class Shape <<interface>>", 93.3f, 92.2f)]
     [InlineData("class Shape\n<<interface>> Shape\nShape : noOfVertices\nShape : draw()", 104.9f, 136.4f)]
     public void Annotation_IsMeasuredInTheRegularWeight(string body, float width, float height) {
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("classDiagram\n" + body, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("classDiagram\n" + body, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         int part = 0;
         while (scene.Parts[part].Id != "Shape")
             part++;
@@ -127,5 +127,5 @@ public sealed class ClassMermaid13BoxTests {
     /// <summary>The interface of a lollipop is its name with a label's room round it (diagram-class layout/prepare.ts): 13.0.0 draws a page of 61.8 by 167.</summary>
     [Fact]
     public void LollipopInterface_IsItsNameAndTheRoomOfALabel() =>
-        Assert.Equal((62, 167), Assert.IsType<PixelScene>(MermaidDiagram.Arrange("classDiagram\n  bar ()-- foo", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })).GetSize());
+        Assert.Equal((62, 167), Assert.IsType<PixelScene>(MermaidDiagram.Arrange("classDiagram\n  bar ()-- foo", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })).GetSize());
 }

@@ -10,7 +10,7 @@ public sealed class MindmapColorByTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(preamble + Tree);
         string? caption = null;
-        PixelGraph graph = MindmapLowering.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Classic }, ref caption)!;
+        PixelGraph graph = MindmapLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic }, ref caption)!;
         return [.. graph.Boxes.Select(static box => box.Fill!.Value)];
     }
 
@@ -41,7 +41,7 @@ public sealed class MindmapColorByTests {
         // colorBy example sets #374151), with text that reads on it.
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("---\nconfig:\n  " + config + "\n---\n" + Tree);
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         string? caption = null;
         PixelGraph graph = MindmapLowering.Arrange(document, options, ref caption)!;
         Assert.Equal(fill, graph.Boxes[0].Fill!.Value);

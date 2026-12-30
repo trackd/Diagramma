@@ -82,7 +82,7 @@ internal static partial class ThemeReader {
     /// it with its theme).
     /// </summary>
     private static LayoutSettings? SourceFamily(MermaidDocument document, in LayoutSettings options) {
-        if (!options.UseSourceTheme || !HasConfiguration(document))
+        if (!options.ReadsSourceTheme || !HasConfiguration(document))
             return null;
         Found found = Read(document);
         // JSON reads its family with its theme (JsonAppearance), before this runs.
@@ -110,7 +110,7 @@ internal static partial class ThemeReader {
             : options;
 
     private static LayoutSettings ApplyTheme(MermaidDocument document, in LayoutSettings options) {
-        if (!options.UseSourceTheme || t_ignoreConfiguration)
+        if (!options.ReadsSourceTheme || t_ignoreConfiguration)
             return options;
         // A resolver rewrites the variables it resolves, so it gets a read of its own.
         Found found = options.ThemeValueResolver is null ? Read(document) : ReadSource(document);
@@ -554,7 +554,7 @@ internal static partial class ThemeReader {
     internal static LayoutSettings DiagramTypography(MermaidDocument document, in LayoutSettings options) {
         LabelFont font = options.Font;
         bool sourceFamily = false;
-        if (options.UseSourceTheme && HasConfiguration(document)) {
+        if (options.ReadsSourceTheme && HasConfiguration(document)) {
             Found found = Read(document);
             IReadOnlyDictionary<string, string> variables = options.ResolvedThemeVariables ?? found.Variables;
             // A class diagram's is its theme's (TextSize); ZenUML's is read here.

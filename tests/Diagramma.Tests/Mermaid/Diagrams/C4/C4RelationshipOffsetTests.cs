@@ -124,7 +124,7 @@ public sealed class C4RelationshipOffsetTests {
         using var context = new MermaidParserContext();
         string source = Body + $"UpdateRelStyle(a,b,\"\",\"\",\"{sign * 350}\",\"{sign * 180}\")";
         var document = context.Parse(source);
-        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic });
+        var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.NotNull(scene);
         var part = Assert.Single(scene.Parts, item => item.Kind == ScenePartKind.Edge);
         Assert.Contains("Rel(a,b", document.Text(part.SourceSpan!.Value).ToString());
@@ -155,7 +155,7 @@ public sealed class C4RelationshipOffsetTests {
     private static (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) Draw(MermaidParserContext context, string source, bool modern) {
         var document = context.Parse(source);
         string? title = null;
-        var graph = Assert.IsType<PixelGraph>(C4Lowering.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }, ref title));
+        var graph = Assert.IsType<PixelGraph>(C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref title));
         var builder = new PixelSceneBuilder();
         graph.Draw(builder, title, keep: true);
         return (graph, builder, document);

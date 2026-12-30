@@ -36,7 +36,7 @@ public sealed class C4BetaBoundaryLayoutTests {
     private static PixelGraph Drawn(string source) {
         using var context = new MermaidParserContext();
         string? title = null;
-        var graph = Assert.IsType<PixelGraph>(C4BetaLowering.Arrange(context.Parse(source), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, ref title));
+        var graph = Assert.IsType<PixelGraph>(C4BetaLowering.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref title));
         graph.Draw(new PixelSceneBuilder(), null, keep: true);
         return graph;
     }
@@ -98,7 +98,7 @@ public sealed class C4BetaBoundaryLayoutTests {
     [InlineData("c4-beta context\nsoftwareSystem a \"A\"\nsoftwareSystem b \"B\"", 532, 152)]
     [InlineData("c4-beta container\n  title Internet Banking\n  person customer \"Customer\" \"A customer of the bank.\"\n  softwareSystem banking \"Banking System\" {\n    container web \"Web Application\" \"Delivers the content.\" \"Java\"\n  }\n  customer --> web : \"Uses\" \"HTTPS\"", 336, 671)]
     public void SpacingAndLegend_AreMermaid13s(string source, int width, int height) {
-        Assert.Equal((width, height), MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }).GetSize());
+        Assert.Equal((width, height), MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }).GetSize());
     }
 
     [Theory]
@@ -111,7 +111,7 @@ public sealed class C4BetaBoundaryLayoutTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         string? title = null;
-        var graph = Assert.IsType<PixelGraph>(C4BetaLowering.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }, ref title));
+        var graph = Assert.IsType<PixelGraph>(C4BetaLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref title));
         var group = graph.Graph.Items[0];
         var child = graph.Graph.Items[1];
         Assert.Equal(margin, child.Left - group.Left, 3);
@@ -127,7 +127,7 @@ public sealed class C4BetaBoundaryLayoutTests {
         const string source = "c4-beta deployment\nlegend off\ngroup g \"Group\" {}\ndeploymentNode host \"Host\" \"Region\" \"Linux\" instances \"2\"";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Equal(2, scene.Parts.Count);
         Assert.All(scene.Parts, part => Assert.Equal(ScenePartKind.Group, part.Kind));
         Assert.Contains(scene.Parts, part => part.Id == "g" && part.Text == "Group");
@@ -138,7 +138,7 @@ public sealed class C4BetaBoundaryLayoutTests {
 
     [Fact]
     public void RelationWithoutALabel_HasNoTag() {
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("c4-beta\ncontainer a \"A\"\ncontainer b \"B\"\na <--> b", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("c4-beta\ncontainer a \"A\"\ncontainer b \"B\"\na <--> b", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Equal(4, SvgEncoder.EncodeToString(scene, new RasterOptions()).Split(" rx=\"").Length - 1); // Two elements, filled and outlined.
     }
 
@@ -151,7 +151,7 @@ public sealed class C4BetaBoundaryLayoutTests {
     public void LightTheme_HasMermaid13sColours(string kind, int text, int border) {
         using var context = new MermaidParserContext();
         string? title = null;
-        var graph = Assert.IsType<PixelGraph>(C4BetaLowering.Arrange(context.Parse($"c4-beta deployment\n{kind} a \"A\""), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, ref title));
+        var graph = Assert.IsType<PixelGraph>(C4BetaLowering.Arrange(context.Parse($"c4-beta deployment\n{kind} a \"A\""), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref title));
         PixelGraph.Box box = Assert.Single(graph.Boxes);
         Assert.Equal((text, border), (box.Color, box.Stroke));
     }

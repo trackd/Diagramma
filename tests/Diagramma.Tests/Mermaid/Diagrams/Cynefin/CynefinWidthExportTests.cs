@@ -13,7 +13,7 @@ public sealed class CynefinWidthExportTests {
         const string source = "cynefin-beta\ntitle Work\ncomplex \"Discovery\"\ncomplicated \"Tuning\"\ncomplex --> complicated: \"Learn\"";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = width };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width };
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
         Assert.True(CynefinLowering.Lower(document, options, null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());

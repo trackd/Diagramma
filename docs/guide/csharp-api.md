@@ -46,7 +46,7 @@ using Diagramma.Layout;
 using Diagramma.Mermaid;
 using Diagramma.Rendering;
 
-var layout = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, NodeSpacing = 30 };
+var layout = new PixelLayoutOptions { Theme = DiagramTheme.Default, NodeSpacing = 30 };
 PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA --> B", layout);
 var renderer = new ImageRenderer();
 File.WriteAllText("diagram.svg", renderer.RenderSvg(scene));
@@ -59,8 +59,8 @@ Settings you are most likely to need:
 
 | Setting | What it does | If you leave it out |
 |---|---|---|
-| `Theme` | the colours and the look, see [Themes](themes.md) | Mermaid 13's light look |
-| `UseSourceTheme` | whether a theme written in the diagram wins over `Theme` | yes |
+| `Theme` | the colours and the look, also of a diagram that names its own theme, see [Themes](themes.md) | the diagram's own, or else `DefaultTheme` |
+| `DefaultTheme` | the look of a diagram that names no theme | Mermaid 13's light look |
 | `Width` | the width in pixels to fit into; some types can, others keep their own size | the diagram's own size |
 | `NodeSpacing`, `RankSpacing` | room between boxes, and between their rows or columns | 50 pixels each |
 | `Margin` | room around the drawing | what Mermaid leaves for the type |
@@ -162,7 +162,7 @@ byte[] pixels = new byte[32 * 32 * 4];
 Array.Fill(pixels, (byte)255);
 var logo = new GeometryImage(32, 32, pixels);
 
-var layout = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, ImageResolver = new Logos(logo) };
+var layout = new PixelLayoutOptions { Theme = DiagramTheme.Default, ImageResolver = new Logos(logo) };
 PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA@{ img: \"logo\", label: \"Shop\" }", layout);
 ```
 

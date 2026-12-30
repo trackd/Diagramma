@@ -43,7 +43,7 @@ that you gave the component:
 @using Diagramma.Layout
 @using Diagramma.Mermaid
 
-<Diagram Builder="@shop" Theme="DiagramTheme.Mermaid13Dark" class="shop" />
+<Diagram Builder="@shop" Theme="DiagramTheme.Dark" class="shop" />
 
 @code {
     private MermaidBuilder shop = MermaidDiagram.EntityDiagram()

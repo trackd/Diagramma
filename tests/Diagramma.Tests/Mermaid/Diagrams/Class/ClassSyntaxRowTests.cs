@@ -68,7 +68,7 @@ public sealed class ClassSyntaxRowTests {
     [Fact]
     public void Namespaces_GroupTheirClasses() {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("classDiagram\n  namespace Shapes {\n    class Circle\n    class Square\n  }\n"
-            + "  namespace Other {\n    class Line\n  }\n  Circle --> Line\n", new PixelLayoutOptions { Theme = DiagramTheme.Classic }));
+            + "  namespace Other {\n    class Line\n  }\n  Circle --> Line\n", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic }));
         Assert.Equal(2, scene.Parts.Count(static part => part.Kind == ScenePartKind.Group));
         Assert.Single(scene.Parts, static part => part.Kind == ScenePartKind.Edge);
         string text = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!.Value;
@@ -107,7 +107,7 @@ public sealed class ClassSyntaxRowTests {
     public void Relations_DrawTheirMarkersLinesAndLabels() {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("classDiagram\n  A <|-- B : extends\n  C *-- D : composes\n  E o-- F : aggregates\n"
             + "  G <-- H : depends\n  I -- J : links\n  K ..> L : uses\n  M ..|> N : realizes\n  O .. P : dotted\n  Q \"1\" --> \"*\" R : many\n  S --() T\n  U ()-- V\n",
-            new PixelLayoutOptions { Theme = DiagramTheme.Classic }));
+            new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic }));
         XElement svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         Assert.Equal(11, scene.Parts.Count(static part => part.Kind == ScenePartKind.Edge));
         string[] texts = [.. svg.Descendants(Svg + "text").Select(static text => text.Value)];
@@ -124,7 +124,7 @@ public sealed class ClassSyntaxRowTests {
     private static int Fills(XElement svg, string fill) => svg.Descendants(Svg + "rect").Count(rect => (string?)rect.Attribute("fill") == fill);
 
     private static XElement Draw(string source) => XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(
-        MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Classic })), new RasterOptions())).Root!;
+        MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic })), new RasterOptions())).Root!;
 
     private static (float X, float Y) At(XElement svg, string label) {
         XElement text = svg.Descendants(Svg + "text").First(text => text.Value == label);

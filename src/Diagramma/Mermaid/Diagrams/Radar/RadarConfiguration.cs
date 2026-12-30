@@ -58,7 +58,7 @@ internal static class RadarConfiguration {
     /// </summary>
     internal static Charts.RadarPaint RadarPaint(MermaidDocument document, in LayoutSettings options) {
         Charts.RadarPaint paint = Charts.RadarPaint.Default;
-        if (!options.UseSourceTheme || !HasConfiguration(document))
+        if (!options.ReadsSourceTheme || !HasConfiguration(document))
             return paint;
         Found found = Read(document);
         IReadOnlyDictionary<string, string> variables = options.ResolvedThemeVariables ?? found.Variables;

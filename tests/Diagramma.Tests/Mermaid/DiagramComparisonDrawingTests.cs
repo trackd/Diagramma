@@ -26,7 +26,7 @@ public sealed class DiagramComparisonDrawingTests {
     [InlineData(false, "#1a7f37", "#cf222e", "#9a6700")]
     [InlineData(true, "#3fb950", "#f85149", "#d29922")]
     public void Lines_AreInTheColoursOfTheTheme(bool dark, string added, string removed, string changed) {
-        string svg = MermaidDiagram.Compare(Before, After).ToSvg(dark ? DiagramTheme.Mermaid13Dark : null);
+        string svg = MermaidDiagram.Compare(Before, After).ToSvg(dark ? DiagramTheme.Dark : null);
         Assert.Contains(added, svg, StringComparison.OrdinalIgnoreCase);
         Assert.Contains(removed, svg, StringComparison.OrdinalIgnoreCase);
         Assert.Contains(changed, svg, StringComparison.OrdinalIgnoreCase);

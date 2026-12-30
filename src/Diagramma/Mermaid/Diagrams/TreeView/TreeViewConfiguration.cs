@@ -23,7 +23,7 @@ internal static class TreeViewConfiguration {
 
     internal static TreeViewAppearance TreeViewPaint(MermaidDocument document, in LayoutSettings options) {
         TreeViewAppearance paint = default;
-        if (!options.UseSourceTheme || !HasConfiguration(document))
+        if (!options.ReadsSourceTheme || !HasConfiguration(document))
             return paint;
         foreach (var setting in RoleSettings(document, TreeViewAppearance.Parse)) {
             if (setting.Value is not { } value)

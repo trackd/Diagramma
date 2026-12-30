@@ -49,7 +49,7 @@ internal static class PacketConfiguration {
     /// </summary>
     internal static PacketPaint PacketPaint(MermaidDocument document, in LayoutSettings options) {
         var paint = Packet.PacketPaint.For(options.Theme is { Tokens.Family: ThemeFamily.Indigo });
-        if (!options.UseSourceTheme || !HasConfiguration(document))
+        if (!options.ReadsSourceTheme || !HasConfiguration(document))
             return paint;
         Found found = Read(document);
         int background = options.Theme?.Background ?? 0xffffff;

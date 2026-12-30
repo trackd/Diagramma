@@ -67,8 +67,8 @@ public sealed class SequenceIdentifierTests {
         JsonNode entry = Corpus().Single(item => item!["id"]!.GetValue<string>() == id)!;
         string source = entry["source"]!.GetValue<string>();
         string expectedFrom = entry["participants"]![0]!["id"]!.GetValue<string>();
-        foreach (DiagramTheme theme in new[] { DiagramTheme.Mermaid13, DiagramTheme.Mermaid13Dark }) {
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }));
+        foreach (DiagramTheme theme in new[] { DiagramTheme.Default, DiagramTheme.Dark }) {
+            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme }));
             var nodes = scene.Parts.Where(part => part.Kind == ScenePartKind.Node).ToArray();
             Assert.Equal(2, nodes.Length);
             Assert.Contains(nodes, part => part.Id == expectedFrom && part.Text == "Label");

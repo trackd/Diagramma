@@ -226,7 +226,7 @@ public sealed class JsonRankTests {
         + string.Concat(Enumerable.Range(0, boxes - 1).Select(i => $"b{i}:\n  v: {(i < references ? "*r" : "1")}\n"));
 
     private static Vector2[][] Routes(string source) {
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         return [.. scene.PartAreas.ToArray().Where(area => area.Line).Select(area => area.Points!)];
     }
 
@@ -240,7 +240,7 @@ public sealed class JsonRankTests {
     }
 
     private static SceneArea[] Boxes(string source) {
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         return [.. scene.PartAreas.ToArray().Where(area => !area.Line && scene.Parts[area.Part] is { Kind: ScenePartKind.Node, From: < 0 })];
     }
 

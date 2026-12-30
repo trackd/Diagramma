@@ -371,7 +371,7 @@ public sealed class ChartModel {
     }
 
     /// <summary>Draws the chart as an SVG image.</summary>
-    /// <param name="theme">The colours and fonts, such as <see cref="DiagramTheme.Mermaid13"/>; when null, those of <paramref name="options"/>.</param>
+    /// <param name="theme">The colours and fonts, such as <see cref="DiagramTheme.Default"/>; when null, those of <paramref name="options"/>.</param>
     /// <param name="width">The width of the image in pixels; when null, that of <paramref name="options"/>, or else what the chart needs.</param>
     /// <param name="height">The height of the image in pixels; when null, that of <paramref name="options"/>, or else what the chart needs.</param>
     /// <param name="options">Everything else about the drawing; the defaults when null.</param>

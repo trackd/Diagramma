@@ -17,7 +17,7 @@ chart.YAxis.Unit = "ms";
 chart.Add(ChartKind.Area, "median", [48, 52, 50, 61, 55]);
 chart.Add(ChartKind.Line, "slowest 5 %", [120, 135, 128, 160, 142]);
 
-File.WriteAllText("response.svg", chart.ToSvg(DiagramTheme.Mermaid13));
+File.WriteAllText("response.svg", chart.ToSvg(DiagramTheme.Default));
 ```
 
 ![A chart of two series over five days: an area for the median and a line above it for the slowest 5 %](images/chart.svg)
@@ -86,7 +86,7 @@ visits.Add(ChartKind.Line, "site", days, [1200, 1350, 2100]);
 visits.YAxis.Minimum = 0;
 visits.YAxis.Format = "N0";
 
-var options = new ChartOptions { Width = 640, Height = 320, Theme = DiagramTheme.Mermaid13Dark, Culture = CultureInfo.GetCultureInfo("sv-SE") };
+var options = new ChartOptions { Width = 640, Height = 320, Theme = DiagramTheme.Dark, Culture = CultureInfo.GetCultureInfo("sv-SE") };
 File.WriteAllText("visits.svg", visits.ToSvg(options: options));
 ```
 
@@ -242,7 +242,7 @@ Dates, with a size and a theme:
 $days = [DateTimeOffset[]]('2026-03-01Z', '2026-03-02Z', '2026-03-05Z')
 $chart = [Diagramma.Charts.ChartModel]::new()
 $null = $chart.Add('Line', 'visits', $days, [double[]](120, 180, 90))
-$options = [Diagramma.Charts.ChartOptions]@{ Width = 640; Height = 320; Theme = [Diagramma.Layout.DiagramTheme]::Mermaid13Dark }
+$options = [Diagramma.Charts.ChartOptions]@{ Width = 640; Height = 320; Theme = [Diagramma.Layout.DiagramTheme]::Dark }
 $view = $chart.Arrange($options)
 $view.Describe($view.HitTest([System.Numerics.Vector2]::new(320, 100), 1000))
 Set-Content -Path visits.svg -Value $chart.ToSvg($null, $null, $null, $options)

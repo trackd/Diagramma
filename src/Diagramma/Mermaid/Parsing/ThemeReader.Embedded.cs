@@ -83,5 +83,5 @@ internal static partial class ThemeReader {
     /// <c>stateEmbedFrameBkg</c>, set by its <c>default</c> and <c>dark</c> themes); otherwise it has its host node's fill.
     /// </summary>
     internal static bool FillsEmbeddedFrames(MermaidDocument document, in LayoutSettings options) =>
-        options.Theme is { Tokens.Family: not ThemeFamily.Classic } && (!options.UseSourceTheme || Read(document).Theme is null or "default" or "dark");
+        options.Theme is { Tokens.Family: not ThemeFamily.Classic } && (!options.ReadsSourceTheme || Read(document).Theme is null or "default" or "dark");
 }

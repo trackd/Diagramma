@@ -5,7 +5,7 @@ public sealed class KanbanPaintTests {
 
     private static PixelSceneBuilder Painted(string source, DiagramTheme? theme = null) {
         using MermaidDocument document = SceneParser.Parse(source);
-        LayoutSettings options = ThemeReader.Apply(document, new LayoutSettings { Theme = theme ?? DiagramTheme.Mermaid13 });
+        LayoutSettings options = ThemeReader.Apply(document, new LayoutSettings { Theme = theme ?? DiagramTheme.Default });
         Assert.True(KanbanLowering.Lower(document, options, null, out PixelSceneBuilder scene, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         return scene;
@@ -49,8 +49,8 @@ public sealed class KanbanPaintTests {
 
     [Fact]
     public void Mermaid13Dark_KanbanMixesTheOutlineIntoThePage() {
-        PixelSceneBuilder scene = Painted(Body, DiagramTheme.Mermaid13Dark);
-        int background = DiagramTheme.Mermaid13Dark.Background;
+        PixelSceneBuilder scene = Painted(Body, DiagramTheme.Dark);
+        int background = DiagramTheme.Dark.Background;
         Assert.Contains(ThemeVariables.Mix(0xfb923c, background, 0.16), Fills(scene));
         Assert.Contains((0xfb923c, 1.2f), Strokes(scene));
     }
@@ -99,7 +99,7 @@ public sealed class KanbanPaintTests {
         PixelSceneBuilder scene = Painted("%%{init: {\"themeVariables\": {\"kanbanColumn2\": \"#101010\"}}}%%\n" + Body);
         int[] inks = Inks(scene);
         Assert.Contains(0xffffff, inks);
-        Assert.Contains(DiagramTheme.Mermaid13.Text, inks);
+        Assert.Contains(DiagramTheme.Default.Text, inks);
     }
 
     [Fact]
@@ -138,7 +138,7 @@ public sealed class KanbanPaintTests {
         // title, one title line square (diagram-kanban render/assets.ts `drawIcon`, layout/layout.ts `placeHeader`); a blank
         // reference is no icon.
         using MermaidDocument document = SceneParser.Parse("kanban\n  Todo\n    ::icon(fa fa-list)\n    a[Write docs]\n    ::icon(fa fa-book)\n    b[Plain]\n    ::icon( )\n");
-        PixelLayoutOptions options = new() { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+        PixelLayoutOptions options = new() { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         Assert.True(KanbanLowering.Lower(document, options, null, out PixelSceneBuilder built, out _));
         float line = (modern ? 14 : 16) * 1.15f;
         var squares = built.Commands.Where(command => command.Kind == PixelCommandKind.FillRectangle && command.Ink.Rgb == 0x087ebf).ToArray();

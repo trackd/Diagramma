@@ -15,7 +15,7 @@ public sealed class PieTitleFittingTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = new PixelLayoutOptions {
-            Theme = DiagramTheme.Mermaid13, Width = width,
+            DefaultTheme = DiagramTheme.Default, Width = width,
             Font = new LabelFont { Size = fontSize },
         };
         Assert.True(PieLowering.Lower(document, options, null, out var drawing, out var size));
@@ -50,7 +50,7 @@ public sealed class PieTitleFittingTests {
         string source = "%%{init:{'pie':{'legendPosition':'" + position + "'}}}%%\npie title " + Caption + "\n\"Alpha\": 1\n\"Beta\": 2";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = 300 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 };
         Assert.True(PieLowering.Lower(document, options, null, out var drawing, out _));
         var title = drawing.Labels.Where(label => label.FontSize == 25).ToArray();
         Assert.True(title.Length > 1);
@@ -66,7 +66,7 @@ public sealed class PieTitleFittingTests {
         string title = new('W', 100);
         using var context = new MermaidParserContext();
         var document = context.Parse("pie title " + title + "\n\"Alpha\": 1");
-        Assert.True(PieLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = 300 }, null, out var drawing, out var size));
+        Assert.True(PieLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 }, null, out var drawing, out var size));
         var labels = drawing.Labels.Where(label => label.FontSize == 25).ToArray();
         Assert.True(labels.Length > 1);
         Assert.Equal(title, string.Concat(labels.Select(label => label.Value)));
@@ -80,7 +80,7 @@ public sealed class PieTitleFittingTests {
     [InlineData("pie\n\"Alpha\": 1", 300)]
     [InlineData("pie title A longer readable title with many complete words describing distribution\n\"Alpha\": 1", 1200)]
     public void TitlesThatAlreadyFit_KeepTheirOrdinaryDrawing(string source, int width) {
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         var ordinary = MermaidDiagram.Arrange(source, options);
         var hinted = MermaidDiagram.Arrange(source, options with { Width = width });
         var renderer = new ImageRenderer();
@@ -92,7 +92,7 @@ public sealed class PieTitleFittingTests {
         string source = "---\ntitle: " + Caption + "\n---\npie\n\"Alpha\": 1";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = 300 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 };
         Assert.True(PieLowering.Lower(document, options, Caption, out var drawing, out _));
         var labels = drawing.Labels.Where(label => label.FontSize == 25).ToArray();
         Assert.True(labels.Length > 1);
@@ -109,7 +109,7 @@ public sealed class PieTitleFittingTests {
     public void AuthoredTitleBreaks_KeepTheirLinesAndClearThePlot(int width) {
         using var context = new MermaidParserContext();
         var document = context.Parse("pie title First<br/>Second\n\"Alpha\": 1");
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = width > 0 ? width : null };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width > 0 ? width : null };
         Assert.True(PieLowering.Lower(document, options, null, out var drawing, out _));
         var labels = drawing.Labels.Where(label => label.FontSize == 25).ToArray();
         Assert.Equal(new[] { "First", "Second" }, labels.Select(label => label.Value));
@@ -128,7 +128,7 @@ public sealed class PieTitleFittingTests {
     [InlineData("---\nconfig:\n  pie:\n    textPosition: 2\n---\npie\n\"Alpha\": 3\n\"Beta\": 4\n\"Gamma\": 5", 722, 602)]
     [InlineData("pie title Pets\n\"a\": 3\n\"b\": 4", 522, 450)]
     public void Mermaid13_View_IsWhatIsDrawn(string source, float width, float height) {
-        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         string view = (string)System.Xml.Linq.XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!.Attribute("viewBox")!;
         float[] box = [.. view.Split(' ').Select(static part => float.Parse(part, System.Globalization.CultureInfo.InvariantCulture))];
         Assert.InRange(box[2], width - 1, width + 1);

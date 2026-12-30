@@ -16,7 +16,7 @@ public sealed class FlowchartIconAllocationTests {
         string source = FlowchartMetadataIconTests.Source(family, "label: \"Alpha\"");
         var document = context.Parse(source);
         var resolver = new Resolver(source);
-        var normal = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+        var normal = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         var hosted = normal with { IconResolver = resolver };
         long baseline = long.MaxValue, withResolver = long.MaxValue;
         // Discard transient tiering/pool work while still detecting a persistent

@@ -18,7 +18,7 @@ public sealed class PacketWidthTests {
         string source = "packet-beta\ntitle Header\n" + fields;
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = width };
+        var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width };
         Assert.True(PacketLowering.Lower(document, options, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.InRange(size.X, width / 2f, width + 0.1f);
@@ -53,7 +53,7 @@ public sealed class PacketWidthTests {
         string source = "%%{init: {\"packet\": {\"paddingX\":0,\"bitOrder\":\"" + (descending ? "descending" : "ascending") + "\"}}}%%\npacket-beta\n" + fields;
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic });
+        var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.True(PacketLowering.Lower(document, options, null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         foreach (var row in builder.Labels.Where(IsNumber).GroupBy(label => label.Y)) {
@@ -76,7 +76,7 @@ public sealed class PacketWidthTests {
         const string source = "packet-beta\n0-4091: \"Earlier\"\n4092-4095: \"Last field\"";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 300 };
+        var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300 };
         Assert.True(PacketLowering.Lower(document, options, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(258, builder.Labels.Count(IsNumber));
@@ -93,7 +93,7 @@ public sealed class PacketWidthTests {
         const string source = "packet-beta\n0-95: \"Earlier\"\n96-99: \"Offset\"\n100-105: \"Reserved\"\n106: \"URG\"\n107: \"ACK\"\n108: \"PSH\"\n109: \"RST\"\n110: \"SYN\"\n111: \"FIN\"\n112-127: \"Window\"";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 600 };
+        var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 600 };
         Assert.True(PacketLowering.Lower(document, options, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(18, builder.Labels.Count(IsNumber));
@@ -108,7 +108,7 @@ public sealed class PacketWidthTests {
     [InlineData(true, true)]
     public void ExplicitCellsAndFittingHints_RetainTheirNaturalGeometry(bool modern, bool explicitWidth) {
         string source = (explicitWidth ? "%%{init: {\"packet\": {\"bitWidth\":40,\"bitsPerRow\":8,\"paddingX\":6}}}%%\n" : "") + "packet-beta\n" + Fields;
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+        var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         var natural = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, options));
         var hinted = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, options with { Width = explicitWidth ? 200 : 8192 }));
         Assert.Equal(FlatSvg.EncodeToString(natural, new RasterOptions()), FlatSvg.EncodeToString(hinted, new RasterOptions()));
@@ -125,7 +125,7 @@ public sealed class PacketWidthTests {
         string source = "%%{init: {\"packet\": {\"bitOrder\":\"" + (descending ? "descending" : "ascending") + "\"}}}%%\npacket-beta\n" + fields;
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Width = 160 });
+        var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 160 });
         Assert.True(PacketLowering.Lower(document, options, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         var numbers = builder.Labels.Where(IsNumber).ToArray();
@@ -150,7 +150,7 @@ public sealed class PacketWidthTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions {
-            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic,
+            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
             Font = new LabelFont { Kind = LabelFontKind.Monospace, Size = 20 }, Width = 400,
         });
         Assert.True(PacketLowering.Lower(document, options, null, out var builder, out var size));
@@ -168,7 +168,7 @@ public sealed class PacketWidthTests {
     /// <summary>A label with an emoji, which a reader's font may draw wider than it is measured, is held at the middle of its field.</summary>
     [Fact]
     public void EmojiLabels_AreAnchoredInTheMiddleOfTheirField() {
-        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange("packet\n0-7: \"a\U0001F600b\"\n8-15: \"ab\"", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange("packet\n0-7: \"a\U0001F600b\"\n8-15: \"ab\"", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions());
         Assert.Contains(System.Xml.Linq.XDocument.Parse(svg).Descendants(), element => element.Value == "a\U0001F600b" && element.Attribute("text-anchor")?.Value == "middle");
     }
 }

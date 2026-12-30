@@ -27,8 +27,8 @@ public sealed class PixelLabelWhitespaceTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         Assert.False(document.HasErrors);
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13, DiagramTheme.Mermaid13Dark }) {
-            var options = new PixelLayoutOptions { Theme = theme, Width = 300 };
+        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default, DiagramTheme.Dark }) {
+            var options = new PixelLayoutOptions { DefaultTheme = theme, Width = 300 };
             var actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
             var expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(spaced, options));
             Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));

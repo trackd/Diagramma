@@ -151,7 +151,7 @@ public sealed class SwimlanePeerTests {
         Assert.InRange(narrow, wide * 3 / 4, wide - 25);
         Assert.Equal(wide, Width(wide + 1));
 
-        int Width(int? available) => MermaidDiagram.Arrange(context.Parse(Swimlane + source), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = available })!.GetSize().Width;
+        int Width(int? available) => MermaidDiagram.Arrange(context.Parse(Swimlane + source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = available })!.GetSize().Width;
     }
 
     private const string Camera = "stateDiagram\n\n        scale 350 width\n        [*] --> NotShooting\n\n        state NotShooting {\n          [*] --> Idle\n          Idle --> Configuring : EvConfig\n          Configuring --> Idle : EvConfig\n        }\n\n        state Configuring {\n          [*] --> NewValueSelection\n          NewValueSelection --> NewValuePreview : EvNewValue\n          NewValuePreview --> NewValueSelection : EvNewValueRejected\n          NewValuePreview --> NewValueSelection : EvNewValueSaved\n\n          state NewValuePreview {\n          State1 --> State2\n          }\n        }\n";
@@ -174,7 +174,7 @@ public sealed class SwimlanePeerTests {
     [InlineData("stateDiagram-v2\n    direction RL\n    state Comp0 {\n        S0 --> S1\n        S1 --> S0 : back\n        --\n        [*] --> S2\n        S2 --> S3\n        S3 --> S4\n        S4 --> S5\n        S5 --> S2\n        --\n        S6\n    }\n    state Comp1 {\n        S7 --> S8\n        S8 --> S9\n        --\n        [*] --> S10\n        S10 --> S11 : go\n        S11 --> S12 : go\n        S12 --> S13 : go\n        S13 --> S10\n    }\n    S3 --> X0\n    S3 --> X1 : out\n    S3 --> S7 : over\n", 800)]
     public void ALink_GoesRoundTheBoxes(string source, int? width) {
         using var context = new MermaidParserContext();
-        PixelScene scene = MermaidDiagram.Arrange(context.Parse(Swimlane + source), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = width })!;
+        PixelScene scene = MermaidDiagram.Arrange(context.Parse(Swimlane + source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width })!;
         var inset = new Vector2(3);
         (Vector2 Min, Vector2 Max)[] boxes = [.. Parts(scene, ScenePartKind.Node).Select(box => (box.Min + inset, box.Max - inset))];
         Vector2[][] lines = Lines(scene, steps: 8);
@@ -189,7 +189,7 @@ public sealed class SwimlanePeerTests {
     [Fact]
     public void LinksAtAGroupInANarrowDrawing_KeepApart() {
         using var context = new MermaidParserContext();
-        PixelScene scene = MermaidDiagram.Arrange(context.Parse(Swimlane + "stateDiagram\n    direction LR\n    [*] --> A\n    A --> B\n    B --> C\n    state B {\n      direction LR\n      a --> b\n    }\n    B --> D\n"), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = 800 })!;
+        PixelScene scene = MermaidDiagram.Arrange(context.Parse(Swimlane + "stateDiagram\n    direction LR\n    [*] --> A\n    A --> B\n    B --> C\n    state B {\n      direction LR\n      a --> b\n    }\n    B --> D\n"), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 800 })!;
         float[] upright = [.. Lines(scene).SelectMany(static line => line.Zip(line.Skip(1))).Where(static run => run.First.X == run.Second.X && MathF.Abs(run.First.Y - run.Second.Y) > 20).Select(static run => run.First.X).Distinct().Order()];
         Assert.Equal(3, upright.Length);
         Assert.All(upright.Zip(upright.Skip(1)), static pair => Assert.True(pair.Second - pair.First > 10, $"{pair}"));
@@ -199,7 +199,7 @@ public sealed class SwimlanePeerTests {
     [Fact]
     public void ALinkToAGroupInANarrowDrawing_DoesNotGoRoundItsOwnBox() {
         using var context = new MermaidParserContext();
-        PixelScene scene = MermaidDiagram.Arrange(context.Parse(Swimlane + Nested), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = 800 })!;
+        PixelScene scene = MermaidDiagram.Arrange(context.Parse(Swimlane + Nested), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 800 })!;
         float top = Bounds(scene, ScenePartKind.Node, "B").Min.Y;
         Assert.All(Lines(scene).SelectMany(static line => line), point => Assert.True(point.Y > top, $"{point}"));
     }
@@ -276,7 +276,7 @@ public sealed class SwimlanePeerTests {
     [InlineData(Camera, null, "EvNewValueSaved")]
     public void ALinkUnderAnothersLabel_ComesToAnotherSide(string source, int? width, string label) {
         using var context = new MermaidParserContext();
-        PixelScene scene = MermaidDiagram.Arrange(context.Parse(Swimlane + source), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = width })!;
+        PixelScene scene = MermaidDiagram.Arrange(context.Parse(Swimlane + source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width })!;
         (Vector2 min, Vector2 max) = Bounds(scene, ScenePartKind.Node, "NewValueSelection");
         int link = Enumerable.Range(0, scene.Parts.Count).Single(i => scene.Parts[i].Kind == ScenePartKind.Edge && scene.Parts[i].Text == label);
         var ends = new List<Vector2>();
@@ -336,7 +336,7 @@ public sealed class SwimlanePeerTests {
     [InlineData("stateDiagram-v2\n    [*] --> First\n    First --> Second\n    First --> Third\n    state First {\n        [*] --> fir\n    }\n    state Second {\n        [*] --> sec\n    }\n    state Third {\n        [*] --> thi\n    }\n", null)]
     public void ALinkToAComposite_EndsOnItsFrame(string source, int? width) {
         using var context = new MermaidParserContext();
-        PixelScene scene = MermaidDiagram.Arrange(context.Parse(Swimlane + source), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = width })!;
+        PixelScene scene = MermaidDiagram.Arrange(context.Parse(Swimlane + source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width })!;
         int seen = 0;
         foreach (SceneArea area in scene.PartAreas) {
             ScenePart part = scene.Parts[area.Part];
@@ -397,7 +397,7 @@ public sealed class SwimlanePeerTests {
     [InlineData("swimlane-beta LR\n  start --> A\n  subgraph Work\n    B --> C\n    subgraph Inner\n      D --> E\n    end\n    C --> D\n  end\n  subgraph Rest\n    F --> G\n  end\n  A --> Z\n  A --> Work\n  Work --> Q\n  subgraph Bare\n  end\n  A --> Bare\n  Bare --> Y\n")]
     public void LinksAtAnEmptyLane_CrossNoOtherLinkAndRunAlongNoFrame(string source) {
         using var context = new MermaidParserContext();
-        PixelScene scene = MermaidDiagram.Arrange(context.Parse(source), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })!;
+        PixelScene scene = MermaidDiagram.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })!;
         var runs = new List<(int Link, Vector2 Low, Vector2 High)>();
         foreach (SceneArea area in scene.PartAreas)
             if (area.Line && area.Points is { } points)
@@ -421,7 +421,7 @@ public sealed class SwimlanePeerTests {
     [InlineData("---\nconfig:\n  layout: swimlane\n  swimlane:\n    ignoreCrossLaneEdges: true\n    optimizeRanksByCrossings: true\n---\nswimlane-beta LR\n\n\n\n  subgraph \"Head of Engineering\"\n      E{Can answer?}\n      E --Yes--> F(Answer)\n      E --No --> G(Investigate) --> F2(Answer)\n  end\n\n    subgraph StatusSeeker\n    A(Incoming query)\n    A2{Knows<br/>which team?}\n  end\n\n  subgraph \"Tech Lead\"\n      B{Can answer?}\n      B --Yes--> C(Answer)\n\n  end\n  A --> A2\n  A2 --Yes --> B\n  A2 --No --> E\n  B --No --> E\n", 800)]
     public void AFlowchartsLink_GoesRoundTheBoxesWithinItsLanes(string source, int? width) {
         using var context = new MermaidParserContext();
-        PixelScene scene = MermaidDiagram.Arrange(context.Parse(source), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = width })!;
+        PixelScene scene = MermaidDiagram.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width })!;
         (int wide, int tall) = scene.GetSize();
         int seen = 0;
         var runs = new List<(int Link, Vector2 Low, Vector2 High)>();
@@ -452,7 +452,7 @@ public sealed class SwimlanePeerTests {
     [InlineData("swimlane-beta TB\n  start --> A\n  subgraph Work\n    B --> C\n    subgraph Inner\n      D --> E\n    end\n    C --> D\n  end\n  subgraph Rest\n    F --> G\n  end\n  A --> Z\n  Work -->|yes| Inner\n", null)]
     public void ALabel_DoesNotLieOnTheLineOfAnotherLink(string source, int? width) {
         using var context = new MermaidParserContext();
-        PixelScene scene = MermaidDiagram.Arrange(context.Parse(source), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = width })!;
+        PixelScene scene = MermaidDiagram.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width })!;
         Dictionary<int, List<Vector2>> links = [];
         foreach (SceneArea area in scene.PartAreas)
             if (area.Line && area.Points is { } points) {
@@ -589,7 +589,7 @@ public sealed class SwimlanePeerTests {
     private static JsonDocument Fixture() => JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "swimlane-peers.json")));
 
     private static PixelScene Arrange(MermaidParserContext context, string source) =>
-        MermaidDiagram.Arrange(context.Parse(source), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })!;
+        MermaidDiagram.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })!;
 
     private static IEnumerable<(Vector2 Min, Vector2 Max)> Parts(PixelScene scene, ScenePartKind kind) =>
         Enumerable.Range(0, scene.Parts.Count).Where(i => scene.Parts[i].Kind == kind).Select(i => scene.PartBounds(i));
@@ -601,7 +601,7 @@ public sealed class SwimlanePeerTests {
     public void AMindmap_StandsInOneLaneInMermaid13sOrder(int? width) {
         using var context = new MermaidParserContext();
         PixelScene scene = MermaidDiagram.Arrange(context.Parse(Swimlane + "mindmap\n  root\n    Photograph\n      Waterfall\n      Landscape\n    Geography\n      Mountains\n      Rocks\n"),
-            new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = width })!;
+            new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width })!;
         (string Text, Vector2 Min, Vector2 Max)[] boxes = [.. Enumerable.Range(0, scene.Parts.Count).Where(i => scene.Parts[i].Kind == ScenePartKind.Node)
             .Select(i => (scene.Parts[i].Text, scene.PartBounds(i).Min, scene.PartBounds(i).Max)).OrderBy(static box => box.Min.Y)];
         Assert.Equal(["root", "Geography", "Mountains", "Photograph", "Landscape", "Rocks", "Waterfall"], boxes.Select(static box => box.Text));
@@ -616,7 +616,7 @@ public sealed class SwimlanePeerTests {
     [Fact]
     public void AMindmapsLinks_MeetARoundNode() {
         using var context = new MermaidParserContext();
-        PixelScene scene = MermaidDiagram.Arrange(context.Parse(Swimlane + "mindmap\n  root((Branches))\n" + string.Concat(Enumerable.Range(1, 13).Select(static i => $"    B{i}\n"))), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })!;
+        PixelScene scene = MermaidDiagram.Arrange(context.Parse(Swimlane + "mindmap\n  root((Branches))\n" + string.Concat(Enumerable.Range(1, 13).Select(static i => $"    B{i}\n"))), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })!;
         int root = Enumerable.Range(0, scene.Parts.Count).Single(i => scene.Parts[i].Text == "Branches");
         (Vector2 min, Vector2 max) = scene.PartBounds(root);
         Vector2 middle = (min + max) / 2;
@@ -632,7 +632,7 @@ public sealed class SwimlanePeerTests {
     [InlineData("swimlane-beta TB\n  start --> A\n  subgraph Work\n    B --> C\n    subgraph Inner\n      D --> E\n    end\n    C --> D\n  end\n  subgraph Rest\n    F --> G\n  end\n  A --> Z\n  C -->|yes| Work\n", 800)]
     public void ALabel_StandsOffTheBordersOfLanesAndGroups(string source, int? width) {
         using var context = new MermaidParserContext();
-        PixelScene scene = MermaidDiagram.Arrange(context.Parse(source), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = width })!;
+        PixelScene scene = MermaidDiagram.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width })!;
         int labels = 0;
         foreach (SceneArea label in scene.PartAreas) {
             if (label.Line || scene.Parts[label.Part].Kind != ScenePartKind.Edge)
@@ -653,7 +653,7 @@ public sealed class SwimlanePeerTests {
     [Fact]
     public void AnArrowhead_HasAStraightRunBeforeIt() {
         using var context = new MermaidParserContext();
-        PixelScene scene = MermaidDiagram.Arrange(context.Parse("swimlane-beta TB\n  start --> A\n  subgraph Work\n    B --> C\n    subgraph Inner\n      D --> E\n    end\n    C --> D\n  end\n  subgraph Rest\n    F --> G\n  end\n  A --> Z\n  Inner --> A\n  Inner --> G\n"), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })!;
+        PixelScene scene = MermaidDiagram.Arrange(context.Parse("swimlane-beta TB\n  start --> A\n  subgraph Work\n    B --> C\n    subgraph Inner\n      D --> E\n    end\n    C --> D\n  end\n  subgraph Rest\n    F --> G\n  end\n  A --> Z\n  Inner --> A\n  Inner --> G\n"), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })!;
         int link = Enumerable.Range(0, scene.Parts.Count).Single(i => scene.Parts[i].Kind == ScenePartKind.Edge && scene.Parts[scene.Parts[i].From].Id == "Inner" && scene.Parts[scene.Parts[i].To].Id == "A");
         SceneArea? line = null;
         foreach (SceneArea area in scene.PartAreas)
@@ -692,7 +692,7 @@ public sealed class SwimlanePeerTests {
                 }
               }
               Start --> Outer
-            """), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })!;
+            """), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })!;
         (Vector2 min, Vector2 max) = scene.PartBounds(Enumerable.Range(0, scene.Parts.Count).Single(i => scene.Parts[i].Kind == ScenePartKind.Group && scene.Parts[i].Id == "Inner"));
         int within = 0;
         foreach (SceneArea area in scene.PartAreas) {
@@ -828,7 +828,7 @@ public sealed class SwimlanePeerTests {
     [InlineData("swimlane-beta LR\n  start --> A\n  subgraph Work\n    B --> C\n    subgraph Inner\n      D --> E\n    end\n    C --> D\n  end\n  subgraph Rest\n    F --> G\n  end\n  A --> Z\n  Work --> Rest\n", 800)]
     public void NoLink_RunsAlongAFrame(string source, int? width) {
         using var context = new MermaidParserContext();
-        PixelScene scene = MermaidDiagram.Arrange(context.Parse(source), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = width })!;
+        PixelScene scene = MermaidDiagram.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width })!;
         int[] groups = [.. Enumerable.Range(0, scene.Parts.Count).Where(i => scene.Parts[i].Kind == ScenePartKind.Group)];
         int runs = 0;
         foreach (SceneArea area in scene.PartAreas) {
@@ -864,7 +864,7 @@ public sealed class SwimlanePeerTests {
         string source = "swimlane-beta TB\n" + string.Concat(Enumerable.Range(0, 5).Select(static lane => $"  subgraph L{lane}\n    n{lane}\n    n{lane + 5}\n    n{lane + 10}\n    n{lane + 15}\n  end\n"))
             + string.Concat(Links.Split(' ').Select(static link => $"  n{link.Split('>')[0]} --> n{link.Split('>')[1]}\n"));
         using var context = new MermaidParserContext();
-        PixelScene scene = MermaidDiagram.Arrange(context.Parse(source), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = width })!;
+        PixelScene scene = MermaidDiagram.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width })!;
         Assert.True(width is null || scene.Parts.Select((_, i) => scene.PartBounds(i).Max.X).Max() <= width);
         var lines = new List<(ScenePart Link, Vector2[] Points)>();
         foreach (SceneArea area in scene.PartAreas)
@@ -896,7 +896,7 @@ public sealed class SwimlanePeerTests {
         using var context = new MermaidParserContext();
         PixelScene scene = MermaidDiagram.Arrange(context.Parse(Swimlane + "json\n" + direction +
             "{ \"nicknames\": [\"Johnny\", \"JS\"], \"scores\": [9.5, 7, null, true], \"tags\": [\"fresh\", { \"origin\": \"Spain\" }, [{ \"lot\": 1 }, { \"lot\": 2 }]], \"phones\": [{ \"type\": \"home\" }, { \"type\": \"office\" }] }\n"),
-            new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = width })!;
+            new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width })!;
         // A row's part is in its box's; a box has none.
         int[] boxes = [.. Enumerable.Range(0, scene.Parts.Count).Where(i => scene.Parts[i].Kind == ScenePartKind.Node && scene.Parts[i].From < 0)];
         Assert.Equal(9, boxes.Length);

@@ -27,7 +27,7 @@ public sealed class ThemeFontTests {
     [InlineData("redux-dark")]
     [InlineData("redux-dark-color")]
     public void ReduxThemes_DrawAndMeasureWithRecursive(string theme) {
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         Assert.Equal([LabelFont.RecursiveFamily], Families(theme, options));
     }
 
@@ -38,12 +38,12 @@ public sealed class ThemeFontTests {
     [InlineData("classic")]
     [InlineData("dark")]
     public void OtherThemes_KeepTheDefaultStack(string theme) =>
-        Assert.Equal([LabelFont.SansFamily], Families(theme, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        Assert.Equal([LabelFont.SansFamily], Families(theme, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
 
     [Fact]
     public void ReduxNodes_AreWiderThanArialMeasuresThem() {
         static float Width(string theme) =>
-            Assert.Single(Labels(theme, $"flowchart LR\n  A[{new string('i', 20)}]\n", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })).Width;
+            Assert.Single(Labels(theme, $"flowchart LR\n  A[{new string('i', 20)}]\n", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })).Width;
         // Recursive's i is 0.35 em, Arimo's 0.222 em (mermaid/src/font-tables.spec.ts).
         Assert.Equal(Width("neo") * 350 / 222, Width("redux"), 1);
     }
@@ -51,7 +51,7 @@ public sealed class ThemeFontTests {
     [Fact]
     public void HostFace_StaysUnderRedux() {
         var face = new LabelFont { Kind = LabelFontKind.Monospace };
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Font = face };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Font = face };
         Assert.Equal([LabelFont.MonospaceFamily], Families("redux", options));
     }
 

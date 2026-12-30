@@ -79,7 +79,7 @@ public sealed partial class GuideExamples : IDisposable {
         GuidePageTests.Shows("index.md", Console.ToString());
 
         // The picture beside it is of the same source.
-        PixelScene picture = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, IncludeSource = false });
+        PixelScene picture = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Default, IncludeSource = false });
         Assert.Equal(GuidePageTests.Read(Path.Combine(GuidePageTests.Folder, "images", "first.svg")).TrimEnd(), new ImageRenderer().RenderSvg(picture).TrimEnd());
     }
 
@@ -162,7 +162,7 @@ public sealed partial class GuideExamples : IDisposable {
     [Fact]
     public void SetTheLayout() {
         // example: SetTheLayout
-        var layout = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, NodeSpacing = 30 };
+        var layout = new PixelLayoutOptions { Theme = DiagramTheme.Default, NodeSpacing = 30 };
         PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA --> B", layout);
         var renderer = new ImageRenderer();
         File.WriteAllText("diagram.svg", renderer.RenderSvg(scene));
@@ -195,7 +195,7 @@ public sealed partial class GuideExamples : IDisposable {
         Array.Fill(pixels, (byte)255);
         var logo = new GeometryImage(32, 32, pixels);
 
-        var layout = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, ImageResolver = new Logos(logo) };
+        var layout = new PixelLayoutOptions { Theme = DiagramTheme.Default, ImageResolver = new Logos(logo) };
         PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA@{ img: \"logo\", label: \"Shop\" }", layout);
         // end
         OnPage("csharp-api.md");
@@ -206,7 +206,7 @@ public sealed partial class GuideExamples : IDisposable {
     [Fact]
     public void PickATheme() {
         // example: PickATheme
-        var layout = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13Dark };
+        var layout = new PixelLayoutOptions { Theme = DiagramTheme.Dark };
         PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA --> B", layout);
         File.WriteAllText("dark.svg", new ImageRenderer().RenderSvg(scene));
         // end
@@ -221,7 +221,7 @@ public sealed partial class GuideExamples : IDisposable {
         Assert.Contains("linearGradient", new ImageRenderer().RenderSvg(MermaidDiagram.Arrange("flowchart LR\nA --> B", named)), StringComparison.Ordinal);
 
         // example: KeepYourOwnTheme
-        var layout = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, UseSourceTheme = false };
+        var layout = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Dark };
         // end
         OnPage("themes.md");
     }
@@ -229,7 +229,7 @@ public sealed partial class GuideExamples : IDisposable {
     [Fact]
     public void ChangeColours() {
         // example: ChangeColours
-        DiagramTheme shop = DiagramTheme.Mermaid13 with {
+        DiagramTheme shop = DiagramTheme.Default with {
             NodeFill = 0xFFF3E0,
             NodeStroke = 0xE65100,
             Line = 0x5D4037,
@@ -265,7 +265,7 @@ public sealed partial class GuideExamples : IDisposable {
     [Fact]
     public void WriteAnSvgWithItsOwnId() {
         // example: WriteAnSvgWithItsOwnId
-        PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA --> B", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA --> B", new PixelLayoutOptions { Theme = DiagramTheme.Default });
         var options = new ImageOptions { Svg = new SvgOptions { IdPrefix = "cart" } };
         File.WriteAllText("cart.svg", new ImageRenderer().RenderSvg(scene, options));
         // end
@@ -285,7 +285,7 @@ public sealed partial class GuideExamples : IDisposable {
     [Fact]
     public void WriteALargerPng() {
         // example: WriteALargerPng
-        PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA --> B", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA --> B", new PixelLayoutOptions { Theme = DiagramTheme.Default });
         var options = new ImageOptions { Raster = new RasterOptions { Scale = 2 } };
         File.WriteAllBytes("diagram.png", new ImageRenderer().RenderPng(scene, options));
         // end
@@ -694,7 +694,7 @@ public sealed partial class GuideExamples : IDisposable {
     public void DrawForAStranger() {
         // example: DrawForAStranger
         string source = "flowchart LR\nA[Read me] --> B";
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Security = SecurityProfile.Strict };
+        var options = new PixelLayoutOptions { Theme = DiagramTheme.Default, Security = SecurityProfile.Strict };
 
         var renderer = new ImageRenderer();
         if (MermaidDiagram.TryArrange(source, out PixelScene? scene, options) && renderer.TryRenderSvg(scene, out string? svg))
@@ -852,7 +852,7 @@ public sealed partial class GuideExamples : IDisposable {
         chart.Add(ChartKind.Area, "median", [48, 52, 50, 61, 55]);
         chart.Add(ChartKind.Line, "slowest 5 %", [120, 135, 128, 160, 142]);
 
-        File.WriteAllText("response.svg", chart.ToSvg(DiagramTheme.Mermaid13));
+        File.WriteAllText("response.svg", chart.ToSvg(DiagramTheme.Default));
         // end
         OnPage("charts.md");
         Assert.Equal(GuidePageTests.Read(Path.Combine(GuidePageTests.Folder, "images", "chart.svg")).TrimEnd(), File.Texts["response.svg"].TrimEnd());
@@ -892,7 +892,7 @@ public sealed partial class GuideExamples : IDisposable {
         visits.YAxis.Minimum = 0;
         visits.YAxis.Format = "N0";
 
-        var options = new ChartOptions { Width = 640, Height = 320, Theme = DiagramTheme.Mermaid13Dark, Culture = CultureInfo.GetCultureInfo("sv-SE") };
+        var options = new ChartOptions { Width = 640, Height = 320, Theme = DiagramTheme.Dark, Culture = CultureInfo.GetCultureInfo("sv-SE") };
         File.WriteAllText("visits.svg", visits.ToSvg(options: options));
         // end
         OnPage("charts.md");

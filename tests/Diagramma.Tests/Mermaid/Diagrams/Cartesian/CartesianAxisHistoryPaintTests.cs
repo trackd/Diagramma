@@ -12,7 +12,7 @@ public sealed class CartesianAxisHistoryPaintTests {
         const string prefix = "xychart\naccTitle: Recorded values\n";
         const string source = prefix + "x-axis [A,B,C]\nbar [2,5,8]\nx-axis [C,A,B]";
         const string equivalent = prefix + "x-axis [C,A,B]\nbar [8,2,5]";
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+        var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));

@@ -162,5 +162,5 @@ public sealed class FlowchartMetadataLabelTypeTests {
     private static bool BoldStrong(PixelScene scene) => XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants()
         .Any(element => element.Name.LocalName == "text" && element.Value == "Strong" && (string?)element.Attribute("font-weight") == "bold");
     private static PixelScene Arrange(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(
-        MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }));
+        MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
 }

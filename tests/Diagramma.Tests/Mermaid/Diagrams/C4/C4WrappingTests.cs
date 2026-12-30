@@ -14,7 +14,7 @@ public sealed class C4WrappingTests {
     private static (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) Draw(MermaidParserContext context, string source, bool modern) {
         var document = context.Parse(source);
         string? title = null;
-        var graph = C4Lowering.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, WrapWidth = 100 }, ref title);
+        var graph = C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, WrapWidth = 100 }, ref title);
         Assert.NotNull(graph);
         var builder = new PixelSceneBuilder();
         graph.Draw(builder, title);
@@ -168,7 +168,7 @@ public sealed class C4WrappingTests {
             Assert.True(item.Top >= items[item.Parent].Top && item.Bottom <= items[item.Parent].Bottom);
         }
         Assert.Equal(Long, string.Join(' ', actual.Graph.Lines.ToArray()[0].Text!.Lines.ToArray().Select(line => line.Text)));
-        var scene = MermaidDiagram.Arrange(actual.Document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, WrapWidth = 100 });
+        var scene = MermaidDiagram.Arrange(actual.Document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, WrapWidth = 100 });
         Assert.NotNull(scene);
         var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
         string content = string.Join(' ', svg.Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value));
@@ -209,7 +209,7 @@ public sealed class C4WrappingTests {
     [InlineData("Person(a, \"A\", \"many words here many words here many words here many words here many words here many words here many words here many words here\")", "316 260")]
     [InlineData("System(a, \"A\", \"many words here many words here many words here many words here many words here many words here many words here many words here\")", "316 161")]
     public void Mermaid13_ElementTextWrapsAndRelationTextDoesNot(string body, string view) {
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("C4Context\n" + body + "\n", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("C4Context\n" + body + "\n", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Equal("0 0 " + view, (string?)System.Xml.Linq.XDocument.Parse(Diagramma.Imaging.SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!.Attribute("viewBox"));
     }
 }

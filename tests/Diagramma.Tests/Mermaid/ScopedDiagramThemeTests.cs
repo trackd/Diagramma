@@ -20,11 +20,11 @@ public sealed class ScopedDiagramThemeTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var scene = Arrange(document, modern);
-        Assert.Equal(modern ? DiagramTheme.Mermaid13Dark.Background : DiagramTheme.ClassicDark.Background, scene.Theme!.Background);
+        Assert.Equal(modern ? DiagramTheme.Dark.Background : DiagramTheme.ClassicDark.Background, scene.Theme!.Background);
         Assert.Equal(source, document.SourceText);
         Assert.Empty(document.Diagnostics.ToArray());
-        var host = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic;
-        var ignored = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = host, UseSourceTheme = false }));
+        var host = modern ? DiagramTheme.Default : DiagramTheme.Classic;
+        var ignored = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = host }));
         Assert.Equal(host.Background, ignored.Theme!.Background);
         Assert.Equal(scene.Parts.Select(part => (part.Kind, part.Id, part.Text)), ignored.Parts.Select(part => (part.Kind, part.Id, part.Text)));
     }
@@ -33,7 +33,7 @@ public sealed class ScopedDiagramThemeTests {
     public void SwimlaneTheme_OverridesSharedFlowchartThemeWithoutLeakingToOrdinaryFlowcharts() {
         const string prefix = "%%{init:{\"theme\":\"neutral\",\"flowchart\":{\"theme\":\"forest\"},\"swimlane\":{\"theme\":\"dark\"}}}%%\n";
         using var context = new MermaidParserContext();
-        Assert.Equal(DiagramTheme.Mermaid13Dark.Background, Arrange(context.Parse(prefix + Body("swimlane")), true).Theme!.Background);
+        Assert.Equal(DiagramTheme.Dark.Background, Arrange(context.Parse(prefix + Body("swimlane")), true).Theme!.Background);
         Assert.Equal(DiagramTheme.Forest.Background, Arrange(context.Parse(prefix + "flowchart LR\nA --> B"), true).Theme!.Background);
         Assert.Equal(DiagramTheme.Neutral.Background, Arrange(context.Parse(prefix + Body("class")), true).Theme!.Background);
     }
@@ -42,7 +42,7 @@ public sealed class ScopedDiagramThemeTests {
     public void NullScopedTheme_PreservesTheEarlierFrontMatterValue() {
         using var context = new MermaidParserContext();
         var document = context.Parse("---\nconfig:\n  class:\n    theme: dark\n---\n%%{init:{\"theme\":\"forest\",\"class\":{\"theme\":null}}}%%\nclassDiagram\nclass A");
-        Assert.Equal(DiagramTheme.Mermaid13Dark.Background, Arrange(document, true).Theme!.Background);
+        Assert.Equal(DiagramTheme.Dark.Background, Arrange(document, true).Theme!.Background);
         Assert.Empty(document.Diagnostics.ToArray());
     }
 
@@ -133,5 +133,5 @@ public sealed class ScopedDiagramThemeTests {
         _ => "requirementDiagram\nrequirement reliable {\nid: 1\ntext: Reliable output\nrisk: high\nverifymethod: test\n}",
     };
     private static PixelScene Arrange(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(
-        MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }));
+        MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
 }

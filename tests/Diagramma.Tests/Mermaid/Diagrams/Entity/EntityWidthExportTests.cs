@@ -12,7 +12,7 @@ public sealed class EntityWidthExportTests {
         const string source = "erDiagram\nA ||--o| B : optional\nA ||--|{ C : required\nA ||--o{ D : several";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Width = width };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width };
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
         Assert.True(EntityLowering.Lower(document, options, null, out var drawing, out var size));
         Assert.True(size.X <= 450);

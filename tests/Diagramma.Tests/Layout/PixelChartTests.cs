@@ -59,7 +59,7 @@ public sealed class PixelChartTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         Assert.False(document.HasErrors, string.Join("; ", document.Diagnostics.ToArray().Select(d => $"{d.Code}: {document.Text(d.Span)}")));
-        bool drawn = ((IPixelLowering)document.Parser!).Lower(document, options ?? new PixelLayoutOptions { Theme = null }, null, out PixelSceneBuilder scene, out Vector2 size);
+        bool drawn = ((IPixelLowering)document.Parser!).Lower(document, options ?? new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out PixelSceneBuilder scene, out Vector2 size);
         Assert.True(drawn, string.Join("; ", document.Diagnostics.ToArray().Select(d => $"{d.Code}: {document.Text(d.Span)}")));
         return ([.. scene.Labels], size);
     }
@@ -67,7 +67,7 @@ public sealed class PixelChartTests {
     [Fact]
     public void Block_Mermaid13UsesCompactGridAndCenteredLabels() {
         const string source = "block-beta\ncolumns 2\nA[\"Input\"] B[\"Validate\"]\nstyle B fill:#123456,stroke:#abcdef";
-        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         XNamespace svg = "http://www.w3.org/2000/svg";
         XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XElement[] boxes = [.. root.Descendants(svg + "rect").Where(rect => (string?)rect.Attribute("stroke") is "#6a6fdc" or "#abcdef")];
@@ -85,7 +85,7 @@ public sealed class PixelChartTests {
         Assert.Contains(root.Descendants(svg + "rect"), rect => (string?)rect.Attribute("fill") == "#123456");
         // Each block casts the theme's shadow, Mermaid 13's filter on its one element; the classic family casts none.
         Assert.Equal(2, root.Descendants().Count(static element => (string?)element.Attribute("filter") == "drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"));
-        PixelScene legacy = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Classic });
+        PixelScene legacy = MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic });
         Assert.DoesNotContain(XDocument.Parse(FlatSvg.EncodeToString(legacy, new RasterOptions())).Descendants(), static element => element.Attribute("filter") is not null);
     }
 
@@ -93,7 +93,7 @@ public sealed class PixelChartTests {
     [InlineData("block-arrows")]
     [InlineData("block-nested")]
     public void Block_Mermaid13RetainsArrowAndNestedParts(string sample) {
-        PixelScene scene = MermaidDiagram.Arrange(s_samples[sample], new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        PixelScene scene = MermaidDiagram.Arrange(s_samples[sample], new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         (int width, int height) = scene.GetSize();
         int[] nodes = [.. Enumerable.Range(0, scene.Parts.Count).Where(i => scene.Parts[i].Kind == ScenePartKind.Node)];
         Assert.NotEmpty(nodes);
@@ -112,7 +112,7 @@ public sealed class PixelChartTests {
     [MemberData(nameof(Names))]
     public void Text_StaysInTheDrawing_AndNeverOverlaps(string name) {
         foreach (float font in (float[])[16, 9, 24]) {
-            (List<GeometryLabel> labels, Vector2 size) = Labels(s_samples[name], new PixelLayoutOptions { Theme = null, Font = new LabelFont { Size = font } });
+            (List<GeometryLabel> labels, Vector2 size) = Labels(s_samples[name], new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Font = new LabelFont { Size = font } });
             Assert.True(float.IsFinite(size.X + size.Y) && size.X > 10 && size.Y > 10);
             // Half a label's own size: Mermaid 13 draws some types (packet) in px whatever the host font.
             for (int i = 0; i < labels.Count; i++) {
@@ -147,7 +147,7 @@ public sealed class PixelChartTests {
     [Theory]
     [MemberData(nameof(Names))]
     public void EverySample_RendersToEveryOutput_WithoutAllocating(string name) {
-        PixelScene? scene = MermaidDiagram.Arrange(s_samples[name], new PixelLayoutOptions { Theme = null });
+        PixelScene? scene = MermaidDiagram.Arrange(s_samples[name], new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         Assert.NotNull(scene);
         Assert.Null(scene.Cells);
         string svg = FlatSvg.EncodeToString(scene, new RasterOptions());
@@ -163,7 +163,7 @@ public sealed class PixelChartTests {
     [Fact]
     public void EveryFixtureTheCellsDraw_IsDrawn() {
         foreach (string block in ImagingSamples.FixtureBlocks())
-            Assert.Equal(!MermaidDiagram.TryArrangeText(block, out _), !MermaidDiagram.TryArrange(block, out _, new PixelLayoutOptions { Theme = null }));
+            Assert.Equal(!MermaidDiagram.TryArrangeText(block, out _), !MermaidDiagram.TryArrange(block, out _, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
     }
 
     [Theory]
@@ -217,7 +217,7 @@ public sealed class PixelChartTests {
     [InlineData(24)]
     public void Packet_Mermaid13DrawsInPxWhateverTheFontAndPlacesTitleAfterRows(float font) {
         const string body = "packet-beta\ntitle Header\n+8: \"Version\"\n+8: \"Length\"\n+16: \"Payload\"\n+8: \"Next\"";
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Font = new LabelFont { Size = font } };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Font = new LabelFont { Size = font } };
         (List<GeometryLabel> labels, Vector2 size) = Labels(body, options);
         GeometryLabel title = Assert.Single(labels, label => label.Value == "Header");
         GeometryLabel next = Assert.Single(labels, label => label.Value == "Next");
@@ -240,7 +240,7 @@ public sealed class PixelChartTests {
     [InlineData(true, 94)]
     public void Packet_Mermaid13UsesReferenceCanvasAndFieldOrigin(bool titled, float expectedHeight) {
         string source = $"packet-beta\n{(titled ? "title Header\n" : "")}0-7: \"Version\"\n8-15: \"Length\"\n16-31: \"Payload\"";
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         (_, Vector2 size) = Labels(source, options);
         Assert.Equal(new Vector2(1026, expectedHeight), size);
         XNamespace ns = "http://www.w3.org/2000/svg";
@@ -254,7 +254,7 @@ public sealed class PixelChartTests {
     public void Packet_Mermaid13PlacesFrontMatterTitleAfterLegendInEveryTheme() {
         const string body = "packet-beta\n0: \"A label that cannot fit one bit\"\n1-40: \"Across rows\"";
         const string source = "---\ntitle: Header\n---\n" + body;
-        var modern = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
+        var modern = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, modern), new RasterOptions());
         XNamespace ns = "http://www.w3.org/2000/svg";
         XElement[] texts = [.. XDocument.Parse(svg).Descendants(ns + "text")];
@@ -270,14 +270,14 @@ public sealed class PixelChartTests {
         const string body = "packet-beta\ntitle Header\n0-7: \"Version\"";
         const string init = "%%{init: {'theme': 'dark', 'themeVariables': {'packetBlockFillColor': '#112233', 'packetBlockStrokeColor': '#223344', "
             + "'packetLabelColor': '#334455', 'packetStartByteColor': '#445566', 'packetEndByteColor': '#556677', 'packetTitleColor': '#667788'}}}%%\n";
-        var theme = DiagramTheme.Mermaid13 with { PacketBlockFill = 0x112233, PacketBlockStroke = 0x223344,
+        var theme = DiagramTheme.Default with { PacketBlockFill = 0x112233, PacketBlockStroke = 0x223344,
             PacketLabel = 0x334455, PacketStartByte = 0x445566, PacketEndByte = 0x556677, PacketTitle = 0x667788 };
-        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
+        var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         Check(init + body, options);
-        Check(body, options with { Theme = theme, UseSourceTheme = false });
+        Check(body, options with { Theme = theme });
         // A classic host reads them too: every theme takes the packet variables.
-        Check(init + body, options with { Theme = DiagramTheme.Classic });
-        Assert.Throws<ArgumentOutOfRangeException>(() => MermaidDiagram.Arrange(body, options with { Theme = theme with { PacketLabel = -1 } }));
+        Check(init + body, options with { DefaultTheme = DiagramTheme.Classic });
+        Assert.Throws<ArgumentOutOfRangeException>(() => MermaidDiagram.Arrange(body, options with { DefaultTheme = theme with { PacketLabel = -1 } }));
 
         static void Check(string source, PixelLayoutOptions options) {
             XNamespace ns = "http://www.w3.org/2000/svg";
@@ -292,7 +292,7 @@ public sealed class PixelChartTests {
     [Fact]
     public void Packet_Mermaid13DarkThemeUsesReferencePalette() {
         const string source = "---\nconfig:\n  theme: dark\n---\npacket-beta\ntitle Header\n0-7: \"Version\"";
-        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions());
         Assert.Contains("fill=\"#13141f\"", svg);
         Assert.Contains("stroke=\"#e879f9\"", svg);
         Assert.Contains("fill=\"#e8e9f7\"", svg);
@@ -303,7 +303,7 @@ public sealed class PixelChartTests {
         const string source = "---\nconfig:\n  theme: dark\n  themeVariables:\n"
             + "    packetBlockFillColor: '#112233'\n    packet:\n      blockFillColor: '#445566'\n      labelColor: '#778899'\n"
             + "---\npacket-beta\n0-7: \"Version\"";
-        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions());
         Assert.Contains("fill=\"#112233\"", svg);
         Assert.Contains("fill=\"#778899\"", svg);
         Assert.DoesNotContain("fill=\"#445566\"", svg);
@@ -313,18 +313,18 @@ public sealed class PixelChartTests {
     public void Titles_ComeFromTheDiagramElseTheFrontMatter() {
         Assert.Contains(">Own</text>", Svg("---\ntitle: Front\n---\npie title Own\n\"a\" : 1"), StringComparison.Ordinal);
         Assert.Contains(">Front</text>", Svg("---\ntitle: Front\n---\npie\n\"a\" : 1"), StringComparison.Ordinal);
-        static string Svg(string source) => FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null }), new RasterOptions());
+        static string Svg(string source) => FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }), new RasterOptions());
     }
 
     [Fact]
     public void Sectors_StayArcsInSvg() {
-        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(s_samples["pie"], new PixelLayoutOptions { Theme = null }), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(s_samples["pie"], new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }), new RasterOptions());
         Assert.Contains(XDocument.Parse(svg).Descendants(), static element => ((string?)element.Attribute("d"))?.Contains('A', StringComparison.Ordinal) == true);
     }
 
     [Fact]
     public void ClassesOfTreemaps_Apply() {
-        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange("treemap-beta\n\"A\"\n    \"B\": 1:::hot\nclassDef hot fill:#8a3b12,color:#ffeedd", new PixelLayoutOptions { Theme = null }), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange("treemap-beta\n\"A\"\n    \"B\": 1:::hot\nclassDef hot fill:#8a3b12,color:#ffeedd", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }), new RasterOptions());
         Assert.Contains("#8a3b12", svg, StringComparison.Ordinal);
         Assert.Contains("#ffeedd", svg, StringComparison.Ordinal);
     }
@@ -333,7 +333,7 @@ public sealed class PixelChartTests {
     public void EveryFixture_HasAPixelLayout() {
         foreach (string block in ImagingSamples.FixtureBlocks()) {
             if (MermaidDiagram.TryArrangeText(block, out _))
-                Assert.Null(MermaidDiagram.Arrange(block, new PixelLayoutOptions { Theme = null }).Cells);
+                Assert.Null(MermaidDiagram.Arrange(block, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }).Cells);
         }
     }
 
@@ -368,7 +368,7 @@ public sealed class PixelChartTests {
 
     [Fact]
     public void Architecture_ArrowsFollowTheStatement() {
-        static int Heads(string edge) => XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange("architecture-beta\nservice a[A]\nservice b[B]\n" + edge, new PixelLayoutOptions { Theme = null }), new RasterOptions())).Descendants()
+        static int Heads(string edge) => XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange("architecture-beta\nservice a[A]\nservice b[B]\n" + edge, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }), new RasterOptions())).Descendants()
             // The outline of a service without an icon is a polygon without a fill.
             .Count(static element => element.Name.LocalName == "polygon" && (string?)element.Attribute("fill") != "none");
         Assert.Equal(0, Heads("a:R -- L:b"));

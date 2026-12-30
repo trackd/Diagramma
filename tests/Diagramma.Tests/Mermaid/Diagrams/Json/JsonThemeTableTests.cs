@@ -22,7 +22,7 @@ public sealed class JsonThemeTableTests {
     };
 
     private static DiagramTheme Theme(string name) => name switch {
-        "mermaid13" => DiagramTheme.Mermaid13, "mermaid13-dark" => DiagramTheme.Mermaid13Dark, "default" => DiagramTheme.Classic,
+        "mermaid13" => DiagramTheme.Default, "mermaid13-dark" => DiagramTheme.Dark, "default" => DiagramTheme.Classic,
         "forest" => DiagramTheme.Forest, "neutral" => DiagramTheme.Neutral, "dark" => DiagramTheme.ClassicDark, _ => DiagramTheme.Base,
     };
 
@@ -31,7 +31,7 @@ public sealed class JsonThemeTableTests {
     public void Mermaid13_UnsetRolesFollowTheThemeTable(string theme, int[] expected) {
         using var context = new MermaidParserContext();
         var document = context.Parse("json\n{\"k\":\"hello\",\"n\":42,\"b\":true,\"z\":null,\"o\":{\"inner\":\"v\"},\"c\":\"#22aa44\",\"deep\":{\"a\":1}}\ndeep@{ view: collapsed }");
-        Assert.True(JsonLowering.Lower(document, new PixelLayoutOptions { Theme = Theme(theme) }, null, out var builder, out _));
+        Assert.True(JsonLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = Theme(theme) }, null, out var builder, out _));
         int Ink(string value) => builder.Labels.First(label => label.Value == value).Color;
         var strokes = builder.Commands.Where(command => command.Kind == PixelCommandKind.StrokeRectangle && command.Radius != 3).Select(command => command.Ink.Rgb).ToArray();
         var fills = builder.Commands.Where(command => command.Kind == PixelCommandKind.FillRectangle && command.Radius != 3 && command.Ink.Alpha == 255).Select(command => command.Ink.Rgb).ToArray();

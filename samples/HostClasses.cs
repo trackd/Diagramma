@@ -17,7 +17,7 @@ string directory = args.Length == 0 ? "." : args[0];
 Directory.CreateDirectory(directory);
 var renderer = new ImageRenderer();
 var hostStyles = new HostClasses();
-var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, ClassResolver = hostStyles, IconResolver = hostStyles, ImageResolver = hostStyles };
+var options = new PixelLayoutOptions { Theme = DiagramTheme.Default, ClassResolver = hostStyles, IconResolver = hostStyles, ImageResolver = hostStyles };
 foreach (var (name, source) in new[] {
     ("flowchart", "flowchart LR\nplan@{icon: \"host:attention\", form: \"circle\", label: \"Plan\", pos: \"t\"}\nship@{icon: \"host:star\", form: \"rounded\", label: \"Ship\"}\nplan --> ship"),
     ("swimlane", "swimlane-beta LR\nsubgraph Work\nplan@{icon: \"host:attention\", form: \"square\", label: \"Plan\"}\nship@{icon: \"host:star\", label: \"Ship\"}\nplan --> ship\nend"),

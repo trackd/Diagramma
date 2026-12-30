@@ -131,7 +131,7 @@ public sealed class CartesianAxisVisibilityTests {
     public void SourceThemeOptOutAndOtherScopes_DoNotChangeLogicalVisibility() {
         using var context = new MermaidParserContext();
         var document = context.Parse(Source("'xAxis':{'showLabel':false}"));
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, UseSourceTheme = false }));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Default }));
         Assert.DoesNotContain("Jan", Labels(scene));
         Assert.Contains("0", Labels(scene));
         var unrelated = Render(context, "%%{init:{'state':{'xAxis':{'showLabel':false}},'xyChart':{'other':{'showLabel':false}}}}%%\n" + Body, true);
@@ -215,11 +215,11 @@ public sealed class CartesianAxisVisibilityTests {
         Assert.Empty(document.Diagnostics.ToArray().WithoutConfigKeys());
         return scene;
     }
-    private static PixelScene Arrange(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }));
+    private static PixelScene Arrange(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
     private static string[] Labels(PixelScene scene) => XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value).ToArray();
     private static PixelSceneBuilder Lower(MermaidParserContext context, string source) {
         var document = context.Parse(source);
-        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, out PixelSceneBuilder builder, out Vector2 _));
+        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder builder, out Vector2 _));
         Assert.Empty(document.Diagnostics.ToArray());
         return builder;
     }

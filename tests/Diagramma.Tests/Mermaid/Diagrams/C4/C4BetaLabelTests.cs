@@ -13,7 +13,7 @@ public sealed class C4BetaLabelTests {
         const string source = "c4-beta container\nlegend off\nperson user \"A &amp; B\"\ncontainer app \"Service<br>API\" \"<b>Works</b> with <i>data</i>\" \"C#\"\nuser --> app : \"Calls &amp; reads\" \"HTTP &amp; JSON\"";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        Assert.True(C4BetaLowering.Lower(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }, null, out var drawing, out var size));
+        Assert.True(C4BetaLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, null, out var drawing, out var size));
         var scene = drawing.Build(size.X, size.Y);
         Assert.Contains(scene.Parts, part => part.Id == "user" && part.Text == "A & B\n[Person]");
         var app = Assert.Single(scene.Parts, part => part.Id == "app");
@@ -92,7 +92,7 @@ public sealed class C4BetaLabelTests {
     [InlineData(true)]
     public void EquivalentMarkdownAndHtml_ProduceTheSameCpuImageAndVisibleSvg(bool modern) {
         const string prefix = "c4-beta\nlegend off\nsoftwareSystem app \"App\" ";
-        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+        var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         var markdown = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(prefix + "\"`**Important**`\"", options));
         var html = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(prefix + "\"<b>Important</b>\"", options));
         var first = new RgbaRaster();
@@ -142,7 +142,7 @@ public sealed class C4BetaLabelTests {
     [InlineData("C4Context\nSystem(a, \"A\")\nSystem(b, \"B\")\nRel(a, b, \"Reads\", \"HTTPS\")", false)]
     [InlineData("c4-beta\nlegend off\nsoftwareSystem a \"A\"\nsoftwareSystem b \"B\"\na --> b : \"Reads\" \"HTTPS\"", true)]
     public void Relation_TechnologyIsItalicAndTheHeadIsMermaids(string source, bool bold) {
-        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
         XElement Text(string value) => Assert.Single(root.Descendants(), element => element.Name.LocalName == "text" && element.Value == value);
         Assert.Equal("italic", (string?)Text("[HTTPS]").Attribute("font-style"));

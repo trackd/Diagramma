@@ -39,24 +39,24 @@ public sealed class CallFormTests {
     /// <summary>An unset theme is Mermaid 13's, whatever else is set; a null one is the host's colours, with no background.</summary>
     [Fact]
     public void ThemeLeftOut_IsMermaid13s_AndNullIsTheHosts() {
-        string wanted = Svg(MermaidDiagram.Arrange(Source, new() { Theme = DiagramTheme.Mermaid13 }));
+        string wanted = Svg(MermaidDiagram.Arrange(Source, new() { DefaultTheme = DiagramTheme.Default }));
         Assert.Equal(wanted, Svg(MermaidDiagram.Arrange(Source)));
-        Assert.Equal(wanted, Svg(MermaidDiagram.Arrange(Source, new() { UseSourceTheme = true })));
-        Assert.Equal(DiagramTheme.Mermaid13, MermaidDiagram.Arrange(Source).Theme);
+        Assert.Equal(wanted, Svg(MermaidDiagram.Arrange(Source, new() { })));
+        Assert.Equal(DiagramTheme.Default, MermaidDiagram.Arrange(Source).Theme);
 
-        PixelScene bare = MermaidDiagram.Arrange(Source, new() { Theme = null });
+        PixelScene bare = MermaidDiagram.Arrange(Source, new() { DefaultTheme = DiagramTheme.Terminal });
         Assert.Null(bare.Theme);
         Assert.NotEqual(wanted, Svg(bare));
         // The builders follow the same rule.
         var flow = MermaidDiagram.Flowchart(DiagramDirection.LeftToRight).Node("A").Node("B").Edge("A", "B");
-        Assert.Equal(DiagramTheme.Mermaid13, flow.Arrange().Theme);
-        Assert.Null(flow.Arrange(layout: new PixelLayoutOptions { Theme = null }).Theme);
-        Assert.Equal(DiagramTheme.Forest, flow.Arrange(DiagramTheme.Forest, layout: new PixelLayoutOptions { Theme = null }).Theme);
+        Assert.Equal(DiagramTheme.Default, flow.Arrange().Theme);
+        Assert.Null(flow.Arrange(layout: new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }).Theme);
+        Assert.Equal(DiagramTheme.Forest, flow.Arrange(DiagramTheme.Forest, layout: new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }).Theme);
     }
 
     [Fact]
     public void RendererWithoutOptions_UsesTheDefaults() {
-        PixelScene scene = MermaidDiagram.Arrange(Source, new() { Theme = DiagramTheme.Mermaid13 });
+        PixelScene scene = MermaidDiagram.Arrange(Source, new() { DefaultTheme = DiagramTheme.Default });
         var renderer = new ImageRenderer();
         var options = new ImageOptions();
         Assert.Equal(renderer.RenderSvg(scene, options), renderer.RenderSvg(scene));

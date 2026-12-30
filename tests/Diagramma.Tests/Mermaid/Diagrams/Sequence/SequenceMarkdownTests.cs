@@ -39,7 +39,7 @@ public sealed class SequenceMarkdownTests {
     [Fact]
     public void BracketedCaptions_KeepTheirStyledText() {
         const string source = "sequenceDiagram\nalt \"`is **bold** here`\"\nA->>B: x\nelse \"`an *italic* one`\"\nB->>A: y\nend";
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         XElement[] labels = [.. XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants().Where(element => element.Name.LocalName == "text")];
         string text = string.Join('|', labels.Select(label => label.Value));
         Assert.Contains("bold", text, StringComparison.Ordinal);
@@ -60,7 +60,7 @@ public sealed class SequenceMarkdownTests {
     [Fact]
     public void WrappedMarkdown_StaysStyled() {
         const string source = "%%{init: {\"sequence\": {\"wrap\": true}}}%%\nsequenceDiagram\nA->>B: \"`**one two three four five six seven eight nine ten eleven twelve**`\"\nNote over A,B: \"`**one two three four five six seven eight nine ten eleven twelve**`\"";
-        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Assert.DoesNotContain(scene.Parts, static part => part.Text.Contains('*'));
         Assert.Equal(2, scene.Parts.Count(static part => part.Text.StartsWith("one two three", StringComparison.Ordinal)));
     }
