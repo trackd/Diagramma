@@ -48,19 +48,12 @@ Diagramma.Mermaid.CynefinBuilder.Items<T>(System.Collections.Generic.IEnumerable
 Diagramma.Mermaid.CynefinBuilder.Transition(Diagramma.Mermaid.Diagrams.Cynefin.CynefinDomainKind from, Diagramma.Mermaid.Diagrams.Cynefin.CynefinDomainKind to, string? label = null) -> Diagramma.Mermaid.CynefinBuilder!
 Diagramma.Mermaid.DiagramChange
 Diagramma.Mermaid.DiagramChange.After.get -> Diagramma.Mermaid.Syntax.SourceSpan?
-Diagramma.Mermaid.DiagramChange.After.init -> void
 Diagramma.Mermaid.DiagramChange.Before.get -> Diagramma.Mermaid.Syntax.SourceSpan?
-Diagramma.Mermaid.DiagramChange.Before.init -> void
-Diagramma.Mermaid.DiagramChange.Deconstruct(out Diagramma.Mermaid.DiagramChangeKind Kind, out Diagramma.Mermaid.DiagramPartKind Part, out string! Name, out Diagramma.Mermaid.Syntax.SourceSpan? Before, out Diagramma.Mermaid.Syntax.SourceSpan? After) -> void
 Diagramma.Mermaid.DiagramChange.DiagramChange() -> void
-Diagramma.Mermaid.DiagramChange.DiagramChange(Diagramma.Mermaid.DiagramChangeKind Kind, Diagramma.Mermaid.DiagramPartKind Part, string! Name, Diagramma.Mermaid.Syntax.SourceSpan? Before, Diagramma.Mermaid.Syntax.SourceSpan? After) -> void
 Diagramma.Mermaid.DiagramChange.Equals(Diagramma.Mermaid.DiagramChange other) -> bool
 Diagramma.Mermaid.DiagramChange.Kind.get -> Diagramma.Mermaid.DiagramChangeKind
-Diagramma.Mermaid.DiagramChange.Kind.init -> void
 Diagramma.Mermaid.DiagramChange.Name.get -> string!
-Diagramma.Mermaid.DiagramChange.Name.init -> void
 Diagramma.Mermaid.DiagramChange.Part.get -> Diagramma.Mermaid.DiagramPartKind
-Diagramma.Mermaid.DiagramChange.Part.init -> void
 Diagramma.Mermaid.DiagramChangeKind
 Diagramma.Mermaid.DiagramChangeKind.Added = 0 -> Diagramma.Mermaid.DiagramChangeKind
 Diagramma.Mermaid.DiagramChangeKind.Changed = 2 -> Diagramma.Mermaid.DiagramChangeKind
@@ -68,11 +61,13 @@ Diagramma.Mermaid.DiagramChangeKind.Moved = 3 -> Diagramma.Mermaid.DiagramChange
 Diagramma.Mermaid.DiagramChangeKind.Removed = 1 -> Diagramma.Mermaid.DiagramChangeKind
 Diagramma.Mermaid.DiagramComparison
 Diagramma.Mermaid.DiagramComparison.Changes.get -> System.Collections.Generic.IReadOnlyList<Diagramma.Mermaid.DiagramChange>!
+Diagramma.Mermaid.DiagramComparison.ShowsRemovedParts.get -> bool
 Diagramma.Mermaid.DiagramComparison.Type.get -> Diagramma.Mermaid.Syntax.DiagramType
 Diagramma.Mermaid.DiagramPartKind
 Diagramma.Mermaid.DiagramPartKind.Element = 0 -> Diagramma.Mermaid.DiagramPartKind
 Diagramma.Mermaid.DiagramPartKind.Group = 1 -> Diagramma.Mermaid.DiagramPartKind
 Diagramma.Mermaid.DiagramPartKind.Link = 2 -> Diagramma.Mermaid.DiagramPartKind
+Diagramma.Mermaid.DiagramPartKind.Member = 3 -> Diagramma.Mermaid.DiagramPartKind
 override Diagramma.Mermaid.DiagramChange.GetHashCode() -> int
 override Diagramma.Mermaid.DiagramChange.ToString() -> string!
 static Diagramma.Mermaid.DiagramChange.operator !=(Diagramma.Mermaid.DiagramChange left, Diagramma.Mermaid.DiagramChange right) -> bool

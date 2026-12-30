@@ -10,6 +10,17 @@ using Diagramma.Rendering;
 namespace Diagramma.Mermaid;
 
 public sealed partial class DiagramComparison {
+    private bool? _showsRemovedParts;
+
+    /// <summary>
+    /// Whether the pictures and the text show all that was removed, or nothing was. When false, only <see cref="Changes"/> says what is gone: the newer
+    /// diagram is drawn with the rest marked. So it is for the types where a removed part would change what the others say, as in a pie or a gantt chart, for
+    /// those whose names are their texts, as in a git graph, and where the two versions do not go into one. It is about elements, groups and links: a class
+    /// or an entity has the mark for its members.
+    /// </summary>
+    public bool ShowsRemovedParts => _showsRemovedParts ??= !Changes.Any(static change => change is { Kind: DiagramChangeKind.Removed, Part: not DiagramPartKind.Member })
+        || (SourceOf(0, signLinks: false, out UnionSource.Written? union) is var source && union is { Complete: true } && !HasErrors(SceneParser.ParseCached(source, _security)));
+
     /// <summary>
     /// Arranges the newer diagram with its changes marked, and with the removed parts still in it. What was added has a thick green line and a "+" before its text,
     /// what was removed a dashed red line and a "−", and what was changed or moved a dotted amber line, a "~" and the older text under the newer. Without
@@ -101,10 +112,13 @@ public sealed partial class DiagramComparison {
             MermaidDocument document = SceneParser.ParseCached(source, security);
             if (attempt < 2 && HasErrors(document))
                 continue;
+            // The layout can refuse what the parser took.
+            if (attempt == 1 && ShowsRemovedParts)
+                _showsRemovedParts = !Changes.Any(static change => change is { Kind: DiagramChangeKind.Removed, Part: not DiagramPartKind.Member });
             if (SceneParser.Arrange(document, options) is { } scene) {
                 scene.Security = security;
                 if (Changes.Count > 0)
-                    scene.MarkChanges(ChangesOf(scene, union));
+                    scene.MarkChanges(ChangesOf(scene, union), over: Type is DiagramType.Json or DiagramType.EventModeling);
                 return scene;
             }
             if (attempt == 2)
@@ -114,7 +128,8 @@ public sealed partial class DiagramComparison {
 
     /// <summary>What to draw: both versions in one, or if that cannot be drawn, the newer one with its signs, or at last as it is.</summary>
     internal string SourceOf(int attempt, bool signLinks, out UnionSource.Written? union) {
-        union = Changes.Count == 0 || attempt == 2 ? null : UnionSource.Write(Type, _old, _new, _match, signLinks, removed: attempt == 0);
+        union = Changes.Count == 0 || attempt == 2 || !UnionSource.CanSign(Type) ? null
+            : UnionSource.Write(Type, _old, _new, _match, signLinks, removed: attempt == 0 && UnionSource.CanPutBack(Type));
         return union?.Source ?? _new.Source;
     }
 
@@ -175,6 +190,16 @@ public sealed partial class DiagramComparison {
         for (int i = 0; i < changes.Length; i++) {
             if (drawn[i] is { Kind: ScenePartKind.Edge, SourceSpan: null, To: >= 0 and var to } && changes[to] is DiagramChangeKind.Added or DiagramChangeKind.Removed)
                 changes[i] = changes[to];
+        }
+        // The bars of a series are drawn, and not the series.
+        if (Type == DiagramType.XyChart) {
+            var seen = new bool[changes.Length];
+            foreach (ref readonly SceneArea area in scene.PartAreas)
+                seen[area.Part] = true;
+            for (int i = 0; i < changes.Length; i++) {
+                if (drawn[i].From is >= 0 and var series && !seen[series])
+                    changes[i] ??= changes[series];
+            }
         }
         return changes;
 

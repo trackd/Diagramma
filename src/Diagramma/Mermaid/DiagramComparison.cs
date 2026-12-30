@@ -1,3 +1,5 @@
+using System.Linq;
+using System.Runtime.InteropServices;
 using Diagramma.Mermaid.Comparison;
 using Diagramma.Mermaid.Syntax;
 
@@ -26,7 +28,7 @@ public sealed partial class DiagramComparison {
 
     /// <summary>
     /// The changes in the order of the newer source, with each removed part behind the one it stood behind; empty when nothing changed. A part that was both
-    /// changed and moved is there once, as <see cref="DiagramChangeKind.Changed"/>.
+    /// changed and moved is there once, as <see cref="DiagramChangeKind.Changed"/>. A class or an entity that changed is followed by its members that did.
     /// </summary>
     /// <remarks>
     /// Empty does not say that the two texts are the same: they can still differ in what is not compared, which is the title, the direction, settings, styles,
@@ -78,6 +80,7 @@ public sealed partial class DiagramComparison {
             else
                 changes.Add((behind, new(DiagramChangeKind.Removed, old[i].Kind, Name(_old, i), old[i].Span, null)));
         }
+        ILookup<int, VersionMember>? oldMembers = null, newMembers = null;
         int removed = changes.Count;
         for (int i = 0; i < @new.Length; i++) {
             if (_match.ToOld[i] is not (>= 0 and var before))
@@ -88,6 +91,11 @@ public sealed partial class DiagramComparison {
                 _kinds[i] = DiagramChangeKind.Moved;
             if (_kinds[i] is { } kind)
                 changes.Add((i, new(kind, @new[i].Kind, Name(_new, i), kind == DiagramChangeKind.Added ? null : old[_match.ToOld[i]].Span, @new[i].Span)));
+            if (_kinds[i] == DiagramChangeKind.Changed && (@new[i].Syntax is SyntaxKind.ClassNode or SyntaxKind.EntityNode)) {
+                oldMembers ??= _old.Members.ToLookup(static member => member.Part);
+                newMembers ??= _new.Members.ToLookup(static member => member.Part);
+                ListMembers(changes, i, oldMembers[_match.ToOld[i]], newMembers[i]);
+            }
         }
         if (changes.Count == 0)
             return [];
@@ -100,6 +108,36 @@ public sealed partial class DiagramComparison {
         for (int i = 0; i < sorted.Length; i++)
             sorted[i] = changes[order[i].Number % changes.Count].Change;
         return sorted;
+    }
+
+    /// <summary>The members of a class or an entity behind it: those of one name are the same one, and of several, first those that are written alike.</summary>
+    private void ListMembers(List<(int After, DiagramChange Change)> changes, int part, IEnumerable<VersionMember> before, IEnumerable<VersionMember> after) {
+        var known = new Dictionary<(ulong Name, ulong Text), Queue<VersionMember>>();
+        var named = new Dictionary<ulong, List<VersionMember>>();
+        string owner = Name(_new, part);
+        foreach (VersionMember member in before.Where(static member => !member.Name.IsEmpty)) {
+            ulong name = TextHash.Of(_old.Text(member.Name));
+            (CollectionsMarshal.GetValueRefOrAddDefault(known, (name, TextHash.Of(_old.Text(member.Text))), out _) ??= new()).Enqueue(member);
+        }
+        var rest = new List<VersionMember>();
+        foreach (VersionMember member in after.Where(static member => !member.Name.IsEmpty)) {
+            if (!known.TryGetValue((TextHash.Of(_new.Text(member.Name)), TextHash.Of(_new.Text(member.Text))), out Queue<VersionMember>? alike) || !alike.TryDequeue(out _))
+                rest.Add(member);
+        }
+        foreach (((ulong name, _), Queue<VersionMember> left) in known)
+            (CollectionsMarshal.GetValueRefOrAddDefault(named, name, out _) ??= []).AddRange(left);
+        foreach (List<VersionMember> left in named.Values)
+            left.Sort(static (a, b) => b.Text.Start.CompareTo(a.Text.Start));
+        foreach (VersionMember member in rest) {
+            VersionMember? old = null;
+            if (named.TryGetValue(TextHash.Of(_new.Text(member.Name)), out List<VersionMember>? same) && same.Count > 0) {
+                old = same[^1];
+                same.RemoveAt(same.Count - 1);
+            }
+            changes.Add((part, new(old is null ? DiagramChangeKind.Added : DiagramChangeKind.Changed, DiagramPartKind.Member, $"{owner}.{Shown(_new, member.Name)}", old?.Text, member.Text)));
+        }
+        foreach (VersionMember member in named.Values.SelectMany(static left => left).OrderBy(static member => member.Text.Start))
+            changes.Add((part, new(DiagramChangeKind.Removed, DiagramPartKind.Member, $"{owner}.{Shown(_old, member.Name)}", member.Text, null)));
     }
 
     private static string Name(DiagramVersion version, int at) {

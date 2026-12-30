@@ -4,6 +4,7 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
 using Diagramma.Mermaid.Diagrams.Flowchart;
+using Diagramma.Mermaid.Diagrams.Sequence;
 using Diagramma.Mermaid.Diagrams.State;
 using Diagramma.Mermaid.Diagrams.Usecase;
 using Diagramma.Mermaid.Syntax;
@@ -14,7 +15,7 @@ namespace Diagramma.Mermaid.Comparison;
 /// Writes the source of one diagram that is both versions: the newer source as it is, with a sign and the older text in what was changed, and with
 /// what was removed put back in, under ids of its own. It is then read and laid out as any other.
 /// </summary>
-internal sealed class UnionSource {
+internal sealed partial class UnionSource {
     private const string Added = "+ ", Removed = "\u2212 ", Changed = "~ ";
     private static readonly SearchValues<char> s_plain = SearchValues.Create(" ,./-_ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789");
 
@@ -44,6 +45,22 @@ internal sealed class UnionSource {
     /// <summary>The statements of the newer version's links, in their order.</summary>
     private SourceSpan[]? _links;
 
+    /// <summary>Whether all that was removed has been put in.</summary>
+    private bool _complete = true;
+
+    /// <summary>
+    /// Whether the texts of a type can have a sign: in the others they are names or values that other statements go by, or are drawn as what was written.
+    /// </summary>
+    public static bool CanSign(DiagramType type) => type is not (DiagramType.Git or DiagramType.ZenUml or DiagramType.Json or DiagramType.Sankey or DiagramType.Wardley
+        or DiagramType.EventModeling or DiagramType.Railroad);
+
+    /// <summary>
+    /// Whether removed parts can be put back into a type without the others meaning something else: a slice that is gone would take its share of
+    /// a pie, and a task would move those that begin after it.
+    /// </summary>
+    public static bool CanPutBack(DiagramType type) => CanSign(type) && type is not (DiagramType.Pie or DiagramType.Treemap or DiagramType.XyChart or DiagramType.Radar
+        or DiagramType.Packet or DiagramType.Venn or DiagramType.Gantt);
+
     private UnionSource(DiagramType type, DiagramVersion old, DiagramVersion @new, VersionMatcher match, bool signLinks) {
         (_type, _old, _new, _match, _signLinks) = (type, old, @new, match, signLinks);
         (_firstInside, _nextInside, _anchor) = (new int[old.Parts.Length], new int[old.Parts.Length], new int[old.Parts.Length]);
@@ -57,7 +74,8 @@ internal sealed class UnionSource {
     /// <summary>The source of the union.</summary>
     /// <param name="Source">The source.</param>
     /// <param name="Shifts">Where each text was put in, in the order of the source, and how much was put in before it.</param>
-    internal sealed record Written(string Source, (int Start, int Length, bool Removed, int Before)[] Shifts) {
+    /// <param name="Complete">Whether all removed parts are in it.</param>
+    internal sealed record Written(string Source, (int Start, int Length, bool Removed, int Before)[] Shifts, bool Complete) {
         /// <summary>Whether a place is in the statement of a removed part; else <paramref name="place"/> is where it is in the newer source.</summary>
         public bool IsRemoved(int at, out int place) {
             int low = 0, high = Shifts.Length;
@@ -90,6 +108,8 @@ internal sealed class UnionSource {
         union.Sign();
         if (removed)
             union.PutBack();
+        else
+            union._complete = false;
         return union.Finish();
     }
 
@@ -107,7 +127,7 @@ internal sealed class UnionSource {
             output.Append(insert.Text);
         }
         output.Append(_new.Source, from, _new.Source.Length - from);
-        return new(output.ToString(), shifts);
+        return new(output.ToString(), shifts, _complete);
     }
 
     private void Put(int at, string text, bool removed = false) => _inserts.Add(new(at, _inserts.Count, text, removed));
@@ -116,6 +136,8 @@ internal sealed class UnionSource {
 
     private void Sign() {
         VersionPart[] parts = _new.Parts;
+        if (_type == DiagramType.Sequence)
+            SignParticipants();
         // Links written as one, such as A & B --> C, have one text: it is theirs only when all of them changed alike.
         var shared = new Dictionary<int, string?>();
         for (int i = 0; i < parts.Length; i++) {
@@ -158,12 +180,35 @@ internal sealed class UnionSource {
         if (_match.ToOld[at] is not (>= 0 and var old))
             return "";
         ref readonly VersionPart before = ref _old.Parts[old], after = ref _new.Parts[at];
-        string text = Shown(_old, before);
-        if (text != Shown(_new, after))
-            return text.Length == 0 ? "" : "<br/>was#58; " + Encode(text);
+        string text = Shown(_old, before), value = Value(_old, before);
+        if (value == Value(_new, after))
+            value = "";
+        // An axis without a title goes by its keyword.
+        if (text == Shown(_new, after) || (_type == DiagramType.XyChart && before.Label.IsEmpty))
+            text = "";
+        if (text.Length + value.Length > 0)
+            // A task has one line.
+            return $"{(_type == DiagramType.Gantt && after.Kind == DiagramPartKind.Element ? " \u00b7 " : "<br/>")}was#58; {Encode(text)}{(text.Length > 0 && value.Length > 0 ? ", " : "")}{Encode(value)}";
         if (_match.Moved[at] && before.Group is >= 0 and var group && (_match.ToNew[group] < 0 || _match.ToNew[group] != after.Group) && Shown(_old, _old.Parts[group]) is { Length: > 0 } home)
             return "<br/>was in#58; " + Encode(home);
         return "";
+    }
+
+    /// <summary>What a part of a chart says beside its text, such as the share of a slice; empty for the types where that is not a value.</summary>
+    private string Value(DiagramVersion version, in VersionPart part) {
+        SourceSpan name = part.Label.IsEmpty ? part.Id : part.Label;
+        if (part.Kind == DiagramPartKind.Link || name.IsEmpty || _type is not (DiagramType.Pie or DiagramType.Treemap or DiagramType.XyChart or DiagramType.Radar or DiagramType.Packet
+            or DiagramType.Venn or DiagramType.Gantt or DiagramType.Journey or DiagramType.Quadrant) || (part.Kind == DiagramPartKind.Group && _type != DiagramType.XyChart))
+            return "";
+        ReadOnlySpan<char> statement = version.Text(part.Statement);
+        int end = statement.IndexOfAny('\r', '\n');
+        if (end >= 0)
+            statement = statement[..end];
+        int from = name.Start - part.Statement.Start, to = name.End - part.Statement.Start;
+        if (from < 0 || to > statement.Length)
+            return "";
+        // A packet says its bits first.
+        return (_type == DiagramType.Packet ? statement[..from].TrimEnd(" :\"") : statement[to..].TrimStart(" :\"]").Trim(" {}")).ToString();
     }
 
     private static string Shown(DiagramVersion version, in VersionPart part) =>
@@ -187,7 +232,8 @@ internal sealed class UnionSource {
     }
 
     /// <summary>Whether a text without quotes has to be plain here.</summary>
-    private bool NeedsQuotes => _type is DiagramType.Architecture or DiagramType.TreeView or DiagramType.Usecase or DiagramType.Block or DiagramType.Entity;
+    private bool NeedsQuotes => _type is DiagramType.Architecture or DiagramType.TreeView or DiagramType.Usecase or DiagramType.Block or DiagramType.Entity
+        or DiagramType.Quadrant or DiagramType.XyChart;
 
     /// <summary>Whether a text is that of a <c>label:</c> in <c>@{ }</c>.</summary>
     private bool IsValue(SourceSpan text) => _type is DiagramType.Flowchart or DiagramType.Swimlane or DiagramType.Agentflow && _new.Source.AsSpan(0, text.Start).TrimEnd() is [.., ':'];
@@ -225,6 +271,9 @@ internal sealed class UnionSource {
             case DiagramType.Class or DiagramType.State:
                 Put(link.Statement.End, " : " + text.Trim('"'));
                 break;
+            case DiagramType.Sequence:
+                Put(TrimmedEnd(_new, link.Statement), (_new.Text(link.Statement).TrimEnd().EndsWith(":") ? " " : ": ") + text.Trim('"'));
+                break;
         }
     }
 
@@ -244,7 +293,8 @@ internal sealed class UnionSource {
         string text = "\"" + sign + Encode(Shown(_new, part)) + was + "\"", id = Name(_new, part.Id);
         int behind = Raw(_new, part.Id).End;
         switch (part.Syntax) {
-            case SyntaxKind.FlowchartNode or SyntaxKind.FlowchartSubgraph or SyntaxKind.ClassNamespace or SyntaxKind.EntitySubgraph or SyntaxKind.BlockNode or SyntaxKind.BlockComposite:
+            case SyntaxKind.FlowchartNode or SyntaxKind.FlowchartSubgraph or SyntaxKind.ClassNamespace or SyntaxKind.EntitySubgraph or SyntaxKind.BlockNode or SyntaxKind.BlockComposite
+                or SyntaxKind.VennArea or SyntaxKind.RadarAxis or SyntaxKind.RadarCurve:
                 Put(behind, $"[{text}]");
                 break;
             case SyntaxKind.ClassNode:
@@ -283,17 +333,17 @@ internal sealed class UnionSource {
         VersionPart[] parts = _old.Parts;
         _firstInside.AsSpan().Fill(-1);
         var last = new int[parts.Length];
-        var beside = new Dictionary<(int, bool), int>();
+        var beside = new Dictionary<(int, int), int>();
         for (int i = 0; i < parts.Length; i++) {
-            (int, bool) row = (parts[i].Group, parts[i].Kind == DiagramPartKind.Link);
+            (int, int) row = (parts[i].Group, Row(parts[i]));
             _anchor[i] = beside.GetValueOrDefault(row, -1);
             if (_match.ToNew[i] >= 0) {
                 beside[row] = i;
                 continue;
             }
             _nextInside[i] = -1;
-            // Only the type of a state's transition says where its start and end are.
-            if (parts[i].Group is not (>= 0 and var group) || _match.ToNew[group] >= 0 || (parts[i].Kind == DiagramPartKind.Link && _type != DiagramType.State))
+            // Only the place of a state's transition says where its start and end are, and that of a message when it is sent.
+            if (parts[i].Group is not (>= 0 and var group) || _match.ToNew[group] >= 0 || (parts[i].Kind == DiagramPartKind.Link && !LinksAreInside))
                 continue;
             if (_firstInside[group] < 0)
                 _firstInside[group] = i;
@@ -309,7 +359,7 @@ internal sealed class UnionSource {
         for (int pass = 0; pass < 2; pass++) {
             for (int i = 0; i < parts.Length; i++) {
                 bool link = parts[i].Kind == DiagramPartKind.Link;
-                if (_match.ToNew[i] >= 0 || link != (pass == 1) || (parts[i].Group is >= 0 and var group && _match.ToNew[group] < 0 && (!link || _type == DiagramType.State)))
+                if (_match.ToNew[i] >= 0 || IsSecond(parts[i]) != (pass == 1) || (parts[i].Group is >= 0 and var group && _match.ToNew[group] < 0 && (!link || LinksAreInside)))
                     continue;
                 if (IsTree) {
                     PutInTree(i);
@@ -323,10 +373,27 @@ internal sealed class UnionSource {
         }
     }
 
-    private bool IsTree => _type is DiagramType.Mindmap or DiagramType.TreeView or DiagramType.Ishikawa or DiagramType.Treemap;
+    private bool IsTree => _type is DiagramType.Mindmap or DiagramType.TreeView or DiagramType.Ishikawa or DiagramType.Kanban;
+
+    private bool LinksAreInside => _type is DiagramType.State or DiagramType.Sequence;
+
+    /// <summary>Whether a part goes back only once those it can name are there. The notes and blocks of a sequence diagram are in one order with its messages.</summary>
+    private bool IsSecond(in VersionPart part) =>
+        _type == DiagramType.Sequence ? part.Syntax is not (SyntaxKind.SequenceParticipant or SyntaxKind.SequenceBox) : part.Kind == DiagramPartKind.Link;
+
+    /// <summary>The parts of one group that are in one order have one number.</summary>
+    private int Row(in VersionPart part) => _type == DiagramType.Sequence && IsSecond(part) ? 1 : IsList && part.Kind == DiagramPartKind.Group ? 2 : part.Kind == DiagramPartKind.Link ? 1 : 0;
 
     private void PutStatement(int old, string text) {
         ref readonly VersionPart part = ref _old.Parts[old];
+        if (_type == DiagramType.Sequence) {
+            PutInSequence(old, text);
+            return;
+        }
+        if (IsList) {
+            PutInList(old, text);
+            return;
+        }
         // Where the order lays them out, behind the one it stood behind.
         if ((_type is DiagramType.Block or DiagramType.C4) && part.Kind != DiagramPartKind.Link && _anchor[old] is >= 0 and var before && _new.Parts[_match.ToNew[before]] is var anchor
             && anchor.Group == (part.Group < 0 ? -1 : _match.ToNew[part.Group])) {
@@ -424,7 +491,11 @@ internal sealed class UnionSource {
     private void WriteOld(StringBuilder output, int old) {
         RuntimeHelpers.EnsureSufficientExecutionStack();
         VersionPart part = _old.Parts[old];
-        if (IsLeftOut(old) || (part.Kind == DiagramPartKind.Link && (IsLeftOut(part.FromPart) || IsLeftOut(part.ToPart))))
+        if (IsLeftOut(old) || (part.Kind == DiagramPartKind.Link && (IsLeftOut(part.FromPart) || IsLeftOut(part.ToPart)))) {
+            _complete = false;
+            return;
+        }
+        if (_type == DiagramType.Sequence ? WriteInSequence(output, old) : IsList && WriteInList(output, old))
             return;
         string id = Fresh(old), text = "\"" + Removed + Encode(Shown(_old, part)) + "\"";
         switch (part.Syntax) {
@@ -514,10 +585,11 @@ internal sealed class UnionSource {
         // The boxes first, so that a transition has its ends.
         for (int pass = 0; pass < 2; pass++) {
             for (int inside = _firstInside[old]; inside >= 0; inside = _nextInside[inside]) {
-                if ((_old.Parts[inside].Kind == DiagramPartKind.Link) != (pass == 1))
+                if (IsSecond(_old.Parts[inside]) != (pass == 1))
                     continue;
                 WriteOld(output, inside);
-                output.Append('\n');
+                if (_old.Parts[inside].Syntax != SyntaxKind.TimelineEvent)
+                    output.Append('\n');
             }
         }
     }
@@ -526,7 +598,7 @@ internal sealed class UnionSource {
         // They are few, and in the order of their parts only within each.
         _membersOf ??= _old.Members.ToLookup(static member => member.Part);
         bool any = false;
-        foreach ((_, SourceSpan text, SyntaxKind syntax) in _membersOf[old]) {
+        foreach ((_, _, SourceSpan text, SyntaxKind syntax) in _membersOf[old]) {
             output.Append(any ? "" : " {\n");
             any = true;
             output.Append(syntax == SyntaxKind.ClassAnnotation ? "<<" : "").Append(_old.Text(text)).Append(syntax == SyntaxKind.ClassAnnotation ? ">>\n" : "\n");
@@ -534,7 +606,7 @@ internal sealed class UnionSource {
         output.Append(any ? "}" : "");
     }
 
-    private ILookup<int, (int Part, SourceSpan Text, SyntaxKind Syntax)>? _membersOf;
+    private ILookup<int, VersionMember>? _membersOf;
 
     /// <summary>A statement of the older source with the names that the union has, and the sign in its text.</summary>
     private void Copy(StringBuilder output, int old, SourceSpan span) {
@@ -593,7 +665,7 @@ internal sealed class UnionSource {
     // A start or an end of a state diagram, or a subgraph with a name that Mermaid gives it.
     private string Nameless(SourceSpan written) => _type == DiagramType.State ? "[*]" : _old.Text(written).ToString();
 
-    private string Fresh(int old) => string.Create(CultureInfo.InvariantCulture, $"{_fresh}{old + 1}");
+    private string Fresh(int old) => _type == DiagramType.Cynefin ? _old.Text(_old.Parts[old].Id).ToString() : string.Create(CultureInfo.InvariantCulture, $"{_fresh}{old + 1}");
 
     /// <summary>A name with the quotes around it, as another statement has to write it.</summary>
     private static string Name(DiagramVersion version, SourceSpan name) => version.Text(Raw(version, name)).ToString();

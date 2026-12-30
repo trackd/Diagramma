@@ -22,9 +22,9 @@ internal struct VersionPart {
     public int Group;
     /// <summary>The parts a link joins, or -1 when only a name is known.</summary>
     public int FromPart, ToPart;
-    /// <summary>The arrow of a flowchart's link.</summary>
+    /// <summary>The arrow of a flowchart's link or of a message.</summary>
     public SourceSpan Operator;
-    /// <summary>The shape of a flowchart's box, or the kind of a state or a use case.</summary>
+    /// <summary>The shape of a flowchart's box, or the kind of a state, a use case or a participant.</summary>
     public byte Form;
     public ulong IdHash, LabelHash, FromHash, ToHash;
     /// <summary>All else that it says: its shape, members, values, arrow.</summary>
@@ -41,6 +41,13 @@ internal struct VersionPart {
 /// <param name="Source">The source.</param>
 /// <param name="Parts">The parts, in the order of the tree.</param>
 /// <param name="Members">The members of classes and the fields of entities, each with its part, in their order.</param>
-internal sealed record DiagramVersion(string Source, VersionPart[] Parts, (int Part, SourceSpan Text, SyntaxKind Syntax)[] Members) {
+internal sealed record DiagramVersion(string Source, VersionPart[] Parts, VersionMember[] Members) {
     public ReadOnlySpan<char> Text(SourceSpan span) => span.Of(Source);
 }
+
+/// <summary>A member of a class or a field of an entity.</summary>
+/// <param name="Part">The class or entity.</param>
+/// <param name="Name">Its name; empty for an annotation, which is a member of no class.</param>
+/// <param name="Text">All of it.</param>
+/// <param name="Syntax">What it is written as.</param>
+internal readonly record struct VersionMember(int Part, SourceSpan Name, SourceSpan Text, SyntaxKind Syntax);

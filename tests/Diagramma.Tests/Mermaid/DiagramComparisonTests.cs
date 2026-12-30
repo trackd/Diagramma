@@ -20,10 +20,10 @@ public sealed class DiagramComparisonTests {
     [InlineData("flowchart LR\nsubgraph g[Shop]\nA\nend", "flowchart LR\nA", "Removed Group Shop; Moved Element A")]
     [InlineData("swimlane-beta LR\nsubgraph L1[One]\nA --> B\nend", "swimlane-beta LR\nsubgraph L1[One]\nA\nend\nsubgraph L2[Two]\nB\nend\nA --> B", "Added Group Two; Moved Element B")]
     [InlineData("agentflow\nflow f[\"F\"]\na[\"Ask\"] --> b[\"Do\"]\nend", "agentflow\nflow f[\"F\"]\na[\"Ask me\"] --> b[\"Do\"]\nend", "Changed Element Ask me")]
-    [InlineData("classDiagram\nclass Order {\n+int id\n}\nOrder --> Customer : has", "classDiagram\nclass Order {\n+int id\n+pay()\n}\nOrder *-- Customer : has", "Changed Element Order; Changed Link Order --> Customer: has")]
+    [InlineData("classDiagram\nclass Order {\n+int id\n}\nOrder --> Customer : has", "classDiagram\nclass Order {\n+int id\n+pay()\n}\nOrder *-- Customer : has", "Changed Element Order; Added Member Order.pay; Changed Link Order --> Customer: has")]
     [InlineData("classDiagram\nnamespace N {\nclass X\n}", "classDiagram\nclass X", "Removed Group N; Moved Element X")]
     [InlineData("stateDiagram-v2\n[*] --> Idle\nIdle --> Busy : start", "stateDiagram-v2\n[*] --> Idle\nIdle --> Busy : go\nBusy --> [*]", "Changed Link Idle --> Busy: go; Added Element [*]; Added Link Busy --> [*]")]
-    [InlineData("erDiagram\nCUSTOMER ||--o{ ORDER : places\nCUSTOMER {\nstring name\n}", "erDiagram\nCUSTOMER ||--|{ ORDER : places\nCUSTOMER {\nstring name\nint age\n}", "Changed Element CUSTOMER; Changed Link CUSTOMER --> ORDER: places")]
+    [InlineData("erDiagram\nCUSTOMER ||--o{ ORDER : places\nCUSTOMER {\nstring name\n}", "erDiagram\nCUSTOMER ||--|{ ORDER : places\nCUSTOMER {\nstring name\nint age\n}", "Changed Element CUSTOMER; Added Member CUSTOMER.age; Changed Link CUSTOMER --> ORDER: places")]
     [InlineData("architecture-beta\ngroup api(cloud)[API]\nservice s(server)[Server]", "architecture-beta\ngroup api(cloud)[API]\nservice s(disk)[Server] in api", "Changed Element Server")]
     [InlineData("block-beta\na[\"A\"] b space\na --> b", "block-beta\nb a[\"A\"]\na -- \"x\" --> b", "Moved Element b; Removed Element space; Changed Link A --> b: x")]
     [InlineData("C4Context\nPerson(u, \"User\")\nSystem(s, \"Core\")\nRel(u, s, \"Uses\")", "C4Context\nPerson(u, \"User\", \"A person\")\nSystem(s, \"Core\")\nRel(u, s, \"Uses\", \"HTTP\")", "Changed Element User; Changed Link User --> Core: Uses")]
@@ -93,6 +93,17 @@ public sealed class DiagramComparisonTests {
     [Fact]
     public void RenamedClass_IsKnownByItsMembers() => Assert.Equal("Changed Element Purchase",
         List("classDiagram\nclass Order {\n+int id\n+pay()\n}\nOrder --> Customer", "classDiagram\nclass Purchase {\n+int id\n+pay()\n}\nPurchase --> Customer"));
+
+    [Theory]
+    [InlineData("+int total\n+pay()\n+old()", "+pay()\n+decimal total\n+ship()", "Changed Member A.total; Added Member A.ship; Removed Member A.old")]
+    [InlineData("+find(int id)\n+find(string name)", "+find(string name)\n+find(int id, int max)", "Changed Member A.find")]
+    [InlineData("+total: int\n-List~Item~ items", "+total: long\n-List~Line~ items", "Changed Member A.total; Changed Member A.items")]
+    [InlineData("+a\n+b", "+b\n+a", "")]
+    public void Members_AreSaidByName(string before, string after, string members) {
+        IReadOnlyList<DiagramChange> changes = MermaidDiagram.Compare($"classDiagram\nclass A {{\n{before}\n}}", $"classDiagram\nclass A {{\n{after}\n}}").Changes;
+        Assert.Equal("Changed Element A", changes[0].ToString());
+        Assert.Equal(members, string.Join("; ", changes.Skip(1)));
+    }
 
     [Fact]
     public void Places_AreThoseOfTheTwoSources() {

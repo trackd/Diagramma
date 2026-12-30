@@ -22,18 +22,33 @@ public enum DiagramPartKind : byte {
     Group,
     /// <summary>A link, a relation, a transition or a message.</summary>
     Link,
+    /// <summary>A member of a class or a field of an entity.</summary>
+    Member,
 }
 
 /// <summary>One difference between two versions of a diagram.</summary>
-/// <param name="Kind">What happened.</param>
-/// <param name="Part">What it happened to.</param>
-/// <param name="Name">
-/// The text that the part shows, or its id when it shows none; for a link, the names of its two ends and its label: <c>Pay --&gt; Ship: paid</c>. It is the
-/// name in the newer version, but for a removed part.
-/// </param>
-/// <param name="Before">Where the part is in the older source; null for an added one.</param>
-/// <param name="After">Where the part is in the newer source; null for a removed one.</param>
-public readonly record struct DiagramChange(DiagramChangeKind Kind, DiagramPartKind Part, string Name, SourceSpan? Before, SourceSpan? After) {
+public readonly record struct DiagramChange {
+    internal DiagramChange(DiagramChangeKind kind, DiagramPartKind part, string name, SourceSpan? before, SourceSpan? after) =>
+        (Kind, Part, Name, Before, After) = (kind, part, name, before, after);
+
+    /// <summary>What happened.</summary>
+    public DiagramChangeKind Kind { get; }
+
+    /// <summary>What it happened to.</summary>
+    public DiagramPartKind Part { get; }
+
+    /// <summary>
+    /// The text that the part shows, or its id when it shows none; for a link, the names of its two ends and its label: <c>Pay --&gt; Ship: paid</c>; for a
+    /// member, that of its class or entity and its own: <c>Order.total</c>. It is the name in the newer version, but for a removed part.
+    /// </summary>
+    public string Name { get; }
+
+    /// <summary>Where the part is in the older source; null for an added one.</summary>
+    public SourceSpan? Before { get; }
+
+    /// <summary>Where the part is in the newer source; null for a removed one.</summary>
+    public SourceSpan? After { get; }
+
     /// <summary>The kind, the part and the name, as in <c>Changed Element Pay</c>.</summary>
     public override string ToString() => $"{Kind} {Part} {Name}";
 }

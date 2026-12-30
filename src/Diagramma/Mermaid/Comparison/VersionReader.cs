@@ -55,7 +55,7 @@ internal sealed class VersionReader {
     /// <summary>The first element of each id, then of each group; and the one mention that stands for a use case or a ZenUML participant.</summary>
     private readonly Dictionary<ulong, int> _elements = [];
     private readonly Dictionary<ulong, int> _groups = [];
-    private readonly List<(int Row, SourceSpan Text, SyntaxKind Syntax)> _members = [];
+    private readonly List<VersionMember> _members = [];
     private readonly List<SourceSpan> _holes = [];
     /// <summary>The number of the region of a state that is being read, and the branch that commits go to.</summary>
     private int _region, _branch = -1;
@@ -74,8 +74,8 @@ internal sealed class VersionReader {
         try {
             reader.Walk(document.Root, -1);
             VersionPart[] parts = reader.Finish();
-            reader._members.RemoveAll(member => reader._partOfRow[member.Row] < 0);
-            return new(source, parts, [.. reader._members.Select(member => (reader._partOfRow[member.Row], member.Text, member.Syntax))]);
+            // Until now they had the syntax row of their owner.
+            return new(source, parts, [.. reader._members.Select(member => member with { Part = reader._partOfRow[member.Part] }).Where(static member => member.Part >= 0)]);
         }
         finally {
             ArrayPool<ulong>.Shared.Return(reader._folds);
@@ -182,13 +182,15 @@ internal sealed class VersionReader {
                 return Add(node, DiagramPartKind.Group, inside, default, node.As<SequenceBox>().LabelSpan, 1);
             case SyntaxKind.SequenceParticipant: {
                 var participant = node.As<SequenceParticipant>();
-                return Add(node, DiagramPartKind.Element, participant.TryGetBox(out SequenceBox box) ? Row(box.Node.Index) : -1, participant.IdSpan,
-                    participant.HasAlias ? participant.AliasSpan : default, 1 + (ulong)participant.Kind, ordered: true);
+                return Formed(Add(node, DiagramPartKind.Element, participant.TryGetBox(out SequenceBox box) ? Row(box.Node.Index) : -1, participant.IdSpan,
+                    participant.HasAlias ? participant.AliasSpan : default, 1 + (ulong)participant.Kind, ordered: true), (byte)participant.Kind);
             }
             case SyntaxKind.SequenceMessage: {
                 var message = node.As<SequenceMessage>();
-                return Join(node, inside, (Row(message.From.Node.Index), message.FromSpan), (Row(message.To.Node.Index), message.ToSpan), message.TextSpan,
+                int part = Join(node, inside, (Row(message.From.Node.Index), message.FromSpan), (Row(message.To.Node.Index), message.ToSpan), message.TextSpan,
                     TextHash.AddText(1 + (ulong)message.Activation, message.Operator), ordered: true);
+                CollectionsMarshal.AsSpan(_parts)[part].Operator = message.OperatorSpan;
+                return part;
             }
             case SyntaxKind.SequenceNote: {
                 var note = node.As<SequenceNote>();
@@ -218,11 +220,11 @@ internal sealed class VersionReader {
                     Fold(declared.Owner.Node.Index, Hash(declared.GenericsSpan, default));
                 return -1;
             case SyntaxKind.ClassAnnotation:
-                _members.Add((node.As<ClassAnnotation>().Owner.Node.Index, node.As<ClassAnnotation>().NameSpan, node.Kind));
+                _members.Add(new(node.As<ClassAnnotation>().Owner.Node.Index, default, node.As<ClassAnnotation>().NameSpan, node.Kind));
                 Fold(node.As<ClassAnnotation>().Owner.Node.Index, Hash(node.As<ClassAnnotation>().NameSpan, default));
                 return -1;
             case SyntaxKind.ClassMember:
-                _members.Add((node.As<ClassMember>().Owner.Node.Index, node.As<ClassMember>().TextSpan, node.Kind));
+                _members.Add(new(node.As<ClassMember>().Owner.Node.Index, MemberName(node.As<ClassMember>()), node.As<ClassMember>().TextSpan, node.Kind));
                 Fold(node.As<ClassMember>().Owner.Node.Index, Hash(node.As<ClassMember>().TextSpan, default));
                 return -1;
             case SyntaxKind.ClassRelation: {
@@ -266,7 +268,7 @@ internal sealed class VersionReader {
                 _labels.Add((declared.Entity.Node.Index, declared.AliasSpan));
                 return -1;
             case SyntaxKind.EntityField:
-                _members.Add((node.As<EntityField>().Owner.Node.Index, node.Span, node.Kind));
+                _members.Add(new(node.As<EntityField>().Owner.Node.Index, node.As<EntityField>().NameSpan, node.Span, node.Kind));
                 Fold(node.As<EntityField>().Owner.Node.Index, Hash(node.Span, default));
                 return -1;
             case SyntaxKind.EntityRelationship: {
@@ -370,10 +372,12 @@ internal sealed class VersionReader {
 
             case SyntaxKind.JsonMember: {
                 ulong value = 1;
+                SourceSpan drawn = node.Span;
                 foreach (JsonDatum datum in node.Children<JsonDatum>())
-                    value = Value(datum);
+                    (value, drawn) = (Value(datum), datum.Node.Span);
                 int part = Add(node, DiagramPartKind.Element, inside, default, node.As<JsonMember>().KeySpan, value);
-                CollectionsMarshal.AsSpan(_parts)[part].Telling = value > 0xFF;
+                ref VersionPart member = ref CollectionsMarshal.AsSpan(_parts)[part];
+                (member.Telling, member.Statement) = (value > 0xFF, drawn);
                 return part;
             }
             case SyntaxKind.JsonDatum when node.Parent.Kind == SyntaxKind.JsonDatum:
@@ -525,6 +529,16 @@ internal sealed class VersionReader {
                 return node.As<C4Argument>().ValueSpan;
         }
         return default;
+    }
+
+    /// <summary>The name of a member without its type, which stands before it or behind a colon.</summary>
+    private SourceSpan MemberName(ClassMember member) {
+        ReadOnlySpan<char> name = _document.Text(member.NameSpan);
+        if (name.IndexOf(':') is > 0 and var colon)
+            name = name[..colon];
+        name = name.TrimEnd();
+        int from = name.LastIndexOfAny(' ', '\t') + 1;
+        return new(member.NameSpan.Start + from, name.Length - from);
     }
 
     private SourceSpan FirstWord(SourceSpan span) {

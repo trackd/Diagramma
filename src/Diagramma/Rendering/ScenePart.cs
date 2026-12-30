@@ -676,66 +676,6 @@ public sealed partial class PixelScene {
         return true;
     }
 
-    private DiagramChangeKind?[]? _changes;
-
-    /// <summary>Outlines the parts that changed, by the index of each, for as long as the scene is there; <see cref="MarkPart"/> marks over them.</summary>
-    internal void MarkChanges(DiagramChangeKind?[] changes) {
-        (_changes, MarkedPart) = (changes, -2);
-        MarkPart(-1);
-    }
-
-    private void OutlineChanges(DiagramChangeKind?[] changes) {
-        bool dark = Look is { DarkPage: true };
-        var gone = new StrokePattern(7, 4);
-        var other = new StrokePattern(2, 3);
-        ReadOnlySpan<SceneArea> areas = PartAreas;
-        for (int i = 0; i < areas.Length; i++) {
-            ref readonly SceneArea area = ref areas[i];
-            if ((uint)area.Part >= (uint)changes.Length || changes[area.Part] is not { } kind)
-                continue;
-            (int rgb, float width, StrokePattern? pattern) = kind switch {
-                DiagramChangeKind.Added => (dark ? 0x3fb950 : 0x1a7f37, 3f, default(StrokePattern?)),
-                DiagramChangeKind.Removed => (dark ? 0xf85149 : 0xcf222e, 2.4f, gone),
-                _ => (dark ? 0xd29922 : 0x9a6700, 2.8f, other),
-            };
-            // A text cuts its line in two, of which only the last one has the arrowhead.
-            bool headed = _parts[area.Part].Directed && (i + 1 == areas.Length || !areas[i + 1].Line || areas[i + 1].Part != area.Part);
-            // What is under a broken line would show in its gaps, so the page's colour goes under it.
-            Stroke(area, headed, PixelScene.Backdrop, width + 1, null);
-            Stroke(area, headed, rgb, width, pattern);
-        }
-
-        void Stroke(in SceneArea area, bool headed, int rgb, float width, StrokePattern? pattern) {
-            var ink = new RgbaColor(rgb);
-            if (area.Line)
-                _partMarks!.StrokePolyline(BeforeHead(area.Chain.IsEmpty ? area.Points : MarkedLine(area.Chain), headed), ink, width, pattern is not null, pattern);
-            else if (area.Points is { } points)
-                _partMarks!.StrokePolygon(points, ink, width, pattern);
-            else if (_parts[area.Part].Kind != ScenePartKind.Edge)
-                _partMarks!.StrokeRectangle(area.Min, area.Max, 0, ink, width, pattern);
-        }
-    }
-
-    /// <summary>The line up to its arrowhead, which a thicker line would hide.</summary>
-    private ReadOnlySpan<Vector2> BeforeHead(ReadOnlySpan<Vector2> line, bool headed) {
-        float left = 9;
-        if (!headed)
-            return line;
-        for (int last = line.Length - 1; last > 0; last--) {
-            float length = Vector2.Distance(line[last - 1], line[last]);
-            if (length > left) {
-                Vector2 end = Vector2.Lerp(line[last], line[last - 1], left / length);
-                if (_markedLine.Length <= last)
-                    _markedLine = new Vector2[last + 1];
-                line[..last].CopyTo(_markedLine);
-                _markedLine[last] = end;
-                return _markedLine.AsSpan(0, last + 1);
-            }
-            left -= length;
-        }
-        return line;
-    }
-
     private ReadOnlySpan<Vector2> MarkedLine(ReadOnlySpan<Vector2> chain) {
         int count = CurveLine.Count(chain);
         if (_markedLine.Length < count)

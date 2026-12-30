@@ -74,11 +74,19 @@ public sealed class DiagramComparisonDrawingTests {
     [InlineData("mindmap\nroot\n  A\n  Old\n    Sub", "mindmap\nroot\n  A", "\u2212 Old", null)]
     [InlineData("treeView-beta\nsrc\n  a.cs\n  old.cs", "treeView-beta\nsrc\n  a.cs", "\u2212 old.cs", null)]
     [InlineData("ishikawa\nLate\n  A\n  Old", "ishikawa\nLate\n  A", "\u2212 Old", null)]
-    [InlineData("treemap-beta\n\"All\"\n  \"A\": 1\n  \"Old\": 2", "treemap-beta\n\"All\"\n  \"A\": 1", "\u2212 Old", null)]
+    [InlineData("sequenceDiagram\nloop Daily\nA->>B: x\nNote over A: Old\nend", "sequenceDiagram\nloop Daily\nA->>B: x\nend", "\u2212 Old", null)]
+    [InlineData("sequenceDiagram\nA->>Old: x", "sequenceDiagram\nA->>B: y", "\u2212 Old", null)]
+    [InlineData("journey\nsection Go\nTea: 5: Me\nOld: 3: Me", "journey\nsection Go\nTea: 5: Me", "\u2212 Old: 3 (Me)", null)]
+    [InlineData("timeline\n2002 : A : Old\n2003 : B", "timeline\n2002 : A\n2003 : B", "\u2212 Old", null)]
+    [InlineData("kanban\ntodo[Todo]\n  a[A]\n  o[Old]", "kanban\ntodo[Todo]\n  a[A]", "\u2212 Old", "Todo")]
+    [InlineData("quadrantChart\nA: [0.1, 0.2]\nOld: [0.5, 0.6]", "quadrantChart\nA: [0.1, 0.2]", "\u2212 Old", null)]
+    [InlineData("cynefin-beta\ncomplex\n \"A\"\n \"Old\"", "cynefin-beta\ncomplex\n \"A\"", "\u2212 Old", null)]
     [InlineData("swimlane-beta LR\nsubgraph L[One]\nA --> O[Old]\nend", "swimlane-beta LR\nsubgraph L[One]\nA\nend", "\u2212 Old", null)]
     [InlineData("agentflow\nflow f[\"F\"]\na[\"A\"] --> o[\"Old\"]\nend", "agentflow\nflow f[\"F\"]\na[\"A\"]\nend", "\u2212 Old", "F")]
     public void Removed_IsStillThere(string before, string after, string old, string? group) {
-        PixelScene scene = MermaidDiagram.Compare(before, after).Arrange();
+        DiagramComparison changes = MermaidDiagram.Compare(before, after);
+        Assert.True(changes.ShowsRemovedParts);
+        PixelScene scene = changes.Arrange();
         ScenePart gone = Assert.Single(scene.Parts, part => part.Text == old);
         int at = scene.Parts.ToList().IndexOf(gone);
         // Inside the box of the group that it was in.
@@ -87,6 +95,50 @@ public sealed class DiagramComparisonDrawingTests {
             var home = scene.PartBounds(scene.Parts.ToList().FindIndex(part => part.Text == group));
             Assert.True(home.Min.X <= box.Min.X && home.Min.Y <= box.Min.Y && home.Max.X >= box.Max.X && home.Max.Y >= box.Max.Y);
         }
+    }
+
+    [Theory]
+    [InlineData("pie\n\"A\" : 1\n\"Old\" : 2", "pie\n\"A\" : 1")]
+    [InlineData("gantt\ndateFormat YYYY-MM-DD\nA :2024-01-01, 3d\nOld :2d", "gantt\ndateFormat YYYY-MM-DD\nA :2024-01-01, 3d")]
+    [InlineData("treemap-beta\n\"All\"\n  \"A\": 1\n  \"Old\": 2", "treemap-beta\n\"All\"\n  \"A\": 1")]
+    [InlineData("gitGraph\ncommit id: \"a\"\ncommit id: \"old\"", "gitGraph\ncommit id: \"a\"")]
+    [InlineData("quadrantChart\nquadrant-1 Old\nA: [0.1, 0.2]", "quadrantChart\nA: [0.1, 0.2]")]
+    [InlineData("journey\nsection Old\nsection Go\nTea: 5: Me", "journey\nsection Go\nTea: 5: Me")]
+    [InlineData("C4Context\nPerson(a, \"A\")", "c4-beta context\nperson a \"A\"")]
+    public void RemovedPartsThatAreNotDrawn_AreSaid(string before, string after) {
+        DiagramComparison changes = MermaidDiagram.Compare(before, after);
+        Assert.Contains(changes.Changes, static change => change.Kind == DiagramChangeKind.Removed);
+        Assert.False(changes.ShowsRemovedParts);
+        Assert.DoesNotContain(Texts(changes.Arrange()), static text => text.Contains('\u2212', StringComparison.Ordinal));
+        // Nothing is gone the other way round.
+        Assert.True(MermaidDiagram.Compare(after, before).Changes.Any(static change => change.Kind == DiagramChangeKind.Removed) || MermaidDiagram.Compare(after, before).ShowsRemovedParts);
+    }
+
+    [Theory]
+    [InlineData("pie\n\"A\" : 1", "pie\n\"A\" : 2", "~ A\nwas: 1")]
+    [InlineData("pie\n\"A\" : 1", "pie\n\"B\" : 1", "~ B\nwas: A")]
+    [InlineData("journey\nsection Go\nTea: 5: Me", "journey\nsection Go\nTea: 3: Me", "~ Tea\nwas: 5: Me: 3 (Me)")]
+    [InlineData("venn-beta\nset A:20\nset B:10", "venn-beta\nset A:20\nset B:12", "~ B\nwas: 10")]
+    [InlineData("gantt\ndateFormat YYYY-MM-DD\nA :2024-01-01, 3d", "gantt\ndateFormat YYYY-MM-DD\nA :2024-01-01, 4d", "~ A \u00b7 was: 2024-01-01, 3d")]
+    [InlineData("quadrantChart\nA: [0.1, 0.2]", "quadrantChart\nA: [0.1, 0.4]", "~ A\nwas: [0.1, 0.2]")]
+    public void OldValue_IsShown(string before, string after, string text) => Assert.Contains(text, Texts(MermaidDiagram.Compare(before, after).Arrange()));
+
+    /// <summary>A head keeps its shape, in the colour of its line: nothing small is left in the ordinary one where all links are new.</summary>
+    [Theory]
+    [InlineData("flowchart LR\nA\nB", "A --> B", 1)]
+    [InlineData("flowchart LR\nA\nB", "A <-->|x| B", 2)]
+    [InlineData("classDiagram\nclass A\nclass B", "A *-- B : x", 1)]
+    [InlineData("block-beta\nA space B", "A --> B", 1)]
+    [InlineData("sequenceDiagram\nparticipant A\nparticipant B", "A->>B: x", 1)]
+    public void Heads_HaveTheColourOfTheirLine(string source, string link, int heads) {
+        string svg = MermaidDiagram.Compare(source, source + "\n" + link).ToSvg();
+        Assert.Equal(heads, svg.Split("fill=\"#1a7f37\"", StringSplitOptions.None).Length - 1);
+    }
+
+    [Fact]
+    public void Participants_KeepTheirOrder() {
+        PixelScene scene = MermaidDiagram.Compare("sequenceDiagram\nA->>Old: x\nA->>C: y", "sequenceDiagram\nA->>B: x\nC->>D: y").Arrange();
+        Assert.Equal(["A", "+ B", "C", "+ D"], Texts(scene, ScenePartKind.Node).Where(static text => !text.Contains("Old", StringComparison.Ordinal) && !text.Contains("was", StringComparison.Ordinal)));
     }
 
     [Theory]
@@ -127,7 +179,8 @@ public sealed class DiagramComparisonDrawingTests {
     [Fact]
     public void Samples_AreDrawnWithEachLineTakenAway() {
         DiagramType[] drawn = [DiagramType.Flowchart, DiagramType.Swimlane, DiagramType.Class, DiagramType.State, DiagramType.Entity, DiagramType.Block, DiagramType.Architecture, DiagramType.Requirement,
-            DiagramType.C4, DiagramType.Usecase, DiagramType.Mindmap, DiagramType.TreeView, DiagramType.Ishikawa, DiagramType.Treemap, DiagramType.Agentflow];
+            DiagramType.C4, DiagramType.Usecase, DiagramType.Mindmap, DiagramType.TreeView, DiagramType.Ishikawa, DiagramType.Treemap, DiagramType.Agentflow, DiagramType.Sequence, DiagramType.Journey,
+            DiagramType.Timeline, DiagramType.Kanban, DiagramType.Quadrant, DiagramType.Cynefin, DiagramType.Pie, DiagramType.XyChart, DiagramType.Radar, DiagramType.Packet, DiagramType.Venn, DiagramType.Gantt];
         var seen = new HashSet<DiagramType>();
         foreach (string file in Directory.EnumerateFiles(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Comparison"), "*.mmd")) {
             string source = File.ReadAllText(file).ReplaceLineEndings("\n");
