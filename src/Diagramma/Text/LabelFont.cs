@@ -58,11 +58,13 @@ public readonly record struct LabelFont {
 
     /// <summary>The advance table.</summary>
     public LabelFontKind Kind { get; init; }
-    /// <summary>The em size in pixels, 1–256; 16, Mermaid's own, where none is given or 0.</summary>
+    /// <summary>The size's bits, apart from those of 16: a font that nobody made has that size, and 0, which hides a text, stays 0.</summary>
+    private readonly int _size;
+
+    /// <summary>The em size in pixels, 1–256; 16, Mermaid's own, where none is given.</summary>
     public float Size {
-        get => field == 0 ? 16 : field;
-        // 16 is kept as 0, so a font with that size equals one without any.
-        init => field = value == 16 ? 0 : value;
+        get => BitConverter.Int32BitsToSingle(_size ^ BitConverter.SingleToInt32Bits(16));
+        init => _size = BitConverter.SingleToInt32Bits(value) ^ BitConverter.SingleToInt32Bits(16);
     }
     /// <summary>
     /// The distance between baselines of consecutive lines: the face's hhea ascent, descent and line gap, as Mermaid 13

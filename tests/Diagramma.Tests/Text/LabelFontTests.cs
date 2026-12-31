@@ -72,6 +72,7 @@ public sealed class LabelFontTests {
         Assert.Equal(new LabelFont(), default);
         Assert.Equal(new LabelFont { Size = 16 }, default);
         Assert.Equal(16, default(LabelFont).Size);
+        Assert.Equal(0, new LabelFont { Size = 0 }.Size);
     }
 
     [Fact]
