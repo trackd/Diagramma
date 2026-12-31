@@ -485,7 +485,7 @@ const said = message => { vscode.window.setStatusBarMessage(`Diagramma: ${messag
 /** Whether exported pictures hold their Mermaid text. */
 const includesSource = () => vscode.workspace.getConfiguration('diagramma.export').get('includeSource', true);
 
-const exportsOf = engine => {
+const exportsOf = (engine, assets) => {
     /** The drawing, or what is wrong. */
     const draw = async source => {
         const { svg, diagnostics } = await engine.render(source, { includeSource: includesSource() });
@@ -512,6 +512,11 @@ const exportsOf = engine => {
             const png = await engine.call('png', [source, picked.scale, 'theme', includesSource()]);
             if (!png.length) throw new Error('The picture would be too large. Pick a smaller scale.');
             await save(document, `${name}.png`, png);
+        },
+        async copyLink({ source }) {
+            const { publishedLink } = await import(pathToFileURL(vscode.Uri.joinPath(assets, 'element/live.mjs').fsPath).href);
+            await vscode.env.clipboard.writeText(await publishedLink(source));
+            said('Link copied. It includes the full diagram and comments.');
         },
         async copySvg({ source }) {
             await vscode.env.clipboard.writeText(await draw(source));
@@ -597,7 +602,7 @@ function activate(context) {
             await designer.open(document, line);
         }),
         command('newDiagram', () => newDiagram(assets, preview)),
-        ...Object.entries(exportsOf(engine)).map(([name, does]) => command(name, async (...args) => does(await find(...args))))
+        ...Object.entries(exportsOf(engine, assets)).map(([name, does]) => command(name, async (...args) => does(await find(...args))))
     );
     for (const document of vscode.workspace.textDocuments) problems.check(document);
     void told(addColours)(context, assets);

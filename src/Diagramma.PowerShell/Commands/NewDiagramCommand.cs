@@ -5,7 +5,7 @@ using Diagramma.Projects;
 namespace Diagramma.PowerShell;
 
 /// <summary>Makes a diagram of objects, or with the library's builders.</summary>
-[Cmdlet(VerbsCommon.New, "Diagram", DefaultParameterSetName = AutoSet)]
+[Cmdlet(VerbsCommon.New, "Diagram", HelpUri = "https://x64.se/Diagramma/cmdlets/new-diagram/", DefaultParameterSetName = AutoSet)]
 [OutputType(typeof(Diagram))]
 public sealed class NewDiagramCommand : DiagramCommand {
     private const string AutoSet = "Auto", ScriptSet = "Script", MapSet = "Map";

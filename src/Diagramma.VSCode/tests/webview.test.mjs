@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { after, afterEach, before, it } from 'node:test';
 import { openExtension, startBrowser, until } from './vscode.mjs';
+import { fromHash } from '../../Diagramma.Editor.Web/wwwroot/share.mjs';
 
 let browser, at;
 before(async () => { browser = await startBrowser(); }, { timeout: 60_000 });
@@ -82,6 +83,22 @@ async function design(document) {
     at.customEditors.get('diagramma.designer').resolveCustomTextEditor(document, panel);
     return panel;
 }
+
+it('shares the designer source through the public editor without replacing Save', async () => {
+    at = await openExtension({ browser });
+    const source = 'flowchart LR\n  a[Alpha] --> b[Beta]\n';
+    const page = await (await design(at.open('plan.mmd', source))).draw();
+    await shows(page, 'Alpha', 'Beta');
+    await page.evaluate(() => {
+        Object.defineProperty(navigator, 'clipboard', { value: { writeText: async text => { window.copied = text; } } });
+    });
+    await page.click('#share');
+    await page.getByRole('menuitem', { name: 'Copy link' }).click();
+    const link = new URL(await until(() => page.evaluate(() => window.copied), 'The shared link'));
+    assert.equal(link.origin + link.pathname, 'https://x64.se/lib/diagramma/editor/');
+    assert.equal(await fromHash(link.hash), source);
+    assert.equal(await inside(page, 'editor.copyLinkShortcut'), false);
+});
 
 it('designs a file with small changes of its text, one by one', async () => {
     at = await openExtension({ browser });
@@ -201,6 +218,7 @@ it('saves what the designer exports through VS Code, and only reads a file that 
     at.saveAs = at.vscode.Uri.joinPath(document.uri, '../out.png');
     await inside(page, "root.querySelector('#export').click()");
     await inside(page, "root.querySelector('#export-png').click()");
+    await page.locator('#export-panel output').filter({ hasText: /\d+ × \d+/ }).waitFor();
     await page.locator('#export-panel button', { hasText: 'Save PNG' }).click();
     const png = await until(() => at.written.get('file:///work/out.png'), 'The picture');
     assert.deepEqual([...png.subarray(0, 4)], [0x89, 0x50, 0x4E, 0x47]);

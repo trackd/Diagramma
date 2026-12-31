@@ -8,6 +8,8 @@ you like, and take them away as a picture, text or C#. VS Code's own Markdown pr
 Everything is drawn on your own computer by [Diagramma](https://github.com/trackd/diagramma), a library that reads Mermaid 13 without a browser.
 The extension sends nothing anywhere, and works without a network.
 
+[Documentation](https://x64.se/lib/diagramma/) · [Live editor](https://x64.se/lib/diagramma/editor/)
+
 ## Preview
 
 In VS Code, open **Extensions** (`Ctrl+Shift+X`, or `Cmd+Shift+X` on a Mac), look for `Diagramma`, and press **Install**. Then make a file `flow.mmd`
@@ -95,9 +97,13 @@ These commands take the diagram at your cursor, or the one in the designer or th
 | **Export Diagram as SVG…** | A picture that is sharp at every size |
 | **Export Diagram as PNG…** | A picture in one to four times its size |
 | **Copy Diagram as SVG** | The same picture, on the clipboard |
+| **Copy Diagram Link** | A link to the current diagram in the [live editor](https://x64.se/lib/diagramma/editor/) |
 | **Copy Diagram as Terminal Text** | Boxes and lines made of characters, for a terminal or a comment in code |
 | **Copy Diagram as C#** | A program that builds the same diagram with Diagramma's [builders](builders.md). Save it and run it: `dotnet run --file diagram.cs`, with the .NET 10 SDK |
 | **Open Diagram as C#** | The same program in a new C# editor. The designer's C# view has a button for it |
+
+In the designer, choose **Share → Copy link**. The extension builds the link locally. Anyone with the link can read the entire diagram, including comments.
+The setting for embedding source in pictures does not apply to links.
 
 An SVG or PNG that you export or copy as SVG holds the Mermaid text it was drawn from, comments included, and whoever gets it can read that. [The live
 editor](editor.md#open-a-file-or-a-picture) and the [command line](command-line.md) open such a picture as its diagram. The designer's export window has a box for it;

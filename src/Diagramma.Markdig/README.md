@@ -11,4 +11,4 @@ string html = Markdown.ToHtml(markdown, pipeline);
 
 A diagram with a mistake shows its message and its text, and the rest of the page is written as usual.
 
-The guide: <https://github.com/trackd/diagramma/blob/main/docs/guide/markdown.md>
+The guide: <https://x64.se/lib/diagramma/markdown/>

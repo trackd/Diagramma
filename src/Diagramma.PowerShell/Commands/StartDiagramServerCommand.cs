@@ -3,7 +3,7 @@ using Diagramma.Shared.Mcp;
 namespace Diagramma.PowerShell;
 
 /// <summary>Serves an AI assistant over stdin and stdout, with the Model Context Protocol.</summary>
-[Cmdlet(VerbsLifecycle.Start, "DiagramServer")]
+[Cmdlet(VerbsLifecycle.Start, "DiagramServer", HelpUri = "https://x64.se/Diagramma/cmdlets/start-diagramserver/")]
 [OutputType(typeof(void))]
 public sealed class StartDiagramServerCommand : DiagramCommand {
     /// <inheritdoc/>

@@ -30,7 +30,7 @@
     <Authors>trackd</Authors>
     <Copyright>Copyright (c) 2026 trackd</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageProjectUrl>https://github.com/trackd/diagramma</PackageProjectUrl>
+    <PackageProjectUrl>https://x64.se/lib/diagramma/</PackageProjectUrl>
     <RepositoryUrl>https://github.com/trackd/diagramma</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>

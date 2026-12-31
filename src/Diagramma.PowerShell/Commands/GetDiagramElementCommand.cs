@@ -4,7 +4,7 @@ using Diagramma.Mermaid;
 namespace Diagramma.PowerShell;
 
 /// <summary>Lists what is in a diagram: its elements and groups, or its links.</summary>
-[Cmdlet(VerbsCommon.Get, "DiagramElement", DefaultParameterSetName = ElementSet)]
+[Cmdlet(VerbsCommon.Get, "DiagramElement", HelpUri = "https://x64.se/Diagramma/cmdlets/get-diagramelement/", DefaultParameterSetName = ElementSet)]
 [OutputType(typeof(DiagramElement), ParameterSetName = [ElementSet])]
 [OutputType(typeof(DiagramLink), ParameterSetName = [LinkSet])]
 public sealed class GetDiagramElementCommand : DiagramCommand {

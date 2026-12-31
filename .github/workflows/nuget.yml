@@ -63,6 +63,8 @@ jobs:
             unzip -l "package/$name.$VERSION.nupkg" "lib/net10.0/$name.xml"
           done
           test -f "package/Diagramma.Cli.$VERSION.nupkg"
+      - name: Validate the website API reference from the compiler XML
+        run: dotnet run -c Release --no-cache --file tools/reference/MakeReference.cs -- "$RUNNER_TEMP/diagramma-reference"
       # Installed as a user does, from the files that will be published.
       - name: The packages draw
         env:

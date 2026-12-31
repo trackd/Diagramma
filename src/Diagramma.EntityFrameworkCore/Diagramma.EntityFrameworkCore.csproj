@@ -4,6 +4,7 @@
   <PropertyGroup>
     <RootNamespace>Diagramma.EntityFrameworkCore</RootNamespace>
     <PackageId>Diagramma.EntityFrameworkCore</PackageId>
+    <PackageProjectUrl>https://x64.se/lib/diagramma/entity-framework/</PackageProjectUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>icon.png</PackageIcon>
     <Description>Turns your Entity Framework Core model into an entity relationship diagram, as SVG, PNG, Mermaid or terminal text. Show your classes or the database tables, all or only some. No database needed.</Description>

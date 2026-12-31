@@ -23,6 +23,13 @@ Describe 'Help of <Name>' -ForEach $commands {
         $common = [System.Management.Automation.PSCmdlet]::CommonParameters
     }
 
+    It 'opens the command page on x64.se for online help' {
+        $expected = "https://x64.se/Diagramma/cmdlets/$($Name.ToLowerInvariant())/"
+        $command.HelpUri | Should -BeExactly $expected
+        $help.relatedLinks.navigationLink[0].uri | Should -BeExactly $expected
+        [Microsoft.PowerShell.Commands.GetHelpCodeMethods]::GetHelpUri($command) | Should -BeExactly $expected
+    }
+
     It 'has a synopsis and a description' {
         $help.Synopsis | Should -Not -BeNullOrEmpty
         $help.Synopsis | Should -Not -Match ([regex]::Escape($Name) + '\s+\[')

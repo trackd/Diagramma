@@ -3,7 +3,7 @@ using Diagramma.Mermaid;
 namespace Diagramma.PowerShell;
 
 /// <summary>Says what changed between two versions of a diagram, or gives them as one drawing.</summary>
-[Cmdlet(VerbsData.Compare, "Diagram")]
+[Cmdlet(VerbsData.Compare, "Diagram", HelpUri = "https://x64.se/Diagramma/cmdlets/compare-diagram/")]
 [OutputType(typeof(ChangedPart), typeof(ComparedDiagram))]
 public sealed class CompareDiagramCommand : DiagramCommand {
     private SecurityProfile? _security;

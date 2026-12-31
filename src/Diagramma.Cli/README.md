@@ -10,4 +10,4 @@ diagramma flow.mmd -o flow.svg     # or .png, .txt
 
 It takes the options of Mermaid's own `mmdc`. `diagramma --help` lists them.
 
-The guide: <https://github.com/trackd/diagramma/blob/main/docs/guide/command-line.md>
+The guide: <https://x64.se/lib/diagramma/command-line/>

@@ -4,6 +4,7 @@
   <PropertyGroup>
     <RootNamespace>Diagramma.Editor</RootNamespace>
     <PackageId>Diagramma.Editor</PackageId>
+    <PackageProjectUrl>https://x64.se/lib/diagramma/editor-guide/</PackageProjectUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>icon.png</PackageIcon>
     <Description>Read and change Mermaid diagrams from code. Find each element and its place in the text, rename, add, connect or delete, and keep the author's formatting and comments. Also writes the C# that builds the same diagram. For editors and tools.</Description>

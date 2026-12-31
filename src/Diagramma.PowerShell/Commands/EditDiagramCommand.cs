@@ -36,7 +36,7 @@ public enum DiagramMove {
 }
 
 /// <summary>Outputs a changed copy of a diagram; the diagram that comes in, and the file it is from, stay as they are.</summary>
-[Cmdlet(VerbsData.Edit, "Diagram", DefaultParameterSetName = DiagramSet)]
+[Cmdlet(VerbsData.Edit, "Diagram", HelpUri = "https://x64.se/Diagramma/cmdlets/edit-diagram/", DefaultParameterSetName = DiagramSet)]
 [OutputType(typeof(Diagram))]
 public sealed class EditDiagramCommand : DiagramCommand {
     private const string DiagramSet = "Diagram", AddSet = "Add", ElementSet = "Element", ConnectSet = "Connect", LinkSet = "Link", RemoveElementSet = "RemoveElement", RemoveLinkSet = "RemoveLink";

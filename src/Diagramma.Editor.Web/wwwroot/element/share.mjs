@@ -29,7 +29,7 @@ export class ShareMenu {
     open(anchor) {
         const entry = (name, about, action) => this.#shell.item(h('span', { class: 'told' }, name, h('span', { class: 'faint' }, about)), action);
         this.#shell.openMenu(anchor, h('div', { class: 'share-menu' },
-            entry('Copy link', 'It holds the whole diagram and opens it here', () => this.copyLink()),
+            entry('Copy link', 'Opens the whole diagram, including comments, in the live editor', () => this.copyLink()),
             entry('Copy picture with link', 'For a chat, a mail or a document', () => this.#copyPicture()),
             h('div', { class: 'menu-title' }, 'HTML for your own page'),
             entry('Copy as a picture', 'An img tag that holds the drawing', () => this.#copyHtml()),
@@ -38,7 +38,11 @@ export class ShareMenu {
 
     async copyLink() {
         const { source, toLink } = await this.#state();
-        await this.#shell.copy(await toLink(source), 'Link copied. It holds the whole diagram.');
+        try {
+            await this.#shell.copy(await toLink(source), 'Link copied. It holds the whole diagram.');
+        } catch (error) {
+            this.#shell.toast(error.message, true);
+        }
     }
 
     // The browser wants to be asked at once, with what is still being made as promises.

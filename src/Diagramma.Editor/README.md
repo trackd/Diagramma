@@ -22,7 +22,7 @@ Console.WriteLine(result.Source);
 - Every type: the theme, look and layout in the diagram's own settings.
 - No browser, no Node.js, nothing from the network. .NET 10, trimming and Native AOT.
 
-[How to use it](https://github.com/trackd/diagramma/blob/main/docs/guide/editor.md), also from PowerShell, and the editor for your own web
+[How to use it](https://x64.se/lib/diagramma/editor-guide/), also from PowerShell, and the editor for your own web
 page, `<diagramma-editor>`, that is made with it.
 
 > Version 0.1: the API can still change before version 1.0.

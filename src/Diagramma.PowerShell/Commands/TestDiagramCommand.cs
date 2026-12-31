@@ -4,7 +4,7 @@ using Diagramma.Mermaid;
 namespace Diagramma.PowerShell;
 
 /// <summary>Says whether diagrams can be drawn, or what is wrong with them.</summary>
-[Cmdlet(VerbsDiagnostic.Test, "Diagram", DefaultParameterSetName = InputSet)]
+[Cmdlet(VerbsDiagnostic.Test, "Diagram", HelpUri = "https://x64.se/Diagramma/cmdlets/test-diagram/", DefaultParameterSetName = InputSet)]
 [OutputType(typeof(bool), typeof(DiagramMistake))]
 public sealed class TestDiagramCommand : DiagramCommand {
     private const string InputSet = "InputObject", PathSet = "Path", LiteralPathSet = "LiteralPath";

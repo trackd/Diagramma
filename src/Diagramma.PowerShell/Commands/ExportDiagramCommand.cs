@@ -3,7 +3,7 @@ using Diagramma.Charts;
 namespace Diagramma.PowerShell;
 
 /// <summary>Writes diagrams to files.</summary>
-[Cmdlet(VerbsData.Export, "Diagram", DefaultParameterSetName = PathSet, SupportsShouldProcess = true)]
+[Cmdlet(VerbsData.Export, "Diagram", HelpUri = "https://x64.se/Diagramma/cmdlets/export-diagram/", DefaultParameterSetName = PathSet, SupportsShouldProcess = true)]
 [OutputType(typeof(FileInfo))]
 public sealed class ExportDiagramCommand : DrawingCommand {
     private const string PathSet = "Path", LiteralPathSet = "LiteralPath";

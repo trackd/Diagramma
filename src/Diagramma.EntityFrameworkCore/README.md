@@ -12,4 +12,4 @@ File.WriteAllText("model.svg", svg);
 
 It shows your classes or the tables of the database, all of them or those you choose. The database need not exist.
 
-The guide: <https://github.com/trackd/diagramma/blob/main/docs/guide/entity-framework.md>
+The guide: <https://x64.se/lib/diagramma/entity-framework/>

@@ -1,7 +1,7 @@
 ---
 document type: cmdlet
 external help file: Diagramma.PowerShell.dll-Help.xml
-HelpUri: https://github.com/trackd/diagramma/blob/main/docs/guide/powershell.md
+HelpUri: https://x64.se/Diagramma/cmdlets/show-diagram/
 Locale: en-US
 Module Name: Diagramma
 ms.date: 12-29-2026
@@ -321,7 +321,7 @@ PowerShell 7.6 or later.
 
 ## RELATED LINKS
 
-- [PowerShell guide](https://github.com/trackd/diagramma/blob/main/docs/guide/powershell.md)
-- [Convert-Diagram](Convert-Diagram.md)
-- [Export-Diagram](Export-Diagram.md)
-- [New-Diagram](New-Diagram.md)
+- [PowerShell guide](https://x64.se/lib/diagramma/powershell/)
+- [Convert-Diagram](https://x64.se/Diagramma/cmdlets/convert-diagram/)
+- [Export-Diagram](https://x64.se/Diagramma/cmdlets/export-diagram/)
+- [New-Diagram](https://x64.se/Diagramma/cmdlets/new-diagram/)

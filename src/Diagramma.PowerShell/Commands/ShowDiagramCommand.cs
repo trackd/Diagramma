@@ -4,7 +4,7 @@ using Diagramma.Charts;
 namespace Diagramma.PowerShell;
 
 /// <summary>Draws diagrams in the terminal.</summary>
-[Cmdlet(VerbsCommon.Show, "Diagram")]
+[Cmdlet(VerbsCommon.Show, "Diagram", HelpUri = "https://x64.se/Diagramma/cmdlets/show-diagram/")]
 [OutputType(typeof(string))]
 public sealed class ShowDiagramCommand : DrawingCommand {
     private DiagramFormat _format;

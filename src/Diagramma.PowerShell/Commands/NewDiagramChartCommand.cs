@@ -23,7 +23,7 @@ public enum DiagramChartKind {
 }
 
 /// <summary>Makes a chart of objects; Show-Diagram, Export-Diagram and Convert-Diagram draw it as a picture.</summary>
-[Cmdlet(VerbsCommon.New, "DiagramChart")]
+[Cmdlet(VerbsCommon.New, "DiagramChart", HelpUri = "https://x64.se/Diagramma/cmdlets/new-diagramchart/")]
 [OutputType(typeof(ChartModel))]
 public sealed class NewDiagramChartCommand : DiagramCommand {
     private sealed record Row(string Series, object? X, double Y);

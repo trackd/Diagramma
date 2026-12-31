@@ -1,7 +1,7 @@
 ---
 document type: cmdlet
 external help file: Diagramma.PowerShell.dll-Help.xml
-HelpUri: https://github.com/trackd/diagramma/blob/main/docs/guide/powershell.md
+HelpUri: https://x64.se/Diagramma/cmdlets/get-diagramelement/
 Locale: en-US
 Module Name: Diagramma
 ms.date: 12-29-2026
@@ -245,5 +245,5 @@ PowerShell 7.6 or later.
 
 ## RELATED LINKS
 
-- [PowerShell guide](https://github.com/trackd/diagramma/blob/main/docs/guide/powershell.md)
-- [Edit-Diagram](Edit-Diagram.md)
+- [PowerShell guide](https://x64.se/lib/diagramma/powershell/)
+- [Edit-Diagram](https://x64.se/Diagramma/cmdlets/edit-diagram/)

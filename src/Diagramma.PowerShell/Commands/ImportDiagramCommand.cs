@@ -1,7 +1,7 @@
 namespace Diagramma.PowerShell;
 
 /// <summary>Reads diagrams from files: a Mermaid file, every mermaid block of a Markdown file, or the text in a picture.</summary>
-[Cmdlet(VerbsData.Import, "Diagram", DefaultParameterSetName = PathSet)]
+[Cmdlet(VerbsData.Import, "Diagram", HelpUri = "https://x64.se/Diagramma/cmdlets/import-diagram/", DefaultParameterSetName = PathSet)]
 [OutputType(typeof(Diagram))]
 public sealed class ImportDiagramCommand : DiagramCommand {
     private const string PathSet = "Path", LiteralPathSet = "LiteralPath";

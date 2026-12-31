@@ -1,5 +1,6 @@
 // The page in VS Code's panels: one <diagramma-editor>. The document is VS Code's, and so are the drawings: each call to C# goes to the extension.
 import { Engine } from './element/diagramma-editor.mjs';
+import { publishedLink } from './element/live.mjs';
 
 const vscode = acquireVsCodeApi(), { body } = document;
 const editor = document.createElement('diagramma-editor');
@@ -132,6 +133,8 @@ if (isPreview) {
 } else {
     // The undo list is the document's.
     editor.noUndo = true;
+    editor.copyLinkShortcut = false;
+    editor.toLink = publishedLink;
     // Files are opened by VS Code itself.
     editor.panels = 'code csharp designer templates export';
     // Mermaid or C#, as this panel had it: VS Code makes the page anew when the panel comes back.

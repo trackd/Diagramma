@@ -32,6 +32,12 @@ export async function packed(text, format) {
     return btoa(binary).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
 }
 
+/** VS Code panels have private addresses. Shared diagrams open in the public editor. */
+export async function publishedLink(source) {
+    if (new TextEncoder().encode(source).length > maxUnpacked) throw new Error('The diagram is too large to share as a link.');
+    return 'https://x64.se/lib/diagramma/editor/#d=' + await packed(source, 'deflate-raw');
+}
+
 /** A link that opens the source in Mermaid Live, another site. Settings stay where they are, in the source's front matter. */
 export const toLiveLink = async source =>
     `https://mermaid.live/edit#pako:${await packed(JSON.stringify({ code: source, mermaid: '{}', autoSync: true, updateDiagram: true }), 'deflate')}`;

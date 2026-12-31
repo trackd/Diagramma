@@ -2,7 +2,7 @@
 
 A page where people write a Mermaid diagram, see it at once, change it with the mouse, and take it away as a picture, text or C# code. It runs
 the library itself, compiled to WebAssembly; nothing is sent anywhere. It lives in `src/Diagramma.Editor.Web`, outside the solution, and is published on x64.se at
-`/diagramma/editor/`, the way the fullscreen Designer is at `/fullscreen/designer/`.
+`/lib/diagramma/editor/`, the way the fullscreen Designer is at `/fullscreen/designer/`.
 
 ## Decisions
 
@@ -213,7 +213,7 @@ out at `DIAGRAMMA_REF` and takes three things from it:
 
 - `docs/guide`, the guide;
 - `tools/reference/MakeReference.cs`, which writes the API reference from the XML docs in `src`;
-- `src/Diagramma.Editor.Web`, the editor, published at `/diagramma/editor/`.
+- `src/Diagramma.Editor.Web`, the editor, published at `/lib/diagramma/editor/`.
 
 A new version on the site is a new `DIAGRAMMA_REF`. A new page of the guide also goes into a group of `content/libraries/diagramma.json` there; the build
 names one that is missing.

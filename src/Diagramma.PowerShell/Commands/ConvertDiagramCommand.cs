@@ -1,7 +1,7 @@
 namespace Diagramma.PowerShell;
 
 /// <summary>Turns diagrams into SVG, PNG, text, terminal pictures, Mermaid text or C#.</summary>
-[Cmdlet(VerbsData.Convert, "Diagram")]
+[Cmdlet(VerbsData.Convert, "Diagram", HelpUri = "https://x64.se/Diagramma/cmdlets/convert-diagram/")]
 [OutputType(typeof(string), typeof(byte[]))]
 public sealed class ConvertDiagramCommand : DrawingCommand {
     /// <summary>A diagram, Mermaid text, a builder or a chart.</summary>

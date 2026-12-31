@@ -4,6 +4,7 @@
   "description": "Draw Mermaid diagrams while you write them: live preview, mistakes in the Problems panel, a designer worked by mouse, and export to SVG, PNG, text and C#. Works offline.",
   "version": "0.1.0",
   "publisher": "trackd",
+  "homepage": "https://x64.se/lib/diagramma/vscode/",
   "license": "MIT",
   "icon": "icon.png",
   "repository": {
@@ -48,6 +49,7 @@
       { "command": "diagramma.exportSvg", "title": "Export Diagram as SVG…", "category": "Diagramma" },
       { "command": "diagramma.exportPng", "title": "Export Diagram as PNG…", "category": "Diagramma" },
       { "command": "diagramma.copySvg", "title": "Copy Diagram as SVG", "category": "Diagramma" },
+      { "command": "diagramma.copyLink", "title": "Copy Diagram Link", "category": "Diagramma" },
       { "command": "diagramma.copyText", "title": "Copy Diagram as Terminal Text", "category": "Diagramma" },
       { "command": "diagramma.copyCSharp", "title": "Copy Diagram as C#", "category": "Diagramma" },
       { "command": "diagramma.openCSharp", "title": "Open Diagram as C#", "category": "Diagramma" }
@@ -68,6 +70,7 @@
         { "command": "diagramma.openDesigner", "when": "webviewSection == 'diagramma'", "group": "1_open@1" },
         { "command": "diagramma.preview", "when": "webviewSection == 'diagramma'", "group": "1_open@2" },
         { "command": "diagramma.copySvg", "when": "webviewSection == 'diagramma'", "group": "2_copy@1" },
+        { "command": "diagramma.copyLink", "when": "webviewSection == 'diagramma'", "group": "2_copy@5" },
         { "command": "diagramma.copyText", "when": "webviewSection == 'diagramma'", "group": "2_copy@2" },
         { "command": "diagramma.copyCSharp", "when": "webviewSection == 'diagramma'", "group": "2_copy@3" },
         { "command": "diagramma.openCSharp", "when": "webviewSection == 'diagramma'", "group": "2_copy@4" },

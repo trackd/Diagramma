@@ -3,7 +3,7 @@ using Diagramma.Shared.Docs;
 namespace Diagramma.PowerShell;
 
 /// <summary>Keeps the pictures of Markdown files up to date with their diagrams.</summary>
-[Cmdlet(VerbsData.Update, "DiagramPicture", DefaultParameterSetName = PathSet, SupportsShouldProcess = true)]
+[Cmdlet(VerbsData.Update, "DiagramPicture", HelpUri = "https://x64.se/Diagramma/cmdlets/update-diagrampicture/", DefaultParameterSetName = PathSet, SupportsShouldProcess = true)]
 [OutputType(typeof(DiagramPicture))]
 public sealed class UpdateDiagramPictureCommand : DrawingCommand {
     private const string PathSet = "Path", LiteralPathSet = "LiteralPath";

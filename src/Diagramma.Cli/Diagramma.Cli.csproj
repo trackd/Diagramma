@@ -8,6 +8,7 @@
     <PackageType>McpServer</PackageType>
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>diagramma</ToolCommandName>
+    <PackageProjectUrl>https://x64.se/lib/diagramma/command-line/</PackageProjectUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>icon.png</PackageIcon>
     <!-- It also runs where only a newer .NET is installed. -->

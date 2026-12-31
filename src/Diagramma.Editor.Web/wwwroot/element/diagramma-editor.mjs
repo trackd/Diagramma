@@ -169,6 +169,9 @@ export class DiagrammaEditor extends HTMLElement {
         this.#draw();
     }
 
+    /** A host that handles Save itself can keep the Share menu without binding Ctrl+S. */
+    copyLinkShortcut = true;
+
     /** `async source => address`: with it the editor offers to copy a link that holds the diagram. */
     get toLink() { return this.#link; }
     set toLink(value) {
@@ -254,7 +257,7 @@ export class DiagrammaEditor extends HTMLElement {
         const inField = target instanceof Element && target.matches('input, textarea');
         if (command && key === 'k' && this.#hasTemplates) this.#gallery.open();
         else if (command && key === 'e' && this.#has('export')) this.#openExport();
-        else if (command && key === 's' && this.#link) void this.#share.copyLink();
+        else if (command && key === 's' && this.#link && this.copyLinkShortcut) void this.#share.copyLink();
         else if (command && key === 'f' && this.#has('code')) this.#openFind();
         else if (command && (key === 'z' || key === 'y') && !inField && !this.noUndo) { if (key === 'y' || event.shiftKey) this.redo(); else this.undo(); }
         else if (event.key === 'F6' && this.#hasCode) { if (this.#$('drawing-pane').contains(this.#shell.focused)) this.focus(); else this.show('drawing'); }
@@ -1016,7 +1019,7 @@ export class DiagrammaEditor extends HTMLElement {
     #showKeys() {
         const control = /Mac|iP/.test(navigator.platform) ? '⌘' : 'Ctrl', code = this.#has('code'), undo = !this.noUndo && !this.readOnly;
         const shortcuts = [
-            ['Everywhere', [this.#hasTemplates && [`${control} K`, 'Templates'], this.#has('export') && [`${control} E`, 'Export'], this.#link && [`${control} S`, 'Copy a link'], code && [`${control} F`, 'Find in the code'],
+            ['Everywhere', [this.#hasTemplates && [`${control} K`, 'Templates'], this.#has('export') && [`${control} E`, 'Export'], this.#link && this.copyLinkShortcut && [`${control} S`, 'Copy a link'], code && [`${control} F`, 'Find in the code'],
                 undo && [`${control} Z`, 'Undo'], undo && [`${control} Shift Z`, 'Redo'], this.#hasCode && ['F6', 'Between code and drawing'], ['?', 'This list, in the drawing']]],
             ['Code', code && !this.readOnly && [['Tab', 'Indent'], ['Shift Tab', 'Less indent'], [`${control} /`, 'Comment on or off'], ['Ctrl Space', 'Suggestions, then ↓'], ['F2', 'Rename the id at the caret everywhere'], [`${control} .`, 'Correct the mistake in this line'], ['Esc, then Tab', 'Leave the code']]],
             ['Drawing', [['Arrows', 'Next element that way'], ...this.#designs ? [['Enter', 'Rename'], ['Tab', 'Add a connected element, or one behind'], ['N', 'Add an element'], ['C', 'Connect to…'], ['V, then arrows', 'Change a value, such as the end of a bar'], ['Alt ↑  Alt ↓', 'Move a line of a chart, tree or plan'], ['Shift F10', 'Tools of the selection'], ['Delete', 'Delete']] : [],

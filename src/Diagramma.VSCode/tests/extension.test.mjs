@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, it } from 'node:test';
 import { openExtension, until, unzip, vsixPath } from './vscode.mjs';
+import { fromHash } from '../../Diagramma.Editor.Web/wwwroot/share.mjs';
 
 const { Engine } = createRequire(import.meta.url)('../engine.cjs');
 let at;
@@ -148,6 +149,16 @@ it('colours a file, unless another extension has a grammar', async () => {
     assert.deepEqual(at.tokens, []);
 });
 
+it('copies a link the live editor can open, including Unicode and comments', async () => {
+    at = await openExtension();
+    const source = 'flowchart LR\n  A[Åland] --> B[東京]\n  %% Keep this comment\n';
+    at.show(at.open('plan.mmd', source));
+    await at.run('copyLink');
+    const url = new URL(at.clipboard);
+    assert.equal(url.origin + url.pathname + url.search, 'https://x64.se/lib/diagramma/editor/');
+    assert.equal(await fromHash(url.hash), source);
+});
+
 it('exports and copies the diagram at the cursor, in the designer, or in the preview', async () => {
     at = await openExtension();
     const { Uri, Selection, TabInputCustom, window } = at.vscode;
@@ -160,6 +171,8 @@ it('exports and copies the diagram at the cursor, in the designer, or in the pre
     // The preview is in front, with the other block.
     await at.run('preview', notes.uri, 5);
     window.activeTextEditor = undefined;
+    await at.run('copyLink');
+    assert.equal((await fromHash(new URL(at.clipboard).hash)).trim(), 'flowchart LR\nA --> B');
     await at.run('copyText');
     assert.match(at.clipboard, /│ A │─+▶│ B │/);
     await at.run('copyCSharp');
@@ -248,5 +261,7 @@ it('is a small package with the licences and nothing from elsewhere', () => {
         assert.ok(names.some(n => n === `extension/${name}` || n === `extension/${name.replace(/^LICENSE\.txt$/, 'LICENSE')}`), name);
     assert.deepEqual(names.filter(name => /\.(?:d\.mts|br|gz|map|ps1)$|node_modules|tests\//.test(name)), []);
     const readme = files.get([...files.keys()].find(name => /readme\.md$/i.test(name))).toString();
+    assert.equal(JSON.parse(files.get('extension/package.json')).homepage, 'https://x64.se/lib/diagramma/vscode/');
+    assert.ok(readme.includes('https://x64.se/lib/diagramma/editor/'));
     assert.deepEqual([...readme.matchAll(/\]\((?!https:|#)([^)]+)\)/g)].map(match => match[1]), [], 'every link in the README goes to the web');
 });
