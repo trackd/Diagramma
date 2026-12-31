@@ -59,7 +59,8 @@ Describe 'Help of <Name>' -ForEach $commands {
 }
 
 Describe 'Example <Number> of <Name>' -ForEach $examples {
-    It 'runs without an error' {
+    # Only Windows has services.
+    It 'runs without an error' -Skip:(-not $IsWindows -and $Code -match 'Get-Service') {
         $folder = Join-Path $TestDrive "$Name$Number"
         $null = New-Item -ItemType Directory -Path $folder
         Push-Location -LiteralPath $folder

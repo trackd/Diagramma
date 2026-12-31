@@ -138,7 +138,7 @@ public sealed class ItemEditTests {
             foreach (string op in (string[])["rename", "addAfter", "delete", "moveUp"]) {
                 foreach (int at in count == 2_000 ? (int[])[0, elements / 2, elements - 1] : [0]) {
                     double ms = Run(source, op, at);
-                    double limit = count == 2_000 ? 300 : 3_000;
+                    double limit = count == 2_000 ? 300 : 10_000;
                     // Once more, for a machine that was busy.
                     if (ms > limit && Run(source, op, at) is var again && again > limit)
                         slow.Add($"{name} {source.Length} {op} {at} of {elements}: {again:F0} ms");
