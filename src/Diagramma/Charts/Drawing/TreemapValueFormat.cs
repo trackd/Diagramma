@@ -403,7 +403,7 @@ internal readonly record struct TreemapValueFormat(char Type, byte Precision, us
             significant[n..count].CopyTo(destination[(position + n + 1)..]);
             position += count + 1;
         }
-        else if (n is > (-6) and <= 0) {
+        else if (n is > -6 and <= 0) {
             destination[position++] = '0';
             destination[position++] = '.';
             destination.Slice(position, -n).Fill('0');

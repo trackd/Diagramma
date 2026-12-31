@@ -498,7 +498,9 @@ internal static class ClassLayout {
                         foreach (string previous in lines) {
                             foreach (Range _ in previous.AsSpan().Split('\n'))
                                 decorations.Add(LabelDecoration.None);
-                        } (_memberDecorations ??= []).Add(owner, decorations);
+                        }
+                        _memberDecorations ??= [];
+                        _memberDecorations.Add(owner, decorations);
                     }
                     LabelDecoration decoration = data.Classifier switch {
                         ClassMemberClassifier.Static => LabelDecoration.Underline,

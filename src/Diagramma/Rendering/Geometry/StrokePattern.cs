@@ -125,7 +125,7 @@ public readonly struct StrokePattern : IEquatable<StrokePattern> {
     /// <summary>Whether <paramref name="length"/> is one <see cref="Relative"/> made, and its number.</summary>
     internal static bool IsRelative(float length, out DashUnit unit, out float number) {
         (unit, number) = (default, 0);
-        if (length is > (-RelativeUnit) or < (-((int)DashUnit.Height + 1) * RelativeUnit))
+        if (length is > -RelativeUnit or < -((int)DashUnit.Height + 1) * RelativeUnit)
             return false;
         int code = (int)-length;
         unit = (DashUnit)(code / RelativeUnit);

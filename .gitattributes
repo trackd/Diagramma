@@ -1,2 +1,2 @@
-# C# is stored with LF; Git gives each system its own line ends.
-*.cs text
+# C# has LF everywhere: the formatter takes any other line end for a mistake.
+*.cs text eol=lf

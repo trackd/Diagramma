@@ -175,7 +175,7 @@ public sealed class C4BetaConfigurationTests {
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Contains(scene.Parts, part => part.Id == "user" && part.Text.Contains("[Person]", StringComparison.Ordinal) == resets);
         C4Configuration.C4BetaMetrics metrics = C4Configuration.C4BetaGeometry(document);
-        Assert.Equal(resets ? null : (float?)30, metrics.Padding);
+        Assert.Equal(resets ? null : 30f, metrics.Padding);
         Assert.Equal(resets ? null : false, scene.UseMaxWidth);
     }
 

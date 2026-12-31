@@ -41,6 +41,9 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
+      # The style of .editorconfig, where it fails and doesn't only warn.
+      - if: matrix.os == 'ubuntu-latest'
+        run: dotnet build Diagramma.slnx -p:StrictStyle=true
       - run: dotnet test tests/Diagramma.Tests
       - run: dotnet test tests/Diagramma.Editor.Tests
       - run: dotnet test tests/Diagramma.Cli.Tests
