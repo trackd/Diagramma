@@ -1,11 +1,9 @@
 #Requires -Version 7.6
 # Loads the built module: nothing here tests the source folder.
 $ErrorActionPreference = 'Stop'
-# This process, unless it is dotnet, which runs pwsh.dll. PowerShell as a .NET tool has a pwsh in $PSHOME that macOS can't start.
+# PowerShell as this process runs it: as a .NET tool it is dotnet with pwsh.dll, and the pwsh in $PSHOME is one that macOS can't start.
 $pwshPath = [Environment]::ProcessPath
-if ([System.IO.Path]::GetFileNameWithoutExtension($pwshPath) -ne 'pwsh') {
-    $pwshPath = Join-Path $PSHOME ($IsWindows ? 'pwsh.exe' : 'pwsh')
-}
+$pwshDll = [System.IO.Path]::GetFileNameWithoutExtension($pwshPath) -eq 'dotnet' ? @(Join-Path $PSHOME 'pwsh.dll') : @()
 $modulePath = Join-Path $PSScriptRoot '..' 'output' 'Diagramma' 'Diagramma.psd1'
 if (-not (Test-Path -LiteralPath $modulePath)) {
     throw 'There is no built module. Run ./build.ps1 -Task Build first.'

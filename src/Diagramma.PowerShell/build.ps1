@@ -51,18 +51,12 @@ foreach ($name in $required.Keys) {
     }
 }
 
-# This process, unless it is dotnet, which runs pwsh.dll. PowerShell as a .NET tool has a pwsh in $PSHOME that macOS can't start.
+# PowerShell as this process runs it: as a .NET tool it is dotnet with pwsh.dll, and the pwsh in $PSHOME is one that macOS can't start.
 $pwsh = [Environment]::ProcessPath
-if ([System.IO.Path]::GetFileNameWithoutExtension($pwsh) -ne 'pwsh') {
-    $pwsh = Join-Path $PSHOME ($IsWindows ? 'pwsh.exe' : 'pwsh')
-}
-$script = {
-    param($file, $tasks, $configuration)
-    $ErrorActionPreference = 'Stop'
-    Import-Module -Name InvokeBuild
-    Invoke-Build -File $file -Task $tasks.Split(',') -Configuration $configuration
-}
-& $pwsh -NoProfile -NonInteractive -Command $script -args (Join-Path $PSScriptRoot 'Diagramma.build.ps1'), ($Task -join ','), $Configuration
+$dll = [System.IO.Path]::GetFileNameWithoutExtension($pwsh) -eq 'dotnet' ? @(Join-Path $PSHOME 'pwsh.dll') : @()
+$file, $tasks, $config = @(Join-Path $PSScriptRoot 'Diagramma.build.ps1'; $Task -join ','; $Configuration).ForEach{ "'$($_.Replace("'", "''"))'" }
+$script = "`$ErrorActionPreference = 'Stop'; Import-Module -Name InvokeBuild; Invoke-Build -File $file -Task $tasks.Split(',') -Configuration $config"
+& $pwsh @dll -NoProfile -NonInteractive -Command $script
 if ($LASTEXITCODE -ne 0) {
     throw "The build failed with exit code $LASTEXITCODE."
 }

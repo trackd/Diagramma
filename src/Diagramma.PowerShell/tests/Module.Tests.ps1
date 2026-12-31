@@ -40,7 +40,7 @@ Describe 'The module' {
     }
 
     It 'imports in a new PowerShell without an error or a word' {
-        $said = & $pwshPath -NoProfile -NonInteractive -Command "`$ErrorActionPreference = 'Stop'; Import-Module '$modulePath'" 2>&1
+        $said = & $pwshPath @pwshDll -NoProfile -NonInteractive -Command "`$ErrorActionPreference = 'Stop'; Import-Module '$modulePath'" 2>&1
         $LASTEXITCODE | Should -Be 0
         $said | Should -BeNullOrEmpty
     }

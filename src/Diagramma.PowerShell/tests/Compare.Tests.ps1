@@ -107,7 +107,7 @@ Describe 'New-Diagram of projects' {
 
 Describe 'Start-DiagramServer' {
     It 'answers an assistant, and prints nothing else' {
-        $start = [System.Diagnostics.ProcessStartInfo]::new($pwshPath, [string[]] ('-NoProfile', '-NonInteractive', '-Command', "Import-Module '$modulePath'; Start-DiagramServer"))
+        $start = [System.Diagnostics.ProcessStartInfo]::new($pwshPath, [string[]] ($pwshDll + '-NoProfile', '-NonInteractive', '-Command', "Import-Module '$modulePath'; Start-DiagramServer"))
         $start.RedirectStandardInput = $start.RedirectStandardOutput = $true
         $server = [System.Diagnostics.Process]::Start($start)
         try {

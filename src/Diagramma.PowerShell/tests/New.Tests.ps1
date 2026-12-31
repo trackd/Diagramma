@@ -334,7 +334,7 @@ Describe 'New-Diagram of files' {
 Describe 'New-Diagram of processes' {
     It 'draws a line from a parent that is among them' {
         $hidden = $IsWindows ? @{ WindowStyle = 'Hidden' } : @{}
-        $child = Start-Process -FilePath $pwshPath -ArgumentList '-NoProfile', '-Command', 'Start-Sleep -Seconds 60' -PassThru @hidden
+        $child = Start-Process -FilePath $pwshPath -ArgumentList ($pwshDll + '-NoProfile', '-Command', 'Start-Sleep -Seconds 60') -PassThru @hidden
         try {
             $made = (Get-Process -Id $PID), (Get-Process -Id $child.Id) | New-Diagram
             $made.Type | Should -Be 'Flowchart'
