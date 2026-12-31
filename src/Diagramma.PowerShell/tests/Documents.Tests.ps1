@@ -112,6 +112,27 @@ Describe 'Export-Diagram to a Markdown file' {
         (Get-ChildItem $folder).Name | Sort-Object | Should -Be 'new-2.svg', 'page.md'
     }
 
+    It 'keeps a diagram that was changed in the file since it was read' {
+        $read = @(Import-Diagram $page)
+        $newer = $text.Replace('B{Ok?}', 'B{Newer?}')
+        [System.IO.File]::WriteAllText($page, $newer)
+        $read | Export-Diagram $page -ErrorAction SilentlyContinue -ErrorVariable wrong
+        $wrong | Get-ErrorId | Should -Be 'DocumentChanged'
+        [System.IO.File]::ReadAllText($page) | Should -BeExactly $newer
+        (Get-ChildItem $folder).Name | Should -Be 'page.md'
+    }
+
+    It 'draws a diagram as Edit-Diagram changed it' {
+        Import-Diagram $page | Where-Object Type -EQ Flowchart | Edit-Diagram -Direction TopToBottom | Export-Diagram "$folder/out.md"
+        (Import-Diagram "$folder/out-1.svg").Source | Should -Match 'flowchart TB'
+    }
+
+    It 'asks once for the copy and all its pictures' {
+        $asked = @(Import-Diagram $page | Export-Diagram "$folder/out.md" -Verbose 4>&1 | Where-Object { $_ -is [System.Management.Automation.VerboseRecord] -and $_.Message -match 'Export diagram' })
+        $asked | Should -HaveCount 1
+        $asked[0].Message | Should -Match 'out-1\.svg.+out-2\.svg.+out\.md'
+    }
+
     It 'needs diagrams of one Markdown file' {
         $flow | Export-Diagram "$folder/out.md" -ErrorAction SilentlyContinue -ErrorVariable wrong
         $wrong | Get-ErrorId | Should -Be 'NotOfDocument'

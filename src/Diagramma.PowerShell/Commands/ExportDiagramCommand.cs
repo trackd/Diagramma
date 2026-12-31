@@ -175,6 +175,11 @@ public sealed class ExportDiagramCommand : DrawingCommand {
             // One that was left out of the pipeline stays a block.
             if (diagrams.Find(diagram => diagram.Line == block.Line + 2) is not { } diagram)
                 continue;
+            // Another diagram stands there now: its text is not lost to the picture of an older one.
+            if (diagram.Original != block.Source) {
+                Changed(path);
+                return;
+            }
             string file = System.IO.Path.Combine(pictures, string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{stem}-{files.Count + 1}{(_format == DiagramFileFormat.Png ? ".png" : ".svg")}"));
             DiagramFormat format = _format == DiagramFileFormat.Png ? DiagramFormat.Png : DiagramFormat.Svg;
             failed |= !Try(diagram, () => {
@@ -188,7 +193,7 @@ public sealed class ExportDiagramCommand : DrawingCommand {
         if (failed)
             return;
         if (blocks.Count < diagrams.Count) {
-            Fail("DocumentChanged", ErrorCategory.InvalidData, $"'{Names.Clean(path)}' is no longer as it was when its diagrams were read.", path);
+            Changed(path);
             return;
         }
         files.Add((_target, s_utf8.GetBytes(MarkdownCopy.Replace(text, blocks, images))));
@@ -200,11 +205,28 @@ public sealed class ExportDiagramCommand : DrawingCommand {
             if (!HasFolder(file))
                 return;
         }
+        // One question for all of them: a copy without one of its pictures is of no use.
+        if (!ShouldProcess(string.Join(", ", files.Select(static file => file.Path)), "Export diagrams"))
+            return;
+        try {
+            // Drawing takes time, and an answer more: what was saved meanwhile is not written over.
+            if (File.ReadAllText(path) != text) {
+                Changed(path);
+                return;
+            }
+        }
+        catch (Exception exception) when (IsFileProblem(exception)) {
+            WriteError(new ErrorRecord(exception, "NotRead", ErrorCategory.ReadError, path));
+            return;
+        }
         foreach ((string file, byte[] content) in files) {
-            if (ShouldProcess(file, "Export diagram") && !Save(file, content))
+            if (!Save(file, content))
                 return;
         }
     }
+
+    private void Changed(string path) =>
+        Fail("DocumentChanged", ErrorCategory.InvalidData, $"'{Names.Clean(path)}' is no longer as it was when its diagrams were read. Nothing was written; read it again with Import-Diagram.", path);
 
     private bool HasFolder(string file) {
         if (Force || System.IO.Path.GetDirectoryName(file) is not { Length: > 0 } folder || Directory.Exists(folder))

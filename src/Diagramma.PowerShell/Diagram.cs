@@ -9,8 +9,9 @@ public sealed class Diagram {
     private readonly Lazy<MermaidDocument> _syntax;
     private readonly Lazy<DiagramModel> _model;
 
-    internal Diagram(string source, string? name = null, string? path = null, int line = 1) {
+    internal Diagram(string source, string? name = null, string? path = null, int line = 1, string? original = null) {
         Source = source;
+        Original = original ?? source;
         Name = name;
         Path = path;
         Line = line;
@@ -34,6 +35,9 @@ public sealed class Diagram {
     /// <summary>The line of the file on which the text starts, from 1.</summary>
     public int Line { get; }
 
+    /// <summary>The text as it was read, before any change: it tells whether the file still has it there.</summary>
+    internal string Original { get; }
+
     /// <summary>What is in it: elements, groups and links, its direction and its theme.</summary>
     public DiagramModel Model => _model.Value;
 
@@ -42,7 +46,7 @@ public sealed class Diagram {
     public MermaidDocument Syntax => _syntax.Value;
 
     /// <summary>The same place with another text.</summary>
-    internal Diagram With(string source) => new(source, Name, Path, Line);
+    internal Diagram With(string source) => new(source, Name, Path, Line, Original);
 
     /// <summary>The Mermaid text.</summary>
     public override string ToString() => Source;

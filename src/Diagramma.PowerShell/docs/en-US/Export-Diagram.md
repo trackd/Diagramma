@@ -45,7 +45,7 @@ The file's extension says what to write: .svg, .png, .txt, .mmd or .cs. Without 
 
 Give a folder to write a file for each diagram. It gets the name of the diagram, which is the name of its file or its title, and otherwise its type. A number is added where a name comes twice in one run, so no diagram writes over another one. A folder that is not there yet needs a slash at its end, and -Force.
 
-Give a Markdown file, such as out.md, to write a copy of the one that the diagrams are from, with a picture in the place of each of them. The pictures are called out-1.svg, out-2.svg and so on. -Format Png makes PNG pictures, and -PictureFolder says where they go. If one of the diagrams has a mistake, nothing is written.
+Give a Markdown file, such as out.md, to write a copy of the one that the diagrams are from, with a picture in the place of each of them. The pictures are called out-1.svg, out-2.svg and so on. -Format Png makes PNG pictures, and -PictureFolder says where they go. If one of the diagrams has a mistake, or was changed in the file since it was read, nothing is written. -Confirm asks once for the copy and all its pictures.
 
 A diagram is drawn before its file is opened, so one with a mistake leaves an older file as it is.
 
