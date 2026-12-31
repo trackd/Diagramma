@@ -2,7 +2,7 @@ namespace Diagramma.Mermaid.Diagrams.Venn;
 
 /// <summary>
 /// The venn solver: areas in, circles and label points out. Ported from <c>diagram-venn/src/solver</c> of Mermaid 13.0.0, itself
-/// ported from venn.js 2.0.0 and fmin 0.0.4 (LICENSE.ThirdParty.txt). One instance solves one drawing; its lists are reused.
+/// ported from venn.js 2.0.0 and fmin 0.0.4 (ThirdPartyNotices.txt). One instance solves one drawing; its lists are reused.
 /// </summary>
 internal sealed class VennSolver {
     private const double Small = 1e-10;

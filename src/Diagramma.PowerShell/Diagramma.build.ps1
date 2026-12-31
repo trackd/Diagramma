@@ -46,7 +46,7 @@ task Assemblies {
 task ModuleFiles {
     Copy-Item -Path (Join-Path $source '*') -Destination $module
     # The licences of what the library has from others go with it.
-    Copy-Item -Path (Join-Path $BuildRoot '..' '..' 'LICENSE*') -Destination $module
+    Copy-Item -Path (Join-Path $BuildRoot '..' '..' 'LICENSE'), (Join-Path $BuildRoot '..' '..' 'ThirdPartyNotices.txt') -Destination $module
 }
 
 task Help -If { Test-Path -LiteralPath $helpSource } {

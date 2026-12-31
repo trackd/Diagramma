@@ -385,6 +385,8 @@ an edge for each part:
 | Reflection | none | stays AOT and trimming compatible; `Classes(items, ...)` takes a model you read yourself |
 | Links | `Link` on flowchart, class, state, Gantt and sequence builders; unsafe URLs become `about:blank` | the same rule as the SVG writer and Mermaid; callbacks stay with `Raw` |
 
+- `MermaidDiagram.ToSvg`, `ToPng`, `ToText` and `ToTerminal` keep their parameters (owner, 2026-12-31). A new setting goes into the options.
+
 ## Limits
 
 - A misspelled name is found when the diagram is written, not by the compiler. Use constants for names that are used a lot.

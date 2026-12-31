@@ -1,6 +1,6 @@
 // Adapted from Statusline (MIT), Copyright (c) 2025 Andree Renneus.
 // Grapheme tables and rules derived from Microsoft Windows Terminal (MIT).
-// See LICENSE.Unicode.txt for attribution and table provenance.
+// See ThirdPartyNotices.txt for attribution and table provenance.
 using System.Runtime.CompilerServices;
 namespace Diagramma.Text.Unicode;
 

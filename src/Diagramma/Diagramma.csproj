@@ -13,12 +13,7 @@
     <!-- The project license and the third-party notices travel with the package (see SOURCES.md). -->
     <None Include="..\..\LICENSE" Pack="true" PackagePath="\" />
     <None Include="..\icon.png" Pack="true" PackagePath="\" />
-    <None Include="..\..\LICENSE.Liberation.txt" Pack="true" PackagePath="\" />
-    <None Include="..\..\LICENSE.Mermaid.txt" Pack="true" PackagePath="\" />
-    <None Include="..\..\LICENSE.Pele.txt" Pack="true" PackagePath="\" />
-    <None Include="..\..\LICENSE.SvgLinks.txt" Pack="true" PackagePath="\" />
-    <None Include="..\..\LICENSE.ThirdParty.txt" Pack="true" PackagePath="\" />
-    <None Include="..\..\LICENSE.Unicode.txt" Pack="true" PackagePath="\" />
+    <None Include="..\..\ThirdPartyNotices.txt" Pack="true" PackagePath="\" />
     <None Include="..\..\README.md" Pack="true" PackagePath="\" />
     <InternalsVisibleTo Include="Diagramma.Tests" />
     <!-- Ours, and run from this repository only. Samples and the fonts package see the public API alone. -->

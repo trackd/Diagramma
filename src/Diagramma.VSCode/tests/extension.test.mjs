@@ -244,7 +244,7 @@ async function preview(text) {
 it('is a small package with the licences and nothing from elsewhere', () => {
     const files = unzip(vsixPath()), names = [...files.keys()], size = statSync(vsixPath()).size;
     assert.ok(size < 8_000_000, `${size} bytes`);
-    for (const name of ['extension.cjs', 'package.json', 'icon.png', 'LICENSE.txt', 'LICENSE.Mermaid.txt', 'LICENSE.Liberation.txt', 'media/webview.mjs', 'media/engine/Editor.wasm', 'media/engine/Editor.later.lazy.wasm', 'media/element/templates/index.json'])
+    for (const name of ['extension.cjs', 'package.json', 'icon.png', 'LICENSE.txt', 'ThirdPartyNotices.txt', 'media/webview.mjs', 'media/engine/Editor.wasm', 'media/engine/Editor.later.lazy.wasm', 'media/element/templates/index.json'])
         assert.ok(names.some(n => n === `extension/${name}` || n === `extension/${name.replace(/^LICENSE\.txt$/, 'LICENSE')}`), name);
     assert.deepEqual(names.filter(name => /\.(?:d\.mts|br|gz|map|ps1)$|node_modules|tests\//.test(name)), []);
     const readme = files.get([...files.keys()].find(name => /readme\.md$/i.test(name))).toString();

@@ -64,13 +64,15 @@ By the owner, in this order:
 
 - [ ] Make the repository public and set the repository variable `CI` to `on`. `ci.yml` then tests on x64 and ARM64 on three systems, with the hash of every
       drawing, native code, the packages and the newest SDK, and compares with Mermaid 13 each week.
+- [ ] Make the environments `nuget`, `marketplace` and `psgallery` (Settings > Environments), each with yourself as required reviewer: a publish job then
+      waits for your approval. If a trusted publishing policy names an environment, it has to be this one.
 - [ ] nuget.org's trusted publishing policy for `nuget.yml` needs a sign-in within 7 days to become permanent, so it will likely have lapsed on
       2027-01-05: start it again. It has to cover all six packages: `Diagramma`, `Diagramma.Editor`, `Diagramma.Markdig`,
       `Diagramma.EntityFrameworkCore`, `Diagramma.Blazor` and `Diagramma.Cli`.
 - [ ] Actions > NuGet > `publish`, with the version (`check` tries it and publishes nothing). It leaves a draft of the GitHub release, to publish too.
 - [ ] The Marketplace's policy (owner `trackd`, repository `Diagramma`, `vscode.yml`) lapses on 1 January 2027, 2:29 local time: make it again, then run
       `vscode.yml` with `publish`. Nothing is uploaded by hand. The version is that of `package.json`, or one more than the highest on the Marketplace.
-- [ ] The environment `psgallery` with the secret `PSGALLERY_API_KEY`, then `powershell.yml` with `publish`. After that the guide's "Get the module" can
+- [ ] The secret `PSGALLERY_API_KEY` in the environment `psgallery`, then `powershell.yml` with `publish`. After that the guide's "Get the module" can
       say `Install-PSResource Diagramma`.
 
 At the owner's word, after the packages:

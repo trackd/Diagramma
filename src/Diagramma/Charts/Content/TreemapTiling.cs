@@ -1,7 +1,7 @@
 namespace Diagramma.Charts.Content;
 
 /// <summary>
-/// d3-hierarchy's treemap as Mermaid 13 ports it (packages/diagram-treemap/src/layout/tiles.ts; ISC, see LICENSE.ThirdParty.txt),
+/// d3-hierarchy's treemap as Mermaid 13 ports it (packages/diagram-treemap/src/layout/tiles.ts; ISC, see ThirdPartyNotices.txt),
 /// for the drawing in pixels and the one in text: siblings largest first, tiled by <c>treemapSquarify</c> with ratio φ.
 /// </summary>
 internal static class TreemapTiling {

@@ -19,6 +19,9 @@ Import-Module ./output/Diagramma/Diagramma.psd1
 
 In a new window, run the last line again, with the full path.
 
+The module loads `Diagramma.dll` into the session, where your scripts can use it too ([More than the commands](#more-than-the-commands)). A session has one
+version of it: to use another version, or another module that has its own, start a new window.
+
 ## Draw a diagram
 
 ```powershell

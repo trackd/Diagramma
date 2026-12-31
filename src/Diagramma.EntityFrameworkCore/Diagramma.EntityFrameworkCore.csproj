@@ -15,7 +15,8 @@
     <None Include="..\..\LICENSE" Pack="true" PackagePath="\" />
     <None Include="..\icon.png" Pack="true" PackagePath="\" />
     <None Include="README.md" Pack="true" PackagePath="\" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.16" />
+    <!-- The first of its kind, so that a program keeps the version it has. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.0" />
     <ProjectReference Include="../Diagramma/Diagramma.csproj" />
     <Compile Include="../Diagramma/Mermaid/Generation/TypeNames.cs" LinkBase="Shared" />
     <Using Include="System.Text" />

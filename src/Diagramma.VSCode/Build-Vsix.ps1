@@ -64,7 +64,7 @@ try {
     }
     Set-Content -LiteralPath $manifest -Value $text -NoNewline
     Copy-Item -LiteralPath (Join-Path $repoRoot 'docs/guide/vscode.md') -Destination (Join-Path $staging 'README.md')
-    Copy-Item -Path (Join-Path $repoRoot 'LICENSE*') -Destination $staging
+    Copy-Item -Path (Join-Path $repoRoot 'LICENSE'), (Join-Path $repoRoot 'ThirdPartyNotices.txt') -Destination $staging
 
     # The guide's links are beside the guide, not beside the README that it becomes.
     $guide = 'https://github.com/trackd/diagramma/blob/main/docs/guide'

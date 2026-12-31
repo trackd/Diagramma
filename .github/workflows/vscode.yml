@@ -90,11 +90,13 @@ jobs:
           path: artifacts/vscode/*.vsix
           if-no-files-found: error
 
-  # The README's pictures and links are on GitHub, so not while the repository is private.
+  # The README's pictures and links are on GitHub, so not while the repository is private. It waits for the owner, who is the reviewer of the
+  # environment marketplace. GitHub makes an environment that is missing, without a reviewer: make it first.
   publish:
     if: inputs.publish && github.ref == 'refs/heads/main' && !github.event.repository.private
     needs: package
     runs-on: ubuntu-latest
+    environment: marketplace
     timeout-minutes: 10
     permissions:
       id-token: write

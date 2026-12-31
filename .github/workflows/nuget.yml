@@ -97,7 +97,7 @@ jobs:
         run: |
           mv src/Diagramma.Editor.Web/bin/Release/net10.0-netwasm/publish/wwwroot/element diagramma-editor
           test -f diagramma-editor/browser/Editor.wasm
-          cp LICENSE LICENSE.*.txt diagramma-editor
+          cp LICENSE ThirdPartyNotices.txt diagramma-editor
           zip -9 -r "diagramma-editor-$VERSION.zip" diagramma-editor
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -105,9 +105,11 @@ jobs:
           path: diagramma-editor-*.zip
           if-no-files-found: error
 
+  # Waits for the owner, who is the reviewer of the environment nuget. GitHub makes an environment that is missing, without a reviewer: make it first.
   publish:
     needs: [pack, element]
     runs-on: ubuntu-latest
+    environment: nuget
     timeout-minutes: 10
     permissions:
       id-token: write

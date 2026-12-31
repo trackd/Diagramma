@@ -8,7 +8,7 @@ node_modules
 tools/mermaid-comparison/output/
 
 # The global gitignore ignores *.txt; these are part of the repository.
-!LICENSE*.txt
+!ThirdPartyNotices.txt
 !tests/**/Fixtures/*.txt
 !src/**/PublicAPI.*.txt
 !docs/guide/images/**/*.svg

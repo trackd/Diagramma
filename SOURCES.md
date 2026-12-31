@@ -12,18 +12,17 @@ Names below are as they were when each file was copied. The 2026-11-27 restructu
 | `src/Diagramma/Text/TextBufferWriter.cs` | TextMate `src/PSTextMate/Rendering/` (removed `WriteStyle` and `MoveTo`, which are host-only) |
 | `src/Diagramma/Sixel/DiagramSixel*.cs` | TextMate `src/PSTextMate/Terminal/VT.Sixel*.cs` (class `VT` → `DiagramSixel`) |
 | `src/Diagramma/Sixel/SixelEncoder.cs`, `SixelPayload.cs`, `SixelBuilderExtensions.cs` | fullscreen `src/fullscreen/Charts/Presentation/Sixel/` (XenoAtom `Color` → `SixelColor`; `EncodePlot` removed until the charts move) |
-| `LICENSE.Unicode.txt` | TextMate `src/PSTextMate/` (rewritten 2026-12-21 with a section per source; see Licenses) |
-| `src/Diagramma/Rendering/Painting/OutlineFont.bin`, `LICENSE.Liberation.txt` | Liberation fonts 2.1.5 (glyph outlines and license) |
+| `src/Diagramma/Rendering/Painting/OutlineFont.bin` | Liberation fonts 2.1.5 (glyph outlines and license) |
 
 `src/Diagramma/Layout/Pixels/Drawing/PixelText.cs` adapts Eventmodeling data-label
 wrapping behavior from `@mermaid-js/core` 13.0.0-alpha.4
-(`dist/text/label.js`), distributed under `LICENSE.Mermaid.txt`.
+(`dist/text/label.js`), distributed under `ThirdPartyNotices.txt`.
 `src/Diagramma/Mermaid/Diagrams/Agentflow/AgentflowRichLabel.cs` adapts its inline
 emphasis, HTML-label and bullet-list rules from the same package's `src/text/label.ts`.
 
 `src/Diagramma/Layout/Pixels/LaneRouter*.cs` port the router of the swimlane layout of `@mermaid-js/core` 13.0.0
 (`src/layout/swimlane/orthogonalRouter/router.ts`), and `LaneSort.cs` the sort order and rounding of JavaScript it
-relies on, distributed under `LICENSE.Mermaid.txt`. The file names its own origin: Mermaid 12, `swimlanes/` at upstream `c9b12739f`.
+relies on, distributed under `ThirdPartyNotices.txt`. The file names its own origin: Mermaid 12, `swimlanes/` at upstream `c9b12739f`.
 Its comments cite M. Wybrow, K. Marriott and P. J. Stuckey, "Orthogonal Connector Routing" (GD 2009), as literature;
 the port was made from Mermaid's file alone.
 `LaneRoutes*.cs` and `LaneGeometry.cs` beside them port the passes that follow it (`src/layout/swimlane/postProcessing.ts`
@@ -44,20 +43,20 @@ its authors dedicate the hash algorithms and their source code to it (CC0, isthe
 FNV-1a as a variant, with its source files. `LaneOrdering` shuffles with mulberry32: the algorithm is Tommy Ettinger's, whose
 original in C is CC0 (gist.github.com/tommyettinger/46a874533244883189143505d203312c); Mermaid's file names no source for its form.
 `EventModelingLayout.Swimlanes.cs` follows `packages/diagram-eventmodeling/src/layout/swimlane.ts` of Mermaid 13.0.0 (columns
-and gaps), under `LICENSE.Mermaid.txt`; it names no other origin.
+and gaps), under `ThirdPartyNotices.txt`; it names no other origin.
 `tests/Diagramma.Tests/Fixtures/SwimlaneRoutes` holds what Mermaid 13.0.0 computes for sources of its own tests and for
 generated ones, written by `tools/mermaid-comparison/lane-recordings.mjs`.
 
 `src/Diagramma/Mermaid/Diagrams/Usecase/UsecaseNotes.cs` follows
 `@mermaid-js/diagram-usecase` 13.0.0 (`src/layout/notes.ts`), distributed under
-`LICENSE.Mermaid.txt`; that source names no other origin.
+`ThirdPartyNotices.txt`; that source names no other origin.
 The actor figures and business marks in `src/Diagramma/Layout/Pixels/Drawing/PixelShapes.cs` (`Figure`, `Slash`) have the coordinates of
 `src/render/glyphs.ts`, `assets.ts` and `nodes.ts` of the same package, which name no other origin either.
 
 The layered and compass engines follow `@mermaid-js/core` 13.0.0, which ported them
 from [Pele](https://github.com/obsidianmd/pele) (MIT, (c) 2026 kepano; named in the
 header of `src/layout/layered/index.ts`). Both notices travel with the package in
-`LICENSE.Mermaid.txt` and `LICENSE.Pele.txt`:
+`ThirdPartyNotices.txt`:
 
 | Here | Follows |
 |---|---|
@@ -67,7 +66,7 @@ header of `src/layout/layered/index.ts`). Both notices travel with the package i
 
 The boxes and references of JSON and YAML (`src/Diagramma/Mermaid/Diagrams/Json/JsonLayout.Rows.cs`, `ReferenceGrid.cs`,
 `src/Diagramma/Layout/Pixels/Layered/LayeredGraph.Align.cs`) follow `packages/diagram-json/src/layout/` of Mermaid 13.0.0:
-`layout.ts`, `align.ts`, `alias-ports.ts` and `alias-route.ts`, distributed under `LICENSE.Mermaid.txt`. None of them
+`layout.ts`, `align.ts`, `alias-ports.ts` and `alias-route.ts`, distributed under `ThirdPartyNotices.txt`. None of them
 names another origin; the last two cite only Mermaid's own issues (#1626 and #1632) and decision D870, and the
 package has no notices of its own.
 
@@ -76,8 +75,7 @@ method of U. Brandes and B. Köpf, "Fast and Simple Horizontal Coordinate Assign
 Graph Drawing 2001, in the form `layered.ts` gives it.
 
 Other parts follow code that Mermaid 13.0.0 itself ported from another project. Those
-projects' notices travel with the package in `LICENSE.ThirdParty.txt`, beside
-`LICENSE.Mermaid.txt`:
+projects' notices travel with the package in `ThirdPartyNotices.txt` too:
 
 | Here | Follows | Origin |
 |---|---|---|
@@ -95,14 +93,13 @@ projects' notices travel with the package in `LICENSE.ThirdParty.txt`, beside
 Verdana and Recursive advance tables of `mermaid` 13.0.0
 (`dist/fonts/trebuchet-ms.json`, `verdana.json`, `recursive.json`), written
 by `tools/mermaid-comparison/font-tables.mjs` and distributed under
-`LICENSE.Mermaid.txt`.
+`ThirdPartyNotices.txt`.
 
 `src/Diagramma/Imaging/Svg/SvgLinks.cs` adapts the bounded URL checks in
 `@mermaid-js/core` 13.0.0 (`src/svg/url.ts`). That source credits
 [Braintree sanitize-url](https://github.com/braintree/sanitize-url), which it
 reimplements. Attribution travels with the package
-in `LICENSE.SvgLinks.txt`; the original Mermaid license is also retained in
-`LICENSE.Mermaid.txt`. The checks still run on every link the SVG writer emits
+in `ThirdPartyNotices.txt`. The checks still run on every link the SVG writer emits
 (`SvgWriter`) and on every URL the Mermaid generator writes
 (`MermaidLinkTarget`), so the notice stays.
 
@@ -115,7 +112,7 @@ Statusline's `tools/UnicodeGenerator` is a C# port of Windows Terminal's
 Database file `ucd.nounihan.grouped.xml` (Unicode 17.0.0, from
 `https://www.unicode.org/Public/17.0.0/ucdxml/ucd.nounihan.grouped.zip`,
 SHA-256 pinned in Statusline's `tools/UnicodeGenerator/upstream.json`). The
-tables therefore encode Unicode data, and `LICENSE.Unicode.txt` carries the
+tables therefore encode Unicode data, and `ThirdPartyNotices.txt` carries the
 Unicode License v3 beside the Statusline and Windows Terminal MIT notices. The
 Unicode License v3 text was taken from `unicode-org/cldr` (`LICENSE`, the
 general notice up to its SPDX line). The generator is not in this repository;
@@ -127,17 +124,15 @@ with the same copyright holder as Diagramma, so `LICENSE` covers them.
 
 ## Licenses
 
-Diagramma is MIT licensed (`LICENSE`). The NuGet package carries `LICENSE` and
-every third-party notice below at its root.
+Diagramma is MIT licensed (`LICENSE`). The NuGet package has `LICENSE` and `ThirdPartyNotices.txt` at its root. The second
+has the notice of every project that a part came from, by license:
 
-| File | Covers |
+| License | Covers |
 |---|---|
-| `LICENSE.Liberation.txt` | the glyph outlines in `src/Diagramma/Rendering/Painting/OutlineFont.bin` (Liberation fonts 2.1.5, SIL OFL 1.1) |
-| `LICENSE.Mermaid.txt` | code adapted from `@mermaid-js/core` (MIT): `PixelText.cs`, `AgentflowRichLabel.cs` and `SvgLinks.cs`, above |
-| `LICENSE.Pele.txt` | the layered and compass layouts, above, which Mermaid ported from Pele (MIT) |
-| `LICENSE.SvgLinks.txt` | the URL checks in `src/Diagramma/Imaging/Svg/SvgLinks.cs`, with the Braintree sanitize-url credit Mermaid gives |
-| `LICENSE.ThirdParty.txt` | the parts, above, that Mermaid ported from d3, non-layered-tidy-tree-layout, mermaid-ascii, ZenUML Core, venn.js and fmin (BSD 3-Clause, ISC, MIT) |
-| `LICENSE.Unicode.txt` | the grapheme rules and Unicode 17.0.0 tables in `src/Diagramma/Text/Unicode/`: Statusline (MIT), Windows Terminal (MIT) and the Unicode Character Database (Unicode License v3), above |
+| MIT | code adapted from Mermaid, and what Mermaid took from Pele, sanitize-url, mermaid-ascii, non-layered-tidy-tree-layout, ZenUML Core and venn.js; the grapheme rules in `src/Diagramma/Text/Unicode/` (Windows Terminal, Statusline) |
+| ISC, BSD 3-Clause | what Mermaid ported from d3 and fmin |
+| SIL OFL 1.1 | the glyph outlines in `src/Diagramma/Rendering/Painting/OutlineFont.bin` (Liberation fonts 2.1.5) |
+| Unicode License v3 | the Unicode 17.0.0 tables in `src/Diagramma/Text/Unicode/` |
 
 ## Upstream test data
 
