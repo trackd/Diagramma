@@ -1,6 +1,6 @@
-using System.Text;
 using System.Buffers.Binary;
 using System.IO.Compression;
+using System.Text;
 
 namespace Diagramma.Tests.Imaging;
 
@@ -68,7 +68,7 @@ internal sealed class PngReader {
         zlib.CopyTo(raw);
         byte[] filtered = raw.ToArray();
         Assert.Equal(reader.Height * (stride + 1), filtered.Length);
-        var pixels = new byte[reader.Height * stride];
+        byte[] pixels = new byte[reader.Height * stride];
         reader.Filters = new byte[reader.Height];
         for (int y = 0; y < reader.Height; y++) {
             byte filter = filtered[y * (stride + 1)];

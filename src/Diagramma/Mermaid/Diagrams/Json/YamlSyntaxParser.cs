@@ -58,22 +58,24 @@ internal ref struct YamlSyntaxParser {
         return new(_at, _at, _at, 0);
     }
 
-    private int Comment(int start, int end) {
+    private readonly int Comment(int start, int end) {
         char quote = '\0';
         bool tokenStart = true;
         int flow = 0;
         for (int i = start; i < end; i++) {
             char unit = _source[i];
-            if (quote == '"' && unit == '\\')
+            if (quote == '"' && unit == '\\') {
                 i++;
+            }
             else if (quote != '\0' && unit == quote) {
                 if (quote == '\'' && i + 1 < end && _source[i + 1] == '\'')
                     i++;
                 else
                     quote = '\0';
             }
-            else if (quote == '\0' && unit == '#' && (i == start || White(_source[i - 1])))
+            else if (quote == '\0' && unit == '#' && (i == start || White(_source[i - 1]))) {
                 return i;
+            }
             else if (quote == '\0') {
                 if (tokenStart && unit == '&') {
                     while (i + 1 < end && !White(_source[i + 1]))
@@ -92,10 +94,12 @@ internal ref struct YamlSyntaxParser {
                     tokenStart = false;
                 }
                 else if ((flow > 0 && unit is ',' or ':') || (unit == ':' && i + 1 < end && White(_source[i + 1])) ||
-                    (unit == '-' && i == start && i + 1 < end && White(_source[i + 1])))
+                    (unit == '-' && i == start && i + 1 < end && White(_source[i + 1]))) {
                     tokenStart = true;
-                else if (!White(unit))
+                }
+                else if (!White(unit)) {
                     tokenStart = false;
+                }
             }
         }
         return end;
@@ -183,8 +187,8 @@ internal ref struct YamlSyntaxParser {
     }
 
     private void Bind(SourceSpan name, int row) {
-        var anchors = _document.Table<YamlAnchorData>();
-        var buckets = _document.Table<YamlAnchorBucket>();
+        SideTable<YamlAnchorData> anchors = _document.Table<YamlAnchorData>();
+        SideTable<YamlAnchorBucket> buckets = _document.Table<YamlAnchorBucket>();
         if (buckets.Items.Count == 0 || anchors.Items.Count >= buckets.Items.Count * 2) {
             int count = buckets.Items.Count == 0 ? 32 : buckets.Items.Count * 2;
             buckets.Items.Clear();
@@ -202,9 +206,9 @@ internal ref struct YamlSyntaxParser {
         buckets.Items[bucket].Head = entry;
     }
 
-    private int Lookup(SourceSpan name) {
-        var anchors = _document.Table<YamlAnchorData>();
-        var buckets = _document.Table<YamlAnchorBucket>();
+    private readonly int Lookup(SourceSpan name) {
+        SideTable<YamlAnchorData> anchors = _document.Table<YamlAnchorData>();
+        SideTable<YamlAnchorBucket> buckets = _document.Table<YamlAnchorBucket>();
         if (buckets.Items.Count == 0)
             return -1;
         uint hash = DataText.Hash(_document.Text(name), DataEncoding.Plain);
@@ -216,7 +220,7 @@ internal ref struct YamlSyntaxParser {
         return -1;
     }
 
-    private ref YamlValueData Extra(int row) {
+    private readonly ref YamlValueData Extra(int row) {
         ref JsonDatumData data = ref _document.Table<JsonDatumData>().Items[_document.Row(row).Payload];
         if (data.Extension == 0)
             data.Extension = _document.Table<YamlValueData>().Items.Add(default) + 1;
@@ -308,7 +312,7 @@ internal ref struct YamlSyntaxParser {
                 return -1;
             if (at == end) {
                 Line next = Peek();
-                return next.Start < _source.Length && (next.Indent > indent || (parent == _diagram || _document.Row(parent).Kind == SyntaxKind.JsonMember && Dash(next)) && next.Indent == indent)
+                return next.Start < _source.Length && (next.Indent > indent || ((parent == _diagram || (_document.Row(parent).Kind == SyntaxKind.JsonMember && Dash(next))) && next.Indent == indent))
                     ? Block(parent, next.Indent, depth) : Add(parent, end, end, JsonDatumKind.Null);
             }
         }
@@ -333,7 +337,7 @@ internal ref struct YamlSyntaxParser {
         return value;
     }
 
-    private int NextLine(int end) {
+    private readonly int NextLine(int end) {
         if (end < _source.Length && _source[end++] == '\r' && end < _source.Length && _source[end] == '\n')
             end++;
         return end;
@@ -361,11 +365,13 @@ internal ref struct YamlSyntaxParser {
                     contentEnd--;
                 if (Dash(new(first, contentEnd, 0, first - cursor)) || Colon(first, contentEnd) >= 0 || _source[first..contentEnd] is "---" or "...")
                     break;
-                for (int i = first; i < contentEnd; i++)
+                for (int i = first; i < contentEnd; i++) {
                     if (!Printable(i)) {
                         Error(i);
                         return;
                     }
+                }
+
                 end = contentEnd;
                 data.Encoding = DataEncoding.YamlPlain;
                 data.Kind = JsonDatumKind.String;
@@ -448,7 +454,7 @@ internal ref struct YamlSyntaxParser {
             Extra(alias) = new() { Name = name, Target = target };
             return alias;
         }
-        if (at == end || flow && _source[at] is ',' or ']' or '}')
+        if (at == end || (flow && _source[at] is ',' or ']' or '}'))
             return Add(parent, at, at, JsonDatumKind.Null);
         if (_source[at] is '{' or '[') {
             if (depth >= JsonSyntaxParser.MaxDepth || !RuntimeHelpers.TryEnsureSufficientExecutionStack()) {
@@ -541,7 +547,7 @@ internal ref struct YamlSyntaxParser {
         return Token(ref at, end, true, out key, out encoding);
     }
 
-    private void AttachKey(int member, SourceSpan key, int root) {
+    private readonly void AttachKey(int member, SourceSpan key, int root) {
         if (root == 0)
             return;
         int wrapper = _document.AddRow(SyntaxKind.JsonKey, key, member);
@@ -564,10 +570,12 @@ internal ref struct YamlSyntaxParser {
         YamlChomp chomp = YamlChomp.Clip;
         for (int i = start + 1; i < end; i++) {
             char unit = _source[i];
-            if (unit is >= '1' and <= '9' && digit == 0)
+            if (unit is >= '1' and <= '9' && digit == 0) {
                 digit = unit - '0';
-            else if (unit is '+' or '-' && chomp == YamlChomp.Clip)
+            }
+            else if (unit is '+' or '-' && chomp == YamlChomp.Clip) {
                 chomp = unit == '+' ? YamlChomp.Keep : YamlChomp.Strip;
+            }
             else {
                 Error(i);
                 return -1;
@@ -589,8 +597,9 @@ internal ref struct YamlSyntaxParser {
             if (!blank && required >= 0 && spaces < required && _source[first] == '#')
                 break;
             if (required < 0) {
-                if (blank)
+                if (blank) {
                     leading = Math.Max(leading, spaces);
+                }
                 else {
                     required = spaces;
                     if (leading > required) {
@@ -604,11 +613,13 @@ internal ref struct YamlSyntaxParser {
                 return -1;
             }
             empty &= blank;
-            for (int i = first; i < stop; i++)
+            for (int i = first; i < stop; i++) {
                 if (!Printable(i)) {
                     Error(i);
                     return -1;
                 }
+            }
+
             cursor = stop;
             if (cursor < _source.Length && _source[cursor++] == '\r' && cursor < _source.Length && _source[cursor] == '\n')
                 cursor++;
@@ -635,7 +646,7 @@ internal ref struct YamlSyntaxParser {
             return Error(at, DiagnosticCode.UnsupportedYaml);
         if (first is ']' or '}' or ',')
             return Error(at);
-        if (first is '&' or '*' or '!' or '|' or '>' or '%' or '@' or '`' || first is '-' or '?' && (at + 1 == end || _source[at + 1] is ' ' or '\t' or '\r' or '\n'))
+        if (first is '&' or '*' or '!' or '|' or '>' or '%' or '@' or '`' || (first is '-' or '?' && (at + 1 == end || _source[at + 1] is ' ' or '\t' or '\r' or '\n')))
             return Error(at, DiagnosticCode.UnsupportedYaml);
         if (first is '\'' or '"') {
             encoding = first == '"' ? DataEncoding.YamlDouble : DataEncoding.YamlSingle;
@@ -686,8 +697,9 @@ internal ref struct YamlSyntaxParser {
                     if (scalar > 0x10ffff)
                         return Error(at - digits);
                 }
-                else if (escape is not ('"' or '\\' or '/' or 'b' or 'f' or 'n' or 'r' or 't' or '0' or 'a' or 'v' or 'e' or ' ' or '\t' or 'N' or '_' or 'L' or 'P'))
+                else if (escape is not ('"' or '\\' or '/' or 'b' or 'f' or 'n' or 'r' or 't' or '0' or 'a' or 'v' or 'e' or ' ' or '\t' or 'N' or '_' or 'L' or 'P')) {
                     return Error(at - 1);
+                }
             }
             if (!closed)
                 return Error(start, DiagnosticCode.UnsupportedYaml);
@@ -723,13 +735,15 @@ internal ref struct YamlSyntaxParser {
             if (trimmed == start)
                 return Error(start);
             token = new(start, trimmed - start);
-            if (key)
+            if (key) {
                 encoding = Scalar(_document.Text(token), out bool boolean) switch {
                     JsonDatumKind.Null => DataEncoding.KeyNull,
                     JsonDatumKind.Boolean => boolean ? DataEncoding.KeyTrue : DataEncoding.KeyFalse,
                     JsonDatumKind.Number => DataEncoding.KeyNumber,
                     _ => encoding,
                 };
+            }
+
             if (!key && Colon(start, trimmed) >= 0)
                 return Error(start);
             return true;
@@ -779,13 +793,13 @@ internal ref struct YamlSyntaxParser {
         }
     }
 
-    private int Space(int at, int end) {
+    private readonly int Space(int at, int end) {
         while (at < end && _source[at] is ' ' or '\t')
             at++;
         return at;
     }
 
-    private int LeadingSpaces(int at, int end) {
+    private readonly int LeadingSpaces(int at, int end) {
         int begin = at;
         while (at < end && _source[at] == ' ')
             at++;
@@ -794,25 +808,26 @@ internal ref struct YamlSyntaxParser {
 
     private static bool White(char unit) => unit is ' ' or '\t' or '\r' or '\n';
 
-    private bool Printable(int at) {
+    private readonly bool Printable(int at) {
         char unit = _source[at];
         if (char.IsHighSurrogate(unit))
             return at + 1 < _source.Length && char.IsLowSurrogate(_source[at + 1]);
         if (char.IsLowSurrogate(unit))
             return at > 0 && char.IsHighSurrogate(_source[at - 1]);
-        return unit == '\t' || unit is >= ' ' and <= '~' or '\u0085' or >= '\u00a0' and <= '\ufffd';
+        return unit is '\t' or (>= ' ' and <= '~') or '\u0085' or (>= '\u00a0' and <= '\ufffd');
     }
 
-    private bool Dash(Line line) => line.Start < line.End && _source[line.Start] == '-' && (line.Start + 1 == line.End || _source[line.Start + 1] is ' ' or '\t');
+    private readonly bool Dash(Line line) => line.Start < line.End && _source[line.Start] == '-' && (line.Start + 1 == line.End || _source[line.Start + 1] is ' ' or '\t');
 
-    private int Colon(int start, int end, bool stopAtComma = false) {
+    private readonly int Colon(int start, int end, bool stopAtComma = false) {
         char quote = '\0';
         int nesting = 0;
         bool tokenStart = true;
         for (int i = start; i < end; i++) {
             char unit = _source[i];
-            if (quote == '"' && unit == '\\')
+            if (quote == '"' && unit == '\\') {
                 i++;
+            }
             else if (quote != '\0' && unit == quote) {
                 if (quote == '\'' && i + 1 < end && _source[i + 1] == '\'')
                     i++;
@@ -838,17 +853,20 @@ internal ref struct YamlSyntaxParser {
                 tokenStart = false;
             }
             else if (quote == '\0' && nesting == 0 && unit == ':' && !(_source[start] == '*' && i > start && _source[i - 1] is not (' ' or '\t')) &&
-                (i + 1 == end || White(_source[i + 1]) || _source[start] is '"' or '\''))
+                (i + 1 == end || White(_source[i + 1]) || _source[start] is '"' or '\'')) {
                 return i;
+            }
             else if (quote == '\0' && unit == ',') {
                 if (nesting == 0 && stopAtComma)
                     return -1;
                 tokenStart = true;
             }
-            else if (quote == '\0' && unit == ':' && i + 1 < end && White(_source[i + 1]))
+            else if (quote == '\0' && unit == ':' && i + 1 < end && White(_source[i + 1])) {
                 tokenStart = true;
-            else if (quote == '\0' && !White(unit))
+            }
+            else if (quote == '\0' && !White(unit)) {
                 tokenStart = false;
+            }
         }
         return -1;
     }

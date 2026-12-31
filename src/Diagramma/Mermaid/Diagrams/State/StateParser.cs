@@ -1,5 +1,3 @@
-using Diagramma.Mermaid.Parsing;
-
 namespace Diagramma.Mermaid.Diagrams.State;
 
 /// <summary>Pipeline entry for <c>stateDiagram</c> and <c>stateDiagram-v2</c>.</summary>
@@ -23,7 +21,7 @@ internal sealed class StateParser : IDiagramParser, IConfiguredDiagram, ITextLay
 
     string[] IDiagramParser.Headers => ["stateDiagram-v2", "stateDiagram"];
     string[] IDiagramParser.Keywords => ["state", "direction", "note", "classDef", "class", "style", "click", "end", "scale"];
-    (string Word, string[] Values)[] IDiagramParser.Values => [("direction", [..FixFinder.Directions])];
+    (string Word, string[] Values)[] IDiagramParser.Values => [("direction", [.. FixFinder.Directions])];
 
     public bool CanParse(ReadOnlySpan<char> header) {
         int word = header.IndexOfAny(' ', '\t');

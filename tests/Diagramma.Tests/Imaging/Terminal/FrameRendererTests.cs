@@ -4,7 +4,6 @@ using System.Numerics;
 using System.Runtime.InteropServices;
 using Diagramma.Charts;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Imaging.Terminal;
 
@@ -64,7 +63,7 @@ public sealed class FrameRendererTests {
         }
 
         private void Sixel(ReadOnlySpan<char> data, int left, int top) {
-            var palette = new int[256];
+            int[] palette = new int[256];
             int x = 0, band = 0, color = 0, at = 0, repeat = 1;
             while (at < data.Length) {
                 char c = data[at++];
@@ -91,7 +90,7 @@ public sealed class FrameRendererTests {
                         Assert.InRange(c, '?', '~');
                         for (; repeat > 0; repeat--, x++) {
                             for (int bit = 0; bit < 6; bit++) {
-                                if (((c - '?') >> bit & 1) != 0)
+                                if ((((c - '?') >> bit) & 1) != 0)
                                     Pixels[((top + (band * 6) + bit) * width) + left + x] = palette[color];
                             }
                         }
@@ -426,7 +425,7 @@ public sealed class FrameRendererTests {
             map.Reset(random.Next(1, 600), random.Next(1, 900), 10, 20);
             for (int i = random.Next(0, 80); i > 0; i--)
                 map.Add(random.Next(map.Columns), random.Next(map.Rows));
-            var covered = new int[map.Columns * map.Rows];
+            int[] covered = new int[map.Columns * map.Rows];
             foreach ((int left, int top, int right, int bottom) in map.Cover()) {
                 for (int row = top; row < bottom; row++) {
                     for (int column = left; column < right; column++)
@@ -555,7 +554,7 @@ public sealed class FrameRendererTests {
         var random = new Random(11);
         for (int turn = 0; turn < 60; turn++) {
             // Up to more points than one part holds, on whole rows and between them.
-            Vector2[] points = new Vector2[3 + random.Next(turn % 2 == 0 ? 6 : 60)];
+            var points = new Vector2[3 + random.Next(turn % 2 == 0 ? 6 : 60)];
             for (int i = 0; i < points.Length; i++)
                 points[i] = new(random.Next(-40, 300) / 4f, turn % 3 == 0 ? random.Next(-4, 70) : random.Next(-40, 300) / 4f);
             GeometryGradient? gradient = turn % 4 == 0 ? null : new(new(0, 0), new(Size, turn % 4 == 1 ? 9 : 0), new(0x20c0f0, 128), new(0xf08010, 40));

@@ -119,7 +119,7 @@ internal static partial class CompassRoutes {
             if (kept == 0)
                 return;
             route.Clear();
-            route.AddRange((ReadOnlySpan<Vector2>)best[..kept]);
+            route.AddRange(best[..kept]);
             Put(e);
 
             void Try(ReadOnlySpan<Vector2> points, Span<Vector2> best) {
@@ -141,10 +141,13 @@ internal static partial class CompassRoutes {
                 return true;
             }
 
-            static bool Onward(ReadOnlySpan<Vector2> before, ReadOnlySpan<Vector2> after, int run) =>
-                Way(before[run], before[run + 1]) is var way && (way == 0 || Way(after[run], after[run + 1]) == way);
+            static bool Onward(ReadOnlySpan<Vector2> before, ReadOnlySpan<Vector2> after, int run) {
+                return Way(before[run], before[run + 1]) is var way && (way == 0 || Way(after[run], after[run + 1]) == way);
+            }
 
-            static int Way(Vector2 a, Vector2 b) => MathF.Sign(b.X - a.X + b.Y - a.Y);
+            static int Way(Vector2 a, Vector2 b) {
+                return MathF.Sign(b.X - a.X + b.Y - a.Y);
+            }
         }
 
         /// <summary>
@@ -178,9 +181,11 @@ internal static partial class CompassRoutes {
             Clear(route, _obstacles, _index, route[0], from, route[^1], to) && Off(route, _obstacles[from]) && Off(route, _obstacles[to]);
 
         private static bool Off(ReadOnlySpan<Vector2> route, (Vector2 Min, Vector2 Max, int Node, bool Area) own) {
-            for (int i = 1; i < route.Length; i++)
+            for (int i = 1; i < route.Length; i++) {
                 if (PixelRoutes.Crosses(route[i - 1], route[i], own.Min + new Vector2(0.5f), own.Max - new Vector2(0.5f)))
                     return false;
+            }
+
             return true;
         }
 
@@ -241,13 +246,16 @@ internal static partial class CompassRoutes {
                         pair = true;
                         shared |= MathF.Abs(Flat(a[i - 1], a[i]) ? a[i].Y - b[j].Y : a[i].X - b[j].X) < 1;
                     }
-                    else if (Cross(a[i - 1], a[i], b[j - 1], b[j]))
+                    else if (Cross(a[i - 1], a[i], b[j - 1], b[j])) {
                         crossings++;
+                    }
                 }
             }
             return (pair, shared, crossings);
 
-            static bool Same(Vector2 p, Vector2 q) => MathF.Abs(p.X - q.X) < Near && MathF.Abs(p.Y - q.Y) < Near;
+            static bool Same(Vector2 p, Vector2 q) {
+                return MathF.Abs(p.X - q.X) < Near && MathF.Abs(p.Y - q.Y) < Near;
+            }
         }
 
         private static bool Together(Vector2 a, Vector2 b, Vector2 c, Vector2 d) {
@@ -256,7 +264,9 @@ internal static partial class CompassRoutes {
                 return false;
             return flat ? MathF.Abs(a.Y - c.Y) < Near && Overlap(a.X, b.X, c.X, d.X) : MathF.Abs(a.X - c.X) < Near && Overlap(a.Y, b.Y, c.Y, d.Y);
 
-            static bool Overlap(float a, float b, float c, float d) => MathF.Min(MathF.Max(a, b), MathF.Max(c, d)) - MathF.Max(MathF.Min(a, b), MathF.Min(c, d)) > Least;
+            static bool Overlap(float a, float b, float c, float d) {
+                return MathF.Min(MathF.Max(a, b), MathF.Max(c, d)) - MathF.Max(MathF.Min(a, b), MathF.Min(c, d)) > Least;
+            }
         }
 
         private static bool Cross(Vector2 a, Vector2 b, Vector2 c, Vector2 d) {
@@ -266,7 +276,9 @@ internal static partial class CompassRoutes {
                 (a, b, c, d) = (c, d, a, b);
             return Within(c.X, a.X, b.X) && Within(a.Y, c.Y, d.Y);
 
-            static bool Within(float at, float from, float to) => at > MathF.Min(from, to) + 0.5f && at < MathF.Max(from, to) - 0.5f;
+            static bool Within(float at, float from, float to) {
+                return at > MathF.Min(from, to) + 0.5f && at < MathF.Max(from, to) - 0.5f;
+            }
         }
     }
 }

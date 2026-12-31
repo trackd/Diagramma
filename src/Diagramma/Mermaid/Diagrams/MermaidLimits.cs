@@ -1,11 +1,9 @@
-using System.Globalization;
-
 namespace Diagramma.Mermaid.Diagrams;
 
 /// <summary>
 /// The size limits for untrusted input on the cell path, shared by every diagram type: Mermaid 13's defaults
 /// (core/src/limits/index.ts, <c>DEFAULT_LIMITS</c>). A text of any length is read; these bound what a layout lays out, and
-/// <see cref="Parsing.SceneParser.MaxCellColumns"/> bounds the drawing. Pixel layouts take theirs from
+/// <see cref="SceneParser.MaxCellColumns"/> bounds the drawing. Pixel layouts take theirs from
 /// <see cref="PixelLayoutOptions"/>, which the integrator sets. A type that cannot be drawn within about two seconds
 /// and 512 MB at these sizes keeps a tighter cap of its own, recorded in deliberate-differences.json with the measurement.
 /// </summary>
@@ -31,7 +29,7 @@ internal static class MermaidLimits {
     /// </summary>
     internal const int MaxStyleEntries = 4096;
     /// <summary>
-    /// Boxes the layered cell layout places (<see cref="Layout.Cells.LayeredLayout.Rank"/> takes 1,024): the tighter cap of the graph
+    /// Boxes the layered cell layout places (<see cref="LayeredLayout.Rank"/> takes 1,024): the tighter cap of the graph
     /// types (flowchart, class, state, ER, C4, architecture, requirement) on the cell path only.
     /// </summary>
     internal const int MaxLayeredNodes = 1024;
@@ -62,10 +60,10 @@ internal static class MermaidLimits {
     [ThreadStatic] internal static (int Columns, int Rows) t_refusedText;
 
     /// <summary>Whether the graph drawn now may take <see cref="MaxGraphColumns"/>: a render under a deadline may not, as it has fewer search steps.</summary>
-    private static bool LargeText => t_largeText && Layout.Cells.GraphLayout.Router.t_renderSteps == 0;
+    private static bool LargeText => t_largeText && GraphLayout.Router.t_renderSteps == 0;
 
     /// <summary>The most columns, rows and cells of the text drawing laid out now.</summary>
-    internal static (int Columns, int Rows, int Cells) TextLimits => LargeText ? (MaxGraphColumns, MaxLongTextRows, MaxLongTextCells) : (Parsing.SceneParser.MaxCellColumns, MaxTextRows, MaxTextCells);
+    internal static (int Columns, int Rows, int Cells) TextLimits => LargeText ? (MaxGraphColumns, MaxLongTextRows, MaxLongTextCells) : (SceneParser.MaxCellColumns, MaxTextRows, MaxTextCells);
 
     /// <summary>The columns a drawing asked for <paramref name="width"/> may take.</summary>
     internal static int TextColumns(int width) => Math.Min(width, TextLimits.Columns);
@@ -137,7 +135,7 @@ internal static class MermaidLimits {
     /// shared defaults the host did not set, for a type (and engine) whose diagrams at those limits draw within about two seconds
     /// and 512 MB on one core; <paramref name="options"/> as they are for the others.
     /// </summary>
-    internal static Layout.LayoutSettings TypeDefaults(MermaidDocument document, in Layout.LayoutSettings options) =>
+    internal static LayoutSettings TypeDefaults(MermaidDocument document, in LayoutSettings options) =>
         Defaults(document, options.Engine) is (int nodes, int edges) ? options.WithTypeDefaults(nodes, edges, MaxDepth) : options;
 
     /// <summary>
@@ -151,36 +149,23 @@ internal static class MermaidLimits {
     internal static (int Nodes, int Edges)? Defaults(MermaidDocument document, Layout.Pixels.GraphEngine engine) {
         const Layout.Pixels.GraphEngine Layered = Layout.Pixels.GraphEngine.Default;
         (int, int) mermaid = (MaxNodes, MaxEdges), fewerEdges = (MaxNodes, 4000);
-        switch (document.Parser) {
-            case FlowchartParser when IsSwimlaneType(document):
-                return null;
-            case FlowchartParser or Class.ClassParser or StateParser:
-                return engine is Layered or Layout.Pixels.GraphEngine.TidyTree or Layout.Pixels.GraphEngine.Compass ? mermaid : null;
-            case Usecase.UsecaseParser:
-                return engine is Layout.Pixels.GraphEngine.Grid ? null : mermaid;
-            case Agentflow.AgentflowParser:
-                // 5,000 random edges among 10,000 steps take 1.8 s; 4,000 fit.
-                return engine is Layout.Pixels.GraphEngine.Compass ? mermaid : engine is Layered or Layout.Pixels.GraphEngine.TidyTree ? fewerEdges : null;
-            case Entity.EntityParser or Requirement.RequirementParser:
-                // Their own caps (EntityLayout.Caps, RequirementLayout.Caps) hold the relationships lower.
-                return engine is Layout.Pixels.GraphEngine.Compass ? mermaid : engine is Layered or Layout.Pixels.GraphEngine.TidyTree ? fewerEdges : null;
-            case Json.JsonParser:
-                return mermaid;
-            case Mindmap.MindmapParser:
-                return engine is Layout.Pixels.GraphEngine.Grid ? null : mermaid;
-            case Architecture.ArchitectureParser:
-                return Architecture.ArchitectureLayout.Caps(engine) == MaxNodes ? mermaid : null;
-            case C4.C4Parser or ZenUml.ZenUmlParser:
-                return null;
-            case EventModeling.EventModelingParser when engine is Layout.Pixels.GraphEngine.Swimlane:
-                return null;
-            default:
-                return mermaid;
-        }
+        return document.Parser switch {
+            FlowchartParser when IsSwimlaneType(document) => null,
+            FlowchartParser or ClassParser or StateParser => engine is Layered or Layout.Pixels.GraphEngine.TidyTree or Layout.Pixels.GraphEngine.Compass ? mermaid : null,
+            UsecaseParser => engine is Layout.Pixels.GraphEngine.Grid ? null : mermaid,
+            Agentflow.AgentflowParser => engine is Layout.Pixels.GraphEngine.Compass ? mermaid : engine is Layered or Layout.Pixels.GraphEngine.TidyTree ? fewerEdges : null,// 5,000 random edges among 10,000 steps take 1.8 s; 4,000 fit.
+            EntityParser or RequirementParser => engine is Layout.Pixels.GraphEngine.Compass ? mermaid : engine is Layered or Layout.Pixels.GraphEngine.TidyTree ? fewerEdges : null,// Their own caps (EntityLayout.Caps, RequirementLayout.Caps) hold the relationships lower.
+            Json.JsonParser => ((int Nodes, int Edges)?)mermaid,
+            MindmapParser => engine is Layout.Pixels.GraphEngine.Grid ? null : mermaid,
+            ArchitectureParser => ArchitectureLayout.Caps(engine) == MaxNodes ? mermaid : null,
+            C4Parser or ZenUmlParser => null,
+            EventModelingParser when engine is Layout.Pixels.GraphEngine.Swimlane => null,
+            _ => ((int Nodes, int Edges)?)mermaid,
+        };
     }
 
     /// <summary>
-    /// Reports that a layout in lanes ran out of its work budget (<see cref="Layout.Pixels.Swimlanes.LaneWork.Budget"/>): too many edges for
+    /// Reports that a layout in lanes ran out of its work budget (<see cref="LaneWork.Budget"/>): too many edges for
     /// the swimlane layout, which orders, spreads and crosses every edge against the others.
     /// </summary>
     internal static void OverLaneWork(MermaidDocument document) {
@@ -217,7 +202,7 @@ internal static class MermaidLimits {
             : string.Create(CultureInfo.InvariantCulture, $"The routes of {links.Untidied} links are not tidied to the end and may cross more than they need to: the swimlane layout spent its work budget."), default);
     }
 
-    /// <summary>Warns once where a graph layout past its vertex limit drew edges straight (<see cref="Layout.Pixels.Layered.LayeredGraph.Simplified"/>).</summary>
+    /// <summary>Warns once where a graph layout past its vertex limit drew edges straight (<see cref="LayeredGraph.Simplified"/>).</summary>
     internal static void ReportSimplified(MermaidDocument document, int edges) {
         if (edges > 0) {
             document.Report(DiagnosticSeverity.Warning, new SourceSpan(0, document.SourceText.Length), DiagnosticCode.StraightRoutes,
@@ -270,7 +255,7 @@ internal static class MermaidLimits {
     }
 
     internal static bool IsSwimlaneType(MermaidDocument document) {
-        foreach (var header in document.Root.Children<FlowchartDiagram>())
+        foreach (FlowchartDiagram header in document.Root.Children<FlowchartDiagram>())
             return FlowchartParser.IsSwimlane(document.Text(header.KeywordSpan));
         return false;
     }
@@ -300,9 +285,11 @@ internal static class MermaidLimits {
 
     /// <summary>Whether the error is already reported: a retained document arranged again does not repeat it.</summary>
     private static bool Reported(MermaidDocument document, SourceSpan span, DiagnosticCode code) {
-        foreach (Diagnostic diagnostic in document.Diagnostics)
+        foreach (Diagnostic diagnostic in document.Diagnostics) {
             if (diagnostic.Severity == DiagnosticSeverity.Error && diagnostic.Span == span && diagnostic.Code == code)
                 return true;
+        }
+
         return false;
     }
 }

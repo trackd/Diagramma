@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Text;
 using Diagramma.Mermaid.Diagrams.ZenUml;
 
@@ -28,10 +27,10 @@ public sealed class ZenUmlIdentityIndexTests {
     public void DecodedIdentityGrowth_PreservesCanonicalRowsAndReopenedSourceOwnership(bool escapedDeclarations, int count) {
         string source = Source(count, escapedDeclarations) + "\n@Database P0 as Updated #red 140\n\"\\P0\"->P" + (count - 1) + ": Again";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         int canonicalCount = 0, first = -1;
-        foreach (var participant in document.Descendants<ZenUmlParticipant>()) {
+        foreach (ZenUmlParticipant participant in document.Descendants<ZenUmlParticipant>()) {
             if (!participant.IsCanonical)
                 continue;
             canonicalCount++;
@@ -49,7 +48,7 @@ public sealed class ZenUmlIdentityIndexTests {
         Assert.Equal(count + 1, canonicalCount);
         Assert.True(first > 0);
         int calls = 0;
-        foreach (var statement in document.Descendants<ZenUmlStatement>()) {
+        foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>()) {
             calls++;
             Assert.Equal(first, statement.From.Canonical.Node.Index);
             Assert.Equal("P" + (count - 1), statement.To.GetNameText());
@@ -59,7 +58,7 @@ public sealed class ZenUmlIdentityIndexTests {
         Assert.Equal(2, calls);
         document = context.ParseReused("zenuml\nP0->Next: Read", ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
-        foreach (var participant in document.Descendants<ZenUmlParticipant>()) {
+        foreach (ZenUmlParticipant participant in document.Descendants<ZenUmlParticipant>()) {
             Assert.Equal(ZenUmlParticipantKind.Participant, participant.Kind);
             Assert.Null(participant.Width);
             Assert.True(participant.Name.SequenceEqual("P0") || participant.Name.SequenceEqual("Next"));
@@ -81,17 +80,19 @@ public sealed class ZenUmlIdentityIndexTests {
         for (int index = names.Count - 1; index > 0; index--)
             source.Append(names[index]).Append("->").Append(names[0]).AppendLine(": Read");
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source.ToString(), ZenUmlParser.Instance);
+        MermaidDocument document = context.ParseReused(source.ToString(), ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         var actual = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var participant in document.Descendants<ZenUmlParticipant>())
+        foreach (ZenUmlParticipant participant in document.Descendants<ZenUmlParticipant>()) {
             if (participant.IsCanonical)
                 Assert.True(actual.Add(participant.GetNameText()));
+        }
+
         Assert.Equal(49, actual.Count);
         Assert.Contains("Z", actual);
         Assert.All(names, name => Assert.Contains(name, actual));
         int calls = 0;
-        foreach (var statement in document.Descendants<ZenUmlStatement>()) {
+        foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>()) {
             calls++;
             Assert.Equal(names[names.Count - calls], statement.From.GetNameText());
             Assert.Equal(names[0], statement.To.GetNameText());
@@ -103,12 +104,14 @@ public sealed class ZenUmlIdentityIndexTests {
     public void DecodedLookup_RemainsOrdinalWithoutUnicodeNormalization() {
         const string source = "zenuml\n\"\\Case\"\ncase\n\"\\é\"\n\"é\"\nCase->case: Compare\n\"é\"->\"é\": Compare";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         var names = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var participant in document.Descendants<ZenUmlParticipant>())
+        foreach (ZenUmlParticipant participant in document.Descendants<ZenUmlParticipant>()) {
             if (participant.IsCanonical)
                 names.Add(participant.GetNameText());
+        }
+
         Assert.Equal(4, names.Count);
         Assert.Equal(new[] { "Case", "case", "é", "é" }, names.Order(StringComparer.Ordinal));
     }
@@ -117,9 +120,9 @@ public sealed class ZenUmlIdentityIndexTests {
     public void ParticipantLimit_WithDecodedIdentitiesRecoversForContextReuse() {
         string source = Source(4095, true) + "\nOverflow as Overflow\n";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.True(document.HasErrors);
-        var diagnostic = Assert.Single(document.Diagnostics.ToArray(), item => item.Code == DiagnosticCode.ZenUmlParticipantLimit);
+        Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray(), item => item.Code == DiagnosticCode.ZenUmlParticipantLimit);
         Assert.Equal("Overflow", document.Text(diagnostic.Span).ToString());
         Assert.False(context.ParseReused("zenuml\n\"\\A\"->B: Read", ZenUmlParser.Instance).HasErrors);
     }
@@ -151,12 +154,13 @@ public sealed class ZenUmlIdentityIndexAllocationTests {
         using var context = new MermaidParserContext();
         int identities = 0;
         void Parse() {
-            var document = context.ParseReused(source, ZenUmlParser.Instance);
+            MermaidDocument document = context.ParseReused(source, ZenUmlParser.Instance);
             if (document.HasErrors)
                 throw new InvalidOperationException("The identity source must parse.");
-            foreach (var participant in document.Descendants<ZenUmlParticipant>())
+            foreach (ZenUmlParticipant participant in document.Descendants<ZenUmlParticipant>()) {
                 if (participant.IsCanonical)
                     identities++;
+            }
         }
         Assert.Equal(0, Allocations.Measure(Parse, warmup: 256));
         Assert.True(identities > 0);

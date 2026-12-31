@@ -78,7 +78,7 @@ public sealed partial class DiagnosticFormatterTests {
             return;
         }
 
-        MermaidException error = MermaidException.From(source, diagnostics);
+        var error = MermaidException.From(source, diagnostics);
         Assert.Equal(c.GetProperty("messageWithoutExpected").GetString(), error.Message);
         Assert.Equal(c.GetProperty("shortMessage").GetString(), error.ShortMessage);
         Assert.Equal(c.GetProperty("code").GetString(), error.Code);
@@ -97,13 +97,13 @@ public sealed partial class DiagnosticFormatterTests {
         const string Source = "flowchart TD\nA --> B\nC -->";
         Diagnostic syntax = new(DiagnosticSeverity.Error, new SourceSpan(22, 3), DiagnosticCode.UnexpectedToken);
         Diagnostic limit = new(DiagnosticSeverity.Error, new SourceSpan(15, 3), DiagnosticCode.TooManyEdges);
-        MermaidException error = MermaidException.From(Source, [syntax, new(DiagnosticSeverity.Warning, default, DiagnosticCode.LookRemoved), limit]);
+        var error = MermaidException.From(Source, [syntax, new(DiagnosticSeverity.Warning, default, DiagnosticCode.LookRemoved), limit]);
         Assert.Equal("LIMIT", error.Code);
         Assert.Equal([limit, syntax], error.Diagnostics.ToArray());
         Assert.Equal((2, 3), (error.Line, error.Column));
         Assert.EndsWith("\n(1 more error)", error.Message, StringComparison.Ordinal);
 
-        string large = "flowchart TD\nA --> B\n%% " + new string('x', Diagramma.Mermaid.Parsing.SceneParser.MaxCellSourceLength);
+        string large = "flowchart TD\nA --> B\n%% " + new string('x', SceneParser.MaxCellSourceLength);
         MermaidException source = Assert.Throws<MermaidException>(() => MermaidDiagram.ArrangeText(large));
         Assert.Equal("LIMIT", source.Code);
         Assert.Equal("SOURCE_LIMIT", source.Diagnostics[0].MermaidCode);
@@ -213,7 +213,7 @@ public sealed partial class DiagnosticFormatterTests {
     [System.Text.RegularExpressions.GeneratedRegex("Too(Many|Long|Large|Deep|Wide|Big|Small)|Limit|Exceed|Budget|Exhaust|Truncat|Deadline|NotAllowed")]
     private static partial System.Text.RegularExpressions.Regex LimitName();
 
-    public static TheoryData<int> Fixtures() => new(Enumerable.Range(0, Diagramma.Tests.Imaging.ImagingSamples.FixtureBlocks().Count()));
+    public static TheoryData<int> Fixtures() => new(Enumerable.Range(0, Imaging.ImagingSamples.FixtureBlocks().Count()));
 
     /// <summary>
     /// Every fixture under tight limits: when a limit stops a diagram the default options draw, the first new error is a limit,
@@ -222,7 +222,7 @@ public sealed partial class DiagnosticFormatterTests {
     [Theory]
     [MemberData(nameof(Fixtures))]
     public void Limits_AnArrangeStoppedByALimitReportsALimit(int index) {
-        string source = Diagramma.Tests.Imaging.ImagingSamples.FixtureBlocks().ElementAt(index);
+        string source = Imaging.ImagingSamples.FixtureBlocks().ElementAt(index);
         using var context = new MermaidParserContext();
         if (OrNull.Arrange(context.ParseReused(source)) is null)
             return;

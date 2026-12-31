@@ -1,8 +1,6 @@
+using System.Numerics;
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Flowchart;
-using Diagramma.Mermaid.Parsing;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Flowchart;
 
@@ -10,7 +8,7 @@ namespace Diagramma.Tests.Mermaid.Diagrams.Flowchart;
 public sealed class FlowchartPictureTests {
     private static FlowchartPixelLayout Arrange(string source) {
         MermaidDocument document = SceneParser.Parse(source);
-        Assert.True(FlowchartPixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, true, out _, out _, out var layout));
+        Assert.True(FlowchartPixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, true, out _, out _, out FlowchartPixelLayout? layout));
         return layout;
     }
 
@@ -55,7 +53,7 @@ public sealed class FlowchartPictureTests {
     [InlineData("LR", "direction BT\nsubgraph In", true)]
     public void ForkBar_LiesAcrossItsOwnFlow(string chart, string inside, bool level) {
         FlowchartPixelLayout layout = Arrange($"flowchart {chart}\nsubgraph S\n{inside}\na --> f@{{ shape: fork }} --> b\nend{(inside.Contains("subgraph", StringComparison.Ordinal) ? "\nend" : "")}");
-        var outline = layout.Boxes.Single(static box => box.Shape == Diagramma.Rendering.ShapeKind.ForkState).Outline;
+        Vector2[] outline = layout.Boxes.Single(static box => box.Shape == ShapeKind.ForkState).Outline;
         Assert.Equal(level, outline.Max(static p => p.X) - outline.Min(static p => p.X) > outline.Max(static p => p.Y) - outline.Min(static p => p.Y));
     }
 

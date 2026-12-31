@@ -1,7 +1,5 @@
-using Diagramma.Mermaid;
-using System.Xml.Linq;
 using System.Numerics;
-using Diagramma.Mermaid.Diagrams.C4;
+using System.Xml.Linq;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.C4;
 
@@ -22,9 +20,9 @@ public sealed class C4FontSizeTests {
     private const string Body = "C4Context\nSystem_Boundary(g, \"Boundary\") {\nSystem(a, \"Target\")\nPerson(b, \"Other\")\nRel(a, b, \"Calls\")\n}";
     private static string Init(string settings, string body = Body) => "%%{init:{\"c4\":{" + settings + "}}}%%\n" + body;
     private static (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) Draw(MermaidParserContext context, string source, bool modern) {
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         string? title = null;
-        var graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref title);
+        PixelGraph? graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref title);
         Assert.NotNull(graph);
         var builder = new PixelSceneBuilder();
         graph.Draw(builder, title);
@@ -34,9 +32,11 @@ public sealed class C4FontSizeTests {
 
     public static TheoryData<bool, string, string> ElementRoles() {
         var data = new TheoryData<bool, string, string>();
-        foreach (bool modern in new[] { false, true })
-            foreach (var role in Roles)
+        foreach (bool modern in new[] { false, true }) {
+            foreach ((string Macro, string Key) role in Roles)
                 data.Add(modern, role.Macro, role.Key);
+        }
+
         return data;
     }
 
@@ -46,10 +46,10 @@ public sealed class C4FontSizeTests {
         using var context = new MermaidParserContext();
         string other = macro.StartsWith("Person", StringComparison.Ordinal) ? "System" : "Person";
         string body = $"C4Context\n{macro}(a, \"Target\")\n{other}(b, \"Other\")\nRel(a, b, \"Calls\")";
-        var baseline = Draw(context, body, modern);
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) baseline = Draw(context, body, modern);
         float otherSize = Text(baseline.Builder, "Other").FontSize;
         float messageSize = Text(baseline.Builder, "Calls").FontSize;
-        var actual = Draw(context, Init("\"" + key + "\":32", body), modern);
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) actual = Draw(context, Init("\"" + key + "\":32", body), modern);
         Assert.Equal(32, Text(actual.Builder, "Target").FontSize, 3);
         Assert.Equal(otherSize, Text(actual.Builder, "Other").FontSize, 3);
         Assert.Equal(messageSize, Text(actual.Builder, "Calls").FontSize, 3);
@@ -61,7 +61,7 @@ public sealed class C4FontSizeTests {
     [InlineData(true)]
     public void BoundaryAndMessageFonts_KeepIndependentRoles(bool modern) {
         using var context = new MermaidParserContext();
-        var actual = Draw(context, Init("\"boundaryFontSize\":30,\"messageFontSize\":24"), modern);
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) actual = Draw(context, Init("\"boundaryFontSize\":30,\"messageFontSize\":24"), modern);
         // Mermaid 13 in every theme: a boundary's label is `boundaryFontSize + 2` (diagram-c4 layout/metrics.ts).
         Assert.Equal(32, Text(actual.Builder, "Boundary").FontSize, 3);
         Assert.Equal(24, Text(actual.Builder, "Calls").FontSize, 3);
@@ -79,7 +79,7 @@ public sealed class C4FontSizeTests {
     [InlineData("systemFontSize", "12pt", 2, 16)]
     public void RelativeFontSizes_UseEachRolesNativeBasis(string key, string value, int role, float expected) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Init("\"" + key + "\":\"" + value + "\""));
+        MermaidDocument document = context.ParseReused(Init("\"" + key + "\":\"" + value + "\""));
         Span<float?> sizes = stackalloc float?[C4Configuration.C4FontCount];
         C4Configuration.C4Geometry(document, sizes);
         Assert.Equal(expected, sizes[role]);
@@ -93,7 +93,7 @@ public sealed class C4FontSizeTests {
     [InlineData("{}")]
     public void InvalidSizes_WarnAtEffectiveSourcesAndKeepAppearanceDefaults(string value) {
         using var context = new MermaidParserContext();
-        var actual = Draw(context, Init("\"systemFontSize\":" + value + ",\"boundaryFontSize\":" + value + ",\"messageFontSize\":" + value), true);
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) actual = Draw(context, Init("\"systemFontSize\":" + value + ",\"boundaryFontSize\":" + value + ",\"messageFontSize\":" + value), true);
         Assert.Equal(14, Text(actual.Builder, "Target").FontSize, 3);
         Assert.Equal(16, Text(actual.Builder, "Boundary").FontSize, 3);
         Assert.Equal(12, Text(actual.Builder, "Calls").FontSize, 3);
@@ -106,7 +106,7 @@ public sealed class C4FontSizeTests {
     [InlineData(256)]
     public void FontLimits_KeepDerivedSectionsWithinTheSupportedFontRange(int size) {
         using var context = new MermaidParserContext();
-        var actual = Draw(context, Init($"\"systemFontSize\":{size},\"boundaryFontSize\":{size},\"messageFontSize\":{size}"), true);
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) actual = Draw(context, Init($"\"systemFontSize\":{size},\"boundaryFontSize\":{size},\"messageFontSize\":{size}"), true);
         Assert.Equal(size, Text(actual.Builder, "Target").FontSize, 3);
         Assert.All(actual.Builder.Labels, label => Assert.InRange(label.FontSize, 1, 256));
         Assert.Empty(actual.Document.Diagnostics.ToArray());
@@ -121,9 +121,11 @@ public sealed class C4FontSizeTests {
 
     public static TheoryData<bool, string, string> LargeShapes() {
         var data = new TheoryData<bool, string, string>();
-        foreach (bool modern in new[] { false, true })
+        foreach (bool modern in new[] { false, true }) {
             foreach (int index in new[] { 0, 2, 4, 6 })
                 data.Add(modern, Roles[index].Macro, Roles[index].Key);
+        }
+
         return data;
     }
 
@@ -132,13 +134,13 @@ public sealed class C4FontSizeTests {
     public void LargeRoleFonts_GrowNodesAndKeepMeasuredLabelsInside(bool modern, string macro, string key) {
         using var context = new MermaidParserContext();
         string body = $"C4Context\n{macro}(a, \"Target\", \"Description\")";
-        var baseline = Draw(context, body, modern);
-        var original = baseline.Graph.Graph.Items[0];
-        var actual = Draw(context, Init("\"" + key + "\":72", body), modern);
-        var item = actual.Graph.Graph.Items[0];
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) baseline = Draw(context, body, modern);
+        LayeredGraph.Item original = baseline.Graph.Graph.Items[0];
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) actual = Draw(context, Init("\"" + key + "\":72", body), modern);
+        LayeredGraph.Item item = actual.Graph.Graph.Items[0];
         Assert.True(item.Width > original.Width || item.Height > original.Height);
         Assert.Equal(72, Text(actual.Builder, "Target").FontSize, 3);
-        foreach (var label in actual.Builder.Labels) {
+        foreach (GeometryLabel label in actual.Builder.Labels) {
             Assert.True(label.Left >= item.Left - 0.01f);
             Assert.True(label.Left + label.Width <= item.Right + 0.01f);
             Assert.True(label.Y >= item.Top && label.Y <= item.Bottom);
@@ -151,11 +153,11 @@ public sealed class C4FontSizeTests {
     [InlineData(true)]
     public void LargeMessageFonts_KeepReservedLabelBoxesClearOfNodes(bool modern) {
         using var context = new MermaidParserContext();
-        var actual = Draw(context, Init("\"messageFontSize\":72", "C4Context\nSystem(a, \"A\")\nSystem(b, \"B\")\nRel(a, b, \"Calls\")"), modern);
-        var edge = Assert.Single(actual.Graph.Graph.Edges.ToArray());
-        Vector2 min = edge.Label - new Vector2(edge.LabelWidth, edge.LabelHeight) / 2;
-        Vector2 max = edge.Label + new Vector2(edge.LabelWidth, edge.LabelHeight) / 2;
-        foreach (var node in actual.Graph.Graph.Items)
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) actual = Draw(context, Init("\"messageFontSize\":72", "C4Context\nSystem(a, \"A\")\nSystem(b, \"B\")\nRel(a, b, \"Calls\")"), modern);
+        LayeredGraph.Edge edge = Assert.Single(actual.Graph.Graph.Edges.ToArray());
+        Vector2 min = edge.Label - (new Vector2(edge.LabelWidth, edge.LabelHeight) / 2);
+        Vector2 max = edge.Label + (new Vector2(edge.LabelWidth, edge.LabelHeight) / 2);
+        foreach (LayeredGraph.Item node in actual.Graph.Graph.Items)
             Assert.True(max.X <= node.Left || min.X >= node.Right || max.Y <= node.Top || min.Y >= node.Bottom);
         Assert.Empty(actual.Document.Diagnostics.ToArray());
     }
@@ -166,7 +168,7 @@ public sealed class C4FontSizeTests {
     public void FontSizes_MergeIndependentlyAndPreserveNullAndOriginalSource(string newline) {
         using var context = new MermaidParserContext();
         string source = ("---\nconfig:\n  c4:\n    systemFontSize: 24\n    boundaryFontSize: 20\n---\n" + Init("\"systemFontSize\":null,\"boundaryFontSize\":32,\"messageFontSize\":\"2em\"")).Replace("\n", newline, StringComparison.Ordinal);
-        var actual = Draw(context, source, true);
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) actual = Draw(context, source, true);
         Assert.Equal(24, Text(actual.Builder, "Target").FontSize, 3);
         Assert.Equal(34, Text(actual.Builder, "Boundary").FontSize, 3);
         Assert.Equal(24, Text(actual.Builder, "Calls").FontSize, 3);
@@ -178,7 +180,7 @@ public sealed class C4FontSizeTests {
     public void EscapedFontKeysAndValues_ResolveWithoutLosingTheirSource() {
         using var context = new MermaidParserContext();
         string source = Init("\"system\\u0046ontSize\":\"\\u0033\\u0032\"");
-        var actual = Draw(context, source, true);
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) actual = Draw(context, source, true);
         Assert.Equal(32, Text(actual.Builder, "Target").FontSize, 3);
         Assert.Equal(source, actual.Document.SourceText);
         Assert.Empty(actual.Document.Diagnostics.ToArray());
@@ -187,8 +189,8 @@ public sealed class C4FontSizeTests {
     [Fact]
     public void TypedFontSlots_AndUnconfiguredReadsDoNotAllocate() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Body);
-        var sizes = new float?[C4Configuration.C4FontCount];
+        MermaidDocument document = context.ParseReused(Body);
+        float?[] sizes = new float?[C4Configuration.C4FontCount];
         var settings = new ConfigurationNumbers.Setting[(int)ConfigurationNumbers.Key.Count];
         for (int i = 0; i < 10; i++) {
             C4Configuration.C4Geometry(document, sizes);
@@ -209,12 +211,12 @@ public sealed class C4FontSizeTests {
     [InlineData(true)]
     public void RoleFonts_RetainSvgSizesAndSceneRelationships(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Init("\"systemFontSize\":32,\"boundaryFontSize\":24,\"messageFontSize\":24"));
-        var scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
+        MermaidDocument document = context.ParseReused(Init("\"systemFontSize\":32,\"boundaryFontSize\":24,\"messageFontSize\":24"));
+        PixelScene? scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.NotNull(scene);
         var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
-        var target = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Target");
-        var message = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Calls");
+        XElement target = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Target");
+        XElement message = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Calls");
         Assert.Equal("32", (string?)target.Attribute("font-size"));
         Assert.Equal("24", (string?)message.Attribute("font-size"));
         Assert.Equal(2, scene.Parts.Count(part => part.Kind == ScenePartKind.Node));
@@ -227,7 +229,7 @@ public sealed class C4FontSizeTests {
         public string Family => "C4Host";
         public float Measure(ReadOnlySpan<char> text, float size, LabelDecoration decoration) => text.Length * size * ((decoration & LabelDecoration.Bold) != 0 ? 0.88f : 0.8f);
         public LabelInkBounds GetInkBounds(in GeometryLabel label) =>
-            new(new(label.Left, label.Y - label.FontSize / 2), new(label.Left + label.Width, label.Y + label.FontSize / 2));
+            new(new(label.Left, label.Y - (label.FontSize / 2)), new(label.Left + label.Width, label.Y + (label.FontSize / 2)));
         public void Rasterize(in GeometryLabel label, Span<byte> coverage, int width, int height) {
             RasterRequests.Add((label.Value, label.FontSize));
             coverage.Fill(255);
@@ -239,12 +241,12 @@ public sealed class C4FontSizeTests {
     [InlineData(true)]
     public void RoleFontSizes_RetainTheHostsFaceForMeasurementAndRasterDispatch(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Init("\"systemFontSize\":32,\"messageFontSize\":24"));
+        MermaidDocument document = context.ParseReused(Init("\"systemFontSize\":32,\"messageFontSize\":24"));
         var face = new HostFace();
-        var scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Font = new LabelFont { Face = face } });
+        PixelScene? scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Font = new LabelFont { Face = face } });
         Assert.NotNull(scene);
         var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
-        var target = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Target");
+        XElement target = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Target");
         Assert.Equal("C4Host", (string?)target.Attribute("font-family"));
         Assert.Equal("32", (string?)target.Attribute("font-size"));
         var raster = new RgbaRaster();

@@ -7,7 +7,9 @@ namespace Diagramma.Charts;
 /// of a pie. It is what was there when it was found: an update can move it.
 /// </summary>
 public readonly record struct ChartHit {
-    internal ChartHit(int series, int index, double x, double y, Vector2 position) => (Series, Index, X, Y, Position) = (series, index, x, y, position);
+    internal ChartHit(int series, int index, double x, double y, Vector2 position) {
+        (Series, Index, X, Y, Position) = (series, index, x, y, position);
+    }
 
     /// <summary>The index of its series in <see cref="ChartModel.Series"/>; 0 in a pie.</summary>
     public int Series { get; }
@@ -109,9 +111,7 @@ public sealed partial class ChartView {
         }
 
         /// <summary>Gives it <see cref="From"/> and <see cref="To"/>, with anything in them.</summary>
-        internal void Stand() {
-            (From, To) = (Sized(ref _from, Count), Sized(ref _to, Count));
-        }
+        internal void Stand() => (From, To) = (Sized(ref _from, Count), Sized(ref _to, Count));
 
         /// <summary>Other arrays in place of <see cref="X"/> and <see cref="Y"/>, which it keeps for the next time.</summary>
         internal (double[] X, double[] Y) Spare(int count) {
@@ -352,7 +352,7 @@ public sealed partial class ChartView {
         foreach (Plotted series in _series) {
             if (series.Kind > PlotKind.Kagi)
                 throw Wrong($"There is no chart kind {series.Kind}.");
-            if (!(series.Source.LineWidth is >= 0 and <= 64))
+            if (series.Source.LineWidth is not (>= 0 and <= 64))
                 throw Wrong("A line's width must be from 0 to 64.");
             if (!series.Shown)
                 continue;
@@ -611,7 +611,7 @@ public sealed partial class ChartView {
     private bool ReverseHorizontalX => _horizontal && _model.ReversibleAxes && !_x.IsCategory;
 
     /// <summary>Zero, or the end of the axis nearest to it.</summary>
-    private double Baseline => _y.Scale == ChartScale.Logarithmic || _model.ReversibleAxes && (_y.Minimum >= 0 || _y.Maximum < 0)
+    private double Baseline => _y.Scale == ChartScale.Logarithmic || (_model.ReversibleAxes && (_y.Minimum >= 0 || _y.Maximum < 0))
         ? 0 : Math.Clamp(_y.Fraction(0), 0, 1);
 
     /// <summary>A bar's corners, inside the plot. Empty for a gap and for one outside.</summary>
@@ -649,7 +649,7 @@ public sealed partial class ChartView {
         double x = _x.Fraction(series.X[index]), y = _y.Fraction(series.Top(index));
         if (!double.IsFinite(x) || !double.IsFinite(y))
             return new(float.NaN);
-        if (_xyLook is null && series.Kind is (PlotKind.Bars or PlotKind.Histogram or PlotKind.Waterfall)) {
+        if (_xyLook is null && series.Kind is PlotKind.Bars or PlotKind.Histogram or PlotKind.Waterfall) {
             double width = 2.0 * _barHalf / Math.Max(1, _barCount);
             x = x - _barHalf + (width * (Math.Max(0, series.Bar) + 0.5));
         }
@@ -715,7 +715,9 @@ public sealed partial class ChartView {
         }
         return found;
 
-        static bool Within(Vector2 point, Vector2 min, Vector2 max) => Vector2.Clamp(point, min, max) == point;
+        static bool Within(Vector2 point, Vector2 min, Vector2 max) {
+            return Vector2.Clamp(point, min, max) == point;
+        }
     }
 
     /// <summary>

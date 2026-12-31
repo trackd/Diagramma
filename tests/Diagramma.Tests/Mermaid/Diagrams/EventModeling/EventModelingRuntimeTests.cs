@@ -1,10 +1,9 @@
-using System.Numerics;
 using System.Globalization;
-using System.Text.Json;
+using System.Numerics;
 using System.Text;
+using System.Text.Json;
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.EventModeling;
 
@@ -16,19 +15,19 @@ public sealed class EventModelingRuntimeTests {
         internal readonly List<string> Drawn = [];
         public string Family => "Event content test";
         public ILabelFontFace? Resolve(string family, LabelFontKind fallbackKind) => this;
-        public float Measure(ReadOnlySpan<char> text, float size, LabelDecoration decoration) => Advance ?? text.Length * size / 2;
+        public float Measure(ReadOnlySpan<char> text, float size, LabelDecoration decoration) => Advance ?? (text.Length * size / 2);
         public LabelInkBounds GetInkBounds(in GeometryLabel label) {
             Ink.Add(label);
-            return new(new(label.Left, label.Y - label.FontSize / 2), new(label.Left + label.Width, label.Y + label.FontSize / 2));
+            return new(new(label.Left, label.Y - (label.FontSize / 2)), new(label.Left + label.Width, label.Y + (label.FontSize / 2)));
         }
         public void Rasterize(in GeometryLabel label, Span<byte> coverage, int width, int height) {
             Drawn.Add(label.Value);
             int left = Math.Clamp((int)MathF.Ceiling(label.Left), 0, width);
             int right = Math.Clamp((int)MathF.Floor(label.Left + label.Width), 0, width);
-            int top = Math.Clamp((int)MathF.Ceiling(label.Y - label.FontSize / 2), 0, height);
-            int bottom = Math.Clamp((int)MathF.Floor(label.Y + label.FontSize / 2), 0, height);
+            int top = Math.Clamp((int)MathF.Ceiling(label.Y - (label.FontSize / 2)), 0, height);
+            int bottom = Math.Clamp((int)MathF.Floor(label.Y + (label.FontSize / 2)), 0, height);
             for (int y = top; y < bottom; y++)
-                coverage.Slice(y * width + left, right - left).Fill(255);
+                coverage.Slice((y * width) + left, right - left).Fill(255);
         }
     }
 
@@ -46,7 +45,8 @@ public sealed class EventModelingRuntimeTests {
         const int textColor = 0x223344;
         var face = new ContentFont();
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
-            DefaultTheme = DiagramTheme.Default with { Text = textColor }, FontResolver = face,
+            DefaultTheme = DiagramTheme.Default with { Text = textColor },
+            FontResolver = face,
         }));
         var labels = new List<string>();
         foreach (JsonElement lane in expected.GetProperty("structure").GetProperty("lanes").EnumerateArray())
@@ -61,10 +61,10 @@ public sealed class EventModelingRuntimeTests {
         scene.Rasterize(raster, new RasterOptions { Scale = 2, Labels = RasterLabels.Bake });
         Assert.Equal(labels.Order(StringComparer.Ordinal), face.Drawn.Where(value => value.Length > 0).Order(StringComparer.Ordinal));
         foreach (GeometryLabel label in face.Ink.Where(label => label.Value.Length > 0)) {
-            int x = (int)MathF.Floor(label.Left + label.Width / 2), y = (int)MathF.Floor(label.Y);
+            int x = (int)MathF.Floor(label.Left + (label.Width / 2)), y = (int)MathF.Floor(label.Y);
             Assert.InRange(x, 0, raster.Width - 1);
             Assert.InRange(y, 0, raster.Height - 1);
-            ReadOnlySpan<byte> color = raster.Pixels.Span.Slice((y * raster.Width + x) * 4, 4);
+            ReadOnlySpan<byte> color = raster.Pixels.Span.Slice(((y * raster.Width) + x) * 4, 4);
             // Mermaid 13's indigo family labels a lane in its own muted ink (emSwimlaneLabelColor), not the text's.
             int ink = label.Color == 0x5b5e78 ? 0x5b5e78 : textColor;
             Assert.True(color[0] == (ink >> 16) && color[1] == ((ink >> 8) & 255) && color[2] == (ink & 255) && color[3] == 255,
@@ -174,8 +174,9 @@ public sealed class EventModelingRuntimeTests {
         foreach (EventModelingFrame _ in document.Descendants<EventModelingFrame>())
             frames++;
         Assert.Equal(2, frames);
-        if (fits)
+        if (fits) {
             Assert.Empty(document.Diagnostics.ToArray());
+        }
         else {
             Diagnostic error = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.TooManyNodes, error.Code);
@@ -195,8 +196,9 @@ public sealed class EventModelingRuntimeTests {
             Assert.Empty(document.Diagnostics.ToArray());
             Assert.Single(scene!.Parts, part => part.Kind == ScenePartKind.Edge);
         }
-        else
+        else {
             Assert.Equal(DiagnosticCode.TooManyEdges, Assert.Single(document.Diagnostics.ToArray()).Code);
+        }
     }
 
     [Theory]
@@ -221,8 +223,9 @@ public sealed class EventModelingRuntimeTests {
         MermaidDocument document = context.ParseReused("eventmodeling accTitle: " + new string('x', length) + "\ntf 1 evt Order");
         PixelScene? scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         Assert.Equal(fits, scene is not null);
-        if (fits)
+        if (fits) {
             Assert.Equal(length, scene!.AccessibleTitle!.Length);
+        }
         else {
             Diagnostic error = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.MetadataTooLong, error.Code);
@@ -263,7 +266,7 @@ public sealed class EventModelingRuntimeTests {
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         // A padding this large is over the 16-megapixel raster: the only warning is RasterTooLarge.
         Assert.DoesNotContain(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code != DiagnosticCode.RasterTooLarge);
-        double reference = Math.Max(1, Math.Ceiling(2 * double.Parse(padding, System.Globalization.CultureInfo.InvariantCulture)));
+        double reference = Math.Max(1, Math.Ceiling(2 * double.Parse(padding, CultureInfo.InvariantCulture)));
         (int width, int height) = scene.GetSize();
         Assert.InRange(Math.Abs(width - reference), 0, 1);
         Assert.InRange(Math.Abs(height - reference), 0, 1);
@@ -299,11 +302,12 @@ public sealed class EventModelingRuntimeTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused(source.ToString());
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
-            DefaultTheme = (modern ? DiagramTheme.Default : DiagramTheme.Classic) with { Text = 0x223344 }, FontResolver = face,
+            DefaultTheme = (modern ? DiagramTheme.Default : DiagramTheme.Classic) with { Text = 0x223344 },
+            FontResolver = face,
         }));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(expectedEdges, scene.Parts.Count(part => part.Kind == ScenePartKind.Edge));
-        var bounds = scene.Parts.Select((part, index) => (part, index)).Where(item => item.part.Kind == ScenePartKind.Node)
+        (Vector2 Min, Vector2 Max)[] bounds = scene.Parts.Select((part, index) => (part, index)).Where(item => item.part.Kind == ScenePartKind.Node)
             .Select(item => scene.PartBounds(item.index)).ToArray();
         XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
@@ -312,10 +316,11 @@ public sealed class EventModelingRuntimeTests {
             Vector2 end = new((float)line.Attribute("x2")!, (float)line.Attribute("y2")!);
             int steps = Math.Max(1, (int)MathF.Ceiling(Vector2.Distance(start, end)));
             for (int sample = 1; sample < steps; sample++) {
-                Vector2 point = start + (end - start) * (sample / (float)steps);
-                foreach ((Vector2 min, Vector2 max) in bounds)
+                Vector2 point = start + ((end - start) * (sample / (float)steps));
+                foreach ((Vector2 min, Vector2 max) in bounds) {
                     Assert.False(point.X > min.X + 1 && point.X < max.X - 1 && point.Y > min.Y + 1 && point.Y < max.Y - 1,
                         "A dense-layout relation crosses a frame's content area.");
+                }
             }
         }
         face.Ink.Clear();
@@ -324,8 +329,8 @@ public sealed class EventModelingRuntimeTests {
         foreach (string value in labels)
             Assert.Contains(value, face.Drawn);
         foreach (GeometryLabel label in face.Ink.Where(label => labels.Contains(label.Value))) {
-            int x = (int)(label.Left + label.Width / 2), y = (int)label.Y;
-            ReadOnlySpan<byte> color = raster.Pixels.Span.Slice((y * raster.Width + x) * 4, 4);
+            int x = (int)(label.Left + (label.Width / 2)), y = (int)label.Y;
+            ReadOnlySpan<byte> color = raster.Pixels.Span.Slice(((y * raster.Width) + x) * 4, 4);
             Assert.Equal(new byte[] { 0x22, 0x33, 0x44, 255 }, color.ToArray());
         }
     }
@@ -340,7 +345,8 @@ public sealed class EventModelingRuntimeTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
-        Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal,
+        Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions {
+            DefaultTheme = DiagramTheme.Terminal,
             FontResolver = axis == "wide" ? new ContentFont { Advance = 1e12f } : null,
         }));
         Diagnostic error = Assert.Single(document.Diagnostics.ToArray());
@@ -359,7 +365,9 @@ public sealed class EventModelingRuntimeTests {
             + "\n}\ntf 1 evt Order [[Lines]]";
         var face = new ContentFont();
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions {
-            DefaultTheme = (modern ? DiagramTheme.Default : DiagramTheme.Classic) with { Text = 0x223344 }, FontResolver = face, Width = width,
+            DefaultTheme = (modern ? DiagramTheme.Default : DiagramTheme.Classic) with { Text = 0x223344 },
+            FontResolver = face,
+            Width = width,
         }));
         (Vector2 min, Vector2 max) = scene.PartBounds(0);
         Assert.True(max.Y - min.Y > 750);
@@ -371,10 +379,10 @@ public sealed class EventModelingRuntimeTests {
         Assert.Equal(value, string.Concat(wrapped));
         Assert.True(wrapped.Length >= (width.HasValue ? 5 : 2));
         GeometryLabel last = Assert.Single(face.Ink, label => label.Value == "row_119");
-        Assert.True(last.Y + last.FontSize / 2 < max.Y);
-        int x = (int)(last.Left + last.Width / 2), y = (int)last.Y;
+        Assert.True(last.Y + (last.FontSize / 2) < max.Y);
+        int x = (int)(last.Left + (last.Width / 2)), y = (int)last.Y;
         Assert.Equal(0, scene.HitTest(new Vector2(x, y)));
-        Assert.Equal(new byte[] { 0x22, 0x33, 0x44, 255 }, raster.Pixels.Span.Slice((y * raster.Width + x) * 4, 4).ToArray());
+        Assert.Equal(new byte[] { 0x22, 0x33, 0x44, 255 }, raster.Pixels.Span.Slice(((y * raster.Width) + x) * 4, 4).ToArray());
     }
 
     [Fact]

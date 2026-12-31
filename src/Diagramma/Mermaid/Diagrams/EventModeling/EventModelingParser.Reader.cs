@@ -105,10 +105,11 @@ internal sealed partial class EventModelingParser {
             int end = start + 5;
             if (end < _source.Length && _source[end] is ' ' or '\t') {
                 while (end < _source.Length && _source[end] is not ('\n' or '\r') &&
-                    !(_source[end] == '%' && end + 1 < _source.Length && _source[end + 1] == '%'))
+                    !(_source[end] == '%' && end + 1 < _source.Length && _source[end + 1] == '%')) {
                     end++;
+                }
             }
-            var value = Trim(_source, start + 5, end);
+            SourceSpan value = Trim(_source, start + 5, end);
             int slot = _document.Table<PreambleData>().Items.Add(new PreambleData { Value = value });
             _document.AddRow(SyntaxKind.Title, SourceSpan.FromBounds(start, end), _diagram, slot);
             _at = end;
@@ -218,7 +219,7 @@ internal sealed partial class EventModelingParser {
                     ExpectedToken(refStart, _failedWordStart, DiagnosticMessages.EventModelingExpectedNameAtEnd.AsSpan());
                     return false;
                 }
-                SourceSpan reference = SourceSpan.FromBounds(refStart, _at);
+                var reference = SourceSpan.FromBounds(refStart, _at);
                 Space();
                 if (!_source[_at..].StartsWith("]]", StringComparison.Ordinal)) {
                     ExpectedToken(refStart, _at, DiagnosticMessages.EventModelingExpectedCloseReferenceAtEnd.AsSpan());
@@ -406,19 +407,19 @@ internal sealed partial class EventModelingParser {
             _ => null,
         };
 
-        private void Validate() {
+        private readonly void Validate() {
             var frames = new List<EventModelingFrame>();
             var ids = new Dictionary<string, int>(StringComparer.Ordinal);
-            var idLookup = ids.GetAlternateLookup<ReadOnlySpan<char>>();
+            Dictionary<string, int>.AlternateLookup<ReadOnlySpan<char>> idLookup = ids.GetAlternateLookup<ReadOnlySpan<char>>();
             foreach (EventModelingFrame frame in _document.Descendants<EventModelingFrame>()) {
                 idLookup.TryAdd(frame.Id, frames.Count);
                 frames.Add(frame);
             }
             var data = new HashSet<string>(StringComparer.Ordinal);
-            var dataLookup = data.GetAlternateLookup<ReadOnlySpan<char>>();
+            HashSet<string>.AlternateLookup<ReadOnlySpan<char>> dataLookup = data.GetAlternateLookup<ReadOnlySpan<char>>();
             foreach (EventModelingDataBlock block in _document.Descendants<EventModelingDataBlock>())
                 dataLookup.Add(block.Name);
-            var failedLookup = _failedIds.GetAlternateLookup<ReadOnlySpan<char>>();
+            HashSet<string>.AlternateLookup<ReadOnlySpan<char>> failedLookup = _failedIds.GetAlternateLookup<ReadOnlySpan<char>>();
             var unknownSource = new WarningCases(DiagnosticCode.EventModelingUnknownSource);
             var invalidSource = new WarningCases(DiagnosticCode.EventModelingInvalidSource);
             var unknownData = new WarningCases(DiagnosticCode.EventModelingUnknownData);
@@ -430,10 +431,12 @@ internal sealed partial class EventModelingParser {
                         if (!failedLookup.Contains(source.Id))
                             unknownSource.Add(source.IdSpan, DiagnosticMessages.EventModelingUnknownSource(frame.Id, source.Id, comesLater: false));
                     }
-                    else if (index > i)
+                    else if (index > i) {
                         unknownSource.Add(source.IdSpan, DiagnosticMessages.EventModelingUnknownSource(frame.Id, source.Id, comesLater: true));
-                    else if (!Allows(frame.Kind, frames[index].Kind))
+                    }
+                    else if (!Allows(frame.Kind, frames[index].Kind)) {
                         invalidSource.Add(source.IdSpan, InvalidSourceMessage(frame.Kind, frames[index].KindKeyword));
+                    }
                 }
                 if (frame.HasDataReference && !dataLookup.Contains(frame.DataReference))
                     unknownData.Add(frame.DataReferenceSpan, DiagnosticMessages.EventModelingUnknownData(frame.Id, frame.DataReference));
@@ -644,9 +647,15 @@ internal sealed partial class EventModelingParser {
                 int position = open + 1;
                 for (; position < _source.Length && _source[position] is not ('\r' or '\n' or '\u2028' or '\u2029'); position++) {
                     switch (_source[position]) {
-                        case '}': _lastBrace = position; break;
-                        case '"': _lastDoubleQuote = position; break;
-                        case '\'': _lastSingleQuote = position; break;
+                        case '}':
+                            _lastBrace = position;
+                            break;
+                        case '"':
+                            _lastDoubleQuote = position;
+                            break;
+                        case '\'':
+                            _lastSingleQuote = position;
+                            break;
                     }
                 }
                 _inlineLineEnd = position;
@@ -712,7 +721,9 @@ internal sealed partial class EventModelingParser {
                         arguments++;
                     SourceSpan value = Trim(_source, arguments, close, json: true);
                     int slot = _document.Table<PreambleData>().Items.Add(new PreambleData {
-                        Key = SourceSpan.FromBounds(key, endKey), Value = value, Raw = value,
+                        Key = SourceSpan.FromBounds(key, endKey),
+                        Value = value,
+                        Raw = value,
                     });
                     _at = close + 3;
                     _document.AddRow(SyntaxKind.Directive, SourceSpan.FromBounds(start, _at), _diagram, slot);
@@ -739,9 +750,7 @@ internal sealed partial class EventModelingParser {
             }
         }
 
-        private void ExpectedFrameId(int start) {
-            ExpectedToken(start, _at, DiagnosticMessages.EventModelingExpectedFrameIdAtEnd.AsSpan());
-        }
+        private void ExpectedFrameId(int start) => ExpectedToken(start, _at, DiagnosticMessages.EventModelingExpectedFrameIdAtEnd.AsSpan());
 
         private void ExpectedStep(int start, bool expectsName) =>
             ExpectedToken(start, expectsName ? _failedWordStart : _at, (expectsName
@@ -768,12 +777,15 @@ internal sealed partial class EventModelingParser {
                     end++;
                 } while (end < _source.Length && (char.IsAsciiLetterOrDigit(_source[end]) || _source[end] == '_'));
             }
-            else if (_source[end] is '.' or '`')
+            else if (_source[end] is '.' or '`') {
                 end++;
-            else if (_source[end..].StartsWith("->>", StringComparison.Ordinal))
+            }
+            else if (_source[end..].StartsWith("->>", StringComparison.Ordinal)) {
                 end += 3;
-            else if (_source[end..].StartsWith("[[", StringComparison.Ordinal) || _source[end..].StartsWith("]]", StringComparison.Ordinal))
+            }
+            else if (_source[end..].StartsWith("[[", StringComparison.Ordinal) || _source[end..].StartsWith("]]", StringComparison.Ordinal)) {
                 end += 2;
+            }
             else if (_source[end] is '{' or '"' or '\'') {
                 int close = LastInlineClose(end, _source[end] == '{' ? '}' : _source[end]);
                 if (close >= 0) {
@@ -806,7 +818,7 @@ internal sealed partial class EventModelingParser {
             ReadOnlySpan<char> displayed = JavaScriptWhitespace.TrimEnd(JavaScriptWhitespace.TrimStart(token));
             int newline = displayed.IndexOfAny('\r', '\n');
             ReadOnlySpan<char> firstLine = newline < 0 ? displayed : displayed[..newline];
-            TextBufferWriter writer = TextBufferWriter.Rent();
+            var writer = TextBufferWriter.Rent();
             try {
                 writer.Write(prefix);
                 writer.Write(", got `".AsSpan());
@@ -814,10 +826,12 @@ internal sealed partial class EventModelingParser {
                 if (firstLine.Length > 24 || newline >= 0)
                     writer.Write('…');
                 writer.Write('`');
-                if (afterDot)
+                if (afterDot) {
                     writer.Write(DiagnosticMessages.EventModelingAfterDotHint.AsSpan());
-                else if (name && digit)
+                }
+                else if (name && digit) {
                     writer.Write(DiagnosticMessages.EventModelingNameStartHint.AsSpan());
+                }
                 else if (name && word && !IsIdentifier(token)) {
                     writer.Write("; `".AsSpan());
                     writer.Write(token);
@@ -825,23 +839,32 @@ internal sealed partial class EventModelingParser {
                 }
                 else if (digit && (message.SequenceEqual(DiagnosticMessages.EventModelingExpectedKindAtEnd) ||
                     message.SequenceEqual(DiagnosticMessages.EventModelingExpectedWhenOrThenAtEnd) ||
-                    message.SequenceEqual(DiagnosticMessages.EventModelingExpectedThenAtEnd)))
+                    message.SequenceEqual(DiagnosticMessages.EventModelingExpectedThenAtEnd))) {
                     writer.Write(DiagnosticMessages.EventModelingFrameIdHint.AsSpan());
-                else if (inline && message.SequenceEqual(DiagnosticMessages.EventModelingExpectedBlockAtEnd))
+                }
+                else if (inline && message.SequenceEqual(DiagnosticMessages.EventModelingExpectedBlockAtEnd)) {
                     writer.Write(DiagnosticMessages.EventModelingInlineBlockHint.AsSpan());
-                else if (block && message.SequenceEqual(DiagnosticMessages.EventModelingExpectedInlineDataAtEnd))
+                }
+                else if (block && message.SequenceEqual(DiagnosticMessages.EventModelingExpectedInlineDataAtEnd)) {
                     writer.Write(DiagnosticMessages.EventModelingBlockInlineHint.AsSpan());
+                }
                 else if (token.SequenceEqual(".") && (message.SequenceEqual(DiagnosticMessages.EventModelingExpectedWhenOrThenAtEnd) ||
-                    message.SequenceEqual(DiagnosticMessages.EventModelingExpectedThenAtEnd)))
+                    message.SequenceEqual(DiagnosticMessages.EventModelingExpectedThenAtEnd))) {
                     writer.Write(DiagnosticMessages.EventModelingStepDotHint.AsSpan());
-                else if (statement && block)
+                }
+                else if (statement && block) {
                     writer.Write(DiagnosticMessages.EventModelingStatementBlockHint.AsSpan());
-                else if (statement && (inline || token.SequenceEqual("->>") || token.SequenceEqual("[[")))
+                }
+                else if (statement && (inline || token.SequenceEqual("->>") || token.SequenceEqual("[["))) {
                     writer.Write(DiagnosticMessages.EventModelingFramePartsHint.AsSpan());
-                else if (statement && token.SequenceEqual("`"))
+                }
+                else if (statement && token.SequenceEqual("`")) {
                     writer.Write(DiagnosticMessages.EventModelingDataTypeHint.AsSpan());
-                else if (statement && word && IsUppercaseKeyword(token))
+                }
+                else if (statement && word && IsUppercaseKeyword(token)) {
                     writer.Write(DiagnosticMessages.EventModelingKeywordCaseHint.AsSpan());
+                }
+
                 writer.Write('.');
                 // EM_TITLE, EM_ACC_TITLE and EM_ACC_DESCR start `[\t ]*`: such a token starts at the blanks before it.
                 int from = tokenStart;
@@ -870,8 +893,10 @@ internal sealed partial class EventModelingParser {
                 return false;
             char close = open == '{' ? '}' : open;
             if (LastInlineClose(start, close) >= 0 ||
-                (open == '{' && TryDataBlock(_source, start, ref _blockSearchFrom, ref _blockSearchResult, out _)))
+                (open == '{' && TryDataBlock(_source, start, ref _blockSearchFrom, ref _blockSearchResult, out _))) {
                 return false;
+            }
+
             int end = UnexpectedEnd(start);
             int position = _positions is null ? start : _positions[start];
             if (position < _lineThrough) {
@@ -883,7 +908,7 @@ internal sealed partial class EventModelingParser {
                 if (character == '\r' || (character == '\n' && (_lineThrough < 2 || _original[_lineThrough - 2] != '\r')))
                     _line++;
             }
-            TextBufferWriter writer = TextBufferWriter.Rent();
+            var writer = TextBufferWriter.Rent();
             try {
                 if (open == '{') {
                     writer.Write(DiagnosticMessages.EventModelingUnclosedDataStart.AsSpan());
@@ -913,7 +938,7 @@ internal sealed partial class EventModelingParser {
                 return false;
             int end = UnexpectedEnd(start);
             ReadOnlySpan<char> token = _source[start..end];
-            TextBufferWriter writer = TextBufferWriter.Rent();
+            var writer = TextBufferWriter.Rent();
             try {
                 writer.Write(DiagnosticMessages.EventModelingUnexpectedCharactersStart.AsSpan());
                 writer.Write(token[..Math.Min(token.Length, 24)]);
@@ -939,14 +964,18 @@ internal sealed partial class EventModelingParser {
         private bool StartsToken(int at) {
             char character = _source[at];
             if (char.IsAsciiLetterOrDigit(character) || character == '_' || JavaScriptWhitespace.IsSpace(character) ||
-                character is '.' or '`')
+                character is '.' or '`') {
                 return true;
+            }
+
             ReadOnlySpan<char> rest = _source[at..];
             if (rest.StartsWith("->>", StringComparison.Ordinal) || rest.StartsWith("[[", StringComparison.Ordinal) ||
                 rest.StartsWith("]]", StringComparison.Ordinal) || rest.StartsWith("%%", StringComparison.Ordinal) ||
                 rest.StartsWith("//", StringComparison.Ordinal) ||
-                (rest.StartsWith("/*", StringComparison.Ordinal) && CommentEnd(at) >= 0))
+                (rest.StartsWith("/*", StringComparison.Ordinal) && CommentEnd(at) >= 0)) {
                 return true;
+            }
+
             if (character == '-' && TryYaml(_source, at, ref _yamlSearchFrom, ref _yamlSearchResult, out _))
                 return true;
             if (character is '{' or '"' or '\'') {
@@ -957,6 +986,6 @@ internal sealed partial class EventModelingParser {
             return false;
         }
 
-        private void Error(int start) => _document.Error(SourceSpan.FromBounds(start, Math.Min(_source.Length, Math.Max(start + 1, _at))), DiagnosticCode.UnexpectedToken);
+        private readonly void Error(int start) => _document.Error(SourceSpan.FromBounds(start, Math.Min(_source.Length, Math.Max(start + 1, _at))), DiagnosticCode.UnexpectedToken);
     }
 }

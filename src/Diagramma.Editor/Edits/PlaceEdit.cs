@@ -11,7 +11,7 @@ internal sealed partial class ItemEdit {
         int at = Find(request.Id), parent = string.IsNullOrEmpty(request.Group) ? -1 : Find(request.Group), next = string.IsNullOrEmpty(request.Before) ? -1 : Find(request.Before);
         if ((before[at].Actions & DiagramElementActions.MoveInto) == 0 && before[at].Group != (parent < 0 ? null : before[parent].Id))
             throw new EditException("This has no other place to go to.");
-        if (before[at].Group != (parent < 0 ? null : before[parent].Id) && !(parent < 0 ? Editor.Suggestions.Offers.Homes(model.Type, before[at].Kind).Contains("") : (before[parent].Actions & DiagramElementActions.AddInside) != 0 && Editor.Suggestions.Offers.Homes(model.Type, before[at].Kind).Contains(before[parent].Kind)))
+        if (before[at].Group != (parent < 0 ? null : before[parent].Id) && !(parent < 0 ? Offers.Homes(model.Type, before[at].Kind).Contains("") : (before[parent].Actions & DiagramElementActions.AddInside) != 0 && Offers.Homes(model.Type, before[at].Kind).Contains(before[parent].Kind)))
             throw new EditException(parent < 0 ? "This has to stand in another." : "This cannot stand in that.");
         for (int around = parent; around >= 0; around = before[around].Group is { } id ? before.FindIndex(element => element.Id == id) : -1) {
             if (around == at)
@@ -55,7 +55,9 @@ internal sealed partial class ItemEdit {
             throw new EditException("It is the last one in there, and Mermaid reads no empty boundary.");
         throw new EditException("Mermaid would read this as something else there.");
 
-        int Find(string? id) => before.FindIndex(element => element.Id == id) is >= 0 and var found ? found : throw new EditException("The diagram has no such element.");
+        int Find(string? id) {
+            return before.FindIndex(element => element.Id == id) is >= 0 and var found ? found : throw new EditException("The diagram has no such element.");
+        }
     }
 
     // Links stand behind what they join, whatever comes before them.
@@ -82,10 +84,12 @@ internal sealed partial class ItemEdit {
             change.TakeOut(span, element);
             return change.Done();
         }
-        if (named.IsEmpty)
+        if (named.IsEmpty) {
             change.Insert(change.Trimmed(element.Span), " in " + id);
-        else if (parent >= 0)
+        }
+        else if (parent >= 0) {
             change.Replace(named, id);
+        }
         else {
             int word = change.Source.AsSpan(0, named.Start).TrimEnd().Length - 2;
             change.Replace(change.Source.AsSpan(0, word).TrimEnd().Length, named.End, "");
@@ -158,7 +162,7 @@ internal sealed partial class ItemEdit {
             for (int i = 0; i < elements.Count; i++) {
                 if (elements[i].Node.Kind != SyntaxKind.FlowchartEdge)
                     continue;
-                var edge = elements[i].Node.As<FlowchartEdge>();
+                FlowchartEdge edge = elements[i].Node.As<FlowchartEdge>();
                 int line = source.LastIndexOf('\n', edge.OperatorSpan.Start) + 1;
                 if (pass == 0 && (line < place || (elements[i].Group is { } flow && flow == elements[step].Group)) && (edge.From.Node == elements[step].Node || edge.To.Node == elements[step].Node))
                     lines.Add(line);

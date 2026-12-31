@@ -1,4 +1,3 @@
-using System.Buffers;
 using System.Numerics;
 
 namespace Diagramma.Layout.Pixels.Routing;
@@ -27,7 +26,7 @@ internal sealed class RectTree : IDisposable {
     private const int MostLast = 16;
     private readonly LevelStarts _starts;
 
-    [System.Runtime.CompilerServices.InlineArray(12)]
+    [InlineArray(12)]
     private struct LevelStarts {
         private int _first;
     }
@@ -100,9 +99,11 @@ internal sealed class RectTree : IDisposable {
         if (_last.Contains(item))
             return;
         TakeOut(item);
-        foreach (RectTree tree in _moved!)
+        foreach (RectTree tree in _moved!) {
             if (tree._ids.AsSpan(0, tree._count).IndexOf(item) is var at and >= 0)
                 tree.TakeOut(at);
+        }
+
         _last.Add(item);
         if (_last.Count < MostLast)
             return;
@@ -110,9 +111,11 @@ internal sealed class RectTree : IDisposable {
         _last.Clear();
         while (_moved.Count > 0 && _moved[^1]._count <= items.Count) {
             RectTree tree = _moved[^1];
-            for (int i = 0; i < tree._count; i++)
+            for (int i = 0; i < tree._count; i++) {
                 if (tree._nodes[tree._slots[i]] != Nowhere)
                     items.Add(tree._ids[i]);
+            }
+
             tree.Dispose();
             _moved.RemoveAt(_moved.Count - 1);
         }

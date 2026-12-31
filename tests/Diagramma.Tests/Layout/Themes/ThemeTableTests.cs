@@ -34,7 +34,8 @@ public sealed class ThemeTableTests {
         Assert.Equal(["Line"], Differences(DiagramTheme.Classic, DiagramTheme.Classic with { Line = 0x123456 }));
         Assert.Equal(["Pie[1]"], Differences(DiagramTheme.Classic, DiagramTheme.Classic with { Pie = [DiagramTheme.Classic.Pie[0], 0x123456, .. DiagramTheme.Classic.Pie.Skip(2)] }));
         Assert.Equal(["Cynefin.Backgrounds[0]"], Differences(DiagramTheme.Classic, DiagramTheme.Classic with {
-            Cynefin = DiagramTheme.Classic.Cynefin with { Backgrounds = [0x123456, .. DiagramTheme.Classic.Cynefin.Backgrounds.Skip(1)] } }));
+            Cynefin = DiagramTheme.Classic.Cynefin with { Backgrounds = [0x123456, .. DiagramTheme.Classic.Cynefin.Backgrounds.Skip(1)] }
+        }));
     }
 
     /// <summary>Every property, public or not, compared by value: lists element by element, nested theme types member by member.</summary>
@@ -53,8 +54,8 @@ public sealed class ThemeTableTests {
         Type type = expected.GetType();
         if (type != actual.GetType()) {
             // A list may be another read-only type with the same items.
-            if (expected is IEnumerable && actual is IEnumerable && expected is not string)
-                CompareItems((IEnumerable)expected, (IEnumerable)actual, path, found);
+            if (expected is IEnumerable wanted and not string && actual is IEnumerable drawn)
+                CompareItems(wanted, drawn, path, found);
             else
                 found.Add(path);
             return;

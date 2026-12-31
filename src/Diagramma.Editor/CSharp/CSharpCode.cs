@@ -174,8 +174,9 @@ internal sealed class CSharpCode {
 
     /// <summary>Ends the chain of the diagram itself, if it has calls. The first is the declaration, which <see cref="Finish"/> begins.</summary>
     private void EndStatement() {
-        if (_statements.Length == 0)
+        if (_statements.Length == 0) {
             _statements.Append(_calls).Append(";\n");
+        }
         else if (_calls.Length > 0) {
             int first = _calls.ToString().IndexOf("\n" + Indent + ".", StringComparison.Ordinal);
             string above = _calls.ToString(0, first).Replace("\n" + Indent, "\n", StringComparison.Ordinal), calls = _calls.ToString(first, _calls.Length - first);
@@ -285,21 +286,25 @@ internal static class CSharpText {
         var name = new StringBuilder(text.Length);
         bool starts = false;
         foreach (char c in text) {
-            if (c is ' ' or '-' or '_')
+            if (c is ' ' or '-' or '_') {
                 starts = true;
+            }
             else if (char.IsAsciiLetterOrDigit(c)) {
                 name.Append(name.Length == 0 ? char.ToLowerInvariant(c) : starts ? char.ToUpperInvariant(c) : c);
                 starts = false;
             }
-            else
+            else {
                 return null;
+            }
         }
         // HTTP becomes http, not hTTP.
         if (name.Length > 1 && text.AsSpan().IndexOfAnyInRange('a', 'z') < 0)
             return Free(text.Replace(" ", "", StringComparison.Ordinal).Replace("-", "", StringComparison.Ordinal).Replace("_", "", StringComparison.Ordinal).ToLowerInvariant());
         return Free(name.ToString());
 
-        static string? Free(string name) => Array.IndexOf(s_words, name) >= 0 ? null : name;
+        static string? Free(string name) {
+            return Array.IndexOf(s_words, name) >= 0 ? null : name;
+        }
     }
 
     // What C# or the program around the chain has taken.

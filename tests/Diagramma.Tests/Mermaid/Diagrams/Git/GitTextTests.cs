@@ -1,6 +1,3 @@
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
-
 namespace Diagramma.Tests.Mermaid.Diagrams.Git;
 
 /// <summary>The git graph as text: Mermaid 13's drawing (diagram-gitgraph's ascii.ts and ascii/rails.ts), pinned in both charsets.</summary>
@@ -15,8 +12,7 @@ public sealed class GitTextTests {
     private const string Picks = "gitGraph\ncommit id: \"root\"\nbranch develop\ncommit id: \"work\"\ncheckout main\nmerge develop id: \"merged\"\nbranch release\ncherry-pick id: \"work\"\ncheckout develop\ncherry-pick id: \"merged\" parent: \"root\"";
 
     [Fact]
-    public void Text_NumbersTheCommitsAndKeysTheirIds_Unicode() {
-        Assert.Equal("""
+    public void Text_NumbersTheCommitsAndKeysTheirIds_Unicode() => Assert.Equal("""
                       1  2  3  4  5
 
             main      ●┐   ┌★──○─┬◎
@@ -34,11 +30,9 @@ public sealed class GitTextTests {
             4  undo
             5  release [v2]  merge undo + work
             """.ReplaceLineEndings("\n"), MermaidDiagram.ArrangeText(Markers).ToText(CellCharset.Unicode));
-    }
 
     [Fact]
-    public void Text_NumbersTheCommitsAndKeysTheirIds_Ascii() {
-        Assert.Equal("""
+    public void Text_NumbersTheCommitsAndKeysTheirIds_Ascii() => Assert.Equal("""
                       1  2  3  4  5
 
             main      o+   +P--O-+M
@@ -56,11 +50,9 @@ public sealed class GitTextTests {
             4  undo
             5  release [v2]  merge undo + work
             """.ReplaceLineEndings("\n"), MermaidDiagram.ArrangeText(Markers).ToText(CellCharset.Ascii));
-    }
 
     [Fact]
-    public void Text_RunningDownKeysTheLanesUnderTheFrontMatterTitle_Unicode() {
-        Assert.Equal("""
+    public void Text_RunningDownKeysTheLanesUnderTheFrontMatterTitle_Unicode() => Assert.Equal("""
                              History
                1 2 3
 
@@ -86,11 +78,9 @@ public sealed class GitTextTests {
             3  2-daa66d1
             4  3-78dde6c  merge 2-daa66d1 + 1-3c6ef36
             """.ReplaceLineEndings("\n"), MermaidDiagram.ArrangeText(Down).ToText(CellCharset.Unicode));
-    }
 
     [Fact]
-    public void Text_RunningDownKeysTheLanesUnderTheFrontMatterTitle_Ascii() {
-        Assert.Equal("""
+    public void Text_RunningDownKeysTheLanesUnderTheFrontMatterTitle_Ascii() => Assert.Equal("""
                              History
                1 2 3
 
@@ -116,11 +106,9 @@ public sealed class GitTextTests {
             3  2-daa66d1
             4  3-78dde6c  merge 2-daa66d1 + 1-3c6ef36
             """.ReplaceLineEndings("\n"), MermaidDiagram.ArrangeText(Down).ToText(CellCharset.Ascii));
-    }
 
     [Fact]
-    public void Text_RunningUpPutsTheFirstCommitLast_Unicode() {
-        Assert.Equal("""
+    public void Text_RunningUpPutsTheFirstCommitLast_Unicode() => Assert.Equal("""
                      Upwards
                1 2
 
@@ -144,11 +132,9 @@ public sealed class GitTextTests {
             3  c
             4  3-78dde6c  merge c + b
             """.ReplaceLineEndings("\n"), MermaidDiagram.ArrangeText(Up).ToText(CellCharset.Unicode));
-    }
 
     [Fact]
-    public void Text_RunningUpPutsTheFirstCommitLast_Ascii() {
-        Assert.Equal("""
+    public void Text_RunningUpPutsTheFirstCommitLast_Ascii() => Assert.Equal("""
                      Upwards
                1 2
 
@@ -172,69 +158,55 @@ public sealed class GitTextTests {
             3  c
             4  3-78dde6c  merge c + b
             """.ReplaceLineEndings("\n"), MermaidDiagram.ArrangeText(Up).ToText(CellCharset.Ascii));
-    }
 
     [Fact]
-    public void Text_WithNoCommitNamesTheBranches_Unicode() {
-        Assert.Equal("""
+    public void Text_WithNoCommitNamesTheBranches_Unicode() => Assert.Equal("""
             main
 
             dev
             """.ReplaceLineEndings("\n"), MermaidDiagram.ArrangeText(Branches).ToText(CellCharset.Unicode));
-    }
 
     [Fact]
-    public void Text_WithNoCommitNamesTheBranches_Ascii() {
-        Assert.Equal("""
+    public void Text_WithNoCommitNamesTheBranches_Ascii() => Assert.Equal("""
             main
 
             dev
             """.ReplaceLineEndings("\n"), MermaidDiagram.ArrangeText(Branches).ToText(CellCharset.Ascii));
-    }
 
     [Fact]
-    public void Text_WithNoCommitRunningDownNumbersTheLane_Unicode() {
-        Assert.Equal("""
+    public void Text_WithNoCommitRunningDownNumbersTheLane_Unicode() => Assert.Equal("""
                1
 
             Lane 1  main
             """.ReplaceLineEndings("\n"), MermaidDiagram.ArrangeText(Lane).ToText(CellCharset.Unicode));
-    }
 
     [Fact]
-    public void Text_WithNoCommitRunningDownNumbersTheLane_Ascii() {
-        Assert.Equal("""
+    public void Text_WithNoCommitRunningDownNumbersTheLane_Ascii() => Assert.Equal("""
                1
 
             Lane 1  main
             """.ReplaceLineEndings("\n"), MermaidDiagram.ArrangeText(Lane).ToText(CellCharset.Ascii));
-    }
 
     [Fact]
-    public void Text_DrawsTheLatestCommitOfARepeatedId_Unicode() {
-        Assert.Equal("""
+    public void Text_DrawsTheLatestCommitOfARepeatedId_Unicode() => Assert.Equal("""
                    1
 
             main   ●
 
             1  same
             """.ReplaceLineEndings("\n"), MermaidDiagram.ArrangeText(Repeated).ToText(CellCharset.Unicode));
-    }
 
     [Fact]
-    public void Text_DrawsTheLatestCommitOfARepeatedId_Ascii() {
-        Assert.Equal("""
+    public void Text_DrawsTheLatestCommitOfARepeatedId_Ascii() => Assert.Equal("""
                    1
 
             main   o
 
             1  same
             """.ReplaceLineEndings("\n"), MermaidDiagram.ArrangeText(Repeated).ToText(CellCharset.Ascii));
-    }
 
     [Fact]
-    public void Text_GivesANameOfTwoLinesTwoRows_Unicode() {
-        Assert.Equal("""
+    public void Text_GivesANameOfTwoLinesTwoRows_Unicode() => Assert.Equal("""
                     1  2  3
 
             main    ●┐
@@ -251,11 +223,9 @@ public sealed class GitTextTests {
             2  1-3c6ef36
             3  2-daa66d1
             """.ReplaceLineEndings("\n"), MermaidDiagram.ArrangeText(TwoLines).ToText(CellCharset.Unicode));
-    }
 
     [Fact]
-    public void Text_GivesANameOfTwoLinesTwoRows_Ascii() {
-        Assert.Equal("""
+    public void Text_GivesANameOfTwoLinesTwoRows_Ascii() => Assert.Equal("""
                     1  2  3
 
             main    o+
@@ -272,11 +242,9 @@ public sealed class GitTextTests {
             2  1-3c6ef36
             3  2-daa66d1
             """.ReplaceLineEndings("\n"), MermaidDiagram.ArrangeText(TwoLines).ToText(CellCharset.Ascii));
-    }
 
     [Fact]
-    public void Text_NamesWhatACherryPickTook_Unicode() {
-        Assert.Equal("""
+    public void Text_NamesWhatACherryPickTook_Unicode() => Assert.Equal("""
                       1  2  3  4  5
 
             main      ●┐   ┌◎┐
@@ -298,11 +266,9 @@ public sealed class GitTextTests {
             4  3-78dde6c [cherry-pick:work]  pick work onto merged
             5  4-1715607 [cherry-pick:merged|parent:root]  pick merged onto work
             """.ReplaceLineEndings("\n"), MermaidDiagram.ArrangeText(Picks).ToText(CellCharset.Unicode));
-    }
 
     [Fact]
-    public void Text_NamesWhatACherryPickTook_Ascii() {
-        Assert.Equal("""
+    public void Text_NamesWhatACherryPickTook_Ascii() => Assert.Equal("""
                       1  2  3  4  5
 
             main      o+   +M+
@@ -324,7 +290,6 @@ public sealed class GitTextTests {
             4  3-78dde6c [cherry-pick:work]  pick work onto merged
             5  4-1715607 [cherry-pick:merged|parent:root]  pick merged onto work
             """.ReplaceLineEndings("\n"), MermaidDiagram.ArrangeText(Picks).ToText(CellCharset.Ascii));
-    }
 
     [Fact]
     public void Text_KeepsEachBranchsColourOnItsNameAndItsCommits() {

@@ -1,4 +1,3 @@
-using System.Buffers;
 using System.Runtime.InteropServices;
 
 namespace Diagramma.Layout.Cells;
@@ -30,7 +29,7 @@ internal static partial class GraphLayout {
     /// The rank whose boxes the label of an edge past at least one rank is beside: the one half way, or of two the one nearer its start,
     /// where Mermaid 13's layered layout places its label node (<c>labelRank</c> in layered.ts) and <see cref="Order"/> does.
     /// </summary>
-    private static int LabelRank(int from, int to) => (from + to + ((from + to) & 1) * (from > to ? 1 : -1)) / 2;
+    private static int LabelRank(int from, int to) => (from + to + (((from + to) & 1) * (from > to ? 1 : -1))) / 2;
 
     /// <summary>One run across a gap: the edge, the part of the gap, and where it leaves the rank above and reaches the one below.</summary>
     private readonly record struct Run(int Edge, int Part, int From, int To, bool First) : IComparable<Run> {
@@ -102,8 +101,9 @@ internal static partial class GraphLayout {
                         Stack(index, label, at, places.AsSpan(0, 2 * edges.Count), turns);
                 }
                 if (above == last) {
-                    if (label < 0)
+                    if (label < 0) {
                         Add(index, 2 * above, start, end, true);
+                    }
                     else {
                         Add(index, 2 * above, start, at, true);
                         Add(index, (2 * above) + 1, at, end, false);
@@ -152,8 +152,9 @@ internal static partial class GraphLayout {
                 gap.Above = Math.Max(half, above);
                 gap.Below = Math.Max(half, below);
             }
-            else
+            else {
                 gap.Above = Math.Max(least, above == 0 ? 0 : above + ends);
+            }
         }
 
         // A label's row in its gap: under the ones before it that reach its columns.

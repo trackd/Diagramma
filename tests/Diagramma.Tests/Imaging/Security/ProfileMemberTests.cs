@@ -1,8 +1,5 @@
 using System.Reflection;
 using System.Text.RegularExpressions;
-using Diagramma.Layout;
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Imaging.Security;
 
@@ -22,9 +19,11 @@ public sealed partial class ProfileMemberTests {
 
     public static TheoryData<string, string> Members() {
         var data = new TheoryData<string, string>();
-        foreach (PropertyInfo member in typeof(SecurityProfile).GetProperties(BindingFlags.Public | BindingFlags.Instance))
+        foreach (PropertyInfo member in typeof(SecurityProfile).GetProperties(BindingFlags.Public | BindingFlags.Instance)) {
             foreach (object? value in Values(member))
                 data.Add(member.Name, value?.ToString() ?? "null");
+        }
+
         return data;
     }
 

@@ -9,7 +9,7 @@ internal static partial class ArchitectureLayout {
             return PixelRouter.Clear;
         float from = edge.FromPort is 'L' or 'R' ? text.Size.X : text.Size.Y;
         float to = edge.ToPort is 'L' or 'R' ? text.Size.X : text.Size.Y;
-        return MathF.Max(PixelRouter.Clear, MathF.Ceiling(MathF.Max(from, to) / 2 + 4));
+        return MathF.Max(PixelRouter.Clear, MathF.Ceiling((MathF.Max(from, to) / 2) + 4));
     }
 
     private static float UpperPortClearance(int node, List<Node> nodes, List<Edge> edges, EdgePlacement[] routes) {
@@ -28,7 +28,9 @@ internal static partial class ArchitectureLayout {
         }
         return count > 1 || self ? clearance : 0;
 
-        int Owner(int endpoint, bool group) => group && nodes[endpoint].Parent >= 0 ? nodes[endpoint].Parent : endpoint;
+        int Owner(int endpoint, bool group) {
+            return group && nodes[endpoint].Parent >= 0 ? nodes[endpoint].Parent : endpoint;
+        }
     }
 
     /// <summary>The ends that meet at one point on one side of a service, junction or group.</summary>
@@ -72,15 +74,22 @@ internal static partial class ArchitectureLayout {
             if (to)
                 Include(ref sides[Side(edge.ToPort)], edge.ToPort, edge.Arrow, from && alike);
 
-            void Include(ref PortBundle side, char port, bool head, bool loops) =>
+            void Include(ref PortBundle side, char port, bool head, bool loops) {
                 side = side.With(head, caption is not null && caption.Size != Vector2.Zero, CaptionRoom(edge, caption, port), loops);
+            }
         }
         return new(MathF.Max(Needed(sides[2]), Needed(sides[3])), MathF.Max(Needed(sides[0]), Needed(sides[1])));
 
-        static float Needed(PortBundle side) => side.Apart ? 20 + ((side.Count - 1) * side.Pitch) : 0;
+        static float Needed(PortBundle side) {
+            return side.Apart ? 20 + ((side.Count - 1) * side.Pitch) : 0;
+        }
 
-        static int Side(char port) => port switch { 'L' => 0, 'R' => 1, 'T' => 2, _ => 3 };
+        static int Side(char port) {
+            return port switch { 'L' => 0, 'R' => 1, 'T' => 2, _ => 3 };
+        }
 
-        int Owner(int endpoint, bool group) => group && nodes[endpoint].Parent >= 0 ? nodes[endpoint].Parent : endpoint;
+        int Owner(int endpoint, bool group) {
+            return group && nodes[endpoint].Parent >= 0 ? nodes[endpoint].Parent : endpoint;
+        }
     }
 }

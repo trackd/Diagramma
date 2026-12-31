@@ -2,8 +2,6 @@ using System.Numerics;
 using System.Text.Json;
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Radar;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Radar;
 
@@ -16,42 +14,45 @@ public sealed class RadarCanvasConfigurationTests {
     private static JsonDocument Corpus() => JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Completion", "radar-canvas.json")));
     private static (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size, Vector2 Center, float Radius) Arrange(string source, DiagramTheme theme, string? caption = null) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = theme });
-        Assert.True(RadarLayout.Arrange(document, options, caption, out var builder, out var size));
+        MermaidDocument document = context.ParseReused(source);
+        LayoutSettings options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = theme });
+        Assert.True(RadarLayout.Arrange(document, options, caption, out PixelSceneBuilder? builder, out Vector2 size));
         Assert.Empty(document.Diagnostics.ToArray());
-        var outer = builder.Commands.Where(command => command.Kind == PixelCommandKind.StrokeEllipse).MaxBy(command => command.B.X);
+        PixelCommand outer = builder.Commands.Where(command => command.Kind == PixelCommandKind.StrokeEllipse).MaxBy(command => command.B.X);
         return (builder.Build(size.X, size.Y), builder, size, outer.A, outer.B.X);
     }
     public static TheoryData<string, bool> ReferenceCases {
         get {
             var result = new TheoryData<string, bool>();
-            using var corpus = Corpus();
-            foreach (var entry in corpus.RootElement.GetProperty("cases").EnumerateArray())
+            using JsonDocument corpus = Corpus();
+            foreach (JsonElement entry in corpus.RootElement.GetProperty("cases").EnumerateArray()) {
                 foreach (bool crlf in new[] { false, true })
                     result.Add(entry.GetProperty("id").GetString()!, crlf);
+            }
+
             return result;
         }
     }
     [Theory]
     [MemberData(nameof(ReferenceCases))]
     public void SourceCanvas_MatchesNativeValuesAndPreservesSyntax(string id, bool crlf) {
-        using var corpus = Corpus();
-        var entry = corpus.RootElement.GetProperty("cases").EnumerateArray().Single(item => item.GetProperty("id").GetString() == id);
+        using JsonDocument corpus = Corpus();
+        JsonElement entry = corpus.RootElement.GetProperty("cases").EnumerateArray().Single(item => item.GetProperty("id").GetString() == id);
         string source = entry.GetProperty("source").GetString()!;
         if (crlf)
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
-        foreach (var theme in Themes) {
+        foreach (DiagramTheme theme in Themes) {
             using var context = new MermaidParserContext();
-            var document = context.ParseReused(source);
-            var before = Snapshot(document);
-            var canvas = RadarConfiguration.RadarCanvas(document);
-            var expected = entry.GetProperty("expected");
-            if (expected.ValueKind == JsonValueKind.Null)
+            MermaidDocument document = context.ParseReused(source);
+            object[] before = Snapshot(document);
+            RadarCanvas? canvas = RadarConfiguration.RadarCanvas(document);
+            JsonElement expected = entry.GetProperty("expected");
+            if (expected.ValueKind == JsonValueKind.Null) {
                 Assert.Null(canvas);
+            }
             else {
                 Assert.True(canvas.HasValue);
-                foreach (var pair in new Dictionary<string, float> { ["width"] = canvas.Value.Width, ["height"] = canvas.Value.Height, ["marginTop"] = canvas.Value.Top, ["marginRight"] = canvas.Value.Right, ["marginBottom"] = canvas.Value.Bottom, ["marginLeft"] = canvas.Value.Left })
+                foreach (KeyValuePair<string, float> pair in new Dictionary<string, float> { ["width"] = canvas.Value.Width, ["height"] = canvas.Value.Height, ["marginTop"] = canvas.Value.Top, ["marginRight"] = canvas.Value.Right, ["marginBottom"] = canvas.Value.Bottom, ["marginLeft"] = canvas.Value.Left })
                     Assert.Equal(expected.GetProperty(pair.Key).GetSingle(), pair.Value);
             }
             Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
@@ -61,7 +62,7 @@ public sealed class RadarCanvasConfigurationTests {
     }
     private static object[] Snapshot(MermaidDocument document) {
         var rows = new List<object>();
-        foreach (var node in document.Descendants<SyntaxNode>())
+        foreach (SyntaxNode node in document.Descendants<SyntaxNode>())
             rows.Add((node.Kind, node.Span, Parent: node.Parent.Index, Text: node.Text.ToString()));
         return rows.ToArray();
     }
@@ -70,17 +71,17 @@ public sealed class RadarCanvasConfigurationTests {
     [InlineData(800, 240, 120)]
     [InlineData(240, 800, 120)]
     public void PlotDimensions_ControlTheActualRadiusInsteadOfTheWholeCanvas(int width, int height, int radius) {
-        foreach (var theme in Themes) {
-            var actual = Arrange(Init($"\"width\":{width},\"height\":{height},\"marginTop\":150,\"marginRight\":150,\"marginBottom\":150,\"marginLeft\":150", Body + "\nshowLegend false"), theme);
+        foreach (DiagramTheme theme in Themes) {
+            (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size, Vector2 Center, float Radius) actual = Arrange(Init($"\"width\":{width},\"height\":{height},\"marginTop\":150,\"marginRight\":150,\"marginBottom\":150,\"marginLeft\":150", Body + "\nshowLegend false"), theme);
             Assert.Equal(radius, actual.Radius);
-            Assert.Equal(new Vector2(width / 2f + 150, height / 2f + 150), actual.Center);
+            Assert.Equal(new Vector2((width / 2f) + 150, (height / 2f) + 150), actual.Center);
             Assert.Equal(new Vector2(width + 300, height + 300), actual.Size);
         }
     }
     [Fact]
     public void ModernAxesOnly_UseTheSameDefaultPlotRadiusAsCurves() {
-        var empty = Arrange(Axes, DiagramTheme.Default);
-        var populated = Arrange(Body, DiagramTheme.Default);
+        (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size, Vector2 Center, float Radius) empty = Arrange(Axes, DiagramTheme.Default);
+        (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size, Vector2 Center, float Radius) populated = Arrange(Body, DiagramTheme.Default);
         Assert.Equal(300, empty.Radius);
         Assert.Equal(populated.Radius, empty.Radius);
         Assert.Equal(populated.Center, empty.Center);
@@ -94,9 +95,9 @@ public sealed class RadarCanvasConfigurationTests {
     [InlineData("marginLeft", 40, 0)]
     public void IndependentMargins_MoveOnlyTheirOwnOriginAndCanvasEdge(string key, float x, float y) {
         const string settings = "\"width\":320,\"height\":320,\"marginTop\":150,\"marginRight\":150,\"marginBottom\":150,\"marginLeft\":150";
-        foreach (var theme in Themes) {
-            var baseline = Arrange(Init(settings, Body + "\nshowLegend false"), theme);
-            var actual = Arrange(Init(settings + ",\"" + key + "\":190", Body + "\nshowLegend false"), theme);
+        foreach (DiagramTheme theme in Themes) {
+            (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size, Vector2 Center, float Radius) baseline = Arrange(Init(settings, Body + "\nshowLegend false"), theme);
+            (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size, Vector2 Center, float Radius) actual = Arrange(Init(settings + ",\"" + key + "\":190", Body + "\nshowLegend false"), theme);
             Assert.Equal(baseline.Radius, actual.Radius);
             Assert.Equal(new Vector2(x, y), actual.Center - baseline.Center);
             Assert.Equal(key is "marginLeft" or "marginRight" ? new Vector2(40, 0) : new Vector2(0, 40), actual.Size - baseline.Size);
@@ -107,10 +108,10 @@ public sealed class RadarCanvasConfigurationTests {
     }
     [Fact]
     public void AxesOnlyAndCurves_UseTheSameAuthoredPlotAndMargins() {
-        foreach (var theme in Themes) {
+        foreach (DiagramTheme theme in Themes) {
             const string settings = "\"width\":400,\"height\":200,\"marginTop\":150,\"marginRight\":150,\"marginBottom\":150,\"marginLeft\":150";
-            var axes = Arrange(Init(settings, Axes), theme);
-            var curves = Arrange(Init(settings, Body + "\nshowLegend false"), theme);
+            (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size, Vector2 Center, float Radius) axes = Arrange(Init(settings, Axes), theme);
+            (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size, Vector2 Center, float Radius) curves = Arrange(Init(settings, Body + "\nshowLegend false"), theme);
             Assert.Equal(curves.Radius, axes.Radius);
             Assert.Equal(curves.Center, axes.Center);
             Assert.Equal(curves.Size, axes.Size);
@@ -119,9 +120,11 @@ public sealed class RadarCanvasConfigurationTests {
     public static TheoryData<string, string> InvalidValues {
         get {
             var result = new TheoryData<string, string>();
-            foreach (string key in new[] { "width", "height", "marginTop", "marginRight", "marginBottom", "marginLeft" })
+            foreach (string key in new[] { "width", "height", "marginTop", "marginRight", "marginBottom", "marginLeft" }) {
                 foreach (string value in new[] { "-1", "true", "false", "\"wide\"", "\"NaN\"", "\"Infinity\"", "[]", "{}", "\"\"" })
                     result.Add(key, value);
+            }
+
             result.Add("width", "0");
             result.Add("height", "0");
             return result;
@@ -131,29 +134,29 @@ public sealed class RadarCanvasConfigurationTests {
     [InlineData("width")]
     [InlineData("marginBottom")]
     public void CanvasPastTheLargestRaster_IsHeldToItWithAWarning(string key) {
-        foreach (var theme in Themes) {
+        foreach (DiagramTheme theme in Themes) {
             using var context = new MermaidParserContext();
-            var document = context.ParseReused(Init("\"" + key + "\":20000"));
+            MermaidDocument document = context.ParseReused(Init("\"" + key + "\":20000"));
             var options = new PixelLayoutOptions { DefaultTheme = theme };
             string held = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(Init("\"" + key + "\":16384"), options), new RasterOptions());
             Assert.Equal(held, SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(OrNull.Arrange(document, options)), new RasterOptions()));
             // A drawing this large also warns that its raster is past the budget.
-            var warning = Assert.Single(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.ValueOutOfRange);
+            Diagnostic warning = Assert.Single(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.ValueOutOfRange);
             Assert.Contains("20000", document.Text(warning.Span).ToString());
         }
     }
     [Theory]
     [MemberData(nameof(InvalidValues))]
     public void InvalidCanvas_WarnsOnceAndRetainsTheAppearanceDefault(string key, string value) {
-        foreach (var theme in Themes) {
+        foreach (DiagramTheme theme in Themes) {
             using var context = new MermaidParserContext();
-            var document = context.ParseReused(Init("\"" + key + "\":" + value));
+            MermaidDocument document = context.ParseReused(Init("\"" + key + "\":" + value));
             var options = new PixelLayoutOptions { DefaultTheme = theme };
             string baseline = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(Body, options), new RasterOptions());
             for (int repeat = 0; repeat < 2; repeat++) {
-                var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
+                PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
                 Assert.Equal(baseline, SvgEncoder.EncodeToString(scene, new RasterOptions()));
-                var warning = Assert.Single(document.Diagnostics.ToArray());
+                Diagnostic warning = Assert.Single(document.Diagnostics.ToArray());
                 Assert.Equal(DiagnosticCode.NotRendered, warning.Code);
                 Assert.Contains(value, document.Text(warning.Span).ToString());
             }
@@ -163,11 +166,11 @@ public sealed class RadarCanvasConfigurationTests {
     public void AxesOnlyCanvas_AnchorsLabelsAsMermaid13() {
         // layout.ts: each label is anchored radius · 1.05 + 4 out along its spoke; it starts there on the right, ends there
         // on the left and is centred on it at the top and bottom; it hangs from it below the centre and stands on it above.
-        foreach (var theme in Themes) {
-            var actual = Arrange(Init("\"width\":400,\"height\":200", Axes), theme);
+        foreach (DiagramTheme theme in Themes) {
+            (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size, Vector2 Center, float Radius) actual = Arrange(Init("\"width\":400,\"height\":200", Axes), theme);
             string[] names = ["Speed", "Quality", "Cost", "Safety", "Reach"];
             for (int i = 0; i < names.Length; i++) {
-                var label = Assert.Single(actual.Builder.Labels, label => label.Value == names[i]);
+                GeometryLabel label = Assert.Single(actual.Builder.Labels, label => label.Value == names[i]);
                 float angle = (MathF.Tau * i / names.Length) - (MathF.PI / 2);
                 Vector2 anchor = actual.Center + (new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * ((actual.Radius * 1.05f) + 4));
                 float x = MathF.Cos(angle) switch { > 0.01f => label.Left, < -0.01f => label.Left + label.Width, _ => label.Left + (label.Width / 2) };
@@ -180,15 +183,15 @@ public sealed class RadarCanvasConfigurationTests {
     [Theory]
     [MemberData(nameof(ReferenceCases))]
     public void SourceCanvas_DrawsMermaid13sViewBox(string id, bool crlf) {
-        using var corpus = Corpus();
-        var entry = corpus.RootElement.GetProperty("cases").EnumerateArray().Single(item => item.GetProperty("id").GetString() == id);
+        using JsonDocument corpus = Corpus();
+        JsonElement entry = corpus.RootElement.GetProperty("cases").EnumerateArray().Single(item => item.GetProperty("id").GetString() == id);
         string source = entry.GetProperty("source").GetString()!;
         if (crlf)
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
         float[] box = entry.GetProperty("viewBox").EnumerateArray().Select(value => value.GetSingle()).ToArray();
-        var spoke = entry.GetProperty("axes")[0].GetProperty("center");
-        foreach (var theme in Themes) {
-            var actual = Arrange(source, theme);
+        JsonElement spoke = entry.GetProperty("axes")[0].GetProperty("center");
+        foreach (DiagramTheme theme in Themes) {
+            (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size, Vector2 Center, float Radius) actual = Arrange(source, theme);
             // Mermaid 13 writes its view box rounded to the pixel; the drawing is the same union of what is drawn.
             Assert.InRange(MathF.Abs(actual.Size.X - box[2]), 0, 1);
             Assert.InRange(MathF.Abs(actual.Size.Y - box[3]), 0, 1);
@@ -197,24 +200,24 @@ public sealed class RadarCanvasConfigurationTests {
     }
     [Fact]
     public void PlotSizing_PreservesTheNormalizedDataContourAndPeak() {
-        foreach (var theme in Themes) {
-            var small = Arrange(Init("\"width\":320,\"height\":320"), theme);
-            var large = Arrange(Init("\"width\":600,\"height\":600"), theme);
-            var first = small.Builder.Commands.Last(command => command.Kind == PixelCommandKind.StrokePolygon && (command.Width == 2 || MathF.Abs(command.Width - Diagramma.Charts.Drawing.RadarPaint.Stroke(2)) < 0.01f));
-            var second = large.Builder.Commands.Last(command => command.Kind == PixelCommandKind.StrokePolygon && (command.Width == 2 || MathF.Abs(command.Width - Diagramma.Charts.Drawing.RadarPaint.Stroke(2)) < 0.01f));
+        foreach (DiagramTheme theme in Themes) {
+            (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size, Vector2 Center, float Radius) small = Arrange(Init("\"width\":320,\"height\":320"), theme);
+            (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size, Vector2 Center, float Radius) large = Arrange(Init("\"width\":600,\"height\":600"), theme);
+            PixelCommand first = small.Builder.Commands.Last(command => command.Kind == PixelCommandKind.StrokePolygon && (command.Width == 2 || MathF.Abs(command.Width - RadarPaint.Stroke(2)) < 0.01f));
+            PixelCommand second = large.Builder.Commands.Last(command => command.Kind == PixelCommandKind.StrokePolygon && (command.Width == 2 || MathF.Abs(command.Width - RadarPaint.Stroke(2)) < 0.01f));
             Assert.Equal(first.Count, second.Count);
-            var points = small.Builder.Points.Skip(first.First).Take(first.Count).Select(point => (point - small.Center) / small.Radius).ToArray();
+            Vector2[] points = small.Builder.Points.Skip(first.First).Take(first.Count).Select(point => (point - small.Center) / small.Radius).ToArray();
             for (int i = 0; i < first.Count; i++)
                 Assert.InRange(Vector2.Distance(points[i], (large.Builder.Points[second.First + i] - large.Center) / large.Radius), 0, 0.001f);
-            float angle = -MathF.PI / 2 + MathF.Tau / 5;
+            float angle = (-MathF.PI / 2) + (MathF.Tau / 5);
             Assert.Contains(points, point => Vector2.Distance(point, new Vector2(MathF.Cos(angle), MathF.Sin(angle))) < 0.001f);
         }
     }
     [Fact]
     public void MaximumCanvasMetrics_AreAcceptedWithoutAllocatingTheRaster() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Init("\"width\":10000,\"height\":10000,\"marginLeft\":10000"));
-        var canvas = RadarConfiguration.RadarCanvas(document);
+        MermaidDocument document = context.ParseReused(Init("\"width\":10000,\"height\":10000,\"marginLeft\":10000"));
+        RadarCanvas? canvas = RadarConfiguration.RadarCanvas(document);
         Assert.Equal(10000, canvas!.Value.Width);
         Assert.Equal(10000, canvas.Value.Height);
         Assert.Equal(10000, canvas.Value.Left);
@@ -222,9 +225,9 @@ public sealed class RadarCanvasConfigurationTests {
     }
     [Fact]
     public void TinyPlots_KeepReadableLabelsAndBothKindsOfGeometry() {
-        foreach (var theme in Themes)
+        foreach (DiagramTheme theme in Themes) {
             foreach (string body in new[] { Axes, Body }) {
-                var actual = Arrange(Init("\"width\":1,\"height\":1,\"marginTop\":0,\"marginRight\":0,\"marginBottom\":0,\"marginLeft\":0", body), theme);
+                (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size, Vector2 Center, float Radius) actual = Arrange(Init("\"width\":1,\"height\":1,\"marginTop\":0,\"marginRight\":0,\"marginBottom\":0,\"marginLeft\":0", body), theme);
                 // A one-pixel plot is what the source asks for, as in Mermaid 13; its labels keep their size around it.
                 Assert.Equal(0.5f, actual.Radius);
                 Assert.True(actual.Size.X > 64);
@@ -234,17 +237,18 @@ public sealed class RadarCanvasConfigurationTests {
                 Assert.All(actual.Builder.Labels, label => {
                     Assert.InRange(label.Left, 0, actual.Size.X);
                     Assert.InRange(label.Left + label.Width, 0, actual.Size.X);
-                    Assert.InRange(label.Y - label.LineHeight / 2, -0.01f, actual.Size.Y);
-                    Assert.InRange(label.Y + label.LineHeight / 2, 0, actual.Size.Y + 0.01f);
+                    Assert.InRange(label.Y - (label.LineHeight / 2), -0.01f, actual.Size.Y);
+                    Assert.InRange(label.Y + (label.LineHeight / 2), 0, actual.Size.Y + 0.01f);
                 });
             }
+        }
     }
     [Fact]
     public void CaptionsAndLegends_StayInsideTheCanvasWithExtendedCurves() {
-        foreach (var theme in Themes)
+        foreach (DiagramTheme theme in Themes) {
             foreach (string body in new[] { Axes, Body.Replace("Current", "Current delivery capability with a long legend", StringComparison.Ordinal) }) {
                 const string heading = "Delivery capabilities\nAcross multiple departments";
-                var actual = Arrange(Init("\"width\":240,\"height\":200,\"marginTop\":0,\"marginLeft\":0,\"axisScaleFactor\":2,\"axisLabelFactor\":1.8,\"curveTension\":1", body), theme, heading);
+                (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size, Vector2 Center, float Radius) actual = Arrange(Init("\"width\":240,\"height\":200,\"marginTop\":0,\"marginLeft\":0,\"axisScaleFactor\":2,\"axisLabelFactor\":1.8,\"curveTension\":1", body), theme, heading);
                 Assert.Contains(actual.Builder.Labels, label => label.Value == "Delivery capabilities");
                 Assert.Contains(actual.Builder.Labels, label => label.Value == "Across multiple departments");
                 Assert.All(actual.Builder.Points, point => {
@@ -254,29 +258,31 @@ public sealed class RadarCanvasConfigurationTests {
                 Assert.All(actual.Builder.Labels, label => {
                     Assert.InRange(label.Left, -0.01f, actual.Size.X);
                     Assert.InRange(label.Left + label.Width, 0, actual.Size.X + 0.01f);
-                    Assert.InRange(label.Y - label.LineHeight / 2, -0.01f, actual.Size.Y);
-                    Assert.InRange(label.Y + label.LineHeight / 2, 0, actual.Size.Y + 0.01f);
+                    Assert.InRange(label.Y - (label.LineHeight / 2), -0.01f, actual.Size.Y);
+                    Assert.InRange(label.Y + (label.LineHeight / 2), 0, actual.Size.Y + 0.01f);
                 });
             }
+        }
     }
     [Fact]
     public void ConfiguredCanvasExports_ContainLabelsCurvesAndCpuInk() {
-        using var corpus = Corpus();
-        foreach (var entry in corpus.RootElement.GetProperty("cases").EnumerateArray())
-            foreach (var theme in Themes) {
-                var actual = Arrange(entry.GetProperty("source").GetString()!, theme);
+        using JsonDocument corpus = Corpus();
+        foreach (JsonElement entry in corpus.RootElement.GetProperty("cases").EnumerateArray()) {
+            foreach (DiagramTheme theme in Themes) {
+                (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size, Vector2 Center, float Radius) actual = Arrange(entry.GetProperty("source").GetString()!, theme);
                 _ = XDocument.Parse(SvgEncoder.EncodeToString(actual.Scene, new RasterOptions()));
                 var raster = new RgbaRaster();
                 actual.Scene.Rasterize(raster, new RasterOptions { Labels = RasterLabels.Bake });
                 Assert.InRange(raster.Width, 1, 8192);
                 Assert.InRange(raster.Height, 1, 8192);
-                var pixels = raster.Pixels.Span;
+                ReadOnlySpan<byte> pixels = raster.Pixels.Span;
                 bool ink = false;
                 for (int i = 4; i < pixels.Length && !ink; i += 4)
                     ink = !pixels.Slice(i, 4).SequenceEqual(pixels[..4]);
                 Assert.True(ink);
                 Assert.Equal(5, actual.Builder.Labels.Count(label => new[] { "Speed", "Quality", "Cost", "Safety", "Reach" }.Contains(label.Value)));
             }
+        }
     }
 
     [Theory]
@@ -285,7 +291,7 @@ public sealed class RadarCanvasConfigurationTests {
     public void RadarWithoutAxes_DrawsItsRings(string source, int rings) {
         // Mermaid 13.0.0 draws the graticule on the full 700 px canvas.
         foreach (DiagramTheme theme in Themes) {
-            var actual = Arrange(source, theme);
+            (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size, Vector2 Center, float Radius) actual = Arrange(source, theme);
             Assert.Equal(new Vector2(700), actual.Size);
             Assert.Equal(rings, actual.Builder.Commands.Count(command => command.Kind == PixelCommandKind.StrokeEllipse));
         }

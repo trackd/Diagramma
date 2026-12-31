@@ -64,7 +64,9 @@ internal struct RequirementRelationshipData {
 /// <summary><c>requirementDiagram</c>. Children: direction, definitions, relationships and style statements in source order.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct RequirementDiagram : ISyntaxNode<RequirementDiagram> {
-    internal RequirementDiagram(SyntaxNode node) => Node = node;
+    internal RequirementDiagram(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -87,7 +89,9 @@ public readonly struct RequirementDiagram : ISyntaxNode<RequirementDiagram> {
 /// <summary><c>direction TB|TD|BT|LR|RL</c>.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct RequirementDirection : ISyntaxNode<RequirementDirection> {
-    internal RequirementDirection(SyntaxNode node) => Node = node;
+    internal RequirementDirection(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -108,7 +112,9 @@ public readonly struct RequirementDirection : ISyntaxNode<RequirementDirection> 
 /// </summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct RequirementDefinition : ISyntaxNode<RequirementDefinition> {
-    internal RequirementDefinition(SyntaxNode node) => Node = node;
+    internal RequirementDefinition(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -147,7 +153,9 @@ public readonly struct RequirementDefinition : ISyntaxNode<RequirementDefinition
 /// <summary><c>key: value</c> inside a definition: <c>id</c>, <c>text</c>, <c>risk</c> and <c>verifymethod</c> for requirements, <c>type</c> and <c>docref</c> for elements.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct RequirementField : ISyntaxNode<RequirementField> {
-    internal RequirementField(SyntaxNode node) => Node = node;
+    internal RequirementField(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -177,7 +185,9 @@ public readonly struct RequirementField : ISyntaxNode<RequirementField> {
 /// </summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct RequirementRelationship : ISyntaxNode<RequirementRelationship> {
-    internal RequirementRelationship(SyntaxNode node) => Node = node;
+    internal RequirementRelationship(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }

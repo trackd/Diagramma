@@ -31,9 +31,13 @@ public sealed class ArchitectureBuilder : MermaidBuilder {
     private readonly List<(string From, string To, bool FromGroup, bool ToGroup)> _ends = []; // what is still to be checked
     private List<ArchitectureBuilder?>? _groups;
 
-    internal ArchitectureBuilder() : base("architecture\n", s_syntax) => _diagram = this;
+    internal ArchitectureBuilder() : base("architecture\n", s_syntax) {
+        _diagram = this;
+    }
 
-    private ArchitectureBuilder(ArchitectureBuilder diagram, int container) : base(diagram.Source) => (_diagram, Container) = (diagram, container);
+    private ArchitectureBuilder(ArchitectureBuilder diagram, int container) : base(diagram.Source) {
+        (_diagram, Container) = (diagram, container);
+    }
 
     /// <summary>Adds a service: a picture with a label under it.</summary>
     /// <param name="name">The name that edges use.</param>
@@ -183,8 +187,9 @@ public sealed class ArchitectureBuilder : MermaidBuilder {
         output.Write(fromGroup ? "{group}:" : ":");
         output.Write(start);
         output.Write((arrows & ArchitectureArrows.Start) != 0 ? " <" : " ");
-        if (string.IsNullOrEmpty(label.Text))
+        if (string.IsNullOrEmpty(label.Text)) {
             output.Write("--");
+        }
         else {
             output.Write("-[");
             SourceWriter.Quoted(output, label.Text, label.IsMarkdown, TextPlace.Item);
@@ -248,7 +253,7 @@ public sealed class ArchitectureBuilder : MermaidBuilder {
             for (int at = ends.Count - 1; at >= 0; at--) {
                 (string from, string to, bool fromGroup, bool toGroup) = ends[at];
                 NameEntry first = Source.Names.Use(from), second = Source.Names.Use(to);
-                if (((first.State & second.State) & NameState.Declared) == 0)
+                if ((first.State & second.State & NameState.Declared) == 0)
                     return null; // which the names say better
                 if (first.Number > 0 || second.Number > 0)
                     return $"'{ControlText.Visible(first.Number > 0 ? from : to)}' is a group, which nothing can be joined or lined up with. Name a service in it; an edge can then say fromGroup or toGroup.";

@@ -1,5 +1,3 @@
-using Diagramma.Text;
-
 namespace Diagramma.Mermaid.Diagrams.Cartesian;
 
 /// <summary>
@@ -197,7 +195,17 @@ internal ref struct CartesianSyntaxParser {
             44 => While(p, Class.Space),
             46 => p == n ? p : -1,
             _ => p < n && c == rule switch {
-                33 => ':', 34 => '+', 35 => ',', 36 => '=', 37 => '*', 38 => '#', 39 => '_', 40 => '.', 41 => '&', 42 => '-', _ => ';',
+                33 => ':',
+                34 => '+',
+                35 => ',',
+                36 => '=',
+                37 => '*',
+                38 => '#',
+                39 => '_',
+                40 => '.',
+                41 => '&',
+                42 => '-',
+                _ => ';',
             } ? p + 1 : -1,
         };
     }
@@ -216,8 +224,10 @@ internal ref struct CartesianSyntaxParser {
             Class.Letter => char.IsAsciiLetter(_text[e]),
             Class.Digit => char.IsAsciiDigit(_text[e]),
             _ => JavaScriptWhitespace.IsSpace(_text[e]),
-        })
+        }) {
             e++;
+        }
+
         return e > p ? e : -1;
     }
 
@@ -298,7 +308,7 @@ internal ref struct CartesianSyntaxParser {
 
     private readonly SourceSpan Span(Token token) => Span(token.Start, token.End);
 
-    private int Add<T>(SyntaxKind kind, SourceSpan span, int parent, in T data) where T : struct =>
+    private readonly int Add<T>(SyntaxKind kind, SourceSpan span, int parent, in T data) where T : struct =>
         _document.AddRow(kind, span, parent, _document.Table<T>().Items.Add(data));
 
     /// <summary>Reports the first error of a statement at <paramref name="at"/>, then skips to its end.</summary>
@@ -330,8 +340,10 @@ internal ref struct CartesianSyntaxParser {
                 _document.Table<CartesianDiagramData>().Items[_document.Row(_diagram).Payload].Orientation = orientation;
                 if (headerEnd == Span(header).End)
                     headerEnd = orientation.End;
-            } else if (!AfterStatement(Peek()) && Peek() != Kind.XyChart)
+            }
+            else if (!AfterStatement(Peek()) && Peek() != Kind.XyChart) {
                 Fail(_tokens[Next()], DiagnosticCode.UnexpectedToken);
+            }
         }
         if (_diagram < 0) {
             _document.Error(default, DiagnosticCode.ExpectedHeader);
@@ -421,9 +433,11 @@ internal ref struct CartesianSyntaxParser {
         text = Span(first.Start, last.End);
         // What jison matched between two of the words without returning a token (a dead rule, `accDescr {}`) is not in the
         // label; blanks are the one space between them.
-        for (int j = from + 1; j < to; j++)
+        for (int j = from + 1; j < to; j++) {
             if (_tokens[j].Kind != Kind.Blanks && IsTrivia(_tokens[j].Kind))
                 TextGaps.Add(_document, text, Span(_tokens[j]));
+        }
+
         return true;
     }
 

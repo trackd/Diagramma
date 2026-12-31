@@ -3,7 +3,7 @@ namespace Diagramma.Cli.Commands;
 /// <summary>Serves AI assistants: <c>diagramma mcp</c>.</summary>
 internal static class McpCommand {
     internal static int Run(ReadOnlySpan<string> words, Shell shell) {
-        Arguments given = Arguments.Read(words, [Option.Help]);
+        var given = Arguments.Read(words, [Option.Help]);
         if (given.Has(Option.Help)) {
             shell.Write(HelpText.Mcp);
             return Tool.Good;

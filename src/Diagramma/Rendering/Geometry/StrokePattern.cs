@@ -17,7 +17,9 @@ public readonly struct StrokePattern : IEquatable<StrokePattern> {
     private readonly float _first, _second;
 
     /// <summary>A dash of <paramref name="dash"/> pixels, then a gap of <paramref name="gap"/> pixels.</summary>
-    public StrokePattern(float dash, float gap, float offset = 0) => (_first, _second, Offset) = (dash, gap, offset);
+    public StrokePattern(float dash, float gap, float offset = 0) {
+        (_first, _second, Offset) = (dash, gap, offset);
+    }
 
     /// <summary>
     /// The pattern of these lengths, dash first, alternately; an odd number of lengths is repeated once. They are copied.
@@ -40,8 +42,9 @@ public readonly struct StrokePattern : IEquatable<StrokePattern> {
     }
 
     /// <summary>A view of <paramref name="count"/> lengths a scene holds, times <paramref name="scale"/>; not copied.</summary>
-    internal StrokePattern(float[] lengths, int start, int count, float scale, float offset) =>
+    internal StrokePattern(float[] lengths, int start, int count, float scale, float offset) {
         (_lengths, _start, _count, _first, Offset) = (lengths, start, count, scale, offset);
+    }
 
     /// <summary>How many lengths there are: always even, two at least.</summary>
     public int Count => _lengths is null ? 2 : _count;
@@ -122,7 +125,7 @@ public readonly struct StrokePattern : IEquatable<StrokePattern> {
     /// <summary>Whether <paramref name="length"/> is one <see cref="Relative"/> made, and its number.</summary>
     internal static bool IsRelative(float length, out DashUnit unit, out float number) {
         (unit, number) = (default, 0);
-        if (!(length <= -RelativeUnit) || length < -((int)DashUnit.Height + 1) * RelativeUnit)
+        if (length is > (-RelativeUnit) or < (-((int)DashUnit.Height + 1) * RelativeUnit))
             return false;
         int code = (int)-length;
         unit = (DashUnit)(code / RelativeUnit);
@@ -136,7 +139,9 @@ public readonly struct StrokePattern : IEquatable<StrokePattern> {
     /// </summary>
     internal static float Resolve(float length, float width, float height) => !IsRelative(length, out DashUnit unit, out float number) ? length
         : number / 100 * unit switch {
-            DashUnit.Width => width, DashUnit.Height => height, _ => MathF.Sqrt(((width * width) + (height * height)) / 2),
+            DashUnit.Width => width,
+            DashUnit.Height => height,
+            _ => MathF.Sqrt(((width * width) + (height * height)) / 2),
         };
 
     /// <summary>This pattern, its lengths and offset times <paramref name="scale"/>.</summary>
@@ -159,7 +164,9 @@ public readonly struct StrokePattern : IEquatable<StrokePattern> {
     }
 
     /// <summary>A dash and a gap.</summary>
-    public static implicit operator StrokePattern((float Dash, float Gap) pair) => new(pair.Dash, pair.Gap);
+    public static implicit operator StrokePattern((float Dash, float Gap) pair) {
+        return new(pair.Dash, pair.Gap);
+    }
 
     /// <inheritdoc/>
     public bool Equals(StrokePattern other) {
@@ -187,17 +194,22 @@ public readonly struct StrokePattern : IEquatable<StrokePattern> {
     }
 
     /// <summary>Whether the two have the same lengths and offset.</summary>
-    public static bool operator ==(StrokePattern left, StrokePattern right) => left.Equals(right);
+    public static bool operator ==(StrokePattern left, StrokePattern right) {
+        return left.Equals(right);
+    }
+
     /// <summary>Whether the two differ in a length or the offset.</summary>
-    public static bool operator !=(StrokePattern left, StrokePattern right) => !left.Equals(right);
+    public static bool operator !=(StrokePattern left, StrokePattern right) {
+        return !left.Equals(right);
+    }
 
     /// <summary>The lengths with blanks between them, and the offset after an <c>@</c> when it is not 0.</summary>
     public override string ToString() {
-        var text = new System.Text.StringBuilder();
+        var text = new StringBuilder();
         for (int i = 0; i < Count; i++)
-            text.Append(i == 0 ? "" : " ").Append(this[i].ToString(System.Globalization.CultureInfo.InvariantCulture));
+            text.Append(i == 0 ? "" : " ").Append(this[i].ToString(CultureInfo.InvariantCulture));
         if (Offset != 0)
-            text.Append(" @").Append(Offset.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            text.Append(" @").Append(Offset.ToString(CultureInfo.InvariantCulture));
         return text.ToString();
     }
 }

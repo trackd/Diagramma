@@ -1,4 +1,3 @@
-using System.Buffers;
 using static Diagramma.Text.Fonts.OpenTypeFont;
 
 namespace Diagramma.Text.Fonts;
@@ -20,9 +19,11 @@ internal static class SystemFonts {
     /// <summary>The folders, whether they exist or not.</summary>
     internal static string[] Folders() {
         string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        if (OperatingSystem.IsWindows())
+        if (OperatingSystem.IsWindows()) {
             return [Environment.GetFolderPath(Environment.SpecialFolder.Fonts),
                 Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Microsoft", "Windows", "Fonts")];
+        }
+
         if (OperatingSystem.IsMacOS())
             return ["/System/Library/Fonts", "/Library/Fonts", Path.Combine(home, "Library", "Fonts")];
         return ["/usr/share/fonts", "/usr/local/share/fonts", Path.Combine(home, ".local", "share", "fonts"), Path.Combine(home, ".fonts")];
@@ -42,8 +43,10 @@ internal static class SystemFonts {
                     continue;
                 foreach (string path in Directory.EnumerateFiles(folder, "*", options)) {
                     if (Path.GetExtension(path.AsSpan()) is not { Length: 4 } type
-                        || !(type.Equals(".ttf", StringComparison.OrdinalIgnoreCase) || type.Equals(".otf", StringComparison.OrdinalIgnoreCase) || type.Equals(".ttc", StringComparison.OrdinalIgnoreCase)))
+                        || !(type.Equals(".ttf", StringComparison.OrdinalIgnoreCase) || type.Equals(".otf", StringComparison.OrdinalIgnoreCase) || type.Equals(".ttc", StringComparison.OrdinalIgnoreCase))) {
                         continue;
+                    }
+
                     try {
                         Read(path, wanted, buffer, found);
                     }
@@ -67,7 +70,7 @@ internal static class SystemFonts {
             int best = -1;
             for (int i = 0; i < fonts.Count; i++) {
                 Found font = fonts[i];
-                if (font.Italic == italic && font.Weight >= SemiBold == weight >= SemiBold && (best < 0 || font.Distance(weight) < fonts[best].Distance(weight)))
+                if (font.Italic == italic && (font.Weight >= SemiBold) == (weight >= SemiBold) && (best < 0 || font.Distance(weight) < fonts[best].Distance(weight)))
                     best = i;
             }
             if (best < 0)
@@ -108,9 +111,11 @@ internal static class SystemFonts {
     }
 
     private static (uint Start, uint Length) Entry(ReadOnlySpan<byte> head, ReadOnlySpan<byte> tag) {
-        for (int at = 12, end = Math.Min(head.Length - 15, 12 + (U16(head, 4) * 16)); at < end; at += 16)
+        for (int at = 12, end = Math.Min(head.Length - 15, 12 + (U16(head, 4) * 16)); at < end; at += 16) {
             if (head[at..].StartsWith(tag))
                 return (U32(head, at + 8), U32(head, at + 12));
+        }
+
         return default;
     }
 

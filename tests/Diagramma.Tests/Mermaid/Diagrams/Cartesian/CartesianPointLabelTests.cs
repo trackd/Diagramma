@@ -1,4 +1,4 @@
-using Diagramma.Mermaid;
+using System.Numerics;
 using System.Xml.Linq;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Cartesian;
@@ -26,17 +26,18 @@ public sealed class CartesianPointLabelTests {
         Assert.True(values[2].TryGetLabel(out CartesianValueLabel last));
         Assert.Equal("Target, Hit", last.Text.ToString());
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
-            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 600,
+            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
+            Width = 600,
         }));
         Assert.False(document.HasErrors);
         string svg = FlatSvg.EncodeToString(scene, new RasterOptions());
         XNamespace ns = "http://www.w3.org/2000/svg";
-        var painted = XDocument.Parse(svg).Descendants(ns + "text").Select(element => element.Value).ToArray();
+        string[] painted = XDocument.Parse(svg).Descendants(ns + "text").Select(element => element.Value).ToArray();
         Assert.Contains("Launch", painted);
         Assert.Contains("Target, Hit", painted);
         int labeled = Assert.Single(scene.Parts.Select((part, index) => (Part: part, Index: index)), item => item.Part.Text == "Launch").Index;
-        Assert.Equal<SourceSpan?>(values[0].Node.Span, scene.Parts[labeled].SourceSpan);
-        var bounds = scene.PartBounds(labeled);
+        Assert.Equal(values[0].Node.Span, scene.Parts[labeled].SourceSpan);
+        (Vector2 Min, Vector2 Max) bounds = scene.PartBounds(labeled);
         Assert.True(bounds.Max.X > bounds.Min.X && bounds.Max.Y > bounds.Min.Y);
         for (int i = 0; i < 4; i++)
             Assert.False(context.ParseReused(source).HasErrors);
@@ -68,7 +69,8 @@ public sealed class CartesianPointLabelTests {
     public void FirstCaption_ClearsTheRisingLine(bool modern) {
         const string source = "xychart\nx-axis [Q1,Q2,Q3,Q4]\ny-axis 0 --> 100\nline [25 \"Launch\",45,72,90 \"Target Hit\"]";
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions {
-            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 600,
+            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
+            Width = 600,
         }));
         XNamespace ns = "http://www.w3.org/2000/svg";
         XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
@@ -88,21 +90,22 @@ public sealed class CartesianPointLabelTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused(source);
         Assert.True(CartesianLayout.Arrange(document, new PixelLayoutOptions {
-            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300,
-        }, null, out var builder, out System.Numerics.Vector2 size));
+            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
+            Width = 300,
+        }, null, out PixelSceneBuilder? builder, out Vector2 size));
         Assert.Empty(document.Diagnostics.ToArray());
         string[] names = ["PaLM", "LLaMA-65B", "Llama 2 34B", "Mistral 7B", "Phi-3-mini"];
-        var labels = builder.Labels.Where(label => names.Contains(label.Value)).ToArray();
+        GeometryLabel[] labels = builder.Labels.Where(label => names.Contains(label.Value)).ToArray();
         Assert.Equal(5, labels.Length);
         Assert.True(size.X > 300);
         for (int i = 0; i < labels.Length; i++) {
-            var a = labels[i];
+            GeometryLabel a = labels[i];
             Assert.InRange(a.Left, 0, size.X);
             Assert.InRange(a.Left + a.Width, 0, size.X);
             for (int j = i + 1; j < labels.Length; j++) {
-                var b = labels[j];
+                GeometryLabel b = labels[j];
                 bool overlap = a.Left < b.Left + b.Width && a.Left + a.Width > b.Left &&
-                    a.Y - a.LineHeight / 2 < b.Y + b.LineHeight / 2 && a.Y + a.LineHeight / 2 > b.Y - b.LineHeight / 2;
+                    a.Y - (a.LineHeight / 2) < b.Y + (b.LineHeight / 2) && a.Y + (a.LineHeight / 2) > b.Y - (b.LineHeight / 2);
                 Assert.False(overlap);
             }
         }
@@ -120,7 +123,7 @@ public sealed class CartesianPointLabelTests {
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.False(document.HasErrors);
         Assert.InRange(scene.GetSize().Width, 0, 230);
-        var warnings = document.Diagnostics.ToArray().Where(diagnostic => diagnostic.Code == DiagnosticCode.NotRendered).ToArray();
+        Diagnostic[] warnings = document.Diagnostics.ToArray().Where(diagnostic => diagnostic.Code == DiagnosticCode.NotRendered).ToArray();
         Assert.NotEmpty(warnings);
         Assert.All(warnings, warning => Assert.Contains(caption, document.Text(warning.Span).ToString()));
         Assert.NotNull(MermaidDiagram.Arrange(document, options));
@@ -139,7 +142,7 @@ public sealed class CartesianPointLabelTests {
         XElement caption = Assert.Single(root.Descendants(ns + "text"), element => element.Value == "note"),
             bar = root.Descendants(ns + "rect").Where(rect => rect.Attribute("x") is not null).MaxBy(rect => (double)rect.Attribute("height")!)!;
         double top = (double)bar.Attribute("y")!, bottom = top + (double)bar.Attribute("height")!, y = (double)caption.Attribute("y")!;
-        Assert.True(y > bottom || y - 8 > top && y + 8 < bottom, $"caption at {y}, bar {top} to {bottom}");
+        Assert.True(y > bottom || (y - 8 > top && y + 8 < bottom), $"caption at {y}, bar {top} to {bottom}");
     }
 
     // A label wider than its bar, whose top is at the plot's, had the bar's edge through it.
@@ -148,7 +151,7 @@ public sealed class CartesianPointLabelTests {
     [InlineData("horizontal\ny-axis -40 --> 1200\nbar [-36 \"note\", 20]\nbar [30, 10]", 600)]
     [InlineData("x-axis [a, b, c, d, e, f, g, h]\nbar [10, 80, 87 \"note\", 70, 86, 72, 80, 84]", 300)]
     public void PointLabel_StandsBesideItsBar_OnNoOther(string body, float width) {
-        var (caption, bars, plate) = Drawn($"xychart{(body.StartsWith('h') ? " " : "\n")}{body}\n", width);
+        ((double Left, double Top, double Right, double Bottom) caption, (double Left, double Top, double Right, double Bottom)[]? bars, XElement? plate) = Drawn($"xychart{(body.StartsWith('h') ? " " : "\n")}{body}\n", width);
         Assert.Null(plate);
         Assert.DoesNotContain(bars, bar => Meets(caption, bar));
     }
@@ -159,11 +162,11 @@ public sealed class CartesianPointLabelTests {
     [InlineData("---\nconfig:\n  themeVariables:\n    xyChart:\n      backgroundColor: '#ffeedd'\n---\n", "#ffeedd")]
     public void PointLabel_BetweenBars_StandsOnThePage(string front, string page) {
         const string body = "xychart\nx-axis [a, b, c, d, e, f, g, h, i, j, k, l]\ny-axis 0 --> 100\nbar [99, 99, 99, 99, 99, 99 \"note\", 99, 99, 99, 99, 99, 99]\n";
-        var (caption, bars, plate) = Drawn(front + body, 300);
+        ((double Left, double Top, double Right, double Bottom) caption, (double Left, double Top, double Right, double Bottom)[]? bars, XElement? plate) = Drawn(front + body, 300);
         Assert.Contains(bars, bar => Meets(caption, bar));
         XElement ground = Assert.IsType<XElement>(plate);
         Assert.Equal(page, (string?)ground.Attribute("fill"));
-        var (left, top, right, bottom) = Box(ground);
+        (double left, double top, double right, double bottom) = Box(ground);
         Assert.True(left <= caption.Left && right >= caption.Right && top <= caption.Top && bottom >= caption.Bottom);
     }
 
@@ -173,7 +176,7 @@ public sealed class CartesianPointLabelTests {
         XNamespace ns = "http://www.w3.org/2000/svg";
         XElement text = Assert.Single(root.Descendants(ns + "text"), element => element.Value == "note");
         double x = (double)text.Attribute("x")!, y = (double)text.Attribute("y")!;
-        var rects = root.Descendants(ns + "rect").Where(rect => rect.Attribute("x") is not null).ToArray();
+        XElement[] rects = root.Descendants(ns + "rect").Where(rect => rect.Attribute("x") is not null).ToArray();
         // Bars are sharp; the ground of a label is rounded.
         return ((x, y - 5, x + 31, y + 5), [.. rects.Where(rect => rect.Attribute("rx") is null).Select(Box)], rects.SingleOrDefault(rect => rect.Attribute("rx") is not null));
     }

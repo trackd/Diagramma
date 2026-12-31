@@ -37,11 +37,11 @@ internal static class LaneOrdering {
             return null;
         Links links = Link(weights, lanes.Length);
         uint seed = Seed(weights, names);
-        var best = new int[lanes.Length];
+        int[] best = new int[lanes.Length];
         for (int i = 0; i < best.Length; i++)
             best[i] = i;
-        var order = new int[lanes.Length];
-        var place = new int[lanes.Length];
+        int[] order = new int[lanes.Length];
+        int[] place = new int[lanes.Length];
         Switch(best, place, links, weights.Count);
         (long cost, long moved) = Measure(place, weights);
         for (int restart = 0; restart < Restarts; restart++) {
@@ -59,7 +59,7 @@ internal static class LaneOrdering {
 
     private static List<Weight> Weights(LayeredGraph graph, int edges, ReadOnlySpan<int> lanes) {
         ReadOnlySpan<LayeredGraph.Item> items = graph.Items;
-        var laneAt = new int[items.Length + 1];
+        int[] laneAt = new int[items.Length + 1];
         Array.Fill(laneAt, -1);
         for (int i = 0; i < lanes.Length; i++)
             laneAt[lanes[i] + 1] = i;
@@ -71,8 +71,9 @@ internal static class LaneOrdering {
             if (a < 0 || b < 0 || a == b)
                 continue;
             (int, int) pair = (Math.Min(a, b), Math.Max(a, b));
-            if (found.TryGetValue(pair, out int at))
+            if (found.TryGetValue(pair, out int at)) {
                 weights[at] = weights[at] with { Count = weights[at].Count + 1 };
+            }
             else {
                 found[pair] = weights.Count;
                 weights.Add(new(pair.Item1, pair.Item2, 1));
@@ -81,20 +82,21 @@ internal static class LaneOrdering {
         return weights;
 
         // An edge at a lane itself is that lane's.
-        static int Top(ReadOnlySpan<LayeredGraph.Item> items, int item) =>
-            LaneRanks.Lane(items, item) is >= 0 and int lane ? lane : items[item].Kind == LayeredGraph.ItemKind.Cluster ? item : -1;
+        static int Top(ReadOnlySpan<LayeredGraph.Item> items, int item) {
+            return LaneRanks.Lane(items, item) is >= 0 and int lane ? lane : items[item].Kind == LayeredGraph.ItemKind.Cluster ? item : -1;
+        }
     }
 
     private static Links Link(List<Weight> weights, int lanes) {
-        var start = new int[lanes + 1];
+        int[] start = new int[lanes + 1];
         foreach (Weight weight in weights) {
             start[weight.A]++;
             start[weight.B]++;
         }
         for (int i = 1; i <= lanes; i++)
             start[i] += start[i - 1];
-        var other = new int[weights.Count * 2];
-        var count = new int[weights.Count * 2];
+        int[] other = new int[weights.Count * 2];
+        int[] count = new int[weights.Count * 2];
         foreach (Weight weight in weights) {
             int a = --start[weight.A], b = --start[weight.B];
             (other[a], count[a]) = (weight.B, weight.Count);
@@ -125,9 +127,11 @@ internal static class LaneOrdering {
         // What a lane's edges, but those to its neighbour, grow by when it goes one place right.
         long Pull(int lane, int neighbour, int at) {
             long pull = 0;
-            for (int k = links.Start[lane]; k < links.Start[lane + 1]; k++)
+            for (int k = links.Start[lane]; k < links.Start[lane + 1]; k++) {
                 if (links.Other[k] != neighbour)
                     pull += place[links.Other[k]] <= at ? links.Count[k] : -links.Count[k];
+            }
+
             return pull;
         }
     }
@@ -150,14 +154,14 @@ internal static class LaneOrdering {
         hash = Hash(hash, '#');
         // Ordinal ranks of the names, so the edges sort by numbers.
         string[] sorted = names.ToArray();
-        var byName = new int[names.Length];
+        int[] byName = new int[names.Length];
         for (int i = 0; i < byName.Length; i++)
             byName[i] = i;
         Array.Sort(sorted, byName, StringComparer.Ordinal);
-        var rank = new int[names.Length];
+        int[] rank = new int[names.Length];
         for (int i = 0; i < byName.Length; i++)
             rank[byName[i]] = i;
-        var keys = new long[weights.Count];
+        long[] keys = new long[weights.Count];
         for (int i = 0; i < keys.Length; i++)
             keys[i] = ((long)rank[weights[i].A] << 32) | (uint)rank[weights[i].B];
         Weight[] ordered = [.. weights];
@@ -201,13 +205,15 @@ internal static class LaneOrdering {
         int first = empty.IndexOf(false), at = 0;
         if (first < 0)
             return null;
-        var placed = new int[order.Length];
+        int[] placed = new int[order.Length];
         foreach (int lane in order) {
             if (empty[lane])
                 continue;
-            if (lane == first)
+            if (lane == first) {
                 for (int before = 0; before < first; before++)
                     placed[at++] = before;
+            }
+
             placed[at++] = lane;
             for (int next = lane + 1; next < empty.Length && empty[next]; next++)
                 placed[at++] = next;

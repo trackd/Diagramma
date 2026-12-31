@@ -220,7 +220,7 @@ internal sealed partial class LayeredGraph {
         Steps scratch = Scratch;
         scratch.FindEmpty(work);
         bool[] empty = scratch.Empty;
-        var lines = scratch.Lines;
+        List<(int Upper, int Lower, float UpperOffset, float LowerOffset)> lines = scratch.Lines;
         lines.Clear();
         // Each edge from one point that is held in place to the next, past the bends in ranks that hold nothing else.
         for (int link = 0; link < work.LinkCount; link++) {
@@ -273,9 +273,13 @@ internal sealed partial class LayeredGraph {
                 Join(lines[k].Upper, lines[k].Lower);
         }
 
-        bool Passed(int vertex) => work.Vertices[vertex].Item < 0 && !work.Vertices[vertex].Label && empty[work.Vertices[vertex].Rank];
+        bool Passed(int vertex) {
+            return work.Vertices[vertex].Item < 0 && !work.Vertices[vertex].Label && empty[work.Vertices[vertex].Rank];
+        }
 
-        float Off(int k) => work.Vertices[lines[k].Lower].Cross + lines[k].LowerOffset - work.Vertices[lines[k].Upper].Cross - lines[k].UpperOffset;
+        float Off(int k) {
+            return work.Vertices[lines[k].Lower].Cross + lines[k].LowerOffset - work.Vertices[lines[k].Upper].Cross - lines[k].UpperOffset;
+        }
 
         void Join(int x, int y) {
             int keep = block[x], drop = block[y];
@@ -308,8 +312,10 @@ internal sealed partial class LayeredGraph {
                 work.Vertices[v].Cross += shift;
             return true;
 
-            bool Room(int neighbour, int v, int side) => block[neighbour] == id
+            bool Room(int neighbour, int v, int side) {
+                return block[neighbour] == id
                 || side * (work.Vertices[neighbour].Cross - work.Vertices[v].Cross - shift) >= Separation(work.Vertices[v], work.Vertices[neighbour]) - 0.01f;
+            }
         }
     }
 
@@ -358,9 +364,13 @@ internal sealed partial class LayeredGraph {
         }
 
         // A label, or a bend in a rank that holds something besides bends.
-        bool InPlace(int vertex) => IsBend(vertex) && (work.Vertices[vertex].Label || !empty[work.Vertices[vertex].Rank]);
+        bool InPlace(int vertex) {
+            return IsBend(vertex) && (work.Vertices[vertex].Label || !empty[work.Vertices[vertex].Rank]);
+        }
 
-        bool IsBend(int vertex) => work.Vertices[vertex].Item < 0;
+        bool IsBend(int vertex) {
+            return work.Vertices[vertex].Item < 0;
+        }
 
         void AlignEdge(int vertex) {
             int top = vertex;
@@ -451,7 +461,7 @@ internal sealed partial class LayeredGraph {
         if (MarkPitch <= 0)
             return false;
         bool grew = false;
-        int[] ends = System.Buffers.ArrayPool<int>.Shared.Rent(_items.Count * 2);
+        int[] ends = ArrayPool<int>.Shared.Rent(_items.Count * 2);
         ends.AsSpan(0, _items.Count * 2).Clear();
         foreach (Level level in _levels) {
             foreach (Segment segment in level.Segments) {
@@ -473,7 +483,7 @@ internal sealed partial class LayeredGraph {
                 grew = true;
             }
         }
-        System.Buffers.ArrayPool<int>.Shared.Return(ends);
+        ArrayPool<int>.Shared.Return(ends);
         return grew;
     }
 
@@ -587,7 +597,9 @@ internal sealed partial class LayeredGraph {
         }
         return most;
 
-        bool Held(int i) => work.Fixed[(ends[i].Link * 2) + (above ? 1 : 0)];
+        bool Held(int i) {
+            return work.Fixed[(ends[i].Link * 2) + (above ? 1 : 0)];
+        }
     }
 
     /// <summary>Slides a run's ends to their <paramref name="wanted"/> places as far as its room lets them; returns how many moved.</summary>
@@ -662,7 +674,9 @@ internal sealed partial class LayeredGraph {
         }
 
         // What a mark and the rounded corner past it need beyond the margin and the tracks between it and its own.
-        static float Beside(float mark, int tracks) => mark == 0 ? 0 : mark + PixelEdges.DefaultCornerRadius - OrthogonalRoutes.TrackMargin - (tracks * OrthogonalRoutes.TrackPitch);
+        static float Beside(float mark, int tracks) {
+            return mark == 0 ? 0 : mark + PixelEdges.DefaultCornerRadius - OrthogonalRoutes.TrackMargin - (tracks * OrthogonalRoutes.TrackPitch);
+        }
     }
 
     /// <summary>Between a mark and a line that crosses its edge past it.</summary>
@@ -738,7 +752,7 @@ internal sealed partial class LayeredGraph {
             float at = work.Vertices[vertexOf[top]].Cross + work.Links[firstLink].UpperOffset;
             int rank = _items[top].Rank;
             // An edge that keeps a bend to stay clear of its twin is drawn through its bends, as is one that passes labels.
-            if (Linear || Curved && DrawnThrough(steps, work.Vertices.AsSpan(chains[s], bends)))
+            if (Linear || (Curved && DrawnThrough(steps, work.Vertices.AsSpan(chains[s], bends))))
                 continue;
             for (int b = 0; b < bends; b++) {
                 Vertex bend = work.Vertices[chains[s] + b];
@@ -823,8 +837,9 @@ internal sealed partial class LayeredGraph {
                 while (previous > from && steps.Empty[previous])
                     previous--;
                 (upper, lower) = (steps.Below[top], steps.Above[bottom]);
-                if (next == to)
+                if (next == to) {
                     Grow(from, upper + lower);
+                }
                 else {
                     Grow(from, upper);
                     Grow(previous, lower);
@@ -833,7 +848,9 @@ internal sealed partial class LayeredGraph {
         }
         return steps.Need;
 
-        float Along(Vector2 room) => vertical ? room.Y : room.X;
+        float Along(Vector2 room) {
+            return vertical ? room.Y : room.X;
+        }
 
         void Grow(int rank, float side) {
             if (side > 0)

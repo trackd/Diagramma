@@ -1,7 +1,3 @@
-using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Git;
-using Diagramma.Mermaid.Diagrams.Mindmap;
-using Diagramma.Mermaid.Diagrams.Sequence;
 namespace Diagramma.Tests.Mermaid.Parsing.Configuration;
 
 /// <summary>An init directive's <c>config</c> key belongs to the detected diagram's section (Mermaid 13's <c>applyInitConfig</c>).</summary>
@@ -23,8 +19,11 @@ public sealed class InitConfigSectionTests {
     [Fact]
     public void Sequence_ConfigMirrorActorsFalse_DrawsNoBottomActors() {
         const string body = "sequenceDiagram\nA->>B: hello";
-        static int Footers(string source) => Assert.IsType<TextScene>(MermaidDiagram.ArrangeText(source)).Shapes.ToArray()
+        static int Footers(string source) {
+            return Assert.IsType<TextScene>(MermaidDiagram.ArrangeText(source)).Shapes.ToArray()
             .Count(static shape => shape.Id.EndsWith("$footer", StringComparison.Ordinal));
+        }
+
         Assert.Equal(2, Footers(body));
         Assert.Equal(0, Footers("%%{init: {\"config\": {\"mirrorActors\": false}}}%%\n" + body));
     }

@@ -205,7 +205,7 @@ internal ref struct PacketSyntaxParser {
     private readonly long Integer(Token token) {
         long value = 0;
         foreach (char digit in _source[token.Start..token.End]) {
-            value = value * 10 + (digit - '0');
+            value = (value * 10) + (digit - '0');
             if (value > int.MaxValue)
                 return (long)int.MaxValue * 2;
         }

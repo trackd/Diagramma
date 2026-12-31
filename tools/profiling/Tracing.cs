@@ -89,13 +89,17 @@ internal static class Tracing {
             bool sample = ev.ProviderName == "Microsoft-DotNETCore-SampleProfiler";
             double weight;
             string? type = null;
-            if (sample)
+            if (sample) {
                 weight = 1;
+            }
             else if (ev is GCAllocationTickTraceData tick) {
                 weight = tick.AllocationAmount64;
                 type = tick.TypeName;
-            } else
+            }
+            else {
                 continue;
+            }
+
             var stack = ev.CallStack();
             string? first = null, topFrame = null;
             seen.Clear();
@@ -117,7 +121,8 @@ internal static class Tracing {
                 own[first] = own.GetValueOrDefault(first) + 1;
                 string key = topFrame == null || topFrame.StartsWith(Library + "!", StringComparison.OrdinalIgnoreCase) ? first : topFrame + " <- " + first;
                 self[key] = self.GetValueOrDefault(key) + 1;
-            } else {
+            }
+            else {
                 ticks += weight;
                 ownAlloc[first] = ownAlloc.GetValueOrDefault(first) + weight;
                 string key = $"{type} <- {first}";
@@ -141,7 +146,8 @@ internal static class Tracing {
         try {
             File.Delete(path);
             File.Delete(etlx);
-        } catch (IOException) {
+        }
+        catch (IOException) {
         }
         return 0;
     }

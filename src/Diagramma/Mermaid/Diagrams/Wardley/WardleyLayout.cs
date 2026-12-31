@@ -99,7 +99,7 @@ internal static class WardleyLayout {
 
     internal static bool Arrange(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out Vector2 size) {
         var chart = new PixelChart(options, caption);
-        var geometry = WardleyConfiguration.WardleyGeometry(document);
+        WardleyConfiguration.WardleyMetrics geometry = WardleyConfiguration.WardleyGeometry(document);
         float radius = geometry.NodeRadius ?? Radius, square = radius * 1.6f, overlay = radius * 2;
         (scene, size) = (chart.Scene, default);
         PixelSceneBuilder on = chart.Scene;
@@ -203,8 +203,10 @@ internal static class WardleyLayout {
                     child.Offset ??= taken.Offset;
                     nodesById[child.Id] = child;
                 }
-                else
+                else {
                     nodesById.TryAdd(child.Id, child);
+                }
+
                 nodesByLabel.TryAdd(label, child);
             }
             nodes.AddRange(children);
@@ -242,8 +244,8 @@ internal static class WardleyLayout {
         float top = 0;
         LabelFont titleFont = options.Font with { Size = MathF.Max(1, axisFont.Size * 1.05f) };
         string? heading = string.IsNullOrEmpty(title) ? caption : title;
-        bool wrapTitle = responsive || heading is not null &&
-            (heading.Contains('\n') || titleFont.Measure(heading, true) > width - (2 * chart.Margin));
+        bool wrapTitle = responsive || (heading is not null &&
+            (heading.Contains('\n') || titleFont.Measure(heading, true) > width - (2 * chart.Margin)));
         // The first line stands in the middle of the padding whatever follows it (layout.ts), and the map starts under the last.
         float titleMiddle = MathF.Max(padding, titleFont.LineHeight) / 2;
         chart.Begin(title, titleFont, color: paint?.AxisText, center: width / 2f, middle: titleMiddle,
@@ -271,7 +273,7 @@ internal static class WardleyLayout {
             parent.At = new((low.X + high.X) / 2, low.Y - (square / 6));
         }
         // A label or an arrow stands where 13.0.0 puts it, over the frame too, and the drawing grows for it as far as a host's width goes.
-        bool grows = options.Width is not { } host || !responsive && !(Reach() > host);
+        bool grows = options.Width is not { } host || (!responsive && !(Reach() > host));
         // A map narrower than 13.0.0's keeps its type size, so its labels meet where 13.0.0's stand apart.
         bool settles = responsive && nodes.Count + marks.Count + links.Count <= 128;
         PooledBuffer<Plate> plates = default;
@@ -463,7 +465,9 @@ internal static class WardleyLayout {
         settledNotes.Release();
         return true;
 
-        Vector2 Place(double visibility, double evolution) => new(left + ((float)(evolution / 100) * (right - left)), floor - ((float)(visibility / 100) * (floor - ceiling)));
+        Vector2 Place(double visibility, double evolution) {
+            return new(left + ((float)(evolution / 100) * (right - left)), floor - ((float)(visibility / 100) * (floor - ceiling)));
+        }
 
         // How far to the right the map's words and arrows go where 13.0.0 puts them.
         float Reach() {
@@ -483,15 +487,23 @@ internal static class WardleyLayout {
         }
 
         // How far right of its component's middle a name starts, and above it.
-        float NameOffset(Node node) => (geometry.LabelOffset ?? 8) + (node.Strategy == WardleyStrategy.None ? 0 : 10);
+        float NameOffset(Node node) {
+            return (geometry.LabelOffset ?? 8) + (node.Strategy == WardleyStrategy.None ? 0 : 10);
+        }
 
         // The middle of the caption under an arrow at x: the arrow's own, or as near as the whole caption stays on the map.
-        float MarkMiddle(float x, float wide) => MathF.Max(wide / 2, grows ? x + 30 : MathF.Min(x + 30, width - (wide / 2) - 2));
+        float MarkMiddle(float x, float wide) {
+            return MathF.Max(wide / 2, grows ? x + 30 : MathF.Min(x + 30, width - (wide / 2) - 2));
+        }
 
         // The middle of the name written up the left side.
-        float VisibilityX() => MathF.Max(axisFont.LineHeight / 2, (padding / 3) - (axisFont.Size * 0.35f));
+        float VisibilityX() {
+            return MathF.Max(axisFont.LineHeight / 2, (padding / 3) - (axisFont.Size * 0.35f));
+        }
 
-        float InertiaX(Node node) => node.At.X + (node.IsParent ? square / 2 : radius) + 15 + (node.Strategy == WardleyStrategy.None ? 0 : radius + 10);
+        float InertiaX(Node node) {
+            return node.At.X + (node.IsParent ? square / 2 : radius) + 15 + (node.Strategy == WardleyStrategy.None ? 0 : radius + 10);
+        }
 
         bool DrawAxes() {
             PixelText?[]? wrapped = null;
@@ -509,7 +521,7 @@ internal static class WardleyLayout {
                     for (int i = 0; i < stages.Count; i++) {
                         double end = bounded ? stages[i].End!.Value : (i + 1.0) / stages.Count;
                         float center = left + ((float)(start + end) * (right - left) / 2);
-                        float column = MathF.Max(1, (float)(end - start) * (right - left) - (2 * gap));
+                        float column = MathF.Max(1, ((float)(end - start) * (right - left)) - (2 * gap));
                         float limit = MathF.Max(1, 2 * MathF.Min(center - 2, width - center - 2));
                         float budget = MathF.Min(limit, MathF.Max(column, WordWidth(stages[i].Name, captionFont)));
                         float textWidth = captionFont.Measure(stages[i].Name), textHeight = captionFont.LineHeight;
@@ -549,14 +561,15 @@ internal static class WardleyLayout {
                             if (responsive)
                                 return false;
                         }
-                        else
+                        else {
                             height = minimumHeight;
+                        }
                     }
                     floor = MathF.Max(ceiling + (2 * radius), top + height - footer);
                 }
                 if (geometry.ShowGrid == true) {
                     for (int division = 1; division < 4; division++) {
-                        float x = left + (right - left) * division / 4, y = floor - (floor - ceiling) * division / 4;
+                        float x = left + ((right - left) * division / 4), y = floor - ((floor - ceiling) * division / 4);
                         if (paint is { } grid) {
                             // Mermaid 13's grid: wardleyGridColor, 1 px, dashed 2 6 (render.ts drawGrid, layout/metrics.ts grid).
                             on.StrokePolyline([new(x, ceiling), new(x, floor)], new RgbaColor(grid.Grid), thin, true, (2f, 6f));
@@ -579,15 +592,19 @@ internal static class WardleyLayout {
                     double end = bounded ? stages[i].End!.Value : (i + 1.0) / stages.Count;
                     float x = left + ((float)from * (right - left)), next = left + ((float)end * (right - left));
                     if (measuredAxes) {
-                        if (wrapped?[i] is { } text)
+                        if (wrapped?[i] is { } text) {
                             chart.Block(text, (x + next) / 2, floor + gap + positions[i].Top, GeometryAnchor.Middle, axisText, lineHeight: captionFont.LineHeight);
-                        else
+                        }
+                        else {
                             chart.Put(stages[i].Name, captionFont, (x + next) / 2, floor + gap + positions[i].Top + (captionFont.LineHeight / 2),
                                 captionFont.Measure(stages[i].Name), axisText, anchor: GeometryAnchor.Middle);
+                        }
                     }
-                    else
+                    else {
                         chart.Put(stages[i].Name, stageFont, (x + next) / 2, height - MathF.Max((padding / 1.5f) + (stageFont.Size * 0.35f), stageFont.LineHeight / 2),
                             stageFont.Measure(stages[i].Name), axisText, anchor: GeometryAnchor.Middle);
+                    }
+
                     from = end;
                 }
                 return true;
@@ -644,8 +661,9 @@ internal static class WardleyLayout {
                     float wide = chart.Width(text, markFont, true);
                     plates.Add(Around(new(MarkMiddle(at.X, wide) - (wide / 2), at.Y + 30 - (markFont.Size * 0.35f)), wide, markFont, text));
                 }
-                else if (mark.Kind == WardleyMarkKind.Annotation)
+                else if (mark.Kind == WardleyMarkKind.Annotation) {
                     plates.Add(new(at, new(10), Vector2.UnitX));
+                }
             }
             if (listTexts is not null)
                 plates.Add(new(listAt + (listExtent / 2), listExtent / 2, Vector2.UnitX));
@@ -720,8 +738,14 @@ internal static class WardleyLayout {
             }
 
             // 0, -1, 1, -2, 2 …
-            static int Step(int i) => (i + 1) / 2 * (i % 2 == 0 ? 1 : -1);
-            static Plate Line(Vector2 from, Vector2 to) => new((from + to) / 2, new(Vector2.Distance(from, to) / 2, 0), from == to ? Vector2.UnitX : Vector2.Normalize(to - from));
+            static int Step(int i) {
+                return (i + 1) / 2 * (i % 2 == 0 ? 1 : -1);
+            }
+
+            static Plate Line(Vector2 from, Vector2 to) {
+                return new((from + to) / 2, new(Vector2.Distance(from, to) / 2, 0), from == to ? Vector2.UnitX : Vector2.Normalize(to - from));
+            }
+
             Vector2 Best(ref PooledBuffer<Plate> plates, Span<Vector2> places, float wide, LabelFont font, string text) {
                 Vector2 best = places[0];
                 int least = int.MaxValue;
@@ -800,13 +824,15 @@ internal static class WardleyLayout {
                     float span = chart.Width(next.Label, small);
                     Vector2 there = next.Kind == WardleyComponentKind.Anchor ? next.At - new Vector2(span / 2, 3)
                         : next.At + (next.Offset is var (x, y) ? new Vector2(x, y) : new Vector2(more, -more)) - new Vector2(0, small.Size * 0.35f);
-                    if (next.Label.Length > 0 && name.Meets(Around(there, span, small, next.Label)) || next.Kind != WardleyComponentKind.Anchor && name.Meets(new(next.At, new(next.Reach), Vector2.UnitX)))
+                    if ((next.Label.Length > 0 && name.Meets(Around(there, span, small, next.Label))) || (next.Kind != WardleyComponentKind.Anchor && name.Meets(new(next.At, new(next.Reach), Vector2.UnitX))))
                         return true;
                 }
                 return false;
             }
 
-            bool UnderList(Vector2 start) => Around(start, wide, small, node.Label).Meets(new(listAt + (listExtent / 2), listExtent / 2, Vector2.UnitX));
+            bool UnderList(Vector2 start) {
+                return Around(start, wide, small, node.Label).Meets(new(listAt + (listExtent / 2), listExtent / 2, Vector2.UnitX));
+            }
         }
 
         // The dashed lines between the stages, open where a component's, an anchor's or a note's label lies on one: Mermaid 13.0.0
@@ -837,7 +863,7 @@ internal static class WardleyLayout {
             for (int i = 1; i < stages.Count; i++) {
                 double at = bounded ? stages[i - 1].End!.Value : (double)i / stages.Count;
                 float x = left + ((float)at * (right - left)), from = ceiling;
-                foreach (var box in boxes) {
+                foreach ((float Left, float Right, float Top, float Bottom) box in boxes) {
                     if (x <= box.Left || x >= box.Right || box.Bottom <= from)
                         continue;
                     Dash(x, from, MathF.Min(box.Top, floor));
@@ -846,11 +872,13 @@ internal static class WardleyLayout {
                 Dash(x, from, floor);
             }
 
-            void Add(Vector2 at, float wide, LabelFont font, string text) =>
+            void Add(Vector2 at, float wide, LabelFont font, string text) {
                 boxes.Add((at.X - 2, at.X + wide + 2, at.Y - (font.Size * 0.6f), at.Y + (font.Size * 0.6f) + (text.AsSpan().Count('\n') * font.LineHeight)));
+            }
+
             void Dash(float x, float from, float to) {
                 if (to - from > 1)
-                    on.StrokePolyline([new(x, from), new(x, to)], new RgbaColor(axisInk, (byte)204), thin, true, (5f, 5f));
+                    on.StrokePolyline([new(x, from), new(x, to)], new RgbaColor(axisInk, 204), thin, true, (5f, 5f));
             }
         }
 
@@ -859,8 +887,10 @@ internal static class WardleyLayout {
             name = name.Trim();
             ReadOnlySpan<char> id = name, label = name;
             if (name.IndexOfAny('&', '#', '<') >= 0 || name.IndexOf('\\') >= 0 ||
-                (name.Length >= 2 && name[0] is '"' or '`') || name.StartsWith("fa:fa-"))
+                (name.Length >= 2 && name[0] is '"' or '`') || name.StartsWith("fa:fa-")) {
                 id = label = Text(name, fold: false);
+            }
+
             if (name.Contains("<br", StringComparison.OrdinalIgnoreCase))
                 id = Id(name);
             return nodesById.GetAlternateLookup<ReadOnlySpan<char>>().TryGetValue(id, out Node? node)
@@ -950,8 +980,12 @@ internal static class WardleyLayout {
             }
         }
 
-        void Axis(float x1, float y1, float x2, float y2) => on.StrokeLine(new(x1, y1), new(x2, y2), axisInk, thin);
+        void Axis(float x1, float y1, float x2, float y2) {
+            on.StrokeLine(new(x1, y1), new(x2, y2), axisInk, thin);
+        }
 
-        static Vector2 Unit(Vector2 vector) => vector == Vector2.Zero ? vector : Vector2.Normalize(vector);
+        static Vector2 Unit(Vector2 vector) {
+            return vector == Vector2.Zero ? vector : Vector2.Normalize(vector);
+        }
     }
 }

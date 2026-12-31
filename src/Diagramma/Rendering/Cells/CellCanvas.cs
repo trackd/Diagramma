@@ -1,13 +1,6 @@
-using System.Buffers;
-using System.Net;
 using System.Runtime.InteropServices;
-using System.Text;
-using static Diagramma.Rendering.Scenes.SceneComposer;
 using static Diagramma.Layout.Cells.GraphLayout;
-using static Diagramma.Rendering.Palette;
-using static Diagramma.Mermaid.Parsing.Styles.StyleDirectives;
 using static Diagramma.Mermaid.Parsing.Tokens.SyntaxReader;
-using Canvas = Diagramma.Rendering.Cells.CellCanvas;
 
 namespace Diagramma.Rendering.Cells;
 
@@ -26,7 +19,7 @@ internal sealed class CellCanvas(int width, int height) {
         [ThreadStatic] internal static Lease? t_open, t_spare;
 
         internal CellSlot[] Slots = [];
-        internal GraphLayout.Router? Router;
+        internal Router? Router;
         internal Lease? Before;
 
         internal static Lease Take(int area) {
@@ -127,7 +120,7 @@ internal sealed class CellCanvas(int width, int height) {
     internal void Link(Edge edge, int first, bool placed = false) {
         _routerCurrent = false;
         if (edge.ClassEnds) {
-            ClassEnds(edge, edge.FromMarker ?? Layout.Pixels.Drawing.EdgeMarker.None, edge.ToMarker ?? Layout.Pixels.Drawing.EdgeMarker.None, first, placed);
+            ClassEnds(edge, edge.FromMarker ?? EdgeMarker.None, edge.ToMarker ?? EdgeMarker.None, first, placed);
             return;
         }
         if (edge.Relation == RelationKind.EntityRelationship && _strokes.Count > first) {
@@ -174,7 +167,7 @@ internal sealed class CellCanvas(int width, int height) {
 
     /// <summary>A label whose BiDi controls the policy has been applied to.</summary>
     internal void LabelAsDrawn(int x, int y, string value, SceneStyle style = default) {
-        Layout.WorkWatch.Check();
+        WorkWatch.Check();
         if (value.Length == 0)
             return;
         _routerCurrent = false;
@@ -254,7 +247,7 @@ internal sealed class CellCanvas(int width, int height) {
 
         if (node.Figure) {
             // The figure, then the label lines, the block centred in the box.
-            int top = node.Y + ((nodeHeight - node.Lines.Count - GraphLayout.FigureRows) / 2), left = node.X + ((nodeWidth - 3 + 1) / 2);
+            int top = node.Y + ((nodeHeight - node.Lines.Count - FigureRows) / 2), left = node.X + ((nodeWidth - 3 + 1) / 2);
             Put(left + 1, top, 'O');
             Put(left, top + 1, '/');
             Put(left + 1, top + 1, '|');
@@ -262,7 +255,7 @@ internal sealed class CellCanvas(int width, int height) {
             Put(left, top + 2, '/');
             Put(left + 2, top + 2, '\\');
             for (int index = 0; index < node.Lines.Count; index++)
-                Label(node.X + ((nodeWidth - TerminalCells.Measure(node.Lines[index])) / 2), top + GraphLayout.FigureRows + index, node.Lines[index], node.Style);
+                Label(node.X + ((nodeWidth - TerminalCells.Measure(node.Lines[index])) / 2), top + FigureRows + index, node.Lines[index], node.Style);
             return;
         }
 
@@ -338,7 +331,7 @@ internal sealed class CellCanvas(int width, int height) {
                 Put(node.X + x, divider, '─');
             Put(node.X, divider, '├');
             Put(node.X + nodeWidth - 1, divider, '┤');
-            if (GraphLayout.IsTable(node))
+            if (IsTable(node))
                 Table(node, nodeWidth, nodeHeight, divider);
             // A class's rule above its methods, under its attributes.
             if (node.Shape == ShapeKind.Class && node.MethodLines > 0) {
@@ -375,10 +368,10 @@ internal sealed class CellCanvas(int width, int height) {
     /// the keys and the comment, each text a blank in from its divider, the dividers from the rule to the bottom.
     /// </summary>
     private void Table(Node node, int width, int height, int rule) {
-        Span<int> widths = stackalloc int[GraphLayout.TableColumns];
-        GraphLayout.TableWidths(node, GraphLayout.TableHeaderWidth(node), widths, width);
+        Span<int> widths = stackalloc int[TableColumns];
+        TableWidths(node, TableHeaderWidth(node), widths, width);
         int bottom = node.Y + height - 1, x = node.X + 1;
-        for (int column = 0; column < GraphLayout.TableColumns; column++) {
+        for (int column = 0; column < TableColumns; column++) {
             if (widths[column] == 0)
                 continue;
             if (x > node.X + 1) {
@@ -401,7 +394,7 @@ internal sealed class CellCanvas(int width, int height) {
     /// The rows above a class or entity's rule. A table's rows sit on its bottom, so a box taller than the table has the room in
     /// its name's band, as Mermaid 13 draws an entity a self-relationship makes taller.
     /// </summary>
-    private static int HeaderRows(Node node, int height) => GraphLayout.IsTable(node) ? height - 3 - node.Table!.Count : node.HeaderLines;
+    private static int HeaderRows(Node node, int height) => IsTable(node) ? height - 3 - node.Table!.Count : node.HeaderLines;
 
     /// <summary>
     /// Writes a frame's title in its top border, a blank each side, in the free stretch of it nearest its middle: Mermaid 13 centres it
@@ -512,18 +505,20 @@ internal sealed class CellCanvas(int width, int height) {
             return slot.Glyph == '─' && slot.Lines == 0 && Open(x, y - 1, 4) && Open(x, y + 1, 1) && (_written![(y * width) + x] & WrittenCover) == 0;
         }
 
-        bool Open(int x, int y, int arm) => (uint)y >= (uint)height
+        bool Open(int x, int y, int arm) {
+            return (uint)y >= (uint)height
             || ((_slots[(y * width) + x].Lines & arm) == 0 && _slots[(y * width) + x].Glyph is not ('▼' or '▲' or '▽' or '△') && (_written![(y * width) + x] & WrittenHead) == 0);
+        }
 
         // A cell of the frame's own room: in no box and no frame inside it.
         bool Blank(int x, int y) {
             CellSlot slot = _slots[(y * width) + x];
-            return slot.Lines == 0 && slot.Glyph is ('\0' or ' ') && (_written![(y * width) + x] & (WrittenCover | WrittenHead | WrittenInner)) == 0;
+            return slot.Lines == 0 && slot.Glyph is '\0' or ' ' && (_written![(y * width) + x] & (WrittenCover | WrittenHead | WrittenInner)) == 0;
         }
     }
 
     private void NodeLabels(Node node, int width, int height) {
-        if (GraphLayout.TitleOnFrame(node))
+        if (TitleOnFrame(node))
             return;
         if (node.Content is not null && node.Shape != ShapeKind.Cluster) {
             // An embedded diagram's title, centred over a rule, as Mermaid 13 draws it.
@@ -546,8 +541,8 @@ internal sealed class CellCanvas(int width, int height) {
             int column = left ? ShapePadding(node.Shape) / 2 : (width - TerminalCells.Measure(text)) / 2;
             // An empty subgraph has its title on the top of its frame, as in Mermaid 13: a box with text inside would read as a node.
             bool emptyGroup = node.Shape == ShapeKind.Cluster && node.Content is { Width: <= 1, Height: <= 1 };
-            int row = GraphLayout.IsTable(node) ? 1 + ((HeaderRows(node, height) - node.Lines.Count) / 2) + index
-                : (node.Shape == ShapeKind.Class && !(GraphLayout.t_roomy && node.HeaderLines == 0)) || (node.Shape == ShapeKind.Entity && node.HeaderLines > 0) ? 1 + index + (node.HeaderLines > 0 && index >= node.HeaderLines ? 1 : 0) + (node.MethodLines > 0 && index >= node.MethodLines ? 1 : 0) :(node.Shape == ShapeKind.Cluster ? (emptyGroup ? 0 : 1) : (height - node.Lines.Count) / 2) + index;
+            int row = IsTable(node) ? 1 + ((HeaderRows(node, height) - node.Lines.Count) / 2) + index
+                : (node.Shape == ShapeKind.Class && !(t_roomy && node.HeaderLines == 0)) || (node.Shape == ShapeKind.Entity && node.HeaderLines > 0) ? 1 + index + (node.HeaderLines > 0 && index >= node.HeaderLines ? 1 : 0) + (node.MethodLines > 0 && index >= node.MethodLines ? 1 : 0) : (node.Shape == ShapeKind.Cluster ? (emptyGroup ? 0 : 1) : (height - node.Lines.Count) / 2) + index;
             Label(node.X + column, node.Y + row, text, node.Style);
         }
     }
@@ -690,7 +685,7 @@ internal sealed class CellCanvas(int width, int height) {
         SceneStroke stroke = _strokes[index];
         (int x, int y) = start ? (stroke.X1, stroke.Y1) : (stroke.X2, stroke.Y2);
         int dx = x == shape.X - 1 ? 1 : x == shape.X + shape.Width ? -1 : 0, dy = y == shape.Y - 1 ? 1 : y == shape.Y + shape.Height ? -1 : 0;
-        if ((dx == 0) == (dy == 0) || !Within(x + dx, y + dy) || (dx == 0 ? stroke.X1 != stroke.X2 : stroke.Y1 != stroke.Y2))
+        if (dx == 0 == (dy == 0) || !Within(x + dx, y + dy) || (dx == 0 ? stroke.X1 != stroke.X2 : stroke.Y1 != stroke.Y2))
             return;
         int gap = 0;
         while (Within(x + (dx * (gap + 1)), y + (dy * (gap + 1))) && Blank(x + (dx * (gap + 1)), y + (dy * (gap + 1))))
@@ -713,9 +708,14 @@ internal sealed class CellCanvas(int width, int height) {
                 _labels[i] = _labels[i] with { X = toX, Y = toY };
         }
 
-        bool Within(int column, int row) => column >= shape.X && column < shape.X + shape.Width && row >= shape.Y && row < shape.Y + shape.Height
+        bool Within(int column, int row) {
+            return column >= shape.X && column < shape.X + shape.Width && row >= shape.Y && row < shape.Y + shape.Height
             && (uint)column < (uint)width && (uint)row < (uint)height;
-        bool Blank(int column, int row) => _slots[(row * width) + column] is { Lines: 0, Glyph: '\0' or ' ' } && LabelAvailable(column, row, 1);
+        }
+
+        bool Blank(int column, int row) {
+            return _slots[(row * width) + column] is { Lines: 0, Glyph: '\0' or ' ' } && LabelAvailable(column, row, 1);
+        }
     }
 
     /// <summary>Returns the cell buffer to the pool; the canvas draws no more after it.</summary>
@@ -857,8 +857,10 @@ internal sealed class CellCanvas(int width, int height) {
 
         // The arms of an outline glyph (BoxGlyph's table), for the glyphs a text outline draws its connectors with. A rounded
         // corner (a railroad terminal's ╭╮╰╯) joins its two lines as the square one does, as BoxGlyph draws it on a label.
-        static int Arms(char glyph) => glyph is '─' or '│' or '├' or '└' or '┌' or '┐' or '┘' or '┬' or '┴' or '┤' or '┼' or '╪' or '╭' or '╮' or '╰' or '╯'
+        static int Arms(char glyph) {
+            return glyph is '─' or '│' or '├' or '└' or '┌' or '┐' or '┘' or '┬' or '┴' or '┤' or '┼' or '╪' or '╭' or '╮' or '╰' or '╯'
             ? BoxGlyph.Arms(glyph) : 0;
+        }
     }
     /// <summary>
     /// A relationship end as Mermaid 13's text output draws it (its <c>marks</c>, read from the entity outwards): a tee where the
@@ -886,11 +888,11 @@ internal sealed class CellCanvas(int width, int height) {
     /// <summary>
     /// A class relationship's ends as Mermaid 13's text output draws them (diagram-class's ascii/edges.ts, <c>endpoints</c>): on the end
     /// cell next to each box its marker (<c>◇ ◆</c>, an open triangle, an arrowhead or a lollipop's <c>○</c>), and a tee where the line
-    /// leaves the box but at a lollipop; each multiplicity past its end's marker (<see cref="GraphLayout.PlaceEndLabel"/>).
+    /// leaves the box but at a lollipop; each multiplicity past its end's marker (<see cref="PlaceEndLabel"/>).
     /// </summary>
-    private void ClassEnds(Edge edge, Layout.Pixels.Drawing.EdgeMarker from, Layout.Pixels.Drawing.EdgeMarker to, int first, bool placed) {
+    private void ClassEnds(Edge edge, EdgeMarker from, EdgeMarker to, int first, bool placed) {
         int last = _strokes.Count - 1, start = first;
-        bool arrow = from is Layout.Pixels.Drawing.EdgeMarker.Arrow or Layout.Pixels.Drawing.EdgeMarker.Triangle;
+        bool arrow = from is EdgeMarker.Arrow or EdgeMarker.Triangle;
         if (_strokes.Count > first) {
             while (start < last && _strokes[start].X1 == _strokes[start].X2 && _strokes[start].Y1 == _strokes[start].Y2)
                 start++;
@@ -902,11 +904,11 @@ internal sealed class CellCanvas(int width, int height) {
             ClassEnd(fromX, fromY, fromDx, fromDy, from);
             ClassEnd(toX, toY, toDx, toDy, to);
             if (!placed) {
-                ClassMultiplicity(edge.FromMultiplicity, fromX, fromY, fromDx, fromDy, Lean(start, last, fromDx, fromX, fromY, true), from != Layout.Pixels.Drawing.EdgeMarker.None ? 1 : 0);
+                ClassMultiplicity(edge.FromMultiplicity, fromX, fromY, fromDx, fromDy, Lean(start, last, fromDx, fromX, fromY, true), from != EdgeMarker.None ? 1 : 0);
                 ClassMultiplicity(edge.ToMultiplicity, toX, toY, toDx, toDy, Lean(start, last, toDx, toX, toY, false), 1);
             }
         }
-        _links.Add(new(edge.From, edge.To, edge.Label, arrow || to is Layout.Pixels.Drawing.EdgeMarker.Arrow or Layout.Pixels.Drawing.EdgeMarker.Triangle, edge.Dotted, first, _strokes.Count - first, edge.Relation) {
+        _links.Add(new(edge.From, edge.To, edge.Label, arrow || to is EdgeMarker.Arrow or EdgeMarker.Triangle, edge.Dotted, first, _strokes.Count - first, edge.Relation) {
             FromArrow = arrow,
             FromMultiplicity = edge.FromMultiplicity,
             ToMultiplicity = edge.ToMultiplicity
@@ -924,26 +926,26 @@ internal sealed class CellCanvas(int width, int height) {
         return 0;
     }
 
-    private void ClassEnd(int x, int y, int dx, int dy, Layout.Pixels.Drawing.EdgeMarker marker) {
+    private void ClassEnd(int x, int y, int dx, int dy, EdgeMarker marker) {
         if (dx == 0 && dy == 0)
             return;
-        if (marker != Layout.Pixels.Drawing.EdgeMarker.Circle)
+        if (marker != EdgeMarker.Circle)
             (_tees ??= []).Add((~(x - dx), y - dy, dy > 0 ? '┬' : dy < 0 ? '┴' : dx > 0 ? '├' : '┤'));
         switch (marker) {
-            case Layout.Pixels.Drawing.EdgeMarker.HollowDiamond:
+            case EdgeMarker.HollowDiamond:
                 Label(x, y, "◇");
                 break;
-            case Layout.Pixels.Drawing.EdgeMarker.Diamond:
+            case EdgeMarker.Diamond:
                 Label(x, y, "◆");
                 break;
-            case Layout.Pixels.Drawing.EdgeMarker.Circle:
+            case EdgeMarker.Circle:
                 Label(x, y, "○");
                 break;
             // Pointing into the box: the way out of it, reversed.
-            case Layout.Pixels.Drawing.EdgeMarker.Triangle:
+            case EdgeMarker.Triangle:
                 Put(x, y, dy > 0 ? '△' : dy < 0 ? '▽' : dx > 0 ? '◁' : '▷');
                 break;
-            case Layout.Pixels.Drawing.EdgeMarker.Arrow:
+            case EdgeMarker.Arrow:
                 Put(x, y, dy > 0 ? '▲' : dy < 0 ? '▼' : dx > 0 ? '◄' : '►');
                 break;
         }
@@ -954,7 +956,7 @@ internal sealed class CellCanvas(int width, int height) {
         if (text is null || (dx == 0 && dy == 0))
             return;
         int length = TerminalCells.Measure(text);
-        if (GraphLayout.PlaceEndLabel(new CanvasRoom(this), x, y, dx, dy, lean, along, length, out int labelX, out int labelY))
+        if (PlaceEndLabel(new CanvasRoom(this), x, y, dx, dy, lean, along, length, out int labelX, out int labelY))
             Label(labelX, labelY, text);
         else
             _valid = false;
@@ -964,7 +966,7 @@ internal sealed class CellCanvas(int width, int height) {
     private int Rows => height;
 
     /// <summary>This canvas as room for an end label: inside it, off every box, on cells that hold nothing.</summary>
-    private readonly struct CanvasRoom(CellCanvas canvas) : GraphLayout.IEndLabelRoom {
+    private readonly struct CanvasRoom(CellCanvas canvas) : IEndLabelRoom {
         public bool Inside(int x, int y) => (uint)x < (uint)canvas.Columns && (uint)y < (uint)canvas.Rows;
         public bool Box(int x, int y) {
             foreach (SceneShape shape in canvas._shapes) {
@@ -983,7 +985,7 @@ internal sealed class CellCanvas(int width, int height) {
     internal bool Flows { get; set; }
     internal bool Across { get; set; }
 
-    internal bool RouteBoundary(BoundaryEdge edge, Edge? semantic = null, GraphLayout.ClassRelationEnds? ends = null) {
+    internal bool RouteBoundary(BoundaryEdge edge, Edge? semantic = null, ClassRelationEnds? ends = null) {
         int from = -1;
         int to = -1;
         for (int i = 0; i < _shapes.Count; i++) {
@@ -998,10 +1000,10 @@ internal sealed class CellCanvas(int width, int height) {
         // The shared router: boxes are walls kept clear of, labels and heads are walls, lines and frames already drawn are crossed
         // straight and never run along, and the label goes on the route.
         var path = new List<int>();
-        var route = new GraphLayout.RoutedEdge { LabelX = -1 };
+        var route = new RoutedEdge { LabelX = -1 };
         Span<(int Cell, char Direction)> goals = stackalloc (int, char)[4];
         Span<(int Cell, char Direction)> starts = stackalloc (int, char)[4];
-        (int labelWidth, int labelRows) = GraphLayout.EdgeLabelSize(edge.Label);
+        (int labelWidth, int labelRows) = EdgeLabelSize(edge.Label);
         int goalCount = Ports(_shapes[to], goals, edge.ToPort, labelWidth);
         int startCount = Ports(_shapes[from], starts, edge.FromPort, labelWidth);
         int start = -1, goal = -1;
@@ -1010,7 +1012,7 @@ internal sealed class CellCanvas(int width, int height) {
         Span<int> startStates = stackalloc int[4];
         Span<int> goalStates = stackalloc int[4];
         int labelCount = _labels.Count, arrowCount = _arrows.Count, strokeCount = _strokes.Count;
-        GraphLayout.Router router = BoundaryRouter();
+        Router router = BoundaryRouter();
         SceneShape source = _shapes[from], target = _shapes[to];
         router.Flow = !Flows ? -1
             : Across ? (target.X >= source.X + source.Width ? 1 : source.X >= target.X + target.Width ? 3 : -1)
@@ -1062,14 +1064,14 @@ internal sealed class CellCanvas(int width, int height) {
                         // Out of steps: straight, when nothing is in the way.
                         if (!router.Exhausted || !router.TryStraight(1, startStates[..startStateCount], goalStates[..goalStateCount], path)) {
                             Mermaid.Diagrams.MermaidLimits.t_unrouted = true;
-                            if (!GraphLayout.Router.t_plain || !router.TryPlain(leaving, entering, path))
+                            if (!Router.t_plain || !router.TryPlain(leaving, entering, path))
                                 return ReleaseRouter();
                             plain = true;
-                            GraphLayout.Router.t_cutShort |= !search || router.Exhausted;
+                            Router.t_cutShort |= !search || router.Exhausted;
                         }
                         // The warning counts the lines to be seen: an invisible link has none.
                         if (!edge.Invisible)
-                            GraphLayout.t_straightRoutes++;
+                            t_straightRoutes++;
                     }
                     start = path[0];
                     goal = path[^1];
@@ -1096,10 +1098,10 @@ internal sealed class CellCanvas(int width, int height) {
             foreach (int cell in path)
                 Merge(cell);
             if (!edge.Invisible)
-                GraphLayout.Draw(this, path, route, width, 0, 0, edge.Dotted, edge.Thick);
+                Draw(this, path, route, width, 0, 0, edge.Dotted, edge.Thick);
         }
         // Plain links' strokes are bounded by the cells they add to.
-        if (_strokes.Count > 8192 && !GraphLayout.Router.t_plain)
+        if (_strokes.Count > 8192 && !Router.t_plain)
             return ReleaseRouter();
         // A plain route may end where another link's head is: they share it.
         if (edge.Arrow && !(plain && Headed(goal)))
@@ -1110,8 +1112,8 @@ internal sealed class CellCanvas(int width, int height) {
             // The heads just drawn too.
             NoteWritten(labelCount, arrowCount);
             if (route.LabelX >= 0)
-                GraphLayout.DrawEdgeLabel(this, route.LabelX, route.LabelY, edge.Label);
-            else if (!RouteLabel(edge.Label, labelWidth, labelRows, path) && !(GraphLayout.Router.t_plain && LabelNearby(edge.Label, labelWidth, labelRows, path[path.Count / 2])))
+                DrawEdgeLabel(this, route.LabelX, route.LabelY, edge.Label);
+            else if (!RouteLabel(edge.Label, labelWidth, labelRows, path) && !(Router.t_plain && LabelNearby(edge.Label, labelWidth, labelRows, path[path.Count / 2])))
                 return ReleaseRouter();
         }
         if (semantic is { } original) {
@@ -1168,21 +1170,21 @@ internal sealed class CellCanvas(int width, int height) {
 
     // The router boundary edges share, kept while edge after edge is routed and nothing else is drawn: any other drawing in between
     // (each drawing call clears the flag) makes a new one.
-    private GraphLayout.Router? _router;
+    private Router? _router;
     private bool _routerCurrent;
 
     /// <summary>
     /// The router for the next boundary edge: boxes are walls kept clear of, labels and heads are walls, the blank each side of a label costs, and lines and frames already
     /// drawn are crossed straight and never run along. It is marked once, and after each edge only where that edge drew.
     /// </summary>
-    private GraphLayout.Router BoundaryRouter() {
+    private Router BoundaryRouter() {
         if (_router is { } kept && _routerCurrent) {
             kept.Budget(1);
             return kept;
         }
         _router?.Release();
         _lease.Router = _router = null;
-        var router = _lease.Router = _router = new GraphLayout.Router(width, height, 1);
+        Router router = _lease.Router = _router = new Router(width, height, 1);
         foreach (SceneShape shape in _shapes) {
             if (shape.Kind != ShapeKind.Cluster)
                 router.Box(shape.X, shape.Y, shape.Width, shape.Height);
@@ -1198,7 +1200,7 @@ internal sealed class CellCanvas(int width, int height) {
         return router;
     }
 
-    private void Refresh(GraphLayout.Router router, int cell) {
+    private void Refresh(Router router, int cell) {
         if ((uint)cell >= (uint)(width * height))
             return;
         router.Refresh(cell, _slots[cell].Lines & 15, _slots[cell].Glyph, (_written![cell] & (WrittenText | WrittenHead)) != 0, (_written[cell] & WrittenBeside) != 0);
@@ -1284,8 +1286,9 @@ internal sealed class CellCanvas(int width, int height) {
         int x = cell % width, y = cell / width;
         foreach (SceneShape shape in _shapes) {
             if (shape.Kind == ShapeKind.Cluster && x >= shape.X && x < shape.X + shape.Width && y >= shape.Y && y < shape.Y + shape.Height
-                && (x == shape.X || x == shape.X + shape.Width - 1 || y == shape.Y || y == shape.Y + shape.Height - 1))
+                && (x == shape.X || x == shape.X + shape.Width - 1 || y == shape.Y || y == shape.Y + shape.Height - 1)) {
                 return false;
+            }
         }
         return true;
     }
@@ -1334,7 +1337,9 @@ internal sealed class CellCanvas(int width, int height) {
             return true;
         }
 
-        bool Unused(int cell) => (uint)cell >= (uint)(width * height) || (_slots[cell].Lines == 0 && _slots[cell].Glyph == 0);
+        bool Unused(int cell) {
+            return (uint)cell >= (uint)(width * height) || (_slots[cell].Lines == 0 && _slots[cell].Glyph == 0);
+        }
     }
 
     /// <summary>Every router state that leaves or enters <paramref name="shape"/> by a cell along its sides (or the one side requested), off its corners.</summary>
@@ -1383,7 +1388,7 @@ internal sealed class CellCanvas(int width, int height) {
     }
 
     /// <summary>Draws the stretches of a plain route that hide nothing: it runs behind the boxes, labels and heads in its way.</summary>
-    private void PlainLine(GraphLayout.Router router, List<int> path, bool dotted, bool thick) {
+    private void PlainLine(Router router, List<int> path, bool dotted, bool thick) {
         for (int first = 0; first < path.Count; first++) {
             int count = 0;
             while (first + count < path.Count && !router.Hidden(path[first + count]))
@@ -1391,7 +1396,7 @@ internal sealed class CellCanvas(int width, int height) {
             // One cell alone between two things in the way shows no line, and lines already there show this one: each stroke adds to the
             // drawing, so there are no more than it has cells for.
             if (count > 1 && !Shown(CollectionsMarshal.AsSpan(path).Slice(first, count), dotted, thick))
-                GraphLayout.Draw(this, path, new GraphLayout.RoutedEdge { First = first, Count = count, LabelX = -1 }, width, 0, 0, dotted, thick);
+                Draw(this, path, new RoutedEdge { First = first, Count = count, LabelX = -1 }, width, 0, 0, dotted, thick);
             first += count;
         }
     }
@@ -1405,7 +1410,9 @@ internal sealed class CellCanvas(int width, int height) {
         }
         return true;
 
-        int Arm(int to) => to == 1 ? 2 : to == -1 ? 8 : to > 0 ? 4 : 1;
+        static int Arm(int to) {
+            return to == 1 ? 2 : to == -1 ? 8 : to > 0 ? 4 : 1;
+        }
     }
 
     private bool Headed(int cell) => _slots[cell].Glyph is not ('\0' or ' ') || (_written![cell] & (WrittenCover | WrittenHead)) != 0;
@@ -1426,10 +1433,10 @@ internal sealed class CellCanvas(int width, int height) {
             if (away > 0)
                 Row(middle + away);
         }
-        GraphLayout.Router.Look(looks);
+        Router.Look(looks);
         if (bestX < 0)
             return false;
-        GraphLayout.DrawEdgeLabel(this, bestX, bestY, text);
+        DrawEdgeLabel(this, bestX, bestY, text);
         return _valid;
 
         void Row(int y) {
@@ -1479,7 +1486,7 @@ internal sealed class CellCanvas(int width, int height) {
                 }
                 if (!empty)
                     continue;
-                GraphLayout.DrawEdgeLabel(this, left, row, text);
+                DrawEdgeLabel(this, left, row, text);
                 return _valid;
             }
         }

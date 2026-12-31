@@ -71,8 +71,9 @@ internal sealed class ValueTree(ObjectReader reader, int depth, Action<string> s
                         return (wanted == "Id" ? $"{entry.Key}: {Line(entry.Value)}" : Line(entry.Value), wanted);
                 }
             }
-            else if (item.Properties[wanted] is { } property && new ObjectMember(wanted, property, null).Read(out _) is { } value && ObjectReader.IsPlain(value) && Line(value) is { Length: > 0 } text)
+            else if (item.Properties[wanted] is { } property && new ObjectMember(wanted, property, null).Read(out _) is { } value && ObjectReader.IsPlain(value) && Line(value) is { Length: > 0 } text) {
                 return (wanted == "Id" ? $"{property.Name}: {text}" : text, wanted);
+            }
         }
         return (null, null);
     }
@@ -87,7 +88,7 @@ internal sealed class ValueTree(ObjectReader reader, int depth, Action<string> s
             var other => Selector.ToText(other) ?? "",
         };
         // One line, and not a whole file.
-        text = string.Join(' ', text.Split((char[])['\r', '\n', '\t'], StringSplitOptions.RemoveEmptyEntries));
+        text = string.Join(' ', text.Split(['\r', '\n', '\t'], StringSplitOptions.RemoveEmptyEntries));
         if (text.Length <= LongestText)
             return text;
         int end = char.IsHighSurrogate(text[LongestText - 1]) ? LongestText - 1 : LongestText;
@@ -113,8 +114,9 @@ internal sealed class ValueTree(ObjectReader reader, int depth, Action<string> s
                 say($"The property {Names.Clean(member.Name)} could not be read: {Names.Clean(problem.Message)}");
                 Add(into, $"{member.Name}: (error)");
             }
-            else
+            else {
                 Value(into, member.Name, value, level + 1);
+            }
         }
         _around.Remove(self);
     }
@@ -124,7 +126,7 @@ internal sealed class ValueTree(ObjectReader reader, int depth, Action<string> s
     /// <param name="value">What it holds.</param>
     /// <param name="level">How many levels below the object this is.</param>
     private void Value(List<Node> into, string name, object? value, int level) {
-        if (value is null || ObjectReader.IsPlain(value) && Records.Unwrap(value) is not PSObject) {
+        if (value is null || (ObjectReader.IsPlain(value) && Records.Unwrap(value) is not PSObject)) {
             string text = Line(value);
             Add(into, text.Length == 0 ? $"{name}: \"\"" : $"{name}: {text}");
             return;
@@ -140,7 +142,7 @@ internal sealed class ValueTree(ObjectReader reader, int depth, Action<string> s
             return;
         }
         // An object of .NET inside another is a value of it, as PowerShell's tables show it.
-        if (item.BaseObject is not (IDictionary or PSCustomObject) && ObjectReader.IsFramework(ObjectReader.FullNameOf(item)) || ObjectReader.IsDeserialized(item) && ObjectReader.IsFramework(ObjectReader.FullNameOf(item))) {
+        if ((item.BaseObject is not (IDictionary or PSCustomObject) && ObjectReader.IsFramework(ObjectReader.FullNameOf(item))) || (ObjectReader.IsDeserialized(item) && ObjectReader.IsFramework(ObjectReader.FullNameOf(item)))) {
             Add(into, $"{name}: {Line(item)}");
             return;
         }
@@ -169,14 +171,18 @@ internal sealed class ValueTree(ObjectReader reader, int depth, Action<string> s
                 break;
             }
             PSObject? item = entry is null ? null : PSObject.AsPSObject(entry);
-            if (item is null || IsPlain(item))
+            if (item is null || IsPlain(item)) {
                 Add(node.Children, Line(entry));
-            else if (_around.Contains(item.BaseObject is PSCustomObject ? item : item.BaseObject))
+            }
+            else if (_around.Contains(item.BaseObject is PSCustomObject ? item : item.BaseObject)) {
                 Add(node.Children, $"{Place(i)}: (circle)");
-            else if (item.BaseObject is not IDictionary && ObjectReader.IsFramework(ObjectReader.FullNameOf(item)))
+            }
+            else if (item.BaseObject is not IDictionary && ObjectReader.IsFramework(ObjectReader.FullNameOf(item))) {
                 Add(node.Children, Line(item));
-            else if (ObjectReader.IsList(item.BaseObject))
+            }
+            else if (ObjectReader.IsList(item.BaseObject)) {
                 Entries(node.Children, Place(i), (IEnumerable)item.BaseObject, level + 1);
+            }
             else {
                 (string? called, string? from) = NameOf(item);
                 if (Add(node.Children, called ?? Place(i)) is { } child)

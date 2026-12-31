@@ -18,7 +18,13 @@ public sealed class KittyEncoderTests {
     public void AllKeys_AreWrittenInOrder() {
         byte[] rgba = new byte[4];
         string command = Encode(rgba, 1, 1, new KittyOptions {
-            ImageId = 7, PlacementId = 3, Columns = 20, Rows = 5, ZIndex = -1, KeepCursor = true, Responses = true,
+            ImageId = 7,
+            PlacementId = 3,
+            Columns = 20,
+            Rows = 5,
+            ZIndex = -1,
+            KeepCursor = true,
+            Responses = true,
         });
         Assert.StartsWith($"{Esc}_Ga=T,f=32,s=1,v=1,i=7,p=3,c=20,r=5,z=-1,C=1;", command);
         Assert.DoesNotContain("q=", command);

@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.ZenUml;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.ZenUml;
@@ -16,13 +15,13 @@ public sealed class ZenUmlPreambleEofTests {
     public void BodyPreambleAtEof_ReportsLocatedDiagnosticsWithoutReadingPastTheSource(string body, bool errors) {
         string source = "zenuml\n" + body;
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.Equal(errors, document.HasErrors);
-        foreach (var node in document.Descendants<SyntaxNode>()) {
+        foreach (SyntaxNode node in document.Descendants<SyntaxNode>()) {
             Assert.InRange(node.Span.Start, 0, source.Length);
             Assert.InRange(node.Span.End, node.Span.Start, source.Length);
         }
-        foreach (var diagnostic in document.Diagnostics) {
+        foreach (Diagnostic diagnostic in document.Diagnostics) {
             Assert.InRange(diagnostic.Span.Start, 0, source.Length);
             Assert.InRange(diagnostic.Span.End, diagnostic.Span.Start, source.Length);
         }
@@ -40,12 +39,14 @@ public sealed class ZenUmlPreambleEofAllocationTests {
         using var context = new MermaidParserContext();
         int parses = 0;
         void Parse() {
-            var document = context.ParseReused(source, ZenUmlParser.Instance);
+            MermaidDocument document = context.ParseReused(source, ZenUmlParser.Instance);
             if (document.HasErrors != errors)
                 throw new InvalidOperationException("EOF recovery changed its diagnostic result.");
-            foreach (var diagnostic in document.Diagnostics)
+            foreach (Diagnostic diagnostic in document.Diagnostics) {
                 if (diagnostic.Span.Start < 0 || diagnostic.Span.End > source.Length)
                     throw new InvalidOperationException("EOF diagnostics must reference the original source.");
+            }
+
             parses++;
         }
         Assert.Equal(0, Allocations.Measure(Parse, warmup: 256));

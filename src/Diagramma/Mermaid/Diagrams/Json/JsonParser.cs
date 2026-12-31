@@ -1,5 +1,3 @@
-using Diagramma.Mermaid.Parsing;
-
 namespace Diagramma.Mermaid.Diagrams.Json;
 
 /// <summary>Pipeline entry for JSON and YAML data diagrams.</summary>
@@ -37,7 +35,9 @@ internal sealed class JsonParser : IDiagramParser, IConfiguredDiagram, ITextLayo
         int beta = line[word.Length..].StartsWith("-beta", StringComparison.Ordinal) ? word.Length + 5 : 0;
         return beta > 0 && Ends(line, beta) ? beta : Ends(line, word.Length) ? word.Length : 0;
 
-        static bool Ends(ReadOnlySpan<char> line, int at) => at == line.Length || !(char.IsAsciiLetterOrDigit(line[at]) || line[at] is '_' or '-');
+        static bool Ends(ReadOnlySpan<char> line, int at) {
+            return at == line.Length || !(char.IsAsciiLetterOrDigit(line[at]) || line[at] is '_' or '-');
+        }
     }
 
     /// <summary>

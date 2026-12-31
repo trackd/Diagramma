@@ -11,7 +11,7 @@ public sealed class PixelRouterTests {
             Assert.True(MathF.Abs(a.X - b.X) < 0.02f || MathF.Abs(a.Y - b.Y) < 0.02f, $"{a} to {b} is slanted");
             foreach ((Vector2 min, Vector2 max) in boxes) {
                 for (int step = 0; step <= 40; step++) {
-                    Vector2 point = Vector2.Lerp(a, b, step / 40f);
+                    var point = Vector2.Lerp(a, b, step / 40f);
                     Assert.False(point.X > min.X + 0.5f && point.X < max.X - 0.5f && point.Y > min.Y + 0.5f && point.Y < max.Y - 0.5f, $"{a} to {b} runs through a box at {min}");
                 }
             }

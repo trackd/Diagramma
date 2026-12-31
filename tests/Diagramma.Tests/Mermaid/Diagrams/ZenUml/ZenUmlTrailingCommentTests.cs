@@ -1,5 +1,4 @@
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.ZenUml;
 
@@ -18,17 +17,17 @@ public sealed class ZenUmlTrailingCommentTests {
         foreach (string ending in new[] { "\n", "\r\n", "\r" }) {
             string control = prefix.Replace("\n", ending, StringComparison.Ordinal);
             string source = control + ending + "/* unfinished" + ending + "Store.hidden()" + ending + "@Actor Phantom";
-            var document = parser.ParseReused(source);
+            MermaidDocument document = parser.ParseReused(source);
             Assert.False(document.HasErrors);
-            var warning = Assert.Single(document.Diagnostics.ToArray());
+            Diagnostic warning = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticSeverity.Warning, warning.Severity);
             Assert.Equal(DiagnosticCode.ZenUmlUnterminatedComment, warning.Code);
             Assert.Equal(source.IndexOf("/*", StringComparison.Ordinal), warning.Span.Start);
             Assert.Equal(source.Length, warning.Span.End);
-            foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
+            foreach (DiagramTheme? theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
                 var options = new PixelLayoutOptions { DefaultTheme = theme, Width = 300 };
-                var actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
-                var expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(control, options));
+                PixelScene actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
+                PixelScene expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(control, options));
                 Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
                 Assert.Equal(expected.Parts.Select(part => (part.Kind, part.Id, part.Text, part.From, part.To, part.SourceSpan)),
                     actual.Parts.Select(part => (part.Kind, part.Id, part.Text, part.From, part.To, part.SourceSpan)));
@@ -45,18 +44,19 @@ public sealed class ZenUmlTrailingCommentTests {
     [InlineData("zenuml\nApi.read(){\n/* unfinished\nStore.hidden()}", DiagnosticCode.ZenUmlUnclosedBlock, false)]
     public void CommentWarning_PreservesStructuralDiagnostics(string source, DiagnosticCode structuralCode, bool hasErrors) {
         using var parser = new MermaidParserContext();
-        var document = parser.ParseReused(source);
+        MermaidDocument document = parser.ParseReused(source);
         Assert.Equal(hasErrors, document.HasErrors);
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == structuralCode
             && diagnostic.Severity == (hasErrors ? DiagnosticSeverity.Error : DiagnosticSeverity.Warning));
-        var warning = Assert.Single(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.ZenUmlUnterminatedComment);
+        Diagnostic warning = Assert.Single(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.ZenUmlUnterminatedComment);
         Assert.Equal(DiagnosticSeverity.Warning, warning.Severity);
         Assert.Equal(source.IndexOf("/*", StringComparison.Ordinal), warning.Span.Start);
         Assert.Equal(source.Length, warning.Span.End);
-        if (hasErrors)
+        if (hasErrors) {
             Assert.Null(OrNull.Arrange(document));
+        }
         else {
-            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
+            PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
             // The comment hides the call; an open argument list takes it into its text instead.
             Assert.Equal(structuralCode == DiagnosticCode.UnbalancedBracket,
                 scene.Parts.Any(part => part.Text.Contains("hidden", StringComparison.Ordinal)));

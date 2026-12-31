@@ -9,7 +9,7 @@ using Diagramma.Mermaid.Syntax;
 
 namespace Diagramma.Editor.Edits;
 
-/// <summary>What a statement is changes in its place, as the table of <see cref="Editor.Suggestions.Forms"/> has it: only the bracket, the word or the tag that says it.</summary>
+/// <summary>What a statement is changes in its place, as the table of <see cref="Suggestions.Forms"/> has it: only the bracket, the word or the tag that says it.</summary>
 internal sealed partial class ItemEdit {
     private static (string Source, SourceSpan Select) Formed(SourceModel model, EditRequest request, Func<string, MermaidDocument> read, Func<MermaidDocument, int> errors) {
         List<Element> before = model.Elements;
@@ -18,7 +18,7 @@ internal sealed partial class ItemEdit {
             throw new EditException("The diagram has no such element.");
         Element element = before[at];
         string form = request.Kind ?? "";
-        if (element.Forms is null || !Editor.Suggestions.Forms.Has(element.Forms, form))
+        if (element.Forms is null || !Suggestions.Forms.Has(element.Forms, form))
             throw new EditException("This cannot become that.");
         if (element.Form == form)
             return (model.Document.Source, element.LabelSpan.IsEmpty ? element.Span : element.LabelSpan);
@@ -53,7 +53,7 @@ internal sealed partial class ItemEdit {
                 change.Icon(id, node.As<ArchitectureGroup>().HasIcon ? node.As<ArchitectureGroup>().IconSpan : default, form);
                 break;
             case SyntaxKind.BlockNode when node.As<BlockNode>().FirstMention is var block: {
-                (string open, string close) = Editor.Suggestions.Forms.Brackets("block", form);
+                (string open, string close) = Suggestions.Forms.Brackets("block", form);
                 if (block.HasLabel)
                     change.Bracket(id.End, block.LabelSpan, open, close);
                 else
@@ -61,22 +61,25 @@ internal sealed partial class ItemEdit {
                 break;
             }
             case SyntaxKind.MindmapNode: {
-                var topic = node.As<MindmapNode>();
-                (string open, string close) = Editor.Suggestions.Forms.Brackets("mindmap", form);
+                MindmapNode topic = node.As<MindmapNode>();
+                (string open, string close) = Suggestions.Forms.Brackets("mindmap", form);
                 if (topic.Shape == MindmapNodeShape.Default) {
                     // It had no id, and an id has no spaces.
                     SourceSpan bare = topic.LabelSpan.IsEmpty ? topic.IdSpan : topic.LabelSpan;
                     string text = bare.Of(change.Source).ToString();
                     change.Replace(bare, $"{change.FreshId(text)}{open}{(second ? $"\"{text}\"" : text)}{close}");
                 }
-                else if (form == "text")
+                else if (form == "text") {
                     change.Replace(change.WithBrackets(topic.IdSpan.IsEmpty ? node.Span.Start : topic.IdSpan.Start, topic.IdSpan.IsEmpty ? node.Span.Start : topic.IdSpan.End, topic.LabelSpan), topic.Label.ToString());
-                else
+                }
+                else {
                     change.Bracket(topic.IdSpan.IsEmpty ? node.Span.Start : topic.IdSpan.End, topic.LabelSpan, open, close);
+                }
+
                 break;
             }
             case SyntaxKind.RequirementDefinition: {
-                var definition = node.As<RequirementDefinition>();
+                RequirementDefinition definition = node.As<RequirementDefinition>();
                 if (definition.IsElement != (form == "element")) {
                     foreach (RequirementField _ in definition.Fields)
                         throw new EditException(definition.IsElement ? "A requirement has no type and no document: take its lines out first." : "An element has no risk, text or method: take its lines out first.");
@@ -201,8 +204,9 @@ internal sealed partial class ItemEdit {
                 next++;
             Insert(line + 1, $"{Source.AsSpan(line + 1, next - line - 1)}shape: {form}{Eol}");
         }
-        else
+        else {
             Insert(at + 2, $" shape: {form},");
+        }
     }
 
     // The tags lead what is behind the colon, in any order.

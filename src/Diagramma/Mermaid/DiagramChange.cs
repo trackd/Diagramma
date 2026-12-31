@@ -26,8 +26,9 @@ public enum DiagramPartKind : byte {
 
 /// <summary>One difference between two versions of a diagram.</summary>
 public readonly record struct DiagramChange {
-    internal DiagramChange(DiagramChangeKind kind, DiagramPartKind part, string name, SourceSpan? before, SourceSpan? after) =>
+    internal DiagramChange(DiagramChangeKind kind, DiagramPartKind part, string name, SourceSpan? before, SourceSpan? after) {
         (Kind, Part, Name, Before, After) = (kind, part, name, before, after);
+    }
 
     /// <summary>What happened.</summary>
     public DiagramChangeKind Kind { get; }

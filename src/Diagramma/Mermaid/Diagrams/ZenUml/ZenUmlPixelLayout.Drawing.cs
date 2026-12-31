@@ -21,12 +21,13 @@ internal sealed partial class ZenUmlPixelLayout {
     /// <summary>Draws an occurrence on the callee of each call, down to its end; one in another stands 7 px to its right.</summary>
     private void DrawActivations() {
         int fill = Paint(PaintRole.ActivationFill, _roles.ActivationFill.GetValueOrDefault()), border = Paint(PaintRole.ActivationBorder, _roles.ActivationBorder.GetValueOrDefault());
-        foreach (var item in _items)
+        foreach (Item item in _items) {
             if (item.Kind == ItemKind.Message && item.MessageKind is ZenUmlStatementKind.Sync or ZenUmlStatementKind.Create) {
-                float left = _columns[item.To].X + (item.ToDepth - 1) * OccurrenceHalf, height = item.Bottom - item.Top;
+                float left = _columns[item.To].X + ((item.ToDepth - 1) * OccurrenceHalf), height = item.Bottom - item.Top;
                 _chart.Fill(left + 0.5f, item.Top + 0.5f, OccurrenceWidth - 1, height - 1, fill, radius: 1.5f);
                 _chart.Outline(left + 0.5f, item.Top + 0.5f, OccurrenceWidth - 1, height - 1, border, PixelScene.LinePixel, 1.5f);
             }
+        }
     }
 
     private void Message(Item item) {
@@ -63,9 +64,11 @@ internal sealed partial class ZenUmlPixelLayout {
                 Head(loop[5], 1, open);
                 _chart.Scene.Line(part, loop.ToArray());
             }
-            if (text.Size.X > 0)
-                Clear(left, baseline - text.Font.Ascent - (text.Lines.Count - 1) * text.Font.LineHeight, text.Size.X,
+            if (text.Size.X > 0) {
+                Clear(left, baseline - text.Font.Ascent - ((text.Lines.Count - 1) * text.Font.LineHeight), text.Size.X,
                     MathF.Min(baseline - text.Font.Ascent + text.Font.LineHeight, item.MessageKind == ZenUmlStatementKind.Return ? float.MaxValue : item.Line - 0.5f));
+            }
+
             top = DrawOn(text, left, baseline, InkOn(MessageInk, left - 2, left + text.Size.X + 2));
         }
         else {
@@ -79,24 +82,27 @@ internal sealed partial class ZenUmlPixelLayout {
             Head(new(to, item.Line), back, open);
             _chart.Scene.Line(part, new(from, item.Line), new(to, item.Line));
             float middle = LabelMiddle(item, from, to);
-            left = middle - text.Size.X / 2;
+            left = middle - (text.Size.X / 2);
             // The lifelines and occurrences that the text crosses stop short of it.
             if (text.Size.X > 0)
-                Clear(left, baseline - text.Font.Ascent - (text.Lines.Count - 1) * text.Font.LineHeight, text.Size.X, item.Line - 0.5f);
+                Clear(left, baseline - text.Font.Ascent - ((text.Lines.Count - 1) * text.Font.LineHeight), text.Size.X, item.Line - 0.5f);
             top = DrawOn(text, middle, baseline, InkOn(MessageInk, left - 2, left + text.Size.X + 2), GeometryAnchor.Middle);
         }
         if (item.NumberText is { } number) {
             float right = NumberRight(item);
-            if (create) // 13.0.0 leaves the number of a creation bare
+            if (create) { // 13.0.0 leaves the number of a creation bare
                 DrawOn(number, right, baseline, InkOn(SequenceColor, right - number.Size.X, right), GeometryAnchor.End);
+            }
             else {
                 if (item.From == item.To && item.MessageKind == ZenUmlStatementKind.Async)
                     baseline -= 2;
-                float badge = right - number.Size.X - BadgePad * 2;
+                float badge = right - number.Size.X - (BadgePad * 2);
                 // At a narrow host's width the number reaches the side of a frame round it, which stops short of it too.
-                foreach (FrameItem frame in _open)
+                foreach (FrameItem frame in _open) {
                     if (frame.Left > badge - 1 && frame.Left < right)
                         _chart.Fill(frame.Left, baseline - 13 - Overflow(number), 1, BadgeHeight + Overflow(number), Under(badge, right));
+                }
+
                 Badge(badge, baseline - 13, number);
                 DrawOn(number, right - BadgePad, baseline - 1, InkOn(SequenceColor, badge, right), GeometryAnchor.End);
             }
@@ -110,13 +116,13 @@ internal sealed partial class ZenUmlPixelLayout {
 
     /// <summary>The faint box behind a number whose last line's box would start at <paramref name="top"/>.</summary>
     private void Badge(float left, float top, PixelText number) =>
-        _chart.Fill(left, top - Overflow(number), number.Size.X + BadgePad * 2, BadgeHeight + Overflow(number), SequenceColor, NumberBadgeAlpha, 2);
+        _chart.Fill(left, top - Overflow(number), number.Size.X + (BadgePad * 2), BadgeHeight + Overflow(number), SequenceColor, NumberBadgeAlpha, 2);
 
     /// <summary>A head whose tip is at <paramref name="tip"/>, its foot on the side of <paramref name="back"/>.</summary>
     private void Head(Vector2 tip, float back, bool open) {
         Buffer16<Vector2> buffer = default;
         Span<Vector2> points = buffer[..3];
-        (points[0], points[1], points[2]) = (new(tip.X + back * HeadLength, tip.Y - HeadHalf), tip, new(tip.X + back * HeadLength, tip.Y + HeadHalf));
+        (points[0], points[1], points[2]) = (new(tip.X + (back * HeadLength), tip.Y - HeadHalf), tip, new(tip.X + (back * HeadLength), tip.Y + HeadHalf));
         int line = ArrowInk(MathF.Min(points[0].X, tip.X), MathF.Max(points[0].X, tip.X), out int edge);
         if (edge >= 0)
             _chart.Scene.StrokePolyline(points, edge, PixelScene.LinePixel * 3, false);
@@ -174,11 +180,11 @@ internal sealed partial class ZenUmlPixelLayout {
             FragmentBorder, PixelScene.LinePixel, false);
         if (item.NumberText is { } number) {
             Badge(left + 4, top + 4 + Overflow(number), number);
-            Draw(number, left + 8, top + 11.5f - number.Font.LineHeight / 2, FragmentText);
+            Draw(number, left + 8, top + 11.5f - (number.Font.LineHeight / 2), FragmentText);
         }
         FragmentIcon((ZenUmlFragmentKind)icon, new(left + 4 + inset, top), FragmentText);
         PixelText word = item.Heading!;
-        Draw(word, left + 26 + inset, top + 10.5f - word.Font.LineHeight / 2, FragmentText);
+        Draw(word, left + 26 + inset, top + 10.5f - (word.Font.LineHeight / 2), FragmentText);
     }
 
     /// <summary>A condition behind its keyword, its first line on <paramref name="baseline"/>.</summary>
@@ -200,12 +206,12 @@ internal sealed partial class ZenUmlPixelLayout {
     }
 
     private void Reference(Item item) {
-        var (left, right) = ReferenceBounds(item);
+        (float left, float right) = ReferenceBounds(item);
         PixelText text = item.Text!;
         _chart.Fill(left + 0.5f, item.Y + 0.5f, right - left - 1, item.Bottom - item.Y - 1, _background, radius: 3.5f);
         _chart.Outline(left + 0.5f, item.Y + 0.5f, right - left - 1, item.Bottom - item.Y - 1, FragmentBorder, PixelScene.LinePixel, 3.5f);
         Tab(item, left + 1, item.Y + 1, TabWidth(item), FragmentTab, 0);
-        Draw(text, (left + right) / 2, item.Y + 38.5f - text.Font.LineHeight / 2, FragmentText, GeometryAnchor.Middle);
+        Draw(text, (left + right) / 2, item.Y + 38.5f - (text.Font.LineHeight / 2), FragmentText, GeometryAnchor.Middle);
         int part = _chart.Scene.Part(ScenePartKind.Group, string.Empty, item.Label, sourceSpan: _document.Row(item.Row).Span, ast: Nth("ref:"));
         _chart.Scene.Area(part, new(left, item.Y), new(right, item.Bottom));
     }
@@ -213,7 +219,7 @@ internal sealed partial class ZenUmlPixelLayout {
     /// <summary>A divider: its name in a box on a line across all columns.</summary>
     private void Divider(Item item) {
         PixelText text = item.Text!;
-        float middle = _left + _slotsRight / 2, width = DividerWidth(item), left = middle - width / 2, top = item.Line * 2 - item.Bottom;
+        float middle = _left + (_slotsRight / 2), width = DividerWidth(item), left = middle - (width / 2), top = (item.Line * 2) - item.Bottom;
         int border = Paint(PaintRole.DividerBorder, _roles.DividerBorder.GetValueOrDefault());
         if (left > _left) {
             _chart.Scene.StrokeLine(new(_left, item.Line), new(left, item.Line), border, PixelScene.LinePixel);
@@ -221,7 +227,7 @@ internal sealed partial class ZenUmlPixelLayout {
         }
         _chart.Fill(left + 0.5f, top + 0.5f, width - 1, item.Bottom - top - 1, Paint(PaintRole.DividerFill, _roles.DividerFill.GetValueOrDefault()), radius: 4);
         _chart.Outline(left + 0.5f, top + 0.5f, width - 1, item.Bottom - top - 1, border, PixelScene.LinePixel, 4);
-        Draw(text, middle, item.Line - text.Size.Y / 2, Paint(PaintRole.DividerText, _roles.DividerText.GetValueOrDefault()), GeometryAnchor.Middle);
+        Draw(text, middle, item.Line - (text.Size.Y / 2), Paint(PaintRole.DividerText, _roles.DividerText.GetValueOrDefault()), GeometryAnchor.Middle);
         int part = _chart.Scene.Part(ScenePartKind.Group, string.Empty, item.Label, sourceSpan: _document.Row(item.Row).Span, ast: Nth("div:"));
         _chart.Scene.Area(part, new(left, top), new(left + width, item.Bottom));
     }
@@ -280,21 +286,27 @@ internal sealed partial class ZenUmlPixelLayout {
                 break;
             default: // a section: a box between two dotted lines, drawn in a square of 15
                 const float unit = 20 / 15f;
-                scene.StrokeRectangle(origin + new Vector2(1.5f, 6) * unit, origin + new Vector2(13.5f, 12) * unit, 0.5f * unit, color, unit * PixelScene.LinePixel);
+                scene.StrokeRectangle(origin + (new Vector2(1.5f, 6) * unit), origin + (new Vector2(13.5f, 12) * unit), 0.5f * unit, color, unit * PixelScene.LinePixel);
                 for (int i = 0; i < 7; i++) {
-                    scene.FillEllipse(origin + new Vector2(1.5f + i * 2, 3) * unit, new(0.5f * unit), color);
-                    scene.FillEllipse(origin + new Vector2(1.5f + i * 2, 15) * unit, new(0.5f * unit), color);
+                    scene.FillEllipse(origin + (new Vector2(1.5f + (i * 2), 3) * unit), new(0.5f * unit), color);
+                    scene.FillEllipse(origin + (new Vector2(1.5f + (i * 2), 15) * unit), new(0.5f * unit), color);
                 }
                 break;
         }
 
-        Vector2 At(float x, float y) => origin + new Vector2(x * scale, y * scale + 2);
-        void Bar(float left, float top, float right, float bottom) => scene.FillRectangle(origin + new Vector2(left, top), origin + new Vector2(right, bottom), 0, color);
+        Vector2 At(float x, float y) {
+            return origin + new Vector2(x * scale, (y * scale) + 2);
+        }
+
+        void Bar(float left, float top, float right, float bottom) {
+            scene.FillRectangle(origin + new Vector2(left, top), origin + new Vector2(right, bottom), 0, color);
+        }
+
         void Outline(ReadOnlySpan<short> hundredths) {
             Buffer128<Vector2> buffer = default;
             Span<Vector2> points = buffer[..(hundredths.Length / 2)];
             for (int i = 0; i < points.Length; i++)
-                points[i] = origin + new Vector2(hundredths[i * 2], hundredths[i * 2 + 1]) / 100;
+                points[i] = origin + (new Vector2(hundredths[i * 2], hundredths[(i * 2) + 1]) / 100);
             scene.FillPolygon(points, color);
         }
     }

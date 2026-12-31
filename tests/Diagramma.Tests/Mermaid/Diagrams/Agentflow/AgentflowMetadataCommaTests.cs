@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Text.Json;
 using Diagramma.Mermaid.Diagrams.Agentflow;
 
@@ -42,9 +41,11 @@ public sealed class AgentflowMetadataCommaTests {
             Assert.Contains(document.Diagnostics.ToArray(), item => item.Code == DiagnosticCode.UnknownShape);
         Diagnostic[] warnings = document.Diagnostics.ToArray().Where(item => item.Code == DiagnosticCode.AgentflowNodeDataCoerced).ToArray();
         string[] expectedWarnings = entry.GetProperty("warnings").EnumerateArray().Select(item => item.GetProperty("text").GetString()!).ToArray();
-        if (!document.HasErrors)
+        if (!document.HasErrors) {
             Assert.Equal(expectedWarnings.Select(text => crlf ? text.Replace("\n", "\r\n", StringComparison.Ordinal) : text),
                 warnings.Select(item => document.Text(item.Span).ToString()));
+        }
+
         Assert.All(document.Diagnostics.ToArray(), diagnostic => Assert.InRange(diagnostic.Span.End, diagnostic.Span.Start, source.Length));
         if (!document.HasErrors) {
             PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
@@ -69,7 +70,7 @@ public sealed class AgentflowMetadataCommaTests {
         Assert.Equal(new[] { "label", "shape" }, properties.Select(property => property.GetKeyText()));
         Assert.Equal("[one, two]", properties[0].Value.ToString());
         Assert.Contains("[one, two]", document.Text(properties[0].Node.Span).ToString());
-        var spans = properties.Select(property => (property.Node.Span, property.KeySpan, property.ValueSpan)).ToArray();
+        (SourceSpan Span, SourceSpan KeySpan, SourceSpan ValueSpan)[] spans = properties.Select(property => (property.Node.Span, property.KeySpan, property.ValueSpan)).ToArray();
         Diagnostic warning = Assert.Single(document.Diagnostics.ToArray(), item => item.Code == DiagnosticCode.AgentflowNodeDataCoerced);
         Assert.Equal(source[source.IndexOf("@{", StringComparison.Ordinal)..(source.LastIndexOf('}') + 1)], document.Text(warning.Span).ToString());
         Assert.IsType<PixelScene>(OrNull.Arrange(document));

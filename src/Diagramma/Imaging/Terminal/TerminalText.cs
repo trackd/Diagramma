@@ -41,7 +41,7 @@ internal static class TerminalText {
 
     /// <summary>Writes bytes as base64, padded: a caller that writes in pieces passes multiples of three until the last.</summary>
     internal static void Base64<TWriter>(TWriter output, ReadOnlySpan<byte> bytes) where TWriter : IBufferWriter<char> {
-        Span<char> target = output.GetSpan(((bytes.Length + 2) / 3) * 4);
+        Span<char> target = output.GetSpan((bytes.Length + 2) / 3 * 4);
         Convert.TryToBase64Chars(bytes, target, out int written);
         output.Advance(written);
     }

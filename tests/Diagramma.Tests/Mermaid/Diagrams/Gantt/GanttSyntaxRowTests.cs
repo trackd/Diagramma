@@ -1,7 +1,5 @@
-using Diagramma.Mermaid;
 using System.Globalization;
 using System.Xml.Linq;
-using Diagramma.Tests.Imaging;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Gantt;
 
@@ -68,12 +66,15 @@ public sealed class GanttSyntaxRowTests {
         Assert.Equal([.. below.Concat(below).Order(StringComparer.Ordinal)], both.Order(StringComparer.Ordinal));
     }
 
-    /// <summary>`todayMarker off` hides the today line; `todayMarker <style>` styles it (13.0.0: 5 px, #00f, opacity 0.5).</summary>
+    /// <summary>`todayMarker off` hides the today line; `todayMarker &lt;style&gt;` styles it (13.0.0: 5 px, #00f, opacity 0.5).</summary>
     [Fact]
     public void TodayMarker_HidesOrStylesTheLine() {
         const string body = "section S\nA :a, 2026-01-01, 12d";
         // The today line, not the grid line of the 2026-01-07 tick under it.
-        static XElement[] Today(XElement svg) => [.. svg.Descendants(Svg + "line").Where(static line => Near(line, "x1", 400) && Near(line, "x2", 400) && (string?)line.Attribute("stroke") != "#d3d3d3")];
+        static XElement[] Today(XElement svg) {
+            return [.. svg.Descendants(Svg + "line").Where(static line => Near(line, "x1", 400) && Near(line, "x2", 400) && (string?)line.Attribute("stroke") != "#d3d3d3")];
+        }
+
         Assert.Single(Today(Draw(Head + body)));
         Assert.Empty(Today(Draw(Head + "todayMarker off\n" + body)));
         XElement styled = Assert.Single(Today(Draw(Head + "todayMarker stroke-width:5px,stroke:#00f,opacity:0.5\n" + body)));

@@ -1,5 +1,3 @@
-using Diagramma.Mermaid;
-
 namespace Diagramma.Tests.Mermaid.Diagrams.Radar;
 
 /// <summary>

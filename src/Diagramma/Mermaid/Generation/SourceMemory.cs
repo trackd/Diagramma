@@ -22,7 +22,9 @@ internal sealed class SourceMemory {
     /// <summary>Which of the elements stand in which container.</summary>
     internal SourceContainers Containers { get; }
 
-    private SourceMemory() => Containers = new(Elements);
+    private SourceMemory() {
+        Containers = new(Elements);
+    }
 
     /// <summary>Empty memory that nobody else has.</summary>
     internal static SourceMemory Take() {

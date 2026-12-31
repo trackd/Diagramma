@@ -1,6 +1,6 @@
-using Diagramma.Mermaid;
 using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Jobs;
+using Diagramma.Mermaid;
 
 namespace Diagramma.Benchmarks;
 

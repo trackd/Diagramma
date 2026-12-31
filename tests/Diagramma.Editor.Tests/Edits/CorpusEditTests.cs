@@ -75,8 +75,14 @@ public sealed class CorpusEditTests {
         public List<Arrow> Links = [];
 
         public static State Of(SourceModel model) {
-            string? Id(string? id) => id is not null && id.StartsWith("box@", StringComparison.Ordinal) ? "box" + model.Groups.FindIndex(group => group.Id == id) : id;
-            Box Read(Element element) => new(Id(element.Id)!, element.Label, element.Kind, Id(element.Group));
+            string? Id(string? id) {
+                return id is not null && id.StartsWith("box@", StringComparison.Ordinal) ? "box" + model.Groups.FindIndex(group => group.Id == id) : id;
+            }
+
+            Box Read(Element element) {
+                return new(Id(element.Id)!, element.Label, element.Kind, Id(element.Group));
+            }
+
             var state = new State {
                 Direction = model.Direction,
                 Boxes = model.Elements.ConvertAll(Read),
@@ -89,7 +95,7 @@ public sealed class CorpusEditTests {
         }
 
         public string Write(bool ordered) {
-            var text = new StringBuilder("direction ").Append(Direction).Append('\n');
+            StringBuilder text = new StringBuilder("direction ").Append(Direction).Append('\n');
             // Which element comes first may follow from an edit; which link comes first only from a move.
             foreach (Box box in Boxes.Concat(Groups).OrderBy(box => box.Id, StringComparer.Ordinal))
                 text.Append(box).Append('\n');
@@ -145,12 +151,15 @@ public sealed class CorpusEditTests {
                     string id = Name(group)!;
                     string? around = state.Groups.Find(known => known.Id == id)!.Group;
                     state.Groups.RemoveAll(known => known.Id == id);
-                    foreach (List<Box> boxes in (List<Box>[])[state.Boxes, state.Groups])
+                    foreach (List<Box> boxes in (List<Box>[])[state.Boxes, state.Groups]) {
                         for (int i = 0; i < boxes.Count; i++)
                             boxes[i] = boxes[i].Group == id ? boxes[i] with { Group = around } : boxes[i];
+                    }
                     // Where a state starts and ends goes with it.
                     state.Links.RemoveAll(link => link.From == id || link.To == id || Of(link.From) == id || Of(link.To) == id);
-                    static string Of(string marker) => marker.StartsWith("[*]", StringComparison.Ordinal) && marker.Contains('@', StringComparison.Ordinal) ? marker[(marker.IndexOf('@', StringComparison.Ordinal) + 1)..].Split('#')[0] : "";
+                    static string Of(string marker) {
+                        return marker.StartsWith("[*]", StringComparison.Ordinal) && marker.Contains('@', StringComparison.Ordinal) ? marker[(marker.IndexOf('@', StringComparison.Ordinal) + 1)..].Split('#')[0] : "";
+                    }
                 }, moves: true);
                 if (group.Group is not null)
                     Try(new { op = "group", id = group.Id, group = (string?)null }, group, state => Set(state.Groups, group.Id, box => box with { Group = null }), moves: true);
@@ -186,7 +195,7 @@ public sealed class CorpusEditTests {
         private string? Name(Element group) => State.Of(_model).Groups[_model.Groups.FindIndex(known => known.Id == group.Id)].Id;
 
         /// <summary>Two of the kinds, others for each element.</summary>
-        private DiagramKind[] Some(DiagramKind[] kinds) => kinds.Length < 3 ? kinds : [kinds[++_turn % kinds.Length], kinds[(_turn + kinds.Length / 2) % kinds.Length]];
+        private DiagramKind[] Some(DiagramKind[] kinds) => kinds.Length < 3 ? kinds : [kinds[++_turn % kinds.Length], kinds[(_turn + (kinds.Length / 2)) % kinds.Length]];
 
         private void Rename(Element element) {
             string label = Labels[++_turn % Labels.Length], id = IdOf(element);
@@ -278,8 +287,9 @@ public sealed class CorpusEditTests {
                         places.Add(link.Span);
                 }
             }
-            else if (target is Link link)
+            else if (target is Link link) {
                 places.Add(link.Span);
+            }
             // What is written of an element in braces is its own.
             foreach (SyntaxNode node in _model.Nodes) {
                 if (id.Length > 0 && node.Kind is SyntaxKind.ClassDeclaration or SyntaxKind.EntityDeclaration or SyntaxKind.StateNote && node.Text[..(node.Text.IndexOfAny('{', '\n') + 1)].Contains(id, StringComparison.Ordinal))
@@ -298,9 +308,9 @@ public sealed class CorpusEditTests {
                 string kept = line.Trim();
                 if (places.Count > 1 && places.FindIndex(1, place => place.Start < end && end - line.Length < place.End) > 0)
                     continue;
-                if (target is null && (kept.StartsWith("direction ", StringComparison.Ordinal) || kept.Contains("theme", StringComparison.Ordinal) || end > _model.Diagram.Span.Start && end - line.Length <= _model.Diagram.Span.Start))
+                if (target is null && (kept.StartsWith("direction ", StringComparison.Ordinal) || kept.Contains("theme", StringComparison.Ordinal) || (end > _model.Diagram.Span.Start && end - line.Length <= _model.Diagram.Span.Start)))
                     continue;
-                if (kept.Length == 0 || (own && (kept is "end" or "}" or "--" || kept.StartsWith("direction", StringComparison.Ordinal) || places[0].Start >= end - line.Length && places[0].Start <= end || line.Contains(id, StringComparison.Ordinal))))
+                if (kept.Length == 0 || (own && (kept is "end" or "}" or "--" || kept.StartsWith("direction", StringComparison.Ordinal) || (places[0].Start >= end - line.Length && places[0].Start <= end) || line.Contains(id, StringComparison.Ordinal))))
                     continue;
                 int found = moves || group ? Array.FindIndex(after, other => other.Trim() == kept) : Array.IndexOf(after, line, next);
                 if (found < 0 && !(target is null && Array.TrueForAll(line.Split(';'), part => changed.Contains(part.Trim(), StringComparison.Ordinal))))

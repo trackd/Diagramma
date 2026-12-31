@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.ZenUml;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.ZenUml;
@@ -15,10 +14,10 @@ public sealed class ZenUmlDividerTextTests {
         string line = "== " + label + " == ";
         string source = "zenuml\r\n" + line + "\r\nApi.read()\r\nEnd.read()";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         int dividers = 0, calls = 0;
-        foreach (var statement in document.Descendants<ZenUmlStatement>()) {
+        foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>()) {
             if (statement.Kind == ZenUmlStatementKind.Divider) {
                 dividers++;
                 Assert.Equal(label, document.Text(statement.LabelSpan).ToString());
@@ -33,7 +32,7 @@ public sealed class ZenUmlDividerTextTests {
         }
         Assert.Equal(1, dividers);
         Assert.Equal(2, calls);
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Contains(scene.Parts, part => part.Text == label);
     }
 
@@ -41,10 +40,10 @@ public sealed class ZenUmlDividerTextTests {
     public void MidlineDoubleEquals_DoesNotBecomeAnUnintendedDividerStatement() {
         const string source = "zenuml\nApi.read(); == Not a divider ==\nEnd.read()";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.True(document.HasErrors);
         int calls = 0;
-        foreach (var statement in document.Descendants<ZenUmlStatement>()) {
+        foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>()) {
             Assert.NotEqual(ZenUmlStatementKind.Divider, statement.Kind);
             calls++;
         }
@@ -60,10 +59,10 @@ public sealed class ZenUmlDividerTextAllocationTests {
         using var context = new MermaidParserContext();
         int length = 0;
         void Parse() {
-            var document = context.ParseReused(source, ZenUmlParser.Instance);
+            MermaidDocument document = context.ParseReused(source, ZenUmlParser.Instance);
             if (document.HasErrors)
                 throw new InvalidOperationException("Divider punctuation is opaque text.");
-            foreach (var statement in document.Descendants<ZenUmlStatement>())
+            foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>())
                 length += statement.LabelSpan.Length;
         }
         Assert.Equal(0, Allocations.Measure(Parse, warmup: 256));

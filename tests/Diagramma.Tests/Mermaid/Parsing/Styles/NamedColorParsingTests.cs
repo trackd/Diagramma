@@ -27,9 +27,10 @@ public sealed class NamedColorParsingTests {
         int colors = 0;
         void Read() {
             colors = 0;
-            foreach (string value in values)
-                if (StyleRegistry.Color(value, out var color))
+            foreach (string value in values) {
+                if (StyleRegistry.Color(value, out TextColor color))
                     colors += color.Rgb;
+            }
         }
         for (int i = 0; i < 10; i++)
             Read();
@@ -38,8 +39,8 @@ public sealed class NamedColorParsingTests {
     }
 
     private static void Check(string value) {
-        bool expected = Legacy(value, out var old);
-        bool actual = StyleRegistry.Color(value, out var current);
+        bool expected = Legacy(value, out TextColor old);
+        bool actual = StyleRegistry.Color(value, out TextColor current);
         Assert.True(expected == actual, "Acceptance changed for: " + value);
         Assert.Equal(old, current);
     }

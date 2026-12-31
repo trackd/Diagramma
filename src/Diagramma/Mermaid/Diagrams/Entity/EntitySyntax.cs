@@ -25,7 +25,9 @@ internal struct EntitySubgraphData {
 /// <summary>A named ER subgraph. Children retain declarations, directions, relationships and nested subgraphs.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct EntitySubgraph : ISyntaxNode<EntitySubgraph> {
-    internal EntitySubgraph(SyntaxNode node) => Node = node;
+    internal EntitySubgraph(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -87,7 +89,9 @@ internal struct EntityDirectionData {
 /// <summary><c>erDiagram</c>. Children: entities (at first mention) and statements in source order.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct EntityDiagram : ISyntaxNode<EntityDiagram> {
-    internal EntityDiagram(SyntaxNode node) => Node = node;
+    internal EntityDiagram(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -111,7 +115,9 @@ public readonly struct EntityDiagram : ISyntaxNode<EntityDiagram> {
 /// <summary>An entity, unique by name (<c>A</c> and <c>"A"</c> are one entity), created at its first mention.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct EntityNode : ISyntaxNode<EntityNode> {
-    internal EntityNode(SyntaxNode node) => Node = node;
+    internal EntityNode(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -129,7 +135,9 @@ public readonly struct EntityNode : ISyntaxNode<EntityNode> {
 /// <summary><c>Name[alias] [{ … }]</c>. With a body the span runs to <c>}</c> and the children are its <see cref="EntityField"/> rows.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct EntityDeclaration : ISyntaxNode<EntityDeclaration> {
-    internal EntityDeclaration(SyntaxNode node) => Node = node;
+    internal EntityDeclaration(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -160,7 +168,9 @@ public readonly struct EntityDeclaration : ISyntaxNode<EntityDeclaration> {
 /// <summary><c>type name [PK|FK|UK, …] ["comment"]</c> inside an entity body. Spans are empty when a part is absent.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct EntityField : ISyntaxNode<EntityField> {
-    internal EntityField(SyntaxNode node) => Node = node;
+    internal EntityField(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -196,7 +206,9 @@ public readonly struct EntityField : ISyntaxNode<EntityField> {
 /// </summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct EntityRelationship : ISyntaxNode<EntityRelationship> {
-    internal EntityRelationship(SyntaxNode node) => Node = node;
+    internal EntityRelationship(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -249,7 +261,9 @@ public readonly struct EntityRelationship : ISyntaxNode<EntityRelationship> {
 /// <summary><c>direction TB|BT|LR|RL</c> in an ER diagram. The last one wins.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct EntityDirection : ISyntaxNode<EntityDirection> {
-    internal EntityDirection(SyntaxNode node) => Node = node;
+    internal EntityDirection(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }

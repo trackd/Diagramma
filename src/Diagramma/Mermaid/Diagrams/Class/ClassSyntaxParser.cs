@@ -1,5 +1,3 @@
-using Diagramma.Text;
-
 namespace Diagramma.Mermaid.Diagrams.Class;
 
 /// <summary>
@@ -12,11 +10,11 @@ namespace Diagramma.Mermaid.Diagrams.Class;
 /// </summary>
 internal ref struct ClassSyntaxParser {
     /// <summary>What can start a relation's line, or open a quoted run that hides one.</summary>
-    private static readonly System.Buffers.SearchValues<char> LineStarts = System.Buffers.SearchValues.Create("-.`\"");
+    private static readonly SearchValues<char> LineStarts = SearchValues.Create("-.`\"");
 
     /// <summary>What ends a label, or starts an entity whose <c>;</c> does not.</summary>
-    private static readonly System.Buffers.SearchValues<char> LabelStops = System.Buffers.SearchValues.Create(":;#");
-    private static readonly System.Buffers.SearchValues<char> StyleTargetChars = System.Buffers.SearchValues.Create("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz");
+    private static readonly SearchValues<char> LabelStops = SearchValues.Create(":;#");
+    private static readonly SearchValues<char> StyleTargetChars = SearchValues.Create("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz");
 
     private readonly ReadOnlySpan<char> _source;
     private readonly MermaidDocument _document;
@@ -156,10 +154,12 @@ internal ref struct ClassSyntaxParser {
                     if (character == open)
                         open = '\0';
                 }
-                else if (character is '`' or '"')
+                else if (character is '`' or '"') {
                     open = character;
-                else if (character == '%' && i + 1 < end && _source[i + 1] == '%')
+                }
+                else if (character == '%' && i + 1 < end && _source[i + 1] == '%') {
                     break;
+                }
             }
             if (open == '\0')
                 return close;
@@ -225,20 +225,24 @@ internal ref struct ClassSyntaxParser {
         }
         for (int i = start; i < end; i++) {
             char character = _source[i];
-            if (character == '`' && !quoted)
+            if (character == '`' && !quoted) {
                 literal = !literal;
-            else if (character == '"' && !literal)
+            }
+            else if (character == '"' && !literal) {
                 quoted = !quoted;
-            else if (quoted || literal || member && i > first)
+            }
+            else if (quoted || literal || (member && i > first)) {
                 continue;
+            }
             else if (character == ':' && _body < 0 && !toEnd) {
                 if (i + 2 < end && _source[i + 1] == ':' && _source[i + 2] == ':')
                     i += 2; // `:::style`
                 else
                     label = true;
             }
-            else if (character == ';')
+            else if (character == ';') {
                 label = false;
+            }
             else if (!label && character == '%' && i + 1 < end && _source[i + 1] == '%') {
                 (commentEnd, end) = (end, i);
                 break;
@@ -281,8 +285,9 @@ internal ref struct ClassSyntaxParser {
     /// </summary>
     private readonly void Comment(ReadOnlySpan<char> keyword, int start, int comment, int lineEnd) {
         bool error;
-        if (keyword is "class")
+        if (keyword is "class") {
             error = !_source[..comment].TrimEnd().EndsWith('{');
+        }
         else {
             error = false;
             for (int at = lineEnd; at < _source.Length;) {
@@ -546,8 +551,9 @@ internal ref struct ClassSyntaxParser {
                 if (character == quote)
                     quote = '\0';
             }
-            else if (character is '`' or '"')
+            else if (character is '`' or '"') {
                 quote = character;
+            }
             else if (text[at + 1] == character) {
                 int left = at, right = at + 2;
                 int before = left, after = right;
@@ -557,11 +563,11 @@ internal ref struct ClassSyntaxParser {
                     after++;
                 if (before >= 2 && text[(before - 2)..before] is "<|" or "|>" or "()")
                     left = before - 2;
-                else if (before >= 1 && (text[before - 1] is '*' or '<' or '>' || text[before - 1] == 'o' && (before == 1 || !Word(text[before - 2]))))
+                else if (before >= 1 && (text[before - 1] is '*' or '<' or '>' || (text[before - 1] == 'o' && (before == 1 || !Word(text[before - 2])))))
                     left = before - 1;
                 if (after + 2 <= text.Length && text[after..(after + 2)] is "|>" or "<|" or "()")
                     right = after + 2;
-                else if (after < text.Length && (text[after] is '*' or '<' or '>' || text[after] == 'o' && (after + 1 == text.Length || !Word(text[after + 1]))))
+                else if (after < text.Length && (text[after] is '*' or '<' or '>' || (text[after] == 'o' && (after + 1 == text.Length || !Word(text[after + 1])))))
                     right = after + 1;
                 (op, opEnd) = (start + left, start + right);
                 return true;
@@ -575,7 +581,7 @@ internal ref struct ClassSyntaxParser {
 
     /// <summary>Whether <paramref name="line"/> starts with <paramref name="word"/> and jison's <c>\b</c>.</summary>
     private static bool Keyword(ReadOnlySpan<char> line, string word) =>
-        line.StartsWith(word) && (line.Length == word.Length || !char.IsAsciiLetterOrDigit(line[word.Length]) && line[word.Length] != '_');
+        line.StartsWith(word) && (line.Length == word.Length || (!char.IsAsciiLetterOrDigit(line[word.Length]) && line[word.Length] != '_'));
 
     /// <summary>
     /// Mermaid's label after the colon at <paramref name="colon"/>: <c>:[^:\n;]+</c>, where an entity's <c>;</c> is part of the
@@ -935,8 +941,10 @@ internal ref struct ClassSyntaxParser {
             while (wordEnd < end && Word(_source[wordEnd]))
                 wordEnd++;
             if (_source[at..wordEnd] is "class" or "style" or "classDef" or "cssClass" or "namespace" or "note" or "click" or "link"
-                or "callback" or "href" or "classDiagram")
+                or "callback" or "href" or "classDiagram") {
                 return at;
+            }
+
             at = wordEnd - 1;
         }
         int separator = _source[start..end].IndexOfAny('\u2028', '\u2029');
@@ -1066,8 +1074,10 @@ internal ref struct ClassSyntaxParser {
             : text.EndsWith("()") ? ClassRelationEnd.Lollipop
             : text[^1] switch { '*' => ClassRelationEnd.Composition, 'o' => ClassRelationEnd.Aggregation, '<' or '>' => ClassRelationEnd.Arrow, _ => ClassRelationEnd.None };
         if (!Reference(left, leftEnd, start, end, out ClassReference from, lollipop: fromEnd == ClassRelationEnd.Lollipop && toEnd == ClassRelationEnd.None)
-            || !Reference(right, rightEnd, start, end, out ClassReference to, lollipop: toEnd == ClassRelationEnd.Lollipop && fromEnd == ClassRelationEnd.None))
+            || !Reference(right, rightEnd, start, end, out ClassReference to, lollipop: toEnd == ClassRelationEnd.Lollipop && fromEnd == ClassRelationEnd.None)) {
             return;
+        }
+
         int label = colon < 0 ? end : opEnd + colon + 1;
         int labelEnd = end;
         Trim(ref label, ref labelEnd);
@@ -1157,8 +1167,9 @@ internal ref struct ClassSyntaxParser {
         }
         bool literal = nameEnd - name > 2 && _source[name] == '`' && _source[nameEnd - 1] == '`'
             && !_source[(name + 1)..(nameEnd - 1)].Contains('`');
-        if (literal)
+        if (literal) {
             (name, nameEnd) = (name + 1, nameEnd - 1);
+        }
         else if (!DottedName(_source[name..nameEnd])) {
             int at = name == nameEnd ? start : NamespaceNameError(name, nameEnd, end);
             Error(at, name == nameEnd ? end : Math.Max(nameEnd, Math.Min(at + 1, end)), DiagnosticCode.InvalidIdentifier);

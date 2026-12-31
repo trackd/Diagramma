@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Text;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Class;
@@ -411,9 +410,11 @@ public sealed class ClassSyntaxTests {
             int total = 0;
             foreach (ClassRelation relation in document.Descendants<ClassRelation>())
                 total += relation.From.Id.Length + relation.Label.Length + (int)relation.FromEnd;
-            foreach (ClassDeclaration declaration in document.Descendants<ClassDeclaration>())
+            foreach (ClassDeclaration declaration in document.Descendants<ClassDeclaration>()) {
                 foreach (SyntaxNode child in declaration.Node.Children())
                     total += (int)child.Kind;
+            }
+
             foreach (ClassMember member in document.Descendants<ClassMember>())
                 total += member.Text.Length + (int)member.Visibility;
             return total;

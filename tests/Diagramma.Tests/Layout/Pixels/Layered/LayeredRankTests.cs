@@ -1,8 +1,6 @@
 using System.Globalization;
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Layout.Pixels.Layered;
 
@@ -19,8 +17,11 @@ public sealed class LayeredRankTests {
     [InlineData("stateDiagram-v2\n  O --> X\n  state G {\n    A --> B\n    B --> C\n    C --> D\n    X --> D\n  }\n")]
     public void Mermaid13_BoxReachedFromOutside_StaysOnTheFirstRank(string source) {
         XElement svg = Svg(source);
-        float Y(string name) => float.Parse((string)svg.Descendants().First(e => e.Name.LocalName == "text" && e.Value == name).Attribute("y")!,
+        float Y(string name) {
+            return float.Parse((string)svg.Descendants().First(e => e.Name.LocalName == "text" && e.Value == name).Attribute("y")!,
             CultureInfo.InvariantCulture);
+        }
+
         Assert.Equal(Y("A"), Y("X"), 0.5f);
         Assert.True(Y("X") < Y("B"));
     }

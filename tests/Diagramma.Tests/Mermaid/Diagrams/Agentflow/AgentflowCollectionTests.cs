@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Text.Json;
 using Diagramma.Mermaid.Diagrams.Agentflow;
 
@@ -50,7 +49,7 @@ public sealed class AgentflowCollectionTests {
         foreach (FlowchartNodeProperty property in document.Descendants<FlowchartNodeProperty>())
             properties.Add(property);
         Assert.Equal(entry.GetProperty("keys").EnumerateArray().Select(key => key.GetString()), properties.Select(property => property.Key.ToString()));
-        var spans = properties.Select(property => (property.Node.Span, property.ValueSpan)).ToArray();
+        (SourceSpan Span, SourceSpan ValueSpan)[] spans = properties.Select(property => (property.Node.Span, property.ValueSpan)).ToArray();
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal(spans, properties.Select(property => (property.Node.Span, property.ValueSpan)).ToArray());
         foreach (AgentflowNode node in nodes)

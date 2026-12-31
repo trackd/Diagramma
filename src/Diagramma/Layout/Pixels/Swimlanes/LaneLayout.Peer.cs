@@ -47,26 +47,34 @@ internal sealed partial class LaneLayout {
         LaneLabels.Beside(graph, lanes.Routes, lanes.Labels, sizes, null, null, obstacles);
         LaneLabels.OffOthers(graph, lanes, lanes.Labels, sizes, obstacles);
         LaneDetours.UncoverLinks(graph, lanes, sizes);
-        for (int i = 0; i < count; i++)
+        for (int i = 0; i < count; i++) {
             if (graph.Items[i].Kind == LayeredGraph.ItemKind.Cluster)
                 graph.SetSize(i, lanes.Sizes[i]);
+        }
+
         graph.PlaceNodes(lanes.At, spacing.Margin);
         Vector2 shift = count > 0 ? graph.Items[0].Center - lanes.At[0] : Vector2.Zero;
-        foreach (List<Vector2> route in lanes.Routes)
+        foreach (List<Vector2> route in lanes.Routes) {
             foreach (ref Vector2 point in LaneGeometry.Span(route))
                 point += shift;
+        }
+
         foreach (ref Vector2 label in lanes.Labels.AsSpan())
             label += shift;
         graph.LaneTitles = Array.ConvertAll(lanes.Titles, title => title is { } band ? ((band.Min + band.Max) / 2) + shift : (Vector2?)null);
         // A route ends on a group's frame as it is: one to the group's own content runs inside it, one between two lanes that touch
         // only across their border, and one may come back through the frame it left.
-        for (int e = 0; e < graph.Edges.Length; e++)
+        for (int e = 0; e < graph.Edges.Length; e++) {
             if (IsGroup(graph, graph.Edges[e].From) || IsGroup(graph, graph.Edges[e].To))
                 graph.SetInside(e);
+        }
+
         return graph.PlaceFlatRoutes(lanes.Routes, spacing.Margin, spacing.MaxVertices, lanes.Labels);
 
-        LaneDrawing Arranged(float nodeGap, float rankGap, bool tight) => Arrange(graph, facts, direction, nodeGap, rankGap, tuning, item => ids?[item].ToString() ?? "",
+        LaneDrawing Arranged(float nodeGap, float rankGap, bool tight) {
+            return Arrange(graph, facts, direction, nodeGap, rankGap, tuning, item => ids?[item].ToString() ?? "",
             (a, b) => ids is null ? a.CompareTo(b) : ids[a].Span.SequenceCompareTo(ids[b].Span), parentFirst, tight);
+        }
     }
 
     /// <summary>The least gap between two nodes of a lane or two lanes, and between two ranks that lie across, where the width is short.</summary>
@@ -85,23 +93,29 @@ internal sealed partial class LaneLayout {
         }
         return MathF.Max(0, right - left);
 
-        void Take(float at, float half) => (left, right) = (MathF.Min(left, at - half), MathF.Max(right, at + half));
+        void Take(float at, float half) {
+            (left, right) = (MathF.Min(left, at - half), MathF.Max(right, at + half));
+        }
     }
 
     private static Vector2[] LabelSizes(LayeredGraph graph) {
         var sizes = new Vector2[graph.Edges.Length];
-        for (int e = 0; e < sizes.Length; e++)
+        for (int e = 0; e < sizes.Length; e++) {
             if (graph.Edges[e].HasLabel)
                 sizes[e] = new(graph.Edges[e].LabelWidth, graph.Edges[e].LabelHeight);
+        }
+
         return sizes;
     }
 
     /// <summary>The boxes of the lanes and groups.</summary>
     internal static List<(Vector2 Min, Vector2 Max)> Frames(LayeredGraph graph, LaneDrawing lanes) {
         var frames = new List<(Vector2 Min, Vector2 Max)>();
-        for (int i = 0; i < graph.Items.Length; i++)
+        for (int i = 0; i < graph.Items.Length; i++) {
             if (graph.Items[i].Kind == LayeredGraph.ItemKind.Cluster)
                 frames.Add((lanes.At[i] - (lanes.Sizes[i] / 2), lanes.At[i] + (lanes.Sizes[i] / 2)));
+        }
+
         return frames;
     }
 

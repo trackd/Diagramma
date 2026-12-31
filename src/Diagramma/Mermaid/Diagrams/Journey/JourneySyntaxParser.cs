@@ -1,6 +1,3 @@
-using System.Text;
-using Diagramma.Text;
-
 namespace Diagramma.Mermaid.Diagrams.Journey;
 
 /// <summary>
@@ -54,7 +51,7 @@ internal ref struct JourneySyntaxParser {
     }
 
     internal static void Parse(MermaidDocument document) {
-        JisonText jison = JisonText.Build(document, v12Directives: false);
+        var jison = JisonText.Build(document, v12Directives: false);
         try {
             var parser = new JourneySyntaxParser(document, jison);
             parser.Run();
@@ -194,8 +191,10 @@ internal ref struct JourneySyntaxParser {
             if (_token.Start == keyword && _token.Kind is not (Kind.Newline or Kind.Eof or Kind.End))
                 glued = Span(_token.Start, Math.Max(_token.End, _token.Start + 1));
         }
-        else
+        else {
             Fail(DiagnosticCode.ExpectedHeader);
+        }
+
         while (_token.Kind is not (Kind.Eof or Kind.End)) {
             if (_token.Kind == Kind.Newline)
                 Advance();
@@ -342,7 +341,7 @@ internal ref struct JourneySyntaxParser {
         static double Digits(ReadOnlySpan<char> digits, int radix) {
             double value = 0;
             foreach (char c in digits) {
-                if (!char.IsAsciiHexDigit(c) || (char.IsAsciiDigit(c) ? c - '0' : (c | 0x20) - 'a' + 10) is var digit && digit >= radix)
+                if (!char.IsAsciiHexDigit(c) || ((char.IsAsciiDigit(c) ? c - '0' : (c | 0x20) - 'a' + 10) is var digit && digit >= radix))
                     return double.NaN;
                 value = (value * radix) + digit;
             }

@@ -26,7 +26,10 @@ public sealed class PixelTextLogicalTextTests {
     public void ScriptRun_KeepsEveryLineOneLineTall() {
         // Mermaid 13 core text measuredBox: height = lines × lineHeight; a <sub> or <sup> run is only shifted.
         var font = new LabelFont { Size = 16 };
-        PixelTextLine Line(params PixelTextRun[] runs) => new([.. runs]);
+        static PixelTextLine Line(params PixelTextRun[] runs) {
+            return new([.. runs]);
+        }
+
         var scripted = new PixelText([Line(new PixelTextRun("H"), new PixelTextRun("2", Script: PixelTextScript.Subscript), new PixelTextRun("O")), Line(new PixelTextRun("water"))],
             font, float.PositiveInfinity, false, 16 * 1.15f);
         var plain = new PixelText([Line(new PixelTextRun("HO")), Line(new PixelTextRun("water"))], font, float.PositiveInfinity, false, 16 * 1.15f);

@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Xml.Linq;
 
 namespace Diagramma.Tests.Mermaid.Themes;
@@ -17,10 +16,10 @@ public sealed class ModernDarkThemeTests {
             "sequenceDiagram\nparticipant client as Client\nparticipant target as Original\nparticipant target as\nclient->>target: Read",
         }) {
             using var context = new MermaidParserContext();
-            var document = context.ParseReused(source);
-            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
+            MermaidDocument document = context.ParseReused(source);
+            PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             Assert.Empty(document.Diagnostics.ToArray());
-            var edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
+            ScenePart edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
             string prefix = source.StartsWith("flowchart", StringComparison.Ordinal) ? "service:" : string.Empty;
             Assert.Equal(prefix + "client", scene.Parts[edge.From].Id);
             Assert.Equal(prefix + "target", scene.Parts[edge.To].Id);
@@ -66,7 +65,7 @@ public sealed class ModernDarkThemeTests {
         Assert.True(Contrast(theme.NodeStroke.Rgb, theme.NodeFill.Rgb) >= 3);
         Assert.True(Contrast(theme.NoteText.Rgb, theme.NoteFill.Rgb) >= 7);
         for (int i = 0; i < 12; i++) {
-            var slot = theme.SlotStyle(i);
+            SceneStyle slot = theme.SlotStyle(i);
             Assert.True(Contrast(slot.Stroke.Rgb, slot.Fill.Rgb) >= 3);
         }
     }
@@ -75,15 +74,15 @@ public sealed class ModernDarkThemeTests {
     public void AuthoredAndHostOverridesRemainAuthoritative() {
         const string body = "flowchart LR\nA --> B";
         using var context = new MermaidParserContext();
-        var source = context.ParseReused("%%{init:{\"theme\":\"dark\",\"themeVariables\":{\"mainBkg\":\"#123456\",\"nodeBorder\":\"#abcdef\",\"nodeTextColor\":\"#fedcba\",\"lineColor\":\"#aabbcc\",\"pie2\":\"#112233\"}}}%%\n" + body);
-        var resolved = ThemeReader.Apply(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
+        MermaidDocument source = context.ParseReused("%%{init:{\"theme\":\"dark\",\"themeVariables\":{\"mainBkg\":\"#123456\",\"nodeBorder\":\"#abcdef\",\"nodeTextColor\":\"#fedcba\",\"lineColor\":\"#aabbcc\",\"pie2\":\"#112233\"}}}%%\n" + body);
+        LayoutSettings resolved = ThemeReader.Apply(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Assert.Equal(0x123456, resolved.Theme!.NodeFill);
         Assert.Equal(0xabcdef, resolved.Theme.NodeStroke);
         Assert.Equal(0xfedcba, resolved.Theme.NodeText);
         Assert.Equal(0xaabbcc, resolved.Theme.Line);
         Assert.Equal(0x112233, resolved.Theme.Pie[1]);
-        var host = DiagramTheme.Dark with { NodeFill = 0x112233, NodeText = 0xffffff };
-        var scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = host });
+        DiagramTheme host = DiagramTheme.Dark with { NodeFill = 0x112233, NodeText = 0xffffff };
+        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = host });
         Assert.Equal(host, scene.Theme);
         Assert.Equal(DiagramTheme.ClassicDark.NodeFill, DiagramTheme.FromMermaid("classic-dark")!.NodeFill);
         Assert.False(DiagramTheme.ClassicDark.ReduxColorSlots);
@@ -94,7 +93,7 @@ public sealed class ModernDarkThemeTests {
     [InlineData(true)]
     public void DarkSequencePreservesGenericHostAndSourcePaintRoles(bool authored) {
         const string body = "sequenceDiagram\nparticipant A as ALPHA\nparticipant B as BETA\nloop RETRY\nA->>B: REQUEST\nend";
-        var host = DiagramTheme.Dark with { ActorStroke = 0xff0000, ActorText = 0x00ff00, Line = 0xaabbcc, Text = 0xabcdef };
+        DiagramTheme host = DiagramTheme.Dark with { ActorStroke = 0xff0000, ActorText = 0x00ff00, Line = 0xaabbcc, Text = 0xabcdef };
         string source = authored ? "%%{init:{\"theme\":\"dark\",\"themeVariables\":{\"actorBorder\":\"#ff0000\",\"actorTextColor\":\"#00ff00\",\"lineColor\":\"#aabbcc\",\"textColor\":\"#abcdef\"}}}%%\n" + body : body;
         XElement root = XDocument.Parse(Render(source, authored ? DiagramTheme.Default : host)).Root!;
         Assert.Equal("#abcdef", (string?)Assert.Single(root.Descendants(Svg + "text"), text => text.Value == "REQUEST").Attribute("fill"));
@@ -120,7 +119,7 @@ public sealed class ModernDarkThemeTests {
                 double channel = value / 255.0;
                 return channel <= 0.04045 ? channel / 12.92 : Math.Pow((channel + 0.055) / 1.055, 2.4);
             }
-            return Linear(rgb >> 16 & 255) * 0.2126 + Linear(rgb >> 8 & 255) * 0.7152 + Linear(rgb & 255) * 0.0722;
+            return (Linear((rgb >> 16) & 255) * 0.2126) + (Linear((rgb >> 8) & 255) * 0.7152) + (Linear(rgb & 255) * 0.0722);
         }
         double a = Luminance(first), b = Luminance(second);
         return (Math.Max(a, b) + 0.05) / (Math.Min(a, b) + 0.05);

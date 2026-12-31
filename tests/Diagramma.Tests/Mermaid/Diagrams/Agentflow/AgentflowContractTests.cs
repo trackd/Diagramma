@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Xml.Linq;
 using Diagramma.Mermaid.Diagrams.Agentflow;
 
@@ -64,8 +63,8 @@ public sealed class AgentflowContractTests {
     public void Configuration_LengthsChangeTheirIntendedGeometry(string key, string body, bool width) {
         PixelScene baseline = Arrange("agentflow-beta LR\n" + body);
         PixelScene actual = Arrange($"%%{{init: {{'agentflow': {{'{key}': '200'}}}}}}%%\nagentflow-beta LR\n" + body);
-        var before = baseline.GetSize();
-        var after = actual.GetSize();
+        (int Width, int Height) before = baseline.GetSize();
+        (int Width, int Height) after = actual.GetSize();
         Assert.True(width ? after.Width > before.Width : after.Height > before.Height);
     }
 
@@ -257,7 +256,7 @@ public sealed class AgentflowContractTests {
         var target = new RgbaRaster();
         Arrange("agentflow-beta\nA").Rasterize(target);
         byte[] before = target.Pixels.ToArray();
-        var size = (target.Width, target.Height);
+        (int Width, int Height) size = (target.Width, target.Height);
         PixelScene huge = Arrange("%%{init: {'agentflow': {'diagramPadding': 3000}}}%%\nagentflow-beta\nA");
         Assert.Throws<MermaidException>(() => huge.Rasterize(target));
         Assert.Equal(size, (target.Width, target.Height));
@@ -297,7 +296,7 @@ public sealed class AgentflowContractTests {
         FlowchartNodeProperty tags = Assert.Single(properties, property => property.Key.SequenceEqual("tags"));
         Assert.False(tags.HasQuotedValue);
         Assert.Equal("[one, [two, three]]", document.Text(tags.ValueSpan).ToString());
-        var before = properties.Select(property => (property.Node.Span, property.KeySpan, property.ValueSpan)).ToArray();
+        (SourceSpan Span, SourceSpan KeySpan, SourceSpan ValueSpan)[] before = properties.Select(property => (property.Node.Span, property.KeySpan, property.ValueSpan)).ToArray();
         Assert.NotNull(MermaidDiagram.Arrange(document));
         Assert.Equal(before, properties.Select(property => (property.Node.Span, property.KeySpan, property.ValueSpan)).ToArray());
         Assert.Empty(document.Diagnostics.ToArray());

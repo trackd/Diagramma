@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
 using System.Xml.Linq;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams;
 
@@ -25,18 +24,23 @@ public sealed class LinkLabelCorpusTests {
         foreach (JsonElement entry in corpus.RootElement.GetProperty("cases").EnumerateArray()) {
             string source = entry.GetProperty("source").GetString()!;
             if (entry.GetProperty("module").GetString() is not ("agentflow" or "class" or "er" or "flowchart" or "requirement" or "state" or "usecase")
-                || !entry.GetProperty("accepted").GetBoolean())
+                || !entry.GetProperty("accepted").GetBoolean()) {
                 continue;
+            }
+
             using var context = new MermaidParserContext();
             if (OrNull.Arrange(context.ParseReused(WithEngine(source, engine)), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }) is not { } scene)
                 continue;
             List<(float Left, float Top, float Right, float Bottom)> pills = Pills(XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!);
             labels += pills.Count;
             int pairs = 0;
-            for (int i = 0; i < pills.Count; i++)
-                for (int j = 0; j < i; j++)
+            for (int i = 0; i < pills.Count; i++) {
+                for (int j = 0; j < i; j++) {
                     pairs += MathF.Min(pills[i].Right, pills[j].Right) - MathF.Max(pills[i].Left, pills[j].Left) > 0.5f
                         && MathF.Min(pills[i].Bottom, pills[j].Bottom) - MathF.Max(pills[i].Top, pills[j].Top) > 0.5f ? 1 : 0;
+                }
+            }
+
             if (pairs > 0)
                 covered[entry.GetProperty("id").GetString()!] = pairs;
         }

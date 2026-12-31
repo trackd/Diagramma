@@ -1,5 +1,4 @@
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Syntax;
 
 namespace Diagramma.Editor.Suggestions;
 
@@ -23,14 +22,16 @@ internal sealed class Completer {
     private int _word;
     private bool _isChoice;
 
-    public Completer(SourceModel model, int at) => (_model, _source, _at, _type) = (model, model.Document.Source, at, model.Document.Type);
+    public Completer(SourceModel model, int at) {
+        (_model, _source, _at, _type) = (model, model.Document.Source, at, model.Document.Type);
+    }
 
     private ReadOnlySpan<char> Word => _source.AsSpan(_word, _at - _word);
 
     public CompletionList Find() {
         _word = _at;
         int body = BodyStart(_source);
-        if (_at < body || body == 0 && _source.AsSpan().TrimStart('\uFEFF').StartsWith("---"))
+        if (_at < body || (body == 0 && _source.AsSpan().TrimStart('\uFEFF').StartsWith("---")))
             Settings();
         else if (Directive() is >= 0 and var map)
             Setting(map, [], true);
@@ -41,7 +42,7 @@ internal sealed class Completer {
         if (_starting.Count > MaxItems)
             _starting.RemoveRange(MaxItems, _starting.Count - MaxItems);
         // What stands there already needs no list.
-        return _starting.Count == 0 || _starting.Count == 1 && Word.SequenceEqual(_starting[0].Insert)
+        return _starting.Count == 0 || (_starting.Count == 1 && Word.SequenceEqual(_starting[0].Insert))
             ? CompletionList.None : new(SourceSpan.FromBounds(_word, _at), _starting, _isChoice);
     }
 
@@ -82,7 +83,7 @@ internal sealed class Completer {
     /// <summary>The indented lines between the dashes: each name that is indented less is a part of the path.</summary>
     private void Settings() {
         int start = LineStart(_at);
-        if (start == 0 || LineAt(_source, start) is var line && line.TrimStart() is ['#', ..] || line.TrimEnd() is "---" or "--" or "-" && _at > start)
+        if (start == 0 || (LineAt(_source, start) is var line && line.TrimStart() is ['#', ..]) || (line.TrimEnd() is "---" or "--" or "-" && _at > start))
             return;
         var path = new List<string>();
         int indent = line.Length - line.TrimStart(' ').Length;
@@ -165,8 +166,9 @@ internal sealed class Completer {
             path.Add(key);
             Value(path, isJson);
         }
-        else
+        else {
             Name(path, isJson);
+        }
     }
 
     private bool SkipToWord() {
@@ -272,7 +274,7 @@ internal sealed class Completer {
             OfferAll(CompletionKind.Value, values);
             return;
         }
-        if (rest.EndsWith(":::") || first is "class" && _model.Type is not "class" && rest.Length < before.Length && rest.IndexOfAny(' ', '\t') > 0 && rest[^1] != ',') {
+        if (rest.EndsWith(":::") || (first is "class" && _model.Type is not "class" && rest.Length < before.Length && rest.IndexOfAny(' ', '\t') > 0 && rest[^1] != ',')) {
             StyleClasses();
             return;
         }
@@ -289,11 +291,11 @@ internal sealed class Completer {
                 Offer(CompletionKind.Element, "[*]", "Start or end");
             return;
         }
-        if (hasBlank && (name.Length == rest.Length || rest[^1] == ',') && IsBeforeIds(first) || type == DiagramType.C4 && first.IndexOf('(') > 0 && first is ['R' or 'B' or 'U', ..] && before.Count(',') < 2) {
+        if ((hasBlank && (name.Length == rest.Length || rest[^1] == ',') && IsBeforeIds(first)) || (type == DiagramType.C4 && first.IndexOf('(') > 0 && first is ['R' or 'B' or 'U', ..] && before.Count(',') < 2)) {
             Ids();
             return;
         }
-        if (hasColon || IsOfWord(_source[_at - 1], false) && word < _at)
+        if (hasColon || (IsOfWord(_source[_at - 1], false) && word < _at))
             return;
         Links(start);
     }
@@ -323,7 +325,7 @@ internal sealed class Completer {
     }
 
     // A minus belongs to the first word (x-axis), and to a line behind an id (A--).
-    private static bool IsOfWord(char sign, bool isFirst) => char.IsLetterOrDigit(sign) || sign == '_' || sign == '-' && isFirst;
+    private static bool IsOfWord(char sign, bool isFirst) => char.IsLetterOrDigit(sign) || sign == '_' || (sign == '-' && isFirst);
 
     private static bool IsLinkSign(char sign) => sign is '-' or '=' or '.' or '<' or '>' or '|' or '{' or '}' or '*' or '~' or ')';
 
@@ -335,7 +337,7 @@ internal sealed class Completer {
             text = arrow;
         if (text is [.., 'x' or 'o', _] or [.., 'x' or 'o'])
             text = text.TrimEnd("xo") is [.., '-' or '='] line ? line : text;
-        return text.Length > 1 && IsLinkSign(text[^1]) && (IsLinkSign(text[^2]) || text[^1] == '>') && text[^1] != '}' || text is [.., '-' or '.', '-' or '.' or 'o', '{'];
+        return (text.Length > 1 && IsLinkSign(text[^1]) && (IsLinkSign(text[^2]) || text[^1] == '>') && text[^1] != '}') || text is [.., '-' or '.', '-' or '.' or 'o', '{'];
     }
 
     private void Links(int start) {
@@ -362,7 +364,7 @@ internal sealed class Completer {
             return true;
         bool hasShapes = _model.Type is "flowchart" or "swimlane" or "block" or "agentflow" or "architecture" or "usecase";
         if (hasShapes)
-            return line.Count('[') > line.Count(']') || line.Count('(') > line.Count(')') || line.Count('{') > line.Count('}') || line.LastIndexOf('|') is > 0 and var bar && (line.Count('|') & 1) != 0 && bar > 0;
+            return line.Count('[') > line.Count(']') || line.Count('(') > line.Count(')') || line.Count('{') > line.Count('}') || (line.LastIndexOf('|') is > 0 and var bar && (line.Count('|') & 1) != 0 && bar > 0);
         // A message, a transition or a relationship has its text behind a colon.
         return _model.Type is "sequence" or "state" or "class" or "er" && line.IndexOf(':') is > 0 and var colon && line[colon..] is not [':', ':', ':', ..] && !line.Contains(":::", StringComparison.Ordinal);
     }
@@ -379,7 +381,7 @@ internal sealed class Completer {
             OfferAll(CompletionKind.Icon, MermaidNames.GetValues(DiagramType.Architecture, "icon"));
             return true;
         }
-        _word = isOwn ? _at - line.Length + label + 3 : _at - line.Length + node + 7 + (line[(node + 7)..].LastIndexOf(' ') + 1);
+        _word = isOwn ? _at - line.Length + label + 3 : _at - line.Length + node + 7 + line[(node + 7)..].LastIndexOf(' ') + 1;
         _isChoice = true;
         OfferAll(CompletionKind.Icon, MermaidNames.Icons);
         return true;

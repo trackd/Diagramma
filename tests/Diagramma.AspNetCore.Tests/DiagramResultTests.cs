@@ -137,7 +137,7 @@ public sealed class DiagramResultTests {
             Assert.Equal(HttpStatusCode.UnprocessableEntity, answer.Status);
             Assert.Equal("application/problem+json", answer["Content-Type"]);
             Assert.Null(answer["ETag"]);
-            using JsonDocument problem = JsonDocument.Parse(answer.Body);
+            using var problem = JsonDocument.Parse(answer.Body);
             JsonElement root = problem.RootElement;
             Assert.Equal(422, root.GetProperty("status").GetInt32());
             Assert.NotEqual("", root.GetProperty("detail").GetString());
@@ -158,7 +158,7 @@ public sealed class DiagramResultTests {
         async client => {
             Answer answer = await Send(client, HttpMethod.Get, accept);
             Assert.Equal((HttpStatusCode.UnprocessableEntity, "application/problem+json"), (answer.Status, answer["Content-Type"]));
-            using JsonDocument problem = JsonDocument.Parse(answer.Body);
+            using var problem = JsonDocument.Parse(answer.Body);
             Assert.Equal(("SYNTAX", 2), (problem.RootElement.GetProperty("code").GetString(), problem.RootElement.GetProperty("line").GetInt32()));
             Assert.Equal(isTheApps, problem.RootElement.TryGetProperty("app", out _));
         },
@@ -220,7 +220,7 @@ public sealed class DiagramResultTests {
 
     [Fact]
     public async Task ALargePicture_ArrivesWhole() {
-        var flow = MermaidDiagram.Flowchart();
+        FlowchartBuilder flow = MermaidDiagram.Flowchart();
         for (int i = 0; i < 900; i++)
             flow.Node($"Order{i}");
         Answer answer = await Get(() => Results.Extensions.Diagram(flow));

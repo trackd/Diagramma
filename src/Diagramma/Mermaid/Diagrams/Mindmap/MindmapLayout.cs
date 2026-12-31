@@ -1,5 +1,4 @@
 using System.Numerics;
-using Diagramma.Layout.Pixels;
 using static Diagramma.Layout.Cells.GraphLayout;
 using static Diagramma.Mermaid.Parsing.Tokens.SyntaxReader;
 
@@ -96,23 +95,27 @@ internal static class MindmapLayout {
                         CellText.Label(items, x, row + line, shown[indent] == '•' ? "• " : "◦ ");
                         CellText.Label(items, x + 2, row + line, shown[(indent + 2)..]);
                     }
-                    else
+                    else {
                         CellText.Label(items, x, row + line, indent == 0 ? shown : shown[indent..]);
+                    }
                 }
             }
             if (shapes is not null)
                 (shapes[4 * node], shapes[(4 * node) + 1], shapes[(4 * node) + 2], shapes[(4 * node) + 3]) = (prefix.Length, row, labelWidth, lines);
             row += lines;
             // The last child is pushed first, so the first comes off the stack first.
-            if (children[node] is { } list)
+            if (children[node] is { } list) {
                 for (int i = list.Count - 1; i >= 0; i--) {
                     bool last = i == list.Count - 1;
                     stack.Push((list[i], continuation + (last ? end : tee), continuation + (last ? blank : bar)));
                 }
+            }
         }
-        if (items is not null)
+        if (items is not null) {
             for (int node = 0; node < nodes.Count; node++)
                 CellText.Shape(items, shapes![4 * node], shapes[(4 * node) + 1], shapes[(4 * node) + 2], shapes[(4 * node) + 3], nodes[node].Id);
+        }
+
         return widest;
     }
 
@@ -158,11 +161,14 @@ internal static class MindmapLayout {
             RankSpacing = options.RankSpacing == 50 ? 40 : options.RankSpacing,
             Margin = options.HasMargin ? options.Margin : 10,
         };
-        var geometry = ThemeReader.GraphMetrics(document);
+        ThemeReader.GraphGeometry geometry = ThemeReader.GraphMetrics(document);
         // `mindmap.maxNodeWidth` comes clamped to 120…1200 px; `mindmap.padding` pads the
         // shapes that read it and the margin, while rounded, square, and Mermaid 13 theme shapes keep fixed pads (layout/metrics.ts).
-        layout = layout with { Padding = geometry.Padding ?? layout.Padding, Margin = geometry.Padding ?? layout.Margin,
-            WrapWidth = geometry.WrapWidth ?? layout.WrapWidth };
+        layout = layout with {
+            Padding = geometry.Padding ?? layout.Padding,
+            Margin = geometry.Padding ?? layout.Margin,
+            WrapWidth = geometry.WrapWidth ?? layout.WrapWidth
+        };
         // `swimlane` has the tree in one lane, from the top down: no branch goes to a side, and no columns share the width.
         if (layout.Engine != Layout.Pixels.GraphEngine.Swimlane)
             BalanceBranches(nodes, edges, rich, ref layout, options.RankSpacing == 50);
@@ -171,7 +177,7 @@ internal static class MindmapLayout {
             for (int i = 0; i < edges.Count; i++)
                 edges[i] = edges[i] with { ReverseRanking = false };
         }
-        PixelGraph? graph = PixelGraph.Arrange(nodes, edges, [], "LR", layout, mindmapEdges: true, richLabels: rich);
+        var graph = PixelGraph.Arrange(nodes, edges, [], "LR", layout, mindmapEdges: true, richLabels: rich);
         if (graph is null)
             MermaidLimits.FailLayout(document, keyword);
         return graph;
@@ -197,27 +203,28 @@ internal static class MindmapLayout {
 
     private static void BalanceBranches(List<Node> nodes, List<Edge> edges, List<PixelRichLabel> rich, ref LayoutSettings options, bool compactDefaultRanks,
         Span<float> widths, Span<int> links) {
-        var bands = new double[3 * nodes.Count];
+        double[] bands = new double[3 * nodes.Count];
         Span<double> height = bands.AsSpan(0, nodes.Count), extent = bands.AsSpan(nodes.Count, nodes.Count), own = bands.AsSpan(2 * nodes.Count);
-        var children = new int[nodes.Count];
+        int[] children = new int[nodes.Count];
         for (int i = 0, label = 0; i < nodes.Count; i++) {
             Node node = nodes[i];
             bool bold = ((node.Style.Decoration ?? LabelDecoration.None) & LabelDecoration.Bold) != 0;
             PixelRichLabel? styled = label < rich.Count && rich[label].Node == i ? rich[label++] : null;
-            var text = styled?.Header is { } header ? new PixelText(header, options.Font, options.WrapWidth, bold)
+            PixelText text = styled?.Header is { } header ? new PixelText(header, options.Font, options.WrapWidth, bold)
                 : new PixelText(node.Label.AsMemory(), options.Font, options.WrapWidth, bold);
             Vector2 inner = PixelIcons.AddRoom(text.Size, node.IconGlyph, node.IconFace, options.Font);
             bool slot = styled is { IconText.IsEmpty: false };
             Vector2 size;
-            if (PixelShapes.ArcFrame(node.Shape, inner, options.Padding) is { } frame)
+            if (PixelShapes.ArcFrame(node.Shape, inner, options.Padding) is { } frame) {
                 size = PixelShapes.ArcSize(node.Shape, slot ? PixelIcons.AddTextSlot(frame) : frame);
+            }
             else {
                 size = PixelShapes.Size(node.Shape, inner, options.Padding, options.Theme?.Tokens ?? ThemeTokens.Classic);
                 if (slot)
                     size = PixelIcons.AddTextSlot(size, PixelIcons.Round(node.Shape));
             }
             // As the double it stands for: 46.1, not the nearest float to it.
-            height[i] = Math.Round((double)size.Y, 4);
+            height[i] = Math.Round(size.Y, 4);
             if (!widths.IsEmpty)
                 widths[i] = size.X;
         }
@@ -256,14 +263,14 @@ internal static class MindmapLayout {
                 continue;
             rightExtent += extent[edge.To];
             branch++;
-            double difference = Math.Abs((2 * rightExtent) - total + ((2 * branch - branches) * options.NodeSpacing));
+            double difference = Math.Abs((2 * rightExtent) - total + (((2 * branch) - branches) * options.NodeSpacing));
             if (difference < best) {
                 best = difference;
                 right = branch;
             }
         }
         branch = 0;
-        var left = new bool[nodes.Count];
+        bool[] left = new bool[nodes.Count];
         for (int i = 0; i < edges.Count; i++) {
             Edge edge = edges[i];
             left[edge.To] = edge.From == 0 ? branch++ >= right : left[edge.From];
@@ -287,7 +294,7 @@ internal static class MindmapLayout {
         // Mindmap connections have no arrowheads; a 12px gap keeps a visible
         // connection without spending the ordinary graph's arrowhead clearance.
         float rank = compactDefaultRanks ? MathF.Min(12, options.RankSpacing) : options.RankSpacing;
-        float cap = MathF.Max(options.Font.Size * 2, (available - options.Margin * 2 - (columns - 1) * rank) / columns - options.Padding * 2);
+        float cap = MathF.Max(options.Font.Size * 2, ((available - (options.Margin * 2) - ((columns - 1) * rank)) / columns) - (options.Padding * 2));
         options = options with { RankSpacing = rank };
         foreach (Node node in nodes) {
             float wrap = cap;
@@ -321,7 +328,7 @@ internal static class MindmapLayout {
             int column = children[i] - firstColumn;
             columnWidths[column] = MathF.Max(columnWidths[column], widths[i]);
         }
-        float intrinsic = options.Margin * 2 + (columns - 1) * options.RankSpacing;
+        float intrinsic = (options.Margin * 2) + ((columns - 1) * options.RankSpacing);
         foreach (float width in columnWidths)
             intrinsic += width;
         return intrinsic;
@@ -389,8 +396,13 @@ internal static class MindmapLayout {
         if (look.Tinted) {
             // The root: mainBkg in a lineColor ring mindmapRootStrokeWidth wide (D909); redux, without an item palette, outlines
             // it as any node, in nodeBorder (render/paint.ts outlinedNode).
-            root = new SceneStyle { Stroke = TextColor.Of(theme.MonochromeSlots ? theme.NodeStroke : theme.Line), Fill = TextColor.Of(theme.NodeFill),
-                Color = TextColor.Of(boxInk), StrokeWidth = Width(theme.MonochromeSlots ? theme.Tokens.StrokeWidth : look.RootStrokeWidth), Decoration = look.RootBold ? LabelDecoration.Bold : null };
+            root = new SceneStyle {
+                Stroke = TextColor.Of(theme.MonochromeSlots ? theme.NodeStroke : theme.Line),
+                Fill = TextColor.Of(theme.NodeFill),
+                Color = TextColor.Of(boxInk),
+                StrokeWidth = Width(theme.MonochromeSlots ? theme.Tokens.StrokeWidth : look.RootStrokeWidth),
+                Decoration = look.RootBold ? LabelDecoration.Bold : null
+            };
         }
         else if (look.Outlined) {
             // An outlined root: mainBkg with nodeBorder text where plain nodes are rounded, else git0; outlined in cScale0.
@@ -431,8 +443,9 @@ internal static class MindmapLayout {
             SceneStyle style;
             if (look.Tinted) {
                 // mindmapSectionFill<k> / mindmapSectionBorder<k>: the slot's tint and outline unless cScale<k> is set.
-                if ((authoredScale & (1 << index)) != 0)
+                if ((authoredScale & (1 << index)) != 0) {
                     style = Filled(theme.Scale[index].Rgb);
+                }
                 else {
                     style = theme.SlotStyle(index);
                     // A dark theme's palette has no fills: a branch is its outline's colour, 16 % over the background.
@@ -455,15 +468,17 @@ internal static class MindmapLayout {
                 // darkened 75% (core theme/specs redux-color.ts, redux-dark-color.ts).
                 if (theme is { ReduxColorSlots: true, Tokens.Family: not ThemeFamily.Classic } && (authoredScale & (1 << index)) == 0)
                     style = style with { Color = TextColor.Of(theme.IsDark == true ? ThemeVariables.Adjust(theme.Scale[index].Rgb, 0, 0, -75) : theme.SlotInk) };
-                if (look.Outlined)
+                if (look.Outlined) {
                     style = style.WithWidth(theme.Tokens.StrokeWidth);
-                else
+                }
+                else {
                     // The classic family labels a slot in cScaleLabel and rules a plain node in cScaleInv (render/paint.ts filled).
                     style = style with {
                         Color = TextColor.Of(theme.TimelineClassicLabels?[index % 12] ?? theme.SlotInk),
                         StrokeWidth = 0,
                         Stroke = child.Shape == PixelShapes.MindmapClassicDefault ? TextColor.Of(theme.TimelineClassicRules?[index % 12] ?? ThemeVariables.Invert(theme.Scale[index].Rgb)) : style.Stroke,
                     };
+                }
             }
             // A gradient outlines every node, filled as a box: none is tinted (diagram-mindmap render/paint.ts outlinedNode).
             if (look.Outlined && theme.Gradient is not null)
@@ -474,7 +489,9 @@ internal static class MindmapLayout {
             edges[i] = edge with { Style = new SceneStyle { Stroke = TextColor.Of(stroke), StrokeWidth = (byte)width } };
         }
 
-        static byte Width(float width) => (byte)Math.Clamp(MathF.Round(width), 0, 255);
+        static byte Width(float width) {
+            return (byte)Math.Clamp(MathF.Round(width), 0, 255);
+        }
 
         static bool Same(IReadOnlyList<RgbaColor> a, IReadOnlyList<RgbaColor> b) {
             if (ReferenceEquals(a, b))
@@ -594,7 +611,7 @@ internal static class MindmapLayout {
         ReadOnlyMemory<char> reference = document.SourceMemory.Slice(value.Start + start, written.Trim().Length);
         // A directive inside it is cut before Mermaid reads the diagram.
         if (reference.Span.Contains("%%{", StringComparison.Ordinal))
-            reference = Ishikawa.IshikawaLayout.WithoutDirectives(reference.Span).ToString().AsMemory();
+            reference = IshikawaLayout.WithoutDirectives(reference.Span).ToString().AsMemory();
         // A node's last `::icon()` is the one drawn; a resolved one clears the reference shown before it.
         if (rich.Count > 0 && rich[^1].Node == node)
             rich[^1] = rich[^1] with { IconText = reference };

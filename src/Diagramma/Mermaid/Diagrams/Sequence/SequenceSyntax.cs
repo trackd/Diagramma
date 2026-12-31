@@ -159,7 +159,9 @@ internal struct SequenceScope {
 /// <summary>The <c>sequenceDiagram</c>. Children: statements in source order, plus participants first mentioned by a message.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct SequenceDiagram : ISyntaxNode<SequenceDiagram> {
-    internal SequenceDiagram(SyntaxNode node) => Node = node;
+    internal SequenceDiagram(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -189,7 +191,9 @@ public readonly struct SequenceDiagram : ISyntaxNode<SequenceDiagram> {
 /// </summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct SequenceParticipant : ISyntaxNode<SequenceParticipant> {
-    internal SequenceParticipant(SyntaxNode node) => Node = node;
+    internal SequenceParticipant(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -236,7 +240,9 @@ public readonly struct SequenceParticipant : ISyntaxNode<SequenceParticipant> {
 /// <summary><c>box [color] [label]</c> … <c>end</c>. Children: the participants declared inside it.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct SequenceBox : ISyntaxNode<SequenceBox> {
-    internal SequenceBox(SyntaxNode node) => Node = node;
+    internal SequenceBox(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -261,7 +267,9 @@ public readonly struct SequenceBox : ISyntaxNode<SequenceBox> {
 /// </summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct SequenceMessage : ISyntaxNode<SequenceMessage> {
-    internal SequenceMessage(SyntaxNode node) => Node = node;
+    internal SequenceMessage(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -310,7 +318,9 @@ public readonly struct SequenceMessage : ISyntaxNode<SequenceMessage> {
 /// <summary><c>activate X</c> or <c>deactivate X</c>.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct SequenceActivation : ISyntaxNode<SequenceActivation> {
-    internal SequenceActivation(SyntaxNode node) => Node = node;
+    internal SequenceActivation(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -334,7 +344,9 @@ public readonly struct SequenceActivation : ISyntaxNode<SequenceActivation> {
 /// <summary><c>destroy X</c>.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct SequenceDestroy : ISyntaxNode<SequenceDestroy> {
-    internal SequenceDestroy(SyntaxNode node) => Node = node;
+    internal SequenceDestroy(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -356,7 +368,9 @@ public readonly struct SequenceDestroy : ISyntaxNode<SequenceDestroy> {
 /// <summary><c>Note left of A: …</c>, <c>Note right of A: …</c> or <c>Note over A[,B]: …</c>. With one participant, <see cref="Second"/> is <see cref="First"/>.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct SequenceNote : ISyntaxNode<SequenceNote> {
-    internal SequenceNote(SyntaxNode node) => Node = node;
+    internal SequenceNote(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -390,7 +404,9 @@ public readonly struct SequenceNote : ISyntaxNode<SequenceNote> {
 /// </summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct SequenceBlock : ISyntaxNode<SequenceBlock> {
-    internal SequenceBlock(SyntaxNode node) => Node = node;
+    internal SequenceBlock(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -416,7 +432,9 @@ public readonly struct SequenceBlock : ISyntaxNode<SequenceBlock> {
 /// <summary>An <c>else</c>, <c>and</c> or <c>option</c> section; its parent is the block and its children are the section's statements.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct SequenceBranch : ISyntaxNode<SequenceBranch> {
-    internal SequenceBranch(SyntaxNode node) => Node = node;
+    internal SequenceBranch(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -444,7 +462,9 @@ public readonly struct SequenceBranch : ISyntaxNode<SequenceBranch> {
 /// <summary><c>autonumber</c>, <c>autonumber start [step]</c> or <c>autonumber off</c>.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct SequenceAutonumber : ISyntaxNode<SequenceAutonumber> {
-    internal SequenceAutonumber(SyntaxNode node) => Node = node;
+    internal SequenceAutonumber(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }

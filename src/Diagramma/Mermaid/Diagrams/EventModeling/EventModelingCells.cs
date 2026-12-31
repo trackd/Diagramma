@@ -53,8 +53,9 @@ internal static class EventModelingCells {
             ReadOnlySpan<char> reference = frame.DataReference;
             if (reference.Contains("%%{", StringComparison.Ordinal))
                 reference = frame.GetDataReferenceText().AsSpan();
-            if (frame.HasDataReference && dataBlocks.GetAlternateLookup<ReadOnlySpan<char>>().TryGetValue(reference, out string? referenced))
+            if (frame.HasDataReference && dataBlocks.GetAlternateLookup<ReadOnlySpan<char>>().TryGetValue(reference, out string? referenced)) {
                 content = referenced;
+            }
             else {
                 foreach (EventModelingData inline in frame.InlineData) {
                     content = inline.GetValueText();
@@ -76,7 +77,7 @@ internal static class EventModelingCells {
         // Each source's last target, and a rail for each source while it is live.
         int count = frames.Count;
         int[] last = new int[count], rails = new int[count];
-        var incoming = new int[count];
+        int[] incoming = new int[count];
         Array.Fill(last, -1);
         foreach (Relation relation in relations) {
             incoming[relation.Target]++;
@@ -109,9 +110,10 @@ internal static class EventModelingCells {
         }
         int height = y - 1;
         char[,] grid = new char[height, left + 1];
-        for (int row = 0; row < height; row++)
+        for (int row = 0; row < height; row++) {
             for (int column = 0; column <= left; column++)
                 grid[row, column] = ' ';
+        }
         // Each relation's row on its target: from the box's third line down, one a relation.
         int[] ends = new int[relations.Count], bottoms = new int[count];
         int[] taken = new int[count];
@@ -225,7 +227,7 @@ internal static class EventModelingCells {
             foreach (Range part in content.AsSpan()[range].Split('\r')) {
                 ReadOnlySpan<char> line = content.AsSpan()[range][part];
                 if (line.Contains('\t')) {
-                    var expanded = new System.Text.StringBuilder(line.Length + 8);
+                    var expanded = new StringBuilder(line.Length + 8);
                     foreach (char c in line) {
                         if (c == '\t')
                             expanded.Append(' ', 4 - (expanded.Length % 4));
@@ -234,8 +236,9 @@ internal static class EventModelingCells {
                     }
                     lines.Add(expanded.ToString());
                 }
-                else
+                else {
                     lines.Add(line.ToString());
+                }
             }
         }
     }

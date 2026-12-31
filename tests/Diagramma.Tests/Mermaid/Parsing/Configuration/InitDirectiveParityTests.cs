@@ -12,7 +12,7 @@ public sealed class InitDirectiveParityTests {
         using var corpus = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Completion", "mermaid13-init-json.json")));
         var data = new TheoryData<int, string, bool>();
         int index = 0;
-        foreach (var entry in corpus.RootElement.GetProperty("cases").EnumerateArray())
+        foreach (JsonElement entry in corpus.RootElement.GetProperty("cases").EnumerateArray())
             data.Add(index++, entry.GetProperty("arguments").GetString()!, entry.GetProperty("accepted").GetBoolean());
         return data;
     }
@@ -22,7 +22,7 @@ public sealed class InitDirectiveParityTests {
     public void InitArguments_AreIgnoredExactlyWhenMermaid13IgnoresThem(int index, string arguments, bool accepted) {
         _ = index;
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("%%{init: " + arguments + "}%%\nflowchart LR\nA-->B");
+        MermaidDocument document = context.ParseReused("%%{init: " + arguments + "}%%\nflowchart LR\nA-->B");
         Diagnostic[] invalid = [.. document.Diagnostics.ToArray().Where(diagnostic => diagnostic.Code == DiagnosticCode.InvalidDirective)];
         var directives = new List<Directive>();
         foreach (Directive directive in document.Descendants<Directive>())

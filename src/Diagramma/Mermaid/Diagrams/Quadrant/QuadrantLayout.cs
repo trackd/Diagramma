@@ -1,9 +1,6 @@
 using System.Linq;
 using System.Numerics;
 using static Diagramma.Mermaid.Parsing.Tokens.SyntaxReader;
-using static Diagramma.Rendering.Palette;
-using static Diagramma.Rendering.Scenes.SceneComposer;
-using Node = Diagramma.Layout.Cells.GraphLayout.Node;
 
 namespace Diagramma.Mermaid.Diagrams.Quadrant;
 
@@ -148,11 +145,21 @@ internal static partial class QuadrantLayout {
                 ReadOnlySpan<char> value = declaration.Value;
                 ReadOnlySpan<char> number = value.EndsWith("px") ? value[..^2] : value;
                 switch (declaration.Property) {
-                    case "color" when Rgb(value) is { } color: style.Color = color; break;
-                    case "stroke-color" when Rgb(value) is { } color: style.Stroke = color; break;
-                    case "radius" when float.TryParse(number, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out float radius): style.Radius = Math.Clamp(radius, 0, 64); break;
-                    case "stroke-width" when float.TryParse(number, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out float width): style.Width = Math.Clamp(width, 0, 32); break;
-                    default: document.Report(DiagnosticSeverity.Info, document.Row(child).Span, DiagnosticCode.NotRendered); break;
+                    case "color" when Rgb(value) is { } color:
+                        style.Color = color;
+                        break;
+                    case "stroke-color" when Rgb(value) is { } color:
+                        style.Stroke = color;
+                        break;
+                    case "radius" when float.TryParse(number, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out float radius):
+                        style.Radius = Math.Clamp(radius, 0, 64);
+                        break;
+                    case "stroke-width" when float.TryParse(number, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out float width):
+                        style.Width = Math.Clamp(width, 0, 32);
+                        break;
+                    default:
+                        document.Report(DiagnosticSeverity.Info, document.Row(child).Span, DiagnosticCode.NotRendered);
+                        break;
                 }
             }
         }
@@ -200,7 +207,7 @@ internal static partial class QuadrantLayout {
     /// </summary>
     private static ReadOnlySpan<char> Unquoted(ReadOnlySpan<char> text, Span<char> scratch) {
         int quote = text.IndexOf('"');
-        if (quote < 0 || text.Length >= 2 && text[0] == '"' && text[^1] == '"' && !text[1..^1].Contains('"'))
+        if (quote < 0 || (text.Length >= 2 && text[0] == '"' && text[^1] == '"' && !text[1..^1].Contains('"')))
             return text;
         Span<char> buffer = text.Length <= scratch.Length ? scratch : new char[text.Length];
         text[..quote].CopyTo(buffer);

@@ -20,7 +20,7 @@ internal sealed partial class LaneRoutes {
         int moves = 0;
         NoteBoxes();
         Index();
-        for (int e = 0; e < _edgeCount; e++)
+        for (int e = 0; e < _edgeCount; e++) {
             for (int i = 0; i < _indexed[e].RunCount; i++) {
                 LaneRun run = RunsOf(e)[i];
                 ReadOnlySpan<IndexedRun> along = (run.Level ? _levels : _uprights).Span();
@@ -40,6 +40,8 @@ internal sealed partial class LaneRoutes {
                 Index();
                 i = -1;
             }
+        }
+
         return moves > 0;
     }
 
@@ -87,15 +89,19 @@ internal sealed partial class LaneRoutes {
             SetRoute(two, _candidate);
         return true;
 
-        double LabelRoom(int edge, bool level) =>
-            _edges[edge].Label is >= 0 and int label ? ((level ? _nodes[label].Height : _nodes[label].Width) / 2) + BoxRoom : 0;
+        double LabelRoom(int edge, bool level) {
+            return _edges[edge].Label is >= 0 and int label ? ((level ? _nodes[label].Height : _nodes[label].Width) / 2) + BoxRoom : 0;
+        }
 
         // Whether two links run nearer than that to each other, for more than a pixel.
         static bool Beside(ReadOnlySpan<LaneRun> first, ReadOnlySpan<LaneRun> second, double room) {
-            foreach (ref readonly LaneRun a in first)
-                foreach (ref readonly LaneRun b in second)
+            foreach (ref readonly LaneRun a in first) {
+                foreach (ref readonly LaneRun b in second) {
                     if (Shared(a, b, room) > 1)
                         return true;
+                }
+            }
+
             return false;
         }
     }
@@ -116,13 +122,17 @@ internal sealed partial class LaneRoutes {
         foreach (ref readonly LaneRun leg in _runs.Span()) {
             // Not through its own boxes either, nor through the arrowhead at another.
             if (from.Meets(leg.A, leg.B, -1) || to.Meets(leg.A, leg.B, -1) || HitsSolid(leg.A, leg.B, EndRoom, _edges[edge].From, _edges[edge].To)
-                || Hits(_labels, leg.A, leg.B, BoxRoom, _edges[edge].Label, both ? _edges[other].Label : -1))
+                || Hits(_labels, leg.A, leg.B, BoxRoom, _edges[edge].Label, both ? _edges[other].Label : -1)) {
                 return false;
+            }
+
             ReadOnlySpan<IndexedRun> along = (leg.Level ? _levels : _uprights).Span();
             int first = FirstAt(along, leg.At - TrackShift + Epsilon), at = first;
-            for (; at < along.Length && along[at].At < leg.At + TrackShift - Epsilon; at++)
+            for (; at < along.Length && along[at].At < leg.At + TrackShift - Epsilon; at++) {
                 if (along[at].Edge != edge && along[at].Edge != other && Overlap(leg.Low, leg.High, along[at].Low, along[at].High) > 1)
                     return false;
+            }
+
             LaneWork.Spend(1 + at - first);
         }
         return true;

@@ -8,44 +8,44 @@ namespace Diagramma.Mermaid.Parsing;
 /// </summary>
 internal static class FrontMatterTitle {
     /// <summary>The marks without which text reads the same as markdown.</summary>
-    private static readonly System.Buffers.SearchValues<char> s_marks = System.Buffers.SearchValues.Create("*_`[-+\\");
+    private static readonly SearchValues<char> s_marks = SearchValues.Create("*_`[-+\\");
 
     internal static MermaidLabelText Read(MermaidDocument document, FrontMatterEntry entry) {
-        ReadOnlySpan<char> text = D.Flowchart.AgentflowLabelLines.Read(entry.DecodedValue);
+        ReadOnlySpan<char> text = AgentflowLabelLines.Read(entry.DecodedValue);
         // Mermaid 13 draws these four types' titles as text, without a label's styles.
-        if (document.Parser is D.Usecase.UsecaseParser or D.Git.GitParser or D.Json.JsonParser)
+        if (document.Parser is UsecaseParser or GitParser or D.Json.JsonParser)
             return new(SyntaxReader.Decode(text, unquote: false), null);
         // It is a caption of the page in these types, which has no icon warning, and the type's own title in the others.
-        bool caption = document.Parser is D.Agentflow.AgentflowParser or D.Architecture.ArchitectureParser or D.Block.BlockParser
-            or D.Class.ClassParser or D.Entity.EntityParser or D.Flowchart.FlowchartParser or D.Ishikawa.IshikawaParser
-            or D.Kanban.KanbanParser or D.Mindmap.MindmapParser or D.Requirement.RequirementParser or D.Sankey.SankeyParser
-            or D.State.StateParser or D.TreeView.TreeViewParser;
+        bool caption = document.Parser is D.Agentflow.AgentflowParser or ArchitectureParser or BlockParser
+            or ClassParser or EntityParser or FlowchartParser or IshikawaParser
+            or KanbanParser or MindmapParser or RequirementParser or SankeyParser
+            or StateParser or TreeViewParser;
         return MermaidLabelText.ReadText(document, entry.ValueSpan, text, text.ContainsAny(s_marks) && Markdown(document), icons: !caption);
     }
 
     private static bool Markdown(MermaidDocument document) {
         (string? section, bool byDefault) = document.Parser switch {
             // A requirement diagram measures its title without the setting (diagram-requirement layout/prepare.ts).
-            D.Requirement.RequirementParser => (null, false),
+            RequirementParser => (null, false),
             D.Agentflow.AgentflowParser => ("agentflow", false),
-            D.C4.C4Parser => ("c4", false),
-            D.Cartesian.CartesianParser => ("xyChart", false),
-            D.Class.ClassParser => ("class", false),
-            D.Cynefin.CynefinParser => ("cynefin", false),
-            D.Entity.EntityParser => ("er", true),
-            D.Flowchart.FlowchartParser => ("flowchart", false),
-            D.Gantt.GanttParser => ("gantt", false),
-            D.Journey.JourneyParser => ("journey", false),
-            D.Packet.PacketParser => ("packet", false),
-            D.Pie.PieParser => ("pie", false),
-            D.Quadrant.QuadrantParser => ("quadrantChart", false),
-            D.Radar.RadarParser => ("radar", false),
-            D.Sequence.SequenceParser => ("sequence", false),
-            D.State.StateParser => ("state", true),
-            D.Timeline.TimelineParser => ("timeline", false),
-            D.Treemap.TreemapParser => ("treemap", false),
-            D.Venn.VennParser => ("venn", false),
-            D.Wardley.WardleyParser => ("wardley-beta", false),
+            C4Parser => ("c4", false),
+            CartesianParser => ("xyChart", false),
+            ClassParser => ("class", false),
+            CynefinParser => ("cynefin", false),
+            EntityParser => ("er", true),
+            FlowchartParser => ("flowchart", false),
+            GanttParser => ("gantt", false),
+            JourneyParser => ("journey", false),
+            PacketParser => ("packet", false),
+            PieParser => ("pie", false),
+            QuadrantParser => ("quadrantChart", false),
+            RadarParser => ("radar", false),
+            SequenceParser => ("sequence", false),
+            StateParser => ("state", true),
+            TimelineParser => ("timeline", false),
+            TreemapParser => ("treemap", false),
+            VennParser => ("venn", false),
+            WardleyParser => ("wardley-beta", false),
             _ => (string.Empty, false),
         };
         return section is not null && MermaidLabelText.MarkdownAlwaysOn(document, section, byDefault);

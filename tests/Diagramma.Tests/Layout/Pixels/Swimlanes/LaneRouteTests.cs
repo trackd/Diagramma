@@ -1,7 +1,5 @@
-using Diagramma.Mermaid;
 using System.Globalization;
 using System.Text.Json;
-using Xunit;
 
 namespace Diagramma.Tests.Layout.Pixels.Swimlanes;
 
@@ -19,7 +17,7 @@ public sealed class LaneRouteTests {
     [Theory]
     [MemberData(nameof(Recordings))]
     public void Router_GivesMermaidsRoutes(string file) {
-        LaneRecording recording = LaneRecording.Read(file);
+        var recording = LaneRecording.Read(file);
         List<LanePoint>[] routes = recording.Route();
         recording.Next("router");
         recording.AssertRoutes("router", routes);
@@ -28,7 +26,7 @@ public sealed class LaneRouteTests {
     [Theory]
     [MemberData(nameof(Recordings))]
     public void EveryPass_ChangesWhatMermaidsDoes(string file) {
-        LaneRecording recording = LaneRecording.Read(file);
+        var recording = LaneRecording.Read(file);
         Assert.True(recording.Next("orthogonalize"), "nothing recorded");
         LanePasses passes = recording.Passes();
         // Each pass starts from Mermaid's own routes and boxes, so that one that errs is named, and errs once.
@@ -45,7 +43,7 @@ public sealed class LaneRouteTests {
     [Theory]
     [MemberData(nameof(Recordings))]
     public void Passes_InARow_EndWhereMermaidDoes(string file) {
-        LaneRecording recording = LaneRecording.Read(file);
+        var recording = LaneRecording.Read(file);
         recording.Next("orthogonalize");
         LanePasses passes = recording.Passes();
         passes.Routes.Run(recording.Sideways);
@@ -60,7 +58,7 @@ public sealed class LaneRouteTests {
     [Theory]
     [MemberData(nameof(Recordings))]
     public void WholeLayout_IsMermaids(string file) {
-        LaneRecording recording = LaneRecording.Read(file);
+        var recording = LaneRecording.Read(file);
         LanePasses passes = recording.Passes();
         if (passes.Place())
             return;
@@ -71,7 +69,7 @@ public sealed class LaneRouteTests {
     [Theory]
     [MemberData(nameof(Recordings))]
     public void EveryLastStep_ChangesWhatMermaidsDoes(string file) {
-        LaneRecording recording = LaneRecording.Read(file);
+        var recording = LaneRecording.Read(file);
         Assert.True(recording.Next("postProcessSwimlaneLayout"), "nothing recorded");
         LanePasses passes = recording.Passes();
         int steps = 0;
@@ -136,8 +134,10 @@ internal sealed class LanePasses {
             _recording.Spacing.Node, _recording.Spacing.Rank, _recording.Flow, _routes);
         return moved;
 
-        bool Leads(int from, int to, HashSet<int> seen) => from == to
+        bool Leads(int from, int to, HashSet<int> seen) {
+            return from == to
             || (seen.Add(from) && _edges.Any(edge => edge.From == from && edge.To != from && Leads(edge.To, to, seen)));
+        }
 
         void AssertPlaced() {
             LaneNode[] placed = [.. _nodes];
@@ -211,7 +211,10 @@ internal sealed class LaneRecording {
     }
 
     private static (double, double, double, double, double[]?) Box(JsonElement box) {
-        double At(int i) => box[i].ValueKind == JsonValueKind.Number ? box[i].GetDouble() : 0;
+        double At(int i) {
+            return box[i].ValueKind == JsonValueKind.Number ? box[i].GetDouble() : 0;
+        }
+
         return (At(0), At(1), At(2), At(3), box.GetArrayLength() > 4 ? [.. box[4].EnumerateArray().Select(side => side.GetDouble())] : null);
     }
 
@@ -248,12 +251,16 @@ internal sealed class LaneRecording {
     internal bool Next(string name) {
         while (_step < _steps.GetArrayLength()) {
             JsonElement step = _steps[_step++];
-            if (step[1].ValueKind == JsonValueKind.Object)
+            if (step[1].ValueKind == JsonValueKind.Object) {
                 foreach (JsonProperty route in step[1].EnumerateObject())
                     Routes[int.Parse(route.Name, CultureInfo.InvariantCulture)] = [.. route.Value.EnumerateArray().Select(point => new LanePoint(point[0].GetDouble(), point[1].GetDouble()))];
-            if (step[2].ValueKind == JsonValueKind.Object)
+            }
+
+            if (step[2].ValueKind == JsonValueKind.Object) {
                 foreach (JsonProperty box in step[2].EnumerateObject())
                     Boxes[int.Parse(box.Name, CultureInfo.InvariantCulture)] = Box(box.Value);
+            }
+
             if (step[0].ValueEquals(name))
                 return true;
         }
@@ -277,10 +284,12 @@ internal sealed class LaneRecording {
     }
 
     internal void AssertRoutes(string step, List<LanePoint>[] routes) {
-        for (int e = 0; e < Edges.Length; e++)
-            if (IsDrawn(e))
+        for (int e = 0; e < Edges.Length; e++) {
+            if (IsDrawn(e)) {
                 Assert.True(Routes[e].AsSpan().SequenceEqual(routes[e].ToArray()),
                     $"{_name}, {step}, edge {e}:\nMermaid {string.Join(' ', Routes[e])}\nours    {string.Join(' ', routes[e])}");
+            }
+        }
     }
 
     internal void AssertBoxes(string step, LaneNode[] nodes) {

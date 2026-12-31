@@ -36,7 +36,7 @@ internal static partial class Markdown {
             string prefix = match.Groups[1].Value, fence = match.Groups[2].Value, info = match.Groups[3].Value;
             bool isMermaid = Mermaid.IsMatch(info);
             // What stands in another ::: container is Markdown again.
-            if (fence[0] == '`' && info.Contains('`', StringComparison.Ordinal) || fence[0] == ':' && !isMermaid)
+            if ((fence[0] == '`' && info.Contains('`', StringComparison.Ordinal)) || (fence[0] == ':' && !isMermaid))
                 continue;
             int quotes = prefix.AsSpan().Count('>'), indent = prefix.Length - (prefix.LastIndexOf('>') + 1), opened = i;
             var own = new List<string>();

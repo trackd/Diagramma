@@ -1,4 +1,3 @@
-using System.Buffers;
 using System.Numerics;
 
 namespace Diagramma.Layout.Pixels.Routing;

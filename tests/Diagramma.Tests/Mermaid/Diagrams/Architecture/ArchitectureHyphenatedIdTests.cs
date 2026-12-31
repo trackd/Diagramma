@@ -16,24 +16,24 @@ public sealed class ArchitectureHyphenatedIdTests {
         string statement = "a--b:R " + operation + " L:c--d";
         string source = "architecture-beta\nservice a--b[API]\nservice c--d[Data]\n" + statement;
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         var edges = new List<ArchitectureEdge>();
-        foreach (var edge in document.Descendants<ArchitectureEdge>())
+        foreach (ArchitectureEdge edge in document.Descendants<ArchitectureEdge>())
             edges.Add(edge);
-        var relation = Assert.Single(edges);
+        ArchitectureEdge relation = Assert.Single(edges);
         Assert.Equal("a--b", relation.From.ToString());
         Assert.Equal("c--d", relation.To.ToString());
         Assert.Equal(operation, relation.Operator.ToString());
         Assert.Equal(left.Length != 0, relation.FromEnd == FlowchartArrowHead.Arrow);
         Assert.Equal(right.Length != 0, relation.ToEnd == FlowchartArrowHead.Arrow);
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
-            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
-            var part = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
+        foreach (DiagramTheme? theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
+            PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
+            ScenePart part = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
             bool reverse = left.Length != 0 && right.Length == 0;
             Assert.Equal(reverse ? "c--d" : "a--b", scene.Parts[part.From].Id);
             Assert.Equal(reverse ? "a--b" : "c--d", scene.Parts[part.To].Id);
-            Assert.Equal((left.Length != 0) != (right.Length != 0), part.Directed);
+            Assert.Equal(left.Length != 0 != (right.Length != 0), part.Directed);
             Assert.Equal(statement, document.Text(part.SourceSpan!.Value).ToString());
         }
         Assert.Empty(document.Diagnostics.ToArray());
@@ -47,12 +47,12 @@ public sealed class ArchitectureHyphenatedIdTests {
         string statement = id + (group ? "{group}" : "") + ":R " + operation + " L:c--d";
         string source = "architecture-beta\ngroup g\nservice " + id + "[API]" + (group ? " in g" : "") + "\nservice c--d[Data]\n" + statement;
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         var edges = new List<ArchitectureEdge>();
-        foreach (var edge in document.Descendants<ArchitectureEdge>())
+        foreach (ArchitectureEdge edge in document.Descendants<ArchitectureEdge>())
             edges.Add(edge);
-        var relation = Assert.Single(edges);
+        ArchitectureEdge relation = Assert.Single(edges);
         Assert.Equal(id, relation.From.ToString());
         Assert.Equal("c--d", relation.To.ToString());
         Assert.Equal(group, relation.IsFromGroup);

@@ -1,4 +1,3 @@
-using System.Buffers;
 using System.Numerics;
 
 namespace Diagramma.Rendering.Painting;
@@ -74,7 +73,7 @@ internal ref struct PixelSink : IGeometrySink {
         _painter.FillPolygon(points);
     }
 
-    public void FillGradientPolygon(scoped ReadOnlySpan<Vector2> points, in GeometryGradient gradient) =>
+    public readonly void FillGradientPolygon(scoped ReadOnlySpan<Vector2> points, in GeometryGradient gradient) =>
         _painter.FillPolygon(points, gradient);
 
     public void FillMultiplyPolygon(scoped ReadOnlySpan<Vector2> points, RgbaColor ink) {
@@ -82,7 +81,7 @@ internal ref struct PixelSink : IGeometrySink {
         _painter.FillPolygon(points, multiply: true);
     }
 
-    public void FillMultiplyGradientPolygon(scoped ReadOnlySpan<Vector2> points, in GeometryGradient gradient) =>
+    public readonly void FillMultiplyGradientPolygon(scoped ReadOnlySpan<Vector2> points, in GeometryGradient gradient) =>
         _painter.FillPolygon(points, gradient, multiply: true);
 
     public void FillEllipse(Vector2 center, Vector2 radii, RgbaColor ink) {
@@ -111,7 +110,7 @@ internal ref struct PixelSink : IGeometrySink {
 
     public void StrokePolyline(scoped ReadOnlySpan<Vector2> points, bool closed, in GeometryStroke stroke) {
         _painter.SetInk(stroke.Ink);
-        if (!stroke.IsCut || stroke.Ends is null && !HasCorner(points, closed) || !_painter.StrokeJoined(points, closed, stroke.Width, stroke.Join, stroke.Ends ?? StrokeCap.Round))
+        if (!stroke.IsCut || (stroke.Ends is null && !HasCorner(points, closed)) || !_painter.StrokeJoined(points, closed, stroke.Width, stroke.Join, stroke.Ends ?? StrokeCap.Round))
             _painter.StrokePolyline(points, closed, stroke.Width, stroke.Dotted, stroke.Pattern, stroke.Join);
         _painter.ClearGradient();
     }
@@ -171,7 +170,9 @@ internal ref struct PixelSink : IGeometrySink {
             steps = Math.Max(steps, (int)MathF.Ceiling((Turn(first, middle) + Turn(middle, last)) * MathF.Sqrt(wide / 2)));
         return Math.Clamp(steps, 1, 512);
 
-        static float Turn(Vector2 before, Vector2 after) => MathF.Abs(Angle.Atan2((before.X * after.Y) - (before.Y * after.X), Vector2.Dot(before, after)));
+        static float Turn(Vector2 before, Vector2 after) {
+            return MathF.Abs(Angle.Atan2((before.X * after.Y) - (before.Y * after.X), Vector2.Dot(before, after)));
+        }
     }
 
     public void StrokeEllipse(Vector2 center, Vector2 radii, in GeometryStroke stroke) {

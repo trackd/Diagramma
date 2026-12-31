@@ -1,5 +1,3 @@
-using System.Buffers;
-
 namespace Diagramma.Mermaid.Diagrams.Json;
 
 /// <summary>Bounded key coercion over source-backed values. Visited arrays suppress cycles and repeated DAG branches.</summary>
@@ -41,18 +39,22 @@ internal ref struct YamlKeyReader {
     internal static bool Equal(MermaidDocument document, JsonMemberData a, JsonMemberData b) {
         using var left = new YamlKeyReader(document, a);
         using var right = new YamlKeyReader(document, b);
-        while (left.MoveNext(out char unit))
+        while (left.MoveNext(out char unit)) {
             if (!right.MoveNext(out char other) || unit != other)
                 return false;
+        }
+
         return !right.MoveNext(out _);
     }
 
     internal static bool Matches(MermaidDocument document, JsonMemberData key, ReadOnlySpan<char> text, DataEncoding encoding) {
         using var reader = new YamlKeyReader(document, key);
         var target = new YamlFlowText(text, encoding);
-        while (reader.MoveNext(out char unit))
+        while (reader.MoveNext(out char unit)) {
             if (!target.MoveNext(out char other) || unit != other)
                 return false;
+        }
+
         return !target.MoveNext(out _);
     }
 
@@ -73,7 +75,7 @@ internal ref struct YamlKeyReader {
             }
             if (_node >= 0) {
                 var value = new JsonDatum(new SyntaxNode(_document, _node));
-                if (value.TryGetAliasTarget(out var target))
+                if (value.TryGetAliasTarget(out JsonDatum target))
                     value = target;
                 _node = -1;
                 if (value.Kind == JsonDatumKind.Array) {
@@ -93,8 +95,10 @@ internal ref struct YamlKeyReader {
                 }
                 else {
                     ReadOnlySpan<char> raw = value.Kind switch {
-                        JsonDatumKind.Object => "[object Object]", JsonDatumKind.Null => "null",
-                        JsonDatumKind.Boolean => value.GetBoolean() ? "true" : "false", _ => value.RawText,
+                        JsonDatumKind.Object => "[object Object]",
+                        JsonDatumKind.Null => "null",
+                        JsonDatumKind.Boolean => value.GetBoolean() ? "true" : "false",
+                        _ => value.RawText,
                     };
                     DataEncoding encoding = value.Kind == JsonDatumKind.Number ? DataEncoding.KeyNumber
                         : value.Kind == JsonDatumKind.String ? value.Node.Data<JsonDatumData>().Encoding : DataEncoding.Plain;
@@ -127,7 +131,7 @@ internal ref struct YamlKeyReader {
         }
     }
 
-    public void Dispose() {
+    public readonly void Dispose() {
         if (_frames is not null)
             ArrayPool<int>.Shared.Return(_frames);
         if (_seen is not null)

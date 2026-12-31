@@ -1,6 +1,5 @@
 using System.Numerics;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Architecture;
 
@@ -70,7 +69,7 @@ public sealed class ArchitectureEdgeLabelTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
-        Assert.True(ArchitectureLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out var size));
+        Assert.True(ArchitectureLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder? builder, out Vector2 size));
         List<GeometryLabel> labels = [.. builder.Labels.Where(static label => label.Value is not ("Alpha" or "Beta"))];
         PixelScene scene = builder.Build(size.X, size.Y);
         return (labels, scene.PartAreas.ToArray().First(static area => area.Line).Points!, scene);

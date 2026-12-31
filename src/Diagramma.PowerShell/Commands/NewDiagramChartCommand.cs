@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Globalization;
 using Diagramma.Charts;
-using Diagramma.Mermaid;
 
 namespace Diagramma.PowerShell;
 
@@ -117,8 +116,9 @@ public sealed class NewDiagramChartCommand : DiagramCommand {
                     Take(PSObject.AsPSObject(item));
             }
         }
-        else
+        else {
             Take(InputObject);
+        }
     }
 
     /// <summary>The property to draw when nobody named one: what a process takes of the memory, or else the first number that is no key.</summary>
@@ -140,7 +140,7 @@ public sealed class NewDiagramChartCommand : DiagramCommand {
         Type? type = member.Property is null ? member.Read(out _) is { } value ? Records.Unwrap(value).GetType() : null
             : LanguagePrimitives.TryConvertTo(member.Property.TypeNameOfValue, out Type said) ? said : null;
         type = type is null ? null : Nullable.GetUnderlyingType(type) ?? type;
-        return type is { IsEnum: false } && System.Type.GetTypeCode(type) is >= TypeCode.SByte and <= TypeCode.Decimal;
+        return type is { IsEnum: false } && Type.GetTypeCode(type) is >= TypeCode.SByte and <= TypeCode.Decimal;
     }
 
     private void Take(PSObject item) {
@@ -218,8 +218,9 @@ public sealed class NewDiagramChartCommand : DiagramCommand {
 
         foreach (IGrouping<string, Row> one in series) {
             string? name = one.Key.Length == 0 ? null : one.Key;
-            if (kind == DiagramChartKind.Histogram || isPlain || isRepeated)
+            if (kind == DiagramChartKind.Histogram || isPlain || isRepeated) {
                 chart.Add(drawn, name, [.. one.Select(row => row.Y)]);
+            }
             else if (areTimes) {
                 Row[] rows = InOrder(one, row => TimeOf(row.X!), kind);
                 chart.Add(drawn, name, Array.ConvertAll(rows, row => TimeOf(row.X!)), Array.ConvertAll(rows, row => row.Y));

@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Text;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Cartesian;
@@ -12,8 +11,8 @@ public sealed class CartesianBudgetTests {
     public void PixelPointAndCategoryCounts_CanExceedTheLegacySixtyFourLimit(bool modern, bool categories) {
         using var context = new MermaidParserContext();
         string source = Points(65, categories);
-        var document = context.ParseReused(source);
-        var scene = Arrange(document, modern);
+        MermaidDocument document = context.ParseReused(source);
+        PixelScene scene = Arrange(document, modern);
         Assert.Equal(65, scene.Chart!.Model.Series[0].Data.Count);
         if (categories)
             Assert.Equal(65, scene.Chart.Model.XAxis.Categories!.Length);
@@ -29,8 +28,8 @@ public sealed class CartesianBudgetTests {
         var source = new StringBuilder("xychart\nx-axis [A,B]\ny-axis 0 --> 10\n");
         for (int i = 0; i < 9; i++)
             source.Append("line \"S").Append(i).Append("\" [").Append(i).Append(',').Append(i + 1).Append("]\n");
-        var document = context.ParseReused(source.ToString());
-        var scene = Arrange(document, true);
+        MermaidDocument document = context.ParseReused(source.ToString());
+        PixelScene scene = Arrange(document, true);
         Assert.Equal(9, scene.Chart!.Model.Series.Count);
         Assert.Equal("S8", scene.Chart.Model.Series[8].Name);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -39,10 +38,10 @@ public sealed class CartesianBudgetTests {
     [Fact]
     public void PixelInput_CanExceedTheCellSourceLengthCapWithFewActualItems() {
         using var context = new MermaidParserContext();
-        string source = "%% " + new string('x', Diagramma.Mermaid.Parsing.SceneParser.MaxCellSourceLength) + "\nxychart\nline [1,2]";
-        var document = context.ParseReused(source);
+        string source = "%% " + new string('x', SceneParser.MaxCellSourceLength) + "\nxychart\nline [1,2]";
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
-        var scene = Arrange(document, true);
+        PixelScene scene = Arrange(document, true);
         Assert.Equal(2, scene.Chart!.Model.Series[0].Data.Count);
         Assert.Equal(source, document.SourceText);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -55,15 +54,15 @@ public sealed class CartesianBudgetTests {
     public void Budget_CountsOnlyDataPointsAtItsExactBoundary(int budget, bool success) {
         using var context = new MermaidParserContext();
         const string source = "xychart\nx-axis [A,B,C]\ny-axis 0 --> 10\nbar [1,2,3]";
-        var document = context.ParseReused(source);
-        var scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = budget, MaxEdges = 0 });
+        MermaidDocument document = context.ParseReused(source);
+        PixelScene? scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = budget, MaxEdges = 0 });
         Assert.Equal(success, scene is not null);
         if (success) {
             Assert.Empty(document.Diagnostics.ToArray());
             Assert.Equal(3, scene!.Chart!.Model.Series[0].Data.Count);
         }
         else {
-            var diagnostic = Assert.Single(document.Diagnostics.ToArray());
+            Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.TooManyNodes, diagnostic.Code);
             Assert.Equal(DiagnosticSeverity.Error, diagnostic.Severity);
             Assert.Equal(new SourceSpan(source.LastIndexOf('3'), 1), diagnostic.Span);
@@ -77,11 +76,11 @@ public sealed class CartesianBudgetTests {
     public void RaisedHostBudget_AllowsMoreThanTheDefaultTenThousandItems(bool modern) {
         using var context = new MermaidParserContext();
         string source = Points(10_010, false);
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
         Assert.Equal(DiagnosticCode.TooManyNodes, Assert.Single(document.Diagnostics.ToArray()).Code);
-        var larger = context.ParseReused(source);
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(larger, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, MaxNodes = 10_011 }));
+        MermaidDocument larger = context.ParseReused(source);
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(larger, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, MaxNodes = 10_011 }));
         Assert.Equal(10_010, scene.Chart!.Model.Series[0].Data.Count);
         Assert.Empty(larger.Diagnostics.ToArray());
     }
@@ -89,14 +88,14 @@ public sealed class CartesianBudgetTests {
     [Fact]
     public void RepeatedBudgetFailures_KeepOneSourceErrorAndPermitALargerRetry() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Points(4, false));
+        MermaidDocument document = context.ParseReused(Points(4, false));
         var small = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = 3 };
         Assert.Null(OrNull.Arrange(document, small));
         Assert.Null(OrNull.Arrange(document, small));
-        var error = Assert.Single(document.Diagnostics.ToArray());
+        Diagnostic error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TooManyNodes, error.Code);
         Assert.Equal("3", document.Text(error.Span).ToString());
-        var retry = OrNull.Arrange(document, small with { MaxNodes = 4 });
+        PixelScene? retry = OrNull.Arrange(document, small with { MaxNodes = 4 });
         Assert.NotNull(retry);
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -108,9 +107,9 @@ public sealed class CartesianBudgetTests {
     [InlineData("xychart\nx-axis [A]\nline [1,2,3]", 2, "3")]
     public void BudgetOverflow_IdentifiesTheAuthoredItemBeforeReplacementOrClipping(string source, int budget, string offending) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxNodes = budget }));
-        var diagnostic = Assert.Single(document.Diagnostics.ToArray());
+        Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TooManyNodes, diagnostic.Code);
         Assert.Equal(offending, document.Text(diagnostic.Span).ToString());
     }
@@ -122,7 +121,7 @@ public sealed class CartesianBudgetTests {
     public void Budget_DoesNotCountCategoriesOrPlots_AsMermaid13(string source, int budget) {
         // Mermaid 13 limits.spec.ts: the data points of every plot count against maxNodes, the categories of an axis do not.
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = budget }));
         Assert.False(document.HasErrors);
     }
@@ -130,7 +129,7 @@ public sealed class CartesianBudgetTests {
     [Fact]
     public void DefaultBudget_IsMermaid13sTenThousandDataPoints() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Points(10_000, false));
+        MermaidDocument document = context.ParseReused(Points(10_000, false));
         Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Empty(document.Diagnostics.ToArray());
         document = context.ParseReused(Points(10_001, false));
@@ -141,7 +140,7 @@ public sealed class CartesianBudgetTests {
     [Fact]
     public void CellSeriesAndPointCaps_RemainSeparateFromPixelHostBudgets() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Points(65, false));
+        MermaidDocument document = context.ParseReused(Points(65, false));
         Assert.False(CartesianLayout.Arrange(document, 240, null, out _));
         Assert.Equal(DiagnosticCode.TooManyNodes, Assert.Single(document.Diagnostics.ToArray()).Code);
         string source = "xychart\n" + string.Concat(Enumerable.Repeat("line [1,2]\n", 9));

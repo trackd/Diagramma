@@ -56,8 +56,14 @@ internal sealed partial class TidyTree {
             if (item.Kind == LayeredGraph.ItemKind.Cluster) {
                 Insets insets = item.Insets;
                 model.Groups[map[i] - nodes] = new TreeGroup {
-                    PadLeft = insets.Left, PadTop = insets.Top, PadRight = insets.Right, PadBottom = insets.Bottom,
-                    TitleWidth = Math.Max(0, item.MinWidth - insets.Left - insets.Right), TitleSpan = item.TopTitle.Width > 0 ? item.TopTitle.Width : item.Title ?? Math.Max(0, item.MinWidth - insets.Left - insets.Right), Header = item.TitleBand + (item.TopTitle.Width > 0 && item.Header > 0 ? TitleClear : 0), Parent = parent,
+                    PadLeft = insets.Left,
+                    PadTop = insets.Top,
+                    PadRight = insets.Right,
+                    PadBottom = insets.Bottom,
+                    TitleWidth = Math.Max(0, item.MinWidth - insets.Left - insets.Right),
+                    TitleSpan = item.TopTitle.Width > 0 ? item.TopTitle.Width : item.Title ?? Math.Max(0, item.MinWidth - insets.Left - insets.Right),
+                    Header = item.TitleBand + (item.TopTitle.Width > 0 && item.Header > 0 ? TitleClear : 0),
+                    Parent = parent,
                 };
                 continue;
             }
@@ -70,11 +76,18 @@ internal sealed partial class TidyTree {
             // A mindmap ranks its left branches backwards; its tree runs from the earlier node, the parent, to its child.
             (int from, int to) = twoSided && edge.To < edge.From ? (edge.To, edge.From) : (edge.From, edge.To);
             model.Edges[e] = new TreeEdge {
-                Source = map[from], Target = map[to],
-                LabelWidth = edge.LabelWidth, LabelHeight = edge.LabelHeight,
-                StartWidth = edge.TailEnd.X, StartHeight = edge.TailEnd.Y, EndWidth = edge.HeadEnd.X, EndHeight = edge.HeadEnd.Y,
-                Stem = LinkLabels.Stem(edge, tail: from == edge.From, sideways: direction is FlowDirection.Left or FlowDirection.Right), Mark = from == edge.From ? edge.HeadMark : edge.TailMark,
-                OwnTail = Math.Max(edge.TailMark, (edge.Heads & 2) != 0 ? ArrowRoom : 0), OwnHead = Math.Max(edge.HeadMark, (edge.Heads & 1) != 0 ? ArrowRoom : 0),
+                Source = map[from],
+                Target = map[to],
+                LabelWidth = edge.LabelWidth,
+                LabelHeight = edge.LabelHeight,
+                StartWidth = edge.TailEnd.X,
+                StartHeight = edge.TailEnd.Y,
+                EndWidth = edge.HeadEnd.X,
+                EndHeight = edge.HeadEnd.Y,
+                Stem = LinkLabels.Stem(edge, tail: from == edge.From, sideways: direction is FlowDirection.Left or FlowDirection.Right),
+                Mark = from == edge.From ? edge.HeadMark : edge.TailMark,
+                OwnTail = Math.Max(edge.TailMark, (edge.Heads & 2) != 0 ? ArrowRoom : 0),
+                OwnHead = Math.Max(edge.HeadMark, (edge.Heads & 1) != 0 ? ArrowRoom : 0),
             };
         }
 

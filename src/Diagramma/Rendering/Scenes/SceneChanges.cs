@@ -1,5 +1,4 @@
 using System.Numerics;
-using Diagramma.Mermaid;
 using Diagramma.Mermaid.Comparison;
 
 namespace Diagramma.Rendering;
@@ -73,8 +72,9 @@ public sealed partial class PixelScene {
 
         void Stroke(in SceneArea area, int rgb, float width, StrokePattern? pattern) {
             var ink = new RgbaColor(rgb);
-            if (area.Points is { } points)
+            if (area.Points is { } points) {
                 _partMarks!.StrokePolygon(points, ink, width, pattern);
+            }
             else if (_parts[area.Part].Kind != ScenePartKind.Edge) {
                 // Around a line of text or a dot there is no room for more than a thin line.
                 Vector2 size = area.Max - area.Min, room = new(size.Y >= 20 ? 0 : size.X > 20 ? 2 : -2);
@@ -122,7 +122,7 @@ public sealed partial class PixelScene {
                 if (!TryMiddle(scene._commands[i], out Vector2 middle))
                     continue;
                 (int, int) square = Square(middle);
-                if (!_small.TryGetValue(square, out var shapes))
+                if (!_small.TryGetValue(square, out List<(int Command, Vector2 Middle)>? shapes))
                     _small[square] = shapes = [];
                 shapes.Add((i, middle));
             }
@@ -171,7 +171,7 @@ public sealed partial class PixelScene {
                         continue;
                     (Vector2 first, Vector2 last) = command.Kind == PixelCommandKind.StrokeLine ? (command.A, command.B)
                         : (_scene._points[command.First], _scene._points[command.First + command.Count - 1]);
-                    if (!_broken.TryGetValue(Square(first), out var lines))
+                    if (!_broken.TryGetValue(Square(first), out List<(int Command, Vector2 From, Vector2 To)>? lines))
                         _broken[Square(first)] = lines = [];
                     lines.Add((i, first, last));
                 }
@@ -180,7 +180,7 @@ public sealed partial class PixelScene {
                 (int column, int row) = Square(from);
                 for (int x = column - 1; x <= column + 1; x++) {
                     for (int y = row - 1; y <= row + 1; y++) {
-                        if (!_broken.TryGetValue((x, y), out var lines))
+                        if (!_broken.TryGetValue((x, y), out List<(int Command, Vector2 From, Vector2 To)>? lines))
                             continue;
                         foreach ((int command, Vector2 first, Vector2 last) in lines) {
                             // It may stop before its head does.
@@ -212,13 +212,15 @@ public sealed partial class PixelScene {
             bool outsideFrom = !IsIn(line.From, end + (back * 6)), outsideTo = !IsIn(line.To, end + (back * 6));
             for (int x = column - 1; x <= column + 1; x++) {
                 for (int y = row - 1; y <= row + 1; y++) {
-                    if (!_small.TryGetValue((x, y), out var shapes))
+                    if (!_small.TryGetValue((x, y), out List<(int Command, Vector2 Middle)>? shapes))
                         continue;
                     foreach ((int command, Vector2 middle) in shapes) {
                         Vector2 away = middle - end;
                         if (MathF.Abs(Vector2.Dot(away, back)) > Reach || MathF.Abs(Vector2.Dot(away, side)) > Aside || (outsideFrom && IsIn(line.From, middle)) || (outsideTo && IsIn(line.To, middle))
-                            || Vector2.DistanceSquared(middle, other) < away.LengthSquared() || IsLine(_scene._commands[command]) || _found.Contains(command))
+                            || Vector2.DistanceSquared(middle, other) < away.LengthSquared() || IsLine(_scene._commands[command]) || _found.Contains(command)) {
                             continue;
+                        }
+
                         _found.Add(command);
                         if (_scene._commands[command].Kind == PixelCommandKind.FillPolygon)
                             covered = Math.Max(covered, Vector2.Dot(away, back));

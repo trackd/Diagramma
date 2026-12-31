@@ -4,7 +4,7 @@ namespace Diagramma.Layout.Pixels.Compass;
 /// The search steps one render under <c>layout: compass</c> may take, shared by every arrangement it tries (a narrower one, one with
 /// its titles at the bottom), as <see cref="LaneWork"/> has them for lanes. Past them an edge takes Mermaid's own route between
 /// its two sides, whatever it crosses, and the drawing carries a <c>StraightRoutes</c> warning.
-/// <see cref="Mermaid.Parsing.SceneParser"/> starts a render's.
+/// <see cref="SceneParser"/> starts a render's.
 /// </summary>
 internal static class CompassWork {
     [ThreadStatic]
@@ -18,7 +18,7 @@ internal static class CompassWork {
 
     /// <summary>Starts a render and returns what to restore after.</summary>
     internal static (PixelRouter.SearchWork? Work, int Straight) Begin() {
-        var saved = (t_work, t_straight);
+        (PixelRouter.SearchWork? t_work, int t_straight) saved = (t_work, t_straight);
         (t_work, t_straight) = (null, 0);
         return saved;
     }

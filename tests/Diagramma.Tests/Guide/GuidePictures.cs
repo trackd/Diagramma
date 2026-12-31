@@ -2,7 +2,6 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.RegularExpressions;
 using Diagramma.Charts;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Guide;
 
@@ -34,7 +33,9 @@ internal static partial class GuidePictures {
         Add(new() { Width = 700 });
         Add(new() { Width = 400 });
 
-        static void Add(PixelLayoutOptions options, [CallerArgumentExpression(nameof(options))] string code = "") => s_options.Add(code["new() { ".Length..^" }".Length], options);
+        static void Add(PixelLayoutOptions options, [CallerArgumentExpression(nameof(options))] string code = "") {
+            s_options.Add(code["new() { ".Length..^" }".Length], options);
+        }
     }
 
     [GeneratedRegex(@"!\[[^\]]*\]\((?<file>images/gallery/(?<name>[\w-]+)-(?<theme>light|dark)\.svg)\)")]
@@ -100,7 +101,9 @@ internal static partial class GuidePictures {
             }
         }
 
-        static string[] Cells(string row) => row.Split('|', StringSplitOptions.TrimEntries);
+        static string[] Cells(string row) {
+            return row.Split('|', StringSplitOptions.TrimEntries);
+        }
     }
 
     /// <summary>The diagram with the setting; <paramref name="layout"/> is for what a setting of the diagram leaves open.</summary>

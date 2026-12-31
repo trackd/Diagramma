@@ -1,6 +1,5 @@
 using System.Numerics;
 using Diagramma.Layout.Pixels;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Parsing.Configuration;
 
@@ -90,9 +89,11 @@ public sealed class LayoutEngineTests {
 
     public static TheoryData<string, string> PeerPairs() {
         var data = new TheoryData<string, string>();
-        foreach (string name in (string[])["swimlane", "compass"])
-            foreach (string body in Tests.Layout.Pixels.Swimlanes.LaneLayoutTests.GraphTypes)
+        foreach (string name in (string[])["swimlane", "compass"]) {
+            foreach (string body in Layout.Pixels.Swimlanes.LaneLayoutTests.GraphTypes)
                 data.Add(name, body);
+        }
+
         return data;
     }
 
@@ -105,8 +106,8 @@ public sealed class LayoutEngineTests {
         using MermaidDocument named = Arranged($"---\nconfig:\n  layout: {name}\n---\n{body}", out PixelScene? actual);
         Assert.NotNull(expected);
         Assert.NotNull(actual);
-        var renderer = new Diagramma.ImageRenderer();
-        Assert.NotEqual(renderer.RenderSvg(expected, new Diagramma.ImageOptions()), renderer.RenderSvg(actual, new Diagramma.ImageOptions()));
+        var renderer = new ImageRenderer();
+        Assert.NotEqual(renderer.RenderSvg(expected, new ImageOptions()), renderer.RenderSvg(actual, new ImageOptions()));
         Diagnostic[] warnings = [.. named.Diagnostics.ToArray().Where(d => d.Severity == DiagnosticSeverity.Warning)];
         if (name != "swimlane" || body.StartsWith("flowchart", StringComparison.Ordinal)) {
             Assert.Empty(warnings);
@@ -170,8 +171,8 @@ public sealed class LayoutEngineTests {
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.NotNull(expected);
         Assert.NotNull(actual);
-        var renderer = new Diagramma.ImageRenderer();
-        Assert.Equal(same, renderer.RenderSvg(expected, new Diagramma.ImageOptions()) == renderer.RenderSvg(actual, new Diagramma.ImageOptions()));
+        var renderer = new ImageRenderer();
+        Assert.Equal(same, renderer.RenderSvg(expected, new ImageOptions()) == renderer.RenderSvg(actual, new ImageOptions()));
     }
 
     [Theory]
@@ -362,9 +363,9 @@ public sealed class LayoutEngineTests {
         using MermaidDocument document = Arranged("---\nconfig:\n  layout: grid\n  grid:\n    columns: 2\n---\nflowchart TB\n  A --> B\n  A --> C\n", out PixelScene? scene);
         Assert.NotNull(scene);
         Assert.False(document.HasErrors);
-        var a = Center(scene!, "A");
-        var b = Center(scene!, "B");
-        var c = Center(scene!, "C");
+        Vector2 a = Center(scene!, "A");
+        Vector2 b = Center(scene!, "B");
+        Vector2 c = Center(scene!, "C");
         Assert.Equal(a.Y, b.Y, 1);
         Assert.True(b.X > a.X);
         Assert.Equal(a.X, c.X, 1);
@@ -377,8 +378,8 @@ public sealed class LayoutEngineTests {
             "---\nconfig:\n  layout: grid\n  grid:\n    placements:\n      A: { row: 1, column: 2 }\n      B: { row: 0, column: 0 }\n---\nflowchart TB\n  A --> B\n", out PixelScene? scene);
         Assert.NotNull(scene);
         Assert.False(document.HasErrors);
-        var a = Center(scene!, "A");
-        var b = Center(scene!, "B");
+        Vector2 a = Center(scene!, "A");
+        Vector2 b = Center(scene!, "B");
         Assert.True(a.Y > b.Y);
         Assert.True(a.X > b.X);
     }
@@ -418,7 +419,7 @@ public sealed class LayoutEngineTests {
         using MermaidDocument document = Arranged("---\nconfig:\n  layout: layered\n---\nmindmap\n  root\n    A\n    B\n", out PixelScene? scene);
         Assert.NotNull(scene);
         Assert.False(document.HasErrors);
-        var root = Center(scene!, "root");
+        Vector2 root = Center(scene!, "root");
         Assert.True(Center(scene!, "A").Y > root.Y);
         Assert.True(Center(scene!, "B").Y > root.Y);
     }
@@ -430,7 +431,7 @@ public sealed class LayoutEngineTests {
             "---\nconfig:\n  layout: grid\n  grid:\n    placements:\n      A: { row: 1, column: 4 }\n---\nflowchart LR\n  A@{ row: 2, column: 1 } --> B@{ row: 1, column: 1 }\n",
             out PixelScene? scene);
         Assert.Empty(document.Diagnostics.ToArray());
-        System.Numerics.Vector2 a = Center(scene!, "A"), b = Center(scene!, "B");
+        Vector2 a = Center(scene!, "A"), b = Center(scene!, "B");
         Assert.Equal(a.X, b.X, 0.5f);
         Assert.True(b.Y < a.Y);
     }
@@ -456,7 +457,7 @@ public sealed class LayoutEngineTests {
             "---\nconfig:\n  layout: grid\n  grid:\n    placements:\n" + placements + "---\nmindmap\n  root((Services))\n    service[API]\n    service[Worker]\n    service[Auto]\n",
             out PixelScene? scene);
         Assert.Empty(document.Diagnostics.ToArray());
-        System.Numerics.Vector2 api = Center(scene!, "API"), worker = Center(scene!, "Worker"), root = Center(scene!, "Services");
+        Vector2 api = Center(scene!, "API"), worker = Center(scene!, "Worker"), root = Center(scene!, "Services");
         Assert.Equal(api.Y, worker.Y, 0.5f);
         Assert.True(api.X < worker.X);
         Assert.True(root.Y > api.Y);
@@ -469,7 +470,7 @@ public sealed class LayoutEngineTests {
             "---\nconfig:\n  layout: grid\n  grid:\n    placements:\n      root: {row: 2, column: 2}\n      Plan: {row: 1, column: 1}\n      Deploy: {row: 3, column: 3}\n---\nmindmap\n  root((Release))\n    Plan\n    Deploy\n",
             out PixelScene? scene);
         Assert.Empty(document.Diagnostics.ToArray());
-        System.Numerics.Vector2 plan = Center(scene!, "Plan"), root = Center(scene!, "Release"), deploy = Center(scene!, "Deploy");
+        Vector2 plan = Center(scene!, "Plan"), root = Center(scene!, "Release"), deploy = Center(scene!, "Deploy");
         Assert.True(plan.X < root.X && root.X < deploy.X);
         Assert.True(plan.Y < root.Y && root.Y < deploy.Y);
     }
@@ -482,7 +483,7 @@ public sealed class LayoutEngineTests {
             + "  subgraph g0[Group 0]\n    n1\n    n4\n    n5\n  end\n  subgraph g1[Group 1]\n    n3\n  end\n"
             + "  n0 --> n1\n  n1 --> n2\n  n1 -->|lab 2| n3\n  n1 --> n4\n  n2 --> n5\n  n4 --> n3\n  n2 --> n3\n  n5 --> n4\n",
             out PixelScene? scene);
-        System.Numerics.Vector2 box = Center(scene!, "n2");
+        Vector2 box = Center(scene!, "n2");
         int line = 0;
         while (scene!.Parts[line].Kind != ScenePartKind.Edge || scene.Parts[scene.Parts[line].To].Id != "n2")
             line++;
@@ -490,9 +491,9 @@ public sealed class LayoutEngineTests {
         Assert.Equal(box.Y, route.Points![^1].Y, 0.5f);
     }
 
-    private static System.Numerics.Vector2 Center(PixelScene scene, string id) {
+    private static Vector2 Center(PixelScene scene, string id) {
         for (int i = 0; i < scene.Parts.Count; i++) {
-            if (scene.Parts[i].Kind != ScenePartKind.Node || scene.Parts[i].Id != id && scene.Parts[i].Text != id)
+            if (scene.Parts[i].Kind != ScenePartKind.Node || (scene.Parts[i].Id != id && scene.Parts[i].Text != id))
                 continue;
             foreach (SceneArea area in scene.PartAreas) {
                 if (area.Part == i && !area.Line)

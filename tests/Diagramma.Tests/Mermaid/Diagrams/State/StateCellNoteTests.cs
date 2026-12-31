@@ -1,6 +1,3 @@
-using Diagramma.Mermaid;
-
-
 namespace Diagramma.Tests.Mermaid.Diagrams.State;
 
 /// <summary>
@@ -21,8 +18,8 @@ public sealed class StateCellNoteTests {
               note left of C : note on C
             """;
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        var scene = Assert.IsType<TextScene>(OrNull.ArrangeText(document, new TextLayoutOptions { Width = 100 }));
+        MermaidDocument document = context.ParseReused(source);
+        TextScene scene = Assert.IsType<TextScene>(OrNull.ArrangeText(document, new TextLayoutOptions { Width = 100 }));
         string cells = scene.ToText();
         Assert.DoesNotContain('┼', cells);
         Assert.Contains("note on B", cells);

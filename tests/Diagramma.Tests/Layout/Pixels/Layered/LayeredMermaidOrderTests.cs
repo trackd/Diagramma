@@ -1,7 +1,5 @@
 using System.Globalization;
 using System.Numerics;
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Layout.Pixels.Layered;
 

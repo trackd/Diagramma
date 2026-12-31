@@ -1,8 +1,6 @@
 using System.Globalization;
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Layout.Pixels.Layered;
 
@@ -30,8 +28,11 @@ public sealed class LayeredSelfLoopTests {
     [Fact]
     public void Mermaid13_SecondLoop_GoesOnTheFarSide() {
         XElement svg = Svg("stateDiagram-v2\n  Busy --> Busy : near\n  Busy --> Busy : far\n");
-        float X(string text) => float.Parse((string)svg.Descendants().First(e => e.Name.LocalName == "text" && e.Value == text).Attribute("x")!,
+        float X(string text) {
+            return float.Parse((string)svg.Descendants().First(e => e.Name.LocalName == "text" && e.Value == text).Attribute("x")!,
             CultureInfo.InvariantCulture);
+        }
+
         Assert.True(X("near") > X("Busy"));
         Assert.True(X("far") < X("Busy"));
     }

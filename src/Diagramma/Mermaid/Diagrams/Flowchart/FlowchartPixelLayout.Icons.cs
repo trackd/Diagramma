@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Numerics;
 
 namespace Diagramma.Mermaid.Diagrams.Flowchart;
@@ -29,8 +28,9 @@ internal sealed partial class FlowchartPixelLayout {
             ref SyntaxRow property = ref _document.Row(child);
             if (property.Kind == SyntaxKind.FlowchartNodeProperty && property.Span.Start >= after &&
                 Data<FlowchartPairData>(child).Name(_document).SequenceEqual(name) &&
-                (found < 0 || property.Span.Start >= _document.Row(found).Span.Start))
+                (found < 0 || property.Span.Start >= _document.Row(found).Span.Start)) {
                 found = child;
+            }
         }
         return found;
     }
@@ -47,9 +47,11 @@ internal sealed partial class FlowchartPixelLayout {
             span = new(span.Start + 1, Math.Max(0, span.Length - 2));
             quoted = true;
         }
-        if (quoted && pair.ProjectedValue is null && (value.IndexOfAny('\\', '\r', '\n') >= 0 || single && value.Contains("''", StringComparison.Ordinal)) &&
-            AgentflowQuotedScalar.TryDecode(value, single, out string decoded))
+        if (quoted && pair.ProjectedValue is null && (value.IndexOfAny('\\', '\r', '\n') >= 0 || (single && value.Contains("''", StringComparison.Ordinal))) &&
+            AgentflowQuotedScalar.TryDecode(value, single, out string decoded)) {
             return decoded.AsSpan().Trim();
+        }
+
         return value.Trim();
     }
 
@@ -61,15 +63,16 @@ internal sealed partial class FlowchartPixelLayout {
         if (property < 0)
             return false;
         ReadOnlySpan<char> reference = IconValue(property, out SourceSpan referenceSpan, out bool quoted);
-        if (reference.IsEmpty || !quoted && reference is "null" or "false" or "~")
+        if (reference.IsEmpty || (!quoted && reference is "null" or "false" or "~"))
             return false;
         float height = 48;
         int heightProperty = IconProperty(row, "h");
         if (heightProperty >= 0) {
             ReadOnlySpan<char> value = IconValue(heightProperty, out SourceSpan span, out bool heightQuoted);
-            if (!(value.IsEmpty || !heightQuoted && value is "null" or "~")) {
-                if (!float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out float requested) || !float.IsFinite(requested) || requested <= 0)
+            if (!(value.IsEmpty || (!heightQuoted && value is "null" or "~"))) {
+                if (!float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out float requested) || !float.IsFinite(requested) || requested <= 0) {
                     IconWarning(span, DiagnosticCode.InvalidValue);
+                }
                 else {
                     height = Math.Clamp(requested, 48, 256);
                     if (requested > 256)
@@ -106,7 +109,7 @@ internal sealed partial class FlowchartPixelLayout {
         }
         var font = new LabelFont { Size = height, Face = glyph.Face };
         float width = font.Measure(glyph.Glyph);
-        if (!(width > 0 && width <= 16_384)) {
+        if (width is not (> 0 and <= 16_384)) {
             glyph = new() { Glyph = "?" };
             missing = true;
             width = (font with { Face = null }).Measure(glyph.Glyph);
@@ -121,9 +124,11 @@ internal sealed partial class FlowchartPixelLayout {
     }
 
     private void IconWarning(SourceSpan span, DiagnosticCode code) {
-        foreach (Diagnostic diagnostic in _document.Diagnostics)
+        foreach (Diagnostic diagnostic in _document.Diagnostics) {
             if (diagnostic.Code == code && diagnostic.Span == span && diagnostic.Severity == DiagnosticSeverity.Warning)
                 return;
+        }
+
         _document.Report(DiagnosticSeverity.Warning, span, code);
     }
 
@@ -150,9 +155,10 @@ internal sealed partial class FlowchartPixelLayout {
         if (box.Label.Length > 0)
             center += new Vector2(0, (icon.LabelAbove ? 1 : -1) * (box.Text.Size.Y + AssetGap(icon)) / 2);
         if (icon.Kind == AssetKind.Image) {
-            Vector2 min = center - icon.Size / 2, max = center + icon.Size / 2;
-            if (icon.Image.Available)
+            Vector2 min = center - (icon.Size / 2), max = center + (icon.Size / 2);
+            if (icon.Image.Available) {
                 scene.Image(icon.Image, min, max);
+            }
             else {
                 scene.StrokeRectangle(min, max, 2, box.Stroke, 1);
                 scene.StrokeLine(min, max, box.Stroke, 1);

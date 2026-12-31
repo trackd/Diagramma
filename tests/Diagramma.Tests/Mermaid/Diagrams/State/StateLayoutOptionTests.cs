@@ -1,7 +1,6 @@
+using System.Numerics;
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.State;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.State;
 
@@ -10,7 +9,7 @@ public sealed class StateLayoutOptionTests {
     [Fact]
     public void TypedGeometryReadsAndScalarWrites_DoNotAllocateAfterWarmup() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Init("'wrappingWidth':60,'minNodeWidth':320"));
+        MermaidDocument document = context.ParseReused(Init("'wrappingWidth':60,'minNodeWidth':320"));
         var values = new ConfigurationNumbers.Setting[(int)ConfigurationNumbers.Key.Count];
         for (int i = 0; i < 10; i++) {
             StateConfiguration.StateGeometry(document);
@@ -21,7 +20,7 @@ public sealed class StateLayoutOptionTests {
         long allocated = Allocations.Measure(() => {
             total = 0;
             for (int i = 0; i < 100; i++) {
-                var geometry = StateConfiguration.StateGeometry(document);
+                (float? WrappingWidth, float? MinNodeWidth, float? NodeSpacing, float? RankSpacing, ThemeReader.CurveSetting Curve) geometry = StateConfiguration.StateGeometry(document);
                 total += geometry.WrappingWidth!.Value + geometry.MinNodeWidth!.Value;
                 ConfigurationNumbers.Take(values, ConfigurationNumbers.Key.StateWrappingWidth, "60", true, new(12, 2));
                 ConfigurationNumbers.Take(values, ConfigurationNumbers.Key.StateMinNodeWidth, "320", true, new(22, 3));
@@ -38,18 +37,18 @@ public sealed class StateLayoutOptionTests {
     public void EffectiveSettings_LeaveRawConfigurationRowsAndNodeCountUnchanged() {
         string source = "---\nconfig:\n  state:\n    minNodeWidth: 600\n---\n%%{init:{'state':{'minNodeWidth':320}}}%%\n%%{init:{'state':{'minNodeWidth':null,'wrappingWidth':60}}}%%\n" + Body;
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        Assert.True(document.TryGetFrontMatter(out var matter));
+        MermaidDocument document = context.ParseReused(source);
+        Assert.True(document.TryGetFrontMatter(out FrontMatter matter));
         string rawFrontMatter = matter.Content.ToString();
         int nodes = document.NodeCount;
-        var graph = StateLayout.Arrange(document, Options(true));
+        PixelGraph? graph = StateLayout.Arrange(document, Options(true));
         Assert.NotNull(graph);
         Assert.Equal(336, graph.Graph.Items[0].Width, 3);
         Assert.Equal(nodes, document.NodeCount);
         Assert.Equal(rawFrontMatter, matter.Content.ToString());
         Assert.Contains("600", rawFrontMatter, StringComparison.Ordinal);
         var directives = new List<string>();
-        foreach (var directive in document.Descendants<Directive>())
+        foreach (Directive directive in document.Descendants<Directive>())
             directives.Add(directive.Arguments.ToString());
         Assert.Equal(new[] { "{'state':{'minNodeWidth':320}}", "{'state':{'minNodeWidth':null,'wrappingWidth':60}}" }, directives);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -58,9 +57,9 @@ public sealed class StateLayoutOptionTests {
     [Fact]
     public void ReusedDocument_KeepsHostFontDependentSizingPerRender() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Init("'wrappingWidth':60,'minNodeWidth':320"));
-        var small = StateLayout.Arrange(document, Options(true));
-        var large = StateLayout.Arrange(document, Options(true) with { Font = new LabelFont { Size = 32 } });
+        MermaidDocument document = context.ParseReused(Init("'wrappingWidth':60,'minNodeWidth':320"));
+        PixelGraph? small = StateLayout.Arrange(document, Options(true));
+        PixelGraph? large = StateLayout.Arrange(document, Options(true) with { Font = new LabelFont { Size = 32 } });
         Assert.NotNull(small);
         Assert.NotNull(large);
         Assert.Equal(336, small.Graph.Items[0].Width, 3);
@@ -73,10 +72,10 @@ public sealed class StateLayoutOptionTests {
     public void RepeatedArrange_KeepsOneDiagnosticAtTheInvalidSource() {
         using var context = new MermaidParserContext();
         string source = Init("'minNodeWidth':-1");
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.NotNull(MermaidDiagram.Arrange(document, Options(true)));
         Assert.NotNull(MermaidDiagram.Arrange(document, Options(true) with { Theme = DiagramTheme.Default }));
-        var diagnostic = Assert.Single(document.Diagnostics.ToArray());
+        Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.NotRendered, diagnostic.Code);
         Assert.Equal("-1", document.Text(diagnostic.Span).ToString());
         Assert.Equal(source, document.SourceText);
@@ -88,12 +87,12 @@ public sealed class StateLayoutOptionTests {
     public void ConfiguredMembers_StayInsideCompositeGroupsWithTheirConnections(bool modern) {
         const string body = "stateDiagram-v2\nstate Outer {\nstate \"Handling a request with several detailed steps\" as Active\nActive --> Done\n}\nOuter --> Finished";
         using var context = new MermaidParserContext();
-        var graph = Graph(context, Init("'wrappingWidth':60,'minNodeWidth':320", body), modern);
-        var scene = Scene(graph, modern);
+        PixelGraph graph = Graph(context, Init("'wrappingWidth':60,'minNodeWidth':320", body), modern);
+        PixelScene scene = Scene(graph, modern);
         int group = scene.Parts.ToList().FindIndex(part => part.Id == "Outer");
         int member = scene.Parts.ToList().FindIndex(part => part.Id == "Active");
-        var outer = scene.PartBounds(group);
-        var inner = scene.PartBounds(member);
+        (Vector2 Min, Vector2 Max) outer = scene.PartBounds(group);
+        (Vector2 Min, Vector2 Max) inner = scene.PartBounds(member);
         Assert.True(inner.Min.X >= outer.Min.X && inner.Min.Y >= outer.Min.Y && inner.Max.X <= outer.Max.X && inner.Max.Y <= outer.Max.Y);
         Assert.True(inner.Max.X - inner.Min.X >= 336);
         Assert.Contains(scene.Parts, part => part.Kind == ScenePartKind.Edge && scene.Parts[part.From].Id == "Outer" && scene.Parts[part.To].Id == "Finished");
@@ -105,15 +104,15 @@ public sealed class StateLayoutOptionTests {
     [InlineData(true)]
     public void WrappingOverride_WinsOverHostWidthOnlyForOrdinaryStates(bool useSourceTheme) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Init("'wrappingWidth':600,'minNodeWidth':320"));
-        var options = Options(true) with { WrapWidth = 30, Theme = useSourceTheme ? null : DiagramTheme.Default };
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
-        var graph = StateLayout.Arrange(document, options);
+        MermaidDocument document = context.ParseReused(Init("'wrappingWidth':600,'minNodeWidth':320"));
+        PixelLayoutOptions options = Options(true) with { WrapWidth = 30, Theme = useSourceTheme ? null : DiagramTheme.Default };
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
+        PixelGraph? graph = StateLayout.Arrange(document, options);
         Assert.NotNull(graph);
         Assert.Single(Assert.Single(graph.Boxes, box => box.Id == "Active").Text.Lines.ToArray());
         Assert.True(Assert.Single(graph.Boxes, box => box.IsNote).Text.Lines.Count > 1);
         Assert.Equal(336, graph.Graph.Items[0].Width, 3);
-        var bounds = scene.PartBounds(scene.Parts.ToList().FindIndex(part => part.Id == "Active"));
+        (Vector2 Min, Vector2 Max) bounds = scene.PartBounds(scene.Parts.ToList().FindIndex(part => part.Id == "Active"));
         Assert.True(bounds.Max.X - bounds.Min.X >= 336);
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -121,9 +120,9 @@ public sealed class StateLayoutOptionTests {
     [Fact]
     public void OtherFamilySettings_DoNotChangeStateGeometry() {
         using var context = new MermaidParserContext();
-        var baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Body, Options(true)));
-        var document = context.ParseReused("%%{init:{'flowchart':{'wrappingWidth':20,'minNodeWidth':800}}}%%\n" + Body);
-        var actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(true)));
+        PixelScene baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Body, Options(true)));
+        MermaidDocument document = context.ParseReused("%%{init:{'flowchart':{'wrappingWidth':20,'minNodeWidth':800}}}%%\n" + Body);
+        PixelScene actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(true)));
         Assert.Equal(SvgEncoder.EncodeToString(baseline, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -131,12 +130,12 @@ public sealed class StateLayoutOptionTests {
     [Fact]
     public void ReusedContext_DropsPreviousGeometrySettings() {
         using var context = new MermaidParserContext();
-        var configured = Graph(context, Init("'wrappingWidth':60,'minNodeWidth':320"), true);
-        var plain = Graph(context, Body, true);
+        PixelGraph configured = Graph(context, Init("'wrappingWidth':60,'minNodeWidth':320"), true);
+        PixelGraph plain = Graph(context, Body, true);
         Assert.Equal(336, configured.Graph.Items[0].Width, 3);
         Assert.True(plain.Graph.Items[0].Width < 336);
         Assert.True(configured.Boxes[0].Text.Lines.Count > plain.Boxes[0].Text.Lines.Count);
-        var wide = Graph(context, Init("'wrappingWidth':600,'minNodeWidth':24"), true);
+        PixelGraph wide = Graph(context, Init("'wrappingWidth':600,'minNodeWidth':24"), true);
         Assert.Single(wide.Boxes[0].Text.Lines.ToArray());
     }
 
@@ -145,15 +144,15 @@ public sealed class StateLayoutOptionTests {
     private static string Init(string settings, string body = Body) => "%%{init:{'state':{" + settings + "}}}%%\n" + body;
     private static PixelLayoutOptions Options(bool modern) => new() { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Padding = 8, WrapWidth = 200 };
     private static PixelGraph Graph(MermaidParserContext context, string source, bool modern) {
-        var document = context.ParseReused(source);
-        var graph = StateLayout.Arrange(document, Options(modern));
+        MermaidDocument document = context.ParseReused(source);
+        PixelGraph? graph = StateLayout.Arrange(document, Options(modern));
         Assert.NotNull(graph);
         Assert.Empty(document.Diagnostics.ToArray());
         return graph;
     }
     private static PixelScene Scene(PixelGraph graph, bool modern) {
         var builder = new PixelSceneBuilder();
-        var size = graph.Draw(builder, null);
+        Vector2 size = graph.Draw(builder, null);
         return builder.Build(size.X, size.Y, theme: modern ? DiagramTheme.Default : DiagramTheme.Classic);
     }
 
@@ -162,18 +161,18 @@ public sealed class StateLayoutOptionTests {
     [InlineData(true)]
     public void WrappingWidth_ChangesStateRowsWithoutChangingNotesOrTransitions(bool modern) {
         using var context = new MermaidParserContext();
-        var narrow = Graph(context, Init("'wrappingWidth':60"), modern);
-        var wide = Graph(context, Init("'wrappingWidth':600"), modern);
-        var small = Assert.Single(narrow.Boxes, box => box.Id == "Active");
-        var large = Assert.Single(wide.Boxes, box => box.Id == "Active");
+        PixelGraph narrow = Graph(context, Init("'wrappingWidth':60"), modern);
+        PixelGraph wide = Graph(context, Init("'wrappingWidth':600"), modern);
+        PixelGraph.Box small = Assert.Single(narrow.Boxes, box => box.Id == "Active");
+        PixelGraph.Box large = Assert.Single(wide.Boxes, box => box.Id == "Active");
         Assert.True(small.Text.Lines.Count > large.Text.Lines.Count);
         Assert.Single(large.Text.Lines.ToArray());
         Assert.Equal(Label, string.Join(' ', small.Text.Lines.ToArray().Select(line => line.Text)));
         Assert.Equal(Label, large.Text.Lines[0].Text);
         Assert.Equal(Assert.Single(narrow.Boxes, box => box.IsNote).Text.Lines.ToArray(), Assert.Single(wide.Boxes, box => box.IsNote).Text.Lines.ToArray());
         Assert.Equal(Assert.Single(narrow.Lines, line => line.Label.Length > 0).Text!.Lines.ToArray(), Assert.Single(wide.Lines, line => line.Label.Length > 0).Text!.Lines.ToArray());
-        foreach (var scene in new[] { Scene(narrow, modern), Scene(wide, modern) }) {
-            var transition = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge && part.Text.Length > 0);
+        foreach (PixelScene? scene in new[] { Scene(narrow, modern), Scene(wide, modern) }) {
+            ScenePart transition = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge && part.Text.Length > 0);
             Assert.Equal("Active", scene.Parts[transition.From].Id);
             Assert.Equal("Done", scene.Parts[transition.To].Id);
             Assert.True(transition.Directed);
@@ -185,10 +184,10 @@ public sealed class StateLayoutOptionTests {
     [InlineData(true)]
     public void MinimumWidth_ReservesLabelRoomPlusBothPaddingSides(bool modern) {
         using var context = new MermaidParserContext();
-        var graph = Graph(context, Init("'minNodeWidth':320", "stateDiagram-v2\nA: Go\nA --> B"), modern);
+        PixelGraph graph = Graph(context, Init("'minNodeWidth':320", "stateDiagram-v2\nA: Go\nA --> B"), modern);
         Assert.Equal(336, graph.Graph.Items[0].Width, 3);
         Assert.Equal(336, graph.Graph.Items[1].Width, 3);
-        var scene = Scene(graph, modern);
+        PixelScene scene = Scene(graph, modern);
         var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
         Assert.Equal(new[] { "Go", "B" }, svg.Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value));
         var raster = new RgbaRaster();
@@ -202,8 +201,8 @@ public sealed class StateLayoutOptionTests {
     public void MinimumWidth_LeavesPseudoStatesChoiceAndBarsAtTheirOwnSizes(bool modern) {
         const string body = "stateDiagram-v2\n[*] --> A\nstate Gate <<choice>>\nstate Fork <<fork>>\nstate Join <<join>>\nA --> Gate\nGate --> [*]";
         using var context = new MermaidParserContext();
-        var baseline = Graph(context, body, modern);
-        var configured = Graph(context, Init("'minNodeWidth':320", body), modern);
+        PixelGraph baseline = Graph(context, body, modern);
+        PixelGraph configured = Graph(context, Init("'minNodeWidth':320", body), modern);
         for (int i = 0; i < baseline.Boxes.Count; i++) {
             if (baseline.Boxes[i].Id == "A") {
                 Assert.Equal(336, configured.Graph.Items[i].Width, 3);
@@ -221,10 +220,10 @@ public sealed class StateLayoutOptionTests {
     public void DescriptionBlocks_KeepTheirHostWrappingAndHonorMinimumWidth(bool modern) {
         const string body = "stateDiagram-v2\nA: Processing\nA: Validate request and record audit information\nA --> B";
         using var context = new MermaidParserContext();
-        var narrow = Graph(context, Init("'wrappingWidth':20,'minNodeWidth':320", body), modern);
-        var wide = Graph(context, Init("'wrappingWidth':600,'minNodeWidth':320", body), modern);
-        var small = Assert.Single(narrow.Boxes, box => box.Id == "A");
-        var large = Assert.Single(wide.Boxes, box => box.Id == "A");
+        PixelGraph narrow = Graph(context, Init("'wrappingWidth':20,'minNodeWidth':320", body), modern);
+        PixelGraph wide = Graph(context, Init("'wrappingWidth':600,'minNodeWidth':320", body), modern);
+        PixelGraph.Box small = Assert.Single(narrow.Boxes, box => box.Id == "A");
+        PixelGraph.Box large = Assert.Single(wide.Boxes, box => box.Id == "A");
         Assert.Equal(small.Text.Lines.ToArray(), large.Text.Lines.ToArray());
         Assert.Equal(small.Description!.Lines.ToArray(), large.Description!.Lines.ToArray());
         Assert.Equal(336, narrow.Graph.Items[0].Width, 3);
@@ -240,8 +239,8 @@ public sealed class StateLayoutOptionTests {
     public void SettingsFormsAndPrecedence_PreserveSourceAndEffectiveValues(string preamble) {
         using var context = new MermaidParserContext();
         string source = preamble + "\n" + Body;
-        var document = context.ParseReused(source);
-        var graph = StateLayout.Arrange(document, Options(true));
+        MermaidDocument document = context.ParseReused(source);
+        PixelGraph? graph = StateLayout.Arrange(document, Options(true));
         Assert.NotNull(graph);
         Assert.Equal(336, graph.Graph.Items[0].Width, 3);
         Assert.True(graph.Boxes[0].Text.Lines.Count > 1);
@@ -254,8 +253,8 @@ public sealed class StateLayoutOptionTests {
     [InlineData(true)]
     public void ZeroWidths_KeepWholeWordsAndRemoveTheDefaultMinimum(bool modern) {
         using var context = new MermaidParserContext();
-        var graph = Graph(context, Init("'wrappingWidth':0,'minNodeWidth':0"), modern);
-        var state = Assert.Single(graph.Boxes, box => box.Id == "Active");
+        PixelGraph graph = Graph(context, Init("'wrappingWidth':0,'minNodeWidth':0"), modern);
+        PixelGraph.Box state = Assert.Single(graph.Boxes, box => box.Id == "Active");
         Assert.Equal(Label.Split(' '), state.Text.Lines.ToArray().Select(line => line.Text));
         int index = graph.Boxes.ToList().IndexOf(state);
         Assert.True(graph.Graph.Items[index].Width < 136);
@@ -263,9 +262,11 @@ public sealed class StateLayoutOptionTests {
 
     public static TheoryData<string, string> InvalidSettings() {
         var data = new TheoryData<string, string>();
-        foreach (string key in new[] { "wrappingWidth", "minNodeWidth" })
+        foreach (string key in new[] { "wrappingWidth", "minNodeWidth" }) {
             foreach (string value in new[] { "-1", "false", "'bad'", "[20]", "{'bad':1}", "'NaN'" })
                 data.Add(key, value);
+        }
+
         return data;
     }
 
@@ -273,11 +274,11 @@ public sealed class StateLayoutOptionTests {
     [MemberData(nameof(InvalidSettings))]
     public void InvalidSettings_WarnAtTheirSourceAndKeepTheDefaultRender(string key, string value) {
         using var context = new MermaidParserContext();
-        var baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Body, Options(true)));
+        PixelScene baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Body, Options(true)));
         string source = Init("'" + key + "':" + value);
-        var document = context.ParseReused(source);
-        var actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(true)));
-        var diagnostic = Assert.Single(document.Diagnostics.ToArray());
+        MermaidDocument document = context.ParseReused(source);
+        PixelScene actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(true)));
+        Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.NotRendered, diagnostic.Code);
         Assert.Equal(DiagnosticSeverity.Warning, diagnostic.Severity);
         Assert.InRange(diagnostic.Span.Start, source.IndexOf(value, StringComparison.Ordinal), source.IndexOf(value, StringComparison.Ordinal) + value.Length - 1);
@@ -290,8 +291,8 @@ public sealed class StateLayoutOptionTests {
     public void PixelSettings_DoNotChangeTheExistingCellRender() {
         using var context = new MermaidParserContext();
         string plain = Assert.IsType<TextScene>(MermaidDiagram.ArrangeText(Body, new TextLayoutOptions { Width = 160 })).ToText();
-        var document = context.ParseReused(Init("'wrappingWidth':60,'minNodeWidth':320"));
-        var cells = Assert.IsType<TextScene>(OrNull.ArrangeText(document, new TextLayoutOptions { Width = 160 }));
+        MermaidDocument document = context.ParseReused(Init("'wrappingWidth':60,'minNodeWidth':320"));
+        TextScene cells = Assert.IsType<TextScene>(OrNull.ArrangeText(document, new TextLayoutOptions { Width = 160 }));
         Assert.Equal(plain, cells.ToText());
         Assert.Empty(document.Diagnostics.ToArray());
     }

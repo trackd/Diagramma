@@ -110,7 +110,9 @@ internal struct BlockPropertyData {
 /// <summary><c>block-beta</c> or <c>block</c>. Children: top-level statements in source order.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct BlockDiagram : ISyntaxNode<BlockDiagram> {
-    internal BlockDiagram(SyntaxNode node) => Node = node;
+    internal BlockDiagram(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -133,7 +135,9 @@ public readonly struct BlockDiagram : ISyntaxNode<BlockDiagram> {
 /// <summary><c>columns n</c>: the column count of the enclosing block.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct BlockColumns : ISyntaxNode<BlockColumns> {
-    internal BlockColumns(SyntaxNode node) => Node = node;
+    internal BlockColumns(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -151,7 +155,9 @@ public readonly struct BlockColumns : ISyntaxNode<BlockColumns> {
 /// <summary><c>block:id:span</c> … <c>end</c>, or an anonymous <c>block</c>. Children: the statements inside; the span runs to <c>end</c>.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct BlockComposite : ISyntaxNode<BlockComposite> {
-    internal BlockComposite(SyntaxNode node) => Node = node;
+    internal BlockComposite(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -186,7 +192,9 @@ public readonly struct BlockComposite : ISyntaxNode<BlockComposite> {
 /// </summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct BlockNode : ISyntaxNode<BlockNode> {
-    internal BlockNode(SyntaxNode node) => Node = node;
+    internal BlockNode(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <summary>The underlying row.</summary>
     public SyntaxNode Node { get; }
@@ -208,7 +216,9 @@ public readonly struct BlockNode : ISyntaxNode<BlockNode> {
 /// </summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct BlockMention : ISyntaxNode<BlockMention> {
-    internal BlockMention(SyntaxNode node) => Node = node;
+    internal BlockMention(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -261,7 +271,9 @@ public readonly struct BlockMention : ISyntaxNode<BlockMention> {
 /// <summary><c>space</c> or <c>space:n</c>: an empty cell.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct BlockSpace : ISyntaxNode<BlockSpace> {
-    internal BlockSpace(SyntaxNode node) => Node = node;
+    internal BlockSpace(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -282,7 +294,9 @@ public readonly struct BlockSpace : ISyntaxNode<BlockSpace> {
 /// </summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct BlockEdge : ISyntaxNode<BlockEdge> {
-    internal BlockEdge(SyntaxNode node) => Node = node;
+    internal BlockEdge(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -317,7 +331,9 @@ public readonly struct BlockEdge : ISyntaxNode<BlockEdge> {
 /// <summary>One <c>key: value</c> of a node's <c>@{ … }</c>; <c>shape</c> and <c>label</c> are rendered.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct BlockProperty : ISyntaxNode<BlockProperty> {
-    internal BlockProperty(SyntaxNode node) => Node = node;
+    internal BlockProperty(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }

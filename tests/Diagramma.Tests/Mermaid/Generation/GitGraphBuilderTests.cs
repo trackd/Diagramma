@@ -1,13 +1,10 @@
-using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Git;
-
 namespace Diagramma.Tests.Mermaid.Generation;
 
 /// <summary>Commits go to the branch they are called on, in the order of the calls, and what Mermaid would refuse is an error of the call.</summary>
 public sealed class GitGraphBuilderTests {
     [Fact]
     public void AfterABranchLambda_TheChainIsOnTheFirstBranchAgain() {
-        var graph = MermaidDiagram.GitGraph()
+        GitGraphBuilder graph = MermaidDiagram.GitGraph()
             .Commit("init")
             .Branch("develop", develop => develop.Commit("work", tag: "v0.1").Commit(kind: GitCommitType.Highlight))
             .Merge("develop", "merged", tag: "v1.0")
@@ -30,7 +27,7 @@ public sealed class GitGraphBuilderTests {
 
     [Fact]
     public void BranchesInVariables_AreCheckedOutWhenTheyChange() {
-        var main = MermaidDiagram.GitGraph(DiagramDirection.TopToBottom).Commit("init");
+        GitGraphBuilder main = MermaidDiagram.GitGraph(DiagramDirection.TopToBottom).Commit("init");
         GitGraphBuilder develop = main.InBranch("develop", order: 2).Commit("work"), feature = develop.InBranch("feature/x 1").Commit("try");
         main.Commit("fix");
         develop.Merge("feature/x 1", kind: GitCommitType.Normal);
@@ -67,7 +64,7 @@ public sealed class GitGraphBuilderTests {
 
     [Fact]
     public void AnotherFirstBranch_IsASettingOfTheSource() {
-        var graph = MermaidDiagram.GitGraph(mainBranch: "trunk").Commit("a").Branch("commit", b => b.Commits("b", "c")).Commit("d");
+        GitGraphBuilder graph = MermaidDiagram.GitGraph(mainBranch: "trunk").Commit("a").Branch("commit", b => b.Commits("b", "c")).Commit("d");
         Assert.Equal("gitGraph\n%%{init: {\"gitGraph\": {\"mainBranchName\": \"trunk\"}}}%%\ncommit id: \"a\"\nbranch \"commit\"\ncommit id: \"b\"\ncommit id: \"c\"\ncheckout trunk\ncommit id: \"d\"\n", graph.ToMermaid());
         Assert.Contains("trunk", GeneratedDiagram.DrawnText(graph), StringComparison.Ordinal);
         graph.Clear();
@@ -83,7 +80,7 @@ public sealed class GitGraphBuilderTests {
 
     [Fact]
     public void WhatMermaidWouldRefuse_IsAnErrorOfTheCall() {
-        var main = MermaidDiagram.GitGraph();
+        GitGraphBuilder main = MermaidDiagram.GitGraph();
         Assert.Throws<InvalidOperationException>(() => main.Merge("main"));
         GitGraphBuilder develop = main.InBranch("develop");
         Assert.Throws<InvalidOperationException>(() => main.Merge("develop"));

@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Xml.Linq;
 
 namespace Diagramma.Tests.Mermaid.Diagrams;

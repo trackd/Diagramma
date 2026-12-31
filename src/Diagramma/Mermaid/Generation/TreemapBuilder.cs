@@ -19,7 +19,9 @@ public sealed class TreemapBuilder : MermaidBuilder {
     private List<TreemapBuilder?>? _groups;
     private int _styles;
 
-    internal TreemapBuilder() : base("treemap-beta\n", s_syntax) => _map = this;
+    internal TreemapBuilder() : base("treemap-beta\n", s_syntax) {
+        _map = this;
+    }
 
     private TreemapBuilder(TreemapBuilder map, int container) : base(map.Source) {
         _map = map;

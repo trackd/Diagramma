@@ -12,10 +12,10 @@ public sealed class TimelinePreparationAllocationTests(ITestOutputHelper output)
     public void AlreadyFittingHints_KeepPixelPreparationAllocationCost(bool modern, int events) {
         string source = "timeline\ntitle Release\n2025 : Design\n2026" + string.Concat(Enumerable.Range(0, events).Select(i => " : Task " + i));
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
-        var hinted = options with { Width = 4096 };
-        var constrained = options with { Width = 300 };
+        PixelLayoutOptions hinted = options with { Width = 4096 };
+        PixelLayoutOptions constrained = options with { Width = 300 };
         long baseline = Allocations.Measure(() => TimelineLayout.Arrange(document, options, null, out _, out _), warmup: 256);
         long wide = Allocations.Measure(() => TimelineLayout.Arrange(document, hinted, null, out _, out _), warmup: 256);
         long narrow = Allocations.Measure(() => TimelineLayout.Arrange(document, constrained, null, out _, out _), warmup: 256);

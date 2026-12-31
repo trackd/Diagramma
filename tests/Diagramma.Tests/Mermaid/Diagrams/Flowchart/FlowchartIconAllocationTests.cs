@@ -1,5 +1,3 @@
-using Diagramma.Mermaid;
-
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Flowchart;
 
@@ -15,10 +13,10 @@ public sealed class FlowchartIconAllocationTests {
     public void NoIconMetadata_DoesNotResolveOrAddHostRegistryAllocation(string family, bool modern) {
         using var context = new MermaidParserContext();
         string source = FlowchartMetadataIconTests.Source(family, "label: \"Alpha\"");
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         var resolver = new Resolver(source);
         var normal = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
-        var hosted = normal with { IconResolver = resolver };
+        PixelLayoutOptions hosted = normal with { IconResolver = resolver };
         long baseline = long.MaxValue, withResolver = long.MaxValue;
         // Discard transient tiering/pool work while still detecting a persistent
         // allocation added to every hosted arrangement.
@@ -38,9 +36,9 @@ public sealed class FlowchartIconAllocationTests {
     public void IconMetadata_ReusesSourceReferenceAndHostGlyphMemory(string family) {
         using var context = new MermaidParserContext();
         string source = FlowchartMetadataIconTests.Source(family, "icon: \"test:service\", label: \"Alpha\"");
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         var resolver = new Resolver(source);
-        Assert.True(FlowchartPixelLayout.Arrange(document, new PixelLayoutOptions { IconResolver = resolver }, null, out var builder, out _));
+        Assert.True(FlowchartPixelLayout.Arrange(document, new PixelLayoutOptions { IconResolver = resolver }, null, out PixelSceneBuilder? builder, out _));
         Assert.Equal(1, resolver.Calls);
         Assert.True(resolver.SourceBacked);
         Assert.Same(resolver.Glyph, Assert.Single(builder.Labels, label => label.Value == "+").Value);

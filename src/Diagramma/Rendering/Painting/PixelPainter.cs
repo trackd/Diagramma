@@ -1,4 +1,3 @@
-using System.Buffers;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics;
@@ -103,21 +102,21 @@ internal ref struct PixelPainter {
         ReadOnlySpan<byte> pixels = image.Pixels.Span;
         float sx = image.Width / (max.X - min.X), sy = image.Height / (max.Y - min.Y);
         for (int y = top; y < bottom; y++) {
-            float sourceY = (y + 0.5f - min.Y) * sy - 0.5f, floorY = MathF.Floor(sourceY), fy = sourceY - floorY;
+            float sourceY = ((y + 0.5f - min.Y) * sy) - 0.5f, floorY = MathF.Floor(sourceY), fy = sourceY - floorY;
             int y0 = Math.Clamp((int)floorY, 0, image.Height - 1), y1 = Math.Clamp((int)floorY + 1, 0, image.Height - 1);
             float coverY = MathF.Min(y + 1, max.Y) - MathF.Max(y, min.Y);
             for (int x = left; x < right; x++) {
-                float sourceX = (x + 0.5f - min.X) * sx - 0.5f, floorX = MathF.Floor(sourceX), fx = sourceX - floorX;
+                float sourceX = ((x + 0.5f - min.X) * sx) - 0.5f, floorX = MathF.Floor(sourceX), fx = sourceX - floorX;
                 int x0 = Math.Clamp((int)floorX, 0, image.Width - 1), x1 = Math.Clamp((int)floorX + 1, 0, image.Width - 1);
-                Vector4 sample = Premultiplied(pixels, (y0 * image.Width + x0) * 4) * ((1 - fx) * (1 - fy))
-                    + Premultiplied(pixels, (y0 * image.Width + x1) * 4) * (fx * (1 - fy))
-                    + Premultiplied(pixels, (y1 * image.Width + x0) * 4) * ((1 - fx) * fy)
-                    + Premultiplied(pixels, (y1 * image.Width + x1) * 4) * (fx * fy);
+                Vector4 sample = (Premultiplied(pixels, ((y0 * image.Width) + x0) * 4) * ((1 - fx) * (1 - fy)))
+                    + (Premultiplied(pixels, ((y0 * image.Width) + x1) * 4) * (fx * (1 - fy)))
+                    + (Premultiplied(pixels, ((y1 * image.Width) + x0) * 4) * ((1 - fx) * fy))
+                    + (Premultiplied(pixels, ((y1 * image.Width) + x1) * 4) * (fx * fy));
                 if (sample.W <= 0)
                     continue;
-                _r = (byte)Math.Clamp((int)(sample.X / sample.W + 0.5f), 0, 255);
-                _g = (byte)Math.Clamp((int)(sample.Y / sample.W + 0.5f), 0, 255);
-                _b = (byte)Math.Clamp((int)(sample.Z / sample.W + 0.5f), 0, 255);
+                _r = (byte)Math.Clamp((int)((sample.X / sample.W) + 0.5f), 0, 255);
+                _g = (byte)Math.Clamp((int)((sample.Y / sample.W) + 0.5f), 0, 255);
+                _b = (byte)Math.Clamp((int)((sample.Z / sample.W) + 0.5f), 0, 255);
                 _opacity = Math.Clamp(sample.W / 255, 0, 1);
                 Blend(x, y, coverY * (MathF.Min(x + 1, max.X) - MathF.Max(x, min.X)));
             }
@@ -197,15 +196,17 @@ internal ref struct PixelPainter {
             return;
         Span<byte> pixel = _pixels.Slice(((y * _width) + x) * 4, 4);
         float backdropAlpha = pixel[3] / 255f;
-        float alpha = sourceAlpha + backdropAlpha * (1 - sourceAlpha);
+        float alpha = sourceAlpha + (backdropAlpha * (1 - sourceAlpha));
         pixel[0] = Channel(_r, pixel[0]);
         pixel[1] = Channel(_g, pixel[1]);
         pixel[2] = Channel(_b, pixel[2]);
         pixel[3] = (byte)MathF.Round(alpha * 255);
 
-        byte Channel(byte source, byte backdrop) => (byte)Math.Clamp(MathF.Round(
-            (sourceAlpha * ((1 - backdropAlpha) * source + backdropAlpha * source * backdrop / 255f)
-                + (1 - sourceAlpha) * backdropAlpha * backdrop) / alpha), 0, 255);
+        byte Channel(byte source, byte backdrop) {
+            return (byte)Math.Clamp(MathF.Round(
+            ((sourceAlpha * (((1 - backdropAlpha) * source) + (backdropAlpha * source * backdrop / 255f)))
+                + ((1 - sourceAlpha) * backdropAlpha * backdrop)) / alpha), 0, 255);
+        }
     }
 
     /// <summary>Blends wholly covered pixels of a row, which must be in the clip. What is the same below is the same afterwards.</summary>
@@ -292,11 +293,11 @@ internal ref struct PixelPainter {
         int most = Math.Max(points.Length, MaxCrossings), columns = x1 - x0 + 1;
         // A gradient that runs level has one ink per column, whatever the row: they are worked out once.
         bool level = gradient is { } across && across.Start.Y == across.End.Y;
-        float[]? rented = points.Length > MaxCrossings || level ? System.Buffers.ArrayPool<float>.Shared.Rent(most + (level ? 4 * columns : 0)) : null;
+        float[]? rented = points.Length > MaxCrossings || level ? ArrayPool<float>.Shared.Rent(most + (level ? 4 * columns : 0)) : null;
         Span<float> crossings = rented is null ? stackalloc float[MaxCrossings] : rented.AsSpan(0, most);
         Span<float> inks = level ? rented.AsSpan(most, 4 * columns) : default;
         // The segments in a row, looked up once for its samples.
-        int[]? rentedRow = points.Length > MaxCrossings ? System.Buffers.ArrayPool<int>.Shared.Rent(points.Length) : null;
+        int[]? rentedRow = points.Length > MaxCrossings ? ArrayPool<int>.Shared.Rent(points.Length) : null;
         Span<int> inRow = rentedRow ?? stackalloc int[MaxCrossings];
         // Clear between rows: each row clears again what it wrote, so a slanting band pays for its breadth and not for its reach.
         Span<float> coverage = _coverage;
@@ -359,8 +360,10 @@ internal ref struct PixelPainter {
                         (painter._r, painter._g, painter._b) = ((byte)inks[column], (byte)inks[column + columns], (byte)inks[column + (2 * columns)]);
                         painter._opacity = inks[column + (3 * columns)];
                     }
-                    else
+                    else {
                         painter.SetInk(Ink(fill, x, y));
+                    }
+
                     if (multiply)
                         painter.BlendMultiply(x, y, MathF.Min(1, coverage[x]));
                     else
@@ -386,17 +389,17 @@ internal ref struct PixelPainter {
         }
         t_fillWork += work;
         if (rented is not null)
-            System.Buffers.ArrayPool<float>.Shared.Return(rented);
+            ArrayPool<float>.Shared.Return(rented);
         if (rentedRow is not null)
-            System.Buffers.ArrayPool<int>.Shared.Return(rentedRow);
+            ArrayPool<int>.Shared.Return(rentedRow);
 
         RgbaColor Ink(in GeometryGradient fill, int x, int y) {
             float t = lengthSquared > 0 ? Math.Clamp(Vector2.Dot(new Vector2(x + 0.5f, y + 0.5f) - fill.Start, direction) / lengthSquared, 0, 1) : 1;
             int from = fill.From.Rgb, to = fill.To.Rgb;
-            int r = (int)MathF.Round(((from >> 16) & 255) * (1 - t) + ((to >> 16) & 255) * t);
-            int g = (int)MathF.Round(((from >> 8) & 255) * (1 - t) + ((to >> 8) & 255) * t);
-            int b = (int)MathF.Round((from & 255) * (1 - t) + (to & 255) * t);
-            return new((r << 16) | (g << 8) | b, (byte)MathF.Round(fill.From.Alpha * (1 - t) + fill.To.Alpha * t));
+            int r = (int)MathF.Round((((from >> 16) & 255) * (1 - t)) + (((to >> 16) & 255) * t));
+            int g = (int)MathF.Round((((from >> 8) & 255) * (1 - t)) + (((to >> 8) & 255) * t));
+            int b = (int)MathF.Round(((from & 255) * (1 - t)) + ((to & 255) * t));
+            return new((r << 16) | (g << 8) | b, (byte)MathF.Round((fill.From.Alpha * (1 - t)) + (fill.To.Alpha * t)));
         }
     }
 
@@ -427,13 +430,13 @@ internal ref struct PixelPainter {
         for (; x <= last && x - x0 + 4 <= columns; x += 4) {
             int column = x - x0;
             Vector128<float> source = Vector128.MinNative(one, Vector128.Create(coverage[x..])) * Vector128.Create(opacity[column..]);
-            Vector128<float> drawn = Vector128.GreaterThan(source, least);
+            var drawn = Vector128.GreaterThan(source, least);
             if (drawn == Vector128<float>.Zero)
                 continue;
-            Vector128<uint> under = Vector128.Create<uint>(row[x..]), blended;
+            Vector128<uint> under = Vector128.Create(row[x..]), blended;
             Vector128<float> rest = one - source, r = Vector128.Create(red[column..]), g = Vector128.Create(green[column..]), b = Vector128.Create(blue[column..]);
             Vector128<float> underR = Vector128.ConvertToSingle((under & low).AsInt32()), underG = Vector128.ConvertToSingle(((under >>> 8) & low).AsInt32());
-            Vector128<float> underB = Vector128.ConvertToSingle(((under >>> 16) & low).AsInt32());
+            var underB = Vector128.ConvertToSingle(((under >>> 16) & low).AsInt32());
             if ((under & solid) == solid) {
                 // On opaque pixels the backdrop's alpha and the sum are exactly 1, and what they multiply and divide stays as it is.
                 blended = Whole((source * (r * underR / full)) + (rest * underR), full)
@@ -453,8 +456,9 @@ internal ref struct PixelPainter {
         return x;
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        static Vector128<uint> Whole(Vector128<float> value, Vector128<float> full) =>
-            Vector128.ConvertToInt32Native(Vector128.MinNative(Vector128.MaxNative(Vector128.Round(value), Vector128<float>.Zero), full)).AsUInt32();
+        static Vector128<uint> Whole(Vector128<float> value, Vector128<float> full) {
+            return Vector128.ConvertToInt32Native(Vector128.MinNative(Vector128.MaxNative(Vector128.Round(value), Vector128<float>.Zero), full)).AsUInt32();
+        }
     }
 
     /// <summary>
@@ -599,7 +603,7 @@ internal ref struct PixelPainter {
 
     private static void AddQuarter(Span<float> values) {
         while (Vector128.IsHardwareAccelerated && values.Length >= Vector128<float>.Count) {
-            (Vector128.Create<float>(values) + Vector128.Create(0.25f)).CopyTo(values);
+            (Vector128.Create(values) + Vector128.Create(0.25f)).CopyTo(values);
             values = values[Vector128<float>.Count..];
         }
         foreach (ref float value in values)
@@ -673,8 +677,10 @@ internal ref struct PixelPainter {
             if (crossings[1] < crossings[0])
                 (crossings[0], crossings[1]) = (crossings[1], crossings[0]);
         }
-        else
+        else {
             crossings[..count].Sort();
+        }
+
         return count & ~1;
     }
 
@@ -751,7 +757,9 @@ internal ref struct PixelPainter {
             return whole == 0 ? points[run] : Between.Lerp(points[run], points[run + 1], Math.Clamp(along / whole, 0, 1));
         }
 
-        static float Modulo(float value, float by) => value - (MathF.Floor(value / by) * by);
+        static float Modulo(float value, float by) {
+            return value - (MathF.Floor(value / by) * by);
+        }
     }
 
     /// <summary>The pieces of a round corner or end.</summary>
@@ -791,7 +799,9 @@ internal ref struct PixelPainter {
             Cap(edges, ref count, points[^1], last, half, cap, capSteps);
         }
 
-        static void Add(Span<Vector4> edges, ref int count, Vector2 from, Vector2 to) => edges[count++] = new(from, to.X, to.Y);
+        static void Add(Span<Vector4> edges, ref int count, Vector2 from, Vector2 to) {
+            edges[count++] = new(from, to.X, to.Y);
+        }
 
         // The wedge between the outer sides of two runs, wound as the runs are.
         static void Corner(Span<Vector4> edges, ref int count, Vector2 at, Vector2 before, Vector2 after, float half, StrokeJoin join, int capSteps) {
@@ -805,7 +815,7 @@ internal ref struct PixelPainter {
             Add(edges, ref count, at, from);
             // A miter reaches 1 / cos(half the turn) half widths out, and SVG's limit is 4.
             if (join == StrokeJoin.Miter && 1 + dot > 0.125f) {
-                Vector2 tip = at + ((((from - at) + (to - at)) / (1 + dot)));
+                Vector2 tip = at + ((from - at + (to - at)) / (1 + dot));
                 Add(edges, ref count, from, tip);
                 Add(edges, ref count, tip, to);
             }
@@ -870,7 +880,7 @@ internal ref struct PixelPainter {
         Span<Vector2> parts = stackalloc Vector2[MaxParts];
         Span<float> phases = stackalloc float[MaxParts];
         int size = Parts(points, closed, parts);
-        StrokeDashes dashes = StrokeDashes.Of(pattern, width);
+        var dashes = StrokeDashes.Of(pattern, width);
         // A pattern of no length is a solid line, as a browser draws it.
         dotted = dotted && dashes.Period > 0 && float.IsFinite(dashes.Period);
         float before = 0;
@@ -992,7 +1002,7 @@ internal ref struct PixelPainter {
             if (touched[x] <= 0)
                 continue;
             float at = Math.Clamp((x0 + x + 0.5f - _gradientLeft) * _gradientReciprocal, 0, 1);
-            painter.SetInk(Layout.Themes.OutlineGradient.Between(_gradientFrom, _gradientTo, at));
+            painter.SetInk(OutlineGradient.Between(_gradientFrom, _gradientTo, at));
             painter.Blend(x0 + x, y, touched[x]);
         }
     }
@@ -1101,13 +1111,14 @@ internal ref struct PixelPainter {
         (float from, float to) = Across(py, start, end, length, reach);
         if (dotted && length > 0) {
             // Between the lines square to the run at its two ends.
-            float past = ((py - start.Y) * dy) / length;
+            float past = (py - start.Y) * dy / length;
             if (MathF.Abs(dx) > 0.0001f * length) {
                 float first = start.X + ((-before - past) * length / dx), last = start.X + ((length + after - past) * length / dx);
                 (from, to) = (MathF.Max(from, MathF.Min(first, last)), MathF.Min(to, MathF.Max(first, last)));
             }
-            else if (past < -before || past > length + after)
+            else if (past < -before || past > length + after) {
                 return;
+            }
         }
         if (!(from <= to))
             return;
@@ -1143,12 +1154,12 @@ internal ref struct PixelPainter {
                 break;
             if (!dotted && lengthSquared != 0 && Vector128.IsHardwareAccelerated && x + 4 <= row.Length) {
                 Vector128<float> px = Vector128.ConvertToSingle(Vector128.Create(x0 + x) + Vector128.Create(0, 1, 2, 3)) + Vector128.Create(0.5f);
-                Vector128<float> t4 = Vector128.Min(Vector128.Max((((px - Vector128.Create(start.X)) * Vector128.Create(dx)) + Vector128.Create((py - start.Y) * dy)) / Vector128.Create(lengthSquared), Vector128<float>.Zero), Vector128<float>.One);
+                var t4 = Vector128.Min(Vector128.Max((((px - Vector128.Create(start.X)) * Vector128.Create(dx)) + Vector128.Create((py - start.Y) * dy)) / Vector128.Create(lengthSquared), Vector128<float>.Zero), Vector128<float>.One);
                 Vector128<float> ex4 = px - (Vector128.Create(start.X) + (t4 * Vector128.Create(dx)));
                 Vector128<float> ey4 = Vector128.Create(py) - (Vector128.Create(start.Y) + (t4 * Vector128.Create(dy)));
-                Vector128<float> cover = Vector128.Min(Vector128.Max(Vector128.Create(reach) - Vector128.Sqrt((ex4 * ex4) + (ey4 * ey4)), Vector128<float>.Zero), Vector128<float>.One);
+                var cover = Vector128.Min(Vector128.Max(Vector128.Create(reach) - Vector128.Sqrt((ex4 * ex4) + (ey4 * ey4)), Vector128<float>.Zero), Vector128<float>.One);
                 Span<float> target = row.Slice(x, 4);
-                Vector128.Max(Vector128.Create<float>(target), cover).CopyTo(target);
+                Vector128.Max(Vector128.Create(target), cover).CopyTo(target);
                 x += 3;
                 work += 4;
                 high = Math.Max(high, x);
@@ -1236,20 +1247,20 @@ internal ref struct PixelPainter {
         high = Math.Max(high, xb);
         // Four pixels at a time with the scalar code's operations in its order, so the pixels are the same. Pixels past xb
         // are out of reach and get zero.
-        if (!dotted && lengthSquared != 0 && Vector128.IsHardwareAccelerated && xa + (((xb - xa) / 4) * 4) + 4 <= row.Length) {
-            Vector128<int> index = Vector128.Create(0, 1, 2, 3);
+        if (!dotted && lengthSquared != 0 && Vector128.IsHardwareAccelerated && xa + ((xb - xa) / 4 * 4) + 4 <= row.Length) {
+            var index = Vector128.Create(0, 1, 2, 3);
             Vector128<float> sx = Vector128.Create(start.X), vdx = Vector128.Create(dx), vdy = Vector128.Create(dy);
-            Vector128<float> along0 = Vector128.Create((py - start.Y) * dy);
+            var along0 = Vector128.Create((py - start.Y) * dy);
             for (int x = xa; x <= xb; x += 4) {
                 Vector128<float> px = Vector128.ConvertToSingle(Vector128.Create(x0 + x) + index) + Vector128.Create(0.5f);
-                Vector128<float> t = Vector128.Min(Vector128.Max((((px - sx) * vdx) + along0) / Vector128.Create(lengthSquared), Vector128<float>.Zero), Vector128<float>.One);
+                var t = Vector128.Min(Vector128.Max((((px - sx) * vdx) + along0) / Vector128.Create(lengthSquared), Vector128<float>.Zero), Vector128<float>.One);
                 Vector128<float> ex = px - (sx + (t * vdx));
                 Vector128<float> ey = Vector128.Create(py) - (Vector128.Create(start.Y) + (t * vdy));
                 Vector128<float> cover = Vector128.Min(Vector128.Max(Vector128.Create(reach) - Vector128.Sqrt((ex * ex) + (ey * ey)), Vector128<float>.Zero), Vector128<float>.One) * Vector128.Create(thin);
                 Span<float> target = row.Slice(x, 4);
-                Vector128.Max(Vector128.Create<float>(target), cover).CopyTo(target);
+                Vector128.Max(Vector128.Create(target), cover).CopyTo(target);
             }
-            high = Math.Max(high, xa + (((xb - xa) / 4) * 4) + 4 - 1);
+            high = Math.Max(high, xa + ((xb - xa) / 4 * 4) + 4 - 1);
             return;
         }
         for (int x = xa; x <= xb; x++) {

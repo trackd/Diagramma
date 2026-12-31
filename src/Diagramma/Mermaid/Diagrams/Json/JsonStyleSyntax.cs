@@ -18,9 +18,11 @@ internal static class JsonStyleSyntax {
     internal static bool Name(ReadOnlySpan<char> name) {
         if (name.IsEmpty || !(char.IsAsciiLetter(name[0]) || name[0] == '_'))
             return false;
-        for (int i = 1; i < name.Length; i++)
+        for (int i = 1; i < name.Length; i++) {
             if (!(char.IsAsciiLetterOrDigit(name[i]) || name[i] is '_' or '-'))
                 return false;
+        }
+
         return true;
     }
 

@@ -1,7 +1,3 @@
-using System.Buffers;
-using Diagramma.Rendering;
-using Diagramma.Text;
-
 namespace Diagramma.Mermaid;
 
 /// <summary>Draws and writes the diagram that a builder holds. Every builder has these calls. Text given to one is literal: it can never become Mermaid syntax.</summary>
@@ -18,7 +14,9 @@ public abstract class MermaidBuilder {
     private protected MermaidBuilder(string keyword, SourceSyntax syntax) : this(new MermaidSource(keyword, syntax)) { }
 
     /// <summary>A second view of the same diagram, with other methods.</summary>
-    private protected MermaidBuilder(MermaidSource source) => Source = source;
+    private protected MermaidBuilder(MermaidSource source) {
+        Source = source;
+    }
 
     private protected MermaidSource Source { get; }
 
@@ -137,12 +135,12 @@ public abstract class MermaidBuilder {
         ArrangeWith(Options(theme, width, layout), cancellationToken);
 
     private PixelScene ArrangeWith(in LayoutSettings options, CancellationToken cancellationToken) {
-        using Layout.WorkWatch.Scope watch = Layout.WorkWatch.Begin(cancellationToken);
+        using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
         TextBufferWriter output = Write();
         try {
             if (SceneParser.RefusedForPixels(output.WrittenSpan.Length, options.Security))
                 throw MermaidException.From(output.ToString(), [SceneParser.Refusal(DiagnosticCode.SourceOverSecurityLimit, output.WrittenSpan.Length, options.Security)]);
-            using ThreadParser parser = ThreadParser.Take();
+            using var parser = ThreadParser.Take();
             MermaidDocument document = parser.Parse(output.WrittenSpan);
             return SceneParser.Arrange(document, options)
                 ?? throw MermaidException.From(output.ToString(), document.Diagnostics);
@@ -236,7 +234,7 @@ public abstract class MermaidBuilder {
     /// <exception cref="MermaidException">Raw source is invalid, over a limit, or Diagramma cannot draw it as cells.</exception>
     /// <inheritdoc cref="ToMermaid" path="/exception"/>
     public string ToText(int? width = null, CellCharset? charset = null, TextLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
-        using Layout.WorkWatch.Scope watch = Layout.WorkWatch.Begin(cancellationToken);
+        using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
         layout ??= TextLayoutOptions.Default;
         int columns = width ?? layout.Width;
         ArgumentOutOfRangeException.ThrowIfLessThan(columns, 8, nameof(width));
@@ -244,7 +242,7 @@ public abstract class MermaidBuilder {
         try {
             if (SceneParser.Refused(output.WrittenSpan.Length, layout.Security) is { } limit)
                 throw MermaidException.From(output.ToString(), [SceneParser.Refusal(limit, output.WrittenSpan.Length, layout.Security)]);
-            using ThreadParser parser = ThreadParser.Take();
+            using var parser = ThreadParser.Take();
             MermaidDocument document = parser.Parse(output.WrittenSpan);
             if (!SceneParser.TryArrange(document, columns, layout.Culture, layout.Now, layout.Security, out TextScene? scene))
                 throw MermaidException.From(output.ToString(), document.Diagnostics);
@@ -272,7 +270,7 @@ public abstract class MermaidBuilder {
 
     private TextBufferWriter Write() {
         ThrowIfIncomplete();
-        TextBufferWriter output = TextBufferWriter.Rent();
+        var output = TextBufferWriter.Rent();
         try {
             Source.WriteTo(output, Missing);
             return output;

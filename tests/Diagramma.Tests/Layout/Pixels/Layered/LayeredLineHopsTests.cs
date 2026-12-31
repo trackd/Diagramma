@@ -1,6 +1,3 @@
-using Diagramma.Mermaid;
-
-
 namespace Diagramma.Tests.Layout.Pixels.Layered;
 
 /// <summary>
@@ -12,7 +9,7 @@ public sealed class LayeredLineHopsTests {
 
     private static string Svg(string source) {
         using var context = new MermaidParserContext();
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(context.ParseReused(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(context.ParseReused(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         return new ImageRenderer().RenderSvg(scene);
     }
 

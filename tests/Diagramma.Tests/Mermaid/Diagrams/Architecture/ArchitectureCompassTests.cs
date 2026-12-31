@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Numerics;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Architecture;
@@ -59,7 +58,7 @@ public sealed class ArchitectureCompassTests {
     [Theory]
     [MemberData(nameof(Themes))]
     public void FanIn_EndsAtTheSidesMiddleOnOneTrunk(bool modern) {
-        var (_, routes) = Render(FanIn, modern);
+        (PixelScene _, Vector2[][]? routes) = Render(FanIn, modern);
         Assert.Equal(3, routes.Length);
         Vector2 end = routes[0][^1];
         Assert.All(routes, route => Assert.Equal(end, route[^1]));
@@ -74,9 +73,9 @@ public sealed class ArchitectureCompassTests {
     [Theory]
     [MemberData(nameof(Themes))]
     public void AlignedAcrossGroups_SharesTheColumn(bool modern) {
-        var (scene, routes) = Render(Groups, modern);
-        var (twoMin, twoMax) = Bounds(scene, "db_two");
-        var (briefMin, briefMax) = Bounds(scene, "brief");
+        (PixelScene? scene, Vector2[][]? routes) = Render(Groups, modern);
+        (Vector2 twoMin, Vector2 twoMax) = Bounds(scene, "db_two");
+        (Vector2 briefMin, Vector2 briefMax) = Bounds(scene, "brief");
         Assert.Equal((twoMin.X + twoMax.X) / 2, (briefMin.X + briefMax.X) / 2, 0.5f);
         Assert.Equal(0, Crossings(routes));
         if (!modern)
@@ -90,8 +89,8 @@ public sealed class ArchitectureCompassTests {
     [Theory]
     [MemberData(nameof(Themes))]
     public void GroupToNestedGroup_GoesRoundTheOuterGroupNotThroughTheInner(bool modern) {
-        var (scene, routes) = Render(Nested, modern);
-        var (min, max) = Bounds(scene, "api");
+        (PixelScene? scene, Vector2[][]? routes) = Render(Nested, modern);
+        (Vector2 min, Vector2 max) = Bounds(scene, "api");
         Vector2[] route = routes[3];
         // From the cloud's bottom to the API group's top: out past the cloud's side, as Mermaid's around() lane goes, and never
         // through the API group.
@@ -111,23 +110,31 @@ public sealed class ArchitectureCompassTests {
     private static int Crossings(Vector2[][] exact) {
         Vector2[][] routes = [.. exact.Select(route => route.Select(point => new Vector2(MathF.Round(point.X), MathF.Round(point.Y))).ToArray())];
         int count = 0;
-        for (int i = 0; i < routes.Length; i++)
-            for (int j = i + 1; j < routes.Length; j++)
-                for (int a = 1; a < routes[i].Length; a++)
-                    for (int b = 1; b < routes[j].Length; b++)
+        for (int i = 0; i < routes.Length; i++) {
+            for (int j = i + 1; j < routes.Length; j++) {
+                for (int a = 1; a < routes[i].Length; a++) {
+                    for (int b = 1; b < routes[j].Length; b++) {
                         if (Turn(routes[i][a - 1], routes[i][a], routes[j][b - 1]) * Turn(routes[i][a - 1], routes[i][a], routes[j][b]) < 0
-                            && Turn(routes[j][b - 1], routes[j][b], routes[i][a - 1]) * Turn(routes[j][b - 1], routes[j][b], routes[i][a]) < 0)
+                            && Turn(routes[j][b - 1], routes[j][b], routes[i][a - 1]) * Turn(routes[j][b - 1], routes[j][b], routes[i][a]) < 0) {
                             count++;
+                        }
+                    }
+                }
+            }
+        }
+
         return count;
 
-        static float Turn(Vector2 a, Vector2 b, Vector2 c) => (b.X - a.X) * (c.Y - a.Y) - (b.Y - a.Y) * (c.X - a.X);
+        static float Turn(Vector2 a, Vector2 b, Vector2 c) {
+            return ((b.X - a.X) * (c.Y - a.Y)) - ((b.Y - a.Y) * (c.X - a.X));
+        }
     }
 
     private static (PixelScene Scene, Vector2[][] Routes) Render(string source, bool modern) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
-        Assert.True(ArchitectureLayout.Arrange(document, options, null, out var builder, out var size));
+        Assert.True(ArchitectureLayout.Arrange(document, options, null, out PixelSceneBuilder? builder, out Vector2 size));
         PixelScene scene = builder.Build(size.X, size.Y);
         Vector2[][] routes = [.. scene.PartAreas.ToArray().Where(area => area.Line).OrderBy(area => area.Part).Select(area => area.Points!)];
         Assert.Empty(document.Diagnostics.ToArray());
@@ -150,7 +157,7 @@ public sealed class ArchitectureCompassTests {
     [Fact]
     public void Title_StandsBesideTheLineThroughItsPlace() {
         using var context = new MermaidParserContext();
-        Assert.True(ArchitectureLayout.Arrange(context.ParseReused("architecture-beta\nservice o\nservice p\ngroup g(cloud)[Store]\nservice a[A] in g\nservice b in g\no:B --> T:a\no:R -- L:p\na:R -- L:b"), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out _));
+        Assert.True(ArchitectureLayout.Arrange(context.ParseReused("architecture-beta\nservice o\nservice p\ngroup g(cloud)[Store]\nservice a[A] in g\nservice b in g\no:B --> T:a\no:R -- L:p\na:R -- L:b"), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder? builder, out _));
         GeometryLabel title = Assert.Single(builder.Labels, static label => label.Value == "Store"), service = Assert.Single(builder.Labels, static label => label.Value == "A");
         // The line comes down over the middle of the service, and the title's icon, 30 px wide, stands before its text.
         Assert.True(title.Left - 34 > service.Left + (service.Width / 2), $"{title.Left} {service.Left}");
@@ -163,12 +170,14 @@ public sealed class ArchitectureCompassTests {
     [Theory]
     [MemberData(nameof(Themes))]
     public void Hub_LinesKeepOffEachOther(bool modern) {
-        var (_, routes) = Render("architecture-beta\nservice hub(server)[Hub]\nservice a(database)[A]\nservice b(disk)[B]\nservice c(server)[C]\nservice d(cloud)[D]\nservice e(internet)[E]\n"
+        (PixelScene _, Vector2[][]? routes) = Render("architecture-beta\nservice hub(server)[Hub]\nservice a(database)[A]\nservice b(disk)[B]\nservice c(server)[C]\nservice d(cloud)[D]\nservice e(internet)[E]\n"
             + "a:R --> L:hub\nhub:R --> L:b\nc:B --> T:hub\nhub:B --> T:d\nhub:R --> L:e\ne:T --> R:hub", modern);
         Assert.Equal(6, routes.Length);
-        for (int i = 0; i < routes.Length; i++)
+        for (int i = 0; i < routes.Length; i++) {
             for (int j = i + 1; j < routes.Length; j++)
                 Assert.True(routes[i][0] == routes[j][0] || routes[i][^1] == routes[j][^1] || Along(routes[i], routes[j]) <= 12, $"Lines {i} and {j} run along one another.");
+        }
+
         Assert.Equal(0, Crossings(routes));
         // The line in ends apart from the two out, whose trunk would else carry its arrowhead; the one to B stays straight.
         Assert.NotEqual(routes[5][^1], routes[1][0]);
@@ -178,7 +187,7 @@ public sealed class ArchitectureCompassTests {
     /// <summary>A second line between the same two sides runs beside the first (route.ts <c>slid</c>, <c>foldJog</c>), as Mermaid draws it: 12 px off.</summary>
     [Fact]
     public void TwoLinesBetweenTheSameSides_RunSideBySide() {
-        var (_, routes) = Render("architecture-beta\nservice a(server)[A]\nservice b(server)[B]\na:R --> L:b\na:R --> L:b", true);
+        (PixelScene _, Vector2[][]? routes) = Render("architecture-beta\nservice a(server)[A]\nservice b(server)[B]\na:R --> L:b\na:R --> L:b", true);
         Assert.All(routes, static route => Assert.Equal(2, route.Length));
         Assert.Equal(12, MathF.Abs(routes[0][0].Y - routes[1][0].Y), 0.01f);
     }
@@ -186,7 +195,7 @@ public sealed class ArchitectureCompassTests {
     /// <summary>A straight line that would cross the title of a narrow group moves aside along both services and stays straight.</summary>
     [Fact]
     public void StraightLine_MovesAsideForATitle() {
-        var (_, routes) = Render("architecture-beta\ngroup g(cloud)[Zone 1]\nservice a(server)[A] in g\nservice b(server)[B]\na:T -- B:b", true);
+        (PixelScene _, Vector2[][]? routes) = Render("architecture-beta\ngroup g(cloud)[Zone 1]\nservice a(server)[A] in g\nservice b(server)[B]\na:T -- B:b", true);
         Vector2[] route = Assert.Single(routes);
         Assert.Equal(2, route.Length);
         Assert.Equal(route[0].X, route[1].X, 0.01f);
@@ -194,13 +203,15 @@ public sealed class ArchitectureCompassTests {
 
     private static float Along(Vector2[] a, Vector2[] b) {
         float longest = 0;
-        for (int i = 1; i < a.Length; i++)
+        for (int i = 1; i < a.Length; i++) {
             for (int j = 1; j < b.Length; j++) {
                 Vector2 low = Vector2.Max(Vector2.Min(a[i - 1], a[i]), Vector2.Min(b[j - 1], b[j])), high = Vector2.Min(Vector2.Max(a[i - 1], a[i]), Vector2.Max(b[j - 1], b[j]));
                 Vector2 shared = high - low;
                 if (MathF.Min(shared.X, shared.Y) > -0.5f)
                     longest = MathF.Max(longest, MathF.Max(shared.X, shared.Y));
             }
+        }
+
         return longest;
     }
 }

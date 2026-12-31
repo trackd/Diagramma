@@ -1,8 +1,6 @@
 using System.Globalization;
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Layout.Pixels.Layered;
 
@@ -21,8 +19,11 @@ public sealed class LayeredLabelRankTests {
         XElement svg = Svg(source);
         float[] view = [.. ((string)svg.Attribute("viewBox")!).Split(' ').Select(static v => float.Parse(v, CultureInfo.InvariantCulture))];
         Assert.Equal(height, view[3], 1.5f);
-        float Y(string text) => float.Parse((string)svg.Descendants().Last(e => e.Name.LocalName == "text" && e.Value == text).Attribute("y")!,
+        float Y(string text) {
+            return float.Parse((string)svg.Descendants().Last(e => e.Name.LocalName == "text" && e.Value == text).Attribute("y")!,
             CultureInfo.InvariantCulture);
+        }
+
         Assert.Equal(Y("B"), Y("skip"), 24f);
     }
 

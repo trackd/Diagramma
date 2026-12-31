@@ -1,9 +1,10 @@
+
 namespace Diagramma.Tests.Mermaid.Generation;
 
 public sealed class ClassDiagramBuilderTests {
     [Fact]
     public void ClassesNamespacesAndRelations_WriteReadableSource() {
-        var model = MermaidDiagram.ClassDiagram(DiagramDirection.LeftToRight)
+        ClassDiagramBuilder model = MermaidDiagram.ClassDiagram(DiagramDirection.LeftToRight)
             .Interface("IRepository", repository => repository.Method("Find", "Order", "int id"))
             .Namespace("Shop.Orders", shop => shop
                 .Class("Order", order => order
@@ -55,33 +56,34 @@ public sealed class ClassDiagramBuilderTests {
     [InlineData(ClassRelationKind.Aggregation, "a o-- b", ClassLineStyle.Solid)]
     [InlineData(ClassRelationKind.Link, "a -- b", ClassLineStyle.Solid)]
     public void Relations_RoundTrip(ClassRelationKind kind, string line, ClassLineStyle style) {
-        var model = MermaidDiagram.ClassDiagram().Class("a").Class("b").Relation("a", "b", kind: kind);
+        ClassDiagramBuilder model = MermaidDiagram.ClassDiagram().Class("a").Class("b").Relation("a", "b", kind: kind);
         Assert.EndsWith(line + "\n", model.ToMermaid(), StringComparison.Ordinal);
         Assert.Equal(style, Assert.Single(GeneratedDiagram.All<ClassRelation>(model)).Line);
     }
 
     [Fact]
     public void Counts_StayWithTheirClassWhenTheLineIsTurned() {
-        var model = MermaidDiagram.ClassDiagram().Class("child").Class("parent").Relation("child", "parent", kind: ClassRelationKind.Inheritance, fromCount: "many", toCount: "1");
-        var relation = Assert.Single(GeneratedDiagram.All<ClassRelation>(model));
+        ClassDiagramBuilder model = MermaidDiagram.ClassDiagram().Class("child").Class("parent").Relation("child", "parent", kind: ClassRelationKind.Inheritance, fromCount: "many", toCount: "1");
+        ClassRelation relation = Assert.Single(GeneratedDiagram.All<ClassRelation>(model));
         Assert.Equal(("parent", "1", "child", "many"), (relation.From.Id.ToString(), relation.FromCardinality.ToString(), relation.To.Id.ToString(), relation.ToCardinality.ToString()));
     }
 
     [Fact]
     public void Members_RoundTripInEveryCombination() {
-        foreach (var visibility in Enum.GetValues<ClassMemberVisibility>())
-            foreach (var classifier in Enum.GetValues<ClassMemberClassifier>()) {
-                var members = GeneratedDiagram.All<ClassMember>(MermaidDiagram.ClassDiagram().Class("a", a => a
+        foreach (ClassMemberVisibility visibility in Enum.GetValues<ClassMemberVisibility>()) {
+            foreach (ClassMemberClassifier classifier in Enum.GetValues<ClassMemberClassifier>()) {
+                List<ClassMember> members = GeneratedDiagram.All<ClassMember>(MermaidDiagram.ClassDiagram().Class("a", a => a
                     .Attribute("x", "int", visibility, classifier).Method("f", "bool", "int y", visibility, classifier)));
                 Assert.Equal([(visibility, classifier, ClassMemberKind.Attribute), (visibility, classifier, ClassMemberKind.Method)],
                     members.Select(member => (member.Visibility, member.Classifier, member.Kind)));
                 Assert.Equal(("f", "int y", "bool"), (members[1].Name.ToString(), members[1].Parameters.ToString(), members[1].ReturnType.ToString()));
             }
+        }
     }
 
     [Fact]
     public void AnyBuilder_AddsToItsOwnNamespace() {
-        var model = MermaidDiagram.ClassDiagram();
+        ClassDiagramBuilder model = MermaidDiagram.ClassDiagram();
         model.Namespace("One", one => {
             one.Class("a", a => {
                 a.Attribute("x");
@@ -115,11 +117,11 @@ public sealed class ClassDiagramBuilderTests {
     [Fact]
     public void Collections_DescribeAModel() {
         (string Name, string? Base, string[] Fields)[] types = [("Animal", null, ["Name"]), ("Dog", "Animal", [])];
-        var model = MermaidDiagram.ClassDiagram().Classes(types, type => type.Name, static (added, type) => {
+        ClassDiagramBuilder model = MermaidDiagram.ClassDiagram().Classes(types, type => type.Name, static (added, type) => {
             foreach (string field in type.Fields)
                 added.Attribute(field);
         });
-        foreach (var type in types) {
+        foreach ((string Name, string? Base, string[] Fields) type in types) {
             if (type.Base is not null)
                 model.Inherits(type.Name, type.Base);
         }
@@ -133,14 +135,14 @@ public sealed class ClassDiagramBuilderTests {
     [InlineData("List<T>", "List_T")]
     [InlineData("Order", "Order")]
     public void Ids_AreNeverKeywordsOrSyntax(string name, string id) {
-        var relations = GeneratedDiagram.All<ClassRelation>(MermaidDiagram.ClassDiagram().Class(name).Class("a").Relation(name, "a").Relation("a", name, kind: ClassRelationKind.Link));
+        List<ClassRelation> relations = GeneratedDiagram.All<ClassRelation>(MermaidDiagram.ClassDiagram().Class(name).Class("a").Relation(name, "a").Relation("a", name, kind: ClassRelationKind.Link));
         Assert.Equal([id, "a"], relations.Select(relation => relation.From.Id.ToString()));
         Assert.Equal(["a", id], relations.Select(relation => relation.To.Id.ToString()));
     }
 
     [Fact]
     public void Misuse_IsReported() {
-        var model = MermaidDiagram.ClassDiagram().Class("a");
+        ClassDiagramBuilder model = MermaidDiagram.ClassDiagram().Class("a");
         Assert.Throws<ArgumentException>(() => model.Interface("a"));
         Assert.Throws<ArgumentException>(() => model.Class("b", b => b.Attribute(" ")));
         Assert.Throws<ArgumentOutOfRangeException>(() => model.Relation("a", "b", kind: (ClassRelationKind)99));
@@ -148,8 +150,8 @@ public sealed class ClassDiagramBuilderTests {
         Assert.Throws<ArgumentOutOfRangeException>(() => model.Class("d", d => d.Method("x", classifier: (ClassMemberClassifier)99)));
         Assert.Throws<InvalidOperationException>(() => default(ClassBuilder).Attribute("x"));
         GeneratedDiagram.Parse(model);
-        var part = model.InNamespace("Empty");
-        Assert.Contains("'Empty' is empty", Assert.Throws<InvalidOperationException>(() => model.ToMermaid()).Message, StringComparison.Ordinal);
+        ClassDiagramBuilder part = model.InNamespace("Empty");
+        Assert.Contains("'Empty' is empty", Assert.Throws<InvalidOperationException>(model.ToMermaid).Message, StringComparison.Ordinal);
         part.Class("e");
         GeneratedDiagram.Parse(model);
         Assert.Contains("did you mean 'a'", Assert.Throws<InvalidOperationException>(() => model.Inherits("a", "A").ToMermaid()).Message, StringComparison.Ordinal);

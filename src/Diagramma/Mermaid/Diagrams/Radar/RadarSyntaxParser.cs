@@ -64,9 +64,10 @@ internal ref struct RadarSyntaxParser {
     /// </summary>
     private readonly void Entries() {
         int axes = 0;
-        for (int row = _document.Row(_diagram).FirstChild; row >= 0; row = _document.Row(row).NextSibling)
+        for (int row = _document.Row(_diagram).FirstChild; row >= 0; row = _document.Row(row).NextSibling) {
             if (_document.Row(row).Kind == SyntaxKind.RadarAxis)
                 axes++;
+        }
         // Per curve, its keys in a hash table: linear in the entries and axes, whatever their number.
         var keys = new PooledBuffer<SourceSpan>();
         var table = new SpanIdTable();
@@ -96,7 +97,8 @@ internal ref struct RadarSyntaxParser {
                     break;
                 }
             }
-        } finally {
+        }
+        finally {
             keys.Release();
             table.Release();
         }
@@ -283,8 +285,9 @@ internal ref struct RadarSyntaxParser {
                 Add(SyntaxKind.RadarValue, fieldStart, token.End, parent, data);
 
             token = Lex();
-            if (token.Kind == Kind.Newline)
+            if (token.Kind == Kind.Newline) {
                 token = SkipNewlines();
+            }
             else if (token.Kind == Kind.Comma) {
                 token = SkipNewlines();
                 continue;

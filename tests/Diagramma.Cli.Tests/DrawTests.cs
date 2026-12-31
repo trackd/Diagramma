@@ -6,7 +6,9 @@ public sealed class DrawTests : IDisposable {
     private readonly Folder _folder = new();
     private readonly string _flow;
 
-    public DrawTests() => _flow = _folder.Write("flow.mmd", Folder.Flow);
+    public DrawTests() {
+        _flow = _folder.Write("flow.mmd", Folder.Flow);
+    }
 
     public void Dispose() => _folder.Dispose();
 
@@ -99,7 +101,7 @@ public sealed class DrawTests : IDisposable {
     [Fact]
     public void Size_EnlargesAPngUpToIt() {
         int one = Width("one.png");
-        Folder.Run(_flow, "-o", _folder["big.png"], "--size", $"{one * 3 + 5}");
+        Folder.Run(_flow, "-o", _folder["big.png"], "--size", $"{(one * 3) + 5}");
         Assert.Equal(one * 3, Width("big.png"));
     }
 

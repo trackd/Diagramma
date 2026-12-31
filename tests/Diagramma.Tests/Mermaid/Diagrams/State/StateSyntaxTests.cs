@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Text;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.State;
@@ -72,7 +71,7 @@ public sealed class StateSyntaxTests {
         const string source = "stateDiagram-v2\n[*] --> A\nstate A {\n[*] --> B\nB --> [*]\n}\nA --> [*]";
         using MermaidDocument document = Parse(source);
         Assert.Empty(document.Diagnostics.ToArray());
-        List<StateNode> markers = All<StateNode>(document).Where(state => state.IsMarker).ToList();
+        var markers = All<StateNode>(document).Where(state => state.IsMarker).ToList();
         Assert.Equal(4, markers.Count);
         Assert.Equal([SyntaxKind.StateDiagram, SyntaxKind.StateComposite, SyntaxKind.StateComposite, SyntaxKind.StateDiagram], markers.Select(marker => marker.Node.Parent.Kind));
         Assert.Equal(markers[0].Node, All<StateTransition>(document)[0].From.Node);
@@ -303,9 +302,11 @@ public sealed class StateSyntaxTests {
             int total = 0;
             foreach (StateTransition transition in document.Descendants<StateTransition>())
                 total += transition.From.Label.Length + transition.Label.Length;
-            foreach (StateComposite composite in document.Descendants<StateComposite>())
+            foreach (StateComposite composite in document.Descendants<StateComposite>()) {
                 foreach (SyntaxNode child in composite.Node.Children())
                     total += (int)child.Kind;
+            }
+
             foreach (StateNote note in document.Descendants<StateNote>())
                 total += note.Text.Length + (note.TryGetTarget(out StateNode target) ? target.Id.Length : 0);
             return total;

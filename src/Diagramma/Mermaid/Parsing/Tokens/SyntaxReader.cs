@@ -1,11 +1,3 @@
-using System.Buffers;
-using static Diagramma.Rendering.Scenes.SceneComposer;
-using static Diagramma.Layout.Cells.GraphLayout;
-using static Diagramma.Rendering.Palette;
-using static Diagramma.Mermaid.Parsing.Styles.StyleDirectives;
-using static Diagramma.Mermaid.Parsing.Tokens.SyntaxReader;
-using Canvas = Diagramma.Rendering.Cells.CellCanvas;
-
 namespace Diagramma.Mermaid.Parsing.Tokens;
 
 internal static partial class SyntaxReader {
@@ -15,8 +7,9 @@ internal static partial class SyntaxReader {
     /// <see cref="MermaidText.Decode(ReadOnlySpan{char})"/>, with one space for each run of blanks unless <paramref name="fold"/> is false.
     /// </summary>
     internal static string Decode(ReadOnlySpan<char> text, bool unquote = true, bool markdown = true, bool fold = true, bool quoted = false) {
-        if (markdown)
+        if (markdown) {
             markdown = MermaidLabelText.TakeMarkdownString(ref text, unquote, quoted);
+        }
         else {
             text = text.Trim();
             if (unquote)
@@ -36,7 +29,7 @@ internal static partial class SyntaxReader {
             return text;
         if (MermaidLabelText.HasMath(text))
             return text.Replace('\t', ' ');
-        TextBufferWriter writer = TextBufferWriter.Rent();
+        var writer = TextBufferWriter.Rent();
         try {
             bool blank = false;
             foreach (char character in text) {
@@ -67,7 +60,7 @@ internal static partial class SyntaxReader {
     internal static string WithoutMarkup(ReadOnlySpan<char> text, bool markdown, bool preserveWhitespace = false) {
         if (!markdown && text.IndexOf('<') < 0)
             return text.ToString();
-        TextBufferWriter builder = TextBufferWriter.Rent();
+        var builder = TextBufferWriter.Rent();
         int[]? brackets = null; // what Link found for each `[`
         try {
             int linkClose = -1, linkEnd = -1, lineEnd = -1, imageLine = -1;

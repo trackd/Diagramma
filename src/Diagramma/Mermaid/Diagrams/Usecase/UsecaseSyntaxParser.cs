@@ -5,7 +5,7 @@ namespace Diagramma.Mermaid.Diagrams.Usecase;
 /// statement reports one diagnostic and parsing resumes at the next line.
 /// </summary>
 internal ref struct UsecaseSyntaxParser {
-    private static readonly System.Buffers.SearchValues<char> s_delimiters = System.Buffers.SearchValues.Create("()[]{}\"'");
+    private static readonly SearchValues<char> s_delimiters = SearchValues.Create("()[]{}\"'");
     private readonly ReadOnlySpan<char> _source;
     private readonly MermaidDocument _document;
     private int _diagram, _boundary, _at;
@@ -68,7 +68,8 @@ internal ref struct UsecaseSyntaxParser {
         if (p < line && IsWord(source[p])) {
             while (p < line && IsWord(source[p]))
                 p++;
-        } else if (p < line) {
+        }
+        else if (p < line) {
             int close = source[p] is '"' or '\'' ? source[(p + 1)..line].IndexOf(source[p]) : -1;
             p += close < 0 ? 1 : close + 2;
         }
@@ -83,7 +84,8 @@ internal ref struct UsecaseSyntaxParser {
             if (close < 0)
                 return failAt; // an unclosed string: Mermaid's lexer reports it there
             end = p + close + 2;
-        } else {
+        }
+        else {
             while (end < line && !char.IsAsciiLetter(source[end]) && source[end] is not (' ' or '\t'))
                 end++;
         }
@@ -246,7 +248,7 @@ internal ref struct UsecaseSyntaxParser {
         return Entity(start, keyword);
     }
 
-    private int Parent => _boundary >= 0 ? _boundary : _diagram;
+    private readonly int Parent => _boundary >= 0 ? _boundary : _diagram;
 
     /// <summary><c>class</c>'s targets and then its class names, two lists of words each separated by commas: where they go wrong, or -1.</summary>
     private readonly int ClassLists(int at, int end) {
@@ -307,8 +309,10 @@ internal ref struct UsecaseSyntaxParser {
         }
         _at = before;
         if (keyword.Equals("allowmixing", StringComparison.OrdinalIgnoreCase) || keyword.Equals("newpage", StringComparison.OrdinalIgnoreCase) || keyword.Equals("package", StringComparison.OrdinalIgnoreCase)
-            || keyword.Equals("rectangle", StringComparison.OrdinalIgnoreCase) || keyword.Equals("skinparam", StringComparison.OrdinalIgnoreCase))
+            || keyword.Equals("rectangle", StringComparison.OrdinalIgnoreCase) || keyword.Equals("skinparam", StringComparison.OrdinalIgnoreCase)) {
             return DiagnosticCode.UnexpectedToken;
+        }
+
         DiagnosticCode code = Element(UsecaseElementKind.Reference, start, Parent, out int element);
         Space();
         int relation = -1;
@@ -466,12 +470,12 @@ internal ref struct UsecaseSyntaxParser {
 
     /// <summary>Whether a label with directives in it is an unquoted label once they are cut.</summary>
     private static bool IsCutLabelText(ReadOnlySpan<char> text) {
-        char[] rented = System.Buffers.ArrayPool<char>.Shared.Rent(text.Length);
+        char[] rented = ArrayPool<char>.Shared.Rent(text.Length);
         try {
             return IsLabelText(rented.AsSpan(0, WithoutDirectives(text, rented)).Trim());
         }
         finally {
-            System.Buffers.ArrayPool<char>.Shared.Return(rented);
+            ArrayPool<char>.Shared.Return(rented);
         }
     }
 

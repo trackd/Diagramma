@@ -1,5 +1,4 @@
 using System.Linq;
-using System.Runtime.CompilerServices;
 
 namespace Diagramma.Mermaid;
 
@@ -23,7 +22,9 @@ public sealed class TimelineBuilder : MermaidBuilder {
         DiagramDirection.LeftToRight => "timeline\n",
         DiagramDirection.TopToBottom => "timeline TD\n",
         _ => throw new ArgumentOutOfRangeException(nameof(direction), direction, "A timeline runs from left to right or from top to bottom."),
-    }, s_syntax) => _timeline = this;
+    }, s_syntax) {
+        _timeline = this;
+    }
 
     private TimelineBuilder(TimelineBuilder timeline, int container) : base(timeline.Source) {
         _timeline = timeline;

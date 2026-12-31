@@ -1,6 +1,6 @@
-using Diagramma.Mermaid;
 using System.Globalization;
 using System.Xml;
+using Diagramma.Mermaid;
 using Diagramma.Projects;
 
 namespace Diagramma.Cli.Commands;
@@ -12,7 +12,7 @@ internal static class ProjectsCommand {
     private static readonly Option[] s_options = [Packages, Direction, .. DrawCommand.Drawing, Option.Help];
 
     internal static int Run(ReadOnlySpan<string> words, Shell shell) {
-        Arguments given = Arguments.Read(words, s_options);
+        var given = Arguments.Read(words, s_options);
         if (given.Has(Option.Help)) {
             shell.Write(HelpText.Projects);
             return Tool.Good;

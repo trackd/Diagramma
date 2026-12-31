@@ -1,7 +1,3 @@
-using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Flowchart;
-using Diagramma.Mermaid.Diagrams.Journey;
-using Diagramma.Mermaid.Diagrams.Quadrant;
 namespace Diagramma.Tests.Mermaid.Parsing;
 
 /// <summary>Front matter, directives and accessibility statements on the tree path and the scene path, for every type.</summary>

@@ -1,6 +1,6 @@
-using Diagramma.Imaging;
-using Diagramma.Mermaid;
+using System.Numerics;
 using System.Xml.Linq;
+using Diagramma.Imaging;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Entity;
 
@@ -14,7 +14,7 @@ public sealed class EntityMinimumWidthTests {
     [InlineData("  er:\n    minEntityWidth: 200\n", "E {\nint a\n}", 240)]
     public void AnEntityWithAttributes_IsAsWideAsItsColumns(string config, string body, int width) {
         string source = (config.Length == 0 ? "" : "---\nconfig:\n" + config + "---\n") + "erDiagram\n" + body + "\n";
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
         Assert.Equal(width, (int)root.Attribute("width")!);
     }
@@ -30,7 +30,7 @@ public sealed class EntityMinimumWidthTests {
     [InlineData("RL", 5)]
     public void CardinalityBars_KeepClearInkSpaceInEveryDirection(string direction, int children) {
         string source = "erDiagram\ndirection " + direction + "\n" + string.Join('\n', Enumerable.Range(0, children).Select(index => "A ||--o{ " + (char)('B' + index) + " : has"));
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 }));
         XNamespace ns = "http://www.w3.org/2000/svg";
         XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
         XElement parent = Assert.Single(root.Descendants(ns + "rect"), rect => (string?)rect.Attribute("stroke") == "#e879f9");
@@ -42,7 +42,7 @@ public sealed class EntityMinimumWidthTests {
             anchor += (float)parent.Attribute(vertical ? "height" : "width")! + 9;
         else
             anchor -= 9;
-        var bars = root.Descendants(ns + "line").Where(line => Math.Abs((float)line.Attribute(fixedAxis + "1")! - anchor) < 0.1f
+        (float Low, float High)[] bars = root.Descendants(ns + "line").Where(line => Math.Abs((float)line.Attribute(fixedAxis + "1")! - anchor) < 0.1f
             && (float)line.Attribute(fixedAxis + "1")! == (float)line.Attribute(fixedAxis + "2")!)
             .Select(line => (Low: MathF.Min((float)line.Attribute(crossAxis + "1")!, (float)line.Attribute(crossAxis + "2")!),
                 High: MathF.Max((float)line.Attribute(crossAxis + "1")!, (float)line.Attribute(crossAxis + "2")!)))
@@ -59,9 +59,9 @@ public sealed class EntityMinimumWidthTests {
     public void AuthoredMinimumWidths_RemainLowerBounds(int minimum) {
         string source = "%%{init:{\"er\":{\"minEntityWidth\":" + minimum + "}}}%%\nerDiagram\nA ||--o{ B : owns\nA ||--o{ C : uses\nA ||--o{ D : has";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        var graph = Assert.IsType<PixelGraph>(EntityLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 }));
-        foreach (var item in graph.Graph.Items)
+        MermaidDocument document = context.ParseReused(source);
+        PixelGraph graph = Assert.IsType<PixelGraph>(EntityLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 }));
+        foreach (LayeredGraph.Item item in graph.Graph.Items)
             Assert.True(item.Width >= minimum);
         Assert.All(graph.Boxes, box => Assert.Equal(14, box.Text.Font.Size));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -74,7 +74,7 @@ public sealed class EntityMinimumWidthTests {
     [InlineData(5, 300)]
     public void CompactedEmptyTables_KeepEveryCrowFootBarSeparate(int children, int? width) {
         string source = "erDiagram\n" + string.Join('\n', Enumerable.Range(0, children).Select(index => "A ||--o{ " + (char)('B' + index) + " : has"));
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width }));
         XNamespace ns = "http://www.w3.org/2000/svg";
         XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
         XElement parent = Assert.Single(root.Descendants(ns + "rect"), rect => (string?)rect.Attribute("stroke") == "#e879f9");
@@ -90,13 +90,13 @@ public sealed class EntityMinimumWidthTests {
     public void TableContent_RetainsItsMeasuredColumnsAndSourceText() {
         const string source = "erDiagram\nA {\nstring very_long_required_name \"Retained comment\"\n}\nA ||--o{ B : owns\nA ||--o{ C : uses";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        Assert.True(EntityLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 }, null, out var drawing, out var size));
-        var scene = drawing.Build(size.X, size.Y);
+        MermaidDocument document = context.ParseReused(source);
+        Assert.True(EntityLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 }, null, out PixelSceneBuilder? drawing, out Vector2 size));
+        PixelScene scene = drawing.Build(size.X, size.Y);
         int table = Enumerable.Range(0, scene.Parts.Count).Single(index => scene.Parts[index].Id == "A");
-        var (min, max) = scene.PartBounds(table);
+        (Vector2 min, Vector2 max) = scene.PartBounds(table);
         foreach (string value in new[] { "string", "very_long_required_name", "Retained comment" }) {
-            var label = Assert.Single(drawing.Labels, label => label.Value.Contains(value, StringComparison.Ordinal));
+            GeometryLabel label = Assert.Single(drawing.Labels, label => label.Value.Contains(value, StringComparison.Ordinal));
             Assert.True(label.Left >= min.X && label.Left + label.Width <= max.X + 0.1f);
             Assert.Contains(value, scene.Parts[table].Text);
         }
@@ -109,8 +109,8 @@ public sealed class EntityMinimumWidthTests {
     public void EmptyForkTables_UseMeasuredMinimaWithoutReducingFonts(int children, int maximumWidth) {
         string source = "erDiagram\n" + string.Join('\n', Enumerable.Range(0, children).Select(index => "A ||--o{ " + (char)('B' + index) + " : has"));
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        var graph = Assert.IsType<PixelGraph>(EntityLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 }));
+        MermaidDocument document = context.ParseReused(source);
+        PixelGraph graph = Assert.IsType<PixelGraph>(EntityLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 }));
         Assert.True(graph.Graph.Width <= maximumWidth, $"The implicit empty tables should retain readable content; actual {graph.Graph.Width}.");
         Assert.All(graph.Boxes, box => Assert.Equal(14, box.Text.Font.Size));
         Assert.Equal(children, graph.Lines.Count);

@@ -1,6 +1,5 @@
 using System.Text.Json;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Agentflow;
 
@@ -29,12 +28,12 @@ public sealed class AgentflowThemeTests {
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.Empty(document.Diagnostics.ToArray());
         LayoutSettings themed = ThemeReader.Apply(document, options);
-        Assert.True(FlowchartPixelLayout.Arrange(document, themed, null, false, out _, out _, out var layout));
+        Assert.True(FlowchartPixelLayout.Arrange(document, themed, null, false, out _, out _, out FlowchartPixelLayout? layout));
         string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
         JsonElement[] expected = entry.GetProperty("expected").EnumerateArray().ToArray();
         Assert.Equal(expected.Length, layout.Boxes.Count);
         foreach (JsonElement node in expected) {
-            var box = Assert.Single(layout.Boxes, box => new FlowchartNode(new SyntaxNode(document, box.Row)).Id.SequenceEqual(node.GetProperty("id").GetString()));
+            FlowchartPixelLayout.Box box = Assert.Single(layout.Boxes, box => new FlowchartNode(new SyntaxNode(document, box.Row)).Id.SequenceEqual(node.GetProperty("id").GetString()));
             Assert.Equal(node.GetProperty("fill").GetString(), box.Fill is { } fill ? $"#{fill:x6}" : null);
             if (node.TryGetProperty("gradient", out JsonElement gradient)) {
                 if (!node.TryGetProperty("strokeWidth", out JsonElement width) || width.GetSingle() > 0) {
@@ -173,9 +172,9 @@ public sealed class AgentflowThemeTests {
     public void NeoTransparentGradient_DoesNotLeaveASolidBorderUnderneath() {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused("%%{init: {'theme': 'neo', 'themeVariables': {'gradientStart': '#0042eb00', 'gradientStop': '#eb004200'}}}%%\nagentflow-beta\nA");
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
-        Assert.True(FlowchartPixelLayout.Arrange(document, options, null, false, out var scene, out _, out _));
-        var gradients = scene.Commands.Where(command => command.Kind == PixelCommandKind.FillGradientPolygon).ToArray();
+        LayoutSettings options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
+        Assert.True(FlowchartPixelLayout.Arrange(document, options, null, false, out PixelSceneBuilder? scene, out _, out _));
+        PixelCommand[] gradients = scene.Commands.Where(command => command.Kind == PixelCommandKind.FillGradientPolygon).ToArray();
         Assert.NotEmpty(gradients);
         Assert.All(gradients, command => {
             Assert.Equal(0, command.Ink.Alpha);
@@ -190,9 +189,9 @@ public sealed class AgentflowThemeTests {
     public void NeoGradient_RetainsRoleInteriorLines(string role, int lines) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused($"%%{{init: {{'theme': 'neo'}}}}%%\nagentflow-beta\nA@{{shape: {role}}}");
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
-        Assert.True(FlowchartPixelLayout.Arrange(document, options, null, false, out var scene, out _, out _));
-        var strokes = scene.Commands.Where(command => command.Kind == PixelCommandKind.StrokeLine).ToArray();
+        LayoutSettings options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
+        Assert.True(FlowchartPixelLayout.Arrange(document, options, null, false, out PixelSceneBuilder? scene, out _, out _));
+        PixelCommand[] strokes = scene.Commands.Where(command => command.Kind == PixelCommandKind.StrokeLine).ToArray();
         Assert.Equal(lines, strokes.Length);
         Assert.All(strokes, command => Assert.Equal(2 * PixelScene.LinePixel, command.Width));
         Assert.Contains(scene.Commands, command => command.Kind == PixelCommandKind.FillGradientPolygon);
@@ -216,7 +215,7 @@ public sealed class AgentflowThemeTests {
         var resolver = new PaletteResolver();
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document,
             new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, ThemeValueResolver = resolver }));
-        var call = Assert.Single(resolver.Calls);
+        (string Name, string Value, SourceSpan Span) call = Assert.Single(resolver.Calls);
         Assert.Equal("borderColorArray", call.Name);
         Assert.Equal("var(--role-colors)", call.Value);
         Assert.Equal("'var(--role-colors)'", document.Text(call.Span).ToString());

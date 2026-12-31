@@ -1,6 +1,5 @@
 using System.Numerics;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Flowchart;
 
@@ -140,7 +139,7 @@ public sealed class FlowchartGrammarTests {
 
         int one = Teal("class C1 teal");
         Assert.True(one > 0);
-        Assert.Equal(targets == "C*" || targets == "C*,D" ? one : 0, Teal("class " + targets + " teal"));
+        Assert.Equal(targets is "C*" or "C*,D" ? one : 0, Teal("class " + targets + " teal"));
     }
 
     [Theory]
@@ -427,7 +426,7 @@ public sealed class FlowchartGrammarTests {
     [InlineData("agentflow\nG.h[one] --> B\nstyle G.h fill:#123456\n", "fill=\"#123456\"")]
     public void TagLabelsAndStyledIds_AreReadWhole(string source, string drawn) {
         using var context = new MermaidParserContext();
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(context.ParseReused(source)));
-        Assert.Contains(drawn, Diagramma.Imaging.SvgEncoder.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(context.ParseReused(source)));
+        Assert.Contains(drawn, SvgEncoder.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);
     }
 }

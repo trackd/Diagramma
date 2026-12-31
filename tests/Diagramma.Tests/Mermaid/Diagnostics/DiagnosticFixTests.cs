@@ -1,5 +1,3 @@
-using Diagramma.Mermaid;
-using Diagramma.Mermaid.Syntax;
 using Xunit.Abstractions;
 
 namespace Diagramma.Tests.Mermaid.Diagnostics;

@@ -1,5 +1,3 @@
-using Diagramma.Mermaid;
-
 namespace Diagramma.Tests.Mermaid;
 
 /// <summary>Lines in the text meet the figure they join, and boxes, block arrows and notes are drawn as whole outlines.</summary>
@@ -14,7 +12,7 @@ public sealed class TextFigureTests {
     [InlineData("Rel(a, b, \"uses\")", 5)]
     public void C4WithoutRelations_HasMermaidsRows(string last, int inRow) {
         string[] lines = Draw("C4Context\nPerson(a, \"One\")\nPerson(b, \"Two\")\nPerson(c, \"Six\")\nPerson(d, \"Ten\")\nPerson(e, \"Red\")\nPerson(f, \"Tan\")\n" + last);
-        string first = System.Array.Find(lines, static line => line.Contains("One"))!;
+        string first = Array.Find(lines, static line => line.Contains("One"))!;
         Assert.Equal(inRow, new[] { "One", "Two", "Six", "Ten", "Red", "Tan" }.Count(first.Contains));
     }
 
@@ -23,7 +21,7 @@ public sealed class TextFigureTests {
     public void AnEmptyCompositeTitle_TakesNoRow() {
         string[] empty = Draw("stateDiagram-v2\nstate \" \" as A {\nb --> c\n}"), named = Draw("stateDiagram-v2\nstate \"N\" as A {\nb --> c\n}");
         Assert.Equal(named.Length, empty.Length);
-        Assert.Equal(System.Array.FindIndex(named, static line => line.Contains('b')), System.Array.FindIndex(empty, static line => line.Contains('b')));
+        Assert.Equal(Array.FindIndex(named, static line => line.Contains('b')), Array.FindIndex(empty, static line => line.Contains('b')));
     }
 
     /// <summary>Mermaid 13's <c>ascii.maxWidth</c> narrows a text drawing, never widens it, and a value that is no number of columns is left.</summary>
@@ -130,8 +128,9 @@ public sealed class TextFigureTests {
         Assert.Equal((1, 2, 1), Corners(rows[0], '┌', '┬', '┐'));
         Assert.Equal((1, 2, 1), Corners(rows[4], '└', '┴', '┘'));
 
-        static (int, int, int) Corners(string row, char first, char joint, char last) =>
-            (row.Count(value => value == first), row.Count(value => value == joint), row.Count(value => value == last));
+        static (int, int, int) Corners(string row, char first, char joint, char last) {
+            return (row.Count(value => value == first), row.Count(value => value == joint), row.Count(value => value == last));
+        }
     }
 
     [Theory]

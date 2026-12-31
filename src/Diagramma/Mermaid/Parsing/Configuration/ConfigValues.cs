@@ -23,7 +23,7 @@ internal static class ConfigValues {
     /// </summary>
     internal static bool IsUnsafe(List<string> path, ReadOnlySpan<char> value) =>
         IsUnsafe(value) && !(path.Count == 2 && path[0] == "treemap" && path[1] == "valueFormat"
-            && !value.Contains("url(data:", StringComparison.Ordinal) && Charts.Drawing.TreemapValueFormat.TryParse(value, out _));
+            && !value.Contains("url(data:", StringComparison.Ordinal) && TreemapValueFormat.TryParse(value, out _));
 
     /// <summary>
     /// True for a theme variable Mermaid 13 drops with <c>THEME_VARIABLE_DROPPED</c>: outside the characters a theme variable
@@ -41,11 +41,15 @@ internal static class ConfigValues {
 
     private static bool IsTextColor(ReadOnlySpan<char> name) {
         if (name is "sequenceNumberColor" or "railroadRuleNameColor" or "treeViewDescriptionColor" or "zenumlCommentColor" or "jsonKeyColor" or "jsonStringColor"
-            or "jsonNumberColor" or "jsonBooleanColor" or "jsonNullColor" or "jsonSummaryColor" or "jsonCollapsedColor")
+            or "jsonNumberColor" or "jsonBooleanColor" or "jsonNullColor" or "jsonSummaryColor" or "jsonCollapsedColor") {
             return true;
+        }
+
         if (!name.Contains("Text", StringComparison.Ordinal) && !name.Contains("Label", StringComparison.Ordinal) && !name.Contains("Title", StringComparison.Ordinal)
-            && !name.StartsWith("text") && !name.StartsWith("label") && !name.StartsWith("title"))
+            && !name.StartsWith("text") && !name.StartsWith("label") && !name.StartsWith("title")) {
             return false;
+        }
+
         return !name.Contains("Bkg", StringComparison.Ordinal) && !name.Contains("Background", StringComparison.Ordinal) && !name.Contains("Border", StringComparison.Ordinal);
     }
 
@@ -68,9 +72,11 @@ internal static class ConfigValues {
                 if (--depth < 0)
                     return false;
             }
-            else if (depth == 0 && closed && character != ',' && character > ' ')
+            else if (depth == 0 && closed && character != ',' && character > ' ') {
                 return false;
-            closed = depth == 0 && (character == ')' || closed && character != ',');
+            }
+
+            closed = depth == 0 && (character == ')' || (closed && character != ','));
         }
         return depth == 0;
     }
@@ -108,18 +114,32 @@ internal static class ConfigValues {
 
     /// <summary><paramref name="value"/> as JavaScript's <c>JSON.stringify</c> writes a string.</summary>
     internal static string JsonString(ReadOnlySpan<char> value) {
-        var text = new StringBuilder(value.Length + 2).Append('"');
+        StringBuilder text = new StringBuilder(value.Length + 2).Append('"');
         for (int i = 0; i < value.Length; i++) {
             char character = value[i];
             bool paired = char.IsHighSurrogate(character) && i + 1 < value.Length && char.IsLowSurrogate(value[i + 1]);
             switch (character) {
-                case '"': text.Append("\\\""); break;
-                case '\\': text.Append("\\\\"); break;
-                case '\n': text.Append("\\n"); break;
-                case '\r': text.Append("\\r"); break;
-                case '\t': text.Append("\\t"); break;
-                case '\b': text.Append("\\b"); break;
-                case '\f': text.Append("\\f"); break;
+                case '"':
+                    text.Append("\\\"");
+                    break;
+                case '\\':
+                    text.Append("\\\\");
+                    break;
+                case '\n':
+                    text.Append("\\n");
+                    break;
+                case '\r':
+                    text.Append("\\r");
+                    break;
+                case '\t':
+                    text.Append("\\t");
+                    break;
+                case '\b':
+                    text.Append("\\b");
+                    break;
+                case '\f':
+                    text.Append("\\f");
+                    break;
                 default:
                     if (paired)
                         text.Append(character).Append(value[++i]);

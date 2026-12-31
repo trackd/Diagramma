@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace Diagramma.Layout.Pixels.Grid;
 
 internal sealed partial class GridLayout {
@@ -61,7 +59,7 @@ internal sealed partial class GridLayout {
                 bundled++;
         }
         // Bundles by pair; in each, one way first, then the other, each by id.
-        var keys = new int[bundled];
+        int[] keys = new int[bundled];
         int n = 0;
         foreach (Plan p in _plans) {
             if (p.S != p.T)
@@ -81,7 +79,7 @@ internal sealed partial class GridLayout {
             while (j < keys.Length && _plans[keys[j]].Pair == _plans[keys[i]].Pair)
                 j++;
             for (int k = i; k < j; k++)
-                _plans[keys[k]].Lane = (k - i - (j - i - 1) / 2.0) * Slot;
+                _plans[keys[k]].Lane = (k - i - ((j - i - 1) / 2.0)) * Slot;
             i = j;
         }
     }
@@ -98,8 +96,8 @@ internal sealed partial class GridLayout {
                 count++;
         }
         var order = new Plan[count];
-        var facing = new bool[_plans.Length];
-        var length = new double[_plans.Length];
+        bool[] facing = new bool[_plans.Length];
+        double[] length = new double[_plans.Length];
         count = 0;
         foreach (Plan p in _plans) {
             if (p.S == p.T)
@@ -175,9 +173,14 @@ internal sealed partial class GridLayout {
         (double? x, double? y) = Wants(p);
         int title = _titleOf[own];
         return new End {
-            Box = box, Inside = IsAround(own, other), Pair = p.Pair, Own = own,
-            WantX = (x ?? box.CenterX) + p.Lane, WantY = (y ?? box.CenterY) + p.Lane,
-            HasTitle = title >= 0, Title = title >= 0 ? _boxes[title].R : default,
+            Box = box,
+            Inside = IsAround(own, other),
+            Pair = p.Pair,
+            Own = own,
+            WantX = (x ?? box.CenterX) + p.Lane,
+            WantY = (y ?? box.CenterY) + p.Lane,
+            HasTitle = title >= 0,
+            Title = title >= 0 ? _boxes[title].R : default,
         };
     }
 
@@ -260,8 +263,14 @@ internal sealed partial class GridLayout {
         GridRect sa = _boxes[p.S].R, sb = _boxes[p.T].R;
         var a = new GridRect(sa.X0 - Band, sa.Y0 - Band, sa.X1 + Band, sa.Y1 + Band);
         var b = new GridRect(sb.X0 - Band, sb.Y0 - Band, sb.X1 + Band, sb.Y1 + Band);
-        static GridRect Row(GridRect r) => new(double.NegativeInfinity, r.Y0, double.PositiveInfinity, r.Y1);
-        static GridRect Column(GridRect r) => new(r.X0, double.NegativeInfinity, r.X1, double.PositiveInfinity);
+        static GridRect Row(GridRect r) {
+            return new(double.NegativeInfinity, r.Y0, double.PositiveInfinity, r.Y1);
+        }
+
+        static GridRect Column(GridRect r) {
+            return new(r.X0, double.NegativeInfinity, r.X1, double.PositiveInfinity);
+        }
+
         return [
             [a, b, new GridRect(a.X0, b.Y0, a.X1, b.Y1), new GridRect(b.X0, a.Y0, b.X1, a.Y1)],
             [Row(a), Column(a), Row(b), Column(b)],
@@ -335,7 +344,7 @@ internal sealed partial class GridLayout {
                 loopCount++;
         }
         if (loopCount > 0) {
-            var loops = new int[loopCount];
+            int[] loops = new int[loopCount];
             loopCount = 0;
             foreach (Plan p in _plans) {
                 if (p.S == p.T)
@@ -399,44 +408,50 @@ internal sealed partial class GridLayout {
     private static Loop LoopOn(in GridRect b, GridSide side, int index, bool hasLabel, double labelWidth, double labelHeight, double? at, bool tight) {
         bool upright = side is GridSide.Left or GridSide.Right;
         (double lo, double hi) = upright ? (b.Y0, b.Y1) : (b.X0, b.X1);
-        double mid = at ?? (lo + hi) / 2;
+        double mid = at ?? ((lo + hi) / 2);
         (double w, double h) = hasLabel ? (labelWidth, labelHeight) : (0, 0);
         (double along, double across) = upright ? (h, w) : (w, h);
-        double half = Math.Min(Math.Min(LoopPortGap / 2 + index * LoopStep, mid - lo), hi - mid);
-        double wide = hasLabel ? Math.Max(half, (along + 2 * LoopClear + LoopMargin) / 2) : half;
-        double depth = (LoopApproach + (index + 1) * LoopTrack) / (tight ? 2 : 1);
+        double half = Math.Min(Math.Min((LoopPortGap / 2) + (index * LoopStep), mid - lo), hi - mid);
+        double wide = hasLabel ? Math.Max(half, (along + (2 * LoopClear) + LoopMargin) / 2) : half;
+        double depth = (LoopApproach + ((index + 1) * LoopTrack)) / (tight ? 2 : 1);
         if (hasLabel)
-            depth = Math.Max(depth, across / 2 + LoopClear);
+            depth = Math.Max(depth, (across / 2) + LoopClear);
         double sign = side is GridSide.Left or GridSide.Top ? -1 : 1;
         double edge = side switch { GridSide.Left => b.X0, GridSide.Right => b.X1, GridSide.Top => b.Y0, _ => b.Y1 };
-        (double X, double Y) World(double u, double o) => upright ? (edge + sign * o, u) : (u, edge + sign * o);
+        (double X, double Y) World(double u, double o) {
+            return upright ? (edge + (sign * o), u) : (u, edge + (sign * o));
+        }
+
         (double X, double Y)[] points;
         if (wide <= half || Math.Min(mid - wide - lo, hi - mid - wide) >= LoopCorner) {
             points = [World(mid - wide, 0), World(mid - wide, depth), World(mid + wide, depth), World(mid + wide, 0)];
         }
         else {
-            depth = Math.Max(depth, LoopShoulder + across / 2 + LoopClear);
+            depth = Math.Max(depth, LoopShoulder + (across / 2) + LoopClear);
             points = [
                 World(mid - half, 0), World(mid - half, LoopShoulder), World(mid - wide, LoopShoulder), World(mid - wide, depth),
                 World(mid + wide, depth), World(mid + wide, LoopShoulder), World(mid + half, LoopShoulder), World(mid + half, 0),
             ];
         }
         double reach = Math.Max(wide, along / 2);
-        return new Loop { Points = points, Label = World(mid, depth), B0 = Around(World(mid - reach, 0), World(mid + reach, 0), World(mid, depth + across / 2)) };
+        return new Loop { Points = points, Label = World(mid, depth), B0 = Around(World(mid - reach, 0), World(mid + reach, 0), World(mid, depth + (across / 2))) };
     }
 
     /// <summary>loops.ts <c>mastOn</c>: a loop on the left or right side that carries its label on a run of its own, above or below the box.</summary>
     private static Loop MastOn(in GridRect b, GridSide side, double labelWidth, double labelHeight, double at, double room, double level, bool up, bool away) {
         double d = up ? -1 : 1;
         double half = Math.Min(LoopPortGap / 2, room / 4);
-        double inner = at + d * half, outer = at - d * half;
-        double o1 = LoopApproach, o2 = LoopApproach + 2 * half;
-        double far = level + d * (labelHeight / 2 + LoopClear);
-        double length = labelWidth + 2 * LoopClear + LoopMargin;
+        double inner = at + (d * half), outer = at - (d * half);
+        double o1 = LoopApproach, o2 = LoopApproach + (2 * half);
+        double far = level + (d * ((labelHeight / 2) + LoopClear));
+        double length = labelWidth + (2 * LoopClear) + LoopMargin;
         (double from, double end) = away ? (o1, o2 + length) : (o2, o1 - length);
         double sign = side == GridSide.Left ? -1 : 1;
         double edge = side == GridSide.Left ? b.X0 : b.X1;
-        (double X, double Y) World(double u, double o) => (edge + sign * o, u);
+        (double X, double Y) World(double u, double o) {
+            return (edge + (sign * o), u);
+        }
+
         double first = away ? inner : outer, second = away ? outer : inner;
         return new Loop {
             Points = [
@@ -445,7 +460,7 @@ internal sealed partial class GridLayout {
             ],
             Label = World(far, (from + end) / 2),
             B0 = Around(World(outer, 0), World(level, o2)),
-            B1 = Around(World(level, from), World(far + d * labelHeight / 2, end)),
+            B1 = Around(World(level, from), World(far + (d * labelHeight / 2), end)),
             TwoBounds = true,
         };
     }
@@ -453,7 +468,7 @@ internal sealed partial class GridLayout {
     private static bool Within(in GridRect a, in GridRect b) => a.X0 >= b.X0 && a.X1 <= b.X1 && a.Y0 >= b.Y0 && a.Y1 <= b.Y1;
 
     private int Load(int box, GridSide side) {
-        int load = _loops[box * 4 + (int)side];
+        int load = _loops[(box * 4) + (int)side];
         if (_taken[box] is { } taken) {
             foreach (TakenPort t in taken) {
                 if (t.Side == side)
@@ -466,7 +481,7 @@ internal sealed partial class GridLayout {
     /// <summary>The sides each self-loop of the box of <paramref name="p"/> is tried on: the least used first, never a title's side.</summary>
     private int LoopSides(Plan p, Span<GridSide> sides) {
         int title = _titleOf[p.S];
-        GridSide shut = (GridSide)255;
+        var shut = (GridSide)255;
         if (title >= 0) {
             GridRect box = _boxes[p.S].R, t = _boxes[title].R;
             shut = t.Y0 - box.Y0 > box.Y1 - t.Y1 ? GridSide.Bottom : GridSide.Top;
@@ -561,7 +576,7 @@ internal sealed partial class GridLayout {
         if (e.HasLabel) {
             foreach (GridSide side in sides) {
                 double? at = HasPortOn(p.S, side) ? FreeStretch(p.S, side).At : null;
-                tries.Add(new LoopTry { Side = side, Loop = LoopOn(box, side, _loops[p.S * 4 + (int)side], true, e.LabelWidth, e.LabelHeight, at, false), Labelled = true });
+                tries.Add(new LoopTry { Side = side, Loop = LoopOn(box, side, _loops[(p.S * 4) + (int)side], true, e.LabelWidth, e.LabelHeight, at, false), Labelled = true });
             }
             Masts(p, sides, tries);
         }
@@ -570,14 +585,14 @@ internal sealed partial class GridLayout {
         int r = 0;
         foreach (bool cramped in (ReadOnlySpan<bool>)[false, true]) {
             foreach (GridSide side in sides) {
-                if ((FreeStretch(p.S, side).Length < LoopRoom + 2 * Slot * _loops[p.S * 4 + (int)side]) == cramped)
+                if ((FreeStretch(p.S, side).Length < LoopRoom + (2 * Slot * _loops[(p.S * 4) + (int)side])) == cramped)
                     roomy[r++] = side;
             }
         }
         foreach (GridSide side in roomy[..r]) {
             double at = FreeStretch(p.S, side).At;
             foreach (bool tight in (ReadOnlySpan<bool>)[false, true])
-                tries.Add(new LoopTry { Side = side, Loop = LoopOn(box, side, _loops[p.S * 4 + (int)side], false, 0, 0, at, tight) });
+                tries.Add(new LoopTry { Side = side, Loop = LoopOn(box, side, _loops[(p.S * 4) + (int)side], false, 0, 0, at, tight) });
         }
     }
 
@@ -600,7 +615,7 @@ internal sealed partial class GridLayout {
         if (hit < 0)
             throw NotFound(p.Edge, "no side of the box has room for the loop");
         LoopTry chosen = tries[hit];
-        _loops[p.S * 4 + (int)chosen.Side]++;
+        _loops[(p.S * 4) + (int)chosen.Side]++;
         if (chosen.Labelled)
             _loopLabels[p.Edge] = chosen.Loop.Label;
         _routes[p.Edge] = new EdgeRoute { Points = chosen.Loop.Points, Source = chosen.Side, Target = chosen.Side };

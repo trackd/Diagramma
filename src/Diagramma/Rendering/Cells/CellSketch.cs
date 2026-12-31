@@ -14,7 +14,7 @@ internal sealed class CellSketch(bool ascii) {
         internal string? Cluster;
         internal bool Continuation;
         internal bool Label;
-        internal Diagramma.TextColor Color;
+        internal TextColor Color;
     }
 
     /// <summary>The most cells a sketch takes, as Mermaid's cell work limit bounds its canvas.</summary>
@@ -67,15 +67,24 @@ internal sealed class CellSketch(bool ascii) {
             };
         }
         switch (glyph) {
-            case '╭': return 0x14;
-            case '╮': return 0x05;
-            case '╰': return 0x50;
-            case '╯': return 0x41;
-            case '┄' or '┈' or '╌': return 0x11;
-            case '┅' or '┉' or '╍': return 0x22;
-            case '┆' or '┊' or '╎': return 0x44;
-            case '┇' or '┋' or '╏': return 0x88;
-            case ' ': return -1;
+            case '╭':
+                return 0x14;
+            case '╮':
+                return 0x05;
+            case '╰':
+                return 0x50;
+            case '╯':
+                return 0x41;
+            case '┄' or '┈' or '╌':
+                return 0x11;
+            case '┅' or '┉' or '╍':
+                return 0x22;
+            case '┆' or '┊' or '╎':
+                return 0x44;
+            case '┇' or '┋' or '╏':
+                return 0x88;
+            case ' ':
+                return -1;
         }
         int code = Box.LastIndexOf(glyph);
         return code > 0 ? code : -1;
@@ -113,7 +122,7 @@ internal sealed class CellSketch(bool ascii) {
     internal void Put(int x, int y, char glyph) => Set(x, y, glyph, null, 1, label: false);
 
     /// <summary>Writes a glyph in a colour of its own (a series mark, a branch's commit): the scene keeps the colour, the text is the same.</summary>
-    internal void Mark(int x, int y, char glyph, Diagramma.TextColor color) {
+    internal void Mark(int x, int y, char glyph, TextColor color) {
         Set(x, y, glyph, null, 1, label: true);
         if (x >= 0 && y >= 0 && y < _rows.Count && x < _width)
             _rows[y][x].Color = color;
@@ -127,8 +136,8 @@ internal sealed class CellSketch(bool ascii) {
     /// grapheme takes two cells, one of no width joins the cell before it; in <paramref name="color"/> when it has one (a branch's
     /// name). Returns the column after the longest line.
     /// </summary>
-    internal int Text(int x, int y, ReadOnlySpan<char> text, Diagramma.TextColor color = default) {
-        Layout.WorkWatch.Check();
+    internal int Text(int x, int y, ReadOnlySpan<char> text, TextColor color = default) {
+        WorkWatch.Check();
         int end = x;
         foreach (Range range in text.Split('\n')) {
             ReadOnlySpan<char> line = text[range];
@@ -138,9 +147,9 @@ internal sealed class CellSketch(bool ascii) {
                 line = BidiText.ForCells(line.ToString());
             int column = x, last = -1, lead = 0;
             for (int at = 0; at < line.Length;) {
-                int length = Diagramma.Text.TerminalCells.NextCellLength(line[at..]);
+                int length = TerminalCells.NextCellLength(line[at..]);
                 ReadOnlySpan<char> cluster = line.Slice(at - lead, lead + length);
-                int cells = Diagramma.Text.TerminalCells.Measure(cluster);
+                int cells = TerminalCells.Measure(cluster);
                 at += length;
                 if (cells == 0) {
                     // A BiDi control before the first character belongs to that character's cell.
@@ -223,14 +232,14 @@ internal sealed class CellSketch(bool ascii) {
             _rows.Insert(0, new Cell[Math.Max(_width, 8)]);
         for (int i = 0; i < rows; i++) {
             if (i < lines.Count && lines[i].Length > 0)
-                Text(Math.Max(0, (width - Diagramma.Text.TerminalCells.Measure(lines[i])) / 2), i, lines[i]);
+                Text(Math.Max(0, (width - TerminalCells.Measure(lines[i])) / 2), i, lines[i]);
         }
     }
 
     /// <summary>Rows joined with <c>\n</c>, each without its trailing spaces.</summary>
     internal string Write() {
-        Layout.WorkWatch.Check();
-        var builder = new System.Text.StringBuilder(_rows.Count * (_width + 1));
+        WorkWatch.Check();
+        var builder = new StringBuilder(_rows.Count * (_width + 1));
         for (int y = 0; y < _rows.Count; y++) {
             if (y > 0)
                 builder.Append('\n');
@@ -267,11 +276,11 @@ internal sealed class CellSketch(bool ascii) {
             return document.Fail(default, DiagnosticCode.DrawingTooLarge);
         ReadOnlyMemory<char> source = document.SourceMemory;
         var canvas = new CellCanvas(_width, height);
-        var run = new System.Text.StringBuilder();
+        var run = new StringBuilder();
         for (int y = 0; y < height; y++) {
             Cell[] row = _rows[y];
             int start = -1;
-            Diagramma.TextColor color = default;
+            TextColor color = default;
             for (int x = 0; x <= _width; x++) {
                 bool label = x < _width && (row[x].Label || (row[x].Continuation && start >= 0));
                 // A run ends where the colour changes.
@@ -336,7 +345,7 @@ internal sealed class CellSketch(bool ascii) {
     }
 
     private bool Grow(int columns, int rows) {
-        Layout.WorkWatch.Check();
+        WorkWatch.Check();
         if (columns <= _width && rows <= _rows.Count)
             return true;
         if ((long)Math.Max(columns, _width) * Math.Max(rows, _rows.Count) > MaxCells) {
@@ -346,7 +355,7 @@ internal sealed class CellSketch(bool ascii) {
         if (columns > _width) {
             for (int i = 0; i < _rows.Count; i++) {
                 if (_rows[i].Length < columns) {
-                    Cell[] wider = new Cell[Math.Max(columns, _rows[i].Length * 2)];
+                    var wider = new Cell[Math.Max(columns, _rows[i].Length * 2)];
                     _rows[i].AsSpan().CopyTo(wider);
                     _rows[i] = wider;
                 }

@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Conformance;
 
@@ -77,15 +76,27 @@ public sealed class AuditProbeTests {
     /// goes (the first item over the cap), and the defaults (10,000 nodes, 100 levels). A null offender draws.
     /// </summary>
     public static TheoryData<string, string, int, int, string?> Limits() {
-        static string Lines(string header, string format, int count) => header + string.Join('\n', Enumerable.Range(0, count).Select(i => string.Format(CultureInfo.InvariantCulture, format, i)));
-        static string Chain(string header, string first, int depth, Func<int, string> line) => header + first + string.Concat(Enumerable.Range(0, depth).Select(line));
+        static string Lines(string header, string format, int count) {
+            return header + string.Join('\n', Enumerable.Range(0, count).Select(i => string.Format(CultureInfo.InvariantCulture, format, i)));
+        }
+
+        static string Chain(string header, string first, int depth, Func<int, string> line) {
+            return header + first + string.Concat(Enumerable.Range(0, depth).Select(line));
+        }
+
         const string Timeline = "timeline\n  section A\n  2001 : one\n       : two\n  section B\n  2002 : three\n";
         const string Bone = "ishikawa-beta\n  Effect\n  A\n    a1\n    a2\n  B\n    b1\n";
         const string Tree = "treeView-beta\n  a\n    b\n    c\n  d\n    e\n";
         const string Venn = "venn-beta\nset A\nset B\nunion A, B\ntext A, B t1\ntext A t2\n";
         const string Packet = "packet-beta\n0-7: \"a\"\n8-15: \"b\"\n16-23: \"c\"\n24-31: \"d\"\n";
-        string IshikawaChain(int depth) => Chain("ishikawa-beta\n", "  Effect\n", depth, i => new string(' ', i + 2) + "c" + (i + 1).ToString(CultureInfo.InvariantCulture) + "\n");
-        string TreeChain(int depth) => Chain("treeView-beta\n", "", depth + 1, i => new string(' ', i + 1) + "n" + i.ToString(CultureInfo.InvariantCulture) + "\n");
+        string IshikawaChain(int depth) {
+            return Chain("ishikawa-beta\n", "  Effect\n", depth, i => new string(' ', i + 2) + "c" + (i + 1).ToString(CultureInfo.InvariantCulture) + "\n");
+        }
+
+        string TreeChain(int depth) {
+            return Chain("treeView-beta\n", "", depth + 1, i => new string(' ', i + 1) + "n" + i.ToString(CultureInfo.InvariantCulture) + "\n");
+        }
+
         return new() {
             { "timeline", Timeline, 7, 0, null }, { "timeline", Timeline, 4, 0, "section B" }, { "timeline", Timeline, 2, 0, ": one" }, { "timeline", Timeline, 1, 0, "2001" },
             { "timeline", Lines("timeline\n", "p{0}", 10_001), 0, 0, "p10000" },

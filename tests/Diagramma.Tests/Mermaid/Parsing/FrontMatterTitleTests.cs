@@ -1,6 +1,4 @@
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Mermaid.Parsing;
 
@@ -55,7 +53,9 @@ public sealed class FrontMatterTitleTests {
         if (band is { } expected)
             Assert.InRange(one - MermaidDiagram.Arrange(source).GetSize().Height, expected - 1, expected + 1);
 
-        int Height(string title) => MermaidDiagram.Arrange(Source(source, title)).GetSize().Height;
+        int Height(string title) {
+            return MermaidDiagram.Arrange(Source(source, title)).GetSize().Height;
+        }
     }
 
     /// <summary>State and ER diagrams set <c>markdownAlwaysOn</c> themselves, and the author can turn it off.</summary>

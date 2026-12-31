@@ -1,5 +1,4 @@
 using System.Numerics;
-using Diagramma.Mermaid.Diagrams.Flowchart;
 
 namespace Diagramma.Layout.Pixels.Drawing;
 
@@ -49,7 +48,7 @@ internal sealed partial class PixelGraph : ITitledDrawing {
     /// </summary>
     private bool TilesRegions(int index, List<GraphLayout.Node> nodes) {
         if (_tilesRegions is null) {
-            var split = new bool[nodes.Count];
+            bool[] split = new bool[nodes.Count];
             foreach (GraphLayout.Node node in nodes) {
                 if (node is { Region: true, Parent: >= 0 })
                     split[node.Parent] = true;

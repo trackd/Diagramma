@@ -1,7 +1,4 @@
-using Diagramma.Mermaid;
 using System.Numerics;
-using Diagramma.Mermaid.Diagrams.Flowchart;
-using Diagramma.Mermaid.Parsing;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Flowchart;
 
@@ -12,13 +9,13 @@ public sealed class FlowchartGroupTitleTests {
 
     private static (MermaidDocument Document, FlowchartPixelLayout Arranger) Arrange(string source) {
         MermaidDocument document = SceneParser.Parse(source);
-        Assert.True(FlowchartPixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, true, out _, out _, out var layout));
+        Assert.True(FlowchartPixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, true, out _, out _, out FlowchartPixelLayout? layout));
         return (document, layout);
     }
 
     /// <summary>The frame's bounds and its title's center, in the drawing.</summary>
     private static (Vector2 Min, Vector2 Max, Vector2 Title, Vector2 Text) Frame(FlowchartPixelLayout layout) {
-        var box = layout.Boxes.Single(static box => box.IsCluster);
+        FlowchartPixelLayout.Box box = layout.Boxes.Single(static box => box.IsCluster);
         Vector2 min = new(float.PositiveInfinity), max = new(float.NegativeInfinity);
         foreach (Vector2 point in box.Outline)
             (min, max) = (Vector2.Min(min, point), Vector2.Max(max, point));
@@ -35,9 +32,9 @@ public sealed class FlowchartGroupTitleTests {
     [InlineData("bottom-center", 0, true)]
     [InlineData("bottom-right", 1, true)]
     public void GroupTitlePosition_PlacesTheSubgraphTitle(string place, int side, bool low) {
-        var (document, layout) = Arrange(Yaml("  groupTitlePosition: " + place, Group));
+        (MermaidDocument? document, FlowchartPixelLayout? layout) = Arrange(Yaml("  groupTitlePosition: " + place, Group));
         Assert.Empty(document.Diagnostics.ToArray());
-        var (min, max, title, text) = Frame(layout);
+        (Vector2 min, Vector2 max, Vector2 title, Vector2 text) = Frame(layout);
         float middle = (min.X + max.X) / 2;
         // In the middle, or the side padding (20 px) in from the side named.
         float expected = side == 0 ? middle : side < 0 ? min.X + 20 + (text.X / 2) : max.X - 20 - (text.X / 2);
@@ -50,11 +47,11 @@ public sealed class FlowchartGroupTitleTests {
 
     [Fact]
     public void GroupTitlePosition_TypeKeyThenTopLevelThenOwnValue() {
-        var (_, typed) = Arrange(Yaml("  groupTitlePosition: top-left\n  flowchart:\n    groupTitlePosition: top-right", Group));
-        var (min, max, title, _) = Frame(typed);
+        (MermaidDocument _, FlowchartPixelLayout? typed) = Arrange(Yaml("  groupTitlePosition: top-left\n  flowchart:\n    groupTitlePosition: top-right", Group));
+        (Vector2 min, Vector2 max, Vector2 title, Vector2 _) = Frame(typed);
         Assert.True(title.X > (min.X + max.X) / 2);
         // A subgraph's own `titlePosition` wins over the configuration's.
-        var (document, own) = Arrange(Yaml("  groupTitlePosition: top-left", Group + "\nS@{ titlePosition: bottom-center }"));
+        (MermaidDocument? document, FlowchartPixelLayout? own) = Arrange(Yaml("  groupTitlePosition: top-left", Group + "\nS@{ titlePosition: bottom-center }"));
         Assert.Empty(document.Diagnostics.ToArray());
         (min, max, title, _) = Frame(own);
         Assert.Equal((min.X + max.X) / 2, title.X, 2);
@@ -63,21 +60,21 @@ public sealed class FlowchartGroupTitleTests {
 
     [Fact]
     public void GroupTitlePosition_IgnoresAValueThatIsNotAPlaceWithAWarning() {
-        var (document, layout) = Arrange(Yaml("  groupTitlePosition: top-left\n  flowchart:\n    groupTitlePosition: middle", Group + "\nS@{ titlePosition: sideways }"));
+        (MermaidDocument? document, FlowchartPixelLayout? layout) = Arrange(Yaml("  groupTitlePosition: top-left\n  flowchart:\n    groupTitlePosition: middle", Group + "\nS@{ titlePosition: sideways }"));
         Assert.Equal(2, document.Diagnostics.ToArray().Count(static d => d.Code == DiagnosticCode.NotRendered && d.Severity == DiagnosticSeverity.Warning));
         // The next level applies: the top-level key.
-        var (min, max, title, _) = Frame(layout);
+        (Vector2 min, Vector2 max, Vector2 title, Vector2 _) = Frame(layout);
         Assert.True(title.X < (min.X + max.X) / 2);
         Assert.True(title.Y < (min.Y + max.Y) / 2);
     }
 
     [Fact]
     public void GroupTitlePosition_AgentflowTakesTopPlacesOnly() {
-        var (document, layout) = Arrange(Yaml("  agentflow:\n    groupTitlePosition: top-right", Flow));
+        (MermaidDocument? document, FlowchartPixelLayout? layout) = Arrange(Yaml("  agentflow:\n    groupTitlePosition: top-right", Flow));
         Assert.Empty(document.Diagnostics.ToArray());
-        var (min, max, title, _) = Frame(layout);
+        (Vector2 min, Vector2 max, Vector2 title, Vector2 _) = Frame(layout);
         Assert.True(title.X > (min.X + max.X) / 2);
-        var (ignored, kept) = Arrange(Yaml("  groupTitlePosition: bottom-left", Flow));
+        (MermaidDocument? ignored, FlowchartPixelLayout? kept) = Arrange(Yaml("  groupTitlePosition: bottom-left", Flow));
         Assert.Single(ignored.Diagnostics.ToArray(), static d => d.Code == DiagnosticCode.NotRendered);
         (min, max, title, _) = Frame(kept);
         Assert.Equal((min.X + max.X) / 2, title.X, 2);
@@ -86,8 +83,8 @@ public sealed class FlowchartGroupTitleTests {
 
     [Fact]
     public void GroupTitlePosition_AutoTakesTheFirstTopPlaceNoRouteRunsThrough() {
-        var (_, layout) = Arrange(Yaml("  groupTitlePosition: auto", Group));
-        var (min, max, title, _) = Frame(layout);
+        (MermaidDocument _, FlowchartPixelLayout? layout) = Arrange(Yaml("  groupTitlePosition: auto", Group));
+        (Vector2 min, Vector2 max, Vector2 title, Vector2 _) = Frame(layout);
         Assert.True(title.X < (min.X + max.X) / 2);
         Assert.True(title.Y < (min.Y + max.Y) / 2);
     }
@@ -99,11 +96,11 @@ public sealed class FlowchartGroupTitleTests {
     [InlineData("Go", false)] // clear at the left
     public void GroupTitlePosition_AutoGoesToTheBottomWhenALineCrossesEveryTopPlace(string title, bool low) {
         string body = "flowchart TD\nDesk --> Take[Take it back]\nsubgraph S[" + title + "]\nTake\nend\nS@{ nothing: 1 }";
-        var (document, layout) = Arrange(Yaml("  groupTitlePosition: auto", body));
-        var (plainDocument, plain) = Arrange(body);
-        var (min, max, center, _) = Frame(layout);
+        (MermaidDocument? document, FlowchartPixelLayout? layout) = Arrange(Yaml("  groupTitlePosition: auto", body));
+        (MermaidDocument? plainDocument, FlowchartPixelLayout? plain) = Arrange(body);
+        (Vector2 min, Vector2 max, Vector2 center, Vector2 _) = Frame(layout);
         Assert.Equal(low, center.Y > (min.Y + max.Y) / 2);
-        var before = Frame(plain);
+        (Vector2 Min, Vector2 Max, Vector2 Title, Vector2 Text) before = Frame(plain);
         Assert.Equal(before.Max.Y - before.Min.Y, max.Y - min.Y, 2);
         Assert.Equal(plainDocument.Diagnostics.Length, document.Diagnostics.Length);
         Assert.NotEmpty(document.Diagnostics.ToArray());
@@ -123,7 +120,7 @@ public sealed class FlowchartGroupTitleTests {
     [InlineData(true)]
     public void InheritDir_NestedSubgraphTakesTheDiagramDirectionRatherThanItsParents(bool inherit) {
         const string body = "flowchart TB\nsubgraph P\ndirection LR\nsubgraph C\na --> b\nend\nend";
-        var (document, layout) = Arrange(Yaml("  flowchart:\n    inheritDir: " + (inherit ? "true" : "false"), body));
+        (MermaidDocument? document, FlowchartPixelLayout? layout) = Arrange(Yaml("  flowchart:\n    inheritDir: " + (inherit ? "true" : "false"), body));
         Assert.Empty(document.Diagnostics.ToArray());
         int a = layout.Boxes.ToList().FindIndex(static box => box.Label == "a"), b = layout.Boxes.ToList().FindIndex(static box => box.Label == "b");
         Vector2 from = layout.Graph.Items[a].Center, to = layout.Graph.Items[b].Center;
@@ -134,29 +131,29 @@ public sealed class FlowchartGroupTitleTests {
 
     [Fact]
     public void SubGraphTitleMargin_FlowchartReadsTheTopOnly() {
-        var (_, plain) = Arrange(Group);
-        var (document, spaced) = Arrange(Yaml("  flowchart:\n    subGraphTitleMargin:\n      top: 20\n      bottom: 30", Group));
+        (MermaidDocument _, FlowchartPixelLayout? plain) = Arrange(Group);
+        (MermaidDocument? document, FlowchartPixelLayout? spaced) = Arrange(Yaml("  flowchart:\n    subGraphTitleMargin:\n      top: 20\n      bottom: 30", Group));
         Assert.Empty(document.Diagnostics.ToArray());
-        var before = Frame(plain);
-        var after = Frame(spaced);
-        Assert.Equal(20, (after.Max.Y - after.Min.Y) - (before.Max.Y - before.Min.Y), 2);
-        Assert.Equal(20, (after.Title.Y - after.Min.Y) - (before.Title.Y - before.Min.Y), 2);
+        (Vector2 Min, Vector2 Max, Vector2 Title, Vector2 Text) before = Frame(plain);
+        (Vector2 Min, Vector2 Max, Vector2 Title, Vector2 Text) after = Frame(spaced);
+        Assert.Equal(20, after.Max.Y - after.Min.Y - (before.Max.Y - before.Min.Y), 2);
+        Assert.Equal(20, after.Title.Y - after.Min.Y - (before.Title.Y - before.Min.Y), 2);
     }
 
     [Fact]
     public void SubGraphTitleMargin_AgentflowReadsBothSides() {
-        var (_, plain) = Arrange(Flow);
-        var (document, spaced) = Arrange(Yaml("  flowchart:\n    subGraphTitleMargin:\n      top: 10\n      bottom: 20", Flow));
+        (MermaidDocument _, FlowchartPixelLayout? plain) = Arrange(Flow);
+        (MermaidDocument? document, FlowchartPixelLayout? spaced) = Arrange(Yaml("  flowchart:\n    subGraphTitleMargin:\n      top: 10\n      bottom: 20", Flow));
         Assert.Empty(document.Diagnostics.ToArray());
-        var before = Frame(plain);
-        var after = Frame(spaced);
-        Assert.Equal(30, (after.Max.Y - after.Min.Y) - (before.Max.Y - before.Min.Y), 2);
-        Assert.Equal(10, (after.Title.Y - after.Min.Y) - (before.Title.Y - before.Min.Y), 2);
+        (Vector2 Min, Vector2 Max, Vector2 Title, Vector2 Text) before = Frame(plain);
+        (Vector2 Min, Vector2 Max, Vector2 Title, Vector2 Text) after = Frame(spaced);
+        Assert.Equal(30, after.Max.Y - after.Min.Y - (before.Max.Y - before.Min.Y), 2);
+        Assert.Equal(10, after.Title.Y - after.Min.Y - (before.Title.Y - before.Min.Y), 2);
     }
 
     [Fact]
     public void SubGraphTitleMargin_IgnoresANegativeSideWithAWarning() {
-        var (document, _) = Arrange("%%{init: {\"flowchart\": {\"subGraphTitleMargin\": {\"top\": -4}}}}%%\n" + Group);
+        (MermaidDocument? document, FlowchartPixelLayout _) = Arrange("%%{init: {\"flowchart\": {\"subGraphTitleMargin\": {\"top\": -4}}}}%%\n" + Group);
         Assert.Single(document.Diagnostics.ToArray(), static d => d.Code == DiagnosticCode.NotRendered);
     }
 
@@ -167,7 +164,7 @@ public sealed class FlowchartGroupTitleTests {
     [InlineData("flowchart TD\nA --> B\nsubgraph S[A title as wide as its frame is]\nB\nend", 5)]
     public void ACrossedTitle_IsBackedOnlyWhereItHasText(string source, int rectangles) {
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(SceneParser.Parse(source), options));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(SceneParser.Parse(source), options));
         // The canvas, two boxes and the frame, and the backing.
         Assert.Equal(rectangles, new ImageRenderer().RenderSvg(scene).Split("<rect ").Length - 1);
     }

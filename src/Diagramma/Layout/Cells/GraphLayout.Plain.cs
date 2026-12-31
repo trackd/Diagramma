@@ -88,8 +88,9 @@ internal static partial class GraphLayout {
                         turns[7 + i] = i * (size - 1) / (PlainTurns - 1);
                     foreach (int turn in turns) {
                         if ((uint)turn < (uint)size && (turn - from) * ahead > 0 && (turn - to) * before > 0
-                            && Try(start, goal, turn, ref best))
+                            && Try(start, goal, turn, ref best)) {
                             return true;
+                        }
                     }
                 }
             }

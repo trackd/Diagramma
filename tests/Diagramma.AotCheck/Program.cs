@@ -113,7 +113,7 @@ MermaidBuilder[] builders = [
         .Rule("number", number => number
             .Optional(sign => sign.Terminal("-"))
             .OneOrMore(digits => digits.Rule("digit"))),
-    MermaidDiagram.Json("""{ "service": "checkout", "retries": 3 }"""),
+    MermaidDiagram.Json(/*lang=json,strict*/ """{ "service": "checkout", "retries": 3 }"""),
     MermaidDiagram.Timeline()
         .Period("2004", "Facebook", "Google")
         .Period("2005", "YouTube"),

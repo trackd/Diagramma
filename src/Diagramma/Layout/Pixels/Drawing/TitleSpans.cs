@@ -44,7 +44,9 @@ internal sealed class TitleSpans {
             return box.Kind == LayeredGraph.ItemKind.Cluster && Within(end, min, max) && !Within(next, min, max) ? PixelRoutes.Border(end, next, min, max) : end;
         }
 
-        static bool Within(Vector2 point, Vector2 min, Vector2 max) => point.X > min.X && point.X < max.X && point.Y > min.Y && point.Y < max.Y;
+        static bool Within(Vector2 point, Vector2 min, Vector2 max) {
+            return point.X > min.X && point.X < max.X && point.Y > min.Y && point.Y < max.Y;
+        }
     }
 
     /// <summary>Takes the places in the title's band that an edge's <paramref name="route"/>, in <paramref name="graph"/>'s coordinates, runs through.</summary>
@@ -107,9 +109,11 @@ internal sealed class TitleSpans {
     /// <summary>Joins the spans that reach into the range the title may move in; the others have no end there.</summary>
     private void Join(float from, float to) {
         _joined.Clear();
-        foreach ((float Low, float High) span in _taken)
+        foreach ((float Low, float High) span in _taken) {
             if (span.High >= from && span.Low <= to)
                 _joined.Add(span);
+        }
+
         Span<(float Low, float High)> spans = CollectionsMarshal.AsSpan(_joined);
         spans.Sort(static (a, b) => a.Low.CompareTo(b.Low));
         int last = 0;

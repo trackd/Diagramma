@@ -73,7 +73,9 @@ internal struct CartesianValueData {
 /// <summary><c>xychart[-beta] [horizontal]</c>. Children: statements in source order.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct CartesianDiagram : ISyntaxNode<CartesianDiagram> {
-    internal CartesianDiagram(SyntaxNode node) => Node = node;
+    internal CartesianDiagram(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -98,7 +100,9 @@ public readonly struct CartesianDiagram : ISyntaxNode<CartesianDiagram> {
 /// </summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct CartesianAxis : ISyntaxNode<CartesianAxis> {
-    internal CartesianAxis(SyntaxNode node) => Node = node;
+    internal CartesianAxis(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -129,7 +133,9 @@ public readonly struct CartesianAxis : ISyntaxNode<CartesianAxis> {
 /// <summary>One x-axis category; its row span is the trimmed text between commas, quotes included.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct CartesianCategory : ISyntaxNode<CartesianCategory> {
-    internal CartesianCategory(SyntaxNode node) => Node = node;
+    internal CartesianCategory(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -147,7 +153,9 @@ public readonly struct CartesianCategory : ISyntaxNode<CartesianCategory> {
 /// <summary><c>bar [name] [v, …]</c> or <c>line [name] [v, …]</c>. Children: one <see cref="CartesianValue"/> per value.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct CartesianSeries : ISyntaxNode<CartesianSeries> {
-    internal CartesianSeries(SyntaxNode node) => Node = node;
+    internal CartesianSeries(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -172,7 +180,9 @@ public readonly struct CartesianSeries : ISyntaxNode<CartesianSeries> {
 /// <summary>One finite value of a series.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct CartesianValue : ISyntaxNode<CartesianValue> {
-    internal CartesianValue(SyntaxNode node) => Node = node;
+    internal CartesianValue(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -202,7 +212,9 @@ public readonly struct CartesianValue : ISyntaxNode<CartesianValue> {
 /// <summary>A quoted caption attached to one plotted value.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct CartesianValueLabel : ISyntaxNode<CartesianValueLabel> {
-    internal CartesianValueLabel(SyntaxNode node) => Node = node;
+    internal CartesianValueLabel(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }

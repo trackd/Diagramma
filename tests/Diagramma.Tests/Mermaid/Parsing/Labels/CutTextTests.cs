@@ -1,5 +1,3 @@
-using Diagramma.Mermaid;
-
 namespace Diagramma.Tests.Mermaid.Parsing.Labels;
 
 public sealed class CutTextTests {

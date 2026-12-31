@@ -9,7 +9,7 @@ internal static class TextDrops {
     /// One <see cref="DiagnosticCode.AsciiDropped"/> warning with Mermaid 13's message, <c>Text output has no …; dropped.</c>, at
     /// <paramref name="span"/>; a second with the same message is not added.
     /// </summary>
-    internal static void Warn(MermaidDocument document, SourceSpan span, string what) => Rendering.Cells.CellText.Dropped(document, span, what);
+    internal static void Warn(MermaidDocument document, SourceSpan span, string what) => CellText.Dropped(document, span, what);
 
     /// <summary>An <c>ASCII_DROPPED</c> warning of <paramref name="message"/>, once a document.</summary>
     internal static void Report(MermaidDocument document, SourceSpan span, string message) {
@@ -36,8 +36,9 @@ internal static class TextDrops {
             ReadOnlySpan<char> rest = line[(word + 1)..].Trim();
             int separator = StyleDirectives.StyleRegistry.Separator(rest, list: false);
             if (separator > 0 && Readable(rest[(separator + 1)..].Trim()) is { } kept
-                && !styles.Parse(string.Concat(line[..(word + 1)], rest[..(separator + 1)], kept)) && styles.LimitExceeded)
+                && !styles.Parse(string.Concat(line[..(word + 1)], rest[..(separator + 1)], kept)) && styles.LimitExceeded) {
                 return false;
+            }
         }
         Warn(document, span, what);
         return true;

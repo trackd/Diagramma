@@ -14,11 +14,12 @@ internal sealed class CSharpSankey(SourceModel model, CSharpCode code) : CSharpD
         foreach (SyntaxNode node in Model.Diagram.Children()) {
             Comments(node.Span.Start);
             if (node.Kind == SyntaxKind.SankeyLink) {
-                var flow = node.As<SankeyLink>();
+                SankeyLink flow = node.As<SankeyLink>();
                 Code.Call(CSharpNames.SankeyFlow, Text(Name(flow.FromSpan)), Text(Name(flow.ToSpan)), CSharpText.Number(flow.Value));
             }
-            else
+            else {
                 TryShared(node);
+            }
         }
     }
 

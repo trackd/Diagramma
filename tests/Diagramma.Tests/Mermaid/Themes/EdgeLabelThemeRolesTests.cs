@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Themes;
 
@@ -9,9 +8,11 @@ namespace Diagramma.Tests.Mermaid.Themes;
 public sealed class EdgeLabelThemeRolesTests {
     public static TheoryData<string, bool> Families() {
         var data = new TheoryData<string, bool>();
-        foreach (string family in new[] { "agentflow", "flowchart", "class", "er", "state", "requirement", "block", "usecase" })
+        foreach (string family in new[] { "agentflow", "flowchart", "class", "er", "state", "requirement", "block", "usecase" }) {
             foreach (bool modern in new[] { false, true })
                 data.Add(family, modern);
+        }
+
         return data;
     }
 
@@ -21,20 +22,20 @@ public sealed class EdgeLabelThemeRolesTests {
         string source = "%%{init:{\"theme\":\"base\",\"themeVariables\":{\"" + family
             + "EdgeLabelColor\":\"#b02060\",\"" + family + "EdgeLabelBackground\":\"#fff0d0\"}}}%%\n" + Body(family);
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        var scene = Scene(document, modern);
+        MermaidDocument document = context.ParseReused(source);
+        PixelScene scene = Scene(document, modern);
         Assert.Empty(document.Diagnostics.ToArray());
         var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
         XNamespace ns = "http://www.w3.org/2000/svg";
         string label = family == "requirement" ? "satisfies" : family == "usecase" ? "extend" : "Uses";
         Assert.Contains(svg.Descendants(ns + "text"), text => text.Value.Contains(label, StringComparison.Ordinal)
             && (string?)text.Attribute("fill") == "#b02060");
-        var background = Assert.Single(svg.Descendants(ns + "rect"), rectangle => (string?)rectangle.Attribute("fill") == "#fff0d0");
+        XElement background = Assert.Single(svg.Descendants(ns + "rect"), rectangle => (string?)rectangle.Attribute("fill") == "#fff0d0");
         var raster = new RgbaRaster();
         scene.Rasterize(raster, new RasterOptions { Labels = RasterLabels.Bake });
         int x = (int)MathF.Ceiling(Number(background, "x") + 2);
-        int y = (int)MathF.Floor(Number(background, "y") + Number(background, "height") / 2);
-        int pixel = (y * raster.Width + x) * 4;
+        int y = (int)MathF.Floor(Number(background, "y") + (Number(background, "height") / 2));
+        int pixel = ((y * raster.Width) + x) * 4;
         Assert.Equal(new byte[] { 255, 240, 208, 255 }, raster.Pixels.Span.Slice(pixel, 4).ToArray());
     }
 
@@ -42,7 +43,7 @@ public sealed class EdgeLabelThemeRolesTests {
     public void SourceLinkColor_OverridesTheThemeLabelRole() {
         const string source = "%%{init:{\"themeVariables\":{\"flowchartEdgeLabelColor\":\"#b02060\"}}}%%\nflowchart LR\nA -->|Uses| B\nlinkStyle 0 color:#123456";
         using var context = new MermaidParserContext();
-        var scene = Scene(context.ParseReused(source), true);
+        PixelScene scene = Scene(context.ParseReused(source), true);
         var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
         Assert.Contains(svg.Descendants(), text => text.Name.LocalName == "text" && text.Value == "Uses" && (string?)text.Attribute("fill") == "#123456");
     }
@@ -50,10 +51,10 @@ public sealed class EdgeLabelThemeRolesTests {
     [Fact]
     public void InvalidRole_WarnsAtItsValueAndLeavesTheDiagramDrawable() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("%%{init:{\"themeVariables\":{\"flowchartEdgeLabelColor\":\"var(--missing)\"}}}%%\nflowchart LR\nA -->|Uses| B");
+        MermaidDocument document = context.ParseReused("%%{init:{\"themeVariables\":{\"flowchartEdgeLabelColor\":\"var(--missing)\"}}}%%\nflowchart LR\nA -->|Uses| B");
         for (int retry = 0; retry < 2; retry++) {
             Scene(document, true);
-            var warning = Assert.Single(document.Diagnostics.ToArray());
+            Diagnostic warning = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticSeverity.Warning, warning.Severity);
             Assert.Contains("var(--missing)", document.Text(warning.Span).ToString(), StringComparison.Ordinal);
         }

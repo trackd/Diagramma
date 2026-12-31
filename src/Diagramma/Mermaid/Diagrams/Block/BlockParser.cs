@@ -1,5 +1,3 @@
-using Diagramma.Mermaid.Parsing;
-
 namespace Diagramma.Mermaid.Diagrams.Block;
 
 /// <summary>Pipeline entry for <c>block-beta</c> and <c>block</c>.</summary>

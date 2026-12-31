@@ -1,5 +1,4 @@
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Parsing.Tokens;
 
@@ -11,12 +10,12 @@ public sealed class SourceNewlineTests {
     [InlineData("journey\ntitle Work\nsection Work\nRead: 3: Me\nSave: 4: Me")]
     public void SharedLineCursor_HandlesCrAndCrLfWithoutChangingMeaningOrGeometry(string source) {
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 600 };
-        var expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, options));
+        PixelScene expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, options));
         foreach (string newline in new[] { "\r", "\r\n" }) {
             using var context = new MermaidParserContext();
-            var document = context.ParseReused(source.Replace("\n", newline, StringComparison.Ordinal));
+            MermaidDocument document = context.ParseReused(source.Replace("\n", newline, StringComparison.Ordinal));
             Assert.False(document.HasErrors);
-            var actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
+            PixelScene actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
             Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
             Assert.Equal(expected.Parts.Select(part => (part.Kind, part.Id, part.Text, part.From, part.To, part.Directed)),
                 actual.Parts.Select(part => (part.Kind, part.Id, part.Text, part.From, part.To, part.Directed)));

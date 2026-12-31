@@ -85,7 +85,7 @@ internal static class StyleStatements {
                 depth++;
             else if (c == ')')
                 depth--;
-            if (c != ',' || depth > 0 || i < end && i > start && source[i - 1] == '\\')
+            if (c != ',' || depth > 0 || (i < end && i > start && source[i - 1] == '\\'))
                 continue;
             SourceSpan declaration = SourceLines.Trim(source, item, i);
             // The families after the first belong to the list (`font-family: Arial, sans-serif`), as `joinStyle` reads them (D706).

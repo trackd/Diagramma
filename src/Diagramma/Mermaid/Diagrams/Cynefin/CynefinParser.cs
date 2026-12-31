@@ -1,5 +1,3 @@
-using Diagramma.Mermaid.Parsing;
-
 namespace Diagramma.Mermaid.Diagrams.Cynefin;
 
 /// <summary>Pipeline entry for <c>cynefin-beta</c>: the framework in pixels, its domains as boxes in text.</summary>

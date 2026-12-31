@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Numerics;
 using Diagramma.Layout.Pixels;
 
@@ -59,8 +58,8 @@ internal static partial class EventModelingLayout {
     /// command and its event stand below each other, and time never runs back.
     /// </summary>
     private static int[] Columns(int lanes, List<Box> boxes) {
-        var columns = new int[lanes + boxes.Count];
-        var free = new int[lanes];
+        int[] columns = new int[lanes + boxes.Count];
+        int[] free = new int[lanes];
         int previous = 0;
         for (int i = 0; i < boxes.Count; i++) {
             ref int next = ref free[boxes[i].Lane.Place];

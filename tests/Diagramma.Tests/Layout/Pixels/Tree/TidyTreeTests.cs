@@ -1,5 +1,5 @@
-using System.Globalization;
 using System.Diagnostics;
+using System.Globalization;
 
 namespace Diagramma.Tests.Layout.Pixels.Tree;
 
@@ -12,7 +12,7 @@ public sealed class TidyTreeTests {
             string[] ends = spec.Split('>');
             edgeList.Add(new TreeEdge { Source = int.Parse(ends[0], CultureInfo.InvariantCulture), Target = int.Parse(ends[1], CultureInfo.InvariantCulture) });
         }
-        var parent = parents ?? new int[nodes.Length];
+        int[] parent = parents ?? new int[nodes.Length];
         if (parents is null)
             Array.Fill(parent, -1);
         return new TidyTreeGraph {
@@ -50,7 +50,7 @@ public sealed class TidyTreeTests {
     public void Tb_SeparatesLevelsByRankAndSiblingsByNode_AndRoutesPortToPort() {
         TidyTreeGraph graph = Graph([(80, 40), (60, 30), (100, 30)], "0>1 0>2", padding: 10);
         TidyTreeResult m = TidyTree.Layout(graph, TidyTreeOrientation.Auto);
-        var (r, a, b) = (Node(graph, m, 0), Node(graph, m, 1), Node(graph, m, 2));
+        ((double X, double Y, double W, double H) r, (double X, double Y, double W, double H) a, (double X, double Y, double W, double H) b) = (Node(graph, m, 0), Node(graph, m, 1), Node(graph, m, 2));
         Assert.Equal(40, a.Y - (a.H / 2) - (r.Y + (r.H / 2)));
         Assert.Equal(40, b.Y - (b.H / 2) - (r.Y + (r.H / 2)));
         Assert.Equal(20, b.X - (b.W / 2) - (a.X + (a.W / 2)));
@@ -67,7 +67,7 @@ public sealed class TidyTreeTests {
     internal void DisconnectedTrees_SitSideBySide(TreeDirection direction) {
         TidyTreeGraph graph = Graph([(40, 20), (100, 20), (100, 20), (40, 20)], "0>1 0>2", direction);
         TidyTreeResult m = TidyTree.Layout(graph, TidyTreeOrientation.Auto);
-        var (r1, a2, r2) = (Node(graph, m, 0), Node(graph, m, 2), Node(graph, m, 3));
+        ((double X, double Y, double W, double H) r1, (double X, double Y, double W, double H) a2, (double X, double Y, double W, double H) r2) = (Node(graph, m, 0), Node(graph, m, 2), Node(graph, m, 3));
         if (direction is TreeDirection.TB or TreeDirection.BT) {
             Assert.Equal(r1.Y, r2.Y);
             Assert.Equal(20, r2.X - (r2.W / 2) - (a2.X + (a2.W / 2)));
@@ -82,7 +82,7 @@ public sealed class TidyTreeTests {
     public void TwoSided_SplitsBranchesByD283_AndCentresTheRoot() {
         TidyTreeGraph graph = Graph([(80, 40), (40, 20), (40, 20), (40, 20)], "0>1 0>2 0>3", padding: 10, twoSided: true);
         TidyTreeResult m = TidyTree.Layout(graph, TidyTreeOrientation.Auto);
-        var (r, a, b, c) = (Node(graph, m, 0), Node(graph, m, 1), Node(graph, m, 2), Node(graph, m, 3));
+        ((double X, double Y, double W, double H) r, (double X, double Y, double W, double H) a, (double X, double Y, double W, double H) b, (double X, double Y, double W, double H) c) = (Node(graph, m, 0), Node(graph, m, 1), Node(graph, m, 2), Node(graph, m, 3));
         // A tie between the cut after a and after b: the earlier wins, so a goes right and b, c left.
         Assert.Equal(40, a.X - (a.W / 2) - (r.X + (r.W / 2)));
         Assert.Equal(40, r.X - (r.W / 2) - (b.X + (b.W / 2)));
@@ -105,7 +105,7 @@ public sealed class TidyTreeTests {
     public void Cycles_BreakAtTheEarliestNode_AndLoopsGoOutTheRight() {
         TidyTreeGraph graph = Graph([(40, 20), (40, 20), (40, 20)], "1>2 2>0 0>1 1>1", padding: 10);
         TidyTreeResult m = TidyTree.Layout(graph, TidyTreeOrientation.Auto);
-        var (a, b, c) = (Node(graph, m, 0), Node(graph, m, 1), Node(graph, m, 2));
+        ((double X, double Y, double W, double H) a, (double X, double Y, double W, double H) b, (double X, double Y, double W, double H) c) = (Node(graph, m, 0), Node(graph, m, 1), Node(graph, m, 2));
         Assert.Equal(40, b.Y - (b.H / 2) - (a.Y + (a.H / 2)));
         Assert.Equal(40, c.Y - (c.H / 2) - (b.Y + (b.H / 2)));
         Assert.Equal(2, m.RouteCount[1]);
@@ -126,17 +126,18 @@ public sealed class TidyTreeTests {
         var spans = new List<(int Box, double Low, double High)>();
         for (int e = 3; e < graph.Edges.Length; e++) {
             int box = graph.Edges[e].Source;
-            var route = Route(m, e);
+            (double X, double Y)[] route = Route(m, e);
             Assert.Equal(4, route.Length);
-            var label = m.Labels[e]!.Value;
+            (double X, double Y) label = m.Labels[e]!.Value;
             double middle = down ? m.X[box] : m.Y[box], turn = down ? route[1].X : route[1].Y, place = down ? label.X : label.Y, half = down ? 15 : 7;
             Assert.Equal(20, Math.Abs((down ? route[0].X : route[0].Y) - middle), 6);
             // The label is past its own line, on the same side.
             Assert.True((place - turn) * (turn - middle) > 0 && Math.Abs(place - turn) > half);
             spans.Add((box, turn < middle ? place - half : middle + 20, turn < middle ? middle - 20 : place + half));
-            for (int other = 0; other < 4; other++)
+            for (int other = 0; other < 4; other++) {
                 if (other != box && other != 0)
                     Assert.False(spans[^1].Low < (down ? m.X[other] : m.Y[other]) + 20 && spans[^1].High > (down ? m.X[other] : m.Y[other]) - 20);
+            }
         }
         // The third is on the side of the first, past its label.
         Assert.True(spans[1].Low > spans[2].High);
@@ -198,7 +199,7 @@ public sealed class TidyTreeTests {
     public void LargestGraphs_StayWithinTheWorkBudget() {
         // Pixel caps: 2,000 nodes and 4,000 edges; a deep chain, a wide star and a labelled, grouped worst case.
         const int N = 2000;
-        var nodes = Enumerable.Repeat((40d, 20d), N).ToArray();
+        (double, double)[] nodes = Enumerable.Repeat((40d, 20d), N).ToArray();
         string chain = string.Join(' ', Enumerable.Range(1, N - 1).Select(i => $"{i - 1}>{i}"));
         string star = string.Join(' ', Enumerable.Range(1, N - 1).Select(i => $"0>{i}"));
         foreach (string edges in new[] { chain, star }) {
@@ -208,8 +209,8 @@ public sealed class TidyTreeTests {
             Assert.True(watch.Elapsed < TimeSpan.FromSeconds(5), $"{watch.Elapsed}");
         }
         int[] parents = [.. Enumerable.Range(0, N).Select(i => i % 50)];
-        var groups = Enumerable.Range(0, 50).Select(_ => new TreeGroup { PadTop = 20, PadLeft = 8, PadRight = 8, PadBottom = 8, Parent = -1 }).ToArray();
-        TidyTreeGraph grouped = Graph(nodes, string.Join(' ', Enumerable.Range(1, N - 1).Select(i => $"{i / 3}>{i} {i}>{(i * 7) % N}")), parents: parents, groups: groups);
+        TreeGroup[] groups = Enumerable.Range(0, 50).Select(_ => new TreeGroup { PadTop = 20, PadLeft = 8, PadRight = 8, PadBottom = 8, Parent = -1 }).ToArray();
+        TidyTreeGraph grouped = Graph(nodes, string.Join(' ', Enumerable.Range(1, N - 1).Select(i => $"{i / 3}>{i} {i}>{i * 7 % N}")), parents: parents, groups: groups);
         for (int e = 0; e < grouped.Edges.Length; e++)
             (grouped.Edges[e].LabelWidth, grouped.Edges[e].LabelHeight) = (60, 16);
         var timer = Stopwatch.StartNew();
@@ -227,9 +228,9 @@ public sealed class TidyTreeTests {
     [InlineData(100, 5)]
     [InlineData(2000, 50)]
     public void InterleavedGroups_KeepTheTreeFiniteAndNarrow(int count, int groupCount) {
-        var nodes = Enumerable.Repeat((80d, 100d), count).ToArray();
+        (double, double)[] nodes = Enumerable.Repeat((80d, 100d), count).ToArray();
         int[] parents = [.. Enumerable.Range(0, count).Select(i => i % groupCount)];
-        var groups = Enumerable.Range(0, groupCount).Select(_ => new TreeGroup { PadTop = 60, PadLeft = 40, PadRight = 40, PadBottom = 40, Parent = -1 }).ToArray();
+        TreeGroup[] groups = Enumerable.Range(0, groupCount).Select(_ => new TreeGroup { PadTop = 60, PadLeft = 40, PadRight = 40, PadBottom = 40, Parent = -1 }).ToArray();
         TidyTreeGraph graph = Graph(nodes, string.Join(' ', Enumerable.Range(1, count - 1).Select(i => $"{(i - 1) / 3}>{i}")), parents: parents, groups: groups);
         TidyTreeResult m = TidyTree.Layout(graph, TidyTreeOrientation.Auto);
         Assert.True(double.IsFinite(m.Width) && double.IsFinite(m.Height));
@@ -244,9 +245,9 @@ public sealed class TidyTreeTests {
         // The worst case at Mermaid's limits: as many one-node groups as 50,000 characters of source hold, side by side as
         // roots, with labelled edges across them. The sibling pass is quadratic in the roots and in the groups each holds.
         const int Groups = 1400, N = 1500;
-        var nodes = Enumerable.Repeat((40d, 20d), N).ToArray();
+        (double, double)[] nodes = Enumerable.Repeat((40d, 20d), N).ToArray();
         int[] parents = [.. Enumerable.Range(0, N).Select(i => i < Groups ? i : -1)];
-        var groups = Enumerable.Range(0, Groups).Select(_ => new TreeGroup { PadTop = 20, PadLeft = 8, PadRight = 8, PadBottom = 8, Parent = -1 }).ToArray();
+        TreeGroup[] groups = Enumerable.Range(0, Groups).Select(_ => new TreeGroup { PadTop = 20, PadLeft = 8, PadRight = 8, PadBottom = 8, Parent = -1 }).ToArray();
         var random = new Random(5);
         string edges = string.Join(' ', Enumerable.Range(0, 2500).Select(_ => $"{random.Next(N)}>{random.Next(N)}"));
         TidyTreeGraph graph = Graph(nodes, edges, parents: parents, groups: groups);
@@ -256,14 +257,17 @@ public sealed class TidyTreeTests {
         HangGuard(() => result = TidyTree.Layout(graph, TidyTreeOrientation.Auto));
         Assert.Equal(N, result!.X.Length);
         // A budget is checked between steps, so the last step may pass it by at most one sibling or one overlap pass.
-        Assert.InRange(result.GroupWork, 1, TidyTree.WorkBudget + (long)(N + Groups) * (N + Groups));
-        Assert.InRange(result.LabelWork, 0, TidyTree.WorkBudget + (long)(N + Groups) * 200);
+        Assert.InRange(result.GroupWork, 1, TidyTree.WorkBudget + ((long)(N + Groups) * (N + Groups)));
+        Assert.InRange(result.LabelWork, 0, TidyTree.WorkBudget + ((long)(N + Groups) * 200));
     }
 
     /// <summary>Groups without content stand under the content of the group they are in, a nested one inside its own (groups.ts placeNestedEmptyGroups).</summary>
     [Fact]
     public void EmptyGroups_StandUnderTheirGroupsContent() {
-        static TreeGroup In(int parent) => new() { PadLeft = 10, PadTop = 10, PadRight = 10, PadBottom = 10, Parent = parent };
+        static TreeGroup In(int parent) {
+            return new() { PadLeft = 10, PadTop = 10, PadRight = 10, PadBottom = 10, Parent = parent };
+        }
+
         TidyTreeGraph graph = Graph([(80, 40), (60, 30)], "0>1", parents: [0, 0], groups: [In(-1), In(0), In(0), In(2)]);
         TidyTreeResult result = TidyTree.Layout(graph, TidyTreeOrientation.Auto);
         TreeRect host = result.GroupBoxes[0], first = result.GroupBoxes[1], second = result.GroupBoxes[2], nested = result.GroupBoxes[3];

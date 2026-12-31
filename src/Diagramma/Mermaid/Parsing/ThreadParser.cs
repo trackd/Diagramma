@@ -9,7 +9,9 @@ internal readonly ref struct ThreadParser {
 
     private readonly MermaidParserContext _context;
 
-    private ThreadParser(MermaidParserContext context) => _context = context;
+    private ThreadParser(MermaidParserContext context) {
+        _context = context;
+    }
 
     /// <summary>Takes the context; <see cref="Dispose"/> puts it back once the drawing no longer reads the document.</summary>
     internal static ThreadParser Take() {

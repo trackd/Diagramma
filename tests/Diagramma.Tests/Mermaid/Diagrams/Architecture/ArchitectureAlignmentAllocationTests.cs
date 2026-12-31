@@ -17,16 +17,16 @@ public sealed class ArchitectureAlignmentAllocationTests {
         long allocated = Allocations.Measure(() => context.ParseReused(source));
         MermaidDocument document = context.ParseReused(source);
         Assert.Equal(0, allocated);
-        var diagnostics = document.Diagnostics.ToArray();
+        Diagnostic[] diagnostics = document.Diagnostics.ToArray();
         Assert.Equal(errors, diagnostics.Length);
-        foreach (var diagnostic in diagnostics) {
+        foreach (Diagnostic diagnostic in diagnostics) {
             Assert.Equal(DiagnosticCode.InvalidIdentifier, diagnostic.Code);
             // Mermaid reports the member that is not a service or junction, or that repeats.
             Assert.Equal(member, document.Text(diagnostic.Span).ToString());
             Assert.Equal(source.LastIndexOf(alignment, StringComparison.Ordinal) + alignment.LastIndexOf(member, StringComparison.Ordinal), diagnostic.Span.Start);
         }
         int recovered = 0;
-        foreach (var service in document.Descendants<ArchitectureService>()) {
+        foreach (ArchitectureService service in document.Descendants<ArchitectureService>()) {
             if (service.Id.SequenceEqual("recovered"))
                 recovered++;
         }
@@ -54,7 +54,7 @@ public sealed class ArchitectureAlignmentAllocationTests {
         MermaidDocument document = context.ParseReused(text);
         Assert.Equal(0, allocated);
         Assert.Equal(duplicate ? 1 : 0, document.Diagnostics.Length);
-        foreach (var diagnostic in document.Diagnostics) {
+        foreach (Diagnostic diagnostic in document.Diagnostics) {
             Assert.Equal(DiagnosticCode.InvalidIdentifier, diagnostic.Code);
             Assert.Equal("n1099", document.Text(diagnostic.Span).ToString());
             Assert.Equal(text.IndexOf("\nalign column", StringComparison.Ordinal) - 5, diagnostic.Span.Start); // the repeat

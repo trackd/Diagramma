@@ -97,7 +97,7 @@ internal static partial class ConfigurationNumbers {
     }
     internal enum Kind : byte { Missing, Number, Invalid, Top, Bottom, Left, Right, FontSize, Color, Family, Palette, True, False, Role, Rotate }
     internal readonly record struct Setting(float Value, SourceSpan Span, Kind Kind, ConfigurationFontSize Font = default, RgbaColor Color = default,
-        Charts.Drawing.TreemapValueFormat ValueFormat = default);
+        TreemapValueFormat ValueFormat = default);
 
     internal static Key Option(List<string> path) => path.Count == 3 && path[0] == "xyChart" ? CartesianAxisOption(path[1], path[2]) : path.Count != 2 ? Key.None : path[0] switch {
         "gantt" => path[1] switch {
@@ -105,136 +105,250 @@ internal static partial class ConfigurationNumbers {
             "topAxis" => Key.GanttTopAxis,
             "tickInterval" => Key.GanttTickInterval,
             "weekday" => Key.GanttWeekday,
-            "barHeight" => Key.GanttBarHeight, "barGap" => Key.GanttBarGap, "topPadding" => Key.GanttTopPadding,
-            "leftPadding" => Key.GanttLeftPadding, "rightPadding" => Key.GanttRightPadding, "gridLineStartPadding" => Key.GanttGridLineStartPadding,
-            "titleTopMargin" => Key.GanttTitleTopMargin, "numberSectionStyles" => Key.GanttNumberSectionStyles, "useWidth" => Key.GanttUseWidth,
-            "fontSize" => Key.GanttFontSize, "sectionFontSize" => Key.GanttSectionFontSize,
+            "barHeight" => Key.GanttBarHeight,
+            "barGap" => Key.GanttBarGap,
+            "topPadding" => Key.GanttTopPadding,
+            "leftPadding" => Key.GanttLeftPadding,
+            "rightPadding" => Key.GanttRightPadding,
+            "gridLineStartPadding" => Key.GanttGridLineStartPadding,
+            "titleTopMargin" => Key.GanttTitleTopMargin,
+            "numberSectionStyles" => Key.GanttNumberSectionStyles,
+            "useWidth" => Key.GanttUseWidth,
+            "fontSize" => Key.GanttFontSize,
+            "sectionFontSize" => Key.GanttSectionFontSize,
             _ => Key.None,
         },
         "gitGraph" => path[1] switch {
-            "showBranches" => Key.GitShowBranches, "showCommitLabel" => Key.GitShowCommitLabel,
-            "parallelCommits" => Key.GitParallelCommits, "rotateCommitLabel" => Key.GitRotateCommitLabel,
-            "mainBranchOrder" => Key.GitMainBranchOrder, "titleTopMargin" => Key.GitTitleTopMargin,
-            "diagramPadding" => Key.GitDiagramPadding, _ => Key.None,
+            "showBranches" => Key.GitShowBranches,
+            "showCommitLabel" => Key.GitShowCommitLabel,
+            "parallelCommits" => Key.GitParallelCommits,
+            "rotateCommitLabel" => Key.GitRotateCommitLabel,
+            "mainBranchOrder" => Key.GitMainBranchOrder,
+            "titleTopMargin" => Key.GitTitleTopMargin,
+            "diagramPadding" => Key.GitDiagramPadding,
+            _ => Key.None,
         },
         "flowchart" => path[1] == "markdownAlwaysOn" ? Key.FlowchartMarkdownAlwaysOn : Key.None,
         "swimlane" => path[1] switch {
-            "useMaxWidth" => Key.SwimlaneUseMaxWidth, "ignoreCrossLaneEdges" => Key.SwimlaneIgnoreCrossLaneEdges,
-            "automaticLaneOrdering" => Key.SwimlaneAutomaticLaneOrdering, _ => Key.None,
+            "useMaxWidth" => Key.SwimlaneUseMaxWidth,
+            "ignoreCrossLaneEdges" => Key.SwimlaneIgnoreCrossLaneEdges,
+            "automaticLaneOrdering" => Key.SwimlaneAutomaticLaneOrdering,
+            _ => Key.None,
         },
         "zenuml" => path[1] switch {
-            "actorMargin" => Key.ZenUmlActorMargin, "mirrorActors" => Key.ZenUmlMirrorActors,
-            "showSequenceNumbers" => Key.ZenUmlShowNumbers, _ => Key.None,
+            "actorMargin" => Key.ZenUmlActorMargin,
+            "mirrorActors" => Key.ZenUmlMirrorActors,
+            "showSequenceNumbers" => Key.ZenUmlShowNumbers,
+            _ => Key.None,
         },
         "class" => path[1] switch {
-            "markdownAlwaysOn" => Key.ClassMarkdownAlwaysOn, "padding" => Key.ClassPadding,
-            "diagramPadding" => Key.ClassDiagramPadding, "hideEmptyMembersBox" => Key.ClassHideEmpty,
-            "hierarchicalNamespaces" => Key.ClassHierarchicalNamespaces, "titleTopMargin" => Key.ClassTitleTopMargin,
-            "nodeSpacing" => Key.ClassNodeSpacing, "rankSpacing" => Key.ClassRankSpacing, _ => Key.None,
+            "markdownAlwaysOn" => Key.ClassMarkdownAlwaysOn,
+            "padding" => Key.ClassPadding,
+            "diagramPadding" => Key.ClassDiagramPadding,
+            "hideEmptyMembersBox" => Key.ClassHideEmpty,
+            "hierarchicalNamespaces" => Key.ClassHierarchicalNamespaces,
+            "titleTopMargin" => Key.ClassTitleTopMargin,
+            "nodeSpacing" => Key.ClassNodeSpacing,
+            "rankSpacing" => Key.ClassRankSpacing,
+            _ => Key.None,
         },
         "architecture" => path[1] switch { "padding" => Key.ArchitecturePadding, "iconSize" => Key.ArchitectureIconSize, _ => Key.None },
         "block" => path[1] == "padding" ? Key.BlockPadding : Key.None,
         "mindmap" => path[1] switch {
-            "padding" => Key.MindmapPadding, "maxNodeWidth" => Key.MindmapMaximumWidth, "colorBy" => Key.MindmapColorBy, _ => Key.None,
+            "padding" => Key.MindmapPadding,
+            "maxNodeWidth" => Key.MindmapMaximumWidth,
+            "colorBy" => Key.MindmapColorBy,
+            _ => Key.None,
         },
         "railroad" => path[1] switch {
-            "padding" => Key.RailroadPadding, "verticalSeparation" => Key.RailroadVerticalSeparation,
-            "horizontalSeparation" => Key.RailroadHorizontalSeparation, "arcRadius" => Key.RailroadArcRadius,
-            "strokeWidth" => Key.RailroadStrokeWidth, "markerRadius" => Key.RailroadMarkerRadius,
-            "terminalFill" => Key.RailroadTerminalFill, "terminalStroke" => Key.RailroadTerminalStroke,
-            "terminalTextColor" => Key.RailroadTerminalText, "nonTerminalFill" => Key.RailroadNonTerminalFill,
-            "nonTerminalStroke" => Key.RailroadNonTerminalStroke, "nonTerminalTextColor" => Key.RailroadNonTerminalText,
-            "lineColor" => Key.RailroadLineColor, "markerFill" => Key.RailroadMarkerFill, "specialFill" => Key.RailroadSpecialFill,
-            "specialStroke" => Key.RailroadSpecialStroke, "ruleNameColor" => Key.RailroadRuleNameColor,
-            "fontFamily" => Key.RailroadFontFamily, "fontSize" => Key.RailroadFontSize, _ => Key.None,
+            "padding" => Key.RailroadPadding,
+            "verticalSeparation" => Key.RailroadVerticalSeparation,
+            "horizontalSeparation" => Key.RailroadHorizontalSeparation,
+            "arcRadius" => Key.RailroadArcRadius,
+            "strokeWidth" => Key.RailroadStrokeWidth,
+            "markerRadius" => Key.RailroadMarkerRadius,
+            "terminalFill" => Key.RailroadTerminalFill,
+            "terminalStroke" => Key.RailroadTerminalStroke,
+            "terminalTextColor" => Key.RailroadTerminalText,
+            "nonTerminalFill" => Key.RailroadNonTerminalFill,
+            "nonTerminalStroke" => Key.RailroadNonTerminalStroke,
+            "nonTerminalTextColor" => Key.RailroadNonTerminalText,
+            "lineColor" => Key.RailroadLineColor,
+            "markerFill" => Key.RailroadMarkerFill,
+            "specialFill" => Key.RailroadSpecialFill,
+            "specialStroke" => Key.RailroadSpecialStroke,
+            "ruleNameColor" => Key.RailroadRuleNameColor,
+            "fontFamily" => Key.RailroadFontFamily,
+            "fontSize" => Key.RailroadFontSize,
+            _ => Key.None,
         },
         "treeView" => path[1] switch {
-            "rowIndent" => Key.TreeViewRowIndent, "paddingX" => Key.TreeViewPaddingX, "paddingY" => Key.TreeViewPaddingY,
-            "lineThickness" => Key.TreeViewLineThickness, "showIcons" => Key.TreeViewShowIcons, _ => Key.None,
+            "rowIndent" => Key.TreeViewRowIndent,
+            "paddingX" => Key.TreeViewPaddingX,
+            "paddingY" => Key.TreeViewPaddingY,
+            "lineThickness" => Key.TreeViewLineThickness,
+            "showIcons" => Key.TreeViewShowIcons,
+            _ => Key.None,
         },
         "treemap" => path[1] switch {
             "valueFormat" => Key.TreemapValueFormat,
-            "padding" => Key.TreemapPadding, "diagramPadding" => Key.TreemapDiagramPadding,
-            "nodeWidth" => Key.TreemapNodeWidth, "nodeHeight" => Key.TreemapNodeHeight, "showValues" => Key.TreemapShowValues, _ => Key.None,
+            "padding" => Key.TreemapPadding,
+            "diagramPadding" => Key.TreemapDiagramPadding,
+            "nodeWidth" => Key.TreemapNodeWidth,
+            "nodeHeight" => Key.TreemapNodeHeight,
+            "showValues" => Key.TreemapShowValues,
+            _ => Key.None,
         },
         "usecase" => path[1] switch {
             "colorScheme" => Key.UsecaseColorScheme,
-            "minNodeWidth" => Key.UsecaseMinimumWidth, "actorFontSize" => Key.UsecaseActorFontSize,
-            "actorFontWeight" => Key.UsecaseActorFontWeight, "usecaseFontSize" => Key.UsecaseFontSize,
-            "usecaseFontWeight" => Key.UsecaseFontWeight, "rankSpacing" => Key.UsecaseRankSpacing, "diagramPadding" => Key.UsecaseDiagramPadding,
-            "wrappingWidth" => Key.UsecaseWrappingWidth, "nodeSpacing" => Key.UsecaseNodeSpacing,
-            "actorFontFamily" => Key.UsecaseActorFontFamily, "usecaseFontFamily" => Key.UsecaseFontFamily, _ => Key.None,
+            "minNodeWidth" => Key.UsecaseMinimumWidth,
+            "actorFontSize" => Key.UsecaseActorFontSize,
+            "actorFontWeight" => Key.UsecaseActorFontWeight,
+            "usecaseFontSize" => Key.UsecaseFontSize,
+            "usecaseFontWeight" => Key.UsecaseFontWeight,
+            "rankSpacing" => Key.UsecaseRankSpacing,
+            "diagramPadding" => Key.UsecaseDiagramPadding,
+            "wrappingWidth" => Key.UsecaseWrappingWidth,
+            "nodeSpacing" => Key.UsecaseNodeSpacing,
+            "actorFontFamily" => Key.UsecaseActorFontFamily,
+            "usecaseFontFamily" => Key.UsecaseFontFamily,
+            _ => Key.None,
         },
         "wardley-beta" => path[1] switch {
-            "width" => Key.WardleyWidth, "height" => Key.WardleyHeight, "padding" => Key.WardleyPadding,
-            "nodeRadius" => Key.WardleyNodeRadius, "nodeLabelOffset" => Key.WardleyLabelOffset,
-            "axisFontSize" => Key.WardleyAxisFontSize, "labelFontSize" => Key.WardleyLabelFontSize,
-            "showGrid" => Key.WardleyShowGrid, _ => Key.None,
+            "width" => Key.WardleyWidth,
+            "height" => Key.WardleyHeight,
+            "padding" => Key.WardleyPadding,
+            "nodeRadius" => Key.WardleyNodeRadius,
+            "nodeLabelOffset" => Key.WardleyLabelOffset,
+            "axisFontSize" => Key.WardleyAxisFontSize,
+            "labelFontSize" => Key.WardleyLabelFontSize,
+            "showGrid" => Key.WardleyShowGrid,
+            _ => Key.None,
         },
         "er" => path[1] switch {
-            "entityPadding" => Key.EntityPadding, "minEntityWidth" => Key.EntityMinimumWidth,
-            "nodeSpacing" => Key.EntityNodeSpacing, "rankSpacing" => Key.EntityRankSpacing, "diagramPadding" => Key.EntityDiagramPadding,
-            "titleTopMargin" => Key.EntityTitleTopMargin, "wrappingWidth" => Key.EntityWrappingWidth, _ => Key.None,
+            "entityPadding" => Key.EntityPadding,
+            "minEntityWidth" => Key.EntityMinimumWidth,
+            "nodeSpacing" => Key.EntityNodeSpacing,
+            "rankSpacing" => Key.EntityRankSpacing,
+            "diagramPadding" => Key.EntityDiagramPadding,
+            "titleTopMargin" => Key.EntityTitleTopMargin,
+            "wrappingWidth" => Key.EntityWrappingWidth,
+            _ => Key.None,
         },
         "c4beta" => path[1] switch {
-            "diagramPadding" => Key.C4BetaPadding, "personWrappingWidth" => Key.C4BetaPersonWrap,
-            "showStereotypes" => Key.C4BetaShowStereotypes, "hideStereotypes" => Key.C4BetaHideStereotypes,
-            "useMaxWidth" => Key.C4BetaUseMaxWidth, "markdownAlwaysOn" => Key.C4BetaMarkdownAlwaysOn, _ => Key.None,
+            "diagramPadding" => Key.C4BetaPadding,
+            "personWrappingWidth" => Key.C4BetaPersonWrap,
+            "showStereotypes" => Key.C4BetaShowStereotypes,
+            "hideStereotypes" => Key.C4BetaHideStereotypes,
+            "useMaxWidth" => Key.C4BetaUseMaxWidth,
+            "markdownAlwaysOn" => Key.C4BetaMarkdownAlwaysOn,
+            _ => Key.None,
         },
         "xyChart" => path[1] switch {
-            "showTitle" => Key.CartesianShowTitle, "showLegend" => Key.CartesianShowLegend,
+            "showTitle" => Key.CartesianShowTitle,
+            "showLegend" => Key.CartesianShowLegend,
             "plotReservedSpacePercent" => Key.CartesianPlotReservedSpacePercent,
-            "showDataLabel" => Key.CartesianShowDataLabel, "showDataLabelOutsideBar" => Key.CartesianOutsideDataLabel,
-            "titleFontSize" => Key.CartesianTitleFontSize, "titlePadding" => Key.CartesianTitlePadding,
-            "legendFontSize" => Key.CartesianLegendFontSize, "legendPadding" => Key.CartesianLegendPadding, _ => Key.None
+            "showDataLabel" => Key.CartesianShowDataLabel,
+            "showDataLabelOutsideBar" => Key.CartesianOutsideDataLabel,
+            "titleFontSize" => Key.CartesianTitleFontSize,
+            "titlePadding" => Key.CartesianTitlePadding,
+            "legendFontSize" => Key.CartesianLegendFontSize,
+            "legendPadding" => Key.CartesianLegendPadding,
+            _ => Key.None
         },
         "timeline" => path[1] switch {
-            "leftMargin" => Key.TimelineLeftMargin, "padding" => Key.TimelinePadding, "disableMulticolor" => Key.TimelineDisableMulticolor, _ => Key.None
+            "leftMargin" => Key.TimelineLeftMargin,
+            "padding" => Key.TimelinePadding,
+            "disableMulticolor" => Key.TimelineDisableMulticolor,
+            _ => Key.None
         },
         "json" => path[1] switch {
-            "maxValueWidth" => Key.JsonMaxValueWidth, "collapseDepth" => Key.JsonCollapseDepth, _ => Key.None
+            "maxValueWidth" => Key.JsonMaxValueWidth,
+            "collapseDepth" => Key.JsonCollapseDepth,
+            _ => Key.None
         },
         "state" => path[1] switch {
             "markdownAlwaysOn" => Key.StateMarkdownAlwaysOn,
-            "wrappingWidth" => Key.StateWrappingWidth, "minNodeWidth" => Key.StateMinNodeWidth,
-            "nodeSpacing" => Key.StateNodeSpacing, "rankSpacing" => Key.StateRankSpacing, "titleTopMargin" => Key.StateTitleTopMargin, _ => Key.None
+            "wrappingWidth" => Key.StateWrappingWidth,
+            "minNodeWidth" => Key.StateMinNodeWidth,
+            "nodeSpacing" => Key.StateNodeSpacing,
+            "rankSpacing" => Key.StateRankSpacing,
+            "titleTopMargin" => Key.StateTitleTopMargin,
+            _ => Key.None
         },
         "journey" => path[1] switch {
             "markdownAlwaysOn" => Key.JourneyMarkdownAlwaysOn,
-            "width" => Key.JourneyWidth, "height" => Key.JourneyHeight, "taskMargin" => Key.TaskMargin,
-            "diagramMarginX" => Key.MarginX, "diagramMarginY" => Key.MarginY, "leftMargin" => Key.LeftMargin,
-            "maxLabelWidth" => Key.MaxLabelWidth, "boxTextMargin" => Key.BoxTextMargin,
-            "titleFontSize" => Key.JourneyTitleFontSize, "titleColor" => Key.JourneyTitleColor, "taskFontSize" => Key.JourneyTaskFontSize,
-            "taskFontFamily" => Key.JourneyTaskFontFamily, "titleFontFamily" => Key.JourneyTitleFontFamily,
-            "actorColours" => Key.JourneyActorColours, "sectionColours" => Key.JourneySectionColours, _ => Key.None
+            "width" => Key.JourneyWidth,
+            "height" => Key.JourneyHeight,
+            "taskMargin" => Key.TaskMargin,
+            "diagramMarginX" => Key.MarginX,
+            "diagramMarginY" => Key.MarginY,
+            "leftMargin" => Key.LeftMargin,
+            "maxLabelWidth" => Key.MaxLabelWidth,
+            "boxTextMargin" => Key.BoxTextMargin,
+            "titleFontSize" => Key.JourneyTitleFontSize,
+            "titleColor" => Key.JourneyTitleColor,
+            "taskFontSize" => Key.JourneyTaskFontSize,
+            "taskFontFamily" => Key.JourneyTaskFontFamily,
+            "titleFontFamily" => Key.JourneyTitleFontFamily,
+            "actorColours" => Key.JourneyActorColours,
+            "sectionColours" => Key.JourneySectionColours,
+            _ => Key.None
         },
         "quadrantChart" => path[1] switch {
-            "chartWidth" => Key.ChartWidth, "chartHeight" => Key.ChartHeight, "titleFontSize" => Key.TitleFontSize,
-            "titlePadding" => Key.TitlePadding, "quadrantPadding" => Key.QuadrantPadding,
-            "xAxisLabelPadding" => Key.XAxisPadding, "yAxisLabelPadding" => Key.YAxisPadding,
-            "xAxisLabelFontSize" => Key.XAxisFontSize, "yAxisLabelFontSize" => Key.YAxisFontSize,
-            "quadrantLabelFontSize" => Key.QuadrantFontSize, "quadrantTextTopPadding" => Key.QuadrantTopPadding,
-            "pointTextPadding" => Key.PointTextPadding, "pointLabelFontSize" => Key.PointFontSize,
-            "pointRadius" => Key.PointRadius, "quadrantInternalBorderStrokeWidth" => Key.InternalBorderWidth,
-            "quadrantExternalBorderStrokeWidth" => Key.ExternalBorderWidth, "xAxisPosition" => Key.XAxisPosition,
-            "yAxisPosition" => Key.YAxisPosition, _ => Key.None
+            "chartWidth" => Key.ChartWidth,
+            "chartHeight" => Key.ChartHeight,
+            "titleFontSize" => Key.TitleFontSize,
+            "titlePadding" => Key.TitlePadding,
+            "quadrantPadding" => Key.QuadrantPadding,
+            "xAxisLabelPadding" => Key.XAxisPadding,
+            "yAxisLabelPadding" => Key.YAxisPadding,
+            "xAxisLabelFontSize" => Key.XAxisFontSize,
+            "yAxisLabelFontSize" => Key.YAxisFontSize,
+            "quadrantLabelFontSize" => Key.QuadrantFontSize,
+            "quadrantTextTopPadding" => Key.QuadrantTopPadding,
+            "pointTextPadding" => Key.PointTextPadding,
+            "pointLabelFontSize" => Key.PointFontSize,
+            "pointRadius" => Key.PointRadius,
+            "quadrantInternalBorderStrokeWidth" => Key.InternalBorderWidth,
+            "quadrantExternalBorderStrokeWidth" => Key.ExternalBorderWidth,
+            "xAxisPosition" => Key.XAxisPosition,
+            "yAxisPosition" => Key.YAxisPosition,
+            _ => Key.None
         },
         "c4" => path[1] switch {
             "markdownAlwaysOn" => Key.C4MarkdownAlwaysOn,
-            "c4ShapeInRow" => Key.C4ShapesPerRow, "c4BoundaryInRow" => Key.C4BoundariesPerRow,
-            "diagramMarginX" => Key.C4MarginX, "diagramMarginY" => Key.C4MarginY, "c4ShapeMargin" => Key.C4ShapeMargin,
-            "width" => Key.C4Width, "c4ShapePadding" => Key.C4ShapePadding, "nextLinePaddingX" => Key.C4NextLinePadding, "wrap" => Key.C4Wrap,
-            "personFontSize" => Key.C4PersonFontSize, "external_personFontSize" => Key.C4ExternalPersonFontSize,
-            "systemFontSize" => Key.C4SystemFontSize, "external_systemFontSize" => Key.C4ExternalSystemFontSize,
-            "system_dbFontSize" => Key.C4SystemDbFontSize, "external_system_dbFontSize" => Key.C4ExternalSystemDbFontSize,
-            "system_queueFontSize" => Key.C4SystemQueueFontSize, "external_system_queueFontSize" => Key.C4ExternalSystemQueueFontSize,
-            "containerFontSize" => Key.C4ContainerFontSize, "external_containerFontSize" => Key.C4ExternalContainerFontSize,
-            "container_dbFontSize" => Key.C4ContainerDbFontSize, "external_container_dbFontSize" => Key.C4ExternalContainerDbFontSize,
-            "container_queueFontSize" => Key.C4ContainerQueueFontSize, "external_container_queueFontSize" => Key.C4ExternalContainerQueueFontSize,
-            "componentFontSize" => Key.C4ComponentFontSize, "external_componentFontSize" => Key.C4ExternalComponentFontSize,
-            "component_dbFontSize" => Key.C4ComponentDbFontSize, "external_component_dbFontSize" => Key.C4ExternalComponentDbFontSize,
-            "component_queueFontSize" => Key.C4ComponentQueueFontSize, "external_component_queueFontSize" => Key.C4ExternalComponentQueueFontSize,
-            "boundaryFontSize" => Key.C4BoundaryFontSize, "messageFontSize" => Key.C4MessageFontSize,
+            "c4ShapeInRow" => Key.C4ShapesPerRow,
+            "c4BoundaryInRow" => Key.C4BoundariesPerRow,
+            "diagramMarginX" => Key.C4MarginX,
+            "diagramMarginY" => Key.C4MarginY,
+            "c4ShapeMargin" => Key.C4ShapeMargin,
+            "width" => Key.C4Width,
+            "c4ShapePadding" => Key.C4ShapePadding,
+            "nextLinePaddingX" => Key.C4NextLinePadding,
+            "wrap" => Key.C4Wrap,
+            "personFontSize" => Key.C4PersonFontSize,
+            "external_personFontSize" => Key.C4ExternalPersonFontSize,
+            "systemFontSize" => Key.C4SystemFontSize,
+            "external_systemFontSize" => Key.C4ExternalSystemFontSize,
+            "system_dbFontSize" => Key.C4SystemDbFontSize,
+            "external_system_dbFontSize" => Key.C4ExternalSystemDbFontSize,
+            "system_queueFontSize" => Key.C4SystemQueueFontSize,
+            "external_system_queueFontSize" => Key.C4ExternalSystemQueueFontSize,
+            "containerFontSize" => Key.C4ContainerFontSize,
+            "external_containerFontSize" => Key.C4ExternalContainerFontSize,
+            "container_dbFontSize" => Key.C4ContainerDbFontSize,
+            "external_container_dbFontSize" => Key.C4ExternalContainerDbFontSize,
+            "container_queueFontSize" => Key.C4ContainerQueueFontSize,
+            "external_container_queueFontSize" => Key.C4ExternalContainerQueueFontSize,
+            "componentFontSize" => Key.C4ComponentFontSize,
+            "external_componentFontSize" => Key.C4ExternalComponentFontSize,
+            "component_dbFontSize" => Key.C4ComponentDbFontSize,
+            "external_component_dbFontSize" => Key.C4ExternalComponentDbFontSize,
+            "component_queueFontSize" => Key.C4ComponentQueueFontSize,
+            "external_component_queueFontSize" => Key.C4ExternalComponentQueueFontSize,
+            "boundaryFontSize" => Key.C4BoundaryFontSize,
+            "messageFontSize" => Key.C4MessageFontSize,
             "personFontFamily" => Key.C4PersonFontFamily,
             "external_personFontFamily" => Key.C4ExternalPersonFontFamily,
             "systemFontFamily" => Key.C4SystemFontFamily,
@@ -353,11 +467,17 @@ internal static partial class ConfigurationNumbers {
     };
 
     private static int WeekStart(ReadOnlySpan<char> value) => value switch {
-        "monday" => 1, "tuesday" => 2, "wednesday" => 3, "thursday" => 4, "friday" => 5, "saturday" => 6, _ => 0,
+        "monday" => 1,
+        "tuesday" => 2,
+        "wednesday" => 3,
+        "thursday" => 4,
+        "friday" => 5,
+        "saturday" => 6,
+        _ => 0,
     };
 
     internal static void Take(Span<Setting> settings, Key key, ReadOnlySpan<char> value, bool isString, SourceSpan span) {
-        if (settings.IsEmpty || !isString && value is "null")
+        if (settings.IsEmpty || (!isString && value is "null"))
             return;
         if (key == Key.GanttDisplayMode) {
             settings[(int)key] = new(0, span, isString ? value switch { "compact" => Kind.True, "" => Kind.False, _ => Kind.Invalid } : Kind.Invalid);
@@ -388,15 +508,15 @@ internal static partial class ConfigurationNumbers {
                 settings[(int)key] = new(WeekStart(value), span, Kind.Number);
             }
             else {
-                bool valid = Diagrams.Gantt.GanttFormats.TryTickInterval(value, out int every, out Charts.Content.ScheduleUnit unit);
+                bool valid = GanttFormats.TryTickInterval(value, out int every, out ScheduleUnit unit);
                 settings[(int)key] = new(every, span, valid ? Kind.Number : Kind.Invalid);
                 settings[(int)Key.GanttTickUnit] = new((int)unit, span, Kind.Number);
             }
             return;
         }
         if (key == Key.TreemapValueFormat) {
-            Charts.Drawing.TreemapValueFormat format = default;
-            bool valid = isString && Charts.Drawing.TreemapValueFormat.TryParse(value, out format);
+            TreemapValueFormat format = default;
+            bool valid = isString && TreemapValueFormat.TryParse(value, out format);
             settings[(int)key] = new(0, span, valid ? Kind.Number : Kind.Invalid, ValueFormat: format);
             return;
         }
@@ -421,8 +541,8 @@ internal static partial class ConfigurationNumbers {
             // Written as text or as 0 and 1 it still says which: Mermaid 13 takes "false" for true in some types and "true" for false in others.
             // Only true itself turns the reading of markdown on, in every type.
             bool loose = key is Key.SwimlaneIgnoreCrossLaneEdges or Key.ZenUmlMirrorActors or Key.ZenUmlShowNumbers or Key.WardleyShowGrid or Key.TreeViewShowIcons;
-            Kind flag = value is "true" && (loose || !isString) || loose && value is "1" ? Kind.True
-                : value is "false" && (loose || !isString) || loose && value is "0" ? Kind.False : Kind.Invalid;
+            Kind flag = (value is "true" && (loose || !isString)) || (loose && value is "1") ? Kind.True
+                : (value is "false" && (loose || !isString)) || (loose && value is "0") ? Kind.False : Kind.Invalid;
             settings[(int)key] = new(0, span, flag);
             return;
         }
@@ -442,7 +562,7 @@ internal static partial class ConfigurationNumbers {
             settings[(int)key] = new(valid ? (float)Math.Floor(Math.Min(depth, JsonMaxDepth)) : 0, span, valid ? Kind.Number : Kind.Invalid);
             return;
         }
-        if (key is >= Key.CartesianTitleFontSize and <= Key.CartesianYTitlePadding or >= Key.CartesianXTickLength and <= Key.CartesianYAxisLineWidth) {
+        if (key is (>= Key.CartesianTitleFontSize and <= Key.CartesianYTitlePadding) or (>= Key.CartesianXTickLength and <= Key.CartesianYAxisLineWidth)) {
             bool valid = TryNonNegativeNumber(value, out float metric);
             settings[(int)key] = new(metric, span, valid ? Kind.Number : Kind.Invalid);
             return;
@@ -459,20 +579,22 @@ internal static partial class ConfigurationNumbers {
             settings[(int)key] = new(angle, span, valid ? Kind.Number : Kind.Invalid);
             return;
         }
-        if (key is Key.C4Wrap or Key.RootWrap or Key.RootMarkdownAutoWrap or >= Key.CartesianShowTitle and <= Key.CartesianOutsideDataLabel) {
+        if (key is Key.C4Wrap or Key.RootWrap or Key.RootMarkdownAutoWrap or (>= Key.CartesianShowTitle and <= Key.CartesianOutsideDataLabel)) {
             Kind boolean = !isString && value is "true" ? Kind.True : !isString && value is "false" ? Kind.False : Kind.Invalid;
             settings[(int)key] = new(0, span, boolean);
             return;
         }
-        if (key is Key.UsecaseActorFontWeight or Key.UsecaseFontWeight or >= Key.C4PersonFontWeight and <= Key.C4MessageFontWeight) {
+        if (key is Key.UsecaseActorFontWeight or Key.UsecaseFontWeight or (>= Key.C4PersonFontWeight and <= Key.C4MessageFontWeight)) {
             float weight = 0;
             bool valid;
             if (isString && value is "normal" or "lighter" or "bold" or "bolder") {
                 weight = value is "bold" or "bolder" ? 700 : 400;
                 valid = true;
             }
-            else
+            else {
                 valid = float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out weight) && weight is >= 1 and <= 1000;
+            }
+
             settings[(int)key] = new(weight, span, valid ? Kind.Number : Kind.Invalid);
             return;
         }
@@ -486,28 +608,31 @@ internal static partial class ConfigurationNumbers {
             settings[(int)key] = new(0, span, value.Length == span.Length && value.TrimStart().StartsWith('[') ? Kind.Palette : Kind.Invalid);
             return;
         }
-        if (key is Key.JourneyTaskFontFamily or Key.JourneyTitleFontFamily || key is >= Key.C4PersonFontFamily and <= Key.C4MessageFontFamily) {
+        if (key is Key.JourneyTaskFontFamily or Key.JourneyTitleFontFamily or (>= Key.C4PersonFontFamily and <= Key.C4MessageFontFamily)) {
             bool family = isString && (value.IsEmpty || value[0] is not ('{' or '['));
             settings[(int)key] = new(0, span, family ? Kind.Family : Kind.Invalid);
             return;
         }
-        if (key is Key.JourneyTitleFontSize or Key.JourneyTaskFontSize || key is >= Key.C4PersonFontSize and <= Key.C4MessageFontSize) {
+        if (key is Key.JourneyTitleFontSize or Key.JourneyTaskFontSize or (>= Key.C4PersonFontSize and <= Key.C4MessageFontSize)) {
             ConfigurationFontSize font;
             bool valid;
             if (!isString && float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out float numericSize) && float.IsFinite(numericSize)) {
                 font = new(numericSize, ConfigurationFontSize.Unit.Pixels);
                 valid = true;
             }
-            else
+            else {
                 valid = ConfigurationFontSize.TryParse(value, out font);
+            }
+
             settings[(int)key] = new(0, span, valid ? Kind.FontSize : Kind.Invalid, font);
             return;
         }
-        if (key == Key.JourneyTitleColor || key is >= Key.C4PersonBackground and <= Key.C4ExternalComponentQueueBorder
-            || key is >= Key.RailroadTerminalFill and <= Key.RailroadRuleNameColor) {
+        if (key is Key.JourneyTitleColor or (>= Key.C4PersonBackground and <= Key.C4ExternalComponentQueueBorder)
+            or (>= Key.RailroadTerminalFill and <= Key.RailroadRuleNameColor)) {
             // An empty railroad colour is one of the values Mermaid 13 names (RAILROAD_CONFIG_INVALID).
-            if (isString && value.Trim().IsEmpty && key < Key.RailroadTerminalFill)
+            if (isString && value.Trim().IsEmpty && key < Key.RailroadTerminalFill) {
                 settings[(int)key] = default;
+            }
             else {
                 RgbaColor color = default;
                 bool valid = isString && (value.Trim() is "none" || CssColor.TryRead(value, out color));
@@ -554,8 +679,10 @@ internal static partial class ConfigurationNumbers {
             if (isString)
                 kind = value switch { "top" => Kind.Top, "bottom" => Kind.Bottom, "left" => Kind.Left, "right" => Kind.Right, _ => Kind.Invalid };
         }
-        else if ((!isString || IsNumberOfText(key) || key >= Key.ChartWidth && key != Key.BlockPadding) && float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out number) && float.IsFinite(number))
+        else if ((!isString || IsNumberOfText(key) || (key >= Key.ChartWidth && key != Key.BlockPadding)) && float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out number) && float.IsFinite(number)) {
             kind = Kind.Number;
+        }
+
         settings[(int)key] = new(number, span, kind);
     }
 
@@ -595,39 +722,102 @@ internal static partial class ConfigurationNumbers {
 
     internal static string CanonicalKey(ReadOnlySpan<char> key) => key switch {
         "markdownAlwaysOn" => "markdownAlwaysOn",
-        "swimlane" => "swimlane", "useMaxWidth" => "useMaxWidth", "plotReservedSpacePercent" => "plotReservedSpacePercent",
+        "swimlane" => "swimlane",
+        "useMaxWidth" => "useMaxWidth",
+        "plotReservedSpacePercent" => "plotReservedSpacePercent",
         "requirement" => "requirement",
         "colorScheme" => "colorScheme",
-        "c4beta" => "c4beta", "personWrappingWidth" => "personWrappingWidth",
-        "showStereotypes" => "showStereotypes", "hideStereotypes" => "hideStereotypes",
-        "xyChart" => "xyChart", "showTitle" => "showTitle", "showLegend" => "showLegend",
-        "xAxis" => "xAxis", "yAxis" => "yAxis", "showLabel" => "showLabel", "showTick" => "showTick", "showAxisLine" => "showAxisLine",
-        "labelFontSize" => "labelFontSize", "labelPadding" => "labelPadding", "legendFontSize" => "legendFontSize", "legendPadding" => "legendPadding",
+        "c4beta" => "c4beta",
+        "personWrappingWidth" => "personWrappingWidth",
+        "showStereotypes" => "showStereotypes",
+        "hideStereotypes" => "hideStereotypes",
+        "xyChart" => "xyChart",
+        "showTitle" => "showTitle",
+        "showLegend" => "showLegend",
+        "xAxis" => "xAxis",
+        "yAxis" => "yAxis",
+        "showLabel" => "showLabel",
+        "showTick" => "showTick",
+        "showAxisLine" => "showAxisLine",
+        "labelFontSize" => "labelFontSize",
+        "labelPadding" => "labelPadding",
+        "legendFontSize" => "legendFontSize",
+        "legendPadding" => "legendPadding",
         "labelRotation" => "labelRotation",
-        "tickLength" => "tickLength", "tickWidth" => "tickWidth", "axisLineWidth" => "axisLineWidth",
-        "showDataLabel" => "showDataLabel", "showDataLabelOutsideBar" => "showDataLabelOutsideBar",
-        "json" => "json", "maxValueWidth" => "maxValueWidth", "collapseDepth" => "collapseDepth",
-        "journey" => "journey", "quadrantChart" => "quadrantChart", "config" => "config", "c4" => "c4", "state" => "state",
-        "wrappingWidth" => "wrappingWidth", "minNodeWidth" => "minNodeWidth",
-        "nodeSpacing" => "nodeSpacing", "rankSpacing" => "rankSpacing",
-        "curve" => "curve", "titleTopMargin" => "titleTopMargin", "timeline" => "timeline", "disableMulticolor" => "disableMulticolor",
-        "actorFontFamily" => "actorFontFamily", "usecaseFontFamily" => "usecaseFontFamily",
-        "theme" => "theme", "flowchart" => "flowchart", "class" => "class",
-        "architecture" => "architecture", "block" => "block", "mindmap" => "mindmap", "er" => "er",
-        "iconSize" => "iconSize", "hideEmptyMembersBox" => "hideEmptyMembersBox", "hierarchicalNamespaces" => "hierarchicalNamespaces", "entityPadding" => "entityPadding",
-        "minEntityWidth" => "minEntityWidth", "maxNodeWidth" => "maxNodeWidth", "colorBy" => "colorBy",
-        "railroad" => "railroad", "treeView" => "treeView", "verticalSeparation" => "verticalSeparation",
-        "horizontalSeparation" => "horizontalSeparation", "arcRadius" => "arcRadius", "markerRadius" => "markerRadius",
-        "strokeWidth" => "strokeWidth", "rowIndent" => "rowIndent", "paddingX" => "paddingX", "paddingY" => "paddingY",
-        "lineThickness" => "lineThickness", "showIcons" => "showIcons",
-        "filenameIcons" => "filenameIcons", "extensionIcons" => "extensionIcons",
-        "gantt" => "gantt", "displayMode" => "displayMode",
-        "gitGraph" => "gitGraph", "showBranches" => "showBranches", "showCommitLabel" => "showCommitLabel", "parallelCommits" => "parallelCommits",
-        "treemap" => "treemap", "usecase" => "usecase", "wardley-beta" => "wardley-beta", "showValues" => "showValues", "valueFormat" => "valueFormat",
-        "padding" => "padding", "diagramPadding" => "diagramPadding", "nodeWidth" => "nodeWidth", "nodeHeight" => "nodeHeight",
-        "actorFontSize" => "actorFontSize", "actorFontWeight" => "actorFontWeight",
-        "usecaseFontSize" => "usecaseFontSize", "usecaseFontWeight" => "usecaseFontWeight",
-        "nodeRadius" => "nodeRadius", "nodeLabelOffset" => "nodeLabelOffset", "axisFontSize" => "axisFontSize", "showGrid" => "showGrid",
+        "tickLength" => "tickLength",
+        "tickWidth" => "tickWidth",
+        "axisLineWidth" => "axisLineWidth",
+        "showDataLabel" => "showDataLabel",
+        "showDataLabelOutsideBar" => "showDataLabelOutsideBar",
+        "json" => "json",
+        "maxValueWidth" => "maxValueWidth",
+        "collapseDepth" => "collapseDepth",
+        "journey" => "journey",
+        "quadrantChart" => "quadrantChart",
+        "config" => "config",
+        "c4" => "c4",
+        "state" => "state",
+        "wrappingWidth" => "wrappingWidth",
+        "minNodeWidth" => "minNodeWidth",
+        "nodeSpacing" => "nodeSpacing",
+        "rankSpacing" => "rankSpacing",
+        "curve" => "curve",
+        "titleTopMargin" => "titleTopMargin",
+        "timeline" => "timeline",
+        "disableMulticolor" => "disableMulticolor",
+        "actorFontFamily" => "actorFontFamily",
+        "usecaseFontFamily" => "usecaseFontFamily",
+        "theme" => "theme",
+        "flowchart" => "flowchart",
+        "class" => "class",
+        "architecture" => "architecture",
+        "block" => "block",
+        "mindmap" => "mindmap",
+        "er" => "er",
+        "iconSize" => "iconSize",
+        "hideEmptyMembersBox" => "hideEmptyMembersBox",
+        "hierarchicalNamespaces" => "hierarchicalNamespaces",
+        "entityPadding" => "entityPadding",
+        "minEntityWidth" => "minEntityWidth",
+        "maxNodeWidth" => "maxNodeWidth",
+        "colorBy" => "colorBy",
+        "railroad" => "railroad",
+        "treeView" => "treeView",
+        "verticalSeparation" => "verticalSeparation",
+        "horizontalSeparation" => "horizontalSeparation",
+        "arcRadius" => "arcRadius",
+        "markerRadius" => "markerRadius",
+        "strokeWidth" => "strokeWidth",
+        "rowIndent" => "rowIndent",
+        "paddingX" => "paddingX",
+        "paddingY" => "paddingY",
+        "lineThickness" => "lineThickness",
+        "showIcons" => "showIcons",
+        "filenameIcons" => "filenameIcons",
+        "extensionIcons" => "extensionIcons",
+        "gantt" => "gantt",
+        "displayMode" => "displayMode",
+        "gitGraph" => "gitGraph",
+        "showBranches" => "showBranches",
+        "showCommitLabel" => "showCommitLabel",
+        "parallelCommits" => "parallelCommits",
+        "treemap" => "treemap",
+        "usecase" => "usecase",
+        "wardley-beta" => "wardley-beta",
+        "showValues" => "showValues",
+        "valueFormat" => "valueFormat",
+        "padding" => "padding",
+        "diagramPadding" => "diagramPadding",
+        "nodeWidth" => "nodeWidth",
+        "nodeHeight" => "nodeHeight",
+        "actorFontSize" => "actorFontSize",
+        "actorFontWeight" => "actorFontWeight",
+        "usecaseFontSize" => "usecaseFontSize",
+        "usecaseFontWeight" => "usecaseFontWeight",
+        "nodeRadius" => "nodeRadius",
+        "nodeLabelOffset" => "nodeLabelOffset",
+        "axisFontSize" => "axisFontSize",
+        "showGrid" => "showGrid",
         "person_bg_color" => "person_bg_color",
         "person_border_color" => "person_border_color",
         "external_person_bg_color" => "external_person_bg_color",
@@ -668,22 +858,34 @@ internal static partial class ConfigurationNumbers {
         "component_queue_border_color" => "component_queue_border_color",
         "external_component_queue_bg_color" => "external_component_queue_bg_color",
         "external_component_queue_border_color" => "external_component_queue_border_color",
-        "c4ShapeInRow" => "c4ShapeInRow", "c4BoundaryInRow" => "c4BoundaryInRow",
+        "c4ShapeInRow" => "c4ShapeInRow",
+        "c4BoundaryInRow" => "c4BoundaryInRow",
         "c4ShapeMargin" => "c4ShapeMargin",
         "c4ShapePadding" => "c4ShapePadding",
         "nextLinePaddingX" => "nextLinePaddingX",
         "wrap" => "wrap",
-        "personFontSize" => "personFontSize", "external_personFontSize" => "external_personFontSize",
-        "systemFontSize" => "systemFontSize", "external_systemFontSize" => "external_systemFontSize",
-        "system_dbFontSize" => "system_dbFontSize", "external_system_dbFontSize" => "external_system_dbFontSize",
-        "system_queueFontSize" => "system_queueFontSize", "external_system_queueFontSize" => "external_system_queueFontSize",
-        "containerFontSize" => "containerFontSize", "external_containerFontSize" => "external_containerFontSize",
-        "container_dbFontSize" => "container_dbFontSize", "external_container_dbFontSize" => "external_container_dbFontSize",
-        "container_queueFontSize" => "container_queueFontSize", "external_container_queueFontSize" => "external_container_queueFontSize",
-        "componentFontSize" => "componentFontSize", "external_componentFontSize" => "external_componentFontSize",
-        "component_dbFontSize" => "component_dbFontSize", "external_component_dbFontSize" => "external_component_dbFontSize",
-        "component_queueFontSize" => "component_queueFontSize", "external_component_queueFontSize" => "external_component_queueFontSize",
-        "boundaryFontSize" => "boundaryFontSize", "messageFontSize" => "messageFontSize",
+        "personFontSize" => "personFontSize",
+        "external_personFontSize" => "external_personFontSize",
+        "systemFontSize" => "systemFontSize",
+        "external_systemFontSize" => "external_systemFontSize",
+        "system_dbFontSize" => "system_dbFontSize",
+        "external_system_dbFontSize" => "external_system_dbFontSize",
+        "system_queueFontSize" => "system_queueFontSize",
+        "external_system_queueFontSize" => "external_system_queueFontSize",
+        "containerFontSize" => "containerFontSize",
+        "external_containerFontSize" => "external_containerFontSize",
+        "container_dbFontSize" => "container_dbFontSize",
+        "external_container_dbFontSize" => "external_container_dbFontSize",
+        "container_queueFontSize" => "container_queueFontSize",
+        "external_container_queueFontSize" => "external_container_queueFontSize",
+        "componentFontSize" => "componentFontSize",
+        "external_componentFontSize" => "external_componentFontSize",
+        "component_dbFontSize" => "component_dbFontSize",
+        "external_component_dbFontSize" => "external_component_dbFontSize",
+        "component_queueFontSize" => "component_queueFontSize",
+        "external_component_queueFontSize" => "external_component_queueFontSize",
+        "boundaryFontSize" => "boundaryFontSize",
+        "messageFontSize" => "messageFontSize",
         "personFontFamily" => "personFontFamily",
         "external_personFontFamily" => "external_personFontFamily",
         "systemFontFamily" => "systemFontFamily",
@@ -728,19 +930,38 @@ internal static partial class ConfigurationNumbers {
         "external_component_queueFontWeight" => "external_component_queueFontWeight",
         "boundaryFontWeight" => "boundaryFontWeight",
         "messageFontWeight" => "messageFontWeight",
-        "width" => "width", "height" => "height", "taskMargin" => "taskMargin",
-        "diagramMarginX" => "diagramMarginX", "diagramMarginY" => "diagramMarginY", "leftMargin" => "leftMargin",
-        "maxLabelWidth" => "maxLabelWidth", "boxTextMargin" => "boxTextMargin",
-        "chartWidth" => "chartWidth", "chartHeight" => "chartHeight", "titleFontSize" => "titleFontSize",
-        "titlePadding" => "titlePadding", "titleColor" => "titleColor", "taskFontSize" => "taskFontSize",
-        "taskFontFamily" => "taskFontFamily", "titleFontFamily" => "titleFontFamily", "quadrantPadding" => "quadrantPadding",
-        "actorColours" => "actorColours", "sectionColours" => "sectionColours",
-        "xAxisLabelPadding" => "xAxisLabelPadding", "yAxisLabelPadding" => "yAxisLabelPadding",
-        "xAxisLabelFontSize" => "xAxisLabelFontSize", "yAxisLabelFontSize" => "yAxisLabelFontSize",
-        "quadrantLabelFontSize" => "quadrantLabelFontSize", "quadrantTextTopPadding" => "quadrantTextTopPadding",
-        "pointTextPadding" => "pointTextPadding", "pointLabelFontSize" => "pointLabelFontSize",
-        "pointRadius" => "pointRadius", "quadrantInternalBorderStrokeWidth" => "quadrantInternalBorderStrokeWidth",
+        "width" => "width",
+        "height" => "height",
+        "taskMargin" => "taskMargin",
+        "diagramMarginX" => "diagramMarginX",
+        "diagramMarginY" => "diagramMarginY",
+        "leftMargin" => "leftMargin",
+        "maxLabelWidth" => "maxLabelWidth",
+        "boxTextMargin" => "boxTextMargin",
+        "chartWidth" => "chartWidth",
+        "chartHeight" => "chartHeight",
+        "titleFontSize" => "titleFontSize",
+        "titlePadding" => "titlePadding",
+        "titleColor" => "titleColor",
+        "taskFontSize" => "taskFontSize",
+        "taskFontFamily" => "taskFontFamily",
+        "titleFontFamily" => "titleFontFamily",
+        "quadrantPadding" => "quadrantPadding",
+        "actorColours" => "actorColours",
+        "sectionColours" => "sectionColours",
+        "xAxisLabelPadding" => "xAxisLabelPadding",
+        "yAxisLabelPadding" => "yAxisLabelPadding",
+        "xAxisLabelFontSize" => "xAxisLabelFontSize",
+        "yAxisLabelFontSize" => "yAxisLabelFontSize",
+        "quadrantLabelFontSize" => "quadrantLabelFontSize",
+        "quadrantTextTopPadding" => "quadrantTextTopPadding",
+        "pointTextPadding" => "pointTextPadding",
+        "pointLabelFontSize" => "pointLabelFontSize",
+        "pointRadius" => "pointRadius",
+        "quadrantInternalBorderStrokeWidth" => "quadrantInternalBorderStrokeWidth",
         "quadrantExternalBorderStrokeWidth" => "quadrantExternalBorderStrokeWidth",
-        "xAxisPosition" => "xAxisPosition", "yAxisPosition" => "yAxisPosition", _ => key.ToString()
+        "xAxisPosition" => "xAxisPosition",
+        "yAxisPosition" => "yAxisPosition",
+        _ => key.ToString()
     };
 }

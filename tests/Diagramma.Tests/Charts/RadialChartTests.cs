@@ -2,7 +2,6 @@ using System.Numerics;
 using System.Xml.Linq;
 using Diagramma.Charts;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Charts;
 
@@ -235,7 +234,10 @@ public sealed class RadialChartTests {
     public void Rings_AreRoundOrPolygons() {
         ChartModel model = Model(PlotKind.Radar, 1, 2, 3);
         (model.Rings, model.YAxis.Maximum) = (3, 3);
-        int Ellipses() => XDocument.Parse(Svg(model.Arrange())).Descendants().Count(static e => e.Name.LocalName is "ellipse" or "circle");
+        int Ellipses() {
+            return XDocument.Parse(Svg(model.Arrange())).Descendants().Count(static e => e.Name.LocalName is "ellipse" or "circle");
+        }
+
         Assert.Equal(3, Ellipses());
         model.PolygonRings = true;
         Assert.Equal(0, Ellipses());
@@ -248,7 +250,7 @@ public sealed class RadialChartTests {
     [Theory]
     [MemberData(nameof(Kinds))]
     public void TheCircleAndItsTexts_FitInTheImage(string kindCase) {
-        var kind = Enum.Parse<PlotKind>(kindCase);
+        PlotKind kind = Enum.Parse<PlotKind>(kindCase);
         foreach ((int width, int height) in new[] { (600, 400), (300, 300), (200, 80), (80, 200), (60, 60) }) {
             ChartModel model = Model(kind, 10, 20, 30, 40);
             (model.Title, model.ShowValues) = ("Title", true);
@@ -265,7 +267,7 @@ public sealed class RadialChartTests {
     [Theory]
     [MemberData(nameof(Kinds))]
     public void AHitsPosition_IsOnWhatItHits(string kindCase) {
-        var kind = Enum.Parse<PlotKind>(kindCase);
+        PlotKind kind = Enum.Parse<PlotKind>(kindCase);
         ChartView view = Model(kind, 10, 20, 30, 40).Arrange();
         var hits = new ChartHit[1];
         for (int i = 0; i < 4; i++) {
@@ -278,7 +280,7 @@ public sealed class RadialChartTests {
     [Theory]
     [MemberData(nameof(Kinds))]
     public void Hovering_AllocatesNothing(string kindCase) {
-        var kind = Enum.Parse<PlotKind>(kindCase);
+        PlotKind kind = Enum.Parse<PlotKind>(kindCase);
         ChartView view = Model(kind, 10, 20, 30, 40).Arrange();
         var hits = new ChartHit[2];
         Assert.Equal(0, Allocations.Measure(() => {

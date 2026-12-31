@@ -16,8 +16,17 @@ internal static partial class FlatSvg {
     private static readonly HashSet<string> s_inherited = ["text-anchor", "font-family", "font-size", "letter-spacing", "fill", "fill-opacity", "font-weight", "font-style",
         "stroke", "stroke-width", "stroke-opacity", "stroke-linejoin", "stroke-dasharray", "stroke-dashoffset", "stroke-linecap", "pointer-events"];
     private static readonly Dictionary<string, string> s_initial = new() {
-        ["text-anchor"] = "start", ["letter-spacing"] = "0", ["fill-opacity"] = "1", ["font-weight"] = "normal", ["font-style"] = "normal", ["stroke"] = "none",
-        ["stroke-opacity"] = "1", ["stroke-linejoin"] = "miter", ["stroke-dasharray"] = "none", ["stroke-dashoffset"] = "0", ["stroke-linecap"] = "round",
+        ["text-anchor"] = "start",
+        ["letter-spacing"] = "0",
+        ["fill-opacity"] = "1",
+        ["font-weight"] = "normal",
+        ["font-style"] = "normal",
+        ["stroke"] = "none",
+        ["stroke-opacity"] = "1",
+        ["stroke-linejoin"] = "miter",
+        ["stroke-dasharray"] = "none",
+        ["stroke-dashoffset"] = "0",
+        ["stroke-linecap"] = "round",
     };
 
     [GeneratedRegex("""<(?<end>/?)(?<tag>[A-Za-z]+)(?<attributes>(?: [\w:-]+="[^"]*")*)(?<empty>/?)>\n?""")]
@@ -59,8 +68,9 @@ internal static partial class FlatSvg {
                 (s_inherited.Contains(attribute.Groups["name"].Value) ? inherited : own)[attribute.Groups["name"].Value] = attribute.Groups["value"].Value;
             bool isEmpty = match.Groups["empty"].Length > 0;
             string close = "";
-            if (tag == "g" && own.Count == 0)
+            if (tag == "g" && own.Count == 0) {
                 close = Run;
+            }
             else if (tag == "g" && own.ContainsKey("fill-rule")) {
                 bool within = open.Any(static group => group.End == LabelEnd);
                 close = within ? Within : "";
@@ -84,8 +94,9 @@ internal static partial class FlatSvg {
                         continue;
                     if (pointed || !(s_initial.GetValueOrDefault(name) == value || (name.StartsWith("stroke", StringComparison.Ordinal) && !stroked) ||
                         (tag == "line" && (name is "fill" or "fill-opacity")) || (name == "fill-opacity" && inherited.GetValueOrDefault("fill") == "none") ||
-                        (name == "stroke-dashoffset" && inherited.GetValueOrDefault("stroke-dasharray", "none") == "none")))
+                        (name == "stroke-dashoffset" && inherited.GetValueOrDefault("stroke-dasharray", "none") == "none"))) {
                         Append(flat, name, value);
+                    }
                 }
                 if (last.Length == 0 && !region) {
                     foreach (Match attribute in Attributes.Matches(match.Groups["attributes"].Value)) {

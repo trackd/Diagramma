@@ -1,5 +1,5 @@
-using Diagramma.Tests.Imaging;
 using System.Numerics;
+using Diagramma.Tests.Imaging;
 
 namespace Diagramma.Tests.Rendering.Painting;
 
@@ -19,8 +19,14 @@ public sealed class OutlineFontTests {
         var font = new LabelFont { Size = size, Kind = family is null ? LabelFontKind.Sans : LabelFontKind.Monospace };
         sink.DrawLabel(new GeometryLabel {
             Color = 0,
-            X = left, Y = 30, Width = font.Measure(text) * stretch, FontSize = size, LineHeight = size * 1.5f,
-            FontFamily = font.Family, Value = text, Decoration = decoration,
+            X = left,
+            Y = 30,
+            Width = font.Measure(text) * stretch,
+            FontSize = size,
+            LineHeight = size * 1.5f,
+            FontFamily = font.Family,
+            Value = text,
+            Decoration = decoration,
         });
     }
 
@@ -148,7 +154,7 @@ public sealed class OutlineFontTests {
     public void SansAdvances_AreTheMeasuredOnes() {
         for (int i = 0; i < OutlineFont.Sans.Count; i++) {
             char code = OutlineFont.Sans.Code(i);
-            if (code < 256 && code != 0xAD)
+            if (code is < (char)256 and not (char)0xAD)
                 Assert.True(Math.Abs(LabelFont.Advances[code] - OutlineFont.Sans.Advance(i)) <= 1, $"U+{(int)code:X4} {LabelFont.Advances[code]} {OutlineFont.Sans.Advance(i)}");
         }
     }

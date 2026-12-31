@@ -1,7 +1,6 @@
 using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Sequence;
 using Diagramma.Mermaid.Syntax;
-using Diagramma.Rendering;
 
 namespace Diagramma.Editor.CSharp;
 
@@ -41,8 +40,8 @@ internal sealed class CSharpSequence(SourceModel model, CSharpCode code) : CShar
         }
         string? open = null;
         foreach (Element element in Model.Elements) {
-            var participant = element.Node.As<SequenceParticipant>();
-            if (participant.IsCreated || element.Group is not null && element.Group == open)
+            SequenceParticipant participant = element.Node.As<SequenceParticipant>();
+            if (participant.IsCreated || (element.Group is not null && element.Group == open))
                 continue;
             if (element.Group is null) {
                 Participant(element, participant);
@@ -83,12 +82,24 @@ internal sealed class CSharpSequence(SourceModel model, CSharpCode code) : CShar
         if (!_said.Contains(participant.Node.Line))
             Comments(participant.Node);
         switch (participant.Kind) {
-            case SequenceParticipantKind.Participant when label.Length == 0: Code.Plain(CSharpNames.Participant, CSharpNames.Participants, element.Id); break;
-            case SequenceParticipantKind.Participant: Code.Call(CSharpNames.Participant, Text(element.Id), label); break;
-            case SequenceParticipantKind.Actor: Code.Call(CSharpNames.Actor, Text(element.Id), label); break;
-            case SequenceParticipantKind.Database: Code.Call(CSharpNames.ParticipantDatabase, Text(element.Id), label); break;
-            case SequenceParticipantKind.Queue: Code.Call(CSharpNames.Queue, Text(element.Id), label); break;
-            default: Code.Call(CSharpNames.Participant, Text(element.Id), label, KindArgument(participant.Kind, label)); break;
+            case SequenceParticipantKind.Participant when label.Length == 0:
+                Code.Plain(CSharpNames.Participant, CSharpNames.Participants, element.Id);
+                break;
+            case SequenceParticipantKind.Participant:
+                Code.Call(CSharpNames.Participant, Text(element.Id), label);
+                break;
+            case SequenceParticipantKind.Actor:
+                Code.Call(CSharpNames.Actor, Text(element.Id), label);
+                break;
+            case SequenceParticipantKind.Database:
+                Code.Call(CSharpNames.ParticipantDatabase, Text(element.Id), label);
+                break;
+            case SequenceParticipantKind.Queue:
+                Code.Call(CSharpNames.Queue, Text(element.Id), label);
+                break;
+            default:
+                Code.Call(CSharpNames.Participant, Text(element.Id), label, KindArgument(participant.Kind, label));
+                break;
         }
         if (participant.HasAlias && IsMarkup(participant.Label))
             Code.Lost($"The tags, icon or formula in the name of {element.Id}: the builder writes them as text.");
@@ -120,7 +131,7 @@ internal sealed class CSharpSequence(SourceModel model, CSharpCode code) : CShar
                     (created, destroyed) = (default, default);
                     break;
                 case SyntaxKind.SequenceActivation: {
-                    var activation = node.As<SequenceActivation>();
+                    SequenceActivation activation = node.As<SequenceActivation>();
                     Activate(activation.Id.ToString(), activation.IsActivate);
                     break;
                 }
@@ -167,7 +178,12 @@ internal sealed class CSharpSequence(SourceModel model, CSharpCode code) : CShar
     private void Message(SequenceMessage message, SequenceParticipant created, SyntaxNode destroyed) {
         string from = message.From.Id.ToString(), to = message.To.Id.ToString(), text = Decode(message.Text);
         SequenceArrow arrow = new() {
-            Line = message.Line, Head = message.Head, TwoWay = message.IsBidirectional, AtSender = message.IsReverse, CircleAtSender = message.IsFromCentral, CircleAtReceiver = message.IsToCentral,
+            Line = message.Line,
+            Head = message.Head,
+            TwoWay = message.IsBidirectional,
+            AtSender = message.IsReverse,
+            CircleAtSender = message.IsFromCentral,
+            CircleAtReceiver = message.IsToCentral,
         };
         bool isRaw = message.Wrap != SequenceTextWrap.Default || IsMarkup(message.Text);
         if (!created.Node.IsDefault) {
@@ -175,13 +191,15 @@ internal sealed class CSharpSequence(SourceModel model, CSharpCode code) : CShar
             string label = created.HasAlias ? Decode(created.GetLabelText()) : "";
             Code.Call(CSharpNames.Create, Text(from), Text(created.Id.ToString()), Text(text), label.Length == 0 ? null : Text(label),
                 created.Kind == SequenceParticipantKind.Participant ? null : KindArgument(created.Kind, label));
-            if (arrow != default(SequenceArrow) || isRaw || !message.To.Id.SequenceEqual(created.Id))
+            if (arrow != default || isRaw || !message.To.Id.SequenceEqual(created.Id))
                 Code.Lost($"The arrow {message.Operator} that creates {created.Id}: the builder has only ->>.");
         }
-        else if (!destroyed.IsDefault && !isRaw && destroyed.As<SequenceDestroy>().Id.SequenceEqual(to) && arrow == new SequenceArrow { Head = SequenceArrowHead.Cross })
+        else if (!destroyed.IsDefault && !isRaw && destroyed.As<SequenceDestroy>().Id.SequenceEqual(to) && arrow == new SequenceArrow { Head = SequenceArrowHead.Cross }) {
             Code.Call(CSharpNames.Destroy, Text(from), Text(to), Text(text));
-        else if (!destroyed.IsDefault && !isRaw && destroyed.As<SequenceDestroy>().Id.SequenceEqual(from) && arrow == default(SequenceArrow))
+        }
+        else if (!destroyed.IsDefault && !isRaw && destroyed.As<SequenceDestroy>().Id.SequenceEqual(from) && arrow == default) {
             Code.Call(CSharpNames.DestroySelf, Text(from), Text(to), Text(text));
+        }
         else if (!destroyed.IsDefault || isRaw) {
             string before = destroyed.IsDefault ? "" : $"destroy {Id(destroyed.As<SequenceDestroy>().Id.ToString())}\n";
             RawStatement(before + Rewrite(message.Node.Span, message.FromSpan, message.ToSpan),
@@ -189,7 +207,7 @@ internal sealed class CSharpSequence(SourceModel model, CSharpCode code) : CShar
             return; // it has its own + or -
         }
         else {
-            string call = arrow == default(SequenceArrow) ? CSharpNames.Call : arrow == new SequenceArrow { Line = SequenceLineStyle.Dotted } ? CSharpNames.Reply
+            string call = arrow == default ? CSharpNames.Call : arrow == new SequenceArrow { Line = SequenceLineStyle.Dotted } ? CSharpNames.Reply
                 : arrow == new SequenceArrow { Head = SequenceArrowHead.Async } ? CSharpNames.Send : CSharpNames.Message;
             Code.Call(call, Text(from), Text(to), Text(text), call == CSharpNames.Message ? Arrow(arrow) : null);
         }
@@ -234,7 +252,7 @@ internal sealed class CSharpSequence(SourceModel model, CSharpCode code) : CShar
             foreach (SyntaxNode node in block.Node.Children()) {
                 if (node.Kind != SyntaxKind.SequenceBranch)
                     continue;
-                var branch = node.As<SequenceBranch>();
+                SequenceBranch branch = node.As<SequenceBranch>();
                 RawStatement($"{branch.Keyword} {branch.Header}".TrimEnd(), null);
                 Steps(node);
             }

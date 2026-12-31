@@ -1,8 +1,6 @@
 using System.Linq;
 using System.Numerics;
 using static Diagramma.Mermaid.Parsing.Tokens.SyntaxReader;
-using static Diagramma.Rendering.Scenes.SceneComposer;
-using Node = Diagramma.Layout.Cells.GraphLayout.Node;
 
 namespace Diagramma.Mermaid.Diagrams.Gantt;
 
@@ -23,7 +21,7 @@ namespace Diagramma.Mermaid.Diagrams.Gantt;
 internal static partial class GanttLayout {
     /// <summary>The text with each <c>&lt;/br&gt;</c>, in any case, with blanks and a slash before its end, as <c>&lt;br&gt;</c>.</summary>
     internal static string OpenBreaks(ReadOnlySpan<char> text) {
-        var result = new System.Text.StringBuilder(text.Length);
+        var result = new StringBuilder(text.Length);
         while (text.IndexOf("</br", StringComparison.OrdinalIgnoreCase) is >= 0 and var at) {
             ReadOnlySpan<char> rest = text[(at + 4)..].TrimStart();
             if (rest is ['/', ..])
@@ -102,7 +100,7 @@ internal static partial class GanttLayout {
             TodayColor = (chart?.Options.Theme?.GanttToday ?? 0xff0000).Rgb,
             Compact = configuration.Compact == true,
             Top = configuration.TopAxis == true,
-            Metrics = configuration.Metrics ?? Charts.Content.GanttMetrics.Default,
+            Metrics = configuration.Metrics ?? GanttMetrics.Default,
             UseWidth = configuration.UseWidth,
         };
         bool weekends = false, axisWritten = false, dayOfMonth = false;
@@ -138,8 +136,10 @@ internal static partial class GanttLayout {
                             written = OpenBreaks(written);
                         (value, runs) = MermaidLabelText.ReadText(document, text, written, markdown);
                     }
-                    else if (chart is not null)
+                    else if (chart is not null) {
                         (value, runs) = MermaidLabelText.ReadWritten(document, text, markdown);
+                    }
+
                     if (!ValidDiagramLabel(value))
                         return document.FailOnce(text, DiagnosticCode.InvalidLabelText);
                     if (current.Kind == SyntaxKind.Title)
@@ -206,7 +206,7 @@ internal static partial class GanttLayout {
                     break;
                 }
                 case SyntaxKind.GanttTask: {
-                    if ((chart is not null ? tasks.Count + sectionOrdinal >= chart.Options.MaxNodes : tasks.Count >= MaxTasks))
+                    if (chart is not null ? tasks.Count + sectionOrdinal >= chart.Options.MaxNodes : tasks.Count >= MaxTasks)
                         return document.FailOnce(current.Span, DiagnosticCode.TooManyNodes, Cap.Nodes(chart?.Options.MaxNodes ?? MaxTasks, chart is null ? "tasks" : "sections and tasks", chart is not null));
                     ref GanttTaskData data = ref document.Data<GanttTaskData>(row);
                     // Mermaid's schedule throws for a start it cannot read and for a task with more than three fields.
@@ -214,8 +214,9 @@ internal static partial class GanttLayout {
                         return document.FailOnce(current.Span, DiagnosticCode.InvalidDate);
                     string label;
                     List<PixelTextLine>? labelRuns = null;
-                    if (chart is not null)
+                    if (chart is not null) {
                         (label, labelRuns) = MermaidLabelText.ReadWritten(document, data.Label, markdown);
+                    }
                     else {
                         LabelWarnings.CheckWritten(document, data.Label);
                         label = LabelMarkup.Decode(document, null, MermaidText.WithoutComments(document.Text(data.Label)));
@@ -240,15 +241,16 @@ internal static partial class GanttLayout {
 
         bool hasExcludes = excludedDays.Count > 0 || excludedDates.Count > 0;
         long walked = 0;
-        ScheduleFrame[] frames = ArrayPool<ScheduleFrame>.Shared.Rent(document.NodeCount + tasks.Count * 2);
+        ScheduleFrame[] frames = ArrayPool<ScheduleFrame>.Shared.Rent(document.NodeCount + (tasks.Count * 2));
         SourceSpan? cycleAt = null;
         DiagnosticCode? failure = null;
         DateTime? fallbackDate = null;
         try {
             for (int i = 0; i < tasks.Count; i++) {
-                if (!Resolve(i))
+                if (!Resolve(i)) {
                     return document.FailOnce(cycleAt ?? document.Row(tasks[i].Row).Span,
                         cycleAt.HasValue ? DiagnosticCode.GanttDependencyCycle : failure ?? DiagnosticCode.GanttScheduleUnresolved);
+                }
             }
         }
         finally {
@@ -268,11 +270,11 @@ internal static partial class GanttLayout {
         if (hasExcludes && minimum <= maximum)
             FindExcludedIntervals();
         // The statement, then `%d` for `dateFormat D`, then `gantt.axisFormat` (layout/parts.ts `axisFormatOf`).
-        if (!axisWritten && (dayOfMonth ? "%d" : Parsing.Configuration.ThemeReader.GanttAxisFormat(document)) is { } configured)
+        if (!axisWritten && (dayOfMonth ? "%d" : ThemeReader.GanttAxisFormat(document)) is { } configured)
             axisFormat = configured;
         if (chart is not null) {
             // `gantt.tickInterval` and `gantt.weekday` stand in for statements there are none of (layout/parts.ts `ticksFor`).
-            if (!axis.IntervalWritten && configuration.TickInterval is (int every, Charts.Content.ScheduleUnit unit))
+            if (!axis.IntervalWritten && configuration.TickInterval is (int every, ScheduleUnit unit))
                 (axis.Every, axis.Unit) = (every, unit);
             if (!axis.WeekdayWritten && configuration.Weekday is DayOfWeek weekday)
                 axis.WeekStart = weekday;
@@ -447,8 +449,9 @@ internal static partial class GanttLayout {
         }
 
         // Mermaid 13 reads the end as a strict `YYYY-MM-DD` date to decide whether excluded days push it.
-        static bool ManualEnd(ReadOnlySpan<char> end) =>
-            DateTime.TryParseExact(end.Trim(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _);
+        static bool ManualEnd(ReadOnlySpan<char> end) {
+            return DateTime.TryParseExact(end.Trim(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _);
+        }
 
         bool ReferenceDate(Task task, bool until, out DateTime date) {
             date = default;
@@ -473,9 +476,11 @@ internal static partial class GanttLayout {
         }
 
         void Missing(SourceSpan span) {
-            foreach (Diagnostic diagnostic in document.Diagnostics)
+            foreach (Diagnostic diagnostic in document.Diagnostics) {
                 if (diagnostic.Code == DiagnosticCode.GanttUnknownReference && diagnostic.Span == span)
                     return;
+            }
+
             document.Report(DiagnosticSeverity.Warning, span, DiagnosticCode.GanttUnknownReference);
         }
 
@@ -492,7 +497,9 @@ internal static partial class GanttLayout {
             return -1;
         }
 
-        bool Excluded(DateTime date) => !axis.Included.Contains(date.Date) && (excludedDays.Contains(date.DayOfWeek) || excludedDates.Contains(date.Date));
+        bool Excluded(DateTime date) {
+            return !axis.Included.Contains(date.Date) && (excludedDays.Contains(date.DayOfWeek) || excludedDates.Contains(date.Date));
+        }
     }
 
     /// <summary>The settings only pixel layout draws by.</summary>
@@ -502,7 +509,7 @@ internal static partial class GanttLayout {
         internal SourceSpan ExclusionsSpan;
         internal bool Inclusive, Top, FridayWeekend, Compact;
         /// <summary>The bar, padding, font and section metrics of <c>gantt.*</c>.</summary>
-        internal Charts.Content.GanttMetrics Metrics = Charts.Content.GanttMetrics.Default;
+        internal GanttMetrics Metrics = GanttMetrics.Default;
         /// <summary><c>gantt.useWidth</c>: the width when the host sets none.</summary>
         internal float? UseWidth;
         internal bool Today = true;
@@ -513,7 +520,7 @@ internal static partial class GanttLayout {
         internal DayOfWeek WeekStart = DayOfWeek.Sunday;
         /// <summary><c>tickInterval</c>: how many of the unit; 0 for ticks that fit.</summary>
         internal int Every;
-        internal Charts.Content.ScheduleUnit Unit = Charts.Content.ScheduleUnit.Day;
+        internal ScheduleUnit Unit = ScheduleUnit.Day;
         /// <summary>Whether a statement set them, which <c>gantt.tickInterval</c> and <c>gantt.weekday</c> then do not.</summary>
         internal bool IntervalWritten, WeekdayWritten;
     }
@@ -621,8 +628,9 @@ internal static partial class GanttLayout {
                         else
                             axis.TodayStrokeOpacity = opacity;
                     }
-                    else
+                    else {
                         supported = false;
+                    }
                 }
                 else {
                     supported = false;

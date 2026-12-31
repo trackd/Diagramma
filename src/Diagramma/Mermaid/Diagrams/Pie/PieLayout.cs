@@ -166,7 +166,7 @@ internal static partial class PieLayout {
         bool markdown = MermaidLabelText.TakeMarkdownString(ref written, unquote: false, MermaidLabelText.IsQuoted(document, span, single: true));
         if (!markdown) {
             markdown = ThemeReader.MarkdownAlwaysOn(document);
-            if (!markdown && !written.Contains('<') || MermaidLabelText.HasMath(written))
+            if ((!markdown && !written.Contains('<')) || MermaidLabelText.HasMath(written))
                 return null;
         }
         if (!MermaidLabelText.NeedsMarkup(written, markdown) || !RichLabel.TryRead(written.ToString(), markdown, out List<PixelTextLine> lines, out string plain))

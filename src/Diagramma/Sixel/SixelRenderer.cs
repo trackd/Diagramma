@@ -4,7 +4,7 @@ namespace Diagramma.Sixel;
 /// <summary>Sixel output for diagram rasters; palette entries of -1 take the host foreground.</summary>
 internal static class SixelRenderer {
     public static string EncodeSixel(Raster raster, int foreground = 0xd4d4d4) {
-        TextBufferWriter output = TextBufferWriter.Rent();
+        var output = TextBufferWriter.Rent();
         try {
             WriteSixel(output, raster, foreground);
             return output.ToString();
@@ -20,7 +20,7 @@ internal static class SixelRenderer {
             WriteSixel(buffer, raster, foreground);
             return;
         }
-        TextBufferWriter output = TextBufferWriter.Rent();
+        var output = TextBufferWriter.Rent();
         try {
             output.Attach(writer);
             WriteSixel(output, raster, foreground);
@@ -35,7 +35,7 @@ internal static class SixelRenderer {
     /// Encodes high-resolution RGBA output: <paramref name="quantizer"/> reduces it to at most 255 colors (compositing
     /// partial alpha onto <paramref name="matte"/> when it is an RGB value) and its reused raster is encoded.
     /// </summary>
-    public static void WriteSixel<TWriter>(TWriter output, RgbaRaster raster, Imaging.Terminal.ColorQuantizer quantizer, int matte = -1) where TWriter : IBufferWriter<char> {
+    public static void WriteSixel<TWriter>(TWriter output, RgbaRaster raster, ColorQuantizer quantizer, int matte = -1) where TWriter : IBufferWriter<char> {
         ArgumentNullException.ThrowIfNull(quantizer);
         WriteSixel(output, quantizer.Quantize(raster, matte));
     }

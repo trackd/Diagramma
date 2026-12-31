@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Globalization;
 using System.Text;
 
@@ -146,7 +145,7 @@ public sealed class RequirementSyntaxTests {
         static string Svg(string source, out Diagnostic[] diagnostics) {
             using var context = new MermaidParserContext();
             MermaidDocument document = context.ParseReused(source);
-            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+            PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
             diagnostics = document.Diagnostics.ToArray();
             return FlatSvg.EncodeToString(scene, new RasterOptions());
         }
@@ -203,7 +202,7 @@ public sealed class RequirementSyntaxTests {
         foreach (string layout in (string[])["dagre", "grid", "swimlane", "tidy-tree"]) {
             using MermaidDocument document = Parse($"---\nconfig:\n  layout: {layout}\n---\n" + source);
             string? caption = null;
-            var graph = RequirementLayout.Arrange(document, ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }), ref caption);
+            PixelGraph? graph = RequirementLayout.Arrange(document, ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }), ref caption);
             Assert.NotNull(graph);
             Assert.Equal([requirement, element, null], graph.Boxes.Select(static box => box.Style.Fill.IsDefault ? (int?)null : box.Style.Fill.Rgb));
             ScenePart relation = Assert.Single(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document.SourceText.ToString(), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal })).Parts.ToArray(), static part => part.Kind == ScenePartKind.Edge);
@@ -211,7 +210,10 @@ public sealed class RequirementSyntaxTests {
         }
         TextScene? scene = MermaidDiagram.ArrangeText(source);
         Assert.NotNull(scene);
-        TextColor Fill(int? color) => color is { } rgb ? TextColor.FromRgb(rgb) : default;
+        static TextColor Fill(int? color) {
+            return color is { } rgb ? TextColor.FromRgb(rgb) : default;
+        }
+
         Assert.Equal(new[] { Fill(requirement).Rgb, Fill(element).Rgb, -1 }.Order(), scene.Shapes.ToArray().Select(static shape => shape.Style.Fill.Rgb).Order());
     }
 
@@ -245,7 +247,7 @@ public sealed class RequirementSyntaxTests {
     public void BorderSize_FollowsTheFamilyAndTheAuthor(string head, float expected) {
         using MermaidDocument document = Parse(head + "requirementDiagram\nrequirement a {\n}\nelement b {\n}\nstyle b stroke-width:5px");
         string? caption = null;
-        var graph = RequirementLayout.Arrange(document, ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), ref caption);
+        PixelGraph? graph = RequirementLayout.Arrange(document, ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), ref caption);
         Assert.NotNull(graph);
         Assert.Null(graph.Boxes[0].Style.StrokeWidth);
         Assert.Equal(expected * PixelScene.LinePixel, graph.OutlineWidth(0), 3);
@@ -257,7 +259,7 @@ public sealed class RequirementSyntaxTests {
         const string source = "requirementDiagram\nrequirement a {\n}\nelement b:::hot {\n}\nclassDef hot fill:#123456";
         using MermaidDocument document = Parse(source);
         string? caption = null;
-        var graph = RequirementLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption);
+        PixelGraph? graph = RequirementLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption);
         Assert.NotNull(graph);
         Assert.Equal(0xfdf4ff, graph.Boxes[0].Fill);
         Assert.Equal(0xe879f9, graph.Boxes[0].Stroke);
@@ -292,7 +294,7 @@ public sealed class RequirementSyntaxTests {
     public void Mermaid13_DependencyUsesDashedTrackAndOpenArrow() {
         const string source = "requirementDiagram\nrequirement a {\n}\nelement b {\n}\nb - satisfies -> a";
         using MermaidDocument document = Parse(source);
-        var theme = DiagramTheme.Default with { Line = 0x123456 };
+        DiagramTheme theme = DiagramTheme.Default with { Line = 0x123456 };
         Assert.True(RequirementLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out PixelSceneBuilder scene, out _));
         PixelCommand[] tracks = [.. scene.Commands.Where(command => command.Kind == PixelCommandKind.StrokeBezier)];
         Assert.True(tracks.Length >= 2);
@@ -378,10 +380,10 @@ public sealed class RequirementSyntaxTests {
     [Fact]
     public void Contains_EndsInACrossThatReachesItsCircle() {
         using MermaidDocument document = Parse("requirementDiagram\nrequirement a {\nid: 1\n}\nrequirement b {\nid: 2\n}\na - contains -> b");
-        Assert.True(((IPixelLayout)document.Parser!).Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out Diagramma.Rendering.PixelSceneBuilder scene, out _));
-        var circle = Assert.Single(scene.Commands, command => command.Kind == Diagramma.Rendering.PixelCommandKind.StrokeEllipse);
+        Assert.True(((IPixelLayout)document.Parser!).Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out _));
+        PixelCommand circle = Assert.Single(scene.Commands, command => command.Kind == PixelCommandKind.StrokeEllipse);
         Assert.Equal(9, circle.B.X, 0.01f);
-        Assert.Equal(2, scene.Commands.Count(command => command.Kind == Diagramma.Rendering.PixelCommandKind.StrokeLine
+        Assert.Equal(2, scene.Commands.Count(command => command.Kind == PixelCommandKind.StrokeLine
             && System.Numerics.Vector2.Distance((command.A + command.B) / 2, circle.A) < 0.01f && MathF.Abs(System.Numerics.Vector2.Distance(command.A, command.B) - 18) < 0.01f));
     }
 

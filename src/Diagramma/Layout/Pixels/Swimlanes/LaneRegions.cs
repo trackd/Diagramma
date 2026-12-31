@@ -50,7 +50,7 @@ internal static class LaneRegions {
                 if (!above.TryGetValue(parent, out int start))
                     continue;
                 if (start != item) {
-                    if (!links.TryGetValue(parent, out var those))
+                    if (!links.TryGetValue(parent, out List<(int From, int To)>? those))
                         links.Add(parent, those = []);
                     those.Add((start, item));
                 }
@@ -68,22 +68,26 @@ internal static class LaneRegions {
         var at = new Dictionary<int, int>();
         for (int i = 0; i < units.Count; i++)
             at[units[i].Place] = i;
-        var waits = new int[units.Count];
-        var reached = new bool[units.Count];
+        int[] waits = new int[units.Count];
+        bool[] reached = new bool[units.Count];
         var after = new List<int>?[units.Count];
-        foreach ((int from, int to) in links)
+        foreach ((int from, int to) in links) {
             if (at.TryGetValue(from, out int a) && at.TryGetValue(to, out int b)) {
                 (after[a] ??= []).Add(b);
                 waits[b]++;
             }
+        }
+
         var order = new List<(int Rank, int Place, List<int> Boxes)>(units.Count);
-        var placed = new bool[units.Count];
+        bool[] placed = new bool[units.Count];
         while (order.Count < units.Count) {
             LaneWork.Spend(units.Count);
             int next = -1;
-            for (int i = 0; i < placed.Length; i++)
+            for (int i = 0; i < placed.Length; i++) {
                 if (!placed[i] && (next < 0 || Before(i, next)))
                     next = i;
+            }
+
             placed[next] = true;
             order.Add(units[next]);
             foreach (int to in after[next] ?? [])
@@ -92,7 +96,9 @@ internal static class LaneRegions {
         return order;
 
         // They come by rank, so the first of equals stays.
-        bool Before(int a, int b) => (waits[a] == 0) != (waits[b] == 0) ? waits[a] == 0 : waits[a] > 0 && reached[a] && !reached[b];
+        bool Before(int a, int b) {
+            return waits[a] == 0 != (waits[b] == 0) ? waits[a] == 0 : waits[a] > 0 && reached[a] && !reached[b];
+        }
     }
 
     /// <summary>
@@ -101,33 +107,39 @@ internal static class LaneRegions {
     /// </summary>
     internal static void Stack(LayeredGraph graph, ReadOnlySpan<LaneItem> facts, int[] ranks, bool[] closing, SortedSet<int>? whole) {
         int count = ranks.Length;
-        var region = new bool[count];
-        var split = new bool[count];
-        for (int i = 0; i < count; i++)
+        bool[] region = new bool[count];
+        bool[] split = new bool[count];
+        for (int i = 0; i < count; i++) {
             if (facts[i].Region && graph.Items[i].Parent is >= 0 and int parent)
                 region[i] = split[parent] = true;
+        }
+
         SortedSet<int> lanes = whole is null ? [] : [.. whole];
-        for (int i = 0; i < count; i++)
+        for (int i = 0; i < count; i++) {
             if (split[i])
                 lanes.Add(LaneRanks.LaneOf(graph.Items, i));
+        }
+
         if (lanes.Count == 0)
             return;
         // The links between the parts of each group, a group in it being one part.
-        var between = whole is not null ? Between(graph) : null;
+        Dictionary<int, List<(int From, int To)>>? between = whole is not null ? Between(graph) : null;
         bool follow = false;
         var children = new List<int>?[count];
-        for (int i = 0; i < count; i++)
+        for (int i = 0; i < count; i++) {
             if (graph.Items[i].Parent is >= 0 and int parent)
                 (children[parent] ??= []).Add(i);
-        var moved = new bool[count];
+        }
+
+        bool[] moved = new bool[count];
         foreach (int lane in lanes) {
             follow = whole?.Contains(lane) == true;
             List<int> order = split[lane] ? Parted(lane) : Flowing(lane);
             LaneWork.Spend(order.Count);
-            var free = new int[order.Count];
+            int[] free = new int[order.Count];
             for (int i = 0; i < free.Length; i++)
                 free[i] = ranks[order[i]];
-            var old = (int[])free.Clone();
+            int[] old = (int[])free.Clone();
             Array.Sort(free);
             for (int i = 0; i < free.Length; i++) {
                 // Two that shared a rank still do, but not across the end of a region or a whole group.
@@ -143,7 +155,9 @@ internal static class LaneRegions {
                 closing[e] = ranks[from] > ranks[to];
         }
 
-        bool IsCluster(int item) => graph.Items[item].Kind == LayeredGraph.ItemKind.Cluster;
+        bool IsCluster(int item) {
+            return graph.Items[item].Kind == LayeredGraph.ItemKind.Cluster;
+        }
 
         int Home(int item) {
             while (item >= 0 && !region[item])
@@ -157,31 +171,38 @@ internal static class LaneRegions {
             var units = new List<(int Rank, int Place, List<int> Boxes)>();
             Collect(group, units);
             units.Sort();
-            return Joined(follow && between!.TryGetValue(group, out var links) && units.Exists(static unit => unit.Boxes.Count > 1) ? Following(units, links) : units);
+            return Joined(follow && between!.TryGetValue(group, out List<(int From, int To)>? links) && units.Exists(static unit => unit.Boxes.Count > 1) ? Following(units, links) : units);
         }
 
         // A split group's: its regions as written, and before or after them what else is in it.
         List<int> Parted(int group) {
             RuntimeHelpers.EnsureSufficientExecutionStack();
-            var (parts, others) = (new List<(int Rank, int Place, List<int> Boxes)>(), new List<(int Rank, int Place, List<int> Boxes)>());
+            (List<(int Rank, int Place, List<int> Boxes)>? parts, List<(int Rank, int Place, List<int> Boxes)>? others) = (new List<(int Rank, int Place, List<int> Boxes)>(), new List<(int Rank, int Place, List<int> Boxes)>());
             int first = int.MaxValue;
-            foreach (int child in children[group] ?? [])
+            foreach (int child in children[group] ?? []) {
                 if (region[child]) {
                     List<int> boxes = IsCluster(child) ? split[child] ? Parted(child) : Flowing(child) : [child];
                     parts.Add((0, child, boxes));
                     first = Math.Min(first, Rank(boxes));
                 }
-                else
+                else {
                     Add(child, others);
+                }
+            }
+
             others.Sort();
             List<int> order = [];
-            foreach ((int rank, _, List<int> boxes) in others)
+            foreach ((int rank, _, List<int> boxes) in others) {
                 if (rank < first)
                     order.AddRange(boxes);
+            }
+
             order.AddRange(Joined(parts));
-            foreach ((int rank, _, List<int> boxes) in others)
+            foreach ((int rank, _, List<int> boxes) in others) {
                 if (rank >= first)
                     order.AddRange(boxes);
+            }
+
             return order;
         }
 
@@ -191,14 +212,16 @@ internal static class LaneRegions {
         }
 
         void Add(int item, List<(int Rank, int Place, List<int> Boxes)> units) {
-            if (!IsCluster(item))
+            if (!IsCluster(item)) {
                 units.Add((ranks[item], item, [item]));
+            }
             else if (split[item]) {
                 List<int> boxes = Parted(item);
                 units.Add((Rank(boxes), item, boxes));
             }
-            else if (Flowing(item) is { Count: > 0 } whole)
+            else if (Flowing(item) is { Count: > 0 } whole) {
                 units.Add((Rank(whole), item, whole));
+            }
         }
 
         int Rank(List<int> boxes) {

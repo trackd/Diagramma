@@ -14,9 +14,9 @@ namespace Diagramma.Mermaid.Diagrams.Kanban;
 /// reports one diagnostic; parsing resumes at the next line.
 /// </summary>
 internal ref struct KanbanSyntaxParser {
-    private const uint Skipped = 1u << (int)TreeKind.IconStart | 1u << (int)TreeKind.IconEnd | 1u << (int)TreeKind.ClassStart
-        | 1u << (int)TreeKind.ClassEnd | 1u << (int)TreeKind.StringStart | 1u << (int)TreeKind.StringEnd
-        | 1u << (int)TreeKind.MdStringStart | 1u << (int)TreeKind.MdStringEnd | 1u << (int)TreeKind.ShapeDataEnd;
+    private const uint Skipped = (1u << (int)TreeKind.IconStart) | (1u << (int)TreeKind.IconEnd) | (1u << (int)TreeKind.ClassStart)
+        | (1u << (int)TreeKind.ClassEnd) | (1u << (int)TreeKind.StringStart) | (1u << (int)TreeKind.StringEnd)
+        | (1u << (int)TreeKind.MdStringStart) | (1u << (int)TreeKind.MdStringEnd) | (1u << (int)TreeKind.ShapeDataEnd);
 
     private readonly ReadOnlySpan<char> _source;
     private readonly MermaidDocument _document;
@@ -53,7 +53,7 @@ internal ref struct KanbanSyntaxParser {
     }
 
     internal static void Parse(MermaidDocument document) {
-        JisonText jison = JisonText.Build(document, v12Directives: false);
+        var jison = JisonText.Build(document, v12Directives: false);
         var parser = new KanbanSyntaxParser(document, jison);
         try {
             parser.Run();
@@ -148,8 +148,10 @@ internal ref struct KanbanSyntaxParser {
             Error(Span(_token.Start, Math.Max(_token.End, _token.Start + 1)), DiagnosticCode.ExpectedHeader);
             Recover();
         }
-        else if (_token.Kind == TreeKind.Newline)
+        else if (_token.Kind == TreeKind.Newline) {
             Advance();
+        }
+
         while (_token.Kind != TreeKind.EndOfInput) {
             if (!Statement() || !Stop())
                 Recover();
@@ -342,7 +344,7 @@ internal ref struct KanbanSyntaxParser {
     /// <summary>Whether the joined data is one stretch of the source with no <c>#</c>, which Mermaid reads as YAML in place.</summary>
     private readonly bool InPlace(ReadOnlySpan<char> text) {
         ReadOnlySpan<int> at = _dataAt.Span;
-        return at.IsEmpty || at[^1] - at[0] == at.Length - 1 && !text.Contains('#');
+        return at.IsEmpty || (at[^1] - at[0] == at.Length - 1 && !text.Contains('#'));
     }
 
     /// <summary>The <c>SHAPE_DATA</c> tokens joined, as v12's rule joined them, then read as YAML the way <c>addNode</c> did.</summary>

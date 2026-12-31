@@ -1,8 +1,6 @@
 using System.Globalization;
 using System.Text;
-using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams;
-using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Mermaid.Limits;
 
@@ -12,7 +10,7 @@ namespace Diagramma.Tests.Mermaid.Limits;
 /// </summary>
 public sealed class LongTextLimitTests {
     private static string Source(string type, int participants, int messages, string title) {
-        var source = new StringBuilder(type).Append('\n');
+        StringBuilder source = new StringBuilder(type).Append('\n');
         if (title.Length > 0)
             source.Append("title ").Append(title).Append('\n');
         for (int i = 0; i < participants; i++)

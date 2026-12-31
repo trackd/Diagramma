@@ -1,6 +1,3 @@
-using Diagramma.Mermaid;
-
-
 namespace Diagramma.Tests.Rendering.Geometry;
 
 public sealed class PolygonTests {

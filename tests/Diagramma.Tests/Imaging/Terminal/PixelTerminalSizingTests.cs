@@ -1,6 +1,3 @@
-using Diagramma.Mermaid;
-
-
 namespace Diagramma.Tests.Imaging.Terminal;
 
 [Collection(SerialImaging.Name)]
@@ -18,14 +15,14 @@ public sealed class PixelTerminalSizingTests {
     [MemberData(nameof(IntrinsicSources))]
     public void NaturalTerminalFrames_KeepIntrinsicPixelsAndColumnsDespiteTheLayoutHint(string source, bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
+        MermaidDocument document = context.ParseReused(source);
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
             Width = 300,
         }));
         Assert.Empty(document.Diagnostics.ToArray());
         var raster = new RasterOptions { CellWidth = 10, CellHeight = 20 };
-        var size = scene.GetSize(raster);
+        (int Width, int Height) size = scene.GetSize(raster);
         Assert.True(size.Width > 300);
         int columns = (size.Width + 9) / 10;
         var renderer = new ImageRenderer();
@@ -45,12 +42,12 @@ public sealed class PixelTerminalSizingTests {
     [Theory]
     [MemberData(nameof(IntrinsicSources))]
     public void ExplicitDisplayWidth_ChangesPlacementFieldsWithoutResizingTheRasterOrScene(string source, bool modern) {
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions {
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
             Width = 300,
         }));
         var raster = new RasterOptions { CellWidth = 10, CellHeight = 20 };
-        var size = scene.GetSize(raster);
+        (int Width, int Height) size = scene.GetSize(raster);
         Assert.True(size.Width > 300);
         var renderer = new ImageRenderer();
         string kitty = renderer.RenderTerminal(scene, new ImageOptions { Protocol = ImageProtocol.Kitty, Raster = raster, Kitty = new KittyOptions { Columns = 30 } });

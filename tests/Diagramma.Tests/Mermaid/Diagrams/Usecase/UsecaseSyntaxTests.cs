@@ -1,6 +1,3 @@
-using Diagramma.Mermaid;
-
-
 namespace Diagramma.Tests.Mermaid.Diagrams.Usecase;
 
 public sealed class UsecaseSyntaxTests {

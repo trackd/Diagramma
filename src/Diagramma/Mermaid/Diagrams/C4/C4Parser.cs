@@ -1,5 +1,3 @@
-using Diagramma.Mermaid.Parsing;
-
 namespace Diagramma.Mermaid.Diagrams.C4;
 
 /// <summary>Pipeline entry for the five legacy C4 macro views and the source-spanned <c>c4-beta</c> language.</summary>
@@ -46,9 +44,7 @@ internal sealed class C4Parser : IDiagramParser, IConfiguredDiagram, ITextLayout
             C4SyntaxParser.Parse(document);
     }
 
-    bool ITextLayout.Arrange(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) {
-        return C4BetaSyntaxParser.IsBeta(document) ? C4BetaLayout.Arrange(document, width, out scene) : C4Layout.Arrange(document, width, out scene);
-    }
+    bool ITextLayout.Arrange(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => C4BetaSyntaxParser.IsBeta(document) ? C4BetaLayout.Arrange(document, width, out scene) : C4Layout.Arrange(document, width, out scene);
 
     bool IPixelLayout.Arrange(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out System.Numerics.Vector2 size) {
         if (C4BetaSyntaxParser.IsBeta(document)) {

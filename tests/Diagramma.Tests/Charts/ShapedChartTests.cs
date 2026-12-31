@@ -2,7 +2,6 @@ using System.Globalization;
 using System.Numerics;
 using System.Xml.Linq;
 using Diagramma.Charts;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Charts;
 
@@ -43,7 +42,10 @@ public sealed class ShapedChartTests {
         model.XAxis.Scale = ChartScale.Category;
         ChartView view = model.Arrange();
         Assert.Equal((-20, 80), view.YRange);
-        double Down(double y) => (80 - y) / 100;
+        static double Down(double y) {
+            return (80 - y) / 100;
+        }
+
         foreach ((int bar, double y, bool hit) in new[] { (0, 25.0, true), (0, 60, false), (1, 65, true), (1, 25, false), (2, 60, true), (2, 20, false), (4, 10, true), (4, -10, true), (4, 50, false), (5, -15, true), (5, 5, false) })
             Assert.Equal(hit ? bar : null, view.HitTest(At(view, (bar + 0.5) / 6, Down(y)))?.Index);
         // The value is the change, not the total.
@@ -86,7 +88,9 @@ public sealed class ShapedChartTests {
         Assert.True(Y("s0") < Y("s1"));
         Assert.Contains("6", labels);
 
-        double Y(string label) => double.Parse(Elements(view, "text").Single(e => e.Value == label).Attribute("y")!.Value, CultureInfo.InvariantCulture);
+        double Y(string label) {
+            return double.Parse(Elements(view, "text").Single(e => e.Value == label).Attribute("y")!.Value, CultureInfo.InvariantCulture);
+        }
     }
 
     [Fact]
@@ -163,7 +167,7 @@ public sealed class ShapedChartTests {
     [Theory]
     [MemberData(nameof(Kinds))]
     public void EveryKind_OfAnything_AtEverySize(string kindCase) {
-        var kind = Enum.Parse<PlotKind>(kindCase);
+        PlotKind kind = Enum.Parse<PlotKind>(kindCase);
         foreach (double[] values in new double[][] { [], [double.NaN], [5], [0, 0], [1, 2, double.NaN, 4], [1e-300, 1e300], [double.MaxValue] }) {
             foreach ((int width, int height) in new[] { (0, 0), (400, 200), (60, 40), (1, 1) }) {
                 ChartModel model = Model(kind, values);
@@ -213,7 +217,7 @@ public sealed class ShapedChartTests {
         var tree = new TreeContent();
         tree.Items.Add(new TreeItem("Root", -1, 0));
         tree.Items.Add(new TreeItem("Leaf", 0, 1));
-        var fills = Elements(Content(tree), "rect").Where(element => (string?)element.Attribute("fill") is not (null or "none")).ToArray();
+        XElement[] fills = Elements(Content(tree), "rect").Where(element => (string?)element.Attribute("fill") is not (null or "none")).ToArray();
         Assert.Equal("0.1", (string?)fills[0].Attribute("fill-opacity"));
         Assert.Equal("0.5", (string?)fills[1].Attribute("fill-opacity"));
     }
@@ -223,7 +227,7 @@ public sealed class ShapedChartTests {
         var tree = new TreeContent();
         tree.Items.Add(new TreeItem("Root", -1, 0, 0xff0000));
         tree.Items.Add(new TreeItem("Leaf", 0, 1));
-        var fills = Elements(Content(tree), "rect").Where(element => (string?)element.Attribute("fill") is not (null or "none")).ToArray();
+        XElement[] fills = Elements(Content(tree), "rect").Where(element => (string?)element.Attribute("fill") is not (null or "none")).ToArray();
         Assert.Equal(["#ff0000", "#ff0000"], fills.Select(element => (string?)element.Attribute("fill")));
     }
 
@@ -349,7 +353,7 @@ public sealed class ShapedChartTests {
         content.Places.Add("Source");
         content.Places.Add("Target");
         content.Flows.Add(new ChartFlow(0, 1, 0));
-        var view = Content(content, 400, 200);
+        ChartView view = Content(content, 400, 200);
         Assert.DoesNotContain("Source", Labels(view));
         Assert.DoesNotContain("Target", Labels(view));
         Assert.Empty(Elements(view, "polygon"));

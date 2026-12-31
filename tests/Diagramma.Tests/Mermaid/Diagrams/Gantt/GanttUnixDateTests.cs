@@ -1,5 +1,4 @@
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Gantt;
 
@@ -20,7 +19,7 @@ public sealed class GanttUnixDateTests {
             count++;
         }
         Assert.Equal(1, count);
-        DateTime epoch = DateTime.SpecifyKind(DateTime.UnixEpoch, DateTimeKind.Unspecified);
+        var epoch = DateTime.SpecifyKind(DateTime.UnixEpoch, DateTimeKind.Unspecified);
         Assert.Equal(epoch.AddMilliseconds(startMilliseconds), task.StartDate);
         Assert.Equal(epoch.AddMilliseconds(endMilliseconds), task.EndDate);
         Assert.Equal(from, document.Text(task.StartSpan).ToString());
@@ -47,7 +46,7 @@ public sealed class GanttUnixDateTests {
         string source = "gantt\ndateFormat " + format + "\nBad : " + invalid + ", 1s\nGood : 0, 1s";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused(source);
-        var diagnostic = Assert.Single(document.Diagnostics.ToArray());
+        Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal((DiagnosticSeverity.Warning, DiagnosticCode.InvalidDate), (diagnostic.Severity, diagnostic.Code));
         Assert.Equal(invalid, document.Text(diagnostic.Span).ToString());
         var kinds = new List<GanttStartKind>();

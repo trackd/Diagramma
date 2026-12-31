@@ -1,5 +1,3 @@
-using System.Buffers;
-
 namespace Diagramma.Mermaid;
 
 /// <summary>Builds an agentflow: agents, the steps they take, and the tools and documents they use. Start with <see cref="MermaidDiagram.Agentflow"/>.</summary>
@@ -28,7 +26,9 @@ public sealed class AgentflowBuilder : MermaidBuilder {
         Start();
     }
 
-    private AgentflowBuilder(AgentflowBuilder diagram, int container) : base(diagram.Source) => (_diagram, Container) = (diagram, container);
+    private AgentflowBuilder(AgentflowBuilder diagram, int container) : base(diagram.Source) {
+        (_diagram, Container) = (diagram, container);
+    }
 
     /// <summary>Adds an input: data that enters the workflow.</summary>
     /// <param name="name">The name that edges use.</param>
@@ -238,8 +238,9 @@ public sealed class AgentflowBuilder : MermaidBuilder {
         string? inner = direction is { } given ? SourceWriter.DirectionName(given) : null;
         Source.Containers.Check(Container);
         ref NameEntry entry = ref Source.Names.Use(name);
-        if (entry.Number > 0)
+        if (entry.Number > 0) {
             Source.Containers.CheckSame(entry.Number, Container, "flow", name, label.Text, label.IsMarkdown, direction);
+        }
         else {
             entry = ref Source.Names.Declare(name);
             string title = label.Text ?? name;

@@ -1,8 +1,6 @@
-using System.Xml.Linq;
 using System.Globalization;
+using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.C4;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.C4;
 
@@ -12,9 +10,9 @@ public sealed class C4SpacingConfigurationTests {
     private const string Groups = "C4Context\nSystem_Boundary(x, \"X\") {\nSystem(a, \"A\")\n}\nSystem_Boundary(y, \"Y\") {\nSystem(b, \"B\")\n}\nSystem_Boundary(z, \"Z\") {\nSystem(c, \"C\")\n}";
     private static string Init(string settings, string body = Body) => "%%{init:{\"c4\":{\"c4ShapeInRow\":2," + settings + "}}}%%\n" + body;
     private static (PixelGraph Graph, MermaidDocument Document) Arrange(MermaidParserContext context, string source, bool modern) {
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         string? title = null;
-        var graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref title);
+        PixelGraph? graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref title);
         Assert.NotNull(graph);
         return (graph, document);
     }
@@ -26,11 +24,11 @@ public sealed class C4SpacingConfigurationTests {
     [InlineData(true, false)]
     public void OuterMargins_ChangeOnlyTheirOwnAxis(bool modern, bool horizontal) {
         using var context = new MermaidParserContext();
-        var baseline = Arrange(context, Init("\"c4ShapeMargin\":50"), modern);
-        var original = baseline.Graph.Graph.Items[0];
+        (PixelGraph Graph, MermaidDocument Document) baseline = Arrange(context, Init("\"c4ShapeMargin\":50"), modern);
+        LayeredGraph.Item original = baseline.Graph.Graph.Items[0];
         string settings = horizontal ? "\"diagramMarginX\":100" : "\"diagramMarginY\":75";
-        var actual = Arrange(context, Init(settings), modern);
-        var item = actual.Graph.Graph.Items[0];
+        (PixelGraph Graph, MermaidDocument Document) actual = Arrange(context, Init(settings), modern);
+        LayeredGraph.Item item = actual.Graph.Graph.Items[0];
         Assert.Equal(horizontal ? 100 : original.Left, item.Left, 2);
         Assert.Equal(horizontal ? original.Top : 75, item.Top, 2);
         Assert.Equal(original.Width, item.Width, 2);
@@ -45,8 +43,8 @@ public sealed class C4SpacingConfigurationTests {
     [InlineData(true)]
     public void ShapeMargin_ControlsHorizontalAndVerticalElementGaps(bool modern) {
         using var context = new MermaidParserContext();
-        var actual = Arrange(context, Init("\"c4ShapeMargin\":60"), modern);
-        var items = actual.Graph.Graph.Items;
+        (PixelGraph Graph, MermaidDocument Document) actual = Arrange(context, Init("\"c4ShapeMargin\":60"), modern);
+        ReadOnlySpan<LayeredGraph.Item> items = actual.Graph.Graph.Items;
         Assert.Equal(120, items[1].Left - items[0].Right, 2);
         Assert.Equal(120, items[2].Top - items[0].Bottom, 2);
         Assert.Empty(actual.Document.Diagnostics.ToArray());
@@ -57,8 +55,8 @@ public sealed class C4SpacingConfigurationTests {
     [InlineData(true)]
     public void ShapeMargin_ReservesBoundaryPaddingAndGroupGaps(bool modern) {
         using var context = new MermaidParserContext();
-        var actual = Arrange(context, Init("\"c4ShapeMargin\":60,\"c4BoundaryInRow\":1,\"diagramMarginY\":10", Groups), modern);
-        var items = actual.Graph.Graph.Items;
+        (PixelGraph Graph, MermaidDocument Document) actual = Arrange(context, Init("\"c4ShapeMargin\":60,\"c4BoundaryInRow\":1,\"diagramMarginY\":10", Groups), modern);
+        ReadOnlySpan<LayeredGraph.Item> items = actual.Graph.Graph.Items;
         Assert.Equal(60, items[1].Left - items[0].Left, 2);
         Assert.True(items[0].Right - items[1].Right >= 60);
         Assert.Equal(60, items[0].Bottom - items[1].Bottom, 2);
@@ -72,12 +70,12 @@ public sealed class C4SpacingConfigurationTests {
     [InlineData(true)]
     public void ZeroShapeMargin_KeepsSmallReadableGapsAndBoundaryContainment(bool modern) {
         using var context = new MermaidParserContext();
-        var actual = Arrange(context, Init("\"c4ShapeMargin\":0"), modern);
-        var items = actual.Graph.Graph.Items;
+        (PixelGraph Graph, MermaidDocument Document) actual = Arrange(context, Init("\"c4ShapeMargin\":0"), modern);
+        ReadOnlySpan<LayeredGraph.Item> items = actual.Graph.Graph.Items;
         Assert.True(items[1].Left - items[0].Right >= 8);
         Assert.True(items[2].Top - items[0].Bottom >= 8);
-        var grouped = Arrange(context, Init("\"c4ShapeMargin\":0,\"diagramMarginY\":0", Groups), modern);
-        var nested = grouped.Graph.Graph.Items;
+        (PixelGraph Graph, MermaidDocument Document) grouped = Arrange(context, Init("\"c4ShapeMargin\":0,\"diagramMarginY\":0", Groups), modern);
+        ReadOnlySpan<LayeredGraph.Item> nested = grouped.Graph.Graph.Items;
         Assert.True(nested[1].Left - nested[0].Left >= 8);
         Assert.True(nested[0].Bottom - nested[1].Bottom >= 8);
         Assert.True(nested[2].Left - nested[0].Right >= 8);
@@ -90,7 +88,7 @@ public sealed class C4SpacingConfigurationTests {
     [InlineData("{}")]
     public void InvalidLengths_WarnAtEachEffectiveSourceAndRetainFallback(string value) {
         using var context = new MermaidParserContext();
-        var actual = Arrange(context, Init("\"diagramMarginX\":" + value + ",\"diagramMarginY\":" + value + ",\"c4ShapeMargin\":" + value), true);
+        (PixelGraph Graph, MermaidDocument Document) actual = Arrange(context, Init("\"diagramMarginX\":" + value + ",\"diagramMarginY\":" + value + ",\"c4ShapeMargin\":" + value), true);
         Assert.Equal(3, actual.Document.Diagnostics.Length);
         Assert.All(actual.Document.Diagnostics.ToArray(), diagnostic => Assert.Equal(value, actual.Document.Text(diagnostic.Span).ToString()));
         Assert.Equal(50, actual.Graph.Graph.Items[0].Left, 2);
@@ -103,8 +101,8 @@ public sealed class C4SpacingConfigurationTests {
     [InlineData("\"40.5\"", 40.5f)]
     public void LengthBoundaries_AndNumericStringsAreAccepted(string value, float expected) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Init("\"diagramMarginX\":" + value + ",\"diagramMarginY\":" + value + ",\"c4ShapeMargin\":" + value));
-        var metrics = C4Configuration.C4Geometry(document);
+        MermaidDocument document = context.ParseReused(Init("\"diagramMarginX\":" + value + ",\"diagramMarginY\":" + value + ",\"c4ShapeMargin\":" + value));
+        C4Configuration.C4Metrics metrics = C4Configuration.C4Geometry(document);
         Assert.Equal(expected, metrics.MarginX);
         Assert.Equal(expected, metrics.MarginY);
         Assert.Equal(expected, metrics.ShapeMargin);
@@ -117,8 +115,8 @@ public sealed class C4SpacingConfigurationTests {
     public void Lengths_MergeIndependentlyAndPreserveSourceAndNull(string newline) {
         using var context = new MermaidParserContext();
         string source = ("---\nconfig:\n  c4:\n    diagramMarginX: 80\n    diagramMarginY: 30\n    c4ShapeMargin: 20\n---\n" + Init("\"diagramMarginX\":null,\"diagramMarginY\":\"45\"")).Replace("\n", newline, StringComparison.Ordinal);
-        var document = context.ParseReused(source);
-        var metrics = C4Configuration.C4Geometry(document);
+        MermaidDocument document = context.ParseReused(source);
+        C4Configuration.C4Metrics metrics = C4Configuration.C4Geometry(document);
         Assert.Equal(80, metrics.MarginX);
         Assert.Equal(45, metrics.MarginY);
         Assert.Equal(20, metrics.ShapeMargin);
@@ -129,7 +127,7 @@ public sealed class C4SpacingConfigurationTests {
     [Fact]
     public void SelfRelationships_KeepTheConfiguredSpacing() {
         using var context = new MermaidParserContext();
-        var actual = Arrange(context, "%%{init:{\"c4\":{\"diagramMarginX\":80,\"diagramMarginY\":30,\"c4ShapeMargin\":20}}}%%\n" + Body + "\nRel(a, a, \"Self\")", true);
+        (PixelGraph Graph, MermaidDocument Document) actual = Arrange(context, "%%{init:{\"c4\":{\"diagramMarginX\":80,\"diagramMarginY\":30,\"c4ShapeMargin\":20}}}%%\n" + Body + "\nRel(a, a, \"Self\")", true);
         Assert.Empty(actual.Document.Diagnostics.ToArray());
         Assert.Equal(80, actual.Graph.Graph.Items[0].Left, 2);
     }
@@ -140,36 +138,42 @@ public sealed class C4SpacingConfigurationTests {
     public void Spacing_KeepsCaptionsRelationshipsAndCpuRenderingInsideTheCanvas(bool modern) {
         using var context = new MermaidParserContext();
         string body = Body.Replace("C4Context", "C4Context\ntitle Spacing", StringComparison.Ordinal) + "\nRel(a, b, \"Calls\")\nRel(b, c, \"Uses\")";
-        var document = context.ParseReused(Init("\"diagramMarginX\":75,\"diagramMarginY\":45,\"c4ShapeMargin\":0", body));
-        var scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
+        MermaidDocument document = context.ParseReused(Init("\"diagramMarginX\":75,\"diagramMarginY\":45,\"c4ShapeMargin\":0", body));
+        PixelScene? scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.NotNull(scene);
         Assert.Equal(3, scene.Parts.Count(part => part.Kind == ScenePartKind.Node));
         Assert.Equal(2, scene.Parts.Count(part => part.Kind == ScenePartKind.Edge));
         var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
         foreach (string value in new[] { "Spacing", "A", "B", "C", "Calls", "Uses" })
             Assert.Contains(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == value);
-        var boxes = svg.Descendants().Where(element => element.Name.LocalName == "rect" && (string?)element.Attribute("fill") == "#1168bd").ToArray();
-        var labels = svg.Descendants().Where(element => element.Name.LocalName == "rect" && element.Attribute("x") is not null && (string?)element.Attribute("fill") == "#ffffff").ToArray();
+        XElement[] boxes = svg.Descendants().Where(element => element.Name.LocalName == "rect" && (string?)element.Attribute("fill") == "#1168bd").ToArray();
+        XElement[] labels = svg.Descendants().Where(element => element.Name.LocalName == "rect" && element.Attribute("x") is not null && (string?)element.Attribute("fill") == "#ffffff").ToArray();
         Assert.Equal(2, labels.Length);
-        static float N(XElement element, string name) => float.Parse(element.Attribute(name)!.Value, CultureInfo.InvariantCulture);
+        static float N(XElement element, string name) {
+            return float.Parse(element.Attribute(name)!.Value, CultureInfo.InvariantCulture);
+        }
+
         string[] view = svg.Root!.Attribute("viewBox")!.Value.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         float width = float.Parse(view[2], CultureInfo.InvariantCulture), height = float.Parse(view[3], CultureInfo.InvariantCulture);
-        foreach (var rectangle in boxes.Concat(labels)) {
+        foreach (XElement? rectangle in boxes.Concat(labels)) {
             Assert.InRange(N(rectangle, "x"), 0, width);
             Assert.InRange(N(rectangle, "y"), 0, height);
             Assert.True(N(rectangle, "x") + N(rectangle, "width") <= width + 0.01f);
             Assert.True(N(rectangle, "y") + N(rectangle, "height") <= height + 0.01f);
         }
-        foreach (var label in labels)
-            foreach (var box in boxes)
+        foreach (XElement? label in labels) {
+            foreach (XElement? box in boxes) {
                 Assert.True(N(label, "x") + N(label, "width") <= N(box, "x") || N(label, "x") >= N(box, "x") + N(box, "width")
                     || N(label, "y") + N(label, "height") <= N(box, "y") || N(label, "y") >= N(box, "y") + N(box, "height"));
+            }
+        }
+
         var raster = new RgbaRaster();
         scene.Rasterize(raster, new RasterOptions { Labels = RasterLabels.Bake });
         bool found = false;
-        var pixels = raster.Pixels.Span;
+        ReadOnlySpan<byte> pixels = raster.Pixels.Span;
         for (int i = 0; i + 3 < pixels.Length; i += 4)
-            found |= (pixels[i] << 16 | pixels[i + 1] << 8 | pixels[i + 2]) == C4Palette.Fill(modern, "system", false) && pixels[i + 3] == 255;
+            found |= ((pixels[i] << 16) | (pixels[i + 1] << 8) | pixels[i + 2]) == C4Palette.Fill(modern, "system", false) && pixels[i + 3] == 255;
         Assert.True(found);
         Assert.Empty(document.Diagnostics.ToArray());
     }

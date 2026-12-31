@@ -61,7 +61,7 @@ internal static partial class RadarLayout {
                     int count = (int)Math.Round(Math.Clamp(share, 0, 1) * capacity, MidpointRounding.AwayFromZero);
                     int at = left[c] + digits[c] + 1;
                     // Marks in the curve's colour: the cell rasters draw them, a terminal colours them.
-                    TextColor color = TextColor.Of(ChartColors[c % ChartColors.Length]);
+                    var color = TextColor.Of(ChartColors[c % ChartColors.Length]);
                     if (count == 0 && share > 0)
                         sketch.Mark(at, y, '.', color);
                     for (int i = 0; i < count; i++)

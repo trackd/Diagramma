@@ -1,0 +1,2 @@
+# C# is stored with LF; Git gives each system its own line ends.
+*.cs text

@@ -28,7 +28,7 @@ public sealed class PlaceTests {
         foreach ((string name, string text) in Corpus.Of(type)) {
             foreach (string source in (string[])[text, text.ReplaceLineEndings("\r\n")]) {
                 DiagramModel model = editor.Read(source);
-                Dictionary<string, DiagramElement> byId = model.Elements.ToDictionary(element => element.Id);
+                var byId = model.Elements.ToDictionary(element => element.Id);
                 foreach (DiagramElement element in model.Elements.Where(element => element.Actions.HasFlag(DiagramElementActions.MoveInto)).Take(40)) {
                     can.Add($"{element.Kind}>{string.Join('|', element.Homes)}");
                     IEnumerable<DiagramElement?> homes = model.Elements.Where(other => other.Actions.HasFlag(DiagramElementActions.AddInside) && element.Homes.Contains(other.Kind) && !IsIn(other, element));
@@ -72,7 +72,9 @@ public sealed class PlaceTests {
         string found = string.Join(" ", can), missed = string.Join("; ", refused.Select(entry => $"{entry.Value} {entry.Key}"));
         Assert.True((found, missed) == (kinds, refusals), $"@@[InlineData(\"{type}\", \"{found}\", \"{missed}\")]\n{edits} edits\n" + string.Join("\n", samples.Where((_, i) => i % 7 == 0).Take(4)));
 
-        static string Letters(string source) => string.Concat(source.Where(letter => !char.IsWhiteSpace(letter)).Order());
+        static string Letters(string source) {
+            return string.Concat(source.Where(letter => !char.IsWhiteSpace(letter)).Order());
+        }
     }
 
     [Theory]
@@ -101,7 +103,10 @@ public sealed class PlaceTests {
     public void OnePlace(string source, string label, string? parent, string? before, string expected) {
         using var editor = new DiagramEditor();
         DiagramModel model = editor.Read(source);
-        string? Id(string? of) => of is null ? null : model.Elements.First(element => element.Label == of).Id;
+        string? Id(string? of) {
+            return of is null ? null : model.Elements.First(element => element.Label == of).Id;
+        }
+
         EditResult result = editor.Apply(source, DiagramEdit.MoveInto(Id(label)!, Id(parent), Id(before)));
         Assert.Null(result.Error);
         Assert.Equal(expected, result.Source);

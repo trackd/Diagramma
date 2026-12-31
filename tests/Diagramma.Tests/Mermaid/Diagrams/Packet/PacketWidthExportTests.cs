@@ -1,6 +1,6 @@
+using System.Numerics;
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Packet;
 
@@ -14,11 +14,12 @@ public sealed class PacketWidthExportTests {
     public void FittedFields_RetainSvgTextCpuGlyphsAndSourceOwnedHitAreas(bool modern, int width) {
         const string source = "packet-beta\ntitle Header\n0-7: \"Version\"\n8-15: \"Length\"\n16-31: \"Payload\"";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         var options = new PixelLayoutOptions {
-            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width,
+            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
+            Width = width,
         };
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.Empty(document.Diagnostics.ToArray());
         XNamespace ns = "http://www.w3.org/2000/svg";
         var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
@@ -27,7 +28,7 @@ public sealed class PacketWidthExportTests {
             Assert.Contains(value, labels);
         var shapes = new RgbaRaster();
         var glyphs = new RgbaRaster();
-        Assert.True(PacketLayout.Arrange(document, options, null, out var builder, out var size));
+        Assert.True(PacketLayout.Arrange(document, options, null, out PixelSceneBuilder? builder, out Vector2 size));
         // Pixel scenes always bake labels; the control keeps the exact shapes but omits their text commands.
         var withoutText = new PixelScene(builder.Commands.Where(command => command.Kind != PixelCommandKind.Label).ToArray(),
             builder.Points.ToArray(), [], size.X, size.Y);
@@ -39,10 +40,10 @@ public sealed class PacketWidthExportTests {
         Assert.False(shapes.Pixels.Span.SequenceEqual(glyphs.Pixels.Span), "CPU output must include the retained SVG label glyphs.");
         Assert.Equal(3, scene.Parts.Count);
         for (int i = 0; i < scene.Parts.Count; i++) {
-            var part = scene.Parts[i];
-            var span = Assert.IsType<SourceSpan>(part.SourceSpan);
+            ScenePart part = scene.Parts[i];
+            SourceSpan span = Assert.IsType<SourceSpan>(part.SourceSpan);
             Assert.Contains(new[] { "0-7: \"Version\"", "8-15: \"Length\"", "16-31: \"Payload\"" }[i], source.Substring(span.Start, span.Length));
-            var (min, max) = scene.PartBounds(i);
+            (Vector2 min, Vector2 max) = scene.PartBounds(i);
             Assert.Equal(i, scene.HitTest((min + max) / 2, 0));
         }
     }

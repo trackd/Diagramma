@@ -2,8 +2,6 @@ using System.Numerics;
 using System.Text.Json;
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Sequence;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Sequence;
 
@@ -15,14 +13,14 @@ public sealed class SequenceConfigurationTests {
     private static string Init(string settings, string body = Body) => "%%{init: {\"sequence\": {" + settings + "}}}%%\n" + body;
     private static object[] Syntax(MermaidDocument document) {
         var result = new List<object>();
-        foreach (var node in document.Descendants<SyntaxNode>())
+        foreach (SyntaxNode node in document.Descendants<SyntaxNode>())
             result.Add((node.Kind, node.Span, Parent: node.Parent.Index, Text: node.Text.ToString()));
         return result.ToArray();
     }
     private static SequencePixelLayout Arrange(string source, DiagramTheme theme, out PixelScene scene) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        Assert.True(SequencePixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out var builder, out var size, out var layout));
+        MermaidDocument document = context.ParseReused(source);
+        Assert.True(SequencePixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out PixelSceneBuilder? builder, out Vector2 size, out SequencePixelLayout? layout));
         Assert.Empty(document.Diagnostics.ToArray());
         scene = builder.Build(size.X, size.Y);
         return layout;
@@ -30,44 +28,51 @@ public sealed class SequenceConfigurationTests {
     public static TheoryData<string, bool> ReferenceCases {
         get {
             var result = new TheoryData<string, bool>();
-            using var corpus = Corpus();
-            foreach (var entry in corpus.RootElement.GetProperty("cases").EnumerateArray())
+            using JsonDocument corpus = Corpus();
+            foreach (JsonElement entry in corpus.RootElement.GetProperty("cases").EnumerateArray()) {
                 foreach (bool crlf in new[] { false, true })
                     result.Add(entry.GetProperty("id").GetString()!, crlf);
+            }
+
             return result;
         }
     }
     [Theory]
     [MemberData(nameof(ReferenceCases))]
     public void SourceMerge_MatchesReferenceAndPreservesAuthoredSyntax(string id, bool crlf) {
-        using var corpus = Corpus();
-        var entry = corpus.RootElement.GetProperty("cases").EnumerateArray().Single(item => item.GetProperty("id").GetString() == id);
+        using JsonDocument corpus = Corpus();
+        JsonElement entry = corpus.RootElement.GetProperty("cases").EnumerateArray().Single(item => item.GetProperty("id").GetString() == id);
         string source = entry.GetProperty("source").GetString()!;
         if (crlf)
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
-        foreach (var theme in Themes) {
+        foreach (DiagramTheme theme in Themes) {
             using var context = new MermaidParserContext();
-            var document = context.ParseReused(source);
-            var before = Syntax(document);
-            var config = SequenceConfiguration.SequenceGeometry(document);
-            var presentation = SequenceConfiguration.SequencePresentation(document);
-            var expected = entry.GetProperty("sequence");
+            MermaidDocument document = context.ParseReused(source);
+            object[] before = Syntax(document);
+            (float? Width, float? Height, float? Margin, float? WrapPadding, SourceSpan Span) config = SequenceConfiguration.SequenceGeometry(document);
+            (float? MarginX, float? MarginY, float? BottomMargin, bool? UseMaxWidth) presentation = SequenceConfiguration.SequencePresentation(document);
+            JsonElement expected = entry.GetProperty("sequence");
             var actual = new Dictionary<string, float?> {
-                ["width"] = config.Width, ["height"] = config.Height, ["actorMargin"] = config.Margin, ["wrapPadding"] = config.WrapPadding,
-                ["diagramMarginX"] = presentation.MarginX, ["diagramMarginY"] = presentation.MarginY, ["bottomMarginAdj"] = presentation.BottomMargin,
+                ["width"] = config.Width,
+                ["height"] = config.Height,
+                ["actorMargin"] = config.Margin,
+                ["wrapPadding"] = config.WrapPadding,
+                ["diagramMarginX"] = presentation.MarginX,
+                ["diagramMarginY"] = presentation.MarginY,
+                ["bottomMarginAdj"] = presentation.BottomMargin,
             };
-            foreach (var pair in actual)
-                Assert.Equal(expected.TryGetProperty(pair.Key, out var value) ? value.GetSingle() : (float?)null, pair.Value);
-            Assert.Equal(expected.TryGetProperty("useMaxWidth", out var responsive) ? responsive.GetBoolean() : (bool?)null, presentation.UseMaxWidth);
-            if (expected.TryGetProperty("wrap", out var scopedWrap) || entry.TryGetProperty("wrap", out _)) {
-                bool wrap = scopedWrap.ValueKind == JsonValueKind.True || entry.TryGetProperty("wrap", out var globalWrap) && globalWrap.ValueKind == JsonValueKind.True;
+            foreach (KeyValuePair<string, float?> pair in actual)
+                Assert.Equal(expected.TryGetProperty(pair.Key, out JsonElement value) ? value.GetSingle() : null, pair.Value);
+            Assert.Equal(expected.TryGetProperty("useMaxWidth", out JsonElement responsive) ? responsive.GetBoolean() : null, presentation.UseMaxWidth);
+            if (expected.TryGetProperty("wrap", out JsonElement scopedWrap) || entry.TryGetProperty("wrap", out _)) {
+                bool wrap = scopedWrap.ValueKind == JsonValueKind.True || (entry.TryGetProperty("wrap", out JsonElement globalWrap) && globalWrap.ValueKind == JsonValueKind.True);
                 Assert.Equal(wrap, SequenceConfiguration.SequenceWrap(document).Value);
             }
-            if (expected.TryGetProperty("mirrorActors", out var mirror))
+            if (expected.TryGetProperty("mirrorActors", out JsonElement mirror))
                 Assert.Equal(mirror.GetBoolean(), SequenceConfiguration.SequenceMirrorActors(document));
-            if (expected.TryGetProperty("showSequenceNumbers", out var numbers))
+            if (expected.TryGetProperty("showSequenceNumbers", out JsonElement numbers))
                 Assert.Equal(numbers.GetBoolean(), SequenceConfiguration.SequenceShowNumbers(document));
-            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
+            PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             Assert.Empty(document.Diagnostics.ToArray());
             Assert.Equal(before, Syntax(document));
             Assert.Equal(2, scene.Parts.Count(part => part.Kind == ScenePartKind.Node));
@@ -82,20 +87,20 @@ public sealed class SequenceConfigurationTests {
     }
     [Fact]
     public void ParticipantDimensionsAndSpacing_WorkInBothAppearances() {
-        foreach (var theme in Themes) {
-            var chart = Arrange(Init("\"width\": 220, \"height\": 85, \"actorMargin\": 90, \"wrapPadding\": 20"), theme, out _);
+        foreach (DiagramTheme theme in Themes) {
+            SequencePixelLayout chart = Arrange(Init("\"width\": 220, \"height\": 85, \"actorMargin\": 90, \"wrapPadding\": 20"), theme, out _);
             Assert.All(chart.Columns, column => Assert.Equal(new Vector2(220, 85), column.Size));
             Assert.Equal(310, chart.Columns[1].X - chart.Columns[0].X, 2);
-            var wrapped = Arrange(Init("\"width\": 100, \"wrapPadding\": 20, \"wrap\": true", "sequenceDiagram\nparticipant A as one two three four five\nA->>A: hi"), theme, out _);
+            SequencePixelLayout wrapped = Arrange(Init("\"width\": 100, \"wrapPadding\": 20, \"wrap\": true", "sequenceDiagram\nparticipant A as one two three four five\nA->>A: hi"), theme, out _);
             Assert.True(wrapped.Columns[0].Text.Lines.Count > 1);
             Assert.All(wrapped.Columns[0].Text.Lines.ToArray(), line => Assert.InRange(line.Width, 0, 60));
         }
     }
     [Fact]
     public void SourceMargins_MoveContentAndExpandCanvas() {
-        foreach (var theme in Themes) {
-            var small = Arrange(Init("\"diagramMarginX\": 10, \"diagramMarginY\": 10, \"bottomMarginAdj\": 0"), theme, out var smallScene);
-            var large = Arrange(Init("\"diagramMarginX\": 40, \"diagramMarginY\": 30, \"bottomMarginAdj\": 17"), theme, out var largeScene);
+        foreach (DiagramTheme theme in Themes) {
+            SequencePixelLayout small = Arrange(Init("\"diagramMarginX\": 10, \"diagramMarginY\": 10, \"bottomMarginAdj\": 0"), theme, out PixelScene? smallScene);
+            SequencePixelLayout large = Arrange(Init("\"diagramMarginX\": 40, \"diagramMarginY\": 30, \"bottomMarginAdj\": 17"), theme, out PixelScene? largeScene);
             Assert.Equal(30, large.Columns[0].X - small.Columns[0].X, 2);
             Assert.Equal(20, large.Columns[0].HeadY - small.Columns[0].HeadY, 2);
             Assert.Equal(60, largeScene.GetSize().Width - smallScene.GetSize().Width);
@@ -105,15 +110,15 @@ public sealed class SequenceConfigurationTests {
     [Fact]
     public void BooleanConfiguration_ControlsMirroringNumberingAndWrap() {
         const string body = "sequenceDiagram\nparticipant A as one two three four five\nparticipant B\nA->>B: a long message that wraps across multiple lines\nB-->>A: reply";
-        foreach (var theme in Themes) {
-            var disabled = Arrange(Init("\"wrap\": false, \"mirrorActors\": false, \"showSequenceNumbers\": false", body), theme, out var one);
-            var enabled = Arrange(Init("\"width\": 100, \"wrapPadding\": 20, \"wrap\": true, \"mirrorActors\": true, \"showSequenceNumbers\": true", body), theme, out var two);
+        foreach (DiagramTheme theme in Themes) {
+            SequencePixelLayout disabled = Arrange(Init("\"wrap\": false, \"mirrorActors\": false, \"showSequenceNumbers\": false", body), theme, out PixelScene? one);
+            SequencePixelLayout enabled = Arrange(Init("\"width\": 100, \"wrapPadding\": 20, \"wrap\": true, \"mirrorActors\": true, \"showSequenceNumbers\": true", body), theme, out PixelScene? two);
             Assert.Single(disabled.Columns[0].Text.Lines.ToArray());
             Assert.True(enabled.Columns[0].Text.Lines.Count > 1);
             Assert.All(disabled.Items, item => Assert.Null(item.Number));
             // Mermaid 13 draws a number in its own badge in every theme (diagram-sequence render/arrows.ts `sequenceNumber`).
             Assert.Equal(["1", "2"], enabled.Items.Select(item => item.Number));
-            var firstLabels = XDocument.Parse(SvgEncoder.EncodeToString(one, new RasterOptions())).Descendants().Count(element => element.Name.LocalName == "text" && element.Value == "one two three four five");
+            int firstLabels = XDocument.Parse(SvgEncoder.EncodeToString(one, new RasterOptions())).Descendants().Count(element => element.Name.LocalName == "text" && element.Value == "one two three four five");
             Assert.Equal(1, firstLabels);
             Assert.True(two.GetSize().Height > one.GetSize().Height);
         }
@@ -178,7 +183,7 @@ public sealed class SequenceConfigurationTests {
     private static void AssertSize(string source, int width, int height) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused(source);
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Empty(document.Diagnostics.ToArray());
         (int actualWidth, int actualHeight) = scene.GetSize();
         Assert.InRange(actualWidth, width - 1, width + 1);
@@ -188,27 +193,31 @@ public sealed class SequenceConfigurationTests {
     public static TheoryData<string, string> InvalidValues {
         get {
             var result = new TheoryData<string, string>();
-            foreach (string key in new[] { "width", "height", "actorMargin", "wrapPadding", "diagramMarginX", "diagramMarginY", "bottomMarginAdj" })
+            foreach (string key in new[] { "width", "height", "actorMargin", "wrapPadding", "diagramMarginX", "diagramMarginY", "bottomMarginAdj" }) {
                 foreach (string value in new[] { "-1", "\"-1\"", "1e999", "true", "\"85px\"", "{}", "[]" })
                     result.Add(key, value);
-            foreach (string key in new[] { "wrap", "mirrorActors", "showSequenceNumbers", "useMaxWidth" })
+            }
+
+            foreach (string key in new[] { "wrap", "mirrorActors", "showSequenceNumbers", "useMaxWidth" }) {
                 foreach (string value in new[] { "\"false\"", "1", "{}", "[]" })
                     result.Add(key, value);
+            }
+
             return result;
         }
     }
     [Theory]
     [MemberData(nameof(InvalidValues))]
     public void InvalidSettings_WarnOnceAndRetainFallback(string key, string value) {
-        foreach (var theme in Themes) {
+        foreach (DiagramTheme theme in Themes) {
             using var context = new MermaidParserContext();
-            var document = context.ParseReused(Init("\"" + key + "\": " + value));
+            MermaidDocument document = context.ParseReused(Init("\"" + key + "\": " + value));
             var options = new PixelLayoutOptions { DefaultTheme = theme };
-            var baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Body, options));
+            PixelScene baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Body, options));
             for (int repeat = 0; repeat < 2; repeat++) {
-                var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
+                PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
                 Assert.Equal(baseline.GetSize(), scene.GetSize());
-                var warning = Assert.Single(document.Diagnostics.ToArray());
+                Diagnostic warning = Assert.Single(document.Diagnostics.ToArray());
                 Assert.Equal(DiagnosticCode.NotRendered, warning.Code);
                 Assert.Contains(value, document.Text(warning.Span).ToString());
             }
@@ -217,8 +226,8 @@ public sealed class SequenceConfigurationTests {
     [Fact]
     public void ZeroMinimumWidth_DoesNotForceOneWordWrapping() {
         const string body = "sequenceDiagram\nparticipant A as Request client\nparticipant B as Processing service\nA->>B: Read the requested record from storage";
-        foreach (var theme in Themes) {
-            var chart = Arrange(Init("\"width\": 0, \"wrapPadding\": 0, \"actorMargin\": 0", body), theme, out _);
+        foreach (DiagramTheme theme in Themes) {
+            SequencePixelLayout chart = Arrange(Init("\"width\": 0, \"wrapPadding\": 0, \"actorMargin\": 0", body), theme, out _);
             Assert.All(chart.Columns, column => Assert.Single(column.Text.Lines.ToArray()));
             Assert.InRange(chart.Items[0].Text!.Lines.Count, 1, 2);
         }
@@ -227,10 +236,10 @@ public sealed class SequenceConfigurationTests {
     public void NumericBoundaries_PreserveZeroAndMaximumWithoutHugeScenes() {
         foreach (int value in new[] { 0, 10000 }) {
             using var context = new MermaidParserContext();
-            var document = context.ParseReused(Init(string.Join(",", new[] { "width", "height", "actorMargin", "wrapPadding", "diagramMarginX", "diagramMarginY", "bottomMarginAdj" }
+            MermaidDocument document = context.ParseReused(Init(string.Join(",", new[] { "width", "height", "actorMargin", "wrapPadding", "diagramMarginX", "diagramMarginY", "bottomMarginAdj" }
                 .Select(key => $"\"{key}\": {value}"))));
-            var dimensions = SequenceConfiguration.SequenceGeometry(document);
-            var presentation = SequenceConfiguration.SequencePresentation(document);
+            (float? Width, float? Height, float? Margin, float? WrapPadding, SourceSpan Span) dimensions = SequenceConfiguration.SequenceGeometry(document);
+            (float? MarginX, float? MarginY, float? BottomMargin, bool? UseMaxWidth) presentation = SequenceConfiguration.SequencePresentation(document);
             Assert.All(new[] { dimensions.Width, dimensions.Height, dimensions.Margin, dimensions.WrapPadding, presentation.MarginX, presentation.MarginY, presentation.BottomMargin },
                 setting => Assert.Equal(value, setting));
             Assert.Empty(document.Diagnostics.ToArray());
@@ -238,27 +247,27 @@ public sealed class SequenceConfigurationTests {
     }
     [Fact]
     public void Mirroring_ChangesFooterLabelsAndRefusingThemeKeepsLayout() {
-        foreach (var theme in Themes) {
+        foreach (DiagramTheme theme in Themes) {
             foreach (bool mirror in new[] { false, true }) {
-                var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Init($"\"theme\": \"dark\", \"mirrorActors\": {mirror.ToString().ToLowerInvariant()}, \"width\": 220, \"useMaxWidth\": false"),
+                PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Init($"\"theme\": \"dark\", \"mirrorActors\": {mirror.ToString().ToLowerInvariant()}, \"width\": 220, \"useMaxWidth\": false"),
                     new PixelLayoutOptions { Theme = theme }));
                 Assert.Equal(theme, scene.Theme);
                 Assert.False(scene.UseMaxWidth);
-                var labels = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value).ToArray();
+                string[] labels = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value).ToArray();
                 Assert.Equal(mirror ? 2 : 1, labels.Count(label => label == "A"));
                 int node = scene.Parts.ToList().FindIndex(part => part.Id == "A");
-                var (min, max) = scene.PartBounds(node);
+                (Vector2 min, Vector2 max) = scene.PartBounds(node);
                 Assert.Equal(220, max.X - min.X, 2);
             }
         }
     }
     [Fact]
     public void ConfiguredExports_RetainLabelsFiniteBoundsAndCpuInk() {
-        using var corpus = Corpus();
+        using JsonDocument corpus = Corpus();
         foreach (string id in new[] { "dimensions", "presentation", "yaml", "enabled", "disabled", "zero" }) {
             string source = corpus.RootElement.GetProperty("cases").EnumerateArray().Single(item => item.GetProperty("id").GetString() == id).GetProperty("source").GetString()!;
-            foreach (var theme in Themes) {
-                var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme }));
+            foreach (DiagramTheme theme in Themes) {
+                PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme }));
                 string text = string.Join(" ", XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value));
                 foreach (string word in new[] { "Request", "client", "Processing", "service", "record", "Waiting", "response" })
                     Assert.Contains(word, text);
@@ -266,13 +275,13 @@ public sealed class SequenceConfigurationTests {
                 scene.Rasterize(raster, new RasterOptions { Labels = RasterLabels.Bake });
                 Assert.InRange(raster.Width, 1, 16384);
                 Assert.InRange(raster.Height, 1, 16384);
-                var pixels = raster.Pixels.Span;
+                ReadOnlySpan<byte> pixels = raster.Pixels.Span;
                 bool ink = false;
                 for (int i = 4; i < pixels.Length && !ink; i += 4)
                     ink = !pixels.Slice(i, 4).SequenceEqual(pixels[..4]);
                 Assert.True(ink);
                 for (int i = 0; i < scene.Parts.Count; i++) {
-                    var (min, max) = scene.PartBounds(i);
+                    (Vector2 min, Vector2 max) = scene.PartBounds(i);
                     Assert.InRange(min.X, -0.001f, raster.Width);
                     Assert.InRange(min.Y, -0.001f, raster.Height);
                     Assert.InRange(max.X, min.X, raster.Width);

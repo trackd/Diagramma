@@ -1,6 +1,5 @@
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Agentflow;
 
@@ -36,7 +35,10 @@ public sealed class AgentflowThemeVariableTests {
     [InlineData(false, "edgeLabelBackground")]
     public void AuthoredTagAlone_InksTheTextByContrast(bool classic, string variable) {
         const string body = "agentflow\n  a[Plan] -->|go on| b[Act]\n";
-        string Of(string tag) => Text(Draw("---\nconfig:\n  themeVariables:\n    " + variable + ": '" + tag + "'\n---\n" + body, classic), "go on")!;
+        string Of(string tag) {
+            return Text(Draw("---\nconfig:\n  themeVariables:\n    " + variable + ": '" + tag + "'\n---\n" + body, classic), "go on")!;
+        }
+
         Assert.Equal("#ffffff", Of("#202060"));
         Assert.Equal(Text(Draw(body, classic), "go on"), Of("#fff8e0"));
     }

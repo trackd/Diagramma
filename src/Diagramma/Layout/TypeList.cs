@@ -8,7 +8,9 @@ internal sealed class TypeList : IReadOnlyList<DiagramType>, IEquatable<TypeList
     /// <summary>A bit for each type.</summary>
     private readonly ulong _set;
 
-    private TypeList(DiagramType[] types, ulong set) => (_types, _set) = (types, set);
+    private TypeList(DiagramType[] types, ulong set) {
+        (_types, _set) = (types, set);
+    }
 
     /// <exception cref="ArgumentException">An entry is no diagram type.</exception>
     internal static TypeList Of(IReadOnlyList<DiagramType> types) {

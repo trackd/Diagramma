@@ -1,6 +1,3 @@
-using Diagramma.Mermaid;
-
-
 namespace Diagramma.Tests.Mermaid;
 
 public sealed class ShapeTests {

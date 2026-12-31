@@ -1,7 +1,5 @@
-using System.Linq;
 using System.Collections.Frozen;
-using System.Text;
-using System.Net;
+using System.Linq;
 
 namespace Diagramma.Mermaid.Parsing.Labels;
 
@@ -67,9 +65,9 @@ internal static class RichLabel {
         plain = string.Empty;
         if (memory.Span.Contains('\\'))
             memory = MermaidText.ReadBreaks(memory.ToString()).AsMemory();
-        if (!memory.Span.Contains('\t') && memory.Span.IndexOfAny('<', '&', '#') < 0 && (!markdown || memory.Span.IndexOfAny("*_`\\") < 0 && !memory.Span.Contains("- ", StringComparison.Ordinal)
-            && !memory.Span.Contains("](", StringComparison.Ordinal))) {
-            plain = markdown ? Diagrams.Flowchart.AgentflowLabelLines.WithoutBlankLines(memory.ToString()) : memory.ToString();
+        if (!memory.Span.Contains('\t') && memory.Span.IndexOfAny('<', '&', '#') < 0 && (!markdown || (memory.Span.IndexOfAny("*_`\\") < 0 && !memory.Span.Contains("- ", StringComparison.Ordinal)
+            && !memory.Span.Contains("](", StringComparison.Ordinal)))) {
+            plain = markdown ? AgentflowLabelLines.WithoutBlankLines(memory.ToString()) : memory.ToString();
             return false;
         }
         if (!sequence)
@@ -309,8 +307,10 @@ internal static class RichLabel {
             (runStyle, runScript, runLink) = (style, script, link);
             run.Append(value);
         }
-        static string Shortened(ReadOnlySpan<char> raw) => raw[0] == '<' && LabelImages.Payload(raw, out int from, out int to)
+        static string Shortened(ReadOnlySpan<char> raw) {
+            return raw[0] == '<' && LabelImages.Payload(raw, out int from, out int to)
             ? string.Concat(raw[..from], "…", raw[to..]) : raw.ToString();
+        }
 
         void Flush() {
             if (text.Length == 0)
@@ -445,7 +445,7 @@ internal static class RichLabel {
         for (int row = 0; row < lines.Count; row++) {
             PixelTextLine original = lines[row];
             bool split = false;
-            foreach (var run in original.Runs)
+            foreach (PixelTextRun run in original.Runs)
                 split |= run.Text.Contains('\n');
             if (!split) {
                 result?.Add(original);
@@ -455,7 +455,7 @@ internal static class RichLabel {
                 (result, kept) = ([], row);
             var current = new List<PixelTextRun>();
             result.Add(new(current, original.Bullet));
-            foreach (var run in original.Runs) {
+            foreach (PixelTextRun run in original.Runs) {
                 if (!run.Text.Contains('\n')) {
                     current.Add(run);
                     continue;
@@ -515,7 +515,7 @@ internal static class RichLabel {
     private static string DecodeEntities(string source) => MermaidText.NeedsDecoding(source) ? MermaidText.DecodeReferences(source) : source;
 
     private static bool Word(char value) => char.IsAsciiLetterOrDigit(value) || value == '_';
-    internal static bool Escapable(char value) => value is >= '!' and <= '/' or >= ':' and <= '@' or >= '[' and <= '`' or >= '{' and <= '~';
+    internal static bool Escapable(char value) => value is (>= '!' and <= '/') or (>= ':' and <= '@') or (>= '[' and <= '`') or (>= '{' and <= '~');
 
     /// <summary>The <c>&lt;a&gt;</c> or <c>&lt;/a&gt;</c> at <paramref name="at"/>, and the index after it.</summary>
     internal static bool Anchor(ReadOnlySpan<char> source, int at, out int end, out bool closing) =>
@@ -534,8 +534,10 @@ internal static class RichLabel {
         while (at < source.Length && (char.IsAsciiLetterOrDigit(source[at]) || source[at] is '_' or '-'))
             at++;
         if (!Tags.GetAlternateLookup<ReadOnlySpan<char>>().TryGetValue(source.Slice(first, at - first), out string? canonical)
-            || at == source.Length || source[at] is not ('>' or '/' or ' ' or '\t' or '\r' or '\n'))
+            || at == source.Length || source[at] is not ('>' or '/' or ' ' or '\t' or '\r' or '\n')) {
             return false;
+        }
+
         if (source[at] == '/' && (at + 1 == source.Length || source[at + 1] != '>'))
             return false;
         int close = at;

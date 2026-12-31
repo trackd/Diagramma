@@ -95,7 +95,7 @@ public sealed class PreambleIndentationTests {
         string source = "---\n  title: Duck model\n" + invalid + "\n  custom: kept\n---\nclassDiagram\nclass Duck";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused(source);
-        var diagnostic = Assert.Single(document.Diagnostics.ToArray());
+        Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.InvalidFrontMatter, diagnostic.Code);
         Assert.Equal(expected, document.Text(diagnostic.Span).ToString());
         Assert.True(document.TryGetFrontMatter(out FrontMatter matter));
@@ -110,7 +110,7 @@ public sealed class PreambleIndentationTests {
         string source = "---\n" + indent + "title: Invalid indent\n---\nclassDiagram\nclass Duck";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused(source);
-        var diagnostic = Assert.Single(document.Diagnostics.ToArray());
+        Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.InvalidFrontMatter, diagnostic.Code);
         Assert.Equal(indent, document.Text(diagnostic.Span).ToString());
     }

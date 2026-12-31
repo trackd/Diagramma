@@ -18,8 +18,8 @@ internal sealed partial class TidyTree {
     /// <summary>A tree edge, port to port; stepped routing adds a bus at mid-depth (routeTreeEdge), or <paramref name="split"/> past the parent.</summary>
     private static void RouteTreeEdge(TreeDirection direction, in TreeRect source, in TreeRect target, TreeRouting routing, double split, List<(double X, double Y)> points, out TreeSide from, out TreeSide to) {
         (from, to) = (Exit(direction), Entry(direction));
-        var start = Port(source, direction, exit: true);
-        var end = Port(target, direction, exit: false);
+        (double X, double Y) start = Port(source, direction, exit: true);
+        (double X, double Y) end = Port(target, direction, exit: false);
         points.Add(start);
         if (routing == TreeRouting.Stepped) {
             if (!Horizontal(direction)) {
@@ -55,7 +55,9 @@ internal sealed partial class TidyTree {
         Add(side, along);
         return horizontal ? (loop.Near ? TreeSide.Top : TreeSide.Bottom) : loop.Near ? TreeSide.Left : TreeSide.Right;
 
-        void Add(double across, double from) => points.Add(horizontal ? (box.CenterX + from, across) : (across, box.CenterY + from));
+        void Add(double across, double from) {
+            points.Add(horizontal ? (box.CenterX + from, across) : (across, box.CenterY + from));
+        }
     }
 
     /// <summary>Any other edge: straight from border to border along the centres (routeNonTreeEdge).</summary>
@@ -64,8 +66,8 @@ internal sealed partial class TidyTree {
         double dy = (target.Y0 + target.Y1 - source.Y0 - source.Y1) / 2;
         if (dx == 0 && dy == 0)
             dx = 1;
-        var a = ExitPoint(source, dx, dy);
-        var b = ExitPoint(target, -dx, -dy);
+        ((double X, double Y) Point, TreeSide Side) a = ExitPoint(source, dx, dy);
+        ((double X, double Y) Point, TreeSide Side) b = ExitPoint(target, -dx, -dy);
         points.Add(a.Point);
         points.Add(b.Point);
         (from, to) = (a.Side, b.Side);
@@ -89,8 +91,9 @@ internal sealed partial class TidyTree {
 
         internal long Work => _work;
 
-        internal LabelPlacer(TidyTreeGraph graph, RoutedEdge[] routed, List<(double X, double Y)> points, TreeRect[] boxes) =>
+        internal LabelPlacer(TidyTreeGraph graph, RoutedEdge[] routed, List<(double X, double Y)> points, TreeRect[] boxes) {
             (_graph, _routed, _points, _boxes) = (graph, routed, points, boxes);
+        }
 
         private enum Slot : byte { Label, Start, End }
 
@@ -201,7 +204,7 @@ internal sealed partial class TidyTree {
 
         private static (double X, double Y) Beside((double X, double Y) anchor, double ux, double uy, double width, double height, int sideSign) {
             double nx = -uy * sideSign, ny = ux * sideSign;
-            double off = ((Math.Abs(nx) * width) + (Math.Abs(ny) * height)) / 2 + Gap;
+            double off = (((Math.Abs(nx) * width) + (Math.Abs(ny) * height)) / 2) + Gap;
             return (anchor.X + (nx * off), anchor.Y + (ny * off));
         }
 
@@ -214,8 +217,8 @@ internal sealed partial class TidyTree {
 
         private void Candidates(in TreeEdge edge, in RoutedEdge routed, Slot slot, double width, double height, Span<(double X, double Y)> into, out int count) {
             ReadOnlySpan<(double X, double Y)> points = Route(routed);
-            var first = points[0];
-            var last = points[^1];
+            (double X, double Y) first = points[0];
+            (double X, double Y) last = points[^1];
             bool stepped = _graph.Routing == TreeRouting.Stepped;
             if (routed.IsTree) {
                 (double fx, double fy) = Forward(routed.Direction);
@@ -229,8 +232,8 @@ internal sealed partial class TidyTree {
                     return;
                 }
                 if (slot == Slot.Label) {
-                    var onChild = (last.X - (fx * gap / 2), last.Y - (fy * gap / 2));
-                    var onChord = ((first.X + last.X) / 2, (first.Y + last.Y) / 2);
+                    (double, double) onChild = (last.X - (fx * gap / 2), last.Y - (fy * gap / 2));
+                    (double, double) onChord = ((first.X + last.X) / 2, (first.Y + last.Y) / 2);
                     (into[0], into[1]) = stepped ? (onChild, onChord) : (onChord, onChild);
                     count = 2;
                     return;
@@ -241,7 +244,7 @@ internal sealed partial class TidyTree {
                 double offset = isStart ? startReserve + Gap + (depth / 2) : gap - (endReserve + Gap + (depth / 2));
                 count = 2;
                 if (stepped) {
-                    var anchor = isStart ? (first.X + (fx * offset), first.Y + (fy * offset)) : (last.X - (fx * (gap - offset)), last.Y - (fy * (gap - offset)));
+                    (double, double) anchor = isStart ? (first.X + (fx * offset), first.Y + (fy * offset)) : (last.X - (fx * (gap - offset)), last.Y - (fy * (gap - offset)));
                     double cross = ((last.X - first.X) * -fy) + ((last.Y - first.Y) * fx);
                     int preferred = isStart ? (cross > 1e-6 ? -1 : 1) : (cross < -1e-6 ? -1 : 1);
                     into[0] = Beside(anchor, fx, fy, width, height, preferred);
@@ -251,7 +254,7 @@ internal sealed partial class TidyTree {
                 double dx = last.X - first.X, dy = last.Y - first.Y, len = Math.Sqrt((dx * dx) + (dy * dy));
                 double ux = len > 0 ? dx / len : fx, uy = len > 0 ? dy / len : fy;
                 double fraction = gap > 0 ? offset / gap : 0.5;
-                var at = (first.X + (dx * fraction), first.Y + (dy * fraction));
+                (double, double) at = (first.X + (dx * fraction), first.Y + (dy * fraction));
                 double dot = (-uy * fx) + (ux * fy);
                 int side = isStart ? (dot >= 0 ? 1 : -1) : (dot <= 0 ? 1 : -1);
                 into[0] = Beside(at, ux, uy, width, height, side);
@@ -259,8 +262,8 @@ internal sealed partial class TidyTree {
                 return;
             }
             if (routed.SelfLoop) {
-                var outer = points[1];
-                var outerEnd = points[2];
+                (double X, double Y) outer = points[1];
+                (double X, double Y) outerEnd = points[2];
                 (double ox, double oy) = Outward(routed.From);
                 double x = ((outer.X + outerEnd.X) / 2) + (ox * ((width / 2) + Gap)), y = ((outer.Y + outerEnd.Y) / 2) + (oy * ((height / 2) + Gap));
                 count = 1;
@@ -290,7 +293,7 @@ internal sealed partial class TidyTree {
                 double reserve = isStart ? startReserve : endReserve;
                 double raw = reserve + Gap + halfAlong;
                 double along = reserve > 0 && raw + halfAlong <= len ? raw : Math.Min(len / 2, raw);
-                var at = isStart ? (first.X + (ux * along), first.Y + (uy * along)) : (last.X - (ux * along), last.Y - (uy * along));
+                (double, double) at = isStart ? (first.X + (ux * along), first.Y + (uy * along)) : (last.X - (ux * along), last.Y - (uy * along));
                 into[0] = Beside(at, ux, uy, width, height, 1);
                 into[1] = Beside(at, ux, uy, width, height, -1);
                 count = 2;
@@ -322,7 +325,7 @@ internal sealed partial class TidyTree {
             double halfProjection = (Math.Abs(nx) * hw) + (Math.Abs(ny) * hh);
             for (int s = 0; s < 2; s++) {
                 double vx = s == 0 ? nx : -nx, vy = s == 0 ? ny : -ny, max = 0;
-                foreach (var c in corners)
+                foreach ((double X, double Y) c in corners)
                     max = Math.Max(max, ((c.X - anchor.X) * vx) + ((c.Y - anchor.Y) * vy));
                 double distance = max + halfProjection + Gap;
                 candidates[4 + s] = (anchor.X + (vx * distance), anchor.Y + (vy * distance));
@@ -354,7 +357,7 @@ internal sealed partial class TidyTree {
                     return candidates[i];
                 }
             }
-            var chosen = candidates[0];
+            (double X, double Y) chosen = candidates[0];
             if (routed.Own && slot == Slot.Label && AlongOwn(edge, routed, width, height) is { } along) {
                 _placed.Add(RectAt(along, width, height));
                 return along;
@@ -365,8 +368,8 @@ internal sealed partial class TidyTree {
                 (double nx, double ny) = routed.SelfLoop ? Outward(routed.From) : (1, 0);
                 ((double, double), (double, double))? own = null;
                 if (!routed.SelfLoop) {
-                    var a = points[0];
-                    var b = points[^1];
+                    (double X, double Y) a = points[0];
+                    (double X, double Y) b = points[^1];
                     if (points.Length >= 2 && slot == Slot.Start)
                         b = points[1];
                     else if (points.Length >= 2 && slot == Slot.End)
@@ -405,7 +408,7 @@ internal sealed partial class TidyTree {
             for (int ring = 1; ring <= 200 && _work < WorkBudget; ring++) {
                 double distance = ring * step;
                 for (int sign = 1; sign >= -1; sign -= 2) {
-                    var candidate = (anchor.X + (nx * distance * sign), anchor.Y + (ny * distance * sign));
+                    (double, double) candidate = (anchor.X + (nx * distance * sign), anchor.Y + (ny * distance * sign));
                     if (IsClearOf(candidate, width, height, isEnd, own))
                         return candidate;
                 }
@@ -436,8 +439,10 @@ internal sealed partial class TidyTree {
                     result.Labels[e] = (place.X, place.Y);
                     _placed.Add(RectAt((place.X, place.Y), edge.LabelWidth, edge.LabelHeight));
                 }
-                else if (edge.HasLabel)
+                else if (edge.HasLabel) {
                     result.Labels[e] = Place(edge, routed, Slot.Label, edge.LabelWidth, edge.LabelHeight);
+                }
+
                 if (edge.HasStart)
                     result.StartLabels[e] = Place(edge, routed, Slot.Start, edge.StartWidth, edge.StartHeight);
                 if (edge.HasEnd)

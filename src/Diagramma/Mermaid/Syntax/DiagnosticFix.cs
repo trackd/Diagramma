@@ -2,7 +2,9 @@ namespace Diagramma.Mermaid;
 
 /// <summary>One place of a <see cref="DiagnosticFix"/>: what stands at <see cref="Span"/> is replaced by <see cref="Text"/>.</summary>
 public readonly record struct DiagnosticFixChange {
-    internal DiagnosticFixChange(SourceSpan span, string text) => (Span, Text) = (span, text);
+    internal DiagnosticFixChange(SourceSpan span, string text) {
+        (Span, Text) = (span, text);
+    }
 
     /// <summary>The place in the source. An empty one is a place to insert at.</summary>
     public SourceSpan Span { get; }
@@ -19,8 +21,9 @@ public sealed class DiagnosticFix {
     private readonly string _source;
     private readonly DiagnosticFixChange[] _changes;
 
-    internal DiagnosticFix(string source, Diagnostic diagnostic, string title, DiagnosticFixChange[] changes) =>
+    internal DiagnosticFix(string source, Diagnostic diagnostic, string title, DiagnosticFixChange[] changes) {
         (_source, Diagnostic, Title, _changes) = (source, diagnostic, title, changes);
+    }
 
     /// <summary>The mistake.</summary>
     public Diagnostic Diagnostic { get; }

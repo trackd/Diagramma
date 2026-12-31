@@ -1,6 +1,4 @@
-using Diagramma.Mermaid;
 using System.Globalization;
-using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Guide;
 
@@ -55,7 +53,7 @@ public sealed class LimitsPageTests {
     [InlineData("swimlane-beta LR", 2_000)]
     public void Boxes_AreLimitedAsThePageSays(string header, int limit) {
         Assert.Contains(Number(limit), Assert.Single(Row("MaxNodes")), StringComparison.Ordinal);
-        using MermaidDocument document = MermaidDocument.Parse(header + "\n" + string.Join('\n', Enumerable.Range(0, limit + 1).Select(static i => "n" + i)));
+        using var document = MermaidDocument.Parse(header + "\n" + string.Join('\n', Enumerable.Range(0, limit + 1).Select(static i => "n" + i)));
         Assert.Null(OrNull.Arrange(document));
         Assert.Contains($"At most {Number(limit)} ", Assert.Single(document.Diagnostics.ToArray()).Message, StringComparison.Ordinal);
     }

@@ -1,6 +1,3 @@
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
-
 namespace Diagramma.Tests.Mermaid.Parsing.Configuration;
 
 /// <summary>Configuration numbers from diagram text are held to a range per key (security audit finding 5).</summary>

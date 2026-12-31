@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Globalization;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Gantt;

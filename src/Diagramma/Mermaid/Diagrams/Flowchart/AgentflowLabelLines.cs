@@ -45,14 +45,16 @@ internal static class AgentflowLabelLines {
     private static bool HasBlankLine(ReadOnlySpan<char> text) {
         if (!text.Contains('\n'))
             return false;
-        foreach (Range line in text.Split('\n'))
+        foreach (Range line in text.Split('\n')) {
             if (text[line].IsWhiteSpace())
                 return true;
+        }
+
         return false;
     }
 
     private static string Join(ReadOnlySpan<char> text) {
-        var builder = new System.Text.StringBuilder(text.Length);
+        var builder = new StringBuilder(text.Length);
         foreach (Range range in text.SplitAny('\n', '\r')) {
             ReadOnlySpan<char> line = text[range];
             if (line.IsWhiteSpace())

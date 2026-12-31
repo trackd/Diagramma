@@ -4,7 +4,6 @@
   <PropertyGroup>
     <RootNamespace>Diagramma.Markdig</RootNamespace>
     <PackageId>Diagramma.Markdig</PackageId>
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>icon.png</PackageIcon>
     <Description>Draws the Mermaid diagrams in your Markdown as SVG while Markdig writes the HTML. One line in the pipeline, and the page needs no JavaScript.</Description>

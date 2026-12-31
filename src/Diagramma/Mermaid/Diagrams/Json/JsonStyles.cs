@@ -38,8 +38,9 @@ internal sealed class JsonStyles(MermaidDocument document, int limit, LayoutSett
                     _names.Add(name.ToString(), _definitions.Count);
                     _definitions.Add((style, font));
                 }
-                else
+                else {
                     _definitions[index] = (_definitions[index].Style.Merge(style), MergeDetails(_definitions[index].Font, font));
+                }
             }
         }
         foreach (JsonStatement statement in diagram.Statements) {
@@ -47,8 +48,9 @@ internal sealed class JsonStyles(MermaidDocument document, int limit, LayoutSett
                 continue;
             int font;
             SceneStyle style;
-            if (statement.Kind == JsonStatementKind.Style)
+            if (statement.Kind == JsonStatementKind.Style) {
                 style = Declarations(statement, out font);
+            }
             else {
                 style = Defined(document.Text(statement.Data.Body));
                 font = DefinedDetails(document.Text(statement.Data.Body));
@@ -66,10 +68,11 @@ internal sealed class JsonStyles(MermaidDocument document, int limit, LayoutSett
                     row = JsonPath.Resolve(root, document.Text(path), out JsonDatum value) ? value.Node.Index : -1;
                     paths[document.Text(path)] = row;
                 }
-                if (row < 0)
+                if (row < 0) {
                     document.Report(DiagnosticSeverity.Warning, path, DiagnosticCode.InvalidDataPath);
+                }
                 else {
-                    var current = _values.GetValueOrDefault(row);
+                    (SceneStyle Classes, SceneStyle Direct, int ClassFont, int DirectFont) current = _values.GetValueOrDefault(row);
                     _values[row] = statement.Kind == JsonStatementKind.Style
                         ? (current.Classes, current.Direct.Merge(style), current.ClassFont, MergeDetails(current.DirectFont, font))
                         : (current.Classes.Merge(style), current.Direct, MergeDetails(current.ClassFont, font), current.DirectFont);
@@ -82,7 +85,7 @@ internal sealed class JsonStyles(MermaidDocument document, int limit, LayoutSett
 
     internal SceneStyle For(JsonDatum value, bool box) {
         SceneStyle style = box ? Defined("default") : default;
-        if (_values.TryGetValue(value.Node.Index, out var own))
+        if (_values.TryGetValue(value.Node.Index, out (SceneStyle Classes, SceneStyle Direct, int ClassFont, int DirectFont) own))
             style = style.Merge(own.Classes).Merge(own.Direct);
         return style;
     }
@@ -91,7 +94,7 @@ internal sealed class JsonStyles(MermaidDocument document, int limit, LayoutSett
         if (_details is null)
             return fallback;
         StyleDetails style = GetDetails(box ? DefinedDetails("default") : 0);
-        if (_values.TryGetValue(value.Node.Index, out var own))
+        if (_values.TryGetValue(value.Node.Index, out (SceneStyle Classes, SceneStyle Direct, int ClassFont, int DirectFont) own))
             style = style.Merge(GetDetails(own.ClassFont)).Merge(GetDetails(own.DirectFont));
         return style.Apply(fallback);
     }
@@ -100,7 +103,7 @@ internal sealed class JsonStyles(MermaidDocument document, int limit, LayoutSett
         if (_details is null)
             return fallback;
         StyleDetails style = GetDetails(box ? DefinedDetails("default") : 0);
-        if (_values.TryGetValue(value.Node.Index, out var own))
+        if (_values.TryGetValue(value.Node.Index, out (SceneStyle Classes, SceneStyle Direct, int ClassFont, int DirectFont) own))
             style = style.Merge(GetDetails(own.ClassFont)).Merge(GetDetails(own.DirectFont));
         return style.Decorate(fallback);
     }
@@ -109,7 +112,7 @@ internal sealed class JsonStyles(MermaidDocument document, int limit, LayoutSett
         if (_details is null)
             return fallback;
         StyleDetails style = GetDetails(box ? DefinedDetails("default") : 0);
-        if (_values.TryGetValue(value.Node.Index, out var own))
+        if (_values.TryGetValue(value.Node.Index, out (SceneStyle Classes, SceneStyle Direct, int ClassFont, int DirectFont) own))
             style = style.Merge(GetDetails(own.ClassFont)).Merge(GetDetails(own.DirectFont));
         return style.Leading is { } leading ? leading.Inherit(fontSize) : fallback;
     }
@@ -118,7 +121,7 @@ internal sealed class JsonStyles(MermaidDocument document, int limit, LayoutSett
         if (_details is null)
             return default;
         StyleDetails style = GetDetails(box ? DefinedDetails("default") : 0);
-        if (_values.TryGetValue(value.Node.Index, out var own))
+        if (_values.TryGetValue(value.Node.Index, out (SceneStyle Classes, SceneStyle Direct, int ClassFont, int DirectFont) own))
             style = style.Merge(GetDetails(own.ClassFont)).Merge(GetDetails(own.DirectFont));
         return style.Stroke;
     }
@@ -160,9 +163,8 @@ internal sealed class JsonStyles(MermaidDocument document, int limit, LayoutSett
         SceneStyle result = default;
         StyleDetails font = default;
         foreach (StyleDeclaration declaration in statement.Declarations) {
-            SceneStyle style;
             // What this reader has no word for is read as in the other types: units, `!important`, weights of no face of their own.
-            if (Shared(declaration.Property, declaration.Value, declaration.Node.Text.TrimEnd().EndsWith("!important", StringComparison.OrdinalIgnoreCase)) && StyleRegistry.Css(Plain(declaration.Node.Text), out style)) {
+            if (Shared(declaration.Property, declaration.Value, declaration.Node.Text.TrimEnd().EndsWith("!important", StringComparison.OrdinalIgnoreCase)) && StyleRegistry.Css(Plain(declaration.Node.Text), out SceneStyle style)) {
                 if (style.Width is { } line)
                     font = font with { Stroke = font.Stroke with { Width = line } };
                 if (style.Decoration is not null || style.DecorationReset != 0)
@@ -220,13 +222,16 @@ internal sealed class JsonStyles(MermaidDocument document, int limit, LayoutSett
                     JsonAppearance.Warn(document, declaration.Node.Span);
                 continue;
             }
-            if (declaration.Property.SequenceEqual("stroke-dasharray") && StyleRegistry.Dash(declaration.Value, out StrokePattern dash))
+            if (declaration.Property.SequenceEqual("stroke-dasharray") && StyleRegistry.Dash(declaration.Value, out StrokePattern dash)) {
                 style = new() { StrokeDash = dash };
-            else if (declaration.Property.SequenceEqual("stroke-dashoffset") && StyleRegistry.DashLength(declaration.Value, out float offset))
+            }
+            else if (declaration.Property.SequenceEqual("stroke-dashoffset") && StyleRegistry.DashLength(declaration.Value, out float offset)) {
                 style = new() { More = new() { DashOffset = offset } };
+            }
             else if (declaration.Property is "opacity" or "rx" or "ry" or "letter-spacing" or "stroke-linecap" or "stroke-linejoin"
-                && StyleValues.Dropped(declaration.Property, declaration.Value) is null)
+                && StyleValues.Dropped(declaration.Property, declaration.Value) is null) {
                 StyleRegistry.Css(declaration.Node.Text, out style);
+            }
             else if (!StyleRegistry.Css(declaration.Node.Text, out style, lenient: false, readFillOpacity: true)) {
                 document.Report(DiagnosticSeverity.Info, declaration.Node.Span, DiagnosticCode.NotRendered);
                 continue;
@@ -270,8 +275,9 @@ internal sealed class JsonStyles(MermaidDocument document, int limit, LayoutSett
         set = mask = LabelDecoration.None;
         if (property is "font-weight") {
             mask = LabelDecoration.Bold;
-            if (value.Equals("bold", StringComparison.OrdinalIgnoreCase))
+            if (value.Equals("bold", StringComparison.OrdinalIgnoreCase)) {
                 set = mask;
+            }
             else if (!value.Equals("normal", StringComparison.OrdinalIgnoreCase)) {
                 if (!int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out int weight) || weight is < 1 or > 1000)
                     return false;
@@ -340,8 +346,9 @@ internal sealed class JsonStyles(MermaidDocument document, int limit, LayoutSett
                 set |= italic;
                 slope = true;
             }
-            else
+            else {
                 return false;
+            }
         }
         return false;
     }

@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Numerics;
 
 namespace Diagramma.Charts;
@@ -40,7 +39,7 @@ public sealed partial class ChartView {
             if (!series.Shown || series.Kind != PlotKind.Bars)
                 continue;
             for (int i = 0; i < series.Count; i++) {
-                var bar = Bar(series, i);
+                (Vector2 Min, Vector2 Max) bar = Bar(series, i);
                 if (!ValueText(series.Y[i], buffer, out int length))
                     continue;
                 float fitted = FittedValueSize(bar, length, out _);
@@ -110,7 +109,7 @@ public sealed partial class ChartView {
                 RgbaColor fill = (series.Kind == PlotKind.Waterfall ? WaterfallStyle(series, i) : series.Style).Fill;
                 for (int choice = 0; choice < (bars ? 3 : 6); choice++) {
                     // Bars on each other have their values inside; a point has its value on either side, never on it.
-                    bool inside = bars && (choice == 2 || (choice == 0) == _stacked);
+                    bool inside = bars && (choice == 2 || choice == 0 == _stacked);
                     ValuePlacement placement = choice == 2 ? ValuePlacement.Center : inside ? ValuePlacement.InsideTip : ValuePlacement.OutsideTip;
                     if (bars && _stacked && !inside)
                         continue;
@@ -184,11 +183,11 @@ public sealed partial class ChartView {
             bool after = placement == ValuePlacement.AfterSide;
             if (_horizontal) {
                 center.X = forward ? bar.Max.X : bar.Min.X;
-                center.Y = after ? bar.Max.Y + ValueLabelGap + size.Y / 2 : bar.Min.Y - ValueLabelGap - size.Y / 2;
+                center.Y = after ? bar.Max.Y + ValueLabelGap + (size.Y / 2) : bar.Min.Y - ValueLabelGap - (size.Y / 2);
             }
             else {
                 center.Y = forward ? bar.Min.Y : bar.Max.Y;
-                center.X = after ? bar.Max.X + ValueLabelGap + size.X / 2 : bar.Min.X - ValueLabelGap - size.X / 2;
+                center.X = after ? bar.Max.X + ValueLabelGap + (size.X / 2) : bar.Min.X - ValueLabelGap - (size.X / 2);
             }
             return center;
         }
@@ -196,17 +195,17 @@ public sealed partial class ChartView {
         float sign = forward ? 1 : -1;
         if (_horizontal) {
             float tip = forward ? bar.Max.X : bar.Min.X;
-            center.X = tip + (sign * (outside ? 1 : -1) * (ValueLabelGap + size.X / 2));
+            center.X = tip + (sign * (outside ? 1 : -1) * (ValueLabelGap + (size.X / 2)));
         }
         else {
             float tip = forward ? bar.Min.Y : bar.Max.Y;
-            center.Y = tip - (sign * (outside ? 1 : -1) * (ValueLabelGap + size.Y / 2));
+            center.Y = tip - (sign * (outside ? 1 : -1) * (ValueLabelGap + (size.Y / 2)));
         }
         return center;
     }
 
     private bool ValueFits(Vector2 center, Vector2 size, (Vector2 Min, Vector2 Max) bar, bool inside, int series, int firstLabel, int index = -1) {
-        Vector2 min = center - size / 2, max = center + size / 2;
+        Vector2 min = center - (size / 2), max = center + (size / 2);
         if (min.X < _left || min.Y < _top || max.X > _right || max.Y > _bottom)
             return false;
         if (inside && (min.X < bar.Min.X || min.Y < bar.Min.Y || max.X > bar.Max.X || max.Y > bar.Max.Y))
@@ -214,7 +213,7 @@ public sealed partial class ChartView {
         Vector2 gap = new(2);
         for (int i = firstLabel; i < _chart.Labels.Count; i++) {
             GeometryLabel label = _chart.Labels[i];
-            if (Overlaps(min - gap, max + gap, new(label.Left, label.Y - label.LineHeight / 2), new(label.Left + label.Width, label.Y + label.LineHeight / 2)))
+            if (Overlaps(min - gap, max + gap, new(label.Left, label.Y - (label.LineHeight / 2)), new(label.Left + label.Width, label.Y + (label.LineHeight / 2))))
                 return false;
         }
         // Mermaid's bars of one place cover each other, the last on top; a host's (index >= 0) stand beside each other.
@@ -225,14 +224,16 @@ public sealed partial class ChartView {
             for (int i = 0; i < later.Count; i++) {
                 if (s == series && i == index)
                     continue;
-                var other = Bar(later, i);
+                (Vector2 Min, Vector2 Max) other = Bar(later, i);
                 if (other.Max.X > other.Min.X && other.Max.Y > other.Min.Y && Overlaps(min, max, other.Min, other.Max))
                     return false;
             }
         }
-        foreach (Plotted line in _series)
+        foreach (Plotted line in _series) {
             if (line.Shown && LineTouches(line, min - gap, max + gap))
                 return false;
+        }
+
         if (ThresholdTouches(min, max))
             return false;
         return true;

@@ -23,7 +23,7 @@ internal static partial class GanttLayout {
             return string.Empty;
         if (s_status[index] is { } known)
             return known;
-        var builder = new System.Text.StringBuilder(" [");
+        var builder = new StringBuilder(" [");
         ReadOnlySpan<string> names = ["done", "active", "critical", "milestone", "vertical"];
         for (int bit = 0; bit < names.Length; bit++) {
             if ((index & (1 << bit)) == 0)
@@ -72,8 +72,10 @@ internal static partial class GanttLayout {
             TimeTicks.Auto(times, maximum, minimum, TimeTicks.AutoCount);
             times.Reverse();
         }
-        else
+        else {
             TimeTicks.Add(times, minimum, maximum, axis.Every, (TimeTicks.Unit)axis.Unit, axis.WeekStart);
+        }
+
         int tickWidth = 1;
         string[] ticks = new string[times.Count];
         for (int i = 0; i < ticks.Length; i++) {
@@ -101,10 +103,14 @@ internal static partial class GanttLayout {
         return true;
 
         // Mermaid's scale.column: the cell of a time, the ends of the schedule at the ends of the scale.
-        int Column(DateTime time) => left + Cell(span == 0 ? 0.5 : Math.Clamp((time - minimum).Ticks / (double)span, 0, 1));
+        int Column(DateTime time) {
+            return left + Cell(span == 0 ? 0.5 : Math.Clamp((time - minimum).Ticks / (double)span, 0, 1));
+        }
 
         // JavaScript's Math.round over the scale's cells.
-        int Cell(double fraction) => (int)Math.Floor((fraction * (scale - 1)) + 0.5);
+        int Cell(double fraction) {
+            return (int)Math.Floor((fraction * (scale - 1)) + 0.5);
+        }
 
         CellSketch Sketch(bool plain) {
             var sketch = new CellSketch(plain);

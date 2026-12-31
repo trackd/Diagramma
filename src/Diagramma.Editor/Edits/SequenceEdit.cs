@@ -35,7 +35,7 @@ internal sealed class SequenceEdit(SourceModel model) : StatementEdit(model) {
         SourceSpan last = default;
         bool plain = true;
         foreach (Element element in Model.Elements) {
-            var participant = element.Node.As<SequenceParticipant>();
+            SequenceParticipant participant = element.Node.As<SequenceParticipant>();
             plain &= !participant.IsImplicit && !participant.IsCreated;
         }
         foreach (Statement statement in Statements) {
@@ -88,9 +88,10 @@ internal sealed class SequenceEdit(SourceModel model) : StatementEdit(model) {
 
     protected override void Rename(Element element, string label) {
         if (element.Kind == "group") {
-            var box = element.Node.As<SequenceBox>();
-            if (!box.LabelSpan.IsEmpty)
+            SequenceBox box = element.Node.As<SequenceBox>();
+            if (!box.LabelSpan.IsEmpty) {
                 SetText(box.LabelSpan, label, "sequence");
+            }
             else {
                 Insert(box.ColorSpan.IsEmpty ? box.Node.Span.Start + 3 : box.ColorSpan.End, " " + LabelText.AfterColon("sequence", label));
                 SelectLast(LabelText.AfterColon("sequence", label));
@@ -134,8 +135,9 @@ internal sealed class SequenceEdit(SourceModel model) : StatementEdit(model) {
                 throw new EditException("This change cannot be made here.");
             Replace(id.End + open + 1, id.End + end, kind);
         }
-        else if (!word)
+        else if (!word) {
             Insert(settings.Length > 0 ? id.End + 2 : id.End, settings.Length > 0 ? $" \"type\": \"{kind}\"," : $"@{{ \"type\": \"{kind}\" }}");
+        }
         // The word before the id, with its blanks left as they are.
         int stop = Source.AsSpan(0, id.Start).TrimEnd().Length;
         int start = stop;
@@ -186,10 +188,12 @@ internal sealed class SequenceEdit(SourceModel model) : StatementEdit(model) {
             throw new EditException("A box cannot stand in another.");
         if (element.Group == group?.Id)
             return;
-        if (Declaration(element.Id) is not { } declared)
+        if (Declaration(element.Id) is not { } declared) {
             InsertLine($"participant {Written(element.Id)}", group);
-        else if (declared.As<SequenceParticipant>().IsCreated)
+        }
+        else if (declared.As<SequenceParticipant>().IsCreated) {
             throw new EditException("A participant that a message creates stands in no box.");
+        }
         else {
             Remove(declared.Span);
             if (group is not null)
@@ -233,7 +237,7 @@ internal sealed class SequenceEdit(SourceModel model) : StatementEdit(model) {
             return;
         foreach (SyntaxNode node in Model.Nodes) {
             if (node.Kind == SyntaxKind.SequenceNote) {
-                var note = node.As<SequenceNote>();
+                SequenceNote note = node.As<SequenceNote>();
                 bool first = note.FirstSpan.Of(Source).SequenceEqual(without);
                 bool two = !note.SecondSpan.IsEmpty && note.SecondSpan != note.FirstSpan;
                 bool second = two && note.SecondSpan.Of(Source).SequenceEqual(without);
@@ -256,8 +260,9 @@ internal sealed class SequenceEdit(SourceModel model) : StatementEdit(model) {
         int line = Source.IndexOf('\n', span.Start);
         if (line < 0 || line > span.End - 3)
             throw new EditException("This change cannot be made here.");
-        if (Source.AsSpan(line, span.End - 3 - line).IsWhiteSpace())
+        if (Source.AsSpan(line, span.End - 3 - line).IsWhiteSpace()) {
             Remove(span);
+        }
         else {
             Remove(new(span.Start, line - span.Start));
             Remove(new(span.End - 3, 3));

@@ -43,9 +43,9 @@ internal static class Filters {
         }
         if (Vector.IsHardwareAccelerated && row.Length - i >= Vector<byte>.Count) {
             int width = Vector<byte>.Count;
-            var noneSum = Vector<ushort>.Zero;
-            var subSum = Vector<ushort>.Zero;
-            var upSum = Vector<ushort>.Zero;
+            Vector<ushort> noneSum = Vector<ushort>.Zero;
+            Vector<ushort> subSum = Vector<ushort>.Zero;
+            Vector<ushort> upSum = Vector<ushort>.Zero;
             int batched = 0;
             for (; i + width <= row.Length; i += width) {
                 var x = new Vector<byte>(row[i..]);
@@ -101,7 +101,7 @@ internal static class Filters {
     /// <summary>Adds the magnitudes of residual bytes read as signed (|-128| is 128) into 16-bit lanes.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void Accumulate(ref Vector<ushort> sum, Vector<byte> residual) {
-        Vector<byte> magnitude = Vector.AsVectorByte(Vector.Abs(Vector.AsVectorSByte(residual)));
+        var magnitude = Vector.AsVectorByte(Vector.Abs(Vector.AsVectorSByte(residual)));
         Vector.Widen(magnitude, out Vector<ushort> low, out Vector<ushort> high);
         sum += low + high;
     }

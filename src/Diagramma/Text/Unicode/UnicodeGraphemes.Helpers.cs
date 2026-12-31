@@ -1,7 +1,6 @@
 // Adapted from Statusline (MIT), Copyright (c) 2025 Andree Renneus.
 // Grapheme tables and rules derived from Microsoft Windows Terminal (MIT).
 // See ThirdPartyNotices.txt for attribution and table provenance.
-using System.Runtime.CompilerServices;
 namespace Diagramma.Text.Unicode;
 
 internal static partial class UnicodeGraphemes {

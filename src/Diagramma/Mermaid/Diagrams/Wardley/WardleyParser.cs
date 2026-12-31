@@ -1,5 +1,3 @@
-using Diagramma.Mermaid.Parsing;
-
 namespace Diagramma.Mermaid.Diagrams.Wardley;
 
 /// <summary>Pipeline entry for <c>wardley-beta</c>: the map in pixels, a plot with a numbered key as text.</summary>

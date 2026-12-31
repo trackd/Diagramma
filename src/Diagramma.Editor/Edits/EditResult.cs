@@ -1,13 +1,17 @@
-using Diagramma.Mermaid;
 using System.Diagnostics.CodeAnalysis;
+using Diagramma.Mermaid;
 
 namespace Diagramma.Editor;
 
 /// <summary>What an edit gave.</summary>
 public sealed class EditResult {
-    internal EditResult(string source, SourceSpan selection) => (Source, Selection) = (source, selection);
+    internal EditResult(string source, SourceSpan selection) {
+        (Source, Selection) = (source, selection);
+    }
 
-    internal EditResult(string source, string error) => (Source, Error) = (source, error);
+    internal EditResult(string source, string error) {
+        (Source, Error) = (source, error);
+    }
 
     /// <summary>Whether the edit was made.</summary>
     [MemberNotNullWhen(false, nameof(Error))]

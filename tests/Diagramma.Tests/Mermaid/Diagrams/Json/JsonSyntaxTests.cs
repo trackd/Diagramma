@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Json;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Json;
@@ -11,7 +10,7 @@ public sealed class JsonSyntaxTests {
         throw new InvalidOperationException("Missing JSON diagram");
     }
     private static JsonDatum Root(MermaidDocument document) {
-        Assert.True(Diagram(document).TryGetRoot(out var value));
+        Assert.True(Diagram(document).TryGetRoot(out JsonDatum value));
         return value;
     }
     private static List<T> All<T>(MermaidDocument document) where T : struct, ISyntaxNode<T> {
@@ -26,14 +25,14 @@ public sealed class JsonSyntaxTests {
     [InlineData("json-beta")]
     public void Headers_RegisterAnOrderedTypedDataTree(string header) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(header + "\n{\"name\":\"Diagramma\",\"items\":[1,true,null,{}],\"empty\":[]}");
+        MermaidDocument document = context.ParseReused(header + "\n{\"name\":\"Diagramma\",\"items\":[1,true,null,{}],\"empty\":[]}");
         Assert.False(document.HasErrors);
         Assert.Equal(JsonDatumKind.Object, Root(document).Kind);
-        var members = All<JsonMember>(document);
+        List<JsonMember> members = All<JsonMember>(document);
         Assert.Equal(new[] { "name", "items", "empty" }, members.Select(member => member.GetKeyText()));
-        Assert.True(members[0].TryGetValue(out var name));
+        Assert.True(members[0].TryGetValue(out JsonDatum name));
         Assert.Equal("Diagramma", name.GetString());
-        Assert.True(members[1].TryGetValue(out var items));
+        Assert.True(members[1].TryGetValue(out JsonDatum items));
         Assert.Equal(JsonDatumKind.Array, items.Kind);
         Assert.Equal(new[] { JsonDatumKind.Object, JsonDatumKind.String, JsonDatumKind.Array, JsonDatumKind.Number,
             JsonDatumKind.Boolean, JsonDatumKind.Null, JsonDatumKind.Object, JsonDatumKind.Array }, All<JsonDatum>(document).Select(value => value.Kind));
@@ -48,7 +47,7 @@ public sealed class JsonSyntaxTests {
     [InlineData("1e9999")]
     public void NumericSpelling_IsRetainedWithoutFloatingPointCoercion(string number) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("json\n" + number);
+        MermaidDocument document = context.ParseReused("json\n" + number);
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(JsonDatumKind.Number, Root(document).Kind);
         Assert.Equal(number, Root(document).RawText.ToString());
@@ -59,7 +58,7 @@ public sealed class JsonSyntaxTests {
     [InlineData("false", false)]
     public void Booleans_HaveTypedAccessors(string text, bool expected) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("json\n" + text);
+        MermaidDocument document = context.ParseReused("json\n" + text);
         Assert.Equal(JsonDatumKind.Boolean, Root(document).Kind);
         Assert.Equal(expected, Root(document).GetBoolean());
         Assert.Throws<InvalidOperationException>(() => Root(document).GetString());
@@ -71,9 +70,9 @@ public sealed class JsonSyntaxTests {
     [InlineData("\"\\u00e9\\ud83d\\ude00\"", "é😀")]
     public void Strings_DecodeOnlyWhenRequestedAndKeepLiteralStatementText(string raw, string expected) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("json\n" + raw);
+        MermaidDocument document = context.ParseReused("json\n" + raw);
         Assert.Empty(document.Diagnostics.ToArray());
-        var root = Root(document);
+        JsonDatum root = Root(document);
         Assert.Equal(JsonDatumKind.String, root.Kind);
         Assert.Equal(raw, root.RawText.ToString());
         Assert.Equal(expected, root.GetString());
@@ -83,7 +82,7 @@ public sealed class JsonSyntaxTests {
     [Fact]
     public void EscapedUnpairedSurrogate_PreservesTheUtf16CodeUnit() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("json\n\"\\ud800\"");
+        MermaidDocument document = context.ParseReused("json\n\"\\ud800\"");
         Assert.Empty(document.Diagnostics.ToArray());
         string value = Root(document).GetString();
         Assert.Single(value);
@@ -95,12 +94,12 @@ public sealed class JsonSyntaxTests {
     [InlineData("\r\n")]
     public void UnicodeAndEscapedKeys_KeepExactUtf16RangesAndAllDuplicateMembers(string newline) {
         using var context = new MermaidParserContext();
-        string source = ("json\n{\"é😀\":1,\"name\":2,\"na\\u006de\":3,\"name\":4,\"nested\":{\"name\":5}}").Replace("\n", newline, StringComparison.Ordinal);
-        var document = context.ParseReused(source);
+        string source = "json\n{\"é😀\":1,\"name\":2,\"na\\u006de\":3,\"name\":4,\"nested\":{\"name\":5}}".Replace("\n", newline, StringComparison.Ordinal);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
-        var members = All<JsonMember>(document);
+        List<JsonMember> members = All<JsonMember>(document);
         Assert.Equal(new[] { "é😀", "name", "name", "name", "nested", "name" }, members.Select(member => member.GetKeyText()));
-        var warnings = document.Diagnostics.ToArray();
+        Diagnostic[] warnings = document.Diagnostics.ToArray();
         Assert.Equal(2, warnings.Length);
         Assert.All(warnings, warning => {
             Assert.Equal(DiagnosticCode.DuplicateDataKey, warning.Code);
@@ -128,7 +127,7 @@ public sealed class JsonSyntaxTests {
             source += "\n";
         if (variant == 3)
             source = "%% comment\n" + source["---\ntitle: Data title\n---\n".Length..];
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(DiagramDirection.RightToLeft, Diagram(document).Direction);
         Assert.Single(All<JsonMember>(document));
@@ -168,9 +167,9 @@ public sealed class JsonSyntaxTests {
     public void MalformedDocuments_ReportOneBoundedErrorAndCannotRender(string body) {
         using var context = new MermaidParserContext();
         string source = "json\n" + body;
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.True(document.HasErrors);
-        var error = Assert.Single(document.Diagnostics.ToArray());
+        Diagnostic error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.InvalidJson, error.Code);
         Assert.InRange(error.Span.Start, 0, source.Length);
         Assert.InRange(error.Span.End, error.Span.Start, source.Length);
@@ -184,8 +183,8 @@ public sealed class JsonSyntaxTests {
     public void FirstProblem_PointsAtTheOffendingUtf16Unit(string body, string bad) {
         using var context = new MermaidParserContext();
         string source = "json\n" + body;
-        var document = context.ParseReused(source);
-        var error = Assert.Single(document.Diagnostics.ToArray());
+        MermaidDocument document = context.ParseReused(source);
+        Diagnostic error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(source.LastIndexOf(bad, StringComparison.Ordinal), error.Span.Start);
     }
 
@@ -194,7 +193,7 @@ public sealed class JsonSyntaxTests {
         using var context = new MermaidParserContext();
         string accepted = "json\n" + new string('[', 256) + "0" + new string(']', 256);
         Assert.False(context.ParseReused(accepted).HasErrors);
-        var rejected = context.ParseReused("json\n[" + accepted[5..] + "]");
+        MermaidDocument rejected = context.ParseReused("json\n[" + accepted[5..] + "]");
         Assert.Equal(DiagnosticCode.InvalidJson, Assert.Single(rejected.Diagnostics.ToArray()).Code);
         Assert.Equal(5 + 256, rejected.Diagnostics[0].Span.Start);
     }
@@ -203,7 +202,7 @@ public sealed class JsonSyntaxTests {
     public void ReusedContext_DoesNotRetainRootMembersBucketsOrDirections() {
         using var context = new MermaidParserContext();
         Assert.False(context.ParseReused("json\ndirection TB\n{\"same\":1,\"same\":2}").HasErrors);
-        var document = context.ParseReused("json\n{\"same\":3}");
+        MermaidDocument document = context.ParseReused("json\n{\"same\":3}");
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(DiagramDirection.LeftToRight, Diagram(document).Direction);
         Assert.Single(All<JsonMember>(document));
@@ -217,7 +216,7 @@ public sealed class JsonSyntaxTests {
     [InlineData("json-beta-extra")]
     public void OtherHeaders_AreNotSilentlyClaimed(string header) {
         using var context = new MermaidParserContext(new MermaidPipeline([JsonParser.Instance]));
-        var document = context.ParseReused(header + "\n{}");
+        MermaidDocument document = context.ParseReused(header + "\n{}");
         Assert.Equal(DiagnosticCode.ExpectedHeader, Assert.Single(document.Diagnostics.ToArray()).Code);
     }
 

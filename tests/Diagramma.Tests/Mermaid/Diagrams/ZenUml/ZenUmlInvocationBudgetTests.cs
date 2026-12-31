@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.ZenUml;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.ZenUml;
@@ -12,11 +11,11 @@ public sealed class ZenUmlInvocationBudgetTests {
     public void SeparateReplyBudget_PreservesLabelsEndpointsAndOriginalAssignmentProvider(string body, string call, string reply, string raw, int limit) {
         string source = "zenuml\n" + body;
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
-        var scene = OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = limit });
+        PixelScene? scene = OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = limit });
         Assert.NotNull(scene);
-        var edges = scene!.Parts.Where(part => part.Kind == ScenePartKind.Edge).ToArray();
+        ScenePart[] edges = scene!.Parts.Where(part => part.Kind == ScenePartKind.Edge).ToArray();
         Assert.Equal(2, edges.Length);
         Assert.Equal(call, edges[0].Text);
         Assert.Equal(reply, edges[1].Text);
@@ -26,7 +25,7 @@ public sealed class ZenUmlInvocationBudgetTests {
         Assert.Equal(body, document.Text(Assert.IsType<SourceSpan>(edges[0].SourceSpan)).ToString());
         document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = limit - 1 }));
-        var diagnostic = Assert.Single(document.Diagnostics.ToArray());
+        Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TextTooLong, diagnostic.Code);
         Assert.Equal(raw, document.Text(diagnostic.Span).ToString());
         Assert.Equal(source.IndexOf(raw, StringComparison.Ordinal), diagnostic.Span.Start);
@@ -36,14 +35,16 @@ public sealed class ZenUmlInvocationBudgetTests {
     public void AssignmentAfterAnExplicitReturn_IsDrawnAndBudgeted() {
         const string body = "VeryLongAssignmentName = Api.x(){return ok}";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("zenuml\n" + body, ZenUmlParser.Instance);
+        MermaidDocument document = context.ParseReused("zenuml\n" + body, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
-        var scene = OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 22 });
+        PixelScene? scene = OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 22 });
         Assert.NotNull(scene);
         Assert.Equal(["x()", "ok", "VeryLongAssignmentName"], scene!.Parts.Where(part => part.Kind == ScenePartKind.Edge).Select(part => part.Text));
-        foreach (var statement in document.Descendants<ZenUmlStatement>())
+        foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>()) {
             if (statement.Kind == ZenUmlStatementKind.Sync)
                 Assert.Equal("VeryLongAssignmentName", document.Text(statement.AssigneeSpan).ToString());
+        }
+
         Assert.False(document.HasErrors);
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 21 }));
         Assert.Equal("VeryLongAssignmentName", document.Text(Assert.Single(document.Diagnostics.ToArray()).Span).ToString());
@@ -54,7 +55,7 @@ public sealed class ZenUmlInvocationBudgetTests {
         const string source = "zenuml\nA.m(){ab = n()}";
         using var context = new MermaidParserContext();
         Assert.NotNull(MermaidDiagram.Arrange(context.ParseReused(source, ZenUmlParser.Instance), new PixelLayoutOptions { MaxLabelLength = 8 }));
-        var document = context.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 7 }));
         Assert.Equal("ab", document.Text(Assert.Single(document.Diagnostics.ToArray()).Span).ToString());
     }
@@ -67,14 +68,14 @@ public sealed class ZenUmlInvocationBudgetTests {
     public void InvocationBudget_CountsItsDisplayedNameCodeAndPunctuation(string body, string expected, int limit) {
         string source = "zenuml\n" + body;
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
-        var scene = OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = limit });
+        PixelScene? scene = OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = limit });
         Assert.NotNull(scene);
         Assert.Equal(expected, Assert.Single(scene!.Parts, part => part.Kind == ScenePartKind.Edge).Text);
         document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = limit - 1 }));
-        var diagnostic = Assert.Single(document.Diagnostics.ToArray());
+        Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TextTooLong, diagnostic.Code);
         Assert.Equal(body, document.Text(diagnostic.Span).ToString());
     }
@@ -89,16 +90,19 @@ public sealed class ZenUmlInvocationAllocationTests {
     [InlineData("new \"A\\\\B\"()", "«create»")]
     public void InvocationFormatting_CountsWithoutAllocatingAndOwnsOnlyTheFinalLabel(string body, string expected) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("zenuml\n" + body, ZenUmlParser.Instance);
+        MermaidDocument document = context.ParseReused("zenuml\n" + body, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         ZenUmlStatement statement = default;
-        foreach (var item in document.Descendants<ZenUmlStatement>())
+        foreach (ZenUmlStatement item in document.Descendants<ZenUmlStatement>())
             statement = item;
         Assert.True(statement.Kind is ZenUmlStatementKind.Sync or ZenUmlStatementKind.Create);
         bool creation = statement.Kind == ZenUmlStatementKind.Create;
         long length = -1;
-        void Count() => length = ZenUmlText.InvocationLength(document, statement.MethodSpan,
+        void Count() {
+            length = ZenUmlText.InvocationLength(document, statement.MethodSpan,
             statement.ArgumentsSpan, statement.Kind);
+        }
+
         Assert.Equal(0, Allocations.Measure(Count, warmup: 256));
         Assert.Equal(expected.Length, length);
         string value = string.Empty;

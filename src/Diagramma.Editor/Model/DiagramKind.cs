@@ -2,7 +2,9 @@ namespace Diagramma.Editor;
 
 /// <summary>A kind of element or link that a type of diagram offers.</summary>
 public sealed class DiagramKind {
-    internal DiagramKind(string id, string name) => (Id, Name) = (id, name);
+    internal DiagramKind(string id, string name) {
+        (Id, Name) = (id, name);
+    }
 
     /// <summary>
     /// What an edit names it by: for a link its operator as Mermaid writes it (<c>--></c>), for an element of a flowchart its shape's

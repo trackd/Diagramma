@@ -1,5 +1,3 @@
-using static Diagramma.Mermaid.Parsing.Tokens.SyntaxReader;
-
 namespace Diagramma.Mermaid.Diagrams.TreeView;
 
 /// <summary>
@@ -20,7 +18,7 @@ internal static class TreeViewCells {
     /// a top one; the first node over either fails (limits.spec.ts).
     /// </summary>
     private static bool WithinLimits(MermaidDocument document) {
-        int[] depths = System.Buffers.ArrayPool<int>.Shared.Rent(document.NodeCount);
+        int[] depths = ArrayPool<int>.Shared.Rent(document.NodeCount);
         try {
             int nodes = 0;
             for (int row = 1; row < document.NodeCount; row++) {
@@ -37,7 +35,7 @@ internal static class TreeViewCells {
             return true;
         }
         finally {
-            System.Buffers.ArrayPool<int>.Shared.Return(depths);
+            ArrayPool<int>.Shared.Return(depths);
         }
     }
 
@@ -60,8 +58,9 @@ internal static class TreeViewCells {
             children.Clear();
             for (int child = document.Row(node).FirstChild; child >= 0; child = document.Row(child).NextSibling) {
                 SyntaxKind kind = document.Row(child).Kind;
-                if (kind == SyntaxKind.TreeViewNode)
+                if (kind == SyntaxKind.TreeViewNode) {
                     children.Add(child);
+                }
                 else if (kind == SyntaxKind.StyleClassReference) {
                     if (document.Text(document.Row(child).Span) is "highlight")
                         highlight = true;
@@ -97,7 +96,7 @@ internal static class TreeViewCells {
         column += DescriptionGap;
         List<CellText.Item> items = CellText.Begin();
         // `ascii.padding: roomy` puts a line between two rows, with the branches that go on.
-        int step = Layout.Cells.GraphLayout.t_roomy ? 2 : 1;
+        int step = GraphLayout.t_roomy ? 2 : 1;
         for (int index = 0; index < rows.Count; index++) {
             Row row = rows[index];
             int y = index * step;
@@ -125,6 +124,6 @@ internal static class TreeViewCells {
         });
     }
 
-    private static readonly System.Buffers.SearchValues<char> Controls = System.Buffers.SearchValues.Create(
+    private static readonly SearchValues<char> Controls = SearchValues.Create(
         "\u0000\u0001\u0002\u0003\u0004\u0005\u0006\u0007\u0008\u0009\u000a\u000b\u000c\u000d\u000e\u000f\u0010\u0011\u0012\u0013\u0014\u0015\u0016\u0017\u0018\u0019\u001a\u001b\u001c\u001d\u001e\u001f\u007f\u0080\u0081\u0082\u0083\u0084\u0085\u0086\u0087\u0088\u0089\u008a\u008b\u008c\u008d\u008e\u008f\u0090\u0091\u0092\u0093\u0094\u0095\u0096\u0097\u0098\u0099\u009a\u009b\u009c\u009d\u009e\u009f\u2028\u2029");
 }

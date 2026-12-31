@@ -125,8 +125,11 @@ internal sealed partial class LayeredGraph {
             Item item = _items[index];
             vertexOf[index] = work.Count;
             work.Vertices[work.Count++] = new Vertex {
-                Item = index, Rank = item.Rank,
-                Breadth = (vertical ? item.Width : item.Height) + loops[index], Lean = work.LoopLean[index], Depth = vertical ? item.Height : item.Width,
+                Item = index,
+                Rank = item.Rank,
+                Breadth = (vertical ? item.Width : item.Height) + loops[index],
+                Lean = work.LoopLean[index],
+                Depth = vertical ? item.Height : item.Width,
                 Gap = item.Kind == ItemKind.Port ? _spacing.Edge : _spacing.Node,
             };
             ranks = Math.Max(ranks, item.Rank + 1);
@@ -146,7 +149,10 @@ internal sealed partial class LayeredGraph {
             for (int rank = _items[top].Rank + 1; rank < _items[bottom].Rank; rank++) {
                 bool label = rank == labelAt;
                 work.Vertices[work.Count] = new Vertex {
-                    Item = -1, Rank = rank, Label = label, Gap = _spacing.Edge,
+                    Item = -1,
+                    Rank = rank,
+                    Label = label,
+                    Gap = _spacing.Edge,
                     Breadth = !label ? 0 : vertical ? edge.LabelWidth : edge.LabelHeight,
                     Depth = !label ? 0 : vertical ? edge.LabelHeight : edge.LabelWidth,
                 };
@@ -445,8 +451,9 @@ internal sealed partial class LayeredGraph {
                 chosen.CopyTo(work.Layers);
                 NumberAll(work);
             }
-            else
+            else {
                 _ownDiffers |= held;
+            }
         }
         return (best, declared);
 
@@ -512,7 +519,7 @@ internal sealed partial class LayeredGraph {
             work.Vertices[vertex].Desired = links.IsEmpty ? -1 : sum / links.Length;
         }
         // Vertices with neighbors are sorted into the slots such vertices hold; the rest stay where they are.
-        int[]? rented = layer.Length <= 256 ? null : System.Buffers.ArrayPool<int>.Shared.Rent(layer.Length);
+        int[]? rented = layer.Length <= 256 ? null : ArrayPool<int>.Shared.Rent(layer.Length);
         Span<int> movable = rented is null ? stackalloc int[layer.Length] : rented.AsSpan(0, layer.Length);
         int count = 0;
         foreach (int vertex in layer) {
@@ -530,9 +537,11 @@ internal sealed partial class LayeredGraph {
                 layer[i] = movable[next++];
         }
         if (rented is not null)
-            System.Buffers.ArrayPool<int>.Shared.Return(rented);
+            ArrayPool<int>.Shared.Return(rented);
         Number(work, rank);
-        static float Fraction(float offset, float breadth) => breadth > 0 ? offset / breadth : 0;
+        static float Fraction(float offset, float breadth) {
+            return breadth > 0 ? offset / breadth : 0;
+        }
     }
 
     /// <summary>
@@ -558,7 +567,7 @@ internal sealed partial class LayeredGraph {
     /// it, above those of the order. No two are equal.
     /// </summary>
     private static void SortByDesired(Span<int> span, Vertex[] vertices, bool right) {
-        ulong[] rented = System.Buffers.ArrayPool<ulong>.Shared.Rent(span.Length);
+        ulong[] rented = ArrayPool<ulong>.Shared.Rent(span.Length);
         Span<ulong> keys = rented.AsSpan(0, span.Length);
         bool sorted = true;
         for (int i = 0; i < span.Length; i++) {
@@ -571,7 +580,7 @@ internal sealed partial class LayeredGraph {
         }
         if (!sorted)
             keys.Sort(span);
-        System.Buffers.ArrayPool<ulong>.Shared.Return(rented);
+        ArrayPool<ulong>.Shared.Return(rented);
     }
 
     /// <summary>By desired position, then by current order (reversed with <c>right</c>), so equal vertices trade places only when asked.</summary>
@@ -619,8 +628,9 @@ internal sealed partial class LayeredGraph {
             return crossings;
         }
 
-        static int Behind(Workspace work, int a, float aOffset, int b, float bOffset) =>
-            (a == b ? aOffset > bOffset : work.Vertices[a].Order > work.Vertices[b].Order) ? 1 : 0;
+        static int Behind(Workspace work, int a, float aOffset, int b, float bOffset) {
+            return (a == b ? aOffset > bOffset : work.Vertices[a].Order > work.Vertices[b].Order) ? 1 : 0;
+        }
     }
 
     /// <summary>Crossings between adjacent layers: inversions counted with a Fenwick tree over the ends of the lower layer.</summary>
@@ -747,7 +757,7 @@ internal sealed partial class LayeredGraph {
                 if (!bend.Label)
                     continue;
                 int heads = _edges[segment.Edge].Heads;
-                int side = heads is 1 or 2 ? (heads == 2) != segment.Flipped ? 2 : 1 : 3;
+                int side = heads is 1 or 2 ? heads == 2 != segment.Flipped ? 2 : 1 : 3;
                 shift[bend.Rank] = (int)shift[bend.Rank] | side;
             }
         }
@@ -827,8 +837,9 @@ internal sealed partial class LayeredGraph {
                     widest = MathF.Max(widest, across * LeastSlope);
                 }
             }
-            else
+            else {
                 AssignTracks(steps, start.AsSpan(0, rows), end.AsSpan(0, rows));
+            }
         }
         PlaceRanks(grow: steps is not null);
         if (low > high)
@@ -855,20 +866,24 @@ internal sealed partial class LayeredGraph {
             rankSize = cluster.MinWidth;
         }
         float width = vertical ? crossSize : rankSize, height = vertical ? rankSize : crossSize;
-        if (level.Cluster < 0)
+        if (level.Cluster < 0) {
             (Width, Height) = (width, height);
+        }
         else {
             At(level.Cluster).Width = width;
             At(level.Cluster).Height = height;
         }
 
         FlowDirection direction = level.Direction;
-        Vector2 Turn(float cross, float rank) => direction switch {
-            FlowDirection.Down => new(cross, rank),
-            FlowDirection.Up => new(cross, height - rank),
-            FlowDirection.Right => new(rank, cross),
-            _ => new(width - rank, cross),
-        };
+        Vector2 Turn(float cross, float rank) {
+            return direction switch {
+                FlowDirection.Down => new(cross, rank),
+                FlowDirection.Up => new(cross, height - rank),
+                FlowDirection.Right => new(rank, cross),
+                _ => new(width - rank, cross),
+            };
+        }
+
         byte[] sides = SidesOfRanks(level, work, segments, rows);
         foreach (int index in level.Items) {
             ref Item item = ref At(index);
@@ -960,12 +975,15 @@ internal sealed partial class LayeredGraph {
                             moved = shift[rank];
                         }
                     }
-                    else if (startPorts)
+                    else if (startPorts) {
                         position += GapAbove(rank, grow);
+                    }
+
                     first = false;
                 }
-                else if (rank == rows - 1 && endPorts && !first)
+                else if (rank == rows - 1 && endPorts && !first) {
                     position += GapAbove(rank, grow);
+                }
                 // A gap grows to hold its tracks (Mermaid 13's `gapUnder`) and its end labels (`roomForEnds`).
                 if (grow && !steps!.Empty[rank]) {
                     if (held >= 0)
@@ -988,11 +1006,15 @@ internal sealed partial class LayeredGraph {
         }
 
         // A curve's bend beside labels keeps to the middle half of its rank, which leaves the curves on either side more room.
-        float Inset(in Vertex bend) => Curved && !bend.Label && steps!.Between[bend.Rank] ? (end[bend.Rank] - start[bend.Rank]) / 4 : 0;
+        float Inset(in Vertex bend) {
+            return Curved && !bend.Label && steps!.Between[bend.Rank] ? (end[bend.Rank] - start[bend.Rank]) / 4 : 0;
+        }
 
         // How high the gap below a rank must be for its tracks or levels, or for curves that cross.
-        float GapRoom(int rank) => Linear ? 0 : !Curved ? OrthogonalRoutes.TrackRoom(steps!.Tracks[rank], steps.Marked[rank], HeadRoom, steps.TopRoom[rank], steps.BottomRoom[rank])
+        float GapRoom(int rank) {
+            return Linear ? 0 : !Curved ? OrthogonalRoutes.TrackRoom(steps!.Tracks[rank], steps.Marked[rank], HeadRoom, steps.TopRoom[rank], steps.BottomRoom[rank])
             : steps!.Tracks[rank] > 0 ? OrthogonalRoutes.LevelRoom(steps.Tracks[rank]) : MathF.Min(MostGap * _spacing.Rank, steps.Tall[rank]);
+        }
 
         // The middle of a box's rank, or of the cluster's first or last inner rank beside which it sits.
         float Middle(int index, int rank, float depth) {

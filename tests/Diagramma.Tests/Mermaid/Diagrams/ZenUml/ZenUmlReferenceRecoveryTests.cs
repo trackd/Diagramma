@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.ZenUml;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.ZenUml;
@@ -14,10 +13,10 @@ public sealed class ZenUmlReferenceRecoveryTests {
         foreach (string newline in new[] { "\n", "\r\n", "\r" }) {
             string source = "zenuml" + newline + body.Replace("\n", newline, StringComparison.Ordinal);
             using var parser = new MermaidParserContext();
-            var document = parser.ParseReused(source, ZenUmlParser.Instance);
+            MermaidDocument document = parser.ParseReused(source, ZenUmlParser.Instance);
             Assert.True(document.HasErrors);
             int calls = 0;
-            foreach (var statement in document.Descendants<ZenUmlStatement>()) {
+            foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>()) {
                 Assert.NotEqual(ZenUmlStatementKind.Reference, statement.Kind);
                 if (statement.To.GetNameText() == "End") {
                     calls++;
@@ -25,7 +24,7 @@ public sealed class ZenUmlReferenceRecoveryTests {
                     Assert.True(statement.From.Node.IsDefault);
                 }
             }
-            foreach (var participant in document.Descendants<ZenUmlParticipant>())
+            foreach (ZenUmlParticipant participant in document.Descendants<ZenUmlParticipant>())
                 Assert.Equal("End", participant.GetNameText());
             Assert.Equal(1, calls);
             Assert.True(document.SourceText.SequenceEqual(source));
@@ -36,10 +35,10 @@ public sealed class ZenUmlReferenceRecoveryTests {
     public void MissingClose_PreservesTheCallerAndEnclosingCloser() {
         const string source = "zenuml\nOwner.read(){ref(\"Review\", Api\nStore.read()}\nEnd.read()";
         using var parser = new MermaidParserContext();
-        var document = parser.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = parser.ParseReused(source, ZenUmlParser.Instance);
         Assert.True(document.HasErrors);
         int store = 0, end = 0;
-        foreach (var statement in document.Descendants<ZenUmlStatement>()) {
+        foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>()) {
             if (statement.To.GetNameText() == "Store") {
                 store++;
                 Assert.Equal("Owner", statement.From.GetNameText());
@@ -58,11 +57,11 @@ public sealed class ZenUmlReferenceRecoveryTests {
     public void UnfinishedComments_DoNotExposeCallsWithinTheComment() {
         const string source = "zenuml\nref(\"Review\", Api /* unfinished\nEnd.read()";
         using var parser = new MermaidParserContext();
-        var document = parser.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = parser.ParseReused(source, ZenUmlParser.Instance);
         Assert.True(document.HasErrors);
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.ZenUmlUnterminatedComment);
         int participants = 0;
-        foreach (var participant in document.Descendants<ZenUmlParticipant>())
+        foreach (ZenUmlParticipant participant in document.Descendants<ZenUmlParticipant>())
             participants++;
         Assert.Equal(0, participants);
     }

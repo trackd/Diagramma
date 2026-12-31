@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Buffers;
 using System.Globalization;
 using System.Reflection;
@@ -27,11 +26,26 @@ public sealed class GenerationAllocationTests {
         VennBuilder venn = MermaidDiagram.Venn().Sets("A", "B");
         TimelineBuilder timeline = MermaidDiagram.Timeline();
         EventModelingBuilder events = MermaidDiagram.EventModeling();
-        Assert.Equal(0, Allocations.Measure(() => { flow.Clear(); flow.Path("a", "b").Path(["b", "a"]); }, warmup: 256));
-        Assert.Equal(0, Allocations.Measure(() => { git.Clear(); git.Commit("one", ["v1", "v2"]); }, warmup: 256));
-        Assert.Equal(0, Allocations.Measure(() => { venn.Clear(); venn.Sets("A", "B").Union(["A", "B"], "both"); }, warmup: 256));
-        Assert.Equal(0, Allocations.Measure(() => { timeline.Clear(); timeline.Period("2020").Period("2021", "a", "b"); }, warmup: 256));
-        Assert.Equal(0, Allocations.Measure(() => { events.Clear(); events.Ui("Cart").Command("Add", from: ["Cart"]).Event("Added", null, null, "Add"); }, warmup: 256));
+        Assert.Equal(0, Allocations.Measure(() => {
+            flow.Clear();
+            flow.Path("a", "b").Path(["b", "a"]);
+        }, warmup: 256));
+        Assert.Equal(0, Allocations.Measure(() => {
+            git.Clear();
+            git.Commit("one", ["v1", "v2"]);
+        }, warmup: 256));
+        Assert.Equal(0, Allocations.Measure(() => {
+            venn.Clear();
+            venn.Sets("A", "B").Union(["A", "B"], "both");
+        }, warmup: 256));
+        Assert.Equal(0, Allocations.Measure(() => {
+            timeline.Clear();
+            timeline.Period("2020").Period("2021", "a", "b");
+        }, warmup: 256));
+        Assert.Equal(0, Allocations.Measure(() => {
+            events.Clear();
+            events.Ui("Cart").Command("Add", from: ["Cart"]).Event("Added", null, null, "Add");
+        }, warmup: 256));
     }
 
     /// <summary>PowerShell cannot call a method that takes a span, so each has a twin that takes an array.</summary>
@@ -54,14 +68,16 @@ public sealed class GenerationAllocationTests {
         Assert.Empty(missing);
         Assert.InRange(found, 60, int.MaxValue);
 
-        static bool IsList(Type type) => type.IsGenericType && type.GetGenericTypeDefinition() == typeof(ReadOnlySpan<>) && type != typeof(ReadOnlySpan<char>);
+        static bool IsList(Type type) {
+            return type.IsGenericType && type.GetGenericTypeDefinition() == typeof(ReadOnlySpan<>) && type != typeof(ReadOnlySpan<char>);
+        }
     }
 
     [Fact]
     public void AnArrayOfNames_IsAsTheNamesWrittenOut() {
         string[] names = ["a", "b"];
         Assert.Equal(MermaidDiagram.Flowchart().Nodes("a", "b").ToMermaid(), MermaidDiagram.Flowchart().Nodes(names).ToMermaid());
-        Assert.Throws<ArgumentNullException>(() => MermaidDiagram.Flowchart().Nodes((string[])null!));
+        Assert.Throws<ArgumentNullException>(() => MermaidDiagram.Flowchart().Nodes(null!));
     }
 
     [Fact]
@@ -77,7 +93,7 @@ public sealed class GenerationAllocationTests {
 
     [Fact]
     public void AClearedFlowchart_IsBuiltAgainForNothing() {
-        var flow = MermaidDiagram.Flowchart();
+        FlowchartBuilder flow = MermaidDiagram.Flowchart();
         Assert.Equal(0, Allocations.Measure(() => {
             flow.Clear();
             flow.Subgraph("group", static group => group.Nodes(s_names)).Node("api", "Order <API>", FlowchartNodeShape.Stadium);
@@ -90,7 +106,7 @@ public sealed class GenerationAllocationTests {
 
     [Fact]
     public void AClearedSequence_IsBuiltAgainForNothing() {
-        var sequence = MermaidDiagram.Sequence();
+        SequenceBuilder sequence = MermaidDiagram.Sequence();
         Assert.Equal(0, Allocations.Measure(() => {
             sequence.Clear();
             sequence.Participants("a", "b").Box("box", static box => box.Actor("c", "A person"));
@@ -107,11 +123,11 @@ public sealed class GenerationAllocationTests {
 
     [Fact]
     public void TheOtherTypes_AreBuiltAgainForNothing() {
-        var classes = MermaidDiagram.ClassDiagram();
-        var states = MermaidDiagram.StateDiagram();
-        var plan = MermaidDiagram.Gantt();
-        var chart = MermaidDiagram.XyChart();
-        GanttStart start = GanttStart.After("n0");
+        ClassDiagramBuilder classes = MermaidDiagram.ClassDiagram();
+        StateDiagramBuilder states = MermaidDiagram.StateDiagram();
+        GanttBuilder plan = MermaidDiagram.Gantt();
+        XyChartBuilder chart = MermaidDiagram.XyChart();
+        var start = GanttStart.After("n0");
         Assert.Equal(0, Allocations.Measure(() => {
             classes.Clear();
             states.Clear();
@@ -134,13 +150,13 @@ public sealed class GenerationAllocationTests {
     /// <summary>Both ways to add what stands in something: a lambda that uses nothing from around it, and the builder in a variable.</summary>
     [Fact]
     public void TreesAndBoards_AreBuiltAgainForNothing() {
-        var map = MermaidDiagram.Mindmap("Root");
-        var timeline = MermaidDiagram.Timeline();
-        var journey = MermaidDiagram.Journey();
-        var board = MermaidDiagram.Kanban();
-        var tree = MermaidDiagram.TreeView();
-        var sizes = MermaidDiagram.Treemap();
-        var bones = MermaidDiagram.Ishikawa("Effect");
+        MindmapBuilder map = MermaidDiagram.Mindmap("Root");
+        TimelineBuilder timeline = MermaidDiagram.Timeline();
+        JourneyBuilder journey = MermaidDiagram.Journey();
+        KanbanBuilder board = MermaidDiagram.Kanban();
+        TreeViewBuilder tree = MermaidDiagram.TreeView();
+        TreemapBuilder sizes = MermaidDiagram.Treemap();
+        IshikawaBuilder bones = MermaidDiagram.Ishikawa("Effect");
         MermaidBuilder[] all = [map, timeline, journey, board, tree, sizes, bones];
         Assert.Equal(0, Allocations.Measure(() => {
             foreach (MermaidBuilder builder in all)
@@ -168,14 +184,14 @@ public sealed class GenerationAllocationTests {
     /// <summary>The names of a chart are its texts, and git's branches are builders.</summary>
     [Fact]
     public void GraphsAndCharts_AreBuiltAgainForNothing() {
-        var graph = MermaidDiagram.GitGraph();
-        var quadrant = MermaidDiagram.Quadrant();
-        var radar = MermaidDiagram.Radar();
-        var sankey = MermaidDiagram.Sankey();
-        var packet = MermaidDiagram.Packet();
-        var venn = MermaidDiagram.Venn();
-        var cynefin = MermaidDiagram.Cynefin();
-        var wardley = MermaidDiagram.Wardley();
+        GitGraphBuilder graph = MermaidDiagram.GitGraph();
+        QuadrantBuilder quadrant = MermaidDiagram.Quadrant();
+        RadarBuilder radar = MermaidDiagram.Radar();
+        SankeyBuilder sankey = MermaidDiagram.Sankey();
+        PacketBuilder packet = MermaidDiagram.Packet();
+        VennBuilder venn = MermaidDiagram.Venn();
+        CynefinBuilder cynefin = MermaidDiagram.Cynefin();
+        WardleyBuilder wardley = MermaidDiagram.Wardley();
         MermaidBuilder[] all = [graph, quadrant, radar, sankey, packet, venn, cynefin, wardley];
         Assert.Equal(0, Allocations.Measure(() => {
             foreach (MermaidBuilder builder in all)
@@ -207,13 +223,13 @@ public sealed class GenerationAllocationTests {
 
     [Fact]
     public void BoxesAndLines_AreBuiltAgainForNothing() {
-        var lanes = MermaidDiagram.Swimlane();
-        var blocks = MermaidDiagram.Block(columns: 3);
-        var services = MermaidDiagram.Architecture();
-        var requirements = MermaidDiagram.Requirements(DiagramDirection.LeftToRight);
-        var systems = MermaidDiagram.C4(shapesPerRow: 3);
-        var uses = MermaidDiagram.UseCase();
-        var agents = MermaidDiagram.Agentflow();
+        FlowchartBuilder lanes = MermaidDiagram.Swimlane();
+        BlockBuilder blocks = MermaidDiagram.Block(columns: 3);
+        ArchitectureBuilder services = MermaidDiagram.Architecture();
+        RequirementBuilder requirements = MermaidDiagram.Requirements(DiagramDirection.LeftToRight);
+        C4Builder systems = MermaidDiagram.C4(shapesPerRow: 3);
+        UseCaseBuilder uses = MermaidDiagram.UseCase();
+        AgentflowBuilder agents = MermaidDiagram.Agentflow();
         MermaidBuilder[] all = [lanes, blocks, services, requirements, systems, uses, agents];
         Assert.Equal(0, Allocations.Measure(() => {
             foreach (MermaidBuilder builder in all)

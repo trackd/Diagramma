@@ -1,6 +1,3 @@
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
-
 namespace Diagramma.Tests.Mermaid.Diagrams.Usecase;
 
 /// <summary>
@@ -18,24 +15,20 @@ public sealed class UsecaseTextOutputTests {
     }
 
     [Fact]
-    public void Actor_IsTheFigureWithItsLabelUnder() {
-        Assert.Equal("""
+    public void Actor_IsTheFigureWithItsLabelUnder() => Assert.Equal("""
                O        ╭───────╮
               /|\──────▶( Login )
               / \       ╰───────╯
              User
             """, Draw(Actor, CellCharset.Unicode));
-    }
 
     [Fact]
-    public void Actor_InAscii_IsTheSameFigure() {
-        Assert.Equal("""
+    public void Actor_InAscii_IsTheSameFigure() => Assert.Equal("""
                O        +-------+
               /|\------>( Login )
               / \       +-------+
              User
             """, Draw(Actor, CellCharset.Ascii));
-    }
 
     /// <summary>Mermaid 13 writes a use case's label rows between ( ), and a rectangle's between [ ] (<c>drawUseCase</c>), in both charsets.</summary>
     [Theory]

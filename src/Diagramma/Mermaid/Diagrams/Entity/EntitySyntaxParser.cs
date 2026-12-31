@@ -1,6 +1,3 @@
-using System.Text;
-using Diagramma.Text;
-
 namespace Diagramma.Mermaid.Diagrams.Entity;
 
 /// <summary>
@@ -130,7 +127,7 @@ internal ref struct EntitySyntaxParser {
         if (document.SourceText[document.BodyStart..].Contains('\u0085'))
             document.OwnView()[document.BodyStart..].Replace('\u0085', '\u00A0');
         bool cut = document.SourceText[document.BodyStart..].Contains("%%", StringComparison.Ordinal);
-        JisonText jison = JisonText.BuildCut(document);
+        var jison = JisonText.BuildCut(document);
         try {
             var parser = new EntitySyntaxParser(document, jison);
             if (cut) {
@@ -725,12 +722,15 @@ internal ref struct EntitySyntaxParser {
                 CloseSubgraph();
                 Advance();
             }
-            else if (!Statement())
+            else if (!Statement()) {
                 Recover();
+            }
         }
-        for (int i = _frames.Items.Count - 1; i >= 0; i--)
+        for (int i = _frames.Items.Count - 1; i >= 0; i--) {
             if (_frames.Items[i].Row is var row and >= 0)
                 _document.Error(SourceSpan.FromBounds(_frames.Items[i].NameStart, _document.Row(row).Span.End), DiagnosticCode.UnclosedBlock);
+        }
+
         if (_unfinished && !_document.HasErrors) {
             // Mermaid reports the end of the text, before the line breaks that end it.
             int end = _source.TrimEnd("\r\n").Length;
@@ -931,8 +931,10 @@ internal ref struct EntitySyntaxParser {
             row = Add(SyntaxKind.EntityNode, name, _diagram, new EntityNodeData { Name = name });
             _document.AddId(key, row);
         }
-        else if (_document.Row(row).Kind == SyntaxKind.EntityNode && Node(row).Subgraph is var group and > 0)
+        else if (_document.Row(row).Kind == SyntaxKind.EntityNode && Node(row).Subgraph is var group and > 0) {
             row = group;
+        }
+
         reference.Row = row;
         if (_frames.Items.Count > 0)
             _members.Items.Add(new Member { Row = row });
@@ -1104,8 +1106,10 @@ internal ref struct EntitySyntaxParser {
         if (_token.Kind is not (Kind.Class or Kind.Style or Kind.ClassDef or Kind.Direction or Kind.Subgraph or Kind.AccTitle or Kind.AccDescr or Kind.AccDescrMultiline)
             && !(_token.Kind == Kind.End && _frames.Items.Count > 0)
             && !(_token.Kind == Kind.Text && _token.End == _token.Start + 9 && IsDirection(_token.Start))
-            && !(firstWord && WordsBeforeMark(_token.Start) > 1))
+            && !(firstWord && WordsBeforeMark(_token.Start) > 1)) {
             return;
+        }
+
         int start = Blanks(_token.Start), end = start; // a direction starts with the blanks before it
         while (end < _token.End && !JavaScriptWhitespace.IsSpace(_text[end]) && _text[end] is not (':' or '{'))
             end++;
@@ -1216,9 +1220,10 @@ internal ref struct EntitySyntaxParser {
         if (frame.Row >= 0) {
             ref SyntaxRow row = ref _document.Row(frame.Row);
             row.Span = SourceSpan.FromBounds(row.Span.Start, Span(_token).End);
-            for (int i = frame.Members; i < members.Count; i++)
+            for (int i = frame.Members; i < members.Count; i++) {
                 if (_document.Row(members[i].Row).Parent == _diagram)
                     _document.Reparent(members[i].Row, frame.Row);
+            }
             // From here on the name is the subgraph, also where an entity had it.
             SourceSpan name = _document.Table<EntitySubgraphData>().Items[row.Payload].Name;
             if (_document.FindId(name.Of(_source)) is var named and >= 0 && _document.Row(named).Kind == SyntaxKind.EntityNode)

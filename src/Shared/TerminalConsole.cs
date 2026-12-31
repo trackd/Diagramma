@@ -34,7 +34,7 @@ internal static class TerminalConsole {
     private static void Send(string question, TerminalAnswers answers) {
         using Stream output = Console.OpenStandardOutput();
         answers.IsOwed = true;
-        output.Write(System.Text.Encoding.ASCII.GetBytes(question));
+        output.Write(Encoding.ASCII.GetBytes(question));
         output.Flush();
     }
 

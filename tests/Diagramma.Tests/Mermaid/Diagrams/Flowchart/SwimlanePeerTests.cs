@@ -2,9 +2,6 @@ using System.Globalization;
 using System.Numerics;
 using System.Text.Json;
 using System.Xml.Linq;
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
-using Xunit;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Flowchart;
 
@@ -42,8 +39,13 @@ public sealed class SwimlanePeerTests {
         Assert.All(Parts(scene, ScenePartKind.Group), frame => Assert.Contains(frames, at => Near(frame.Min + shift, at.Min) && Near(frame.Max + shift, at.Max)));
         Assert.Equal(frames.Length, Parts(scene, ScenePartKind.Group).Count());
 
-        static Vector2 Lowest(Vector2[] all) => all.Aggregate(Vector2.Min);
-        static bool Near(Vector2 a, Vector2 b) => MathF.Abs(a.X - b.X) <= 1 && MathF.Abs(a.Y - b.Y) <= 1;
+        static Vector2 Lowest(Vector2[] all) {
+            return all.Aggregate(Vector2.Min);
+        }
+
+        static bool Near(Vector2 a, Vector2 b) {
+            return MathF.Abs(a.X - b.X) <= 1 && MathF.Abs(a.Y - b.Y) <= 1;
+        }
     }
 
     // A link that starts on a composite's frame and runs through the frame was cut where it came back in.
@@ -56,15 +58,18 @@ public sealed class SwimlanePeerTests {
         (Vector2 Min, Vector2 Max) frame = Bounds(scene, ScenePartKind.Group, "Config"), box = Bounds(scene, ScenePartKind.Node, target);
         int link = Enumerable.Range(0, scene.Parts.Count).Single(i => scene.Parts[i].Kind == ScenePartKind.Edge && scene.Parts[scene.Parts[i].From].Id == "Config" && scene.Parts[scene.Parts[i].To].Id == target);
         var ends = new List<Vector2>();
-        foreach (SceneArea area in scene.PartAreas)
+        foreach (SceneArea area in scene.PartAreas) {
             if (area.Line && area.Part == link)
                 ends.AddRange(area.Points!);
+        }
+
         Assert.Contains(ends, at => OnBorder(at, frame));
         Assert.Contains(ends, at => OnBorder(at, box));
 
         // As near as an arrowhead is long, which is no part of the line.
-        static bool OnBorder(Vector2 at, (Vector2 Min, Vector2 Max) of) =>
-            Vector2.Distance(at, Vector2.Clamp(at, of.Min, of.Max)) < 16 && !(at.X > of.Min.X + 6 && at.X < of.Max.X - 6 && at.Y > of.Min.Y + 6 && at.Y < of.Max.Y - 6);
+        static bool OnBorder(Vector2 at, (Vector2 Min, Vector2 Max) of) {
+            return Vector2.Distance(at, Vector2.Clamp(at, of.Min, of.Max)) < 16 && !(at.X > of.Min.X + 6 && at.X < of.Max.X - 6 && at.Y > of.Min.Y + 6 && at.Y < of.Max.Y - 6);
+        }
     }
 
     // The loop ended on the box round the shape: 3.6 px below an oval, further from a choice's diamond.
@@ -79,9 +84,10 @@ public sealed class SwimlanePeerTests {
         Vector2 middle = (min + max) / 2, half = choice ? new(14) : (max - min) / 2;
         int link = Enumerable.Range(0, scene.Parts.Count).Single(i => scene.Parts[i].Kind == ScenePartKind.Edge && scene.Parts[i].From == scene.Parts[i].To);
         var line = new List<Vector2>();
-        foreach (SceneArea area in scene.PartAreas)
+        foreach (SceneArea area in scene.PartAreas) {
             if (area.Line && area.Part == link)
                 line.AddRange(area.Points!);
+        }
         // How far out of the middle a point is, 1 on the outline.
         Vector2 from = Vector2.Abs(line[0] - middle) / half;
         Assert.Equal(1, choice ? from.X + from.Y : from.Length(), 0.03f);
@@ -130,7 +136,7 @@ public sealed class SwimlanePeerTests {
             for (int i = 0; i + 7 < at.Length; i += 6) {
                 for (float t = 0; t <= 1; t += 0.01f) {
                     float u = 1 - t, a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t;
-                    Vector2 away = Vector2.Abs(new Vector2((a * at[i]) + (b * at[i + 2]) + (c * at[i + 4]) + (d * at[i + 6]), (a * at[i + 1]) + (b * at[i + 3]) + (c * at[i + 5]) + (d * at[i + 7])) - middle);
+                    var away = Vector2.Abs(new Vector2((a * at[i]) + (b * at[i + 2]) + (c * at[i + 4]) + (d * at[i + 6]), (a * at[i + 1]) + (b * at[i + 3]) + (c * at[i + 5]) + (d * at[i + 7])) - middle);
                     Assert.False(away.X < 29 && away.Y < 5, $"{path} runs over the title at {middle}");
                 }
             }
@@ -148,7 +154,9 @@ public sealed class SwimlanePeerTests {
         Assert.InRange(narrow, wide * 3 / 4, wide - 25);
         Assert.Equal(wide, Width(wide + 1));
 
-        int Width(int? available) => MermaidDiagram.Arrange(context.ParseReused(Swimlane + source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = available }).GetSize().Width;
+        int Width(int? available) {
+            return MermaidDiagram.Arrange(context.ParseReused(Swimlane + source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = available }).GetSize().Width;
+        }
     }
 
     private const string Camera = "stateDiagram\n\n        scale 350 width\n        [*] --> NotShooting\n\n        state NotShooting {\n          [*] --> Idle\n          Idle --> Configuring : EvConfig\n          Configuring --> Idle : EvConfig\n        }\n\n        state Configuring {\n          [*] --> NewValueSelection\n          NewValueSelection --> NewValuePreview : EvNewValue\n          NewValuePreview --> NewValueSelection : EvNewValueRejected\n          NewValuePreview --> NewValueSelection : EvNewValueSaved\n\n          state NewValuePreview {\n          State1 --> State2\n          }\n        }\n";
@@ -176,10 +184,12 @@ public sealed class SwimlanePeerTests {
         (Vector2 Min, Vector2 Max)[] boxes = [.. Parts(scene, ScenePartKind.Node).Select(box => (box.Min + inset, box.Max - inset))];
         Vector2[][] lines = Lines(scene, steps: 8);
         Assert.NotEmpty(lines);
-        foreach (Vector2[] line in lines)
-            for (int i = 1; i < line.Length; i++)
+        foreach (Vector2[] line in lines) {
+            for (int i = 1; i < line.Length; i++) {
                 foreach ((Vector2 min, Vector2 max) in boxes)
                     Assert.False(PixelRoutes.Crosses(line[i - 1], line[i], min, max), $"{line[i - 1]} to {line[i]} runs through {min} to {max}");
+            }
+        }
     }
 
     // With its gaps closed up, the link into B and the one out of it ran 3 px apart.
@@ -217,7 +227,10 @@ public sealed class SwimlanePeerTests {
         using var context = new MermaidParserContext();
         PixelScene scene = Arrange(context, Swimlane + source.Replace("direction TB", "direction " + direction, StringComparison.Ordinal));
         bool across = direction == "LR";
-        float Along(Vector2 at) => (across ? at.X : at.Y) * (direction == "BT" ? -1 : 1);
+        float Along(Vector2 at) {
+            return (across ? at.X : at.Y) * (direction == "BT" ? -1 : 1);
+        }
+
         string[][] regions = [.. written.Split('|').Select(static region => region.Split(' '))];
         (Vector2 From, Vector2 To)[] dividers = [.. Dividers(scene).OrderBy(line => Along(line.From))];
         Assert.Equal(regions.Length - 1, dividers.Length);
@@ -227,9 +240,10 @@ public sealed class SwimlanePeerTests {
             Assert.All(regions[i], id => Assert.True(Middle(id) < Along(from), $"{id} is after its region"));
             Assert.All(regions[i + 1], id => Assert.True(Middle(id) > Along(from), $"{id} is before its region"));
             // Across a divider a link may run, but not along it.
-            foreach (Vector2[] line in Lines(scene))
+            foreach (Vector2[] line in Lines(scene)) {
                 foreach ((Vector2 a, Vector2 b) in line.Zip(line.Skip(1)))
                     Assert.False(Vector2.Distance(a, b) > 20 && MathF.Abs(Along(a) - Along(b)) < 1 && MathF.Abs(Along(a) - Along(from)) < 6, $"{a} to {b} runs along the divider");
+            }
         }
 
         float Middle(string id) {
@@ -277,9 +291,11 @@ public sealed class SwimlanePeerTests {
         (Vector2 min, Vector2 max) = Bounds(scene, ScenePartKind.Node, "NewValueSelection");
         int link = Enumerable.Range(0, scene.Parts.Count).Single(i => scene.Parts[i].Kind == ScenePartKind.Edge && scene.Parts[i].Text == label);
         var ends = new List<Vector2>();
-        foreach (SceneArea area in scene.PartAreas)
+        foreach (SceneArea area in scene.PartAreas) {
             if (area.Line && area.Part == link)
                 ends.AddRange(area.Points!);
+        }
+
         Assert.Contains(ends, at => at.X > max.X - 1 && at.X < max.X + 16 && at.Y > min.Y && at.Y < max.Y);
     }
 
@@ -297,10 +313,13 @@ public sealed class SwimlanePeerTests {
             foreach ((Vector2 low, Vector2 high) in Parts(scene, ScenePartKind.Node))
                 Assert.False(max.X > low.X && min.X < high.X && max.Y > low.Y && min.Y < high.Y, $"{scene.Parts[area.Part].Text} covers a box");
             float off = float.PositiveInfinity;
-            foreach (SceneArea line in scene.PartAreas)
-                if (line.Line && line.Part == area.Part && line.Points is { } points)
+            foreach (SceneArea line in scene.PartAreas) {
+                if (line.Line && line.Part == area.Part && line.Points is { } points) {
                     for (int i = 1; i < points.Length; i++)
                         off = MathF.Min(off, Vector2.Distance(Vector2.Max(Vector2.Zero, Vector2.Max(min - Vector2.Max(points[i - 1], points[i]), Vector2.Min(points[i - 1], points[i]) - max)), Vector2.Zero));
+                }
+            }
+
             Assert.True(off < 10, $"{scene.Parts[area.Part].Text} is {off} px off its link");
         }
         Assert.Equal(5, seen);
@@ -317,13 +336,15 @@ public sealed class SwimlanePeerTests {
         Assert.NotEmpty(marks);
         foreach ((Vector2 min, Vector2 max) in Parts(scene, ScenePartKind.Node))
             marks.AddRange([(min, new(max.X, min.Y)), (new(min.X, max.Y), max), (min, new(min.X, max.Y)), (new(max.X, min.Y), max)]);
-        foreach (Vector2[] line in Lines(scene))
-            foreach ((Vector2 a, Vector2 b) in line.Zip(line.Skip(1)))
+        foreach (Vector2[] line in Lines(scene)) {
+            foreach ((Vector2 a, Vector2 b) in line.Zip(line.Skip(1))) {
                 foreach ((Vector2 from, Vector2 to) in marks) {
                     bool level = from.Y == to.Y;
                     if (level ? MathF.Abs(a.Y - from.Y) < 1.5f && MathF.Abs(b.Y - from.Y) < 1.5f : MathF.Abs(a.X - from.X) < 1.5f && MathF.Abs(b.X - from.X) < 1.5f)
                         Assert.True((level ? MathF.Min(MathF.Max(a.X, b.X), to.X) - MathF.Max(MathF.Min(a.X, b.X), from.X) : MathF.Min(MathF.Max(a.Y, b.Y), to.Y) - MathF.Max(MathF.Min(a.Y, b.Y), from.Y)) < 8, $"{a} to {b} runs along {from} to {to}");
                 }
+            }
+        }
     }
 
     // 13.0.0 starts it in the middle of the composite's lower side, leads it along that inside, and out through the frame.
@@ -380,11 +401,13 @@ public sealed class SwimlanePeerTests {
         PixelScene scene = Arrange(context, $"%%{{init: {{\"theme\": \"{theme}\"}}}}%%\n" + Swimlane + Results);
         (Vector2 min, Vector2 _) = Bounds(scene, ScenePartKind.Group, "State3");
         int straight = 0;
-        foreach (SceneArea area in scene.PartAreas)
+        foreach (SceneArea area in scene.PartAreas) {
             if (area.Line && area.Points is { } points && scene.Parts[area.Part] is { Text: "Aborted" or "Succeeded / Save Result", From: >= 0 and var from } && scene.Parts[from].Id == "State3") {
                 Assert.All(points, at => Assert.True(at.X <= min.X + 1, $"{at}"));
                 straight += points.All(at => MathF.Abs(at.Y - points[0].Y) < 0.01f) ? 1 : 0;
             }
+        }
+
         Assert.True(straight > 0);
     }
 
@@ -396,10 +419,13 @@ public sealed class SwimlanePeerTests {
         using var context = new MermaidParserContext();
         PixelScene scene = MermaidDiagram.Arrange(context.ParseReused(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         var runs = new List<(int Link, Vector2 Low, Vector2 High)>();
-        foreach (SceneArea area in scene.PartAreas)
-            if (area.Line && area.Points is { } points)
+        foreach (SceneArea area in scene.PartAreas) {
+            if (area.Line && area.Points is { } points) {
                 for (int i = 1; i < points.Length; i++)
                     runs.Add((area.Part, Vector2.Min(points[i - 1], points[i]), Vector2.Max(points[i - 1], points[i])));
+            }
+        }
+
         (Vector2 min, Vector2 max) = Bounds(scene, ScenePartKind.Group, "Inner");
         foreach ((int link, Vector2 low, Vector2 high) in runs) {
             Assert.DoesNotContain(runs, run => run.Link != link && run.Low.X <= high.X && run.High.X >= low.X && run.Low.Y <= high.Y && run.High.Y >= low.Y);
@@ -432,9 +458,10 @@ public sealed class SwimlanePeerTests {
                 Assert.DoesNotContain(runs, run => run.Link != area.Part && run.Low.X < high.X - 1 && run.High.X > low.X + 1 && run.Low.Y < high.Y - 1 && run.High.Y > low.Y + 1);
                 runs.Add((area.Part, low - new Vector2(1.5f), high + new Vector2(1.5f)));
                 Assert.True(low.X > 8 && low.Y > 8 && high.X < wide - 8 && high.Y < tall - 8, $"{part.Text} leaves the lanes");
-                for (int box = 0; box < scene.Parts.Count; box++)
+                for (int box = 0; box < scene.Parts.Count; box++) {
                     if (scene.Parts[box].Kind == ScenePartKind.Node && box != part.From && box != part.To && scene.PartBounds(box) is var (min, max))
                         Assert.False(high.X > min.X + 1 && low.X < max.X - 1 && high.Y > min.Y + 1 && low.Y < max.Y - 1, $"a link runs through {scene.Parts[box].Id}");
+                }
             }
         }
         Assert.True(seen > 3);
@@ -451,13 +478,15 @@ public sealed class SwimlanePeerTests {
         using var context = new MermaidParserContext();
         PixelScene scene = MermaidDiagram.Arrange(context.ParseReused(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width });
         Dictionary<int, List<Vector2>> links = [];
-        foreach (SceneArea area in scene.PartAreas)
+        foreach (SceneArea area in scene.PartAreas) {
             if (area.Line && area.Points is { } points) {
                 if (!links.TryGetValue(area.Part, out List<Vector2>? line))
                     links[area.Part] = line = [];
                 // The pieces of a line that is cut at a label follow each other.
                 line.AddRange(points);
             }
+        }
+
         (Vector2 Min, Vector2 Max)[] labels = [.. XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants()
             .Where(static e => e.Name.LocalName == "rect" && (string?)e.Attribute("rx") == "6" && (string?)e.Attribute("fill") == "none")
             .Select(static e => (new Vector2(Read(e, "x"), Read(e, "y")), new Vector2(Read(e, "x") + Read(e, "width"), Read(e, "y") + Read(e, "height"))))];
@@ -465,13 +494,17 @@ public sealed class SwimlanePeerTests {
         Assert.All(labels, label => Assert.InRange(links.Values.Count(line => RunsUnder(line, label.Min + Vector2.One, label.Max - Vector2.One)), 0, 1));
 
         static bool RunsUnder(List<Vector2> line, Vector2 min, Vector2 max) {
-            for (int i = 1; i < line.Count; i++)
+            for (int i = 1; i < line.Count; i++) {
                 if (Vector2.Min(line[i - 1], line[i]) is var low && Vector2.Max(line[i - 1], line[i]) is var high && high.X > min.X && low.X < max.X && high.Y > min.Y && low.Y < max.Y)
                     return true;
+            }
+
             return false;
         }
 
-        static float Read(XElement element, string name) => float.Parse(element.Attribute(name)!.Value, CultureInfo.InvariantCulture);
+        static float Read(XElement element, string name) {
+            return float.Parse(element.Attribute(name)!.Value, CultureInfo.InvariantCulture);
+        }
     }
 
     // A label over a turn of its link, on the edge of a box, or beside a link that has room for it. The turn is worse than a lane's thin border.
@@ -494,17 +527,22 @@ public sealed class SwimlanePeerTests {
         // Where lines run across a side.
         List<double> Across(Vector2 from, Vector2 to) {
             List<double> at = [];
-            foreach (SceneArea area in scene.PartAreas)
+            foreach (SceneArea area in scene.PartAreas) {
                 for (int i = 1; area.Line && i < (area.Points?.Length ?? 0); i++) {
                     (Vector2 min, Vector2 max) = (Vector2.Min(area.Points![i - 1], area.Points[i]), Vector2.Max(area.Points[i - 1], area.Points[i]));
                     if (from.X == to.X ? max.Y - min.Y < 0.1f && min.X <= from.X && max.X >= from.X && min.Y > from.Y && min.Y < to.Y
-                        : max.X - min.X < 0.1f && min.Y <= from.Y && max.Y >= from.Y && min.X > from.X && min.X < to.X)
+                        : max.X - min.X < 0.1f && min.Y <= from.Y && max.Y >= from.Y && min.X > from.X && min.X < to.X) {
                         at.Add(Math.Round(from.X == to.X ? min.Y : min.X, 1));
+                    }
                 }
+            }
+
             return at;
         }
 
-        static float Read(XElement element, string name) => float.Parse(element.Attribute(name)!.Value, CultureInfo.InvariantCulture);
+        static float Read(XElement element, string name) {
+            return float.Parse(element.Attribute(name)!.Value, CultureInfo.InvariantCulture);
+        }
     }
 
     // A link that turned 7 px before its box, so that only the tip of its arrowhead showed: the turn moves off the box where that crosses nothing.
@@ -516,12 +554,14 @@ public sealed class SwimlanePeerTests {
         PixelScene scene = Arrange(context, Swimlane + source);
         int seen = 0;
         Dictionary<int, List<Vector2>> links = [];
-        foreach (SceneArea area in scene.PartAreas)
+        foreach (SceneArea area in scene.PartAreas) {
             if (area.Line && area.Points is { } points && scene.Parts[area.Part].From != scene.Parts[area.Part].To) {
                 if (!links.TryGetValue(area.Part, out List<Vector2>? pieces))
                     links[area.Part] = pieces = [];
                 pieces.AddRange(points);
             }
+        }
+
         foreach ((int part, List<Vector2> drawn) in links) {
             // The one link without a head needs no room.
             if (scene.Parts[part].Text == "Orders")
@@ -533,7 +573,7 @@ public sealed class SwimlanePeerTests {
                 if (run == way[0])
                     continue;
                 (Vector2 min, Vector2 max) = Bounds(scene, ScenePartKind.Node, scene.Parts[box].Id);
-                Vector2 outside = Vector2.Max(min - run, run - max);
+                var outside = Vector2.Max(min - run, run - max);
                 float off = way[0].X > min.X + 0.5f && way[0].X < max.X - 0.5f ? outside.Y : outside.X;
                 Assert.True(off >= 13.9f, $"{scene.Parts[part].Text} turns {off} off its box at {run}");
                 seen++;
@@ -555,14 +595,18 @@ public sealed class SwimlanePeerTests {
             .Select(i => (i, scene.PartBounds(i).Min + inset, scene.PartBounds(i).Max - inset))];
         HashSet<int> links = [];
         Dictionary<int, HashSet<int>> through = [];
-        foreach (SceneArea area in scene.PartAreas)
+        foreach (SceneArea area in scene.PartAreas) {
             if (area.Line && area.Points is { } points && scene.Parts[area.Part] is { Kind: ScenePartKind.Edge } edge) {
                 links.Add(area.Part);
-                for (int i = 1; i < points.Length; i++)
-                    foreach ((int part, Vector2 min, Vector2 max) in boxes)
+                for (int i = 1; i < points.Length; i++) {
+                    foreach ((int part, Vector2 min, Vector2 max) in boxes) {
                         if (part != edge.From && part != edge.To && PixelRoutes.Crosses(points[i - 1], points[i], min, max))
                             (through.TryGetValue(area.Part, out HashSet<int>? hit) ? hit : through[area.Part] = []).Add(part);
+                    }
+                }
             }
+        }
+
         Assert.Equal(150, links.Count);
         Assert.InRange(through.Count, 0, most);
         // One struck out 140 of them.
@@ -574,12 +618,15 @@ public sealed class SwimlanePeerTests {
         [.. XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants()
             .Where(static e => e.Name.LocalName == "path" && (string?)e.Attribute("fill") == "none").Select(static e => e.Attribute("d")!.Value).Where(static d => d.Contains('C') && !d.Contains('Z'))
             .Select(static d => d.Split(['M', 'C', ' ', ','], StringSplitOptions.RemoveEmptyEntries).Select(static n => float.Parse(n, CultureInfo.InvariantCulture)).ToArray())
-            .Select(at => Enumerable.Range(0, (((at.Length - 2) / 6) * steps) + 1).Select(i => On(at, i, steps)).ToArray())];
+            .Select(at => Enumerable.Range(0, ((at.Length - 2) / 6 * steps) + 1).Select(i => On(at, i, steps)).ToArray())];
 
     private static Vector2 On(float[] at, int step, int steps) {
         int piece = Math.Min(step / steps, ((at.Length - 2) / 6) - 1) * 6;
         float t = (step - (piece / 6 * steps)) / (float)steps, u = 1 - t;
-        Vector2 Point(int i) => new(at[piece + i], at[piece + i + 1]);
+        Vector2 Point(int i) {
+            return new(at[piece + i], at[piece + i + 1]);
+        }
+
         return (u * u * u * Point(0)) + (3 * u * u * t * Point(2)) + (3 * u * t * t * Point(4)) + (t * t * t * Point(6));
     }
 
@@ -589,7 +636,7 @@ public sealed class SwimlanePeerTests {
         MermaidDiagram.Arrange(context.ParseReused(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
 
     private static IEnumerable<(Vector2 Min, Vector2 Max)> Parts(PixelScene scene, ScenePartKind kind) =>
-        Enumerable.Range(0, scene.Parts.Count).Where(i => scene.Parts[i].Kind == kind).Select(i => scene.PartBounds(i));
+        Enumerable.Range(0, scene.Parts.Count).Where(i => scene.Parts[i].Kind == kind).Select(scene.PartBounds);
 
     // One lane from the top down, in 13.0.0's order (equal nodes go by name), at any width: the tree's sides and columns are for its own engine.
     [Theory]
@@ -653,9 +700,11 @@ public sealed class SwimlanePeerTests {
         PixelScene scene = MermaidDiagram.Arrange(context.ParseReused("swimlane-beta TB\n  start --> A\n  subgraph Work\n    B --> C\n    subgraph Inner\n      D --> E\n    end\n    C --> D\n  end\n  subgraph Rest\n    F --> G\n  end\n  A --> Z\n  Inner --> A\n  Inner --> G\n"), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         int link = Enumerable.Range(0, scene.Parts.Count).Single(i => scene.Parts[i].Kind == ScenePartKind.Edge && scene.Parts[scene.Parts[i].From].Id == "Inner" && scene.Parts[scene.Parts[i].To].Id == "A");
         SceneArea? line = null;
-        foreach (SceneArea area in scene.PartAreas)
+        foreach (SceneArea area in scene.PartAreas) {
             if (area.Line && area.Part == link)
                 line = area;
+        }
+
         Vector2[] points = [.. line!.Value.Points!];
         // Up out of the group, along, and up to the box: it never goes down.
         Assert.All(points.Zip(points.Skip(1)), static pair => Assert.True(pair.Second.Y <= pair.First.Y + 0.01f));
@@ -800,7 +849,7 @@ public sealed class SwimlanePeerTests {
             if (scene.Parts[area.Part].From == scene.Parts[area.Part].To)
                 continue;
             Vector2[] points = [.. area.Points!];
-            for (int i = 1; i < points.Length; i++)
+            for (int i = 1; i < points.Length; i++) {
                 for (int j = i + 1; j < points.Length; j++) {
                     (Vector2 a, Vector2 b, Vector2 c, Vector2 d) = (points[i - 1], points[i], points[j - 1], points[j]);
                     if (Vector2.Dot(b - a, d - c) >= 0)
@@ -812,6 +861,7 @@ public sealed class SwimlanePeerTests {
                     float along = upright ? high.Y - low.Y : high.X - low.X, apart = upright ? MathF.Abs(a.X - c.X) : MathF.Abs(a.Y - c.Y);
                     Assert.False(along > 5 && apart < 24, $"{a} {b} and back {c} {d}");
                 }
+            }
         }
         Assert.Equal(links, lines);
     }
@@ -864,22 +914,26 @@ public sealed class SwimlanePeerTests {
         PixelScene scene = MermaidDiagram.Arrange(context.ParseReused(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width });
         Assert.True(width is null || scene.Parts.Select((_, i) => scene.PartBounds(i).Max.X).Max() <= width);
         var lines = new List<(ScenePart Link, Vector2[] Points)>();
-        foreach (SceneArea area in scene.PartAreas)
+        foreach (SceneArea area in scene.PartAreas) {
             if (area.Line && scene.Parts[area.Part].Kind == ScenePartKind.Edge)
                 lines.Add((scene.Parts[area.Part], [.. area.Points!]));
+        }
+
         Assert.Equal(40, lines.Count);
-        for (int i = 0; i < lines.Count; i++)
+        for (int i = 0; i < lines.Count; i++) {
             for (int j = 0; j < i; j++) {
                 (ScenePart one, Vector2[] a) = lines[i];
                 (ScenePart two, Vector2[] b) = lines[j];
-                for (int p = 1; p < a.Length; p++)
+                for (int p = 1; p < a.Length; p++) {
                     for (int q = 1; q < b.Length; q++) {
                         if ((one.From == two.From && p == 1 && q == 1) || (one.To == two.To && p == a.Length - 1 && q == b.Length - 1))
                             continue;
                         Vector2 low = Vector2.Max(Vector2.Min(a[p - 1], a[p]), Vector2.Min(b[q - 1], b[q])), high = Vector2.Min(Vector2.Max(a[p - 1], a[p]), Vector2.Max(b[q - 1], b[q]));
                         Assert.False(MathF.Min(high.X - low.X, high.Y - low.Y) > -1 && MathF.Max(high.X - low.X, high.Y - low.Y) > 16, $"{one.Text} {two.Text} {low} {high}");
                     }
+                }
             }
+        }
     }
 
     // 13.0.0 moves the boxes of a rank over each other once the lines are drawn. Before, the lines ran behind the boxes here.
@@ -897,12 +951,14 @@ public sealed class SwimlanePeerTests {
         // A row's part is in its box's; a box has none.
         int[] boxes = [.. Enumerable.Range(0, scene.Parts.Count).Where(i => scene.Parts[i].Kind == ScenePartKind.Node && scene.Parts[i].From < 0)];
         Assert.Equal(9, boxes.Length);
-        for (int i = 0; i < boxes.Length; i++)
+        for (int i = 0; i < boxes.Length; i++) {
             for (int j = 0; j < i; j++) {
                 (Vector2 min, Vector2 max) = scene.PartBounds(boxes[i]);
                 (Vector2 low, Vector2 high) = scene.PartBounds(boxes[j]);
                 Assert.True(min.X >= high.X || low.X >= max.X || min.Y >= high.Y || low.Y >= max.Y);
             }
+        }
+
         int links = 0;
         foreach (SceneArea area in scene.PartAreas) {
             if (!area.Line || scene.Parts[area.Part].Kind != ScenePartKind.Edge)
@@ -910,11 +966,12 @@ public sealed class SwimlanePeerTests {
             links++;
             (Vector2 top, Vector2 bottom) = scene.PartBounds(scene.Parts[area.Part].From);
             Assert.Equal((top.Y + bottom.Y) / 2, area.Points![0].Y, 0.5f);
-            for (int p = 1; p < area.Points.Length; p++)
+            for (int p = 1; p < area.Points.Length; p++) {
                 foreach (int box in boxes) {
                     (Vector2 min, Vector2 max) = scene.PartBounds(box);
                     Assert.False(PixelRoutes.Crosses(area.Points[p - 1], area.Points[p], min + Vector2.One, max - Vector2.One), $"{scene.Parts[box].Text}: {string.Join(' ', area.Points)}");
                 }
+            }
         }
         Assert.Equal(8, links);
     }

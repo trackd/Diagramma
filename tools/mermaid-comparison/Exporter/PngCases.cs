@@ -10,17 +10,17 @@ using Diagramma.Rendering;
 /// the same raster options, plus <c>cases.json</c>: <c>[{ "id", "n", "width", "height", "background", "svgBytes",
 /// "pngBytes" }]</c>, or <c>"skipped"</c> with the reason. The theme decides the background, as in every other mode.
 /// </summary>
-static class PngCases {
+internal static class PngCases {
     public static int Run(string input, string output, int scale, DiagramTheme theme) {
-        using var stream = File.OpenRead(input);
+        using FileStream stream = File.OpenRead(input);
         using var cases = JsonDocument.Parse(stream);
         Directory.CreateDirectory(output);
         using var context = new MermaidParserContext();
-        using var file = File.Create(Path.Combine(output, "cases.json"));
+        using FileStream file = File.Create(Path.Combine(output, "cases.json"));
         using var writer = new Utf8JsonWriter(file);
         var renderer = new ImageRenderer();
         var options = new ImageOptions { Raster = new RasterOptions { Scale = scale } };
-        var layout = Clock.Layout with { DefaultTheme = theme };
+        PixelLayoutOptions layout = Clock.Layout with { DefaultTheme = theme };
         writer.WriteStartArray();
         int n = -1;
         foreach (JsonElement entry in cases.RootElement.EnumerateArray()) {
@@ -31,12 +31,15 @@ static class PngCases {
             try {
                 MermaidDocument document = context.ParseReused(entry.GetProperty("source").GetString() ?? string.Empty);
                 _ = MermaidDiagram.TryArrange(document, out PixelScene? scene, layout);
-                if (scene is null)
+                if (scene is null) {
                     writer.WriteString("skipped"u8, document.HasErrors ? "errors" : "no pixel scene");
-                else if (scene.Cells is not null)
+                }
+                else if (scene.Cells is not null) {
                     writer.WriteString("skipped"u8, "cell scene");
-                else if (!renderer.TryRenderPng(scene, out byte[]? png, options))
+                }
+                else if (!renderer.TryRenderPng(scene, out byte[]? png, options)) {
                     writer.WriteString("skipped"u8, "raster too large");
+                }
                 else {
                     string svg = renderer.RenderSvg(scene, options);
                     string name = n.ToString(CultureInfo.InvariantCulture);
@@ -49,7 +52,8 @@ static class PngCases {
                     writer.WriteNumber("svgBytes"u8, System.Text.Encoding.UTF8.GetByteCount(svg));
                     writer.WriteNumber("pngBytes"u8, png.Length);
                 }
-            } catch (Exception exception) {
+            }
+            catch (Exception exception) {
                 writer.WriteString("crash"u8, exception.GetType().Name + ": " + exception.Message);
             }
             writer.WriteEndObject();

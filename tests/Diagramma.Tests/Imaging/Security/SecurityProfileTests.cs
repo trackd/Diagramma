@@ -1,7 +1,4 @@
 using Diagramma.Imaging;
-using Diagramma.Layout;
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Imaging.Security;
 
@@ -27,14 +24,12 @@ public sealed class SecurityProfileTests {
     [InlineData(Links)]
     [InlineData("---\nconfig:\n  theme: dark\n  flowchart:\n    nodeSpacing: 90\n---\nflowchart LR\nA[\"x \u202Ey\"] --> B")]
     [InlineData("sequenceDiagram\nA->>B: hi\nlink A: Doc @ https://example.com")]
-    public void Standard_DrawsWhatNoProfileDraws(string source) {
-        Assert.Equal(Svg(source), Svg(source, SecurityProfile.Standard, SecurityProfile.Standard));
-    }
+    public void Standard_DrawsWhatNoProfileDraws(string source) => Assert.Equal(Svg(source), Svg(source, SecurityProfile.Standard, SecurityProfile.Standard));
 
     [Fact]
     public void MaxSourceLength_RefusesALongerSource() {
-        var profile = SecurityProfile.Standard with { MaxSourceLength = 20 };
-        var (scene, diagnostics) = Arrange("flowchart LR\nA --> B --> C", new PixelLayoutOptions { Security = profile });
+        SecurityProfile profile = SecurityProfile.Standard with { MaxSourceLength = 20 };
+        (PixelScene? scene, Diagnostic[]? diagnostics) = Arrange("flowchart LR\nA --> B --> C", new PixelLayoutOptions { Security = profile });
         Assert.Null(scene);
         Diagnostic error = Assert.Single(diagnostics, static d => d.Severity == DiagnosticSeverity.Error);
         Assert.Equal(DiagnosticCode.SourceOverSecurityLimit, error.Code);
@@ -43,7 +38,7 @@ public sealed class SecurityProfileTests {
 
     [Fact]
     public void Deadline_FailsAnArrangeThatRunsPastIt() {
-        var (scene, diagnostics) = Arrange(Links, new PixelLayoutOptions { Security = SecurityProfile.Standard with { Deadline = TimeSpan.FromTicks(1) } });
+        (PixelScene? scene, Diagnostic[]? diagnostics) = Arrange(Links, new PixelLayoutOptions { Security = SecurityProfile.Standard with { Deadline = TimeSpan.FromTicks(1) } });
         Assert.Null(scene);
         Assert.Contains(diagnostics, static d => d.Code == DiagnosticCode.DeadlineExceeded);
         Assert.NotNull(Arrange(Links, new PixelLayoutOptions { Security = SecurityProfile.Standard with { Deadline = TimeSpan.FromMinutes(5) } }).Scene);
@@ -109,7 +104,7 @@ public sealed class SecurityProfileTests {
 
     private sealed class Images : IDiagramImageResolver {
         public List<string> Asked { get; } = [];
-        public bool TryResolve(ReadOnlySpan<char> reference, Diagramma.Mermaid.SourceSpan span, out GeometryImage image) {
+        public bool TryResolve(ReadOnlySpan<char> reference, SourceSpan span, out GeometryImage image) {
             Asked.Add(reference.ToString());
             image = default;
             return false;
@@ -118,7 +113,7 @@ public sealed class SecurityProfileTests {
 
     private sealed class Icons : IDiagramIconResolver {
         public List<string> Asked { get; } = [];
-        public bool TryResolve(ReadOnlySpan<char> reference, Diagramma.Mermaid.SourceSpan span, out DiagramIcon icon) {
+        public bool TryResolve(ReadOnlySpan<char> reference, SourceSpan span, out DiagramIcon icon) {
             Asked.Add(reference.ToString());
             icon = default;
             return false;
@@ -132,9 +127,11 @@ public sealed class SecurityProfileTests {
     public void References_ReachTheResolversAsThePolicySays(ReferencePolicy policy, string images, string icons) {
         string source = "flowchart LR\nA[\"<img src='https://example.com/a.png'> <img src='http://127.0.0.1/x.png'> <img src='a/../../x.png'> <img src='http://0x7f.1/x.png'>\"]\n"
             + "B@{ img: \"//evil/x.png\" }\nC@{ icon: \"fa:fa-user\" }\nD@{ icon: \"../etc/passwd\" }";
-        var (imageResolver, iconResolver) = (new Images(), new Icons());
+        (Images? imageResolver, Icons? iconResolver) = (new Images(), new Icons());
         Arrange(source, new PixelLayoutOptions {
-            ImageLabels = true, ImageResolver = imageResolver, IconResolver = iconResolver,
+            ImageLabels = true,
+            ImageResolver = imageResolver,
+            IconResolver = iconResolver,
             Security = SecurityProfile.Standard with { References = policy },
         });
         Assert.Equal(images.Split(',', StringSplitOptions.RemoveEmptyEntries).Order(), imageResolver.Asked.Distinct().Order());
@@ -155,9 +152,11 @@ public sealed class SecurityProfileTests {
         SecurityProfile profile = SecurityProfile.Standard with { References = policy };
         PixelScene open = Arrange(source, new PixelLayoutOptions { ImageLabels = true }).Scene!;
         PixelScene narrow = Arrange(source, new PixelLayoutOptions { ImageLabels = true, Security = profile }).Scene!;
-        foreach (string svg in (ReadOnlySpan<string>)[new ImageRenderer().RenderSvg(open, new ImageOptions { Security = profile }), new ImageRenderer().RenderSvg(narrow)])
+        foreach (string svg in (ReadOnlySpan<string>)[new ImageRenderer().RenderSvg(open, new ImageOptions { Security = profile }), new ImageRenderer().RenderSvg(narrow)]) {
             foreach (string url in urls)
                 Assert.Equal(expected.Contains(url, StringComparison.Ordinal), svg.Contains($"href=\"{url}\"", StringComparison.Ordinal));
+        }
+
         string drawn = new ImageRenderer().RenderSvg(narrow);
         for (int index = 0; index < urls.Length; index++)
             Assert.Equal(!expected.Contains(urls[index], StringComparison.Ordinal), drawn.Contains($">alt{index}<", StringComparison.Ordinal));
@@ -184,7 +183,9 @@ public sealed class SecurityProfileTests {
     public void CheckedImages_AddressInAnotherSpelling_IsNotAskedFor(string url) {
         var images = new Images();
         Arrange($"flowchart LR\nB@{{ img: \"{url.Replace("\\", "\\\\", StringComparison.Ordinal)}\" }}", new PixelLayoutOptions {
-            ImageLabels = true, ImageResolver = images, Security = SecurityProfile.Strict,
+            ImageLabels = true,
+            ImageResolver = images,
+            Security = SecurityProfile.Strict,
         });
         Assert.Empty(images.Asked);
     }
@@ -205,7 +206,7 @@ public sealed class SecurityProfileTests {
     public void UseSourceConfig_False_DrawsWithTheHostsOptionsAlone() {
         const string configured = "---\nconfig:\n  theme: dark\n  flowchart:\n    nodeSpacing: 300\n---\nflowchart LR\nA --> B";
         const string plain = "---\ntitle: \n---\nflowchart LR\nA --> B";
-        var ignore = SecurityProfile.Standard with { UseSourceConfig = false };
+        SecurityProfile ignore = SecurityProfile.Standard with { UseSourceConfig = false };
         Assert.NotEqual(Svg(configured), Svg(plain));
         Assert.Equal(Svg("flowchart LR\nA --> B"), Svg(configured, ignore));
     }
@@ -241,7 +242,10 @@ public sealed class SecurityProfileTests {
     public void MaxOutputLength_HoldsForAnSvgInABuffer(LayoutMode mode) {
         var renderer = new ImageRenderer();
         var svg = new ImageOptions();
-        PixelScene Under(SecurityProfile? profile) => MermaidDiagram.Arrange(Links, new PixelLayoutOptions { Mode = mode, Security = profile });
+        PixelScene Under(SecurityProfile? profile) {
+            return MermaidDiagram.Arrange(Links, new PixelLayoutOptions { Mode = mode, Security = profile });
+        }
+
         PixelScene free = Under(null);
         var whole = new System.Buffers.ArrayBufferWriter<byte>();
         renderer.WriteSvg(free, whole, svg);
@@ -282,7 +286,7 @@ public sealed class SecurityProfileTests {
         Assert.Throws<MermaidException>(() => renderer.RenderPng(small, low));
         Assert.True(renderer.TryRenderPng(small, out _, new ImageOptions { Security = SecurityProfile.Stricter }));
 
-        var raised = SecurityProfile.Standard with { MaxRasterPixels = long.MaxValue };
+        SecurityProfile raised = SecurityProfile.Standard with { MaxRasterPixels = long.MaxValue };
         Assert.Equal(PixelScene.MaxRasterPixels, SecurityProfile.RasterCap(raised));
         PixelScene huge = Arrange(Huge, new PixelLayoutOptions()).Scene!;
         Assert.False(renderer.TryRenderPng(huge, out _, new ImageOptions { Security = raised }));

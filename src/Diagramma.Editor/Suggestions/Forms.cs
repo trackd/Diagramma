@@ -1,10 +1,9 @@
-using Diagramma.Mermaid;
 using System.Collections.ObjectModel;
+using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Agentflow;
 using Diagramma.Mermaid.Diagrams.Architecture;
 using Diagramma.Mermaid.Diagrams.Block;
 using Diagramma.Mermaid.Diagrams.C4;
-using Diagramma.Mermaid.Diagrams.Cartesian;
 using Diagramma.Mermaid.Diagrams.EventModeling;
 using Diagramma.Mermaid.Diagrams.Flowchart;
 using Diagramma.Mermaid.Diagrams.Gantt;
@@ -138,12 +137,18 @@ internal static class Forms {
     // Several tags are one form of their own, which another replaces as a whole.
     private static string Tags(GanttTags tags) {
         switch (tags) {
-            case GanttTags.None: return "task";
-            case GanttTags.Active: return "active";
-            case GanttTags.Done: return "done";
-            case GanttTags.Critical: return "crit";
-            case GanttTags.Milestone: return "milestone";
-            case GanttTags.Vertical: return "vert";
+            case GanttTags.None:
+                return "task";
+            case GanttTags.Active:
+                return "active";
+            case GanttTags.Done:
+                return "done";
+            case GanttTags.Critical:
+                return "crit";
+            case GanttTags.Milestone:
+                return "milestone";
+            case GanttTags.Vertical:
+                return "vert";
         }
         var names = new System.Text.StringBuilder();
         foreach ((GanttTags tag, string name) in (ReadOnlySpan<(GanttTags, string)>)[(GanttTags.Critical, "crit"), (GanttTags.Done, "done"), (GanttTags.Active, "active"), (GanttTags.Milestone, "milestone"), (GanttTags.Vertical, "vert")]) {

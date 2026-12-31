@@ -1,5 +1,3 @@
-using Diagramma.Text;
-
 namespace Diagramma.Mermaid.Diagrams.Ishikawa;
 
 /// <summary>
@@ -43,7 +41,7 @@ internal ref struct IshikawaSyntaxParser {
     }
 
     internal static void Parse(MermaidDocument document) {
-        JisonText view = JisonText.Build(document, v12Directives: false);
+        var view = JisonText.Build(document, v12Directives: false);
         try {
             var parser = new IshikawaSyntaxParser(document, view);
             parser.Run();
@@ -70,9 +68,11 @@ internal ref struct IshikawaSyntaxParser {
 
     private void Run() {
         Advance();
-        if (_token.Kind is Kind.BlankLine or Kind.Comment)
+        if (_token.Kind is Kind.BlankLine or Kind.Comment) {
             while (_token.Kind is Kind.BlankLine or Kind.Comment or Kind.Newline)
                 Advance();
+        }
+
         bool header = _token.Kind == Kind.Keyword && IsHeader(_text[_token.Start..]);
         SourceSpan keyword = header ? Span(_token.Start, _token.End) : Line();
         _diagram = _document.AddRow(SyntaxKind.IshikawaDiagram, SourceSpan.FromBounds(keyword.Start, _source.Length), 0,
@@ -97,8 +97,9 @@ internal ref struct IshikawaSyntaxParser {
     /// <summary><c>[INDENT] [TEXT] | BLANK</c>, then a line break, a blank or comment line, or the end, and line breaks.</summary>
     private void Statement() {
         bool blank = _token.Kind is Kind.BlankLine or Kind.Comment;
-        if (blank)
+        if (blank) {
             Advance();
+        }
         else {
             int indent = 0;
             if (_token.Kind == Kind.Indent) {
@@ -177,14 +178,19 @@ internal ref struct IshikawaSyntaxParser {
             kind = Kind.Comment;
             _at = _text[blanks..].IndexOfAny('\n', '\u2028', '\u2029') is var length and >= 0 ? blanks + length : _text.Length;
         }
-        else if (Keyword(_text[start..]) is var keyword and > 0)
+        else if (Keyword(_text[start..]) is var keyword and > 0) {
             (kind, _at) = (Kind.Keyword, start + keyword);
-        else if (blanks > start && _text[start..blanks].LastIndexOf('\n') is var last and >= 0)
+        }
+        else if (blanks > start && _text[start..blanks].LastIndexOf('\n') is var last and >= 0) {
             (kind, _at) = (last == 0 ? Kind.Newline : Kind.BlankLine, start + last + 1);
-        else if (blanks > start)
+        }
+        else if (blanks > start) {
             (kind, _at) = (Kind.Indent, blanks);
-        else
+        }
+        else {
             (kind, _at) = (Kind.Text, LineEnd(start));
+        }
+
         _token = new(kind, start, _at);
     }
 }

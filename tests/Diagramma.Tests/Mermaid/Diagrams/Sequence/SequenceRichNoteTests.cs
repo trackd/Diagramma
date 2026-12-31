@@ -1,6 +1,5 @@
+using System.Numerics;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Sequence;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Sequence;
 
@@ -24,17 +23,17 @@ public sealed class SequenceRichNoteTests {
         foreach (bool modern in new[] { false, true }) {
             using var context = new MermaidParserContext();
             string statement = "Note over A,B: " + markup;
-            var document = context.ParseReused("sequenceDiagram\nparticipant A\nparticipant B\n" + statement);
+            MermaidDocument document = context.ParseReused("sequenceDiagram\nparticipant A\nparticipant B\n" + statement);
             Assert.False(document.HasErrors);
-            Assert.True(SequencePixelLayout.Arrange(document, Options(modern), null, out var drawing, out var size));
-            var scene = drawing.Build(size.X, size.Y);
-            var part = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Note);
+            Assert.True(SequencePixelLayout.Arrange(document, Options(modern), null, out PixelSceneBuilder? drawing, out Vector2 size));
+            PixelScene scene = drawing.Build(size.X, size.Y);
+            ScenePart part = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Note);
             Assert.Equal(visible, part.Text);
             Assert.Equal(statement, document.Text(part.SourceSpan!.Value).ToString());
-            var label = Assert.Single(drawing.Labels, label => label.Value == visible);
+            GeometryLabel label = Assert.Single(drawing.Labels, label => label.Value == visible);
             Assert.Equal(decoration, label.Decoration & decoration);
             int index = scene.Parts.ToList().IndexOf(part);
-            var (min, max) = scene.PartBounds(index);
+            (Vector2 min, Vector2 max) = scene.PartBounds(index);
             Assert.Equal(index, scene.HitTest((min + max) / 2, 0));
         }
     }
@@ -47,7 +46,7 @@ public sealed class SequenceRichNoteTests {
     [InlineData("<style>Hidden</style>")]
     [InlineData("<b>*literal* _word_ `code`</b>")]
     public void UnsupportedTagsAndMarkdown_RemainLiteral(string markup) {
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("sequenceDiagram\nNote over A: " + markup));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("sequenceDiagram\nNote over A: " + markup));
         string expected = markup.StartsWith("<b>", StringComparison.Ordinal) ? "*literal* _word_ `code`" : markup;
         Assert.Equal(expected, Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Note).Text);
         System.Xml.Linq.XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
@@ -60,9 +59,9 @@ public sealed class SequenceRichNoteTests {
     [InlineData("<b>Read &amp; write</b>", "Read & write")]
     public void Entities_AreDecodedAfterMarkupWithoutReinterpretingTags(string markup, string expected) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("sequenceDiagram\nNote over A: " + markup);
-        Assert.True(SequencePixelLayout.Arrange(document, Options(true), null, out var drawing, out var size));
-        var scene = drawing.Build(size.X, size.Y);
+        MermaidDocument document = context.ParseReused("sequenceDiagram\nNote over A: " + markup);
+        Assert.True(SequencePixelLayout.Arrange(document, Options(true), null, out PixelSceneBuilder? drawing, out Vector2 size));
+        PixelScene scene = drawing.Build(size.X, size.Y);
         Assert.Equal(expected, Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Note).Text);
         Assert.DoesNotContain(drawing.Labels, label => label.Value == "Bold" && label.Decoration.HasFlag(LabelDecoration.Bold));
     }
@@ -81,10 +80,10 @@ public sealed class SequenceRichNoteTests {
         string statement = "Note " + placement + ": " + label;
         string source = "%%{init:{'sequence':{'wrap':true}}}%%\nsequenceDiagram\nparticipant A\nparticipant B\n" + statement + "\nA->>B: Read";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        Assert.True(SequencePixelLayout.Arrange(document, Options(modern), null, out var drawing, out var size));
-        var scene = drawing.Build(size.X, size.Y);
-        var note = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Note);
+        MermaidDocument document = context.ParseReused(source);
+        Assert.True(SequencePixelLayout.Arrange(document, Options(modern), null, out PixelSceneBuilder? drawing, out Vector2 size));
+        PixelScene scene = drawing.Build(size.X, size.Y);
+        ScenePart note = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Note);
         Assert.Equal(statement, document.Text(note.SourceSpan!.Value).ToString());
         Assert.DoesNotContain('\t', note.Text);
         Assert.Contains("First Second", note.Text);
@@ -92,9 +91,9 @@ public sealed class SequenceRichNoteTests {
         Assert.Contains(drawing.Labels, label => label.Value.Contains("Last", StringComparison.Ordinal) && label.Decoration.HasFlag(LabelDecoration.Italic));
         Assert.DoesNotContain(drawing.Labels, label => label.Value.Contains('<') || label.Value.Contains('\t'));
         using var normalizedContext = new MermaidParserContext();
-        var normalizedDocument = normalizedContext.ParseReused(source.Replace('\t', ' '));
-        Assert.True(SequencePixelLayout.Arrange(normalizedDocument, Options(modern), null, out var normalizedDrawing, out var normalizedSize));
-        var normalized = normalizedDrawing.Build(normalizedSize.X, normalizedSize.Y);
+        MermaidDocument normalizedDocument = normalizedContext.ParseReused(source.Replace('\t', ' '));
+        Assert.True(SequencePixelLayout.Arrange(normalizedDocument, Options(modern), null, out PixelSceneBuilder? normalizedDrawing, out Vector2 normalizedSize));
+        PixelScene normalized = normalizedDrawing.Build(normalizedSize.X, normalizedSize.Y);
         Assert.Equal(SvgEncoder.EncodeToString(normalized, new RasterOptions()), SvgEncoder.EncodeToString(scene, new RasterOptions()));
     }
 
@@ -102,7 +101,7 @@ public sealed class SequenceRichNoteTests {
     [InlineData("<b>First<br/>Second</b>")]
     [InlineData("<b>First\\nSecond</b>")]
     public void ExplicitBreaks_KeepEnclosingHtmlStyles(string markup) {
-        Assert.True(RichLabel.TryReadSequence(markup.AsMemory(), out var lines, out string plain));
+        Assert.True(RichLabel.TryReadSequence(markup.AsMemory(), out List<PixelTextLine>? lines, out string plain));
         Assert.Equal("First\nSecond", plain);
         Assert.Equal(2, lines.Count);
         Assert.All(lines, line => Assert.All(line.Runs, run => Assert.Equal(LabelDecoration.Bold, run.Decoration)));
@@ -111,9 +110,9 @@ public sealed class SequenceRichNoteTests {
     [Fact]
     public void NestedStyles_ResetAtTheirClosingTagsAndKeepUnsupportedMarkupLiteral() {
         const string raw = "<b>Bold <i>Both</i> Bold</b> Plain <u>Under <s>Both</s></u> <code>Code</code>";
-        Assert.True(RichLabel.TryReadSequence(raw.AsMemory(), out var lines, out string plain));
+        Assert.True(RichLabel.TryReadSequence(raw.AsMemory(), out List<PixelTextLine>? lines, out string plain));
         Assert.Equal("Bold Both Bold Plain Under Both <code>Code</code>", plain);
-        var runs = Assert.Single(lines).Runs;
+        List<PixelTextRun> runs = Assert.Single(lines).Runs;
         Assert.Equal(new[] {
             LabelDecoration.Bold, LabelDecoration.Bold | LabelDecoration.Italic, LabelDecoration.Bold,
             LabelDecoration.None, LabelDecoration.Underline, LabelDecoration.Underline | LabelDecoration.Strikethrough,
@@ -125,16 +124,16 @@ public sealed class SequenceRichNoteTests {
     [Fact]
     public void InsertedText_ComposesWithUnderlineInEveryProfile() {
         const string raw = "<ins>Inserted <u>Both</u> Inserted</ins> Plain";
-        Assert.True(RichLabel.TryReadSequence(raw.AsMemory(), out var lines, out string plain));
+        Assert.True(RichLabel.TryReadSequence(raw.AsMemory(), out List<PixelTextLine>? lines, out string plain));
         Assert.Equal("Inserted Both Inserted Plain", plain);
-        var runs = Assert.Single(lines).Runs;
+        List<PixelTextRun> runs = Assert.Single(lines).Runs;
         Assert.Equal("Inserted Both Inserted", runs[0].Text);
         Assert.Equal(LabelDecoration.Underline, runs[0].Decoration);
         Assert.Equal(" Plain", runs[1].Text);
         Assert.Equal(LabelDecoration.None, runs[1].Decoration);
 
         // Mermaid 13 draws <ins> and <u> in every label, so a portable label underlines the same runs.
-        Assert.True(RichLabel.TryRead(raw, false, out var portable, out string portablePlain));
+        Assert.True(RichLabel.TryRead(raw, false, out List<PixelTextLine>? portable, out string portablePlain));
         Assert.Equal(plain, portablePlain);
         Assert.Equal(runs.Select(run => (run.Text, run.Decoration)), Assert.Single(portable).Runs.Select(run => (run.Text, run.Decoration)));
     }
@@ -145,9 +144,9 @@ public sealed class SequenceRichNoteTests {
     public void SourceFontWeight_ComposesWithInlineStylesAndRetainedScenesSurviveReuse(bool modern) {
         const string source = "%%{init:{'sequence':{'noteFontSize':24,'noteFontWeight':700}}}%%\nsequenceDiagram\nNote over A: <i>Read</i> account";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        Assert.True(SequencePixelLayout.Arrange(document, Options(modern), null, out var drawing, out var size));
-        var scene = drawing.Build(size.X, size.Y);
+        MermaidDocument document = context.ParseReused(source);
+        Assert.True(SequencePixelLayout.Arrange(document, Options(modern), null, out PixelSceneBuilder? drawing, out Vector2 size));
+        PixelScene scene = drawing.Build(size.X, size.Y);
         Assert.Contains(drawing.Labels, label => label.Value == "Read" && label.Decoration.HasFlag(LabelDecoration.Bold | LabelDecoration.Italic) && label.FontSize == 24);
         Assert.Contains(drawing.Labels, label => label.Value.Contains("account", StringComparison.Ordinal) && label.Decoration.HasFlag(LabelDecoration.Bold) && !label.Decoration.HasFlag(LabelDecoration.Italic));
         string before = SvgEncoder.EncodeToString(scene, new RasterOptions());

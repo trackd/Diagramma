@@ -5,7 +5,7 @@ namespace Diagramma.Tests.Layout.Pixels.Layered;
 public sealed class LayeredGraphTests {
     [Fact]
     public void ClearLongConnections_DoNotInventBends() {
-        var graph = Graph(3);
+        LayeredGraph graph = Graph(3);
         graph.AddEdge(0, 1, length: 3);
         graph.AddEdge(0, 2, length: 3);
         Assert.True(graph.Arrange(FlowDirection.Down, Spacing));
@@ -24,7 +24,7 @@ public sealed class LayeredGraphTests {
         graph.AddEdge(a, c, labeled ? 30 : 0, labeled ? 18 : 0);
         Assert.True(graph.Arrange(FlowDirection.Down, Spacing));
         for (int edge = 0; edge < 2; edge++) {
-            var route = graph.Route(edge);
+            ReadOnlySpan<Vector2> route = graph.Route(edge);
             Assert.Equal(2, route.Length);
             if (labeled)
                 Assert.Equal((route[0] + route[^1]) / 2, graph.Edges[edge].Label);
@@ -34,12 +34,12 @@ public sealed class LayeredGraphTests {
     }
     [Fact]
     public void ClearLabeledConnections_AreStraightWithLabelsOnTheirLines() {
-        var graph = Graph(3);
+        LayeredGraph graph = Graph(3);
         graph.AddEdge(0, 1, 30, 18);
         graph.AddEdge(0, 2, 30, 18);
         Assert.True(graph.Arrange(FlowDirection.Down, Spacing));
         for (int edge = 0; edge < 2; edge++) {
-            var route = graph.Route(edge);
+            ReadOnlySpan<Vector2> route = graph.Route(edge);
             Assert.Equal(2, route.Length);
             Assert.Equal((route[0] + route[^1]) / 2, graph.Edges[edge].Label);
         }
@@ -51,10 +51,10 @@ public sealed class LayeredGraphTests {
     [InlineData(2)]
     [InlineData(3)]
     public void ClearAdjacentConnections_AreStraightInEveryDirection(int direction) {
-        var graph = Graph(3, (0, 1), (0, 2));
+        LayeredGraph graph = Graph(3, (0, 1), (0, 2));
         Assert.True(graph.Arrange((FlowDirection)direction, Spacing));
         for (int edge = 0; edge < 2; edge++) {
-            var route = graph.Route(edge);
+            ReadOnlySpan<Vector2> route = graph.Route(edge);
             Vector2 delta = route[^1] - route[0];
             foreach (Vector2 point in route) {
                 Vector2 relative = point - route[0];
@@ -150,8 +150,10 @@ public sealed class LayeredGraphTests {
             for (int i = 0; i < items.Length; i++) {
                 LayeredGraph.Item item = items[i];
                 if (item.Kind == LayeredGraph.ItemKind.Port || HasAncestor(items, edge.From, i) || HasAncestor(items, edge.To, i)
-                    || HasAncestor(items, i, edge.From) || HasAncestor(items, i, edge.To))
+                    || HasAncestor(items, i, edge.From) || HasAncestor(items, i, edge.To)) {
                     continue;
+                }
+
                 for (int p = 1; p < route.Length; p++) {
                     for (int step = 0; step <= 16; step++) {
                         if (Inside(item, Vector2.Lerp(route[p - 1], route[p], step / 16f), -0.5f))
@@ -235,16 +237,16 @@ public sealed class LayeredGraphTests {
     public void EdgesSharingASide_LeaveApartInOrder() {
         LayeredGraph graph = Graph(6, (0, 1), (0, 2), (0, 3), (4, 0), (5, 0));
         Assert.True(graph.Arrange(FlowDirection.Down, Spacing));
-        (float Start, float Target)[] ends = [.. Enumerable.Range(0, 3).Select(e => (Border(e, true), graph.Items[graph.Edges[e].To].X)).OrderBy(static end => end.Item2)];
+        (float Start, float Target)[] ends = [.. Enumerable.Range(0, 3).Select(e => (Border(e, true), graph.Items[graph.Edges[e].To].X)).OrderBy(static end => end.X)];
         for (int i = 1; i < ends.Length; i++)
             Assert.True(ends[i].Start - ends[i - 1].Start >= 10);
         Assert.True(MathF.Abs(Border(3, false) - Border(4, false)) >= 10);
 
         // Inspect the visible ports, rather than points still inside the source/target boxes.
         float Border(int edgeIndex, bool start) {
-            var route = graph.Route(edgeIndex);
+            ReadOnlySpan<Vector2> route = graph.Route(edgeIndex);
             Vector2 a = start ? route[0] : route[^1], b = start ? route[1] : route[^2];
-            var item = graph.Items[start ? graph.Edges[edgeIndex].From : graph.Edges[edgeIndex].To];
+            LayeredGraph.Item item = graph.Items[start ? graph.Edges[edgeIndex].From : graph.Edges[edgeIndex].To];
             float y = start ? item.Bottom : item.Top;
             return a.X + ((b.X - a.X) * (y - a.Y) / (b.Y - a.Y));
         }
@@ -273,7 +275,7 @@ public sealed class LayeredGraphTests {
         for (int i = 1; i < route.Length; i++) {
             if (MathF.Max(route[i].Y, route[i - 1].Y) <= row.Top || MathF.Min(route[i].Y, route[i - 1].Y) >= row.Bottom)
                 continue;
-            Vector2 direction = Vector2.Normalize(route[i] - route[i - 1]);
+            var direction = Vector2.Normalize(route[i] - route[i - 1]);
             if (crossing is { } previous)
                 Assert.True(Vector2.Dot(previous, direction) > 0.999f);
             crossing = direction;

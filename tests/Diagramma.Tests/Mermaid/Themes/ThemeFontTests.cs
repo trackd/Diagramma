@@ -10,8 +10,8 @@ namespace Diagramma.Tests.Mermaid.Themes;
 public sealed class ThemeFontTests {
     private static List<GeometryLabel> Labels(string theme, string body, PixelLayoutOptions options) {
         using var parser = new MermaidParserContext();
-        var document = parser.ParseReused($"---\nconfig:\n  theme: {theme}\n---\n{body}");
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
+        MermaidDocument document = parser.ParseReused($"---\nconfig:\n  theme: {theme}\n---\n{body}");
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.False(document.HasErrors);
         var sink = new Recorder();
         scene.Draw(new RasterOptions(), ref sink);
@@ -42,8 +42,9 @@ public sealed class ThemeFontTests {
 
     [Fact]
     public void ReduxNodes_AreWiderThanArialMeasuresThem() {
-        static float Width(string theme) =>
-            Assert.Single(Labels(theme, $"flowchart LR\n  A[{new string('i', 20)}]\n", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })).Width;
+        static float Width(string theme) {
+            return Assert.Single(Labels(theme, $"flowchart LR\n  A[{new string('i', 20)}]\n", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })).Width;
+        }
         // Recursive's i is 0.35 em, Arimo's 0.222 em (mermaid/src/font-tables.spec.ts).
         Assert.Equal(Width("neo") * 350 / 222, Width("redux"), 1);
     }

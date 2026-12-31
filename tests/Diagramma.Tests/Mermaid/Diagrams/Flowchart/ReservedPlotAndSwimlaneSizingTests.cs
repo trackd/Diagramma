@@ -1,7 +1,7 @@
+using System.Numerics;
 using System.Xml.Linq;
 using Diagramma.Charts;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Flowchart;
 
@@ -12,19 +12,19 @@ public sealed class ReservedPlotAndSwimlaneSizingTests {
     [Fact]
     public void InvalidScopedWidth_WarnsOnceAndIsTheDefault() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("%%{init:{\"flowchart\":{\"useMaxWidth\":false},\"swimlane\":{\"useMaxWidth\":\"invalid\"}}}%%\n" + Lanes);
+        MermaidDocument document = context.ParseReused("%%{init:{\"flowchart\":{\"useMaxWidth\":false},\"swimlane\":{\"useMaxWidth\":\"invalid\"}}}%%\n" + Lanes);
         for (int retry = 0; retry < 2; retry++) {
-            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
+            PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
             Assert.True(scene.UseMaxWidth);
-            var warning = Assert.Single(document.Diagnostics.ToArray());
+            Diagnostic warning = Assert.Single(document.Diagnostics.ToArray());
             Assert.Contains("invalid", document.Text(warning.Span).ToString(), StringComparison.Ordinal);
         }
     }
 
     [Fact]
     public void ZeroReservation_KeepsLabelsAndBothSeriesButDropsTheLegend() {
-        var scene = Render("%%{init:{\"xyChart\":{\"width\":700,\"height\":500,\"plotReservedSpacePercent\":0}}}%%\n" + Chart, true);
-        var labels = Xml(scene).Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value).ToArray();
+        PixelScene scene = Render("%%{init:{\"xyChart\":{\"width\":700,\"height\":500,\"plotReservedSpacePercent\":0}}}%%\n" + Chart, true);
+        string[] labels = Xml(scene).Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value).ToArray();
         Assert.Contains("Throughput", labels);
         Assert.Contains("Months", labels);
         Assert.Contains("Operations", labels);
@@ -41,9 +41,9 @@ public sealed class ReservedPlotAndSwimlaneSizingTests {
     [InlineData(true, true)]
     public void FullPlotReservation_PreservesDataAndAccessibleTitleWhileGivingDecorationNoRoom(bool modern, bool horizontal) {
         string body = horizontal ? Chart.Replace("xychart\n", "xychart horizontal\n", StringComparison.Ordinal) : Chart;
-        var scene = Render("%%{init:{\"xyChart\":{\"width\":700,\"height\":500,\"plotReservedSpacePercent\":100}}}%%\n" + body, modern);
-        var view = scene.Chart!;
-        var plot = view.Plot;
+        PixelScene scene = Render("%%{init:{\"xyChart\":{\"width\":700,\"height\":500,\"plotReservedSpacePercent\":100}}}%%\n" + body, modern);
+        ChartView view = scene.Chart!;
+        (Vector2 Min, Vector2 Max) plot = view.Plot;
         Assert.True(plot.Max.X - plot.Min.X >= (modern ? 700 : 684) - 0.1f);
         Assert.True(plot.Max.Y - plot.Min.Y >= (modern ? 500 : 484) - 0.1f);
         Assert.Equal("Throughput", scene.AccessibleTitle);
@@ -52,7 +52,7 @@ public sealed class ReservedPlotAndSwimlaneSizingTests {
         Assert.All(view.Model.Series, series => Assert.Equal(3, series.Data.Count));
         Assert.Equal(ChartAxisParts.None, view.Model.XAxis.Hidden);
         Assert.Equal(ChartAxisParts.None, view.Model.YAxis.Hidden);
-        var labels = Xml(scene).Descendants().Where(element => element.Name.LocalName == "text");
+        IEnumerable<XElement> labels = Xml(scene).Descendants().Where(element => element.Name.LocalName == "text");
         Assert.Empty(labels);
     }
 
@@ -60,11 +60,14 @@ public sealed class ReservedPlotAndSwimlaneSizingTests {
     [InlineData(false)]
     [InlineData(true)]
     public void IncreasingReservation_ReclaimsPlotSpaceWithoutChangingValues(bool modern) {
-        PixelScene ChartAt(int percent) => Render("%%{init:{\"xyChart\":{\"width\":700,\"height\":500,\"plotReservedSpacePercent\":" + percent + "}}}%%\n" + Chart, modern);
-        var small = ChartAt(20);
-        var large = ChartAt(95);
-        var before = small.Chart!.Plot;
-        var after = large.Chart!.Plot;
+        PixelScene ChartAt(int percent) {
+            return Render("%%{init:{\"xyChart\":{\"width\":700,\"height\":500,\"plotReservedSpacePercent\":" + percent + "}}}%%\n" + Chart, modern);
+        }
+
+        PixelScene small = ChartAt(20);
+        PixelScene large = ChartAt(95);
+        (Vector2 Min, Vector2 Max) before = small.Chart!.Plot;
+        (Vector2 Min, Vector2 Max) after = large.Chart!.Plot;
         Assert.True(after.Max.X - after.Min.X >= before.Max.X - before.Min.X);
         Assert.True(after.Max.Y - after.Min.Y > before.Max.Y - before.Min.Y);
         double[] x = [], y = [];
@@ -78,10 +81,10 @@ public sealed class ReservedPlotAndSwimlaneSizingTests {
     [InlineData(101)]
     public void InvalidReservation_WarnsOnceAtTheSourceValue(int percent) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("%%{init:{\"xyChart\":{\"plotReservedSpacePercent\":" + percent + "}}}%%\n" + Chart);
+        MermaidDocument document = context.ParseReused("%%{init:{\"xyChart\":{\"plotReservedSpacePercent\":" + percent + "}}}%%\n" + Chart);
         for (int retry = 0; retry < 2; retry++) {
             Assert.IsType<PixelScene>(OrNull.Arrange(document));
-            var warning = Assert.Single(document.Diagnostics.ToArray());
+            Diagnostic warning = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticSeverity.Warning, warning.Severity);
             Assert.Equal(percent.ToString(System.Globalization.CultureInfo.InvariantCulture), document.Text(warning.Span).ToString());
         }
@@ -93,27 +96,27 @@ public sealed class ReservedPlotAndSwimlaneSizingTests {
     [InlineData(true, false)]
     [InlineData(true, true)]
     public void ScopedSwimlaneWidth_ControlsTheSvgRootWithoutChangingPlacement(bool modern, bool responsive) {
-        var baseline = Render(Lanes, modern);
-        var scene = Render("%%{init:{\"swimlane\":{\"useMaxWidth\":" + (responsive ? "true" : "false") + "}}}%%\n" + Lanes, modern);
+        PixelScene baseline = Render(Lanes, modern);
+        PixelScene scene = Render("%%{init:{\"swimlane\":{\"useMaxWidth\":" + (responsive ? "true" : "false") + "}}}%%\n" + Lanes, modern);
         Assert.Equal(responsive, scene.UseMaxWidth);
         Assert.Equal(responsive, ((string?)Xml(scene).Root!.Attribute("style"))?.Contains("width:100%", StringComparison.Ordinal) == true);
         Assert.Equal(baseline.GetSize(), scene.GetSize());
         for (int i = 0; i < baseline.Parts.Count; i++)
             Assert.Equal(baseline.PartBounds(i), scene.PartBounds(i));
-        var ordinary = Render("%%{init:{\"swimlane\":{\"useMaxWidth\":false},\"flowchart\":{\"useMaxWidth\":true}}}%%\nflowchart LR\nA --> B", modern);
+        PixelScene ordinary = Render("%%{init:{\"swimlane\":{\"useMaxWidth\":false},\"flowchart\":{\"useMaxWidth\":true}}}%%\nflowchart LR\nA --> B", modern);
         Assert.True(ordinary.UseMaxWidth);
     }
 
     [Fact]
     public void ScopedSwimlaneWidth_WinsOverTheSharedFlowchartSetting() {
-        var scene = Render("%%{init:{\"flowchart\":{\"useMaxWidth\":true},\"swimlane\":{\"useMaxWidth\":false}}}%%\n" + Lanes, true);
+        PixelScene scene = Render("%%{init:{\"flowchart\":{\"useMaxWidth\":true},\"swimlane\":{\"useMaxWidth\":false}}}%%\n" + Lanes, true);
         Assert.False(scene.UseMaxWidth);
     }
 
     private static PixelScene Render(string source, bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
+        MermaidDocument document = context.ParseReused(source);
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
         }));
         Assert.Empty(document.Diagnostics.ToArray());

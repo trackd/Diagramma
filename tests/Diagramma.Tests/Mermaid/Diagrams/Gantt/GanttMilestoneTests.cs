@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Gantt;
 
@@ -12,8 +11,8 @@ public sealed class GanttMilestoneTests {
     private static XElement Root(string source) => XDocument.Parse(SvgEncoder.EncodeToString(
         Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })), new RasterOptions())).Root!;
 
-    private static XElement[] Diamonds(XElement root) => root.Descendants().Where(static e => e.Name == Svg + "polygon" || e.Name == Svg + "path"
-        && ((string?)e.Attribute("d"))?.Count(static c => c == 'L') == 3).Where(static e => (string?)e.Attribute("stroke") is not (null or "none")).ToArray();
+    private static XElement[] Diamonds(XElement root) => root.Descendants().Where(static e => e.Name == Svg + "polygon" || (e.Name == Svg + "path"
+        && ((string?)e.Attribute("d"))?.Count(static c => c == 'L') == 3)).Where(static e => (string?)e.Attribute("stroke") is not (null or "none")).ToArray();
 
     private static (double Min, double Max) Across(XElement diamond) {
         string points = (string?)diamond.Attribute("points") ?? (string)diamond.Attribute("d")!;
@@ -34,8 +33,8 @@ public sealed class GanttMilestoneTests {
     [Fact]
     public void Milestone_SitsAtTheMiddleOfItsSpan() {
         const string head = "gantt\ntodayMarker off\ndateFormat YYYY-MM-DD\nWork: 2026-01-05, 8d\n";
-        var (zeroMin, zeroMax) = Across(Assert.Single(Diamonds(Root(head + "Release: milestone, 2026-01-07, 0d"))));
-        var (spanMin, spanMax) = Across(Assert.Single(Diamonds(Root(head + "Release: milestone, 2026-01-07, 2d"))));
+        (double zeroMin, double zeroMax) = Across(Assert.Single(Diamonds(Root(head + "Release: milestone, 2026-01-07, 0d"))));
+        (double spanMin, double spanMax) = Across(Assert.Single(Diamonds(Root(head + "Release: milestone, 2026-01-07, 2d"))));
         // Two days of an eight-day axis: the span's middle is one day, an eighth of the plot, later than its start.
         XElement work = Root(head + "Release: milestone, 2026-01-07, 0d").Descendants(Svg + "rect").First(static rect => (string?)rect.Attribute("rx") == "3");
         double day = double.Parse((string)work.Attribute("width")!, CultureInfo.InvariantCulture) / 8;

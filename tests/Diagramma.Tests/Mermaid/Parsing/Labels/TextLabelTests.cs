@@ -1,5 +1,4 @@
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
+using Diagramma.Mermaid.Diagrams.ZenUml;
 
 namespace Diagramma.Tests.Mermaid.Parsing.Labels;
 
@@ -288,9 +287,9 @@ public sealed class TextLabelTests {
     [Fact]
     public void CreatedType_IsNoLabelOfTheStatement() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.ParseReused("zenuml\na = new Api(1)", Diagramma.Mermaid.Diagrams.ZenUml.ZenUmlParser.Instance);
+        MermaidDocument document = context.ParseReused("zenuml\na = new Api(1)", ZenUmlParser.Instance);
         int statements = 0;
-        foreach (var statement in document.Descendants<Diagramma.Mermaid.Diagrams.ZenUml.ZenUmlStatement>()) {
+        foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>()) {
             Assert.True(statement.LabelSpan.IsEmpty);
             statements++;
         }

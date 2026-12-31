@@ -27,7 +27,7 @@ internal sealed class CSharpRadar(SourceModel model, CSharpCode code) : CSharpDi
                     Curve(node.As<RadarCurve>(), axes);
                     break;
                 case SyntaxKind.RadarOption:
-                    var option = node.As<RadarOption>();
+                    RadarOption option = node.As<RadarOption>();
                     _ = option.Kind switch {
                         RadarOptionKind.Min => min = option,
                         RadarOptionKind.Max => max = option,

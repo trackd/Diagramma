@@ -78,10 +78,13 @@ internal static class RequirementLayout {
         // win over requirementEdgeLabel*: theme/table.ts); an authored tag alone is inked by contrast.
         if (bordered.Theme is { } related && (paints.LineWidth.HasValue || paints.ArrowScale.HasValue || paints.LabelFill.HasValue || paints.LabelInk.HasValue)) {
             int? ink = paints.LabelInk ?? (paints.LabelFill is { } tag ? ThemeReader.LabelInk(related, tag) : null);
-            bordered = bordered with { Theme = related with {
-                Tokens = related.Tokens with { RelationStrokeWidth = paints.LineWidth ?? related.Tokens.RelationStrokeWidth, RelationArrowScale = paints.ArrowScale ?? related.Tokens.RelationArrowScale },
-                EdgeLabelBackground = paints.LabelFill ?? related.EdgeLabelBackground, EdgeLabelText = ink ?? related.EdgeLabelText,
-            } };
+            bordered = bordered with {
+                Theme = related with {
+                    Tokens = related.Tokens with { RelationStrokeWidth = paints.LineWidth ?? related.Tokens.RelationStrokeWidth, RelationArrowScale = paints.ArrowScale ?? related.Tokens.RelationArrowScale },
+                    EdgeLabelBackground = paints.LabelFill ?? related.EdgeLabelBackground,
+                    EdgeLabelText = ink ?? related.EdgeLabelText,
+                }
+            };
         }
         if (bordered.Theme is { } theme) {
             for (int i = 0; i < edges.Count; i++)
@@ -91,9 +94,10 @@ internal static class RequirementLayout {
         (EdgeCurve? curve, EdgeRouting routing) = ThemeReader.TypeRouting(document, curvedByDefault: false);
         if (!MermaidLimits.FitsPixelGraph(document, keyword, nodes.Count, edges.Count, bordered))
             return null;
-        PixelGraph? graph = PixelGraph.Arrange(nodes, edges, [], direction, bordered, responsiveLayout: true, requirementDiagram: true, richLabels: rich, routing: routing);
-        if (graph is null)
+        var graph = PixelGraph.Arrange(nodes, edges, [], direction, bordered, responsiveLayout: true, requirementDiagram: true, richLabels: rich, routing: routing);
+        if (graph is null) {
             MermaidLimits.FailLayout(document, keyword);
+        }
         else {
             MermaidLimits.ReportSimplified(document, graph.Graph.Simplified);
             graph.Curve = curve;
@@ -106,9 +110,9 @@ internal static class RequirementLayout {
 
     /// <summary>The requirement theme variables the author set (diagram-requirement render/render.ts paints); an unreadable one is reported and dropped.</summary>
     private static Paints Read(MermaidDocument document, in LayoutSettings options, DiagramTheme theme) {
-        if (!options.ReadsSourceTheme || !Parsing.Configuration.ThemeReader.HasConfiguration(document))
+        if (!options.ReadsSourceTheme || !ThemeReader.HasConfiguration(document))
             return default;
-        Parsing.Configuration.ThemeReader.Found found = Parsing.Configuration.ThemeReader.Read(document);
+        ThemeReader.Found found = ThemeReader.Read(document);
         IReadOnlyDictionary<string, string> variables = options.ResolvedThemeVariables ?? found.Variables;
         if (variables.Count == 0)
             return default;
@@ -148,8 +152,8 @@ internal static class RequirementLayout {
     /// author's, else the family's 2). Null where the source's theme is not read and the family has no token.
     /// </summary>
     private static float? BorderSize(MermaidDocument document, in LayoutSettings options, DiagramTheme theme) {
-        if (options.ReadsSourceTheme && Parsing.Configuration.ThemeReader.HasConfiguration(document)) {
-            Parsing.Configuration.ThemeReader.Found found = Parsing.Configuration.ThemeReader.Read(document);
+        if (options.ReadsSourceTheme && ThemeReader.HasConfiguration(document)) {
+            ThemeReader.Found found = ThemeReader.Read(document);
             IReadOnlyDictionary<string, string> variables = options.ResolvedThemeVariables ?? found.Variables;
             if (Length("requirementBorderSize") is float own)
                 return own;
@@ -294,7 +298,7 @@ internal static class RequirementLayout {
                         Warn(document, current.Span, DiagnosticCode.NotRendered);
                     if (kept is { Length: 0 }) {
                         // Nothing is left to style; the statement is still checked.
-                        var unused = Registry();
+                        StyleRegistry unused = Registry();
                         if (!Style(document, unused, current.Span, statement, pixels))
                             return document.Fail(current.Span, unused.LimitExceeded ? DiagnosticCode.StyleLimitExceeded : DiagnosticCode.InvalidStyle, unused.Over);
                         break;
@@ -319,7 +323,7 @@ internal static class RequirementLayout {
                     // Without markdownAlwaysOn a name is a plain label: tags draw and entities decode, and a quoted markdown string
                     // ("`…`") is still markdown (core text/label-source.ts `labelSource`, D797, D927).
                     MermaidLabelText named = markdown ? Markdown(document, data.Name)
-                        : id.AsSpan().ContainsAny("#&\\<`") ? Parsing.Labels.MermaidLabelText.ReadText(document, data.Name, data.IsQuoted ? $"\"{id}\"" : id, markdown: false, unquote: true) : new(id, null);
+                        : id.AsSpan().ContainsAny("#&\\<`") ? MermaidLabelText.ReadText(document, data.Name, data.IsQuoted ? $"\"{id}\"" : id, markdown: false, unquote: true) : new(id, null);
                     string name = named.Text;
                     var node = new Node(id) { Label = stereotype + "\n" + name, Shape = ShapeKind.Class, HeaderLines = 2 + name.AsSpan().Count('\n'), SourceSpan = current.Span };
                     if (AstNames.On && data.Kind == RequirementKind.Element)
@@ -355,7 +359,7 @@ internal static class RequirementLayout {
                     // A risk or a verification method is one of a few words, which markdown leaves alone.
                     bool words = data.Kind is RequirementFieldKind.Risk or RequirementFieldKind.VerifyMethod;
                     string lexed = Lexed(document.Text(data.Value)).Trim();
-                    bool formatted = !words && (markdown || lexed is ['"', '`', .., '`', '"'] && lexed.Length > 4);
+                    bool formatted = !words && (markdown || (lexed is ['"', '`', .., '`', '"'] && lexed.Length > 4));
                     Node node = nodes[nodeOfRow[current.Parent]];
                     string key = data.Kind switch {
                         RequirementFieldKind.Id => "ID",
@@ -368,7 +372,7 @@ internal static class RequirementLayout {
                     };
                     // The key is part of the label's first line, so a list starts on the next one.
                     MermaidLabelText line = formatted ? Markdown(document, data.Value, key + ": ")
-                        : pixels && !words && RichLabel.TryReadTags(string.Concat(key, ": ", Unquote(lexed)), sequence: false, out var tagged, out string drawn) ? new(drawn, tagged)
+                        : pixels && !words && RichLabel.TryReadTags(string.Concat(key, ": ", Unquote(lexed)), sequence: false, out List<PixelTextLine>? tagged, out string drawn) ? new(drawn, tagged)
                         : new(key + ": " + value, null);
                     if (pixels && line.Runs is { } fieldLines && fieldLines.Exists(static line => Styled(line.Runs))) {
                         runs ??= [];
@@ -396,8 +400,9 @@ internal static class RequirementLayout {
             styles.Apply(nodes.GetRange(0, defaults));
             styles.Apply(nodes.GetRange(defaults, nodes.Count - defaults), includeDefault: false);
         }
-        else
+        else {
             styles?.Apply(nodes);
+        }
         // Mermaid 13 lays out the requirements, then the elements, each in the order written (diagram-requirement
         // layout/prepare.ts prepareRequirement `boxes`): the order gives each box its place in a rank and its palette slot.
         int[]? place = null;
@@ -462,9 +467,11 @@ internal static class RequirementLayout {
 
         // `style` and `class` reach the requirement of a name, or its element while the requirement is not defined yet
         // (diagram-requirement parser/boxes.ts boxNamed).
-        StyleRegistry Registry() => new(pixels, hostEntries: pixels ? maxStyles : null) {
-            Target = name => RequirementSyntaxParser.FindDefinition(document, name, element: false) is >= 0 and var row && !nodeOfRow.ContainsKey(row) ? ElementKey(name) : name,
-        };
+        StyleRegistry Registry() {
+            return new(pixels, hostEntries: pixels ? maxStyles : null) {
+                Target = name => RequirementSyntaxParser.FindDefinition(document, name, element: false) is >= 0 and var row && !nodeOfRow.ContainsKey(row) ? ElementKey(name) : name,
+            };
+        }
     }
 
     /// <summary>The <see cref="Node.StyleKey"/> of an element whose name a requirement has too; no name can hold its first character.</summary>
@@ -516,9 +523,11 @@ internal static class RequirementLayout {
     }
 
     private static void Warn(MermaidDocument document, SourceSpan span, DiagnosticCode code) {
-        foreach (var diagnostic in document.Diagnostics)
+        foreach (Diagnostic diagnostic in document.Diagnostics) {
             if (diagnostic.Code == code && diagnostic.Span.Equals(span) && diagnostic.Severity == DiagnosticSeverity.Warning)
                 return;
+        }
+
         document.Report(DiagnosticSeverity.Warning, span, code);
     }
 

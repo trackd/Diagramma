@@ -30,8 +30,10 @@ internal sealed partial class PixelGraph {
                     if (ends)
                         route.Add(corners[i] - (leg * (reach / length)));
                 }
-                else if (starts && ends && length > 0)
+                else if (starts && ends && length > 0) {
                     route.Add((corners[i] + corners[i - 1]) / 2);
+                }
+
                 route.Add(corners[i]);
             }
             if (!Cuts(route, ref work))
@@ -54,9 +56,10 @@ internal sealed partial class PixelGraph {
                 if (low.X >= max.X || high.X <= min.X || low.Y >= max.Y || high.Y <= min.Y)
                     continue;
                 work += curve.Length;
-                for (int k = 1; k < curve.Length; k++)
+                for (int k = 1; k < curve.Length; k++) {
                     if (PixelRoutes.Crosses(curve[k - 1], curve[k], min, max))
                         return true;
+                }
             }
             return false;
         }

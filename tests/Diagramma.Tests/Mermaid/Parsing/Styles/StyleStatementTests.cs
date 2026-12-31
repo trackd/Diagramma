@@ -1,5 +1,3 @@
-using Diagramma.Mermaid;
-
 namespace Diagramma.Tests.Mermaid.Parsing.Styles;
 
 /// <summary>The shared classDef, class, style, :::, linkStyle and click statements.</summary>

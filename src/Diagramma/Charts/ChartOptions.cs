@@ -27,13 +27,17 @@ internal readonly record struct ChartSettings {
         ChartSettings settings = new() {
             Width = Side(width, nameof(width)) ?? Side(options?.Width, nameof(ChartOptions.Width)) ?? 0,
             Height = Side(height, nameof(height)) ?? Side(options?.Height, nameof(ChartOptions.Height)) ?? 0,
-            Theme = DiagramTheme.ForLayout(theme ?? options?.Theme), Culture = options?.Culture, TimeZone = options?.TimeZone,
+            Theme = DiagramTheme.ForLayout(theme ?? options?.Theme),
+            Culture = options?.Culture,
+            TimeZone = options?.TimeZone,
         };
         return options?.Font is { } font ? settings with { Font = font } : settings;
 
         // Zero is "as the chart needs" inside, and a mistake outside.
-        static int? Side(int? size, string name) => size is < 1 or > 16384
+        static int? Side(int? size, string name) {
+            return size is < 1 or > 16384
             ? throw new ArgumentOutOfRangeException(name, size, "A chart is from 1 to 16384 pixels wide and high.") : size;
+        }
     }
 
     /// <summary>The image's width, or 0 for what the chart needs. A chart that does not fit gives up its legend, then its title, then its axes.</summary>
@@ -67,7 +71,7 @@ internal readonly record struct ChartSettings {
             throw new ArgumentOutOfRangeException(nameof(Width));
         if (Height is < 0 or > 16384)
             throw new ArgumentOutOfRangeException(nameof(Height));
-        if (!(Margin is >= 0 and <= 1000))
+        if (Margin is not (>= 0 and <= 1000))
             throw new ArgumentOutOfRangeException(nameof(Margin));
     }
 }

@@ -1,5 +1,3 @@
-using Diagramma.Mermaid.Parsing;
-
 namespace Diagramma.Mermaid.Diagrams.Architecture;
 
 /// <summary>Pipeline entry for <c>architecture</c> and <c>architecture-beta</c>.</summary>

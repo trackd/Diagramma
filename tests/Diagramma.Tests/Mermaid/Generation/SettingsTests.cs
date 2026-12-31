@@ -1,7 +1,4 @@
-using Diagramma.Mermaid;
 using System.Buffers;
-using Diagramma.Mermaid.Diagrams.Flowchart;
-using Diagramma.Mermaid.Diagrams.State;
 
 namespace Diagramma.Tests.Mermaid.Generation;
 
@@ -75,11 +72,11 @@ public sealed class SettingsTests {
     [Fact]
     public void NoSettings_AllocateNothingMore() {
         var buffer = new ArrayBufferWriter<char>(1 << 12);
-        var plain = MermaidDiagram.Flowchart().Node("a");
+        FlowchartBuilder plain = MermaidDiagram.Flowchart().Node("a");
         long created = Allocations.Measure(() => MermaidDiagram.Flowchart().Node("a").WriteTo(buffer), warmup: 64);
         Assert.Equal(created, Allocations.Measure(() => MermaidDiagram.Flowchart(settings: null).Node("a").WriteTo(buffer), warmup: 64));
         // With settings, writing again is still free, also with a dictionary of theme variables.
-        var styled = MermaidDiagram.Flowchart(settings: s_all).Node("a");
+        FlowchartBuilder styled = MermaidDiagram.Flowchart(settings: s_all).Node("a");
         Assert.Equal(0, Allocations.Measure(() => {
             buffer.ResetWrittenCount();
             styled.WriteTo(buffer);
@@ -88,7 +85,7 @@ public sealed class SettingsTests {
 
     [Fact]
     public void EveryType_ParsesWithItsSettings() {
-        foreach (var (type, builder) in Diagrams(s_all)) {
+        foreach ((string? type, MermaidBuilder? builder) in Diagrams(s_all)) {
             Dictionary<string, string> values = ReadBack(builder.Title("Title"));
             Assert.True(values.GetValueOrDefault("primaryColor") == "#ff8800" && values.GetValueOrDefault("fontSize") == "20px", type);
         }
@@ -106,7 +103,7 @@ public sealed class SettingsTests {
         // Half a surrogate pair cannot be written in UTF-8, so it becomes U+FFFD.
         string expected = string.Concat(value.EnumerateRunes().Select(rune => rune.ToString()));
         var settings = new MermaidSettings { FontFamily = value, ThemeVariables = new Dictionary<string, string> { ["primaryColor"] = value, ["lineColor"] = "#123456" } };
-        foreach (var (type, builder) in Diagrams(settings)) {
+        foreach ((string? type, MermaidBuilder? builder) in Diagrams(settings)) {
             string source = builder.Title(value).ToMermaid();
             // Each value stays on its own line: the front matter has eight, and no other line starts or ends it.
             string[] lines = source.Split('\n');
@@ -177,7 +174,7 @@ public sealed class SettingsTests {
     public void EachSetting_ChangesTheDrawing() {
         // Each setting where Diagramma draws it: a theme and theme variables everywhere, the font family in sequence and class
         // diagrams, the font size in those, and the curve in flowcharts and state diagrams.
-        foreach (var (type, plain) in Diagrams(null)) {
+        foreach ((string? type, MermaidBuilder? plain) in Diagrams(null)) {
             string svg = plain.ToSvg();
             // Auto is the default on a light page.
             Assert.True(Diagrams(new() { Theme = MermaidTheme.Default }).First(diagram => diagram.Type == type).Builder.ToSvg() ==
@@ -188,7 +185,10 @@ public sealed class SettingsTests {
                 .First(diagram => diagram.Type == type).Builder.ToSvg();
             Assert.True(svg != primary, type);
         }
-        string Svg(string type, MermaidSettings? settings) => Diagrams(settings).First(diagram => diagram.Type == type).Builder.ToSvg();
+        string Svg(string type, MermaidSettings? settings) {
+            return Diagrams(settings).First(diagram => diagram.Type == type).Builder.ToSvg();
+        }
+
         foreach (string type in new[] { "sequence", "class" })
             Assert.NotEqual(Svg(type, null), Svg(type, new() { FontFamily = "monospace" }));
         // Mermaid 13's gantt gives every text its own size (gantt.fontSize and its metrics), so themeVariables.fontSize only
@@ -202,7 +202,7 @@ public sealed class SettingsTests {
 
     [Fact]
     public void Theme_FromSettings_WinsOverTheDefault_AndLosesToTheOutput() {
-        var dark = MermaidDiagram.Flowchart(settings: new() { Theme = MermaidTheme.Dark }).Node("a");
+        FlowchartBuilder dark = MermaidDiagram.Flowchart(settings: new() { Theme = MermaidTheme.Dark }).Node("a");
         Assert.Equal(DiagramTheme.Dark.Background, dark.Arrange().Theme!.Background);
         Assert.Equal(DiagramTheme.Default.Background, MermaidDiagram.Flowchart().Node("a").Arrange().Theme!.Background);
         Assert.Equal(DiagramTheme.Classic.Background, dark.Arrange(DiagramTheme.Classic).Theme!.Background);

@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.ZenUml;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.ZenUml;
@@ -12,16 +11,19 @@ public sealed class ZenUmlMissingBraceRecoveryTests {
             foreach (string suffix in new[] { "", " %% ignored", " /* ignored */" }) {
                 string source = "zenuml" + newline + header + suffix + newline + "// Retained" + newline + "End.read()";
                 using var parser = new MermaidParserContext();
-                var document = parser.ParseReused(source, ZenUmlParser.Instance);
+                MermaidDocument document = parser.ParseReused(source, ZenUmlParser.Instance);
                 bool rejected = ZenUmlHeaderRecoveryTests.NeedsBlock(header);
                 Assert.Equal(rejected, document.HasErrors);
                 var calls = new List<ZenUmlStatement>();
-                if (!rejected)
+                if (!rejected) {
                     calls = ZenUmlHeaderRecoveryTests.WithoutEmptyFrame(document, header);
-                else
-                    foreach (var statement in document.Descendants<ZenUmlStatement>())
+                }
+                else {
+                    foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>())
                         calls.Add(statement);
-                var call = Assert.Single(calls);
+                }
+
+                ZenUmlStatement call = Assert.Single(calls);
                 Assert.Equal(ZenUmlStatementKind.Sync, call.Kind);
                 Assert.Equal("End", call.To.GetNameText());
                 Assert.Equal("End.read()", call.Node.Text.ToString());
@@ -30,7 +32,7 @@ public sealed class ZenUmlMissingBraceRecoveryTests {
                 Assert.True(document.SourceText.SequenceEqual(source));
                 if (!rejected)
                     continue;
-                var error = Assert.Single(document.Diagnostics.ToArray());
+                Diagnostic error = Assert.Single(document.Diagnostics.ToArray());
                 Assert.Equal(DiagnosticCode.UnbalancedBracket, error.Code);
                 // A group fails at its line break; `try` looks past it for its block, as Mermaid 13 does, and fails at the comment.
                 int boundary = source.IndexOf(newline, source.IndexOf(header, StringComparison.Ordinal), StringComparison.Ordinal);
@@ -48,11 +50,11 @@ public sealed class ZenUmlMissingBraceRecoveryTests {
     public void NestedMissingBrace_KeepsTheActiveCallerAndReusesPooledStorage(string header) {
         string source = "zenuml\nOwner.run(){" + header + "\n// Retained\nEnd.read()}";
         using var parser = new MermaidParserContext();
-        var document = parser.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = parser.ParseReused(source, ZenUmlParser.Instance);
         Assert.Equal(ZenUmlHeaderRecoveryTests.NeedsBlock(header), document.HasErrors);
         Assert.Equal(0, Allocations.Measure(() => document = parser.ParseReused(source, ZenUmlParser.Instance), warmup: 256));
         int found = 0;
-        foreach (var statement in document.Descendants<ZenUmlStatement>()) {
+        foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>()) {
             if (statement.To.Node.IsDefault || statement.To.GetNameText() != "End")
                 continue;
             found++;

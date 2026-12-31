@@ -427,7 +427,7 @@ public sealed record DiagramTheme {
     internal bool MonochromeSlots => !ReduxColorSlots && Tokens.Family is ThemeFamily.Redux or ThemeFamily.Neo;
     internal DiagramTheme ModernDefaults => IsDark == true ? SharedDark : SharedDefault;
     /// <summary><see cref="IsDark"/>, or for a custom theme without it whether the background is dark (YIQ brightness under half).</summary>
-    internal bool DarkPage => IsDark ?? ((Background.Rgb >> 16 & 255) * 299 + (Background.Rgb >> 8 & 255) * 587 + (Background.Rgb & 255) * 114) < 128000;
+    internal bool DarkPage => IsDark ?? (((((Background.Rgb >> 16) & 255) * 299) + (((Background.Rgb >> 8) & 255) * 587) + ((Background.Rgb & 255) * 114)) < 128000);
     // Every named theme but the two a render starts from (Default, and the modern one over it) is built on first use, in a holder
     // class of its own: deriving them all with this class costs a cold start the JIT of each palette's code.
     internal static IReadOnlyList<RgbaColor> DarkScale => DarkScaleTable.Value;
@@ -490,8 +490,16 @@ public sealed record DiagramTheme {
         if (variables is { Count: > 0 })
             return BuiltIn(name, variables)?.Painted();
         return name switch {
-            "default" => Default, "dark" => Dark, "classic" => Classic, "classic-dark" => ClassicDark, "forest" => Forest, "neutral" => Neutral, "base" => Base,
-            "neo" => NeoTheme.Value with { }, "neo-dark" => NeoDarkTheme.Value with { }, _ => BuiltIn(name),
+            "default" => Default,
+            "dark" => Dark,
+            "classic" => Classic,
+            "classic-dark" => ClassicDark,
+            "forest" => Forest,
+            "neutral" => Neutral,
+            "base" => Base,
+            "neo" => NeoTheme.Value with { },
+            "neo-dark" => NeoDarkTheme.Value with { },
+            _ => BuiltIn(name),
         };
     }
 
@@ -522,35 +530,99 @@ public sealed record DiagramTheme {
     /// <summary>The theme as a host reads it: a color that paints nothing (<see cref="RgbaColor.Unpainted"/>) is the color behind it.</summary>
     internal DiagramTheme Painted() {
         DiagramTheme painted = this with {
-            Background = Paint(Background), Text = Paint(Text), EdgeLabelText = Paint(EdgeLabelText), EdgeLabelBackground = Paint(EdgeLabelBackground),
-            Title = Paint(Title), Heading = Paint(Heading), Line = Paint(Line), NodeFill = Paint(NodeFill), NodeStroke = Paint(NodeStroke), NodeText = Paint(NodeText),
-            ClassText = Paint(ClassText), EntityMarkerFill = Paint(EntityMarkerFill), GitCherryPick = Paint(GitCherryPick),
-            GitTagLabel = Paint(GitTagLabel), ArchitectureEdge = Paint(ArchitectureEdge), ArchitectureArrow = Paint(ArchitectureArrow),
-            ArchitectureGroupBorder = Paint(ArchitectureGroupBorder), QuadrantFills = Paint(QuadrantFills), QuadrantPoint = Paint(QuadrantPoint),
-            QuadrantTexts = Paint(QuadrantTexts), QuadrantPointText = Paint(QuadrantPointText),
-            QuadrantXAxisText = Paint(QuadrantXAxisText), QuadrantYAxisText = Paint(QuadrantYAxisText),
-            QuadrantTitle = Paint(QuadrantTitle), PacketBlockFill = Paint(PacketBlockFill), PacketBlockStroke = Paint(PacketBlockStroke),
-            PacketLabel = Paint(PacketLabel), PacketStartByte = Paint(PacketStartByte), PacketEndByte = Paint(PacketEndByte),
-            PacketTitle = Paint(PacketTitle), SequenceSignal = Paint(SequenceSignal), SequenceSignalText = Paint(SequenceSignalText),
-            SequenceNumber = Paint(SequenceNumber), SequenceActorLine = Paint(SequenceActorLine),
-            SequenceFragmentBorder = Paint(SequenceFragmentBorder), SequenceFragmentFill = Paint(SequenceFragmentFill),
-            SequenceFragmentLabel = Paint(SequenceFragmentLabel), SequenceFragmentText = Paint(SequenceFragmentText),
-            XyChartTitle = Paint(XyChartTitle), XyChartDataLabel = Paint(XyChartDataLabel), XyChartXAxisTitle = Paint(XyChartXAxisTitle),
-            XyChartXAxisLabel = Paint(XyChartXAxisLabel), XyChartXAxisTick = Paint(XyChartXAxisTick),
-            XyChartXAxisLine = Paint(XyChartXAxisLine), XyChartYAxisTitle = Paint(XyChartYAxisTitle),
-            XyChartYAxisLabel = Paint(XyChartYAxisLabel), XyChartYAxisTick = Paint(XyChartYAxisTick),
-            XyChartYAxisLine = Paint(XyChartYAxisLine), QuadrantExternalBorder = Paint(QuadrantExternalBorder),
-            QuadrantInternalBorder = Paint(QuadrantInternalBorder), ClusterFill = Paint(ClusterFill), ClusterStroke = Paint(ClusterStroke),
-            NoteFill = Paint(NoteFill), NoteStroke = Paint(NoteStroke), NoteText = Paint(NoteText), ActorFill = Paint(ActorFill), ActorStroke = Paint(ActorStroke),
-            ActorText = Paint(ActorText), ActivationFill = Paint(ActivationFill), ActivationStroke = Paint(ActivationStroke), Task = Paint(Task),
-            TaskDone = Paint(TaskDone), TaskActive = Paint(TaskActive), TaskCritical = Paint(TaskCritical), GanttTaskBorder = Paint(GanttTaskBorder),
-            GanttDoneBorder = Paint(GanttDoneBorder), GanttActiveBorder = Paint(GanttActiveBorder), GanttCriticalBorder = Paint(GanttCriticalBorder),
-            GanttExcluded = Paint(GanttExcluded), GanttToday = Paint(GanttToday), GanttVertical = Paint(GanttVertical), GanttSection = Paint(GanttSection),
-            GanttAlternateSection = Paint(GanttAlternateSection), GanttSection2 = Paint(GanttSection2), GanttGrid = Paint(GanttGrid),
-            GanttTaskText = Paint(GanttTaskText), GanttTaskTextDark = Paint(GanttTaskTextDark), GanttCriticalText = Paint(GanttCriticalText),
-            GanttTaskTextOutside = Paint(GanttTaskTextOutside), PieStroke = Paint(PieStroke), PieOuterStroke = Paint(PieOuterStroke), PieTitle = Paint(PieTitle),
-            PieLegend = Paint(PieLegend), PieSectionText = Paint(PieSectionText), Pie = Paint(Pie), Git = Paint(Git), Series = Paint(Series), Scale = Paint(Scale),
-            Venn = Paint(Venn), KanbanColumns = Paint(KanbanColumns), RadarAxis = Paint(RadarAxis), RadarGraticule = Paint(RadarGraticule), SequenceRectFill = Paint(SequenceRectFill),
+            Background = Paint(Background),
+            Text = Paint(Text),
+            EdgeLabelText = Paint(EdgeLabelText),
+            EdgeLabelBackground = Paint(EdgeLabelBackground),
+            Title = Paint(Title),
+            Heading = Paint(Heading),
+            Line = Paint(Line),
+            NodeFill = Paint(NodeFill),
+            NodeStroke = Paint(NodeStroke),
+            NodeText = Paint(NodeText),
+            ClassText = Paint(ClassText),
+            EntityMarkerFill = Paint(EntityMarkerFill),
+            GitCherryPick = Paint(GitCherryPick),
+            GitTagLabel = Paint(GitTagLabel),
+            ArchitectureEdge = Paint(ArchitectureEdge),
+            ArchitectureArrow = Paint(ArchitectureArrow),
+            ArchitectureGroupBorder = Paint(ArchitectureGroupBorder),
+            QuadrantFills = Paint(QuadrantFills),
+            QuadrantPoint = Paint(QuadrantPoint),
+            QuadrantTexts = Paint(QuadrantTexts),
+            QuadrantPointText = Paint(QuadrantPointText),
+            QuadrantXAxisText = Paint(QuadrantXAxisText),
+            QuadrantYAxisText = Paint(QuadrantYAxisText),
+            QuadrantTitle = Paint(QuadrantTitle),
+            PacketBlockFill = Paint(PacketBlockFill),
+            PacketBlockStroke = Paint(PacketBlockStroke),
+            PacketLabel = Paint(PacketLabel),
+            PacketStartByte = Paint(PacketStartByte),
+            PacketEndByte = Paint(PacketEndByte),
+            PacketTitle = Paint(PacketTitle),
+            SequenceSignal = Paint(SequenceSignal),
+            SequenceSignalText = Paint(SequenceSignalText),
+            SequenceNumber = Paint(SequenceNumber),
+            SequenceActorLine = Paint(SequenceActorLine),
+            SequenceFragmentBorder = Paint(SequenceFragmentBorder),
+            SequenceFragmentFill = Paint(SequenceFragmentFill),
+            SequenceFragmentLabel = Paint(SequenceFragmentLabel),
+            SequenceFragmentText = Paint(SequenceFragmentText),
+            XyChartTitle = Paint(XyChartTitle),
+            XyChartDataLabel = Paint(XyChartDataLabel),
+            XyChartXAxisTitle = Paint(XyChartXAxisTitle),
+            XyChartXAxisLabel = Paint(XyChartXAxisLabel),
+            XyChartXAxisTick = Paint(XyChartXAxisTick),
+            XyChartXAxisLine = Paint(XyChartXAxisLine),
+            XyChartYAxisTitle = Paint(XyChartYAxisTitle),
+            XyChartYAxisLabel = Paint(XyChartYAxisLabel),
+            XyChartYAxisTick = Paint(XyChartYAxisTick),
+            XyChartYAxisLine = Paint(XyChartYAxisLine),
+            QuadrantExternalBorder = Paint(QuadrantExternalBorder),
+            QuadrantInternalBorder = Paint(QuadrantInternalBorder),
+            ClusterFill = Paint(ClusterFill),
+            ClusterStroke = Paint(ClusterStroke),
+            NoteFill = Paint(NoteFill),
+            NoteStroke = Paint(NoteStroke),
+            NoteText = Paint(NoteText),
+            ActorFill = Paint(ActorFill),
+            ActorStroke = Paint(ActorStroke),
+            ActorText = Paint(ActorText),
+            ActivationFill = Paint(ActivationFill),
+            ActivationStroke = Paint(ActivationStroke),
+            Task = Paint(Task),
+            TaskDone = Paint(TaskDone),
+            TaskActive = Paint(TaskActive),
+            TaskCritical = Paint(TaskCritical),
+            GanttTaskBorder = Paint(GanttTaskBorder),
+            GanttDoneBorder = Paint(GanttDoneBorder),
+            GanttActiveBorder = Paint(GanttActiveBorder),
+            GanttCriticalBorder = Paint(GanttCriticalBorder),
+            GanttExcluded = Paint(GanttExcluded),
+            GanttToday = Paint(GanttToday),
+            GanttVertical = Paint(GanttVertical),
+            GanttSection = Paint(GanttSection),
+            GanttAlternateSection = Paint(GanttAlternateSection),
+            GanttSection2 = Paint(GanttSection2),
+            GanttGrid = Paint(GanttGrid),
+            GanttTaskText = Paint(GanttTaskText),
+            GanttTaskTextDark = Paint(GanttTaskTextDark),
+            GanttCriticalText = Paint(GanttCriticalText),
+            GanttTaskTextOutside = Paint(GanttTaskTextOutside),
+            PieStroke = Paint(PieStroke),
+            PieOuterStroke = Paint(PieOuterStroke),
+            PieTitle = Paint(PieTitle),
+            PieLegend = Paint(PieLegend),
+            PieSectionText = Paint(PieSectionText),
+            Pie = Paint(Pie),
+            Git = Paint(Git),
+            Series = Paint(Series),
+            Scale = Paint(Scale),
+            Venn = Paint(Venn),
+            KanbanColumns = Paint(KanbanColumns),
+            RadarAxis = Paint(RadarAxis),
+            RadarGraticule = Paint(RadarGraticule),
+            SequenceRectFill = Paint(SequenceRectFill),
         };
         return painted == this ? this : painted;
     }
@@ -563,24 +635,28 @@ public sealed record DiagramTheme {
 
     [return: System.Diagnostics.CodeAnalysis.NotNullIfNotNull(nameof(colors))]
     private static IReadOnlyList<RgbaColor>? Paint(IReadOnlyList<RgbaColor>? colors) {
-        for (int i = 0; i < colors?.Count; i++)
+        for (int i = 0; i < colors?.Count; i++) {
             if (Paint(colors[i]) != colors[i]) {
                 RgbaColor[] painted = [.. colors];
                 for (; i < painted.Length; i++)
                     painted[i] = Paint(painted[i]);
                 return painted;
             }
+        }
+
         return colors;
     }
 
     private static IReadOnlyList<RgbaColor?>? Paint(IReadOnlyList<RgbaColor?>? colors) {
-        for (int i = 0; i < colors?.Count; i++)
+        for (int i = 0; i < colors?.Count; i++) {
             if (Paint(colors[i]) != colors[i]) {
                 RgbaColor?[] painted = [.. colors];
                 for (; i < painted.Length; i++)
                     painted[i] = Paint(painted[i]);
                 return painted;
             }
+        }
+
         return colors;
     }
 
@@ -604,22 +680,98 @@ public sealed record DiagramTheme {
         if (QuadrantTexts is { Count: not 4 })
             throw new ArgumentException("A quadrant text palette must have exactly four colors.", nameof(QuadrantTexts));
         // Each by itself, so that the message names the color.
-        Check(EdgeLabelText); Check(EdgeLabelBackground);
-        Check(Background); Check(Text); Check(Title); Check(Line); Check(NodeFill); Check(NodeStroke); Check(NodeText); Check(ClusterFill);
-        Check(ClusterStroke); Check(NoteFill); Check(NoteStroke); Check(NoteText); Check(ActorFill); Check(ActorStroke); Check(ActorText);
-        Check(ActivationFill); Check(ActivationStroke); Check(Task); Check(TaskDone); Check(TaskActive); Check(TaskCritical); Check(GanttExcluded);
-        Check(GanttToday); Check(GanttVertical); Check(GanttSection); Check(GanttAlternateSection); Check(GanttSection2); Check(GanttGrid);
-        Check(ClassText); Check(EntityMarkerFill); Check(GitCherryPick); Check(GitTagLabel); Check(ArchitectureEdge); Check(ArchitectureArrow);
-        Check(ArchitectureGroupBorder); Check(QuadrantPoint); Check(QuadrantExternalBorder); Check(QuadrantInternalBorder); Check(QuadrantPointText);
-        Check(QuadrantXAxisText); Check(QuadrantYAxisText); Check(QuadrantTitle); Check(PacketBlockFill); Check(PacketBlockStroke);
-        Check(PacketLabel); Check(PacketStartByte); Check(PacketEndByte); Check(PacketTitle); Check(SequenceSignal); Check(SequenceSignalText);
-        Check(SequenceNumber); Check(SequenceRectFill); Check(SequenceActorLine); Check(SequenceFragmentBorder); Check(SequenceFragmentFill);
-        Check(SequenceFragmentLabel); Check(SequenceFragmentText); Check(XyChartTitle); Check(XyChartDataLabel); Check(XyChartXAxisTitle);
-        Check(XyChartXAxisLabel); Check(XyChartXAxisTick); Check(XyChartXAxisLine); Check(XyChartYAxisTitle); Check(XyChartYAxisLabel);
-        Check(XyChartYAxisTick); Check(XyChartYAxisLine); Check(GanttTaskBorder); Check(GanttDoneBorder); Check(GanttActiveBorder);
-        Check(GanttCriticalBorder); Check(GanttTaskText); Check(GanttTaskTextDark); Check(GanttCriticalText); Check(GanttTaskTextOutside);
-        Check(PieStroke); Check(PieOuterStroke); Check(PieTitle); Check(PieLegend); Check(PieSectionText); Check(RadarAxis); Check(RadarGraticule);
-        Check(Pie); Check(Git); Check(Scale); Check(Series); Check(Venn); Check(KanbanColumns); Check(QuadrantFills); Check(QuadrantTexts);
+        Check(EdgeLabelText);
+        Check(EdgeLabelBackground);
+        Check(Background);
+        Check(Text);
+        Check(Title);
+        Check(Line);
+        Check(NodeFill);
+        Check(NodeStroke);
+        Check(NodeText);
+        Check(ClusterFill);
+        Check(ClusterStroke);
+        Check(NoteFill);
+        Check(NoteStroke);
+        Check(NoteText);
+        Check(ActorFill);
+        Check(ActorStroke);
+        Check(ActorText);
+        Check(ActivationFill);
+        Check(ActivationStroke);
+        Check(Task);
+        Check(TaskDone);
+        Check(TaskActive);
+        Check(TaskCritical);
+        Check(GanttExcluded);
+        Check(GanttToday);
+        Check(GanttVertical);
+        Check(GanttSection);
+        Check(GanttAlternateSection);
+        Check(GanttSection2);
+        Check(GanttGrid);
+        Check(ClassText);
+        Check(EntityMarkerFill);
+        Check(GitCherryPick);
+        Check(GitTagLabel);
+        Check(ArchitectureEdge);
+        Check(ArchitectureArrow);
+        Check(ArchitectureGroupBorder);
+        Check(QuadrantPoint);
+        Check(QuadrantExternalBorder);
+        Check(QuadrantInternalBorder);
+        Check(QuadrantPointText);
+        Check(QuadrantXAxisText);
+        Check(QuadrantYAxisText);
+        Check(QuadrantTitle);
+        Check(PacketBlockFill);
+        Check(PacketBlockStroke);
+        Check(PacketLabel);
+        Check(PacketStartByte);
+        Check(PacketEndByte);
+        Check(PacketTitle);
+        Check(SequenceSignal);
+        Check(SequenceSignalText);
+        Check(SequenceNumber);
+        Check(SequenceRectFill);
+        Check(SequenceActorLine);
+        Check(SequenceFragmentBorder);
+        Check(SequenceFragmentFill);
+        Check(SequenceFragmentLabel);
+        Check(SequenceFragmentText);
+        Check(XyChartTitle);
+        Check(XyChartDataLabel);
+        Check(XyChartXAxisTitle);
+        Check(XyChartXAxisLabel);
+        Check(XyChartXAxisTick);
+        Check(XyChartXAxisLine);
+        Check(XyChartYAxisTitle);
+        Check(XyChartYAxisLabel);
+        Check(XyChartYAxisTick);
+        Check(XyChartYAxisLine);
+        Check(GanttTaskBorder);
+        Check(GanttDoneBorder);
+        Check(GanttActiveBorder);
+        Check(GanttCriticalBorder);
+        Check(GanttTaskText);
+        Check(GanttTaskTextDark);
+        Check(GanttCriticalText);
+        Check(GanttTaskTextOutside);
+        Check(PieStroke);
+        Check(PieOuterStroke);
+        Check(PieTitle);
+        Check(PieLegend);
+        Check(PieSectionText);
+        Check(RadarAxis);
+        Check(RadarGraticule);
+        Check(Pie);
+        Check(Git);
+        Check(Scale);
+        Check(Series);
+        Check(Venn);
+        Check(KanbanColumns);
+        Check(QuadrantFills);
+        Check(QuadrantTexts);
     }
 
     private static void Check(RgbaColor? color, [CallerArgumentExpression(nameof(color))] string name = "") {
@@ -641,13 +793,13 @@ public sealed record DiagramTheme {
             Check(colors[i], name);
     }
 
-    /// <summary>What a node or cluster is drawn with where its own style says nothing. <see cref="Layout.Pixels.Drawing.PixelShapes"/> draws text without a box.</summary>
+    /// <summary>What a node or cluster is drawn with where its own style says nothing. <see cref="PixelShapes"/> draws text without a box.</summary>
     internal SceneStyle Style(ShapeKind shape) => shape switch {
         ShapeKind.Cluster when ClusterWidth is float width => new SceneStyle { Stroke = TextColor.Of(ClusterStroke), Fill = TextColor.Of(ClusterFill), Color = TextColor.Of(Title) }.WithWidth(width),
         ShapeKind.Cluster => new() { Stroke = TextColor.Of(ClusterStroke), Fill = TextColor.Of(ClusterFill), Color = TextColor.Of(Title) },
         ShapeKind.Text => new() { Color = TextColor.Of(Text) },
         // A figure's name is below it, on the background.
-        >= Layout.Pixels.Drawing.PixelShapes.Actor and <= Layout.Pixels.Drawing.PixelShapes.ActorIcon => new() { Stroke = TextColor.Of(NodeStroke), Fill = TextColor.Of(NodeFill), Color = TextColor.Of(Text) },
+        >= PixelShapes.Actor and <= PixelShapes.ActorIcon => new() { Stroke = TextColor.Of(NodeStroke), Fill = TextColor.Of(NodeFill), Color = TextColor.Of(Text) },
         // Solid marks: their inside is their border's color.
         ShapeKind.InitialState or ShapeKind.FinalState or ShapeKind.ForkState or ShapeKind.JoinState => new() { Stroke = TextColor.Of(Line) },
         _ => new() { Stroke = TextColor.Of(NodeStroke), Fill = TextColor.Of(NodeFill), Color = TextColor.Of(NodeText) },

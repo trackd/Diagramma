@@ -3,7 +3,6 @@ using System.Numerics;
 using System.Xml.Linq;
 using Diagramma.Charts;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Charts;
 
@@ -46,7 +45,7 @@ public sealed class ChartTests {
     [Theory]
     [MemberData(nameof(Kinds))]
     public void EveryKind_IsDrawn_BothWays_AtEverySize(string kindCase) {
-        var kind = Enum.Parse<PlotKind>(kindCase);
+        PlotKind kind = Enum.Parse<PlotKind>(kindCase);
         foreach (bool horizontal in new[] { false, true }) {
             foreach ((int width, int height) in new[] { (0, 0), (600, 200), (120, 60), (40, 20), (8, 8), (1, 1), (600, 0), (0, 200) }) {
                 ChartModel model = Model(kind, 3, 1, double.NaN, 4, 1.5, kind == PlotKind.Pie ? 2 : -2, 6);
@@ -64,7 +63,7 @@ public sealed class ChartTests {
     [Theory]
     [MemberData(nameof(Kinds))]
     public void EveryKind_TakesNothing_AndOnlyGaps_AndExtremes(string kindCase) {
-        var kind = Enum.Parse<PlotKind>(kindCase);
+        PlotKind kind = Enum.Parse<PlotKind>(kindCase);
         foreach (double[] values in new double[][] { [], [double.NaN], [double.NaN, double.NaN], [5], [0], [double.PositiveInfinity, 1], [-1e300, 1e300], [double.MaxValue], [1e-300, 2e-300], [1e15, 1e15 + 1] })
             Svg(Model(kind, kind == PlotKind.Pie ? [.. values.Select(Math.Abs)] : values).Arrange(new ChartSettings { Width = 300, Height = 200 }));
     }
@@ -72,7 +71,7 @@ public sealed class ChartTests {
     [Theory]
     [MemberData(nameof(Kinds))]
     public void EveryKind_StaysInItsPlot(string kindCase) {
-        var kind = Enum.Parse<PlotKind>(kindCase);
+        PlotKind kind = Enum.Parse<PlotKind>(kindCase);
         ChartModel model = Model(kind, kind == PlotKind.Pie ? 50 : -50, 80, 20, 300, kind == PlotKind.Pie ? 90 : -90, 40, 1000);
         (model.YAxis.Minimum, model.YAxis.Maximum, model.ShowAxes, model.ShowLegend) = (0, 100, false, false);
         ChartView view = model.Arrange(new ChartSettings { Width = 200, Height = 120, Margin = 30 });
@@ -195,7 +194,9 @@ public sealed class ChartTests {
         Refused(bins);
         Assert.Throws<ArgumentOutOfRangeException>(() => Model(PlotKind.Line, 1).Arrange(new ChartSettings { Width = -1 }));
 
-        static void Refused(ChartModel model) => Assert.NotEmpty(Assert.Throws<InvalidOperationException>(() => model.Arrange()).Message);
+        static void Refused(ChartModel model) {
+            Assert.NotEmpty(Assert.Throws<InvalidOperationException>(() => model.Arrange()).Message);
+        }
     }
 
     // ----- axes
@@ -265,7 +266,7 @@ public sealed class ChartTests {
             var model = new ChartModel { ShowLegend = false };
             (model.XAxis.Scale, model.YAxis.Format) = (ChartScale.Time, "0.0");
             model.Plots.Add(new ChartSeries(ChartData.From(new double[] { start, start + (86400 * 300) }, new double[] { 1, 2 })));
-            CultureInfo custom = Diagramma.Tests.Mermaid.DisplayCultureTests.Custom();
+            CultureInfo custom = DisplayCultureTests.Custom();
             List<string> chosen = Labels(model.Arrange(new ChartSettings { Width = 700, Height = 200, Culture = custom }));
             Assert.Contains(chosen, label => label.Contains("Ja! 2027", StringComparison.Ordinal));
             Assert.Contains(chosen, label => label.Length == 3 && label[1] == '\u066B');
@@ -301,7 +302,7 @@ public sealed class ChartTests {
         model.XAxis.Scale = ChartScale.Time;
         model.Plots.Add(new ChartSeries(ChartData.From(new double[] { noon, noon + 1200 }, new double[] { 1, 2 })));
         Assert.Equal("12:00:00", model.Arrange().DescribeX(new ChartHit(0, 0, noon, 1, default)));
-        TimeZoneInfo zone = TimeZoneInfo.CreateCustomTimeZone("test", TimeSpan.FromHours(5), "test", "test");
+        var zone = TimeZoneInfo.CreateCustomTimeZone("test", TimeSpan.FromHours(5), "test", "test");
         Assert.Equal("17:00:00", model.Arrange(new ChartOptions { TimeZone = zone }).DescribeX(new ChartHit(0, 0, noon, 1, default)));
     }
 
@@ -422,7 +423,7 @@ public sealed class ChartTests {
 
     [Fact]
     public void Histograms_CountEveryValueOnce() {
-        double[] values = [.. Enumerable.Range(0, 1000).Select(static i => (i * 37 % 1000) / 10.0)];
+        double[] values = [.. Enumerable.Range(0, 1000).Select(static i => i * 37 % 1000 / 10.0)];
         foreach (int bins in new[] { 1, 7, 10, 100 }) {
             ChartModel model = Model(PlotKind.Histogram, values);
             model.Bins = bins;

@@ -37,7 +37,7 @@ internal static class DocMark {
     /// </summary>
     internal static bool AreSame(byte[] one, byte[] other, bool isPng) =>
         one.AsSpan().SequenceEqual(other) || (isPng ? SourceIn(one) == SourceIn(other) && Unpacked(one) is { } pixels && Unpacked(other) is { } others && pixels.AsSpan().SequenceEqual(others)
-            : System.Text.Encoding.UTF8.GetString(one).ReplaceLineEndings("\n") == System.Text.Encoding.UTF8.GetString(other).ReplaceLineEndings("\n"));
+            : Encoding.UTF8.GetString(one).ReplaceLineEndings("\n") == Encoding.UTF8.GetString(other).ReplaceLineEndings("\n"));
 
     private static string? SourceIn(byte[] png) => MermaidDiagram.TryReadSource(png, out string? source) ? source : null;
 

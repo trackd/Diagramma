@@ -99,7 +99,7 @@ internal ref partial struct ZenUmlSyntaxParser {
     }
 
     private void Block(int parent, int current, int caller, int group, int depth, SourceSpan opening) {
-        if (depth > 256 || !System.Runtime.CompilerServices.RuntimeHelpers.TryEnsureSufficientExecutionStack()) {
+        if (depth > 256 || !RuntimeHelpers.TryEnsureSufficientExecutionStack()) {
             Error(opening, DiagnosticCode.ZenUmlNestingLimit);
             int end = SkipBlock();
             _document.Row(parent).Span = SourceSpan.FromBounds(_document.Row(parent).Span.Start, end);
@@ -160,7 +160,7 @@ internal ref partial struct ZenUmlSyntaxParser {
         _statementComment = _comment;
         _additionalStatementComment = default;
         _comment = default;
-        if (group == NoGroup && (_parentheses == 0 && _token.Kind == TokenKind.Word && (Text is "accTitle" or "accDescr") || Preamble.IsNamedDirectiveStart(_source, start))) {
+        if (group == NoGroup && ((_parentheses == 0 && _token.Kind == TokenKind.Word && (Text is "accTitle" or "accDescr")) || Preamble.IsNamedDirectiveStart(_source, start))) {
             int next = _at;
             if (Preamble.TryStatement(_document, start, ref next, allowTrailingStatements: true)) {
                 _at = next;
@@ -180,18 +180,20 @@ internal ref partial struct ZenUmlSyntaxParser {
         }
         if (_token.Kind == TokenKind.Word && Text is "group") {
             Next();
-            ref var labels = ref _document.Table<ZenUmlGroupLabelData>().Items;
+            ref PooledBuffer<ZenUmlGroupLabelData> labels = ref _document.Table<ZenUmlGroupLabelData>().Items;
             var data = new ZenUmlGroupData { LabelStart = labels.Count };
             int end = start + 5;
             while (_token.Kind is TokenKind.Word or TokenKind.String or TokenKind.Color || IsHash()) {
                 if (_token.Kind == TokenKind.Color || IsHash()) {
                     SourceSpan color = GroupColor();
                     end = color.End;
-                    if (IsHexColor(_document.Text(color)))
+                    if (IsHexColor(_document.Text(color))) {
                         data.Color = color;
-                    else
+                    }
+                    else {
                         _document.Report(DiagnosticSeverity.Warning, color, DiagnosticCode.InvalidStyle,
                             "A ZenUML group color must be a hex color such as #f0f0f0; this one is ignored.", default);
+                    }
                 }
                 else {
                     int tokenStart = _token.Start;
@@ -236,7 +238,7 @@ internal ref partial struct ZenUmlSyntaxParser {
                 else {
                     SourceSpan annotation = _token.Span;
                     bool reply = Text.Equals("reply", StringComparison.OrdinalIgnoreCase) || Text.Equals("return", StringComparison.OrdinalIgnoreCase);
-                    var kind = Kind(Text);
+                    ZenUmlParticipantKind kind = Kind(Text);
                     Next();
                     if (group == NoGroup && first && reply) {
                         while (_token.Kind == TokenKind.NewLine)
@@ -352,7 +354,7 @@ internal ref partial struct ZenUmlSyntaxParser {
         }
         return !rest.IsEmpty && (rest[0] is '.' or '(' or '{' or ':' or '=' or '#' or '<' or '>'
             || rest.StartsWith("->", StringComparison.Ordinal)
-            || rest.StartsWith("as", StringComparison.Ordinal) && (rest.Length == 2 || !char.IsLetterOrDigit(rest[2]))
+            || (rest.StartsWith("as", StringComparison.Ordinal) && (rest.Length == 2 || !char.IsLetterOrDigit(rest[2])))
             || char.IsDigit(rest[0]));
     }
 
@@ -372,8 +374,9 @@ internal ref partial struct ZenUmlSyntaxParser {
                     break;
                 }
             }
-            else
+            else {
                 Next();
+            }
         }
         _parentheses = parentheses;
         _comment = default;
@@ -404,7 +407,10 @@ internal ref partial struct ZenUmlSyntaxParser {
                 return;
             }
             int row = AddStatement(parent, start, _nameToken.End, new ZenUmlStatementData {
-                Kind = ZenUmlStatementKind.Reference, From = -1, To = -1, Label = title
+                Kind = ZenUmlStatementKind.Reference,
+                From = -1,
+                To = -1,
+                Label = title
             });
             while (true) {
                 ReferenceBoundary after = ReferenceNewLines();
@@ -443,8 +449,9 @@ internal ref partial struct ZenUmlSyntaxParser {
                             continue;
                         }
                     }
-                    else
+                    else {
                         Error(_comment.IsEmpty ? TokenExtent : _comment, DiagnosticCode.InvalidIdentifier);
+                    }
                 }
                 else {
                     SourceSpan error = _comment.IsEmpty ? TokenExtent : _comment;
@@ -465,7 +472,7 @@ internal ref partial struct ZenUmlSyntaxParser {
         for (int child = _document.Row(owner).FirstChild; child >= 0;) {
             int next = _document.Row(child).NextSibling;
             if (_document.Row(child).Kind == SyntaxKind.ZenUmlReference) {
-                ref var reference = ref _document.Table<ZenUmlReferenceData>().Items[_document.Row(child).Payload];
+                ref ZenUmlReferenceData reference = ref _document.Table<ZenUmlReferenceData>().Items[_document.Row(child).Payload];
                 reference.Participant = Mention(reference.Name, owner);
             }
             child = next;
@@ -564,15 +571,15 @@ internal ref partial struct ZenUmlSyntaxParser {
                 }
             }
             else {
-                if (_token.Start == _nameToken.End && (_token.Kind == TokenKind.String && !ZenUmlText.ShouldDecodeValue(_document, _token.Span)
-                        || _token.Kind == TokenKind.Other && _source[_token.Start] is '\'' or '`')) {
+                if (_token.Start == _nameToken.End && ((_token.Kind == TokenKind.String && !ZenUmlText.ShouldDecodeValue(_document, _token.Span))
+                        || (_token.Kind == TokenKind.Other && _source[_token.Start] is '\'' or '`'))) {
                     Error(TokenExtent, DiagnosticCode.InvalidMessage);
                     Recover();
                     return;
                 }
                 bool declaration = _token.Kind is TokenKind.Color or TokenKind.Number
-                    || _token.Kind == TokenKind.Word && Text is "as"
-                    || depth == 0 && !_starterEndsHead && !_hasTopStatements;
+                    || (_token.Kind == TokenKind.Word && Text is "as")
+                    || (depth == 0 && !_starterEndsHead && !_hasTopStatements);
                 if (declaration) {
                     Declaration(parent, group, start, first, default, allowSection: depth == 0);
                     return;
@@ -583,7 +590,7 @@ internal ref partial struct ZenUmlSyntaxParser {
                 return;
             }
         }
-        if (implied || arrow && !creation && (explicitReturn || _token.Kind != TokenKind.Dot)) {
+        if (implied || (arrow && !creation && (explicitReturn || _token.Kind != TokenKind.Dot))) {
             if (assignee.Start > 0 || leadingAwait) {
                 if (!implied)
                     Mention(targetName, parent);
@@ -595,8 +602,9 @@ internal ref partial struct ZenUmlSyntaxParser {
             int target = Mention(targetName, parent);
             SourceSpan label = default;
             if (_token.Kind == TokenKind.Colon) {
-                if (_lineMode == LineMode.Message)
+                if (_lineMode == LineMode.Message) {
                     label = LineText(_token.End, nested: depth > 0);
+                }
                 else {
                     label = new SourceSpan(_token.End, 0);
                     Next();
@@ -623,8 +631,9 @@ internal ref partial struct ZenUmlSyntaxParser {
             to = Mention(targetName, parent);
             qualified = true;
             // `A.` at the end of the text is a call without a name yet.
-            if (AtTextEnd())
+            if (AtTextEnd()) {
                 _document.Report(DiagnosticSeverity.Warning, TokenExtent, DiagnosticCode.InvalidIdentifier, MissingMethodName, default);
+            }
             else {
                 method = Name(method: true);
                 if (method.Start == 0) {
@@ -645,7 +654,7 @@ internal ref partial struct ZenUmlSyntaxParser {
         }
         // `Api.one(a).two(b)` is one call, named by the whole chain before its last argument list.
         while (qualified && Take(TokenKind.Dot)) {
-            ref var parts = ref _document.Table<ZenUmlCallPartData>().Items;
+            ref PooledBuffer<ZenUmlCallPartData> parts = ref _document.Table<ZenUmlCallPartData>().Items;
             if (chainCount == 0) {
                 chainStart = parts.Count;
                 parts.Add(new ZenUmlCallPartData { Name = method, Arguments = arguments });
@@ -699,8 +708,10 @@ internal ref partial struct ZenUmlSyntaxParser {
             end = _token.End;
             Next();
         }
-        else
+        else {
             Error(TokenExtent, DiagnosticCode.UnbalancedBracket);
+        }
+
         CommitDeclaration(parent, NoGroup, start, end, name, new ZenUmlParticipantData { Kind = ZenUmlParticipantKind.Starter, Starter = annotation });
         _starterEndsHead = true;
     }
@@ -722,9 +733,11 @@ internal ref partial struct ZenUmlSyntaxParser {
     internal static bool IsHexColor(ReadOnlySpan<char> color) {
         if (color.Length is not (4 or 5 or 7 or 9) || color[0] != '#')
             return false;
-        foreach (char digit in color[1..])
+        foreach (char digit in color[1..]) {
             if (!char.IsAsciiHexDigit(digit))
                 return false;
+        }
+
         return true;
     }
 
@@ -733,8 +746,9 @@ internal ref partial struct ZenUmlSyntaxParser {
         if (_token.Kind == TokenKind.Word && Text is "as") {
             Next();
             // An alias is one name: `A as X Y` shows A as X and declares Y.
-            if (AtTextEnd())
+            if (AtTextEnd()) {
                 _document.Report(DiagnosticSeverity.Warning, TokenExtent, DiagnosticCode.InvalidIdentifier, MissingAlias, default);
+            }
             else {
                 data.Label = Name();
                 if (data.Label.Start == 0) {
@@ -758,8 +772,10 @@ internal ref partial struct ZenUmlSyntaxParser {
                 data.Width = width;
                 data.WidthSpan = SourceSpan.FromBounds(_token.Start, widthEnd);
             }
-            else
+            else {
                 _document.Report(DiagnosticSeverity.Warning, _token.Span, DiagnosticCode.ZenUmlInvalidWidth);
+            }
+
             end = widthEnd;
             _at = end;
             Next();
@@ -772,7 +788,7 @@ internal ref partial struct ZenUmlSyntaxParser {
         // Several participants may share a line (`A B C`); the line break between two of them is optional.
         bool ends = _token.Kind is TokenKind.NewLine or TokenKind.End or TokenKind.Finish
             or TokenKind.String or TokenKind.Annotator or TokenKind.Stereotype
-            || IsIdentifier() || allowSection && _token.Kind == TokenKind.Begin;
+            || IsIdentifier() || (allowSection && _token.Kind == TokenKind.Begin);
         if (!ends) {
             Error(_token.Span);
             Recover();
@@ -785,7 +801,7 @@ internal ref partial struct ZenUmlSyntaxParser {
         int canonical = Mention(name, parent);
         if (canonical < 0)
             return;
-        var previous = Participant(Participant(canonical).Definition);
+        ZenUmlParticipantData previous = Participant(Participant(canonical).Definition);
         bool authoredLabel = data.Label.Start > 0;
         bool authoredStarter = data.Starter.Start > 0;
         data.Name = name;
@@ -899,19 +915,20 @@ internal ref partial struct ZenUmlSyntaxParser {
         if (_identityBuckets is not null && capacity == _identityCapacity)
             return;
         _identityBuckets ??= _document.Table<IdentityBucket>();
-        ref var buckets = ref _identityBuckets.Items;
+        ref PooledBuffer<IdentityBucket> buckets = ref _identityBuckets.Items;
         while (buckets.Count < capacity)
             buckets.Add(default);
         for (int index = 0; index < _identityCapacity; index++)
             buckets[index] = default;
         _identityCapacity = capacity;
-        for (int row = 1; row < _document.NodeCount; row++)
+        for (int row = 1; row < _document.NodeCount; row++) {
             if (_document.Row(row).Kind == SyntaxKind.ZenUmlParticipant && Participant(row).Canonical == row)
                 IndexIdentity(row);
+        }
     }
 
     private readonly void IndexIdentity(int row) {
-        ref var buckets = ref _identityBuckets!.Items;
+        ref PooledBuffer<IdentityBucket> buckets = ref _identityBuckets!.Items;
         int mask = _identityCapacity - 1;
         SourceSpan name = Participant(row).Name;
         int bucket = (int)(ZenUmlText.IdentityHash(_document, name, Participant(row).Instance) & (uint)mask);
@@ -994,9 +1011,11 @@ internal ref partial struct ZenUmlSyntaxParser {
             if (_comment.IsEmpty)
                 SkipNewLines();
             // Only `if` needs its condition or its block on its own line.
-            if (crossedLine && section == ZenUmlSectionKind.If && label.Start == 0 && _comment.IsEmpty && _token.Kind == TokenKind.Begin)
+            if (crossedLine && section == ZenUmlSectionKind.If && label.Start == 0 && _comment.IsEmpty && _token.Kind == TokenKind.Begin) {
                 _document.Report(DiagnosticSeverity.Error, boundary, DiagnosticCode.UnbalancedBracket,
                     "A ZenUML `if` needs a condition in parentheses, or its '{' on the same line.", default);
+            }
+
             if (_token.Kind != TokenKind.Begin || !_comment.IsEmpty) {
                 // A header that ends its statement without a body is shown empty; what follows stands outside it.
                 bool newFrame = frame < 0 && kind != ZenUmlFragmentKind.Try && (kind != ZenUmlFragmentKind.Alt || label.Start > 0);
@@ -1009,17 +1028,23 @@ internal ref partial struct ZenUmlSyntaxParser {
                 // As Mermaid 13 draws them: a header whose statement ends, even before a comment or a `;` and then a block, is
                 // drawn empty, and so is an `else` followed by a name and a block, which is a call of its own.
                 if (complete && (missing is MissingBody.Ended or MissingBody.Detached
-                    || alternative && section == ZenUmlSectionKind.Else && missing == MissingBody.SameLine && NamedBlockFollows()
-                    || section != ZenUmlSectionKind.Else && kind == ZenUmlFragmentKind.Alt && _token.Kind == TokenKind.Word && Text is "else")) {
-                    SourceSpan span = SourceSpan.FromBounds(start, end);
+                    || (alternative && section == ZenUmlSectionKind.Else && missing == MissingBody.SameLine && NamedBlockFollows())
+                    || (section != ZenUmlSectionKind.Else && kind == ZenUmlFragmentKind.Alt && _token.Kind == TokenKind.Word && Text is "else"))) {
+                    var span = SourceSpan.FromBounds(start, end);
                     if (newFrame) {
                         frame = AddStatement(parent, start, end, new ZenUmlStatementData {
-                            Kind = ZenUmlStatementKind.Fragment, Fragment = kind, Label = label, From = -1, To = -1,
+                            Kind = ZenUmlStatementKind.Fragment,
+                            Fragment = kind,
+                            Label = label,
+                            From = -1,
+                            To = -1,
                         });
                     }
-                    else
+                    else {
                         _document.Row(frame).Span = span;
-                    SourceSpan sectionSpan = SourceSpan.FromBounds(keyword.Start, end);
+                    }
+
+                    var sectionSpan = SourceSpan.FromBounds(keyword.Start, end);
                     Add(SyntaxKind.ZenUmlSection, sectionSpan, frame,
                         new ZenUmlSectionData { Kind = section, Keyword = keyword, Label = label });
                     SourceSpan header = newFrame ? span : sectionSpan;
@@ -1035,11 +1060,14 @@ internal ref partial struct ZenUmlSyntaxParser {
                 // statement loop reports it.
                 bool deferred = crossedLine && kind != ZenUmlFragmentKind.Try && _token.Kind == TokenKind.Open;
                 // `else Name { }` was meant as a label, which `else` does not have, so the advice would not fit.
-                if (!deferred && complete && missing == MissingBody.SameLine && !NamedBlockFollows())
+                if (!deferred && complete && missing == MissingBody.SameLine && !NamedBlockFollows()) {
                     _document.Report(DiagnosticSeverity.Error, place, DiagnosticCode.UnbalancedBracket,
                         "A statement cannot follow a ZenUML fragment header on its line; put it in '{ }' to make it part of the fragment, or on its own line.", default);
-                else if (!deferred)
+                }
+                else if (!deferred) {
                     Error(place, DiagnosticCode.UnbalancedBracket);
+                }
+
                 if (frame >= 0)
                     DiscardStatement(frame, parent);
                 if (!crossedLine) {
@@ -1065,8 +1093,8 @@ internal ref partial struct ZenUmlSyntaxParser {
         if (_comment.IsEmpty)
             SkipNewLines();
         return _comment.IsEmpty && _token.Kind == TokenKind.Word
-            && (kind == ZenUmlFragmentKind.Alt && section != ZenUmlSectionKind.Else && Text is "else"
-                || kind == ZenUmlFragmentKind.Try && section != ZenUmlSectionKind.Finally && Text is "catch" or "finally");
+            && ((kind == ZenUmlFragmentKind.Alt && section != ZenUmlSectionKind.Else && Text is "else")
+                || (kind == ZenUmlFragmentKind.Try && section != ZenUmlSectionKind.Finally && Text is "catch" or "finally"));
     }
 
     private enum MissingBody : byte {
@@ -1096,8 +1124,9 @@ internal ref partial struct ZenUmlSyntaxParser {
         bool ended = false;
         while (at < _source.Length) {
             char value = _source[at];
-            if (value is ' ' or '\t' or '\uFEFF')
+            if (value is ' ' or '\t' or '\uFEFF') {
                 at++;
+            }
             else if (value is '\r' or '\n' or ';') {
                 ended = true;
                 at++;
@@ -1114,10 +1143,12 @@ internal ref partial struct ZenUmlSyntaxParser {
                 ended |= value == '/';
                 at = LineEnd(at, nested: false);
             }
-            else if (value == '@' && AnnotationEnd(at) is int wrapper and > 0 && ZenUmlText.IsWrapper(_source[(at + 1)..wrapper]))
+            else if (value == '@' && AnnotationEnd(at) is int wrapper and > 0 && ZenUmlText.IsWrapper(_source[(at + 1)..wrapper])) {
                 at = wrapper;
-            else
+            }
+            else {
                 return value == '{' ? MissingBody.Detached : ended || value == '}' ? MissingBody.Ended : MissingBody.SameLine;
+            }
         }
         return MissingBody.Ended;
     }
@@ -1185,15 +1216,17 @@ internal ref partial struct ZenUmlSyntaxParser {
                     diagnostics = _document.Diagnostics.Length;
             }
             if (_token.Kind == TokenKind.Close && _parentheses < depth) {
-                SourceSpan arguments = SourceSpan.FromBounds(start, _token.Start);
+                var arguments = SourceSpan.FromBounds(start, _token.Start);
                 _lastEnd = _token.End;
                 _comment = comments;
                 _inBalancedText = previousBalanced;
                 Next();
                 return arguments;
             }
-            else if (SkipDirective())
+            else if (SkipDirective()) {
                 continue;
+            }
+
             Next();
         }
         _comment = comments;
@@ -1232,7 +1265,7 @@ internal ref partial struct ZenUmlSyntaxParser {
     }
 
     /// <summary>Whether the first text after the line break at <paramref name="lineBreak"/>, past blank space and lines, is <c>(</c>.</summary>
-    private bool OpensWithParenthesis(int lineBreak) {
+    private readonly bool OpensWithParenthesis(int lineBreak) {
         int index = lineBreak;
         while (index < _source.Length && _source[index] is ' ' or '\t' or '\r' or '\n')
             index++;
@@ -1273,7 +1306,7 @@ internal ref partial struct ZenUmlSyntaxParser {
             Text is "true" or "false" or "null" or "nil" or "const" or "readonly" or "static" or "await" or "as"
                 or "if" or "else" or "while" or "for" or "forEach" or "foreach" or "loop" or "opt" or "par"
                 or "try" or "catch" or "finally" or "critical" or "section" or "frame" or "ref" or "group" or "new" or "return" or "zenuml"
-                || _parentheses == 0 && Text is "accTitle" or "accDescr" && AccessibilityFollows());
+                || (_parentheses == 0 && Text is "accTitle" or "accDescr" && AccessibilityFollows()));
 
     /// <summary>
     /// Whether nothing but blank text and line breaks is left: Mermaid 13 draws a statement half written there, with a warning.
@@ -1297,18 +1330,21 @@ internal ref partial struct ZenUmlSyntaxParser {
     }
     private readonly SourceSpan NameExtent(SourceSpan name) {
         SourceSpan extent;
-        if (name.Start > 0 && name.Start == _nameToken.Start + 1 && _source[_nameToken.Start] == '"')
+        if (name.Start > 0 && name.Start == _nameToken.Start + 1 && _source[_nameToken.Start] == '"') {
             extent = _nameToken;
-        else
+        }
+        else {
             extent = name.Start > 0 && name.End < _source.Length
                 && _source[name.Start - 1] is '"' or '\'' && _source[name.End] == _source[name.Start - 1]
                 ? SourceSpan.FromBounds(name.Start - 1, name.End + 1) : name;
+        }
+
         SourceSpan prefix = ZenUmlShortcodes.Before(_document, name);
         return prefix.IsEmpty ? extent : SourceSpan.FromBounds(prefix.Start, extent.End);
     }
     private readonly bool AccessibilityFollows() {
         ReadOnlySpan<char> rest = _source[_token.End..].TrimStart(" \t");
-        return rest.StartsWith(":", StringComparison.Ordinal) || Text is "accDescr" && rest.StartsWith("{", StringComparison.Ordinal);
+        return rest.StartsWith(":", StringComparison.Ordinal) || (Text is "accDescr" && rest.StartsWith("{", StringComparison.Ordinal));
     }
     private SourceSpan ExpressionText(bool nested, bool diagnoseStrings = true, int parentheses = 0) {
         int start = -1, end = -1;
@@ -1375,14 +1411,16 @@ internal ref partial struct ZenUmlSyntaxParser {
                 if (brace < 0)
                     break;
                 at += brace;
-                if (_source[at++] == '{')
+                if (_source[at++] == '{') {
                     depth++;
+                }
                 else if (depth == 0) {
                     end = at - 1;
                     break;
                 }
-                else
+                else {
                     depth--;
+                }
             }
         }
         return end;
@@ -1406,8 +1444,10 @@ internal ref partial struct ZenUmlSyntaxParser {
         // A comment separates valid statements, but is still discarded with a
         // failed statement while its open parentheses hide physical newlines.
         while (_token.Kind is not (TokenKind.NewLine or TokenKind.End or TokenKind.Finish)
-            || _token.Kind == TokenKind.NewLine && _source[_token.Start] == '/')
+            || (_token.Kind == TokenKind.NewLine && _source[_token.Start] == '/')) {
             Next();
+        }
+
         _comment = default;
     }
     private int SkipBlock() {

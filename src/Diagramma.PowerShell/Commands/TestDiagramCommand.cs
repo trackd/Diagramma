@@ -58,8 +58,9 @@ public sealed class TestDiagramCommand : DiagramCommand {
                     TestFiles(path, isLiteral: true);
                 break;
             default:
-                if (InputObject?.BaseObject is FileInfo file)
+                if (InputObject?.BaseObject is FileInfo file) {
                     TestFiles(file.FullName, isLiteral: true);
+                }
                 else if (Read(InputObject) is { } diagram) {
                     if (InputObject?.BaseObject is string text && IsFile(text))
                         WriteWarning($"'{text}' is the name of a file, and was checked as Mermaid text. To check the file, use Test-Diagram -Path.");
@@ -90,7 +91,7 @@ public sealed class TestDiagramCommand : DiagramCommand {
         catch (OperationCanceledException) when (Stopping) {
             throw new PipelineStoppedException();
         }
-        catch (Mermaid.MermaidException exception) {
+        catch (MermaidException exception) {
             (stopped, found) = (exception, exception.Diagnostics.ToArray());
         }
         if (Detailed) {
@@ -100,6 +101,6 @@ public sealed class TestDiagramCommand : DiagramCommand {
                 Try(diagram, () => throw stopped);
             return;
         }
-        WriteObject(stopped is null && !Array.Exists(found, diagnostic => diagnostic.Severity == DiagnosticSeverity.Error || Strict && diagnostic.Severity == DiagnosticSeverity.Warning));
+        WriteObject(stopped is null && !Array.Exists(found, diagnostic => diagnostic.Severity == DiagnosticSeverity.Error || (Strict && diagnostic.Severity == DiagnosticSeverity.Warning)));
     }
 }

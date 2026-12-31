@@ -13,7 +13,7 @@ public sealed class ConformanceAcceptanceTests {
 
     private static readonly Lazy<(Case[] Cases, Dictionary<string, string> Known)> Data = new(() => {
         using var corpus = JsonDocument.Parse(File.ReadAllText(Path.Combine(Directory, "mermaid13-corpus.json")));
-        var cases = corpus.RootElement.GetProperty("cases").EnumerateArray()
+        Case[] cases = corpus.RootElement.GetProperty("cases").EnumerateArray()
             .Select(entry => new Case(entry.GetProperty("id").GetString()!, entry.GetProperty("module").GetString()!,
                 entry.GetProperty("source").GetString()!, entry.GetProperty("accepted").GetBoolean(),
                 !entry.TryGetProperty("rendered", out JsonElement rendered) || rendered.GetBoolean()))
@@ -32,10 +32,10 @@ public sealed class ConformanceAcceptanceTests {
     [Theory]
     [MemberData(nameof(Modules))]
     public void Module_MatchesMermaid13ExceptForKnownMismatches(string module) {
-        var (cases, known) = Data.Value;
+        (Case[]? cases, Dictionary<string, string>? known) = Data.Value;
         var differences = new List<string>();
         using var context = new MermaidParserContext();
-        foreach (var entry in cases) {
+        foreach (Case entry in cases) {
             if (entry.Module != module)
                 continue;
             string? actual = Classify(context, entry);
@@ -48,7 +48,7 @@ public sealed class ConformanceAcceptanceTests {
 
     [Fact]
     public void Baseline_NamesOnlyCorpusCases() {
-        var (cases, known) = Data.Value;
+        (Case[]? cases, Dictionary<string, string>? known) = Data.Value;
         var ids = cases.Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
         Assert.Empty(known.Keys.Where(id => !ids.Contains(id)));
         Assert.Equal(cases.Length, ids.Count);
@@ -58,7 +58,8 @@ public sealed class ConformanceAcceptanceTests {
         MermaidDocument document;
         try {
             document = context.ParseReused(entry.Source);
-        } catch (Exception) {
+        }
+        catch (Exception) {
             return "crash";
         }
         bool errors = Refusal.In(document);

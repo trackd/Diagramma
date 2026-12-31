@@ -1,5 +1,5 @@
+using System.Numerics;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.ZenUml;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.ZenUml;
@@ -19,10 +19,10 @@ public sealed class ZenUmlAuditTests {
     [InlineData("zenumlx\nA->B: x", false)]
     public void Header_IsZenumlAloneAsMermaid13Detects(string source, bool accepted) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(accepted, !document.HasErrors);
         int diagrams = 0;
-        foreach (var diagram in document.Descendants<ZenUmlDiagram>())
+        foreach (ZenUmlDiagram diagram in document.Descendants<ZenUmlDiagram>())
             diagrams++;
         Assert.Equal(accepted ? 1 : diagrams, diagrams);
     }
@@ -51,9 +51,9 @@ public sealed class ZenUmlAuditTests {
         if (maxDepth > 0)
             options = options with { MaxDepth = maxDepth };
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        var scene = OrNull.Arrange(document, options);
-        var errors = document.Diagnostics.ToArray().Where(static d => d.Severity == DiagnosticSeverity.Error).ToArray();
+        MermaidDocument document = context.ParseReused(source);
+        PixelScene? scene = OrNull.Arrange(document, options);
+        Diagnostic[] errors = document.Diagnostics.ToArray().Where(static d => d.Severity == DiagnosticSeverity.Error).ToArray();
         if (expected is null) {
             Assert.Empty(errors);
             Assert.NotNull(scene);
@@ -74,9 +74,9 @@ public sealed class ZenUmlAuditTests {
     [InlineData("99999999999999999999999999999999999999999999999999999999999999999999999999999999", false)]
     public void ParticipantWidth_IsBoundedWithOneWarning(string width, bool kept) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("zenuml\n  A " + width + "\n  A.go()");
+        MermaidDocument document = context.ParseReused("zenuml\n  A " + width + "\n  A.go()");
         Assert.False(document.HasErrors);
-        var warnings = document.Diagnostics.ToArray();
+        Diagnostic[] warnings = document.Diagnostics.ToArray();
         if (kept)
             Assert.Empty(warnings);
         else
@@ -94,7 +94,7 @@ public sealed class ZenUmlAuditTests {
     public void Drawings_HaveMermaidsSize(string body, float width, float height) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused("zenuml\ntitle T\n" + body);
-        Assert.True(((IPixelLayout)document.Parser!).Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out _, out var size));
+        Assert.True(((IPixelLayout)document.Parser!).Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out _, out Vector2 size));
         Assert.Equal((width, height), (MathF.Ceiling(size.X), size.Y));
     }
 

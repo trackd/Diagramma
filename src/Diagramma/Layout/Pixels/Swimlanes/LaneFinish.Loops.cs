@@ -1,5 +1,3 @@
-using static Diagramma.Layout.Pixels.Swimlanes.LaneGeometry;
-
 namespace Diagramma.Layout.Pixels.Swimlanes;
 
 // The loops of edges from a box to itself (Mermaid 13's core/src/layout/swimlane/selfLoops.ts).
@@ -69,7 +67,7 @@ internal sealed partial class LaneFinish {
                 continue;
             _nested.Clear();
             int lane = -1;
-            if (!IsLane(node))
+            if (!IsLane(node)) {
                 for (int group = _nodes[node].Parent; group >= 0; group = _nodes[group].Parent) {
                     if (IsLane(group)) {
                         lane = group;
@@ -77,6 +75,8 @@ internal sealed partial class LaneFinish {
                     }
                     _nested.Add(group);
                 }
+            }
+
             LoopAt at = new(e, node, label, lane, _nested.Count);
             LoopPlace place = ChooseSide(at, sides);
             Loop loop = LoopOn(at, place);
@@ -124,7 +124,9 @@ internal sealed partial class LaneFinish {
             loop.Label = LaneRect.Around(loop.Middle.X, loop.Middle.Y, width, height);
         return loop;
 
-        LanePoint On(double along, double outward) => beside ? new(outward, along) : new(along, outward);
+        LanePoint On(double along, double outward) {
+            return beside ? new(outward, along) : new(along, outward);
+        }
     }
 
     private static double Side(in LaneRect box, LaneFace side) => side switch { LaneFace.Left => box.Left, LaneFace.Right => box.Right, LaneFace.Top => box.Top, _ => box.Bottom };
@@ -193,13 +195,14 @@ internal sealed partial class LaneFinish {
             LaneWork.Spend(1 + route.Length);
             for (int i = 1; i < route.Length; i++) {
                 LaneRect leg = Leg(widening.Move(route[i - 1]), widening.Move(route[i]));
-                if (Near(label, leg))
+                if (Near(label, leg)) {
                     most = Math.Max(most, side switch {
                         LaneFace.Right => leg.Right + LoopClearance - label.Left,
                         LaneFace.Left => label.Right - (leg.Left - LoopClearance),
                         LaneFace.Bottom => leg.Bottom + LoopClearance - label.Top,
                         _ => label.Bottom - (leg.Top - LoopClearance),
                     });
+                }
             }
         }
         return most;
@@ -224,10 +227,13 @@ internal sealed partial class LaneFinish {
                 into[(int)arrives] = true;
         }
         LaneWork.Spend(_edgeCount);
-        foreach (bool again in (ReadOnlySpan<bool>)[false, true])
-            foreach (LaneFace side in sides)
+        foreach (bool again in (ReadOnlySpan<bool>)[false, true]) {
+            foreach (LaneFace side in sides) {
                 if (!used[(int)side] && looped[(int)side] == again && IsClearOn(at, again ? Stacked(at.Node, side) : new(side, 0, 0)))
                     return again ? Stacked(at.Node, side) : new(side, 0, 0);
+            }
+        }
+
         LaneFace? free = null;
         foreach (LaneFace side in sides) {
             if (used[(int)side])
@@ -244,9 +250,11 @@ internal sealed partial class LaneFinish {
         }
         if (free is { } first)
             return Stacked(at.Node, first);
-        foreach (LaneFace side in sides)
+        foreach (LaneFace side in sides) {
             if (IsClearOn(at, Stacked(at.Node, side)))
                 return Stacked(at.Node, side);
+        }
+
         return Stacked(at.Node, sides[0]);
     }
 

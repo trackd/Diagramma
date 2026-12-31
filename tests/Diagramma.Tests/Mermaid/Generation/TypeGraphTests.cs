@@ -29,7 +29,10 @@ public sealed class TypeGraphTests {
     public record Toy(string Name);
     public readonly record struct Address(string Street, FileInfo Plan);
     public class Herd : List<Pet> { public Task<Page<Vet>>? Vets { get; } }
-    public class Page<T> { public T[] Items { get; } = []; public Page<Page<T>>? Outer { get; } }
+    public class Page<T> {
+        public T[] Items { get; } = [];
+        public Page<Page<T>>? Outer { get; }
+    }
     public class Node { public Node? Next { get; set; } public List<Node> Others { get; } = []; }
     public static class Rules { public static Owner? First { get; } }
     public delegate bool Rule(Vet vet);

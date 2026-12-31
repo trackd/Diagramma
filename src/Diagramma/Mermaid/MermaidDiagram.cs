@@ -1,7 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
-using System.Buffers;
 using Diagramma.Imaging;
-using Diagramma.Layout;
 
 namespace Diagramma.Mermaid;
 
@@ -247,7 +245,7 @@ public static class MermaidDiagram {
         ArgumentOutOfRangeException.ThrowIfLessThan(width, 8);
         if (SceneParser.Refused(source.Length, layout.Security) is { } limit)
             throw MermaidException.From(source, [SceneParser.Refusal(limit, source.Length, layout.Security)]);
-        using ThreadParser parser = ThreadParser.Take();
+        using var parser = ThreadParser.Take();
         MermaidDocument document = parser.Parse(source, layout.Security);
         if (SceneParser.TryArrange(document, width, layout.Culture, layout.Now, layout.Security, out TextScene? scene))
             return scene!;
@@ -423,7 +421,7 @@ public static class MermaidDiagram {
         ArgumentNullException.ThrowIfNull(source);
         if (SceneParser.RefusedForPixels(source.Length, layout.Security))
             throw MermaidException.From(source, [SceneParser.Refusal(DiagnosticCode.SourceOverSecurityLimit, source.Length, layout.Security)]);
-        using ThreadParser parser = ThreadParser.Take();
+        using var parser = ThreadParser.Take();
         MermaidDocument document = parser.Parse(source, layout.Security);
         return SceneParser.Arrange(document, layout) ?? throw MermaidException.From(source, document.Diagnostics);
     }

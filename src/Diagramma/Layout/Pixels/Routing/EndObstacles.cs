@@ -59,7 +59,7 @@ internal sealed class EndObstacles {
             Vector2 at = item.Kind == Kind.Box ? item.A + _shift : item.A;
             (low, high) = (Vector2.Min(low, at), Vector2.Max(high, at));
         }
-        Vector2 extent = Vector2.Max(high - low, Vector2.One);
+        var extent = Vector2.Max(high - low, Vector2.One);
         _grid.Reset(low, high, MathF.Max(16, MathF.Sqrt(extent.X * extent.Y / _items.Count)), _items.Count);
         _cells = true;
         for (int i = 0; i < _items.Count; i++)
@@ -81,14 +81,18 @@ internal sealed class EndObstacles {
         Vector2 min = center - half - new Vector2(LineRoom), max = center + half + new Vector2(LineRoom);
         ReadOnlySpan<Item> items = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(_items);
         if (_cells) {
-            foreach (int index in _grid.Over(min, max))
+            foreach (int index in _grid.Over(min, max)) {
                 if (Meets(items[index], center, half, min, max))
                     return false;
+            }
+
             return true;
         }
-        foreach (ref readonly Item item in items)
+        foreach (ref readonly Item item in items) {
             if (Meets(item, center, half, min, max))
                 return false;
+        }
+
         return true;
     }
 

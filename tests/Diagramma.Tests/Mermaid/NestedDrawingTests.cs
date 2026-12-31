@@ -1,6 +1,4 @@
 using System.Numerics;
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Mermaid;
 
@@ -23,7 +21,12 @@ public sealed class NestedDrawingTests {
         };
         PixelLayoutOptions quiet = new() { FontResolver = new Fonts(static () => { }) };
         int calls = 0;
-        PixelLayoutOptions nested = new() { FontResolver = new Fonts(() => { calls++; nest(); }) };
+        PixelLayoutOptions nested = new() {
+            FontResolver = new Fonts(() => {
+                calls++;
+                nest();
+            })
+        };
         const string styled = "---\nconfig:\n  fontFamily: Mine\n---\n" + Outer;
         Assert.Equal(MermaidDiagram.ToSvg(styled, layout: quiet), MermaidDiagram.ToSvg(styled, layout: nested));
         Assert.True(calls > 0);
@@ -31,7 +34,9 @@ public sealed class NestedDrawingTests {
         Assert.Equal(Built().ToSvg(layout: quiet), Built().ToSvg(layout: nested));
         Assert.True(calls > 0);
 
-        static MermaidBuilder Built() => MermaidDiagram.Flowchart(settings: new MermaidSettings { FontFamily = "Mine" }).Raw(Outer["flowchart LR\n".Length..]);
+        static MermaidBuilder Built() {
+            return MermaidDiagram.Flowchart(settings: new MermaidSettings { FontFamily = "Mine" }).Raw(Outer["flowchart LR\n".Length..]);
+        }
     }
 
     private sealed class Fonts(Action nest) : ILabelFontResolver {

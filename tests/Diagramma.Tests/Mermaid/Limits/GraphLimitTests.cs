@@ -1,8 +1,5 @@
-using System.Globalization;
 using System.Text;
-using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams;
-using Diagramma.Rendering;
 using static System.FormattableString;
 
 namespace Diagramma.Tests.Mermaid.Limits;
@@ -53,8 +50,10 @@ public sealed class GraphLimitTests {
             scene = OrNull.ArrangeText(document, new TextLayoutOptions { Width = width });
             scene?.ToText(CellCharset.Unicode);
             scene?.ToText(CellCharset.Ascii);
-        }) is { } thrown)
+        }) is { } thrown) {
             Assert.Fail($"{type} seed {seed}, size {size}, width {width}: {thrown}\n{source}");
+        }
+
         if (scene is null) {
             Assert.True(document.Diagnostics[^1].Code is DiagnosticCode.DrawingTooLarge, $"{type} {seed} {size}: {document.Diagnostics[^1]}");
             return false;
@@ -82,7 +81,10 @@ public sealed class GraphLimitTests {
         }
         for (int i = 0; i < size * loops; i += 5)
             edges.Add((i / loops, i / loops));
-        string Label(int index, int most) => most == 0 ? "" : string.Join(' ', Enumerable.Range(index, 1 + (index % most)).Select(word => s_words[word % s_words.Length]));
+        static string Label(int index, int most) {
+            return most == 0 ? "" : string.Join(' ', Enumerable.Range(index, 1 + (index % most)).Select(word => s_words[word % s_words.Length]));
+        }
+
         var source = new StringBuilder();
         source.Append(type switch { "flowchart" => $"flowchart {direction}\n", "class" => $"classDiagram\ndirection {direction}\n", "state" => $"stateDiagram-v2\ndirection {direction}\n", _ => $"erDiagram\ndirection {direction}\n" });
         if (depth > 0 && type is "flowchart" or "state") {

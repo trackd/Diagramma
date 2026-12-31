@@ -1,7 +1,5 @@
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.C4;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.C4;
 
@@ -11,9 +9,9 @@ public sealed class C4WrappingTests {
     private const string Body = "C4Context\nSystem_Boundary(g,\"" + Long + "\") {\nSystem(a,\"" + Long + "\")\nSystem(b,\"Other\")\nRel(a,b,\"" + Long + "\")\n}";
     private static string Init(string scoped, string? root = null, string body = Body) => "%%{init:{" + (root is null ? "" : "\"wrap\":" + root + ",") + "\"c4\":{" + scoped + "}}}%%\n" + body;
     private static (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) Draw(MermaidParserContext context, string source, bool modern) {
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         string? title = null;
-        var graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, WrapWidth = 100 }, ref title);
+        PixelGraph? graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, WrapWidth = 100 }, ref title);
         Assert.NotNull(graph);
         var builder = new PixelSceneBuilder();
         graph.Draw(builder, title);
@@ -21,10 +19,13 @@ public sealed class C4WrappingTests {
     }
     public static TheoryData<bool, bool, bool> Precedence() {
         var data = new TheoryData<bool, bool, bool>();
-        foreach (bool modern in new[] { false, true })
-            foreach (bool root in new[] { false, true })
+        foreach (bool modern in new[] { false, true }) {
+            foreach (bool root in new[] { false, true }) {
                 foreach (bool scoped in new[] { false, true })
                     data.Add(modern, root, scoped);
+            }
+        }
+
         return data;
     }
 
@@ -32,8 +33,8 @@ public sealed class C4WrappingTests {
     [MemberData(nameof(Precedence))]
     public void RootBoolean_OverridesScopedWrappingForEveryLabelRole(bool modern, bool root, bool scoped) {
         using var context = new MermaidParserContext();
-        var baseline = Draw(context, Init("\"wrap\":false", "false"), modern);
-        var actual = Draw(context, Init("\"wrap\":" + scoped.ToString().ToLowerInvariant(), root.ToString().ToLowerInvariant()), modern);
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) baseline = Draw(context, Init("\"wrap\":false", "false"), modern);
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) actual = Draw(context, Init("\"wrap\":" + scoped.ToString().ToLowerInvariant(), root.ToString().ToLowerInvariant()), modern);
         Assert.Equal(root, actual.Graph.Boxes[1].LabelSize.Y > baseline.Graph.Boxes[1].LabelSize.Y);
         Assert.Equal(root, actual.Graph.Boxes[0].LabelSize.Y > baseline.Graph.Boxes[0].LabelSize.Y);
         Assert.Equal(root, actual.Graph.Lines[0].Text!.Lines.Count > 1);
@@ -47,8 +48,8 @@ public sealed class C4WrappingTests {
     [InlineData(true, true)]
     public void ScopedWrapping_ChangesElementsWhileHeadersAndMessagesRemainUnwrapped(bool modern, bool scoped) {
         using var context = new MermaidParserContext();
-        var baseline = Draw(context, Init("\"wrap\":false"), modern);
-        var actual = Draw(context, Init("\"wrap\":" + scoped.ToString().ToLowerInvariant()), modern);
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) baseline = Draw(context, Init("\"wrap\":false"), modern);
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) actual = Draw(context, Init("\"wrap\":" + scoped.ToString().ToLowerInvariant()), modern);
         Assert.Equal(scoped, actual.Graph.Boxes[1].LabelSize.Y > baseline.Graph.Boxes[1].LabelSize.Y);
         Assert.Equal(baseline.Graph.Boxes[0].LabelSize, actual.Graph.Boxes[0].LabelSize);
         Assert.Single(actual.Graph.Lines.ToArray()[0].Text!.Lines.ToArray());
@@ -62,11 +63,11 @@ public sealed class C4WrappingTests {
     [InlineData("{}")]
     public void InvalidRootWrap_FallsBackToTheScopedValueWithSourceWarning(string value) {
         using var context = new MermaidParserContext();
-        var baseline = Draw(context, Init("\"wrap\":true"), true);
-        var actual = Draw(context, Init("\"wrap\":true", value), true);
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) baseline = Draw(context, Init("\"wrap\":true"), true);
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) actual = Draw(context, Init("\"wrap\":true", value), true);
         Assert.Equal(baseline.Graph.Boxes[1].LabelSize, actual.Graph.Boxes[1].LabelSize);
         Assert.Single(actual.Graph.Lines.ToArray()[0].Text!.Lines.ToArray());
-        var warning = Assert.Single(actual.Document.Diagnostics.ToArray());
+        Diagnostic warning = Assert.Single(actual.Document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.NotRendered, warning.Code);
         Assert.Equal(value, actual.Document.Text(warning.Span).ToString());
     }
@@ -78,10 +79,10 @@ public sealed class C4WrappingTests {
     [InlineData("{}")]
     public void InvalidScopedWrap_LeavesAppearanceDefaultsAndWarnsAtSource(string value) {
         using var context = new MermaidParserContext();
-        var baseline = Draw(context, Body, true);
-        var actual = Draw(context, Init("\"wrap\":" + value), true);
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) baseline = Draw(context, Body, true);
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) actual = Draw(context, Init("\"wrap\":" + value), true);
         Assert.Equal(baseline.Graph.Boxes[1].LabelSize, actual.Graph.Boxes[1].LabelSize);
-        var warning = Assert.Single(actual.Document.Diagnostics.ToArray());
+        Diagnostic warning = Assert.Single(actual.Document.Diagnostics.ToArray());
         Assert.Equal(value, actual.Document.Text(warning.Span).ToString());
     }
 
@@ -91,12 +92,12 @@ public sealed class C4WrappingTests {
     public void WrapMerge_RootPrecedenceSurvivesNullAndLaterScopedSettings(string newline) {
         using var context = new MermaidParserContext();
         string source = ("---\nconfig:\n  wrap: false\n  c4:\n    wrap: true\n---\n" + Init("\"wrap\":true", "null")).Replace("\n", newline, StringComparison.Ordinal);
-        var actual = Draw(context, source, true);
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) actual = Draw(context, source, true);
         Assert.Single(actual.Graph.Lines.ToArray()[0].Text!.Lines.ToArray());
         Assert.Contains(actual.Builder.Labels, label => label.Value == Long);
         Assert.Equal(source, actual.Document.SourceText);
         Assert.Empty(actual.Document.Diagnostics.ToArray());
-        var changed = Draw(context, source.Replace("\"wrap\":null", "\"wrap\":true", StringComparison.Ordinal), true);
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) changed = Draw(context, source.Replace("\"wrap\":null", "\"wrap\":true", StringComparison.Ordinal), true);
         Assert.True(changed.Graph.Lines[0].Text!.Lines.Count > 1);
         Assert.Empty(changed.Document.Diagnostics.ToArray());
     }
@@ -105,7 +106,7 @@ public sealed class C4WrappingTests {
     public void EscapedWrapKeysAndYamlBooleans_UseTypedValues() {
         using var context = new MermaidParserContext();
         string source = "---\nconfig: {wrap: true, c4: {wrap: false}}\n---\n" + Init("\"wr\\u0061p\":false");
-        var actual = Draw(context, source, true);
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) actual = Draw(context, source, true);
         Assert.True(actual.Graph.Lines[0].Text!.Lines.Count > 1);
         Assert.Equal(source, actual.Document.SourceText);
         Assert.Empty(actual.Document.Diagnostics.ToArray());
@@ -117,9 +118,9 @@ public sealed class C4WrappingTests {
     public void NullScopedWrap_PreservesEarlierFalseWithoutAddingASetting(string newline) {
         using var context = new MermaidParserContext();
         string source = ("---\nconfig:\n  c4:\n    wrap: false\n---\n" + Init("\"wrap\":null")).Replace("\n", newline, StringComparison.Ordinal);
-        var actual = Draw(context, source, true);
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) actual = Draw(context, source, true);
         Assert.Single(actual.Graph.Lines.ToArray()[0].Text!.Lines.ToArray());
-        var metrics = C4Configuration.C4Geometry(actual.Document);
+        C4Configuration.C4Metrics metrics = C4Configuration.C4Geometry(actual.Document);
         Assert.False(metrics.WrapElements);
         Assert.False(metrics.WrapOthers);
         Assert.Equal(source, actual.Document.SourceText);
@@ -129,8 +130,8 @@ public sealed class C4WrappingTests {
     [Fact]
     public void NullWrapSettings_PreserveUnconfiguredGeometry() {
         using var context = new MermaidParserContext();
-        var baseline = Draw(context, Body, true);
-        var actual = Draw(context, Init("\"wrap\":null", "null"), true);
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) baseline = Draw(context, Body, true);
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) actual = Draw(context, Init("\"wrap\":null", "null"), true);
         Assert.Equal(baseline.Graph.Graph.Width, actual.Graph.Graph.Width);
         Assert.Equal(baseline.Graph.Graph.Height, actual.Graph.Graph.Height);
         for (int i = 0; i < actual.Graph.Boxes.Count; i++)
@@ -146,10 +147,10 @@ public sealed class C4WrappingTests {
     public void NoWrap_PreservesExplicitLineBreaksAndGrowsNodesForFontMetrics(bool modern) {
         using var context = new MermaidParserContext();
         const string body = "C4Context\nSystem(a,\"First line<br/>Second line\")";
-        var actual = Draw(context, Init("\"wrap\":false,\"systemFontFamily\":\"monospace\",\"systemFontSize\":32,\"width\":80,\"c4ShapePadding\":4", body: body), modern);
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) actual = Draw(context, Init("\"wrap\":false,\"systemFontFamily\":\"monospace\",\"systemFontSize\":32,\"width\":80,\"c4ShapePadding\":4", body: body), modern);
         foreach (string value in new[] { "First line", "Second line" })
             Assert.Contains(actual.Builder.Labels, label => label.Value == value && label.FontFamily == LabelFont.MonospaceFamily);
-        Assert.True(actual.Graph.Boxes[0].Size.X >= 11 * 32 * 0.6f + 8);
+        Assert.True(actual.Graph.Boxes[0].Size.X >= (11 * 32 * 0.6f) + 8);
         Assert.Empty(actual.Document.Diagnostics.ToArray());
     }
 
@@ -158,16 +159,16 @@ public sealed class C4WrappingTests {
     [InlineData(true)]
     public void WrappedScenes_KeepAllWordsAndLabelsInsideTheirContainers(bool modern) {
         using var context = new MermaidParserContext();
-        var actual = Draw(context, Init("\"wrap\":false,\"c4ShapeMargin\":0", "true"), modern);
-        var items = actual.Graph.Graph.Items;
-        foreach (var item in items) {
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) actual = Draw(context, Init("\"wrap\":false,\"c4ShapeMargin\":0", "true"), modern);
+        ReadOnlySpan<LayeredGraph.Item> items = actual.Graph.Graph.Items;
+        foreach (LayeredGraph.Item item in items) {
             if (item.Parent < 0)
                 continue;
             Assert.True(item.Left >= items[item.Parent].Left && item.Right <= items[item.Parent].Right);
             Assert.True(item.Top >= items[item.Parent].Top && item.Bottom <= items[item.Parent].Bottom);
         }
         Assert.Equal(Long, string.Join(' ', actual.Graph.Lines.ToArray()[0].Text!.Lines.ToArray().Select(line => line.Text)));
-        var scene = OrNull.Arrange(actual.Document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, WrapWidth = 100 });
+        PixelScene? scene = OrNull.Arrange(actual.Document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, WrapWidth = 100 });
         Assert.NotNull(scene);
         var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
         string content = string.Join(' ', svg.Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value));
@@ -184,7 +185,7 @@ public sealed class C4WrappingTests {
     [Fact]
     public void TypedWrapWritesAndUnconfiguredReads_DoNotAllocate() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Body);
+        MermaidDocument document = context.ParseReused(Body);
         var settings = new ConfigurationNumbers.Setting[(int)ConfigurationNumbers.Key.Count];
         for (int i = 0; i < 10; i++) {
             C4Configuration.C4Geometry(document);
@@ -209,6 +210,6 @@ public sealed class C4WrappingTests {
     [InlineData("System(a, \"A\", \"many words here many words here many words here many words here many words here many words here many words here many words here\")", "316 161")]
     public void Mermaid13_ElementTextWrapsAndRelationTextDoesNot(string body, string view) {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("C4Context\n" + body + "\n", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
-        Assert.Equal("0 0 " + view, (string?)System.Xml.Linq.XDocument.Parse(Diagramma.Imaging.SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!.Attribute("viewBox"));
+        Assert.Equal("0 0 " + view, (string?)XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!.Attribute("viewBox"));
     }
 }

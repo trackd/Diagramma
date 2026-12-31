@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace Diagramma.Mermaid.Diagrams.Flowchart;
 
 /// <summary>Source typography resolved before labels are measured, with the host's fallback retained.</summary>
@@ -25,8 +23,9 @@ internal static class AgentflowTypography {
                 font = font with { Size = parsed };
                 labelSize = parsed;
             }
-            else
+            else {
                 document.Report(DiagnosticSeverity.Warning, spans["fontSize"], DiagnosticCode.NotRendered);
+            }
         }
         string? family = variables.GetValueOrDefault("fontFamily") ?? rootFamily;
         // The options already draw the document's fontFamily, or warned of it, where ThemeReader.SourceFamily ran.
@@ -34,8 +33,10 @@ internal static class AgentflowTypography {
             if (!options.SourceFamilyApplied && !ConfigurationFontFamily.TryResolve(family, font, options.FontResolver, out font))
                 document.Report(DiagnosticSeverity.Warning, variables.ContainsKey("fontFamily") ? spans["fontFamily"] : rootFamilySpan, DiagnosticCode.NotRendered);
         }
-        else if (font.Face is null && options.FontResolver is { } resolver)
+        else if (font.Face is null && options.FontResolver is { } resolver) {
             font = font with { Face = resolver.Resolve(font.Family, font.Kind) };
+        }
+
         font.Validate();
         return (font, font with { Size = labelSize });
     }

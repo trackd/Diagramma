@@ -14,7 +14,9 @@ public enum DiagramPictureStatus {
 
 /// <summary>A picture of a diagram in a Markdown file.</summary>
 public sealed class DiagramPicture {
-    internal DiagramPicture(DiagramPictureStatus status, string path, string document, int line) => (Status, Path, Document, Line) = (status, path, document, line);
+    internal DiagramPicture(DiagramPictureStatus status, string path, string document, int line) {
+        (Status, Path, Document, Line) = (status, path, document, line);
+    }
 
     /// <summary>What was done, or would be.</summary>
     public DiagramPictureStatus Status { get; }

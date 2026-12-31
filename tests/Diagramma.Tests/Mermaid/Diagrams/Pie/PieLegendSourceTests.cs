@@ -2,7 +2,6 @@ using System.Globalization;
 using System.Numerics;
 using System.Xml.Linq;
 using Diagramma.Charts;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Pie;
 
@@ -21,10 +20,10 @@ public sealed class PieLegendSourceTests {
     public void LegendTextAndSwatches_SelectTheirOwnSliceSource(bool modern, string position) {
         string source = "%%{init:{'pie':{'legendPosition':'" + position + "'}}}%%\npie showData\n\"Alpha\": 3\n\"Beta\": 1";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        var scene = Arrange(document, modern);
-        foreach (var item in new[] { (Index: 0, Text: "Alpha [3]", Raw: "\"Alpha\": 3"), (Index: 1, Text: "Beta [1]", Raw: "\"Beta\": 1") }) {
-            var label = Assert.Single(Labels(scene), label => label.Value == item.Text);
+        MermaidDocument document = context.ParseReused(source);
+        PixelScene scene = Arrange(document, modern);
+        foreach ((int Index, string Text, string Raw) item in new[] { (Index: 0, Text: "Alpha [3]", Raw: "\"Alpha\": 3"), (Index: 1, Text: "Beta [1]", Raw: "\"Beta\": 1") }) {
+            SvgLabel label = Assert.Single(Labels(scene), label => label.Value == item.Text);
             Assert.Equal(item.Index, scene.HitTest(new(label.Left + 1, label.Y), 0));
             Assert.Equal(item.Index, scene.HitTest(new(label.Left - (modern ? 13 : label.FontSize * 0.9f), label.Y), 0));
             Assert.Equal(item.Raw, document.Text(scene.Parts[item.Index].SourceSpan!.Value).ToString());
@@ -37,15 +36,15 @@ public sealed class PieLegendSourceTests {
     [InlineData(true)]
     public void ZeroSliceLegends_RemainSelectableWithoutInventingSectors(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("pie\n\"Alpha\": 0\n\"Beta\": 0");
-        var scene = Arrange(document, modern);
+        MermaidDocument document = context.ParseReused("pie\n\"Alpha\": 0\n\"Beta\": 0");
+        PixelScene scene = Arrange(document, modern);
         for (int index = 0; index < scene.Parts.Count; index++) {
-            var label = Assert.Single(Labels(scene), label => label.Value == scene.Parts[index].Text);
+            SvgLabel label = Assert.Single(Labels(scene), label => label.Value == scene.Parts[index].Text);
             Assert.Equal(index, scene.HitTest(new(label.Left + 1, label.Y), 0));
-            var (min, max) = scene.PartBounds(index);
+            (Vector2 min, Vector2 max) = scene.PartBounds(index);
             Assert.True(max.X > min.X && max.Y > min.Y);
         }
-        var plot = scene.Chart!.Plot;
+        (Vector2 Min, Vector2 Max) plot = scene.Chart!.Plot;
         Assert.Equal(-1, scene.HitTest((plot.Min + plot.Max) / 2, 0));
     }
 
@@ -53,12 +52,12 @@ public sealed class PieLegendSourceTests {
     public void FilteredMultiColumnLegends_KeepEverySubjectAndAllocateNoHitTestMemory() {
         string source = "pie\n" + string.Join('\n', Enumerable.Range(0, 101).Select(index => string.Create(CultureInfo.InvariantCulture, $"\"Slice {index}\": 1")));
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        var scene = Arrange(document, true);
+        MermaidDocument document = context.ParseReused(source);
+        PixelScene scene = Arrange(document, true);
         var points = new Vector2[101];
         for (int index = 0; index < points.Length; index++) {
             string text = string.Create(CultureInfo.InvariantCulture, $"Slice {index}");
-            var label = Assert.Single(Labels(scene), label => label.Value == text);
+            SvgLabel label = Assert.Single(Labels(scene), label => label.Value == text);
             points[index] = new(label.Left + 1, label.Y);
             Assert.Equal(index, scene.HitTest(points[index], 0));
             Assert.Equal('"' + text + "\": 1", document.Text(scene.Parts[index].SourceSpan!.Value).ToString());
@@ -66,7 +65,7 @@ public sealed class PieLegendSourceTests {
         int hits = 0;
         void ReadHits() {
             hits = 0;
-            foreach (var point in points)
+            foreach (Vector2 point in points)
                 hits += scene.HitTest(point, 0) >= 0 ? 1 : 0;
         }
         for (int index = 0; index < 5; index++)
@@ -80,11 +79,11 @@ public sealed class PieLegendSourceTests {
         const string text = "Wrapped alpha legend describes a long operation with several complete words across multiple display rows";
         string source = "pie\n\"" + text + "\": 1";
         using var context = new MermaidParserContext();
-        var scene = Arrange(context.ParseReused(source), false);
+        PixelScene scene = Arrange(context.ParseReused(source), false);
         // Mermaid 13 writes a legend name on one line, whatever the theme.
-        var labels = Labels(scene).Where(label => !label.Value.EndsWith('%')).ToArray();
+        SvgLabel[] labels = Labels(scene).Where(label => !label.Value.EndsWith('%')).ToArray();
         Assert.Single(labels);
-        foreach (var label in labels)
+        foreach (SvgLabel label in labels)
             Assert.Equal(0, scene.HitTest(new(label.Left + 1, label.Y), 0));
     }
 
@@ -93,17 +92,17 @@ public sealed class PieLegendSourceTests {
     [InlineData(true)]
     public void SectorHitsAndTheGapBeforeTheLegend_RemainIndependent(bool modern) {
         using var context = new MermaidParserContext();
-        var scene = Arrange(context.ParseReused("pie\n\"Alpha\": 3\n\"Beta\": 1"), modern);
-        var sector = Assert.Single(scene.PartAreas.ToArray(), area => area.Part == 0 && area.Points is not null);
+        PixelScene scene = Arrange(context.ParseReused("pie\n\"Alpha\": 3\n\"Beta\": 1"), modern);
+        SceneArea sector = Assert.Single(scene.PartAreas.ToArray(), area => area.Part == 0 && area.Points is not null);
         Vector2 point = Vector2.Zero;
-        foreach (var vertex in sector.Points!)
+        foreach (Vector2 vertex in sector.Points!)
             point += vertex;
         point /= sector.Points!.Length;
         Assert.True(sector.Contains(point));
         Assert.Equal(0, scene.HitTest(point, 0));
-        var label = Assert.Single(Labels(scene), label => label.Value == "Alpha");
+        SvgLabel label = Assert.Single(Labels(scene), label => label.Value == "Alpha");
         float legendLeft = label.Left - (modern ? 22 : label.FontSize * 1.3f);
-        var plot = scene.Chart!.Plot;
+        (Vector2 Min, Vector2 Max) plot = scene.Chart!.Plot;
         Assert.True(legendLeft > plot.Max.X);
         Assert.Equal(-1, scene.HitTest(new((plot.Max.X + legendLeft) / 2, label.Y), 0));
     }
@@ -113,16 +112,16 @@ public sealed class PieLegendSourceTests {
     [InlineData(true)]
     public void EmptyLegendCaption_KeepsItsSwatchAndRawEmptyLabelSource(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("pie\n\"\": 1");
-        var scene = Arrange(document, modern);
+        MermaidDocument document = context.ParseReused("pie\n\"\": 1");
+        PixelScene scene = Arrange(document, modern);
         var svg = XDocument.Parse(FlatSvg.Of(new ImageRenderer().RenderSvg(scene)));
-        var swatch = svg.Descendants().First(element => element.Name.LocalName == "rect"
+        XElement swatch = svg.Descendants().First(element => element.Name.LocalName == "rect"
             && element.Attribute("x") is not null && element.Attribute("y") is not null
             && element.Attribute("fill") is { Value: not "none" } && element.Attribute("width")?.Value == element.Attribute("height")?.Value);
         float x = float.Parse(swatch.Attribute("x")!.Value, CultureInfo.InvariantCulture);
         float y = float.Parse(swatch.Attribute("y")!.Value, CultureInfo.InvariantCulture);
         float side = float.Parse(swatch.Attribute("width")!.Value, CultureInfo.InvariantCulture);
-        Assert.Equal(0, scene.HitTest(new(x + side / 2, y + side / 2), 0));
+        Assert.Equal(0, scene.HitTest(new(x + (side / 2), y + (side / 2)), 0));
         Assert.Equal("\"\": 1", document.Text(Assert.Single(scene.Parts).SourceSpan!.Value).ToString());
     }
 
@@ -131,12 +130,12 @@ public sealed class PieLegendSourceTests {
     [InlineData(true)]
     public void MonospaceLegend_UsesCurrentHostFontBounds(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("pie\n\"Alpha\": 1\n\"Beta\": 1");
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
+        MermaidDocument document = context.ParseReused("pie\n\"Alpha\": 1\n\"Beta\": 1");
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
             Font = new LabelFont { Kind = LabelFontKind.Monospace, Size = 20 },
         }));
-        var label = Assert.Single(Labels(scene), label => label.Value == "Beta");
+        SvgLabel label = Assert.Single(Labels(scene), label => label.Value == "Beta");
         Assert.Equal(1, scene.HitTest(new(label.Left + 1, label.Y), 0));
         Assert.Equal(1, scene.HitTest(new(label.Left - (modern ? 13 : label.FontSize * 0.9f), label.Y), 0));
     }
@@ -148,9 +147,9 @@ public sealed class PieLegendSourceTests {
         var model = new ChartModel();
         model.XAxis.Categories = ["Alpha", "Beta"];
         model.Plots.Add(new ChartSeries(ChartData.From(new double[] { 1, 1 }), PlotKind.Pie));
-        var view = model.Arrange(new ChartSettings { Theme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
+        ChartView view = model.Arrange(new ChartSettings { Theme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.Empty(view.Scene.Parts);
-        var plot = view.Plot;
+        (Vector2 Min, Vector2 Max) plot = view.Plot;
         Vector2 center = (plot.Min + plot.Max) / 2;
         Assert.NotNull(view.HitTest(center + new Vector2((plot.Max.X - plot.Min.X) / 4, 0)));
     }
@@ -161,11 +160,11 @@ public sealed class PieLegendSourceTests {
     public void RetainedLegendHits_SurviveParserContextReuse(bool modern) {
         const string source = "pie\n\"Alpha\": 0\n\"Beta\": 0";
         using var context = new MermaidParserContext();
-        var scene = Arrange(context.ParseReused(source), modern);
-        var label = Assert.Single(Labels(scene), label => label.Value == "Beta");
+        PixelScene scene = Arrange(context.ParseReused(source), modern);
+        SvgLabel label = Assert.Single(Labels(scene), label => label.Value == "Beta");
         Assert.False(context.ParseReused("flowchart LR\nA-->B").HasErrors);
         Assert.Equal(1, scene.HitTest(new(label.Left + 1, label.Y), 0));
-        var span = scene.Parts[1].SourceSpan!.Value;
+        SourceSpan span = scene.Parts[1].SourceSpan!.Value;
         Assert.Equal("\"Beta\": 0", source.AsSpan(span.Start, span.Length).ToString());
     }
 

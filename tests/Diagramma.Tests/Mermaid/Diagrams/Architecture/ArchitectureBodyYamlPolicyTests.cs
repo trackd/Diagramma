@@ -1,5 +1,4 @@
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Architecture;
 
@@ -20,16 +19,16 @@ public sealed class ArchitectureBodyYamlPolicyTests {
         foreach (string newline in new[] { "\n", "\r\n", "\r" }) {
             string source = (Prefix + opening + "---\n" + Hidden + "---" + trailing + "\n" + Suffix).Replace("\n", newline, StringComparison.Ordinal);
             using var context = new MermaidParserContext();
-            var document = context.ParseReused(source);
+            MermaidDocument document = context.ParseReused(source);
             Assert.False(document.HasErrors);
             AssertVisibleNodes(document);
-            foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
+            foreach (DiagramTheme? theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
                 var options = new PixelLayoutOptions { DefaultTheme = theme, Width = 300 };
-                var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
-                var control = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Prefix + Suffix, options));
+                PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
+                PixelScene control = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Prefix + Suffix, options));
                 Assert.Equal("Visible", scene.AccessibleTitle);
                 Assert.Equal(SvgEncoder.EncodeToString(control, new RasterOptions()), SvgEncoder.EncodeToString(scene, new RasterOptions()));
-                var part = Assert.Single(scene.Parts, part => part.Id == "b");
+                ScenePart part = Assert.Single(scene.Parts, part => part.Id == "b");
                 Assert.Equal("service b(database)[Data]", document.Text(part.SourceSpan!.Value).ToString());
             }
             Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source), warmup: 256));
@@ -43,9 +42,9 @@ public sealed class ArchitectureBodyYamlPolicyTests {
         foreach (string newline in new[] { "\n", "\r\n", "\r" }) {
             string source = (Prefix + "---\nservice hidden\n" + indentation + "---\n" + Suffix).Replace("\n", newline, StringComparison.Ordinal);
             using var context = new MermaidParserContext();
-            var document = context.ParseReused(source);
+            MermaidDocument document = context.ParseReused(source);
             // As in Mermaid, an indented `---` closes nothing: both dash lines are errors, and the services between them are read.
-            var diagnostic = document.Diagnostics.ToArray()[0];
+            Diagnostic diagnostic = document.Diagnostics.ToArray()[0];
             Assert.Equal(DiagnosticCode.UnexpectedToken, diagnostic.Code);
             Assert.Equal(source.IndexOf("---", StringComparison.Ordinal), diagnostic.Span.Start);
             Assert.Null(OrNull.Arrange(document));
@@ -58,11 +57,11 @@ public sealed class ArchitectureBodyYamlPolicyTests {
 
     private static void AssertVisibleNodes(MermaidDocument document) {
         var ids = new List<string>();
-        foreach (var service in document.Descendants<ArchitectureService>())
+        foreach (ArchitectureService service in document.Descendants<ArchitectureService>())
             ids.Add(service.Id.ToString());
         Assert.Equal(new[] { "a", "b" }, ids);
         int titles = 0;
-        foreach (var node in document.Descendants<SyntaxNode>()) {
+        foreach (SyntaxNode node in document.Descendants<SyntaxNode>()) {
             if (node.Kind != SyntaxKind.AccessibleTitle)
                 continue;
             Assert.Equal("accTitle: Visible", node.Text.ToString());

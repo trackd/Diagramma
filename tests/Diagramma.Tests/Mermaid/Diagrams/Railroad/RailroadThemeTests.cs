@@ -1,7 +1,3 @@
-using Diagramma.Mermaid;
-using System.Numerics;
-using Diagramma.Mermaid.Diagrams.Railroad;
-
 namespace Diagramma.Tests.Mermaid.Diagrams.Railroad;
 
 /// <summary>

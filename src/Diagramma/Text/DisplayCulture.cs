@@ -19,12 +19,14 @@ internal static class DisplayCulture {
             return invariant;
         NumberFormatInfo format = culture.NumberFormat;
         var builder = new StringBuilder(invariant.Length + 4);
-        foreach (char value in invariant)
+        foreach (char value in invariant) {
             _ = value switch {
                 '.' => builder.Append(format.NumberDecimalSeparator),
                 ',' => builder.Append(format.NumberGroupSeparator),
                 _ => builder.Append(value),
             };
+        }
+
         return builder.ToString();
     }
 

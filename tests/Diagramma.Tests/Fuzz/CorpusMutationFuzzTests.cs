@@ -1,11 +1,9 @@
-using Diagramma.Mermaid;
-using Diagramma.Tests.Mermaid.Limits;
-using System.Globalization;
 using System.Diagnostics;
+using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using System.Xml;
-using Diagramma.Rendering;
+using Diagramma.Tests.Mermaid.Limits;
 
 namespace Diagramma.Tests.Fuzz;
 
@@ -94,17 +92,20 @@ public sealed class CorpusMutationFuzzTests {
         var seeds = new List<string>();
         string fixtures = Path.Combine(AppContext.BaseDirectory, "Fixtures");
         foreach (string file in new[] { "Conformance/mermaid13-corpus.json", "Conformance/mermaid13-docs-corpus.json" }) {
-            using JsonDocument json = JsonDocument.Parse(File.ReadAllText(Path.Combine(fixtures, file)));
-            foreach (JsonElement item in json.RootElement.GetProperty("cases").EnumerateArray())
+            using var json = JsonDocument.Parse(File.ReadAllText(Path.Combine(fixtures, file)));
+            foreach (JsonElement item in json.RootElement.GetProperty("cases").EnumerateArray()) {
                 if (item.TryGetProperty("source", out JsonElement source) && source.GetString() is { Length: > 0 } text)
                     seeds.Add(text);
+            }
         }
         foreach (string file in Directory.GetFiles(Path.Combine(fixtures, "Conformance"), "mermaid-ascii-*-goldens.json"))
             CollectSources(JsonDocument.Parse(File.ReadAllText(file)).RootElement, seeds);
         string repros = Path.Combine(fixtures, "Fuzz");
-        if (Directory.Exists(repros))
+        if (Directory.Exists(repros)) {
             foreach (string file in Directory.GetFiles(repros, "*.mmd"))
                 seeds.Add(File.ReadAllText(file));
+        }
+
         foreach (object[] advisory in Imaging.Security.AdvisoryTests.Injections)
             seeds.Add((string)advisory[1]);
         return [.. seeds];
@@ -231,7 +232,7 @@ public sealed class CorpusMutationFuzzTests {
 
     /// <summary>C0 but line feed, DEL and C1: what a terminal could act on.</summary>
     private static readonly System.Buffers.SearchValues<char> TerminalControls = System.Buffers.SearchValues.Create(
-        string.Concat(Enumerable.Range(0, 0xA0).Where(static c => c is < 0x20 and not 0x0A or >= 0x7F).Select(static c => (char)c)));
+        string.Concat(Enumerable.Range(0, 0xA0).Where(static c => c is (< 0x20 and not 0x0A) or >= 0x7F).Select(static c => (char)c)));
 
     private static string? Stages(string source) {
         using var context = new MermaidParserContext();
@@ -245,8 +246,10 @@ public sealed class CorpusMutationFuzzTests {
         // Image labels on: the resolver sees each label image's URL, which must be one the image check keeps.
         var resolver = new CheckingResolver();
         if (OrNull.Arrange(document, new PixelLayoutOptions { DataAst = true, ImageLabels = true, ImageResolver = resolver }) is { } images
-            && Draw(images) is { } imageProblem)
+            && Draw(images) is { } imageProblem) {
             return imageProblem;
+        }
+
         return resolver.Refused is { } refused ? $"refused image URL reached the resolver: {refused}" : null;
     }
 
@@ -298,8 +301,9 @@ public sealed class CorpusMutationFuzzTests {
                     // Every href passes its check again: an image's the image check, any other the link check. The value is
                     // read as XML, so its entities are decoded.
                     if (reader.LocalName == "href" && !reader.Value.StartsWith("data:image/png;base64,", StringComparison.Ordinal)
-                        && (image ? SvgLinks.CheckImage(reader.Value, relativeOnly: false) : SvgLinks.Check(reader.Value, relativeOnly: false)) is null)
+                        && (image ? SvgLinks.CheckImage(reader.Value, relativeOnly: false) : SvgLinks.Check(reader.Value, relativeOnly: false)) is null) {
                         return $"unchecked {(image ? "image " : "")}href {reader.Value}";
+                    }
                 }
             }
         }
@@ -310,10 +314,13 @@ public sealed class CorpusMutationFuzzTests {
     }
 
     private static string FirstFrame(Exception exception) {
-        foreach (StackFrame frame in new StackTrace(exception, false).GetFrames())
+        foreach (StackFrame frame in new StackTrace(exception, false).GetFrames()) {
             if (frame.GetMethod() is { DeclaringType.Namespace: { } space } method && space.StartsWith("Diagramma", StringComparison.Ordinal)
-                && !space.StartsWith("Diagramma.Tests", StringComparison.Ordinal))
+                && !space.StartsWith("Diagramma.Tests", StringComparison.Ordinal)) {
                 return $"{method.DeclaringType!.FullName}.{method.Name}";
+            }
+        }
+
         return "";
     }
 
@@ -342,7 +349,7 @@ public sealed class CorpusMutationFuzzTests {
             if (outcome.Kind == "Hang")
                 Interlocked.Increment(ref Hangs);
             lock (_gate) {
-                _failures[outcome.Key] = _failures.TryGetValue(outcome.Key, out var known)
+                _failures[outcome.Key] = _failures.TryGetValue(outcome.Key, out (Outcome Outcome, string Source, int Count) known)
                     ? known with { Count = known.Count + 1, Source = source.Length < known.Source.Length ? source : known.Source }
                     : (outcome, source, 1);
             }
@@ -350,7 +357,7 @@ public sealed class CorpusMutationFuzzTests {
 
         public string Summary() {
             var text = new StringBuilder($"{_cases} cases ({_imageCases} with images) in {Elapsed.TotalSeconds:0} s, seed {seed}, {seeds} seeds, {_failures.Count} distinct failures");
-            foreach (var (key, failure) in _failures)
+            foreach ((string? key, (Outcome Outcome, string Source, int Count) failure) in _failures)
                 text.Append(CultureInfo.InvariantCulture, $"\n{key} x{failure.Count}: {failure.Outcome.Message}\n  {JsonSerializer.Serialize(failure.Source)}");
             return text.ToString();
         }
@@ -359,7 +366,7 @@ public sealed class CorpusMutationFuzzTests {
             Directory.CreateDirectory(directory);
             var found = new List<object>();
             int number = 0;
-            foreach (var (key, failure) in _failures) {
+            foreach ((string? key, (Outcome Outcome, string Source, int Count) failure) in _failures) {
                 // Hangs and allocation spikes are not minimised: each try would cost the full deadline.
                 string minimal = failure.Outcome.Kind is "Hang" or "Slow" or "AllocationSpike" ? failure.Source : Minimise(failure.Source, key);
                 string name = $"repro-{++number:00}.mmd";
@@ -367,7 +374,13 @@ public sealed class CorpusMutationFuzzTests {
                 found.Add(new { key, failure.Outcome.Kind, failure.Outcome.Message, failure.Count, repro = name, source = minimal });
             }
             File.WriteAllText(Path.Combine(directory, "stats.json"), JsonSerializer.Serialize(new {
-                seed, seeds, cases = _cases, imageCases = _imageCases, seconds = Math.Round(Elapsed.TotalSeconds), perSecond = Math.Round(_cases / Math.Max(1, Elapsed.TotalSeconds)), failures = found,
+                seed,
+                seeds,
+                cases = _cases,
+                imageCases = _imageCases,
+                seconds = Math.Round(Elapsed.TotalSeconds),
+                perSecond = Math.Round(_cases / Math.Max(1, Elapsed.TotalSeconds)),
+                failures = found,
             }, Indented));
         }
     }

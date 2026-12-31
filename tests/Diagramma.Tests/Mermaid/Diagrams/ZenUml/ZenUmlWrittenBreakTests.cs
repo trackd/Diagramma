@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.ZenUml;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.ZenUml;
@@ -25,7 +24,7 @@ public sealed class ZenUmlWrittenBreakTests {
     [InlineData("One &amp; a\\nTwo", "One & a")]
     [InlineData("<b>One</b>\\nTwo", "One")]
     public void Title_DrawsEachLine(string title, string first) {
-        var texts = Texts("title " + title + "\nApi.run()");
+        List<string> texts = Texts("title " + title + "\nApi.run()");
         int at = texts.IndexOf(first);
         Assert.True(at >= 0);
         Assert.Equal("Two", texts[at + 1]);
@@ -42,9 +41,9 @@ public sealed class ZenUmlWrittenBreakTests {
 
     [Fact]
     public void Stereotype_BreaksAboveTheParticipantName() {
-        float Height(string source) {
-            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("zenuml\n" + source));
-            var (min, max) = scene.PartBounds(0);
+        static float Height(string source) {
+            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("zenuml\n" + source));
+            (System.Numerics.Vector2 min, System.Numerics.Vector2 max) = scene.PartBounds(0);
             return max.Y - min.Y;
         }
         Assert.True(Height("<<One\\nTwo>> Api") > Height("<<One Two>> Api"));
@@ -52,13 +51,13 @@ public sealed class ZenUmlWrittenBreakTests {
 
     private static List<string> Texts(string body) {
         using var parser = new MermaidParserContext();
-        var document = parser.ParseReused("zenuml\n" + body, ZenUmlParser.Instance);
+        MermaidDocument document = parser.ParseReused("zenuml\n" + body, ZenUmlParser.Instance);
         Assert.Empty(document.Diagnostics.ToArray());
-        Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions(), null, out var drawing, out _));
+        Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions(), null, out PixelSceneBuilder? drawing, out _));
         var texts = new List<string>();
-        foreach (var label in drawing.Labels)
+        foreach (GeometryLabel label in drawing.Labels)
             texts.Add(label.Value);
-        foreach (var part in Assert.IsType<PixelScene>(OrNull.Arrange(document)).Parts)
+        foreach (ScenePart part in Assert.IsType<PixelScene>(OrNull.Arrange(document)).Parts)
             texts.Add(part.Text);
         return texts;
     }

@@ -1,6 +1,3 @@
-using System.Globalization;
-using System.Text;
-
 namespace Diagramma.Mermaid.Parsing.Labels;
 
 /// <summary>
@@ -36,8 +33,10 @@ internal static class LabelImages {
     /// </summary>
     internal static int TagEnd(ReadOnlySpan<char> source, int at, int stop) {
         if (at + 4 >= stop || source[at] != '<' || !source.Slice(at + 1, 3).Equals("img", StringComparison.OrdinalIgnoreCase)
-            || !(char.IsWhiteSpace(source[at + 4]) || source[at + 4] is '/' or '>'))
+            || !(char.IsWhiteSpace(source[at + 4]) || source[at + 4] is '/' or '>')) {
             return -1;
+        }
+
         char quote = '\0';
         for (int index = at + 4; index < stop; index++) {
             char character = source[index];
@@ -45,12 +44,15 @@ internal static class LabelImages {
                 if (character == quote)
                     quote = '\0';
             }
-            else if (character is '"' or '\'')
+            else if (character is '"' or '\'') {
                 quote = character;
-            else if (character == '>')
+            }
+            else if (character == '>') {
                 return index + 1;
-            else if (character == '<')
+            }
+            else if (character == '<') {
                 return -1;
+            }
         }
         return -1;
     }
@@ -133,8 +135,13 @@ internal static class LabelImages {
         }
         return found;
 
-        static bool NameStart(char character) => char.IsAsciiLetter(character) || character is '_' or ':';
-        static bool NameChar(char character) => char.IsAsciiLetterOrDigit(character) || character is '_' or ':' or '.' or '-';
+        static bool NameStart(char character) {
+            return char.IsAsciiLetter(character) || character is '_' or ':';
+        }
+
+        static bool NameChar(char character) {
+            return char.IsAsciiLetterOrDigit(character) || character is '_' or ':' or '.' or '-';
+        }
     }
 
     /// <summary>
@@ -213,9 +220,11 @@ internal static class LabelImages {
         if (written.IsEmpty || !char.IsAsciiDigit(written[0]) || !char.IsAsciiDigit(written[^1]))
             return null;
         int dot = written.IndexOf('.');
-        foreach (char character in written)
+        foreach (char character in written) {
             if (!char.IsAsciiDigit(character) && character != '.')
                 return null;
+        }
+
         if (dot >= 0 && written[(dot + 1)..].Contains('.'))
             return null;
         return float.TryParse(written, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out float side) && side > 0 && side <= MaxSide
@@ -302,7 +311,7 @@ internal static class LabelImages {
     /// <see cref="DiagnosticCode.AsciiDropped"/>, else a <see cref="DiagnosticCode.UrlRefused"/> for each image whose URL is refused.
     /// </summary>
     internal static void Check(MermaidDocument document, SourceSpan span, ReadOnlySpan<char> text, bool markdown) {
-        if (!On || !text.Contains('<') && !(markdown && text.Contains("![", StringComparison.Ordinal)))
+        if (!On || (!text.Contains('<') && !(markdown && text.Contains("![", StringComparison.Ordinal))))
             return;
         int[]? brackets = null;
         try {
@@ -322,8 +331,9 @@ internal static class LabelImages {
                             Found(document, span, destination);
                             at = next - 1;
                         }
-                        else
+                        else {
                             at++;
+                        }
                     }
                 }
             }
@@ -335,9 +345,11 @@ internal static class LabelImages {
 
         static void Found(MermaidDocument document, SourceSpan span, string? src) {
             if (Ascii) {
-                foreach (Diagnostic diagnostic in document.Diagnostics)
+                foreach (Diagnostic diagnostic in document.Diagnostics) {
                     if (diagnostic.Code == DiagnosticCode.AsciiDropped && diagnostic.Message == AsciiMessage)
                         return;
+                }
+
                 document.Report(DiagnosticSeverity.Warning, span, DiagnosticCode.AsciiDropped, AsciiMessage, default);
                 return;
             }
@@ -345,9 +357,11 @@ internal static class LabelImages {
             if (string.IsNullOrEmpty(trimmed) || SvgLinks.CheckImage(trimmed, relativeOnly: false) is not null)
                 return;
             string message = RefusedMessage(src!);
-            foreach (Diagnostic diagnostic in document.Diagnostics)
+            foreach (Diagnostic diagnostic in document.Diagnostics) {
                 if (diagnostic.Code == DiagnosticCode.UrlRefused && diagnostic.Span == span && diagnostic.Message == message)
                     return;
+            }
+
             document.Report(DiagnosticSeverity.Warning, span, DiagnosticCode.UrlRefused, message, default);
         }
     }
@@ -365,13 +379,27 @@ internal static class LabelImages {
         ReadOnlySpan<char> url = src.AsSpan(0, Math.Min(200, src.Length));
         foreach (char character in url) {
             switch (character) {
-                case '"': builder.Append("\\\""); break;
-                case '\\': builder.Append("\\\\"); break;
-                case '\n': builder.Append("\\n"); break;
-                case '\r': builder.Append("\\r"); break;
-                case '\t': builder.Append("\\t"); break;
-                case '\b': builder.Append("\\b"); break;
-                case '\f': builder.Append("\\f"); break;
+                case '"':
+                    builder.Append("\\\"");
+                    break;
+                case '\\':
+                    builder.Append("\\\\");
+                    break;
+                case '\n':
+                    builder.Append("\\n");
+                    break;
+                case '\r':
+                    builder.Append("\\r");
+                    break;
+                case '\t':
+                    builder.Append("\\t");
+                    break;
+                case '\b':
+                    builder.Append("\\b");
+                    break;
+                case '\f':
+                    builder.Append("\\f");
+                    break;
                 default:
                     if (character < ' ')
                         builder.Append("\\u").Append(((int)character).ToString("x4", CultureInfo.InvariantCulture));

@@ -84,8 +84,8 @@ internal sealed partial class GridLayout {
             int last = --Size;
             HeapEntry e = _a[last];
             int i = 0;
-            for (;;) {
-                int a = 2 * i + 1;
+            for (; ; ) {
+                int a = (2 * i) + 1;
                 if (a >= last)
                     break;
                 int least = a + 1 < last && Less(_a[a + 1], _a[a]) ? a + 1 : a;
@@ -124,11 +124,11 @@ internal sealed partial class GridLayout {
             turns = behind ? 2 : 0;
         else if (!behind)
             turns = 1;
-        return dx + dy + turns * CostTurn;
+        return dx + dy + (turns * CostTurn);
     }
 
     /// <summary>Whether a line crosses a run in direction <paramref name="dir"/> at crossing <paramref name="v"/>.</summary>
-    private bool Crossed(int v, int dir) => _l!.Next[v * 4 + ((dir + 1) & 3)] >= 0 || _l.Next[v * 4 + ((dir + 3) & 3)] >= 0;
+    private bool Crossed(int v, int dir) => _l!.Next[(v * 4) + ((dir + 1) & 3)] >= 0 || _l.Next[(v * 4) + ((dir + 3) & 3)] >= 0;
 
     // Where the goals of this search are, from the first to the last along each way.
     private GridRect _goalArea;
@@ -227,7 +227,7 @@ internal sealed partial class GridLayout {
         uint now = ws.Now;
         int self = _q.Self;
         while (forward ? along[at] < far : along[at] > far) {
-            int to = next[at * 4 + dir];
+            int to = next[(at * 4) + dir];
             if (to < 0)
                 return;
             _walked++;
@@ -239,7 +239,7 @@ internal sealed partial class GridLayout {
             at = to;
             double traffic = 0;
             if (used[arc] > 0)
-                traffic += CostShare + CostSharePx * length;
+                traffic += CostShare + (CostSharePx * length);
             int label = labels[arc];
             if (label != 0 && label != self)
                 traffic += CostLabel;
@@ -247,7 +247,7 @@ internal sealed partial class GridLayout {
                 traffic += CostCross;
             cost += length + traffic;
             run += length;
-            if (Arrive(state, at * 4 + dir, along[at], cost, run, flags))
+            if (Arrive(state, (at * 4) + dir, along[at], cost, run, flags))
                 return;
         }
     }
@@ -271,7 +271,7 @@ internal sealed partial class GridLayout {
         for (int s = state; ws.Parent[s] >= 0; s = ws.Parent[s]) {
             int to = ws.Parent[s] >> 2, back = (s & 3) ^ 2;
             for (int v = s >> 2; v != to;) {
-                v = l.Next[v * 4 + back];
+                v = l.Next[(v * 4) + back];
                 path.Add(v);
             }
         }
@@ -281,7 +281,7 @@ internal sealed partial class GridLayout {
     private void Seed() {
         Workspace ws = _ws!;
         foreach (Port p in _q.From) {
-            int state = p.At * 4 + p.Dir;
+            int state = (p.At * 4) + p.Dir;
             if (ws.Epoch[state] == ws.Now && ws.Cost[state] <= p.Cost)
                 continue;
             ws.Epoch[state] = ws.Now;
@@ -309,7 +309,7 @@ internal sealed partial class GridLayout {
         _best = -1;
         _goalArea = Nowhere;
         foreach (Port p in q.To) {
-            _goals[p.At * 4 + p.Dir] = p.Cost;
+            _goals[(p.At * 4) + p.Dir] = p.Cost;
             ws.GoalAt[p.At] = ws.Now;
             _goalArea = Around(_goalArea, new GridRect(_l!.X[p.At], _l.Y[p.At], _l.X[p.At], _l.Y[p.At]));
         }
@@ -370,12 +370,14 @@ internal sealed partial class GridLayout {
             if (place.Side != side || place.Count == 0)
                 continue;
             double d = Math.Abs(place.At - at);
-            if (d < 0.5)
+            if (d < 0.5) {
                 cost = Math.Max(cost, PriceTaken);
+            }
             // Ports of the same pair may be closer to each other than to those of others.
             else if (cost < PriceNear && d < Apart - 0.5
-                && (d < Slot - 0.5 || place.Count > _pairsAt.GetValueOrDefault((end.Own, side, place.At, end.Pair))))
+                && (d < Slot - 0.5 || place.Count > _pairsAt.GetValueOrDefault((end.Own, side, place.At, end.Pair)))) {
                 cost = PriceNear;
+            }
         }
         return true;
     }
@@ -385,7 +387,7 @@ internal sealed partial class GridLayout {
             return false;
         GridRect t = end.Title;
         bool low = t.Y0 - end.Box.Y0 > end.Box.Y1 - t.Y1;
-        return (side == GridSide.Bottom) == low && at >= t.X0 && at <= t.X1;
+        return side == GridSide.Bottom == low && at >= t.X0 && at <= t.X1;
     }
 
     /// <summary>ports.ts <c>portsOf</c>; false when the work budget is spent.</summary>
@@ -412,11 +414,11 @@ internal sealed partial class GridLayout {
             if (at > hi - clear + 1e-9)
                 break;
             int v = CrossingOn(l, !level, k, where);
-            if (v < 0 || l.Next[v * 4 + (leaving ? dir : dir ^ 2)] < 0)
+            if (v < 0 || l.Next[(v * 4) + (leaving ? dir : dir ^ 2)] < 0)
                 continue;
             if (!Crowding(end, side, at, out double crowd))
                 return false;
-            output.Add(new Port { At = v, Dir = dir, Cost = PriceOff * Math.Abs(at - want) + crowd + (AtTitle(end, side, at) ? PriceTitle : 0) });
+            output.Add(new Port { At = v, Dir = dir, Cost = (PriceOff * Math.Abs(at - want)) + crowd + (AtTitle(end, side, at) ? PriceTitle : 0) });
         }
         return true;
     }

@@ -39,7 +39,7 @@ public sealed class ArrangeDocumentTests {
         // A refusal leaves nothing behind for the next drawing.
         Assert.Equal("LIMIT", Assert.Throws<MermaidException>(() => MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxNodes = 3 })).Code);
         Assert.True(document.HasErrors);
-        var renderer = new Diagramma.ImageRenderer();
+        var renderer = new ImageRenderer();
         Assert.Equal(MermaidDiagram.ToSvg(source), renderer.RenderSvg(MermaidDiagram.Arrange(document)));
         Assert.False(document.HasErrors);
         Assert.True(MermaidDiagram.TryArrange(document, out PixelScene? scene));
@@ -55,7 +55,7 @@ public sealed class ArrangeDocumentTests {
         MermaidDocument document = context.ParseReused("flowchart LR\nA --> B --> C --> D");
         Parallel.For(0, 400, turn => {
             int most = 1 + (turn % 3);
-            var refusal = Assert.Throws<MermaidException>(() => MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxNodes = most }));
+            MermaidException refusal = Assert.Throws<MermaidException>(() => MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxNodes = most }));
             Assert.Contains($"At most {most} node", refusal.ShortMessage, StringComparison.Ordinal);
         });
     }

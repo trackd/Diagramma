@@ -142,10 +142,11 @@ internal sealed class Shapes(ObjectReader reader, bool isEntity, int? depth, int
     private Shape? Follow(Type type, int step) {
         if (Known(type) is { } known)
             return known;
-        if (step >= (depth ?? MostSteps) || type.FullName is null && !type.IsGenericType || TypeMembers.IsPlain(type)
-            || TypeMembers.IsFramework(type) && (depth is null || type.IsGenericType)
-            || isEntity && (type.IsEnum || type.IsSubclassOf(typeof(Delegate)) || type.IsAbstract && type.IsSealed))
+        if (step >= (depth ?? MostSteps) || (type.FullName is null && !type.IsGenericType) || TypeMembers.IsPlain(type)
+            || (TypeMembers.IsFramework(type) && (depth is null || type.IsGenericType))
+            || (isEntity && (type.IsEnum || type.IsSubclassOf(typeof(Delegate)) || (type.IsAbstract && type.IsSealed)))) {
             return null;
+        }
         // The one definition, for a type can hold ever longer ones of itself.
         return Open(type.IsConstructedGenericType ? type.GetGenericTypeDefinition() : type, step + 1);
     }
@@ -183,14 +184,18 @@ internal sealed class Shapes(ObjectReader reader, bool isEntity, int? depth, int
         stop.ThrowIfCancellationRequested();
         string? full = ObjectReader.FullNameOf(item);
         Shape? shape;
-        if (IsOwn(item))
+        if (IsOwn(item)) {
             shape = Open(item.BaseObject.GetType(), outer is null ? 0 : outer.Step + 1);
-        else if (full is not null)
+        }
+        else if (full is not null) {
             shape = Open("type " + full, full, ObjectReader.NameOf(item)!, full);
-        else if (property is null)
+        }
+        else if (property is null) {
             shape = Open("", null, "Object", "Object");
-        else if (outer!.Above(property) is { } above)
+        }
+        else if (outer!.Above(property) is { } above) {
             shape = above;
+        }
         else {
             string path = outer.Property is null && outer.Shape.Full is null ? property : $"{outer.Shape.Path}.{property}";
             shape = Open("path " + path, null, property, path);
@@ -236,9 +241,11 @@ internal sealed class Shapes(ObjectReader reader, bool isEntity, int? depth, int
 
     /// <summary>The members that say no more than <c>object</c>, those of the base classes too.</summary>
     private MemberInfo[] Untyped(Type type) {
-        if (!_untyped.TryGetValue(type, out MemberInfo[]? members))
+        if (!_untyped.TryGetValue(type, out MemberInfo[]? members)) {
             _untyped.Add(type, members = [.. ObjectReader.Declared(type).Where(member => TypeOf(member) == typeof(object) && reader.Wants(member))
                 .Select(member => member.ReflectedType == member.DeclaringType ? member : ObjectReader.Find(member.DeclaringType!, member.Name)!)]);
+        }
+
         return members;
     }
 
@@ -310,13 +317,16 @@ internal sealed class Shapes(ObjectReader reader, bool isEntity, int? depth, int
                 else
                     Say(into, declared, step);
             }
-            else if (member.Property is PSNoteProperty)
+            else if (member.Property is PSNoteProperty) {
                 unsaid.Add(member.Name);
+            }
             // A row of a table, an XML element and a CIM instance have properties that their class knows nothing of.
-            else if (member.Property is not (PSScriptProperty or PSCodeProperty) && LanguagePrimitives.TryConvertTo(member.Property!.TypeNameOfValue, out Type said) && said != typeof(object))
+            else if (member.Property is not (PSScriptProperty or PSCodeProperty) && LanguagePrimitives.TryConvertTo(member.Property!.TypeNameOfValue, out Type said) && said != typeof(object)) {
                 Said(into, Declared(said, TypeNames.Of(said), into, step, isMany: false));
-            else
+            }
+            else {
                 Said(into, new("object", null, false));
+            }
         }
         return [.. unsaid];
     }
@@ -332,10 +342,12 @@ internal sealed class Shapes(ObjectReader reader, bool isEntity, int? depth, int
             if (shown.Length > 0)
                 all = [.. shown];
         }
-        foreach (MemberInfo member in all.Where(member => reader.Wants(member)).Take(ObjectReader.MostMembers))
+        foreach (MemberInfo member in all.Where(reader.Wants).Take(ObjectReader.MostMembers))
             Say(shape.Member(member.Name), member, step);
 
-        MemberInfo? Named(string name) => all.Find(member => member.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+        MemberInfo? Named(string name) {
+            return all.Find(member => member.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+        }
     }
 
     private static Type TypeOf(MemberInfo member) => member is PropertyInfo property ? property.PropertyType : ((FieldInfo)member).FieldType;
@@ -382,8 +394,9 @@ internal sealed class Shapes(ObjectReader reader, bool isEntity, int? depth, int
                     member.Links.ForEach(into.Add);
                 }
             }
-            else
+            else {
                 kept.Add(shape);
+            }
         }
         if (instead.Count > 0) {
             foreach (Member member in kept.SelectMany(shape => shape.Members).Concat(_read.Values)) {
@@ -411,24 +424,28 @@ internal sealed class Shapes(ObjectReader reader, bool isEntity, int? depth, int
         Finish();
         foreach (Shape shape in _order) {
             Member[] members = [.. shape.Members.Where(member => shape.Own is null || ObjectReader.Find(shape.Own, member.Name) is null)];
-            if (shape.Own is { IsEnum: true } values)
+            if (shape.Own is { IsEnum: true } values) {
                 builder.Enumeration(shape.Name, Enum.GetNames(values));
-            else if (shape.Own is null && members.Length == 0)
+            }
+            else if (shape.Own is null && members.Length == 0) {
                 builder.Class(shape.Name);
-            else
+            }
+            else {
                 builder.Class(shape.Name, into => {
                     if (shape.Own is { } type)
                         ClassMembers.Add(into, type, _choice, member => _read.GetValueOrDefault(member) is { IsKnown: true } read ? read.TypeIn(shape) : null);
                     Array.ForEach(members, member => into.Attribute(member.Name, member.TypeIn(shape)));
                 });
+            }
         }
         // In the order of ClassDiagramBuilder.Types: with a class come its lines to those before it, and then theirs to it.
         var place = new Dictionary<Shape, int>();
         foreach (Shape shape in _order)
             place.Add(shape, place.Count);
         foreach (Line line in _order.SelectMany(Lines).Select((line, i) => (Line: line, From: place[line.From], To: place[line.To], At: i))
-            .OrderBy(static line => Math.Max(line.From, line.To)).ThenBy(static line => line.To > line.From).ThenBy(static line => line.At).Select(static line => line.Line))
+            .OrderBy(static line => Math.Max(line.From, line.To)).ThenBy(static line => line.To > line.From).ThenBy(static line => line.At).Select(static line => line.Line)) {
             builder.Relation(line.From.Name, line.To.Name, kind: line.Kind, toCount: line.IsMany ? "*" : null);
+        }
     }
 
     private List<Line> Lines(Shape shape) {
@@ -527,24 +544,26 @@ internal sealed class Shapes(ObjectReader reader, bool isEntity, int? depth, int
                 builder.Relation(shape.Name, EntityCardinality.ZeroOrOne, Known(parent)!.Name, EntityCardinality.ExactlyOne, "is a");
         }
         var drawn = new HashSet<(Shape, Member, Link)>();
-        foreach (var line in lines) {
+        foreach ((Shape From, Member Member, Link Link) line in lines) {
             if (!drawn.Add(line))
                 continue;
             (Shape from, Member member, Link link) = line;
             // An owner's pets and a pet's owner are one line, if there is no other between the two.
-            var ways = lines.FindAll(other => other.From == from && other.Link.To == link.To);
-            var backs = lines.FindAll(other => other.From == link.To && other.Link.To == from);
+            List<(Shape From, Member Member, Link Link)> ways = lines.FindAll(other => other.From == from && other.Link.To == link.To);
+            List<(Shape From, Member Member, Link Link)> backs = lines.FindAll(other => other.From == link.To && other.Link.To == from);
             if (from != link.To && ways.Count == 1 && backs.Count == 1) {
                 drawn.Add(backs[0]);
                 if (backs[0].Link.IsMany && !link.IsMany)
                     ((from, member, link), backs[0]) = (backs[0], line);
                 builder.Relation(from.Name, End(backs[0].From, backs[0].Member, backs[0].Link), link.To.Name, End(from, member, link), member.Name);
             }
-            else
+            else {
                 builder.Relation(from.Name, link.IsMany ? EntityCardinality.ExactlyOne : EntityCardinality.ZeroOrMore, link.To.Name, End(from, member, link), member.Name);
+            }
         }
 
-        static EntityCardinality End(Shape from, Member member, Link link) =>
-            link.IsMany ? EntityCardinality.ZeroOrMore : member.IsOptionalOf(from) ? EntityCardinality.ZeroOrOne : EntityCardinality.ExactlyOne;
+        static EntityCardinality End(Shape from, Member member, Link link) {
+            return link.IsMany ? EntityCardinality.ZeroOrMore : member.IsOptionalOf(from) ? EntityCardinality.ZeroOrOne : EntityCardinality.ExactlyOne;
+        }
     }
 }

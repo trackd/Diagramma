@@ -6,10 +6,10 @@ internal enum JsonPaint : byte {
 
 /// <summary>Resolved authored paints, stored by role rather than per-node variable names or palette arrays.</summary>
 internal sealed class JsonAppearance {
-    [System.Runtime.CompilerServices.InlineArray((int)JsonPaint.Count)]
+    [InlineArray((int)JsonPaint.Count)]
     private struct Paints { private int? _first; }
     private Paints _paints;
-    private ulong _explicit;
+    private readonly ulong _explicit;
     private int _borders = 12, _headers = 12;
     internal LabelFont Font { get; }
     internal float Radius { get; }
@@ -25,14 +25,15 @@ internal sealed class JsonAppearance {
         int background = baseFill;
         if (variables.TryGetValue("jsonBoxBkg", out string? body) && ThemeVariables.TryColor(body, background, out int bodyColor))
             background = bodyColor;
-        foreach (var variable in variables) {
+        foreach (KeyValuePair<string, string> variable in variables) {
             if (TryRole(variable.Key, out JsonPaint role)) {
                 if (ThemeVariables.TryColor(variable.Value, role == JsonPaint.Box ? baseFill : background, out int color)) {
                     _paints[(int)role] = color;
                     _explicit |= 1UL << (int)role;
                 }
-                else
+                else {
                     Warn(document, spans[variable.Key]);
+                }
             }
         }
         // An author's primaryTextColor is drawn as written; the theme's own gives way where it does not read.
@@ -43,12 +44,16 @@ internal sealed class JsonAppearance {
         }
         // slot(borderColorArray, n, primaryBorderColor) and slot(bkgColorArray, n, clusterBkg) (theme/table.ts): the shared colours
         // stand in only where the theme carries no palette.
-        if (options.Theme?.ReduxColorSlots != true && variables.TryGetValue("primaryBorderColor", out string? border) && ThemeVariables.TryColor(border, background, out int sharedBorder))
+        if (options.Theme?.ReduxColorSlots != true && variables.TryGetValue("primaryBorderColor", out string? border) && ThemeVariables.TryColor(border, background, out int sharedBorder)) {
             for (int i = 0; i < 12; i++)
                 _paints[i] ??= sharedBorder;
-        if (options.Theme is not { ReduxColorSlots: true, IsDark: not true } && variables.TryGetValue("clusterBkg", out string? header) && ThemeVariables.TryColor(header, background, out int sharedHeader))
+        }
+
+        if (options.Theme is not { ReduxColorSlots: true, IsDark: not true } && variables.TryGetValue("clusterBkg", out string? header) && ThemeVariables.TryColor(header, background, out int sharedHeader)) {
             for (int i = 12; i < 24; i++)
                 _paints[i] ??= sharedHeader;
+        }
+
         Palette("borderColorArray", true, variables, spans, document, background, JsonLayout.PrimaryBorder(options.Theme));
         Palette("bkgColorArray", false, variables, spans, document, background, (options.Theme?.ClusterFill ?? 0xf9f9fb).Rgb);
         if (variables.TryGetValue("radius", out string? radius)) {
@@ -64,7 +69,7 @@ internal sealed class JsonAppearance {
                 Warn(document, spans["strokeWidth"]);
         }
         if (variables.TryGetValue("dropShadow", out string? shadow) && shadow.Trim() != "none") {
-            if (AgentflowShadow.TryRead(shadow, out var parsed))
+            if (AgentflowShadow.TryRead(shadow, out AgentflowShadow parsed))
                 Shadow = parsed;
             else
                 Warn(document, spans["dropShadow"]);
@@ -80,10 +85,18 @@ internal sealed class JsonAppearance {
 
     private static bool TryRole(ReadOnlySpan<char> key, out JsonPaint role) {
         role = key switch {
-            "jsonHeaderTextColor" => JsonPaint.HeaderText, "jsonBoxBkg" => JsonPaint.Box, "jsonRowSeparator" => JsonPaint.Separator,
-            "jsonKeyColor" => JsonPaint.Key, "jsonStringColor" => JsonPaint.String, "jsonNumberColor" => JsonPaint.Number,
-            "jsonBooleanColor" => JsonPaint.Boolean, "jsonNullColor" => JsonPaint.Null, "jsonSummaryColor" => JsonPaint.Summary,
-            "jsonSwatchBorder" => JsonPaint.Swatch, "jsonEdgeColor" => JsonPaint.Edge, "jsonCollapsedColor" => JsonPaint.Collapsed,
+            "jsonHeaderTextColor" => JsonPaint.HeaderText,
+            "jsonBoxBkg" => JsonPaint.Box,
+            "jsonRowSeparator" => JsonPaint.Separator,
+            "jsonKeyColor" => JsonPaint.Key,
+            "jsonStringColor" => JsonPaint.String,
+            "jsonNumberColor" => JsonPaint.Number,
+            "jsonBooleanColor" => JsonPaint.Boolean,
+            "jsonNullColor" => JsonPaint.Null,
+            "jsonSummaryColor" => JsonPaint.Summary,
+            "jsonSwatchBorder" => JsonPaint.Swatch,
+            "jsonEdgeColor" => JsonPaint.Edge,
+            "jsonCollapsedColor" => JsonPaint.Collapsed,
             _ => JsonPaint.Count,
         };
         if (role != JsonPaint.Count)
@@ -91,8 +104,10 @@ internal sealed class JsonAppearance {
         bool border = key.StartsWith("jsonBorder", StringComparison.Ordinal), header = key.StartsWith("jsonHeaderBkg", StringComparison.Ordinal);
         ReadOnlySpan<char> suffix = border ? key[10..] : header ? key[13..] : [];
         if (suffix.Length is < 1 or > 2 || suffix.ContainsAnyExcept(MermaidText.Digits) ||
-            !int.TryParse(suffix, NumberStyles.None, CultureInfo.InvariantCulture, out int slot) || slot >= 12)
+            !int.TryParse(suffix, NumberStyles.None, CultureInfo.InvariantCulture, out int slot) || slot >= 12) {
             return false;
+        }
+
         role = (JsonPaint)((border ? 0 : 12) + slot);
         return true;
     }
@@ -137,8 +152,9 @@ internal sealed class JsonAppearance {
                         string decoded = DataText.Decode(raw.AsMemory(start, close + 1), DataEncoding.YamlDouble);
                         token = decoded;
                     }
-                    else
+                    else {
                         token = token[1..close];
+                    }
                 }
                 else {
                     int comment = token.IndexOf('#');
@@ -208,9 +224,11 @@ internal sealed class JsonAppearance {
         int slots = Math.Clamp(count, 1, 12), offset = border ? 0 : 12;
         if (count == 0)
             parsed[0] = fallback;
-        for (int i = 0; i < slots; i++)
+        for (int i = 0; i < slots; i++) {
             if ((_explicit & (1UL << (offset + i))) == 0)
                 _paints[offset + i] = parsed[i] ?? _paints[offset + i];
+        }
+
         if (border)
             _borders = slots;
         else
@@ -225,9 +243,11 @@ internal sealed class JsonAppearance {
     }
 
     internal static void Warn(MermaidDocument document, SourceSpan span) {
-        foreach (Diagnostic diagnostic in document.Diagnostics)
+        foreach (Diagnostic diagnostic in document.Diagnostics) {
             if (diagnostic.Code == DiagnosticCode.NotRendered && diagnostic.Span == span)
                 return;
+        }
+
         document.Report(DiagnosticSeverity.Warning, span, DiagnosticCode.NotRendered);
     }
 }

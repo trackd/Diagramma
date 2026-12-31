@@ -29,7 +29,7 @@ internal sealed partial class ThemeVariables {
         internal IReadOnlyList<RgbaColor>? Git { get; init; }
 
         /// <summary>Whether an author's <c>primaryBorderColor</c> is the <c>nodeBorder</c> too, where none is written.</summary>
-        internal bool BorderFollows => Name is "redux" or "redux-color" or "neo-dark" || Name.Length == 0 && !IsDark;
+        internal bool BorderFollows => Name is "redux" or "redux-color" or "neo-dark" || (Name.Length == 0 && !IsDark);
 
         internal bool Pins(string key) => Name.Length > 0 && Array.IndexOf(s_pinned, key) >= 0;
 
@@ -99,7 +99,13 @@ internal sealed partial class ThemeVariables {
         /// scale is its white box darkened 25 in every slot, with no item palette; <c>redux-color</c> has the Tailwind palettes.
         /// </summary>
         private static NamedTheme Redux(string name, bool color) => new() {
-            Name = name, IsDark = false, PrimaryBorder = 0x28253d, ColorSlots = color, Tokens = ThemeTokens.Redux, Plot = s_basePlot, Git = color ? null : s_neoGit,
+            Name = name,
+            IsDark = false,
+            PrimaryBorder = 0x28253d,
+            ColorSlots = color,
+            Tokens = ThemeTokens.Redux,
+            Plot = s_basePlot,
+            Git = color ? null : s_neoGit,
             Pie = color ? s_tailwind300 : s_reduxSeries,
             Scale = color ? s_tailwind300 : [0xbfbfbf, 0xbfbfbf, 0xbfbfbf, 0xbfbfbf, 0xbfbfbf, 0xbfbfbf, 0xbfbfbf, 0xbfbfbf, 0xbfbfbf, 0xbfbfbf, 0xbfbfbf, 0xbfbfbf],
             Seeds = [
@@ -126,7 +132,13 @@ internal sealed partial class ThemeVariables {
         /// the Tailwind-300 scale and border palette.
         /// </summary>
         private static NamedTheme ReduxDark(string name, bool color) => new() {
-            Name = name, IsDark = true, PrimaryBorder = 0xcccccc, ColorSlots = color, Tokens = ThemeTokens.Redux, Plot = s_basePlot, Git = color ? null : s_reduxDarkGit,
+            Name = name,
+            IsDark = true,
+            PrimaryBorder = 0xcccccc,
+            ColorSlots = color,
+            Tokens = ThemeTokens.Redux,
+            Plot = s_basePlot,
+            Git = color ? null : s_reduxDarkGit,
             Pie = color ? s_tailwind300 : s_reduxDarkSeries,
             Scale = color ? s_tailwind300 : s_darkScale,
             RadarScale = color ? s_tailwind300 : s_darkScale,
@@ -153,7 +165,13 @@ internal sealed partial class ThemeVariables {
         /// no item palette; its scale is v12's hue steps of #ececfe darkened 25.
         /// </summary>
         private static NamedTheme Neo() => new() {
-            Name = "neo", IsDark = false, PrimaryBorder = 0xb3b3b3, ColorSlots = false, Tokens = ThemeTokens.Neo, Plot = s_basePlot, Git = s_neoGit,
+            Name = "neo",
+            IsDark = false,
+            PrimaryBorder = 0xb3b3b3,
+            ColorSlots = false,
+            Tokens = ThemeTokens.Neo,
+            Plot = s_basePlot,
+            Git = s_neoGit,
             Pie = s_reduxSeries,
             Scale = [0x7373f8, 0x9b9bbf, 0xf9f986, 0xb573f8, 0xf873f8, 0xf873b5, 0xf87373, 0xf8b573, 0xbff986, 0x73f8b5, 0x73f8f8, 0x73b5f8],
             Seeds = [
@@ -175,8 +193,16 @@ internal sealed partial class ThemeVariables {
 
         /// <summary><c>neo-dark</c> (specs/neo-dark.ts): #2a2020 boxes with #cccccc borders on a #333333 page, neo's tokens.</summary>
         private static NamedTheme NeoDark() => new() {
-            Name = "neo-dark", IsDark = true, PrimaryBorder = 0xcccccc, ColorSlots = false, Tokens = ThemeTokens.Neo, Plot = s_basePlot, Git = s_neoDarkGit,
-            Pie = s_reduxDarkSeries, Scale = s_darkScale, RadarScale = s_darkScale,
+            Name = "neo-dark",
+            IsDark = true,
+            PrimaryBorder = 0xcccccc,
+            ColorSlots = false,
+            Tokens = ThemeTokens.Neo,
+            Plot = s_basePlot,
+            Git = s_neoDarkGit,
+            Pie = s_reduxDarkSeries,
+            Scale = s_darkScale,
+            RadarScale = s_darkScale,
             Seeds = [
                 ("background", "#333333"), ("mainBkg", "#2a2020"), ("nodeBorder", "#cccccc"), ("primaryBorderColor", "#cccccc"),
                 ("primaryTextColor", "#e0dfdf"), ("nodeTextColor", "#e0dfdf"), ("textColor", "#cccccc"), ("titleColor", "#dfe0e0"),

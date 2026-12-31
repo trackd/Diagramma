@@ -80,9 +80,11 @@ internal static partial class LinkLabels {
             // Of three on one line, the shortest label goes between the others, which have the room beside the boxes.
             if (links.Count == 3 && At(lines[links[2]]!.Value) - At(lines[links[0]]!.Value) < 1) {
                 int least = 0;
-                for (int i = 1; i < 3; i++)
+                for (int i = 1; i < 3; i++) {
                     if (Breadth(sizes[links[i]], upright) < Breadth(sizes[links[least]], upright))
                         least = i;
+                }
+
                 (links[1], links[least]) = (links[least], links[1]);
             }
             float total = 0, at = (At(lines[links[0]]!.Value) + At(lines[links[^1]]!.Value)) / 2;
@@ -170,8 +172,9 @@ internal static partial class LinkLabels {
         }
         return (upright, from, to);
 
-        static bool Within(Vector2 point, (Vector2 Min, Vector2 Max) box) =>
-            point.X > box.Min.X - 0.5f && point.X < box.Max.X + 0.5f && point.Y > box.Min.Y - 0.5f && point.Y < box.Max.Y + 0.5f;
+        static bool Within(Vector2 point, (Vector2 Min, Vector2 Max) box) {
+            return point.X > box.Min.X - 0.5f && point.X < box.Max.X + 0.5f && point.Y > box.Min.Y - 0.5f && point.Y < box.Max.Y + 0.5f;
+        }
     }
 
     /// <summary>
@@ -196,8 +199,10 @@ internal static partial class LinkLabels {
             Vector2? own = Own(routes, index, sizes, e, fromStart[e], labels: true, ref tests);
             // Only another label is in the way, all along the link: aside, where there is room for both.
             if (own is null && index.IsClear(e, places[e], sizes[e], 0, labels: false, ref tests, out _) && !index.IsClear(e, places[e], sizes[e], 0, labels: true, ref tests, out _) && InnerRun(routes[e], out bool upright) is > 0 and int run
-                && Aside(routes, index, sizes, e, run, upright, (Breadth(sizes[e], upright) / 2) + Gap, labels: true, ref tests))
+                && Aside(routes, index, sizes, e, run, upright, (Breadth(sizes[e], upright) / 2) + Gap, labels: true, ref tests)) {
                 own = Own(routes, index, sizes, e, fromStart[e], labels: true, ref tests);
+            }
+
             if (own is null)
                 continue;
             places[e] = own.Value;
@@ -239,9 +244,11 @@ internal static partial class LinkLabels {
         if (route.Count < 4)
             return 0;
         int run = 2;
-        for (int i = 3; i < route.Count - 1; i++)
+        for (int i = 3; i < route.Count - 1; i++) {
             if (Vector2.DistanceSquared(route[i - 1], route[i]) > Vector2.DistanceSquared(route[run - 1], route[run]))
                 run = i;
+        }
+
         (Vector2 from, Vector2 to) = (route[run - 1], route[run]);
         upright = MathF.Abs(from.X - to.X) < 0.5f;
         return upright || MathF.Abs(from.Y - to.Y) < 0.5f ? run : 0;

@@ -1,9 +1,9 @@
 using System.Buffers;
+using BenchmarkDotNet.Attributes;
+using BenchmarkDotNet.Jobs;
 using Diagramma.Mermaid;
 using Diagramma.Rendering;
 using Diagramma.Sixel;
-using BenchmarkDotNet.Attributes;
-using BenchmarkDotNet.Jobs;
 
 namespace Diagramma.Benchmarks;
 

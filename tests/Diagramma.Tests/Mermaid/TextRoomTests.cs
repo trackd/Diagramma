@@ -1,6 +1,3 @@
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
-
 namespace Diagramma.Tests.Mermaid;
 
 /// <summary>
@@ -216,16 +213,19 @@ public sealed class TextRoomTests {
     [InlineData("erDiagram", 8, "A{0} ||--o{{ B{1} : l{0}x{1}\n")]
     public void EveryBoxLinkedToEveryOther_KeepsEveryLabel(string header, int count, string link) {
         var source = new System.Text.StringBuilder(header + "\n");
-        for (int a = 0; a < count; a++)
+        for (int a = 0; a < count; a++) {
             for (int b = 0; b < count; b++)
                 source.AppendFormat(System.Globalization.CultureInfo.InvariantCulture, link, a, b);
+        }
+
         using var context = new MermaidParserContext();
         TextScene? scene = OrNull.ArrangeText(context.ParseReused(source.ToString()), new TextLayoutOptions { Width = 240 });
         Assert.NotNull(scene);
         var labels = scene.Labels.ToArray().Select(static label => label.Text).ToHashSet();
-        for (int a = 0; a < count; a++)
+        for (int a = 0; a < count; a++) {
             for (int b = 0; b < count; b++)
                 Assert.Contains($"l{a}x{b}", labels);
+        }
     }
 
     private static int Count(string text, char glyph) => text.AsSpan().Count(glyph);

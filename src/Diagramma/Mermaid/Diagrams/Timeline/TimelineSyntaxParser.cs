@@ -1,6 +1,3 @@
-using System.Text;
-using Diagramma.Text;
-
 namespace Diagramma.Mermaid.Diagrams.Timeline;
 
 /// <summary>
@@ -56,7 +53,7 @@ internal ref struct TimelineSyntaxParser {
     }
 
     internal static void Parse(MermaidDocument document) {
-        JisonText jison = JisonText.Build(document, v12Directives: false);
+        var jison = JisonText.Build(document, v12Directives: false);
         try {
             var parser = new TimelineSyntaxParser(document, jison);
             parser.Run();
@@ -221,8 +218,10 @@ internal ref struct TimelineSyntaxParser {
             if (_token.Start == keyword && _token.Kind is not (Kind.Newline or Kind.Eof or Kind.End))
                 glued = Span(_token.Start, Math.Max(_token.End, _token.Start + 1));
         }
-        else
+        else {
             Fail(DiagnosticCode.ExpectedHeader);
+        }
+
         while (_token.Kind is not (Kind.Eof or Kind.End)) {
             if (_token.Kind == Kind.Newline)
                 Advance();

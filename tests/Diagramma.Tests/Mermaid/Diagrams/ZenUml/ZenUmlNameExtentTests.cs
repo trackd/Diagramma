@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.ZenUml;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.ZenUml;
@@ -13,17 +12,19 @@ public sealed class ZenUmlNameExtentTests {
     public void QuotedOccurrence_PreservesTheCompleteOriginalToken(string body, string raw, string token) {
         string source = "zenuml\n" + body;
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = context.ParseReused(source, ZenUmlParser.Instance);
         int matches = 0;
-        foreach (var participant in document.Descendants<ZenUmlParticipant>())
+        foreach (ZenUmlParticipant participant in document.Descendants<ZenUmlParticipant>()) {
             if (participant.Name.SequenceEqual(raw)) {
                 matches++;
                 Assert.Equal(token, document.Text(participant.Node.Span).ToString());
                 Assert.Equal(new SourceSpan(source.IndexOf(token, StringComparison.Ordinal), token.Length), participant.Node.Span);
                 Assert.Equal(new SourceSpan(source.IndexOf(token, StringComparison.Ordinal) + 1, raw.Length), participant.NameSpan);
             }
+        }
+
         Assert.Equal(1, matches);
-        foreach (var reference in document.Descendants<ZenUmlReference>())
+        foreach (ZenUmlReference reference in document.Descendants<ZenUmlReference>())
             Assert.Equal(token, document.Text(reference.Node.Span).ToString());
     }
 }

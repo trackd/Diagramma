@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.ZenUml;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.ZenUml;
@@ -15,14 +14,14 @@ public sealed class ZenUmlArgumentLexingTests {
         string arguments = "\"bad" + newline + "value";
         string source = "zenuml\n" + head + "(" + arguments + "){Store.load()}\nEnd.read()";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.True(document.HasErrors);
-        var diagnostic = Assert.Single(document.Diagnostics.ToArray(), item => item.Code == DiagnosticCode.UnterminatedString);
+        Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray(), item => item.Code == DiagnosticCode.UnterminatedString);
         Assert.Equal(source.IndexOf('"'), diagnostic.Span.Start);
         Assert.Equal("\"bad", document.Text(diagnostic.Span).ToString());
         int outer = 0, nested = 0, following = 0;
         string target = head == "Api.read" ? "Api" : "Entry";
-        foreach (var statement in document.Descendants<ZenUmlStatement>()) {
+        foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>()) {
             if (statement.To.Name.SequenceEqual(target)) {
                 outer++;
                 Assert.Equal(arguments, document.Text(statement.ArgumentsSpan).ToString());
@@ -47,9 +46,9 @@ public sealed class ZenUmlArgumentLexingTests {
     public void ArgumentComments_DoNotBecomeNotesOnNestedOrFollowingStatements() {
         const string source = "zenuml\n// Before\nApi.read(value // Inside\n, other){Store.load()}\n// After\nEnd.read()";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
-        foreach (var statement in document.Descendants<ZenUmlStatement>()) {
+        foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>()) {
             string expected = statement.To.Name.SequenceEqual("Api") ? "Before" : statement.To.Name.SequenceEqual("End") ? "After" : string.Empty;
             Assert.Equal(expected, statement.GetCommentText());
         }
@@ -66,10 +65,10 @@ public sealed class ZenUmlArgumentLexingAllocationTests {
         using var context = new MermaidParserContext();
         int calls = 0;
         void Parse() {
-            var document = context.ParseReused(source, ZenUmlParser.Instance);
+            MermaidDocument document = context.ParseReused(source, ZenUmlParser.Instance);
             if (document.HasErrors != errors)
                 throw new InvalidOperationException("Argument recovery changed error state.");
-            foreach (var statement in document.Descendants<ZenUmlStatement>())
+            foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>())
                 calls += statement.ArgumentsSpan.Length;
         }
         Assert.Equal(0, Allocations.Measure(Parse, warmup: 256));

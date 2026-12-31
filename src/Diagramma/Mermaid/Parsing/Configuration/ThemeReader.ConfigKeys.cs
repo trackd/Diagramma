@@ -117,7 +117,7 @@ internal static partial class ThemeReader {
                     Add(new(DiagnosticCode.ConfigSecureKey, span, $"Config key \"{first}\" can only be set by the integrator, not by diagram text; ignored."));
                 return;
             }
-            if (path[last] == "look" && (last == 0 || last == 1 && first != "themeVariables")) {
+            if (path[last] == "look" && (last == 0 || (last == 1 && first != "themeVariables"))) {
                 if (!_lookWarned) {
                     _lookWarned = true;
                     _look = new(DiagnosticCode.LookRemoved, span, $"Config key \"{Dotted(path)}\" is ignored: `look` was removed in v13.{HandDrawnHint}");
@@ -126,7 +126,7 @@ internal static partial class ThemeReader {
             }
             if (last == 1 && first == "architecture" && value == ConfigValueKind.Value) {
                 int ignored = s_architectureIgnored.AsSpan().IndexOf(path[1]);
-                if (ignored >= 0 && (_ignored & 1 << ignored) == 0) {
+                if (ignored >= 0 && (_ignored & (1 << ignored)) == 0) {
                     _ignored |= 1 << ignored;
                     _ignoredAt[ignored] = span;
                 }
@@ -147,22 +147,26 @@ internal static partial class ThemeReader {
             }
             ConfigKeySchema.Entry entry = ConfigKeySchema.Find(branch, path[last]);
             Warning warning;
-            if (entry.Kind == ConfigKeyKind.Unknown)
+            if (entry.Kind == ConfigKeyKind.Unknown) {
                 warning = new(DiagnosticCode.ConfigUnknownKey, span, $"Unknown config key \"{Dotted(path)}\"; ignored.");
+            }
             else if (entry.Kind == ConfigKeyKind.Removed) {
                 // Mermaid's notes are kept by path, so a removed key under a list item has none.
                 warning = new(DiagnosticCode.ConfigRemovedKey, span, listed
                     ? $"Config key \"{Dotted(path)}\" was removed in v13 and has no effect.{(path[last] == "htmlLabels" ? HtmlLabelsHint : "")}"
                     : Removed(in ConfigKeySchema.Note(in entry)));
             }
-            else
+            else {
                 return;
+            }
+
             if (value == ConfigValueKind.Unresolved) {
                 _open = warning;
                 _openDepth = path.Count;
             }
-            else if (value == ConfigValueKind.Value)
+            else if (value == ConfigValueKind.Value) {
                 Add(warning);
+            }
         }
 
         /// <summary>The list at <paramref name="depth"/> of the path is at its item <paramref name="index"/>.</summary>
@@ -190,10 +194,11 @@ internal static partial class ThemeReader {
                 FlushDropped();
             bool unsafeValue = ConfigValues.IsUnsafe(path, value);
             bool dropped = !unsafeValue && path.Count == 2 && first == "themeVariables" && ConfigValues.IsDroppedThemeVariable(value);
-            if (!unsafeValue && !dropped || _embedded && !IsSection(first) || ConfigKeySchema.IsSecure(first) || !Kept(path))
+            if ((!unsafeValue && !dropped) || (_embedded && !IsSection(first)) || ConfigKeySchema.IsSecure(first) || !Kept(path))
                 return;
-            if (unsafeValue)
+            if (unsafeValue) {
                 Add(new(DiagnosticCode.ConfigUnsafeValue, span, $"Config value of \"{Dotted(path)}\" contains markup or a data URL; ignored."));
+            }
             else {
                 ReadOnlySpan<char> shown = value.Length > 60 ? value[..60] : value;
                 (_dropped ??= []).Add(new(DiagnosticCode.ThemeVariableDropped, span,
@@ -203,7 +208,7 @@ internal static partial class ThemeReader {
 
         /// <summary>True when Mermaid keeps the key at <paramref name="path"/>: no key on the way is unknown, removed or a <c>look</c>.</summary>
         private bool Kept(List<string> path) {
-            if (path[0] == "look" || path.Count > 1 && path[1] == "look" && path[0] != "themeVariables")
+            if (path[0] == "look" || (path.Count > 1 && path[1] == "look" && path[0] != "themeVariables"))
                 return false;
             int branch = ConfigKeySchema.Root;
             for (int i = 0; i < path.Count; i++) {
@@ -246,7 +251,7 @@ internal static partial class ThemeReader {
             var fcose = new StringBuilder();
             int fcoseCount = 0, at = -1;
             for (int i = 0; i < s_architectureIgnored.Length; i++) {
-                if ((_ignored & 1 << i) == 0)
+                if ((_ignored & (1 << i)) == 0)
                     continue;
                 if (at < 0)
                     at = i;
@@ -262,9 +267,9 @@ internal static partial class ThemeReader {
             message.Append('.');
             if (fcoseCount > 0)
                 message.Append(" v13 has no fcose layout, so ").Append(fcose).Append(fcoseCount == 1 ? " does nothing." : " do nothing.");
-            if ((_ignored & 1 << FcoseKeys) != 0)
+            if ((_ignored & (1 << FcoseKeys)) != 0)
                 message.Append(" For fontSize, use themeVariables.fontSize.");
-            if ((_ignored & 1 << (FcoseKeys + 1)) != 0)
+            if ((_ignored & (1 << (FcoseKeys + 1))) != 0)
                 message.Append(" useWidth was never read, in v12 either.");
             Report(new Warning(DiagnosticCode.ArchitectureSettingsIgnored, _ignoredAt[at], message.ToString()));
         }

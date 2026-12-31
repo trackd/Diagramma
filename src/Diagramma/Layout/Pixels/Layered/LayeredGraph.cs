@@ -470,7 +470,7 @@ internal sealed partial class LayeredGraph(bool pooled = false) : IDisposable {
         _levelOf[-1] = 0;
         int count = _items.Count;
         // One rented array for both: each item's place in Mermaid 13's `seq` order, then how many clusters it is in.
-        int[] seq = System.Buffers.ArrayPool<int>.Shared.Rent(checked(count * 2));
+        int[] seq = ArrayPool<int>.Shared.Rent(checked(count * 2));
         Span<int> depth = seq.AsSpan(count, count);
         depth.Clear();
         int deepest = 0;
@@ -552,7 +552,7 @@ internal sealed partial class LayeredGraph(bool pooled = false) : IDisposable {
             edge.Common = _items[from].Parent;
             _levels[_levelOf[edge.Common]].Segments.Add(new Segment { Edge = e, From = from, To = to, Common = true });
         }
-        System.Buffers.ArrayPool<int>.Shared.Return(seq);
+        ArrayPool<int>.Shared.Return(seq);
         for (int level = 1; level < _levels.Count; level++) {
             Item cluster = _items[_levels[level].Cluster];
             FlowDirection inherited = _levels[_levelOf[cluster.Parent]].Direction;
@@ -594,7 +594,7 @@ internal sealed partial class LayeredGraph(bool pooled = false) : IDisposable {
         SortPorts(level);
         Span<Segment> segments = CollectionsMarshal.AsSpan(level.Segments);
         // Each box's place among this level's boxes, by item: rented, as only this level's items are written and read.
-        int[] index = System.Buffers.ArrayPool<int>.Shared.Rent(_items.Count);
+        int[] index = ArrayPool<int>.Shared.Rent(_items.Count);
         int lowest = 0, highest = int.MaxValue;
         try {
             int boxes = 0;
@@ -608,7 +608,7 @@ internal sealed partial class LayeredGraph(bool pooled = false) : IDisposable {
                     edges++;
             }
             var connections = new GraphConnection[edges];
-            var segmentOf = new int[edges];
+            int[] segmentOf = new int[edges];
             edges = 0;
             for (int s = 0; s < segments.Length; s++) {
                 if (!segments[s].Common)
@@ -619,7 +619,7 @@ internal sealed partial class LayeredGraph(bool pooled = false) : IDisposable {
 
             // Depth-first from the boxes nothing leads into, in the order of their first edge, then from every box not yet
             // reached, in order (Mermaid 13's `orient`, layered.ts, D717); an edge back into the open path is turned around.
-            var back = new bool[edges];
+            bool[] back = new bool[edges];
             LayeredLayout.FindBackEdges(boxes, connections, back, [], sourcesFirst: true);
             for (int e = 0; e < edges; e++) {
                 if (back[e])
@@ -642,7 +642,7 @@ internal sealed partial class LayeredGraph(bool pooled = false) : IDisposable {
             }
         }
         finally {
-            System.Buffers.ArrayPool<int>.Shared.Return(index);
+            ArrayPool<int>.Shared.Return(index);
         }
         foreach (int item in level.Items) {
             ref Item port = ref At(item);
@@ -686,7 +686,7 @@ internal sealed partial class LayeredGraph(bool pooled = false) : IDisposable {
         }
         int arcs = segments.Length;
         int size = (3 * arcs) + nodes + BalanceScratch(nodes, arcs);
-        int[] block = System.Buffers.ArrayPool<int>.Shared.Rent(Math.Max(1, size));
+        int[] block = ArrayPool<int>.Shared.Rent(Math.Max(1, size));
         try {
             Span<int> all = block.AsSpan(0, size);
             all.Clear();
@@ -694,8 +694,9 @@ internal sealed partial class LayeredGraph(bool pooled = false) : IDisposable {
             for (int s = 0; s < arcs; s++) {
                 Segment segment = segments[s];
                 int upper, lower;
-                if (segment.Common)
+                if (segment.Common) {
                     (upper, lower) = segment.Flipped ? (segment.To, segment.From) : (segment.From, segment.To);
+                }
                 else {
                     // A port's edge: an entry port lies above its member, an exit port below.
                     int port = _items[segment.From].Kind == ItemKind.Port ? segment.From : segment.To;
@@ -711,12 +712,12 @@ internal sealed partial class LayeredGraph(bool pooled = false) : IDisposable {
                     rank[index[item]] = -Step;
             }
             Balance(nodes, from, to, length, rank, all[((3 * arcs) + nodes)..]);
-            var ranks = new int[boxes];
+            int[] ranks = new int[boxes];
             rank[..boxes].CopyTo(ranks);
             return ranks;
         }
         finally {
-            System.Buffers.ArrayPool<int>.Shared.Return(block);
+            ArrayPool<int>.Shared.Return(block);
         }
     }
 
@@ -833,7 +834,10 @@ internal sealed partial class LayeredGraph(bool pooled = false) : IDisposable {
         Level level = _levels[_levelOf[cluster]];
         level.Items.Add(port);
         level.Segments.Add(new Segment {
-            Edge = edge, From = leaving ? item : port, To = leaving ? port : item, Flipped = _edges[edge].Reversed,
+            Edge = edge,
+            From = leaving ? item : port,
+            To = leaving ? port : item,
+            Flipped = _edges[edge].Reversed,
         });
     }
 
@@ -923,7 +927,7 @@ internal sealed partial class LayeredGraph(bool pooled = false) : IDisposable {
             joins.Degree[other.From]++;
             if (other.To != other.From)
                 joins.Degree[other.To]++;
-            var pair = (Math.Min(other.From, other.To), Math.Max(other.From, other.To));
+            (int, int) pair = (Math.Min(other.From, other.To), Math.Max(other.From, other.To));
             joins.Pairs[pair] = joins.Pairs.GetValueOrDefault(pair) + 1;
         }
         // Resolve every label before testing direct visibility, including labels on later edges.
@@ -934,16 +938,18 @@ internal sealed partial class LayeredGraph(bool pooled = false) : IDisposable {
                 Loop(ref edge, joins);
                 edge.RouteCount = _routes.Count - edge.RouteStart;
             }
-            else if (!edge.Skipped)
+            else if (!edge.Skipped) {
                 edge.Label += Origin(edge.Common);
+            }
         }
         for (int e = 0; e < _edges.Count; e++) {
             ref Edge edge = ref EdgeAt(e);
             if (edge.IsLoop)
                 continue;
             edge.RouteStart = _routes.Count;
-            if (edge.Own)
+            if (edge.Own) {
                 OwnRoute(e, ref edge);
+            }
             else if (!edge.Skipped && Direct(e, out Vector2 first, out Vector2 last)) {
                 _routes.Add(first);
                 _routes.Add(last);
@@ -1002,9 +1008,11 @@ internal sealed partial class LayeredGraph(bool pooled = false) : IDisposable {
             Item from = _items[edge.From], to = _items[edge.To];
             // Stepped routes never cut across: each piece keeps to its tracks.
             if (Stepped || Curved || from.Kind != ItemKind.Node || to.Kind != ItemKind.Node || from.Parent != to.Parent
-                || from.Rank == to.Rank)
+                || from.Rank == to.Rank) {
                 return false;
-            var part = joins.Part(index, _levelOf[edge.Common]);
+            }
+
+            (int Start, int Count) part = joins.Part(index, _levelOf[edge.Common]);
             Vector2 origin = Origin(edge.Common);
             first = _local[part.Start] + origin;
             last = _local[part.Start + part.Count - 1] + origin;
@@ -1042,8 +1050,9 @@ internal sealed partial class LayeredGraph(bool pooled = false) : IDisposable {
             if (edge.HasLabel && from.Parent >= 0) {
                 Item owner = _items[from.Parent];
                 if (middle.X - labelHalf.X < owner.Left + owner.Insets.Left || middle.X + labelHalf.X > owner.Right - owner.Insets.Right
-                    || middle.Y - labelHalf.Y < owner.Top + owner.Insets.Top || middle.Y + labelHalf.Y > owner.Bottom - owner.Insets.Bottom)
+                    || middle.Y - labelHalf.Y < owner.Top + owner.Insets.Top || middle.Y + labelHalf.Y > owner.Bottom - owner.Insets.Bottom) {
                     return false;
+                }
             }
             // Another edge between the same ends.
             if (joins.Pairs[(Math.Min(edge.From, edge.To), Math.Max(edge.From, edge.To))] > 1)
@@ -1062,11 +1071,14 @@ internal sealed partial class LayeredGraph(bool pooled = false) : IDisposable {
                 if (item.Kind == ItemKind.Cluster && Contains(i, edge.From) && Contains(i, edge.To))
                     continue;
                 if (edge.HasLabel && item.Kind != ItemKind.Port && middle.X + labelHalf.X > item.Left && middle.X - labelHalf.X < item.Right
-                    && middle.Y + labelHalf.Y > item.Top && middle.Y - labelHalf.Y < item.Bottom)
+                    && middle.Y + labelHalf.Y > item.Top && middle.Y - labelHalf.Y < item.Bottom) {
                     return false;
+                }
+
                 if (i != edge.From && i != edge.To && item.Kind != ItemKind.Port
-                    && PixelRoutes.Crosses(first, last, new(item.Left - 2, item.Top - 2), new(item.Right + 2, item.Bottom + 2)))
+                    && PixelRoutes.Crosses(first, last, new(item.Left - 2, item.Top - 2), new(item.Right + 2, item.Bottom + 2))) {
                     return false;
+                }
             }
             ReadOnlySpan<Edge> edges = CollectionsMarshal.AsSpan(_edges);
             for (int i = 0; i < edges.Length; i++) {
@@ -1074,11 +1086,14 @@ internal sealed partial class LayeredGraph(bool pooled = false) : IDisposable {
                 if (i != index && other.HasLabel && !other.Skipped) {
                     Vector2 half = new((other.LabelWidth / 2) + 2, (other.LabelHeight / 2) + 2);
                     if (other.Label.X + half.X < reachMin.X || other.Label.X - half.X > reachMax.X
-                        || other.Label.Y + half.Y < reachMin.Y || other.Label.Y - half.Y > reachMax.Y)
+                        || other.Label.Y + half.Y < reachMin.Y || other.Label.Y - half.Y > reachMax.Y) {
                         continue;
+                    }
+
                     if (PixelRoutes.Crosses(first, last, other.Label - half, other.Label + half)
-                        || edge.HasLabel && MathF.Abs(middle.X - other.Label.X) < labelHalf.X + half.X && MathF.Abs(middle.Y - other.Label.Y) < labelHalf.Y + half.Y)
+                        || (edge.HasLabel && MathF.Abs(middle.X - other.Label.X) < labelHalf.X + half.X && MathF.Abs(middle.Y - other.Label.Y) < labelHalf.Y + half.Y)) {
                         return false;
+                    }
                 }
             }
             if (edge.HasLabel)
@@ -1142,7 +1157,7 @@ internal sealed partial class LayeredGraph(bool pooled = false) : IDisposable {
             Insets insets = _items[edge.Common].Insets;
             float free = _levels[_levelOf[edge.Common]].Direction == FlowDirection.Right ? insets.Right : insets.Left;
             (float frame, float member) = edge.From == edge.Common ? (edge.TailMark, edge.HeadMark) : (edge.HeadMark, edge.TailMark);
-            var room = rows.GetValueOrDefault(edge.Common, (OwnHeadRoom, OwnHeadRoom, 0));
+            (float Row, float Head, float Foot) room = rows.GetValueOrDefault(edge.Common, (OwnHeadRoom, OwnHeadRoom, 0));
             float head = MathF.Max(room.Head, frame + OwnLabelGap);
             rows[edge.Common] = (head, head, MathF.Max(room.Foot, member - free));
         }

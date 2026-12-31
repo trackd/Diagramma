@@ -1,5 +1,4 @@
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Architecture;
 
@@ -12,7 +11,7 @@ public sealed class ArchitectureHeaderStatementTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray());
-        foreach (var diagram in document.Descendants<ArchitectureDiagram>())
+        foreach (ArchitectureDiagram diagram in document.Descendants<ArchitectureDiagram>())
             Assert.Equal("architecture-beta", diagram.Keyword.ToString());
         Assert.IsType<PixelScene>(OrNull.Arrange(document));
     }
@@ -25,7 +24,7 @@ public sealed class ArchitectureHeaderStatementTests {
         MermaidDocument document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray());
         int count = 0;
-        foreach (var node in document.Root.Descendants<SyntaxNode>()) {
+        foreach (SyntaxNode node in document.Root.Descendants<SyntaxNode>()) {
             if (node.Kind != SyntaxKind.Directive)
                 continue;
             Assert.Equal(directive, node.Text.ToString());
@@ -45,7 +44,7 @@ public sealed class ArchitectureHeaderStatementTests {
         MermaidDocument document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(source, document.Source);
-        foreach (var diagram in document.Descendants<ArchitectureDiagram>())
+        foreach (ArchitectureDiagram diagram in document.Descendants<ArchitectureDiagram>())
             Assert.Equal(keyword, diagram.Keyword.ToString());
         int directives = 0;
         foreach (Directive directive in document.Descendants<Directive>())
@@ -81,9 +80,7 @@ public sealed class ArchitectureHeaderStatementTests {
     [InlineData("junction j\nservice a(server)[Alpha]\na:R --> L:j", "junction j")]
     [InlineData("service a[\"Alpha\n%% literal\naccTitle: literal\"]\nservice b(database)[Beta]\na:R --> L:b", "service a[\"Alpha\n%% literal\naccTitle: literal\"]")]
     [InlineData("title Overview\nservice a(server)[Alpha]", "title Overview")]
-    public void InlineStatements_UseTheSameCursorAndPresentationAsFollowingLines(string body, string first) {
-        Verify("architecture-beta " + body, "architecture-beta\n" + body, "architecture-beta", first);
-    }
+    public void InlineStatements_UseTheSameCursorAndPresentationAsFollowingLines(string body, string first) => Verify("architecture-beta " + body, "architecture-beta\n" + body, "architecture-beta", first);
 
     [Theory]
     [InlineData("accTitle: Visible", "Visible", null)]
@@ -107,7 +104,7 @@ public sealed class ArchitectureHeaderStatementTests {
         Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.UnterminatedShape, diagnostic.Code);
         int recovered = 0;
-        foreach (var service in document.Descendants<ArchitectureService>()) {
+        foreach (ArchitectureService service in document.Descendants<ArchitectureService>()) {
             Assert.Equal("recovered", service.Id.ToString());
             recovered++;
         }
@@ -118,19 +115,19 @@ public sealed class ArchitectureHeaderStatementTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray().Where(static diagnostic => diagnostic.Code != DiagnosticCode.MultilineString));
-        foreach (var diagram in document.Descendants<ArchitectureDiagram>()) {
+        foreach (ArchitectureDiagram diagram in document.Descendants<ArchitectureDiagram>()) {
             Assert.Equal(keyword, diagram.Keyword.ToString());
             Assert.Equal(new SourceSpan(0, keyword.Length), diagram.KeywordSpan);
         }
         bool found = false;
-        foreach (var child in document.Root.Descendants<SyntaxNode>()) {
+        foreach (SyntaxNode child in document.Root.Descendants<SyntaxNode>()) {
             if (child.Span.Start == keyword.Length + 1 && child.Text.StartsWith(declaration)) {
                 Assert.Equal(keyword.Length + 1, child.Span.Start);
                 found = true;
             }
         }
         Assert.True(found);
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
+        foreach (DiagramTheme? theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             var options = new PixelLayoutOptions { DefaultTheme = theme };
             PixelScene actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
             PixelScene expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(control, options));

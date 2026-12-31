@@ -1,6 +1,6 @@
-using Diagramma.Mermaid;
 using System.Diagnostics;
 using System.Text;
+using Diagramma.Mermaid;
 using Markdig;
 
 namespace Diagramma.Markdig.Tests;
@@ -116,9 +116,9 @@ public sealed class HostileTextTests {
         long all = GC.GetAllocatedBytesForCurrentThread() - before;
         string source = Drawn[11..^6];
         var layout = new PixelLayoutOptions { Security = SecurityProfile.Strict, IncludeSource = false };
-        Mermaid.MermaidDiagram.ToSvg(source, layout: layout);
+        MermaidDiagram.ToSvg(source, layout: layout);
         before = GC.GetAllocatedBytesForCurrentThread();
-        string svg = Mermaid.MermaidDiagram.ToSvg(source, layout: layout);
+        string svg = MermaidDiagram.ToSvg(source, layout: layout);
         long drawing = GC.GetAllocatedBytesForCurrentThread() - before;
         Assert.True(html.Length > svg.Length);
         Assert.True(all < drawing + 16_000, $"The page took {all:N0} bytes, the drawing alone {drawing:N0}");

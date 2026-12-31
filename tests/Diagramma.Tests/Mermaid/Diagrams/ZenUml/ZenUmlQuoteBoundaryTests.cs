@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.ZenUml;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.ZenUml;
@@ -17,19 +16,21 @@ public sealed class ZenUmlQuoteBoundaryTests {
             foreach (string suffix in new[] { string.Empty, " ", "\t", " // note" }) {
                 foreach (string ending in new[] { "\n", "\r\n", "\r" }) {
                     string source = "zenuml" + ending + (alias ? "Api as " : string.Empty) + quoted + suffix + ending + "End.read()";
-                    var document = parser.ParseReused(source);
+                    MermaidDocument document = parser.ParseReused(source);
                     Assert.Equal(!complete, document.HasErrors);
                     int opening = source.IndexOf('"');
                     if (!complete) {
-                        var error = Assert.Single(document.Diagnostics.ToArray());
+                        Diagnostic error = Assert.Single(document.Diagnostics.ToArray());
                         Assert.Equal(DiagnosticCode.UnterminatedString, error.Code);
                         Assert.Equal(new SourceSpan(opening, quoted.Length + suffix.Length), error.Span);
                         Assert.Null(OrNull.Arrange(document));
                     }
-                    else
+                    else {
                         Assert.Empty(document.Diagnostics.ToArray());
+                    }
+
                     bool found = false;
-                    foreach (var participant in document.Descendants<ZenUmlParticipant>()) {
+                    foreach (ZenUmlParticipant participant in document.Descendants<ZenUmlParticipant>()) {
                         if (!participant.IsCanonical || (alias ? participant.LabelSpan.Start : participant.NameSpan.Start) != opening + 1)
                             continue;
                         found = true;
@@ -42,9 +43,11 @@ public sealed class ZenUmlQuoteBoundaryTests {
                     }
                     Assert.True(found);
                     int recovered = 0;
-                    foreach (var statement in document.Descendants<ZenUmlStatement>())
+                    foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>()) {
                         if (statement.Kind == ZenUmlStatementKind.Sync && statement.To.GetNameText() == "End" && statement.GetMethodText() == "read")
                             recovered++;
+                    }
+
                     Assert.Equal(1, recovered);
                     if (complete)
                         Assert.IsType<PixelScene>(OrNull.Arrange(document));

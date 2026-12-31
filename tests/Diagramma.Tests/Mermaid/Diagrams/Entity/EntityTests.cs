@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Numerics;
 using System.Xml.Linq;
 namespace Diagramma.Tests.Mermaid.Diagrams.Entity;
@@ -8,7 +7,10 @@ public sealed class EntityTests {
     [InlineData("erDiagram\nA ||--|| B : relates")]
     [InlineData("classDiagram\nclass A\nclass B\nA --> B")]
     public void Mermaid13_ClassAndEntityBoxesHaveDropShadows(string source) {
-        string Render(DiagramTheme theme) => FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme }), new RasterOptions());
+        string Render(DiagramTheme theme) {
+            return FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme }), new RasterOptions());
+        }
+
         XNamespace ns = "http://www.w3.org/2000/svg";
         XElement root = XDocument.Parse(Render(DiagramTheme.Default)).Root!;
         // Mermaid 13's filter on each box's outline, with no drawn shadow beside it.
@@ -35,7 +37,7 @@ public sealed class EntityTests {
         XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace ns = "http://www.w3.org/2000/svg";
         // Every curve as the chord between its ends.
-        var lines = root.Descendants(ns + "path").Select(static path => Points((string)path.Attribute("d")!)).Where(static points => points.Count > 1).ToArray();
+        List<Vector2>[] lines = root.Descendants(ns + "path").Select(static path => Points((string)path.Attribute("d")!)).Where(static points => points.Count > 1).ToArray();
         bool down = direction is "TB" or "BT";
         XElement[] circles = [.. root.Descendants(ns + "circle").Where(static circle => (string?)circle.Attribute("fill") == "none")];
         Assert.Equal(5, circles.Length);
@@ -67,7 +69,7 @@ public sealed class EntityTests {
             """, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace ns = "http://www.w3.org/2000/svg";
-        var lines = root.Descendants(ns + "path").Select(static path => Points((string)path.Attribute("d")!)).Where(static points => points.Count > 1).ToArray();
+        List<Vector2>[] lines = root.Descendants(ns + "path").Select(static path => Points((string)path.Attribute("d")!)).Where(static points => points.Count > 1).ToArray();
         XElement[] circles = [.. root.Descendants(ns + "circle").Where(static circle => (string?)circle.Attribute("fill") == "none")];
         Assert.Equal(4, circles.Length);
         foreach (XElement circle in circles) {
@@ -116,7 +118,10 @@ public sealed class EntityTests {
     [Fact]
     public void Mermaid13_ColorsEntitiesAndDrawsAttributeGridRespectingStyles() {
         const string source = "erDiagram\nA {\nint id PK\nstring name\n}\nA ||--o{ B : has\nstyle B fill:#123456,stroke:#654321";
-        string Render(DiagramTheme theme) => FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme }), new RasterOptions());
+        static string Render(DiagramTheme theme) {
+            return FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme }), new RasterOptions());
+        }
+
         string modern = Render(DiagramTheme.Default);
         Assert.Contains("fill=\"#fdf4ff\"", modern);
         Assert.Contains("stroke=\"#e879f9\"", modern);
@@ -132,7 +137,10 @@ public sealed class EntityTests {
     public void Mermaid13_EntityGeometryMatchesReferenceDefaults() {
         const string source = "erDiagram\nCUSTOMER {\nint id PK\nstring name\n}\nCUSTOMER ||--o{ ORDER : places";
         XNamespace ns = "http://www.w3.org/2000/svg";
-        XElement Render(string input, PixelLayoutOptions options) => XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(input, options), new RasterOptions())).Root!;
+        static XElement Render(string input, PixelLayoutOptions options) {
+            return XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(input, options), new RasterOptions())).Root!;
+        }
+
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         XElement root = Render(source, options);
         Assert.Equal("218", root.Attribute("width")!.Value);
@@ -163,8 +171,8 @@ public sealed class EntityTests {
     [Theory]
     [MemberData(nameof(Cardinalities))]
     public void EntityCardinalities_RetainBothEndsAndCrowsFootGeometry(string left, string right, string fromCase, string toCase) {
-        var from = Enum.Parse<EdgeCardinality>(fromCase);
-        var to = Enum.Parse<EdgeCardinality>(toCase);
+        EdgeCardinality from = Enum.Parse<EdgeCardinality>(fromCase);
+        EdgeCardinality to = Enum.Parse<EdgeCardinality>(toCase);
         TextScene scene = MermaidDiagram.ArrangeText("erDiagram\nCustomer " + left + "--" + right + " Order : places")!;
         Assert.NotNull(scene);
         Link link = Assert.Single(scene.Links.ToArray());

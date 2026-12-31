@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.Runtime.CompilerServices;
 
 namespace Diagramma.Layout;
 
@@ -10,7 +9,7 @@ namespace Diagramma.Layout;
 /// </summary>
 /// <remarks>
 /// A call sets the watch for as long as it runs, and a call inside it (a diagram embedded in another, a host's resolver) adds its own
-/// to it. What stops the work is an exception: like the one of <see cref="Pixels.Swimlanes.LaneWork.Exhausted"/>, it passes the
+/// to it. What stops the work is an exception: like the one of <see cref="LaneWork.Exhausted"/>, it passes the
 /// <see langword="finally"/> blocks that give buffers back and reset what a thread keeps between drawings.
 /// </remarks>
 internal sealed class WorkWatch {
@@ -25,7 +24,9 @@ internal sealed class WorkWatch {
     private int _wait = 1, _every = 1;
     private long _read;
 
-    private WorkWatch(long end, Action? probe, CancellationToken token) => (_outer, _end, _probe, _token) = (t_watch, end, probe, token);
+    private WorkWatch(long end, Action? probe, CancellationToken token) {
+        (_outer, _end, _probe, _token) = (t_watch, end, probe, token);
+    }
 
     /// <summary>Watches <paramref name="token"/> until the scope is disposed.</summary>
     /// <exception cref="OperationCanceledException">It is cancelled already.</exception>
@@ -83,7 +84,9 @@ internal sealed class WorkWatch {
     internal readonly ref struct Scope {
         private readonly WorkWatch? _before = t_watch;
 
-        internal Scope(WorkWatch? watch) => t_watch = watch;
+        internal Scope(WorkWatch? watch) {
+            t_watch = watch;
+        }
 
         public void Dispose() => t_watch = _before;
     }

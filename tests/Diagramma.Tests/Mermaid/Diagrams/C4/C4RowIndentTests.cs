@@ -1,7 +1,5 @@
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.C4;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.C4;
 
@@ -10,18 +8,21 @@ public sealed class C4RowIndentTests {
     private const string Nodes = "System(a,\"A\")\nSystem(b,\"B\")\nSystem(c,\"C\")\nSystem(d,\"D\")\nSystem(e,\"E\")\nSystem(f,\"F\")";
     private static string Init(string settings, string body) => "%%{init:{\"c4\":{" + settings + "}}}%%\n" + body;
     private static (PixelGraph Graph, MermaidDocument Document) Draw(MermaidParserContext context, string source, bool modern) {
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         string? title = null;
-        var graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref title);
+        PixelGraph? graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref title);
         Assert.NotNull(graph);
         return (graph, document);
     }
     public static TheoryData<bool, string, int> Directions() {
         var data = new TheoryData<bool, string, int>();
-        foreach (bool modern in new[] { false, true })
-            foreach (string direction in new[] { "TB", "BT", "LR", "RL" })
+        foreach (bool modern in new[] { false, true }) {
+            foreach (string direction in new[] { "TB", "BT", "LR", "RL" }) {
                 foreach (int indent in new[] { -75, 0, 75 })
                     data.Add(modern, direction, indent);
+            }
+        }
+
         return data;
     }
 
@@ -30,8 +31,8 @@ public sealed class C4RowIndentTests {
     public void LaterLines_UseOneSignedOffsetAlongTheFillAxis(bool modern, string direction, int indent) {
         using var context = new MermaidParserContext();
         string body = "C4Context\ndirection " + direction + "\n" + Nodes;
-        var actual = Draw(context, Init($"\"c4ShapeInRow\":2,\"nextLinePaddingX\":{indent}", body), modern);
-        var items = actual.Graph.Graph.Items;
+        (PixelGraph Graph, MermaidDocument Document) actual = Draw(context, Init($"\"c4ShapeInRow\":2,\"nextLinePaddingX\":{indent}", body), modern);
+        ReadOnlySpan<LayeredGraph.Item> items = actual.Graph.Graph.Items;
         bool columns = direction is "LR" or "RL";
         float first = columns ? items[0].Top : items[0].Left;
         Assert.Equal(indent, (columns ? items[2].Top : items[2].Left) - first, 3);
@@ -51,8 +52,8 @@ public sealed class C4RowIndentTests {
     public void SingleLines_IgnoreIndentWithoutChangingGeometry(bool modern, int indent) {
         using var context = new MermaidParserContext();
         string body = "C4Context\nSystem(a,\"A\")\nSystem(b,\"B\")";
-        var baseline = Draw(context, Init("\"c4ShapeInRow\":2", body), modern).Graph.Graph;
-        var actual = Draw(context, Init($"\"c4ShapeInRow\":2,\"nextLinePaddingX\":{indent}", body), modern);
+        LayeredGraph baseline = Draw(context, Init("\"c4ShapeInRow\":2", body), modern).Graph.Graph;
+        (PixelGraph Graph, MermaidDocument Document) actual = Draw(context, Init($"\"c4ShapeInRow\":2,\"nextLinePaddingX\":{indent}", body), modern);
         Assert.Equal(baseline.Width, actual.Graph.Graph.Width);
         Assert.Equal(baseline.Height, actual.Graph.Graph.Height);
         for (int i = 0; i < 2; i++)
@@ -66,12 +67,12 @@ public sealed class C4RowIndentTests {
     public void NegativeIndent_KeepsNestedContentsInsideAndDoesNotIndentBoundaryRows(bool modern) {
         using var context = new MermaidParserContext();
         string body = "C4Context\nSystem_Boundary(g,\"Outer\") {\n" + Nodes + "\n}\nSystem_Boundary(h,\"Second\") {\nSystem(z,\"Z\")\n}\nSystem_Boundary(i,\"Third\") {\nSystem(y,\"Y\")\n}";
-        var actual = Draw(context, Init("\"c4ShapeInRow\":2,\"c4BoundaryInRow\":1,\"nextLinePaddingX\":-80", body), modern);
-        var items = actual.Graph.Graph.Items;
-        foreach (var item in items) {
+        (PixelGraph Graph, MermaidDocument Document) actual = Draw(context, Init("\"c4ShapeInRow\":2,\"c4BoundaryInRow\":1,\"nextLinePaddingX\":-80", body), modern);
+        ReadOnlySpan<LayeredGraph.Item> items = actual.Graph.Graph.Items;
+        foreach (LayeredGraph.Item item in items) {
             if (item.Parent < 0)
                 continue;
-            var parent = items[item.Parent];
+            LayeredGraph.Item parent = items[item.Parent];
             Assert.True(item.Left >= parent.Left && item.Right <= parent.Right);
             Assert.True(item.Top >= parent.Top && item.Bottom <= parent.Bottom);
         }
@@ -87,8 +88,8 @@ public sealed class C4RowIndentTests {
     [InlineData("\"1e2\"", 100)]
     public void SignedLengths_AcceptNumbersAndNumericStrings(string value, float expected) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Init("\"nextLinePaddingX\":" + value, "C4Context\n" + Nodes));
-        var actual = C4Configuration.C4Geometry(document);
+        MermaidDocument document = context.ParseReused(Init("\"nextLinePaddingX\":" + value, "C4Context\n" + Nodes));
+        C4Configuration.C4Metrics actual = C4Configuration.C4Geometry(document);
         Assert.Equal(expected, actual.NextLinePadding);
         Assert.Equal(value, document.Text(actual.NextLinePaddingSpan).ToString());
         Assert.Empty(document.Diagnostics.ToArray());
@@ -100,8 +101,8 @@ public sealed class C4RowIndentTests {
     [InlineData("-10001")]
     public void InvalidIndents_WarnAtTheirEffectiveSourceAndRetainTheDefault(string value) {
         using var context = new MermaidParserContext();
-        var actual = Draw(context, Init("\"nextLinePaddingX\":" + value, "C4Context\n" + Nodes), true);
-        var warning = Assert.Single(actual.Document.Diagnostics.ToArray());
+        (PixelGraph Graph, MermaidDocument Document) actual = Draw(context, Init("\"nextLinePaddingX\":" + value, "C4Context\n" + Nodes), true);
+        Diagnostic warning = Assert.Single(actual.Document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.NotRendered, warning.Code);
         Assert.Equal(value, actual.Document.Text(warning.Span).ToString());
         Assert.Equal(actual.Graph.Graph.Items[0].Left, actual.Graph.Graph.Items[4].Left, 3);
@@ -113,7 +114,7 @@ public sealed class C4RowIndentTests {
     public void IndentMerge_NullPreservesValueAndOriginalSource(string newline) {
         using var context = new MermaidParserContext();
         string source = ("---\nconfig:\n  c4:\n    nextLinePaddingX: -45\n---\n" + Init("\"nextLinePaddingX\":null", "C4Context\n" + Nodes)).Replace("\n", newline, StringComparison.Ordinal);
-        var actual = Draw(context, source, true);
+        (PixelGraph Graph, MermaidDocument Document) actual = Draw(context, source, true);
         Assert.Equal(-45, actual.Graph.Graph.Items[4].Left - actual.Graph.Graph.Items[0].Left, 3);
         Assert.Equal(source, actual.Document.SourceText);
         Assert.Empty(actual.Document.Diagnostics.ToArray());
@@ -123,7 +124,7 @@ public sealed class C4RowIndentTests {
     public void EscapedIndentKeys_KeepTheirValueAndSource() {
         using var context = new MermaidParserContext();
         string source = Init("\"nextLinePadding\\u0058\":\"-\\u0036\\u0030\"", "C4Context\n" + Nodes);
-        var actual = Draw(context, source, true);
+        (PixelGraph Graph, MermaidDocument Document) actual = Draw(context, source, true);
         Assert.Equal(-60, actual.Graph.Graph.Items[4].Left - actual.Graph.Graph.Items[0].Left, 3);
         Assert.Equal(source, actual.Document.SourceText);
         Assert.Empty(actual.Document.Diagnostics.ToArray());
@@ -132,7 +133,7 @@ public sealed class C4RowIndentTests {
     [Fact]
     public void TypedIndentWritesAndUnconfiguredReads_DoNotAllocate() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("C4Context\n" + Nodes);
+        MermaidDocument document = context.ParseReused("C4Context\n" + Nodes);
         var settings = new ConfigurationNumbers.Setting[(int)ConfigurationNumbers.Key.Count];
         for (int i = 0; i < 10; i++) {
             C4Configuration.C4Geometry(document);
@@ -150,7 +151,7 @@ public sealed class C4RowIndentTests {
     [Fact]
     public void SelfRelationships_KeepTheConfiguredIndent() {
         using var context = new MermaidParserContext();
-        var actual = Draw(context, Init("\"nextLinePaddingX\":30", "C4Context\nSystem(a,\"A\")\nRel(a,a,\"Again\")"), true);
+        (PixelGraph Graph, MermaidDocument Document) actual = Draw(context, Init("\"nextLinePaddingX\":30", "C4Context\nSystem(a,\"A\")\nRel(a,a,\"Again\")"), true);
         Assert.Empty(actual.Document.Diagnostics.ToArray());
         Assert.Single(actual.Graph.Graph.Edges.ToArray());
     }
@@ -160,8 +161,8 @@ public sealed class C4RowIndentTests {
     [InlineData(true)]
     public void IndentedScenes_KeepRelationshipsAndSvgCpuContent(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Init("\"c4ShapeInRow\":2,\"nextLinePaddingX\":-60", "C4Context\n" + Nodes + "\nRel(a,e,\"Calls\")"));
-        var scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
+        MermaidDocument document = context.ParseReused(Init("\"c4ShapeInRow\":2,\"nextLinePaddingX\":-60", "C4Context\n" + Nodes + "\nRel(a,e,\"Calls\")"));
+        PixelScene? scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.NotNull(scene);
         Assert.Equal(6, scene.Parts.Count(part => part.Kind == ScenePartKind.Node));
         Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
@@ -172,9 +173,9 @@ public sealed class C4RowIndentTests {
         scene.Rasterize(raster, new RasterOptions { Labels = RasterLabels.Bake });
         Assert.Equal(scene.GetSize(), (raster.Width, raster.Height));
         bool hasSystemFill = false;
-        var pixels = raster.Pixels.Span;
+        ReadOnlySpan<byte> pixels = raster.Pixels.Span;
         for (int i = 0; i + 3 < pixels.Length; i += 4)
-            hasSystemFill |= (pixels[i] << 16 | pixels[i + 1] << 8 | pixels[i + 2]) == C4Palette.Fill(modern, "system", false) && pixels[i + 3] == 255;
+            hasSystemFill |= ((pixels[i] << 16) | (pixels[i + 1] << 8) | pixels[i + 2]) == C4Palette.Fill(modern, "system", false) && pixels[i + 3] == 255;
         Assert.True(hasSystemFill);
         Assert.Empty(document.Diagnostics.ToArray());
     }

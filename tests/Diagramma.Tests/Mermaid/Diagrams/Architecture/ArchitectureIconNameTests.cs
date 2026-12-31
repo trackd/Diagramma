@@ -1,3 +1,4 @@
+
 namespace Diagramma.Tests.Mermaid.Diagrams.Architecture;
 
 [Collection(SerialAllocations.Name)]
@@ -20,12 +21,12 @@ public sealed class ArchitectureIconNameTests {
     public void MalformedUnquotedName_ReportsItsStatementAndRecovers(string name) {
         string source = "architecture-beta\nservice broken(" + name + ")[Broken]\nservice recovered(server)[Recovered]";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        var diagnostic = Assert.Single(document.Diagnostics.ToArray());
+        MermaidDocument document = context.ParseReused(source);
+        Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.InvalidIdentifier, diagnostic.Code);
         // At the icon that does not fit, as Mermaid reports it.
         Assert.StartsWith("(" + name + ")", document.Text(diagnostic.Span).ToString(), StringComparison.Ordinal);
-        var service = SingleService(document);
+        ArchitectureService service = SingleService(document);
         Assert.Equal("recovered", service.Id.ToString());
         Assert.True(document.HasErrors);
         Assert.Null(OrNull.Arrange(document));
@@ -41,8 +42,8 @@ public sealed class ArchitectureIconNameTests {
         for (int i = 0; i < 16; i++)
             Assert.False(context.ParseReused(source).HasErrors);
         Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source), warmup: 256));
-        var document = context.ParseReused(source);
-        var service = SingleService(document);
+        MermaidDocument document = context.ParseReused(source);
+        ArchitectureService service = SingleService(document);
         Assert.Equal(name, document.Text(service.IconSpan).ToString());
     }
 
@@ -51,14 +52,14 @@ public sealed class ArchitectureIconNameTests {
         // Mermaid 13 has no `("text")` icon: a text icon is a bare string, such as `service a "text"`.
         const string source = "architecture-beta\nservice a(\"literal < icon [text]\")[API]";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(DiagnosticCode.InvalidIdentifier, Assert.Single(document.Diagnostics.ToArray()).Code);
     }
 
     private static ArchitectureService SingleService(MermaidDocument document) {
-        var services = document.Descendants<ArchitectureService>().GetEnumerator();
+        SyntaxDescendants<ArchitectureService>.Enumerator services = document.Descendants<ArchitectureService>().GetEnumerator();
         Assert.True(services.MoveNext());
-        var service = services.Current;
+        ArchitectureService service = services.Current;
         Assert.False(services.MoveNext());
         return service;
     }

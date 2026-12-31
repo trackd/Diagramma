@@ -83,7 +83,7 @@ public sealed class Diagram : ComponentBase {
         if (Source is not null && Builder is not null)
             throw new InvalidOperationException("A Diagram takes a Source or a Builder, not both.");
         // The content of the parent may show anything of the parent, so only the parent knows whether it is the same.
-        _hasChanged = _mistake is not null && ErrorContent is not null || !IsSame(_attributes, AdditionalAttributes);
+        _hasChanged = (_mistake is not null && ErrorContent is not null) || !IsSame(_attributes, AdditionalAttributes);
         _attributes = AdditionalAttributes;
         // A builder is compared by its text, for it can have more in it than last time.
         Drawn? drawn = (Source ?? Builder?.ToMermaid()) is { } text ? new(text, Builder is not null, Theme, Width, Layout, Id) : null;
@@ -121,10 +121,12 @@ public sealed class Diagram : ComponentBase {
             return;
         builder.OpenElement(0, "div");
         builder.AddMultipleAttributes(1, AdditionalAttributes);
-        if (_mistake is null)
+        if (_mistake is null) {
             builder.AddMarkupContent(2, _svg);
-        else if (ErrorContent is not null)
+        }
+        else if (ErrorContent is not null) {
             builder.AddContent(3, ErrorContent, _mistake);
+        }
         else {
             builder.OpenElement(4, "pre");
             builder.AddAttribute(5, "class", "diagramma-error");

@@ -1,6 +1,5 @@
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Architecture;
 
@@ -16,12 +15,12 @@ public sealed class ArchitectureBracketPolicyTests {
         foreach (string newline in new[] { "\n", "\r\n", "\r" }) {
             string source = (Prefix + statement + "\nservice broken(server)[Recovered]\na:R --> L:b").Replace("\n", newline, StringComparison.Ordinal);
             using var context = new MermaidParserContext();
-            var document = context.ParseReused(source);
-            var diagnostic = Assert.Single(document.Diagnostics.ToArray());
+            MermaidDocument document = context.ParseReused(source);
+            Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
             Assert.Contains("[literal]", document.Text(diagnostic.Span).ToString(), StringComparison.Ordinal);
             Assert.Equal(4, document.GetLineColumn(diagnostic.Span.Start).Line);
             int services = 0;
-            foreach (var service in document.Descendants<ArchitectureService>()) {
+            foreach (ArchitectureService service in document.Descendants<ArchitectureService>()) {
                 if (service.Id.SequenceEqual("broken")) {
                     Assert.Equal("Recovered", service.Title.ToString());
                     Assert.Equal(5, service.Node.Line);
@@ -30,7 +29,7 @@ public sealed class ArchitectureBracketPolicyTests {
             }
             Assert.Equal(3, services);
             int edges = 0;
-            foreach (var edge in document.Descendants<ArchitectureEdge>()) {
+            foreach (ArchitectureEdge edge in document.Descendants<ArchitectureEdge>()) {
                 Assert.Equal("a:R --> L:b", edge.Node.Text.ToString());
                 edges++;
             }
@@ -50,11 +49,11 @@ public sealed class ArchitectureBracketPolicyTests {
     public void QuotedOrEncodedBrackets_RemainReadableAndSourceBacked(string statement, string text) {
         string source = Prefix + statement;
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
-            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, Width = 300 }));
-            var part = Assert.Single(scene.Parts, part => part.Text == text);
+        foreach (DiagramTheme? theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
+            PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, Width = 300 }));
+            ScenePart part = Assert.Single(scene.Parts, part => part.Text == text);
             Assert.Equal(statement, document.Text(part.SourceSpan!.Value).ToString());
             var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
             // An edge's label is wrapped to its line.

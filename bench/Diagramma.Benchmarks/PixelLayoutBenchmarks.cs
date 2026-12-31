@@ -1,8 +1,8 @@
 using System.Buffers;
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
 using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Jobs;
+using Diagramma.Mermaid;
+using Diagramma.Rendering;
 
 namespace Diagramma.Benchmarks;
 

@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Numerics;
 
 namespace Diagramma.Mermaid.Diagrams.Flowchart;
@@ -12,11 +11,13 @@ internal readonly record struct AgentflowShadow(Vector2 Offset, RgbaColor Ink) {
         if (!source.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) || source.Length > 400 || source[^1] != ')')
             return false;
         source = source[prefix.Length..^1].Trim();
-        if (!Word(ref source, out var x) || !Length(x, out float dx) || MathF.Abs(dx) > 100 ||
-            !Word(ref source, out var y) || !Length(y, out float dy) || MathF.Abs(dy) > 100)
+        if (!Word(ref source, out ReadOnlySpan<char> x) || !Length(x, out float dx) || MathF.Abs(dx) > 100 ||
+            !Word(ref source, out ReadOnlySpan<char> y) || !Length(y, out float dy) || MathF.Abs(dy) > 100) {
             return false;
+        }
+
         ReadOnlySpan<char> color = source;
-        if (Word(ref source, out var blur) && Length(blur, out float radius)) {
+        if (Word(ref source, out ReadOnlySpan<char> blur) && Length(blur, out float radius)) {
             if (radius != 0)
                 return false;
             color = source;

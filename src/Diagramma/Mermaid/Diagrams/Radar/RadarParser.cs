@@ -1,5 +1,3 @@
-using Diagramma.Mermaid.Parsing;
-
 namespace Diagramma.Mermaid.Diagrams.Radar;
 
 /// <summary>Pipeline entry for <c>radar-beta</c>.</summary>
@@ -29,7 +27,7 @@ internal sealed class RadarParser : IDiagramParser, IConfiguredDiagram, ITextLay
             return false;
         ReadOnlySpan<char> rest = header[length..];
         // Mermaid detects the keyword before any JavaScript blank, U+2028 included; its lexer then reports what it does not skip.
-        return rest.IsEmpty || rest[0] == ':' || Text.JavaScriptWhitespace.IsSpace(rest[0]) || rest.StartsWith("%%");
+        return rest.IsEmpty || rest[0] == ':' || JavaScriptWhitespace.IsSpace(rest[0]) || rest.StartsWith("%%");
     }
 
     void IDiagramParser.Parse(MermaidDocument document) {

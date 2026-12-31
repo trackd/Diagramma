@@ -1,13 +1,10 @@
-using Diagramma.Mermaid;
-
-
 namespace Diagramma.Tests.Mermaid.Generation;
 
 /// <summary>The builders of boxes and lines other than the flowchart: what they write, and what they refuse.</summary>
 public sealed class BoxBuilderTests {
     [Fact]
     public void Swimlane_IsAFlowchartWithAnotherKeyword() {
-        var lanes = MermaidDiagram.Swimlane(DiagramDirection.LeftToRight, new MermaidSettings { Curve = MermaidCurve.Step })
+        FlowchartBuilder lanes = MermaidDiagram.Swimlane(DiagramDirection.LeftToRight, new MermaidSettings { Curve = MermaidCurve.Step })
             .Subgraph("Client", client => client.Node("Ask")).Subgraph("Shop", shop => shop.Decision("ok", "In stock?")).Edge("Ask", "ok");
         const string Written = """
             swimlane LR
@@ -27,7 +24,7 @@ public sealed class BoxBuilderTests {
 
     [Fact]
     public void Block_FillsItsGridInOrder() {
-        var blocks = MermaidDiagram.Block(columns: 3)
+        BlockBuilder blocks = MermaidDiagram.Block(columns: 3)
             .Block("a", "Input").Space().Arrow("go", "Next", BlockArrowDirection.Right)
             .Group("g", inner => inner.Blocks("b", "end"), span: 2, columns: 2)
             .Block("the store", shape: BlockShape.Cylinder, span: 3).Space(2)
@@ -66,7 +63,7 @@ public sealed class BoxBuilderTests {
     [Fact]
     public void Block_TakesACollection() {
         (string Name, string Rack, int Units)[] servers = [("web", "one", 2), ("db", "one", 1), ("mail", "two", 1)];
-        var blocks = MermaidDiagram.Block().Groups(servers.GroupBy(server => server.Rack), rack => rack.Key,
+        BlockBuilder blocks = MermaidDiagram.Block().Groups(servers.GroupBy(server => server.Rack), rack => rack.Key,
             (group, rack) => group.Blocks(rack, server => server.Name, span: server => server.Units), columns: 2, label: rack => "Rack " + rack.Key)
             .Edges(servers, server => server.Name, _ => "db");
         Assert.Equal("block\nblock:one[\"Rack one\"]\n  columns 2\n  web:2\n  db\nend\nblock:two[\"Rack two\"]\n  columns 2\n  mail\nend\nweb --> db\ndb --> db\nmail --> db\n", blocks.ToMermaid());
@@ -74,7 +71,7 @@ public sealed class BoxBuilderTests {
 
     [Fact]
     public void Block_RefusesWhatMermaidCannotDraw() {
-        var blocks = MermaidDiagram.Block().Blocks("a", "b");
+        BlockBuilder blocks = MermaidDiagram.Block().Blocks("a", "b");
         Assert.Throws<ArgumentException>(() => blocks.Block("a"));
         Assert.Throws<ArgumentException>(() => blocks.Edge("a", "b", arrow: FlowchartArrow.Invisible));
         Assert.Throws<ArgumentException>(() => blocks.Edge("a", "b", arrow: new FlowchartArrow { Length = 2 }));
@@ -93,7 +90,7 @@ public sealed class BoxBuilderTests {
 
     [Fact]
     public void Architecture_NamesTheGroupOfEachThing() {
-        var cloud = MermaidDiagram.Architecture()
+        ArchitectureBuilder cloud = MermaidDiagram.Architecture()
             .Edge("web", "db", "asks \"it\"", arrows: ArchitectureArrows.End)
             .Group("API", "The API", "cloud", api => api
                 .Service("db", "Data", "database")
@@ -128,7 +125,7 @@ public sealed class BoxBuilderTests {
     [Fact]
     public void Architecture_TakesACollection() {
         (string Name, string Zone, string Calls)[] apps = [("web", "front", "api"), ("api", "back", "db"), ("db", "back", "db")];
-        var cloud = MermaidDiagram.Architecture()
+        ArchitectureBuilder cloud = MermaidDiagram.Architecture()
             .Groups(apps.GroupBy(app => app.Zone), zone => zone.Key, (group, zone) => group.Services(zone, app => app.Name, icon: _ => "server"))
             .Edges(apps[..2], app => app.Name, app => app.Calls, arrows: ArchitectureArrows.End);
         Assert.Equal("architecture\ngroup front[\"front\"]\n  service web(server)[\"web\"] in front\ngroup back[\"back\"]\n  service api(server)[\"api\"] in back\n  service db(server)[\"db\"] in back\nweb:R --> L:api\napi:R --> L:db\n", cloud.ToMermaid());
@@ -136,7 +133,7 @@ public sealed class BoxBuilderTests {
 
     [Fact]
     public void Architecture_RefusesWhatMermaidCannotDraw() {
-        var cloud = MermaidDiagram.Architecture().Services("a", "b").Group("g", group => group.Services("c", "d"));
+        ArchitectureBuilder cloud = MermaidDiagram.Architecture().Services("a", "b").Group("g", group => group.Services("c", "d"));
         Assert.Throws<ArgumentException>(() => cloud.Service("x", icon: "a b"));
         Assert.Throws<ArgumentException>(() => cloud.Service("x", icon: ""));
         Assert.Throws<ArgumentException>(() => cloud.Service("x", icon: "cloud", iconText: "x"));
@@ -152,7 +149,7 @@ public sealed class BoxBuilderTests {
         Assert.Contains("did you mean 'a'", Fault(diagram => diagram.Edge("A", "d", fromPort: ArchitecturePort.Left, toPort: ArchitecturePort.Left)), StringComparison.Ordinal);
 
         static string Fault(Action<ArchitectureBuilder> add) {
-            var diagram = MermaidDiagram.Architecture().Services("a", "b").Group("g", group => group.Services("c", "d"));
+            ArchitectureBuilder diagram = MermaidDiagram.Architecture().Services("a", "b").Group("g", group => group.Services("c", "d"));
             _ = diagram.ToMermaid();
             add(diagram);
             _ = Assert.Throws<InvalidOperationException>(diagram.ToMermaid);
@@ -162,7 +159,7 @@ public sealed class BoxBuilderTests {
 
     [Fact]
     public void Requirements_AreWrittenWithTheirFields() {
-        var diagram = MermaidDiagram.Requirements(DiagramDirection.LeftToRight)
+        RequirementBuilder diagram = MermaidDiagram.Requirements(DiagramDirection.LeftToRight)
             .Relation("the store", "Keep \"data\"", RequirementRelationKind.Satisfies)
             .Requirement("Keep \"data\"", "Nothing is lost", id: "1.1", risk: RequirementRisk.High, verify: RequirementMethod.Test)
             .Requirement("direction", MermaidLabel.Markdown("**fast**"), kind: RequirementKind.PerformanceRequirement)
@@ -202,7 +199,7 @@ public sealed class BoxBuilderTests {
     [Fact]
     public void Requirements_TakeCollections() {
         (string Name, string Text, bool Risky, string Part)[] needs = [("safe", "Is safe", true, "door"), ("quiet", "Is quiet", false, "motor")];
-        var diagram = MermaidDiagram.Requirements()
+        RequirementBuilder diagram = MermaidDiagram.Requirements()
             .Requirements(needs, need => need.Name, need => need.Text, risk: need => need.Risky ? RequirementRisk.High : null)
             .Elements(needs, need => need.Part, type: _ => "part")
             .Relations(needs, need => need.Part, need => need.Name, RequirementRelationKind.Satisfies);
@@ -213,7 +210,7 @@ public sealed class BoxBuilderTests {
 
     [Fact]
     public void Requirements_RefuseWhatMermaidCannotDraw() {
-        var diagram = MermaidDiagram.Requirements().Requirement("a").Element("b");
+        RequirementBuilder diagram = MermaidDiagram.Requirements().Requirement("a").Element("b");
         Assert.Throws<ArgumentException>(() => diagram.Element("a"));
         Assert.Throws<ArgumentException>(() => diagram.Requirement("c", kind: RequirementKind.Element));
         Assert.Throws<ArgumentOutOfRangeException>(() => diagram.Requirement("c", kind: (RequirementKind)99));
@@ -226,7 +223,7 @@ public sealed class BoxBuilderTests {
 
     [Fact]
     public void C4_IsWrittenAsItIsBuilt() {
-        var diagram = MermaidDiagram.C4(C4DiagramKind.Container, DiagramDirection.LeftToRight, shapesPerRow: 3)
+        C4Builder diagram = MermaidDiagram.C4(C4DiagramKind.Container, DiagramDirection.LeftToRight, shapesPerRow: 3)
             .Person("user", "User", "Buys \"things\"")
             .Boundary("shop", "Shop", shop => shop
                 .Container("web", "Web shop", technology: "C#", description: "Takes orders")
@@ -267,7 +264,7 @@ public sealed class BoxBuilderTests {
     [Fact]
     public void C4_TakesCollections() {
         (string Name, string Label, string Technology, string Team)[] apps = [("web", "Web", "C#", "Shop"), ("api", "API", "Go", "Shop"), ("mail", "Mail", "PHP", "Office")];
-        var diagram = MermaidDiagram.C4()
+        C4Builder diagram = MermaidDiagram.C4()
             .Boundaries(apps.GroupBy(app => app.Team), team => team.Key, (boundary, team) => boundary.Containers(team, app => app.Name, app => app.Label, app => app.Technology))
             .People("Ann", "Bob").Systems(apps, app => app.Name + " system").Components("x", "y")
             .Relations(apps, _ => "Ann", app => app.Name, app => app.Label, _ => "HTTPS");
@@ -281,7 +278,7 @@ public sealed class BoxBuilderTests {
 
     [Fact]
     public void C4_RefusesWhatMermaidCannotDraw() {
-        var diagram = MermaidDiagram.C4().Person("a").Boundary("b", "B", b => b.System("c"), type: "firm");
+        C4Builder diagram = MermaidDiagram.C4().Person("a").Boundary("b", "B", b => b.System("c"), type: "firm");
         Assert.Throws<ArgumentException>(() => diagram.System("a"));
         Assert.Throws<ArgumentException>(() => diagram.InBoundary("a"));
         Assert.Throws<ArgumentException>(() => diagram.InBoundary("b", type: "other"));
@@ -297,7 +294,7 @@ public sealed class BoxBuilderTests {
 
     [Fact]
     public void UseCases_AreWrittenAsTheyAreBuilt() {
-        var diagram = MermaidDiagram.UseCase()
+        UseCaseBuilder diagram = MermaidDiagram.UseCase()
             .Actor("Big customer", figure: UseCaseFigure.Hollow, stereotype: "human", business: true)
             .Actor("robot", "Robot", icon: "fa:robot")
             .Actors("Guest", "end")
@@ -349,7 +346,7 @@ public sealed class BoxBuilderTests {
     [Fact]
     public void UseCases_TakeCollections() {
         (string Who, string Does, string Area)[] rights = [("Ann", "Order", "Shop"), ("Bob", "Pack", "Store"), ("Ann", "Pay", "Shop")];
-        var diagram = MermaidDiagram.UseCase()
+        UseCaseBuilder diagram = MermaidDiagram.UseCase()
             .Actors(rights.DistinctBy(right => right.Who), right => right.Who, right => right.Who.ToUpperInvariant())
             .Boundaries(rights.GroupBy(right => right.Area), area => area.Key, (boundary, area) => boundary.UseCases(area, right => right.Does))
             .Edges(rights, right => right.Who, right => right.Does, right => right.Area)
@@ -363,7 +360,7 @@ public sealed class BoxBuilderTests {
 
     [Fact]
     public void UseCases_RefuseWhatMermaidCannotDraw() {
-        var diagram = MermaidDiagram.UseCase().Actors("a", "a2").UseCases("u").Boundary("b", b => b.UseCase("in"));
+        UseCaseBuilder diagram = MermaidDiagram.UseCase().Actors("a", "a2").UseCases("u").Boundary("b", b => b.UseCase("in"));
         Assert.Throws<ArgumentException>(() => diagram.UseCase("a"));
         Assert.Throws<ArgumentException>(() => diagram.InBoundary("a"));
         Assert.Throws<ArgumentException>(() => diagram.InBoundary("b", package: true));
@@ -387,7 +384,7 @@ public sealed class BoxBuilderTests {
         Assert.Throws<ArgumentException>(() => MermaidDiagram.UseCase().Table("t", ("k", "v"), ("l", "v"), ("k", "v")));
 
         static string Refusal(Action<UseCaseBuilder> add) {
-            var uses = MermaidDiagram.UseCase().Actor("a").UseCase("u").Boundary("b", b => b.UseCase("in"));
+            UseCaseBuilder uses = MermaidDiagram.UseCase().Actor("a").UseCase("u").Boundary("b", b => b.UseCase("in"));
             add(uses);
             return Assert.Throws<InvalidOperationException>(uses.ToMermaid).Message;
         }
@@ -395,7 +392,7 @@ public sealed class BoxBuilderTests {
 
     [Fact]
     public void Agentflows_AreWrittenAsTheyAreBuilt() {
-        var diagram = MermaidDiagram.Agentflow()
+        AgentflowBuilder diagram = MermaidDiagram.Agentflow()
             .Connector("git", "Git host", protocol: "http", endpoint: "https://git.example/{x}")
             .Flow("review", "Review agent", review => review
                 .Input("diff", "The diff", value: "a").Task("read", "Read it").Tool("lint", "Run linter", parameters: "path :: String", returns: "Report", connector: "git.lint")
@@ -441,7 +438,7 @@ public sealed class BoxBuilderTests {
     [Fact]
     public void Agentflows_TakeCollectionsAndWordsOfTheirOwn() {
         (string Agent, string Step, string? Next)[] steps = [("Writer", "Draft", "Check"), ("Editor", "Check", null)];
-        var diagram = MermaidDiagram.Agentflow()
+        AgentflowBuilder diagram = MermaidDiagram.Agentflow()
             .Flows(steps, step => step.Agent, (flow, step) => flow.Tasks([step], one => one.Step, one => one.Step + "!"))
             .Edges(steps.Where(step => step.Next is not null), step => step.Step, step => step.Next!, _ => "then")
             .Inputs("flow", "flowers", "global").Tools("globalist", "connector").Actions("connector2", "connectors").References("agentflow").Decisions("agentflows", "direction");
@@ -454,7 +451,7 @@ public sealed class BoxBuilderTests {
 
     [Fact]
     public void Agentflows_ConnectAPathAndAddItsTasks() {
-        var diagram = MermaidDiagram.Agentflow().Input("Question");
+        AgentflowBuilder diagram = MermaidDiagram.Agentflow().Input("Question");
         diagram.InFlow("Agent").Tool("Search").Path("Question", "Search", "Think").Path("Think", "Search");
         Assert.Equal("""
             agentflow TB
@@ -472,7 +469,7 @@ public sealed class BoxBuilderTests {
 
     [Fact]
     public void Agentflows_RefuseWhatMermaidCannotDraw() {
-        var diagram = MermaidDiagram.Agentflow().Task("a").Flow("f", flow => flow.Task("b"));
+        AgentflowBuilder diagram = MermaidDiagram.Agentflow().Task("a").Flow("f", flow => flow.Task("b"));
         Assert.Throws<ArgumentException>(() => diagram.Tool("a"));
         Assert.Throws<ArgumentException>(() => diagram.InFlow("a"));
         Assert.Throws<ArgumentException>(() => diagram.InFlow("f", "Other"));

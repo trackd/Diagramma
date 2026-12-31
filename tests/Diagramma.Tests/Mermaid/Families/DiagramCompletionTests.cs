@@ -1,10 +1,7 @@
+using System.Numerics;
 using System.Text.Json;
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Pie;
-using Diagramma.Mermaid.Diagrams.Entity;
-using Diagramma.Mermaid.Diagrams.Architecture;
 
 namespace Diagramma.Tests.Mermaid.Families;
 
@@ -17,10 +14,10 @@ public sealed class DiagramCompletionTests {
     [InlineData("architecture", 240)]
     [InlineData("architecture", 1000)]
     public void RepresentativePixelExports_PreserveBoundsContentAndRaster(string type, int width) {
-        using var corpus = Corpus(type);
+        using JsonDocument corpus = Corpus(type);
         string id = type == "pie" ? "basic" : type == "er" ? "nested" : "groups";
         string source = corpus.RootElement.GetProperty("cases").EnumerateArray().Single(item => item.GetProperty("id").GetString() == id).GetProperty("source").GetString()!;
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
+        foreach (DiagramTheme? theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             using var context = new MermaidParserContext();
             MermaidDocument document = context.ParseReused(source);
             PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, Width = width }));
@@ -36,7 +33,7 @@ public sealed class DiagramCompletionTests {
                 ink = !pixels.Slice(i, 4).SequenceEqual(pixels[..4]);
             Assert.True(ink);
             for (int i = 0; i < scene.Parts.Count; i++) {
-                var (min, max) = scene.PartBounds(i);
+                (Vector2 min, Vector2 max) = scene.PartBounds(i);
                 Assert.True(float.IsFinite(min.X) && float.IsFinite(min.Y) && float.IsFinite(max.X) && float.IsFinite(max.Y));
                 Assert.InRange(min.X, 0, raster.Width);
                 Assert.InRange(min.Y, 0, raster.Height);
@@ -66,7 +63,7 @@ public sealed class DiagramCompletionTests {
     public static TheoryData<string, bool> ArchitectureCases() => Cases("architecture");
     private static TheoryData<string, bool> Cases(string type) {
         var data = new TheoryData<string, bool>();
-        foreach (var entry in Corpus(type).RootElement.GetProperty("cases").EnumerateArray()) {
+        foreach (JsonElement entry in Corpus(type).RootElement.GetProperty("cases").EnumerateArray()) {
             data.Add(entry.GetProperty("id").GetString()!, false);
             data.Add(entry.GetProperty("id").GetString()!, true);
         }
@@ -75,11 +72,11 @@ public sealed class DiagramCompletionTests {
     private static JsonDocument Corpus(string type) => JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Completion", type + ".json")));
     private static List<SyntaxNode> ArchitectureItems(MermaidDocument document) {
         var items = new List<SyntaxNode>();
-        foreach (var item in document.Descendants<ArchitectureGroup>())
+        foreach (ArchitectureGroup item in document.Descendants<ArchitectureGroup>())
             items.Add(item.Node);
-        foreach (var item in document.Descendants<ArchitectureService>())
+        foreach (ArchitectureService item in document.Descendants<ArchitectureService>())
             items.Add(item.Node);
-        foreach (var item in document.Descendants<ArchitectureJunction>())
+        foreach (ArchitectureJunction item in document.Descendants<ArchitectureJunction>())
             items.Add(item.Node);
         return items;
     }
@@ -91,9 +88,9 @@ public sealed class DiagramCompletionTests {
     };
     private static void Accessibility(MermaidDocument document, JsonElement model) {
         string title = "", description = "";
-        foreach (var item in document.Descendants<AccessibleTitle>())
+        foreach (AccessibleTitle item in document.Descendants<AccessibleTitle>())
             title = item.NormalizedText.ToString().Trim();
-        foreach (var item in document.Descendants<AccessibleDescription>())
+        foreach (AccessibleDescription item in document.Descendants<AccessibleDescription>())
             description = item.NormalizedText.ToString().Trim();
         Assert.Equal(model.GetProperty("accTitle").GetString()!.Trim(), title);
         Assert.Equal(model.GetProperty("accDescr").GetString()!.Trim(), description);
@@ -102,9 +99,9 @@ public sealed class DiagramCompletionTests {
     [Theory]
     [MemberData(nameof(ArchitectureCases))]
     public void Architecture_ReferenceMembershipPortsArrowsAndRecovery(string id, bool crlf) {
-        using var corpus = Corpus("architecture");
-        var entry = corpus.RootElement.GetProperty("cases").EnumerateArray().Single(item => item.GetProperty("id").GetString() == id);
-        var expected = entry.TryGetProperty("exception", out var extension) ? extension : entry;
+        using JsonDocument corpus = Corpus("architecture");
+        JsonElement entry = corpus.RootElement.GetProperty("cases").EnumerateArray().Single(item => item.GetProperty("id").GetString() == id);
+        JsonElement expected = entry.TryGetProperty("exception", out JsonElement extension) ? extension : entry;
         string source = entry.GetProperty("source").GetString()!;
         if (crlf)
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
@@ -112,22 +109,22 @@ public sealed class DiagramCompletionTests {
         MermaidDocument document = context.ParseReused(source);
         Assert.Equal(expected.GetProperty("error").GetBoolean(), document.HasErrors);
         if (!document.HasErrors) {
-            var model = expected.GetProperty("model");
+            JsonElement model = expected.GetProperty("model");
             Accessibility(document, model);
-            var items = ArchitectureItems(document);
-            foreach (var reference in model.GetProperty("groups").EnumerateArray().Concat(model.GetProperty("services").EnumerateArray()).Concat(model.GetProperty("junctions").EnumerateArray())) {
-                var item = Assert.Single(items, item => ArchitectureId(item) == reference.GetProperty("id").GetString());
-                if (reference.TryGetProperty("in", out var owner))
+            List<SyntaxNode> items = ArchitectureItems(document);
+            foreach (JsonElement reference in model.GetProperty("groups").EnumerateArray().Concat(model.GetProperty("services").EnumerateArray()).Concat(model.GetProperty("junctions").EnumerateArray())) {
+                SyntaxNode item = Assert.Single(items, item => ArchitectureId(item) == reference.GetProperty("id").GetString());
+                if (reference.TryGetProperty("in", out JsonElement owner))
                     Assert.Equal(owner.GetString(), ArchitectureId(item.Parent));
             }
             var edges = new List<ArchitectureEdge>();
-            foreach (var edge in document.Descendants<ArchitectureEdge>())
+            foreach (ArchitectureEdge edge in document.Descendants<ArchitectureEdge>())
                 edges.Add(edge);
-            var rawItems = items.Select(item => (item.Span, Text: item.Text.ToString())).ToArray();
-            var rawEdges = edges.Select(edge => (edge.OperatorSpan, Text: edge.Operator.ToString())).ToArray();
+            (SourceSpan Span, string Text)[] rawItems = items.Select(item => (item.Span, Text: item.Text.ToString())).ToArray();
+            (SourceSpan OperatorSpan, string Text)[] rawEdges = edges.Select(edge => (edge.OperatorSpan, Text: edge.Operator.ToString())).ToArray();
             Assert.Equal(model.GetProperty("edges").GetArrayLength(), edges.Count);
             for (int i = 0; i < edges.Count; i++) {
-                var reference = model.GetProperty("edges")[i];
+                JsonElement reference = model.GetProperty("edges")[i];
                 Assert.Equal(reference.GetProperty("lhsId").GetString(), edges[i].From.ToString());
                 Assert.Equal(reference.GetProperty("rhsId").GetString(), edges[i].To.ToString());
                 Assert.Equal(reference.GetProperty("lhsDir").GetString(), edges[i].FromPort.ToString()[..1]);
@@ -138,11 +135,11 @@ public sealed class DiagramCompletionTests {
             PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
             Assert.Equal(items.Count, scene.Parts.Count(part => part.Kind is ScenePartKind.Node or ScenePartKind.Group));
             Assert.Equal(edges.Count, scene.Parts.Count(part => part.Kind == ScenePartKind.Edge));
-            foreach (var item in items)
+            foreach (SyntaxNode item in items)
                 Assert.Contains(scene.Parts, part => part.Id == ArchitectureId(item));
             if (id is "alignRow" or "alignColumn") {
-                var a = scene.PartBounds(scene.Parts.ToList().FindIndex(part => part.Id == "a"));
-                var b = scene.PartBounds(scene.Parts.ToList().FindIndex(part => part.Id == "b"));
+                (Vector2 Min, Vector2 Max) a = scene.PartBounds(scene.Parts.ToList().FindIndex(part => part.Id == "a"));
+                (Vector2 Min, Vector2 Max) b = scene.PartBounds(scene.Parts.ToList().FindIndex(part => part.Id == "b"));
                 if (id == "alignRow")
                     Assert.Equal((a.Min.Y + a.Max.Y) / 2, (b.Min.Y + b.Max.Y) / 2, 1);
                 else
@@ -152,7 +149,7 @@ public sealed class DiagramCompletionTests {
             Assert.Equal(rawEdges, edges.Select(edge => (edge.OperatorSpan, Text: edge.Operator.ToString())).ToArray());
         }
         else {
-            var items = ArchitectureItems(document);
+            List<SyntaxNode> items = ArchitectureItems(document);
             Assert.Contains(items, item => ArchitectureId(item) == "recovered");
         }
         Assert.All(document.Diagnostics.ToArray(), diagnostic => Assert.InRange(diagnostic.Span.End, diagnostic.Span.Start, source.Length));
@@ -162,8 +159,8 @@ public sealed class DiagramCompletionTests {
     [Theory]
     [MemberData(nameof(EntityCases))]
     public void Entity_ReferenceGroupsAliasesCardinalitiesAndPixelTopology(string id, bool crlf) {
-        using var corpus = Corpus("er");
-        var entry = corpus.RootElement.GetProperty("cases").EnumerateArray().Single(item => item.GetProperty("id").GetString() == id);
+        using JsonDocument corpus = Corpus("er");
+        JsonElement entry = corpus.RootElement.GetProperty("cases").EnumerateArray().Single(item => item.GetProperty("id").GetString() == id);
         string source = entry.GetProperty("source").GetString()!;
         if (crlf)
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
@@ -171,14 +168,14 @@ public sealed class DiagramCompletionTests {
         MermaidDocument document = context.ParseReused(source);
         Assert.Equal(entry.GetProperty("error").GetBoolean(), document.HasErrors);
         if (!document.HasErrors) {
-            var model = entry.GetProperty("model");
+            JsonElement model = entry.GetProperty("model");
             Accessibility(document, model);
             var relationships = new List<EntityRelationship>();
-            foreach (var relationship in document.Descendants<EntityRelationship>())
+            foreach (EntityRelationship relationship in document.Descendants<EntityRelationship>())
                 relationships.Add(relationship);
             Assert.Equal(model.GetProperty("relationships").GetArrayLength(), relationships.Count);
             for (int i = 0; i < relationships.Count; i++) {
-                var reference = model.GetProperty("relationships")[i];
+                JsonElement reference = model.GetProperty("relationships")[i];
                 Assert.Equal(reference.GetProperty("identifying").GetBoolean(), relationships[i].IsIdentifying);
                 Assert.Equal(Cardinality(reference.GetProperty("from").GetProperty("cardinality").GetString()!), relationships[i].FromCardinality);
                 Assert.Equal(Cardinality(reference.GetProperty("to").GetProperty("cardinality").GetString()!), relationships[i].ToCardinality);
@@ -186,12 +183,12 @@ public sealed class DiagramCompletionTests {
                 Assert.Equal(reference.GetProperty("to").GetProperty("subgraph").GetBoolean(), relationships[i].IsToSubgraph);
             }
             var groups = new List<EntitySubgraph>();
-            foreach (var group in document.Descendants<EntitySubgraph>())
+            foreach (EntitySubgraph group in document.Descendants<EntitySubgraph>())
                 groups.Add(group);
-            var rawGroups = groups.Select(group => (group.NameSpan, group.TitleSpan, Text: group.Node.Text.ToString())).ToArray();
+            (SourceSpan NameSpan, SourceSpan TitleSpan, string Text)[] rawGroups = groups.Select(group => (group.NameSpan, group.TitleSpan, Text: group.Node.Text.ToString())).ToArray();
             Assert.Equal(model.GetProperty("subgraphs").GetArrayLength(), groups.Count);
-            foreach (var expected in model.GetProperty("subgraphs").EnumerateArray()) {
-                var group = Assert.Single(groups, item => item.Name.SequenceEqual(expected.GetProperty("name").GetString()));
+            foreach (JsonElement expected in model.GetProperty("subgraphs").EnumerateArray()) {
+                EntitySubgraph group = Assert.Single(groups, item => item.Name.SequenceEqual(expected.GetProperty("name").GetString()));
                 Assert.Equal(expected.GetProperty("title").GetString(), MermaidText.Decode(group.Title));
                 var members = new List<string>();
                 foreach (SyntaxNode child in group.Node.Children()) {
@@ -207,35 +204,37 @@ public sealed class DiagramCompletionTests {
             if (id == "relationshipClasses")
                 Assert.Contains("#123456", SvgEncoder.EncodeToString(scene, new RasterOptions()));
             if (id == "localDirection") {
-                var a = scene.PartBounds(scene.Parts.ToList().FindIndex(part => part.Id == "A"));
-                var b = scene.PartBounds(scene.Parts.ToList().FindIndex(part => part.Id == "B"));
+                (Vector2 Min, Vector2 Max) a = scene.PartBounds(scene.Parts.ToList().FindIndex(part => part.Id == "A"));
+                (Vector2 Min, Vector2 Max) b = scene.PartBounds(scene.Parts.ToList().FindIndex(part => part.Id == "B"));
                 Assert.True(a.Max.X <= b.Min.X);
             }
-            foreach (var expected in model.GetProperty("entities").EnumerateArray()) {
+            foreach (JsonElement expected in model.GetProperty("entities").EnumerateArray()) {
                 string name = expected.GetProperty("name").GetString()!;
                 ScenePart part = Assert.Single(scene.Parts, part => part.Id == name && part.Kind == ScenePartKind.Node);
                 string alias = expected.GetProperty("alias").GetString()!;
                 Assert.Equal(alias.Length > 0 ? alias : name, part.Text.Split('\n')[0]);
                 var fields = new List<EntityField>();
-                foreach (var field in document.Descendants<EntityField>())
+                foreach (EntityField field in document.Descendants<EntityField>()) {
                     if (field.Owner.Name.SequenceEqual(name))
                         fields.Add(field);
+                }
+
                 Assert.Equal(expected.GetProperty("attributes").GetArrayLength(), fields.Count);
                 for (int i = 0; i < fields.Count; i++) {
-                    var reference = expected.GetProperty("attributes")[i];
+                    JsonElement reference = expected.GetProperty("attributes")[i];
                     Assert.Equal(reference.GetProperty("type").GetString(), fields[i].Type.ToString());
                     Assert.Equal(reference.GetProperty("name").GetString(), fields[i].Name.ToString());
                     Assert.Equal(reference.GetProperty("comment").GetString(), fields[i].Comment.ToString());
                     EntityKeys keys = EntityKeys.None;
-                    foreach (var key in reference.GetProperty("keys").EnumerateArray())
+                    foreach (JsonElement key in reference.GetProperty("keys").EnumerateArray())
                         keys |= key.GetString()!.ToUpperInvariant() switch { "PK" => EntityKeys.Primary, "FK" => EntityKeys.Foreign, "UK" => EntityKeys.Unique, _ => EntityKeys.None };
                     Assert.Equal(keys, fields[i].Keys);
                 }
             }
-            var edges = scene.Parts.Where(part => part.Kind == ScenePartKind.Edge).ToArray();
+            ScenePart[] edges = scene.Parts.Where(part => part.Kind == ScenePartKind.Edge).ToArray();
             Assert.Equal(model.GetProperty("relationships").GetArrayLength(), edges.Length);
             for (int i = 0; i < edges.Length; i++) {
-                var expected = model.GetProperty("relationships")[i];
+                JsonElement expected = model.GetProperty("relationships")[i];
                 Assert.Equal(expected.GetProperty("from").GetProperty("name").GetString(), scene.Parts[edges[i].From].Id);
                 Assert.Equal(expected.GetProperty("to").GetProperty("name").GetString(), scene.Parts[edges[i].To].Id);
                 Assert.Equal(expected.GetProperty("label").GetString(), edges[i].Text);
@@ -258,8 +257,8 @@ public sealed class DiagramCompletionTests {
     [Theory]
     [MemberData(nameof(PieCases))]
     public void Pie_ReferenceGrammarValuesDuplicatesAndPixelContent(string id, bool crlf) {
-        using var corpus = Corpus("pie");
-        var entry = corpus.RootElement.GetProperty("cases").EnumerateArray().Single(item => item.GetProperty("id").GetString() == id);
+        using JsonDocument corpus = Corpus("pie");
+        JsonElement entry = corpus.RootElement.GetProperty("cases").EnumerateArray().Single(item => item.GetProperty("id").GetString() == id);
         string source = entry.GetProperty("source").GetString()!;
         if (crlf)
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
@@ -270,28 +269,30 @@ public sealed class DiagramCompletionTests {
         foreach (PieSlice slice in document.Descendants<PieSlice>())
             slices.Add(slice);
         if (!document.HasErrors) {
-            var model = entry.GetProperty("model");
+            JsonElement model = entry.GetProperty("model");
             Accessibility(document, model);
-            foreach (var diagram in document.Descendants<PieDiagram>())
+            foreach (PieDiagram diagram in document.Descendants<PieDiagram>())
                 Assert.Equal(model.GetProperty("showData").GetBoolean(), diagram.HasShowData);
-            Assert.Equal(model.TryGetProperty("title", out var expectedTitle), document.TryGetTitle(out var actualTitle));
+            Assert.Equal(model.TryGetProperty("title", out JsonElement expectedTitle), document.TryGetTitle(out SourceSpan actualTitle));
             if (model.TryGetProperty("title", out expectedTitle))
                 Assert.Equal(expectedTitle.GetString(), MermaidText.Decode(document.Text(actualTitle)));
-            var actual = slices.DistinctBy(slice => slice.GetLabelText()).Select(slice => (MermaidText.Decode(slice.GetLabelText()), slice.Value)).ToArray();
-            var expected = entry.GetProperty("model").GetProperty("sections").EnumerateArray().Select(slice => (MermaidText.Decode(slice.GetProperty("label").GetString()), slice.GetProperty("value").GetDouble())).ToArray();
+            (string, double Value)[] actual = slices.DistinctBy(slice => slice.GetLabelText()).Select(slice => (MermaidText.Decode(slice.GetLabelText()), slice.Value)).ToArray();
+            (string, double)[] expected = entry.GetProperty("model").GetProperty("sections").EnumerateArray().Select(slice => (MermaidText.Decode(slice.GetProperty("label").GetString()), slice.GetProperty("value").GetDouble())).ToArray();
             Assert.Equal(expected, actual);
-            var raw = slices.Select(slice => (slice.LabelSpan, slice.ValueSpan, Label: slice.Label.ToString())).ToArray();
+            (SourceSpan LabelSpan, SourceSpan ValueSpan, string Label)[] raw = slices.Select(slice => (slice.LabelSpan, slice.ValueSpan, Label: slice.Label.ToString())).ToArray();
             PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
             string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
             string text = string.Join('\n', XDocument.Parse(svg).Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value));
-            foreach (var slice in expected)
+            foreach ((string, double) slice in expected)
                 Assert.Contains(slice.Item1.Replace('\n', ' '), text.Replace('\n', ' '));
             if (id is "duplicate" or "zeroFirst")
                 Assert.Single(XDocument.Parse(svg).Descendants().Where(element => element.Name.LocalName == "text" && element.Value == "A"));
             Assert.Equal(raw, slices.Select(slice => (slice.LabelSpan, slice.ValueSpan, Label: slice.Label.ToString())).ToArray());
         }
-        else if (id is not "unclosed") // Mermaid's strings span lines: an unclosed one takes the next slice
+        else if (id is not "unclosed") { // Mermaid's strings span lines: an unclosed one takes the next slice
             Assert.Contains(slices, slice => slice.GetLabelText() == "Recovered");
+        }
+
         Assert.All(document.Diagnostics.ToArray(), diagnostic => Assert.InRange(diagnostic.Span.End, diagnostic.Span.Start, source.Length));
         MermaidDocument fresh = context.ParseReused("pie\n\"Fresh\": 1");
         Assert.False(fresh.HasErrors);

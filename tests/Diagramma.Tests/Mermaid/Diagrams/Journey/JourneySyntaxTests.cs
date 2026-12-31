@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Globalization;
 using System.Text;
 using System.Xml.Linq;
@@ -58,7 +57,9 @@ public sealed class JourneySyntaxTests {
     public void UnreadableScore_DrawsTheMiddleFace() {
         foreach (DiagramTheme theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             var options = new PixelLayoutOptions { DefaultTheme = theme };
-            string Render(string source) => FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, options), new RasterOptions());
+            string Render(string source) {
+                return FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, options), new RasterOptions());
+            }
             // Only the score's own text differs from a task scored 3.
             Assert.Equal(Render("journey\nT: 3\nU: 5").Replace("T: 3", "T: NaN", StringComparison.Ordinal).Replace(">3<", ">NaN<", StringComparison.Ordinal).Length, Render("journey\nT: bad\nU: 5").Length);
             Assert.DoesNotContain("\"NaN", Render("journey\nT: bad\nU: 5"), StringComparison.Ordinal);
@@ -169,7 +170,10 @@ public sealed class JourneySyntaxTests {
     [Fact]
     public void Mermaid13_UsesSectionActorAndFaceColorsWithoutNumericScoreLabels() {
         const string source = "journey\nsection Work\nPlan: 5: User\nBuild: 2: Other\nsection Home\nRest: 3: User";
-        string Render(DiagramTheme theme) => FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme }), new RasterOptions());
+        static string Render(DiagramTheme theme) {
+            return FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme }), new RasterOptions());
+        }
+
         string modern = Render(DiagramTheme.Default);
         foreach (string color in new[] { "#fdf4ff", "#f0fdfa", "#8fbc8f", "#7cfc00", "#fff8dc" })
             Assert.Contains($"fill=\"{color}\"", modern);
@@ -188,8 +192,11 @@ public sealed class JourneySyntaxTests {
         const string source = "journey\nsection Work\nBest: 5\nMiddle: 3\nWorst: 0";
         string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions());
         XNamespace ns = "http://www.w3.org/2000/svg";
-        XDocument document = XDocument.Parse(svg);
-        float Number(XElement element, string name) => float.Parse(element.Attribute(name)!.Value, CultureInfo.InvariantCulture);
+        var document = XDocument.Parse(svg);
+        static float Number(XElement element, string name) {
+            return float.Parse(element.Attribute(name)!.Value, CultureInfo.InvariantCulture);
+        }
+
         XElement axis = document.Descendants(ns + "line").Single(line => (string?)line.Attribute("stroke") == "#1f2240");
         float axisY = Number(axis, "y1");
         XElement[] faces = document.Descendants(ns + "circle").Where(circle => (string?)circle.Attribute("fill") == "#fff8dc").ToArray();
@@ -206,8 +213,11 @@ public sealed class JourneySyntaxTests {
         const string source = "journey\ntitle Working day\nsection Work\nPlan: 4: User\nBuild: 3: Other";
         string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions());
         XNamespace ns = "http://www.w3.org/2000/svg";
-        XDocument document = XDocument.Parse(svg);
-        float Number(XElement element, string name) => float.Parse(element.Attribute(name)!.Value, CultureInfo.InvariantCulture);
+        var document = XDocument.Parse(svg);
+        static float Number(XElement element, string name) {
+            return float.Parse(element.Attribute(name)!.Value, CultureInfo.InvariantCulture);
+        }
+
         XElement[] boxes = document.Descendants(ns + "rect").Where(rect => (string?)rect.Attribute("fill") == "#fdf4ff").ToArray();
         Assert.Equal(3, boxes.Length);
         Assert.Equal([350f, 150f, 150f], boxes.Select(box => Number(box, "width")));
@@ -228,8 +238,11 @@ public sealed class JourneySyntaxTests {
         string source = $"journey\nsection Work\nSupercalifragilisticexpialidocious: 5: {actorList}\nNext: 4";
         string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions());
         XNamespace ns = "http://www.w3.org/2000/svg";
-        XDocument document = XDocument.Parse(svg);
-        float Number(XElement element, string name) => float.Parse(element.Attribute(name)!.Value, CultureInfo.InvariantCulture);
+        var document = XDocument.Parse(svg);
+        static float Number(XElement element, string name) {
+            return float.Parse(element.Attribute(name)!.Value, CultureInfo.InvariantCulture);
+        }
+
         XElement[] boxes = document.Descendants(ns + "rect").Where(rect => (string?)rect.Attribute("fill") == "#fdf4ff").ToArray();
         Assert.True(Number(boxes[1], "width") > 150);
         Assert.True(Number(boxes[2], "x") >= Number(boxes[1], "x") + Number(boxes[1], "width") + 50);
@@ -242,8 +255,11 @@ public sealed class JourneySyntaxTests {
         const string source = "journey\nsection Work\nA long task label with many words that need multiple wrapped lines for the box: 4\nShort: 3";
         string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions());
         XNamespace ns = "http://www.w3.org/2000/svg";
-        XDocument document = XDocument.Parse(svg);
-        float Number(XElement element, string name) => float.Parse(element.Attribute(name)!.Value, CultureInfo.InvariantCulture);
+        var document = XDocument.Parse(svg);
+        static float Number(XElement element, string name) {
+            return float.Parse(element.Attribute(name)!.Value, CultureInfo.InvariantCulture);
+        }
+
         XElement[] boxes = document.Descendants(ns + "rect").Where(rect => (string?)rect.Attribute("fill") == "#fdf4ff").ToArray();
         XElement axis = document.Descendants(ns + "line").Single(line => (string?)line.Attribute("stroke") == "#1f2240");
         Assert.True(Number(boxes[1], "height") > 50);
@@ -339,7 +355,7 @@ public sealed class JourneySyntaxTests {
         for (int i = 0; i < count; i++) {
             if (i % 10 == 0)
                 builder.Append(CultureInfo.InvariantCulture, $"section S{i}\n");
-            builder.Append(CultureInfo.InvariantCulture, $"  Task {i}: {i % 5 + 1}: Me, You\n");
+            builder.Append(CultureInfo.InvariantCulture, $"  Task {i}: {(i % 5) + 1}: Me, You\n");
         }
         return builder.ToString();
     }

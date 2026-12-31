@@ -22,8 +22,9 @@ internal ref struct ConfigurationColorList(ReadOnlySpan<char> text, bool yaml) {
         for (; _at < _text.Length - 1; _at++) {
             char character = _text[_at];
             if (quote != '\0') {
-                if (character == '\\' && !(_yaml && quote == '\''))
+                if (character == '\\' && !(_yaml && quote == '\'')) {
                     _at++;
+                }
                 else if (character == quote) {
                     if (_yaml && quote == '\'' && _at + 1 < _text.Length - 1 && _text[_at + 1] == quote)
                         _at++;
@@ -31,14 +32,18 @@ internal ref struct ConfigurationColorList(ReadOnlySpan<char> text, bool yaml) {
                         quote = '\0';
                 }
             }
-            else if (character is '\'' or '"')
+            else if (character is '\'' or '"') {
                 quote = character;
-            else if (character is '{' or '[' or '(')
+            }
+            else if (character is '{' or '[' or '(') {
                 depth++;
-            else if (character is '}' or ']' or ')')
+            }
+            else if (character is '}' or ']' or ')') {
                 depth--;
-            else if (character == ',' && depth == 0)
+            }
+            else if (character == ',' && depth == 0) {
                 break;
+            }
         }
         int end = Math.Min(_at, _text.Length - 1);
         item = new(start, _text[start..end].TrimEnd().Length);
@@ -94,8 +99,9 @@ internal ref struct ConfigurationColorList(ReadOnlySpan<char> text, bool yaml) {
         for (int i = 0; i < text.Length; i++) {
             char character = text[i];
             if (quote != '\0') {
-                if (character == '\\' && quote == '"')
+                if (character == '\\' && quote == '"') {
                     i++;
+                }
                 else if (character == quote) {
                     if (quote == '\'' && i + 1 < text.Length && text[i + 1] == quote)
                         i++;
@@ -103,10 +109,12 @@ internal ref struct ConfigurationColorList(ReadOnlySpan<char> text, bool yaml) {
                         quote = '\0';
                 }
             }
-            else if (character is '\'' or '"')
+            else if (character is '\'' or '"') {
                 quote = character;
-            else if (character == '#' && (i == 0 || char.IsWhiteSpace(text[i - 1])))
+            }
+            else if (character == '#' && (i == 0 || char.IsWhiteSpace(text[i - 1]))) {
                 return text[..i];
+            }
         }
         return text;
     }

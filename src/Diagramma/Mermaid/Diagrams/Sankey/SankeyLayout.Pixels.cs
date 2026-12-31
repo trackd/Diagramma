@@ -10,16 +10,23 @@ internal static partial class SankeyLayout {
         (string? linkColor, SourceSpan span, Dictionary<string, string> nodeColors) = SankeyConfiguration.SankeyColors(document);
         if (linkColor is not null) {
             switch (linkColor) {
-                case "gradient": break;
-                case "source": look.LinkColor = SankeyLinkColor.Source; break;
-                case "target": look.LinkColor = SankeyLinkColor.Target; break;
+                case "gradient":
+                    break;
+                case "source":
+                    look.LinkColor = SankeyLinkColor.Source;
+                    break;
+                case "target":
+                    look.LinkColor = SankeyLinkColor.Target;
+                    break;
                 default:
                     if (StyleDirectives.StyleRegistry.Color(linkColor, out TextColor color)) {
                         look.LinkColor = SankeyLinkColor.Fixed;
                         look.FixedLinkColor = color.Paint;
                     }
-                    else
+                    else {
                         document.Report(DiagnosticSeverity.Warning, span, DiagnosticCode.NotRendered);
+                    }
+
                     break;
             }
         }
@@ -35,19 +42,19 @@ internal static partial class SankeyLayout {
             if (byName.Count > 0) {
                 look.NodeColors = new int?[nodes.Count];
                 for (int i = 0; i < nodes.Count; i++) {
-                    if (byName.TryGetValue(Flowchart.AgentflowLabelLines.WithoutEnd(SyntaxReader.Folded(nodes[i].Name)), out int color))
+                    if (byName.TryGetValue(AgentflowLabelLines.WithoutEnd(SyntaxReader.Folded(nodes[i].Name)), out int color))
                         look.NodeColors[i] = color;
                 }
             }
         }
         for (int i = 0; i < nodes.Count; i++) {
-            string name = Flowchart.AgentflowLabelLines.WithoutEnd(SyntaxReader.Folded(nodes[i].Name));
+            string name = AgentflowLabelLines.WithoutEnd(SyntaxReader.Folded(nodes[i].Name));
             content.Places.Add(name);
             // Tags, entities and line breaks are read in any name.
             bool markdown = nodes[i].Markdown;
             if (nodes[i].Marked)
                 name = name[1..^1];
-            if (MermaidLabelText.HasMath(name) || !markdown && !MermaidLabelText.NeedsMarkup(name, false))
+            if (MermaidLabelText.HasMath(name) || (!markdown && !MermaidLabelText.NeedsMarkup(name, false)))
                 continue;
             bool read = RichLabel.TryRead(name, markdown, out List<PixelTextLine> lines, out string plain);
             if (markdown || read)
@@ -61,11 +68,11 @@ internal static partial class SankeyLayout {
         foreach (Flow flow in flows)
             content.Flows.Add(new ChartFlow(flow.From, flow.To, flow.Value));
         try {
-            var geometry = SankeyConfiguration.SankeySize(document);
+            (int? Width, int? Height, float? NodeWidth, float? NodePadding) geometry = SankeyConfiguration.SankeySize(document);
             int width = geometry.Width ?? 600, height = geometry.Height ?? 400;
             look.NodeWidth = geometry.NodeWidth;
             look.NodePadding = geometry.NodePadding;
-            var labels = SankeyConfiguration.SankeyLabels(document);
+            (bool? ShowValues, string? Prefix, string? Suffix) labels = SankeyConfiguration.SankeyLabels(document);
             look.ShowValues = labels.ShowValues;
             look.Prefix = labels.Prefix ?? string.Empty;
             look.Suffix = labels.Suffix ?? string.Empty;
@@ -78,7 +85,7 @@ internal static partial class SankeyLayout {
                 chart.Scene.Part(ScenePartKind.Node, string.Empty, Shown(node), sourceSpan: node.Span, ast: AstNames.On ? new("node:", AstNames.Written(node) ?? node.Name) : null);
             foreach (Flow flow in flows)
                 chart.Scene.Part(ScenePartKind.Edge, string.Empty, string.Empty, first + flow.From, first + flow.To, true, sourceSpan: flow.Span);
-            ChartView view = ChartView.Draw(new ChartModel { Content = content }, chart, width, height);
+            var view = ChartView.Draw(new ChartModel { Content = content }, chart, width, height);
             foreach (ChartShape shape in view.ContentShapes) {
                 int part = first + (shape.Series == 1 ? shape.Index : nodes.Count + shape.Index);
                 if (shape.Value <= 0 || shape.Max.X <= shape.Min.X || shape.Max.Y <= shape.Min.Y)

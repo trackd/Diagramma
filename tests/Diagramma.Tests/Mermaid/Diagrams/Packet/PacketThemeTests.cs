@@ -1,5 +1,5 @@
-using Diagramma.Mermaid;
 using System.Globalization;
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Packet;
@@ -67,7 +67,7 @@ public sealed class PacketThemeTests {
     [Fact]
     public void UnreadableValuesWarnAndKeepTheDefaults() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("%%{init:{\"themeVariables\":{\"packetByteFontSize\":\"big\",\"packetBlockFill0\":\"nope\"}}}%%\n" + Body);
+        MermaidDocument document = context.ParseReused("%%{init:{\"themeVariables\":{\"packetByteFontSize\":\"big\",\"packetBlockFill0\":\"nope\"}}}%%\n" + Body);
         string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions());
         Assert.Equal(2, document.Diagnostics.ToArray().Count(static d => d.Code == DiagnosticCode.NotRendered));
         XElement root = XDocument.Parse(svg).Root!;
@@ -84,13 +84,13 @@ public sealed class PacketThemeTests {
     [InlineData("ab cdef", 0f, 0f, null)] // words under each other
     public void NarrowField_ShrinksItsLabelToTheBitNumberSize(string label, float least, float most, bool? legend) {
         using var context = new MermaidParserContext();
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(context.ParseReused($"packet\n0: \"{label}\""), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(context.ParseReused($"packet\n0: \"{label}\""), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         string svg = FlatSvg.EncodeToString(scene, new RasterOptions());
         Assert.Equal(legend is true, svg.Contains($": 0-0 {label}<", StringComparison.Ordinal));
         if (legend is not false)
             return;
-        var size = System.Text.RegularExpressions.Regex.Match(svg, $"font-size=\"([0-9.]+)\"[^>]*>{label}<");
-        Assert.InRange(float.Parse(size.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture), least, most);
+        Match size = Regex.Match(svg, $"font-size=\"([0-9.]+)\"[^>]*>{label}<");
+        Assert.InRange(float.Parse(size.Groups[1].Value, CultureInfo.InvariantCulture), least, most);
     }
 
     /// <summary>Bit numbers that have no room beside each other leave a label that fits its field alone: the number is dropped, not the label (D747).</summary>

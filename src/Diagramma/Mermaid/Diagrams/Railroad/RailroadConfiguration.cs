@@ -65,7 +65,7 @@ internal static class RailroadConfiguration {
 
         static int? Paint(MermaidDocument document, ReadOnlySpan<Setting> values, Key key, int background) {
             // A translucent colour is drawn over the canvas, as the browser composites it.
-            return ThemeReader.Color(document, values[(int)key]) is { } ink
+            return Color(document, values[(int)key]) is { } ink
                 ? ink.Alpha == 255 ? ink.Rgb : ink.Alpha == 0 ? background | RgbaColor.Unpainted : ThemeVariables.Mix(ink.Rgb, background, ink.Alpha / 255.0) : null;
         }
     }

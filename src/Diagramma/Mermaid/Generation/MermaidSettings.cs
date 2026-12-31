@@ -1,7 +1,3 @@
-using System.Buffers;
-using System.Globalization;
-using Diagramma.Text;
-
 namespace Diagramma.Mermaid;
 
 /// <summary>Mermaid 13's themes, as the <c>theme</c> setting names them.</summary>
@@ -159,11 +155,11 @@ internal static class SourceSettings {
         if (variables) {
             output.Write("  themeVariables:\n");
             if (settings.ThemeVariables is Dictionary<string, string> dictionary) { // its enumerator is not boxed
-                foreach (var (name, value) in dictionary)
+                foreach ((string? name, string? value) in dictionary)
                     Variable(output, settings, name, value);
             }
             else if (settings.ThemeVariables is { } map) {
-                foreach (var (name, value) in map)
+                foreach ((string? name, string? value) in map)
                     Variable(output, settings, name, value);
             }
             if (settings.FontSize is { } size) {
@@ -196,7 +192,7 @@ internal static class SourceSettings {
             throw new InvalidOperationException($"The theme variable '{ControlText.Visible(name)}' is not a name: use letters, digits and _.");
         if (value is null)
             throw new InvalidOperationException($"The theme variable '{ControlText.Visible(name)}' has no value.");
-        if (name == "fontSize" && settings.FontSize is not null || name == "fontFamily" && settings.FontFamily is not null)
+        if ((name == "fontSize" && settings.FontSize is not null) || (name == "fontFamily" && settings.FontFamily is not null))
             return;
         output.Write("    ");
         output.Write(name);
@@ -231,14 +227,17 @@ internal static class SourceSettings {
                 output.Write('\\');
                 output.Write(next);
             }
-            else if (char.IsSurrogate(next))
+            else if (char.IsSurrogate(next)) {
                 output.Write('\uFFFD');
+            }
             else if (next is < ' ' or (>= '\u007F' and <= '\u009F') or '\u2028' or '\u2029' or '\uFEFF' or '\uFFFE' or '\uFFFF') {
                 _ = ((int)next).TryFormat(code[2..], out _, "X4", CultureInfo.InvariantCulture);
                 output.Write(code);
             }
-            else
+            else {
                 output.Write(next);
+            }
+
             rest = rest[(at + 1)..];
         }
         output.Write('"');

@@ -1,10 +1,7 @@
 using System.Globalization;
 using System.Numerics;
 using System.Xml.Linq;
-using Diagramma.Layout;
 using Diagramma.Layout.Pixels;
-using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.State;
 
 namespace Diagramma.Tests.Layout.Pixels.Routing;
 
@@ -25,10 +22,13 @@ public sealed class LinkLabelsTests {
 
     public static TheoryData<int, int, int> Drawings() {
         var data = new TheoryData<int, int, int>();
-        foreach (GraphEngine engine in (GraphEngine[])[GraphEngine.TidyTree, GraphEngine.Compass, GraphEngine.Grid, GraphEngine.Swimlane])
-            foreach (FlowDirection direction in (FlowDirection[])[FlowDirection.Down, FlowDirection.Up, FlowDirection.Right, FlowDirection.Left])
+        foreach (GraphEngine engine in (GraphEngine[])[GraphEngine.TidyTree, GraphEngine.Compass, GraphEngine.Grid, GraphEngine.Swimlane]) {
+            foreach (FlowDirection direction in (FlowDirection[])[FlowDirection.Down, FlowDirection.Up, FlowDirection.Right, FlowDirection.Left]) {
                 for (int shape = 0; shape < Shapes.Length; shape++)
                     data.Add((int)engine, (int)direction, shape);
+            }
+        }
+
         return data;
     }
 
@@ -260,9 +260,11 @@ public sealed class LinkLabelsTests {
             .ToDictionary(static e => e.Value, static e => new Vector2(float.Parse((string)e.Attribute("x")!, CultureInfo.InvariantCulture), float.Parse((string)e.Attribute("y")!, CultureInfo.InvariantCulture)));
         Assert.Equal(count, at.Count);
         Vector2[] places = [.. at.Values];
-        for (int i = 0; i < places.Length; i++)
+        for (int i = 0; i < places.Length; i++) {
             for (int j = 0; j < i; j++)
                 Assert.True(MathF.Abs(places[i].X - places[j].X) > 24 || MathF.Abs(places[i].Y - places[j].Y) > 20, $"Labels {i} and {j} cover each other.");
+        }
+
         (Vector2 Min, Vector2 Max) a = scene.PartBounds(Part("A")), b = scene.PartBounds(Part("B"));
         if (two) {
             Assert.All([("Lane", a), ("Other", b)], pair => {
@@ -274,7 +276,9 @@ public sealed class LinkLabelsTests {
         Vector2 low = Vector2.Min(a.Min, b.Min) - new Vector2(80), high = Vector2.Max(a.Max, b.Max) + new Vector2(80);
         Assert.All(places, place => Assert.Equal(Vector2.Clamp(place, low, high), place));
 
-        int Part(string id, ScenePartKind kind = ScenePartKind.Node) => Enumerable.Range(0, scene.Parts.Count).Single(i => scene.Parts[i].Kind == kind && scene.Parts[i].Id == id);
+        int Part(string id, ScenePartKind kind = ScenePartKind.Node) {
+            return Enumerable.Range(0, scene.Parts.Count).Single(i => scene.Parts[i].Kind == kind && scene.Parts[i].Id == id);
+        }
     }
 
     /// <summary>
@@ -308,11 +312,14 @@ public sealed class LinkLabelsTests {
         Vector2[] places = [.. svg.Descendants().Where(static e => e.Name.LocalName == "text" && e.Value.StartsWith('L') && e.Value != "Lane")
             .Select(static e => new Vector2(float.Parse((string)e.Attribute("x")!, CultureInfo.InvariantCulture), float.Parse((string)e.Attribute("y")!, CultureInfo.InvariantCulture)))];
         Assert.Equal(count, places.Length);
-        for (int i = 0; i < places.Length; i++)
+        for (int i = 0; i < places.Length; i++) {
             for (int j = 0; j < i; j++)
                 Assert.True(MathF.Abs(places[i].X - places[j].X) > 24 || MathF.Abs(places[i].Y - places[j].Y) > 20, $"Labels {i} and {j} cover each other.");
+        }
 
-        int Part(string id) => Enumerable.Range(0, scene.Parts.Count).Single(i => scene.Parts[i].Kind == ScenePartKind.Group && scene.Parts[i].Id == id);
+        int Part(string id) {
+            return Enumerable.Range(0, scene.Parts.Count).Single(i => scene.Parts[i].Kind == ScenePartKind.Group && scene.Parts[i].Id == id);
+        }
     }
 
     /// <summary>Where the labels are far too many for their boxes the room for them is known at once: one layout, not two, and no row across the lane.</summary>
@@ -333,9 +340,11 @@ public sealed class LinkLabelsTests {
     }
 
     private static bool Meets(ReadOnlySpan<Vector2> route, Vector2 min, Vector2 max) {
-        for (int i = 1; i < route.Length; i++)
+        for (int i = 1; i < route.Length; i++) {
             if (PixelRoutes.Crosses(route[i - 1], route[i], min, max))
                 return true;
+        }
+
         return false;
     }
 }

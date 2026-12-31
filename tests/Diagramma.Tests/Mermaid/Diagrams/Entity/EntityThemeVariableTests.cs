@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Globalization;
 using System.Xml.Linq;
 
@@ -50,8 +49,14 @@ public sealed class EntityThemeVariableTests {
     [InlineData(true)]
     [InlineData(false)]
     public void MarkerVariables_FillAndPlaceTheZeroCircle(bool classic) {
-        XElement Circle(XElement svg) => svg.Descendants(Svg + "circle").Single(static c => (string?)c.Attribute("fill") == "#ff0000");
-        float Y(XElement circle) => float.Parse((string)circle.Attribute("cy")!, CultureInfo.InvariantCulture);
+        XElement Circle(XElement svg) {
+            return svg.Descendants(Svg + "circle").Single(static c => (string?)c.Attribute("fill") == "#ff0000");
+        }
+
+        float Y(XElement circle) {
+            return float.Parse((string)circle.Attribute("cy")!, CultureInfo.InvariantCulture);
+        }
+
         float near = Y(Circle(Draw(Themed("erMarkerFill: '#ff0000'"), classic)));
         float far = Y(Circle(Draw(Themed("erMarkerFill: '#ff0000'", "erZeroOrMoreCircleOffset: 60"), classic)));
         // ORDER is below CUSTOMER: the circle at the ORDER end moves up, away from it.
@@ -77,7 +82,7 @@ public sealed class EntityThemeVariableTests {
     [Fact]
     public void UnreadableValue_IsReportedAndDropped() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Themed("rowOdd: 'nope'", "erZeroOrMoreCircleOffset: far"));
+        MermaidDocument document = context.ParseReused(Themed("rowOdd: 'nope'", "erZeroOrMoreCircleOffset: far"));
         Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic }));
         Assert.Equal(2, document.Diagnostics.ToArray().Count(static d => d.Code == DiagnosticCode.ThemeVariableDropped));
     }

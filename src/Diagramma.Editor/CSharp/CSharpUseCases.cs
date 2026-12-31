@@ -65,7 +65,7 @@ internal sealed partial class CSharpUseCases(SourceModel model, CSharpCode code)
             Read(node);
         foreach (SyntaxNode node in Model.Nodes) {
             if (node.Kind == SyntaxKind.UsecaseAssignment) {
-                var assignment = node.As<UsecaseAssignment>();
+                UsecaseAssignment assignment = node.As<UsecaseAssignment>();
                 if (Find(assignment.Target.ToString()) is { } item)
                     ReadMetadata(item, assignment.Metadata);
                 else if (_edges.Contains(assignment.Target.ToString()))
@@ -86,11 +86,11 @@ internal sealed partial class CSharpUseCases(SourceModel model, CSharpCode code)
         foreach (SyntaxNode node in Model.Nodes) {
             switch (node.Kind) {
                 case SyntaxKind.UsecaseElement:
-                    var element = node.As<UsecaseElement>();
+                    UsecaseElement element = node.As<UsecaseElement>();
                     Add(IdOf(element.Id, element.IsQuoted), node.Span.Start);
                     break;
                 case SyntaxKind.UsecaseBoundary:
-                    var boundary = node.As<UsecaseBoundary>();
+                    UsecaseBoundary boundary = node.As<UsecaseBoundary>();
                     AddBoundary(IdOf(boundary.Id, boundary.IsQuoted), node.Span.Start);
                     break;
                 case SyntaxKind.UsecaseJson:
@@ -99,8 +99,9 @@ internal sealed partial class CSharpUseCases(SourceModel model, CSharpCode code)
             }
         }
         foreach (SyntaxNode node in Model.Nodes) {
-            if (node.Kind == SyntaxKind.UsecaseRelation)
+            if (node.Kind == SyntaxKind.UsecaseRelation) {
                 Relation(node.As<UsecaseRelation>());
+            }
             else if (node.Kind == SyntaxKind.UsecaseNote && node.As<UsecaseNote>() is var note) {
                 Comments(node.Span.Start);
                 Code.Call(CSharpNames.Note, Text(NameAt(note.TargetSpan)), Shown(note.Text, note.TextForm));
@@ -113,12 +114,15 @@ internal sealed partial class CSharpUseCases(SourceModel model, CSharpCode code)
                 if (Find(id) is { } item && ClassesOf(item.Name, node) is { Length: > 0 } classes)
                     Raw(classes, RawNote);
             }
-            else if (node.Kind is SyntaxKind.StyleStatement && Edge(node.As<StyleStatement>().Targets))
+            else if (node.Kind is SyntaxKind.StyleStatement && Edge(node.As<StyleStatement>().Targets)) {
                 continue; // with its line
-            else if (node.Kind == SyntaxKind.StyleClassAssignment && Edge(node.As<StyleClassAssignment>().Targets))
+            }
+            else if (node.Kind == SyntaxKind.StyleClassAssignment && Edge(node.As<StyleClassAssignment>().Targets)) {
                 Code.Lost("A line has no classes in the builder.");
-            else
+            }
+            else {
                 TryShared(node);
+            }
         }
     }
 
@@ -142,7 +146,7 @@ internal sealed partial class CSharpUseCases(SourceModel model, CSharpCode code)
     private void Read(SyntaxNode node) {
         switch (node.Kind) {
             case SyntaxKind.UsecaseElement: {
-                var element = node.As<UsecaseElement>();
+                UsecaseElement element = node.As<UsecaseElement>();
                 Item item = Named(_items, element.Id, element.IsQuoted);
                 item.Parts.Add(node);
                 if (item.Kind == UsecaseElementKind.Reference || element.Kind == UsecaseElementKind.Actor)
@@ -159,7 +163,7 @@ internal sealed partial class CSharpUseCases(SourceModel model, CSharpCode code)
                 break;
             }
             case SyntaxKind.UsecaseBoundary: {
-                var boundary = node.As<UsecaseBoundary>();
+                UsecaseBoundary boundary = node.As<UsecaseBoundary>();
                 Item item = Named(_boundaries, boundary.Id, boundary.IsQuoted);
                 item.Parts.Add(node);
                 if (boundary.HasTitle)
@@ -244,11 +248,14 @@ internal sealed partial class CSharpUseCases(SourceModel model, CSharpCode code)
                 "awesome" => Of(UseCaseFigure.Filled),
                 _ => null,
             };
-            if (label.Length == 0 && figure is null && icon.Length == 0 && stereotype is null && business is null)
+            if (label.Length == 0 && figure is null && icon.Length == 0 && stereotype is null && business is null) {
                 Code.Plain(CSharpNames.Actor, CSharpNames.Actors, item.Name);
-            else
+            }
+            else {
                 Code.Call(CSharpNames.Actor, Text(item.Name), label, label.Length == 0 && figure is not null ? $"{CSharpNames.FigureArgument}: {figure}" : figure,
                     icon.Length == 0 ? null : $"{CSharpNames.IconArgument}: {Text(icon)}", stereotype, business);
+            }
+
             return;
         }
         bool isRectangle = item.Kind == UsecaseElementKind.Rectangle;
@@ -300,7 +307,9 @@ internal sealed partial class CSharpUseCases(SourceModel model, CSharpCode code)
         Rows(document.RootElement, "");
         Code.Call(CSharpNames.Table, arguments.ToArray());
 
-        void Row(string key, string value) => arguments.Add($"({Text(key)}, {Text(value)})");
+        void Row(string key, string value) {
+            arguments.Add($"({Text(key)}, {Text(value)})");
+        }
 
         // The rows that Mermaid makes of nested values.
         void Rows(JsonElement value, string path) {
@@ -321,8 +330,9 @@ internal sealed partial class CSharpUseCases(SourceModel model, CSharpCode code)
                 foreach (JsonElement item in value.EnumerateArray())
                     Rows(item, isFlat ? path : string.Create(CultureInfo.InvariantCulture, $"{path}[{index++}]"));
             }
-            else
+            else {
                 Row(path, value.ValueKind == JsonValueKind.String ? value.GetString()! : value.GetRawText());
+            }
         }
     }
 }

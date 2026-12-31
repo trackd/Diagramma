@@ -1,4 +1,3 @@
-using static Diagramma.Mermaid.Parsing.Configuration.ConfigurationNumbers;
 using static Diagramma.Mermaid.Parsing.Configuration.ThemeReader;
 
 namespace Diagramma.Mermaid.Diagrams.Cynefin;
@@ -22,7 +21,7 @@ internal static class CynefinConfiguration {
         return configured ? (width, height, padding) : null;
 
         float Length(string key, float fallback, float minimum) {
-            if (!found.CynefinSizes.TryGetValue(key, out var setting))
+            if (!found.CynefinSizes.TryGetValue(key, out (string Value, SourceSpan Span, bool IsString) setting))
                 return fallback;
             if (!setting.IsString && float.TryParse(setting.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out float value) &&
                 float.IsFinite(value) && value >= minimum && value <= 10000) {
@@ -37,17 +36,18 @@ internal static class CynefinConfiguration {
         Found found = Read(document);
         float? amplitude = null;
         double? seed = null;
-        if (found.CynefinBoundaryOptions.TryGetValue("boundaryAmplitude", out var wave)) {
+        if (found.CynefinBoundaryOptions.TryGetValue("boundaryAmplitude", out (string Value, SourceSpan Span, bool IsString) wave)) {
             if (!wave.IsString && double.TryParse(wave.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out double value) && !double.IsNaN(value)) {
                 double clamped = Math.Clamp(value, 0, 50);
                 amplitude = (float)clamped;
                 if (clamped != value)
                     SequenceWarning(document, wave.Span);
             }
-            else
+            else {
                 SequenceWarning(document, wave.Span);
+            }
         }
-        if (found.CynefinBoundaryOptions.TryGetValue("seed", out var random)) {
+        if (found.CynefinBoundaryOptions.TryGetValue("seed", out (string Value, SourceSpan Span, bool IsString) random)) {
             if (!random.IsString && double.TryParse(random.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out double value) && double.IsFinite(value))
                 seed = value;
             else

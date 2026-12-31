@@ -1,5 +1,3 @@
-using System.Text;
-
 namespace Diagramma.Imaging;
 
 /// <summary>
@@ -36,7 +34,7 @@ internal static class SvgEncoder {
         SvgOptions options = scene.Security?.Apply(svg) ?? svg;
         var writer = new SvgWriter(output, string.IsNullOrEmpty(svg.FontFamily) ? SvgOptions.DefaultFontFamily : svg.FontFamily,
             scene.UseMaxWidth == true, scene.AuthoredTitle, scene.AuthoredDescription,
-            options.Links == LinkPolicy.None && scene.ClassNames?.AstIds is null && !options.CssVariables || scene.Cells is not null ? null : scene, options.Links == LinkPolicy.RelativeOnly, raster.Scale,
+            (options.Links == LinkPolicy.None && scene.ClassNames?.AstIds is null && !options.CssVariables) || scene.Cells is not null ? null : scene, options.Links == LinkPolicy.RelativeOnly, raster.Scale,
             options,
             options.CssVariables && scene.Cells is null ? scene : null) { Source = scene.Source };
         try {

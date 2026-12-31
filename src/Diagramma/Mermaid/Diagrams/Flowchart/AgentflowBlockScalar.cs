@@ -9,16 +9,19 @@ internal static class AgentflowBlockScalar {
         int indent = -1;
         while (cursor < end && source[cursor] is not ('\r' or '\n')) {
             char character = source[cursor++];
-            if (character is '+' or '-' && chomp == '\0')
+            if (character is '+' or '-' && chomp == '\0') {
                 chomp = character;
-            else if (character is >= '1' and <= '9' && indent < 0)
+            }
+            else if (character is >= '1' and <= '9' && indent < 0) {
                 indent = parentIndent + character - '0';
+            }
             else if (character == '#') {
                 while (cursor < end && source[cursor] is not ('\r' or '\n'))
                     cursor++;
             }
-            else if (character is not (' ' or '\t'))
+            else if (character is not (' ' or '\t')) {
                 return false;
+            }
         }
         if (cursor >= end)
             return false;
@@ -51,7 +54,7 @@ internal static class AgentflowBlockScalar {
             lines.RemoveAt(lines.Count - 1);
             trailing++;
         }
-        var text = new System.Text.StringBuilder();
+        var text = new StringBuilder();
         for (int index = 0; index < lines.Count; index++) {
             string current = lines[index];
             if (index > 0) {

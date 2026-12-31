@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.ZenUml;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.ZenUml;
@@ -14,10 +13,10 @@ public sealed class ZenUmlCallChainTests {
     [InlineData("Api.[rocket]go().[star]stop()", "[rocket]go().[star]stop", "", null)]
     public void Chain_IsOneCallWithTheWholeName(string body, string method, string arguments, string? drawn) {
         using var parser = new MermaidParserContext();
-        var document = parser.ParseReused("zenuml\n" + body + " { Store.load() }", ZenUmlParser.Instance);
+        MermaidDocument document = parser.ParseReused("zenuml\n" + body + " { Store.load() }", ZenUmlParser.Instance);
         Assert.Empty(document.Diagnostics.ToArray());
         var calls = new List<ZenUmlStatement>();
-        foreach (var statement in document.Descendants<ZenUmlStatement>())
+        foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>())
             calls.Add(statement);
         Assert.Equal(2, calls.Count);
         Assert.Equal("Api", calls[0].To.GetNameText());
@@ -26,7 +25,7 @@ public sealed class ZenUmlCallChainTests {
         Assert.Equal(body + " { Store.load() }", calls[0].Node.Text.ToString());
         Assert.Equal("Api", calls[1].From.GetNameText());
         Assert.Equal("Store", calls[1].To.GetNameText());
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         if (drawn is not null)
             Assert.Contains(scene.Parts, part => part.Kind == ScenePartKind.Edge && part.Text == drawn);
     }
@@ -34,12 +33,14 @@ public sealed class ZenUmlCallChainTests {
     [Fact]
     public void AssignedChainFromASender_KeepsItsEnds() {
         using var parser = new MermaidParserContext();
-        var document = parser.ParseReused("zenuml\nRecord value = Client->Api.one(a).two(b)\nEnd.read()", ZenUmlParser.Instance);
+        MermaidDocument document = parser.ParseReused("zenuml\nRecord value = Client->Api.one(a).two(b)\nEnd.read()", ZenUmlParser.Instance);
         Assert.Empty(document.Diagnostics.ToArray());
         var found = new List<string>();
-        foreach (var statement in document.Descendants<ZenUmlStatement>())
+        foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>()) {
             found.Add((statement.From.Node.IsDefault ? "" : statement.From.GetNameText()) + ">" + statement.To.GetNameText() + " "
                 + statement.GetAssigneeTypeText() + " " + statement.GetAssigneeText() + " " + statement.GetMethodText());
+        }
+
         Assert.Equal(["Client>Api Record value one(a).two", ">End   read"], found);
     }
 
@@ -58,7 +59,7 @@ public sealed class ZenUmlCallChainTests {
         using var parser = new MermaidParserContext();
         const string source = "zenuml\nApi.one(a).two(b)";
         Assert.NotNull(MermaidDiagram.Arrange(parser.ParseReused(source, ZenUmlParser.Instance), new PixelLayoutOptions { MaxLabelLength = 13 }));
-        var document = parser.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = parser.ParseReused(source, ZenUmlParser.Instance);
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 12 }));
         Assert.Equal(DiagnosticCode.TextTooLong, Assert.Single(document.Diagnostics.ToArray()).Code);
     }

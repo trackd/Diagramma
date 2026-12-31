@@ -1,4 +1,3 @@
-using System.Buffers;
 using System.Diagnostics;
 using Canvas = Diagramma.Rendering.Cells.CellCanvas;
 
@@ -156,13 +155,16 @@ internal static partial class GraphLayout {
         }
 
         // Whether row offset of a class box is one of its compartment rules.
-        static bool OnRule(Node node, int offset) =>
-            (node.HeaderLines > 0 && offset == node.HeaderLines + 1) || (node.MethodLines > 0 && offset == node.MethodLines + 2);
+        static bool OnRule(Node node, int offset) {
+            return (node.HeaderLines > 0 && offset == node.HeaderLines + 1) || (node.MethodLines > 0 && offset == node.MethodLines + 2);
+        }
 
         // A state's start or end mark, or a fork bar, is drawn smaller than its box: its port stays at its middle.
-        bool Inside(int index, int along, ReadOnlySpan<int> boxes) => nodes[index].Shape is not (ShapeKind.InitialState or ShapeKind.FinalState or ShapeKind.ForkState or ShapeKind.JoinState)
+        bool Inside(int index, int along, ReadOnlySpan<int> boxes) {
+            return nodes[index].Shape is not (ShapeKind.InitialState or ShapeKind.FinalState or ShapeKind.ForkState or ShapeKind.JoinState)
             && (horizontal ? along > nodes[index].Y && along < nodes[index].Y + boxes[(2 * index) + 1] - 1 : along > nodes[index].X && along < nodes[index].X + boxes[2 * index] - 1)
             && !(horizontal && nodes[index].Shape == ShapeKind.Class && OnRule(nodes[index], along - nodes[index].Y));
+        }
     }
 
     /// <summary>The layout's own route for an edge the router could not place: out, across at the middle, and in.</summary>
@@ -258,7 +260,7 @@ internal static partial class GraphLayout {
         private static Step[]? t_steps;
         [ThreadStatic]
         private static int t_generation, t_epoch;
-        private Step[] _steps;
+        private readonly Step[] _steps;
         private int _epoch;
         // The open states: a four-way heap by priority, as PriorityQueue keeps one, so equal priorities come out in the same order, but
         // without its comparer. Kept for the thread: a render routes many edges, and the storage grows to fit them once.
@@ -438,7 +440,7 @@ internal static partial class GraphLayout {
         /// leaves labels too little room, and moving them only spends the search budget; the edge then keeps its straight route.
         /// </summary>
         private const int KeepPortsEdges = 32;
-        private bool _keepPorts;
+        private readonly bool _keepPorts;
 
         /// <summary>
         /// The searches of the whole grid that a dense graph (<see cref="Dense"/>) down the page has in all: no way of drawing it keeps its
@@ -484,16 +486,19 @@ internal static partial class GraphLayout {
         /// <summary>A box: its cells are walls, and the ring around it costly, so routes keep off its sides but at their ports.</summary>
         internal void Box(int x, int y, int width, int height) {
             Debug.Assert(x >= 0 && y >= 0 && x + width <= _width && y + height <= _height, "A box off the grid.");
-            for (int row = Math.Max(0, y - 1); row < Math.Min(_height, y + height + 1); row++)
+            for (int row = Math.Max(0, y - 1); row < Math.Min(_height, y + height + 1); row++) {
                 foreach (ref byte cell in _cells.AsSpan((row * _width) + Math.Max(0, x - 1), Math.Max(0, Math.Min(_width, x + width + 1) - Math.Max(0, x - 1))))
                     cell |= HaloBit;
+            }
+
             Wall(x, y, width, height);
         }
 
         internal void Wall(int x, int y, int width, int height) {
-            for (int row = Math.Max(0, y); row < Math.Min(_height, y + height); row++)
+            for (int row = Math.Max(0, y); row < Math.Min(_height, y + height); row++) {
                 foreach (ref byte cell in _cells.AsSpan((row * _width) + Math.Max(0, x), Math.Max(0, Math.Min(_width, x + width) - Math.Max(0, x))))
                     cell |= WallBit;
+            }
         }
 
         /// <summary>A label already written: a wall, and a line in the blank each side of it costs, as beside a box, for it would run into the text.</summary>
@@ -650,8 +655,10 @@ internal static partial class GraphLayout {
                     (int cx, int cy) = turned ? (x2, y2) : across ? (turn, y2) : (x2, turn);
                     cells.Add(start >> 2);
                     if (Enterable(edge, start >> 2, start & 3) && Piece(edge, x1, y1, bx, by, start & 3, cells) && Piece(edge, bx, by, cx, cy, -1, cells) && Piece(edge, cx, cy, x2, y2, goal & 3, cells)
-                        && cells.Count - first > 1 && Direction(cells[^2], cells[^1]) == (goal & 3) && Direction(cells[first], cells[first + 1]) == (start & 3))
+                        && cells.Count - first > 1 && Direction(cells[^2], cells[^1]) == (goal & 3) && Direction(cells[first], cells[first + 1]) == (start & 3)) {
                         return true;
+                    }
+
                     cells.RemoveRange(first, cells.Count - first);
                 }
             }
@@ -671,7 +678,7 @@ internal static partial class GraphLayout {
                 return false;
             cells.Add(start);
             int along = horizontal ? route.X1 : route.Y1, across = from;
-            bool drawn = (via == int.MinValue || (Line(turn, across) && Line(turn, via) && Line(turn = lastTurn, via))) && (from == to && via == int.MinValue || (Line(turn, across) && Line(turn, to))) && Line(end, to);
+            bool drawn = (via == int.MinValue || (Line(turn, across) && Line(turn, via) && Line(turn = lastTurn, via))) && ((from == to && via == int.MinValue) || (Line(turn, across) && Line(turn, to))) && Line(end, to);
             for (int i = first; i < cells.Count && drawn; i++)
                 drawn = (_cells[cells[i]] & HaloBit) == 0 || _owner[cells[i]] == edge;
             if (drawn && cells.Count - first > 1)
@@ -696,7 +703,7 @@ internal static partial class GraphLayout {
             if (x1 == x2 && y1 == y2)
                 return true;
             int direction = x1 == x2 ? (y2 < y1 ? 0 : 2) : x2 > x1 ? 1 : 3;
-            if (heading >= 0 && direction != heading || (_cells[(y1 * _width) + x1] & Lines) != 0)
+            if ((heading >= 0 && direction != heading) || (_cells[(y1 * _width) + x1] & Lines) != 0)
                 return false;
             for (int x = x1, y = y1; x != x2 || y != y2;) {
                 x += s_dx[direction];
@@ -1022,20 +1029,22 @@ internal static partial class GraphLayout {
             for (int start = 3 + ends; start + length + 2 + ends <= count - 1; start++) {
                 int a = cells[first + start - 1];
                 bool fits = true;
-                for (int i = start - 1; i <= start + length && fits; i++)
+                for (int i = start - 1; i <= start + length && fits; i++) {
                     fits = cells[first + i] / _width == a / _width && (_cells[cells[first + i]] & Lines) == Horizontal
                         && (i == start - 1 || Math.Abs(cells[first + i] - cells[first + i - 1]) == 1);
+                }
+
                 fits &= Axis(cells[first + start - 2], a) == Horizontal && Axis(cells[first + start - 3], cells[first + start - 2]) == Horizontal
                     && Axis(cells[first + start + length], cells[first + start + length + 1]) == Horizontal
                     && Axis(cells[first + start + length + 1], cells[first + start + length + 2]) == Horizontal
                     && Plain(cells[first + start - 2], Horizontal) && Plain(cells[first + start + length + 1], Horizontal);
                 int score = along < 0 ? Math.Abs(start + (length / 2) - middle) * 2
-                    : horizontal ? Math.Abs(((cells[first + start] % _width) + (cells[first + start + length - 1] % _width)) - (2 * along) - ((length - 1) & 1))
+                    : horizontal ? Math.Abs((cells[first + start] % _width) + (cells[first + start + length - 1] % _width) - (2 * along) - ((length - 1) & 1))
                     : 4 + (2 * Math.Abs((a / _width) - along));
                 if (!fits || score >= best)
                     continue;
                 int x0 = Math.Min(cells[first + start] % _width, cells[first + start + length - 1] % _width), top = (a / _width) - above;
-                if (rows > 1 && !RowsFree(x0, top, length, rows, above, -1, ends > 0) || ends > 0 && !Apart(x0, top, length, rows))
+                if ((rows > 1 && !RowsFree(x0, top, length, rows, above, -1, ends > 0)) || (ends > 0 && !Apart(x0, top, length, rows)))
                     continue;
                 score += Crowded(x0, top, length, rows, ends, along);
                 if (score >= best)
@@ -1105,7 +1114,7 @@ internal static partial class GraphLayout {
                 int x = cell % _width, y = cell / _width;
                 bool down = Axis(cells[first + m - 1], cell) == Vertical;
                 int lx = down ? x + 2 : x - (length / 2), ly = down ? y : y - rows;
-                if (RowsFree(lx, ly, length, rows, -1, -1, _keepPorts || ends > 0) && (ends == 0 || !down || Clear(lx + length + 1, ly, rows) && Open(lx, ly, length, rows))) {
+                if (RowsFree(lx, ly, length, rows, -1, -1, _keepPorts || ends > 0) && (ends == 0 || !down || (Clear(lx + length + 1, ly, rows) && Open(lx, ly, length, rows)))) {
                     route.GapCount = 0;
                     route.LabelX = lx;
                     route.LabelY = ly;
@@ -1195,7 +1204,7 @@ internal static partial class GraphLayout {
         /// </summary>
         private bool Apart(int x, int y, int length, int rows) {
             for (int i = x; i < x + length; i++) {
-                if (Inside(i, y - 1) && (_cells[((y - 1) * _width) + i] & WallBit) != 0 || Inside(i, y + rows) && (_cells[((y + rows) * _width) + i] & WallBit) != 0)
+                if ((Inside(i, y - 1) && (_cells[((y - 1) * _width) + i] & WallBit) != 0) || (Inside(i, y + rows) && (_cells[((y + rows) * _width) + i] & WallBit) != 0))
                     return false;
             }
             return true;
@@ -1231,7 +1240,7 @@ internal static partial class GraphLayout {
         /// <summary>Whether the rows right above and below a label beside its line hold no line, box or label over its width.</summary>
         private bool Open(int x, int y, int length, int rows) {
             for (int i = x; i < x + length; i++) {
-                if (Inside(i, y - 1) && !Free(i, y - 1) || Inside(i, y + rows) && !Free(i, y + rows))
+                if ((Inside(i, y - 1) && !Free(i, y - 1)) || (Inside(i, y + rows) && !Free(i, y + rows)))
                     return false;
             }
             return true;
@@ -1247,6 +1256,6 @@ internal static partial class GraphLayout {
                 _cells[(y * _width) + x] |= WallBit;
         }
 
-        internal bool Crossed(int cell) => ((_cells[cell] & Lines) & (Horizontal | Vertical)) == (Horizontal | Vertical) || (_cells[cell] & Lines) == Fixed;
+        internal bool Crossed(int cell) => (_cells[cell] & Lines & (Horizontal | Vertical)) == (Horizontal | Vertical) || (_cells[cell] & Lines) == Fixed;
     }
 }

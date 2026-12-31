@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Text;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Comparison;
 
@@ -114,7 +113,9 @@ public sealed class DiagramComparisonTests {
         Assert.Equal((DiagramChangeKind.Changed, DiagramPartKind.Link, "A --> Pay: now"), (changes[1].Kind, changes[1].Part, changes[1].Name));
         Assert.Equal(("A --> B", "A -->|now| B"), (Text(before, changes[1].Before), Text(after, changes[1].After)));
 
-        static string Text(string source, SourceSpan? span) => source.Substring(span!.Value.Start, span.Value.Length);
+        static string Text(string source, SourceSpan? span) {
+            return source.Substring(span!.Value.Start, span.Value.Length);
+        }
     }
 
     /// <summary>The title, the look and how a text is written are no part of the comparison.</summary>
@@ -179,11 +180,13 @@ public sealed class DiagramComparisonTests {
         }
         Assert.InRange(pairs, 150, 500);
 
-        static int Count(DiagramComparison comparison, DiagramChangeKind kind) => comparison.Changes.Count(change => change.Kind == kind);
+        static int Count(DiagramComparison comparison, DiagramChangeKind kind) {
+            return comparison.Changes.Count(change => change.Kind == kind);
+        }
     }
 
     private static string Lines(string header, int count, int without, Func<int, string> line) {
-        var source = new StringBuilder(header).Append('\n');
+        StringBuilder source = new StringBuilder(header).Append('\n');
         for (int i = 0; i < count; i++) {
             if (i % 50 != without)
                 source.Append(line(i)).Append('\n');
@@ -213,14 +216,16 @@ public sealed class DiagramComparisonTests {
             return GC.GetAllocatedBytesForCurrentThread() - started;
         }
 
-        static string Source(string kind, int count, int version) => kind switch {
-            "near names" => Lines("flowchart LR", count, version, static i => string.Create(CultureInfo.InvariantCulture, $"aaaaa{i}[x]")),
-            "one text" => Lines("pie", count, version, static i => "\"same\" : 1"),
-            "new ids" => Lines("flowchart LR", count, -1, i => string.Create(CultureInfo.InvariantCulture, $"{(version == 1 ? 'a' : 'b')}{i}[same]")),
-            "messages" => Lines("sequenceDiagram", count, version, static i => "A->>B: ok"),
-            "tree" => Lines("mindmap\n root", count, version, static i => string.Create(CultureInfo.InvariantCulture, $"  a{i % 3}")),
-            _ => Lines("stateDiagram-v2", count, version, i => string.Create(CultureInfo.InvariantCulture, $"s{i} --> s{i * 7 % count}")),
-        };
+        static string Source(string kind, int count, int version) {
+            return kind switch {
+                "near names" => Lines("flowchart LR", count, version, static i => string.Create(CultureInfo.InvariantCulture, $"aaaaa{i}[x]")),
+                "one text" => Lines("pie", count, version, static i => "\"same\" : 1"),
+                "new ids" => Lines("flowchart LR", count, -1, i => string.Create(CultureInfo.InvariantCulture, $"{(version == 1 ? 'a' : 'b')}{i}[same]")),
+                "messages" => Lines("sequenceDiagram", count, version, static i => "A->>B: ok"),
+                "tree" => Lines("mindmap\n root", count, version, static i => string.Create(CultureInfo.InvariantCulture, $"  a{i % 3}")),
+                _ => Lines("stateDiagram-v2", count, version, i => string.Create(CultureInfo.InvariantCulture, $"s{i} --> s{i * 7 % count}")),
+            };
+        }
     }
 
     [Fact]

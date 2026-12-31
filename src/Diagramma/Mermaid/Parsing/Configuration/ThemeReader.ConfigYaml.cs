@@ -88,7 +88,7 @@ internal static partial class ThemeReader {
             found.Keys?.Key(path, keySpan, value.IsEmpty || value[0] == '#' ? ConfigValueKind.Unresolved
                 : value is "null" or "~" or "Null" or "NULL" ? ConfigValueKind.Null : ConfigValueKind.Value);
             Key option = Option(path);
-            if (value.IsEmpty || value[0] == '#' && (value.Length > 1 && value[1] == ' ' || option is Key.JourneyActorColours or Key.JourneySectionColours)) {
+            if (value.IsEmpty || (value[0] == '#' && ((value.Length > 1 && value[1] == ' ') || option is Key.JourneyActorColours or Key.JourneySectionColours))) {
                 found.TreeViewMapObject(path);
                 found.Opened(path, false);
                 if (option == Key.C4BetaHideStereotypes && YamlPaletteBlock(text, Math.Min(text.Length, range.End.GetOffset(text.Length) + 1), indent, out SourceSpan hiddenBlock)) {
@@ -110,7 +110,7 @@ internal static partial class ThemeReader {
                 continue;
             }
             // The key check pass reads every flow list, for the keys and strings of its items.
-            if (value[0] == '{' || value[0] == '[' && (GridConfig.Owns(path) || found.Keys is not null)) {
+            if (value[0] == '{' || (value[0] == '[' && (GridConfig.Owns(path) || found.Keys is not null))) {
                 int at = 0;
                 bool any = false;
                 int depth = path.Count;
@@ -177,9 +177,11 @@ internal static partial class ThemeReader {
             Space(line, ref end);
             return end < line.Length && line[end] == ':';
         }
-        for (; end < line.Length; end++)
+        for (; end < line.Length; end++) {
             if (line[end] == ':' && (end + 1 == line.Length || line[end + 1] is ' ' or '\t'))
                 return end == line.IndexOf(':');
+        }
+
         return false;
     }
 
@@ -190,7 +192,7 @@ internal static partial class ThemeReader {
     private static bool GridListItem(ReadOnlySpan<char> raw, int start, List<int> levels, List<string> path, Found found) {
         int indent = raw.IndexOfAnyExcept(' ', '\t');
         int keep = levels.Count;
-        while (keep > 0 && (levels[keep - 1] > indent || levels[keep - 1] == indent && path[keep - 1].Length == 0))
+        while (keep > 0 && (levels[keep - 1] > indent || (levels[keep - 1] == indent && path[keep - 1].Length == 0)))
             keep--;
         if (keep != 3 || path[0] != "grid" || path[1] != "placements")
             return false;
@@ -225,8 +227,10 @@ internal static partial class ThemeReader {
             if (Scalar(value, ref end, false, out _, true) && Quoted(value[..end], true, out string decoded))
                 found.Take(path, decoded.AsSpan(), true);
         }
-        else
+        else {
             found.Take(path, value, IsString(value));
+        }
+
         path.RemoveAt(path.Count - 1);
         return true;
     }
@@ -249,8 +253,10 @@ internal static partial class ThemeReader {
                     return false;
                 indent = current;
             }
-            else if (current < indent || current == indent && !entry)
+            else if (current < indent || (current == indent && !entry)) {
                 break;
+            }
+
             end = stop;
         }
         if (indent < 0)

@@ -1,8 +1,5 @@
 using System.Globalization;
 using System.Text;
-using Diagramma.Mermaid;
-using Diagramma.Mermaid.Syntax;
-using Diagramma.Rendering;
 using Router = Diagramma.Layout.Cells.GraphLayout.Router;
 
 namespace Diagramma.Tests.Mermaid.Families;
@@ -17,7 +14,7 @@ public sealed class GraphStepTests {
     /// <summary>Groups in one another, with links from the outermost to each of the others.</summary>
     internal static string Nested(string type, string direction, int groups, int size, int links) {
         bool state = type == "state";
-        var source = new StringBuilder(state ? "stateDiagram-v2\ndirection " : "flowchart ").Append(direction).Append('\n');
+        StringBuilder source = new StringBuilder(state ? "stateDiagram-v2\ndirection " : "flowchart ").Append(direction).Append('\n');
         for (int group = 0; group < groups; group++) {
             source.Append(CultureInfo.InvariantCulture, $"{(state ? "state" : "subgraph")} G{group}{(state ? " {" : "")}\n");
             for (int i = 0; i < size; i++)
@@ -165,8 +162,9 @@ public sealed class GraphStepTests {
             }
         }
 
-        static int[] Ends(Random random) =>
-            [.. Enumerable.Range(0, random.Next(1, 14)).Select(_ => (((random.Next(60) * 90) + random.Next(90)) * 4) + random.Next(4))];
+        static int[] Ends(Random random) {
+            return [.. Enumerable.Range(0, random.Next(1, 14)).Select(_ => (((random.Next(60) * 90) + random.Next(90)) * 4) + random.Next(4))];
+        }
     }
 
     /// <summary>A goal in a closed room is given up after a few steps, on however large a grid, and not looked for in a wider window.</summary>
@@ -180,7 +178,7 @@ public sealed class GraphStepTests {
             router.Wall(300, 320, 21, 1);
             router.Wall(300, 300, 1, 21);
             router.Wall(320, 300, 1, 21);
-            Assert.False(router.TryRoute(1, [(200 * 400 + 200) * 4 + 1], [(310 * 400 + 310) * 4 + 1], [], widen: true));
+            Assert.False(router.TryRoute(1, [(((200 * 400) + 200) * 4) + 1], [(((310 * 400) + 310) * 4) + 1], [], widen: true));
         }
         finally {
             router.Release();

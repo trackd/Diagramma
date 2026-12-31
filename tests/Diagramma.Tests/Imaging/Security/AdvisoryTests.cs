@@ -1,8 +1,6 @@
 using System.Xml;
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Imaging.Security;
 
@@ -86,8 +84,10 @@ public sealed class AdvisoryTests {
             "erDiagram\n" + string.Concat(Enumerable.Range(0, 400).Select(static i => $"E{i} {{\nint a\n}}\n")),
             "requirementDiagram\n" + string.Concat(Enumerable.Range(0, 400).Select(static i => $"element e{i} {{\n}}\n")),
             "C4Context\n" + string.Concat(Enumerable.Range(0, 400).Select(static i => $"Person(p{i}, \"p\")\n")),
-        ])
+        ]) {
             Assert.True(MermaidDiagram.TryArrange(source, out _, new PixelLayoutOptions()), source[..20]);
+        }
+
         string deep = "stateDiagram-v2\n" + string.Concat(Enumerable.Range(0, 200).Select(static i => $"state s{i} {{\n")) + "a\n" + string.Concat(Enumerable.Repeat("}\n", 200));
         Assert.False(MermaidDiagram.TryArrange(deep, out _, new PixelLayoutOptions()));
     }

@@ -1,6 +1,3 @@
-using Diagramma.Mermaid;
-
-
 namespace Diagramma.Tests.Mermaid.Diagrams.ZenUml;
 
 public sealed class ZenUmlFragmentSourceTests {
@@ -23,17 +20,17 @@ public sealed class ZenUmlFragmentSourceTests {
         string statement = header + " {Api.read()}";
         string source = "zenuml\n" + statement;
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
+        foreach (DiagramTheme? theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             foreach (int width in new[] { 300, 600, 1200 }) {
-                var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, Width = width }));
-                var frame = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Group && part.SourceSpan is { Start: >= 7 });
+                PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, Width = width }));
+                ScenePart frame = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Group && part.SourceSpan is { Start: >= 7 });
                 Assert.Equal(expected, frame.Text);
                 Assert.Equal(statement, document.Text(frame.SourceSpan!.Value).ToString());
                 int index = scene.Parts.ToList().IndexOf(frame);
-                var (min, max) = scene.PartBounds(index);
-                Assert.Equal(index, scene.HitTest(min + (max - min) * 0.02f, 0));
+                (System.Numerics.Vector2 min, System.Numerics.Vector2 max) = scene.PartBounds(index);
+                Assert.Equal(index, scene.HitTest(min + ((max - min) * 0.02f), 0));
             }
         }
         Assert.Empty(document.Diagnostics.ToArray());
@@ -46,11 +43,12 @@ public sealed class ZenUmlFragmentSourceTests {
         const string inner = "loop \"Read <u>orders</u>\" {Api.read()}";
         const string outer = "if(Ready){" + inner + "}";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("zenuml\n" + outer);
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
-            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300
+        MermaidDocument document = context.ParseReused("zenuml\n" + outer);
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
+            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
+            Width = 300
         }));
-        var frames = scene.Parts.Where(part => part.Kind == ScenePartKind.Group && part.SourceSpan is { Start: >= 7 }).ToArray();
+        ScenePart[] frames = scene.Parts.Where(part => part.Kind == ScenePartKind.Group && part.SourceSpan is { Start: >= 7 }).ToArray();
         Assert.Equal(new[] { "alt [if Ready]", "loop [Read orders]" }, frames.Select(part => part.Text));
         Assert.Equal(new[] { outer, inner }, frames.Select(part => document.Text(part.SourceSpan!.Value).ToString()));
         context.ParseReused("zenuml\nDifferent.run()");

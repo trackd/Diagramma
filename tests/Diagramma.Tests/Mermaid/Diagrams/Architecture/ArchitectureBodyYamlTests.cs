@@ -1,5 +1,4 @@
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Architecture;
 
@@ -17,7 +16,7 @@ public sealed class ArchitectureBodyYamlTests {
         MermaidDocument document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray());
         var names = new List<string>();
-        foreach (var service in document.Descendants<ArchitectureService>()) {
+        foreach (ArchitectureService service in document.Descendants<ArchitectureService>()) {
             names.Add(service.Id.ToString());
             if (service.Id.SequenceEqual("b"))
                 Assert.Equal(source.IndexOf("service b", StringComparison.Ordinal), service.Node.Span.Start);
@@ -43,7 +42,7 @@ public sealed class ArchitectureBodyYamlTests {
         MermaidDocument document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray().Where(static diagnostic => diagnostic.Code != DiagnosticCode.MultilineString));
         int count = 0;
-        foreach (var service in document.Descendants<ArchitectureService>()) {
+        foreach (ArchitectureService service in document.Descendants<ArchitectureService>()) {
             if (service.Id.SequenceEqual("a"))
                 Assert.Equal("one\n---\ntwo\n---\nthree", service.Title.ToString());
             count++;

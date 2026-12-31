@@ -1,7 +1,5 @@
-using Diagramma.Mermaid;
 using System.Globalization;
 using System.Xml.Linq;
-using Diagramma.Mermaid.Diagrams.TreeView;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.TreeView;
 
@@ -17,16 +15,16 @@ public sealed class TreeViewThemeTests {
     [InlineData(true, "\r\n")]
     public void ExplicitRoles_ReachTheirIndependentSvgPaintAndMeasuredLabels(bool modern, string newline) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Init(Roles, Body).Replace("\n", newline, StringComparison.Ordinal));
-        var actual = Arrange(document, modern);
-        var svg = Svg(actual);
+        MermaidDocument document = context.ParseReused(Init(Roles, Body).Replace("\n", newline, StringComparison.Ordinal));
+        PixelScene actual = Arrange(document, modern);
+        XDocument svg = Svg(actual);
         Assert.All(svg.Descendants().Where(element => element.Name.LocalName == "text"), text => Assert.Equal(24, Number(text, "font-size")));
         Assert.Equal("#123456", (string?)Text(svg, "app.js").Attribute("fill"));
         Assert.Equal("#456789", (string?)Text(svg, "Entry point").Attribute("fill"));
         Assert.Contains(svg.Descendants(), element => element.Name.LocalName == "line" && (string?)element.Attribute("stroke") == "#234567");
         Assert.Contains(svg.Descendants(), element => element.Name.LocalName == "polygon" && (string?)element.Attribute("fill") == "#345678");
         Assert.Contains(svg.Descendants(), element => element.Name.LocalName == "rect" && (string?)element.Attribute("stroke") == "#6789ab");
-        var fill = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "rect" && (string?)element.Attribute("fill") == "#56789a");
+        XElement fill = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "rect" && (string?)element.Attribute("fill") == "#56789a");
         Assert.InRange(Number(fill, "fill-opacity"), 0.49f, 0.51f);
         Assert.Equal(new[] { "/", "src", "app.js\nEntry point", "other.txt" }, actual.Parts.Select(part => part.Text));
         Assert.Equal(2, actual.HitTest(new(Number(Text(svg, "app.js"), "x") + 1, Number(Text(svg, "app.js"), "y")), 0));
@@ -47,10 +45,10 @@ public sealed class TreeViewThemeTests {
     [InlineData(true, "'1rem'", 16f)]
     public void LabelSize_MeasuresNamesDescriptionsRowsAndHitBounds(bool modern, string value, float expected) {
         using var context = new MermaidParserContext();
-        var baseline = Arrange(context.ParseReused(Body), modern);
-        var document = context.ParseReused(Init("'treeViewLabelFontSize':" + value, Body));
-        var actual = Arrange(document, modern);
-        var svg = Svg(actual);
+        PixelScene baseline = Arrange(context.ParseReused(Body), modern);
+        MermaidDocument document = context.ParseReused(Init("'treeViewLabelFontSize':" + value, Body));
+        PixelScene actual = Arrange(document, modern);
+        XDocument svg = Svg(actual);
         Assert.Equal(expected, Number(Text(svg, "app.js"), "font-size"), 3);
         Assert.Equal(expected, Number(Text(svg, "Entry point"), "font-size"), 3);
         if (expected > 16) {
@@ -59,7 +57,7 @@ public sealed class TreeViewThemeTests {
             Assert.True(actual.PartBounds(2).Max.X > baseline.PartBounds(2).Max.X);
         }
         for (int i = 1; i < actual.Parts.Count; i++) {
-            var label = Text(svg, actual.Parts[i].Text.Split('\n')[0]);
+            XElement label = Text(svg, actual.Parts[i].Text.Split('\n')[0]);
             Assert.Equal(i, actual.HitTest(new(Number(label, "x") + 1, Number(label, "y")), 0));
         }
         Assert.Empty(document.Diagnostics.ToArray());
@@ -78,12 +76,12 @@ public sealed class TreeViewThemeTests {
     [InlineData("treeViewLabelFontSize", "'calc(1px + 2px)'")]
     public void InvalidRoles_RetainDefaultsAndWarnOnceAtTheOriginalValue(string role, string value) {
         using var context = new MermaidParserContext();
-        var baseline = Arrange(context.ParseReused(Init("'ignored':" + value, Body)), true);
-        var document = context.ParseReused(Init("'" + role + "':" + value, Body));
+        PixelScene baseline = Arrange(context.ParseReused(Init("'ignored':" + value, Body)), true);
+        MermaidDocument document = context.ParseReused(Init("'" + role + "':" + value, Body));
         for (int retry = 0; retry < 2; retry++) {
-            var actual = Arrange(document, true);
+            PixelScene actual = Arrange(document, true);
             Assert.Equal(FlatSvg.EncodeToString(baseline, new RasterOptions()), FlatSvg.EncodeToString(actual, new RasterOptions()));
-            var warning = Assert.Single(document.Diagnostics.ToArray());
+            Diagnostic warning = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticSeverity.Warning, warning.Severity);
             Assert.Equal(value, document.Text(warning.Span).ToString());
         }
@@ -95,8 +93,8 @@ public sealed class TreeViewThemeTests {
     public void NullOverrides_PreserveLowerPriorityYamlValuesAndOriginalMetadata(bool modern) {
         const string prefix = "---\nconfig:\n  themeVariables:\n    treeViewLabelColor: '#123456'\n    treeViewLabelFontSize: 24\n---\n";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(prefix + Init("'treeViewLabelColor':null,'treeViewLabelFontSize':null", Body));
-        var svg = Svg(Arrange(document, modern));
+        MermaidDocument document = context.ParseReused(prefix + Init("'treeViewLabelColor':null,'treeViewLabelFontSize':null", Body));
+        XDocument svg = Svg(Arrange(document, modern));
         Assert.Equal("#123456", (string?)Text(svg, "app.js").Attribute("fill"));
         Assert.Equal(24, Number(Text(svg, "app.js"), "font-size"));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -108,9 +106,9 @@ public sealed class TreeViewThemeTests {
     public void SourceThemeOptOut_SkipsRoleResolutionAndTheHost(bool modern) {
         using var context = new MermaidParserContext();
         var host = new ThemeHost();
-        var baseline = Arrange(context.ParseReused(Body), modern);
-        var document = context.ParseReused(Init("'treeViewLabelColor':'currentColor','treeViewLabelFontSize':'var(--size)'", Body));
-        var actual = Arrange(document, modern, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Default : DiagramTheme.Classic, ThemeValueResolver = host });
+        PixelScene baseline = Arrange(context.ParseReused(Body), modern);
+        MermaidDocument document = context.ParseReused(Init("'treeViewLabelColor':'currentColor','treeViewLabelFontSize':'var(--size)'", Body));
+        PixelScene actual = Arrange(document, modern, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Default : DiagramTheme.Classic, ThemeValueResolver = host });
         Assert.Equal(FlatSvg.EncodeToString(baseline, new RasterOptions()), FlatSvg.EncodeToString(actual, new RasterOptions()));
         Assert.Empty(host.Calls);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -121,10 +119,10 @@ public sealed class TreeViewThemeTests {
     [InlineData(true)]
     public void HostThemeAnswers_KeepSourceSpansAndResolveAgainPerRender(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Init("'treeViewLabelColor':'currentColor','treeViewLabelFontSize':'var(--size)'", Body));
+        MermaidDocument document = context.ParseReused(Init("'treeViewLabelColor':'currentColor','treeViewLabelFontSize':'var(--size)'", Body));
         var host = new ThemeHost();
         var options = new PixelLayoutOptions { ThemeValueResolver = host };
-        var first = Arrange(document, modern, options);
+        PixelScene first = Arrange(document, modern, options);
         Assert.Equal(new[] { "treeViewLabelColor", "treeViewLabelFontSize" }, host.Calls.Select(call => call.Name));
         Assert.Equal(new[] { "'currentColor'", "'var(--size)'" }, host.Calls.Select(call => document.Text(call.Span).ToString()));
         Assert.Equal("#123456", (string?)Text(Svg(first), "app.js").Attribute("fill"));
@@ -132,7 +130,7 @@ public sealed class TreeViewThemeTests {
         string before = FlatSvg.EncodeToString(first, new RasterOptions());
         host.Color = "#abcdef";
         host.Size = "32px";
-        var second = Arrange(document, modern, options);
+        PixelScene second = Arrange(document, modern, options);
         Assert.Equal("#abcdef", (string?)Text(Svg(second), "app.js").Attribute("fill"));
         Assert.Equal(32, Number(Text(Svg(second), "app.js"), "font-size"));
         Assert.Equal(before, FlatSvg.EncodeToString(first, new RasterOptions()));
@@ -145,9 +143,9 @@ public sealed class TreeViewThemeTests {
     [InlineData(true)]
     public void LabelClasses_OverrideOnlyTheirExplicitPaintProperties(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Init("'treeViewLabelColor':'rgba(1,2,3,0.5)','treeViewDescriptionColor':'#456789'", "treeView-beta\na :::colored ## Description\nb :::bold"));
-        var actual = Arrange(document, modern, new PixelLayoutOptions { ClassResolver = new LabelClasses() });
-        var svg = Svg(actual);
+        MermaidDocument document = context.ParseReused(Init("'treeViewLabelColor':'rgba(1,2,3,0.5)','treeViewDescriptionColor':'#456789'", "treeView-beta\na :::colored ## Description\nb :::bold"));
+        PixelScene actual = Arrange(document, modern, new PixelLayoutOptions { ClassResolver = new LabelClasses() });
+        XDocument svg = Svg(actual);
         Assert.Equal("#123456", (string?)Text(svg, "a").Attribute("fill"));
         Assert.Null(Text(svg, "a").Attribute("fill-opacity"));
         Assert.Equal("#010203", (string?)Text(svg, "b").Attribute("fill"));
@@ -162,14 +160,14 @@ public sealed class TreeViewThemeTests {
     [InlineData(true)]
     public void HighlightAlpha_CompositesActualCpuPixelsAtBothScales(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Init("'treeViewHighlightBg':'#ff000080'", "treeView-beta\na :::highlight"));
-        var actual = Arrange(document, modern);
-        var rect = Assert.Single(Svg(actual).Descendants(), element => element.Name.LocalName == "rect" && (string?)element.Attribute("fill") == "#ff0000");
+        MermaidDocument document = context.ParseReused(Init("'treeViewHighlightBg':'#ff000080'", "treeView-beta\na :::highlight"));
+        PixelScene actual = Arrange(document, modern);
+        XElement rect = Assert.Single(Svg(actual).Descendants(), element => element.Name.LocalName == "rect" && (string?)element.Attribute("fill") == "#ff0000");
         foreach (int scale in new[] { 1, 2 }) {
             var raster = new RgbaRaster();
             actual.Rasterize(raster, new RasterOptions { Labels = RasterLabels.Bake, Scale = scale, Background = 0xffffff });
-            int x = (int)((Number(rect, "x") + 2) * scale), y = (int)((Number(rect, "y") + Number(rect, "height") / 2) * scale);
-            int offset = (y * raster.Width + x) * 4;
+            int x = (int)((Number(rect, "x") + 2) * scale), y = (int)((Number(rect, "y") + (Number(rect, "height") / 2)) * scale);
+            int offset = ((y * raster.Width) + x) * 4;
             Assert.Equal(new byte[] { 255, 127, 127, 255 }, raster.Pixels.Span.Slice(offset, 4).ToArray());
         }
         Assert.Empty(document.Diagnostics.ToArray());
@@ -180,9 +178,9 @@ public sealed class TreeViewThemeTests {
     [InlineData("rgba(0,0,0,0)")]
     public void TransparentHighlight_RemainsValidAndRetainsItsHitArea(string value) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Init("'treeViewHighlightBg':'" + value + "'", "treeView-beta\na :::highlight"));
-        var actual = Arrange(document, true);
-        var (min, max) = actual.PartBounds(1);
+        MermaidDocument document = context.ParseReused(Init("'treeViewHighlightBg':'" + value + "'", "treeView-beta\na :::highlight"));
+        PixelScene actual = Arrange(document, true);
+        (System.Numerics.Vector2 min, System.Numerics.Vector2 max) = actual.PartBounds(1);
         Assert.Equal(1, actual.HitTest((min + max) / 2, 0));
         Assert.DoesNotContain(Svg(actual).Descendants(), element => element.Name.LocalName == "rect" && element.Attribute("x") is not null
             && element.Attribute("fill") is { Value: not "none" } && element.Attribute("fill-opacity") is not { Value: "0" });
@@ -192,9 +190,9 @@ public sealed class TreeViewThemeTests {
     [Fact]
     public void WarmedPaintLookup_DoesNotAllocateAndRelativeSizesUseTheCurrentFont() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Init("'treeViewLabelFontSize':'1.5em','treeViewLabelColor':'#123456'", Body));
+        MermaidDocument document = context.ParseReused(Init("'treeViewLabelFontSize':'1.5em','treeViewLabelColor':'#123456'", Body));
         var options = new PixelLayoutOptions();
-        var paint = TreeViewConfiguration.TreeViewPaint(document, options);
+        TreeViewAppearance paint = TreeViewConfiguration.TreeViewPaint(document, options);
         Assert.Equal(24, paint.FontSize);
         Assert.Equal(0, Allocations.Measure(() => paint = TreeViewConfiguration.TreeViewPaint(document, options)));
         Assert.Equal(0x123456, paint[TreeViewAppearance.Role.Label]!.Value.Rgb);
@@ -209,9 +207,9 @@ public sealed class TreeViewThemeTests {
     [Fact]
     public void UnrelatedConfiguration_KeepsAbsentRolesAllocationFreeAfterWarmup() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("%%{init:{'treeView':{'showIcons':true}}}%%\n" + Body);
+        MermaidDocument document = context.ParseReused("%%{init:{'treeView':{'showIcons':true}}}%%\n" + Body);
         var options = new PixelLayoutOptions();
-        var paint = TreeViewConfiguration.TreeViewPaint(document, options);
+        TreeViewAppearance paint = TreeViewConfiguration.TreeViewPaint(document, options);
         Assert.Null(paint.FontSize);
         Assert.Null(paint[TreeViewAppearance.Role.Label]);
         Assert.Equal(0, Allocations.Measure(() => paint = TreeViewConfiguration.TreeViewPaint(document, options)));
@@ -221,7 +219,7 @@ public sealed class TreeViewThemeTests {
     [Fact]
     public void FamilyTheme_OverridesRootThemeWhileUnrelatedFamilyThemeDoesNot() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("%%{init:{'theme':'dark','treeView':{'theme':'default'}}}%%\n" + Body);
+        MermaidDocument document = context.ParseReused("%%{init:{'theme':'dark','treeView':{'theme':'default'}}}%%\n" + Body);
         // Mermaid 13's default (indigo) theme writes file names in its text ink.
         Assert.Equal("#1f2240", (string?)Text(Svg(Arrange(document, true)), "app.js").Attribute("fill"));
         document = context.ParseReused("%%{init:{'theme':'dark','flowchart':{'theme':'default'}}}%%\n" + Body);
@@ -234,8 +232,8 @@ public sealed class TreeViewThemeTests {
     [InlineData(true)]
     public void LabelSizeRole_SizesLabelsAndDrawsNoTitle(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("---\ntitle: Tree title\nconfig:\n  themeVariables:\n    treeViewLabelFontSize: 32\n---\n" + Body);
-        var svg = Svg(Arrange(document, modern));
+        MermaidDocument document = context.ParseReused("---\ntitle: Tree title\nconfig:\n  themeVariables:\n    treeViewLabelFontSize: 32\n---\n" + Body);
+        XDocument svg = Svg(Arrange(document, modern));
         Assert.DoesNotContain(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Tree title");
         Assert.Equal(32, Number(Text(svg, "app.js"), "font-size"));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -247,8 +245,8 @@ public sealed class TreeViewThemeTests {
     public void AlphaRoles_ReachLabelsConnectorsBuiltinsAndHostGlyphs(bool modern) {
         using var context = new MermaidParserContext();
         string roles = "'treeViewLabelColor':'#01020340','treeViewLineColor':'#01020340','treeViewIconColor':'#01020340','treeViewDescriptionColor':'#01020340','treeViewHighlightStroke':'#01020340'";
-        var document = context.ParseReused(Init(roles, "treeView-beta\na :::highlight icon(file) ## Description\nb icon(host:star)"));
-        var svg = Svg(Arrange(document, modern, new PixelLayoutOptions { IconResolver = new HostIcon() }));
+        MermaidDocument document = context.ParseReused(Init(roles, "treeView-beta\na :::highlight icon(file) ## Description\nb icon(host:star)"));
+        XDocument svg = Svg(Arrange(document, modern, new PixelLayoutOptions { IconResolver = new HostIcon() }));
         foreach (string value in new[] { "a", "Description", "*" })
             Assert.InRange(Number(Text(svg, value), "fill-opacity"), 0.24f, 0.26f);
         Assert.Contains(svg.Descendants(), element => element.Name.LocalName == "line" && element.Attribute("stroke-opacity") is not null && Number(element, "stroke-opacity") is >= 0.24f and <= 0.26f);
@@ -265,10 +263,10 @@ public sealed class TreeViewThemeTests {
     public void MinimumLabelSize_KeepsRowGraphicsInsidePositiveRowBounds(bool modern, bool icon) {
         using var context = new MermaidParserContext();
         string source = "%%{init:{'treeView':{'paddingY':0},'themeVariables':{'treeViewLabelFontSize':1}}}%%\ntreeView-beta\na :::highlight" + (icon ? " icon(file)" : "");
-        var actual = Arrange(context.ParseReused(source), modern);
-        var svg = Svg(actual);
-        var (min, max) = actual.PartBounds(1);
-        foreach (var polygon in svg.Descendants().Where(element => element.Name.LocalName == "polygon")) {
+        PixelScene actual = Arrange(context.ParseReused(source), modern);
+        XDocument svg = Svg(actual);
+        (System.Numerics.Vector2 min, System.Numerics.Vector2 max) = actual.PartBounds(1);
+        foreach (XElement? polygon in svg.Descendants().Where(element => element.Name.LocalName == "polygon")) {
             foreach (string point in polygon.Attribute("points")!.Value.Split(' ', StringSplitOptions.RemoveEmptyEntries)) {
                 float y = float.Parse(point.Split(',')[1], CultureInfo.InvariantCulture);
                 Assert.InRange(y, min.Y - 0.01f, max.Y + 0.01f);

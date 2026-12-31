@@ -1,5 +1,4 @@
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Allocation;
 
@@ -87,11 +86,11 @@ public sealed class JitTieringAllocationTests {
 
     private static void NeverGrows(string kind, string source, int rounds, bool warns) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         if (!warns)
             Assert.Empty(document.Diagnostics.ToArray());
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
-        var scene = OrNull.Arrange(document, options);
+        PixelScene? scene = OrNull.Arrange(document, options);
         Assert.NotNull(scene);
         var raster = new RasterOptions();
         long arrange = Allocations.Measure(() => OrNull.Arrange(document, options));

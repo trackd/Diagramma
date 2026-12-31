@@ -1,9 +1,5 @@
-using System.Buffers;
-using System.Globalization;
 using System.Numerics;
-using System.Runtime.CompilerServices;
 using Diagramma.Layout.Pixels;
-using Diagramma.Mermaid.Parsing;
 using static Diagramma.Mermaid.Parsing.Styles.StyleDirectives;
 
 namespace Diagramma.Mermaid.Diagrams.Flowchart;
@@ -60,7 +56,7 @@ internal sealed partial class FlowchartPixelLayout : IBoxPainter, ITitledDrawing
     private LabelFont TextFont => _agentflowSettings?.LabelFont ?? (Tokens.FontSize == 16 ? _options.Font : _options.Font with { Size = MathF.Max(1, _options.Font.Size * Tokens.FontSize / 16) });
     /// <summary>A node padding token, over the diagram's <c>padding</c> (Mermaid 13's <c>flowchart.padding</c>, 15 by default).</summary>
     private float Pad(PaddingToken token) => token.Of(FlowPadding, _options.Padding);
-    private float FlowPadding => _flowchartPadding ?? _options.Padding * 1.5f;
+    private float FlowPadding => _flowchartPadding ?? (_options.Padding * 1.5f);
 
     /// <summary>What an edge is drawn with; its index is its edge in <see cref="Graph"/>.</summary>
     internal sealed class Line(PixelText? text, FlowchartEdgeStroke stroke, EdgeMarker start, EdgeMarker end, string id, string label) {
@@ -135,7 +131,7 @@ internal sealed partial class FlowchartPixelLayout : IBoxPainter, ITitledDrawing
             _options = _agentflowSettings.Value.Options;
         }
         else {
-            var config = FlowchartConfiguration.FlowchartGeometry(document);
+            (float? WrapWidth, float? MinWidth, float? Padding, float? NodeSpacing, float? RankSpacing, float? DiagramPadding, float? TitleMargin, bool? UseMaxWidth) config = FlowchartConfiguration.FlowchartGeometry(document);
             (_wrappingWidth, _minimumNodeWidth, _flowchartPadding) = (config.WrapWidth, config.MinWidth, config.Padding);
             _titleMargin = config.TitleMargin;
             _useMaxWidth = config.UseMaxWidth;
@@ -178,8 +174,9 @@ internal sealed partial class FlowchartPixelLayout : IBoxPainter, ITitledDrawing
     internal static bool Arrange(MermaidDocument document, in LayoutSettings options, string? caption, bool keep,
         out PixelSceneBuilder scene, out Vector2 size, out FlowchartPixelLayout layout) {
         layout = new FlowchartPixelLayout(document, options);
-        scene = new PixelSceneBuilder(options.DrawnOnce);
-        scene.UseMaxWidth = layout._agentflowSettings?.UseMaxWidth ?? layout._useMaxWidth;
+        scene = new PixelSceneBuilder(options.DrawnOnce) {
+            UseMaxWidth = layout._agentflowSettings?.UseMaxWidth ?? layout._useMaxWidth
+        };
         size = default;
         if (!layout.Read())
             return false;
@@ -237,7 +234,7 @@ internal sealed partial class FlowchartPixelLayout : IBoxPainter, ITitledDrawing
         GridRawPlacement[]? own = null;
         for (int row = 1; row < _document.NodeCount; row++) {
             ref SyntaxRow syntax = ref _document.Row(row);
-            if (syntax.Kind != SyntaxKind.FlowchartNodeProperty || _boxOf[syntax.Parent] is var box && (box < 0 || _boxes[box].Row != syntax.Parent))
+            if (syntax.Kind != SyntaxKind.FlowchartNodeProperty || (_boxOf[syntax.Parent] is var box && (box < 0 || _boxes[box].Row != syntax.Parent)))
                 continue;
             ref readonly FlowchartPairData pair = ref Data<FlowchartPairData>(row);
             ReadOnlySpan<char> name = pair.Name(_document), value = pair.ValueText(_document);
@@ -249,10 +246,18 @@ internal sealed partial class FlowchartPixelLayout : IBoxPainter, ITitledDrawing
             }
             ref GridRawPlacement placement = ref own[box];
             switch (name) {
-                case "row": placement.Row = GridConfig.Coordinate(value, pair.QuotedValue); break;
-                case "column": placement.Column = GridConfig.Coordinate(value, pair.QuotedValue); break;
-                case "horizontalAlign": placement.HorizontalAlign = GridConfig.Align(value, horizontal: true); break;
-                default: placement.VerticalAlign = GridConfig.Align(value, horizontal: false); break;
+                case "row":
+                    placement.Row = GridConfig.Coordinate(value, pair.QuotedValue);
+                    break;
+                case "column":
+                    placement.Column = GridConfig.Coordinate(value, pair.QuotedValue);
+                    break;
+                case "horizontalAlign":
+                    placement.HorizontalAlign = GridConfig.Align(value, horizontal: true);
+                    break;
+                default:
+                    placement.VerticalAlign = GridConfig.Align(value, horizontal: false);
+                    break;
             }
         }
         return own;
@@ -332,24 +337,34 @@ internal sealed partial class FlowchartPixelLayout : IBoxPainter, ITitledDrawing
                     if (edge && name is "curve" && Curve(Data<FlowchartPairData>(row).ValueText(_document)) is not null)
                         break;
                     // An animated edge's dashes: drawn, and moving in SVG (Mermaid 13 shared/src/parser/flow-model.ts edgeData).
-                    if (edge && (name is "animate" && Data<FlowchartPairData>(row).ValueText(_document) is "true" or "false"
-                        || name is "animation" && Data<FlowchartPairData>(row).ValueText(_document) is "fast" or "slow"))
+                    if (edge && ((name is "animate" && Data<FlowchartPairData>(row).ValueText(_document) is "true" or "false")
+                        || (name is "animation" && Data<FlowchartPairData>(row).ValueText(_document) is "fast" or "slow"))) {
                         break;
+                    }
+
                     if (!edge && name is "view" && _document.Row(syntax.Parent).Kind == SyntaxKind.FlowchartNode && Data<FlowchartNodeData>(syntax.Parent).Embedded > 0 &&
-                        Data<FlowchartPairData>(row).ValueText(_document) is "collapsed" or "expanded")
+                        Data<FlowchartPairData>(row).ValueText(_document) is "collapsed" or "expanded") {
                         break;
+                    }
+
                     if (!edge && name is "view" && _document.Row(syntax.Parent).Kind == SyntaxKind.FlowchartSubgraph &&
-                        Data<FlowchartPairData>(row).ValueText(_document) is "collapsed" or "expanded")
+                        Data<FlowchartPairData>(row).ValueText(_document) is "collapsed" or "expanded") {
                         break;
-                    if (!edge && name is ("icon" or "form" or "pos" or "h") && HasIconMetadata(syntax.Parent))
+                    }
+
+                    if (!edge && name is "icon" or "form" or "pos" or "h" && HasIconMetadata(syntax.Parent))
                         break;
                     // A subgraph's own title place (diagram-flowchart/src/render/prepare.ts:57-65,553-559); one that is not a place is ignored with a warning.
                     if (!edge && !IsAgentflow && name is "titlePosition" && _document.Row(syntax.Parent).Kind == SyntaxKind.FlowchartSubgraph &&
-                        FlowchartConfiguration.ReadPlace(Data<FlowchartPairData>(row).ValueText(_document), topOnly: false) != GroupTitlePlace.Unset)
+                        FlowchartConfiguration.ReadPlace(Data<FlowchartPairData>(row).ValueText(_document), topOnly: false) != GroupTitlePlace.Unset) {
                         break;
+                    }
+
                     if (!edge && _agentflowSettings is null && (name is "img" ||
-                        name is ("pos" or "w" or "h" or "constraint") && HasImageMetadata(syntax.Parent)))
+                        (name is "pos" or "w" or "h" or "constraint" && HasImageMetadata(syntax.Parent)))) {
                         break;
+                    }
+
                     if (edge || name is not ("shape" or "label" or "labelType"))
                         _document.Report(DiagnosticSeverity.Warning, key, DiagnosticCode.NotRendered);
                     break;
@@ -361,8 +376,10 @@ internal sealed partial class FlowchartPixelLayout : IBoxPainter, ITitledDrawing
             for (int row = 1; row < _document.NodeCount; row++) {
                 SyntaxKind kind = _document.Row(row).Kind;
                 if (kind is not (SyntaxKind.FlowchartNode or SyntaxKind.FlowchartSubgraph) || CollapsedOwner(row) >= 0
-                    || IsAgentflow && (pass == 0) != (kind == SyntaxKind.FlowchartSubgraph && Data<FlowchartNodeData>(row).AgentflowCollapsed))
+                    || (IsAgentflow && pass == 0 != (kind == SyntaxKind.FlowchartSubgraph && Data<FlowchartNodeData>(row).AgentflowCollapsed))) {
                     continue;
+                }
+
                 if (!AddBox(row, _agentflowSettings is null ? null : Data<FlowchartNodeData>(row).AgentflowClasses))
                     return false;
             }
@@ -406,11 +423,12 @@ internal sealed partial class FlowchartPixelLayout : IBoxPainter, ITitledDrawing
                     _linkStyles[index].Style = _styles.Resolve(_document.Text(data.Id).ToString(), null, includeDefault: false, includeDirect: false);
             }
         }
-        var curveSetting = FlowchartConfiguration.FlowchartCurve(_document);
+        ThemeReader.CurveSetting curveSetting = FlowchartConfiguration.FlowchartCurve(_document);
         if (curveSetting.Present) {
             EdgeCurve? curve = Rounded(curveSetting.Curve);
-            if (curve is null)
+            if (curve is null) {
                 _document.Report(DiagnosticSeverity.Info, curveSetting.Span, DiagnosticCode.NotRendered);
+            }
             else {
                 for (int edge = 0; edge < _linkStyles.Length; edge++)
                     _linkStyles[edge].Curve = curve;
@@ -424,7 +442,7 @@ internal sealed partial class FlowchartPixelLayout : IBoxPainter, ITitledDrawing
         EdgeCurve? diagramCurve = _linkStyles.Length > 0 ? _linkStyles[0].Curve : curveSetting.Present ? curveSetting.Curve : null;
         // The d3 curve names (basis, bumpX, …, natural) are all Mermaid 13's one `curved` drawing (shared/src/svg/route.ts
         // D3_CURVES): each crossing of a gap is one S along the flow, or runs along a level of its own.
-        _routing = diagramCurve is null or EdgeCurve.RoundedOrthogonal ? EdgeRouting.Stepped : Parsing.Configuration.ThemeReader.Routing(diagramCurve.Value);
+        _routing = diagramCurve is null or EdgeCurve.RoundedOrthogonal ? EdgeRouting.Stepped : ThemeReader.Routing(diagramCurve.Value);
         foreach (int row in links)
             ApplyLinks(row, defaults: false);
         _animation = new byte[_lines.Count];
@@ -458,14 +476,16 @@ internal sealed partial class FlowchartPixelLayout : IBoxPainter, ITitledDrawing
     private byte[] _animation = [];
     private EdgeRouting _routing;
     /// <summary>Whether edges are routed at right angles on tracks (<see cref="LayeredGraph.Stepped"/>) and drawn with rounded corners by default.</summary>
-    private bool _stepped => _routing == EdgeRouting.Stepped;
+    private bool Stepped => _routing == EdgeRouting.Stepped;
 
     private int CollapsedOwner(int row) {
         if (!IsAgentflow) {
             int collapsed = -1;
-            for (int parent = _document.Row(row).Parent; _document.Row(parent).Kind == SyntaxKind.FlowchartSubgraph; parent = _document.Row(parent).Parent)
+            for (int parent = _document.Row(row).Parent; _document.Row(parent).Kind == SyntaxKind.FlowchartSubgraph; parent = _document.Row(parent).Parent) {
                 if (Data<FlowchartNodeData>(parent).AgentflowCollapsed)
                     collapsed = parent;
+            }
+
             return collapsed;
         }
         int owner = Data<FlowchartNodeData>(row).AgentflowCollapseOwner;
@@ -515,9 +535,11 @@ internal sealed partial class FlowchartPixelLayout : IBoxPainter, ITitledDrawing
 
     /// <summary>The direction the row flows in: that of the innermost group around it with one of its own, else the diagram's.</summary>
     private FlowDirection FlowAt(int row) {
-        for (int up = ParentOf(row); _document.Row(up).Kind == SyntaxKind.FlowchartSubgraph; up = ParentOf(up))
+        for (int up = ParentOf(row); _document.Row(up).Kind == SyntaxKind.FlowchartSubgraph; up = ParentOf(up)) {
             if (Data<FlowchartNodeData>(up).Direction is { } own)
                 return DiagramDirections.Flow(own);
+        }
+
         return _direction;
     }
 
@@ -543,7 +565,7 @@ internal sealed partial class FlowchartPixelLayout : IBoxPainter, ITitledDrawing
     }
 
     private void ApplyLinks(int row, bool defaults) {
-        var css = new System.Text.StringBuilder();
+        var css = new StringBuilder();
         StrokePattern? pattern = null;
         float? offset = null;
         StrokeCap? cap = null;
@@ -615,12 +637,15 @@ internal sealed partial class FlowchartPixelLayout : IBoxPainter, ITitledDrawing
                     if (drawn >= 0)
                         Merge(ref _linkStyles[drawn]);
                 }
-                else
+                else {
                     _document.Report(DiagnosticSeverity.Warning, _document.Row(child).Span, DiagnosticCode.NotRendered);
+                }
             }
         }
 
-        void Merge(ref (SceneStyle Style, EdgeCurve? Curve) link) => link = (link.Style.Merge(style), curve ?? link.Curve);
+        void Merge(ref (SceneStyle Style, EdgeCurve? Curve) link) {
+            link = (link.Style.Merge(style), curve ?? link.Curve);
+        }
     }
 
     /// <summary>The boxes that are groups.</summary>
@@ -640,7 +665,7 @@ internal sealed partial class FlowchartPixelLayout : IBoxPainter, ITitledDrawing
         ReadOnlySpan<char> id = _document.Text(data.Id);
         if ((data.LabelForm & FlowchartLabelFlags.Quoted) != 0 && id is ['`', .. var inside, '`'])
             id = inside;
-        return data.GeneratedId is null && (id.IsEmpty || !IsAgentflow && (id.IndexOfAny(' ', '\t') >= 0 || IsBlankAfter(data))) ? new("s:", "subGraph", Suffix: string.Create(CultureInfo.InvariantCulture, $"{Math.Max(data.CloseOrder - 1, 0)}")) : new("s:", data.GeneratedId ?? id.ToString());
+        return data.GeneratedId is null && (id.IsEmpty || (!IsAgentflow && (id.IndexOfAny(' ', '\t') >= 0 || IsBlankAfter(data)))) ? new("s:", "subGraph", Suffix: string.Create(CultureInfo.InvariantCulture, $"{Math.Max(data.CloseOrder - 1, 0)}")) : new("s:", data.GeneratedId ?? id.ToString());
     }
 
     // `subgraph title   `: v12 reads the blanks after a lone word as part of a title, which then is no id.
@@ -651,7 +676,7 @@ internal sealed partial class FlowchartPixelLayout : IBoxPainter, ITitledDrawing
     /// <summary>The name of an edge that is drawn to a collapsed subgraph: it stays that of the nodes written. Null for the others.</summary>
     private AstName? AstOfEdge(int row) {
         ref FlowchartEdgeData data = ref Data<FlowchartEdgeData>(row);
-        if (!AstNames.On || _boxes[_boxOf[data.From]].Row == data.From && _boxes[_boxOf[data.To]].Row == data.To)
+        if (!AstNames.On || (_boxes[_boxOf[data.From]].Row == data.From && _boxes[_boxOf[data.To]].Row == data.To))
             return null;
         return new("e:", Suffix: SvgAstIds.Escape(Id(data.From), SvgAstScheme.Reserved) + ">" + SvgAstIds.Escape(Id(data.To), SvgAstScheme.Reserved));
     }
@@ -661,7 +686,7 @@ internal sealed partial class FlowchartPixelLayout : IBoxPainter, ITitledDrawing
         ref FlowchartNodeData data = ref Data<FlowchartNodeData>(row);
         // A filled circle and a fork bar are one symbol, in its stroke; an authored fill does not reach them (diagram-flowchart
         // render/render.ts, shared/src/shapes/extended.ts filledCircle and fork).
-        if (PixelShapes.IsBrace(shape) || _options.Theme is not null && shape is ShapeKind.InitialState or ShapeKind.ForkState or ShapeKind.JoinState)
+        if (PixelShapes.IsBrace(shape) || (_options.Theme is not null && shape is ShapeKind.InitialState or ShapeKind.ForkState or ShapeKind.JoinState))
             style = style with { Fill = default };
         if (!cluster && style.Color.IsDefault && PixelChart.Ground(style.Fill, (_options.Theme?.Background ?? 0xffffff).Rgb, out int ground) && hasInk)
             // theme.ink(fill) (core/src/theme/theme.ts): the node text where it meets AA on the fill, else black or white.
@@ -691,8 +716,10 @@ internal sealed partial class FlowchartPixelLayout : IBoxPainter, ITitledDrawing
         // The gradient is every other outline's but a solid symbol's in its own color (flowchartSymbolColor, which the indigo themes set).
         if (_options.Theme is { Gradient: not null } outlined && _agentflowSettings is null && !slotted
             && !((outlined.FlowchartSymbol is not null || outlined.Tokens.Family == ThemeFamily.Indigo)
-                && shape is ShapeKind.InitialState or ShapeKind.FinalState or ShapeKind.ForkState or ShapeKind.JoinState))
+                && shape is ShapeKind.InitialState or ShapeKind.FinalState or ShapeKind.ForkState or ShapeKind.JoinState)) {
             baseStyle = baseStyle with { Stroke = TextColor.GradientOutline };
+        }
+
         if (_agentflowSettings is not null)
             baseStyle = baseStyle with { StrokeWidth = (byte)Tokens.StrokeWidth };
         if (cluster && _agentflowSettings is not null) {
@@ -705,7 +732,7 @@ internal sealed partial class FlowchartPixelLayout : IBoxPainter, ITitledDrawing
         }
         if (_agentflowSettings is { Borders.Count: > 0 } palette) {
             int slot = cluster || collapsed
-                ? (7 + data.AgentflowPaletteOrder % Math.Max(1, palette.Borders.Count - 7)) % palette.Borders.Count
+                ? (7 + (data.AgentflowPaletteOrder % Math.Max(1, palette.Borders.Count - 7))) % palette.Borders.Count
                 : data.AgentflowConnector ? 5 : data.AgentflowRefdoc ? 4 : data.Shape switch {
                     FlowchartNodeShape.Subroutine => 0,
                     FlowchartNodeShape.Rhombus => 2,
@@ -757,9 +784,11 @@ internal sealed partial class FlowchartPixelLayout : IBoxPainter, ITitledDrawing
                 label = parsed.Text;
                 richLines = parsed.Runs;
             }
-            else
+            else {
                 label = FlowchartTextLayout.DecodeLabel(_document, data.Label, data.LabelForm, blockLabel: data.AgentflowScalarLabel ?? data.AgentflowBlockLabel,
                     markdownOverride: _agentflowSettings is not null ? markdown || data.AgentflowLabelType == FlowchartLabelType.Markdown : markdown);
+            }
+
             if (_agentflowSettings is null) {
                 // 13.0.0 draws a flowchart label as agentflow's (core text/label-source.ts labelSource): a blank line goes, and so do
                 // the line breaks at the end.
@@ -772,14 +801,16 @@ internal sealed partial class FlowchartPixelLayout : IBoxPainter, ITitledDrawing
         }
         if (_agentflowLabels is not null && _agentflowLabels.TryRead(
             FlowchartLabels.AgentflowNormalized(_document, in data),
-            _markdownAlwaysOn && !data.Label.IsEmpty || data.AgentflowLabelType == FlowchartLabelType.Markdown, data.Label.IsEmpty ? data.Id : data.Label, out var runs, out string richLabel)) {
+            (_markdownAlwaysOn && !data.Label.IsEmpty) || data.AgentflowLabelType == FlowchartLabelType.Markdown, data.Label.IsEmpty ? data.Id : data.Label, out List<PixelTextLine>? runs, out string richLabel)) {
             richLines = runs;
             label = richLabel;
             if (!ValidateLabel(label, data.Label))
                 return false;
         }
-        else if (IsAgentflow)
+        else if (IsAgentflow) {
             label = AgentflowLabelLines.ReadDecoded(label, FlowchartLabels.Unescaped(_document, in data));
+        }
+
         if (!ValidateLabel(label, data.Label))
             return false;
         StyleRegistry styles = _styles;
@@ -789,8 +820,9 @@ internal sealed partial class FlowchartPixelLayout : IBoxPainter, ITitledDrawing
             for (int statement = 1; statement < _document.NodeCount; statement++) {
                 ref SyntaxRow syntax = ref _document.Row(statement);
                 if (syntax.Kind == SyntaxKind.StyleClassDefinition ||
-                    (syntax.Kind is SyntaxKind.StyleClassAssignment or SyntaxKind.StyleStatement && syntax.Span.Start >= data.AgentflowConnectorDeclaration.Start))
+                    (syntax.Kind is SyntaxKind.StyleClassAssignment or SyntaxKind.StyleStatement && syntax.Span.Start >= data.AgentflowConnectorDeclaration.Start)) {
                     styles.Parse(_document.Text(syntax.Span));
+                }
             }
         }
         ShapeKind shape = cluster ? ShapeKind.Cluster : collapsed ? ShapeKind.RoundedRectangle
@@ -833,7 +865,7 @@ internal sealed partial class FlowchartPixelLayout : IBoxPainter, ITitledDrawing
         float referenceWrap = _wrappingWidth == 0 ? 200 : _wrappingWidth ?? 120;
         float wrap = cluster || (markdown && _markdownUnwrapped) ? float.PositiveInfinity : _options.HasWrapWidth ? MathF.Min(_options.WrapWidth, referenceWrap) : referenceWrap;
         // A symbol's label is not drawn, but hosts still find it in the node's part.
-        var text = PixelShapes.IsSymbol(shape) ? new PixelText(ReadOnlyMemory<char>.Empty, font, wrap, false)
+        PixelText text = PixelShapes.IsSymbol(shape) ? new PixelText(ReadOnlyMemory<char>.Empty, font, wrap, false)
             : richLines is null
             ? new PixelText(label.AsMemory(), font, wrap, bold)
             : new PixelText(richLines, font, wrap, bold);
@@ -860,8 +892,19 @@ internal sealed partial class FlowchartPixelLayout : IBoxPainter, ITitledDrawing
         _boxOf[row] = _boxes.Count;
         if (assetNode)
             (_metadataAssets ??= [])[row] = asset;
-        _boxes.Add(new Box { Row = row, Id = id, Label = label, Text = text, Shape = shape, SharedStyle = look.Style, SharedSourceStyle = source,
-            IsCollapsed = collapsed, CardRule = cardRule, IsRefdoc = data.AgentflowRefdoc, Embedded = picture, TitlePlace = cluster ? TitlePlace(row) : GroupTitlePlace.Unset,
+        _boxes.Add(new Box {
+            Row = row,
+            Id = id,
+            Label = label,
+            Text = text,
+            Shape = shape,
+            SharedStyle = look.Style,
+            SharedSourceStyle = source,
+            IsCollapsed = collapsed,
+            CardRule = cardRule,
+            IsRefdoc = data.AgentflowRefdoc,
+            Embedded = picture,
+            TitlePlace = cluster ? TitlePlace(row) : GroupTitlePlace.Unset,
             ThemeStrokeWidth = cluster ? IsAgentflow ? AgentflowFrameWidth : null : _agentflowSettings is { } agentflow ? agentflow.StrokeWidth : Tokens.StrokeWidth,
             CornerRadius = collapsed ? IsAgentflow ? 10 : Tokens.Radius : picture is not null ? picture.IsFolded ? 2 : EmbeddedRadius : cluster && IsAgentflow ? AgentflowFrameRadius
                 : shape == ShapeKind.RoundedRectangle && _agentflowSettings is { } rounded
@@ -871,12 +914,13 @@ internal sealed partial class FlowchartPixelLayout : IBoxPainter, ITitledDrawing
                 // The theme's radius: 5, 12 in the modern themes, 3 in neo (shared/src/shapes/basic.ts rounded).
                 : shape == ShapeKind.RoundedRectangle ? Tokens.Radius
                 // How far a double circle's rings stand apart (PixelShapes.Draw).
-                : shape == ShapeKind.DoubleCircle ? Tokens.DoubleCircleGap : null });
+                : shape == ShapeKind.DoubleCircle ? Tokens.DoubleCircleGap : null
+        });
         if (cluster) {
             // Mermaid 13's frame: groupPad on three sides, titlePad below the title (shared/src/layout/graph.ts).
             float side = ClusterSide;
             // flowchart.inheritDir: a frame with no direction takes the diagram's (shared/src/parser/flow-model.ts:199).
-            Graph.AddCluster(ClusterInsets(_boxes[^1], _boxes[^1].TitlePlace), text.Size.X + side * 2,
+            Graph.AddCluster(ClusterInsets(_boxes[^1], _boxes[^1].TitlePlace), text.Size.X + (side * 2),
                 data.Direction is { } direction ? DiagramDirections.Flow(direction) : _inheritDirection ? _direction : null,
                 title: (GraphTitles.IsLow(_boxes[^1].TitlePlace) ? 0 : text.Size.X, _boxes[^1].TitlePlace switch { GroupTitlePlace.TopLeft => -1, GroupTitlePlace.TopRight => 1, _ => 0 }));
         }
@@ -910,7 +954,7 @@ internal sealed partial class FlowchartPixelLayout : IBoxPainter, ITitledDrawing
     /// A collapsed flow's card (shared/src/shapes/basic.ts <c>collapsedGroup</c>): 8 px round its title, 8 px under it and a 20 px row
     /// for the dots, at least 80 px wide. It takes neither the theme's padding nor <c>minNodeWidth</c>.
     /// </summary>
-    private static Vector2 CardSize(Vector2 text) => new(MathF.Max(text.X + 2 * CardPadding, 80), text.Y + CardPadding + CardRow + 2 * CardPadding);
+    private static Vector2 CardSize(Vector2 text) => new(MathF.Max(text.X + (2 * CardPadding), 80), text.Y + CardPadding + CardRow + (2 * CardPadding));
 
     private const float CardPadding = 8, CardRow = 20;
     /// <summary>How far a reference document's rule stands inside its left side, and how much wider it makes the box (kit.ts <c>RULE</c>).</summary>
@@ -959,7 +1003,7 @@ internal sealed partial class FlowchartPixelLayout : IBoxPainter, ITitledDrawing
     }
 
     private Vector2 CloudFrame(Vector2 text, bool hasLabel, float? implicitMinimumWidth = null) =>
-        new Vector2(hasLabel ? MathF.Max(text.X, _minimumNodeWidth ?? implicitMinimumWidth ?? 120) : text.X, text.Y) + new Vector2(_flowchartPadding ?? _options.Padding * 1.5f);
+        new Vector2(hasLabel ? MathF.Max(text.X, _minimumNodeWidth ?? implicitMinimumWidth ?? 120) : text.X, text.Y) + new Vector2(_flowchartPadding ?? (_options.Padding * 1.5f));
 
     /// <summary>A lean or trapezoid; Mermaid pads each side of the one that is wide at the top.</summary>
     private Vector2 SlantedSize(float width, float textHeight, float padding, int sides) {
@@ -980,7 +1024,7 @@ internal sealed partial class FlowchartPixelLayout : IBoxPainter, ITitledDrawing
         if (box.Shape is not (PixelShapes.Triangle or PixelShapes.InvertedTriangle))
             return PixelShapes.LabelOffset(box.Shape, size);
         // Half the padding is between the label and the base.
-        float offset = (size.Y - box.Text.Size.Y - (_flowchartPadding ?? _options.Padding * 1.5f)) / 2;
+        float offset = (size.Y - box.Text.Size.Y - (_flowchartPadding ?? (_options.Padding * 1.5f))) / 2;
         return new(0, box.Shape == PixelShapes.Triangle ? offset : -offset);
     }
 
@@ -1067,7 +1111,7 @@ internal sealed partial class FlowchartPixelLayout : IBoxPainter, ITitledDrawing
             if (parsed.Text is not null)
                 label = parsed.Text;
             if (_agentflowLabels is not null && _agentflowLabels.TryRead(
-                FlowchartLabels.Scalar(_document.Text(inner), data.LabelForm), markdown, data.Label, out var runs, out string richLabel)) {
+                FlowchartLabels.Scalar(_document.Text(inner), data.LabelForm), markdown, data.Label, out List<PixelTextLine>? runs, out string richLabel)) {
                 label = richLabel;
                 if (!ValidateLabel(label, data.Label))
                     return false;
@@ -1078,8 +1122,9 @@ internal sealed partial class FlowchartPixelLayout : IBoxPainter, ITitledDrawing
                 if (label.Length > 0)
                     text = new PixelText(label.AsMemory(), font, _options.WrapWidth, bold);
             }
-            else if (parsed.Runs is { } styled)
+            else if (parsed.Runs is { } styled) {
                 text = new PixelText(styled, font, markdown && _markdownUnwrapped ? float.PositiveInfinity : _options.WrapWidth, bold);
+            }
             else {
                 // As a node's label: without its blank lines and end breaks.
                 label = AgentflowLabelLines.ReadDecoded(label, _document.Text(inner));
@@ -1147,10 +1192,10 @@ internal sealed partial class FlowchartPixelLayout : IBoxPainter, ITitledDrawing
         // An edge between a subgraph and its own member is drawn through the subgraph's border, as in Mermaid 13
         // (packages/core/src/layout/layered/compound-own.ts, #415).
         Graph.RoutesOwnEdges = true;
-        Graph.Stepped = _stepped;
+        Graph.Stepped = Stepped;
         foreach ((_, EdgeCurve? curve) in _linkStyles)
             Graph.KeepsWay |= curve is EdgeCurve.Basis;
-        (Graph.Curved, Graph.Linear) = (!_stepped, _routing == EdgeRouting.Straight);
+        (Graph.Curved, Graph.Linear) = (!Stepped, _routing == EdgeRouting.Straight);
         Graph.HeadRoom = OrthogonalRoutes.HeadRoom;
         var spacing = new LayeredSpacing(_options.NodeSpacing, _options.RankSpacing, _options.EdgeSpacing, _options.Margin, _options.MaxVertices);
         LayeredGraph.Item[]? items = _options.Width is null ? null : Graph.Items.ToArray();
@@ -1181,7 +1226,7 @@ internal sealed partial class FlowchartPixelLayout : IBoxPainter, ITitledDrawing
             }
 
             LayeredGraph? Candidate(FlowDirection direction, bool tight) {
-                var graph = new LayeredGraph { RoutesOwnEdges = true, Stepped = _stepped, Curved = Graph.Curved, Linear = Graph.Linear, HeadRoom = Graph.HeadRoom, KeepsWay = Graph.KeepsWay };
+                var graph = new LayeredGraph { RoutesOwnEdges = true, Stepped = Stepped, Curved = Graph.Curved, Linear = Graph.Linear, HeadRoom = Graph.HeadRoom, KeepsWay = Graph.KeepsWay };
                 // Mermaid 13's TIGHT_PAD (core/src/layout/layered/index.ts): a group's padding, but not its title, which a
                 // flowchart makes taller by its margin.
                 float scale = tight ? 0.6f : 1;
@@ -1207,7 +1252,7 @@ internal sealed partial class FlowchartPixelLayout : IBoxPainter, ITitledDrawing
                 }
                 foreach (LayeredGraph.Edge edge in edges)
                     graph.AddEdge(edge.From, edge.To, edge.LabelWidth, edge.LabelHeight, edge.Length, heads: edge.Heads);
-                var candidateSpacing = tight
+                LayeredSpacing candidateSpacing = tight
                     ? spacing with { Node = spacing.Node * 0.5f, Rank = spacing.Rank * 0.75f }
                     : spacing;
                 return GraphEngines.Arrange(graph, direction, candidateSpacing, _options, ids: ids, own: gridOwn) ? graph : null;
@@ -1230,7 +1275,7 @@ internal sealed partial class FlowchartPixelLayout : IBoxPainter, ITitledDrawing
         // in whole pixels to hold it with the padding above (diagram-agentflow render.ts titleOf, shared svg/document.ts
         // titleAt and titledViewBox).
         LabelFont titleFont = modernTitle ? _options.Font with { Size = _options.Font.Size * 18 / 16 } : _options.Font with { Size = AgentflowTitleSize };
-        PixelText? title = PixelText.Title(caption, _options, titleFont, float.PositiveInfinity, false);
+        var title = PixelText.Title(caption, _options, titleFont, float.PositiveInfinity, false);
         float width = MathF.Max(Graph.Width, title is null ? 0 : title.Size.X + (_options.Margin * 2));
         float titleBand = title is null ? 0
             : _agentflowSettings is { } flowSettings ? MathF.Ceiling(_options.Margin + titleFont.Ascent + flowSettings.TitleMargin + title.TitleLift(flowSettings.TitleMargin))
@@ -1241,7 +1286,7 @@ internal sealed partial class FlowchartPixelLayout : IBoxPainter, ITitledDrawing
             float shadowPadding = 1;
             foreach (Box box in _boxes) {
                 if (box.Fill is null)
-                    shadowPadding = MathF.Max(shadowPadding, box.StrokeWidth / PixelScene.LinePixel / 2 + 1);
+                    shadowPadding = MathF.Max(shadowPadding, (box.StrokeWidth / PixelScene.LinePixel / 2) + 1);
             }
             shadowStart = Vector2.Max(Vector2.Zero, -shadow.Offset - new Vector2(_options.Margin - shadowPadding));
             shadowEnd = Vector2.Max(Vector2.Zero, shadow.Offset - new Vector2(_options.Margin - shadowPadding));
@@ -1271,13 +1316,15 @@ internal sealed partial class FlowchartPixelLayout : IBoxPainter, ITitledDrawing
         foreach (Box box in _boxes)
             scene.Part(box.IsCluster ? ScenePartKind.Group : ScenePartKind.Node, box.Id, box.Label, sourceSpan: _document.Row(box.Row).Span, ast: AstOf(box.Row));
         if (_agentflowSettings is not null) {
-            var rows = new int[_boxes.Count];
+            int[] rows = new int[_boxes.Count];
             for (int i = 0; i < rows.Length; i++)
                 rows[i] = _boxes[i].Row;
             AgentflowInteractions.Attach(_document, scene, rows);
         }
-        else if (FlowchartInteractions.Any(_document))
+        else if (FlowchartInteractions.Any(_document)) {
             FlowchartInteractions.Attach(_document, scene, _boxes);
+        }
+
         GraphDrawing.Clusters(scene, _boxes, deepest, shift, this);
 
         var edges = new PixelEdges {
@@ -1339,13 +1386,13 @@ internal sealed partial class FlowchartPixelLayout : IBoxPainter, ITitledDrawing
                 edges.Weight = _linkStyles[e].Style.Width ?? (_lines[e].Stroke == FlowchartEdgeStroke.Thick ? ThickWeight : EdgeWidth);
             StrokePattern? pattern = EdgePattern(e);
             float strokeWidth = _agentflowSettings is { } agentflow ? _linkStyles[e].Style.LineWidth(agentflow.StrokeWidth ?? Tokens.StrokeWidth) : LineWidth(e);
-            var start = scene.Recorded;
+            (int Commands, int Labels) start = scene.Recorded;
             edges.Draw(scene, System.Runtime.InteropServices.CollectionsMarshal.AsSpan(route), _boxes[edge.From].Outline, _boxes[edge.To].Outline,
                 _linkStyles[e].Style.Stroke.IsDefault ? PixelScene.Foreground : _linkStyles[e].Style.Stroke.Paint,
                 strokeWidth,
                 pattern is not null, _lines[e].Start, _lines[e].End,
                 // Mermaid 13 rounds the corners of a link from a box to itself whatever the curve (drawEdgeRoute).
-                grid?.DrawnCurve ?? sweep ?? (edge.From == edge.To ? EdgeCurve.RoundedOrthogonal : edge.Passes && PixelEdges.IsStep(_linkStyles[e].Curve) ? EdgeCurve.Step : _linkStyles[e].Curve ?? (_stepped ? EdgeCurve.RoundedOrthogonal : EdgeCurve.Basis)),
+                grid?.DrawnCurve ?? sweep ?? (edge.From == edge.To ? EdgeCurve.RoundedOrthogonal : edge.Passes && PixelEdges.IsStep(_linkStyles[e].Curve) ? EdgeCurve.Step : _linkStyles[e].Curve ?? (Stepped ? EdgeCurve.RoundedOrthogonal : EdgeCurve.Basis)),
                 pattern,
                 labels: obstacles, part: part,
                 loop: edge.From == edge.To, headFill: HeadFill(e));
@@ -1382,7 +1429,7 @@ internal sealed partial class FlowchartPixelLayout : IBoxPainter, ITitledDrawing
         }
         for (int i = 0; i < _boxes.Count; i++) {
             Box box = _boxes[i];
-            var start = scene.Recorded;
+            (int Commands, int Labels) start = scene.Recorded;
             box.Text.Draw(scene, box.LabelCenter, LabelInk(box, Enclosing(i)), box.Style.Decoration ?? LabelDecoration.None);
             scene.Fade(start, box.Style);
         }
@@ -1448,7 +1495,7 @@ internal sealed partial class FlowchartPixelLayout : IBoxPainter, ITitledDrawing
     private float LineWidth(int edge) => _linkStyles[edge].Style.LineWidth(_lines[edge].Stroke == FlowchartEdgeStroke.Thick ? ThickPixels : Tokens.StrokeWidth);
 
     void IBoxPainter.PaintBox(PixelSceneBuilder scene, int index, Vector2 shift) {
-        var start = scene.Recorded;
+        (int Commands, int Labels) start = scene.Recorded;
         DrawShape(scene, index, shift);
         scene.Fade(start, _boxes[index].Style);
     }
@@ -1476,7 +1523,7 @@ internal sealed partial class FlowchartPixelLayout : IBoxPainter, ITitledDrawing
                 Vector2 a = box.Outline[point], b = box.Outline[(point + 1) % box.Outline.Length];
                 if (a.X == b.X || x < MathF.Min(a.X, b.X) || x > MathF.Max(a.X, b.X))
                     continue;
-                bottom = MathF.Max(bottom, a.Y + (b.Y - a.Y) * (x - a.X) / (b.X - a.X));
+                bottom = MathF.Max(bottom, a.Y + ((b.Y - a.Y) * (x - a.X) / (b.X - a.X)));
             }
             scene.StrokeLine(new(x, center.Y - half.Y), new(x, bottom), box.Stroke, box.StrokeWidth);
         }
@@ -1488,7 +1535,7 @@ internal sealed partial class FlowchartPixelLayout : IBoxPainter, ITitledDrawing
             // An agentflow card's dots are in the node border at half its strength, a flowchart's as the rule at 0.6.
             RgbaColor dots = IsAgentflow ? new((_options.Theme?.NodeStroke ?? box.Stroke).Rgb, 128) : new(rule, 153);
             for (int dot = -1; dot <= 1; dot++)
-                scene.FillEllipse(new(center.X + dot * 10, y + CardRow / 2), new(2.5f), dots);
+                scene.FillEllipse(new(center.X + (dot * 10), y + (CardRow / 2)), new(2.5f), dots);
         }
     }
 

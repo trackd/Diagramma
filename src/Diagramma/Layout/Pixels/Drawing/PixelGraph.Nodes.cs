@@ -1,7 +1,5 @@
-using Diagramma.Mermaid.Comparison;
 using System.Numerics;
-using System.Runtime.CompilerServices;
-using Diagramma.Mermaid.Diagrams.Flowchart;
+using Diagramma.Mermaid.Comparison;
 
 namespace Diagramma.Layout.Pixels.Drawing;
 
@@ -18,8 +16,10 @@ internal sealed partial class PixelGraph {
         _entityLines13 = _entity13 && !_usecaseDiagram;
         // Class, state and ER have counted what Mermaid 13 counts of them; of the others, it counts every box.
         if (!_classDiagram && !_stateDiagram && !_entityLines13 && !(LayoutBudget.Fits(nodes.Count + notes.Count, _options.MaxNodes, DiagnosticCode.TooManyNodes)
-            && LayoutBudget.Fits(edges.Count + notes.Count, _options.MaxEdges, DiagnosticCode.TooManyEdges)))
+            && LayoutBudget.Fits(edges.Count + notes.Count, _options.MaxEdges, DiagnosticCode.TooManyEdges))) {
             return false;
+        }
+
         if (_entityLines13) {
             Graph.SideStep = 28;
             Graph.WholeMarks = true;
@@ -69,11 +69,11 @@ internal sealed partial class PixelGraph {
             // Mermaid 13 does not wrap a class diagram's notes either (diagram-class layout/prepare.ts, "Not wrapped (v12)").
             // A use case note wraps where the use cases do, at usecase.wrappingWidth (diagram-usecase layout/prepare.ts noteView).
             float wrap = _usecase13 && _noteWrapWidth > 0 ? _noteWrapWidth
-                : ClassWrapWidth(_classDiagram ? ClassTextBound(note.Text.Length) : _options.WrapWidth, _notePadding is { } room ? room * 2 : _options.Padding * 2 + Fold, parent, nodes);
+                : ClassWrapWidth(_classDiagram ? ClassTextBound(note.Text.Length) : _options.WrapWidth, _notePadding is { } room ? room * 2 : (_options.Padding * 2) + Fold, parent, nodes);
             // A state note is measured as a state is, in the theme's font, with 15 px around it and no fold (diagram-state
             // layout/metrics.ts notePad, prepare.ts: the builder's 200 px wrap).
             LabelFont noteFont = note.Style.Font(_stateDiagram || _class13 ? ThemeFont : _options.Font, FontScale);
-            var text = note.Runs is { } runs ? new PixelText(runs, noteFont, wrap, false, breakLongWords: _classDiagram)
+            PixelText text = note.Runs is { } runs ? new PixelText(runs, noteFont, wrap, false, breakLongWords: _classDiagram)
                 : new PixelText(note.Text.AsMemory(), noteFont, wrap, false, breakLongWords: _classDiagram);
             Vector2 noteSize = _stateDiagram ? text.Size + new Vector2(StateNotePad * 2 * _options.Font.Size / 16)
                 // A class note is its text and class.padding round it, 6 when unset, with no fold (diagram-class layout/prepare.ts noteViews).
@@ -173,7 +173,7 @@ internal sealed partial class PixelGraph {
 
     private float TerminalRankGap(float configured, FlowDirection flow) {
         // Stepped routes make room for end labels gap by gap instead (LayeredGraph.SetEndRooms).
-        if (_terminalText is null && !_classDiagram || EndsInLayout)
+        if ((_terminalText is null && !_classDiagram) || EndsInLayout)
             return configured;
         bool vertical = flow is FlowDirection.Down or FlowDirection.Up;
         if (_classDiagram) {
@@ -181,7 +181,7 @@ internal sealed partial class PixelGraph {
                 Reserve(edge, TerminalLabels(edge));
         }
         else {
-            foreach (var (edge, labels) in _terminalText!)
+            foreach ((int edge, (PixelText? Start, PixelText? End) labels) in _terminalText!)
                 Reserve(edge, labels);
         }
         return configured;
@@ -194,16 +194,18 @@ internal sealed partial class PixelGraph {
             configured = MathF.Max(configured, start + end + PixelEdges.Length(line.Start) + PixelEdges.Length(line.End) + 20);
         }
 
-        float Extent(string? value, PixelText? block) => value is null ? 0
+        float Extent(string? value, PixelText? block) {
+            return value is null ? 0
             : block is not null ? vertical ? block.Size.Y : block.Size.X
             : vertical ? EndLine : EndFont.Measure(value);
+        }
     }
 
     private int ParallelCount(int edge) {
         ref readonly LayeredGraph.Edge link = ref Graph.Edges[edge];
         int count = 0;
         foreach (ref readonly LayeredGraph.Edge other in Graph.Edges) {
-            if (!other.Skipped && (other.From == link.From && other.To == link.To || other.From == link.To && other.To == link.From))
+            if (!other.Skipped && ((other.From == link.From && other.To == link.To) || (other.From == link.To && other.To == link.From)))
                 count++;
         }
         return count;
@@ -232,9 +234,9 @@ internal sealed partial class PixelGraph {
                 if (pass == 0) {
                     for (int edge = 0; edge < _lines.Count; edge++) {
                         ref readonly LayeredGraph.Edge link = ref Graph.Edges[edge];
-                        if (link.From == link.To || link.From != node && link.To != node)
+                        if (link.From == link.To || (link.From != node && link.To != node))
                             continue;
-                        var terminal = TerminalLabels(edge);
+                        (PixelText? Start, PixelText? End) terminal = TerminalLabels(edge);
                         Vector2 measured = link.From == node ? EndSize(_lines[edge].StartText, terminal.Start) : EndSize(_lines[edge].EndText, terminal.End);
                         if (measured != Vector2.Zero)
                             Graph.SideStep = MathF.Max(Graph.SideStep, (vertical ? measured.X : measured.Y) + 14);
@@ -397,11 +399,11 @@ internal sealed partial class PixelGraph {
         font = authored.Font(font, FontScale);
         bold = node.PixelFont?.Bold ?? bold;
         bool c4Sized = !open && (_c4Spacing.NodeWidth.HasValue || _c4Spacing.NodePadding.HasValue);
-        float c4Padding = MathF.Max(4, _c4Spacing.NodePadding ?? _options.Padding * 2);
+        float c4Padding = MathF.Max(4, _c4Spacing.NodePadding ?? (_options.Padding * 2));
         // Mermaid 13 never wraps a class's name or members (diagram-class layout/box.ts `layoutLabel(…, Infinity)`): only a host
         // narrower than the text, or a header over 512 characters, breaks it.
         bool classText = _classDiagram && node.Shape == ShapeKind.Class;
-        float wrapWidth = c4Sized ? MathF.Max(font.Size * 4, (_c4Spacing.NodeWidth ?? node.MinPixelWidth) - c4Padding * 2)
+        float wrapWidth = c4Sized ? MathF.Max(font.Size * 4, (_c4Spacing.NodeWidth ?? node.MinPixelWidth) - (c4Padding * 2))
             : classText ? ClassTextBound(line < 0 ? node.Label.Length : line) : _options.WrapWidth;
         if (node.PixelWrapWidth > 0)
             wrapWidth = MathF.Min(wrapWidth, node.PixelWrapWidth);
@@ -413,13 +415,15 @@ internal sealed partial class PixelGraph {
         if (open)
             wrapWidth = _c4Spacing.WrapOthers is true ? MathF.Max(_options.WrapWidth, _c4Spacing.NodeWidth ?? 216) : float.PositiveInfinity;
         else if (_c4Spacing.WrapElements.HasValue)
-            wrapWidth = _c4Spacing.WrapElements.Value ? MathF.Max(font.Size * 4, (_c4Spacing.NodeWidth ?? node.MinPixelWidth) - c4Padding * 2) : float.PositiveInfinity;
+            wrapWidth = _c4Spacing.WrapElements.Value ? MathF.Max(font.Size * 4, (_c4Spacing.NodeWidth ?? node.MinPixelWidth) - (c4Padding * 2)) : float.PositiveInfinity;
         // `er.wrappingWidth`, which the ER layout sets only on an entity without attributes (diagram-er layout/name-wrap.ts),
         // and `usecase.wrappingWidth` on actors and use cases, and what a boundary's title has (diagram-usecase layout/sizing.ts wrap, titleWrap).
-        if (node.PixelWrapWidth > 0 && (_entity13 && node.Shape == ShapeKind.Entity && node.Table is null
-            || _usecase13 && node.Shape is >= PixelShapes.Actor and <= PixelShapes.ActorIcon or PixelShapes.Ellipse or ShapeKind.Rectangle or ShapeKind.Cluster))
+        if (node.PixelWrapWidth > 0 && ((_entity13 && node.Shape == ShapeKind.Entity && node.Table is null)
+            || (_usecase13 && node.Shape is (>= PixelShapes.Actor and <= PixelShapes.ActorIcon) or PixelShapes.Ellipse or ShapeKind.Rectangle or ShapeKind.Cluster))) {
             wrapWidth = node.PixelWrapWidth;
-        bool wrapClass = node.PixelWrapWidth > 0 && (node.Shape == ShapeKind.Class || _classDiagram && node.Shape == ShapeKind.Cluster);
+        }
+
+        bool wrapClass = node.PixelWrapWidth > 0 && (node.Shape == ShapeKind.Class || (_classDiagram && node.Shape == ShapeKind.Cluster));
         if (wrapClass)
             wrapWidth = MathF.Min(wrapWidth, node.PixelWrapWidth);
         if (rich is { WrapWidth: > 0 } wrapping)
@@ -438,18 +442,30 @@ internal sealed partial class PixelGraph {
         C4Label? c4Text = node.C4Sections is null ? null : new C4Label(node.C4Sections, node.Shape == ShapeKind.Cluster, font, wrapWidth, node.PixelFont?.Size, node.PixelFont?.Bold, rich, node.PixelWrapWidth > 0);
         // A state's empty title has no height, a composite's or that of a state with more descriptions (core text/label.ts).
         float? flat = _state13 && (node.Shape == ShapeKind.Cluster ? node.Label.Length == 0 : described && line == 0) ? 0 : null;
-        var text = c4Text is not null && (node.Shape != ShapeKind.Cluster || node.PixelWrapWidth > 0) ? c4Text.Name
+        PixelText text = c4Text is not null && (node.Shape != ShapeKind.Cluster || node.PixelWrapWidth > 0) ? c4Text.Name
             : rich?.Header is { } styledHeader ? new PixelText(styledHeader, font, wrapWidth, bold && rich?.OwnWeight != true, flat, breakLongWords: wrapRichClass)
             : new PixelText(line < 0 ? node.Label.AsMemory() : node.Label.AsMemory(0, line), font, wrapWidth, bold, flat, breakLongWords: wrapClass, breakAtCommas: wrapClass);
         PixelText? description = node.C4Sections is not null ? null : rich?.Body is { } body ? new PixelText(body, font, wrapWidth, bold) : described && line >= 0
             ? new PixelText(node.Label.AsMemory(line + 1), font, wrapWidth, bold) : null;
         SceneStyle style = WithFontWeight(_c4Grid && node.Shape == ShapeKind.Cluster ? authored : (_options.Theme?.Style(node.Shape) ?? default).Merge(authored), node.PixelFont);
         // State, class, requirement and ER boxes and their groups are outlined in the theme's gradient; a palette slot is in the node's style.
-        if (_options.Theme?.Gradient is not null && authored.Stroke.IsDefault && (_state13 || (!_options.Theme.ReduxColorSlots || node.Shape == ShapeKind.Cluster) && (_class13 || _requirement13 || _entityLines13)))
+        if (_options.Theme?.Gradient is not null && authored.Stroke.IsDefault && (_state13 || ((!_options.Theme.ReduxColorSlots || node.Shape == ShapeKind.Cluster) && (_class13 || _requirement13 || _entityLines13))))
             style = style with { Stroke = TextColor.GradientOutline };
-        var box = new Box { Node = node, Shape = node.Shape, SharedStyle = Share(style), Text = text, Description = description, DescriptionGap = description is null ? 0 : StatePad(8), C4Text = c4Text,
-            IconSize = PixelIcons.Size(node.IconGlyph, node.IconFace, font), IconText = rich?.IconText is { IsEmpty: false } reference ? PixelIcons.Text(reference, _options.Font) : null, FillsFrame = node.Embedded?.FillsFrame == true && authored.Fill.IsDefault, OwnFill = OwnFill(authored.Fill), OwnColor = !authored.Color.IsDefault };
-        if (node.Embedded is { } embedded && Mermaid.Parsing.EmbeddedPicture.TryCreate(embedded.Host, embedded.Block, _options, node.Label.Length > 0 ? text : null, out var picture)) {
+        var box = new Box {
+            Node = node,
+            Shape = node.Shape,
+            SharedStyle = Share(style),
+            Text = text,
+            Description = description,
+            DescriptionGap = description is null ? 0 : StatePad(8),
+            C4Text = c4Text,
+            IconSize = PixelIcons.Size(node.IconGlyph, node.IconFace, font),
+            IconText = rich?.IconText is { IsEmpty: false } reference ? PixelIcons.Text(reference, _options.Font) : null,
+            FillsFrame = node.Embedded?.FillsFrame == true && authored.Fill.IsDefault,
+            OwnFill = OwnFill(authored.Fill),
+            OwnColor = !authored.Color.IsDefault
+        };
+        if (node.Embedded is { } embedded && EmbeddedPicture.TryCreate(embedded.Host, embedded.Block, _options, node.Label.Length > 0 ? text : null, out EmbeddedPicture? picture)) {
             box.Picture = picture;
             AddBox(box, picture.Size);
             return;
@@ -516,11 +532,13 @@ internal sealed partial class PixelGraph {
                 AddJsonTable(box, node.Table ?? [], node.MinPixelWidth);
                 return;
             case ShapeKind.Class or ShapeKind.Entity:
-                if (node.Table is { } rows)
+                if (node.Table is { } rows) {
                     Compartments(box, rows, rich?.TableCells);
-                else if (line >= 0)
+                }
+                else if (line >= 0) {
                     Compartments(box, node.Label.AsSpan((line + 1)..), node.Shape == ShapeKind.Class && (node.HeaderLines <= 1 || _classDiagram), wrapClass ? wrapWidth : float.PositiveInfinity, rich?.TableRowDecorations, _requirement13 || _classDiagram ? rich?.TableCells : null);
-                else if (node.Shape == ShapeKind.Class && (_class13 && node.HideEmptyMembers is not true || node.HideEmptyMembers is false)) {
+                }
+                else if (node.Shape == ShapeKind.Class && ((_class13 && node.HideEmptyMembers is not true) || node.HideEmptyMembers is false)) {
                     box.Sections.Add([]);
                     box.Sections.Add([]);
                 }
@@ -575,7 +593,7 @@ internal sealed partial class PixelGraph {
                     boxSize = PixelShapes.C4Size(node.Shape, box.LabelSize, _options.Padding * 2, node.MinPixelWidth, 0, C4QueuePadding(_options.Padding * 4));
                 // A person's text has the same room, below the part of the body its head covers (shared shapes/kit.ts `personSize`).
                 else if (node.C4Sections is not null && node.Shape == PixelShapes.C4Person)
-                    boxSize.Y = MathF.Max(PixelShapes.C4PersonFloor(boxSize.X), 2 * PixelShapes.C4PersonHead(boxSize.X) + box.LabelSize.Y + _options.Padding * 4);
+                    boxSize.Y = MathF.Max(PixelShapes.C4PersonFloor(boxSize.X), (2 * PixelShapes.C4PersonHead(boxSize.X)) + box.LabelSize.Y + (_options.Padding * 4));
                 if (box.IconText is not null)
                     boxSize = PixelIcons.AddTextSlot(boxSize, PixelIcons.Round(node.Shape));
                 AddBox(box, Vector2.Max(boxSize, new Vector2(node.MinPixelWidth, node.MinPixelHeight)));
@@ -613,8 +631,9 @@ internal sealed partial class PixelGraph {
             ReadOnlySpan<char> row = body[range];
             LabelDecoration decoration = decorations is not null && rowIndex < decorations.Count ? decorations[rowIndex] : LabelDecoration.None;
             rowIndex++;
-            if (box.Shape == ShapeKind.Entity)
+            if (box.Shape == ShapeKind.Entity) {
                 first.Add(SplitColumns(row));
+            }
             else {
                 // The words behind a member in a comparison are in brackets too.
                 bool operation = (decoration & MemberNote.Changed) != 0 ? (decoration & MemberNote.Operation) != 0 : row.IndexOf('(') >= 0;
@@ -624,7 +643,7 @@ internal sealed partial class PixelGraph {
                 float rowWrap = MathF.Min(wrapWidth, ClassTextBound(text.Length));
                 if (float.IsFinite(rowWrap) && Measure(box, text, rowBold, true) > rowWrap) {
                     var wrapped = new PixelText(text.AsMemory(), RowFont(box, true), rowWrap, rowBold, breakLongWords: true, breakAtCommas: true);
-                    foreach (var line in wrapped.Lines) {
+                    foreach ((string Text, float Width) line in wrapped.Lines) {
                         string[] columns = [line.Text];
                         section.Add(columns);
                         box.DecorateRow(columns, decoration);
@@ -735,9 +754,11 @@ internal sealed partial class PixelGraph {
 
     /// <summary>Whether a cell has a run in another font than the rest: one above or below its line, which is smaller, or code.</summary>
     private static bool HasOwnFont(List<PixelTextRun> runs) {
-        foreach (PixelTextRun run in runs)
+        foreach (PixelTextRun run in runs) {
             if (run.Script != PixelTextScript.None || run.Monospace)
                 return true;
+        }
+
         return false;
     }
 
@@ -763,7 +784,7 @@ internal sealed partial class PixelGraph {
 
         if (count == 0)
             return [];
-        var columns = new string[count];
+        string[] columns = new string[count];
         for (int i = 0; i < count; i++)
             columns[i] = row[ranges[i]].ToString();
         return columns;
@@ -845,7 +866,7 @@ internal sealed partial class PixelGraph {
     private float ClassWrapWidth(float desired, float padding, int parent, IReadOnlyList<GraphLayout.Node> nodes) {
         if (!_classDiagram || _options.Width is not float available)
             return desired;
-        float inner = available - _options.Margin * 2 - padding;
+        float inner = available - (_options.Margin * 2) - padding;
         for (int ancestor = parent; ancestor >= 0; ancestor = nodes[ancestor].Parent)
             inner -= _clusterPadding * 2;
         // Preserve a readable glyph budget when padding or deep containment cannot fit the host.
@@ -917,9 +938,11 @@ internal sealed partial class PixelGraph {
                     columns += column + (_options.Padding * 2);
             }
             float rows = 0;
-            foreach (List<string[]> section in box.Sections)
+            foreach (List<string[]> section in box.Sections) {
                 foreach (string[] row in section)
                     rows += EntityRowHeight(box, row);
+            }
+
             return new(MathF.Max(entityMinimumWidth, MathF.Max(box.Text.Size.X + (_options.Padding * 2), columns)), box.Text.Size.Y + (_options.Padding * 2) + rows);
         }
         float padding = TablePadding(box), body = 0, height = box.Text.Size.Y + padding;

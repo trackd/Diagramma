@@ -108,15 +108,16 @@ internal static partial class JourneyLayout {
                 return index;
             index = ~index;
             actors.Insert(index, name);
-            foreach (var task in tasks)
+            foreach ((string Text, double Score, int Section, List<int> Actors, SourceSpan Span) task in tasks)
                 Shift(task.Actors, index);
             Shift(current, index);
             return index;
 
             static void Shift(List<int> mentions, int first) {
-                for (int i = 0; i < mentions.Count; i++)
+                for (int i = 0; i < mentions.Count; i++) {
                     if (mentions[i] >= first)
                         mentions[i]++;
+                }
             }
         }
         float fontBasis = (chart.Options.Theme?.Tokens.Font(chart.Font) ?? chart.Font).Size;
@@ -148,17 +149,19 @@ internal static partial class JourneyLayout {
         DiagramTheme theme = chart.Options.Theme ?? DiagramTheme.Mermaid12;
         LabelFont font = theme.Tokens.Font(chart.Font);
         LabelFont taskFont = (metrics.TaskFamily ?? font) with { Size = metrics.TaskFontSize ?? font.Size };
-        LabelFont titleFont = (metrics.TitleFamily ?? font) with { Size = metrics.TitleFontSize ?? font.Size * 2 };
+        LabelFont titleFont = (metrics.TitleFamily ?? font) with { Size = metrics.TitleFontSize ?? (font.Size * 2) };
         string? headingText = string.IsNullOrEmpty(title) ? chart.Caption : title;
         chart.Scene.Heading = string.IsNullOrEmpty(headingText) ? null : headingText;
         PixelText? heading = string.IsNullOrEmpty(headingText) ? null : !string.IsNullOrEmpty(title) ? JourneyText(headingText, int.MinValue, titleFont, float.PositiveInfinity, true, runs)
             : PixelText.Title(headingText, chart.Options, titleFont, float.PositiveInfinity, true);
         var legend = new PixelText[actors.Count];
-        for (int i = 0; i < actors.Count; i++)
-            legend[i] = actorRuns is not null && actorRuns.TryGetValue(actors[i], out var actorStyle)
+        for (int i = 0; i < actors.Count; i++) {
+            legend[i] = actorRuns is not null && actorRuns.TryGetValue(actors[i], out List<PixelTextLine>? actorStyle)
                 ? new(actorStyle, font, MathF.Max(1, metrics.MaxLabelWidth ?? 360), false)
                 : new(ActorLabel(actors[i], actorLabels).AsMemory(), font, MathF.Max(1, metrics.MaxLabelWidth ?? 360), false);
-        float legendTextX = 40 + (metrics.BoxTextMargin ?? 5) * 2;
+        }
+
+        float legendTextX = 40 + ((metrics.BoxTextMargin ?? 5) * 2);
         float cardWidth = metrics.Width ?? 150, cardHeight = metrics.Height ?? 50, taskGap = metrics.TaskMargin ?? 50;
         float readableWidth = MathF.Max(cardWidth, font.Size * 4);
         float innerPadding = metrics.Width.HasValue || metrics.TaskFontSize.HasValue || metrics.TaskFamily.HasValue ? 8 : 0;
@@ -179,7 +182,7 @@ internal static partial class JourneyLayout {
             double totalWidth = 0;
             for (int i = first; i < next; i++)
                 totalWidth += widths[i];
-            float span = (next - first - 1) * taskGap + (float)totalWidth;
+            float span = ((next - first - 1) * taskGap) + (float)totalWidth;
             PixelText label = JourneyText(sections[s].Text, ~s, taskFont, MathF.Max(1, span - innerPadding), false, runs);
             float extra = MathF.Max(0, label.Size.X + innerPadding - span) / (next - first);
             for (int i = first; i < next; i++)
@@ -202,9 +205,9 @@ internal static partial class JourneyLayout {
             end = left + taskGap;
         float labelPadding = metrics.Height.HasValue ? 8 : 0;
         float taskHeight = MathF.Max(cardHeight, tallestLabel + labelPadding);
-        float taskY = MathF.Max(50 + sectionHeight + (metrics.MarginY ?? 10), cardHeight * 2 + (metrics.MarginY ?? 10));
+        float taskY = MathF.Max(50 + sectionHeight + (metrics.MarginY ?? 10), (cardHeight * 2) + (metrics.MarginY ?? 10));
         float growth = MathF.Max(0, sectionHeight - cardHeight) + MathF.Max(0, taskHeight - cardHeight);
-        float axis = lineOnly ? cardHeight * 4 : MathF.Max(cardHeight * 4 + growth, taskY + taskHeight + 40);
+        float axis = lineOnly ? cardHeight * 4 : MathF.Max((cardHeight * 4) + growth, taskY + taskHeight + 40);
         // Mermaid 13 keeps the faces at 300 (layout/faces.ts faceY); they move down only where the top one (r 15) would reach a task.
         float faceTop = MathF.Max(300 + growth, taskY + taskHeight + 20), lineEnd = faceTop + 150;
         float legendBottom = 0, legendRow = 60;
@@ -218,7 +221,7 @@ internal static partial class JourneyLayout {
         float minY = heading is not null ? 25 - titleFont.Ascent - ((heading.Lines.Count - 1) * titleFont.LineHeight)
             : sections.Count > 0 ? 50 : legend.Length > 0 ? 52.5f : lineOnly ? axis - 8 : taskY;
         if (legend.Length > 0)
-            minY = MathF.Min(minY, 62 - font.LineHeight / 2);
+            minY = MathF.Min(minY, 62 - (font.LineHeight / 2));
         float maxX = MathF.Max(end, heading is null ? end : left + heading.Size.X);
         float maxY = lineOnly ? axis + 8 : MathF.Max(lineEnd, legendBottom);
         for (int i = 0; i < tasks.Count; i++) {
@@ -227,13 +230,19 @@ internal static partial class JourneyLayout {
                 maxX = MathF.Max(maxX, positions[i] + 21.5f + ((tasks[i].Actors.Count - 1) * 10));
         }
         // Match reference padding at the default host margin while honoring host margin changes.
-        float padX = metrics.MarginX ?? 42 + chart.Margin, padY = metrics.MarginY ?? 2 + chart.Margin;
+        float padX = metrics.MarginX ?? (42 + chart.Margin), padY = metrics.MarginY ?? (2 + chart.Margin);
         float dx = padX - minX, dy = padY - minY;
-        float X(float value) => value + dx;
-        float Y(float value) => value + dy;
+        float X(float value) {
+            return value + dx;
+        }
+
+        float Y(float value) {
+            return value + dy;
+        }
+
         void Block(PixelText text, float x, float centerY, LabelFont usedFont, int color, LabelDecoration decoration = LabelDecoration.None) {
             if (text.IsStyled) {
-                chart.Block(text, X(x), Y(centerY - text.Size.Y / 2), GeometryAnchor.Middle, color, decoration, usedFont.LineHeight);
+                chart.Block(text, X(x), Y(centerY - (text.Size.Y / 2)), GeometryAnchor.Middle, color, decoration, usedFont.LineHeight);
                 return;
             }
             float y = centerY - (text.Size.Y / 2) + (usedFont.LineHeight / 2);
@@ -247,7 +256,7 @@ internal static partial class JourneyLayout {
             var center = new Vector2(X(20), Y(legendY));
             chart.Scene.FillEllipse(center, new(7), ActorColor(chart, i, actorColours, true));
             chart.Scene.StrokeEllipse(center, new(7), 0, PixelScene.LinePixel);
-            Block(legend[i], legendTextX + (legend[i].Size.X / 2), legendY + 2 + (legend[i].Size.Y - font.LineHeight) / 2, font, theme.Text.Rgb);
+            Block(legend[i], legendTextX + (legend[i].Size.X / 2), legendY + 2 + ((legend[i].Size.Y - font.LineHeight) / 2), font, theme.Text.Rgb);
             legendY += LegendStep(legend[i]);
         }
         for (int s = 0; s < sections.Count; s++) {
@@ -263,7 +272,7 @@ internal static partial class JourneyLayout {
             Block(label, x + (width / 2), 50 + (height / 2), taskFont, PaletteColor(chart, s, sectionColours, ModernLabelColor(theme, s)));
         }
         for (int i = 0; i < tasks.Count; i++) {
-            var task = tasks[i];
+            (string Text, double Score, int Section, List<int> Actors, SourceSpan Span) task = tasks[i];
             float x = positions[i], center = x + (widths[i] / 2);
             float height = MathF.Max(cardHeight, labels[i].Size.Y + labelPadding);
             float high = faceTop + (30 * (float)(5 - Drawn(task.Score)));
@@ -285,14 +294,16 @@ internal static partial class JourneyLayout {
         chart.Scene.StrokeLine(new(X(left), Y(axis)), new(X(end - 4), Y(axis)), theme.Text, 4 * PixelScene.LinePixel);
         chart.Scene.FillPolygon([new(X(end), Y(axis)), new(X(end - 24), Y(axis - 8)), new(X(end - 24), Y(axis + 8))], theme.Text);
         if (heading is not null)
-            Block(heading, left + (heading.Size.X / 2), 25 - (titleFont.Size * 0.33f) - (((heading.Lines.Count - 1) * titleFont.LineHeight) / 2), titleFont, (TitleColor(chart, metrics.TitleColor) ?? theme.Text).Rgb, LabelDecoration.Bold);
+            Block(heading, left + (heading.Size.X / 2), 25 - (titleFont.Size * 0.33f) - ((heading.Lines.Count - 1) * titleFont.LineHeight / 2), titleFont, (TitleColor(chart, metrics.TitleColor) ?? theme.Text).Rgb, LabelDecoration.Bold);
         return chart.Finish(maxX - minX + (padX * 2), maxY - minY + (padY * 2));
 
-        float LegendStep(PixelText label) => MathF.Max(20, font.Size) + MathF.Max(0, label.Size.Y - font.LineHeight);
+        float LegendStep(PixelText label) {
+            return MathF.Max(20, font.Size) + MathF.Max(0, label.Size.Y - font.LineHeight);
+        }
     }
 
     private static PixelText JourneyText(string text, int index, LabelFont font, float width, bool bold, Dictionary<int, List<PixelTextLine>>? labels) =>
-        labels is not null && labels.TryGetValue(index, out var runs) ? new(runs, font, width, bold) : new(text.AsMemory(), font, width, bold);
+        labels is not null && labels.TryGetValue(index, out List<PixelTextLine>? runs) ? new(runs, font, width, bold) : new(text.AsMemory(), font, width, bold);
 
     private static string ActorLabel(string identity, Dictionary<string, string>? labels) =>
         labels is not null && labels.TryGetValue(identity, out string? text) ? text : identity;

@@ -1,5 +1,4 @@
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Sequence;
 
@@ -20,7 +19,7 @@ public sealed class SequenceSeparatorTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray());
-        var messages = All<SequenceMessage>(document);
+        List<SequenceMessage> messages = All<SequenceMessage>(document);
         Assert.Equal(2, messages.Count);
         Assert.Equal("A->>B: Ping", messages[0].Node.Text.ToString());
         Assert.Equal("B-->>A: Pong", messages[1].Node.Text.ToString());
@@ -45,7 +44,7 @@ public sealed class SequenceSeparatorTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray());
-        var messages = All<SequenceMessage>(document);
+        List<SequenceMessage> messages = All<SequenceMessage>(document);
         Assert.Equal(2, messages.Count);
         Assert.Contains(entity, messages[0].Node.Text.ToString());
         Assert.Equal("B-->>A: Done", messages[1].Node.Text.ToString());
@@ -59,7 +58,7 @@ public sealed class SequenceSeparatorTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray());
-        var participants = All<SequenceParticipant>(document);
+        List<SequenceParticipant> participants = All<SequenceParticipant>(document);
         Assert.Equal(2, participants.Count);
         Assert.Contains("First; %% still alias", participants[0].Node.Text.ToString());
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 600 };
@@ -79,7 +78,7 @@ public sealed class SequenceSeparatorTests {
         Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(source.IndexOf("broken;", StringComparison.Ordinal) + 6, diagnostic.Span.Start); // Mermaid 13: at the `;` where an arrow should be
         Assert.Equal(2, All<SequenceMessage>(document).Count);
-        var block = Assert.Single(All<SequenceBlock>(document));
+        SequenceBlock block = Assert.Single(All<SequenceBlock>(document));
         Assert.Equal("loop Work;A->>B: Ping;end", block.Node.Text.ToString());
     }
 }

@@ -1,4 +1,3 @@
-using System.Buffers;
 using System.Numerics;
 
 namespace Diagramma.Layout.Pixels.Routing;
@@ -147,15 +146,19 @@ internal static partial class LinkLabels {
             }
             return true;
 
-            bool Overlap(Vector2 low, Vector2 high) => min.X < high.X && low.X < max.X && min.Y < high.Y && low.Y < max.Y;
+            bool Overlap(Vector2 low, Vector2 high) {
+                return min.X < high.X && low.X < max.X && min.Y < high.Y && low.Y < max.Y;
+            }
         }
 
         /// <summary>Whether a run goes through a box.</summary>
         internal bool Boxed(Vector2 from, Vector2 to, ref int tests) {
             RectTree.Walk walk = _boxes.Near(Vector2.Min(from, to), Vector2.Max(from, to));
-            for (int box = walk.Next(ref tests); box >= 0; box = walk.Next(ref tests))
+            for (int box = walk.Next(ref tests); box >= 0; box = walk.Next(ref tests)) {
                 if (PixelRoutes.Crosses(from, to, _rects[box].Min + Vector2.One, _rects[box].Max - Vector2.One))
                     return true;
+            }
+
             return false;
         }
 
@@ -184,8 +187,10 @@ internal static partial class LinkLabels {
                 int run = _byPlace[all ? _levels + at : at];
                 (Vector2 a, Vector2 b) = Run(run);
                 if (_links[run] == e || !(upright ? MathF.Abs(a.X - from.X) < near && MathF.Abs(b.X - from.X) < near && MathF.Min(a.Y, b.Y) < high.Y && MathF.Max(a.Y, b.Y) > low.Y
-                    : MathF.Abs(a.Y - from.Y) < near && MathF.Abs(b.Y - from.Y) < near && MathF.Min(a.X, b.X) < high.X && MathF.Max(a.X, b.X) > low.X))
+                    : MathF.Abs(a.Y - from.Y) < near && MathF.Abs(b.Y - from.Y) < near && MathF.Min(a.X, b.X) < high.X && MathF.Max(a.X, b.X) > low.X)) {
                     continue;
+                }
+
                 shared = true;
                 widest = MathF.Max(widest, upright ? tree.Size(at).X : tree.Size(at).Y);
             }
@@ -207,8 +212,9 @@ internal static partial class LinkLabels {
             }
             return crossings;
 
-            static bool Cut(Vector2 a, Vector2 b, Vector2 c, Vector2 d) =>
-                a.X > MathF.Min(c.X, d.X) + 0.5f && a.X < MathF.Max(c.X, d.X) - 0.5f && c.Y > MathF.Min(a.Y, b.Y) + 0.5f && c.Y < MathF.Max(a.Y, b.Y) - 0.5f;
+            static bool Cut(Vector2 a, Vector2 b, Vector2 c, Vector2 d) {
+                return a.X > MathF.Min(c.X, d.X) + 0.5f && a.X < MathF.Max(c.X, d.X) - 0.5f && c.Y > MathF.Min(a.Y, b.Y) + 0.5f && c.Y < MathF.Max(a.Y, b.Y) - 0.5f;
+            }
         }
     }
 }

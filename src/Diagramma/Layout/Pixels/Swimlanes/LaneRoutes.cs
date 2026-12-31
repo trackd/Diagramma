@@ -220,9 +220,11 @@ internal sealed partial class LaneRoutes {
     /// <summary>Whether a leg meets one of the boxes, grown by <paramref name="by"/>, other than the two given.</summary>
     private static bool Hits(List<(int Node, LaneRect Rect)> boxes, LanePoint a, LanePoint b, double by, int except = -1, int other = -1) {
         LaneWork.Spend(boxes.Count);
-        foreach (ref readonly (int Node, LaneRect Rect) box in boxes.Span())
+        foreach (ref readonly (int Node, LaneRect Rect) box in boxes.Span()) {
             if (box.Rect.Meets(a, b, by) && box.Node != except && box.Node != other)
                 return true;
+        }
+
         return false;
     }
 
@@ -250,11 +252,13 @@ internal sealed partial class LaneRoutes {
         }
         (one, two) = (-1, -1);
         int at = low, count = 0;
-        for (; at < boxes.Length && boxes[at].At <= last && count < most; at++)
+        for (; at < boxes.Length && boxes[at].At <= last && count < most; at++) {
             if (boxes[at].Rect.Meets(a, b, by) && boxes[at].Node != except && boxes[at].Node != other) {
                 (one, two) = count == 0 ? (boxes[at].Node, -1) : count == 1 ? (one, boxes[at].Node) : (one, two);
                 count++;
             }
+        }
+
         LaneWork.Spend(1 + at - low);
         return count;
     }
@@ -300,7 +304,7 @@ internal sealed partial class LaneRoutes {
         }
         for (int e = 0; e < _edgeCount; e++) {
             LaneEdge edge = _edges[e];
-            if (_routes[e].Count < 2 || Bends(_routes[e].Span()) is int turns && turns < 4 || !IsSolid(edge.From) || !IsSolid(edge.To))
+            if (_routes[e].Count < 2 || (Bends(_routes[e].Span()) is int turns && turns < 4) || !IsSolid(edge.From) || !IsSolid(edge.To))
                 continue;
             int bends = Bends(_routes[e].Span()), met = Meetings(e, _routes[e], true), apart = Meetings(e, _routes[e], false), least = met;
             bool found = false;
@@ -329,9 +333,11 @@ internal sealed partial class LaneRoutes {
             Claim(e, 1);
 
             void Try() {
-                for (int i = 1; i < _candidate.Count; i++)
+                for (int i = 1; i < _candidate.Count; i++) {
                     if (HitsSolid(_candidate[i - 1], _candidate[i], -1, edge.From, edge.To))
                         return;
+                }
+
                 int turns = Bends(_candidate.Span());
                 if (met > 0) {
                     int meets = Meetings(e, _candidate, true, turns >= bends ? least - 1 : least);
@@ -397,10 +403,12 @@ internal sealed partial class LaneRoutes {
             if (e == edge || (!all && (other.From == own.From || other.From == own.To || other.To == own.From || other.To == own.To)))
                 continue;
             steps += _runs.Count * route.Count;
-            foreach (ref readonly LaneRun a in _runs.Span())
-                foreach (ref readonly LaneRun b in noted.Slice(route.First, route.Count))
+            foreach (ref readonly LaneRun a in _runs.Span()) {
+                foreach (ref readonly LaneRun b in noted.Slice(route.First, route.Count)) {
                     if (Touch(a.A, a.B, b.A, b.B, Epsilon, Epsilon) || Shared(a, b, Epsilon) >= LeastShared)
                         count++;
+                }
+            }
         }
         LaneWork.Spend(steps);
         return count;
@@ -414,10 +422,12 @@ internal sealed partial class LaneRoutes {
                 continue;
             ReadOnlySpan<LanePoint> route = _routes[e].Span();
             LaneWork.Spend(1 + route.Length);
-            for (int i = 1; i < route.Length; i++)
+            for (int i = 1; i < route.Length; i++) {
                 if (!(skipPoints && SamePoint(route[i - 1], route[i], Fine))
-                    && (Touch(a, b, route[i - 1], route[i], Fine) || OnOneLine(a, b, route[i - 1], route[i], Fine)))
+                    && (Touch(a, b, route[i - 1], route[i], Fine) || OnOneLine(a, b, route[i - 1], route[i], Fine))) {
                     return true;
+                }
+            }
         }
         return false;
     }
@@ -486,16 +496,20 @@ internal sealed partial class LaneRoutes {
                 clear = (a, b);
                 break;
             }
-            if ((clear ?? crowded) is not ({ } first, { } last))
+            if ((clear ?? crowded) is not ( { } first, { } last))
                 continue;
             _routes[e].Clear();
             _routes[e].Add(first);
             _routes[e].Add(last);
 
-            bool OnFace(LanePoint p, in LaneRect r) => upright ? p.X > r.Left && p.X < r.Right : p.Y > r.Top && p.Y < r.Bottom;
+            bool OnFace(LanePoint p, in LaneRect r) {
+                return upright ? p.X > r.Left && p.X < r.Right : p.Y > r.Top && p.Y < r.Bottom;
+            }
         }
 
-        double HalfLabel(int e, bool upright) => _edges[e].Label is >= 0 and int label && _nodes[label].Label ? upright ? _nodes[label].Width / 2 : _nodes[label].Height / 2 : 0;
+        double HalfLabel(int e, bool upright) {
+            return _edges[e].Label is >= 0 and int label && _nodes[label].Label ? upright ? _nodes[label].Width / 2 : _nodes[label].Height / 2 : 0;
+        }
 
         // Another edge's end within an arrowhead of this one on the same face.
         bool Crowds(int e, int node, LanePoint end, bool upright) {
@@ -510,16 +524,20 @@ internal sealed partial class LaneRoutes {
             }
             return false;
 
-            bool Beside(LanePoint p) => Math.Sign((upright ? p.Y : p.X) - middle) == side && Math.Abs(upright ? p.X - end.X : p.Y - end.Y) < ArrowSpacing - 1e-6;
+            bool Beside(LanePoint p) {
+                return Math.Sign((upright ? p.Y : p.X) - middle) == side && Math.Abs(upright ? p.X - end.X : p.Y - end.Y) < ArrowSpacing - 1e-6;
+            }
         }
 
         bool TouchesTurn(int e, LanePoint a, LanePoint b) {
             _scratch.Clear();
             _scratch.Add(a);
             _scratch.Add(b);
-            for (int other = 0; other < _edgeCount; other++)
+            for (int other = 0; other < _edgeCount; other++) {
                 if (other != e && _routes[other].Count > 0 && TouchAtTurn(_scratch.Span(), _routes[other].Span()))
                     return true;
+            }
+
             return false;
         }
     }
@@ -540,9 +558,10 @@ internal sealed partial class LaneRoutes {
             for (int i = 1; i < turning.Count; i++) {
                 if (turning[i - 1].Level == turning[i].Level)
                     continue;
-                foreach (ref readonly LaneRun run in runs.Span())
+                foreach (ref readonly LaneRun run in runs.Span()) {
                     if (Distance(turning[i].A, run) < TouchDistance)
                         return true;
+                }
             }
             return false;
         }
@@ -576,8 +595,10 @@ internal sealed partial class LaneRoutes {
                 LanePoint corner = level ? new(at, end.Y) : new(end.X, at);
                 bool noFirst = SamePoint(start, corner, Fine), noSecond = SamePoint(corner, end, Fine);
                 if ((noFirst && noSecond) || (!noFirst && HitsSolid(start, corner, -1, edge.From)) || (!noSecond && HitsSolid(corner, end, -1, edge.To))
-                    || (!noFirst && MeetsAny(start, corner, e, true)) || (!noSecond && MeetsAny(corner, end, e, true)))
+                    || (!noFirst && MeetsAny(start, corner, e, true)) || (!noSecond && MeetsAny(corner, end, e, true))) {
                     continue;
+                }
+
                 _routes[e].Clear();
                 if (!noFirst)
                     _routes[e].Add(start);

@@ -1,5 +1,4 @@
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Quadrant;
 
@@ -17,12 +16,12 @@ public sealed class QuadrantSeparatorTests {
         Assert.Equal(DiagnosticCode.InvalidStyle, diagnostic.Code);
         Assert.Equal(source.IndexOf(invalid, StringComparison.Ordinal) + at, diagnostic.Span.Start);
         int count = 0;
-        foreach (var point in document.Descendants<QuadrantPoint>()) {
+        foreach (QuadrantPoint point in document.Descendants<QuadrantPoint>()) {
             Assert.Equal("Alpha: [0.2,0.3]", point.Node.Text.ToString());
             count++;
         }
         Assert.Equal(1, count);
-        foreach (var style in document.Descendants<StyleClassDefinition>())
+        foreach (StyleClassDefinition style in document.Descendants<StyleClassDefinition>())
             Assert.Fail("An empty class declaration must not commit a style row.");
     }
 
@@ -33,7 +32,7 @@ public sealed class QuadrantSeparatorTests {
         MermaidDocument document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray());
         int count = 0;
-        foreach (var title in document.Descendants<Title>()) {
+        foreach (Title title in document.Descendants<Title>()) {
             Assert.Equal("title Cost; value", title.Node.Text.ToString());
             count++;
         }
@@ -49,7 +48,7 @@ public sealed class QuadrantSeparatorTests {
         MermaidDocument document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray());
         var points = new List<QuadrantPoint>();
-        foreach (var point in document.Descendants<QuadrantPoint>())
+        foreach (QuadrantPoint point in document.Descendants<QuadrantPoint>())
             points.Add(point);
         Assert.Equal(2, points.Count);
         Assert.Equal("Alpha: [0.2,0.3]", points[0].Node.Text.ToString());

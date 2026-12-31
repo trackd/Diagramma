@@ -7,7 +7,7 @@ public sealed class SequenceAliasBoundaryTests {
 
     public static TheoryData<string, bool> Cases() {
         var result = new TheoryData<string, bool>();
-        foreach (var item in Corpus()) {
+        foreach (JsonNode? item in Corpus()) {
             result.Add(item!["id"]!.GetValue<string>(), false);
             result.Add(item["id"]!.GetValue<string>(), true);
         }
@@ -17,17 +17,17 @@ public sealed class SequenceAliasBoundaryTests {
     [Theory]
     [MemberData(nameof(Cases))]
     public void MetadataLookingExternalAlias_RemainsLiteralWithOriginalRanges(string id, bool crlf) {
-        var entry = Corpus().Single(item => item!["id"]!.GetValue<string>() == id)!;
+        JsonNode entry = Corpus().Single(item => item!["id"]!.GetValue<string>() == id)!;
         string source = entry["source"]!.GetValue<string>();
         if (crlf)
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
         string label = entry["label"]!.GetValue<string>();
-        var kind = entry["kind"]!.GetValue<string>() == "actor" ? SequenceParticipantKind.Actor : SequenceParticipantKind.Participant;
+        SequenceParticipantKind kind = entry["kind"]!.GetValue<string>() == "actor" ? SequenceParticipantKind.Actor : SequenceParticipantKind.Participant;
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         int found = 0;
-        foreach (var participant in document.Descendants<SequenceParticipant>()) {
+        foreach (SequenceParticipant participant in document.Descendants<SequenceParticipant>()) {
             if (!participant.Id.SequenceEqual("target"))
                 continue;
             found++;
@@ -44,10 +44,10 @@ public sealed class SequenceAliasBoundaryTests {
             Assert.True(participant.Node.Span.End >= participant.AliasSpan.End);
         }
         Assert.Equal(1, found);
-        foreach (var theme in new[] { DiagramTheme.Default, DiagramTheme.Dark }) {
-            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
+        foreach (DiagramTheme? theme in new[] { DiagramTheme.Default, DiagramTheme.Dark }) {
+            PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             Assert.Contains(scene.Parts, part => part.Kind == ScenePartKind.Node && part.Id == "target" && part.Text == label);
-            var edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
+            ScenePart edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
             Assert.Equal("client", scene.Parts[edge.From].Id);
             Assert.Equal("target", scene.Parts[edge.To].Id);
         }
@@ -57,14 +57,14 @@ public sealed class SequenceAliasBoundaryTests {
     public void ActuallyUnclosedMetadata_StillReportsItsSourceAndRecoversFollowingMessage() {
         const string source = "sequenceDiagram\nparticipant target@{\nclient->>target: Recover";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.True(document.HasErrors);
-        var error = Assert.Single(document.Diagnostics.ToArray());
+        Diagnostic error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.InvalidParticipant, error.Code);
         // At the end of the text, as Mermaid's lexer reads the settings to there.
         Assert.Equal(new SourceSpan(source.Length, 0), error.Span);
         int messages = 0;
-        foreach (var message in document.Descendants<SequenceMessage>()) {
+        foreach (SequenceMessage message in document.Descendants<SequenceMessage>()) {
             messages++;
             Assert.Equal("client", message.From.Id.ToString());
             Assert.Equal("target", message.To.Id.ToString());
@@ -83,10 +83,11 @@ public sealed class SequenceAliasBoundaryAllocationTests {
         Assert.False(context.ParseReused(source).HasErrors);
         int found = 0;
         void Parse() {
-            var document = context.ParseReused(source);
-            foreach (var participant in document.Descendants<SequenceParticipant>())
+            MermaidDocument document = context.ParseReused(source);
+            foreach (SequenceParticipant participant in document.Descendants<SequenceParticipant>()) {
                 if (participant.Alias.SequenceEqual("Value @{type:actor}"))
                     found++;
+            }
         }
         Assert.Equal(0, Allocations.Measure(Parse, warmup: 256));
         Assert.True(found > 0);

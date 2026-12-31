@@ -1,9 +1,8 @@
-using System.Numerics;
 using System.Globalization;
+using System.Numerics;
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Sankey;
+
 namespace Diagramma.Tests.Mermaid.Diagrams.Sankey;
 
 /// <summary><c>sankey.labelStyle</c>: <c>legacy</c> places a label by canvas half, <c>outlined</c> by layer against the largest node's.</summary>
@@ -14,9 +13,9 @@ public sealed class SankeyLabelStyleTests {
         // Right is where the label ends, against the drawing's width.
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused("---\nconfig:\n  sankey:\n    showValues: false\n" + style + "---\n" + Flows);
-        Assert.True(SankeyLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out var size));
+        Assert.True(SankeyLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder? builder, out Vector2 size));
         Assert.Empty(document.Diagnostics.ToArray());
-        var found = builder.Labels.Single(label => label.Value == name);
+        GeometryLabel found = builder.Labels.Single(label => label.Value == name);
         return (found.Left, size.X - (found.Left + found.Width));
     }
 
@@ -131,8 +130,11 @@ public sealed class SankeyLabelStyleTests {
     [Fact]
     public void LabelOverFaintBar_HasThePageBehindIt() {
         const string Source = "---\nconfig:\n  sankey:\n    width: 200\n    showValues: false\n    nodeColors:\n      b: '#ffffcc'\n      a: '#111133'\n---\nsankey\na long name over the bar,b,10\nb,c,10\nc,d,10\n";
-        static int Plates(string source, DiagramTheme theme) => XDocument.Parse(SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme }), new RasterOptions()))
+        static int Plates(string source, DiagramTheme theme) {
+            return XDocument.Parse(SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme }), new RasterOptions()))
             .Descendants().Count(static element => element.Name.LocalName == "rect" && (string?)element.Attribute("rx") == "2");
+        }
+
         Assert.True(Plates(Source, DiagramTheme.Dark) > 0);
         Assert.Equal(0, Plates(Source, DiagramTheme.Default));
     }
@@ -142,7 +144,10 @@ public sealed class SankeyLabelStyleTests {
     [InlineData("")]
     [InlineData("---\nconfig:\n  sankey:\n    linkColor: source\n---\n")]
     public void Bands_AreNotMultipliedWithADarkPage(string config) {
-        static bool Multiplies(string source, DiagramTheme theme) => MermaidDiagram.ToSvg(source, theme).Contains("mix-blend-mode", StringComparison.Ordinal);
+        static bool Multiplies(string source, DiagramTheme theme) {
+            return MermaidDiagram.ToSvg(source, theme).Contains("mix-blend-mode", StringComparison.Ordinal);
+        }
+
         string source = config + "sankey\na,b,10\nb,c,4\n";
         Assert.True(Multiplies(source, DiagramTheme.Default));
         Assert.False(Multiplies(source, DiagramTheme.Dark));
@@ -161,7 +166,7 @@ public sealed class SankeyLabelStyleTests {
         const string source = "sankey\nAveryveryverylongwordwithoutanyplacetobreakitanywhere 0,Cache,76\nAveryveryverylongwordwithoutanyplacetobreakitanywhere 0,Billing,71\nBilling,Averyveryverylongwordwithoutanyplacetobreakitanywhere,104\nAveryveryverylongwordwithoutanyplacetobreakitanywhere,Cache,19\n";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused(source);
-        Assert.True(SankeyLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 }, null, out var builder, out var size));
+        Assert.True(SankeyLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 }, null, out PixelSceneBuilder? builder, out Vector2 size));
         Assert.All(builder.Labels, label => Assert.True(label.Left >= 0 && label.Left + label.Width <= size.X, $"{label.Value} at {label.Left}"));
     }
 }

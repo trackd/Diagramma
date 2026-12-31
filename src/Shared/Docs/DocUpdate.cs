@@ -53,8 +53,9 @@ internal sealed class DocUpdate(bool isCheck, bool isForced, Func<DocPage, Markd
                     say(new(DocState.Outside, page, image, null));
                 isPng = IsPng(image.Target);
             }
-            else if (diagram.Lost is { } lost && page.Inside(lost.Target) is { } old)
+            else if (diagram.Lost is { } lost && page.Inside(lost.Target) is { } old) {
                 _lost.Add(new(DocState.Detached, page, lost, old));
+            }
             // Git may change the ends of the lines, and the picture holds the text: it is the same picture on every machine.
             string source = diagram.Block.Source.Replace("\r\n", "\n", StringComparison.Ordinal);
             if (draw(page, diagram.Block, source, isPng) is { } picture && target is not null)
@@ -74,10 +75,12 @@ internal sealed class DocUpdate(bool isCheck, bool isForced, Func<DocPage, Markd
         byte[]? old = File.Exists(target) ? File.ReadAllBytes(target) : null;
         if (old is not null && DocMark.AreSame(old, picture, isPng))
             return;
-        if (old is not null && !isForced && !DocMark.IsIn(old, isPng))
+        if (old is not null && !isForced && !DocMark.IsIn(old, isPng)) {
             say(note with { State = DocState.Foreign });
-        else if (isCheck)
+        }
+        else if (isCheck) {
             say(note with { State = old is null ? DocState.Missing : DocState.Outdated });
+        }
         else if (MayWrite(target)) {
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
             File.WriteAllBytes(target, picture);

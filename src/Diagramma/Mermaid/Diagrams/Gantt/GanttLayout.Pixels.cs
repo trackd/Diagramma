@@ -25,12 +25,15 @@ internal static partial class GanttLayout {
         // The axis runs over the schedule's ends; a bar is drawn to its render end, never before its start.
         if (minimum <= maximum)
             (content.Minimum, content.Maximum) = (minimum, maximum);
-        bool clicks = Diagrams.Flowchart.FlowchartInteractions.Any(document);
+        bool clicks = FlowchartInteractions.Any(document);
         for (int index = 0; index < tasks.Count; index++) {
             Task task = tasks[index];
             DateTime end = task.RenderEnd < task.Start ? task.Start : task.RenderEnd;
             content.Items.Add(new ScheduleItem(task.Label, task.Start, end) {
-                NameRuns = task.LabelRuns, Section = task.Section, SectionRuns = task.SectionRuns, SectionOrdinal = task.SectionOrdinal,
+                NameRuns = task.LabelRuns,
+                Section = task.Section,
+                SectionRuns = task.SectionRuns,
+                SectionOrdinal = task.SectionOrdinal,
                 Status = task.Status | (task.Milestone ? ScheduleTaskStatus.Milestone : ScheduleTaskStatus.None),
                 Clickable = clicks && Clicked(document, tasks, index),
             });
@@ -38,7 +41,7 @@ internal static partial class GanttLayout {
         // Mermaid 13 draws at the host's width, else 1200, unless gantt.useWidth sets it (diagram-gantt layout/env.ts:131-134).
         int width = axis.UseWidth is float useWidth ? (int)Math.Clamp(MathF.Ceiling(useWidth), 1, 16384)
             : chart.Options.Width is float available ? (int)Math.Clamp(MathF.Ceiling(available), 1, 16384) : 1200;
-        ChartView view = ChartView.Draw(new ChartModel { Title = title, TitleRuns = titleRuns, Content = content }, chart, width);
+        var view = ChartView.Draw(new ChartModel { Title = title, TitleRuns = titleRuns, Content = content }, chart, width);
         int firstPart = -1;
         int unnamed = 0;
         foreach (Task task in tasks) {
@@ -47,7 +50,7 @@ internal static partial class GanttLayout {
             if (firstPart < 0)
                 firstPart = part;
         }
-        foreach (var shape in view.ContentShapes) {
+        foreach (ChartShape shape in view.ContentShapes) {
             int part = firstPart + shape.Index;
             if (shape.Outline is { } outline)
                 chart.Scene.Area(part, outline);
@@ -64,7 +67,7 @@ internal static partial class GanttLayout {
     /// only the retained values become strings.
     /// </summary>
     private static void Interactions(MermaidDocument document, PixelSceneBuilder scene, List<Task> tasks, int firstPart) {
-        if (!Diagrams.Flowchart.FlowchartInteractions.Any(document))
+        if (!FlowchartInteractions.Any(document))
             return;
         for (int index = 0; index < tasks.Count; index++) {
             ReadOnlySpan<char> id = tasks[index].Id;
@@ -89,9 +92,11 @@ internal static partial class GanttLayout {
             if (calls > 0) {
                 var list = new SceneCallback[calls];
                 int next = 0;
-                foreach (Click click in document.Descendants<Click>())
+                foreach (Click click in document.Descendants<Click>()) {
                     if (click.Action == ClickAction.Callback && Latest(document, tasks, click, id) == index)
                         list[next++] = new(click.Value.ToString(), click.HasArguments ? click.Arguments.ToString() : null) { SourceSpan = click.Node.Span };
+                }
+
                 callbacks = Array.AsReadOnly(list);
             }
             scene.Interactions(firstPart + index, url, callbacks, null, null);
@@ -100,9 +105,11 @@ internal static partial class GanttLayout {
 
     /// <summary>Whether a <c>click</c> marks the task at <paramref name="index"/>: it is the latest with an id the click names.</summary>
     private static bool Clicked(MermaidDocument document, List<Task> tasks, int index) {
-        foreach (Click click in document.Descendants<Click>())
+        foreach (Click click in document.Descendants<Click>()) {
             if (Latest(document, tasks, click, tasks[index].Id) == index)
                 return true;
+        }
+
         return false;
     }
 
@@ -114,9 +121,11 @@ internal static partial class GanttLayout {
         if (!named)
             return -1;
         int latest = -1;
-        for (int index = 0; index < tasks.Count && document.Row(tasks[index].Row).Span.Start < click.Node.Span.Start; index++)
+        for (int index = 0; index < tasks.Count && document.Row(tasks[index].Row).Span.Start < click.Node.Span.Start; index++) {
             if (id.SequenceEqual(tasks[index].Id))
                 latest = index;
+        }
+
         return latest;
     }
 }

@@ -1,12 +1,10 @@
-using Diagramma.Mermaid;
-using Diagramma.Tests.Layout.Pixels.Layered;
 using System.Globalization;
 using System.Numerics;
 using System.Text;
 using System.Xml;
 using System.Xml.Linq;
 using Diagramma.Tests.Imaging;
-using Diagramma.Tests.Layout;
+using Diagramma.Tests.Layout.Pixels.Layered;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Flowchart;
 
@@ -158,7 +156,7 @@ public sealed class FlowchartPixelTests {
         const string Group = "flowchart BT\nsubgraph G [Group]\nn0\nn1\nn2\nn3\nn4\nn5\nn0 --> n1\nn0 --> n2\nn2 --> n3\nn1 --> n4\nn2 --> n5\nend\nG --> n1\nG --> p";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused(Group);
-        Assert.True(FlowchartPixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, true, out _, out _, out var layout));
+        Assert.True(FlowchartPixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, true, out _, out _, out FlowchartPixelLayout? layout));
         int box = layout.Boxes.ToList().FindIndex(item => item.Label == "n3");
         Assert.Equal(layout.Graph.Items[box].X, layout.Drawn[2].Route[^1].X, 0.1f);
     }
@@ -169,7 +167,7 @@ public sealed class FlowchartPixelTests {
         // Mermaid 13 draws every curve over the routed points (shared/src/svg/route.ts), whatever the other links have.
         using var context = new MermaidParserContext();
         string source = $"flowchart {direction}\nA e1@--> B\nA e2@--> C\nA e3@--> D\nlinkStyle default interpolate {chart}\ne1@{{ curve: {curve} }}\ne3@{{ curve: {curve} }}";
-        Assert.True(FlowchartPixelLayout.Arrange(context.ParseReused(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, true, out _, out _, out var layout));
+        Assert.True(FlowchartPixelLayout.Arrange(context.ParseReused(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, true, out _, out _, out FlowchartPixelLayout? layout));
         bool down = direction is "TB" or "BT";
         float way = direction is "TB" or "LR" ? 1 : -1;
         LayeredGraph.Item[] items = layout.Graph.Items.ToArray();
@@ -195,7 +193,7 @@ public sealed class FlowchartPixelTests {
     [InlineData("stepAfter")]
     public void AStepNearAnEnd_MovesOnlyBetweenNeighbouringRanks(string curve) {
         using var context = new MermaidParserContext();
-        Assert.True(FlowchartPixelLayout.Arrange(context.ParseReused($"flowchart TB\nA --> B\nB --> C\nC --> D\nA --> D\nA --> E\nlinkStyle default interpolate {curve}"), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, true, out _, out _, out var layout));
+        Assert.True(FlowchartPixelLayout.Arrange(context.ParseReused($"flowchart TB\nA --> B\nB --> C\nC --> D\nA --> D\nA --> E\nlinkStyle default interpolate {curve}"), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, true, out _, out _, out FlowchartPixelLayout? layout));
         LayeredGraph.Item[] items = layout.Graph.Items.ToArray();
         for (int e = 0; e < 5; e++) {
             Vector2[] route = layout.Drawn[e].Route;
@@ -210,9 +208,11 @@ public sealed class FlowchartPixelTests {
         Vector2[] near = layout.Drawn[4].Route;
         Assert.Equal(4, near.Length);
         bool before = curve == "stepBefore";
-        Assert.True(before == MathF.Abs(near[1].Y - near[0].Y) < MathF.Abs(near[3].Y - near[2].Y));
+        Assert.True(before == (MathF.Abs(near[1].Y - near[0].Y) < MathF.Abs(near[3].Y - near[2].Y)));
 
-        static Vector2 ShiftOf(FlowchartPixelLayout layout) => layout.DrawnLabel(0) - layout.Graph.Edges[0].Label;
+        static Vector2 ShiftOf(FlowchartPixelLayout layout) {
+            return layout.DrawnLabel(0) - layout.Graph.Edges[0].Label;
+        }
     }
 
     [Fact]
@@ -234,7 +234,7 @@ public sealed class FlowchartPixelTests {
 
     private static LayeredGraph Laid(string source) {
         using var context = new MermaidParserContext();
-        Assert.True(FlowchartPixelLayout.Arrange(context.ParseReused(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, true, out _, out _, out var layout));
+        Assert.True(FlowchartPixelLayout.Arrange(context.ParseReused(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, true, out _, out _, out FlowchartPixelLayout? layout));
         return layout.Graph;
     }
 
@@ -243,7 +243,7 @@ public sealed class FlowchartPixelTests {
     [InlineData("A@{ icon: \"fa:user\", form: \"square\", label: \"User Icon\", pos: \"t\", h: 60 }", 84, 108)]
     public void EllipsesAndIcons_HaveMermaid13sSize(string node, int width, int height) {
         using var context = new MermaidParserContext();
-        Assert.True(FlowchartPixelLayout.Arrange(context.ParseReused("flowchart TD\n" + node), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, false, out _, out var size, out _));
+        Assert.True(FlowchartPixelLayout.Arrange(context.ParseReused("flowchart TD\n" + node), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, false, out _, out Vector2 size, out _));
         Assert.Equal(width, MathF.Ceiling(size.X));
         Assert.Equal(height, MathF.Ceiling(size.Y));
     }
@@ -268,9 +268,10 @@ public sealed class FlowchartPixelTests {
             SceneArea label = scene.PartAreas.ToArray().Single(area => area.Part == edge && !area.Line);
             SceneArea[] nodes = [.. scene.PartAreas.ToArray().Where(area => scene.Parts[area.Part].Kind == ScenePartKind.Node)];
             Assert.Equal(2, nodes.Length);
-            foreach (SceneArea node in nodes)
+            foreach (SceneArea node in nodes) {
                 Assert.False(label.Min.X < node.Max.X && node.Min.X < label.Max.X && label.Min.Y < node.Max.Y && node.Min.Y < label.Max.Y,
                     $"{theme == DiagramTheme.Classic}: the label {label.Min}-{label.Max} lies on {scene.Parts[node.Part].Id} {node.Min}-{node.Max}");
+            }
         }
     }
 
@@ -319,17 +320,25 @@ public sealed class FlowchartPixelTests {
 
         static int Crossings(Vector2[][] routes) {
             int count = 0;
-            for (int i = 0; i < routes.Length; i++)
-                for (int j = i + 1; j < routes.Length; j++)
-                    for (int a = 1; a < routes[i].Length; a++)
-                        for (int b = 1; b < routes[j].Length; b++)
+            for (int i = 0; i < routes.Length; i++) {
+                for (int j = i + 1; j < routes.Length; j++) {
+                    for (int a = 1; a < routes[i].Length; a++) {
+                        for (int b = 1; b < routes[j].Length; b++) {
                             if (Turn(routes[i][a - 1], routes[i][a], routes[j][b - 1]) * Turn(routes[i][a - 1], routes[i][a], routes[j][b]) < -0.01f
-                                && Turn(routes[j][b - 1], routes[j][b], routes[i][a - 1]) * Turn(routes[j][b - 1], routes[j][b], routes[i][a]) < -0.01f)
+                                && Turn(routes[j][b - 1], routes[j][b], routes[i][a - 1]) * Turn(routes[j][b - 1], routes[j][b], routes[i][a]) < -0.01f) {
                                 count++;
+                            }
+                        }
+                    }
+                }
+            }
+
             return count;
         }
 
-        static float Turn(Vector2 a, Vector2 b, Vector2 c) => ((b.X - a.X) * (c.Y - a.Y)) - ((b.Y - a.Y) * (c.X - a.X));
+        static float Turn(Vector2 a, Vector2 b, Vector2 c) {
+            return ((b.X - a.X) * (c.Y - a.Y)) - ((b.Y - a.Y) * (c.X - a.X));
+        }
     }
 
     /// <summary>
@@ -387,7 +396,7 @@ public sealed class FlowchartPixelTests {
     [InlineData("classDiagram\nclass Orders\nstyle Orders opacity:0.5\n")]
     [InlineData("usecase\nA(Orders)\nstyle A opacity:0.5\n")]
     public void Opacity_FadesAShapeOnce_AndItsWords(string source) {
-        XDocument svg = XDocument.Parse(StyledSvg(source));
+        var svg = XDocument.Parse(StyledSvg(source));
         XElement group = Assert.Single(svg.Descendants(), static e => e.Name.LocalName == "g" && (string?)e.Attribute("opacity") == "0.5");
         Assert.NotEmpty(group.Elements());
         Assert.DoesNotContain(group.Elements(), static e => (string?)e.Attribute("stroke-opacity") == "0.5" || (string?)e.Attribute("fill-opacity") == "0.5");
@@ -405,7 +414,7 @@ public sealed class FlowchartPixelTests {
     [InlineData("block\nA\nstyle A mix-blend-mode:multiply\n")]
     public void MixBlendMode_IsReportedFromEveryForm(string source) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Diagnostic notice = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.NotRendered, notice.Code);
@@ -415,7 +424,7 @@ public sealed class FlowchartPixelTests {
     /// <summary>13.0.0 runs a thick line up to its label's box; ours stopped its own width short of it.</summary>
     [Fact]
     public void AThickLine_ReachesItsLabel() {
-        XDocument svg = XDocument.Parse(StyledSvg("flowchart LR\nA -->|yes| B\nlinkStyle 0 stroke-width:4px\n"));
+        var svg = XDocument.Parse(StyledSvg("flowchart LR\nA -->|yes| B\nlinkStyle 0 stroke-width:4px\n"));
         XElement[] halves = [.. svg.Descendants().Where(static e => e.Name.LocalName == "path" && (string?)e.Attribute("stroke-width") == "4")];
         Assert.Equal(2, halves.Length);
         XElement box = svg.Descendants().First(static e => (string?)e.Attribute("rx") == "6");
@@ -424,7 +433,10 @@ public sealed class FlowchartPixelTests {
         Assert.InRange(End(halves[0], last: true), left - 0.1f, left + 0.6f);
         Assert.InRange(End(halves[1], last: false), right - 0.6f, right + 0.1f);
 
-        static float Number(XElement element, string name) => float.Parse((string)element.Attribute(name)!, CultureInfo.InvariantCulture);
+        static float Number(XElement element, string name) {
+            return float.Parse((string)element.Attribute(name)!, CultureInfo.InvariantCulture);
+        }
+
         static float End(XElement path, bool last) {
             string[] points = ((string)path.Attribute("d")!).TrimStart('M').Split([' ', 'C'], StringSplitOptions.RemoveEmptyEntries);
             return float.Parse((last ? points[^1] : points[0]).Split(',')[0], CultureInfo.InvariantCulture);
@@ -450,7 +462,10 @@ public sealed class FlowchartPixelTests {
     /// <summary>A spaced label is measured as it is drawn, so it breaks where it no longer fits its box; 13.0.0 measures it without the spacing.</summary>
     [Fact]
     public void LetterSpacing_IsMeasured() {
-        static float Height(string svg) => float.Parse(((string)XDocument.Parse(svg).Root!.Attribute("viewBox")!).Split(' ')[3], CultureInfo.InvariantCulture);
+        static float Height(string svg) {
+            return float.Parse(((string)XDocument.Parse(svg).Root!.Attribute("viewBox")!).Split(' ')[3], CultureInfo.InvariantCulture);
+        }
+
         float plain = Height(StyledSvg("flowchart LR\nA[Orders of the store]\n")), spaced = Height(StyledSvg("flowchart LR\nA[Orders of the store]\nstyle A letter-spacing:3px\n"));
         Assert.True(spaced > plain + 10, $"{plain} {spaced}");
     }
@@ -545,7 +560,7 @@ public sealed class FlowchartPixelTests {
         string svg = Rendered("default", "n@{ shape: bang, label: \"Hi there\" }");
         Assert.Contains("viewBox=\"0 0 196 81\"", svg, StringComparison.Ordinal);
         float[] at = [.. XDocument.Parse(svg).Descendants().Last(static e => e.Name.LocalName == "polygon").Attribute("points")!.Value
-            .Split(' ', ',').Select(static number => float.Parse(number, System.Globalization.CultureInfo.InvariantCulture))];
+            .Split(' ', ',').Select(static number => float.Parse(number, CultureInfo.InvariantCulture))];
         Assert.Equal(56, at.Length);
         // 13.0.0's points, from the box's centre at 98,40.05: a tip, a notch, a tip, and the notch at the right.
         (int Point, float X, float Y)[] points = [(0, 0, -32.05f), (1, 16.42f, -25.62f), (2, 39.05f, -28.88f), (7, 73.8f, 0)];
@@ -558,7 +573,7 @@ public sealed class FlowchartPixelTests {
         XElement line = XDocument.Parse(Rendered("default", "n@{ shape: bang, label: \"Hi there\" } --- B")).Descendants()
             .Single(static e => e.Name.LocalName is "path" or "line" or "polyline" && e.Attribute("stroke") is not null && (string?)e.Attribute("fill") is null or "none");
         string start = line.Name.LocalName == "line" ? line.Attribute("x1")!.Value : line.Attribute(line.Name.LocalName == "path" ? "d" : "points")!.Value.TrimStart('M').Split(',', ' ')[0];
-        Assert.Equal(98 + 87.74f, float.Parse(start, System.Globalization.CultureInfo.InvariantCulture), 0.05f);
+        Assert.Equal(98 + 87.74f, float.Parse(start, CultureInfo.InvariantCulture), 0.05f);
     }
 
     /// <summary>
@@ -623,8 +638,14 @@ public sealed class FlowchartPixelTests {
         if (all)
             Assert.Contains(Drawn("default", "circleArrowheadSize: 20", body), element => element.Name.LocalName == "circle" && Near(Number(element, "r"), 10));
 
-        static bool Near(float value, float expected) => MathF.Abs(value - expected) < 0.02f;
-        static float Number(XElement element, string name) => float.Parse(element.Attribute(name)!.Value, CultureInfo.InvariantCulture);
+        static bool Near(float value, float expected) {
+            return MathF.Abs(value - expected) < 0.02f;
+        }
+
+        static float Number(XElement element, string name) {
+            return float.Parse(element.Attribute(name)!.Value, CultureInfo.InvariantCulture);
+        }
+
         static XElement[] Drawn(string theme, string variables, string body) {
             using var context = new MermaidParserContext();
             return [.. XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(context.ParseReused($"---\nconfig:\n  theme: {theme}\n  themeVariables: {{{variables}}}\n---\n{body}\n"),
@@ -740,7 +761,7 @@ public sealed class FlowchartPixelTests {
     [InlineData(true, 152f, 40.1f, 14f)]
     [InlineData(false, 180f, 48.4f, 16f)]
     public void Mermaid13_RectanglesUseReferenceMinimumWidthAndThemeTypography(bool redux, float width, float height, float fontSize) {
-        var theme = DiagramTheme.Default with { ReduxColorSlots = redux, Tokens = redux ? ThemeTokens.Indigo : ThemeTokens.Classic };
+        DiagramTheme theme = DiagramTheme.Default with { ReduxColorSlots = redux, Tokens = redux ? ThemeTokens.Indigo : ThemeTokens.Classic };
         FlowchartPixelLayout chart = Arrange("flowchart TD\nA[Start]", out _, new PixelLayoutOptions { DefaultTheme = theme });
         Assert.Equal(width, chart.Graph.Items[0].Width, 2);
         Assert.Equal(height, chart.Graph.Items[0].Height, 2);
@@ -761,10 +782,16 @@ public sealed class FlowchartPixelTests {
         string source = "---\nconfig:\n  theme: " + theme + "\n---\nflowchart LR\n  A[Box]\n";
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         XElement box = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants().Single(static e => e.Attribute("filter") is not null);
-        float Number(string name) => float.Parse((string)box.Attribute(name)!, System.Globalization.CultureInfo.InvariantCulture);
+        float Number(string name) {
+            return float.Parse((string)box.Attribute(name)!, CultureInfo.InvariantCulture);
+        }
+
         var raster = new RgbaRaster();
         scene.Rasterize(raster, new RasterOptions { Labels = RasterLabels.Bake });
-        int Green(float x, float y) => raster.Pixels.Span[((((int)y * raster.Width) + (int)x) * 4) + 1];
+        int Green(float x, float y) {
+            return raster.Pixels.Span[((((int)y * raster.Width) + (int)x) * 4) + 1];
+        }
+
         float half = Number("stroke-width") / 2, edge = Number("x") + Number("width") + half, bottom = Number("y") + Number("height") + half;
         float middleY = Number("y") + (Number("height") / 2), middleX = Number("x") + (Number("width") / 2);
         if (right > 0)
@@ -896,7 +923,7 @@ public sealed class FlowchartPixelTests {
     [InlineData("A@{ shape: cloud, label: \" \" }", 22.21f)]
     public void Mermaid13_LabelWithoutText_HasNoHeight(string node, float height) {
         FlowchartPixelLayout chart = Arrange("flowchart LR\n  " + node, out _, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
-        var box = Assert.Single(chart.Boxes.Where(static box => !box.IsCluster));
+        FlowchartPixelLayout.Box box = Assert.Single(chart.Boxes.Where(static box => !box.IsCluster));
         Assert.Equal(height, box.Outline.Max(static p => p.Y) - box.Outline.Min(static p => p.Y), 0.05f);
     }
 
@@ -906,7 +933,7 @@ public sealed class FlowchartPixelTests {
     [InlineData("A[\"#8203;\"]", 44, 40.1f)]
     public void Mermaid13_InvisibleLabel_TakesNoMinimumWidth(string node, float width, float height) {
         FlowchartPixelLayout chart = Arrange("flowchart LR\n  " + node, out _, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
-        var box = Assert.Single(chart.Boxes.Where(static box => !box.IsCluster));
+        FlowchartPixelLayout.Box box = Assert.Single(chart.Boxes.Where(static box => !box.IsCluster));
         Assert.Equal(width, box.Outline.Max(static p => p.X) - box.Outline.Min(static p => p.X), 0.05f);
         Assert.Equal(height, box.Outline.Max(static p => p.Y) - box.Outline.Min(static p => p.Y), 0.05f);
     }
@@ -921,7 +948,7 @@ public sealed class FlowchartPixelTests {
     [InlineData("A[\"<b>x</b><br><br>\"]", 40.1f)]
     public void Mermaid13_LabelLines_DropBlankLinesAndEndBreaks(string node, float height) {
         FlowchartPixelLayout chart = Arrange("flowchart LR\n  " + node, out _, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
-        var box = Assert.Single(chart.Boxes.Where(static box => !box.IsCluster));
+        FlowchartPixelLayout.Box box = Assert.Single(chart.Boxes.Where(static box => !box.IsCluster));
         Assert.Equal(height, box.Outline.Max(static p => p.Y) - box.Outline.Min(static p => p.Y), 0.05f);
     }
 
@@ -1057,7 +1084,7 @@ public sealed class FlowchartPixelTests {
         Assert.Equal(bottom - 10, outline[22].Y, 2);
         Assert.Equal(bottom - 4, outline[32].Y, 2);
         Assert.Equal(bottom - 10, outline[42].Y, 2);
-        Assert.Equal((outline[0].Y + bottom) / 2 - 5, box.LabelCenter.Y, 2);
+        Assert.Equal(((outline[0].Y + bottom) / 2) - 5, box.LabelCenter.Y, 2);
     }
 
     [Fact]
@@ -1072,13 +1099,16 @@ public sealed class FlowchartPixelTests {
     [InlineData(true)]
     [InlineData(false)]
     public void Mermaid13_StadiumAndHexagonUseThemeSpecificDimensions(bool redux) {
-        FlowchartPixelLayout Draw(bool reduxSlots) => Arrange("flowchart TD\nA([Start])\nB{{Review}}", out _,
+        static FlowchartPixelLayout Draw(bool reduxSlots) {
+            return Arrange("flowchart TD\nA([Start])\nB{{Review}}", out _,
             new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default with { ReduxColorSlots = reduxSlots, Tokens = reduxSlots ? ThemeTokens.Indigo : ThemeTokens.Classic } });
+        }
+
         FlowchartPixelLayout chart = Draw(redux), other = Draw(!redux);
         // Both shapes hold their padded label; the redux theme pads both more than the classic one.
         for (int i = 0; i < 2; i++) {
             Vector2 text = chart.Boxes[i].Text.Size;
-            Assert.True(chart.Graph.Items[i].Width > text.X + chart.Graph.Items[i].Height / 2 && chart.Graph.Items[i].Height > text.Y,
+            Assert.True(chart.Graph.Items[i].Width > text.X + (chart.Graph.Items[i].Height / 2) && chart.Graph.Items[i].Height > text.Y,
                 $"shape {i} is {chart.Graph.Items[i].Width} x {chart.Graph.Items[i].Height} for {text}");
             Assert.Equal(redux, chart.Graph.Items[i].Width > other.Graph.Items[i].Width);
             Assert.Equal(redux, chart.Graph.Items[i].Height >= other.Graph.Items[i].Height);
@@ -1093,7 +1123,7 @@ public sealed class FlowchartPixelTests {
         const string source = "---\nconfig:\n  flowchart:\n    wrappingWidth: 40\n    minNodeWidth: 100\n    padding: 10\n---\n"
             + "%%{init: {'flowchart': {'wrappingWidth': 200, 'minNodeWidth': 80, 'padding': 20}}}%%\n"
             + "flowchart TD\nA[Start]\nB[Read a record from the external archive]";
-        var theme = DiagramTheme.Default with { ReduxColorSlots = false, Tokens = ThemeTokens.Classic };
+        DiagramTheme theme = DiagramTheme.Default with { ReduxColorSlots = false, Tokens = ThemeTokens.Classic };
         FlowchartPixelLayout chart = Arrange(source, out _, new PixelLayoutOptions { DefaultTheme = theme, WrapWidth = 500 });
         Assert.Equal(160, chart.Graph.Items[0].Width, 2);
         // The directive's padding (20) wins over the front matter's (10), above and below the label.
@@ -1117,7 +1147,8 @@ public sealed class FlowchartPixelTests {
     public void Mermaid13_ZeroSourceWrapWidthUsesReferenceFallback() {
         const string source = "%%{init: {'flowchart': {'wrappingWidth': 0}}}%%\nflowchart TD\nA[Read a record from the external archive]";
         FlowchartPixelLayout chart = Arrange(source, out _, new PixelLayoutOptions {
-            DefaultTheme = DiagramTheme.Default with { ReduxColorSlots = false, Tokens = ThemeTokens.Classic }, WrapWidth = 500
+            DefaultTheme = DiagramTheme.Default with { ReduxColorSlots = false, Tokens = ThemeTokens.Classic },
+            WrapWidth = 500
         });
         Assert.Equal(2, chart.Boxes[0].Text.Lines.Count);
     }
@@ -1384,8 +1415,9 @@ public sealed class FlowchartPixelTests {
             for (int i = 1; i + 2 < curve.Length; i += 3) {
                 Vector2 line = curve[i + 2] - curve[i - 1], control = curve[i] - curve[i - 1], other = curve[i + 1] - curve[i - 1];
                 if (MathF.Abs((line.X * control.Y) - (line.Y * control.X)) > 0.01f ||
-                    MathF.Abs((line.X * other.Y) - (line.Y * other.X)) > 0.01f)
+                    MathF.Abs((line.X * other.Y) - (line.Y * other.X)) > 0.01f) {
                     return false;
+                }
             }
             return true;
         }
@@ -1406,14 +1438,18 @@ public sealed class FlowchartPixelTests {
     [InlineData("natural")]
     public void D3Curves_AreMermaidsOneCurvedSweep(string name) {
         const string body = "flowchart TD\nA[Start] --> B{Is it?}\nB -->|Yes| C[OK]\nB -->|No| D[Not OK]\nC --> E[End]\nD --> E\nA --> E\n";
-        static string Config(string curve) => "---\nconfig:\n  flowchart:\n    curve: " + curve + "\n---\n";
+        static string Config(string curve) {
+            return "---\nconfig:\n  flowchart:\n    curve: " + curve + "\n---\n";
+        }
+
         FlowchartPixelLayout basis = Arrange(Config("basis") + body, out _), named = Arrange(Config(name) + body, out _);
         Assert.Equal(basis.Drawn.Count, named.Drawn.Count);
         for (int e = 0; e < basis.Drawn.Count; e++)
             Assert.Equal(basis.Drawn[e].Curve, named.Drawn[e].Curve);
-        foreach ((Vector2[] route, _) in basis.Drawn)
+        foreach ((Vector2[] route, _) in basis.Drawn) {
             for (int i = 1; i < route.Length; i++)
                 Assert.False(MathF.Abs(route[i].Y - route[i - 1].Y) < 0.01f && MathF.Abs(route[i].X - route[i - 1].X) > 0.01f, $"{route[i - 1]} to {route[i]} runs across the flow");
+        }
         // Each end leaves and arrives along the flow, as the curve's first and last handles do.
         foreach ((_, Vector2[] curve) in basis.Drawn) {
             Assert.True(MathF.Abs(curve[1].X - curve[0].X) < 0.01f);
@@ -1686,7 +1722,7 @@ public sealed class FlowchartPixelTests {
             Vector2 side = next - previous;
             float t = side.LengthSquared() == 0 ? 0 : Math.Clamp(Vector2.Dot(point - previous, side) / side.LengthSquared(), 0, 1);
             best = MathF.Min(best, Vector2.Distance(point, previous + (side * t)));
-            if (previous.Y > point.Y != next.Y > point.Y && point.X < previous.X + ((point.Y - previous.Y) / (next.Y - previous.Y) * side.X))
+            if ((previous.Y > point.Y) != (next.Y > point.Y) && point.X < previous.X + ((point.Y - previous.Y) / (next.Y - previous.Y) * side.X))
                 inside = !inside;
             previous = next;
         }
@@ -1844,7 +1880,7 @@ public sealed class FlowchartPixelTests {
         Assert.Equal(["go"], a.Callbacks.Select(static callback => callback.Name));
         Assert.Equal("1", a.Callbacks[0].Arguments);
         // B's first link came before B existed; its last tooltip is empty, which leaves none.
-        Assert.Equal(("/b", (string?)null, (string?)null), (b.Link?.Url, b.Link?.Target, b.Tooltip));
+        Assert.Equal(("/b", null, null), (b.Link?.Url, b.Link?.Target, b.Tooltip));
         ScenePart group = scene.Parts.Single(static part => part.Id == "S");
         Assert.Null(group.Link);
         Assert.Null(group.Tooltip);

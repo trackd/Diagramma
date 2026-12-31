@@ -1,5 +1,3 @@
-using Diagramma.Text;
-
 namespace Diagramma.Mermaid.Diagrams.Quadrant;
 
 /// <summary>
@@ -210,7 +208,17 @@ internal ref struct QuadrantSyntaxParser {
                 ? p + 1 : -1,
             52 => p == n ? p : -1,
             _ => p < n && c == rule switch {
-                37 => ':', 38 => '+', 39 => ',', 40 or 41 => '=', 42 => '*', 43 => '#', 44 => '_', 45 => '.', 46 => '&', 47 => '-', _ => ';',
+                37 => ':',
+                38 => '+',
+                39 => ',',
+                40 or 41 => '=',
+                42 => '*',
+                43 => '#',
+                44 => '_',
+                45 => '.',
+                46 => '&',
+                47 => '-',
+                _ => ';',
             } ? p + 1 : -1,
         };
     }
@@ -231,8 +239,10 @@ internal ref struct QuadrantSyntaxParser {
             Class.Word => char.IsAsciiLetterOrDigit(_text[e]) || _text[e] == '_',
             Class.NonAscii => _text[e] > '\x7f',
             _ => _text[e] is not ('`' or '"'),
-        })
+        }) {
             e++;
+        }
+
         return e > p ? e : -1;
     }
 
@@ -386,7 +396,7 @@ internal ref struct QuadrantSyntaxParser {
         return Trimmed(_tokens[first].Start, _tokens[last].End);
     }
 
-    private int Add<T>(SyntaxKind kind, SourceSpan span, int parent, in T data) where T : struct =>
+    private readonly int Add<T>(SyntaxKind kind, SourceSpan span, int parent, in T data) where T : struct =>
         _document.AddRow(kind, span, parent, _document.Table<T>().Items.Add(data));
 
     /// <summary>Reports the first error of a statement at <paramref name="at"/>, then skips to its end.</summary>
@@ -519,9 +529,11 @@ internal ref struct QuadrantSyntaxParser {
             Take();
         text = Outer(first, _last);
         // What jison matched between two of the text's tokens without returning one (`a accDescr {} b`) is not in the label.
-        for (int j = first + 1; j < _last; j++)
+        for (int j = first + 1; j < _last; j++) {
             if (IsTrivia(_tokens[j].Kind))
                 TextGaps.Add(_document, text, Span(_tokens[j]));
+        }
+
         return true;
     }
 
@@ -676,7 +688,9 @@ internal ref struct QuadrantSyntaxParser {
             _ => false,
         };
 
-        static bool Digits(ReadOnlySpan<char> text) => !text.IsEmpty && !text.ContainsAnyExcept(MermaidText.Digits);
+        static bool Digits(ReadOnlySpan<char> text) {
+            return !text.IsEmpty && !text.ContainsAnyExcept(MermaidText.Digits);
+        }
     }
 
     private static readonly SearchValues<char> Hex = SearchValues.Create("0123456789abcdefABCDEF");

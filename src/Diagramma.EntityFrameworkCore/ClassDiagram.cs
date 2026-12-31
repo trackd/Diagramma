@@ -73,7 +73,7 @@ internal static class ClassDiagram {
 
     /// <summary>What no class has: the column that tells derived types apart, and the key that EF Core gives an owned type.</summary>
     private static bool IsHidden(IProperty property) => property.IsShadowProperty() && property.DeclaringType is IEntityType type
-        && (property == type.FindDiscriminatorProperty() || type.IsOwned() && (property.IsKey() || property.IsForeignKey()));
+        && (property == type.FindDiscriminatorProperty() || (type.IsOwned() && (property.IsKey() || property.IsForeignKey())));
 
     private static EntityKeys Keys(IProperty property) =>
         (property.IsPrimaryKey() ? EntityKeys.Primary : EntityKeys.None)
@@ -91,7 +91,7 @@ internal static class ClassDiagram {
 
     /// <summary>The short name of each class. Where two have the same, the full one, or for an owned type its owner and the property that holds it.</summary>
     private static Dictionary<IEntityType, string> Names(List<IEntityType> types) {
-        Dictionary<string, int> uses = types.CountBy(Short, StringComparer.Ordinal).ToDictionary(StringComparer.Ordinal);
+        var uses = types.CountBy(Short, StringComparer.Ordinal).ToDictionary(StringComparer.Ordinal);
         var names = new Dictionary<IEntityType, string>(types.Count);
         var taken = new HashSet<string>(StringComparer.Ordinal);
         foreach (IEntityType type in types)
@@ -111,6 +111,8 @@ internal static class ClassDiagram {
         }
 
         // Several entity types can share a class, such as Dictionary<string, object>; those have a name of their own.
-        static string Short(IEntityType type) => type.HasSharedClrType && !type.IsOwned() ? type.Name : TypeNames.Of(type.ClrType);
+        static string Short(IEntityType type) {
+            return type.HasSharedClrType && !type.IsOwned() ? type.Name : TypeNames.Of(type.ClrType);
+        }
     }
 }

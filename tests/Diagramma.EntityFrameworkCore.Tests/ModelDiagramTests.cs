@@ -311,7 +311,7 @@ public sealed class ModelDiagramTests {
     public void ClassesNeedNoTables() {
         using var context = new Context(static model => model.Entity<Order>(), static options => options.UseInMemoryDatabase("none"));
         Assert.Contains("\"Customer\" ||..o{ \"Order\"", context.Model.ToEntityDiagram().ToMermaid());
-        var error = Assert.Throws<InvalidOperationException>(() => context.Model.ToEntityDiagram(s_tables));
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => context.Model.ToEntityDiagram(s_tables));
         Assert.Contains("ModelNames.Classes", error.Message);
     }
 

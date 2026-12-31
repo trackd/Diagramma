@@ -123,7 +123,9 @@ internal struct StateScope {
 /// <summary><c>stateDiagram</c> or <c>stateDiagram-v2</c>. Children: states (at first mention) and statements in source order.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct StateDiagram : ISyntaxNode<StateDiagram> {
-    internal StateDiagram(SyntaxNode node) => Node = node;
+    internal StateDiagram(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -154,7 +156,9 @@ public readonly struct StateDiagram : ISyntaxNode<StateDiagram> {
 /// </summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct StateNode : ISyntaxNode<StateNode> {
-    internal StateNode(SyntaxNode node) => Node = node;
+    internal StateNode(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -204,7 +208,9 @@ public readonly struct StateNode : ISyntaxNode<StateNode> {
 /// </summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct StateComposite : ISyntaxNode<StateComposite> {
-    internal StateComposite(SyntaxNode node) => Node = node;
+    internal StateComposite(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -220,7 +226,9 @@ public readonly struct StateComposite : ISyntaxNode<StateComposite> {
 /// <summary>One concurrent region of a composite, split by <c>--</c>. The first region holds the statements before the first divider. When nothing follows the last divider, the composite is drawn without regions and holds the statements itself.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct StateRegion : ISyntaxNode<StateRegion> {
-    internal StateRegion(SyntaxNode node) => Node = node;
+    internal StateRegion(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -234,7 +242,9 @@ public readonly struct StateRegion : ISyntaxNode<StateRegion> {
 /// <summary><c>From --&gt; To [: label]</c>. <see cref="LabelSpan"/> is trimmed and may be empty.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct StateTransition : ISyntaxNode<StateTransition> {
-    internal StateTransition(SyntaxNode node) => Node = node;
+    internal StateTransition(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -266,7 +276,9 @@ public readonly struct StateTransition : ISyntaxNode<StateTransition> {
 /// </summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct StateDeclaration : ISyntaxNode<StateDeclaration> {
-    internal StateDeclaration(SyntaxNode node) => Node = node;
+    internal StateDeclaration(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -295,7 +307,9 @@ public readonly struct StateDeclaration : ISyntaxNode<StateDeclaration> {
 /// <summary><c>Id : text</c>. The text becomes the state's label.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct StateDescription : ISyntaxNode<StateDescription> {
-    internal StateDescription(SyntaxNode node) => Node = node;
+    internal StateDescription(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -321,7 +335,9 @@ public readonly struct StateDescription : ISyntaxNode<StateDescription> {
 /// </summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct StateNote : ISyntaxNode<StateNote> {
-    internal StateNote(SyntaxNode node) => Node = node;
+    internal StateNote(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -362,7 +378,9 @@ public readonly struct StateNote : ISyntaxNode<StateNote> {
 /// <summary><c>direction TD|TB|BT|LR|RL</c>, applying to <see cref="Scope"/>: the diagram, a composite or a region.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct StateDirection : ISyntaxNode<StateDirection> {
-    internal StateDirection(SyntaxNode node) => Node = node;
+    internal StateDirection(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }

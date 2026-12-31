@@ -1,5 +1,4 @@
-using Diagramma.Mermaid;
-
+using System.Numerics;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Class;
 
@@ -16,19 +15,19 @@ public sealed class ClassNamespaceIdentityTests {
         string second = dottedFirst ? "namespace A {\nnamespace B {\nclass Y\n}\n}" : "namespace " + path + " {\nclass Y\n}";
         string source = "classDiagram\n" + first + "\n" + second;
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        var declarations = Groups(document);
+        MermaidDocument document = context.ParseReused(source);
+        List<ClassNamespace> declarations = Groups(document);
         Assert.Equal(3, declarations.Count);
         Assert.Equal(source, document.SourceText);
         foreach (bool modern in new[] { false, true }) {
-            var graph = Graph(document, modern, 4);
+            PixelGraph graph = Graph(document, modern, 4);
             Assert.Equal(4, graph.Boxes.Count);
             int root = Index(graph, "A"), leaf = Index(graph, "B");
             Assert.Equal(-1, graph.Boxes[root].Parent);
             Assert.Equal(root, graph.Boxes[leaf].Parent);
             Assert.Equal(leaf, Assert.Single(graph.Boxes, box => box.Id == "X").Parent);
             Assert.Equal(leaf, Assert.Single(graph.Boxes, box => box.Id == "Y").Parent);
-            var scene = Scene(document, modern);
+            PixelScene scene = Scene(document, modern);
             Assert.Equal(2, scene.Parts.Count(part => part.Kind == ScenePartKind.Group));
             Assert.Equal(source.IndexOf("class X", StringComparison.Ordinal) + 6, Assert.Single(scene.Parts, part => part.Id == "X").SourceSpan!.Value.Start);
         }
@@ -44,15 +43,15 @@ public sealed class ClassNamespaceIdentityTests {
         string second = "namespace N" + (replacement is null ? "" : "[" + replacement + "]") + " {\nclass Y\n}";
         string source = "classDiagram\n" + first + "\n" + second;
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(2, Groups(document).Count);
         foreach (bool modern in new[] { false, true }) {
-            Assert.True(ClassLayout.Arrange(document, Options(modern) with { MaxNodes = 3 }, null, out var builder, out var size));
-            var scene = builder.Build(size.X, size.Y);
-            var group = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Group);
+            Assert.True(ClassLayout.Arrange(document, Options(modern) with { MaxNodes = 3 }, null, out PixelSceneBuilder? builder, out Vector2 size));
+            PixelScene scene = builder.Build(size.X, size.Y);
+            ScenePart group = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Group);
             Assert.Equal(expected, group.Text);
             Assert.Equal(replacement is null ? first : second, document.Text(group.SourceSpan!.Value).ToString());
-            var label = Assert.Single(builder.Labels, label => label.Value == expected);
+            GeometryLabel label = Assert.Single(builder.Labels, label => label.Value == expected);
             Assert.Equal(styled, (label.Decoration & (LabelDecoration.Bold | LabelDecoration.Italic)) != 0);
         }
         Assert.Empty(document.Diagnostics.ToArray());
@@ -63,12 +62,12 @@ public sealed class ClassNamespaceIdentityTests {
         const string later = "namespace A[\"Parent\"] {\nclass Y\n}";
         const string source = "classDiagram\nnamespace A.B {\nclass X\n}\n" + later;
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        var graph = Graph(document, true, 4);
+        MermaidDocument document = context.ParseReused(source);
+        PixelGraph graph = Graph(document, true, 4);
         int parent = Index(graph, "Parent"), child = Index(graph, "B");
         Assert.Equal(parent, graph.Boxes[child].Parent);
         Assert.Equal(parent, Assert.Single(graph.Boxes, box => box.Id == "Y").Parent);
-        var scene = Scene(document, true);
+        PixelScene scene = Scene(document, true);
         Assert.Equal(later, document.Text(Assert.Single(scene.Parts, part => part.Text == "Parent").SourceSpan!.Value).ToString());
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -80,8 +79,8 @@ public sealed class ClassNamespaceIdentityTests {
     [InlineData("A", "a", 2)]
     public void NamespaceIdentity_UsesNativeWhitespaceLiteralAndCaseRules(string first, string second, int groups) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("classDiagram\nnamespace " + first + " {\nclass X\n}\nnamespace " + second + " {\nclass Y\n}");
-        var graph = Graph(document, false, 4);
+        MermaidDocument document = context.ParseReused("classDiagram\nnamespace " + first + " {\nclass X\n}\nnamespace " + second + " {\nclass Y\n}");
+        PixelGraph graph = Graph(document, false, 4);
         Assert.Equal(groups, graph.Boxes.Count(box => box.IsCluster));
         Assert.Equal(groups == 1, Assert.Single(graph.Boxes, box => box.Id == "X").Parent == Assert.Single(graph.Boxes, box => box.Id == "Y").Parent);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -90,8 +89,8 @@ public sealed class ClassNamespaceIdentityTests {
     [Fact]
     public void EqualLeafNames_UnderDifferentParentsRemainDistinct() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("classDiagram\nnamespace A.Child {\nclass X\n}\nnamespace B.Child {\nclass Y\n}");
-        var graph = Graph(document, false, 6);
+        MermaidDocument document = context.ParseReused("classDiagram\nnamespace A.Child {\nclass X\n}\nnamespace B.Child {\nclass Y\n}");
+        PixelGraph graph = Graph(document, false, 6);
         Assert.Equal(4, graph.Boxes.Count(box => box.IsCluster));
         int x = Assert.Single(graph.Boxes, box => box.Id == "X").Parent, y = Assert.Single(graph.Boxes, box => box.Id == "Y").Parent;
         Assert.NotEqual(x, y);
@@ -105,8 +104,8 @@ public sealed class ClassNamespaceIdentityTests {
     [InlineData("`A . B`", 2, " B")]
     public void BacktickPaths_PreserveEmptyAndSpacedSegmentsLikeNativeModels(string path, int count, string leaf) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("classDiagram\nnamespace " + path + " {\nclass X\n}");
-        var graph = Graph(document, false, count + 1);
+        MermaidDocument document = context.ParseReused("classDiagram\nnamespace " + path + " {\nclass X\n}");
+        PixelGraph graph = Graph(document, false, count + 1);
         Assert.Equal(count, graph.Boxes.Count(box => box.IsCluster));
         Assert.Equal(leaf, graph.Boxes[Assert.Single(graph.Boxes, box => box.Id == "X").Parent].Label);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -117,13 +116,13 @@ public sealed class ClassNamespaceIdentityTests {
         const string statement = "namespace A.B.C[\"Leaf\"] {\nclass X\n}";
         const string source = "classDiagram\n" + statement;
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        var declared = Assert.Single(Groups(document));
+        MermaidDocument document = context.ParseReused(source);
+        ClassNamespace declared = Assert.Single(Groups(document));
         Assert.Equal("A.B.C", declared.Name.ToString());
         Assert.Equal(statement, declared.Node.Text.ToString());
-        var scene = Scene(document, false);
+        PixelScene scene = Scene(document, false);
         foreach (string name in new[] { "A", "B" }) {
-            var part = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Group && part.Text == name);
+            ScenePart part = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Group && part.Text == name);
             Assert.Equal(name, document.Text(part.SourceSpan!.Value).ToString());
         }
         Assert.Equal(statement, document.Text(Assert.Single(scene.Parts, part => part.Text == "Leaf").SourceSpan!.Value).ToString());
@@ -134,7 +133,7 @@ public sealed class ClassNamespaceIdentityTests {
     public void ReopenedGroups_ConsumeTheNodeBudgetOnlyOnce() {
         const string source = "classDiagram\nnamespace N {\nclass X\n}\nnamespace N {\nclass Y\n}\nnamespace N {\nclass X\n}";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(3, Graph(document, false, 3).Boxes.Count);
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -145,11 +144,11 @@ public sealed class ClassNamespaceIdentityTests {
     public void LogicalDepthAndNodeBudgets_ReportTheExcessSegmentAndPermitRetries(bool nodes) {
         const string source = "classDiagram\nnamespace A.B.C {\nclass X\n}";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        var limited = nodes ? Options(false) with { MaxNodes = 2 } : Options(false) with { MaxDepth = 2 };
+        MermaidDocument document = context.ParseReused(source);
+        PixelLayoutOptions limited = nodes ? Options(false) with { MaxNodes = 2 } : Options(false) with { MaxDepth = 2 };
         for (int retry = 0; retry < 2; retry++) {
             Assert.Null(OrNull.Arrange(document, limited));
-            var error = Assert.Single(document.Diagnostics.ToArray());
+            Diagnostic error = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(nodes ? DiagnosticCode.TooManyNodes : DiagnosticCode.NestingTooDeep, error.Code);
             Assert.Equal("C", document.Text(error.Span).ToString());
         }
@@ -164,8 +163,8 @@ public sealed class ClassNamespaceIdentityTests {
     [InlineData("A..B", "..B")]
     public void InvalidUnquotedPaths_PreserveRecoveryAndAvoidPhantomNamespaces(string path, string reported) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("classDiagram\nnamespace " + path + " {\nclass Actual");
-        var error = Assert.Single(document.Diagnostics.ToArray());
+        MermaidDocument document = context.ParseReused("classDiagram\nnamespace " + path + " {\nclass Actual");
+        Diagnostic error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.InvalidIdentifier, error.Code);
         Assert.Equal(reported, document.Text(error.Span).ToString());
         Assert.Empty(Groups(document));
@@ -176,8 +175,8 @@ public sealed class ClassNamespaceIdentityTests {
         const string source = "classDiagram\nnamespace A B.Child {\nclass X\n}\nnamespace AB.Child {\nclass Y\n}";
         using var context = new MermaidParserContext();
         Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source)));
-        var document = context.ParseReused(source);
-        var groups = Groups(document);
+        MermaidDocument document = context.ParseReused(source);
+        List<ClassNamespace> groups = Groups(document);
         var first = new ClassNamespaceKey(-1, new(groups[0].NameSpan.Start, 3), false);
         var second = new ClassNamespaceKey(-1, new(groups[1].NameSpan.Start, 2), false);
         var comparer = new ClassNamespaceComparer(document);
@@ -193,7 +192,7 @@ public sealed class ClassNamespaceIdentityTests {
     public void DottedCellRendering_NestsAGroupPerPart() {
         // As in pixels and Mermaid 13's text: A.B is B's group inside A's.
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("classDiagram\nnamespace A.B {\nclass X\n}");
+        MermaidDocument document = context.ParseReused("classDiagram\nnamespace A.B {\nclass X\n}");
         Assert.True(ClassLayout.Arrange(document, 80, out TextScene? scene));
         Assert.Empty(document.Diagnostics.ToArray());
         string[] rows = scene!.ToText(CellCharset.Unicode).Split('\n');
@@ -215,8 +214,8 @@ public sealed class ClassNamespaceIdentityTests {
     [Fact]
     public void CaptionCollisions_DoNotMergeDifferentNamespaceIdentities() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("classDiagram\nnamespace A[\"Same\"] {\nclass X\n}\nnamespace B[\"Same\"] {\nclass Y\n}");
-        var graph = Graph(document, true, 4);
+        MermaidDocument document = context.ParseReused("classDiagram\nnamespace A[\"Same\"] {\nclass X\n}\nnamespace B[\"Same\"] {\nclass Y\n}");
+        PixelGraph graph = Graph(document, true, 4);
         Assert.Equal(2, graph.Boxes.Count(box => box.IsCluster));
         Assert.NotEqual(Assert.Single(graph.Boxes, box => box.Id == "X").Parent, Assert.Single(graph.Boxes, box => box.Id == "Y").Parent);
     }
@@ -225,10 +224,10 @@ public sealed class ClassNamespaceIdentityTests {
     public void ReopenedCaptionBudget_PreservesTheReplacementSpanAndAllowsRetry() {
         const string authored = "\"Long caption\"";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("classDiagram\nnamespace N[\"One\"] {\nclass X\n}\nnamespace N[" + authored + "] {\nclass Y\n}");
+        MermaidDocument document = context.ParseReused("classDiagram\nnamespace N[\"One\"] {\nclass X\n}\nnamespace N[" + authored + "] {\nclass Y\n}");
         for (int retry = 0; retry < 2; retry++) {
             Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 4 }));
-            var error = Assert.Single(document.Diagnostics.ToArray());
+            Diagnostic error = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.TextTooLong, error.Code);
             Assert.Equal(authored, document.Text(error.Span).ToString());
         }
@@ -238,16 +237,16 @@ public sealed class ClassNamespaceIdentityTests {
     [Fact]
     public void Notes_KeepTheirAuthoredNamespaceWhenClassesMoveAndPathsReopen() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("classDiagram\nnamespace A.B {\nclass X\nnote for X \"Details\"\nnote \"First\"\n}\nnamespace A {\nnamespace B {\nclass Y\nnote \"Second\"\n}\n}\nnamespace Other {\nclass X\nclass Z\n}");
-        var graph = Graph(document, true, 10);
+        MermaidDocument document = context.ParseReused("classDiagram\nnamespace A.B {\nclass X\nnote for X \"Details\"\nnote \"First\"\n}\nnamespace A {\nnamespace B {\nclass Y\nnote \"Second\"\n}\n}\nnamespace Other {\nclass X\nclass Z\n}");
+        PixelGraph graph = Graph(document, true, 10);
         int scope = Index(graph, "B"), other = Index(graph, "Other");
         Assert.Equal(other, Assert.Single(graph.Boxes, box => box.Id == "X").Parent);
-        var notes = graph.Boxes.Where(box => box.IsNote).ToArray();
+        PixelGraph.Box[] notes = graph.Boxes.Where(box => box.IsNote).ToArray();
         Assert.Equal(3, notes.Length);
         Assert.All(notes, note => Assert.Equal(scope, note.Parent));
-        var scene = Scene(document, true);
+        PixelScene scene = Scene(document, true);
         Assert.Equal(3, scene.Parts.Count(part => part.Kind == ScenePartKind.Note));
-        foreach (var note in scene.Parts.Where(part => part.Kind == ScenePartKind.Note))
+        foreach (ScenePart? note in scene.Parts.Where(part => part.Kind == ScenePartKind.Note))
             Assert.Contains(note.Text, document.Text(note.SourceSpan!.Value).ToString(), StringComparison.Ordinal);
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -258,7 +257,7 @@ public sealed class ClassNamespaceIdentityTests {
     private static int Index(PixelGraph graph, string label) => Enumerable.Range(0, graph.Boxes.Count).Single(index => graph.Boxes[index].IsCluster && graph.Boxes[index].Label == label);
     private static List<ClassNamespace> Groups(MermaidDocument document) {
         var result = new List<ClassNamespace>();
-        foreach (var group in document.Descendants<ClassNamespace>())
+        foreach (ClassNamespace group in document.Descendants<ClassNamespace>())
             result.Add(group);
         return result;
     }

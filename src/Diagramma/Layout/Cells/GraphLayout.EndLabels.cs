@@ -96,7 +96,7 @@ internal static partial class GraphLayout {
                     int across = outX == 0 ? (cells[i] % gridWidth) - x : (cells[i] / gridWidth) - y;
                     lean = Math.Sign(across);
                 }
-                bool marked = (end == 0 ? edge.FromMarker : edge.ToMarker) is not (null or Pixels.Drawing.EdgeMarker.None);
+                bool marked = (end == 0 ? edge.FromMarker : edge.ToMarker) is not (null or EdgeMarker.None);
                 // Past the start's marker; at the target past the head's room (one cell) whether or not it has a marker.
                 int along = end == 1 || marked ? 1 : 0, width = TerminalCells.Measure(text);
                 if (!PlaceEndLabel(room, x, y, outX, outY, lean, along, width, out int labelX, out int labelY))

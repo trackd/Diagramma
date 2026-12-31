@@ -16,7 +16,7 @@ internal sealed class CSharpZenUml(SourceModel model, CSharpCode code) : CSharpD
     protected override void Write() {
         foreach (SyntaxNode node in Model.Diagram.Children()) {
             if (node.Kind == SyntaxKind.ZenUmlGroup) {
-                var group = node.As<ZenUmlGroup>();
+                ZenUmlGroup group = node.As<ZenUmlGroup>();
                 Comments(node.Span.Start);
                 Code.Open(CSharpNames.Group, "group", Text(Shown(group.GetLabelText())));
                 Participants(node);
@@ -42,7 +42,7 @@ internal sealed class CSharpZenUml(SourceModel model, CSharpCode code) : CSharpD
         foreach (SyntaxNode node in parent.Children()) {
             if (node.Kind != SyntaxKind.ZenUmlParticipant)
                 continue;
-            var participant = node.As<ZenUmlParticipant>();
+            ZenUmlParticipant participant = node.As<ZenUmlParticipant>();
             string name = participant.GetNameText();
             if (!participant.IsDeclaration || IsKnown(name))
                 continue;

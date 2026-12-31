@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Xml.Linq;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Journey;
@@ -14,7 +13,7 @@ public sealed class JourneyRunSemanticsTests {
     [InlineData(true, true)]
     public void ActorSlots_UseOrdinalLegendOrderAndKeepTaskMentionOrder(bool modern, bool earlyAmy) {
         using var context = new MermaidParserContext();
-        var actual = Render(context, Colors + "journey\nsection Work\nFirst: 4: Zoe" + (earlyAmy ? ", Amy" : "") + "\nSecond: 2: Amy", modern);
+        (PixelScene Scene, XElement Svg, MermaidDocument Document) actual = Render(context, Colors + "journey\nsection Work\nFirst: 4: Zoe" + (earlyAmy ? ", Amy" : "") + "\nSecond: 2: Amy", modern);
         string[] names = actual.Svg.Descendants().Where(element => element.Name.LocalName == "text" && element.Value is "Amy" or "Zoe").Select(element => element.Value).ToArray();
         Assert.Equal(new[] { "Amy", "Zoe" }, names);
         string[] colors = actual.Svg.Descendants().Where(element => element.Name.LocalName == "circle" && (string?)element.Attribute("fill") is "#123456" or "#abcdef").Select(element => (string)element.Attribute("fill")!).ToArray();
@@ -29,7 +28,7 @@ public sealed class JourneyRunSemanticsTests {
     public void ActorOrder_IsCaseSensitiveUtf16Ordinal(bool modern) {
         using var context = new MermaidParserContext();
         string[] expected = ["A", "Z", "a", "z", "😀", "\ue000"];
-        var actual = Render(context, "journey\nTask: 3: z, \ue000, 😀, a, Z, A", modern);
+        (PixelScene Scene, XElement Svg, MermaidDocument Document) actual = Render(context, "journey\nTask: 3: z, \ue000, 😀, a, Z, A", modern);
         string[] names = actual.Svg.Descendants().Where(element => element.Name.LocalName == "text" && expected.Contains(element.Value, StringComparer.Ordinal)).Select(element => element.Value).ToArray();
         Assert.Equal(expected, names);
         Assert.Empty(actual.Document.Diagnostics.ToArray());
@@ -41,7 +40,7 @@ public sealed class JourneyRunSemanticsTests {
     public void AdjacentEqualSections_FormOneBandWithoutLosingSourceNodes(bool modern) {
         using var context = new MermaidParserContext();
         const string body = "journey\nsection Unused\nsection A\nFirst: 4: Zoe\nsection A\nSecond: 2: Amy";
-        var actual = Render(context, Colors + body, modern);
+        (PixelScene Scene, XElement Svg, MermaidDocument Document) actual = Render(context, Colors + body, modern);
         Assert.Equal("A", Assert.Single(actual.Scene.Parts, part => part.Kind == ScenePartKind.Group).Text);
         Assert.Equal(3, Rectangles(actual.Svg, "#ffeeee"));
         Assert.Equal("#112233", TextFill(actual.Svg, "First"));
@@ -49,11 +48,11 @@ public sealed class JourneyRunSemanticsTests {
         var names = new List<string>();
         var counts = new List<int>();
         var spans = new List<SourceSpan>();
-        foreach (var section in actual.Document.Descendants<JourneySection>()) {
+        foreach (JourneySection section in actual.Document.Descendants<JourneySection>()) {
             names.Add(section.Name.ToString());
             spans.Add(section.NameSpan);
             int count = 0;
-            foreach (var task in section.Tasks)
+            foreach (JourneyTask task in section.Tasks)
                 count++;
             counts.Add(count);
         }
@@ -70,7 +69,7 @@ public sealed class JourneyRunSemanticsTests {
     [InlineData(true)]
     public void EmptyHeadings_DoNotConsumeVisibleSectionPaletteSlots(bool modern) {
         using var context = new MermaidParserContext();
-        var actual = Render(context, Colors + "journey\nBefore: 3\nsection Empty\nsection A\nFirst: 4\nsection EmptyTwo\nsection B\nSecond: 2\nsection Trailing", modern);
+        (PixelScene Scene, XElement Svg, MermaidDocument Document) actual = Render(context, Colors + "journey\nBefore: 3\nsection Empty\nsection A\nFirst: 4\nsection EmptyTwo\nsection B\nSecond: 2\nsection Trailing", modern);
         Assert.Equal(new[] { "A", "B" }, actual.Scene.Parts.Where(part => part.Kind == ScenePartKind.Group).Select(part => part.Text));
         Assert.Equal("#112233", TextFill(actual.Svg, "First"));
         Assert.Equal("#334455", TextFill(actual.Svg, "Second"));
@@ -84,7 +83,7 @@ public sealed class JourneyRunSemanticsTests {
     [InlineData(true)]
     public void EmptyHeadingsBetweenEqualNames_DoNotSplitTheTaskRun(bool modern) {
         using var context = new MermaidParserContext();
-        var actual = Render(context, Colors + "journey\nsection A\nFirst: 4\nsection Unused\nsection A\nSecond: 2", modern);
+        (PixelScene Scene, XElement Svg, MermaidDocument Document) actual = Render(context, Colors + "journey\nsection A\nFirst: 4\nsection Unused\nsection A\nSecond: 2", modern);
         Assert.Equal("A", Assert.Single(actual.Scene.Parts, part => part.Kind == ScenePartKind.Group).Text);
         Assert.Equal(3, Rectangles(actual.Svg, "#ffeeee"));
         Assert.Equal("#112233", TextFill(actual.Svg, "Second"));
@@ -98,7 +97,7 @@ public sealed class JourneyRunSemanticsTests {
     [InlineData(true, "a")]
     public void NonadjacentEqualSections_RemainDistinctTaskRunsInSvgAndCpu(bool modern, string middle) {
         using var context = new MermaidParserContext();
-        var actual = Render(context, Colors + "journey\nsection A\nFirst: 4: Zoe\nsection " + middle + "\nSecond: 3: Amy\nsection A\nThird: 2: Zoe", modern);
+        (PixelScene Scene, XElement Svg, MermaidDocument Document) actual = Render(context, Colors + "journey\nsection A\nFirst: 4: Zoe\nsection " + middle + "\nSecond: 3: Amy\nsection A\nThird: 2: Zoe", modern);
         Assert.Equal(new[] { "A", middle, "A" }, actual.Scene.Parts.Where(part => part.Kind == ScenePartKind.Group).Select(part => part.Text));
         Assert.Equal("#112233", TextFill(actual.Svg, "First"));
         Assert.Equal("#334455", TextFill(actual.Svg, "Second"));
@@ -116,8 +115,8 @@ public sealed class JourneyRunSemanticsTests {
     private static string TextFill(XElement svg, string value) => (string)Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == value).Attribute("fill")!;
 
     private static (PixelScene Scene, XElement Svg, MermaidDocument Document) Render(MermaidParserContext context, string source, bool modern) {
-        var document = context.ParseReused(source);
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
+        MermaidDocument document = context.ParseReused(source);
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
         return (scene, XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!, document);
     }
 }

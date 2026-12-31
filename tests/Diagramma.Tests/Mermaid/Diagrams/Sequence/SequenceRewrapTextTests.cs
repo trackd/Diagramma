@@ -1,6 +1,3 @@
-using Diagramma.Mermaid;
-
-
 namespace Diagramma.Tests.Mermaid.Diagrams.Sequence;
 
 public sealed class SequenceRewrapTextTests {
@@ -19,16 +16,16 @@ public sealed class SequenceRewrapTextTests {
         string source = "%%{init:{'sequence':{'wrap':true}}}%%\nsequenceDiagram\nparticipant A\nparticipant B\n" + statement;
         using var context = new MermaidParserContext();
         using var normalizedContext = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        var normalized = normalizedContext.ParseReused(source.Replace('\t', ' '));
+        MermaidDocument document = context.ParseReused(source);
+        MermaidDocument normalized = normalizedContext.ParseReused(source.Replace('\t', ' '));
         Assert.False(document.HasErrors);
         Assert.False(normalized.HasErrors);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 600 };
-        var actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
-        var expected = Assert.IsType<PixelScene>(OrNull.Arrange(normalized, options));
+        PixelScene actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
+        PixelScene expected = Assert.IsType<PixelScene>(OrNull.Arrange(normalized, options));
         var renderer = new ImageRenderer();
         Assert.Equal(renderer.RenderSvg(expected), renderer.RenderSvg(actual));
-        var part = Assert.Single(actual.Parts, part => part.Kind == (note ? ScenePartKind.Note : ScenePartKind.Edge));
+        ScenePart part = Assert.Single(actual.Parts, part => part.Kind == (note ? ScenePartKind.Note : ScenePartKind.Edge));
         Assert.Equal(statement, document.Text(part.SourceSpan!.Value).ToString());
         Assert.Contains('\t', document.Text(part.SourceSpan.Value).ToString());
         Assert.DoesNotContain('\t', part.Text);

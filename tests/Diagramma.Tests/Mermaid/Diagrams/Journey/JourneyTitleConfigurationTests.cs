@@ -1,7 +1,5 @@
-using Diagramma.Mermaid;
 using System.Globalization;
 using System.Xml.Linq;
-using Diagramma.Mermaid.Diagrams.Journey;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Journey;
 
@@ -18,8 +16,8 @@ public sealed class JourneyTitleConfigurationTests {
     [InlineData(false)]
     [InlineData(true)]
     public void TitleSizeAndColor_ChangeOnlyTheTitleRole(bool modern) {
-        var baseline = Render(Body, modern);
-        var actual = Render(Init("\"titleFontSize\":40,\"titleColor\":\"#123456\""), modern);
+        XElement baseline = Render(Body, modern);
+        XElement actual = Render(Init("\"titleFontSize\":40,\"titleColor\":\"#123456\""), modern);
         Assert.Equal(40, Number(Text(actual, "Working day"), "font-size"));
         Assert.Equal("#123456", (string?)Text(actual, "Working day").Attribute("fill"));
         foreach (string value in new[] { "Work", "Plan", "User" }) {
@@ -32,7 +30,7 @@ public sealed class JourneyTitleConfigurationTests {
     [InlineData(false)]
     [InlineData(true)]
     public void RelativeTitleSizes_UseTheActualHostFont(bool modern) {
-        var actual = Render(Init("\"titleFontSize\":\"2em\""), modern, 24);
+        XElement actual = Render(Init("\"titleFontSize\":\"2em\""), modern, 24);
         Assert.Equal(Number(Text(actual, "User"), "font-size") * 2, Number(Text(actual, "Working day"), "font-size"));
     }
 
@@ -40,11 +38,11 @@ public sealed class JourneyTitleConfigurationTests {
     [InlineData(false)]
     [InlineData(true)]
     public void LargeMultilineTitle_StaysAboveCardsAndInsideCanvas(bool modern) {
-        var actual = Render(Init("\"titleFontSize\":80", Body.Replace("Working day", "Working day<br/>Second line", StringComparison.Ordinal)), modern);
-        var first = Text(actual, "Working day");
-        var last = Text(actual, "Second line");
+        XElement actual = Render(Init("\"titleFontSize\":80", Body.Replace("Working day", "Working day<br/>Second line", StringComparison.Ordinal)), modern);
+        XElement first = Text(actual, "Working day");
+        XElement last = Text(actual, "Second line");
         Assert.True(Number(first, "y") - 40 >= -0.02f);
-        var section = actual.Descendants().First(element => element.Name.LocalName == "rect" && (string?)element.Attribute("fill") is not ("none" or null) && (string?)element.Attribute("width") != "100%");
+        XElement section = actual.Descendants().First(element => element.Name.LocalName == "rect" && (string?)element.Attribute("fill") is not ("none" or null) && (string?)element.Attribute("width") != "100%");
         Assert.True(Number(last, "y") + 40 <= Number(section, "y") + 0.02f);
     }
 
@@ -59,7 +57,7 @@ public sealed class JourneyTitleConfigurationTests {
     [InlineData("\"large\"", 18)]
     public void TitleSizes_ResolveTypedUnitsWithoutChangingHostFont(string value, float expected) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Init("\"titleFontSize\":" + value));
+        MermaidDocument document = context.ParseReused(Init("\"titleFontSize\":" + value));
         Assert.Equal(expected, JourneyConfiguration.JourneyGeometry(document, 20).TitleFontSize);
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -74,9 +72,9 @@ public sealed class JourneyTitleConfigurationTests {
     public void InvalidTitleSettings_WarnAtTheAuthoredValueAndKeepFallback(string key, string value) {
         using var context = new MermaidParserContext();
         string source = Init("\"" + key + "\":" + value);
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(default, JourneyConfiguration.JourneyGeometry(document));
-        var warning = Assert.Single(document.Diagnostics.ToArray());
+        Diagnostic warning = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.NotRendered, warning.Code);
         Assert.Equal(value, source[warning.Span.Start..warning.Span.End]);
     }
@@ -87,13 +85,13 @@ public sealed class JourneyTitleConfigurationTests {
     public void TitleOverrides_NullPreservesEarlierValuesAndEmptyColorResets(string newline) {
         string source = ("---\nconfig:\n  journey:\n    titleFontSize: 40\n    titleColor: '#123456'\n---\n" + Init("\"titleFontSize\":null,\"titleColor\":null")).Replace("\n", newline, StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        var metrics = JourneyConfiguration.JourneyGeometry(document);
+        MermaidDocument document = context.ParseReused(source);
+        JourneyConfiguration.JourneyMetrics metrics = JourneyConfiguration.JourneyGeometry(document);
         Assert.Equal(40, metrics.TitleFontSize);
         Assert.Equal(0x123456, metrics.TitleColor!.Value.Rgb);
         Assert.Equal(source, document.SourceText);
         Assert.Empty(document.Diagnostics.ToArray());
-        var reset = context.ParseReused(source.Replace("\"titleColor\":null", "\"titleColor\":\"\"", StringComparison.Ordinal));
+        MermaidDocument reset = context.ParseReused(source.Replace("\"titleColor\":null", "\"titleColor\":\"\"", StringComparison.Ordinal));
         Assert.Null(JourneyConfiguration.JourneyGeometry(reset).TitleColor);
         Assert.Empty(reset.Diagnostics.ToArray());
     }
@@ -121,8 +119,8 @@ public sealed class JourneyTitleConfigurationTests {
     [InlineData(true)]
     public void MissingTitle_DoesNotReserveSpaceForTitleOptions(bool modern) {
         string body = Body.Replace("title Working day\n", "", StringComparison.Ordinal);
-        var plain = Render(body, modern);
-        var configured = Render(Init("\"titleFontSize\":80,\"titleColor\":\"#123456\"", body), modern);
+        XElement plain = Render(body, modern);
+        XElement configured = Render(Init("\"titleFontSize\":80,\"titleColor\":\"#123456\"", body), modern);
         Assert.Equal(plain.ToString(), configured.ToString());
     }
 
@@ -131,15 +129,15 @@ public sealed class JourneyTitleConfigurationTests {
     [InlineData(true)]
     public void TranslucentTitle_UsesTheBackdropAndRendersOnTheCpu(bool modern) {
         string source = Init("\"titleFontSize\":48,\"titleColor\":\"#ff000080\"");
-        var scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
+        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.NotNull(scene);
-        var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         Assert.Equal("#ff7f7f", (string?)Text(svg, "Working day").Attribute("fill"));
         Assert.Equal(2, scene.Parts.Count(part => part.Kind == ScenePartKind.Node));
         var raster = new RgbaRaster();
         scene.Rasterize(raster, new RasterOptions { Labels = RasterLabels.Bake });
         bool ink = false;
-        var pixels = raster.Pixels.Span;
+        ReadOnlySpan<byte> pixels = raster.Pixels.Span;
         for (int i = 4; i < pixels.Length && !ink; i += 4)
             ink = !pixels.Slice(i, 4).SequenceEqual(pixels[..4]);
         Assert.True(ink);

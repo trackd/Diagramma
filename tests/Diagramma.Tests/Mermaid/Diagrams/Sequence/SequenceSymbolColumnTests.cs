@@ -1,6 +1,4 @@
-using Diagramma.Mermaid;
 using System.Numerics;
-using Diagramma.Tests.Imaging;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Sequence;
 
@@ -65,9 +63,12 @@ public sealed class SequenceSymbolColumnTests {
     public void BoxedDrawingWithoutFooters_EndsBoxMarginAndTheMarginBelowItsRows() {
         const string body = "sequenceDiagram\nbox Aqua Group\nparticipant A\nparticipant B\nend\nparticipant C\nA->>+B: hi\nloop every\nB->>C: go\nend\n"
             + "Note right of C: side\nNote over A,B: spanning\nC->>C: self\nB-->>-A: done\n";
-        int Height(int margin) => Assert.IsType<PixelScene>(MermaidDiagram.Arrange(
+        static int Height(int margin) {
+            return Assert.IsType<PixelScene>(MermaidDiagram.Arrange(
             "%%{init: {\"sequence\": {\"diagramMarginY\": " + margin + ", \"mirrorActors\": false}}}%%\n" + body,
             new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic })).GetSize().Height;
+        }
+
         Assert.InRange(Height(30) - Height(0), 44, 46);
     }
 

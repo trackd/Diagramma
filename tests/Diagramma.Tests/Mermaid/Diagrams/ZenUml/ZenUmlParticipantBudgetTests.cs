@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.ZenUml;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.ZenUml;
@@ -11,14 +10,14 @@ public sealed class ZenUmlParticipantBudgetTests {
     public void ParticipantBudget_CountsDecodedSourceEscapesAndRetainsRawLabelSpans(string literal, string expected, int limit) {
         string source = "zenuml\nApi as " + literal;
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
-        var scene = OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = limit });
+        PixelScene? scene = OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = limit });
         Assert.NotNull(scene);
-        var part = Assert.Single(scene!.Parts, part => part.Kind == ScenePartKind.Node);
+        ScenePart part = Assert.Single(scene!.Parts, part => part.Kind == ScenePartKind.Node);
         Assert.Equal(expected, part.Text);
         int participants = 0;
-        foreach (var participant in document.Descendants<ZenUmlParticipant>()) {
+        foreach (ZenUmlParticipant participant in document.Descendants<ZenUmlParticipant>()) {
             participants++;
             Assert.Equal(expected, participant.GetLabelText());
             Assert.Equal(literal[0] == '"' ? literal[1..^1] : literal, document.Text(participant.LabelSpan).ToString());
@@ -27,7 +26,7 @@ public sealed class ZenUmlParticipantBudgetTests {
         Assert.Equal(1, participants);
         document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = limit - 1 }));
-        var diagnostic = Assert.Single(document.Diagnostics.ToArray());
+        Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TextTooLong, diagnostic.Code);
         Assert.Equal(literal[0] == '"' ? literal[1..^1] : literal, document.Text(diagnostic.Span).ToString());
         Assert.NotNull(MermaidDiagram.Arrange(context.ParseReused(source, ZenUmlParser.Instance), new PixelLayoutOptions { MaxLabelLength = limit }));
@@ -42,10 +41,10 @@ public sealed class ZenUmlParticipantBudgetAllocationTests {
     [InlineData("Read", 4)]
     public void WarmedParticipantLabelLength_AllocatesNoDecodedString(string literal, int expected) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("zenuml\nApi as " + literal, ZenUmlParser.Instance);
+        MermaidDocument document = context.ParseReused("zenuml\nApi as " + literal, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         SourceSpan span = default;
-        foreach (var participant in document.Descendants<ZenUmlParticipant>())
+        foreach (ZenUmlParticipant participant in document.Descendants<ZenUmlParticipant>())
             span = participant.LabelSpan;
         Assert.False(span.IsEmpty);
         int length = -1;

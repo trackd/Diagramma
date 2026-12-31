@@ -1,6 +1,5 @@
 using System.Numerics;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Timeline;
 
@@ -14,11 +13,11 @@ public sealed class TimelineWidthTests {
     [InlineData(true, 600)]
     public void FittedCanvas_ContainsWholeEventBoxesAndConnectorEnds(bool modern, int width) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Source);
-        Assert.True(TimelineLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width }, null, out var builder, out var size));
-        var scene = builder.Build(size.X, size.Y);
+        MermaidDocument document = context.ParseReused(Source);
+        Assert.True(TimelineLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width }, null, out PixelSceneBuilder? builder, out Vector2 size));
+        PixelScene scene = builder.Build(size.X, size.Y);
         for (int i = 0; i < scene.Parts.Count; i++) {
-            var (min, max) = scene.PartBounds(i);
+            (Vector2 min, Vector2 max) = scene.PartBounds(i);
             Assert.True(min.X >= 0 && min.Y >= 0 && max.X <= size.X + 0.1f && max.Y <= size.Y + 0.1f,
                 scene.Parts[i].Text + " must retain its whole box within the canvas.");
         }
@@ -40,15 +39,15 @@ public sealed class TimelineWidthTests {
     public void FittedColumns_KeepHostFontsAndSourceThemeContext(bool modern, bool monospace, bool dark) {
         string source = (dark ? "%%{init:{\"theme\":\"dark\"}}%%\n" : "") + Source;
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         var font = new LabelFont { Kind = monospace ? LabelFontKind.Monospace : LabelFontKind.Sans, Size = monospace ? 20 : 16 };
-        var options = Diagramma.Mermaid.Parsing.Configuration.ThemeReader.Apply(document,
+        LayoutSettings options = ThemeReader.Apply(document,
             new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Font = font, Width = 300 });
-        Assert.True(TimelineLayout.Arrange(document, options, null, out var builder, out var size));
+        Assert.True(TimelineLayout.Arrange(document, options, null, out PixelSceneBuilder? builder, out Vector2 size));
         Assert.InRange(size.X, 200, 300.1f);
         // One layout in every theme: the indigo family's slot boxes write 7/8 of the font, the classic family's the font.
         float expected = options.Theme!.TimelineClassicLabels is null ? font.Size * 0.875f : font.Size;
-        foreach (var label in builder.Labels.Where(label => label.Value != "Project")) {
+        foreach (GeometryLabel label in builder.Labels.Where(label => label.Value != "Project")) {
             Assert.Equal(font.Family, label.FontFamily);
             Assert.Equal(expected, label.FontSize);
             Assert.Equal((font with { Size = expected }).LineHeight, label.LineHeight);
@@ -66,18 +65,18 @@ public sealed class TimelineWidthTests {
         string item = "Event" + string.Concat(Enumerable.Repeat("Identifier", 12));
         string source = "timeline\n" + period + " : " + item + "\nLater : Done";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        Assert.True(TimelineLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width }, null, out var builder, out var size));
+        MermaidDocument document = context.ParseReused(source);
+        Assert.True(TimelineLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width }, null, out PixelSceneBuilder? builder, out Vector2 size));
         Assert.InRange(size.X, 150, width + 0.1f);
-        var scene = builder.Build(size.X, size.Y);
+        PixelScene scene = builder.Build(size.X, size.Y);
         foreach (string value in new[] { period, item }) {
             int index = Enumerable.Range(0, scene.Parts.Count).Single(index => scene.Parts[index].Text == value);
-            var (min, max) = scene.PartBounds(index);
-            var lines = builder.Labels.Where(label => label.Y >= min.Y && label.Y <= max.Y && label.Left >= min.X && label.Left + label.Width <= max.X + 0.1f).OrderBy(label => label.Y).ToArray();
+            (Vector2 min, Vector2 max) = scene.PartBounds(index);
+            GeometryLabel[] lines = builder.Labels.Where(label => label.Y >= min.Y && label.Y <= max.Y && label.Left >= min.X && label.Left + label.Width <= max.X + 0.1f).OrderBy(label => label.Y).ToArray();
             Assert.Equal(value, string.Concat(lines.Select(label => label.Value)));
             Assert.All(lines, label => Assert.True(label.FontSize >= 14));
-            Assert.All(lines, label => Assert.Equal(index, scene.HitTest(new(label.Left + label.Width / 2, label.Y), 0)));
-            var span = Assert.IsType<SourceSpan>(scene.Parts[index].SourceSpan);
+            Assert.All(lines, label => Assert.Equal(index, scene.HitTest(new(label.Left + (label.Width / 2), label.Y), 0)));
+            SourceSpan span = Assert.IsType<SourceSpan>(scene.Parts[index].SourceSpan);
             Assert.Contains(value, source.Substring(span.Start, span.Length));
         }
         Assert.Empty(document.Diagnostics.ToArray());
@@ -90,38 +89,41 @@ public sealed class TimelineWidthTests {
     [InlineData(true, 600)]
     public void HorizontalHostWidths_PreserveChronologySectionsAndEventOrder(bool modern, int width) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Source);
-        Assert.True(TimelineLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width }, null, out var builder, out var size));
+        MermaidDocument document = context.ParseReused(Source);
+        Assert.True(TimelineLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width }, null, out PixelSceneBuilder? builder, out Vector2 size));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.InRange(size.X, width / 2f, width + 0.1f);
-        var scene = builder.Build(size.X, size.Y);
-        int Part(string text) => Enumerable.Range(0, scene.Parts.Count).Single(index => scene.Parts[index].Text == text);
-        var periods = new[] { Part("2024"), Part("2025"), Part("2026") };
+        PixelScene scene = builder.Build(size.X, size.Y);
+        int Part(string text) {
+            return Enumerable.Range(0, scene.Parts.Count).Single(index => scene.Parts[index].Text == text);
+        }
+
+        int[] periods = new[] { Part("2024"), Part("2025"), Part("2026") };
         Assert.True(scene.PartBounds(periods[0]).Max.X < scene.PartBounds(periods[1]).Min.X);
         Assert.True(scene.PartBounds(periods[1]).Max.X < scene.PartBounds(periods[2]).Min.X);
-        foreach (var (group, members) in new[] { ("Research", new[] { "2024", "2025" }), ("Delivery", new[] { "2026" }) }) {
-            var (min, max) = scene.PartBounds(Part(group));
+        foreach ((string? group, string[]? members) in new[] { ("Research", new[] { "2024", "2025" }), ("Delivery", new[] { "2026" }) }) {
+            (Vector2 min, Vector2 max) = scene.PartBounds(Part(group));
             foreach (string member in members) {
-                var (childMin, childMax) = scene.PartBounds(Part(member));
+                (Vector2 childMin, Vector2 childMax) = scene.PartBounds(Part(member));
                 Assert.True(childMin.X >= min.X && childMax.X <= max.X && childMin.Y >= max.Y);
             }
         }
-        foreach (var (period, items) in new[] { ("2024", new[] { "Explore", "Prototype" }), ("2025", new[] { "Test" }), ("2026", new[] { "Build", "Ship" }) }) {
-            var (min, max) = scene.PartBounds(Part(period));
+        foreach ((string? period, string[]? items) in new[] { ("2024", new[] { "Explore", "Prototype" }), ("2025", new[] { "Test" }), ("2026", new[] { "Build", "Ship" }) }) {
+            (Vector2 min, Vector2 max) = scene.PartBounds(Part(period));
             float previous = max.Y;
             foreach (string item in items) {
-                var (eventMin, eventMax) = scene.PartBounds(Part(item));
+                (Vector2 eventMin, Vector2 eventMax) = scene.PartBounds(Part(item));
                 Assert.Equal(min.X, eventMin.X);
                 Assert.Equal(max.X, eventMax.X);
                 Assert.True(eventMin.Y > previous);
                 previous = eventMax.Y;
             }
         }
-        foreach (var part in scene.Parts) {
-            var span = Assert.IsType<SourceSpan>(part.SourceSpan);
+        foreach (ScenePart part in scene.Parts) {
+            SourceSpan span = Assert.IsType<SourceSpan>(part.SourceSpan);
             Assert.Contains(part.Text, Source.Substring(span.Start, span.Length));
-            var label = Assert.Single(builder.Labels, label => label.Value == part.Text);
-            int hit = scene.HitTest(new(label.Left + label.Width / 2, label.Y), 0);
+            GeometryLabel label = Assert.Single(builder.Labels, label => label.Value == part.Text);
+            int hit = scene.HitTest(new(label.Left + (label.Width / 2), label.Y), 0);
             Assert.InRange(hit, 0, scene.Parts.Count - 1);
             Assert.Equal(part, scene.Parts[hit]);
         }
@@ -132,8 +134,8 @@ public sealed class TimelineWidthTests {
     [InlineData(true)]
     public void AlreadyFittingWidths_RetainTheirOriginalSvg(bool modern) {
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
-        var natural = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Source, options));
-        var hinted = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Source, options with { Width = 4096 }));
+        PixelScene natural = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Source, options));
+        PixelScene hinted = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Source, options with { Width = 4096 }));
         Assert.Equal(SvgEncoder.EncodeToString(natural, new RasterOptions()), SvgEncoder.EncodeToString(hinted, new RasterOptions()));
     }
 
@@ -143,18 +145,19 @@ public sealed class TimelineWidthTests {
     public void AuthoredDownwardDirection_KeepsItsPeriodAndEventSides(bool modern) {
         string source = Source.Replace("timeline", "timeline TD", StringComparison.Ordinal);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
-        var natural = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, options));
-        var hinted = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, options with { Width = 300 }));
+        PixelScene natural = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, options));
+        PixelScene hinted = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, options with { Width = 300 }));
         Assert.InRange(hinted.GetSize().Width, 1, 300);
         foreach (PixelScene scene in (PixelScene[])[natural, hinted]) {
-            var period = Bounds(scene, "2024");
-            var first = Bounds(scene, "Explore");
-            var second = Bounds(scene, "Prototype");
+            (Vector2 Min, Vector2 Max) period = Bounds(scene, "2024");
+            (Vector2 Min, Vector2 Max) first = Bounds(scene, "Explore");
+            (Vector2 Min, Vector2 Max) second = Bounds(scene, "Prototype");
             Assert.True(period.Max.X < first.Min.X && first.Min.X == second.Min.X && first.Max.Y < second.Min.Y);
             Assert.True(period.Max.Y < Bounds(scene, "2025").Min.Y);
         }
 
-        static (Vector2 Min, Vector2 Max) Bounds(PixelScene scene, string text) =>
-            scene.PartBounds(Enumerable.Range(0, scene.Parts.Count).Single(part => scene.Parts[part].Text == text));
+        static (Vector2 Min, Vector2 Max) Bounds(PixelScene scene, string text) {
+            return scene.PartBounds(Enumerable.Range(0, scene.Parts.Count).Single(part => scene.Parts[part].Text == text));
+        }
     }
 }

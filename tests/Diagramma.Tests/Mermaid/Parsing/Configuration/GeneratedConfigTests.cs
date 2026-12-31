@@ -1,6 +1,3 @@
-using Diagramma.Mermaid;
-
-
 namespace Diagramma.Tests.Mermaid.Parsing.Configuration;
 
 /// <summary>What tools/mermaid-comparison/generated-config.mjs found: settings that broke a drawing or drew another theme's colours.</summary>

@@ -1,5 +1,4 @@
 using System.Diagnostics.CodeAnalysis;
-using Diagramma.Mermaid.Diagrams.Json;
 
 namespace Diagramma.Mermaid.Syntax;
 

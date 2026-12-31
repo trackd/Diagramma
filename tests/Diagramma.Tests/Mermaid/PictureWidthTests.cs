@@ -1,5 +1,3 @@
-using Diagramma.Mermaid;
-
 namespace Diagramma.Tests.Mermaid;
 
 /// <summary>What a width in pixels that is not allowed is told.</summary>

@@ -1,8 +1,6 @@
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 using Diagramma.Tests.Mermaid.Generation;
-using Diagramma.Text;
 
 namespace Diagramma.Tests.Mermaid.Parsing;
 
@@ -23,10 +21,10 @@ public sealed class ControlCharacterTests {
 
     public static TheoryData<int> Ways() => [.. Enumerable.Range(0, s_written.Length)];
 
-    private static bool IsControl(char c) => c is < ' ' and not '\n' or >= '\x7f' and <= '\x9f';
+    private static bool IsControl(char c) => c is (< ' ' and not '\n') or (>= '\x7f' and <= '\x9f');
 
-    private static bool IsHidden(char c) => IsControl(c) || c is '\u2028' or '\u2029' or '\u061c' or '\u200b' or '\u200e' or '\u200f' or >= '\u202a' and <= '\u202e'
-        or >= '\u2060' and <= '\u2069' and not '\u2065' or '\ufeff';
+    private static bool IsHidden(char c) => IsControl(c) || c is '\u2028' or '\u2029' or '\u061c' or '\u200b' or '\u200e' or '\u200f' or (>= '\u202a' and <= '\u202e')
+        or (>= '\u2060' and <= '\u2069' and not '\u2065') or '\ufeff';
 
     private static void Clean(string where, string? text, bool message = false) {
         int at = text is null ? -1 : text.AsSpan().IndexOfAny(message ? s_hidden : s_controls);
@@ -66,9 +64,10 @@ public sealed class ControlCharacterTests {
             Clean(name + " ASCII", cells.ToText(CellCharset.Ascii));
             Clean(name + " title", cells.AccessibleTitle);
             Clean(name + " description", cells.AccessibleDescription);
-            if (images && cells is { Width: > 0, Height: > 0 })
+            if (images && cells is { Width: > 0, Height: > 0 }) {
                 foreach (ImageProtocol protocol in (ImageProtocol[])[ImageProtocol.Sixel, ImageProtocol.Kitty, ImageProtocol.ITerm2])
                     CleanImage($"{name} cells {protocol}", new ImageRenderer().RenderTerminal(cells, new ImageOptions { Protocol = protocol }));
+            }
         }
         ReadDiagnostics(name, source, document);
 
@@ -77,9 +76,10 @@ public sealed class ControlCharacterTests {
             Clean(name + " pixel title", scene.AccessibleTitle);
             Clean(name + " pixel description", scene.AccessibleDescription);
             _ = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
-            if (images)
+            if (images) {
                 foreach (ImageProtocol protocol in (ImageProtocol[])[ImageProtocol.Sixel, ImageProtocol.Kitty, ImageProtocol.ITerm2])
                     CleanImage($"{name} pixels {protocol}", new ImageRenderer().RenderTerminal(scene, new ImageOptions { Protocol = protocol }));
+            }
         }
         ReadDiagnostics(name, source, document);
         try {
@@ -143,13 +143,14 @@ public sealed class ControlCharacterTests {
 
     [Fact]
     public void Builders_PrintNoControlCharacter() {
-        foreach (string character in (string[])["\x1b", "\u009b", "\a", "\x7f", "\r", "\u0085"])
+        foreach (string character in (string[])["\x1b", "\u009b", "\a", "\x7f", "\r", "\u0085"]) {
             foreach ((string place, MermaidBuilder builder) in LiteralTextTests.Places($"a{character}{Marker}b")) {
                 string name = $"{place} U+{(int)character[0]:X4}";
                 Read(name, () => Clean(name, builder.ToText()));
                 Read(name, () => CleanImage(name, builder.ToTerminal(protocol: ImageProtocol.Kitty)));
                 Read(name, () => _ = XDocument.Parse(builder.ToSvg()));
             }
+        }
 
         static void Read(string name, Action draw) {
             try {

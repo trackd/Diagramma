@@ -1,7 +1,5 @@
 using System.Numerics;
-using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using Diagramma.Mermaid.Diagrams.Flowchart;
 
 namespace Diagramma.Layout.Pixels.Drawing;
 
@@ -87,26 +85,74 @@ internal sealed partial class PixelGraph {
         internal string? GridKey => Node.GridKey;
         internal string? IconGlyph => Node.IconGlyph;
         internal ILabelFontFace? IconFace => Node.IconFace;
-        internal Vector2 IconSize { get => _extras?.IconSize ?? default; init { if (value != default) Extras.IconSize = value; } }
+        internal Vector2 IconSize {
+            get => _extras?.IconSize ?? default;
+            init {
+                if (value != default)
+                    Extras.IconSize = value;
+            }
+        }
         /// <summary>An icon reference shown as written in a slot beside the label, when no glyph was found for it.</summary>
-        internal PixelText? IconText { get => _extras?.IconText; init { if (value is not null) Extras.IconText = value; } }
+        internal PixelText? IconText {
+            get => _extras?.IconText;
+            init {
+                if (value is not null)
+                    Extras.IconText = value;
+            }
+        }
         /// <summary>The frame that a mindmap's cloud or bang goes round, and its arcs' width (<see cref="PixelShapes.ArcFrame"/>).</summary>
-        internal Vector3? ArcFrame { get => _extras?.ArcFrame; set { if (value is not null) Extras.ArcFrame = value; } }
-        internal C4Label? C4Text { get => _extras?.C4Text; init { if (value is not null) Extras.C4Text = value; } }
-        internal float[] Columns { get => _extras?.Columns ?? []; set { if (value.Length > 0 || _extras is not null) Extras.Columns = value; } }
+        internal Vector3? ArcFrame {
+            get => _extras?.ArcFrame;
+            set {
+                if (value is not null)
+                    Extras.ArcFrame = value;
+            }
+        }
+        internal C4Label? C4Text {
+            get => _extras?.C4Text;
+            init {
+                if (value is not null)
+                    Extras.C4Text = value;
+            }
+        }
+        internal float[] Columns {
+            get => _extras?.Columns ?? [];
+            set {
+                if (value.Length > 0 || _extras is not null)
+                    Extras.Columns = value;
+            }
+        }
         /// <summary>The embedded diagram this box holds, if it is one.</summary>
-        internal Mermaid.Parsing.EmbeddedPicture? Picture { get => _extras?.Picture; set { if (value is not null || _extras is not null) Extras.Picture = value; } }
+        internal EmbeddedPicture? Picture {
+            get => _extras?.Picture;
+            set {
+                if (value is not null || _extras is not null)
+                    Extras.Picture = value;
+            }
+        }
         /// <summary>The cells of a use case diagram's JSON table.</summary>
         internal JsonTable? Json { get => _extras?.Json; set => Extras.Json = value; }
         /// <summary>A state's description, under its title.</summary>
-        internal PixelText? Description { get => _extras?.Description; init { if (value is not null) Extras.Description = value; } }
+        internal PixelText? Description {
+            get => _extras?.Description;
+            init {
+                if (value is not null)
+                    Extras.Description = value;
+            }
+        }
         /// <summary>The room between a state's title and its description, with the rule in the middle.</summary>
-        internal float DescriptionGap { get => _extras?.DescriptionGap ?? 0; init { if (value > 0) Extras.DescriptionGap = value; } }
+        internal float DescriptionGap {
+            get => _extras?.DescriptionGap ?? 0;
+            init {
+                if (value > 0)
+                    Extras.DescriptionGap = value;
+            }
+        }
         internal Vector2 LabelSize {
             get {
                 Vector2 text = C4Text?.Size ?? (Description is { } body
                     ? new Vector2(MathF.Max(Text.Size.X, body.Size.X), Text.Size.Y + DescriptionGap + body.Size.Y) : Text.Size);
-                return IconGlyph is null ? text : new(MathF.Max(text.X, IconSize.X), text.Y + IconSize.Y + Text.Font.Size / 4);
+                return IconGlyph is null ? text : new(MathF.Max(text.X, IconSize.X), text.Y + IconSize.Y + (Text.Font.Size / 4));
             }
         }
         /// <summary>The compartments below the header: rows of columns.</summary>
@@ -118,11 +164,11 @@ internal sealed partial class PixelGraph {
                 (Extras.RowDecorations ??= [])[row] = decoration;
         }
         internal LabelDecoration RowDecoration(string[] row) =>
-            _extras?.RowDecorations is { } decorations && decorations.TryGetValue(row, out var decoration) ? decoration : LabelDecoration.None;
+            _extras?.RowDecorations is { } decorations && decorations.TryGetValue(row, out LabelDecoration decoration) ? decoration : LabelDecoration.None;
         internal void StyleCells(string[] row, List<PixelTextRun>?[] cells) => (Extras.CellRuns ??= [])[row] = cells;
         /// <summary>The styled runs of one cell of a table row, or null when it is drawn as plain text.</summary>
         internal List<PixelTextRun>? CellRuns(string[] row, int column) =>
-            _extras?.CellRuns is { } runs && runs.TryGetValue(row, out var cells) && column < cells.Length ? cells[column] : null;
+            _extras?.CellRuns is { } runs && runs.TryGetValue(row, out List<PixelTextRun>?[]? cells) && column < cells.Length ? cells[column] : null;
         internal bool IsNote { get; init; }
         /// <summary>Whether an embedded diagram's frame takes the theme's background.</summary>
         internal bool FillsFrame { get; init; }
@@ -156,7 +202,7 @@ internal sealed partial class PixelGraph {
         internal Vector3? ArcFrame;
         internal C4Label? C4Text;
         internal float[] Columns = [];
-        internal Mermaid.Parsing.EmbeddedPicture? Picture;
+        internal EmbeddedPicture? Picture;
         internal Dictionary<string[], LabelDecoration>? RowDecorations;
         internal Dictionary<string[], List<PixelTextRun>?[]>? CellRuns;
     }
@@ -172,14 +218,14 @@ internal sealed partial class PixelGraph {
             if (sections[0].Length > 0 || sections[1].Length + sections[2].Length == 0)
                 Add(sections[0], nameSize, true, 0, rich?.Header);
             if (sections[1].Length > 0)
-                Add(sections[1], boundary ? configuredSize ?? baseFont.Size * 14f / 16 : nameSize * 0.75f, configuredWeight ?? false, boundary ? 5 : 3, rich?.C4Type);
+                Add(sections[1], boundary ? configuredSize ?? (baseFont.Size * 14f / 16) : nameSize * 0.75f, configuredWeight ?? false, boundary ? 5 : 3, rich?.C4Type);
             if (sections[2].Length > 0)
                 Add(sections[2], boundary ? nameSize - 4 : nameSize * 0.82f, configuredWeight ?? false, boundary ? 20 : 3, rich?.Body);
 
             void Add(string value, float size, bool bold, float gap, List<PixelTextLine>? runs) {
                 size = Math.Clamp(size, 1, 256);
                 LabelFont font = baseFont with { Size = size };
-                var text = runs is null ? new PixelText(value.AsMemory(), font, wrap, bold, breakLongWords: breakLongWords) : new PixelText(runs, font, wrap, bold, breakLongWords: breakLongWords);
+                PixelText text = runs is null ? new PixelText(value.AsMemory(), font, wrap, bold, breakLongWords: breakLongWords) : new PixelText(runs, font, wrap, bold, breakLongWords: breakLongWords);
                 float top = _sections.Count == 0 && !boundary ? 0 : Size.Y + gap;
                 _sections.Add((text, top, bold));
                 Size = new(MathF.Max(Size.X, text.Size.X), top + text.Size.Y);
@@ -187,9 +233,10 @@ internal sealed partial class PixelGraph {
         }
 
         internal void Draw(PixelSceneBuilder scene, Vector2 center, int color, LabelDecoration decoration) {
-            foreach ((PixelText text, float top, bool bold) in _sections)
+            foreach ((PixelText text, float top, bool bold) in _sections) {
                 text.Draw(scene, new(center.X, center.Y - (Size.Y / 2) + top + (text.Size.Y / 2)), color,
                     bold ? decoration | LabelDecoration.Bold : decoration);
+            }
         }
     }
 
@@ -210,8 +257,9 @@ internal sealed partial class PixelGraph {
         internal int Color => Style.Color.IsDefault ? PixelScene.Foreground : Style.Color.Paint;
     }
 
-    private PixelGraph(in LayoutSettings options, float clusterPadding, bool mindmapEdges, bool c4Grid, bool classDiagram, bool usecaseDiagram, bool requirementDiagram, bool stateDiagram, C4GridSpacing c4Spacing) =>
+    private PixelGraph(in LayoutSettings options, float clusterPadding, bool mindmapEdges, bool c4Grid, bool classDiagram, bool usecaseDiagram, bool requirementDiagram, bool stateDiagram, C4GridSpacing c4Spacing) {
         (_options, _clusterPadding, _mindmapEdges, _c4Grid, _class13, _classDiagram, _usecase13, _usecaseDiagram, _requirement13, _state13, _c4Spacing, _stateDiagram, _requirementDiagram) = (options, clusterPadding, mindmapEdges, c4Grid, classDiagram, classDiagram, usecaseDiagram, usecaseDiagram, requirementDiagram, stateDiagram, c4Spacing, stateDiagram, requirementDiagram);
+    }
 
     // What tests check the drawing against.
     internal LayeredGraph Graph { get; } = new(pooled: true);
@@ -220,7 +268,7 @@ internal sealed partial class PixelGraph {
     internal FlowDirection Direction => _direction;
     internal IReadOnlyList<Line> Lines => _lines;
     internal (PixelText? Start, PixelText? End) TerminalLabels(int edge) =>
-        _terminalText is not null && _terminalText.TryGetValue(edge, out var labels) ? labels : default;
+        _terminalText is not null && _terminalText.TryGetValue(edge, out (PixelText? Start, PixelText? End) labels) ? labels : default;
     /// <summary>Per edge: the clipped route and the curve drawn, both empty for an edge that is not drawn.</summary>
     internal List<(Vector2[] Route, Vector2[] Curve)> Drawn { get; } = [];
     /// <summary>Where each multiplicity was drawn.</summary>
@@ -244,9 +292,9 @@ internal sealed partial class PixelGraph {
     /// they are in (diagram-state parser/model.ts <c>translate</c>).
     /// </summary>
     private ReadOnlyMemory<char>[] LaneNames() {
-        var names = new string?[_boxes.Count];
+        string?[] names = new string?[_boxes.Count];
         // Notes and the regions of one state are numbered as they come.
-        var numbers = new int[_boxes.Count];
+        int[] numbers = new int[_boxes.Count];
         Dictionary<int, int>? regions = null;
         Dictionary<string, int>? same = null;
         for (int i = 0, notes = 0; i < numbers.Length; i++)
@@ -257,7 +305,9 @@ internal sealed partial class PixelGraph {
         return ids;
 
         // A state's first region comes after what is in it, so a box may ask for the name of a later one.
-        string Name(int index) => names[index] ??= Read(_boxes[index], index);
+        string Name(int index) {
+            return names[index] ??= Read(_boxes[index], index);
+        }
 
         string Read(Box box, int index) {
             RuntimeHelpers.EnsureSufficientExecutionStack();
@@ -289,7 +339,9 @@ internal sealed partial class PixelGraph {
             return id;
         }
 
-        string Number(int index) => numbers[index].ToString(CultureInfo.InvariantCulture);
+        string Number(int index) {
+            return numbers[index].ToString(CultureInfo.InvariantCulture);
+        }
     }
 
     /// <summary>What the lanes engine reads of the boxes: a group's padding without its title, the title's size, and which nodes draw all of their box.</summary>
@@ -339,7 +391,7 @@ internal sealed partial class PixelGraph {
         PixelGraph Tighten(PixelGraph loose, FlowDirection direction) {
             if (loose.Graph.Width <= available)
                 return loose;
-            var tightOptions = baseOptions with {
+            LayoutSettings tightOptions = baseOptions with {
                 NodeSpacing = baseOptions.NodeSpacing * 0.5f,
                 RankSpacing = baseOptions.RankSpacing * 0.75f,
                 Width = classDiagram ? baseOptions.Width : null,
@@ -400,8 +452,9 @@ internal sealed partial class PixelGraph {
                 candidate._titleCrossings = candidate.PlaceAutoTitles(out HashSet<int>? crossed);
                 if (lowTitles is null && crossed is not null && !stateDiagram
                     && Candidate(nodes, edges, notes, flow, candidateOptions, clusterPadding, mindmapEdges, c4Grid, c4ShapesPerRow, c4BoundariesPerRow, classDiagram, usecaseDiagram, requirementDiagram, stateDiagram, c4Spacing, stateWrappingWidth, richLabels, noteParents, routing, crossed, candidate) is { } low
-                    && low._titleCrossings < candidate._titleCrossings)
+                    && low._titleCrossings < candidate._titleCrossings) {
                     return low;
+                }
             }
             return candidate;
         }
@@ -445,7 +498,7 @@ internal sealed partial class PixelGraph {
             Line line = _lines[e];
             if (line.StartText is null && line.EndText is null)
                 continue;
-            var terminal = TerminalLabels(e);
+            (PixelText? Start, PixelText? End) terminal = TerminalLabels(e);
             bool labeled = line.Text is not null;
             Graph.SetEndRooms(e, EndRoom(EndSize(line.StartText, terminal.Start), line.Start, head: false, labeled), EndRoom(EndSize(line.EndText, terminal.End), line.End, head: true, labeled));
         }
@@ -468,8 +521,9 @@ internal sealed partial class PixelGraph {
                 Graph.SetSpans(i, box.Size.X / 2, box.Size.Y / 2);
                 Graph.SetReaches(i, OrthogonalRoutes.SideReaches(box.Shape, box.Size.X, box.Size.Y));
             }
-            else if (_state13 && box.Shape is ShapeKind.InitialState or ShapeKind.FinalState or ShapeKind.Decision)
+            else if (_state13 && box.Shape is ShapeKind.InitialState or ShapeKind.FinalState or ShapeKind.Decision) {
                 Graph.SetSpans(i, 0, 0);
+            }
         }
     }
 
@@ -478,12 +532,12 @@ internal sealed partial class PixelGraph {
         if (count == 0 || !LayoutBudget.Fits(count, _options.MaxVertices) || edges.Count != count - 1)
             return false;
         var children = new List<int>[count];
-        var side = new int[count];
-        var parents = new int[count];
-        var extent = new float[count];
-        var own = new float[count];
-        var childStart = new float[count];
-        var tops = new float[count];
+        int[] side = new int[count];
+        int[] parents = new int[count];
+        float[] extent = new float[count];
+        float[] own = new float[count];
+        float[] childStart = new float[count];
+        float[] tops = new float[count];
         var centers = new Vector2[count];
         for (int i = 0; i < count; i++)
             children[i] = [];
@@ -533,7 +587,7 @@ internal sealed partial class PixelGraph {
                     continue;
                 int parent = parents[i];
                 float from = parent == 0 ? 0 : centers[parent].X;
-                centers[i] = new(from + (side[i] * ((_boxes[parent].Size.X + _boxes[i].Size.X) / 2 + _options.RankSpacing)), tops[i] + own[i]);
+                centers[i] = new(from + (side[i] * (((_boxes[parent].Size.X + _boxes[i].Size.X) / 2) + _options.RankSpacing)), tops[i] + own[i]);
                 float at = tops[i] + childStart[i];
                 foreach (int child in children[i]) {
                     tops[child] = at;

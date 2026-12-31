@@ -2,7 +2,6 @@ using System.Numerics;
 using System.Security.Cryptography;
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Class;
 
@@ -20,8 +19,8 @@ public sealed class ClassCardinalityTests {
     public void QuotedEndpointText_DecodesWithoutChangingRawPresenceOrSpans(string authored, string expected) {
         string source = Source("-->", authored, "zero or one");
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        foreach (var relation in document.Descendants<ClassRelation>()) {
+        MermaidDocument document = context.ParseReused(source);
+        foreach (ClassRelation relation in document.Descendants<ClassRelation>()) {
             Assert.True(relation.HasFromCardinality);
             Assert.True(relation.HasToCardinality);
             Assert.Equal(authored, relation.FromCardinality.ToString());
@@ -29,8 +28,8 @@ public sealed class ClassCardinalityTests {
             Assert.Equal(authored.Length, relation.FromCardinalitySpan.Length);
         }
         foreach (bool modern in new[] { false, true }) {
-            Assert.True(ClassLayout.Arrange(document, Options(modern), null, out var builder, out var size));
-            var scene = builder.Build(size.X, size.Y);
+            Assert.True(ClassLayout.Arrange(document, Options(modern), null, out PixelSceneBuilder? builder, out Vector2 size));
+            PixelScene scene = builder.Build(size.X, size.Y);
             Assert.Equal(2, scene.Parts.Count(part => part.Kind == ScenePartKind.Node));
             Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
             if (expected.Length > 0)
@@ -53,9 +52,9 @@ public sealed class ClassCardinalityTests {
     [InlineData("()--")]
     public void EndpointStyles_FollowTheirAuthoredClassThroughMarkerAndRankingReversal(string arrow) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Source(arrow, "<b>from</b>", "<i>to</i>"));
-        var graph = Assert.IsType<PixelGraph>(ClassLayout.Arrange(document, Options(true)));
-        var line = Assert.Single(graph.Lines);
+        MermaidDocument document = context.ParseReused(Source(arrow, "<b>from</b>", "<i>to</i>"));
+        PixelGraph graph = Assert.IsType<PixelGraph>(ClassLayout.Arrange(document, Options(true)));
+        PixelGraph.Line line = Assert.Single(graph.Lines);
         bool fromFirst = graph.Boxes[graph.Graph.Edges[0].From].Label == "A";
         Assert.Equal(fromFirst ? "from" : "to", line.StartText);
         Assert.Equal(fromFirst ? "to" : "from", line.EndText);
@@ -75,15 +74,15 @@ public sealed class ClassCardinalityTests {
         const string authored = "&#65;&#66;&#10;&#67;&#68;";
         string source = Source("<-->", to ? "1" : authored, to ? authored : "1");
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         for (int retry = 0; retry < 2; retry++) {
             Assert.Null(OrNull.Arrange(document, Options(true) with { MaxLabelLength = 4 }));
-            var error = Assert.Single(document.Diagnostics.ToArray());
+            Diagnostic error = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.TextTooLong, error.Code);
             Assert.Equal(authored, document.Text(error.Span).ToString());
             Assert.Equal(source.IndexOf(authored, StringComparison.Ordinal), error.Span.Start);
         }
-        Assert.True(ClassLayout.Arrange(document, Options(true) with { MaxLabelLength = 5 }, null, out var builder, out _));
+        Assert.True(ClassLayout.Arrange(document, Options(true) with { MaxLabelLength = 5 }, null, out PixelSceneBuilder? builder, out _));
         Assert.Contains(builder.Labels, label => label.Value == "AB");
         Assert.Contains(builder.Labels, label => label.Value == "CD");
         Assert.Single(document.Diagnostics.ToArray());
@@ -95,7 +94,7 @@ public sealed class ClassCardinalityTests {
     public void DecodedEndpointControls_AreDroppedAsMermaidDrawsThem(bool to) {
         const string authored = "bad&#7;text";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Source("--()", to ? "1" : authored, to ? authored : "1"));
+        MermaidDocument document = context.ParseReused(Source("--()", to ? "1" : authored, to ? authored : "1"));
         for (int retry = 0; retry < 2; retry++)
             Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -112,11 +111,11 @@ public sealed class ClassCardinalityTests {
     [InlineData("RL", true)]
     public void MultilineEndpoints_StayInsideTheCanvasAndOutsideClassBoxes(string direction, bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("classDiagram\ndirection " + direction + "\nA \"one<br/>or more\" --> \"zero<br/>or one\" B");
-        var graph = Assert.IsType<PixelGraph>(ClassLayout.Arrange(document, Options(modern)));
+        MermaidDocument document = context.ParseReused("classDiagram\ndirection " + direction + "\nA \"one<br/>or more\" --> \"zero<br/>or one\" B");
+        PixelGraph graph = Assert.IsType<PixelGraph>(ClassLayout.Arrange(document, Options(modern)));
         var builder = new PixelSceneBuilder();
-        var size = graph.Draw(builder, null, keep: true);
-        var scene = builder.Build(size.X, size.Y);
+        Vector2 size = graph.Draw(builder, null, keep: true);
+        PixelScene scene = builder.Build(size.X, size.Y);
         Assert.Equal(2, graph.EndLabels.Count);
         Vector2 from = graph.EndLabels[0].Center, to = graph.EndLabels[1].Center;
         Assert.True(direction switch {
@@ -125,14 +124,14 @@ public sealed class ClassCardinalityTests {
             "LR" => from.X < to.X,
             _ => from.X > to.X,
         });
-        foreach (var end in graph.EndLabels) {
-            Vector2 min = end.Center - end.Size / 2, max = end.Center + end.Size / 2;
+        foreach ((Vector2 Center, Vector2 Size) end in graph.EndLabels) {
+            Vector2 min = end.Center - (end.Size / 2), max = end.Center + (end.Size / 2);
             Assert.InRange(min.X, 0, size.X);
             Assert.InRange(min.Y, 0, size.Y);
             Assert.InRange(max.X, 0, size.X + 0.1f);
             Assert.InRange(max.Y, 0, size.Y + 0.1f);
             for (int node = 0; node < 2; node++) {
-                var bounds = scene.PartBounds(node);
+                (Vector2 Min, Vector2 Max) bounds = scene.PartBounds(node);
                 Assert.True(max.X <= bounds.Min.X || min.X >= bounds.Max.X || max.Y <= bounds.Min.Y || min.Y >= bounds.Max.Y,
                     $"End {min}..{max} intersects class {node}: {bounds.Min}..{bounds.Max}; size={size}; graph={graph.Graph.Width},{graph.Graph.Height}; route={string.Join(';', graph.Drawn[0].Route)}");
             }
@@ -147,10 +146,10 @@ public sealed class ClassCardinalityTests {
     public void LongEndpointWords_WrapAtGraphemeBoundariesAndRemainComplete(bool modern) {
         string authored = string.Concat(Enumerable.Repeat("a\u0301", 280));
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Source("-->", authored, "1"));
-        var options = Options(modern) with { WrapWidth = 100 };
-        Assert.True(ClassLayout.Arrange(document, options, null, out var builder, out var size));
-        var rows = builder.Labels.Where(label => label.Value is not ("A" or "B" or "1")).ToArray();
+        MermaidDocument document = context.ParseReused(Source("-->", authored, "1"));
+        PixelLayoutOptions options = Options(modern) with { WrapWidth = 100 };
+        Assert.True(ClassLayout.Arrange(document, options, null, out PixelSceneBuilder? builder, out Vector2 size));
+        GeometryLabel[] rows = builder.Labels.Where(label => label.Value is not ("A" or "B" or "1")).ToArray();
         Assert.True(rows.Length > 2);
         Assert.Equal(authored, string.Concat(rows.Select(label => label.Value)));
         Assert.All(rows, label => {
@@ -163,10 +162,10 @@ public sealed class ClassCardinalityTests {
 
     [Fact]
     public void EndpointStyles_ReachSvgAndCpuPaintingWithTheSameVisibleText() {
-        var styled = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Source("-->", "<b>many</b>", "1"), Options(true)));
-        var plain = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Source("-->", "many", "1"), Options(true)));
+        PixelScene styled = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Source("-->", "<b>many</b>", "1"), Options(true)));
+        PixelScene plain = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Source("-->", "many", "1"), Options(true)));
         var svg = XDocument.Parse(SvgEncoder.EncodeToString(styled, new RasterOptions()));
-        var text = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "many");
+        XElement text = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "many");
         Assert.Equal("bold", (string?)text.Attribute("font-weight"));
         var first = new RgbaRaster();
         var second = new RgbaRaster();
@@ -178,8 +177,8 @@ public sealed class ClassCardinalityTests {
     [Fact]
     public void OrdinaryCardinalities_KeepThePlainDrawingPath() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Source("-->", "1..*", "0..1"));
-        var graph = Assert.IsType<PixelGraph>(ClassLayout.Arrange(document, new PixelLayoutOptions()));
+        MermaidDocument document = context.ParseReused(Source("-->", "1..*", "0..1"));
+        PixelGraph graph = Assert.IsType<PixelGraph>(ClassLayout.Arrange(document, new PixelLayoutOptions()));
         Assert.Single(graph.Lines);
         Assert.Null(graph.TerminalLabels(0).Start);
         Assert.Null(graph.TerminalLabels(0).End);
@@ -190,8 +189,8 @@ public sealed class ClassCardinalityTests {
     [InlineData(true)]
     public void StyledEntityBreaks_PreservePhysicalLinesAndEveryRunDecoration(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Source("-->", "<b>AB&#10;CD</b>", "<i>zero<br/>one</i>"));
-        Assert.True(ClassLayout.Arrange(document, Options(modern), null, out var builder, out _));
+        MermaidDocument document = context.ParseReused(Source("-->", "<b>AB&#10;CD</b>", "<i>zero<br/>one</i>"));
+        Assert.True(ClassLayout.Arrange(document, Options(modern), null, out PixelSceneBuilder? builder, out _));
         foreach (string value in new[] { "AB", "CD" })
             Assert.True((Assert.Single(builder.Labels, label => label.Value == value).Decoration & LabelDecoration.Bold) != 0);
         foreach (string value in new[] { "zero", "one" })
@@ -203,8 +202,8 @@ public sealed class ClassCardinalityTests {
     public void RichHeadersMembersRelationAndEndpoints_KeepIndependentSparseMetadata() {
         const string source = "classDiagram\nclass A[\"`**Name**`\"] {\ncount$\n}\nA \"<i>from</i>\" --> \"<b>to</b>\" B : <b>link</b>";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        Assert.True(ClassLayout.Arrange(document, Options(true), null, out var builder, out _));
+        MermaidDocument document = context.ParseReused(source);
+        Assert.True(ClassLayout.Arrange(document, Options(true), null, out PixelSceneBuilder? builder, out _));
         Assert.True((Assert.Single(builder.Labels, label => label.Value == "Name").Decoration & LabelDecoration.Bold) != 0);
         Assert.True((Assert.Single(builder.Labels, label => label.Value == "count").Decoration & LabelDecoration.Underline) != 0);
         Assert.True((Assert.Single(builder.Labels, label => label.Value == "from").Decoration & LabelDecoration.Italic) != 0);
@@ -219,7 +218,7 @@ public sealed class ClassCardinalityTests {
     [InlineData("1 &amp; 2", "1 & 2")]
     public void CellCardinality_IsAnyText(string authored, string expected) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Source("-->", authored, "1"));
+        MermaidDocument document = context.ParseReused(Source("-->", authored, "1"));
         Assert.True(ClassLayout.Arrange(document, 80, out TextScene? scene));
         Assert.Contains(expected, scene!.ToText(CellCharset.Unicode), StringComparison.Ordinal);
         Assert.Empty(document.Diagnostics.ToArray());

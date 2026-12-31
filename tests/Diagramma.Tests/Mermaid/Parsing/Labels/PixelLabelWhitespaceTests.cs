@@ -1,5 +1,4 @@
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Parsing.Labels;
 
@@ -26,17 +25,17 @@ public sealed class PixelLabelWhitespaceTests {
     public void LiteralTabs_KeepMeaningGeometryAndAuthoredSource(string source) {
         string spaced = source.Replace('\t', ' ');
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default, DiagramTheme.Dark }) {
+        foreach (DiagramTheme? theme in new[] { DiagramTheme.Classic, DiagramTheme.Default, DiagramTheme.Dark }) {
             var options = new PixelLayoutOptions { DefaultTheme = theme, Width = 300 };
-            var actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
-            var expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(spaced, options));
+            PixelScene actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
+            PixelScene expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(spaced, options));
             Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
             Assert.Equal(expected.Parts.Select(part => (part.Kind, part.Id, part.Text, part.From, part.To, part.Directed, part.SourceSpan)),
                 actual.Parts.Select(part => (part.Kind, part.Id, part.Text, part.From, part.To, part.Directed, part.SourceSpan)));
             bool rawTab = false;
-            foreach (var node in document.Descendants<SyntaxNode>())
+            foreach (SyntaxNode node in document.Descendants<SyntaxNode>())
                 rawTab |= node.Text.Contains('\t');
             Assert.True(rawTab);
             Assert.Empty(document.Diagnostics.ToArray());
@@ -50,7 +49,7 @@ public sealed class PixelLabelWhitespaceTests {
     [InlineData("mindmap\nroot((Bad&#7;label))")]
     public void OtherControls_AreDroppedAsMermaidDrawsThem(string source) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Empty(document.Diagnostics.ToArray());

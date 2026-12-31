@@ -7,7 +7,9 @@ public sealed class CompareTests : IDisposable {
     private readonly Folder _folder = new();
     private readonly string _old, _new;
 
-    public CompareTests() => (_old, _new) = (_folder.Write("old.mmd", Folder.Flow + "A --> D[Lost]\n"), _folder.Write("new.mmd", After));
+    public CompareTests() {
+        (_old, _new) = (_folder.Write("old.mmd", Folder.Flow + "A --> D[Lost]\n"), _folder.Write("new.mmd", After));
+    }
 
     public void Dispose() => _folder.Dispose();
 

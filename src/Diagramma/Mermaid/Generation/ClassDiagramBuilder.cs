@@ -1,5 +1,3 @@
-using Diagramma.Mermaid.Diagrams.Class;
-
 namespace Diagramma.Mermaid;
 
 /// <summary>What a line between two classes says.</summary>

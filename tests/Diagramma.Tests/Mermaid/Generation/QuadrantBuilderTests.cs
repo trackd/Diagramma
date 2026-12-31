@@ -1,13 +1,10 @@
-using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Quadrant;
-
 namespace Diagramma.Tests.Mermaid.Generation;
 
 /// <summary>A quadrant chart: x stands before y, and a point has only the looks that Mermaid gives one.</summary>
 public sealed class QuadrantBuilderTests {
     [Fact]
     public void Points_StandAtXThenY() {
-        var chart = MermaidDiagram.Quadrant()
+        QuadrantBuilder chart = MermaidDiagram.Quadrant()
             .XAxis("Little effort", "Much effort").YAxis("Little value")
             .Quadrants("Plan", bottomLeft: "Later")
             .Point("Search", 0.25, 0.8)
@@ -31,13 +28,13 @@ public sealed class QuadrantBuilderTests {
     [Fact]
     public void Points_TakeAList() {
         (string Name, decimal Effort, decimal Value)[] ideas = [("a", 0.1m, 0.9m), ("b", 0.5m, 0.5m)];
-        var chart = MermaidDiagram.Quadrant().Points(ideas, idea => idea.Name, idea => idea.Effort, idea => idea.Value, idea => idea.Name == "a" ? 9 : null, _ => new() { StrokeWidth = 2 });
+        QuadrantBuilder chart = MermaidDiagram.Quadrant().Points(ideas, idea => idea.Name, idea => idea.Effort, idea => idea.Value, idea => idea.Name == "a" ? 9 : null, _ => new() { StrokeWidth = 2 });
         Assert.Equal("quadrantChart\n\"a\": [0.1, 0.9] radius: 9, stroke-width: 2px\n\"b\": [0.5, 0.5] stroke-width: 2px\n", chart.ToMermaid());
     }
 
     [Fact]
     public void WhatMermaidCannotDraw_IsRefused() {
-        var chart = MermaidDiagram.Quadrant();
+        QuadrantBuilder chart = MermaidDiagram.Quadrant();
         Assert.Equal("y", Assert.Throws<ArgumentOutOfRangeException>(() => chart.Point("a", 0.5, 1.1)).ParamName);
         Assert.Throws<ArgumentOutOfRangeException>(() => chart.Point("a", double.NaN, 0));
         Assert.Throws<ArgumentOutOfRangeException>(() => chart.Point("a", 0, 0, -1));

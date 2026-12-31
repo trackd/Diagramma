@@ -1,5 +1,4 @@
-using Diagramma.Mermaid;
-
+using System.Numerics;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Class;
 
@@ -19,10 +18,10 @@ public sealed class ClassNarrowLayoutTests {
             body = "namespace N" + level + " { " + body + " }";
         string source = "classDiagram\n" + body;
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        Assert.True(ClassLayout.Arrange(document, new PixelLayoutOptions { Width = 160, WrapWidth = 500, DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, null, out var builder, out var size));
+        MermaidDocument document = context.ParseReused(source);
+        Assert.True(ClassLayout.Arrange(document, new PixelLayoutOptions { Width = 160, WrapWidth = 500, DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, null, out PixelSceneBuilder? builder, out Vector2 size));
         Assert.InRange(size.X, 1, 160.1f);
-        var scene = builder.Build(size.X, size.Y);
+        PixelScene scene = builder.Build(size.X, size.Y);
         Assert.Equal(value + "\n+" + value, Assert.Single(scene.Parts, part => part.Id == "A").Text);
         Assert.All(builder.Labels, label => {
             Assert.InRange(label.Left, -0.1f, size.X);
@@ -51,9 +50,9 @@ public sealed class ClassNarrowLayoutTests {
             _ => "A \"" + rich + "\" --> B",
         };
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("classDiagram\n" + body);
-        Assert.True(ClassLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Width = 160, WrapWidth = 500 }, null, out var builder, out _));
-        var labels = builder.Labels.Where(label => label.Value.Contains('W')).ToArray();
+        MermaidDocument document = context.ParseReused("classDiagram\n" + body);
+        Assert.True(ClassLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Width = 160, WrapWidth = 500 }, null, out PixelSceneBuilder? builder, out _));
+        GeometryLabel[] labels = builder.Labels.Where(label => label.Value.Contains('W')).ToArray();
         Assert.True(labels.Length > 1);
         Assert.Equal(value, string.Concat(labels.Select(label => label.Value)));
         Assert.All(labels, label => Assert.InRange(label.Width, 0, 144.1f));
@@ -65,15 +64,15 @@ public sealed class ClassNarrowLayoutTests {
     public void WrapWidth_DoesNotBreakClassTextAndWideHostsKeepIntrinsicLayout() {
         // Mermaid 13 never wraps class text (diagram-class layout/box.ts `layoutLabel(…, Infinity)`); only the host width does.
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("classDiagram\nclass A[\"" + new string('W', 60) + "\"]\nclass B {\n  +aVeryLongMethodName(int firstArgument, string secondArgument) List~String~\n}\nnote for B \"a note that is longer than the wrap width of eighty\"");
-        Assert.True(ClassLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, WrapWidth = 80 }, null, out var unwrapped, out _));
+        MermaidDocument document = context.ParseReused("classDiagram\nclass A[\"" + new string('W', 60) + "\"]\nclass B {\n  +aVeryLongMethodName(int firstArgument, string secondArgument) List~String~\n}\nnote for B \"a note that is longer than the wrap width of eighty\"");
+        Assert.True(ClassLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, WrapWidth = 80 }, null, out PixelSceneBuilder? unwrapped, out _));
         Assert.Contains(unwrapped.Labels, label => label.Value == new string('W', 60) && label.Width > 80);
         Assert.Contains(unwrapped.Labels, label => label.Value.StartsWith("+aVeryLongMethodName(", StringComparison.Ordinal) && label.Value.EndsWith("List<String>", StringComparison.Ordinal));
         Assert.Contains(unwrapped.Labels, label => label.Value == "a note that is longer than the wrap width of eighty");
-        Assert.True(ClassLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Width = 180 }, null, out var narrow, out _));
+        Assert.True(ClassLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Width = 180 }, null, out PixelSceneBuilder? narrow, out _));
         Assert.All(narrow.Labels, label => Assert.InRange(label.Width, 0, 180.1f));
-        var unconstrained = ClassLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, WrapWidth = 200 })!;
-        var wide = ClassLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Width = 4000, WrapWidth = 200 })!;
+        PixelGraph unconstrained = ClassLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, WrapWidth = 200 })!;
+        PixelGraph wide = ClassLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Width = 4000, WrapWidth = 200 })!;
         Assert.Equal(unconstrained.Graph.Width, wide.Graph.Width);
         Assert.Equal(unconstrained.Graph.Height, wide.Graph.Height);
     }
@@ -82,15 +81,15 @@ public sealed class ClassNarrowLayoutTests {
     public void CompoundCaption_MovesToClearHeaderSpaceWithoutChangingSourceMapping() {
         const string source = "classDiagram\ndirection BT\nnamespace N { class A[\"Readable wide class header\"] }\nclass X\nA --> X";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        var graph = ClassLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal })!;
+        MermaidDocument document = context.ParseReused(source);
+        PixelGraph graph = ClassLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal })!;
         var builder = new PixelSceneBuilder();
-        var size = graph.Draw(builder, null, keep: true);
-        var label = Assert.Single(builder.Labels, label => label.Value == "N");
-        var route = Assert.Single(graph.Drawn).Route;
+        Vector2 size = graph.Draw(builder, null, keep: true);
+        GeometryLabel label = Assert.Single(builder.Labels, label => label.Value == "N");
+        Vector2[] route = Assert.Single(graph.Drawn).Route;
         Assert.True(route.All(point => MathF.Abs(point.X - route[0].X) < 0.01f));
         Assert.True(label.Left + label.Width < route[0].X || label.Left > route[0].X);
-        var group = Assert.Single(builder.Build(size.X, size.Y).Parts, part => part.Kind == ScenePartKind.Group);
+        ScenePart group = Assert.Single(builder.Build(size.X, size.Y).Parts, part => part.Kind == ScenePartKind.Group);
         Assert.Equal("namespace N { class A[\"Readable wide class header\"] }", document.Text(group.SourceSpan!.Value).ToString());
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -103,12 +102,12 @@ public sealed class ClassNarrowLayoutTests {
     public void NarrowTwoClassRoutes_StayStraightAfterReflow(string direction) {
         string value = new('W', 60);
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("classDiagram\ndirection " + direction + "\nclass A[\"" + value + "\"]\nclass B[\"" + value + "\"]\nA --> B");
-        var graph = ClassLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Width = 160, WrapWidth = 500 })!;
+        MermaidDocument document = context.ParseReused("classDiagram\ndirection " + direction + "\nclass A[\"" + value + "\"]\nclass B[\"" + value + "\"]\nA --> B");
+        PixelGraph graph = ClassLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Width = 160, WrapWidth = 500 })!;
         var builder = new PixelSceneBuilder();
-        var size = graph.Draw(builder, null, keep: true);
+        Vector2 size = graph.Draw(builder, null, keep: true);
         Assert.InRange(size.X, 1, 160.1f);
-        var route = Assert.Single(graph.Drawn).Route;
+        Vector2[] route = Assert.Single(graph.Drawn).Route;
         Assert.True(route.All(point => MathF.Abs(point.X - route[0].X) < 0.01f) || route.All(point => MathF.Abs(point.Y - route[0].Y) < 0.01f));
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -116,9 +115,9 @@ public sealed class ClassNarrowLayoutTests {
     [Fact]
     public void WideHostBudget_DoesNotAddAllocationsToUnconstrainedLayout() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("classDiagram\nclass A { +field }");
+        MermaidDocument document = context.ParseReused("classDiagram\nclass A { +field }");
         var baseline = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal };
-        var wide = baseline with { Width = 1000 };
+        PixelLayoutOptions wide = baseline with { Width = 1000 };
         Assert.Equal(Allocations.Measure(() => ClassLayout.Arrange(document, baseline)), Allocations.Measure(() => ClassLayout.Arrange(document, wide)));
     }
 
@@ -126,9 +125,9 @@ public sealed class ClassNarrowLayoutTests {
     public void ImpossibleNarrowWidth_KeepsTheWholeGraphemeAndReadableFont() {
         const string value = "👩‍💻";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("classDiagram\nclass A[\"" + value + "\"]");
-        Assert.True(ClassLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Width = 32, WrapWidth = 500 }, null, out var builder, out var size));
-        var label = Assert.Single(builder.Labels);
+        MermaidDocument document = context.ParseReused("classDiagram\nclass A[\"" + value + "\"]");
+        Assert.True(ClassLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Width = 32, WrapWidth = 500 }, null, out PixelSceneBuilder? builder, out Vector2 size));
+        GeometryLabel label = Assert.Single(builder.Labels);
         Assert.Equal(value, label.Value);
         Assert.Equal(16, label.FontSize);
         Assert.True(size.X > 32);

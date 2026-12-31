@@ -1,6 +1,3 @@
-using Diagramma.Mermaid;
-
-
 namespace Diagramma.Tests.Mermaid.Limits;
 
 /// <summary>Short sources whose drawings are so large that a float does not hold their positions: each ends, drawn or refused; blocks, which double in width as they nest, are refused with their size.</summary>
@@ -101,9 +98,11 @@ public sealed class HugeDrawingTests {
         const string Source = "kanban\n  a[Todo]\n    b[One]\n  c[Done]\n    d[Two]\n";
         Assert.Equal(Size(2000), Size(width));
 
-        static (int, int)? Size(int width) => InTime(() => {
-            using var context = new MermaidParserContext();
-            return OrNull.ArrangeText(context.ParseReused(Source), new TextLayoutOptions { Width = width }) is { } scene ? (scene.Width, scene.Height) : ((int, int)?)null;
-        });
+        static (int, int)? Size(int width) {
+            return InTime(() => {
+                using var context = new MermaidParserContext();
+                return OrNull.ArrangeText(context.ParseReused(Source), new TextLayoutOptions { Width = width }) is { } scene ? (scene.Width, scene.Height) : ((int, int)?)null;
+            });
+        }
     }
 }

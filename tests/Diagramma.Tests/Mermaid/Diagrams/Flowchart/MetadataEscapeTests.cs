@@ -1,6 +1,4 @@
-using Diagramma.Mermaid;
 using Diagramma.Imaging;
-using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Flowchart;
 

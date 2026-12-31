@@ -16,7 +16,7 @@ internal static class WardleyConfiguration {
         return new(PositiveLength(document, values, Key.WardleyWidth), PositiveLength(document, values, Key.WardleyHeight),
             Length(document, values, Key.WardleyPadding), PositiveLength(document, values, Key.WardleyNodeRadius),
             Length(document, values, Key.WardleyLabelOffset), PositiveLength(document, values, Key.WardleyAxisFontSize),
-            PositiveLength(document, values, Key.WardleyLabelFontSize), ThemeReader.Boolean(document, values[(int)Key.WardleyShowGrid]), values[(int)Key.WardleyPadding].Span);
+            PositiveLength(document, values, Key.WardleyLabelFontSize), Boolean(document, values[(int)Key.WardleyShowGrid]), values[(int)Key.WardleyPadding].Span);
     }
     internal static float WardleyPlotPadding(MermaidDocument document, in WardleyMetrics geometry, float width, float height) {
         float padding = geometry.Padding ?? 48;

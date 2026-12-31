@@ -1,6 +1,3 @@
-using Diagramma.Mermaid;
-
-
 namespace Diagramma.Tests.Mermaid.Diagrams.Architecture;
 
 public sealed class ArchitectureWhitespaceTests {
@@ -10,19 +7,19 @@ public sealed class ArchitectureWhitespaceTests {
     public void DeclarationSeparators_KeepParentsIdsAndOriginalSpans(string separator) {
         string source = "architecture-beta\ngroup" + separator + "g(cloud)[Cloud]\nservice" + separator + "a(server)[API]" + separator + "in" + separator + "g\njunction" + separator + "j" + separator + "in" + separator + "g\na:R -- L:j";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         var services = new List<ArchitectureService>();
-        foreach (var service in document.Descendants<ArchitectureService>())
+        foreach (ArchitectureService service in document.Descendants<ArchitectureService>())
             services.Add(service);
-        var item = Assert.Single(services);
+        ArchitectureService item = Assert.Single(services);
         Assert.Equal("a", item.Id.ToString());
         Assert.Equal("g", item.Parent.ToString());
         Assert.Equal("a", document.Text(item.IdSpan).ToString());
         Assert.Equal("g", document.Text(item.ParentSpan).ToString());
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
-            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
-            var node = Assert.Single(scene.Parts, part => part.Id == "a");
+        foreach (DiagramTheme? theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
+            PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
+            ScenePart node = Assert.Single(scene.Parts, part => part.Id == "a");
             Assert.Equal("service" + separator + "a(server)[API]" + separator + "in" + separator + "g", document.Text(node.SourceSpan!.Value).ToString());
         }
         Assert.Empty(document.Diagnostics.ToArray());
@@ -38,10 +35,10 @@ public sealed class ArchitectureWhitespaceTests {
         string source = declarations + "align" + separator + axis + separator + "a" + separator + "b";
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
-        var expected = MermaidDiagram.Arrange(declarations + "align " + axis + " a b", options);
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
+        PixelScene expected = MermaidDiagram.Arrange(declarations + "align " + axis + " a b", options);
         var renderer = new ImageRenderer();
         Assert.Equal(renderer.RenderSvg(expected), renderer.RenderSvg(scene));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -58,11 +55,11 @@ public sealed class ArchitectureWhitespaceTests {
     public void InvalidStatements_StillReportOnceAndKeepTheFollowingService(string statement) {
         string source = "architecture-beta\nservice a\nservice b\n" + statement + "\nservice recovered";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.True(document.HasErrors);
         Assert.Single(document.Diagnostics.ToArray());
         var ids = new List<string>();
-        foreach (var service in document.Descendants<ArchitectureService>())
+        foreach (ArchitectureService service in document.Descendants<ArchitectureService>())
             ids.Add(service.Id.ToString());
         Assert.Contains("recovered", ids);
     }

@@ -1,5 +1,4 @@
 using System.Runtime.InteropServices;
-using Diagramma.Mermaid.Parsing;
 
 namespace Diagramma.Mermaid.Diagrams.Agentflow;
 
@@ -247,7 +246,7 @@ internal ref partial struct AgentflowSyntaxParser : IDisposable {
             return false;
         }
         // The tokens behind the error may come from a label that the bad text opened: read again from the next statement.
-        bool line = _open.Code != default || kind.In(AgentflowTokens.Inside) || kind == AgentflowToken.Error && At(_lex.Start) == '#';
+        bool line = _open.Code != default || kind.In(AgentflowTokens.Inside) || (kind == AgentflowToken.Error && At(_lex.Start) == '#');
         Restart(line ? LineBreak(start) : Find(s_boundaries, start));
         // Mermaid 13 reports a statement the text ends in before the newlines at the text's end.
         SourceSpan at = _text.Span(start, end);
@@ -418,7 +417,7 @@ internal ref partial struct AgentflowSyntaxParser : IDisposable {
     }
 
     /// <summary>Takes the quotes off text that has one at both ends, as <c>[/ "a" /]</c> does.</summary>
-    private void Unquote(ref LabelText label) {
+    private readonly void Unquote(ref LabelText label) {
         ReadOnlySpan<char> text = _document.SourceText.Slice(label.Span.Start, label.Span.Length);
         if (label.Type == AgentflowLabelType.Text && text.Length > 1 && text[0] == '"' && text[^1] == '"')
             label.Span = SourceSpan.FromBounds(label.Span.Start + 1, label.Span.End - 1);
@@ -455,15 +454,17 @@ internal ref partial struct AgentflowSyntaxParser : IDisposable {
         }
         if (open == AgentflowToken.Properties &&
             (!Expect(AgentflowToken.Word, DiagnosticCode.InvalidShapeLabel) || !Expect(AgentflowToken.Colon, DiagnosticCode.InvalidShapeLabel) ||
-             !Expect(AgentflowToken.Word, DiagnosticCode.InvalidShapeLabel) || !Expect(AgentflowToken.Pipe, DiagnosticCode.InvalidShapeLabel)))
+             !Expect(AgentflowToken.Word, DiagnosticCode.InvalidShapeLabel) || !Expect(AgentflowToken.Pipe, DiagnosticCode.InvalidShapeLabel))) {
             return false;
+        }
+
         if (!Label(AgentflowTokens.Text, DiagnosticCode.InvalidShapeLabel, out shape.Label))
             return false;
         if (open == AgentflowToken.TrapezoidStart && _lex.Kind == AgentflowToken.InvertedEnd)
             (name, kind, close) = ("lean_right", FlowchartNodeShape.LeanRight, AgentflowToken.InvertedEnd);
         else if (open == AgentflowToken.InvertedStart && _lex.Kind == AgentflowToken.TrapezoidEnd)
             (name, kind, close) = ("lean_left", FlowchartNodeShape.LeanLeft, AgentflowToken.TrapezoidEnd);
-        if (!Close(close, DiagnosticCode.InvalidShapeLabel) || twice && !Close(close, DiagnosticCode.InvalidShapeLabel))
+        if (!Close(close, DiagnosticCode.InvalidShapeLabel) || (twice && !Close(close, DiagnosticCode.InvalidShapeLabel)))
             return false;
         Compose(ref shape.Label);
         Unquote(ref shape.Label);
@@ -535,7 +536,7 @@ internal ref partial struct AgentflowSyntaxParser : IDisposable {
         bool spaced = _lex.Kind == AgentflowToken.Space;
         while (_lex.Kind == AgentflowToken.Space)
             Advance();
-        return _lex.Kind == AgentflowToken.Newline || !spaced && _lex.Kind is AgentflowToken.Semicolon or AgentflowToken.Comment
+        return _lex.Kind == AgentflowToken.Newline || (!spaced && _lex.Kind is AgentflowToken.Semicolon or AgentflowToken.Comment)
             ? Separator(DiagnosticCode.InvalidDirection) : Fail(DiagnosticCode.InvalidDirection);
     }
 
@@ -590,8 +591,10 @@ internal ref partial struct AgentflowSyntaxParser : IDisposable {
             NodeData(_scope).Direction ??= _lex.Direction;
             _scopes.Items[_scopes.Items.Count - 1].Direction = _lex.Direction;
         }
-        else if (_text.Chars[start..keyword].IndexOf("%%", StringComparison.Ordinal) < 0) // Mermaid reads one in a comment too
+        else if (_text.Chars[start..keyword].IndexOf("%%", StringComparison.Ordinal) < 0) { // Mermaid reads one in a comment too
             _document.Report(DiagnosticSeverity.Warning, _text.Span(value, value + 2), DiagnosticCode.DirectionOutsideSubgraph);
+        }
+
         Ignored(start, keyword);
         Ignored(value + 2, end);
         Advance();
@@ -616,12 +619,11 @@ internal ref partial struct AgentflowSyntaxParser : IDisposable {
             Advance();
             return true;
         }
-        LabelText title = default;
         if (!Expect(AgentflowToken.Space, DiagnosticCode.InvalidSubgraph) || !Name(out LabelText name)) {
             OpenAnonymous(start, failed: true);
             return false;
         }
-        bool titled = Title(out title);
+        bool titled = Title(out LabelText title);
         int row = OpenFlow(name.Span, _text.Source(start), titled ? title : default);
         if (!titled) {
             _document.Row(row).Span = SourceSpan.FromBounds(Math.Min(_document.Row(row).Span.Start, _text.Source(start)), Math.Max(_document.Row(row).Span.End, name.Span.End));
@@ -679,8 +681,11 @@ internal ref partial struct AgentflowSyntaxParser : IDisposable {
     private void OpenAnonymous(int start, bool failed) {
         SourceSpan statement = Statement(start);
         int row = _document.AddRow(SyntaxKind.FlowchartSubgraph, statement, _scope, _nodes.Items.Add(new FlowchartNodeData {
-            Id = new(statement.End, 0), Label = new(statement.End, 0), LabelForm = FlowchartLabelFlags.Present,
-            AgentflowLabelType = FlowchartLabelType.Markdown, AgentflowOpener = statement,
+            Id = new(statement.End, 0),
+            Label = new(statement.End, 0),
+            LabelForm = FlowchartLabelFlags.Present,
+            AgentflowLabelType = FlowchartLabelType.Markdown,
+            AgentflowOpener = statement,
         }));
         Belongs(row);
         Enter(row, failed);
@@ -779,7 +784,7 @@ internal ref partial struct AgentflowSyntaxParser : IDisposable {
             if (opening.Title.Flags != FlowchartLabelFlags.None)
                 SetLabel(ref NodeData(flow), opening.Title);
             NodeData(flow).Direction = opening.Direction ?? NodeData(flow).Direction;
-            ref var members = ref _document.Table<AgentflowMember>().Items;
+            ref PooledBuffer<AgentflowMember> members = ref _document.Table<AgentflowMember>().Items;
             for (int index = opening.Members; index < _pending.Items.Count; index++)
                 members.Add(new() { Flow = row, Member = _pending.Items[index].Row });
             ref int claimed = ref NodeData(row).AgentflowClaimedTo;
@@ -833,7 +838,7 @@ internal ref partial struct AgentflowSyntaxParser : IDisposable {
             ref FlowchartEdgeData edge = ref _edges.Items[index];
             (edge.From, edge.To) = (Resolved(edge.From), Resolved(edge.To));
         }
-        ref var members = ref _document.Table<AgentflowMember>().Items;
+        ref PooledBuffer<AgentflowMember> members = ref _document.Table<AgentflowMember>().Items;
         int kept = 0;
         for (int index = 0; index < members.Count; index++) {
             AgentflowMember member = members[index];
@@ -971,7 +976,7 @@ internal ref partial struct AgentflowSyntaxParser : IDisposable {
             row = AddNode(id, _scope);
         if (shape.Name is not null) {
             // Neither an edge nor the reserved id, declared as a connector, takes a label in its mention.
-            if (edge >= 0 || NodeData(row).AgentflowConnector && Written(id) is "connectors")
+            if (edge >= 0 || (NodeData(row).AgentflowConnector && Written(id) is "connectors"))
                 _document.Report(DiagnosticSeverity.Warning, shape.Span, DiagnosticCode.NotRendered);
             else if (KindOf(row) == SyntaxKind.FlowchartNode) // a mention of a flow links to it; a label in the mention is not the flow's
                 SetShape(ref NodeData(row), shape);
@@ -1101,8 +1106,10 @@ internal ref partial struct AgentflowSyntaxParser : IDisposable {
             int previous = Links().GetValueOrDefault(Pair(link));
             link.AgentflowGeneratedId = $"L_{Name(link.From)}_{Name(link.To)}_{(previous == 0 ? 0 : previous + 1)}";
         }
-        else
+        else {
             link.AgentflowGeneratedId = null;
+        }
+
         int payload = _edges.Items.Add(link);
         if (_links is not null)
             CollectionsMarshal.GetValueRefOrAddDefault(_links, Pair(link), out _)++;
@@ -1149,8 +1156,10 @@ internal ref partial struct AgentflowSyntaxParser : IDisposable {
         int start = _lex.Start;
         Advance();
         if (!Expect(AgentflowToken.Space, DiagnosticCode.InvalidStyle) || !Id(DiagnosticCode.InvalidStyle, out SourceSpan id) ||
-            !Expect(AgentflowToken.Space, DiagnosticCode.InvalidStyle) || !Styles(DiagnosticCode.InvalidStyle, out SourceSpan value))
+            !Expect(AgentflowToken.Space, DiagnosticCode.InvalidStyle) || !Styles(DiagnosticCode.InvalidStyle, out SourceSpan value)) {
             return false;
+        }
+
         if (FindNode(Written(id)) < 0 && FindEdge(Written(id)) < 0)
             AddNode(id, _diagram);
         SourceSpan statement = Statement(start);
@@ -1162,8 +1171,10 @@ internal ref partial struct AgentflowSyntaxParser : IDisposable {
         int start = _lex.Start;
         Advance();
         if (!Expect(AgentflowToken.Space, DiagnosticCode.InvalidStyle) || !Id(DiagnosticCode.InvalidStyle, out SourceSpan names) ||
-            !Expect(AgentflowToken.Space, DiagnosticCode.InvalidStyle) || !Styles(DiagnosticCode.InvalidStyle, out SourceSpan value))
+            !Expect(AgentflowToken.Space, DiagnosticCode.InvalidStyle) || !Styles(DiagnosticCode.InvalidStyle, out SourceSpan value)) {
             return false;
+        }
+
         SourceSpan statement = Statement(start);
         StyleStatements.ClassDef(_document, statement.Start, statement.End, names, value, _diagram);
         return Separator(DiagnosticCode.InvalidStyle);
@@ -1173,8 +1184,10 @@ internal ref partial struct AgentflowSyntaxParser : IDisposable {
         int start = _lex.Start;
         Advance();
         if (!Expect(AgentflowToken.Space, DiagnosticCode.InvalidStyle) || !Id(DiagnosticCode.InvalidStyle, out SourceSpan targets) ||
-            !Expect(AgentflowToken.Space, DiagnosticCode.InvalidStyle) || !Id(DiagnosticCode.InvalidStyle, out SourceSpan name))
+            !Expect(AgentflowToken.Space, DiagnosticCode.InvalidStyle) || !Id(DiagnosticCode.InvalidStyle, out SourceSpan name)) {
             return false;
+        }
+
         SourceSpan statement = Statement(start);
         StyleStatements.Statement(_document, SyntaxKind.StyleClassAssignment, statement.Start, statement.End, targets, name, _diagram);
         string text = Written(name).ToString();
@@ -1226,7 +1239,9 @@ internal ref partial struct AgentflowSyntaxParser : IDisposable {
         if (!exist)
             _document.Error(statement, code);
         int payload = _document.Table<StyleStatementData>().Items.Add(new StyleStatementData {
-            Targets = list, Value = value.IsEmpty ? interpolate : interpolate.IsEmpty ? value : SourceSpan.FromBounds(interpolate.Start, value.End), Interpolate = interpolate,
+            Targets = list,
+            Value = value.IsEmpty ? interpolate : interpolate.IsEmpty ? value : SourceSpan.FromBounds(interpolate.Start, value.End),
+            Interpolate = interpolate,
         });
         int row = _document.AddRow(SyntaxKind.LinkStyle, statement, _diagram, payload);
         SideTable<LinkStyleTargetData> table = _document.Table<LinkStyleTargetData>();

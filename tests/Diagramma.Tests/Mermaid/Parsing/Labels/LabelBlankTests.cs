@@ -1,7 +1,5 @@
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
-using Diagramma.Tests.Imaging;
 
 namespace Diagramma.Tests.Mermaid.Parsing.Labels;
 

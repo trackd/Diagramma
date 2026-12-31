@@ -1,7 +1,5 @@
-using Diagramma.Mermaid;
 using System.Text.Json;
 using Diagramma.Mermaid.Diagrams.Agentflow;
-using Diagramma.Mermaid.Diagrams.Flowchart;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Agentflow;
 

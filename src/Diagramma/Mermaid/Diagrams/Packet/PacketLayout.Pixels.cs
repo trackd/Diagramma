@@ -1,6 +1,5 @@
 using System.Numerics;
 using System.Runtime.InteropServices;
-using System.Text;
 
 namespace Diagramma.Mermaid.Diagrams.Packet;
 
@@ -30,19 +29,19 @@ internal static partial class PacketLayout {
         // Mermaid 13 grows a row to its tallest label (diagram-packet layout/layout.ts, D740): a label of several written lines
         // that fits its field's width makes its row taller, and the rows below move down by as much. A label that does not
         // fit across is shown by its reference, as before.
-        var rowBody = new float[rows];
+        float[] rowBody = new float[rows];
         Array.Fill(rowBody, body);
         for (int i = 0; i < fields.Count; i++) {
             (int start, int end, string label) = fields[i];
             int written = label.AsSpan().Count('\n') + 1;
             for (int row = start / bitsPerRow; row <= end / bitsPerRow; row++) {
                 int first = Math.Max(start, row * bitsPerRow), last = Math.Min(end, (row * bitsPerRow) + bitsPerRow - 1);
-                float width = MathF.Max(1, (last - first + 1) * bit - (settings.PaddingX ?? 5));
+                float width = MathF.Max(1, ((last - first + 1) * bit) - (settings.PaddingX ?? 5));
                 if (written > 1 && Fitted(label, width, out _) is { } text)
                     rowBody[row] = MathF.Max(rowBody[row], text.Size.Y);
             }
         }
-        var rowTop = new float[rows];
+        float[] rowTop = new float[rows];
         float nextTop = margin + lift + gap;
         for (int row = 0; row < rows; row++) {
             rowTop[row] = nextTop;
@@ -54,9 +53,9 @@ internal static partial class PacketLayout {
             int part = chart.Scene.Part(ScenePartKind.Node, string.Empty, BitRange(string.Empty, start, end, ": ", label), sourceSpan: spans[i], ast: AstNames.On ? new("field:", Number: start, Sub: end, Join: '-') : null);
             for (int row = start / bitsPerRow; row <= end / bitsPerRow; row++) {
                 int first = Math.Max(start, row * bitsPerRow), last = Math.Min(end, (row * bitsPerRow) + bitsPerRow - 1);
-                int column = descending ? bitsPerRow - first % bitsPerRow - (last - first + 1) : first % bitsPerRow;
-                float x = 1 + column * bit, y = rowTop[row], height = rowBody[row];
-                float width = MathF.Max(1, (last - first + 1) * bit - (settings.PaddingX ?? 5));
+                int column = descending ? bitsPerRow - (first % bitsPerRow) - (last - first + 1) : first % bitsPerRow;
+                float x = 1 + (column * bit), y = rowTop[row], height = rowBody[row];
+                float width = MathF.Max(1, ((last - first + 1) * bit) - (settings.PaddingX ?? 5));
                 chart.Scene.Area(part, new Vector2(x, y), new Vector2(x + width, y + height));
                 (int fill, int stroke) = Paints(theme, look, i);
                 chart.Fill(x, y, width, height, fill);
@@ -97,10 +96,13 @@ internal static partial class PacketLayout {
         }
         Span<BitNumber> kept = CollectionsMarshal.AsSpan(placed);
         DropCrowded(kept);
-        foreach (ref readonly BitNumber number in kept)
-            if (!number.Dropped)
+        foreach (ref readonly BitNumber number in kept) {
+            if (!number.Dropped) {
                 Put(number.Value.ToString(CultureInfo.InvariantCulture), numbers, number.X, number.Y, number.Anchor,
                     ((number.End ? theme?.PacketEndByte : theme?.PacketStartByte) ?? ink).Rgb);
+            }
+        }
+
         float bottom = nextTop - gap, right = bitsPerRow * bit;
         foreach (string text in legend) {
             PixelText block = chart.Wrap(text, MathF.Max(right, chart.Em(10)));
@@ -117,8 +119,10 @@ internal static partial class PacketLayout {
             bottom += footer;
         }
         // Without a title the canvas still ends a row gap under the last row (13.0.0 layout: paddingY after each row).
-        else
+        else {
             bottom += gap;
+        }
+
         return chart.Finish(right + 2, bottom + margin);
 
         // Mermaid 13 shrinks a label to its field, down to the size of the bit numbers (diagram-packet layout/layout.ts `fitted`);
@@ -214,8 +218,10 @@ internal static partial class PacketLayout {
         int bits = settings.BitsPerRow ?? 32;
         float margin = 2;
         if (settings.BitWidth.HasValue || chart.Options.Width is not { } available ||
-            !float.IsFinite(available) || available <= 0 || (bits * natural) + margin <= available)
+            !float.IsFinite(available) || available <= 0 || (bits * natural) + margin <= available) {
             return natural;
+        }
+
         LabelFont numbers = chart.Font with { Size = 10 };
         LabelFont labels = chart.Font with { Size = 12 };
         float inset = numbers.Size / 4, padding = settings.PaddingX ?? 5;

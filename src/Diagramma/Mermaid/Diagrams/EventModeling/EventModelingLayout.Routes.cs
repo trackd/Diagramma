@@ -36,8 +36,9 @@ internal static partial class EventModelingLayout {
                 float channel = IsLoop(relation) ? begin.Y + begin.Height + LoopDepth : begin.Lane.Y + relation.Channel;
                 routes.Add([new(relation.FromX, begin.Y + begin.Height), new(relation.FromX, channel), new(relation.ToX, channel), new(relation.ToX, end.Y + end.Height)]);
             }
-            else if (begin.Lane == end.Lane)
+            else if (begin.Lane == end.Lane) {
                 routes.Add([new(begin.X + begin.Width, begin.Y + (begin.Height / 2)), new(end.X, end.Y + (end.Height / 2))]);
+            }
             else {
                 bool down = end.Lane.Place > begin.Lane.Place;
                 routes.Add([new(relation.FromX, down ? begin.Y + begin.Height : begin.Y), new(relation.ToX, down ? end.Y : end.Y + end.Height)]);
@@ -59,8 +60,9 @@ internal static partial class EventModelingLayout {
         for (int index = 0; index < relations.Count; index++) {
             Relation relation = relations[index];
             Box begin = boxes[relation.Source], end = boxes[relation.Target];
-            if (IsLoop(relation))
+            if (IsLoop(relation)) {
                 loops.TryAdd(relation.Source, default);
+            }
             else if (begin.Lane != end.Lane) {
                 relation.ToX = end.X + (end.Width / 3);
                 leaving.Add(((2 * relation.Source) + (end.Lane.Place > begin.Lane.Place ? 1 : 0), relation.ToX, index));
@@ -80,11 +82,12 @@ internal static partial class EventModelingLayout {
             if (IsLoop(relation))
                 continue;
             if (relation.Channel > 0) {
-                foreach (int box in (ReadOnlySpan<int>)[relation.Source, relation.Target])
-                    if (loops.TryGetValue(box, out var loop))
+                foreach (int box in (ReadOnlySpan<int>)[relation.Source, relation.Target]) {
+                    if (loops.TryGetValue(box, out (bool Under, List<Vector2>? Arrivals) loop))
                         loops[box] = loop with { Under = true };
+                }
             }
-            else if (boxes[relation.Source].Lane.Place > boxes[relation.Target].Lane.Place && loops.TryGetValue(relation.Target, out var loop)) {
+            else if (boxes[relation.Source].Lane.Place > boxes[relation.Target].Lane.Place && loops.TryGetValue(relation.Target, out (bool Under, List<Vector2>? Arrivals) loop)) {
                 loop.Arrivals ??= [];
                 loop.Arrivals.Add(new(relation.FromX, boxes[relation.Source].Y));
                 loops[relation.Target] = loop;
@@ -93,7 +96,7 @@ internal static partial class EventModelingLayout {
         var legs = new Dictionary<int, (float From, float To)>();
         foreach ((int index, (bool under, List<Vector2>? arrivals)) in loops) {
             Box box = boxes[index];
-            int first = all.BinarySearch((2 * index + 1, float.NegativeInfinity, 0));
+            int first = all.BinarySearch(((2 * index) + 1, float.NegativeInfinity, 0));
             first = first < 0 ? ~first : first;
             int next = first;
             while (next < all.Length && all[next].Side == (2 * index) + 1)
@@ -125,7 +128,9 @@ internal static partial class EventModelingLayout {
         float middle = box.X + ((box.Width - LoopWidth) / 2);
         return under || ClearsArrivals(left.To, left.From) || !ClearsArrivals(middle, middle + LoopWidth) ? left : (middle, middle + LoopWidth);
 
-        float Before(int index, int count) => last - (box.Width / 3 * (count - 1 - index) / (count + 1));
+        float Before(int index, int count) {
+            return last - (box.Width / 3 * (count - 1 - index) / (count + 1));
+        }
 
         bool ClearsArrivals(float low, float high) {
             if (arrivals is null)
@@ -219,10 +224,12 @@ internal static partial class EventModelingLayout {
             for (int index = 0; index < _relations.Count; index++) {
                 if (!Crosses(index) || !MeetsAnother(index, _routes[index][0], _routes[index][1]))
                     continue;
-                if ((_arrivals[ArrivalSide(index)].Count > 1 ? Fan(index) : null) is { } fan)
+                if ((_arrivals[ArrivalSide(index)].Count > 1 ? Fan(index) : null) is { } fan) {
                     _routes[index] = fan;
-                else if (Detour(index) is { } detour)
+                }
+                else if (Detour(index) is { } detour) {
                     _routes[index] = detour;
+                }
                 else {
                     _routes[index] = Round(index);
                     continue;
@@ -283,7 +290,9 @@ internal static partial class EventModelingLayout {
             float first = Vector2.Dot(run, c - a) / length, second = Vector2.Dot(run, d - a) / length;
             return MathF.Min(length, MathF.Max(first, second)) - MathF.Max(0, MathF.Min(first, second)) > Near;
 
-            float Off(Vector2 point) => MathF.Abs((run.X * (point.Y - a.Y)) - (run.Y * (point.X - a.X))) / length;
+            float Off(Vector2 point) {
+                return MathF.Abs((run.X * (point.Y - a.Y)) - (run.Y * (point.X - a.X))) / length;
+            }
         }
 
         /// <summary>The ends on the side of a box at <paramref name="y"/>; null where that is neither its top nor its bottom.</summary>
@@ -350,8 +359,9 @@ internal static partial class EventModelingLayout {
             if (second.Low < first.Low)
                 (first, second) = (second, first);
             _free.Clear();
-            if (first.High >= second.Low)
+            if (first.High >= second.Low) {
                 AddFree(begin, end, new(first.Low, MathF.Max(first.High, second.High)), rows);
+            }
             else {
                 AddFree(begin, end, first, rows);
                 AddFree(begin, end, second, rows);
@@ -525,9 +535,10 @@ internal static partial class EventModelingLayout {
                 runs.Insert(FirstAfter(runs, run.Span.Low), run);
             }
             for (int i = 1; i < route.Count; i++) {
-                if (route[i - 1].X == route[i].X && route[i - 1].Y != route[i].Y)
+                if (route[i - 1].X == route[i].X && route[i - 1].Y != route[i].Y) {
                     (CollectionsMarshal.GetValueRefOrAddDefault(_columns, Cell(route[i].X), out _) ??= [])
                         .Add(new(route[i].X, new(MathF.Min(route[i - 1].Y, route[i].Y), MathF.Max(route[i - 1].Y, route[i].Y))));
+                }
             }
             MoveEnd(_relations[index].Source, _routes[index][0], route[0].X);
             MoveEnd(_relations[index].Target, _routes[index][^1], route[^1].X);

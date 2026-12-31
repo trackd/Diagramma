@@ -4,7 +4,7 @@ namespace Diagramma.Mermaid.Generation;
 
 /// <summary>What C# calls a type: <c>int?</c>, <c>List&lt;Order&gt;</c>, <c>(int, string)[]</c>.</summary>
 internal static class TypeNames {
-    /// <summary>Without namespaces and without the <c>?</c> of a class, which a <see cref="System.Type"/> does not know.</summary>
+    /// <summary>Without namespaces and without the <c>?</c> of a class, which a <see cref="Type"/> does not know.</summary>
     internal static string Of(Type type) => Append(new StringBuilder(), type, null, isFull: false).ToString();
 
     /// <summary>With the namespace and the types around it.</summary>
@@ -60,11 +60,14 @@ internal static class TypeNames {
                     text.Append('.');
                     outer = around.IsGenericType ? around.GetGenericArguments().Length : 0;
                 }
-                else if (type.Namespace is { } space)
+                else if (type.Namespace is { } space) {
                     text.Append(space).Append('.');
+                }
             }
-            else if (type is { IsNested: true, IsGenericParameter: false, DeclaringType: { IsGenericType: true } holder })
+            else if (type is { IsNested: true, IsGenericParameter: false, DeclaringType: { IsGenericType: true } holder }) {
                 outer = holder.GetGenericArguments().Length;
+            }
+
             int mark = type.Name.IndexOf('`', StringComparison.Ordinal);
             text.Append(mark < 0 ? type.Name : type.Name[..mark]);
             int own = type.IsGenericType ? type.GetGenericArguments().Length : 0;
@@ -82,7 +85,7 @@ internal static class TypeNames {
         }
     }
 
-    private static string? Keyword(Type type) => type.IsEnum ? null : System.Type.GetTypeCode(type) switch {
+    private static string? Keyword(Type type) => type.IsEnum ? null : Type.GetTypeCode(type) switch {
         TypeCode.Boolean => "bool",
         TypeCode.Byte => "byte",
         TypeCode.SByte => "sbyte",

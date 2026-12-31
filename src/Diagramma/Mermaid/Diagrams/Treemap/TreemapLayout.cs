@@ -27,7 +27,7 @@ internal static partial class TreemapLayout {
 
     /// <summary>Draws a parsed diagram in pixels, from the same rows and with the same limits.</summary>
     internal static bool Arrange(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out Vector2 size) {
-        var geometry = TreemapConfiguration.TreemapGeometry(document);
+        TreemapConfiguration.TreemapMetrics geometry = TreemapConfiguration.TreemapGeometry(document);
         // Without a theme, the default theme's colours.
         var chart = new PixelChart(options with { Margin = geometry.Margin ?? options.Margin, Theme = options.Theme ?? DiagramTheme.Mermaid12 }, caption);
         bool drawn = Read(document, 80, options.Culture, chart, out _, geometry);
@@ -76,8 +76,9 @@ internal static partial class TreemapLayout {
                 }
                 case SyntaxKind.Title: {
                     SourceSpan text = document.Data<PreambleData>(row).Value;
-                    if (chart is not null)
+                    if (chart is not null) {
                         (title, titleRuns) = MermaidLabelText.Read(document, text, markdown);
+                    }
                     else {
                         LabelWarnings.CheckWritten(document, text);
                         title = LabelMarkup.Decode(document, null, document.Text(text));
@@ -92,8 +93,9 @@ internal static partial class TreemapLayout {
                     ref TreemapItemData data = ref document.Data<TreemapItemData>(row);
                     List<PixelTextLine>? runs = null;
                     string label;
-                    if (chart is not null)
+                    if (chart is not null) {
                         (label, runs) = MermaidLabelText.Read(document, data.Label, markdown);
+                    }
                     else {
                         bool quoted = MermaidLabelText.IsQuoted(document, data.Label, single: true);
                         LabelWarnings.CheckWritten(document, data.Label, document.Text(data.Label), quoted);
@@ -107,8 +109,12 @@ internal static partial class TreemapLayout {
                     // A row may sit as deep as the limit under a top one, and no deeper (core limits checkDepth).
                     if (depth > (chart?.Options.MaxDepth ?? MaxDepth))
                         return document.FailOnce(current.Span, DiagnosticCode.NestingTooDeep, Cap.Depth(chart?.Options.MaxDepth ?? MaxDepth, "Items", chart is not null));
-                    var node = new Node("$tree" + nodes.Count) { Label = label, Parent = data.ParentOrdinal, SourceSpan = current.Span,
-                        Ast = !AstNames.On || document.Text(data.Label).SequenceEqual(label) ? null : new("node:", document.Text(data.Label).ToString()) };
+                    var node = new Node("$tree" + nodes.Count) {
+                        Label = label,
+                        Parent = data.ParentOrdinal,
+                        SourceSpan = current.Span,
+                        Ast = !AstNames.On || document.Text(data.Label).SequenceEqual(label) ? null : new("node:", document.Text(data.Label).ToString())
+                    };
                     if (!data.Class.IsEmpty)
                         node.Classes = [document.Text(data.Class).ToString()];
                     int index = entries.Count;
@@ -141,7 +147,7 @@ internal static partial class TreemapLayout {
         }
 
         if (entries.Count == 0 && chart is null)
-            return Rendering.Scenes.SceneComposer.TitleAlone(document, title, keyword, width, out scene);
+            return SceneComposer.TitleAlone(document, title, keyword, width, out scene);
         for (int i = entries.Count - 1; i >= 0; i--) {
             Entry entry = entries[i];
             if (entry.Value is { } value) {

@@ -1,6 +1,4 @@
-using Diagramma.Mermaid;
 using System.Xml.Linq;
-using Diagramma.Tests.Imaging;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Quadrant;
 
@@ -64,7 +62,10 @@ public sealed class QuadrantThemeVariableTests {
         XElement[] points = [.. Draw(Body, classic).Descendants(Svg + "circle")];
         Assert.Contains(points, static p => (string?)p.Attribute("fill") == "#ff3300");
         Assert.Contains(points, static p => (string?)p.Attribute("fill") == "#00aa00");
-        double Radius(string fill) => double.Parse((string)points.First(p => (string?)p.Attribute("fill") == fill).Attribute("r")!, System.Globalization.CultureInfo.InvariantCulture);
+        double Radius(string fill) {
+            return double.Parse((string)points.First(p => (string?)p.Attribute("fill") == fill).Attribute("r")!, System.Globalization.CultureInfo.InvariantCulture);
+        }
+
         Assert.True(Radius("#ff3300") > Radius("#00aa00"));
     }
 

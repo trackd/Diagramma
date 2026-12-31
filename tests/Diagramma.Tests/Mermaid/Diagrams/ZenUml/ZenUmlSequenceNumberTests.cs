@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Numerics;
 using Diagramma.Mermaid.Diagrams.ZenUml;
 
@@ -8,9 +7,9 @@ namespace Diagramma.Tests.Mermaid.Diagrams.ZenUml;
 public sealed class ZenUmlSequenceNumberTests {
     private static GeometryLabel[] Draw(string source, out Vector2 size, float? width = null, int depth = 64) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
-        Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions { Width = width, MaxDepth = depth }, null, out var drawing, out size));
+        Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions { Width = width, MaxDepth = depth }, null, out PixelSceneBuilder? drawing, out size));
         return [.. drawing.Labels];
     }
 
@@ -44,19 +43,21 @@ public sealed class ZenUmlSequenceNumberTests {
     [InlineData(320f)]
     public void Numbers_OverlapNoTextAndStayInside(float? width) {
         const string source = "zenuml\nif(someLongCondition){Client.run(){Service.readCurrentAccount(id){\nloop(x){Store.load()\nload()}\nref(R,Store)}}}";
-        var labels = Draw(source, out var size, width);
+        GeometryLabel[] labels = Draw(source, out Vector2 size, width);
         Assert.Contains(labels, label => label.Value == "1.1.1.1.1");
         Assert.All(labels, label => Assert.True(label.Left >= 0 && label.Left + label.Width <= size.X + 0.01f, label.Value));
-        for (int i = 0; i < labels.Length; i++)
-            for (int j = 0; j < i; j++)
+        for (int i = 0; i < labels.Length; i++) {
+            for (int j = 0; j < i; j++) {
                 Assert.False(MathF.Abs(labels[i].Y - labels[j].Y) < 16 && labels[i].Left < labels[j].Left + labels[j].Width - 0.01f
                     && labels[j].Left < labels[i].Left + labels[i].Width - 0.01f, labels[i].Value + " / " + labels[j].Value);
+            }
+        }
     }
 
     [Fact]
     public void DeeplyNestedNumber_WrapsInsteadOfWideningAFullHost() {
         string source = "zenuml\n" + string.Concat(Enumerable.Range(0, 40).Select(index => index % 2 == 0 ? "A.m(){" : "B.n(){")) + new string('}', 40);
-        var labels = Draw(source, out var size, 300);
+        GeometryLabel[] labels = Draw(source, out Vector2 size, 300);
         Assert.InRange(size.X, 1, 400);
         Assert.All(labels, label => Assert.True(label.Left + label.Width <= size.X, label.Value));
     }

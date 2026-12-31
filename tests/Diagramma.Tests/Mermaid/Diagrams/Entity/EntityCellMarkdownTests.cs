@@ -1,5 +1,3 @@
-using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Entity;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Entity;
 
@@ -29,9 +27,9 @@ public sealed class EntityCellMarkdownTests {
     [Fact]
     public void StyledCells_TakeTheirMeasuredWidth() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("erDiagram\nCAR {\n  int x \"a **bold** and *it*\"\n}");
-        Assert.True(EntityLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var drawing, out _));
-        var runs = drawing.Labels.Where(label => label.Value is "a " or "bold" or " and " or "it").OrderBy(label => label.Left).ToArray();
+        MermaidDocument document = context.ParseReused("erDiagram\nCAR {\n  int x \"a **bold** and *it*\"\n}");
+        Assert.True(EntityLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder? drawing, out _));
+        GeometryLabel[] runs = drawing.Labels.Where(label => label.Value is "a " or "bold" or " and " or "it").OrderBy(label => label.Left).ToArray();
         Assert.Equal(4, runs.Length);
         for (int i = 1; i < runs.Length; i++)
             Assert.Equal(runs[i - 1].Left + runs[i - 1].Width, runs[i].Left, 0.01f);
@@ -39,8 +37,8 @@ public sealed class EntityCellMarkdownTests {
 
     private static IEnumerable<string> Cells(string source, DiagramTheme theme) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        Assert.True(EntityLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out var drawing, out _));
+        MermaidDocument document = context.ParseReused(source);
+        Assert.True(EntityLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out PixelSceneBuilder? drawing, out _));
         Assert.False(document.HasErrors);
         return drawing.Labels.Skip(1).Select(label =>
             ((label.Decoration & LabelDecoration.Bold) != 0 ? "B:" : "") + ((label.Decoration & LabelDecoration.Italic) != 0 ? "I:" : "") + label.Value);
@@ -51,7 +49,7 @@ public sealed class EntityCellMarkdownTests {
     public void ANameOnTwoLines_IsNoAttribute() {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused("erDiagram\nORDER[\"two<br/>lines\"]\nITEM[\"a<br>b\"] {\nint c\n}");
-        Assert.True(((IPixelLayout)document.Parser!).Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var scene, out _));
+        Assert.True(((IPixelLayout)document.Parser!).Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder? scene, out _));
         Assert.Equal(["a", "b", "c", "int", "lines", "two"], scene.Labels.Select(label => label.Value).Order(StringComparer.Ordinal));
     }
 }

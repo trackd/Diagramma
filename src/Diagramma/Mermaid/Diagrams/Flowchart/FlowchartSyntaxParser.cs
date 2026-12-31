@@ -16,7 +16,7 @@ internal ref partial struct FlowchartSyntaxParser {
     }
 
     private readonly SideTable<Member> _members;
-    private ReadOnlySpan<char> _source;
+    private readonly ReadOnlySpan<char> _source;
     private readonly MermaidDocument _document;
     private readonly SideTable<FlowchartNodeData> _nodes;
     private readonly SideTable<FlowchartScope> _scopes;
@@ -119,7 +119,7 @@ internal ref partial struct FlowchartSyntaxParser {
             if (statementStart && !char.IsWhiteSpace(character)) {
                 statementStart = false;
                 int next = 0;
-                if (_header && (character == 'm' && Embedded(index, ref next) || Preamble.TryStatement(_document, index, ref next))) {
+                if (_header && ((character == 'm' && Embedded(index, ref next)) || Preamble.TryStatement(_document, index, ref next))) {
                     start = next;
                     index = next - 1;
                     statementStart = true;
@@ -148,7 +148,7 @@ internal ref partial struct FlowchartSyntaxParser {
                 piped = !piped;
             if (character is '\r' or '\n')
                 piped = false;
-            if (!quoted && (character is '[' or '(' or '{' || (character == '>' && depth == 0 && !piped && index > start && (IsIdentifier(source[index - 1]) || source[index - 1] == '-' && index - 1 > start && IsIdentifier(source[index - 2])) && IsTag(source[(index + 1)..])))) {
+            if (!quoted && (character is '[' or '(' or '{' || (character == '>' && depth == 0 && !piped && index > start && (IsIdentifier(source[index - 1]) || (source[index - 1] == '-' && index - 1 > start && IsIdentifier(source[index - 2]))) && IsTag(source[(index + 1)..])))) {
                 if (depth == 0)
                     closer = character switch { '(' => ')', '{' => '}', _ => ']' };
                 opened = index;
@@ -282,9 +282,11 @@ internal ref partial struct FlowchartSyntaxParser {
     /// <summary>How many blank-separated words stand from <paramref name="start"/> to <paramref name="end"/>.</summary>
     private readonly int Operands(int start, int end) {
         int count = 0;
-        for (int at = start; at < end; at++)
+        for (int at = start; at < end; at++) {
             if (!char.IsWhiteSpace(_source[at]) && (at == start || char.IsWhiteSpace(_source[at - 1])))
                 count++;
+        }
+
         return count;
     }
 
@@ -401,7 +403,6 @@ internal ref partial struct FlowchartSyntaxParser {
             return;
         }
 
-        int node;
         FlowchartNodeData declared = default;
         bool reopening = false;
         if (_document.FindId(_source.Slice(title, IdentifierLength(title, titleEnd))) is var known and >= 0
@@ -416,7 +417,7 @@ internal ref partial struct FlowchartSyntaxParser {
             declared = data;
             (data.Label, data.LabelForm, data.AgentflowBlockLabel, data.Shape) = (default, default, null, FlowchartNodeShape.Rectangle);
         }
-        if (!ReadNode(ref position, end, out node, out _, flowDeclaration: true))
+        if (!ReadNode(ref position, end, out int node, out _, flowDeclaration: true))
             return;
         ref SyntaxRow header = ref _document.Row(node);
         if (position != end || NodeData(node).Shape != FlowchartNodeShape.Rectangle) {
@@ -452,15 +453,15 @@ internal ref partial struct FlowchartSyntaxParser {
         ref int closed = ref NodeData(scopes[scopes.Count - 1].Row).CloseOrder;
         if (closed == 0)
             closed = ++_closed;
-            for (int child = subgraph.FirstChild; child >= 0; child = _document.Row(child).NextSibling) {
-                if (_document.Row(child).Kind is SyntaxKind.FlowchartNode or SyntaxKind.FlowchartSubgraph)
-                    NodeData(child).Claimed = true;
-            }
+        for (int child = subgraph.FirstChild; child >= 0; child = _document.Row(child).NextSibling) {
+            if (_document.Row(child).Kind is SyntaxKind.FlowchartNode or SyntaxKind.FlowchartSubgraph)
+                NodeData(child).Claimed = true;
+        }
         scopes.RemoveLast();
         _scope = scopes.Count == 0 ? _diagram : scopes[scopes.Count - 1].Row;
     }
 
-    private void SubgraphDirection(int word, int end) {
+    private readonly void SubgraphDirection(int word, int end) {
         int value = word + 1;
         Trim(ref value, ref end);
         var span = SourceSpan.FromBounds(value, end);
@@ -585,7 +586,7 @@ internal ref partial struct FlowchartSyntaxParser {
             int index = count++;
             if (!edge.Id.IsEmpty && _document.FindId(_document.Text(edge.Id)) == row)
                 continue;
-            string generated = string.Concat("L_", EndId(edge.From), "_", EndId(edge.To)) + "_" + (index == 0 ? 0 : index + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            string generated = string.Concat("L_", EndId(edge.From), "_", EndId(edge.To)) + "_" + (index == 0 ? 0 : index + 1).ToString(CultureInfo.InvariantCulture);
             if (name.SequenceEqual(generated))
                 return row;
         }
@@ -697,7 +698,7 @@ internal ref partial struct FlowchartSyntaxParser {
     }
 
     /// <summary><c>-- text --></c>, <c>-. text .-></c> and <c>== text ==></c>; the closing token must match the opening stroke.</summary>
-    private bool InlineEdge(ref int position, int end, int opening, ref FlowchartEdgeData link, out SourceSpan label, out FlowchartLabelFlags flags) {
+    private readonly bool InlineEdge(ref int position, int end, int opening, ref FlowchartEdgeData link, out SourceSpan label, out FlowchartLabelFlags flags) {
         int labelStart = position + opening;
         FlowchartEdgeData close = link;
         int at = position;
@@ -799,7 +800,7 @@ internal ref partial struct FlowchartSyntaxParser {
     }
 
     /// <summary>A <c>linkStyle</c> number must name a link written above it.</summary>
-    private void StyledLinks(int statement) {
+    private readonly void StyledLinks(int statement) {
         int links = _document.Table<FlowchartEdgeData>().Items.Count;
         for (int child = _document.Row(statement).FirstChild; child >= 0; child = _document.Row(child).NextSibling) {
             ref SyntaxRow target = ref _document.Row(child);
@@ -813,9 +814,11 @@ internal ref partial struct FlowchartSyntaxParser {
 
     /// <summary>Whether <paramref name="scope"/> is <paramref name="row"/> or inside it: a subgraph listed inside itself stays put.</summary>
     private readonly bool Encloses(int row, int scope) {
-        for (int at = scope; at > 0; at = _document.Row(at).Parent)
+        for (int at = scope; at > 0; at = _document.Row(at).Parent) {
             if (at == row)
                 return true;
+        }
+
         return false;
     }
 
@@ -871,8 +874,9 @@ internal ref partial struct FlowchartSyntaxParser {
             // Root-level forward references can be declared inside a later subgraph.
             ref SyntaxRow existing = ref _document.Row(index);
             if (existing.Parent != _scope && !NodeData(index).Claimed && Encloses(existing.Parent, _scope) &&
-                (existing.Kind != SyntaxKind.FlowchartSubgraph || !Encloses(index, _scope)))
+                (existing.Kind != SyntaxKind.FlowchartSubgraph || !Encloses(index, _scope))) {
                 _document.Reparent(index, _scope);
+            }
         }
         // A mention of a subgraph links to it; a label or shape in the mention is not the subgraph's.
         bool ignoreShape = !flowDeclaration && _document.Row(index).Kind is SyntaxKind.FlowchartSubgraph or SyntaxKind.None;
@@ -907,7 +911,7 @@ internal ref partial struct FlowchartSyntaxParser {
         return true;
     }
 
-    private bool Shape(ref int position, int end, int index) {
+    private readonly bool Shape(ref int position, int end, int index) {
         char open = _source[position];
         bool ellipse = open == '(' && position + 1 < end && _source[position + 1] == '-';
         char close = open switch {
@@ -996,7 +1000,7 @@ internal ref partial struct FlowchartSyntaxParser {
         start += strip;
         stop -= strip;
         Label(start, stop, out SourceSpan text, out FlowchartLabelFlags flags);
-        if ((flags & FlowchartLabelFlags.Quoted) == 0 && _source[start..stop].IndexOfAny(ShapeCharacters) >= 0 || !ValidLabel(start, stop, flags, brackets: false)) {
+        if (((flags & FlowchartLabelFlags.Quoted) == 0 && _source[start..stop].IndexOfAny(ShapeCharacters) >= 0) || !ValidLabel(start, stop, flags, brackets: false)) {
             _document.Error(SourceSpan.FromBounds(start + LabelFailure(_source[start..stop]), stop), DiagnosticCode.InvalidShapeLabel);
             return false;
         }
@@ -1015,7 +1019,7 @@ internal ref partial struct FlowchartSyntaxParser {
         return true;
     }
 
-    private bool Attributes(ref int position, int end, int index) {
+    private readonly bool Attributes(ref int position, int end, int index) {
         int at = position;
         bool quoted = false;
         int close = position + 2;
@@ -1103,7 +1107,7 @@ internal ref partial struct FlowchartSyntaxParser {
             for (; blockLabel is null && comma < stop; comma++) {
                 if (_source[comma] == '"')
                     quoted = !quoted;
-                if (!quoted && (_source[comma] is '\r' or '\n' || !multiline && _source[comma] == ','))
+                if (!quoted && (_source[comma] is '\r' or '\n' || (!multiline && _source[comma] == ',')))
                     break;
             }
 
@@ -1118,7 +1122,7 @@ internal ref partial struct FlowchartSyntaxParser {
             bool valueQuoted = UnquoteMetadata(ref valueStart, ref valueEnd);
             // Nothing may follow a quoted scalar, and a plain one holds no second pair.
             ReadOnlySpan<char> scalar = _source[valueStart..valueEnd];
-            if (blockLabel is null && !valueQuoted && (scalar is ['"' or '\'', ..] || multiline && scalar.Contains(": ", StringComparison.Ordinal))) {
+            if (blockLabel is null && !valueQuoted && (scalar is ['"' or '\'', ..] || (multiline && scalar.Contains(": ", StringComparison.Ordinal)))) {
                 _document.Error(SourceSpan.FromBounds(valueStart, valueEnd), DiagnosticCode.InvalidAttributes);
                 return false;
             }
@@ -1154,10 +1158,12 @@ internal ref partial struct FlowchartSyntaxParser {
                 node.AgentflowBlockLabel = blockLabel?.TrimEnd('\n');
                 labelApplied = true;
             }
-            else if (name is "labelType")
+            else if (name is "labelType") {
                 (typed, metadataMarkdown) = (true, read is not ("text" or "string"));
-            else if (name is "view")
+            }
+            else if (name is "view") {
                 node.AgentflowCollapsed = read is "collapsed";
+            }
 
             cursor = comma < stop ? comma + 1 : stop;
             SkipSpace(ref cursor, stop);
@@ -1186,7 +1192,7 @@ internal ref partial struct FlowchartSyntaxParser {
     /// Whether a metadata label is a markdown string, all of it between two backticks with none inside (13.0.0's <c>labelSource</c>), as it is
     /// between brackets. Its span is then what stands between the quotes; where YAML makes the text another than the source's, the text is kept.
     /// </summary>
-    private bool ReadMarkdownString(ref FlowchartNodeData node) {
+    private readonly bool ReadMarkdownString(ref FlowchartNodeData node) {
         string? block = node.AgentflowBlockLabel;
         if (block is null && (node.LabelForm & (FlowchartLabelFlags.Quoted | FlowchartLabelFlags.SingleQuoted)) == 0)
             return false;

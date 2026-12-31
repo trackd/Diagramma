@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Numerics;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Block;
@@ -8,7 +7,7 @@ public sealed class BlockTitleTests {
     private static (PixelScene Scene, PixelSceneBuilder Builder) Arrange(string source, bool modern, float? available = null) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused(source);
-        Assert.True(BlockLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = available }, null, out var builder, out Vector2 size),
+        Assert.True(BlockLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = available }, null, out PixelSceneBuilder? builder, out Vector2 size),
             string.Join("; ", document.Diagnostics.ToArray().Select(static d => d.Code.ToString())));
         return (builder.Build(size.X, size.Y), builder);
     }
@@ -26,15 +25,15 @@ public sealed class BlockTitleTests {
     [InlineData(false)]
     [InlineData(true)]
     public void Titles_StandCenteredAboveTheBlocks_NestedOnesToo(bool modern) {
-        var actual = Arrange("block-beta\nblock:outer[\"Outer title\"]\ncolumns 2\na[\"A\"]\nblock:inner[\"Inner title\"]\nb[\"B\"] c[\"C\"]\nend\nend\na --> inner\na --> c", modern);
+        (PixelScene Scene, PixelSceneBuilder Builder) actual = Arrange("block-beta\nblock:outer[\"Outer title\"]\ncolumns 2\na[\"A\"]\nblock:inner[\"Inner title\"]\nb[\"B\"] c[\"C\"]\nend\nend\na --> inner\na --> c", modern);
         foreach ((string title, string group, string[] blocks) in new[] { ("Outer title", "outer", new[] { "a", "inner" }), ("Inner title", "inner", ["b", "c"]) }) {
-            var label = Bounds(Assert.Single(actual.Builder.Labels, label => label.Value == title));
-            var box = Bounds(actual.Scene, group);
+            (Vector2 Min, Vector2 Max) label = Bounds(Assert.Single(actual.Builder.Labels, label => label.Value == title));
+            (Vector2 Min, Vector2 Max) box = Bounds(actual.Scene, group);
             Assert.Equal((box.Min.X + box.Max.X) / 2, (label.Min.X + label.Max.X) / 2, 1);
             Assert.True(label.Min.Y >= box.Min.Y && label.Min.X >= box.Min.X && label.Max.X <= box.Max.X);
             Assert.All(blocks, id => Assert.True(label.Max.Y <= Bounds(actual.Scene, id).Min.Y));
             // No connection runs through the title.
-            foreach (var area in actual.Scene.PartAreas.ToArray().Where(area => area.Line && actual.Scene.Parts[area.Part].Kind == ScenePartKind.Edge))
+            foreach (SceneArea area in actual.Scene.PartAreas.ToArray().Where(area => area.Line && actual.Scene.Parts[area.Part].Kind == ScenePartKind.Edge))
                 Assert.False(float.IsFinite(area.Distance((label.Min + label.Max) / 2, (label.Max.Y - label.Min.Y) / 2)), $"{title} is crossed");
         }
     }
@@ -45,12 +44,12 @@ public sealed class BlockTitleTests {
     public void WideTitle_WidensItsBlockAndKeepsEveryWord(bool modern) {
         const string title = "A title that is a great deal wider than the single small block below it and must wrap";
         foreach (float? available in (float?[])[null, 160]) {
-            var actual = Arrange($"block-beta\ncolumns 2\nblock:g[\"{title}\"]\na\nend\nx", modern, available);
+            (PixelScene Scene, PixelSceneBuilder Builder) actual = Arrange($"block-beta\ncolumns 2\nblock:g[\"{title}\"]\na\nend\nx", modern, available);
             GeometryLabel[] lines = [.. actual.Builder.Labels.Where(static label => label.Value is not "a" and not "x")];
             Assert.Equal(title, string.Join(' ', lines.Select(static line => line.Value)));
-            var box = Bounds(actual.Scene, "g");
+            (Vector2 Min, Vector2 Max) box = Bounds(actual.Scene, "g");
             foreach (GeometryLabel line in lines) {
-                var bounds = Bounds(line);
+                (Vector2 Min, Vector2 Max) bounds = Bounds(line);
                 Assert.True(bounds.Min.X >= box.Min.X && bounds.Max.X <= box.Max.X && bounds.Min.Y >= box.Min.Y);
                 Assert.False(Overlaps(bounds, Bounds(actual.Scene, "a")) || Overlaps(bounds, Bounds(actual.Scene, "x")));
             }
@@ -59,8 +58,8 @@ public sealed class BlockTitleTests {
 
     [Fact]
     public void BlocksWithoutATitle_GetNoRoomForOne() {
-        var plain = Arrange("block-beta\nblock:g\na\nend", true);
-        var titled = Arrange("block-beta\nblock:g[\"T\"]\na\nend", true);
+        (PixelScene Scene, PixelSceneBuilder Builder) plain = Arrange("block-beta\nblock:g\na\nend", true);
+        (PixelScene Scene, PixelSceneBuilder Builder) titled = Arrange("block-beta\nblock:g[\"T\"]\na\nend", true);
         Assert.Single(plain.Builder.Labels);
         Assert.True(Bounds(plain.Scene, "g").Max.Y - Bounds(plain.Scene, "g").Min.Y < Bounds(titled.Scene, "g").Max.Y - Bounds(titled.Scene, "g").Min.Y);
     }
@@ -69,8 +68,11 @@ public sealed class BlockTitleTests {
     [InlineData(false)]
     [InlineData(true)]
     public void Rows_AreEquallyTall(bool modern) {
-        var actual = Arrange("block-beta\ncolumns 3\na[\"Start\"]:2 b{\"Choice\"}\nblock:g[\"Group\"]\nc((\"C\")) d[(\"Store\")]\nend\ne[\"Tall<br/>text<br/>here<br/>and<br/>here<br/>and here\"] f", modern);
-        float Height(string id) => Bounds(actual.Scene, id).Max.Y - Bounds(actual.Scene, id).Min.Y;
+        (PixelScene Scene, PixelSceneBuilder Builder) actual = Arrange("block-beta\ncolumns 3\na[\"Start\"]:2 b{\"Choice\"}\nblock:g[\"Group\"]\nc((\"C\")) d[(\"Store\")]\nend\ne[\"Tall<br/>text<br/>here<br/>and<br/>here<br/>and here\"] f", modern);
+        float Height(string id) {
+            return Bounds(actual.Scene, id).Max.Y - Bounds(actual.Scene, id).Min.Y;
+        }
+
         Assert.All((string[])["e", "f", "g"], id => Assert.Equal(Height("a"), Height(id), 1));
     }
 
@@ -98,8 +100,8 @@ public sealed class BlockTitleTests {
     [Fact]
     public void TitleOfARedefinedComposite_IsDrawn() {
         foreach (string later in (string[])["g[\"Later\"]", "g[(\"Later\")]"]) {
-            var actual = Arrange($"block-beta\nblock:g\na\nend\n{later}", true);
-            var label = Bounds(Assert.Single(actual.Builder.Labels, static label => label.Value == "Later"));
+            (PixelScene Scene, PixelSceneBuilder Builder) actual = Arrange($"block-beta\nblock:g\na\nend\n{later}", true);
+            (Vector2 Min, Vector2 Max) label = Bounds(Assert.Single(actual.Builder.Labels, static label => label.Value == "Later"));
             Assert.False(Overlaps(label, Bounds(actual.Scene, "a")));
         }
     }

@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Globalization;
 using Diagramma.Mermaid.Diagrams.Json;
 
@@ -7,8 +6,8 @@ namespace Diagramma.Tests.Mermaid.Diagrams.Json;
 [Collection(SerialImaging.Name)]
 public sealed class YamlSyntaxTests {
     private static JsonDatum Root(MermaidDocument document) {
-        foreach (var diagram in document.Descendants<JsonDiagram>()) {
-            Assert.True(diagram.TryGetRoot(out var root));
+        foreach (JsonDiagram diagram in document.Descendants<JsonDiagram>()) {
+            Assert.True(diagram.TryGetRoot(out JsonDatum root));
             return root;
         }
         throw new InvalidOperationException("Missing data diagram");
@@ -21,24 +20,24 @@ public sealed class YamlSyntaxTests {
     public void BlockMappingsAndCompactSequenceObjects_KeepOrderedSourceSpannedValues(string header, string newline) {
         string source = header + newline + "name: Diagramma" + newline + "tasks:" + newline + "  - name: Build" + newline + "    ready: true" + newline + "  - name: Test" + newline + "empty:" + newline;
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray());
-        var root = Root(document);
+        JsonDatum root = Root(document);
         Assert.Equal(JsonDatumKind.Object, root.Kind);
         var keys = new List<string>();
-        foreach (var member in root.Members)
+        foreach (JsonMember member in root.Members)
             keys.Add(member.GetKeyText());
         Assert.Equal(new[] { "name", "tasks", "empty" }, keys);
-        Assert.True(JsonPath.Resolve(root, "tasks[0].ready", out var ready));
+        Assert.True(JsonPath.Resolve(root, "tasks[0].ready", out JsonDatum ready));
         Assert.True(ready.GetBoolean());
         Assert.Equal("true", ready.RawText.ToString());
-        Assert.True(JsonPath.Resolve(root, "tasks[1].name", out var name));
+        Assert.True(JsonPath.Resolve(root, "tasks[1].name", out JsonDatum name));
         Assert.Equal("Test", name.GetString());
-        Assert.True(JsonPath.Resolve(root, "empty", out var empty));
+        Assert.True(JsonPath.Resolve(root, "empty", out JsonDatum empty));
         Assert.Equal(JsonDatumKind.Null, empty.Kind);
         Assert.Equal(0, empty.Node.Span.Length);
         Assert.Equal(source, document.SourceText.ToString());
-        foreach (var value in document.Descendants<JsonDatum>()) {
+        foreach (JsonDatum value in document.Descendants<JsonDatum>()) {
             Assert.InRange(value.Node.Span.Start, header.Length, source.Length);
             Assert.InRange(value.Node.Span.End, value.Node.Span.Start, source.Length);
         }
@@ -47,11 +46,11 @@ public sealed class YamlSyntaxTests {
     [Fact]
     public void FlowCollections_AllowNestedValuesAndTrailingCommas() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("yaml\n{name: 'Diagramma', items: [1, {ready: true}, null,], empty: {},}");
+        MermaidDocument document = context.ParseReused("yaml\n{name: 'Diagramma', items: [1, {ready: true}, null,], empty: {},}");
         Assert.Empty(document.Diagnostics.ToArray());
-        Assert.True(JsonPath.Resolve(Root(document), "items[1].ready", out var flag));
+        Assert.True(JsonPath.Resolve(Root(document), "items[1].ready", out JsonDatum flag));
         Assert.True(flag.GetBoolean());
-        Assert.True(JsonPath.Resolve(Root(document), "empty", out var empty));
+        Assert.True(JsonPath.Resolve(Root(document), "empty", out JsonDatum empty));
         Assert.Equal("{}", empty.RawText.ToString());
     }
 
@@ -68,9 +67,9 @@ public sealed class YamlSyntaxTests {
     [InlineData("-.nan", "-.nan")]
     public void Strings_DecodeTheirAuthoredStyleWithoutConsumingComments(string token, string expected) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("yaml\ntext: " + token);
+        MermaidDocument document = context.ParseReused("yaml\ntext: " + token);
         Assert.Empty(document.Diagnostics.ToArray());
-        Assert.True(JsonPath.Resolve(Root(document), "text", out var text));
+        Assert.True(JsonPath.Resolve(Root(document), "text", out JsonDatum text));
         Assert.Equal(JsonDatumKind.String, text.Kind);
         Assert.Equal(expected, text.GetString());
     }
@@ -91,9 +90,9 @@ public sealed class YamlSyntaxTests {
     [InlineData(".NAN", JsonDatumKind.Number)]
     public void ScalarKinds_RetainTheirOriginalNumericSpelling(string token, JsonDatumKind kind) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("yaml\nvalue: " + token);
+        MermaidDocument document = context.ParseReused("yaml\nvalue: " + token);
         Assert.Empty(document.Diagnostics.ToArray());
-        Assert.True(JsonPath.Resolve(Root(document), "value", out var value));
+        Assert.True(JsonPath.Resolve(Root(document), "value", out JsonDatum value));
         Assert.Equal(kind, value.Kind);
         Assert.Equal(token, value.RawText.ToString());
     }
@@ -101,19 +100,19 @@ public sealed class YamlSyntaxTests {
     [Fact]
     public void EquivalentQuotedKeys_PreserveEveryDuplicateAndResolveTheFirst() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("yaml\na: first\n'a': second\n\"\\u0061\": third\n'can''t': yes\ncan't: no");
+        MermaidDocument document = context.ParseReused("yaml\na: first\n'a': second\n\"\\u0061\": third\n'can''t': yes\ncan't: no");
         Assert.Equal(3, document.Diagnostics.ToArray().Count(d => d.Code == DiagnosticCode.DuplicateDataKey));
-        Assert.True(JsonPath.Resolve(Root(document), "a", out var a));
+        Assert.True(JsonPath.Resolve(Root(document), "a", out JsonDatum a));
         Assert.Equal("first", a.GetString());
-        Assert.True(JsonPath.Resolve(Root(document), "[\"can't\"]", out var apostrophe));
+        Assert.True(JsonPath.Resolve(Root(document), "[\"can't\"]", out JsonDatum apostrophe));
         Assert.Equal("yes", apostrophe.GetString());
         var values = new List<string>();
         var keys = new List<string>();
         var rawKeys = new List<string>();
-        foreach (var member in Root(document).Members) {
+        foreach (JsonMember member in Root(document).Members) {
             keys.Add(member.GetKeyText());
             rawKeys.Add(document.Text(member.RawKeySpan).ToString());
-            Assert.True(member.TryGetValue(out var value));
+            Assert.True(member.TryGetValue(out JsonDatum value));
             values.Add(value.GetString());
         }
         Assert.Equal(new[] { "a", "a", "a", "can't", "can't" }, keys);
@@ -124,29 +123,29 @@ public sealed class YamlSyntaxTests {
     [Fact]
     public void ReusingAContextAcrossFormats_DoesNotLeakStringEncodings() {
         using var context = new MermaidParserContext();
-        var yaml = context.ParseReused("yaml\n'a': 'can''t'");
-        Assert.True(JsonPath.Resolve(Root(yaml), "a", out var first));
+        MermaidDocument yaml = context.ParseReused("yaml\n'a': 'can''t'");
+        Assert.True(JsonPath.Resolve(Root(yaml), "a", out JsonDatum first));
         Assert.Equal("can't", first.GetString());
-        var json = context.ParseReused("json\n{\"a\":\"quoted\"}");
+        MermaidDocument json = context.ParseReused("json\n{\"a\":\"quoted\"}");
         Assert.Empty(json.Diagnostics.ToArray());
-        Assert.True(JsonPath.Resolve(Root(json), "a", out var second));
+        Assert.True(JsonPath.Resolve(Root(json), "a", out JsonDatum second));
         Assert.Equal("quoted", second.GetString());
-        var plain = context.ParseReused("yaml\na: plain");
+        MermaidDocument plain = context.ParseReused("yaml\na: plain");
         Assert.Empty(plain.Diagnostics.ToArray());
-        Assert.True(JsonPath.Resolve(Root(plain), "a", out var third));
+        Assert.True(JsonPath.Resolve(Root(plain), "a", out JsonDatum third));
         Assert.Equal("plain", third.GetString());
     }
 
     [Fact]
     public void DocumentMarkersAndSharedStatements_DoNotBecomeDataMembers() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("yaml\ndirection BT\naccTitle: YAML sample\nclassDef hot fill:#abcdef\nclass a hot\n---\na: {b: 1}\n...");
+        MermaidDocument document = context.ParseReused("yaml\ndirection BT\naccTitle: YAML sample\nclassDef hot fill:#abcdef\nclass a hot\n---\na: {b: 1}\n...");
         Assert.False(document.HasErrors);
         int members = 0;
-        foreach (var _ in Root(document).Members)
+        foreach (JsonMember _ in Root(document).Members)
             members++;
         Assert.Equal(1, members);
-        foreach (var diagram in document.Descendants<JsonDiagram>())
+        foreach (JsonDiagram diagram in document.Descendants<JsonDiagram>())
             Assert.Equal(DiagramDirection.BottomToTop, diagram.Direction);
     }
 
@@ -155,7 +154,7 @@ public sealed class YamlSyntaxTests {
     [InlineData("? complex\n: value")]
     public void UnimplementedYamlFeatures_FailExplicitlyInsteadOfFlattening(string body) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("yaml\n" + body);
+        MermaidDocument document = context.ParseReused("yaml\n" + body);
         Assert.Equal(DiagnosticCode.UnsupportedYaml, Assert.Single(document.Diagnostics.ToArray()).Code);
         Assert.Null(OrNull.Arrange(document));
     }
@@ -174,8 +173,8 @@ public sealed class YamlSyntaxTests {
     [InlineData("a: 1\n...\nclassDef hot fill:red")]
     public void InvalidDocuments_ReportBoundedErrorsAndCannotRender(string body) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("yaml\n" + body);
-        var error = Assert.Single(document.Diagnostics.ToArray());
+        MermaidDocument document = context.ParseReused("yaml\n" + body);
+        Diagnostic error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticSeverity.Error, error.Severity);
         Assert.InRange(error.Span.Start, 0, document.SourceText.Length);
         Assert.InRange(error.Span.End, error.Span.Start, document.SourceText.Length);
@@ -185,7 +184,7 @@ public sealed class YamlSyntaxTests {
     [Fact]
     public void NonPrintablePlainScalars_AreRejected() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("yaml\na: " + (char)0);
+        MermaidDocument document = context.ParseReused("yaml\na: " + (char)0);
         Assert.Equal(DiagnosticCode.InvalidYaml, Assert.Single(document.Diagnostics.ToArray()).Code);
         Assert.Null(OrNull.Arrange(document));
     }
@@ -195,7 +194,7 @@ public sealed class YamlSyntaxTests {
     [InlineData(257, true)]
     public void FlowNesting_UsesTheSameExplicitSyntaxDepthBoundary(int depth, bool invalid) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("yaml\n" + new string('[', depth) + "null" + new string(']', depth));
+        MermaidDocument document = context.ParseReused("yaml\n" + new string('[', depth) + "null" + new string(']', depth));
         Assert.Equal(invalid, document.HasErrors);
         if (invalid)
             Assert.Equal(DiagnosticCode.InvalidYaml, Assert.Single(document.Diagnostics.ToArray()).Code);
@@ -214,9 +213,9 @@ public sealed class YamlSyntaxTests {
         bool invalid = false;
         long bytes = Allocations.Measure(() => {
             count = 0;
-            var document = context.ParseReused(source);
+            MermaidDocument document = context.ParseReused(source);
             invalid |= document.HasErrors;
-            foreach (var value in document.Descendants<JsonDatum>())
+            foreach (JsonDatum value in document.Descendants<JsonDatum>())
                 count += value.Kind == JsonDatumKind.String ? 1 : 0;
         }, iterations: 100);
         Assert.Equal(300, count);

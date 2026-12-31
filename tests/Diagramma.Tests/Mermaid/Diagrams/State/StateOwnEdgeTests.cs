@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Numerics;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.State;
@@ -7,9 +6,11 @@ namespace Diagramma.Tests.Mermaid.Diagrams.State;
 public sealed class StateOwnEdgeTests {
     public static TheoryData<bool, string> Looks() {
         var data = new TheoryData<bool, string>();
-        foreach (bool modern in new[] { false, true })
+        foreach (bool modern in new[] { false, true }) {
             foreach (string direction in new[] { "TB", "BT", "LR", "RL" })
                 data.Add(modern, direction);
+        }
+
         return data;
     }
 
@@ -17,11 +18,11 @@ public sealed class StateOwnEdgeTests {
     [MemberData(nameof(Looks))]
     public void DrawsTheTransitionsInsideTheCompositeState(bool modern, string direction) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("stateDiagram-v2\ndirection " + direction + "\nstate A {\n  B --> C\n}\nA --> B : enter\nB --> A : leave\nA --> C");
-        var graph = Assert.IsType<PixelGraph>(StateLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
+        MermaidDocument document = context.ParseReused("stateDiagram-v2\ndirection " + direction + "\nstate A {\n  B --> C\n}\nA --> B : enter\nB --> A : leave\nA --> C");
+        PixelGraph graph = Assert.IsType<PixelGraph>(StateLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
         var builder = new PixelSceneBuilder();
-        var size = graph.Draw(builder, null, keep: true);
-        var scene = builder.Build(size.X, size.Y, theme: DiagramTheme.Classic);
+        Vector2 size = graph.Draw(builder, null, keep: true);
+        PixelScene scene = builder.Build(size.X, size.Y, theme: DiagramTheme.Classic);
         int a = Index(graph, "A"), b = Index(graph, "B"), c = Index(graph, "C");
         LayeredGraph.Item group = graph.Graph.Items[a];
         var labels = new List<(Vector2 Center, Vector2 Half)>();
@@ -57,8 +58,8 @@ public sealed class StateOwnEdgeTests {
     [Fact]
     public void ReachesAStateInANestedComposite() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("stateDiagram-v2\nstate A {\n  state D {\n    B --> C\n  }\n}\nA --> C : deep");
-        var graph = Assert.IsType<PixelGraph>(StateLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        MermaidDocument document = context.ParseReused("stateDiagram-v2\nstate A {\n  state D {\n    B --> C\n  }\n}\nA --> C : deep");
+        PixelGraph graph = Assert.IsType<PixelGraph>(StateLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         int a = Index(graph, "A"), c = Index(graph, "C");
         ReadOnlySpan<Vector2> route = graph.Graph.Route(Edge(graph, a, c));
         Assert.True(Inside(route[0], graph.Graph.Items[a], 0.5f));

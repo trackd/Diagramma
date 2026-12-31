@@ -48,12 +48,12 @@ public sealed class MermaidNamesTests {
     private static (int Remarks, string Svg) Read(MermaidParserContext reader, string source, string value) {
         source = source.Replace("¦", value, StringComparison.Ordinal);
         MermaidDocument read = reader.ParseReused(source);
-        _ = Diagramma.Tests.OrNull.Arrange(read);
+        _ = OrNull.Arrange(read);
         return read.Diagnostics.Length > 0 ? (read.Diagnostics.Length, "") : (0, MermaidDiagram.ToSvg(source, layout: new() { IdPrefix = "x", IncludeSource = false }));
     }
 
     /// <summary>Whether the parser takes a word better than one that is surely wrong.</summary>
-    private static bool Takes((int Remarks, string Svg) read, (int Remarks, string Svg) wrong) => read.Remarks < wrong.Remarks || wrong.Remarks == 0 && read != wrong;
+    private static bool Takes((int Remarks, string Svg) read, (int Remarks, string Svg) wrong) => read.Remarks < wrong.Remarks || (wrong.Remarks == 0 && read != wrong);
 
     [Fact]
     public void GetValues_EachIsReadByItsParser() {
@@ -115,10 +115,24 @@ public sealed class MermaidNamesTests {
         var wrong = new List<string>();
         foreach (string property in MermaidNames.GetProperties(type)) {
             string value = property switch {
-                "shape" => "hex", "form" => "circle", "pos" => "t", "w" or "h" => "150", "constraint" => "on", "animate" => "true", "animation" => "fast", "curve" => "step",
-                "icon" => "\"fa:fa-book\"", "img" => "\"https://a.test/x.png\"", "priority" => "High", "style" => "\"fill:red\"", _ => "zz",
+                "shape" => "hex",
+                "form" => "circle",
+                "pos" => "t",
+                "w" or "h" => "150",
+                "constraint" => "on",
+                "animate" => "true",
+                "animation" => "fast",
+                "curve" => "step",
+                "icon" => "\"fa:fa-book\"",
+                "img" => "\"https://a.test/x.png\"",
+                "priority" => "High",
+                "style" => "\"fill:red\"",
+                _ => "zz",
             };
-            string Draw(string place, string name) => MermaidDiagram.ToSvg(start + place.Replace("¦", $"{name}: {value}", StringComparison.Ordinal), layout: new() { IdPrefix = "x", IncludeSource = false });
+            string Draw(string place, string name) {
+                return MermaidDiagram.ToSvg(start + place.Replace("¦", $"{name}: {value}", StringComparison.Ordinal), layout: new() { IdPrefix = "x", IncludeSource = false });
+            }
+
             if (Array.TrueForAll(places, place => Draw(place, property) == Draw(place, "zzz")))
                 wrong.Add(property);
         }

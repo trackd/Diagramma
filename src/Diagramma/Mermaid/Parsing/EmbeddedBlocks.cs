@@ -104,7 +104,7 @@ internal static class EmbeddedBlocks {
             return false;
         inner = inner.TrimStart();
         // A plain key needs a blank after its colon; a quoted one does not.
-        if (inner is not [':', .. var value] || !quoted && (value.IsEmpty || !char.IsWhiteSpace(value[0])))
+        if (inner is not [':', .. var value] || (!quoted && (value.IsEmpty || !char.IsWhiteSpace(value[0]))))
             return false;
         value = value.Trim();
         return Quoted(ref value, "collapsed", out _) && value.IsEmpty;
@@ -112,7 +112,7 @@ internal static class EmbeddedBlocks {
         static bool Quoted(ref ReadOnlySpan<char> text, string word, out bool quoted) {
             quoted = text is ['"' or '\'', ..];
             int length = word.Length + (quoted ? 2 : 0);
-            if (text.Length < length || !text[(quoted ? 1 : 0)..].StartsWith(word) || quoted && text[length - 1] != text[0])
+            if (text.Length < length || !text[(quoted ? 1 : 0)..].StartsWith(word) || (quoted && text[length - 1] != text[0]))
                 return false;
             text = text[length..];
             return true;
@@ -223,8 +223,10 @@ internal static class EmbeddedBlocks {
                 if (inner.HasEmbeddedDiagrams)
                     Parse(inner, pipeline, types, ref blocks, ref shared);
             }
-            else
+            else {
                 NoType(inner, host.Text(data.Id));
+            }
+
             host.Adopt(inner);
         }
     }

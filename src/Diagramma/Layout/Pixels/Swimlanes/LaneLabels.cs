@@ -26,7 +26,7 @@ internal static class LaneLabels {
                 continue;
             LaneWork.Spend(e);
             for (int other = 0; other < e; other++) {
-                if (!Cover(places[e], places[other], sizes[e], sizes[other]) || set is not null && set[other] is null)
+                if (!Cover(places[e], places[other], sizes[e], sizes[other]) || (set is not null && set[other] is null))
                     continue;
                 boxes ??= obstacles();
                 if (MoveApart(routes, places, sizes, boxes, e, other)) {
@@ -43,7 +43,7 @@ internal static class LaneLabels {
             return;
         Vector2[] moved = LinkLabels.Place(routes, sizes, boxes!, new bool[places.Length], set, out int tests);
         LaneWork.Spend(tests);
-        for (int e = 0; e < places.Length && !LaneWork.IsDrained; e++)
+        for (int e = 0; e < places.Length && !LaneWork.IsDrained; e++) {
             if (set[e] is null && Touches(routes[e], moved[e], sizes[e])) {
                 (Vector2 was, places[e]) = (places[e], moved[e]);
                 if (IsFree(places, sizes, boxes!, e, e) || MakesRoom(routes, places, sizes, boxes!, e))
@@ -59,8 +59,10 @@ internal static class LaneLabels {
                 else
                     BesideRun(e);
             }
-            else if (set[e] is null && !Touches(routes[e], places[e], sizes[e]))
+            else if (set[e] is null && !Touches(routes[e], places[e], sizes[e])) {
                 BesideRun(e);
+            }
+        }
 
         // No place on its link: beside it is nearer than wherever the layout left it. A label in the way there goes beside its own.
         void BesideRun(int e) {
@@ -88,18 +90,21 @@ internal static class LaneLabels {
 
         static Vector2? LongestRun(List<Vector2> route) {
             (Vector2? middle, float most) = (null, 0);
-            for (int i = 1; i < route.Count; i++)
+            for (int i = 1; i < route.Count; i++) {
                 if (Vector2.Distance(route[i - 1], route[i]) is var length && length > most)
                     (middle, most) = ((route[i - 1] + route[i]) / 2, length);
+            }
+
             return middle;
         }
 
         // Where a label cannot leave the one it covers, that one goes beside its own link.
         void GiveWay(int e) {
             LaneWork.Spend(places.Length);
-            for (int other = 0; other < places.Length; other++)
+            for (int other = 0; other < places.Length; other++) {
                 if (other != e && !(own is not null && own[other]) && graph.Edges[other].From != graph.Edges[other].To && Cover(places[e], places[other], sizes[e], sizes[other]))
                     places[other] = OnBothSides(routes, places, sizes, boxes!, other, places[other], IsUpright(routes[other], places[other])) ?? places[other];
+            }
         }
     }
 
@@ -123,7 +128,9 @@ internal static class LaneLabels {
             places[e] = OnBothSides(routes, places, sizes, boxes, e, on, upright) ?? places[e];
         }
 
-        float Needs(int e, float mark) => own is not null && own[e] ? MathF.Min(Head, mark) + (Shown / 4) : mark + Shown;
+        float Needs(int e, float mark) {
+            return own is not null && own[e] ? MathF.Min(Head, mark) + (Shown / 4) : mark + Shown;
+        }
     }
 
     /// <summary>How far a label stays off a box, as in Mermaid 13 (<c>LabelRoom</c>): closer, their borders seem to touch. And how far off a lane's or group's border it is still on it.</summary>
@@ -187,11 +194,15 @@ internal static class LaneLabels {
                             its += 1000;
                         }
                         if (!IsBetter() || IsOnAnother(routes, e, places[e], sizes[e], side == 0 ? OffLine : BesideGap + 1, ref on) || !IsFree(places, sizes, boxes, e, e, OffBox)
-                            || (side == 0 ? Hides(routes[e], places[e], sizes[e], graph.Edges[e].TailMark + Shown, graph.Edges[e].HeadMark + Shown, out _, out _) : IsOn(routes[e], places[e], sizes[e], 0)))
+                            || (side == 0 ? Hides(routes[e], places[e], sizes[e], graph.Edges[e].TailMark + Shown, graph.Edges[e].HeadMark + Shown, out _, out _) : IsOn(routes[e], places[e], sizes[e], 0))) {
                             continue;
+                        }
+
                         (rank, least, best) = (its, off, places[e]);
 
-                        bool IsBetter() => its < rank || (its == rank && off < least);
+                        bool IsBetter() {
+                            return its < rank || (its == rank && off < least);
+                        }
                     }
                 }
             }
@@ -201,18 +212,22 @@ internal static class LaneLabels {
         static int Borders(List<(Vector2 Min, Vector2 Max)> frames, Vector2 at, Vector2 size) {
             int crossed = 0;
             (Vector2 low, Vector2 high) = (at - (size / 2), at + (size / 2));
-            foreach ((Vector2 min, Vector2 max) in frames)
+            foreach ((Vector2 min, Vector2 max) in frames) {
                 if (low.X < max.X && high.X > min.X && low.Y < max.Y && high.Y > min.Y && !(low.X >= min.X && high.X <= max.X && low.Y >= min.Y && high.Y <= max.Y))
                     crossed++;
+            }
+
             return crossed;
         }
 
         // The middle of the run a label is on or beside.
         static Vector2 Middle(List<Vector2> route, Vector2 at) {
             (Vector2 middle, float near) = (at, float.PositiveInfinity);
-            for (int i = 1; i < route.Count; i++)
+            for (int i = 1; i < route.Count; i++) {
                 if (Vector2.Distance(at, Vector2.Clamp(at, Vector2.Min(route[i - 1], route[i]), Vector2.Max(route[i - 1], route[i]))) is var off && off < near)
                     (middle, near) = ((route[i - 1] + route[i]) / 2, off);
+            }
+
             return middle;
         }
     }
@@ -221,11 +236,13 @@ internal static class LaneLabels {
     private static bool IsOnAnother(List<List<Vector2>> routes, int label, Vector2 at, Vector2 size, float off, ref int last) {
         if (last != label && IsOn(routes[last], at, size, off))
             return true;
-        for (int e = 0; e < routes.Count; e++)
+        for (int e = 0; e < routes.Count; e++) {
             if (e != label && e != last && IsOn(routes[e], at, size, off)) {
                 last = e;
                 return true;
             }
+        }
+
         return false;
     }
 
@@ -268,9 +285,11 @@ internal static class LaneLabels {
     /// <summary>Moves a label and the first one it covers apart, where that leaves both clear.</summary>
     private static bool MakesRoom(List<List<Vector2>> routes, Vector2[] places, Vector2[] sizes, List<(Vector2 Min, Vector2 Max)> boxes, int e) {
         LaneWork.Spend(places.Length);
-        for (int other = 0; other < places.Length; other++)
+        for (int other = 0; other < places.Length; other++) {
             if (other != e && Cover(places[e], places[other], sizes[e], sizes[other]))
                 return MoveApart(routes, places, sizes, boxes, e, other);
+        }
+
         return false;
     }
 
@@ -296,9 +315,11 @@ internal static class LaneLabels {
 
     private static bool CoversBox(Vector2 at, Vector2 size, List<(Vector2 Min, Vector2 Max)> boxes) {
         LaneWork.Spend(boxes.Count);
-        foreach ((Vector2 min, Vector2 max) in boxes)
+        foreach ((Vector2 min, Vector2 max) in boxes) {
             if (Cover(at, (min + max) / 2, size, max - min))
                 return true;
+        }
+
         return false;
     }
 
@@ -334,17 +355,22 @@ internal static class LaneLabels {
     /// <summary>Whether a label lies over a turn of its own link, which it would hide.</summary>
     private static bool CoversTurn(List<Vector2> route, Vector2 at, Vector2 size) {
         LaneWork.Spend(route.Count);
-        for (int i = 1; i < route.Count - 1; i++)
+        for (int i = 1; i < route.Count - 1; i++) {
             if (Vector2.Abs(route[i] - at) is var off && off.X < size.X / 2 && off.Y < size.Y / 2 && (route[i] - route[i - 1], route[i + 1] - route[i]) is var (before, after)
-                && MathF.Abs((before.X * after.Y) - (before.Y * after.X)) > 0.5f)
+                && MathF.Abs((before.X * after.Y) - (before.Y * after.X)) > 0.5f) {
                 return true;
+            }
+        }
+
         return false;
     }
 
     private static bool CrossesNone(List<List<Vector2>> routes, Vector2 at, Vector2 size) {
-        foreach (List<Vector2> route in routes)
+        foreach (List<Vector2> route in routes) {
             if (IsOn(route, at, size, 0))
                 return false;
+        }
+
         return true;
     }
 
@@ -356,12 +382,16 @@ internal static class LaneLabels {
     /// <summary>Whether a label covers no box and no label but <paramref name="but"/>, or comes closer to one of these than <paramref name="off"/>.</summary>
     internal static bool IsFree(Vector2[] places, Vector2[] sizes, List<(Vector2 Min, Vector2 Max)> boxes, int label, int but, float off = 0) {
         LaneWork.Spend(places.Length + boxes.Count);
-        for (int other = 0; other < places.Length; other++)
+        for (int other = 0; other < places.Length; other++) {
             if (other != label && other != but && Cover(places[label], places[other], sizes[label] + new Vector2(2 * off), sizes[other]))
                 return false;
-        foreach ((Vector2 min, Vector2 max) in boxes)
+        }
+
+        foreach ((Vector2 min, Vector2 max) in boxes) {
             if (Cover(places[label], (min + max) / 2, sizes[label], max - min))
                 return false;
+        }
+
         return true;
     }
 
@@ -390,9 +420,11 @@ internal static class LaneLabels {
 
         // The run a label is on, which need not go through its middle.
         static (Vector2 From, Vector2 To)? RunAt(List<Vector2> route, Vector2 at, Vector2 size) {
-            for (int i = 1; i < route.Count; i++)
+            for (int i = 1; i < route.Count; i++) {
                 if ((route[i - 1].X == route[i].X || route[i - 1].Y == route[i].Y) && IsOn((route[i - 1], route[i]), at, size))
                     return (route[i - 1], route[i]);
+            }
+
             return null;
         }
 

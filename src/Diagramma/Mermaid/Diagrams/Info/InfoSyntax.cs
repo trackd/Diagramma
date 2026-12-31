@@ -9,7 +9,9 @@ internal struct InfoData {
 /// <summary>An <c>info</c> diagram, optionally followed by <c>showInfo</c>.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct InfoDiagram : ISyntaxNode<InfoDiagram> {
-    internal InfoDiagram(SyntaxNode node) => Node = node;
+    internal InfoDiagram(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }

@@ -1,13 +1,4 @@
-using System.Buffers;
-using System.Globalization;
 using System.Linq;
-using System.Runtime.CompilerServices;
-using System.Text;
-using Diagramma.Mermaid.Diagrams.Flowchart;
-using Diagramma.Mermaid.Diagrams.Sequence;
-using Diagramma.Mermaid.Diagrams.State;
-using Diagramma.Mermaid.Diagrams.Usecase;
-using Diagramma.Mermaid.Syntax;
 
 namespace Diagramma.Mermaid.Comparison;
 
@@ -191,8 +182,9 @@ internal sealed partial class UnionSource {
                 }
                 SignLink(part, sign, was);
             }
-            else
+            else {
                 SignBox(part, sign, was);
+            }
         }
     }
 
@@ -223,8 +215,10 @@ internal sealed partial class UnionSource {
     private string Value(DiagramVersion version, in VersionPart part) {
         SourceSpan name = part.Label.IsEmpty ? part.Id : part.Label;
         if (part.Kind == DiagramPartKind.Link || name.IsEmpty || _type is not (DiagramType.PieChart or DiagramType.Treemap or DiagramType.XyChart or DiagramType.Radar or DiagramType.Packet
-            or DiagramType.Venn or DiagramType.Gantt or DiagramType.Journey or DiagramType.Quadrant) || (part.Kind == DiagramPartKind.Group && _type != DiagramType.XyChart))
+            or DiagramType.Venn or DiagramType.Gantt or DiagramType.Journey or DiagramType.Quadrant) || (part.Kind == DiagramPartKind.Group && _type != DiagramType.XyChart)) {
             return "";
+        }
+
         ReadOnlySpan<char> statement = version.Text(part.Statement);
         int end = statement.IndexOfAny('\r', '\n');
         if (end >= 0)
@@ -357,7 +351,7 @@ internal sealed partial class UnionSource {
     private void PutBack() {
         VersionPart[] parts = _old.Parts;
         _firstInside.AsSpan().Fill(-1);
-        var last = new int[parts.Length];
+        int[] last = new int[parts.Length];
         var beside = new Dictionary<(int, int), int>();
         for (int i = 0; i < parts.Length; i++) {
             (int, int) row = (parts[i].Group, Row(parts[i]));
@@ -463,8 +457,10 @@ internal sealed partial class UnionSource {
             at = LineEnd(parts[parent].Statement.Start);
             indent = parent + 1 < parts.Length && parts[parent + 1].Group == parent ? Indent(_new, parts[parent + 1]) : Indent(_new, parts[parent]) + 2;
         }
-        else
+        else {
             (at, indent) = (_new.Source.Length, parts.Length > 0 ? Indent(_new, parts[0]) : 0);
+        }
+
         var output = new StringBuilder();
         WriteBranch(output, old, indent);
         Put(at, output.ToString(), removed: true);
@@ -648,11 +644,12 @@ internal sealed partial class UnionSource {
         if (!part.Label.IsEmpty && !(link && requirement)) {
             string text = Removed + _old.Text(part.Label).ToString();
             if (NeedsQuotes && !IsQuoted(_old, part.Label)) {
-                SourceSpan name = SourceSpan.FromBounds(part.Label.Start, BehindSlash(_old, part.Label));
+                var name = SourceSpan.FromBounds(part.Label.Start, BehindSlash(_old, part.Label));
                 changes.Add((name, $"\"{text}{_old.Text(name)[part.Label.Length..]}\""));
             }
-            else
+            else {
                 changes.Add((part.Label, text));
+            }
         }
         if (link || !part.From.IsEmpty)
             changes.Add((WithLabel(part.From), EndName(part.FromPart, part.From)));
@@ -681,9 +678,11 @@ internal sealed partial class UnionSource {
     private string EndName(int part, SourceSpan written) {
         if (part < 0)
             return _old.Text(Raw(_old, written)).ToString();
-        if (_match.ToNew[part] is >= 0 and var known)
+        if (_match.ToNew[part] is >= 0 and var known) {
             return _new.Parts[known].Id.IsEmpty ? Nameless(written)
                 : _type == DiagramType.Requirements && SignOf(known) is { } sign ? $"\"{sign}{_new.Text(_new.Parts[known].Id)}\"" : Name(_new, _new.Parts[known].Id);
+        }
+
         return _old.Parts[part].Id.IsEmpty && _old.Parts[part].Kind != DiagramPartKind.Group ? Nameless(written) : _type == DiagramType.Requirements ? $"\"{Removed}{_old.Text(_old.Parts[part].Id)}\"" : Fresh(part);
     }
 
@@ -712,11 +711,13 @@ internal sealed partial class UnionSource {
         };
         return Head(start, "<") + middle + Head(end, ">");
 
-        static string Head(FlowchartArrowHead head, string arrow) => head switch {
-            FlowchartArrowHead.Arrow => arrow,
-            FlowchartArrowHead.Circle => "o",
-            FlowchartArrowHead.Cross => "x",
-            _ => "",
-        };
+        static string Head(FlowchartArrowHead head, string arrow) {
+            return head switch {
+                FlowchartArrowHead.Arrow => arrow,
+                FlowchartArrowHead.Circle => "o",
+                FlowchartArrowHead.Cross => "x",
+                _ => "",
+            };
+        }
     }
 }

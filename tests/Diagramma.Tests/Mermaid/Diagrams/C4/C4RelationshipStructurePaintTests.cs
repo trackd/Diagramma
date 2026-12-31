@@ -1,6 +1,5 @@
 using System.Security.Cryptography;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.C4;
 
@@ -15,9 +14,9 @@ public sealed class C4RelationshipStructurePaintTests {
         const string equivalent = body + "BiRel(c,b,\"Final\")";
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        var actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
-        var expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(equivalent, options));
+        MermaidDocument document = context.ParseReused(source);
+        PixelScene actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
+        PixelScene expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(equivalent, options));
         Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
         var actualRaster = new RgbaRaster();
         var expectedRaster = new RgbaRaster();
@@ -26,7 +25,7 @@ public sealed class C4RelationshipStructurePaintTests {
         expected.Rasterize(expectedRaster, rasterOptions);
         Assert.Equal((expectedRaster.Width, expectedRaster.Height), (actualRaster.Width, actualRaster.Height));
         Assert.Equal(SHA256.HashData(expectedRaster.Pixels.Span), SHA256.HashData(actualRaster.Pixels.Span));
-        var edge = Assert.Single(actual.Parts, part => part.Kind == ScenePartKind.Edge);
+        ScenePart edge = Assert.Single(actual.Parts, part => part.Kind == ScenePartKind.Edge);
         Assert.Equal("c", actual.Parts[edge.From].Id);
         Assert.Equal("b", actual.Parts[edge.To].Id);
         Assert.Equal("Rel(a,b,\"Original\")", document.Text(edge.SourceSpan!.Value).ToString());

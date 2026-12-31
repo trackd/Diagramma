@@ -1,6 +1,6 @@
 using System.Globalization;
+using System.Numerics;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.C4;
 
@@ -30,13 +30,15 @@ public sealed class C4BetaBoundaryLayoutTests {
         Assert.True(Width(new PixelLayoutOptions { Width = 300 }) <= 300);
         Assert.True(Width(new PixelLayoutOptions { WrapWidth = 200 }) < 541);
 
-        float Width(PixelLayoutOptions options) => Assert.IsType<PixelScene>(OrNull.Arrange(context.ParseReused(source), options)).GetSize().Width;
+        float Width(PixelLayoutOptions options) {
+            return Assert.IsType<PixelScene>(OrNull.Arrange(context.ParseReused(source), options)).GetSize().Width;
+        }
     }
 
     private static PixelGraph Drawn(string source) {
         using var context = new MermaidParserContext();
         string? title = null;
-        var graph = Assert.IsType<PixelGraph>(C4BetaLayout.Arrange(context.ParseReused(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref title));
+        PixelGraph graph = Assert.IsType<PixelGraph>(C4BetaLayout.Arrange(context.ParseReused(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref title));
         graph.Draw(new PixelSceneBuilder(), null, keep: true);
         return graph;
     }
@@ -46,17 +48,17 @@ public sealed class C4BetaBoundaryLayoutTests {
     [InlineData("a --> s : \"Report\"", true)]
     [InlineData("s --> a : \"Report\"", false)]
     public void ARelationToTheOwnBoundary_ReachesItsFrame(string relation, bool toFrame) {
-        var graph = Drawn("c4-beta container\nsoftwareSystem s \"Shop\" {\nperson a \"Anna\"\nsoftwareSystem b \"Bee\"\n}\n" + relation);
-        var route = Assert.Single(graph.Drawn).Route;
-        var items = graph.Graph.Items;
+        PixelGraph graph = Drawn("c4-beta container\nsoftwareSystem s \"Shop\" {\nperson a \"Anna\"\nsoftwareSystem b \"Bee\"\n}\n" + relation);
+        Vector2[] route = Assert.Single(graph.Drawn).Route;
+        ReadOnlySpan<LayeredGraph.Item> items = graph.Graph.Items;
         Assert.Equal(items[0].Top, route[toFrame ? ^1 : 0].Y, 0.6f);
         Assert.Equal(items[1].Y, items[2].Y, 0.1f);
     }
 
     [Fact]
     public void ATitleWiderThanItsContent_StandsBesideTheLineThroughIt() {
-        var graph = Drawn("c4-beta dynamic\ngroup g \"Billing\" \"Averyveryverylongwordwithoutanyplacetobreakitanywhere\" {\ncomponent a \"Users\"\n}\ngroup b \"Audit\"\nb --> a");
-        var header = graph.Boxes[0];
+        PixelGraph graph = Drawn("c4-beta dynamic\ngroup g \"Billing\" \"Averyveryverylongwordwithoutanyplacetobreakitanywhere\" {\ncomponent a \"Users\"\n}\ngroup b \"Audit\"\nb --> a");
+        PixelGraph.Box header = graph.Boxes[0];
         float line = Assert.Single(graph.Drawn).Route[0].X;
         Assert.True(MathF.Abs(header.LabelCenter.X - line) > (header.LabelSize.X / 2) + 4, $"{header.LabelCenter.X} {header.LabelSize.X} {line}");
         Assert.True(header.LabelCenter.X - (header.LabelSize.X / 2) > graph.Graph.Items[0].Left);
@@ -70,7 +72,7 @@ public sealed class C4BetaBoundaryLayoutTests {
 
     [Fact]
     public void ALoopOnTheFrameAround_LeavesATitleInTheMiddle() {
-        var graph = Drawn("c4-beta deployment\ngroup g \"Outer\" {\ngroup a \"Billing\"\n}\na --> g\ng <--> g");
+        PixelGraph graph = Drawn("c4-beta deployment\ngroup g \"Outer\" {\ngroup a \"Billing\"\n}\na --> g\ng <--> g");
         Assert.Equal(graph.Graph.Items[1].Center.X, graph.Boxes[1].LabelCenter.X, 0.01f);
     }
 
@@ -78,7 +80,7 @@ public sealed class C4BetaBoundaryLayoutTests {
     [InlineData("c4-beta\ngroup g \"Work\" {\ncomponent a \"Task\"\n}\ng --> a : \"Users\"\ng --> a : \"API gateway\"")]
     [InlineData("c4-beta\ngroup g \"Work\" {\ncomponent a \"Task\"\n}\ng --> a : \"one label\"\na --> g : \"back\"")]
     public void LabelsOfRelationsWithTheOwnGroup_CoverTheirOwnLineOnly(string source) {
-        var graph = Drawn(source).Graph;
+        LayeredGraph graph = Drawn(source).Graph;
         for (int e = 0; e < 2; e++) {
             LayeredGraph.Edge edge = graph.Edges[e];
             float own = graph.Route(e)[0].X, other = graph.Route(1 - e)[0].X, half = edge.LabelWidth / 2;
@@ -97,9 +99,7 @@ public sealed class C4BetaBoundaryLayoutTests {
     [InlineData("c4-beta context\nsoftwareSystem a \"Alpha\"", 236, 152)]
     [InlineData("c4-beta context\nsoftwareSystem a \"A\"\nsoftwareSystem b \"B\"", 532, 152)]
     [InlineData("c4-beta container\n  title Internet Banking\n  person customer \"Customer\" \"A customer of the bank.\"\n  softwareSystem banking \"Banking System\" {\n    container web \"Web Application\" \"Delivers the content.\" \"Java\"\n  }\n  customer --> web : \"Uses\" \"HTTPS\"", 336, 671)]
-    public void SpacingAndLegend_AreMermaid13s(string source, int width, int height) {
-        Assert.Equal((width, height), MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }).GetSize());
-    }
+    public void SpacingAndLegend_AreMermaid13s(string source, int width, int height) => Assert.Equal((width, height), MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }).GetSize());
 
     [Theory]
     [InlineData(0, false)]
@@ -109,11 +109,11 @@ public sealed class C4BetaBoundaryLayoutTests {
     public void ShapeMargin_PadsTheBoundarySidesAndBottomWithoutRemovingHeaderClearance(int margin, bool modern) {
         string source = "%%{init:{\"c4\":{\"c4ShapeMargin\":" + margin.ToString(CultureInfo.InvariantCulture) + "}}}%%\nc4-beta\nlegend off\ngroup g \"G\" {\ncontainer app \"App\"\n}";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         string? title = null;
-        var graph = Assert.IsType<PixelGraph>(C4BetaLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref title));
-        var group = graph.Graph.Items[0];
-        var child = graph.Graph.Items[1];
+        PixelGraph graph = Assert.IsType<PixelGraph>(C4BetaLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref title));
+        LayeredGraph.Item group = graph.Graph.Items[0];
+        LayeredGraph.Item child = graph.Graph.Items[1];
         Assert.Equal(margin, child.Left - group.Left, 3);
         Assert.Equal(margin, group.Right - child.Right, 3);
         Assert.Equal(margin, group.Bottom - child.Bottom, 3);
@@ -126,8 +126,8 @@ public sealed class C4BetaBoundaryLayoutTests {
     public void EmptyBoundaries_KeepTheirHeadersInstancesAndSourceParts() {
         const string source = "c4-beta deployment\nlegend off\ngroup g \"Group\" {}\ndeploymentNode host \"Host\" \"Region\" \"Linux\" instances \"2\"";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        MermaidDocument document = context.ParseReused(source);
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Equal(2, scene.Parts.Count);
         Assert.All(scene.Parts, part => Assert.Equal(ScenePartKind.Group, part.Kind));
         Assert.Contains(scene.Parts, part => part.Id == "g" && part.Text == "Group");
@@ -138,7 +138,7 @@ public sealed class C4BetaBoundaryLayoutTests {
 
     [Fact]
     public void RelationWithoutALabel_HasNoTag() {
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("c4-beta\ncontainer a \"A\"\ncontainer b \"B\"\na <--> b", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("c4-beta\ncontainer a \"A\"\ncontainer b \"B\"\na <--> b", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Equal(4, SvgEncoder.EncodeToString(scene, new RasterOptions()).Split(" rx=\"").Length - 1); // Two elements, filled and outlined.
     }
 
@@ -151,7 +151,7 @@ public sealed class C4BetaBoundaryLayoutTests {
     public void LightTheme_HasMermaid13sColours(string kind, int text, int border) {
         using var context = new MermaidParserContext();
         string? title = null;
-        var graph = Assert.IsType<PixelGraph>(C4BetaLayout.Arrange(context.ParseReused($"c4-beta deployment\n{kind} a \"A\""), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref title));
+        PixelGraph graph = Assert.IsType<PixelGraph>(C4BetaLayout.Arrange(context.ParseReused($"c4-beta deployment\n{kind} a \"A\""), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref title));
         PixelGraph.Box box = Assert.Single(graph.Boxes);
         Assert.Equal((text, border), (box.Color, box.Stroke));
     }

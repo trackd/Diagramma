@@ -1,5 +1,4 @@
 using System.Linq;
-using System.Buffers;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Diagramma.Layout.Pixels;
@@ -85,13 +84,23 @@ internal static partial class EventModelingLayout {
         (scene, size) = (chart.Scene, default);
         scene.UseMaxWidth = useMaxWidth;
         var state = new LowerState {
-            Chart = chart, Scene = scene, Layout = layout, Palette = palette, Padding = padding, LineHeight = lineHeight,
-            Indigo = indigo, LaneFont = laneFont, Lanes = [], Boxes = [],
-            BoxRadius = palette.Size("emBoxRadius", tokens.BoxRadius), LaneRadius = palette.Size("emSwimlaneRadius", 3),
+            Chart = chart,
+            Scene = scene,
+            Layout = layout,
+            Palette = palette,
+            Padding = padding,
+            LineHeight = lineHeight,
+            Indigo = indigo,
+            LaneFont = laneFont,
+            Lanes = [],
+            Boxes = [],
+            BoxRadius = palette.Size("emBoxRadius", tokens.BoxRadius),
+            LaneRadius = palette.Size("emSwimlaneRadius", 3),
             BoxStroke = SceneStroke(palette.Size("emBoxStrokeWidth", tokens.StrokeWidth)),
             RelationStroke = SceneStroke(palette.Size("emRelationStrokeWidth", tokens.StrokeWidth)),
             LaneSpacing = palette.Size("emSwimlaneLabelLetterSpacing", tokens.LaneLetterSpacing),
-            NameBold = palette.Bold("emNameFontWeight", tokens.NameBold), LaneBold = palette.Bold("emSwimlaneLabelFontWeight", true),
+            NameBold = palette.Bold("emNameFontWeight", tokens.NameBold),
+            LaneBold = palette.Bold("emSwimlaneLabelFontWeight", true),
         };
         if (!MeasureBoxes(document, in options, ref state))
             return false;
@@ -122,7 +131,7 @@ internal static partial class EventModelingLayout {
         if (spacing == 0)
             return width;
         int characters = 0;
-        foreach (System.Text.Rune _ in label.EnumerateRunes())
+        foreach (Rune _ in label.EnumerateRunes())
             characters++;
         return width + (characters * spacing);
     }
@@ -143,7 +152,7 @@ internal static partial class EventModelingLayout {
                 break;
             }
         }
-        var mono = layout.Font with { Kind = LabelFontKind.Monospace, Face = null, AuthoredFamily = null };
+        LabelFont mono = layout.Font with { Kind = LabelFontKind.Monospace, Face = null, AuthoredFamily = null };
         bool monoResolved = false;
         HashSet<SourceSpan>? warnedData = null;
         Dictionary<string, (List<(string Text, float Indent, float Width)> Lines, float Width, float WrapWidth)>? dataLayouts = null;
@@ -192,8 +201,9 @@ internal static partial class EventModelingLayout {
             ReadOnlySpan<char> dataReference = frame.DataReference;
             if (dataReference.Contains("%%{", StringComparison.Ordinal))
                 dataReference = frame.GetDataReferenceText().AsSpan();
-            if (frame.HasDataReference && dataBlocks.GetAlternateLookup<ReadOnlySpan<char>>().TryGetValue(dataReference, out var referenced))
+            if (frame.HasDataReference && dataBlocks.GetAlternateLookup<ReadOnlySpan<char>>().TryGetValue(dataReference, out (string Text, SourceSpan Span) referenced)) {
                 (content, contentSpan) = referenced;
+            }
             else {
                 foreach (EventModelingData inline in frame.InlineData) {
                     content = inline.GetValueText();
@@ -202,9 +212,11 @@ internal static partial class EventModelingLayout {
                 }
             }
             if (!string.IsNullOrEmpty(content)) {
-                if (!SceneParser.IsXmlText(content.AsSpan()) && (warnedData ??= []).Add(contentSpan))
+                if (!SceneParser.IsXmlText(content.AsSpan()) && (warnedData ??= []).Add(contentSpan)) {
                     document.Report(DiagnosticSeverity.Warning, contentSpan, DiagnosticCode.NotRendered,
                         DiagnosticMessages.EventModelingInvalidXmlText.AsSpan(), default);
+                }
+
                 if (!monoResolved) {
                     ILabelFontFace? face = options.FontResolver?.Resolve("monospace", LabelFontKind.Monospace);
                     if (face is not null && string.IsNullOrWhiteSpace(face.Family))
@@ -213,7 +225,7 @@ internal static partial class EventModelingLayout {
                     monoResolved = true;
                 }
                 dataLayouts ??= new(StringComparer.Ordinal);
-                if (dataLayouts.TryGetValue(content, out var cached) && cached.WrapWidth == nameWidth) {
+                if (dataLayouts.TryGetValue(content, out (List<(string Text, float Indent, float Width)> Lines, float Width, float WrapWidth) cached) && cached.WrapWidth == nameWidth) {
                     (box.Data, box.DataWidth) = (cached.Lines, cached.Width);
                 }
                 else {
@@ -264,8 +276,10 @@ internal static partial class EventModelingLayout {
         }
         float rightPadding = lanes.Count > 0 ? 25 : 0;
         if (boxes.Count > 0 && headerWidth < 200 && options.Width is float available
-            && naturalRight + shift + rightPadding + padding > available)
+            && naturalRight + shift + rightPadding + padding > available) {
             shift = 50 + headerWidth - 250;
+        }
+
         if (shift != 0) {
             foreach (Box box in boxes)
                 box.X += shift;
@@ -279,7 +293,7 @@ internal static partial class EventModelingLayout {
     private static bool Relate(MermaidDocument document, in LayoutSettings options, ref LowerState state) {
         List<Box> boxes = state.Boxes;
         Dictionary<string, int> byId = state.ById;
-        var relations = state.Relations = [];
+        List<Relation> relations = state.Relations = [];
         int edges = 0, runStart = 0;
         for (int target = 0; target < boxes.Count; target++) {
             Box end = boxes[target];
@@ -312,8 +326,9 @@ internal static partial class EventModelingLayout {
                         seenSources = [firstSource, index];
                     }
                 }
-                else if (seenSources!.Add(index))
+                else if (seenSources!.Add(index)) {
                     explicitSources.Add((index, source.Node.Span));
+                }
             }
             if (!hasSources && !end.Frame.IsReset) {
                 int previous = runStart - 1;
@@ -330,8 +345,9 @@ internal static partial class EventModelingLayout {
                 foreach ((int source, SourceSpan span) in explicitSources)
                     relations.Add(new Relation(source, target, span));
             }
-            else if (firstSource >= 0)
+            else if (firstSource >= 0) {
                 relations.Add(new Relation(firstSource, target, firstSpan));
+            }
         }
         return true;
     }
@@ -377,7 +393,7 @@ internal static partial class EventModelingLayout {
         bool indigo = state.Indigo;
         LabelFont laneFont = state.LaneFont;
         DiagramTheme? theme = options.Theme;
-        bool dark = theme is not null && (theme.IsDark ?? (((theme.Background.Rgb >> 16 & 255) * 299 + (theme.Background.Rgb >> 8 & 255) * 587 + (theme.Background.Rgb & 255) * 114) < 128000));
+        bool dark = theme is not null && (theme.IsDark ?? (((((theme.Background.Rgb >> 16) & 255) * 299) + (((theme.Background.Rgb >> 8) & 255) * 587) + ((theme.Background.Rgb & 255) * 114)) < 128000));
         state.Dark = dark;
         // Mermaid 13's indigo family (default, dark) has its own lane look: a tinted lane, and a muted 12 px label
         // (emSwimlaneLabelColor); the classic family labels a lane in emTextColor.
@@ -475,17 +491,19 @@ internal static partial class EventModelingLayout {
             (hopRoutes, firstRun) = ([], new int[relations.Count]);
             for (int edge = 0; edge < relations.Count; edge++) {
                 firstRun[edge] = hopRoutes.Count;
-                if (relations[edge].Source == relations[edge].Target)
+                if (relations[edge].Source == relations[edge].Target) {
                     hopRoutes.Add(routes[edge]);
+                }
                 else {
                     Curve(edge, curves[edge] = []);
-                    for (int at = 0; at + 3 < curves[edge].Count; at += 3)
+                    for (int at = 0; at + 3 < curves[edge].Count; at += 3) {
                         if (EventModelingCurve.IsRun(curves[edge], at))
                             hopRoutes.Add([curves[edge][at], curves[edge][at + 3]]);
+                    }
                 }
             }
         }
-        var hops = hopStyle is null ? null : LineHops.Find(hopRoutes);
+        Dictionary<(int Edge, int Segment), List<LineHops.Hop>>? hops = hopStyle is null ? null : LineHops.Find(hopRoutes);
         List<Vector2>? curved = null;
         for (int edge = 0; edge < relations.Count; edge++) {
             Relation relation = relations[edge];
@@ -541,14 +559,14 @@ internal static partial class EventModelingLayout {
 
     private static int Composite(RgbaColor ink, int background) {
         int alpha = ink.Alpha, inverse = 255 - alpha;
-        int red = (((ink.Rgb >> 16 & 255) * alpha) + ((background >> 16 & 255) * inverse) + 127) / 255;
-        int green = (((ink.Rgb >> 8 & 255) * alpha) + ((background >> 8 & 255) * inverse) + 127) / 255;
+        int red = ((((ink.Rgb >> 16) & 255) * alpha) + (((background >> 16) & 255) * inverse) + 127) / 255;
+        int green = ((((ink.Rgb >> 8) & 255) * alpha) + (((background >> 8) & 255) * inverse) + 127) / 255;
         int blue = (((ink.Rgb & 255) * alpha) + ((background & 255) * inverse) + 127) / 255;
         return (red << 16) | (green << 8) | blue;
     }
 
     private static void DrawHops(PixelSceneBuilder scene, Vector2 start, Vector2 end, List<LineHops.Hop> hops, RgbaColor ink, bool arc, float width) {
-        Vector2 direction = Vector2.Normalize(end - start);
+        var direction = Vector2.Normalize(end - start);
         Vector2 normal = new(direction.Y, -direction.X);
         if (MathF.Abs(direction.X) >= MathF.Abs(direction.Y) ? normal.Y > 0 : normal.X < 0)
             normal = -normal;
@@ -571,12 +589,14 @@ internal static partial class EventModelingLayout {
 
     private static void PlanUnder(List<Lane> lanes, List<Box> boxes, List<Relation> relations) {
         bool needed = false;
-        foreach (Relation relation in relations)
-            if (relation.Source == relation.Target || relation.Target - relation.Source > 1
-                && boxes[relation.Source].Lane == boxes[relation.Target].Lane) {
+        foreach (Relation relation in relations) {
+            if (relation.Source == relation.Target || (relation.Target - relation.Source > 1
+                && boxes[relation.Source].Lane == boxes[relation.Target].Lane)) {
                 needed = true;
                 break;
             }
+        }
+
         if (!needed)
             return;
         var looped = new HashSet<int>();
@@ -592,7 +612,7 @@ internal static partial class EventModelingLayout {
             for (int i = 0; i < lane.Boxes.Count; i++)
                 positions.Add(lane.Boxes[i], i);
             float[] taken = new float[lane.Boxes.Count];
-            var arcs = relations.Where(r => boxes[r.Source].Lane == lane && boxes[r.Target].Lane == lane &&
+            Relation[] arcs = relations.Where(r => boxes[r.Source].Lane == lane && boxes[r.Target].Lane == lane &&
                     positions[r.Target] - positions[r.Source] > 1)
                 .OrderBy(r => positions[r.Target] - positions[r.Source]).ThenBy(r => positions[r.Source]).ToArray();
             foreach (Relation arc in arcs) {
@@ -614,11 +634,11 @@ internal static partial class EventModelingLayout {
             }
             foreach (int index in lane.Boxes) {
                 Box box = boxes[index];
-                var ends = arcs.Where(a => a.Source == index || a.Target == index)
+                Relation[] ends = arcs.Where(a => a.Source == index || a.Target == index)
                     .OrderBy(a => a.Source == index ? 1 : 0)
                     .ThenBy(a => a.Source == index ? -a.Channel : a.Channel).ToArray();
                 for (int i = 0; i < ends.Length; i++) {
-                    float x = box.X + (box.Width / 3) + ((box.Width / 3) * (i + 1) / (ends.Length + 1));
+                    float x = box.X + (box.Width / 3) + (box.Width / 3 * (i + 1) / (ends.Length + 1));
                     if (ends[i].Source == index)
                         ends[i].FromX = x;
                     else

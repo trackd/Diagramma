@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Globalization;
 using System.Xml.Linq;
 using Diagramma.Tests.Imaging;
@@ -86,8 +85,13 @@ public sealed class ClassMarkerShapeTests {
         Assert.Equal((string?)diamond.Attribute("fill"), Hex(ImagingSamples.Rgb(raster, (int)corners.Average(static p => p.X), (int)corners.Average(static p => p.Y))));
         Assert.Equal(3, checkedShapes);
 
-        static float Number(XElement e, string name) => float.Parse((string)e.Attribute(name)!, CultureInfo.InvariantCulture);
-        static string Hex(int rgb) => "#" + rgb.ToString("x6", CultureInfo.InvariantCulture);
+        static float Number(XElement e, string name) {
+            return float.Parse((string)e.Attribute(name)!, CultureInfo.InvariantCulture);
+        }
+
+        static string Hex(int rgb) {
+            return "#" + rgb.ToString("x6", CultureInfo.InvariantCulture);
+        }
     }
 
     private static IEnumerable<XElement> Polygons(XElement svg) => svg.Descendants(Svg + "polygon");

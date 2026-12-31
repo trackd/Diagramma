@@ -23,23 +23,23 @@ internal sealed partial class PixelChart {
     // Texts of this drawing and of the one before it: a chart that is drawn again mostly writes the same.
     private Dictionary<(string Text, float Width, bool Bold, LabelFont Font, float LineHeight), PixelText>? _texts, _oldTexts;
 
-    private Dictionary<(int Color, bool Given, int Ground), Charts.Drawing.MarkStyle>? _marks;
+    private Dictionary<(int Color, bool Given, int Ground), MarkStyle>? _marks;
 
-    /// <summary>A mark's style in this chart's theme (<see cref="Charts.Drawing.MarkStyle.Of"/>), worked out once a colour.</summary>
-    internal Charts.Drawing.MarkStyle Mark(int color, bool given = false, int? ground = null) {
-        var key = (color, given, ground ?? -1);
+    /// <summary>A mark's style in this chart's theme (<see cref="MarkStyle.Of"/>), worked out once a colour.</summary>
+    internal MarkStyle Mark(int color, bool given = false, int? ground = null) {
+        (int color, bool given, int) key = (color, given, ground ?? -1);
         _marks ??= [];
-        if (!_marks.TryGetValue(key, out Charts.Drawing.MarkStyle style)) {
+        if (!_marks.TryGetValue(key, out MarkStyle style)) {
             // Colours a host makes up as it goes do not pile up.
             if (_marks.Count >= 256)
                 _marks.Clear();
-            _marks[key] = style = Charts.Drawing.MarkStyle.Of(color, Options.Theme, given, ground);
+            _marks[key] = style = MarkStyle.Of(color, Options.Theme, given, ground);
         }
         return style;
     }
 
     /// <summary>Draws a rectangle in a style, its outline inside it; one too thin for both is drawn whole in the strong colour.</summary>
-    internal void Mark(Vector2 min, Vector2 max, in Charts.Drawing.MarkStyle style, float radius = 0) {
+    internal void Mark(Vector2 min, Vector2 max, in MarkStyle style, float radius = 0) {
         float inset = style.Outline * 0.625f;
         if (style.Outline > 0 && MathF.Min(max.X - min.X, max.Y - min.Y) < 4 * inset) {
             Scene.FillRectangle(min, max, 0, new RgbaColor(style.Ink));
@@ -161,16 +161,16 @@ internal sealed partial class PixelChart {
         if (_title is not null) {
             width = MathF.Max(width, _title.Size.X + ((titleMargin ?? Margin) * 2));
             if (_title.IsStyled) {
-                _title.AppendStyledLabels(_labels, new(titleCenter ?? _titleCenter ?? width / 2,
-                    _titleMiddle is { } middle ? middle + (_title.Size.Y - _titleLineHeight) / 2 : _titlePadding + _title.Size.Y / 2),
+                _title.AppendStyledLabels(_labels, new(titleCenter ?? _titleCenter ?? (width / 2),
+                    _titleMiddle is { } middle ? middle + ((_title.Size.Y - _titleLineHeight) / 2) : _titlePadding + (_title.Size.Y / 2)),
                     (_titleColor ?? Options.Theme?.Heading ?? Options.Theme?.Title ?? PixelScene.Foreground).Rgb, _titleBold ? LabelDecoration.Bold : LabelDecoration.None, images: Scene);
                 EmitLabels();
                 Size = new(width, height);
                 return true;
             }
-            float y = _titleMiddle ?? _titlePadding + (_titleLineHeight / 2);
+            float y = _titleMiddle ?? (_titlePadding + (_titleLineHeight / 2));
             foreach ((string text, float lineWidth) in _title.Lines) {
-                float center = titleCenter is { } requested ? Math.Clamp(requested, lineWidth / 2, width - (lineWidth / 2)) : _titleCenter ?? width / 2;
+                float center = titleCenter is { } requested ? Math.Clamp(requested, lineWidth / 2, width - (lineWidth / 2)) : _titleCenter ?? (width / 2);
                 Put(text, _titleFont, center - (lineWidth / 2), y, lineWidth, (_titleColor ?? Options.Theme?.Heading ?? Options.Theme?.Title ?? PixelScene.Foreground).Rgb, _titleBold ? LabelDecoration.Bold : LabelDecoration.None);
                 y += _titleLineHeight;
             }
@@ -215,7 +215,7 @@ internal sealed partial class PixelChart {
         PixelText text = Wrap(label, font, width, bold, font.LineHeight);
         if (text.Size.X <= width && text.Lines.Count <= lines)
             return text;
-        var key = (label, width, lines, font.Size, bold, tail);
+        (string label, float width, int lines, float Size, bool bold, int tail) key = (label, width, lines, font.Size, bold, tail);
         _shortened ??= [];
         if (_shortened.TryGetValue(key, out PixelText? known))
             return known;
@@ -247,7 +247,7 @@ internal sealed partial class PixelChart {
             return new(runs, font, width, bold, line);
         if (_texts is null || _oldTexts is null)
             return new(text.AsMemory(), font, width, bold, line);
-        var key = (text, width, bold, font, line);
+        (string text, float width, bool bold, LabelFont font, float line) key = (text, width, bold, font, line);
         if (!_texts.TryGetValue(key, out PixelText? block)) {
             if (!_oldTexts.TryGetValue(key, out block))
                 block = new(text.AsMemory(), font, width, bold, line);
@@ -267,21 +267,32 @@ internal sealed partial class PixelChart {
     /// <summary>A block whose top is <paramref name="top"/>; every line is anchored at <paramref name="x"/>. A block that is <paramref name="turned"/> after draws no images.</summary>
     internal void Block(PixelText text, float x, float top, GeometryAnchor anchor = GeometryAnchor.Start, int color = PixelScene.Foreground, LabelDecoration decoration = LabelDecoration.None, float? lineHeight = null, byte? alpha = null, bool leftAligned = false, bool turned = false) {
         if (text.IsStyled) {
-            float center = anchor == GeometryAnchor.Middle ? x : anchor == GeometryAnchor.End ? x - text.Size.X / 2 : x + text.Size.X / 2;
-            text.AppendStyledLabels(_labels, new(center, top + text.Size.Y / 2), color, decoration, alpha, leftAligned, turned ? null : Scene);
+            float center = anchor == GeometryAnchor.Middle ? x : anchor == GeometryAnchor.End ? x - (text.Size.X / 2) : x + (text.Size.X / 2);
+            text.AppendStyledLabels(_labels, new(center, top + (text.Size.Y / 2)), color, decoration, alpha, leftAligned, turned ? null : Scene);
             return;
         }
         float line = lineHeight ?? Line;
         float y = top + (line / 2);
         foreach ((string value, float width) in text.Lines) {
-            if (Font == text.Font && Font.Face is null)
+            if (Font == text.Font && Font.Face is null) {
                 Put(value, anchor == GeometryAnchor.Middle ? x - (width / 2) : anchor == GeometryAnchor.End ? x - width : x, y, width, color, decoration, line, alpha);
+            }
             else if (value.Length > 0) {
                 LabelFont font = text.Font;
                 _labels.Add(new GeometryLabel {
                     X = anchor == GeometryAnchor.Middle ? x - (width / 2) : anchor == GeometryAnchor.End ? x - width : x,
-                    Y = y, Anchor = GeometryAnchor.Start, Width = width, FontSize = font.Size, LineHeight = line,
-                    FontFamily = font.Family, FontFace = font.Face, Weight = font.Weight, LetterSpacing = font.LetterSpacing, Value = value, Color = new(color, alpha ?? 255), Decoration = decoration,
+                    Y = y,
+                    Anchor = GeometryAnchor.Start,
+                    Width = width,
+                    FontSize = font.Size,
+                    LineHeight = line,
+                    FontFamily = font.Family,
+                    FontFace = font.Face,
+                    Weight = font.Weight,
+                    LetterSpacing = font.LetterSpacing,
+                    Value = value,
+                    Color = new(color, alpha ?? 255),
+                    Decoration = decoration,
                 });
             }
             y += line;
@@ -300,8 +311,19 @@ internal sealed partial class PixelChart {
     private void Put(string text, float x, float y, float width, int color, LabelDecoration decoration, float? lineHeight = null, byte? alpha = null) {
         if (text.Length > 0) {
             _labels.Add(new GeometryLabel {
-                X = x, Y = y, Anchor = GeometryAnchor.Start, Width = width, FontSize = Font.Size, LineHeight = lineHeight ?? Line, FontFamily = Font.Family, FontFace = Font.Face, Weight = Font.Weight, LetterSpacing = Font.LetterSpacing,
-                Value = text, Color = new(color, alpha ?? 255), Decoration = decoration,
+                X = x,
+                Y = y,
+                Anchor = GeometryAnchor.Start,
+                Width = width,
+                FontSize = Font.Size,
+                LineHeight = lineHeight ?? Line,
+                FontFamily = Font.Family,
+                FontFace = Font.Face,
+                Weight = Font.Weight,
+                LetterSpacing = Font.LetterSpacing,
+                Value = text,
+                Color = new(color, alpha ?? 255),
+                Decoration = decoration,
             });
         }
     }
@@ -317,18 +339,18 @@ internal sealed partial class PixelChart {
     internal void Axis(float x1, float y1, float x2, float y2) => Scene.StrokeLine(new(x1, y1), new(x2, y2), PixelScene.Foreground, 1);
 
     /// <summary>A colored square and a label to its right; returns the height used.</summary>
-    internal float Legend(string text, float x, float top, in Charts.Drawing.MarkStyle style, float wrap, int sourcePart = -1) => LegendEntry(Wrap(text, wrap), x, top, style, sourcePart);
+    internal float Legend(string text, float x, float top, in MarkStyle style, float wrap, int sourcePart = -1) => LegendEntry(Wrap(text, wrap), x, top, style, sourcePart);
 
-    /// <inheritdoc cref="Legend(string, float, float, in Charts.Drawing.MarkStyle, float, int)"/>
-    internal float LegendEntry(PixelText block, float x, float top, in Charts.Drawing.MarkStyle style, int sourcePart) {
+    /// <inheritdoc cref="Legend(string, float, float, in MarkStyle, float, int)"/>
+    internal float LegendEntry(PixelText block, float x, float top, in MarkStyle style, int sourcePart) {
         Legend(block, x, top, style);
         if (sourcePart >= 0)
-            Scene.Area(sourcePart, new(x, top), new(x + block.Font.Size * 1.3f + block.Size.X, top + MathF.Max(block.Font.LineHeight, block.Size.Y)));
+            Scene.Area(sourcePart, new(x, top), new(x + (block.Font.Size * 1.3f) + block.Size.X, top + MathF.Max(block.Font.LineHeight, block.Size.Y)));
         return block.Size.Y;
     }
 
     /// <summary>Paints the measured legend text without wrapping it a second time.</summary>
-    internal void Legend(PixelText block, float x, float top, in Charts.Drawing.MarkStyle style, int ink = PixelScene.Foreground) {
+    internal void Legend(PixelText block, float x, float top, in MarkStyle style, int ink = PixelScene.Foreground) {
         LabelFont font = block.Font;
         float side = font.Size * 0.8f;
         Vector2 corner = new(x, top + ((font.LineHeight - side) / 2));
@@ -336,9 +358,9 @@ internal sealed partial class PixelChart {
         Block(block, x + side + (font.Size * 0.5f), top, color: ink, lineHeight: font.LineHeight);
     }
 
-        internal int Color(int index) => Of(Options.Theme?.Scale, index);
-        /// <summary>A radar curve's color: <see cref="DiagramTheme.RadarScale"/> where the theme has one, else <see cref="Color"/>.</summary>
-        internal int RadarColor(int index) => Of(Options.Theme?.RadarScale ?? Options.Theme?.Scale, index);
+    internal int Color(int index) => Of(Options.Theme?.Scale, index);
+    /// <summary>A radar curve's color: <see cref="DiagramTheme.RadarScale"/> where the theme has one, else <see cref="Color"/>.</summary>
+    internal int RadarColor(int index) => Of(Options.Theme?.RadarScale ?? Options.Theme?.Scale, index);
     internal int SeriesColor(int index) => Of(Options.Theme?.Series, index);
     /// <summary>An xychart plot's color: Mermaid 13's plotColorArray while the theme keeps its built-in series, else the series'.</summary>
     internal int PlotColor(int index) =>

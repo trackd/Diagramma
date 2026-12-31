@@ -1,6 +1,4 @@
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
-using Diagramma.Tests.Imaging;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.C4;
 

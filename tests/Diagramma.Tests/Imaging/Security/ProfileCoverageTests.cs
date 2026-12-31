@@ -1,8 +1,6 @@
 using System.Reflection;
 using System.Text.RegularExpressions;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Imaging.Security;
 
@@ -25,20 +23,24 @@ public sealed partial class ProfileCoverageTests {
     public void LimitsPage_HasEveryDrawingCall() {
         Type[] drawings = [typeof(TextScene), typeof(PixelScene), typeof(Raster), typeof(RgbaRaster)];
         var api = new SortedDictionary<string, int>(StringComparer.Ordinal);
-        foreach (Type type in typeof(TextScene).Assembly.GetExportedTypes())
+        foreach (Type type in typeof(TextScene).Assembly.GetExportedTypes()) {
             foreach (MethodInfo method in type.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly)) {
                 if (method.IsSpecialName || method.GetBaseDefinition().DeclaringType == typeof(object))
                     continue;
                 bool draws = drawings.Contains(type) || drawings.Contains(method.ReturnType)
                     || method.GetParameters().Any(p => drawings.Contains(p.ParameterType.IsByRef ? p.ParameterType.GetElementType() : p.ParameterType))
-                    || (type == typeof(MermaidBuilder) || type == typeof(MermaidDiagram)) && method.Name.StartsWith("To", StringComparison.Ordinal) && method.Name != nameof(MermaidBuilder.ToMermaid);
+                    || ((type == typeof(MermaidBuilder) || type == typeof(MermaidDiagram)) && method.Name.StartsWith("To", StringComparison.Ordinal) && method.Name != nameof(MermaidBuilder.ToMermaid));
                 if (draws)
                     api[$"{type.Name}.{method.Name}"] = api.GetValueOrDefault($"{type.Name}.{method.Name}") + 1;
             }
+        }
+
         var page = new SortedDictionary<string, int>(StringComparer.Ordinal);
-        foreach (Match row in Row().Matches(LimitsPage()))
+        foreach (Match row in Row().Matches(LimitsPage())) {
             foreach (string name in row.Groups[1].Value.Split(", "))
                 page.Add(name.Trim('`'), int.Parse(row.Groups[2].Value, System.Globalization.CultureInfo.InvariantCulture));
+        }
+
         Assert.Equal(api.Select(p => $"{p.Key} x{p.Value}"), page.Select(p => $"{p.Key} x{p.Value}"));
     }
 
@@ -105,7 +107,9 @@ public sealed partial class ProfileCoverageTests {
     public void SceneProfile_HoldsWhenItIsWritten() {
         var renderer = new ImageRenderer();
         var none = new ImageOptions();
-        PixelScene Under(SecurityProfile profile, string source = Links) => MermaidDiagram.Arrange(source, new PixelLayoutOptions { Security = profile });
+        static PixelScene Under(SecurityProfile profile, string source = Links) {
+            return MermaidDiagram.Arrange(source, new PixelLayoutOptions { Security = profile });
+        }
 
         PixelScene relative = Under(new SecurityProfile { Links = LinkPolicy.RelativeOnly });
         Assert.Contains("https://example.com/b", renderer.RenderSvg(Under(new SecurityProfile()), none), StringComparison.Ordinal);
@@ -177,7 +181,9 @@ public sealed partial class ProfileCoverageTests {
         Refuses(() => cells.Rasterize(new RgbaRaster()));
         Refuses(() => renderer.RenderPng(cells));
 
-        static void Refuses(Action draw) => Assert.Throws<MermaidException>(draw);
+        static void Refuses(Action draw) {
+            Assert.Throws<MermaidException>(draw);
+        }
     }
 
     /// <summary>Without a profile, and under one that asks for more, a raster has at most 16 megapixels: the largest scale within it is drawn, the next refused.</summary>
@@ -191,7 +197,10 @@ public sealed partial class ProfileCoverageTests {
             low++;
         // Both scales are ones a raster can have.
         Assert.InRange(low + 1, 2, 4);
-        long Pixels(int scale) => (long)scene.GetSize(new RasterOptions { Scale = scale }).Width * scene.GetSize(new RasterOptions { Scale = scale }).Height;
+        long Pixels(int scale) {
+            return (long)scene.GetSize(new RasterOptions { Scale = scale }).Width * scene.GetSize(new RasterOptions { Scale = scale }).Height;
+        }
+
         foreach (PixelScene of in (PixelScene[])[scene, more]) {
             var target = new RgbaRaster();
             of.Rasterize(target, new RasterOptions { Scale = low });

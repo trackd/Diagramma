@@ -1,7 +1,3 @@
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
-using Diagramma.Text;
-
 namespace Diagramma.Tests.Mermaid.Diagrams.Sequence;
 
 /// <summary>
@@ -143,7 +139,9 @@ public sealed class SequenceTextColumnTests {
         }
         return broken;
 
-        char At(int y, int x) => x < rows[y].Length ? rows[y][x] : ' ';
+        char At(int y, int x) {
+            return x < rows[y].Length ? rows[y][x] : ' ';
+        }
     }
 
     /// <summary>

@@ -1,7 +1,5 @@
 using System.Numerics;
-using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics;
-using Diagramma.Rendering;
 
 namespace Diagramma.Layout.Pixels.Routing;
 
@@ -103,8 +101,9 @@ internal static class OrthogonalRoutes {
                 shares += share;
                 covered |= share == 1;
             }
-            else
+            else {
                 rest += room[k];
+            }
         }
         if (!covered)
             return total;
@@ -119,7 +118,9 @@ internal static class OrthogonalRoutes {
         }
         return total;
 
-        static float Share(ReadOnlySpan<bool> marked, int k) => marked[k] || marked[k - 1] ? 1 : 0.5f;
+        static float Share(ReadOnlySpan<bool> marked, int k) {
+            return marked[k] || marked[k - 1] ? 1 : 0.5f;
+        }
     }
 
     /// <summary>What an edge end does on its side (Mermaid 13's <c>End</c>): leaves the box, or arrives at it.</summary>
@@ -206,7 +207,9 @@ internal static class OrthogonalRoutes {
         high = MathF.Max(low, high);
         return Fits(first) ? first : Fits(second) ? second : Math.Clamp(first, low, high);
 
-        bool Fits(float place) => place >= low - Rounding && place <= high + Rounding;
+        bool Fits(float place) {
+            return place >= low - Rounding && place <= high + Rounding;
+        }
     }
 
     /// <summary>
@@ -392,7 +395,7 @@ internal static class OrthogonalRoutes {
             // Then any two that would pass too near each other as plain curves.
             for (int a = 0; a < count; a++) {
                 for (int b = a + 1; b < count; b++) {
-                    if ((level[a] && level[b]) || !Clash(a, b) || from[a] < to[a] != from[b] < to[b])
+                    if ((level[a] && level[b]) || !Clash(a, b) || (from[a] < to[a]) != (from[b] < to[b]))
                         continue;
                     if (Near(a, b, room, Wide(from[a], to[a]) || Wide(from[b], to[b]) ? LevelClear : LevelTouch))
                         level[a] = level[b] = true;
@@ -406,13 +409,14 @@ internal static class OrthogonalRoutes {
                     if (level[a] && level[b]) {
                         if (!Overlap(a, b))
                             continue;
-                        if (from[a] < to[a] != from[b] < to[b])
+                        if ((from[a] < to[a]) != (from[b] < to[b]))
                             crossing++;
                         else if (!Mates(a, b))
                             alongside++;
                     }
-                    else if ((level[a] || level[b]) && Meet(a, b))
+                    else if ((level[a] || level[b]) && Meet(a, b)) {
                         beside[a] = beside[b] = true;
+                    }
                 }
             }
             if (crossing > alongside) {
@@ -434,7 +438,9 @@ internal static class OrthogonalRoutes {
             }
             return most;
 
-            bool Wide(float x, float y) => MathF.Abs(x - y) > LevelWide * room;
+            bool Wide(float x, float y) {
+                return MathF.Abs(x - y) > LevelWide * room;
+            }
         }
 
         /// <summary>Reads the ends that <see cref="Clash"/> and the like compare.</summary>
@@ -694,8 +700,9 @@ internal static class OrthogonalRoutes {
                     items[--at[first]] = second;
                     items[--at[second]] = first;
                 }
-                else
+                else {
                     items[--at[byFirst ? first : second]] = byFirst ? second : first;
+                }
             }
         }
     }

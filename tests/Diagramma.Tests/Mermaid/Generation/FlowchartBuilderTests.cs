@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Buffers;
 using System.Globalization;
 
@@ -9,7 +8,7 @@ public sealed class FlowchartBuilderTests {
 
     [Fact]
     public void NodesEdgesAndSubgraphs_WriteReadableSource() {
-        var flow = MermaidDiagram.Flowchart(DiagramDirection.LeftToRight)
+        FlowchartBuilder flow = MermaidDiagram.Flowchart(DiagramDirection.LeftToRight)
             .Node("client", "Client", FlowchartNodeShape.Rounded)
             .Subgraph("Services", services => services
                 .Node("Order API")
@@ -37,7 +36,7 @@ public sealed class FlowchartBuilderTests {
             Services -->|"replies"| client
             """, Lines(flow), ignoreLineEndingDifferences: true);
 
-        var groups = GeneratedDiagram.All<FlowchartSubgraph>(flow);
+        List<FlowchartSubgraph> groups = GeneratedDiagram.All<FlowchartSubgraph>(flow);
         Assert.Equal(["Services", "storage"], groups.Select(group => group.AsNode.Id.ToString()));
         Assert.Equal(DiagramDirection.TopToBottom, groups[0].Direction);
         Assert.Equal("Services", groups[1].Node.Parent.As<FlowchartSubgraph>().AsNode.Id.ToString());
@@ -63,15 +62,15 @@ public sealed class FlowchartBuilderTests {
     [InlineData(FlowchartNodeShape.Asymmetric, "a>\"V\"]")]
     [InlineData(FlowchartNodeShape.Ellipse, "a(-\"V\"-)")]
     public void Shapes_RoundTrip(FlowchartNodeShape shape, string statement) {
-        var flow = MermaidDiagram.Flowchart().Node("a", "V", shape);
+        FlowchartBuilder flow = MermaidDiagram.Flowchart().Node("a", "V", shape);
         Assert.Equal("flowchart TB\n" + statement, Lines(flow));
         Assert.Equal(shape, Assert.Single(GeneratedDiagram.All<FlowchartNode>(flow)).Shape);
     }
 
     [Fact]
     public void EveryShape_IsReadBackAsItself() {
-        foreach (var shape in Enum.GetValues<FlowchartNodeShape>()) {
-            var flow = MermaidDiagram.Flowchart().Node("a", "V", shape);
+        foreach (FlowchartNodeShape shape in Enum.GetValues<FlowchartNodeShape>()) {
+            FlowchartBuilder flow = MermaidDiagram.Flowchart().Node("a", "V", shape);
             Assert.Equal(shape, Assert.Single(GeneratedDiagram.All<FlowchartNode>(flow)).Shape);
             Assert.NotEmpty(flow.Arrange().Parts);
         }
@@ -83,21 +82,23 @@ public sealed class FlowchartBuilderTests {
     [InlineData(FlowchartEdgeStroke.Dotted)]
     [InlineData(FlowchartEdgeStroke.Thick)]
     public void Arrows_RoundTripInEveryCombination(FlowchartEdgeStroke line) {
-        foreach (var start in Enum.GetValues<FlowchartArrowHead>())
-            foreach (var end in Enum.GetValues<FlowchartArrowHead>())
+        foreach (FlowchartArrowHead start in Enum.GetValues<FlowchartArrowHead>()) {
+            foreach (FlowchartArrowHead end in Enum.GetValues<FlowchartArrowHead>()) {
                 foreach (int length in new[] { 1, 2, 5 }) {
                     var arrow = new FlowchartArrow { Line = line, Start = start, End = end, Length = length };
-                    var flow = MermaidDiagram.Flowchart().Nodes("a", "xray").Edge("a", "xray", "label", arrow);
-                    var parsed = Assert.Single(GeneratedDiagram.All<FlowchartEdge>(flow));
+                    FlowchartBuilder flow = MermaidDiagram.Flowchart().Nodes("a", "xray").Edge("a", "xray", "label", arrow);
+                    FlowchartEdge parsed = Assert.Single(GeneratedDiagram.All<FlowchartEdge>(flow));
                     Assert.Equal((line, start, end, length, "a", "xray"),
                         (parsed.Line, parsed.FromEnd, parsed.ToEnd, parsed.Length, parsed.From.Id.ToString(), parsed.To.Id.ToString()));
                 }
+            }
+        }
     }
 
     [Fact]
     public void NamedArrows_AreWhatTheySay() {
-        var flow = MermaidDiagram.Flowchart().Nodes("a", "b");
-        foreach (var arrow in new[] { default, FlowchartArrow.Dotted, FlowchartArrow.Thick, FlowchartArrow.Open, FlowchartArrow.TwoWay, FlowchartArrow.Invisible, FlowchartArrow.Invisible with { Length = 3 } })
+        FlowchartBuilder flow = MermaidDiagram.Flowchart().Nodes("a", "b");
+        foreach (FlowchartArrow arrow in new[] { default, FlowchartArrow.Dotted, FlowchartArrow.Thick, FlowchartArrow.Open, FlowchartArrow.TwoWay, FlowchartArrow.Invisible, FlowchartArrow.Invisible with { Length = 3 } })
             flow.Edge("a", "b", arrow: arrow);
         Assert.Equal("flowchart TB\na\nb\na --> b\na -.-> b\na ==> b\na --- b\na <--> b\na ~~~ b\na ~~~~~ b", Lines(flow));
         GeneratedDiagram.Parse(flow);
@@ -108,7 +109,7 @@ public sealed class FlowchartBuilderTests {
     [Fact]
     public void Styles_ReachNodesSubgraphsAndEdges() {
         var danger = new MermaidStyle { Fill = 0xffe0e0, Stroke = 0xCC0000, Text = 0x000001, StrokeWidth = 2, Bold = true, Dashed = true };
-        var flow = MermaidDiagram.Flowchart()
+        FlowchartBuilder flow = MermaidDiagram.Flowchart()
             .Style(danger, "a b", "g")
             .Subgraph("g", g => g.Nodes("a b", "c"))
             .Edge("a b", "c")
@@ -142,8 +143,8 @@ public sealed class FlowchartBuilderTests {
     [InlineData("(a)", "a")]
     [InlineData("--x--", "x")]
     public void Names_BecomeIdsThatMermaidReads(string name, string id) {
-        var flow = MermaidDiagram.Flowchart().Edge(name, name).Node(name);
-        var edge = Assert.Single(GeneratedDiagram.All<FlowchartEdge>(flow));
+        FlowchartBuilder flow = MermaidDiagram.Flowchart().Edge(name, name).Node(name);
+        FlowchartEdge edge = Assert.Single(GeneratedDiagram.All<FlowchartEdge>(flow));
         Assert.Equal((id, id), (edge.From.Id.ToString(), edge.To.Id.ToString()));
         Assert.Contains(GeneratedDiagram.WithoutSpace(name), GeneratedDiagram.DrawnText(flow), StringComparison.Ordinal);
     }
@@ -151,23 +152,23 @@ public sealed class FlowchartBuilderTests {
     [Fact]
     public void Ids_OfDifferentNamesDiffer() {
         string[] names = ["a b", "a-b", "a_b", "a_b_2", "a_b!", new string('x', 100), new string('x', 40), new string('x', 99)];
-        var flow = MermaidDiagram.Flowchart().Nodes(names);
-        var nodes = GeneratedDiagram.All<FlowchartNode>(flow);
+        FlowchartBuilder flow = MermaidDiagram.Flowchart().Nodes(names);
+        List<FlowchartNode> nodes = GeneratedDiagram.All<FlowchartNode>(flow);
         Assert.Equal(["a_b", "a_b_2", "a_b_3", "a_b_2_2", "a_b_4"], nodes.Take(5).Select(node => node.Id.ToString()));
         Assert.Equal(names.Length, nodes.Select(node => node.Id.ToString()).Distinct().Count());
     }
 
     [Fact]
     public void ManyNamesThatShortenToOneId_EachGetTheNextNumber() {
-        var flow = MermaidDiagram.Flowchart();
+        FlowchartBuilder flow = MermaidDiagram.Flowchart();
         for (int index = 0; index < 50_000; index++)
-            flow.Node(new string((char)(0x4E00 + index % 1000), 1 + index / 1000), "x");
+            flow.Node(new string((char)(0x4E00 + (index % 1000)), 1 + (index / 1000)), "x");
         Assert.Contains("\nn_50000[", flow.ToMermaid(), StringComparison.Ordinal);
     }
 
     [Fact]
     public void Misuse_ThrowsWithTheNameAtFault() {
-        var flow = MermaidDiagram.Flowchart().Node("a").Subgraph("g", _ => { });
+        FlowchartBuilder flow = MermaidDiagram.Flowchart().Node("a").Subgraph("g", _ => { });
         Assert.Contains("'a'", Assert.Throws<ArgumentException>(() => flow.Node("a")).Message, StringComparison.Ordinal);
         Assert.Throws<ArgumentException>(() => flow.Node("g"));
         Assert.Throws<ArgumentException>(() => flow.Subgraph("a", _ => { }));
@@ -187,7 +188,7 @@ public sealed class FlowchartBuilderTests {
     public void Collections_AddNodesEdgesAndSubgraphs() {
         (string Id, string Team, string[]? Needs)[] steps = [("build", "dev", null), ("test", "dev", ["build"]), ("ship", "ops", ["build", "test"])];
         (string From, string To, int? Count)[] calls = [("ship", "build", 12), ("ship", "test", null)];
-        var flow = MermaidDiagram.Flowchart()
+        FlowchartBuilder flow = MermaidDiagram.Flowchart()
             .Subgraphs(steps.GroupBy(step => step.Team), team => team.Key, static (flow, team) => flow
                 .Nodes(team, step => step.Id, step => step.Id.ToUpperInvariant(), step => step.Needs is null ? FlowchartNodeShape.Stadium : FlowchartNodeShape.Rectangle))
             .Edges(steps, step => step.Id, step => step.Needs, FlowchartArrow.Dotted)
@@ -213,7 +214,7 @@ public sealed class FlowchartBuilderTests {
 
     [Fact]
     public void Clear_StartsTheSameKindOfDiagramAgain() {
-        var flow = MermaidDiagram.Flowchart(DiagramDirection.RightToLeft).Title("t").Node("a").Edge("a", "missing").Raw("x").Style(new() { Bold = true }, "a");
+        FlowchartBuilder flow = MermaidDiagram.Flowchart(DiagramDirection.RightToLeft).Title("t").Node("a").Edge("a", "missing").Raw("x").Style(new() { Bold = true }, "a");
         flow.Clear();
         Assert.Equal("flowchart RL\n", flow.ToMermaid());
         Assert.Equal("flowchart RL\na\na --> a\nlinkStyle 0 stroke:#000000", Lines(flow.Node("a").Edge("a", "a", arrow: new() { Style = new() { Stroke = 0 } })));
@@ -221,14 +222,14 @@ public sealed class FlowchartBuilderTests {
 
     [Fact]
     public void Raw_ReachesWhatTheBuilderDoesNotHave() {
-        var flow = MermaidDiagram.Flowchart().Node("pay").Raw("click pay callback").Raw("x --> y\n").Title("Checkout");
+        FlowchartBuilder flow = MermaidDiagram.Flowchart().Node("pay").Raw("click pay callback").Raw("x --> y\n").Title("Checkout");
         Assert.Equal("---\ntitle: \"Checkout\"\n---\nflowchart TB\npay\nclick pay callback\nx --> y", Lines(flow));
         Assert.NotEmpty(flow.Arrange().Parts);
     }
 
     [Fact]
     public void MistakeInRaw_IsNamedWithItsLineByEveryOutput() {
-        var flow = MermaidDiagram.Flowchart().Title("Checkout").Node("pay").Raw("style pay fill:red;;[").Edge("pay", "pay");
+        FlowchartBuilder flow = MermaidDiagram.Flowchart().Title("Checkout").Node("pay").Raw("style pay fill:red;;[").Edge("pay", "pay");
         Assert.Contains("style pay", flow.ToMermaid(), StringComparison.Ordinal); // the source can still be read
         string[] messages = [
             Assert.Throws<MermaidException>(() => flow.Arrange()).Message,
@@ -241,13 +242,13 @@ public sealed class FlowchartBuilderTests {
             Assert.Contains("style pay fill:red;;[", message, StringComparison.Ordinal);
         });
         Assert.NotEmpty(MermaidDiagram.Flowchart().Node("a").Arrange().Parts); // the parser is fine for the next one
-        var sequence = MermaidDiagram.Sequence().Participants("a", "b").Call("a", "b", "x").Raw("a ->> ").Call("a", "b", "y");
+        SequenceBuilder sequence = MermaidDiagram.Sequence().Participants("a", "b").Call("a", "b", "x").Raw("a ->> ").Call("a", "b", "y");
         Assert.Contains("at line 5, ", Assert.Throws<MermaidException>(() => sequence.ToSvg()).Message, StringComparison.Ordinal);
     }
 
     [Fact]
     public void SourceCalls_DrawWhatTheBuilderDraws() {
-        var flow = MermaidDiagram.Flowchart().Nodes("a", "b").Edge("a", "b");
+        FlowchartBuilder flow = MermaidDiagram.Flowchart().Nodes("a", "b").Edge("a", "b");
         string source = flow.ToMermaid();
         DiagramTheme theme = DiagramTheme.Dark;
         Assert.Equal(flow.ToSvg(theme, 300), MermaidDiagram.ToSvg(source, theme, 300));
@@ -279,7 +280,7 @@ public sealed class FlowchartBuilderTests {
 
     [Fact]
     public void Outputs_AgreeWithEachOther() {
-        var flow = MermaidDiagram.Flowchart().Nodes("a", "b").Edge("a", "b");
+        FlowchartBuilder flow = MermaidDiagram.Flowchart().Nodes("a", "b").Edge("a", "b");
         string source = flow.ToMermaid();
         using var text = new StringWriter();
         flow.WriteTo(text);
@@ -294,8 +295,8 @@ public sealed class FlowchartBuilderTests {
     [Fact]
     public void EmptyAndDeeplyNestedFlowcharts_AreWritten() {
         Assert.Equal("flowchart TB\n", MermaidDiagram.Flowchart().ToMermaid());
-        var flow = MermaidDiagram.Flowchart();
-        var inner = flow;
+        FlowchartBuilder flow = MermaidDiagram.Flowchart();
+        FlowchartBuilder inner = flow;
         for (int depth = 0; depth < 5000; depth++)
             inner = inner.InSubgraph("g" + depth.ToString(CultureInfo.InvariantCulture));
         inner.Node("leaf");

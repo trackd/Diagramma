@@ -1,5 +1,4 @@
 using System.Text.Json;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagnostics;
 

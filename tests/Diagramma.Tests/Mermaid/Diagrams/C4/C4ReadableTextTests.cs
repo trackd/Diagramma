@@ -1,5 +1,3 @@
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
 using System.Xml.Linq;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.C4;
@@ -8,27 +6,30 @@ namespace Diagramma.Tests.Mermaid.Diagrams.C4;
 public sealed class C4ReadableTextTests {
     public static TheoryData<bool, string> ElementRoles() {
         var data = new TheoryData<bool, string>();
-        foreach (var role in C4FontSizeTests.ElementRoles())
+        foreach (object[]? role in C4FontSizeTests.ElementRoles())
             data.Add((bool)role[0], (string)role[1]);
         return data;
     }
 
     private static double Luminance(int rgb) {
-        static double Linear(int value) => value / 255.0 <= 0.04045 ? value / 255.0 / 12.92 : Math.Pow((value / 255.0 + 0.055) / 1.055, 2.4);
-        return 0.2126 * Linear((rgb >> 16) & 255) + 0.7152 * Linear((rgb >> 8) & 255) + 0.0722 * Linear(rgb & 255);
+        static double Linear(int value) {
+            return value / 255.0 <= 0.04045 ? value / 255.0 / 12.92 : Math.Pow(((value / 255.0) + 0.055) / 1.055, 2.4);
+        }
+
+        return (0.2126 * Linear((rgb >> 16) & 255)) + (0.7152 * Linear((rgb >> 8) & 255)) + (0.0722 * Linear(rgb & 255));
     }
 
     [Theory]
     [MemberData(nameof(ElementRoles))]
     public void DefaultCardText_HasReadableContrastAcrossEveryRole(bool modern, string macro) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("C4Context\n" + macro + "(a,\"Target\")");
+        MermaidDocument document = context.ParseReused("C4Context\n" + macro + "(a,\"Target\")");
         string? title = null;
-        var graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref title);
+        PixelGraph? graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref title);
         Assert.NotNull(graph);
         var builder = new PixelSceneBuilder();
         graph.Draw(builder, title);
-        var label = Assert.Single(builder.Labels, label => label.Value == "Target");
+        GeometryLabel label = Assert.Single(builder.Labels, label => label.Value == "Target");
         double background = Luminance(graph.Boxes[0].Fill!.Value), foreground = Luminance(label.Color.Rgb);
         double contrast = (Math.Max(background, foreground) + 0.05) / (Math.Min(background, foreground) + 0.05);
         Assert.True(contrast >= 4.5, macro + " text contrast is " + contrast);
@@ -40,11 +41,11 @@ public sealed class C4ReadableTextTests {
     [InlineData(true)]
     public void ExplicitFontColor_OverridesTheAutomaticDefault(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("C4Context\nComponent_Ext(a,\"Target\")\nUpdateElementStyle(a,$fontColor=\"#112233\")");
-        var scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
+        MermaidDocument document = context.ParseReused("C4Context\nComponent_Ext(a,\"Target\")\nUpdateElementStyle(a,$fontColor=\"#112233\")");
+        PixelScene? scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.NotNull(scene);
         var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
-        var label = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Target");
+        XElement label = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Target");
         Assert.Equal("#112233", (string?)label.Attribute("fill"));
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -54,17 +55,17 @@ public sealed class C4ReadableTextTests {
     [InlineData(true)]
     public void PaleExternalCards_KeepDarkTextThroughSvgAndCpu(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("C4Context\nComponent_Ext(a,\"Target\")");
-        var scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
+        MermaidDocument document = context.ParseReused("C4Context\nComponent_Ext(a,\"Target\")");
+        PixelScene? scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.NotNull(scene);
         var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
-        var label = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Target");
+        XElement label = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Target");
         string ink = modern ? "#1f2240" : "#000000";
         Assert.Equal(ink, (string?)label.Attribute("fill"));
         var raster = new RgbaRaster();
         scene.Rasterize(raster, new RasterOptions { Labels = RasterLabels.Bake });
         bool hasTextInk = false;
-        var pixels = raster.Pixels.Span;
+        ReadOnlySpan<byte> pixels = raster.Pixels.Span;
         for (int i = 0; i + 3 < pixels.Length; i += 4)
             hasTextInk |= pixels[i] == (modern ? 0x1f : 0) && pixels[i + 1] == (modern ? 0x22 : 0) && pixels[i + 2] == (modern ? 0x40 : 0) && pixels[i + 3] == 255;
         Assert.True(hasTextInk);
@@ -104,7 +105,7 @@ public sealed class C4ReadableTextTests {
 
         static (int Width, int Height) Size(string body) {
             PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("C4Context\n" + body, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
-            var size = scene.GetSize();
+            (int Width, int Height) size = scene.GetSize();
             return ((int)MathF.Round(size.Width), (int)MathF.Round(size.Height));
         }
     }

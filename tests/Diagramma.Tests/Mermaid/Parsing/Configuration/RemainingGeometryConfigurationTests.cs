@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Globalization;
 using System.Numerics;
 using System.Text;
@@ -17,10 +16,10 @@ public sealed class RemainingGeometryConfigurationTests {
     [InlineData("wardley-beta", "nodeRadius", Wardley)]
     public void InvalidMetrics_WarnAtTheirValueOnceAndKeepTheSourceDrawable(string family, string key, string body) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("%%{init:{\"" + family + "\":{\"" + key + "\":-1}}}%%\n" + body);
+        MermaidDocument document = context.ParseReused("%%{init:{\"" + family + "\":{\"" + key + "\":-1}}}%%\n" + body);
         for (int retry = 0; retry < 2; retry++) {
             Assert.IsType<PixelScene>(OrNull.Arrange(document));
-            var warning = Assert.Single(document.Diagnostics.ToArray());
+            Diagnostic warning = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticSeverity.Warning, warning.Severity);
             Assert.Equal("-1", document.Text(warning.Span).ToString());
         }
@@ -29,11 +28,11 @@ public sealed class RemainingGeometryConfigurationTests {
     [Fact]
     public void WardleyExcessivePadding_WarnsAndUsesAUsablePlot() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("%%{init:{\"wardley-beta\":{\"padding\":500}}}%%\n" + Wardley);
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
-        var warning = Assert.Single(document.Diagnostics.ToArray());
+        MermaidDocument document = context.ParseReused("%%{init:{\"wardley-beta\":{\"padding\":500}}}%%\n" + Wardley);
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
+        Diagnostic warning = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal("500", document.Text(warning.Span).ToString());
-        var circle = Xml(scene).Descendants().First(element => element.Name.LocalName == "circle");
+        XElement circle = Xml(scene).Descendants().First(element => element.Name.LocalName == "circle");
         Assert.InRange(Number(circle, "cx"), 48, 852);
         Assert.InRange(Number(circle, "cy"), 48, 552);
     }
@@ -41,12 +40,12 @@ public sealed class RemainingGeometryConfigurationTests {
     [Fact]
     public void TreemapGroupDepth_AllowsLeavesInsideTheLastPermittedGroup() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Tree);
+        MermaidDocument document = context.ParseReused(Tree);
         Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { MaxDepth = 1 }));
         Assert.Empty(document.Diagnostics.ToArray());
         document = context.ParseReused("treemap-beta\n\"Outer\"\n  \"Inner\"\n    \"Leaf\": 1");
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxDepth = 1 }));
-        var diagnostic = Assert.Single(document.Diagnostics.ToArray());
+        Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.NestingTooDeep, diagnostic.Code);
         Assert.Contains("Leaf", document.Text(diagnostic.Span).ToString(), StringComparison.Ordinal);
     }
@@ -55,8 +54,8 @@ public sealed class RemainingGeometryConfigurationTests {
     [InlineData(false)]
     [InlineData(true)]
     public void TreemapShowValues_HidesNumbersWithoutChangingTheData(bool modern) {
-        var shown = Render("treemap", "\"showValues\":true", Tree, modern);
-        var hidden = Render("treemap", "\"showValues\":false", Tree, modern);
+        PixelScene shown = Render("treemap", "\"showValues\":true", Tree, modern);
+        PixelScene hidden = Render("treemap", "\"showValues\":false", Tree, modern);
         Assert.Contains(Text(shown), value => value == "6");
         Assert.DoesNotContain(Text(hidden), value => double.TryParse(value, CultureInfo.InvariantCulture, out _));
         Assert.Contains("Build", Text(hidden));
@@ -71,8 +70,8 @@ public sealed class RemainingGeometryConfigurationTests {
     [InlineData("nodeHeight", false)]
     [InlineData("nodeHeight", true)]
     public void TreemapDimensions_UseTenPixelsPerConfiguredUnit(string key, bool modern) {
-        var small = Render("treemap", "\"" + key + "\":40", Tree, modern).GetSize();
-        var large = Render("treemap", "\"" + key + "\":80", Tree, modern).GetSize();
+        (int Width, int Height) small = Render("treemap", "\"" + key + "\":40", Tree, modern).GetSize();
+        (int Width, int Height) large = Render("treemap", "\"" + key + "\":80", Tree, modern).GetSize();
         if (key == "nodeWidth") {
             Assert.Equal(400, large.Width - small.Width);
             Assert.Equal(small.Height, large.Height);
@@ -87,13 +86,16 @@ public sealed class RemainingGeometryConfigurationTests {
     [InlineData(false)]
     [InlineData(true)]
     public void TreemapPadding_IncreasesLeafInsetsAndDiagramPaddingAddsOuterSpace(bool modern) {
-        var small = Render("treemap", "\"padding\":2,\"diagramPadding\":10", Tree, modern);
-        var inset = Render("treemap", "\"padding\":20,\"diagramPadding\":10", Tree, modern);
-        var outer = Render("treemap", "\"padding\":2,\"diagramPadding\":40", Tree, modern);
+        PixelScene small = Render("treemap", "\"padding\":2,\"diagramPadding\":10", Tree, modern);
+        PixelScene inset = Render("treemap", "\"padding\":20,\"diagramPadding\":10", Tree, modern);
+        PixelScene outer = Render("treemap", "\"padding\":2,\"diagramPadding\":40", Tree, modern);
         // Mermaid 13's default theme draws leaves opaque in a stronger tint of their section's slot; the classic look, translucent.
-        XElement Leaf(PixelScene scene) => Xml(scene).Descendants().First(element => element.Name.LocalName == "rect" && (modern
+        XElement Leaf(PixelScene scene) {
+            return Xml(scene).Descendants().First(element => element.Name.LocalName == "rect" && (modern
             ? (string?)element.Attribute("fill") == "#f9dcfd"
             : element.Attribute("fill-opacity") is not null && Number(element, "fill-opacity") is > 0 and < 0.4f));
+        }
+
         Assert.True(Number(Leaf(inset), "width") < Number(Leaf(small), "width"));
         Assert.Equal(60, outer.GetSize().Width - small.GetSize().Width);
         Assert.Equal(60, outer.GetSize().Height - small.GetSize().Height);
@@ -105,13 +107,13 @@ public sealed class RemainingGeometryConfigurationTests {
         for (int i = 0; i < 65; i++)
             source.Append('"').Append('A').Append(i).Append("\": 1\n");
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source.ToString());
+        MermaidDocument document = context.ParseReused(source.ToString());
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = 64 };
         for (int retry = 0; retry < 2; retry++) {
             Assert.Null(OrNull.Arrange(document, options));
             Assert.Equal(DiagnosticCode.TooManyNodes, Assert.Single(document.Diagnostics.ToArray()).Code);
         }
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options with { MaxNodes = 65 }));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options with { MaxNodes = 65 }));
         Assert.Equal(65, Assert.IsType<TreeContent>(scene.Chart!.Model.Content).Items.Count);
     }
 
@@ -119,14 +121,14 @@ public sealed class RemainingGeometryConfigurationTests {
     [InlineData(false)]
     [InlineData(true)]
     public void UsecaseMinimumWidthAndRankSpacing_ReserveRoomForNodesAndConnections(bool modern) {
-        var scene = Render("usecase", "\"minNodeWidth\":350,\"rankSpacing\":180", Usecase, modern);
-        var actor = Bounds(scene, "Reader");
-        var usecase = Bounds(scene, "B");
+        PixelScene scene = Render("usecase", "\"minNodeWidth\":350,\"rankSpacing\":180", Usecase, modern);
+        (Vector2 Min, Vector2 Max) actor = Bounds(scene, "Reader");
+        (Vector2 Min, Vector2 Max) usecase = Bounds(scene, "B");
         // Hit bounds approximate the ellipse with a polygon rather than its exact extrema.
         Assert.True(usecase.Max.X - usecase.Min.X >= 349.9f, $"Width: {usecase.Max.X - usecase.Min.X}");
         Assert.True(usecase.Min.X - actor.Max.X >= 179.99f, $"Rank gap: {usecase.Min.X - actor.Max.X}");
-        var inset = Render("usecase", "\"diagramPadding\":45", Usecase, modern);
-        var baseline = Render("usecase", "\"diagramPadding\":15", Usecase, modern);
+        PixelScene inset = Render("usecase", "\"diagramPadding\":45", Usecase, modern);
+        PixelScene baseline = Render("usecase", "\"diagramPadding\":15", Usecase, modern);
         Assert.Equal(30, Bounds(inset, "Reader").Min.X - Bounds(baseline, "Reader").Min.X, 2);
         Assert.Equal(30, Bounds(inset, "Reader").Min.Y - Bounds(baseline, "Reader").Min.Y, 2);
     }
@@ -135,11 +137,11 @@ public sealed class RemainingGeometryConfigurationTests {
     [InlineData(false)]
     [InlineData(true)]
     public void UsecaseRoleFonts_ApplySizeAndWeightToTheCorrectLabels(bool modern) {
-        var scene = Render("usecase", "\"actorFontSize\":28,\"actorFontWeight\":\"bold\",\"usecaseFontSize\":22,\"usecaseFontWeight\":\"normal\"", Usecase, modern);
-        var svg = Xml(scene);
-        var actor = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Reader");
+        PixelScene scene = Render("usecase", "\"actorFontSize\":28,\"actorFontWeight\":\"bold\",\"usecaseFontSize\":22,\"usecaseFontWeight\":\"normal\"", Usecase, modern);
+        XDocument svg = Xml(scene);
+        XElement actor = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Reader");
         // At 22 px the label wraps at usecase.wrappingWidth's 120, as Mermaid 13 wraps it: each line takes the font.
-        var usecaseLines = svg.Descendants().Where(element => element.Name.LocalName == "text" && element.Value is "Read" or "documents" or "Read documents").ToArray();
+        XElement[] usecaseLines = svg.Descendants().Where(element => element.Name.LocalName == "text" && element.Value is "Read" or "documents" or "Read documents").ToArray();
         Assert.Equal("Read documents", string.Join(' ', usecaseLines.Select(element => element.Value)));
         Assert.Equal(28, Number(actor, "font-size"));
         Assert.Equal("bold", (string?)actor.Attribute("font-weight"));
@@ -154,13 +156,13 @@ public sealed class RemainingGeometryConfigurationTests {
     [InlineData(false)]
     [InlineData(true)]
     public void WardleyCanvasAndPadding_ProjectTheAuthoredCoordinates(bool modern) {
-        var scene = Render("wardley-beta", "\"width\":1000,\"height\":700,\"padding\":100", Wardley, modern);
+        PixelScene scene = Render("wardley-beta", "\"width\":1000,\"height\":700,\"padding\":100", Wardley, modern);
         Assert.Equal((1000, 700), scene.GetSize());
-        var svg = Xml(scene);
-        var tea = svg.Descendants().First(element => element.Name.LocalName == "circle" && Number(element, "r") == 6);
-        Assert.Equal(100 + 0.61f * 800, Number(tea, "cx"), 2);
-        Assert.Equal(600 - 0.79f * 500, Number(tea, "cy"), 2);
-        var explicitSize = Render("wardley-beta", "\"width\":1000,\"height\":700", "wardley-beta\nsize [600, 400]\ncomponent Tea [0.5, 0.5]", modern);
+        XDocument svg = Xml(scene);
+        XElement tea = svg.Descendants().First(element => element.Name.LocalName == "circle" && Number(element, "r") == 6);
+        Assert.Equal(100 + (0.61f * 800), Number(tea, "cx"), 2);
+        Assert.Equal(600 - (0.79f * 500), Number(tea, "cy"), 2);
+        PixelScene explicitSize = Render("wardley-beta", "\"width\":1000,\"height\":700", "wardley-beta\nsize [600, 400]\ncomponent Tea [0.5, 0.5]", modern);
         Assert.Equal((600, 400), explicitSize.GetSize());
     }
 
@@ -168,11 +170,11 @@ public sealed class RemainingGeometryConfigurationTests {
     [InlineData(false)]
     [InlineData(true)]
     public void WardleyRadiusAndLabelOffset_ResizeTheGlyphAndMoveOnlyAutomaticLabels(bool modern) {
-        var scene = Render("wardley-beta", "\"nodeRadius\":20,\"nodeLabelOffset\":30", Wardley, modern);
-        var svg = Xml(scene);
-        var circle = svg.Descendants().First(element => element.Name.LocalName == "circle");
+        PixelScene scene = Render("wardley-beta", "\"nodeRadius\":20,\"nodeLabelOffset\":30", Wardley, modern);
+        XDocument svg = Xml(scene);
+        XElement circle = svg.Descendants().First(element => element.Name.LocalName == "circle");
         Assert.Equal(20, Number(circle, "r"));
-        var label = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Tea");
+        XElement label = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Tea");
         Assert.Equal(30, Number(label, "x") - Number(circle, "cx"), 2);
         Assert.All(scene.Parts.Where(part => part.Kind == ScenePartKind.Node), part => Assert.True(part.SourceSpan.HasValue));
     }
@@ -181,15 +183,18 @@ public sealed class RemainingGeometryConfigurationTests {
     [InlineData(false)]
     [InlineData(true)]
     public void WardleyFontRolesAndGrid_AreIndependent(bool modern) {
-        var scene = Render("wardley-beta", "\"axisFontSize\":24,\"labelFontSize\":18,\"showGrid\":true", Wardley, modern);
-        var hidden = Render("wardley-beta", "\"axisFontSize\":24,\"labelFontSize\":18,\"showGrid\":false", Wardley, modern);
-        var svg = Xml(scene);
-        var axis = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Evolution");
-        var label = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Tea");
+        PixelScene scene = Render("wardley-beta", "\"axisFontSize\":24,\"labelFontSize\":18,\"showGrid\":true", Wardley, modern);
+        PixelScene hidden = Render("wardley-beta", "\"axisFontSize\":24,\"labelFontSize\":18,\"showGrid\":false", Wardley, modern);
+        XDocument svg = Xml(scene);
+        XElement axis = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Evolution");
+        XElement label = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Tea");
         Assert.Equal(24, Number(axis, "font-size"));
         Assert.Equal(18, Number(label, "font-size"));
         // Mermaid 13 dashes the grid 2 6 (diagram-wardley render.ts drawGrid), which the SVG writes as polylines.
-        int Lines(PixelScene value) => Xml(value).Descendants().Count(element => element.Name.LocalName is "line" or "polyline");
+        static int Lines(PixelScene value) {
+            return Xml(value).Descendants().Count(element => element.Name.LocalName is "line" or "polyline");
+        }
+
         Assert.Equal(6, Lines(scene) - Lines(hidden));
         Assert.Equal(scene.Parts.Select(part => (part.Kind, part.Id, part.Text, part.From, part.To)),
             hidden.Parts.Select(part => (part.Kind, part.Id, part.Text, part.From, part.To)));
@@ -197,8 +202,8 @@ public sealed class RemainingGeometryConfigurationTests {
 
     private static PixelScene Render(string family, string settings, string body, bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("%%{init:{\"" + family + "\":{" + settings + "}}}%%\n" + body);
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
+        MermaidDocument document = context.ParseReused("%%{init:{\"" + family + "\":{" + settings + "}}}%%\n" + body);
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
         }));
         Assert.Empty(document.Diagnostics.ToArray());

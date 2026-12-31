@@ -92,7 +92,9 @@ internal struct JsonStatementData {
 /// <summary>A JSON or YAML data diagram. Values and statements retain their source ranges.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct JsonDiagram : ISyntaxNode<JsonDiagram> {
-    internal JsonDiagram(SyntaxNode node) => Node = node;
+    internal JsonDiagram(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -113,7 +115,9 @@ public readonly struct JsonDiagram : ISyntaxNode<JsonDiagram> {
 /// <summary>An object, array, scalar or YAML reference. Object members and array items are distinct ordered children.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct JsonDatum : ISyntaxNode<JsonDatum> {
-    internal JsonDatum(SyntaxNode node) => Node = node;
+    internal JsonDatum(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -159,7 +163,9 @@ public readonly struct JsonDatum : ISyntaxNode<JsonDatum> {
 /// <summary>An ordered object member. Its identity is its syntax row, not its possibly repeated key.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct JsonMember : ISyntaxNode<JsonMember> {
-    internal JsonMember(SyntaxNode node) => Node = node;
+    internal JsonMember(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -205,7 +211,9 @@ public readonly struct JsonMember : ISyntaxNode<JsonMember> {
 /// </summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct JsonKey : ISyntaxNode<JsonKey> {
-    internal JsonKey(SyntaxNode node) => Node = node;
+    internal JsonKey(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -218,7 +226,9 @@ public readonly struct JsonKey : ISyntaxNode<JsonKey> {
 /// <summary>An authored direction, style, class or view statement outside the value.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct JsonStatement : ISyntaxNode<JsonStatement> {
-    internal JsonStatement(SyntaxNode node) => Node = node;
+    internal JsonStatement(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }

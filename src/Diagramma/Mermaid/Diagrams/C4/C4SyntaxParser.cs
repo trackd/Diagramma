@@ -1,5 +1,3 @@
-using Diagramma.Text;
-
 namespace Diagramma.Mermaid.Diagrams.C4;
 
 /// <summary>
@@ -79,7 +77,7 @@ internal ref struct C4SyntaxParser {
     }
 
     internal static void Parse(MermaidDocument document) {
-        JisonText jison = JisonText.Build(document, v12Directives: false);
+        var jison = JisonText.Build(document, v12Directives: false);
         try {
             var parser = new C4SyntaxParser(document, jison);
             parser.Run();
@@ -357,8 +355,9 @@ internal ref struct C4SyntaxParser {
         _statement = header.Start;
         _diagram = _parent = Add(SyntaxKind.C4Diagram, SourceSpan.FromBounds(keyword.Start, _source.Length), 0,
             new C4DiagramData { Keyword = keyword, Kind = HeaderKind(_text[header.Start..header.End]) ?? C4DiagramKind.Context });
-        if (header.Kind != Kind.Header)
+        if (header.Kind != Kind.Header) {
             Fail(DiagnosticCode.ExpectedHeader);
+        }
         else {
             Advance();
             if (!LineBreaks())
@@ -413,8 +412,10 @@ internal ref struct C4SyntaxParser {
     /// </summary>
     private void Separator(bool line = false) {
         if (LineBreaks() || _token.Kind == Kind.Eof || (_token.Kind == Kind.RightBrace && (_parent != _diagram || _strayBraces > 0))
-            || (line && _token.Kind == Kind.Macro))
+            || (line && _token.Kind == Kind.Macro)) {
             return;
+        }
+
         if (Fail(DiagnosticCode.UnexpectedToken))
             _strayBraces++;
     }
@@ -579,8 +580,10 @@ internal ref struct C4SyntaxParser {
             SourceSpan empty = Span(open.End - 1, open.End - 1);
             AddArgument(row, default, empty, empty);
         }
-        else if (open.Kind != Kind.ArgumentsOpen)
+        else if (open.Kind != Kind.ArgumentsOpen) {
             return new(DiagnosticCode.UnexpectedToken, Span(open));
+        }
+
         Advance();
         while (true) {
             Token token = _token;
@@ -692,7 +695,7 @@ internal ref struct C4SyntaxParser {
         // Every relationship would read every update; past the limit the layout refuses the diagram, or checks the ends itself.
         if (_movedEnds && C4Arguments.Styles(_document, MermaidLimits.MaxStyleEntries).Over >= 0)
             return;
-        using C4Structure structure = C4Structure.Create(_document, Diagram.SharedDeclarations || Diagram.StructuralUpdates, int.MaxValue, out _);
+        using var structure = C4Structure.Create(_document, Diagram.SharedDeclarations || Diagram.StructuralUpdates, int.MaxValue, out _);
         Buffer32<SourceSpan> fieldsBuffer = default;
         Span<SourceSpan> fields = fieldsBuffer[..(int)C4Arguments.Role.Count];
         int rows = _document.NodeCount;
@@ -792,9 +795,11 @@ internal ref struct C4SyntaxParser {
         int last = document.FindId(alias);
         if (last < 0 || document.Row(last).Kind == kind)
             return last;
-        for (int row = last - 1; row > 0; row--)
+        for (int row = last - 1; row > 0; row--) {
             if (document.Row(row).Kind == kind && document.Text(document.Table<C4CallData>().Items[document.Row(row).Payload].Id).SequenceEqual(alias))
                 return row;
+        }
+
         return -1;
     }
 }

@@ -1,7 +1,6 @@
-using Diagramma.Mermaid;
-using System.Xml.Linq;
 using System.Numerics;
 using System.Text;
+using System.Xml.Linq;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.EventModeling;
 
@@ -15,7 +14,7 @@ public sealed class EventModelingTests {
             float width = 0;
             foreach (Rune rune in text.EnumerateRunes()) {
                 int c = rune.Value;
-                width += c is 0xad or 0x200b ? 0 : c is >= 0x2e80 and <= 0x9fff or >= 0xf900 and <= 0xfaff or >= 0xff00 and <= 0xff60 ? 2 : 1;
+                width += c is 0xad or 0x200b ? 0 : c is (>= 0x2e80 and <= 0x9fff) or (>= 0xf900 and <= 0xfaff) or (>= 0xff00 and <= 0xff60) ? 2 : 1;
             }
             return width;
         }
@@ -60,15 +59,15 @@ public sealed class EventModelingTests {
         }
         public LabelInkBounds GetInkBounds(in GeometryLabel label) =>
             InvalidBounds ? new(new(float.NaN), Vector2.Zero) :
-                new(new(label.Left, label.Y - label.FontSize / 2), new(label.Left + label.Width, label.Y + label.FontSize / 2));
+                new(new(label.Left, label.Y - (label.FontSize / 2)), new(label.Left + label.Width, label.Y + (label.FontSize / 2)));
         public void Rasterize(in GeometryLabel label, Span<byte> coverage, int width, int height) {
             RenderCalls++;
             int left = Math.Clamp((int)MathF.Ceiling(label.Left), 0, width);
             int right = Math.Clamp((int)MathF.Floor(label.Left + label.Width), 0, width);
-            int top = Math.Clamp((int)MathF.Ceiling(label.Y - label.FontSize / 2), 0, height);
-            int bottom = Math.Clamp((int)MathF.Floor(label.Y + label.FontSize / 2), 0, height);
+            int top = Math.Clamp((int)MathF.Ceiling(label.Y - (label.FontSize / 2)), 0, height);
+            int bottom = Math.Clamp((int)MathF.Floor(label.Y + (label.FontSize / 2)), 0, height);
             for (int y = top; y < bottom; y++)
-                coverage.Slice(y * width + left, right - left).Fill(255);
+                coverage.Slice((y * width) + left, right - left).Fill(255);
         }
     }
 
@@ -454,8 +453,9 @@ public sealed class EventModelingTests {
         MermaidDocument document = context.ParseReused($"eventmodeling tf 1 evt A accDescr {{alpha{control}\nbeta}}");
         Assert.Equal($"alpha{control}\nbeta", Assert.Single(All<AccessibleDescription>(document)).NormalizedText.ToString());
         PixelScene? scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
-        if (validXml)
+        if (validXml) {
             Assert.Equal($"alpha{control}\nbeta", Assert.IsType<PixelScene>(scene).AuthoredDescription);
+        }
         else {
             Assert.Null(scene);
             Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.InvalidLabelText);
@@ -993,7 +993,7 @@ public sealed class EventModelingTests {
         Assert.Equal(value, string.Concat(wrapped.Select(label => label.Value)));
         Assert.All(wrapped, label => Assert.True(label.Value.Length % emoji.Length == 0));
         // Two 1.15 em lines down: the blank line is kept.
-        Assert.True((float)wrapped[0].Attribute("y")! - (float)first.Attribute("y")! >= 2 * 16 * 1.15f - 0.01f);
+        Assert.True((float)wrapped[0].Attribute("y")! - (float)first.Attribute("y")! >= (2 * 16 * 1.15f) - 0.01f);
     }
 
     [Theory]
@@ -1662,7 +1662,8 @@ public sealed class EventModelingTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused(source);
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
-            DefaultTheme = DiagramTheme.Default, ThemeValueResolver = resolver,
+            DefaultTheme = DiagramTheme.Default,
+            ThemeValueResolver = resolver,
         }));
         Assert.Equal(0xeeeeee, scene.Theme!.Background);
         Assert.Equal(4, resolver.Calls.Count);
@@ -1703,7 +1704,8 @@ public sealed class EventModelingTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused(source);
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
-            DefaultTheme = DiagramTheme.Default, ThemeValueResolver = resolve ? resolver : null,
+            DefaultTheme = DiagramTheme.Default,
+            ThemeValueResolver = resolve ? resolver : null,
         }));
         Assert.Equal(0x336699, scene.Theme!.Background);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -1714,7 +1716,7 @@ public sealed class EventModelingTests {
         Directive directive = Assert.Single(All<Directive>(document));
         Assert.Contains($"'{value}'", directive.Arguments.ToString());
         if (resolve) {
-            var call = Assert.Single(resolver.Calls);
+            (string Name, string Value, SourceSpan Span) call = Assert.Single(resolver.Calls);
             Assert.Equal($"'{value}'", document.Text(call.Span).ToString());
         }
     }
@@ -1730,7 +1732,8 @@ public sealed class EventModelingTests {
             resolver.Values.Add("var(--missing)", "invalid");
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused(source);
-        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal,
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
+            DefaultTheme = DiagramTheme.Terminal,
             ThemeValueResolver = useResolver ? resolver : null,
         }));
         Assert.Equal(0xffffff, scene.Theme!.Background);
@@ -1762,7 +1765,7 @@ public sealed class EventModelingTests {
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, ThemeValueResolver = resolver }));
         Assert.Equal(0x336699, scene.Theme!.Background);
         Assert.Empty(document.Diagnostics.ToArray());
-        var call = Assert.Single(resolver.Calls);
+        (string Name, string Value, SourceSpan Span) call = Assert.Single(resolver.Calls);
         Assert.Equal("var(--winning)", call.Value);
         Assert.Equal("'var(--winning)'", document.Text(call.Span).ToString());
         Assert.True(document.TryGetFrontMatter(out FrontMatter frontMatter));
@@ -1819,7 +1822,7 @@ public sealed class EventModelingTests {
         const string source = "%%{init: {'themeVariables': {'xyChartPlotColorPalette': ['#ff0000', '#00ff00']}}}%%\nflowchart LR\nA --> B";
         var resolver = new ThemeResolver();
         Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, ThemeValueResolver = resolver }));
-        var call = Assert.Single(resolver.Calls);
+        (string Name, string Value, SourceSpan Span) call = Assert.Single(resolver.Calls);
         Assert.Equal("['#ff0000', '#00ff00']", source.AsSpan(call.Span.Start, call.Span.Length).ToString());
     }
 
@@ -1914,8 +1917,15 @@ public sealed class EventModelingTests {
         var face = new TestFont();
         var builder = new PixelSceneBuilder();
         builder.Label(new GeometryLabel {
-            X = 5, Y = 6, Width = 4, FontSize = 4, LineHeight = 6, FontFamily = face.Family,
-            FontFace = face, Value = "Hi", Color = new(0xff0000, 128),
+            X = 5,
+            Y = 6,
+            Width = 4,
+            FontSize = 4,
+            LineHeight = 6,
+            FontFamily = face.Family,
+            FontFace = face,
+            Value = "Hi",
+            Color = new(0xff0000, 128),
         });
         var raster = new RgbaRaster();
         builder.Build(20, 20).Rasterize(raster, new RasterOptions { Scale = 2 });
@@ -1956,7 +1966,8 @@ public sealed class EventModelingTests {
         string source = $"eventmodeling tf 1 evt Order {{{first}\u00adbbbb}}";
         var font = new DataWrappingFont();
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions {
-            DefaultTheme = DiagramTheme.Default, FontResolver = font,
+            DefaultTheme = DiagramTheme.Default,
+            FontResolver = font,
         }));
         XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
@@ -2008,8 +2019,17 @@ public sealed class EventModelingTests {
         face.InvalidAdvance = false;
         face.InvalidBounds = true;
         var builder = new PixelSceneBuilder();
-        builder.Label(new GeometryLabel { Color = 0, X = 5, Y = 6, Width = 4, FontSize = 4, LineHeight = 6,
-            FontFamily = face.Family, FontFace = face, Value = "Hi" });
+        builder.Label(new GeometryLabel {
+            Color = 0,
+            X = 5,
+            Y = 6,
+            Width = 4,
+            FontSize = 4,
+            LineHeight = 6,
+            FontFamily = face.Family,
+            FontFace = face,
+            Value = "Hi"
+        });
         PixelScene scene = builder.Build(20, 20);
         Assert.Throws<InvalidOperationException>(() => scene.Rasterize(new RgbaRaster()));
     }
@@ -2252,7 +2272,7 @@ public sealed class EventModelingTests {
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Empty(document.Diagnostics.ToArray());
         XNamespace svg = "http://www.w3.org/2000/svg";
-        XDocument drawn = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
+        var drawn = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         XElement[] outlines = [.. drawn.Descendants(svg + "rect").Where(rect => (string?)rect.Attribute("fill") == "none")];
         Assert.Equal(2, outlines.Count(rect => (string?)rect.Attribute("rx") == laneRadius));
         Assert.Equal(2, outlines.Count(rect => (string?)rect.Attribute("rx") == boxRadius && (string?)rect.Attribute("stroke-width") == boxWidth));
@@ -2739,7 +2759,8 @@ public sealed class EventModelingTests {
             + "eventmodeling tf 1 ui Start tf 2 cmd Middle ->> 1 tf 3 evt End ->> 1";
         var face = new TestFont { ResolveDefault = true };
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions {
-            DefaultTheme = DiagramTheme.Default, FontResolver = face,
+            DefaultTheme = DiagramTheme.Default,
+            FontResolver = face,
         }));
         XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
@@ -2917,11 +2938,13 @@ public sealed class EventModelingTests {
         Vector2[] route = Assert.Single(scene.PartAreas.ToArray(), area => area.Part == edge && area.Line).Points!;
         Assert.InRange(route.Length, 2, 4);
         (Vector2 min, Vector2 max) = scene.PartBounds(scene.Parts.ToList().FindIndex(part => part.Id == "2"));
-        for (int i = 1; i < route.Length; i++)
+        for (int i = 1; i < route.Length; i++) {
             for (int sample = 0; sample <= 100; sample++) {
-                Vector2 point = Vector2.Lerp(route[i - 1], route[i], sample / 100f);
+                var point = Vector2.Lerp(route[i - 1], route[i], sample / 100f);
                 Assert.False(point.X > min.X && point.X < max.X && point.Y > min.Y && point.Y < max.Y);
             }
+        }
+
         Assert.True(scene.PartBounds(edge).Max.X <= scene.PartBounds(scene.Parts[edge].To).Max.X);
     }
 
@@ -2955,8 +2978,10 @@ public sealed class EventModelingTests {
         int plain = Lines("'curve': '" + curve + "'"), hopping = Lines("'curve': '" + curve + "', 'lineHops': '" + (arc ? "arc" : "gap") + "'");
         Assert.Equal(plain + 2, hopping);
 
-        static int Lines(string config) => Assert.IsType<PixelScene>(MermaidDiagram.Arrange("%%{init: {" + config + "}}%%\n" + Model, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal })) is var scene
+        static int Lines(string config) {
+            return Assert.IsType<PixelScene>(MermaidDiagram.Arrange("%%{init: {" + config + "}}%%\n" + Model, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal })) is var scene
             ? XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants().Count(static element => element.Name.LocalName == "line") : 0;
+        }
     }
 
     /// <summary>Relations that leave one side of a box leave from points of their own, in the order of their targets (Mermaid 13's D743).</summary>

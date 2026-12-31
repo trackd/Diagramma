@@ -1,6 +1,5 @@
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Gantt;
 
@@ -36,7 +35,9 @@ public sealed class GanttClockTests {
         Assert.True(start < middle && middle < end);
         Assert.InRange(middle, ((start + end) / 2) - 1, ((start + end) / 2) + 1);
 
-        static int Bar(string text) => text.Split('\n').Single(static line => line.StartsWith("Today", StringComparison.Ordinal)).IndexOf('│', StringComparison.Ordinal);
+        static int Bar(string text) {
+            return text.Split('\n').Single(static line => line.StartsWith("Today", StringComparison.Ordinal)).IndexOf('│', StringComparison.Ordinal);
+        }
     }
 
     [Fact]
@@ -69,7 +70,9 @@ public sealed class GanttClockTests {
         Assert.Contains("2025-03-04 17:30", march, StringComparison.Ordinal);
         Assert.DoesNotContain("2026-", march, StringComparison.Ordinal);
 
-        static string Svg(DateTime now) => SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Now = now }), new RasterOptions());
+        static string Svg(DateTime now) {
+            return SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Now = now }), new RasterOptions());
+        }
     }
 
     /// <summary>

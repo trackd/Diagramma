@@ -1,5 +1,5 @@
-using System.Runtime.InteropServices;
 using System.Numerics;
+using System.Runtime.InteropServices;
 using static Diagramma.Layout.Cells.GraphLayout;
 
 namespace Diagramma.Mermaid.Diagrams.Block;
@@ -101,9 +101,11 @@ internal static partial class BlockLayout {
         var repeated = new HashSet<string>(StringComparer.Ordinal);
         var beside = new List<(Vector2 Min, Vector2 Max)>();
         var once = new HashSet<string>(StringComparer.Ordinal);
-        foreach (BoundaryEdge edge in edges)
+        foreach (BoundaryEdge edge in edges) {
             if (!edge.Invisible && edge.From == edge.To && !once.Add(edge.From))
                 repeated.Add(edge.From);
+        }
+
         float clearance;
         // The gutters each tag stood in before the heads took room beside them, and what they took, to give back.
         List<(Cell Grid, int Index)?>? stood = null;
@@ -141,7 +143,7 @@ internal static partial class BlockLayout {
             foreach (Vector2 point in route)
                 (low, high) = (Vector2.Min(low, point - new Vector2(2)), Vector2.Max(high, point + new Vector2(2)));
             if (edge.Label.Length > 0) {
-                Vector2 half = chart.Wrap(edge.Label, Font(chart), NoWrap).Size / 2 + TagPatch;
+                Vector2 half = (chart.Wrap(edge.Label, Font(chart), NoWrap).Size / 2) + TagPatch;
                 (low, high) = (Vector2.Min(low, at - half), Vector2.Max(high, at + half));
             }
         }
@@ -199,14 +201,15 @@ internal static partial class BlockLayout {
                     continue;
                 if (!cells.TryGetValue(edge.From, out Cell? from) || !cells.TryGetValue(edge.To, out Cell? to))
                     return false;
-                var pair = string.CompareOrdinal(edge.From, edge.To) <= 0 ? (edge.From, edge.To) : (edge.To, edge.From);
+                (string, string) pair = string.CompareOrdinal(edge.From, edge.To) <= 0 ? (edge.From, edge.To) : (edge.To, edge.From);
                 int lane = pairs.GetValueOrDefault(pair);
                 pairs[pair] = lane + 1;
                 PixelText? caption = edge.Label.Length > 0 ? chart.Wrap(edge.Label, Font(chart), NoWrap) : null;
                 List<Vector2> route;
                 Vector2 at;
-                if (from == to && caption is not null)
+                if (from == to && caption is not null) {
                     (route, at) = Outside(from, to, new(0, -1), new(1, 0), caption.Size);
+                }
                 else if (from == to) {
                     route = Loop(from, edge, lane);
                     at = PixelRouter.Middle(route);
@@ -225,7 +228,7 @@ internal static partial class BlockLayout {
                         float spacing = MathF.Max(ParallelGap, caption is null ? 0
                             : (MathF.Abs(across.X) * (caption.Size.X + (2 * TagPatch.X))) + (MathF.Abs(across.Y) * (caption.Size.Y + (2 * TagPatch.Y))) + 2);
                         float room = MathF.Min(Vector2.Dot(Vector2.Abs(across), (from.Max - from.Min) / 2), Vector2.Dot(Vector2.Abs(across), (to.Max - to.Min) / 2)) - 2;
-                        float wanted = ((lane + 1) / 2) * spacing;
+                        float wanted = (lane + 1) / 2 * spacing;
                         fits = wanted <= room;
                         offset = across * (MathF.Min(wanted, MathF.Max(0, room)) * (lane % 2 == 1 ? 1 : -1));
                     }
@@ -251,14 +254,14 @@ internal static partial class BlockLayout {
                     }
                     else {
                         route = [start, end];
-                        at = (a + b) / 2 + offset;
+                        at = ((a + b) / 2) + offset;
                         float ls = Vector2.Dot(start - a, unit), lm = Vector2.Dot(at - offset - a, unit), le = Vector2.Dot(end - a, unit);
                         if (!(MathF.Min(ls, le) <= lm && lm <= MathF.Max(ls, le)))
                             at = (start + end) / 2;
                     }
                 }
                 if (caption is not null) {
-                    Vector2 reach = caption.Size / 2 + TagPatch;
+                    Vector2 reach = (caption.Size / 2) + TagPatch;
                     bool Blocked(Vector2 point, float clearance) {
                         if (Covers(point - reach - new Vector2(clearance), point + reach + new Vector2(clearance)))
                             return true;
@@ -273,8 +276,9 @@ internal static partial class BlockLayout {
                     // it and none where it has not; where there is no such spot it stands halfway between the two
                     // outlines, or at the midpoint if that is covered too.
                     if (route.Count == 2 && Blocked(at, 0) && !Slide(TagClearance) && !Slide(0)
-                        && Between.Lerp(route[0], route[1], 0.5f) is var half && !Blocked(half, 0))
+                        && Between.Lerp(route[0], route[1], 0.5f) is var half && !Blocked(half, 0)) {
                         at = half;
+                    }
                     // In a narrow gutter the tag leaves the arrowhead in view rather than standing halfway.
                     if (route.Count == 2 && Vector2.Distance(route[0], route[1]) is var visible && Chord(route, reach) / 2 is var covered
                         && covered + Shown(edge.FromMarker) is var nearest && visible - covered - Shown(edge.ToMarker) is var furthest && nearest <= furthest) {
@@ -330,7 +334,7 @@ internal static partial class BlockLayout {
                     continue;
                 Vector2 size = chart.Wrap(edge.Label, Font(chart), NoWrap).Size, needed = size + (2 * TagPatch) + new Vector2(Shown(edge.FromMarker) + Shown(edge.ToMarker));
                 largest = Vector2.Max(largest, needed);
-                if (!Cramped(route, at, size / 2 + TagPatch, Shown(edge.FromMarker) + Shown(edge.ToMarker)))
+                if (!Cramped(route, at, (size / 2) + TagPatch, Shown(edge.FromMarker) + Shown(edge.ToMarker)))
                     continue;
                 widened = everywhere || Gutter(cells[edge.From], cells[edge.To], route, at, needed) || widened;
             }
@@ -374,7 +378,7 @@ internal static partial class BlockLayout {
                 kept &= stands[i] == stood![i];
             foreach ((List<Vector2> route, BoundaryEdge edge, Vector2 at) in routes) {
                 if (kept && edge.Label.Length > 0)
-                    kept = !Cramped(route, at, chart.Wrap(edge.Label, Font(chart), NoWrap).Size / 2 + TagPatch, Shown(edge.FromMarker) + Shown(edge.ToMarker));
+                    kept = !Cramped(route, at, (chart.Wrap(edge.Label, Font(chart), NoWrap).Size / 2) + TagPatch, Shown(edge.FromMarker) + Shown(edge.ToMarker));
             }
             if (kept)
                 return false;
@@ -401,12 +405,14 @@ internal static partial class BlockLayout {
 
         // How much of a straight line a tag on it hides.
         static float Chord(List<Vector2> route, Vector2 reach) {
-            Vector2 run = Vector2.Abs(route[1] - route[0]);
+            var run = Vector2.Abs(route[1] - route[0]);
             return run.Length() * MathF.Min(run.X > 0 ? 2 * reach.X / run.X : float.PositiveInfinity, run.Y > 0 ? 2 * reach.Y / run.Y : float.PositiveInfinity);
         }
 
         // What stays in view of a line's end beside its tag: an arrowhead, or a short piece.
-        static float Shown(EdgeMarker marker) => marker == EdgeMarker.None ? 6 : 15;
+        static float Shown(EdgeMarker marker) {
+            return marker == EdgeMarker.None ? 6 : 15;
+        }
 
         // Widens the gutter a tag stands in: between the two blocks for a straight line, along the run it sits on for a route.
         bool Gutter(Cell from, Cell to, List<Vector2> route, Vector2 at, Vector2 needed) {
@@ -444,7 +450,7 @@ internal static partial class BlockLayout {
                 ReadOnlySpan<(float Start, float End)> gutters = GuttersOf(grid, rows);
                 for (int i = low; i < high; i++) {
                     (float start, float end) = gutters[i];
-                    float away = MathF.Abs((start + end) / 2 - (rows ? at.Y : at.X));
+                    float away = MathF.Abs(((start + end) / 2) - (rows ? at.Y : at.X));
                     if (away < distance)
                         (index, distance) = (i, away);
                 }
@@ -558,8 +564,9 @@ internal static partial class BlockLayout {
         void Collect() {
             obstacles.Clear();
             foreach (Cell other in cells.Values) {
-                if (other.Children.Count == 0)
+                if (other.Children.Count == 0) {
                     obstacles.Add(new(other.Min, other.Max, other));
+                }
                 else if (other.Text is not null) {
                     (Vector2 min, Vector2 max) = Title(chart, other);
                     obstacles.Add(new(min, max, null));
@@ -623,21 +630,23 @@ internal static partial class BlockLayout {
                 route[^1] = end.Port;
             return route;
 
-            float Inset(End end) => MathF.Max(Vector2.Dot(block.Min - end.Port, end.Side), Vector2.Dot(block.Max - end.Port, end.Side));
+            float Inset(End end) {
+                return MathF.Max(Vector2.Dot(block.Min - end.Port, end.Side), Vector2.Dot(block.Max - end.Port, end.Side));
+            }
 
             // One end of the loop round a corner (two ways round each), and how far out it can run there.
             End At(int way, bool first) {
                 Vector2 across = new(way / 2 % 2 == 0 ? 1 : -1, 0), down = new(0, way / 2 is 0 or 3 ? 1 : -1);
-                (Vector2 side, Vector2 other) = (way % 2 == 0) == first ? (across, down) : (down, across);
+                (Vector2 side, Vector2 other) = way % 2 == 0 == first ? (across, down) : (down, across);
                 EdgeMarker marker = first ? edge.FromMarker : edge.ToMarker;
                 Vector2 port = Side(chart, block, side), middle = (block.Min + block.Max) / 2;
                 float wide = 0, wanted = clearance;
                 if (PixelRouter.HeadBounds(marker, Vector2.Zero, Vector2.UnitX, HeadLine(edge), chart.Options.Theme) is { } head)
                     (wide, wanted) = (head.Max.Y - head.Min.Y, MathF.Max(clearance, head.Max.X + LoopCorner));
                 // Loops on both sides of a corner share the block's side: each keeps to its own half, a head's width from the other.
-                if (several && Vector2.Dot(block.Max - block.Min, Vector2.Abs(other)) / 2 - LoopCorner is var half && half > 0)
+                if (several && (Vector2.Dot(block.Max - block.Min, Vector2.Abs(other)) / 2) - LoopCorner is var half && half > 0)
                     port = Clip(chart, block, middle + (other * MathF.Min(half, (MathF.Max(wide, ParallelGap) / 2) + 1)), side);
-                return new(port, side, wanted, Math.Clamp(Ahead(port, side, other) - ParallelGap / 2, clearance, wanted));
+                return new(port, side, wanted, Math.Clamp(Ahead(port, side, other) - (ParallelGap / 2), clearance, wanted));
             }
 
             // How far it is from a point on the block's side to what stands before the half of that side the loop runs along.
@@ -656,10 +665,14 @@ internal static partial class BlockLayout {
                 return free;
             }
 
-            static bool Within(Vector2 low, Vector2 high, Vector2 min, Vector2 max) => Vector2.Clamp(low, min, max) == low && Vector2.Clamp(high, min, max) == high;
+            static bool Within(Vector2 low, Vector2 high, Vector2 min, Vector2 max) {
+                return Vector2.Clamp(low, min, max) == low && Vector2.Clamp(high, min, max) == high;
+            }
         }
 
-        float HeadLine(BoundaryEdge edge) => (edge.Thick ? ThickLine : (chart.Options.Theme?.Tokens ?? ThemeTokens.Classic).StrokeWidth) * PixelScene.LinePixel;
+        float HeadLine(BoundaryEdge edge) {
+            return (edge.Thick ? ThickLine : (chart.Options.Theme?.Tokens ?? ThemeTokens.Classic).StrokeWidth) * PixelScene.LinePixel;
+        }
 
         List<Vector2> Route(Vector2 start, Vector2 leave, Vector2 end, Vector2 arrive) {
             if (router.TryRoute(start, leave, end, arrive, clearance, out List<Vector2> found) || !work.Spent)
@@ -675,24 +688,26 @@ internal static partial class BlockLayout {
 
         (List<Vector2> Route, Vector2 At) Outside(Cell startCell, Cell endCell, Vector2 leave, Vector2 arrive, Vector2 labelSize) {
             Vector2 outsideLow = cell.Min, outsideHigh = cell.Max;
-            foreach (var captionBox in captions) {
+            foreach ((Vector2 Min, Vector2 Max) captionBox in captions) {
                 outsideLow = Vector2.Min(outsideLow, captionBox.Min);
                 outsideHigh = Vector2.Max(outsideHigh, captionBox.Max);
             }
-            Vector2 reserve = labelSize / 2 + new Vector2(PixelRouter.Clear + 3);
+            Vector2 reserve = (labelSize / 2) + new Vector2(PixelRouter.Clear + 3);
             outsideLow -= reserve;
             outsideHigh += reserve;
             if (leave != arrive)
-                outsideHigh.X = MathF.Max(outsideHigh.X, (startCell.Min.X + startCell.Max.X) / 2 + labelSize.X + PixelRouter.Clear * 2);
+                outsideHigh.X = MathF.Max(outsideHigh.X, ((startCell.Min.X + startCell.Max.X) / 2) + labelSize.X + (PixelRouter.Clear * 2));
             Vector2 firstPoint = Plane(startCell, leave), lastPoint = Plane(endCell, arrive);
             Vector2 leaving = Side(chart, startCell, leave), entering = Side(chart, endCell, arrive);
             if (leave == arrive) {
                 // Another line of the same block's keeps to the outside of those before it: from further along its side, on a track further out.
-                Vector2 along = Vector2.Abs(new(leave.Y, leave.X));
+                var along = Vector2.Abs(new(leave.Y, leave.X));
                 int before = 0;
-                foreach (OuterRun run in outer)
+                foreach (OuterRun run in outer) {
                     if (run.Side == leave && (run.From == startCell || run.To == startCell || run.From == endCell || run.To == endCell))
                         before++;
+                }
+
                 if (before > 0) {
                     float turn = Vector2.Dot(firstPoint - lastPoint, along) > 0 ? 1 : -1;
                     (firstPoint, leaving) = Beside(startCell, turn, firstPoint, leaving);
@@ -720,7 +735,7 @@ internal static partial class BlockLayout {
                     return room <= 0 ? (point, port) : (point + shift, Clip(chart, block, ((block.Min + block.Max) / 2) + shift, leave));
                 }
             }
-            var outsidePath = Route(leaving, leave, firstPoint, -leave);
+            List<Vector2> outsidePath = Route(leaving, leave, firstPoint, -leave);
             Vector2 labelPoint = (firstPoint + lastPoint) / 2;
             if (leave != arrive) {
                 Vector2 corner = leave.Y != 0 ? new(lastPoint.X, firstPoint.Y) : new(firstPoint.X, lastPoint.Y);
@@ -749,21 +764,25 @@ internal static partial class BlockLayout {
         // A line that comes round a block to the track outside goes straight on to it, where nothing is in the way, instead of back to the
         // middle of its block first.
         void Shorten(List<Vector2> route, Vector2 label, Vector2 side) {
-            Vector2 along = Vector2.Abs(new(side.Y, side.X));
+            var along = Vector2.Abs(new(side.Y, side.X));
             for (int i = 2; i + 2 < route.Count; i++) {
                 // Out, back along the side, out to the track, and along that.
                 Vector2 turn = route[i - 1], back = route[i] - turn, track = route[i + 1];
                 if (MathF.Abs(Vector2.Dot(track, side) - outer[^1].Out) > 0.01f || Vector2.Dot(track - route[i], side) < 0.01f || MathF.Abs(Vector2.Dot(track - route[i], along)) > 0.01f || MathF.Abs(Vector2.Dot(back, side)) > 0.01f
-                    || MathF.Abs(Vector2.Dot(route[i + 2] - track, side)) > 0.01f || Vector2.Dot(turn - route[i - 2], side) < 0.01f || MathF.Abs(Vector2.Dot(turn - route[i - 2], along)) > 0.01f)
+                    || MathF.Abs(Vector2.Dot(route[i + 2] - track, side)) > 0.01f || Vector2.Dot(turn - route[i - 2], side) < 0.01f || MathF.Abs(Vector2.Dot(turn - route[i - 2], along)) > 0.01f) {
                     continue;
+                }
+
                 Vector2 corner = turn + (side * Vector2.Dot(track - turn, side));
                 float at = Vector2.Dot(corner, along), end = Vector2.Dot(route[i + 2], along), tag = Vector2.Dot(label, along);
                 if (Covers(Vector2.Min(turn, corner), Vector2.Max(turn, corner)) || (tag - at) * (tag - end) > 0)
                     return;
                 float low = MathF.Min(at, end), high = MathF.Max(at, end), height = Vector2.Dot(corner, side);
-                for (int k = 0; k < outer.Count - 1; k++)
+                for (int k = 0; k < outer.Count - 1; k++) {
                     if (outer[k].Side == side && outer[k].Low < high && outer[k].High > low && MathF.Abs(outer[k].Out - height) < PixelRouter.Clear - 0.01f)
                         return;
+                }
+
                 route.RemoveRange(i - 1, 3);
                 route.Insert(i - 1, corner);
                 outer[^1] = outer[^1] with { Low = MathF.Min(outer[^1].Low, low), High = MathF.Max(outer[^1].High, high) };
@@ -807,8 +826,9 @@ internal static partial class BlockLayout {
             return true;
         }
 
-        static bool Overlaps(Vector2 min, Vector2 max, Vector2 otherMin, Vector2 otherMax) =>
-            min.X < otherMax.X && max.X > otherMin.X && min.Y < otherMax.Y && max.Y > otherMin.Y;
+        static bool Overlaps(Vector2 min, Vector2 max, Vector2 otherMin, Vector2 otherMax) {
+            return min.X < otherMax.X && max.X > otherMin.X && min.Y < otherMax.Y && max.Y > otherMin.Y;
+        }
     }
 
     /// <summary>The fill of the innermost filled block around a point, else what is behind the drawing.</summary>
@@ -905,7 +925,7 @@ internal static partial class BlockLayout {
 
     /// <summary>Where a composite's title is written.</summary>
     private static (Vector2 Min, Vector2 Max) Title(PixelChart chart, Cell cell) {
-        Vector2 size = cell.Text!.Size, min = new(((cell.Min.X + cell.Max.X) - size.X) / 2, cell.Min.Y + Pad(chart, cell));
+        Vector2 size = cell.Text!.Size, min = new((cell.Min.X + cell.Max.X - size.X) / 2, cell.Min.Y + Pad(chart, cell));
         return (min, min + size);
     }
 
@@ -1065,8 +1085,9 @@ internal static partial class BlockLayout {
         float border = (chart.Options.Theme?.Tokens ?? ThemeTokens.Classic).StrokeWidth;
         if (collect) {
             cells[node.Id] = cell;
-            if (cell.Children.Count == 0)
+            if (cell.Children.Count == 0) {
                 router.AddBox(cell.Min, cell.Max);
+            }
             else {
                 router.AddArea(cell.Min, cell.Max);
                 if (cell.Text is not null) {
@@ -1090,7 +1111,7 @@ internal static partial class BlockLayout {
         }
         if (size == Vector2.Zero)
             return;
-        var start = chart.Scene.Recorded;
+        (int Commands, int Labels) start = chart.Scene.Recorded;
         if (!collect && cell.Item.Arrow != '\0') {
             Arrow(chart, cell, fill, stroke, node.Style.LineWidth(border));
         }
@@ -1114,8 +1135,9 @@ internal static partial class BlockLayout {
                     y += lineHeight;
                 }
             }
-            else
+            else {
                 chart.Block(text, at.X, at.Y - (text.Size.Y / 2), GeometryAnchor.Middle, cell.Color, node.Style.Decoration ?? LabelDecoration.None, alpha: node.Style.Opacity);
+            }
         }
     }
 
@@ -1207,7 +1229,7 @@ internal static partial class BlockLayout {
         if (BlockArrows.IsMixed(cell.Item.Directions)) {
             int bit = way.X > 0 ? 8 : way.X < 0 ? 4 : way.Y > 0 ? 2 : 1;
             float inset = (BlockArrows.Mask(cell.Item.Directions) & bit) == 0 ? Padding(chart, cell) : 0;
-            return center + way * (size / 2 - new Vector2(inset));
+            return center + (way * ((size / 2) - new Vector2(inset)));
         }
         if (cell.Item.Arrow != '\0' || cell.Children.Count > 0)
             return center + (way * size / 2);
@@ -1224,7 +1246,7 @@ internal static partial class BlockLayout {
             outline = outline[..ArrowOutline(chart, cell, outline)];
         else
             outline = outline[..PixelShapes.Outline(cell.Shape, center, size, outline, CornerRadius(chart, cell.Shape))];
-        float far = (size.X + size.Y) * 2 + 1;
+        float far = ((size.X + size.Y) * 2) + 1;
         return PixelShapes.Clip(outline, from + (unit * far), from);
     }
 

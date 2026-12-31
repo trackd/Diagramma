@@ -75,7 +75,9 @@ internal struct UsecaseAssignmentData {
 /// <summary><c>usecase-beta</c>. Children: its statements, as written.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct UsecaseDiagram : ISyntaxNode<UsecaseDiagram> {
-    internal UsecaseDiagram(SyntaxNode node) => Node = node;
+    internal UsecaseDiagram(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -91,7 +93,9 @@ public readonly struct UsecaseDiagram : ISyntaxNode<UsecaseDiagram> {
 /// <summary><c>direction LR</c>.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct UsecaseDirection : ISyntaxNode<UsecaseDirection> {
-    internal UsecaseDirection(SyntaxNode node) => Node = node;
+    internal UsecaseDirection(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -108,7 +112,9 @@ public readonly struct UsecaseDirection : ISyntaxNode<UsecaseDirection> {
 /// </summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct UsecaseElement : ISyntaxNode<UsecaseElement> {
-    internal UsecaseElement(SyntaxNode node) => Node = node;
+    internal UsecaseElement(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -145,7 +151,9 @@ public readonly struct UsecaseElement : ISyntaxNode<UsecaseElement> {
 /// <summary><c>systemBoundary id["title"] … end</c>. Children: its <see cref="UsecaseMetadata"/>, its classes, and the elements in it.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct UsecaseBoundary : ISyntaxNode<UsecaseBoundary> {
-    internal UsecaseBoundary(SyntaxNode node) => Node = node;
+    internal UsecaseBoundary(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -174,7 +182,9 @@ public readonly struct UsecaseBoundary : ISyntaxNode<UsecaseBoundary> {
 /// <summary>A relation. Children: the two elements it joins.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct UsecaseRelation : ISyntaxNode<UsecaseRelation> {
-    internal UsecaseRelation(SyntaxNode node) => Node = node;
+    internal UsecaseRelation(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -211,7 +221,9 @@ public readonly struct UsecaseRelation : ISyntaxNode<UsecaseRelation> {
 /// <summary><c>note for id "text"</c>.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct UsecaseNote : ISyntaxNode<UsecaseNote> {
-    internal UsecaseNote(SyntaxNode node) => Node = node;
+    internal UsecaseNote(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -234,7 +246,9 @@ public readonly struct UsecaseNote : ISyntaxNode<UsecaseNote> {
 /// <summary><c>json id@{ … }</c>: a table of a JSON object. Children: a <see cref="StyleClassReference"/> for each class.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct UsecaseJson : ISyntaxNode<UsecaseJson> {
-    internal UsecaseJson(SyntaxNode node) => Node = node;
+    internal UsecaseJson(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -254,7 +268,9 @@ public readonly struct UsecaseJson : ISyntaxNode<UsecaseJson> {
 /// <summary>One <c>key: value</c> of an <c>@{ … }</c>.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct UsecaseMetadata : ISyntaxNode<UsecaseMetadata> {
-    internal UsecaseMetadata(SyntaxNode node) => Node = node;
+    internal UsecaseMetadata(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -274,7 +290,9 @@ public readonly struct UsecaseMetadata : ISyntaxNode<UsecaseMetadata> {
 /// <summary><c>id@{ … }</c>: metadata of something that is declared elsewhere. Children: its metadata.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct UsecaseAssignment : ISyntaxNode<UsecaseAssignment> {
-    internal UsecaseAssignment(SyntaxNode node) => Node = node;
+    internal UsecaseAssignment(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }

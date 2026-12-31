@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using static Diagramma.Layout.Pixels.Swimlanes.LaneGeometry;
 
 namespace Diagramma.Layout.Pixels.Swimlanes;
@@ -96,9 +95,11 @@ internal sealed partial class LaneRoutes {
 
     private int OwnCrossings(in LaneRun run, int edge) {
         int count = 0;
-        foreach (ref readonly LaneRun own in RunsOf(edge))
+        foreach (ref readonly LaneRun own in RunsOf(edge)) {
             if (Cross(run, own))
                 count++;
+        }
+
         return count;
     }
 
@@ -156,9 +157,11 @@ internal sealed partial class LaneRoutes {
             int first = Below(_at.Span()[.._count], after, true), last = Below(_at.Span()[.._count], before, false), count = 0, steps = 1;
             for (int i = first; i < last; steps++) {
                 int tier = -1;
-                if (i % Block == 0)
+                if (i % Block == 0) {
                     while (tier + 1 < _tiers.Count && i % (Block << (tier + 1)) == 0 && i + (Block << (tier + 1)) <= last)
                         tier++;
+                }
+
                 if (tier < 0) {
                     if (_from[i] < line && line < _to[i])
                         count++;
@@ -190,18 +193,23 @@ internal sealed partial class LaneRoutes {
     private bool OnOtherTrack(in LaneRun run, int except, int other = -1) {
         ReadOnlySpan<IndexedRun> along = (run.Level ? _levels : _uprights).Span();
         int i = FirstAt(along, run.At - 1), first = i;
-        for (; i < along.Length && along[i].At <= run.At + 1; i++)
+        for (; i < along.Length && along[i].At <= run.At + 1; i++) {
             if (along[i].Edge != except && along[i].Edge != other && Shared(run, along[i].Run, 0.5) >= LeastShared)
                 break;
+        }
+
         LaneWork.Spend(1 + i - first);
         return i < along.Length && along[i].At <= run.At + 1;
     }
 
     private static bool OnOneTrack(ReadOnlySpan<LaneRun> first, ReadOnlySpan<LaneRun> second) {
-        foreach (ref readonly LaneRun a in first)
-            foreach (ref readonly LaneRun b in second)
+        foreach (ref readonly LaneRun a in first) {
+            foreach (ref readonly LaneRun b in second) {
                 if (Shared(a, b, 0.5) >= LeastShared)
                     return true;
+            }
+        }
+
         return false;
     }
 
@@ -252,9 +260,11 @@ internal sealed partial class LaneRoutes {
         }
 
         bool StartsBox(int edge) {
-            for (int e = 0; e < edge; e++)
+            for (int e = 0; e < edge; e++) {
                 if (_edges[e].To == _edges[edge].To && _indexed[e].PointCount >= 4)
                     return false;
+            }
+
             return true;
         }
 
@@ -274,16 +284,19 @@ internal sealed partial class LaneRoutes {
         bool HitsBox(int edge, List<LaneRun> runs) {
             for (int i = 0; i < runs.Count; i++) {
                 if (HitsSolid(runs[i].A, runs[i].B, BoxRoom, _edges[edge].From, _edges[edge].To)
-                    || (i < runs.Count - 1 && IsSolid(_edges[edge].To) && _nodes[_edges[edge].To].Rect.Meets(runs[i].A, runs[i].B, BoxRoom)))
+                    || (i < runs.Count - 1 && IsSolid(_edges[edge].To) && _nodes[_edges[edge].To].Rect.Meets(runs[i].A, runs[i].B, BoxRoom))) {
                     return true;
+                }
             }
             return false;
         }
 
         bool OnTrack(List<LaneRun> runs, int edge, int other) {
-            foreach (ref readonly LaneRun run in runs.Span())
+            foreach (ref readonly LaneRun run in runs.Span()) {
                 if (OnOtherTrack(run, edge, other))
                     return true;
+            }
+
             return false;
         }
     }
@@ -307,8 +320,10 @@ internal sealed partial class LaneRoutes {
                     (LanePoint a, LanePoint b, LanePoint c, LanePoint d) = (points[at], points[at + 1], points[at + 2], points[at + 3]);
                     bool level = IsLevel(a, b) && IsUpright(b, c) && IsLevel(c, d);
                     if ((!level && !(IsUpright(a, b) && IsLevel(b, c) && IsUpright(c, d)))
-                        || (level ? Math.Sign(b.X - a.X) == Math.Sign(d.X - c.X) : Math.Sign(b.Y - a.Y) == Math.Sign(d.Y - c.Y)))
+                        || (level ? Math.Sign(b.X - a.X) == Math.Sign(d.X - c.X) : Math.Sign(b.Y - a.Y) == Math.Sign(d.Y - c.Y))) {
                         continue;
+                    }
+
                     bool inLine = Near(a.X, d.X) || Near(a.Y, d.Y);
                     for (int corner = 0; corner < (inLine ? 1 : 2); corner++) {
                         _candidate.Clear();
@@ -326,8 +341,10 @@ internal sealed partial class LaneRoutes {
                             continue;
                         int crossings = _totalCrossings - _indexed[e].Crossings + CrossingsWithOthers(_runs.Span(), e);
                         if (crossings > _totalCrossings || crossings > bestCrossings
-                            || (crossings == bestCrossings && (bends > bestBends || (bends == bestBends && run >= bestLength))))
+                            || (crossings == bestCrossings && (bends > bestBends || (bends == bestBends && run >= bestLength)))) {
                             continue;
+                        }
+
                         (bestEdge, bestCrossings, bestBends, bestLength) = (e, crossings, bends, run);
                         _best.Clear();
                         _best.AddRange(_candidate.Span());
@@ -340,9 +357,11 @@ internal sealed partial class LaneRoutes {
         }
 
         static bool Passes(List<LanePoint> points, LanePoint at) {
-            foreach (LanePoint point in points)
+            foreach (LanePoint point in points) {
                 if (SamePoint(point, at))
                     return true;
+            }
+
             return false;
         }
 
@@ -355,21 +374,26 @@ internal sealed partial class LaneRoutes {
 
         bool IsSafe(int e) {
             LaneEdge edge = _edges[e];
-            foreach (int end in (ReadOnlySpan<int>)[edge.From, edge.To])
+            foreach (int end in (ReadOnlySpan<int>)[edge.From, edge.To]) {
                 if (_nodes[end].HasSize && !Enters(RunsOf(e), _nodes[end].Rect) && Enters(_runs.Span(), _nodes[end].Rect))
                     return false;
+            }
+
             foreach (ref readonly LaneRun run in _runs.Span()) {
                 if (HitsSolid(run.A, run.B, BoxRoom, edge.From, edge.To) || Hits(_labels, run.A, run.B, BoxRoom) || OnOtherTrack(run, e)
-                    || ((OnBorder(run, edge.From) || OnBorder(run, edge.To)) && !WasThere(run, e)))
+                    || ((OnBorder(run, edge.From) || OnBorder(run, edge.To)) && !WasThere(run, e))) {
                     return false;
+                }
             }
             return true;
         }
 
         static bool Enters(ReadOnlySpan<LaneRun> runs, in LaneRect box) {
-            foreach (ref readonly LaneRun run in runs)
+            foreach (ref readonly LaneRun run in runs) {
                 if (box.Meets(run.A, run.B, -BoxRoom))
                     return true;
+            }
+
             return false;
         }
 
@@ -382,9 +406,11 @@ internal sealed partial class LaneRoutes {
         }
 
         bool WasThere(in LaneRun run, int e) {
-            foreach (ref readonly LaneRun now in RunsOf(e))
+            foreach (ref readonly LaneRun now in RunsOf(e)) {
                 if (now.Level == run.Level && Near(now.At, run.At) && run.Low >= now.Low - Epsilon && run.High <= now.High + Epsilon)
                     return true;
+            }
+
             return false;
         }
     }

@@ -14,9 +14,11 @@ internal sealed partial class LaneFinish {
     /// </summary>
     private void PartFromFrames() {
         _frames.Clear();
-        for (int i = 0; i < _nodeCount; i++)
+        for (int i = 0; i < _nodeCount; i++) {
             if (_nodes[i].Group && _nodes[i].HasSize)
                 _frames.Add(i);
+        }
+
         for (int e = 0; e < _edgeCount; e++) {
             (int from, int to) = (_edges[e].From, _edges[e].To);
             if (from == to)
@@ -28,9 +30,10 @@ internal sealed partial class LaneFinish {
                 bool level = IsLevel(_routes[e][i], _routes[e][i + 1]);
                 if (!level && !IsUpright(_routes[e][i], _routes[e][i + 1]))
                     continue;
-                foreach (int group in _frames)
+                foreach (int group in _frames) {
                     if (group != from && group != to)
                         PartFromFrame(e, i, level, group);
+                }
             }
         }
     }
@@ -86,7 +89,9 @@ internal sealed partial class LaneFinish {
         }
 
         // Where the border was, or was moved to.
-        bool IsBorder(double value) => Math.Abs(value - border) < 0.5 || Math.Abs(value - border - by) < 0.5;
+        bool IsBorder(double value) {
+            return Math.Abs(value - border) < 0.5 || Math.Abs(value - border - by) < 0.5;
+        }
 
         void Set(int frame, double was, double from, double to) {
             if (was == moved)
@@ -103,18 +108,22 @@ internal sealed partial class LaneFinish {
     }
 
     private bool HasLaneAt(double border, int but) {
-        foreach (int frame in _frames)
+        foreach (int frame in _frames) {
             if (frame != but && IsLane(frame) && Reach(_nodes[frame], !_sideways) is var (from, to) && (Math.Abs(from - border) < 0.5 || Math.Abs(to - border) < 0.5))
                 return true;
+        }
+
         return false;
     }
 
     /// <summary>Whether a line across the drawing goes through a box.</summary>
     private bool Splits(double at, bool x) {
         LaneWork.Spend(_nodeCount);
-        for (int i = 0; i < _nodeCount; i++)
+        for (int i = 0; i < _nodeCount; i++) {
             if (!_nodes[i].Group && !_nodes[i].Label && _nodes[i].HasSize && Reach(_nodes[i], x) is var (from, to) && from < at && to > at)
                 return true;
+        }
+
         return false;
     }
 
@@ -127,8 +136,9 @@ internal sealed partial class LaneFinish {
         LanePoint a = Placed(route[run.Index]), b = Placed(route[run.Index + 1]);
         // One that goes on or back on the same line would come loose, and one beside it that turned round would lie on itself.
         if (Goes(route[run.Index - 1], route[run.Index]) || Goes(route[run.Index + 2], route[run.Index + 1])
-            || Turns(route[run.Index - 1], route[run.Index], a) || Turns(route[run.Index + 2], route[run.Index + 1], b))
+            || Turns(route[run.Index - 1], route[run.Index], a) || Turns(route[run.Index + 2], route[run.Index + 1], b)) {
             return false;
+        }
         // The leg that carries an arrowhead keeps its length for it.
         if ((run.Index == 1 && Math.Abs(At(route[0], !level) - place) < LaneDetours.HeadRoom) || (run.Index == route.Count - 3 && Math.Abs(At(route[^1], !level) - place) < LaneDetours.HeadRoom))
             return false;
@@ -148,10 +158,12 @@ internal sealed partial class LaneFinish {
                 continue;
             ReadOnlySpan<LanePoint> its = _routes[e].Span();
             LaneWork.Spend(its.Length);
-            for (int i = 1; i < its.Length; i++)
+            for (int i = 1; i < its.Length; i++) {
                 if (Math.Abs(At(its[i], !level) - place) < TrackStep - PastEdge && Math.Abs(At(its[i - 1], !level) - place) < TrackStep - PastEdge
-                    && Overlap(At(its[i - 1], level), At(its[i], level), run.Low, run.High) > 0)
+                    && Overlap(At(its[i - 1], level), At(its[i], level), run.Low, run.High) > 0) {
                     return false;
+                }
+            }
         }
         if (CrossingsMoved(edge, run, place) > CrossingsMoved(edge, run, run.At))
             return false;
@@ -160,9 +172,17 @@ internal sealed partial class LaneFinish {
             (_nodes[label].X, _nodes[label].Y) = level ? (_nodes[label].X, place) : (place, _nodes[label].Y);
         return true;
 
-        LanePoint Placed(LanePoint point) => level ? point with { Y = place } : point with { X = place };
-        bool Goes(LanePoint before, LanePoint was) => Math.Abs(At(before, level) - At(was, level)) > PastEdge;
-        bool Turns(LanePoint before, LanePoint was, LanePoint now) => (At(was, !level) - At(before, !level)) * (At(now, !level) - At(before, !level)) < 0;
+        LanePoint Placed(LanePoint point) {
+            return level ? point with { Y = place } : point with { X = place };
+        }
+
+        bool Goes(LanePoint before, LanePoint was) {
+            return Math.Abs(At(before, level) - At(was, level)) > PastEdge;
+        }
+
+        bool Turns(LanePoint before, LanePoint was, LanePoint now) {
+            return (At(was, !level) - At(before, !level)) * (At(now, !level) - At(before, !level)) < 0;
+        }
     }
 
     /// <summary>Whether a group can reach on to a line: no box, title, border or run of a link lies there or right behind.</summary>
@@ -185,16 +205,20 @@ internal sealed partial class LaneFinish {
         }
         for (int e = 0; e < _edgeCount; e++) {
             ReadOnlySpan<LanePoint> route = _routes[e].Span();
-            for (int i = 1; i < route.Length; i++)
+            for (int i = 1; i < route.Length; i++) {
                 if (Math.Abs(At(route[i], x) - edge) < AlongFrame && Math.Abs(At(route[i - 1], x) - edge) < AlongFrame
-                    && Overlap(At(route[i - 1], !x), At(route[i], !x), first, last) > ShortTrack)
+                    && Overlap(At(route[i - 1], !x), At(route[i], !x), first, last) > ShortTrack) {
                     return false;
+                }
+            }
         }
         return true;
 
-        bool Meets(double left, double right, double top, double bottom) => x
+        bool Meets(double left, double right, double top, double bottom) {
+            return x
             ? right > low && left < high && bottom > first && top < last
             : bottom > low && top < high && right > first && left < last;
+        }
     }
 
     private bool IsWithin(int node, int group) {

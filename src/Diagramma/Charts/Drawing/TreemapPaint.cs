@@ -1,5 +1,3 @@
-using System.Runtime.CompilerServices;
-
 namespace Diagramma.Charts.Drawing;
 
 /// <summary>
@@ -72,11 +70,13 @@ internal struct TreemapPaint {
                 paint.LeafFill[i] = authored.LeafFill[i] ?? (indigo ? ThemeVariables.Mix(outline, background, dark ? 0.34 : 0.26) : fill);
                 paint.LeafStroke[i] = peer;
             }
-            else
+            else {
                 paint.SectionFill[i] = paint.LeafFill[i] = paint.LeafStroke[i] = fill;
+            }
+
             paint.SectionStroke[i] = peer;
             paint.SectionLabel[i] = tinted ? authored.SectionLabel ?? ink : SectionInk(theme, i, fill, ThemeVariables.Mix(fill, background, paint.SectionFillAlpha / 255.0), text);
-            paint.LeafLabel[i] = authored.LeafLabels[i] ?? authored.LeafLabel ?? (indigo ? ink : Layout.Pixels.Drawing.PixelChart.ReadableOn(ink, ThemeVariables.Mix(fill, background, LeafFillShare)));
+            paint.LeafLabel[i] = authored.LeafLabels[i] ?? authored.LeafLabel ?? (indigo ? ink : PixelChart.ReadableOn(ink, ThemeVariables.Mix(fill, background, LeafFillShare)));
         }
         return paint;
     }
@@ -88,8 +88,8 @@ internal struct TreemapPaint {
     /// </summary>
     private static int SectionInk(DiagramTheme theme, int slot, int fill, int ground, int text) {
         int ink = ThemeVariables.ScaleLabel(theme, slot, fill);
-        return theme.TimelineSlots?[36 + slot] is not null || Layout.Pixels.Drawing.PixelChart.ContrastRatio(ink, ground) >= 4.5 ? ink
-            : Layout.Pixels.Drawing.PixelChart.ReadableOn(text, ground);
+        return theme.TimelineSlots?[36 + slot] is not null || PixelChart.ContrastRatio(ink, ground) >= 4.5 ? ink
+            : PixelChart.ReadableOn(text, ground);
     }
 
     private static byte Alpha(float opacity) => (byte)MathF.Round(Math.Clamp(opacity, 0, 1) * 255, MidpointRounding.AwayFromZero);

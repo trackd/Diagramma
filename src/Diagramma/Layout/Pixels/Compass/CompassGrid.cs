@@ -23,7 +23,7 @@ internal static class CompassGrid {
     internal static void Place<TCells>(int count, List<(int From, int To, Vector2 Step)> links, TCells cells, HashSet<(int, int)> taken)
         where TCells : ICompassCells {
         // Each sibling's links, in their order: where they start in `joined`, and a link's number twice, one more at its far end.
-        var first = new int[count + 1];
+        int[] first = new int[count + 1];
         foreach ((int from, int to, _) in links) {
             first[from]++;
             if (to != from)
@@ -32,7 +32,7 @@ internal static class CompassGrid {
         int entries = 0;
         for (int i = 0; i <= count; i++)
             entries = first[i] += entries;
-        var joined = new int[entries];
+        int[] joined = new int[entries];
         for (int i = links.Count - 1; i >= 0; i--) {
             (int from, int to, _) = links[i];
             joined[--first[from]] = i * 2;
@@ -40,7 +40,7 @@ internal static class CompassGrid {
                 joined[--first[to]] = (i * 2) + 1;
         }
         // The siblings of the current part in the order they were placed, which is also the order their links are followed in.
-        var group = new int[count];
+        int[] group = new int[count];
         // How far out the last neighbour each way went: a taken cell is never freed, so the next one goes no nearer.
         Buffer16<int> scratch = default;
         Span<int> rings = scratch;
@@ -91,6 +91,8 @@ internal static class CompassGrid {
         }
 
         // On to either side in turn: 0, 1, -1, 2, -2 and so on.
-        static int Aside(int ring) => ring % 2 == 0 ? -(ring / 2) : (ring + 1) / 2;
+        static int Aside(int ring) {
+            return ring % 2 == 0 ? -(ring / 2) : (ring + 1) / 2;
+        }
     }
 }

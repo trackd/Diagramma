@@ -3,8 +3,11 @@ namespace Diagramma.Layout.Pixels.Grid;
 /// <summary>A box by its sides.</summary>
 internal struct GridRect {
     internal double X0, Y0, X1, Y1;
-    internal GridRect(double x0, double y0, double x1, double y1) => (X0, Y0, X1, Y1) = (x0, y0, x1, y1);
-    internal static GridRect At(double x, double y, double width, double height) => new(x - width / 2, y - height / 2, x + width / 2, y + height / 2);
+    internal GridRect(double x0, double y0, double x1, double y1) {
+        (X0, Y0, X1, Y1) = (x0, y0, x1, y1);
+    }
+
+    internal static GridRect At(double x, double y, double width, double height) => new(x - (width / 2), y - (height / 2), x + (width / 2), y + (height / 2));
     internal readonly double CenterX => (X0 + X1) / 2;
     internal readonly double CenterY => (Y0 + Y1) / 2;
 }
@@ -18,8 +21,13 @@ internal struct GridSettings {
     internal double RowGap, ColumnGap, CellGap, ContainerPadding, TitleGap;
     internal GridAlign HorizontalAlign, VerticalAlign;
     internal static GridSettings Defaults => new() {
-        RowGap = 50, ColumnGap = 50, CellGap = 20, ContainerPadding = 20, TitleGap = 8,
-        HorizontalAlign = GridAlign.Center, VerticalAlign = GridAlign.Center,
+        RowGap = 50,
+        ColumnGap = 50,
+        CellGap = 20,
+        ContainerPadding = 20,
+        TitleGap = 8,
+        HorizontalAlign = GridAlign.Center,
+        VerticalAlign = GridAlign.Center,
     };
 }
 
@@ -164,7 +172,7 @@ internal sealed partial class GridLayout {
 
     private void Nest() {
         int groups = _in.Groups.Length;
-        var state = new sbyte[groups];
+        sbyte[] state = new sbyte[groups];
         var path = new List<int>();
         for (int g = 0; g < groups; g++) {
             path.Clear();
@@ -185,9 +193,9 @@ internal sealed partial class GridLayout {
     }
 
     /// <summary>An item's id as the author wrote it, or its index.</summary>
-    private string Id(int item) => _in.Ids is { } ids && item < ids.Length && !ids[item].IsEmpty ? ids[item].ToString() : item.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    private string Id(int item) => _in.Ids is { } ids && item < ids.Length && !ids[item].IsEmpty ? ids[item].ToString() : item.ToString(CultureInfo.InvariantCulture);
 
-    private string EdgeId(int edge) => _in.EdgeIds is { } ids && edge < ids.Length && !ids[edge].IsEmpty ? ids[edge].ToString() : string.Concat("e", edge.ToString(System.Globalization.CultureInfo.InvariantCulture));
+    private string EdgeId(int edge) => _in.EdgeIds is { } ids && edge < ids.Length && !ids[edge].IsEmpty ? ids[edge].ToString() : string.Concat("e", edge.ToString(CultureInfo.InvariantCulture));
 
     /// <summary>Compares two items' ids by UTF-16 code units, or by index without ids.</summary>
     private int CompareItems(int a, int b) {
@@ -225,8 +233,11 @@ internal sealed partial class GridLayout {
         double right = Math.Max(group.PadRight, _s.ContainerPadding), bottom = Math.Max(group.PadBottom, _s.ContainerPadding);
         double band = group.HasTitle && group.TitleHeight > 0 ? group.TitleHeight + _s.TitleGap : 0;
         return new Insets {
-            PadLeft = left, PadTop = top, PadBottom = bottom,
-            Left = left + Gutter, Right = right + Gutter,
+            PadLeft = left,
+            PadTop = top,
+            PadBottom = bottom,
+            Left = left + Gutter,
+            Right = right + Gutter,
             Top = top + Gutter + (group.TitleBottom ? 0 : band),
             Bottom = bottom + Gutter + (group.TitleBottom ? band : 0),
             MinWidth = (group.HasTitle ? group.TitleWidth : 0) + left + right,
@@ -249,7 +260,7 @@ internal sealed partial class GridLayout {
             children[SlotOf(Container(n))].Add(n);
         if (_in.Order is { } order) {
             // Stably by the document order a diagram gives; items without one keep their place after those with one.
-            var position = new int[items];
+            int[] position = new int[items];
             foreach (List<int> list in children) {
                 for (int i = 0; i < list.Count; i++)
                     position[list[i]] = i;
@@ -266,8 +277,8 @@ internal sealed partial class GridLayout {
                 continue;
             (labelled[SlotOf(Container(edge.Source))] ??= []).Add(e);
         }
-        var w = new double[items];
-        var h = new double[items];
+        double[] w = new double[items];
+        double[] h = new double[items];
         Array.Copy(_in.Width, w, _in.Nodes);
         Array.Copy(_in.Height, h, _in.Nodes);
         // Innermost first; stable for equal depth, as JavaScript's sort.
@@ -280,9 +291,9 @@ internal sealed partial class GridLayout {
             w[_in.Nodes + g] = frame.Width;
             h[_in.Nodes + g] = frame.Height;
             ref readonly GridGroup group = ref _in.Groups[g];
-            double drop = (group.TitleBottom ? insets.PadBottom : insets.PadTop) + (group.HasTitle ? group.TitleHeight : 0) / 2;
-            double reach = frame.Width / 2 - insets.PadLeft - (group.HasTitle ? group.TitleWidth : 0) / 2;
-            _titleAt[g] = (frame.Width / 2 + group.TitleSide * reach, group.TitleBottom ? frame.Height - drop : drop);
+            double drop = (group.TitleBottom ? insets.PadBottom : insets.PadTop) + ((group.HasTitle ? group.TitleHeight : 0) / 2);
+            double reach = (frame.Width / 2) - insets.PadLeft - ((group.HasTitle ? group.TitleWidth : 0) / 2);
+            _titleAt[g] = ((frame.Width / 2) + (group.TitleSide * reach), group.TitleBottom ? frame.Height - drop : drop);
         }
         _frames[groups] = Lay(children[groups], labelled[groups], default, w, h, "the diagram");
         _sizeW = w;
@@ -336,13 +347,13 @@ internal sealed partial class GridLayout {
                 return;
             }
             if (cell.VerticalAlign != vertical) {
-                var names = new System.Text.StringBuilder();
+                var names = new StringBuilder();
                 foreach ((int other, _) in cell.Items)
                     names.Append('"').Append(Id(other)).Append("\", ");
                 names.Append('"').Append(Id(item)).Append('"');
                 throw new GridLayoutException(GridDiagnostic.CellAlignmentConflict, string.Concat(
-                    "Conflicting vertical alignment in cell (", row.ToString(System.Globalization.CultureInfo.InvariantCulture), ", ",
-                    column.ToString(System.Globalization.CultureInfo.InvariantCulture), ") of ", container, ": ", names.ToString(),
+                    "Conflicting vertical alignment in cell (", row.ToString(CultureInfo.InvariantCulture), ", ",
+                    column.ToString(CultureInfo.InvariantCulture), ") of ", container, ": ", names.ToString(),
                     " ask for \"", AlignName(cell.VerticalAlign, true), "\" and \"", AlignName(vertical, true), "\"."));
             }
             cell.Items.Add((item, horizontal));
@@ -375,9 +386,9 @@ internal sealed partial class GridLayout {
                 Take(r, column, item);
             }
             else {
-                while (cells.ContainsKey((next / width + 1, next % width + 1)))
+                while (cells.ContainsKey(((next / width) + 1, (next % width) + 1)))
                     next++;
-                Take(next / width + 1, next % width + 1, item);
+                Take((next / width) + 1, (next % width) + 1, item);
                 next++;
             }
         }
@@ -405,7 +416,7 @@ internal sealed partial class GridLayout {
         keys.Sort();
         for (int i = 0; i < keys.Count; i++)
             index[keys[i]] = i;
-        var size = new double[keys.Count];
+        double[] size = new double[keys.Count];
         for (int i = 0; i < cells.Count; i++) {
             int t = index[rows ? cells[i].Row : cells[i].Column];
             size[t] = Math.Max(size[t], sizes[i]);
@@ -419,15 +430,15 @@ internal sealed partial class GridLayout {
         double start = 0;
         for (int i = 0; i < t; i++)
             start += sizes[i] + gap;
-        double mid = start + sizes[t] / 2;
+        double mid = start + (sizes[t] / 2);
         if (t > 0) {
             double before = start - gap - sizes[t - 1];
-            if (!(mid + cross / 2 <= before || mid - cross / 2 >= before + sizes[t - 1]))
+            if (!(mid + (cross / 2) <= before || mid - (cross / 2) >= before + sizes[t - 1]))
                 return false;
         }
         if (t + 1 < sizes.Length) {
             double after = start + sizes[t] + gap;
-            if (!(mid + cross / 2 <= after || mid - cross / 2 >= after + sizes[t + 1]))
+            if (!(mid + (cross / 2) <= after || mid - (cross / 2) >= after + sizes[t + 1]))
                 return false;
         }
         return true;
@@ -435,8 +446,8 @@ internal sealed partial class GridLayout {
 
     /// <summary>frame.ts <c>layoutFrame</c>.</summary>
     private Frame LayoutFrame(List<Cell> cells, List<int>? labelled, in Insets insets, double[] w, double[] h) {
-        var stackW = new double[cells.Count];
-        var stackH = new double[cells.Count];
+        double[] stackW = new double[cells.Count];
+        double[] stackH = new double[cells.Count];
         var cellOf = new Dictionary<int, int>();
         for (int i = 0; i < cells.Count; i++) {
             double width = 0, height = 0;
@@ -446,12 +457,12 @@ internal sealed partial class GridLayout {
                 cellOf[item] = i;
             }
             stackW[i] = width;
-            stackH[i] = height + _s.CellGap * (cells[i].Items.Count - 1);
+            stackH[i] = height + (_s.CellGap * (cells[i].Items.Count - 1));
         }
-        var columns = Tracks(cells, rows: false, stackW);
-        var rows = Tracks(cells, rows: true, stackH);
-        var rowGaps = new double[rows.Keys.Length];
-        var columnGaps = new double[columns.Keys.Length];
+        (long[] Keys, double[] Sizes, Dictionary<long, int> Index) columns = Tracks(cells, rows: false, stackW);
+        (long[] Keys, double[] Sizes, Dictionary<long, int> Index) rows = Tracks(cells, rows: true, stackH);
+        double[] rowGaps = new double[rows.Keys.Length];
+        double[] columnGaps = new double[columns.Keys.Length];
         if (labelled is not null) {
             // Prefix starts make fitsAcross linear in the tracks once, not per edge.
             foreach (int e in labelled) {
@@ -473,15 +484,15 @@ internal sealed partial class GridLayout {
         double[] columnAt = Origins(columns.Sizes, columnGaps, _s.ColumnGap, out double contentWidth);
         double[] rowAt = Origins(rows.Sizes, rowGaps, _s.RowGap, out double contentHeight);
         double frameWidth = Math.Max(contentWidth + insets.Left + insets.Right, insets.MinWidth);
-        double left = insets.Left + (frameWidth - insets.Left - insets.Right - contentWidth) / 2;
+        double left = insets.Left + ((frameWidth - insets.Left - insets.Right - contentWidth) / 2);
         for (int i = 0; i < cells.Count; i++) {
             Cell cell = cells[i];
             int ci = columns.Index[cell.Column], ri = rows.Index[cell.Row];
             double x0 = left + columnAt[ci], cw = columns.Sizes[ci];
-            double y = insets.Top + rowAt[ri] + (rows.Sizes[ri] - stackH[i]) * Factor(cell.VerticalAlign);
+            double y = insets.Top + rowAt[ri] + ((rows.Sizes[ri] - stackH[i]) * Factor(cell.VerticalAlign));
             foreach ((int item, GridAlign horizontal) in cell.Items) {
-                _localX[item] = x0 + (cw - w[item]) * Factor(horizontal) + w[item] / 2;
-                _localY[item] = y + h[item] / 2;
+                _localX[item] = x0 + ((cw - w[item]) * Factor(horizontal)) + (w[item] / 2);
+                _localY[item] = y + (h[item] / 2);
                 y += h[item] + _s.CellGap;
             }
         }
@@ -489,7 +500,7 @@ internal sealed partial class GridLayout {
     }
 
     private static double[] Origins(double[] sizes, double[] wider, double gap, out double end) {
-        var at = new double[sizes.Length];
+        double[] at = new double[sizes.Length];
         double x = 0;
         for (int i = 0; i < sizes.Length; i++) {
             if (i > 0)
@@ -520,7 +531,7 @@ internal sealed partial class GridLayout {
         }
         foreach (int g in outer) {
             int item = _in.Nodes + g;
-            double cx = _x[item] - _sizeW[item] / 2, cy = _y[item] - _sizeH[item] / 2;
+            double cx = _x[item] - (_sizeW[item] / 2), cy = _y[item] - (_sizeH[item] / 2);
             foreach (int i in _children[g]) {
                 _x[i] = cx + _localX[i];
                 _y[i] = cy + _localY[i];
@@ -535,7 +546,7 @@ internal sealed partial class GridLayout {
         _out.Titles = new (double, double)[groups];
         for (int g = 0; g < groups; g++) {
             int item = _in.Nodes + g;
-            GridRect box = GridRect.At(_x[item], _y[item], _sizeW[item], _sizeH[item]);
+            var box = GridRect.At(_x[item], _y[item], _sizeW[item], _sizeH[item]);
             _out.GroupBoxes[g] = box;
             _out.Titles[g] = (box.X0 + _titleAt[g].X, box.Y0 + _titleAt[g].Y);
         }

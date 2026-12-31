@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.ZenUml;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.ZenUml;
@@ -8,10 +7,10 @@ public sealed class ZenUmlReferenceParticipantTests {
     public void MultilineList_PreservesQuotedNameSpansCanonicalTargetsAndFrameOwnership() {
         const string source = "zenuml\nref(\n\"Review\",\n\"A,B\",\n\"C)D\",\n)\nEnd.x()";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         int count = 0;
-        foreach (var reference in document.Descendants<ZenUmlReference>()) {
+        foreach (ZenUmlReference reference in document.Descendants<ZenUmlReference>()) {
             string expected = count++ == 0 ? "A,B" : "C)D";
             Assert.Equal(expected, document.Text(reference.NameSpan).ToString());
             Assert.Equal(source.IndexOf(expected, StringComparison.Ordinal), reference.NameSpan.Start);
@@ -22,9 +21,9 @@ public sealed class ZenUmlReferenceParticipantTests {
             Assert.Equal("Review", new ZenUmlStatement(reference.Node.Parent).GetLabelText());
         }
         Assert.Equal(2, count);
-        var scene = OrNull.Arrange(document);
+        PixelScene? scene = OrNull.Arrange(document);
         Assert.NotNull(scene);
-        var frame = Assert.Single(scene!.Parts, part => part.Kind == ScenePartKind.Group && part.Text == "Review");
+        ScenePart frame = Assert.Single(scene!.Parts, part => part.Kind == ScenePartKind.Group && part.Text == "Review");
         Assert.Equal("ref(\n\"Review\",\n\"A,B\",\n\"C)D\",\n)", document.Text(Assert.IsType<SourceSpan>(frame.SourceSpan)).ToString());
     }
 }

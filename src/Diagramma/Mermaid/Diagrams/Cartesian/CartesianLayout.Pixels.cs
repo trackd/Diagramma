@@ -12,13 +12,15 @@ internal static partial class CartesianLayout {
         int count = series[0].Values.Length;
         bool categorical = xAxis.Categories is not null;
         double xMinimum = xAxis.Minimum ?? 1, xMaximum = xAxis.Maximum ?? count;
-        var visibility = CartesianConfiguration.CartesianVisibility(document);
+        ThemeReader.CartesianVisibilityValues visibility = CartesianConfiguration.CartesianVisibility(document);
         var model = new ChartModel {
             Title = string.IsNullOrEmpty(title) ? chart.Caption : title,
             Horizontal = horizontal,
             // Mermaid 13 has one xychart layout in every theme; the theme picks only colours and fonts.
             Look = new XyChartLook {
-                Typography = visibility.Typography, PlotReservedSpacePercent = visibility.PlotReservedSpacePercent ?? 50, ShowTitle = visibility.ShowTitle ?? true,
+                Typography = visibility.Typography,
+                PlotReservedSpacePercent = visibility.PlotReservedSpacePercent ?? 50,
+                ShowTitle = visibility.ShowTitle ?? true,
             },
             Parts = new(),
             ReversibleAxes = true,
@@ -33,8 +35,9 @@ internal static partial class CartesianLayout {
         ReadOnlyMemory<double> positions = default;
         // Mermaid 13 keeps a repeated category name as a slot of its own; each value keeps its own slot, so none hides another.
         string[]? categories = xAxis.Categories;
-        if (categorical)
+        if (categorical) {
             (model.XAxis.Scale, model.XAxis.Categories) = (ChartScale.Category, categories);
+        }
         else {
             model.XAxis.Scale = ChartScale.Linear;
             positions = Positions(count, xMinimum, xMaximum);
@@ -51,7 +54,7 @@ internal static partial class CartesianLayout {
                 model.XAxis.Ticks = ReferenceTicks(xMinimum, xMaximum, culture);
             }
         }
-        AxisSnapshot finalAxis = AxisSnapshot.Of(xAxis);
+        var finalAxis = AxisSnapshot.Of(xAxis);
         AxisSnapshot plottedAxis = new(categories, finalAxis.Minimum, finalAxis.Maximum);
         for (int index = 0; index < series.Count; index++) {
             Series item = series[index];
@@ -102,10 +105,10 @@ internal static partial class CartesianLayout {
                 for (int i = 0; i < model.Annotations.Count; i++)
                     captionWidth = MathF.Max(captionWidth, chart.Width(model.Annotations[i].Text));
                 // Keep a readable intrinsic floor when point captions cannot share a narrow row.
-                float floor = MathF.Min(width > 0 ? width : chart.Em(40), captionWidth * (horizontal ? 1 : model.Annotations.Count) + chart.Em(4));
+                float floor = MathF.Min(width > 0 ? width : chart.Em(40), (captionWidth * (horizontal ? 1 : model.Annotations.Count)) + chart.Em(4));
                 available = MathF.Max(available.Value, floor);
             }
-            ChartView view = ChartView.Draw(model, chart, width, height, out int labels, available);
+            var view = ChartView.Draw(model, chart, width, height, out int labels, available);
             foreach (int note in view.OmittedNotes ?? []) {
                 if (chart.Scene.SourceSpanOf(model.Parts.Notes[note]) is { } span)
                     WarnOnce(document, span, DiagnosticCode.NotRendered);
@@ -114,9 +117,10 @@ internal static partial class CartesianLayout {
                 bool reported = false;
                 foreach (Diagnostic diagnostic in document.Diagnostics)
                     reported |= diagnostic.Severity == DiagnosticSeverity.Warning && diagnostic.Code == DiagnosticCode.NotRendered && diagnostic.Span == visibility.DataLabelSpan;
-                if (!reported)
+                if (!reported) {
                     document.Report(DiagnosticSeverity.Warning, visibility.DataLabelSpan, DiagnosticCode.NotRendered,
                         "Bar value labels could not fit without overlap.".AsSpan(), default);
+                }
             }
             return true;
         }

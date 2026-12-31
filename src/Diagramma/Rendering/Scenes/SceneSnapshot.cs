@@ -1,4 +1,3 @@
-using System.Buffers;
 using System.Numerics;
 
 namespace Diagramma.Rendering;
@@ -89,7 +88,9 @@ internal sealed class TileMap {
             found.Add(piece);
         }
 
-        static int Area((int Left, int Top, int Right, int Bottom) piece) => (piece.Right - piece.Left) * (piece.Bottom - piece.Top);
+        static int Area((int Left, int Top, int Right, int Bottom) piece) {
+            return (piece.Right - piece.Left) * (piece.Bottom - piece.Top);
+        }
     }
 }
 
@@ -211,8 +212,11 @@ public sealed partial class PixelScene {
             if (command.Kind == PixelCommandKind.Label) {
                 GeometryLabel label = labels[command.First];
                 label = label with {
-                    X = label.X * scale, Y = label.Y * scale, Width = label.Width * scale,
-                    FontSize = label.FontSize * scale, LineHeight = label.LineHeight * scale,
+                    X = label.X * scale,
+                    Y = label.Y * scale,
+                    Width = label.Width * scale,
+                    FontSize = label.FontSize * scale,
+                    LineHeight = label.LineHeight * scale,
                 };
                 (Vector2 low, Vector2 high) = label.InkBounds();
                 tiles.Add(low - new Vector2(2.5f), high + new Vector2(2.5f));

@@ -1,5 +1,3 @@
-using System.Runtime.CompilerServices;
-
 namespace Diagramma.Mermaid.Diagrams.Packet;
 
 /// <summary>
@@ -28,7 +26,12 @@ internal struct PacketPaint {
 
     /// <summary>Mermaid 13's packet defaults for a theme family.</summary>
     internal static PacketPaint For(bool tinted) => new() {
-        SlotColored = tinted, Tinted = tinted, StrokeWidth = tinted ? 1.5f : 1, ByteFontSize = 10, LabelFontSize = 12, TitleFontSize = 14,
+        SlotColored = tinted,
+        Tinted = tinted,
+        StrokeWidth = tinted ? 1.5f : 1,
+        ByteFontSize = 10,
+        LabelFontSize = 12,
+        TitleFontSize = 14,
     };
 
     /// <summary>The authored fill of <paramref name="slot"/>, if any.</summary>

@@ -8,15 +8,17 @@ internal static class EventModelingConfiguration {
     internal static (float Padding, bool UseMaxWidth, float? FontSize, LabelFont Font, IReadOnlyDictionary<string, string> Variables) EventModeling(MermaidDocument document, in LayoutSettings options) {
         Found found = Read(document);
         float padding = 30;
-        if (found.EventModelingOptions.TryGetValue("padding", out var setting)) {
+        if (found.EventModelingOptions.TryGetValue("padding", out (string Value, SourceSpan Span, bool IsString) setting)) {
             if (TryNonNegativeNumber(setting.Value.AsSpan(), out float value)
-                && value >= 0 && float.IsFinite(value * 4))
+                && value >= 0 && float.IsFinite(value * 4)) {
                 padding = value;
-            else
+            }
+            else {
                 document.Report(DiagnosticSeverity.Warning, setting.Span, DiagnosticCode.NotRendered);
+            }
         }
         bool useMaxWidth = true;
-        if (found.EventModelingOptions.TryGetValue("useMaxWidth", out var width)) {
+        if (found.EventModelingOptions.TryGetValue("useMaxWidth", out (string Value, SourceSpan Span, bool IsString) width)) {
             if (!width.IsString && width.Value is "true" or "false")
                 useMaxWidth = width.Value == "true";
             else
@@ -24,7 +26,6 @@ internal static class EventModelingConfiguration {
         }
         float? fontSize = null;
         LabelFont font = options.Font;
-        bool sourceFamily = false;
         IReadOnlyDictionary<string, string> variables = options.ResolvedThemeVariables ?? found.Variables;
         if (options.ReadsSourceTheme) {
             if (variables.TryGetValue("fontSize", out string? size)) {
@@ -35,7 +36,6 @@ internal static class EventModelingConfiguration {
             }
             string? family = variables.GetValueOrDefault("fontFamily") ?? (options.ThemeValueResolver is null ? found.FontFamily : options.ResolvedFontFamily);
             if (family is not null) {
-                sourceFamily = true;
                 // The options already draw the document's fontFamily, or warned of it, where ThemeReader.SourceFamily ran.
                 if (!options.SourceFamilyApplied && !ConfigurationFontFamily.TryResolve(family, font, options.FontResolver, out font))
                     SequenceWarning(document, variables.ContainsKey("fontFamily") ? found.VariableSpans["fontFamily"] : found.FontFamilySpan);
@@ -59,10 +59,6 @@ internal static class EventModelingConfiguration {
                 }
             }
         }
-        if (!sourceFamily && font.Face is null && options.FontResolver is { } fontResolver) {
-            font = font with { Face = fontResolver.Resolve(font.Family, font.Kind) };
-            font.Validate();
-        }
         return (padding, useMaxWidth, fontSize, font,
             options.ReadsSourceTheme ? variables : new Dictionary<string, string>(StringComparer.Ordinal));
     }
@@ -76,7 +72,7 @@ internal static class EventModelingConfiguration {
         int dot = value.IndexOf('.');
         ReadOnlySpan<char> whole = dot < 0 ? value : value[..dot], fraction = dot < 0 ? [] : value[(dot + 1)..];
         return whole.Length is >= 1 and <= 6 && !whole.ContainsAnyExcept(MermaidText.Digits) &&
-            (dot < 0 || fraction.Length is >= 1 and <= 6 && !fraction.ContainsAnyExcept(MermaidText.Digits)) &&
+            (dot < 0 || (fraction.Length is >= 1 and <= 6 && !fraction.ContainsAnyExcept(MermaidText.Digits))) &&
             float.TryParse(value, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out size) && float.IsFinite(size);
     }
 

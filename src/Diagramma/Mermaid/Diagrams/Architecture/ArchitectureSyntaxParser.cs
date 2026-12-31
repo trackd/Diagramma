@@ -1,5 +1,3 @@
-using System.Buffers;
-
 namespace Diagramma.Mermaid.Diagrams.Architecture;
 
 /// <summary>
@@ -233,8 +231,9 @@ internal ref struct ArchitectureSyntaxParser {
                 return;
             data.Title = TextForms.Inner(_document, SourceLines.Trim(_source, label.Start + 1, label.End - 1), LabelForms, out data.TitleForm);
         }
-        else if (!Is(from, next, Kind.DashDash))
+        else if (!Is(from, next, Kind.DashDash)) {
             return;
+        }
 
         if (Peek().Kind == Kind.ArrowInto) {
             data.ToArrow = true;
@@ -263,7 +262,7 @@ internal ref struct ArchitectureSyntaxParser {
     /// <summary><c>"align" ("row" | "column") ID ID ID*</c>, kept as a setting whose value is the direction and the members.</summary>
     private void Align(Token keyword) {
         Token axis = Lex();
-        if (!(axis.Kind is Kind.Row or Kind.Column)) {
+        if (axis.Kind is not (Kind.Row or Kind.Column)) {
             Fail(keyword, axis, Unmatched(axis) ?? DiagnosticCode.UnexpectedToken);
             return;
         }

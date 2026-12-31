@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Globalization;
 using System.Xml.Linq;
 
@@ -24,7 +23,7 @@ public sealed class PlainLabelTagTests {
     [Theory]
     [MemberData(nameof(Labels))]
     public void Tags_StyleTheirWords_WithMarkdownOnAndOff(string source, int labels) {
-        foreach (string label in new[] { One, Two })
+        foreach (string label in new[] { One, Two }) {
             foreach (string always in new[] { "true", "false" }) {
                 string text = "---\nconfig:\n  markdownAlwaysOn: " + always + "\n---\n" + source.Replace("¤", label, StringComparison.Ordinal);
                 PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(text, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
@@ -34,6 +33,7 @@ public sealed class PlainLabelTagTests {
                 float size = drawn.First(static run => run.Value.Trim() == "ital").Size;
                 Assert.Equal(labels, drawn.Count(run => run.Value == "2" && run.Size < size));
             }
+        }
     }
 
     [Theory]

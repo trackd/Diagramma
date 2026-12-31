@@ -25,9 +25,11 @@ public readonly record struct SvgOptions {
     private readonly string? _idPrefix;
 
     internal static string? CheckedId(string? id, string name) {
-        foreach (char character in id.AsSpan())
+        foreach (char character in id.AsSpan()) {
             if (char.IsWhiteSpace(character) || char.IsControl(character))
                 throw new ArgumentException($"'{id}' cannot be the id of an SVG: an id has no white space.", name);
+        }
+
         return id;
     }
 

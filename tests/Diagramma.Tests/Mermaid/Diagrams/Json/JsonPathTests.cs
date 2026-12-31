@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Json;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Json;
@@ -33,8 +32,8 @@ public sealed class JsonPathTests {
     [InlineData("a@{ view: collapsed")]
     public void MalformedViews_ReportBoundedSyntaxErrors(string statement) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("json\n{\"a\":{\"b\":1}}\n" + statement);
-        var diagnostic = Assert.Single(document.Diagnostics.ToArray());
+        MermaidDocument document = context.ParseReused("json\n{\"a\":{\"b\":1}}\n" + statement);
+        Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.InvalidJson, diagnostic.Code);
         Assert.InRange(diagnostic.Span.Start, 0, document.SourceText.Length);
         Assert.InRange(diagnostic.Span.End, diagnostic.Span.Start, document.SourceText.Length);
@@ -43,9 +42,9 @@ public sealed class JsonPathTests {
     [Fact]
     public void RepeatedResolution_DoesNotAllocateNormalizedPaths() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("json\n{\"first name\":[{\"\\u0061\":42}]}");
+        MermaidDocument document = context.ParseReused("json\n{\"first name\":[{\"\\u0061\":42}]}");
         JsonDatum root = default;
-        foreach (var diagram in document.Descendants<JsonDiagram>())
+        foreach (JsonDiagram diagram in document.Descendants<JsonDiagram>())
             Assert.True(diagram.TryGetRoot(out root));
         Assert.Equal(JsonDatumKind.Object, root.Kind);
         const string path = "[\"first\\u0020name\"][0].a";
@@ -54,9 +53,10 @@ public sealed class JsonPathTests {
         int found = 0;
         long allocated = Allocations.Measure(() => {
             found = 0;
-            for (int i = 0; i < 1000; i++)
-                if (JsonPath.Resolve(root, path, out var value) && value.RawText.SequenceEqual("42"))
+            for (int i = 0; i < 1000; i++) {
+                if (JsonPath.Resolve(root, path, out JsonDatum value) && value.RawText.SequenceEqual("42"))
                     found++;
+            }
         });
         Assert.Equal(1000, found);
         Assert.Equal(0, allocated);

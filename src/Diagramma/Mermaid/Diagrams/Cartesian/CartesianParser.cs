@@ -1,5 +1,3 @@
-using Diagramma.Mermaid.Parsing;
-
 namespace Diagramma.Mermaid.Diagrams.Cartesian;
 
 /// <summary>Pipeline entry for <c>xychart</c> and <c>xychart-beta</c>.</summary>

@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Text.Json;
 using Diagramma.Mermaid.Diagrams.Agentflow;
 
@@ -32,9 +31,13 @@ public sealed class AgentflowShapeTests {
             AgentflowNode node = Assert.Single(nodes, node => node.Id.SequenceEqual(reference.GetProperty("id").GetString()));
             Assert.Equal(reference.GetProperty("label").GetString(), node.GetLabelText());
             Assert.Equal(reference.GetProperty("shape").GetString(), new FlowchartNode(node.Node).Shape switch {
-                FlowchartNodeShape.Rounded => "rounded", FlowchartNodeShape.Subroutine => "fr-rect",
-                FlowchartNodeShape.LeanRight => "lean-r", FlowchartNodeShape.Rhombus => "diam",
-                FlowchartNodeShape.Hexagon => "hex", FlowchartNodeShape.Document => "lin-doc", _ => "unexpected",
+                FlowchartNodeShape.Rounded => "rounded",
+                FlowchartNodeShape.Subroutine => "fr-rect",
+                FlowchartNodeShape.LeanRight => "lean-r",
+                FlowchartNodeShape.Rhombus => "diam",
+                FlowchartNodeShape.Hexagon => "hex",
+                FlowchartNodeShape.Document => "lin-doc",
+                _ => "unexpected",
             });
         }
         Diagnostic[] warnings = document.Diagnostics.ToArray().Where(item => item.Code.ToString().StartsWith("AgentflowShape", StringComparison.Ordinal)).ToArray();

@@ -1,5 +1,3 @@
-using Diagramma.Mermaid;
-
 namespace Diagramma.Tests.Mermaid.Diagrams.Flowchart;
 
 /// <summary>What Mermaid 13.0.0's flowchart parser accepts and rejects, with the model it makes of it.</summary>

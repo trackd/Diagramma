@@ -38,17 +38,21 @@ internal static class TextGaps {
     }
 
     private static bool Has(ReadOnlySpan<TextGap> gaps, SourceSpan span) {
-        foreach (TextGap gap in gaps)
+        foreach (TextGap gap in gaps) {
             if (gap.Text == span)
                 return true;
+        }
+
         return false;
     }
 
     // A gap may be recorded twice, when a statement's texts are read again; a character inside either is left out once.
     private static bool Inside(ReadOnlySpan<TextGap> gaps, SourceSpan span, int at) {
-        foreach (TextGap gap in gaps)
+        foreach (TextGap gap in gaps) {
             if (gap.Text == span && at >= gap.Gap.Start && at < gap.Gap.End)
                 return true;
+        }
+
         return false;
     }
 }

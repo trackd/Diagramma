@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using Diagramma.Tests.Mermaid.Parsing.Styles;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.C4;
@@ -81,10 +80,12 @@ public sealed class C4Tests {
         Assert.DoesNotContain(absent, text, StringComparison.Ordinal);
         // What is left out is said, and nothing fails.
         Assert.All(document.Diagnostics.ToArray(), static diagnostic => Assert.True(diagnostic is { Code: DiagnosticCode.NotRendered, Severity: DiagnosticSeverity.Info }));
-        Assert.Equal(absent != "$" && absent != "descr", document.Diagnostics.Length > 0);
+        Assert.Equal(absent is not "$" and not "descr", document.Diagnostics.Length > 0);
 
         // The lines inside the one box, trimmed.
-        static string[] Inside(string drawing) => [.. drawing.Split('\n').Where(static row => row.Length > 2 && row[0] is '│' or '|').Select(static row => row[1..^1].Trim())];
+        static string[] Inside(string drawing) {
+            return [.. drawing.Split('\n').Where(static row => row.Length > 2 && row[0] is '│' or '|').Select(static row => row[1..^1].Trim())];
+        }
     }
 
     [Fact]

@@ -1,3 +1,5 @@
+using System.Numerics;
+
 namespace Diagramma.Tests.Mermaid.Diagrams.Architecture;
 
 public sealed class ArchitecturePortWhitespaceTests {
@@ -12,7 +14,7 @@ public sealed class ArchitecturePortWhitespaceTests {
         MermaidDocument document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray());
         int count = 0;
-        foreach (var edge in document.Descendants<ArchitectureEdge>()) {
+        foreach (ArchitectureEdge edge in document.Descendants<ArchitectureEdge>()) {
             Assert.Equal(id, edge.From.ToString());
             Assert.Equal("b", edge.To.ToString());
             Assert.Equal(id, document.Text(edge.FromSpan).ToString());
@@ -25,9 +27,9 @@ public sealed class ArchitecturePortWhitespaceTests {
             count++;
         }
         Assert.Equal(1, count);
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
+        foreach (DiagramTheme? theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
-            var edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
+            ScenePart edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
             Assert.Equal(id, scene.Parts[edge.From].Id);
             Assert.Equal("b", scene.Parts[edge.To].Id);
         }
@@ -49,14 +51,14 @@ public sealed class ArchitecturePortWhitespaceTests {
         MermaidDocument document = context.ParseReused(source);
         Assert.True(ArchitectureLayout.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
-        }, null, out var builder, out var size));
+        }, null, out PixelSceneBuilder? builder, out Vector2 size));
         PixelScene scene = builder.Build(size.X, size.Y);
         foreach (string id in new[] { "a", "b" }) {
             int index = Assert.Single(scene.Parts.Select((part, index) => (Part: part, Index: index)), item => item.Part.Id == id).Index;
-            var bounds = scene.PartBounds(index);
-            var label = Assert.Single(builder.Labels, label => label.Value == scene.Parts[index].Text);
+            (Vector2 Min, Vector2 Max) bounds = scene.PartBounds(index);
+            GeometryLabel label = Assert.Single(builder.Labels, label => label.Value == scene.Parts[index].Text);
             // A caption may end on its part's lower edge, within float rounding.
-            Assert.InRange(label.Y + label.LineHeight / 2, bounds.Min.Y, bounds.Max.Y + 0.001f);
+            Assert.InRange(label.Y + (label.LineHeight / 2), bounds.Min.Y, bounds.Max.Y + 0.001f);
         }
         Assert.Empty(document.Diagnostics.ToArray());
     }

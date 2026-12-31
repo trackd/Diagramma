@@ -51,8 +51,8 @@ internal static class PixelLabelObstacles {
             // Each level of the split keeps the labels its piece's hull meets: a piece lies in its parent's hull, so it meets no
             // other. The boxes near the parent piece are the count from there on, or NotFound; this piece's follow them.
             void Split(Vector2 a, Vector2 b, Vector2 c, Vector2 d, int depth, int from, int count) {
-                Vector2 min = Vector2.Min(Vector2.Min(a, b), Vector2.Min(c, d));
-                Vector2 max = Vector2.Max(Vector2.Max(a, b), Vector2.Max(c, d));
+                var min = Vector2.Min(Vector2.Min(a, b), Vector2.Min(c, d));
+                var max = Vector2.Max(Vector2.Max(a, b), Vector2.Max(c, d));
                 int to = 0, meeting = 0;
                 bool meets;
                 if (count == NotFound && labels.Wide(min, max, padding)) {
@@ -167,7 +167,7 @@ internal static class PixelLabelObstacles {
                     high = Vector2.Max(high, boxes[i].Max);
                 }
             }
-            Vector2 extent = Vector2.Max(high - low, Vector2.One);
+            var extent = Vector2.Max(high - low, Vector2.One);
             // Cells of about four labels each. A drawing far wider than it is high (or higher than wide) gets no more of them along it than
             // it has labels, and larger ones for that.
             int most = Math.Max(count, 64);
@@ -188,9 +188,10 @@ internal static class PixelLabelObstacles {
                 if (within[i])
                     continue;
                 (int x0, int y0, int x1, int y1) = Cells(boxes[i].Min, boxes[i].Max);
-                for (int y = y0; y <= y1; y++)
+                for (int y = y0; y <= y1; y++) {
                     for (int x = x0; x <= x1; x++)
                         _start[(y * _columns) + x + 1]++;
+                }
             }
             for (int c = 1; c <= cells; c++)
                 _start[c] += _start[c - 1];
@@ -207,9 +208,10 @@ internal static class PixelLabelObstacles {
                 if (within[i])
                     continue;
                 (int x0, int y0, int x1, int y1) = Cells(boxes[i].Min, boxes[i].Max);
-                for (int y = y0; y <= y1; y++)
+                for (int y = y0; y <= y1; y++) {
                     for (int x = x0; x <= x1; x++)
                         _items[fill[(y * _columns) + x]++] = i;
+                }
             }
             _start = _start[..(cells + 1)];
         }
@@ -220,10 +222,10 @@ internal static class PixelLabelObstacles {
         /// </summary>
         private bool[] Within((Vector2 Min, Vector2 Max)[] boxes, int cells) {
             int count = boxes.Length;
-            var within = new bool[count];
+            bool[] within = new bool[count];
             // From the largest on, so that a label's outer one is there before it.
-            var order = new int[count];
-            var areas = new float[count];
+            int[] order = new int[count];
+            float[] areas = new float[count];
             for (int i = 0; i < count; i++) {
                 Vector2 size = boxes[i].Max - boxes[i].Min;
                 order[i] = i;
@@ -231,7 +233,7 @@ internal static class PixelLabelObstacles {
             }
             Array.Sort(areas, order);
             // The labels kept so far in each cell, as chains through links (label, next) from 1.
-            var first = new int[cells];
+            int[] first = new int[cells];
             var links = new List<(int Label, int Next)>(count + 1) { default };
             foreach (int i in order) {
                 // The padding turns with a turned label, so its box does not grow as the others do.
@@ -317,26 +319,36 @@ internal static class PixelLabelObstacles {
         /// <summary>Whether any label's framed box meets the finite hull.</summary>
         internal bool Any(Vector2 low, Vector2 high, float padding) {
             (int x0, int y0, int x1, int y1) = Cells(low, high, padding);
-            for (int y = y0; y <= y1; y++)
-                foreach (int item in _items.AsSpan(_start[(y * _columns) + x0].._start[(y * _columns) + x1 + 1]))
+            for (int y = y0; y <= y1; y++) {
+                foreach (int item in _items.AsSpan(_start[(y * _columns) + x0].._start[(y * _columns) + x1 + 1])) {
                     if (Meets(Box(_labels[item], padding), low, high))
                         return true;
-            foreach (int item in _items.AsSpan(_start[^1]))
+                }
+            }
+
+            foreach (int item in _items.AsSpan(_start[^1])) {
                 if (Meets(Box(_labels[item], padding), low, high))
                     return true;
+            }
+
             return false;
         }
 
         /// <summary>Whether one label's framed box covers the whole finite hull: it is in the cells about the hull's corner.</summary>
         internal bool Covered(Vector2 low, Vector2 high, float padding) {
             (int x0, int y0, int x1, int y1) = Cells(low, low, padding);
-            for (int y = y0; y <= y1; y++)
-                foreach (int item in _items.AsSpan(_start[(y * _columns) + x0].._start[(y * _columns) + x1 + 1]))
+            for (int y = y0; y <= y1; y++) {
+                foreach (int item in _items.AsSpan(_start[(y * _columns) + x0].._start[(y * _columns) + x1 + 1])) {
                     if (Covers(Box(_labels[item], padding), low, high))
                         return true;
-            foreach (int item in _items.AsSpan(_start[^1]))
+                }
+            }
+
+            foreach (int item in _items.AsSpan(_start[^1])) {
                 if (Covers(Box(_labels[item], padding), low, high))
                     return true;
+            }
+
             return false;
         }
     }

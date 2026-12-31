@@ -6,9 +6,13 @@ internal readonly struct TextLines {
     private readonly object? _lines;
     private readonly float _width;
 
-    internal TextLines(string line, float width) => (_lines, _width) = (line, width);
+    internal TextLines(string line, float width) {
+        (_lines, _width) = (line, width);
+    }
 
-    internal TextLines(List<(string Text, float Width)> lines) => _lines = lines;
+    internal TextLines(List<(string Text, float Width)> lines) {
+        _lines = lines;
+    }
 
     /// <summary>The list, unless there is one line or none.</summary>
     internal List<(string Text, float Width)>? Several => _lines as List<(string Text, float Width)>;

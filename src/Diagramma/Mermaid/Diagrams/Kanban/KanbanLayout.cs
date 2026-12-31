@@ -162,7 +162,9 @@ internal static partial class KanbanLayout {
                     metadata = true;
                     if (details is not null && details.TryGetValue(item!, out CardDetails? cardDetails)) {
                         switch (data.Kind) {
-                            case KanbanMetadataKind.Assigned: (cardDetails.Assigned, cardDetails.AssignedRuns) = (value, runs); break;
+                            case KanbanMetadataKind.Assigned:
+                                (cardDetails.Assigned, cardDetails.AssignedRuns) = (value, runs);
+                                break;
                             case KanbanMetadataKind.Ticket:
                                 (cardDetails.Ticket, cardDetails.TicketRuns) = (value, runs);
                                 cardDetails.TicketId = Decode(source, unquote: false, markdown: false);
@@ -170,7 +172,9 @@ internal static partial class KanbanLayout {
                                 cardDetails.TicketStart = item!.Label.Length + 1;
                                 cardDetails.TicketField = document.Text(data.Key).ToString() + ": " + value;
                                 break;
-                            case KanbanMetadataKind.Priority: cardDetails.Priority = value; break;
+                            case KanbanMetadataKind.Priority:
+                                cardDetails.Priority = value;
+                                break;
                         }
                     }
                     if (data.Kind == KanbanMetadataKind.Priority) {
@@ -201,8 +205,9 @@ internal static partial class KanbanLayout {
     /// <c>false</c>, a zero or NaN (Mermaid's <c>if (doc.label)</c>).
     /// </summary>
     private static void SetIcon(MermaidDocument document, PixelChart? chart, Node item, ReadOnlySpan<char> reference, SourceSpan value, SourceSpan span) {
-        if (chart is not null && PixelIcons.Resolve(reference, value, chart.Options.IconResolver, out DiagramIcon icon))
+        if (chart is not null && PixelIcons.Resolve(reference, value, chart.Options.IconResolver, out DiagramIcon icon)) {
             (item.IconGlyph, item.IconFace, item.IconFallback) = (icon.Glyph, icon.Face, false);
+        }
         else {
             (item.IconGlyph, item.IconFace, item.IconFallback) = (null, null, !reference.Trim().IsEmpty);
             HostClassStyles.Unresolved(document, span);
@@ -230,8 +235,8 @@ internal static partial class KanbanLayout {
                 return !text[2..].ContainsAnyExcept('0');
             int digits = 0;
             int i = 0;
-            for (; i < text.Length && text[i] is >= '0' and <= '9' or '.'; i++) {
-                if (text[i] != '.' && text[i] != '0')
+            for (; i < text.Length && text[i] is (>= '0' and <= '9') or '.'; i++) {
+                if (text[i] is not '.' and not '0')
                     return false;
                 if (text[i] != '.')
                     digits++;
@@ -273,7 +278,7 @@ internal static partial class KanbanLayout {
     private static string FlowList(ReadOnlySpan<char> value) {
         if (value.Length < 2 || value[0] != '[' || value[^1] != ']')
             return value.ToString();
-        TextBufferWriter builder = TextBufferWriter.Rent();
+        var builder = TextBufferWriter.Rent();
         try {
             ReadOnlySpan<char> rest = value[1..^1];
             bool first = true;

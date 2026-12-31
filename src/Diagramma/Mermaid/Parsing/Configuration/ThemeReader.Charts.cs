@@ -1,11 +1,9 @@
-using static Diagramma.Mermaid.Parsing.Configuration.ConfigurationNumbers;
-
 namespace Diagramma.Mermaid.Parsing.Configuration;
 
 /// <summary>Chart helpers the per-type readers share, and the xychart visibility the configuration scan caches.</summary>
 internal static partial class ThemeReader {
     internal readonly record struct CartesianVisibilityValues(bool? ShowTitle, bool? ShowLegend,
-        Charts.ChartAxisParts XHidden = default, Charts.ChartAxisParts YHidden = default, Charts.Drawing.CartesianTypography? Typography = null,
+        Charts.ChartAxisParts XHidden = default, Charts.ChartAxisParts YHidden = default, CartesianTypography? Typography = null,
         bool? ShowDataLabels = null, bool? OutsideDataLabels = null, SourceSpan DataLabelSpan = default, float? PlotReservedSpacePercent = null);
 
     /// <summary>The palette slot a variable named <paramref name="name"/> followed by a slot number names, below twelve.</summary>
@@ -16,7 +14,7 @@ internal static partial class ThemeReader {
         ReadOnlySpan<char> digits = key[name.Length..];
         // Mermaid names slots without leading zeros: cScale3, not cScale03.
         return digits is [>= '0' and <= '9'] or ['1', >= '0' and <= '9'] && int.TryParse(digits, NumberStyles.None, CultureInfo.InvariantCulture, out slot) &&
-            slot < Charts.Drawing.TreemapPaint.Slots;
+            slot < TreemapPaint.Slots;
     }
 
     /// <summary>Reads a color variable into <paramref name="color"/>; <see langword="false"/> when it is unreadable.</summary>

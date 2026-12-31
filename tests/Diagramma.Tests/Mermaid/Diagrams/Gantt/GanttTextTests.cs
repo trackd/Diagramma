@@ -1,6 +1,4 @@
 using System.Globalization;
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Gantt;
 
@@ -10,8 +8,7 @@ public sealed class GanttTextTests {
     private const string Excluding = "gantt\ndateFormat YYYY-MM-DD HH:mm\nexcludes weekends\nA long task name that leaves no room :a, 2024-01-05 09:30, 3d\nNext :after a, 12h\n";
 
     [Fact]
-    public void Text_WritesTickDatesStatusTagsAndScheduledDates_Unicode() {
-        Assert.Equal("""
+    public void Text_WritesTickDatesStatusTagsAndScheduledDates_Unicode() => Assert.Equal("""
             Plan
                                            2024-01-01   2024-01-04   2024-01-07   2024-01-10
                                            ┴────────────┴────────────┴────────────┴
@@ -24,11 +21,9 @@ public sealed class GanttTextTests {
             v [vertical]                                    │ 2024-01-05
             d [done, critical, milestone]         ◆ 2024-01-02 .. 2024-01-03
             """.ReplaceLineEndings("\n"), MermaidDiagram.ArrangeText(Tagged).ToText(CellCharset.Unicode));
-    }
 
     [Fact]
-    public void Text_WritesTickDatesStatusTagsAndScheduledDates_Ascii() {
-        Assert.Equal("""
+    public void Text_WritesTickDatesStatusTagsAndScheduledDates_Ascii() => Assert.Equal("""
             Plan
                                            2024-01-01   2024-01-04   2024-01-07   2024-01-10
                                            +------------+------------+------------+
@@ -41,11 +36,9 @@ public sealed class GanttTextTests {
             v [vertical]                                    | 2024-01-05
             d [done, critical, milestone]         * 2024-01-02 .. 2024-01-03
             """.ReplaceLineEndings("\n"), MermaidDiagram.ArrangeText(Tagged).ToText(CellCharset.Ascii));
-    }
 
     [Fact]
-    public void Text_WritesTimesOfDayAndExcludedDays_Unicode() {
-        Assert.Equal("""
+    public void Text_WritesTimesOfDayAndExcludedDays_Unicode() => Assert.Equal("""
                                                    2024-01-05 2024-01-07  2024-01-09
                                                   ─┴──────────┴───────────┴────────
             A long task name that leaves no room  █████████████████████████████
@@ -54,11 +47,9 @@ public sealed class GanttTextTests {
             2024-01-10 09:30 .. 2024-01-10 21:30
             Excluded                                  ...........
             """.ReplaceLineEndings("\n"), MermaidDiagram.ArrangeText(Excluding).ToText(CellCharset.Unicode));
-    }
 
     [Fact]
-    public void Text_WritesTimesOfDayAndExcludedDays_Ascii() {
-        Assert.Equal("""
+    public void Text_WritesTimesOfDayAndExcludedDays_Ascii() => Assert.Equal("""
                                                    2024-01-05 2024-01-07  2024-01-09
                                                   -+----------+-----------+--------
             A long task name that leaves no room  #############################
@@ -67,7 +58,6 @@ public sealed class GanttTextTests {
             2024-01-10 09:30 .. 2024-01-10 21:30
             Excluded                                  ...........
             """.ReplaceLineEndings("\n"), MermaidDiagram.ArrangeText(Excluding).ToText(CellCharset.Ascii));
-    }
 
     [Fact]
     public void Text_PutsEachBarUnderItsLabel_WhenTheScaleHasNoRoomBesideIt() {
@@ -108,13 +98,11 @@ public sealed class GanttTextTests {
 
     /// <summary>Every end before the earliest start reverses the time scale: Mermaid 13 writes the span's automatic ticks in reverse.</summary>
     [Fact]
-    public void Text_AReversedScheduleTicksItsSpanInReverse() {
-        Assert.Equal("""
+    public void Text_AReversedScheduleTicksItsSpanInReverse() => Assert.Equal("""
                   2026-11-20      2026-11-19      2026-11-19     2026-11-19      2026-11-19
                   ┴───────────────┴───────────────┴──────────────┴───────────────┴
             Task  ███████████████████████████████████████████████████████████████ 2026-11-20 .. 2026-11-19
             """.ReplaceLineEndings("\n"), MermaidDiagram.ArrangeText("gantt\ndateFormat YYYY-MM-DD\nTask :a, 2026-11-20, 2026-11-19\n", new TextLayoutOptions { Width = 160 }).ToText(CellCharset.Unicode));
-    }
 
     /// <summary>A chart with no tasks has no axis: Mermaid 13 writes its title alone, or the empty string.</summary>
     [Theory]

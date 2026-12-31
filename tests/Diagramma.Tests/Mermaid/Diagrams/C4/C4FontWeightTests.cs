@@ -1,7 +1,4 @@
-using Diagramma.Mermaid;
-using System.Numerics;
 using System.Xml.Linq;
-using Diagramma.Mermaid.Diagrams.C4;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.C4;
 
@@ -10,9 +7,9 @@ public sealed class C4FontWeightTests {
     private const string Body = "C4Context\nSystem_Boundary(g,\"Boundary\") {\nSystem(a,\"Target\")\nPerson(b,\"Other\")\nRel(a,b,\"Calls\")\n}";
     private static string Init(string settings, string body = Body) => "%%{init:{\"c4\":{" + settings + "}}}%%\n" + body;
     private static (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) Draw(MermaidParserContext context, string source, bool modern) {
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         string? title = null;
-        var graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref title);
+        PixelGraph? graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref title);
         Assert.NotNull(graph);
         var builder = new PixelSceneBuilder();
         graph.Draw(builder, title);
@@ -25,7 +22,7 @@ public sealed class C4FontWeightTests {
 
     public static TheoryData<bool, string, string> ElementRoles() {
         var data = new TheoryData<bool, string, string>();
-        foreach (var role in C4FontSizeTests.ElementRoles())
+        foreach (object[]? role in C4FontSizeTests.ElementRoles())
             data.Add((bool)role[0], (string)role[1], ((string)role[2]).Replace("FontSize", "FontWeight", StringComparison.Ordinal));
         return data;
     }
@@ -36,7 +33,7 @@ public sealed class C4FontWeightTests {
         using var context = new MermaidParserContext();
         string other = macro.StartsWith("Person", StringComparison.Ordinal) ? "System" : "Person";
         string body = $"C4Context\n{macro}(a,\"Target\")\n{other}(b,\"Other\")\nRel(a,b,\"Calls\")";
-        var actual = Draw(context, Init("\"" + key + "\":\"bold\"", body), modern);
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) actual = Draw(context, Init("\"" + key + "\":\"bold\"", body), modern);
         Assert.True(Bold(Text(actual.Builder, "Target")));
         Assert.True(Bold(Type(actual.Builder, actual.Graph.Graph.Items[0])));
         Assert.False(Bold(Type(actual.Builder, actual.Graph.Graph.Items[1])));
@@ -49,11 +46,11 @@ public sealed class C4FontWeightTests {
     [InlineData(true)]
     public void BoundaryAndMessageWeights_KeepElementBodyRolesIndependent(bool modern) {
         using var context = new MermaidParserContext();
-        var actual = Draw(context, Init("\"boundaryFontWeight\":700,\"messageFontWeight\":\"bolder\""), modern);
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) actual = Draw(context, Init("\"boundaryFontWeight\":700,\"messageFontWeight\":\"bolder\""), modern);
         Assert.True(Bold(Text(actual.Builder, "Boundary")));
         Assert.True(Bold(Text(actual.Builder, "Calls")));
         Assert.False(Bold(Type(actual.Builder, actual.Graph.Graph.Items[1])));
-        var header = Assert.Single(actual.Builder.Labels, label => label.Value == "[SYSTEM]");
+        GeometryLabel header = Assert.Single(actual.Builder.Labels, label => label.Value == "[SYSTEM]");
         Assert.True(Bold(header));
         Assert.Empty(actual.Document.Diagnostics.ToArray());
     }
@@ -69,8 +66,8 @@ public sealed class C4FontWeightTests {
     [InlineData("\"700\"", true)]
     public void WeightAliasesAndExactNumbers_AgreeWithMeasurementAndPaint(string value, bool bold) {
         using var context = new MermaidParserContext();
-        var actual = Draw(context, Init("\"systemFontWeight\":" + value + ",\"messageFontWeight\":" + value), true);
-        var label = Text(actual.Builder, "Calls");
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) actual = Draw(context, Init("\"systemFontWeight\":" + value + ",\"messageFontWeight\":" + value), true);
+        GeometryLabel label = Text(actual.Builder, "Calls");
         Assert.Equal(bold, Bold(label));
         Assert.Equal(new LabelFont { Size = label.FontSize }.Measure("Calls", bold), label.Width, 3);
         Assert.Equal(bold, Bold(Type(actual.Builder, actual.Graph.Graph.Items[1])));
@@ -87,9 +84,9 @@ public sealed class C4FontWeightTests {
     [InlineData("1000", true)]
     public void IntermediateWeights_ProjectToPortableFacesAndWarnAtSource(string value, bool bold) {
         using var context = new MermaidParserContext();
-        var actual = Draw(context, Init("\"messageFontWeight\":" + value), true);
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) actual = Draw(context, Init("\"messageFontWeight\":" + value), true);
         Assert.Equal(bold, Bold(Text(actual.Builder, "Calls")));
-        var warning = Assert.Single(actual.Document.Diagnostics.ToArray());
+        Diagnostic warning = Assert.Single(actual.Document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.NotRendered, warning.Code);
         Assert.Equal(value, actual.Document.Text(warning.Span).ToString());
     }
@@ -99,7 +96,7 @@ public sealed class C4FontWeightTests {
     [InlineData("{}")]
     public void InvalidWeights_KeepDefaultsAndWarnAtEffectiveSources(string value) {
         using var context = new MermaidParserContext();
-        var actual = Draw(context, Init("\"messageFontWeight\":" + value + ",\"systemFontWeight\":" + value), true);
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) actual = Draw(context, Init("\"messageFontWeight\":" + value + ",\"systemFontWeight\":" + value), true);
         Assert.False(Bold(Text(actual.Builder, "Calls")));
         Assert.False(Bold(Type(actual.Builder, actual.Graph.Graph.Items[1])));
         Assert.True(Bold(Text(actual.Builder, "Target")));
@@ -113,7 +110,7 @@ public sealed class C4FontWeightTests {
     public void WeightMerges_PreserveNullAndAllowAnExplicitNormalOverride(string newline) {
         using var context = new MermaidParserContext();
         string source = ("---\nconfig:\n  c4:\n    systemFontWeight: bold\n    messageFontWeight: bold\n---\n" + Init("\"systemFontWeight\":null,\"messageFontWeight\":\"normal\"")).Replace("\n", newline, StringComparison.Ordinal);
-        var actual = Draw(context, source, true);
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) actual = Draw(context, source, true);
         Assert.True(Bold(Type(actual.Builder, actual.Graph.Graph.Items[1])));
         Assert.False(Bold(Text(actual.Builder, "Calls")));
         Assert.True(Bold(Text(actual.Builder, "Target")));
@@ -125,7 +122,7 @@ public sealed class C4FontWeightTests {
     public void EscapedWeightKeysAndValues_KeepOriginalSource() {
         using var context = new MermaidParserContext();
         string source = Init("\"messageFont\\u0057eight\":\"bo\\u006cd\"");
-        var actual = Draw(context, source, true);
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) actual = Draw(context, source, true);
         Assert.True(Bold(Text(actual.Builder, "Calls")));
         Assert.Equal(source, actual.Document.SourceText);
         Assert.Empty(actual.Document.Diagnostics.ToArray());
@@ -134,7 +131,7 @@ public sealed class C4FontWeightTests {
     [Fact]
     public void NormalRoleWeights_KeepModernNamesBoldAndBodyTextNormal() {
         using var context = new MermaidParserContext();
-        var actual = Draw(context, Init("\"systemFontWeight\":400,\"boundaryFontWeight\":400,\"messageFontWeight\":400"), true);
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) actual = Draw(context, Init("\"systemFontWeight\":400,\"boundaryFontWeight\":400,\"messageFontWeight\":400"), true);
         Assert.True(Bold(Text(actual.Builder, "Target")));
         Assert.True(Bold(Text(actual.Builder, "Boundary")));
         Assert.False(Bold(Text(actual.Builder, "[SYSTEM]")));
@@ -148,7 +145,7 @@ public sealed class C4FontWeightTests {
     [InlineData(true)]
     public void WeightSettings_StillApplyToSelfRelationshipFallback(bool modern) {
         using var context = new MermaidParserContext();
-        var actual = Draw(context, Init("\"systemFontWeight\":700,\"messageFontWeight\":700", "C4Context\nSystem(a,\"Target\")\nRel(a,a,\"Calls\")"), modern);
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) actual = Draw(context, Init("\"systemFontWeight\":700,\"messageFontWeight\":700", "C4Context\nSystem(a,\"Target\")\nRel(a,a,\"Calls\")"), modern);
         Assert.True(Bold(Text(actual.Builder, "Target")));
         Assert.True(Bold(Text(actual.Builder, "Calls")));
         Assert.Single(actual.Graph.Graph.Edges.ToArray());
@@ -175,7 +172,7 @@ public sealed class C4FontWeightTests {
         Assert.NotNull(graph);
         var builder = new PixelSceneBuilder();
         graph.Draw(builder, null);
-        var label = Text(builder, "Calls");
+        GeometryLabel label = Text(builder, "Calls");
         Assert.True(Bold(label));
         Assert.Equal(options.Font.Measure("Calls", true), label.Width, 3);
     }
@@ -185,7 +182,7 @@ public sealed class C4FontWeightTests {
         public string Family => "C4 Weight Host";
         public float Measure(ReadOnlySpan<char> text, float size, LabelDecoration decoration) => text.Length * size * ((decoration & LabelDecoration.Bold) != 0 ? 1.2f : 0.6f);
         public LabelInkBounds GetInkBounds(in GeometryLabel label) =>
-            new(new(label.Left, label.Y - label.FontSize / 2), new(label.Left + label.Width, label.Y + label.FontSize / 2));
+            new(new(label.Left, label.Y - (label.FontSize / 2)), new(label.Left + label.Width, label.Y + (label.FontSize / 2)));
         public void Rasterize(in GeometryLabel label, Span<byte> coverage, int width, int height) {
             Painted.Add(label);
             coverage.Fill(255);
@@ -197,17 +194,17 @@ public sealed class C4FontWeightTests {
     [InlineData(true)]
     public void WeightedHostFonts_UseTheSameStyleForMeasurementSvgAndCpu(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Init("\"messageFontWeight\":\"bold\",\"systemFontWeight\":\"bold\",\"messageFontSize\":24"));
+        MermaidDocument document = context.ParseReused(Init("\"messageFontWeight\":\"bold\",\"systemFontWeight\":\"bold\",\"messageFontSize\":24"));
         var face = new HostFace();
-        var scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Font = new LabelFont { Face = face } });
+        PixelScene? scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Font = new LabelFont { Face = face } });
         Assert.NotNull(scene);
         var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
-        var label = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Calls");
+        XElement label = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Calls");
         Assert.Equal("bold", (string?)label.Attribute("font-weight"));
         Assert.Equal("24", (string?)label.Attribute("font-size"));
         Assert.Equal(face.Family, (string?)label.Attribute("font-family"));
         scene.Rasterize(new RgbaRaster(), new RasterOptions { Labels = RasterLabels.Bake });
-        var painted = Assert.Single(face.Painted, label => label.Value == "Calls");
+        GeometryLabel painted = Assert.Single(face.Painted, label => label.Value == "Calls");
         Assert.True(Bold(painted));
         Assert.Equal(face.Measure("Calls", 24, LabelDecoration.Bold), painted.Width, 3);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -216,9 +213,9 @@ public sealed class C4FontWeightTests {
     [Fact]
     public void TypedWeightWritesAndUnconfiguredReads_DoNotAllocate() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Body);
+        MermaidDocument document = context.ParseReused(Body);
         var settings = new ConfigurationNumbers.Setting[(int)ConfigurationNumbers.Key.Count];
-        var weights = new int?[C4Configuration.C4FontCount];
+        int?[] weights = new int?[C4Configuration.C4FontCount];
         for (int i = 0; i < 10; i++) {
             C4Configuration.C4Geometry(document, fontWeights: weights);
             ConfigurationNumbers.Take(settings, ConfigurationNumbers.Key.C4MessageFontWeight, "bold", true, new(12, 4));

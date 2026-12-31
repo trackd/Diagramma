@@ -1,7 +1,7 @@
+using System.Numerics;
 using System.Security.Cryptography;
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.C4;
 
@@ -13,14 +13,14 @@ public sealed class C4BetaLabelTests {
     public void PlainMarkupAndEntities_UseVisibleTextAndKeepRawSyntaxSpans(bool modern) {
         const string source = "c4-beta container\nlegend off\nperson user \"A &amp; B\"\ncontainer app \"Service<br>API\" \"<b>Works</b> with <i>data</i>\" \"C#\"\nuser --> app : \"Calls &amp; reads\" \"HTTP &amp; JSON\"";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        Assert.True(C4BetaLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, null, out var drawing, out var size));
-        var scene = drawing.Build(size.X, size.Y);
+        MermaidDocument document = context.ParseReused(source);
+        Assert.True(C4BetaLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, null, out PixelSceneBuilder? drawing, out Vector2 size));
+        PixelScene scene = drawing.Build(size.X, size.Y);
         Assert.Contains(scene.Parts, part => part.Id == "user" && part.Text == "A & B\n[Person]");
-        var app = Assert.Single(scene.Parts, part => part.Id == "app");
+        ScenePart app = Assert.Single(scene.Parts, part => part.Id == "app");
         Assert.Equal("Service\nAPI\n[Container: C#]\nWorks with data", app.Text);
         Assert.Contains("<b>Works</b>", document.Text(app.SourceSpan!.Value).ToString(), StringComparison.Ordinal);
-        var edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
+        ScenePart edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
         Assert.Equal("Calls & reads\n[HTTP & JSON]", edge.Text);
         Assert.Contains(drawing.Labels, label => label.Value == "Works" && (label.Decoration & LabelDecoration.Bold) != 0);
         Assert.Contains(drawing.Labels, label => label.Value == "data" && (label.Decoration & LabelDecoration.Italic) != 0);
@@ -35,8 +35,8 @@ public sealed class C4BetaLabelTests {
     [InlineData("a<br><br>b", "a\n\nb")]
     public void WrittenBreaks_MakeNoEmptyLine(string name, string expected) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused($"c4-beta\nlegend off\ncomponent e \"{name}\"");
-        Assert.True(C4BetaLayout.Arrange(document, new PixelLayoutOptions(), null, out var drawing, out var size));
+        MermaidDocument document = context.ParseReused($"c4-beta\nlegend off\ncomponent e \"{name}\"");
+        Assert.True(C4BetaLayout.Arrange(document, new PixelLayoutOptions(), null, out PixelSceneBuilder? drawing, out Vector2 size));
         Assert.Equal(expected + "\n[Component]", Assert.Single(drawing.Build(size.X, size.Y).Parts, part => part.Id == "e").Text);
     }
 
@@ -44,18 +44,21 @@ public sealed class C4BetaLabelTests {
     [InlineData('"')]
     [InlineData('\'')]
     public void ExplicitMarkdown_ReachesSeparateFieldFontsAndRelationshipRuns(char quote) {
-        string Text(string value) => string.Concat(quote, "`", value, "`", quote);
+        string Text(string value) {
+            return string.Concat(quote, "`", value, "`", quote);
+        }
+
         string source = "c4-beta dynamic\nlegend off\nperson user " + Text("*User*")
             + "\ncontainer app " + Text("**Service**") + " " + Text("Handles *requests*") + " " + Text("*C#*")
             + "\n2: user --> app : " + Text("Calls **service**") + " " + Text("*HTTPS*");
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        Assert.True(C4BetaLayout.Arrange(document, new PixelLayoutOptions(), null, out var drawing, out var size));
-        var scene = drawing.Build(size.X, size.Y);
+        MermaidDocument document = context.ParseReused(source);
+        Assert.True(C4BetaLayout.Arrange(document, new PixelLayoutOptions(), null, out PixelSceneBuilder? drawing, out Vector2 size));
+        PixelScene scene = drawing.Build(size.X, size.Y);
         Assert.Contains(scene.Parts, part => part.Id == "app" && part.Text == "Service\n[Container: C#]\nHandles requests");
         Assert.Contains(scene.Parts, part => part.Kind == ScenePartKind.Edge && part.Text == "2. Calls service\n[HTTPS]");
         Assert.Contains(drawing.Labels, label => label.Value == "User" && (label.Decoration & LabelDecoration.Italic) != 0);
-        var technology = Assert.Single(drawing.Labels, label => label.Value == "C#");
+        GeometryLabel technology = Assert.Single(drawing.Labels, label => label.Value == "C#");
         Assert.Equal(10.5f, technology.FontSize);
         Assert.True((technology.Decoration & LabelDecoration.Italic) != 0);
         Assert.Contains(drawing.Labels, label => label.Value == "requests" && (label.Decoration & LabelDecoration.Italic) != 0);
@@ -67,11 +70,11 @@ public sealed class C4BetaLabelTests {
     [Fact]
     public void OrdinaryEmphasis_RemainsLiteralAndEncodedTagsAreNotReparsedAsMarkup() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("c4-beta\nlegend off\nsoftwareSystem app \"**Literal**\" \"&lt;i&gt;raw&lt;/i&gt;\"");
-        Assert.True(C4BetaLayout.Arrange(document, new PixelLayoutOptions(), null, out var drawing, out var size));
-        var scene = drawing.Build(size.X, size.Y);
+        MermaidDocument document = context.ParseReused("c4-beta\nlegend off\nsoftwareSystem app \"**Literal**\" \"&lt;i&gt;raw&lt;/i&gt;\"");
+        Assert.True(C4BetaLayout.Arrange(document, new PixelLayoutOptions(), null, out PixelSceneBuilder? drawing, out Vector2 size));
+        PixelScene scene = drawing.Build(size.X, size.Y);
         Assert.Equal("**Literal**\n[Software System]\n<i>raw</i>", Assert.Single(scene.Parts).Text);
-        var literal = Assert.Single(drawing.Labels, label => label.Value == "<i>raw</i>");
+        GeometryLabel literal = Assert.Single(drawing.Labels, label => label.Value == "<i>raw</i>");
         Assert.Equal(LabelDecoration.None, literal.Decoration & LabelDecoration.Italic);
         Assert.Contains(drawing.Labels, label => label.Value == "**Literal**");
     }
@@ -80,9 +83,9 @@ public sealed class C4BetaLabelTests {
     public void OtherHtml_IsShownAsWrittenWithOneWarningAcrossRepeatedRenders() {
         // Mermaid 13 shows a tag it does not draw as written, and warns HTML_NOT_RENDERED once.
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("c4-beta\nlegend off\nsoftwareSystem app \"App\" \"<span>Retained</span>\"");
+        MermaidDocument document = context.ParseReused("c4-beta\nlegend off\nsoftwareSystem app \"App\" \"<span>Retained</span>\"");
         for (int repeat = 0; repeat < 2; repeat++) {
-            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
+            PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
             Assert.Contains(scene.Parts, part => part.Text.EndsWith("\n<span>Retained</span>", StringComparison.Ordinal));
             Assert.Equal(DiagnosticCode.HtmlNotRendered, Assert.Single(document.Diagnostics.ToArray()).Code);
         }
@@ -94,8 +97,8 @@ public sealed class C4BetaLabelTests {
     public void EquivalentMarkdownAndHtml_ProduceTheSameCpuImageAndVisibleSvg(bool modern) {
         const string prefix = "c4-beta\nlegend off\nsoftwareSystem app \"App\" ";
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
-        var markdown = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(prefix + "\"`**Important**`\"", options));
-        var html = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(prefix + "\"<b>Important</b>\"", options));
+        PixelScene markdown = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(prefix + "\"`**Important**`\"", options));
+        PixelScene html = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(prefix + "\"<b>Important</b>\"", options));
         var first = new RgbaRaster();
         var second = new RgbaRaster();
         var raster = new RasterOptions { Labels = RasterLabels.Bake };
@@ -110,9 +113,9 @@ public sealed class C4BetaLabelTests {
     [Fact]
     public void BoundaryFieldsAndInstances_KeepSeparateRunsAndOriginalMetadata() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("c4-beta deployment\nlegend off\ndeploymentNode host \"`**Host**`\" \"`Region *EU*`\" \"`*Linux*`\" instances '`**3**`' {\ncontainer app \"App\"\n}");
-        Assert.True(C4BetaLayout.Arrange(document, new PixelLayoutOptions(), null, out var drawing, out var size));
-        var scene = drawing.Build(size.X, size.Y);
+        MermaidDocument document = context.ParseReused("c4-beta deployment\nlegend off\ndeploymentNode host \"`**Host**`\" \"`Region *EU*`\" \"`*Linux*`\" instances '`**3**`' {\ncontainer app \"App\"\n}");
+        Assert.True(C4BetaLayout.Arrange(document, new PixelLayoutOptions(), null, out PixelSceneBuilder? drawing, out Vector2 size));
+        PixelScene scene = drawing.Build(size.X, size.Y);
         Assert.Contains(scene.Parts, part => part.Kind == ScenePartKind.Group && part.Text == "Host\n[Linux] x3\nRegion EU");
         Assert.Contains(drawing.Labels, label => label.Value == "Linux" && (label.Decoration & LabelDecoration.Italic) != 0);
         Assert.Contains(drawing.Labels, label => label.Value == "3" && (label.Decoration & LabelDecoration.Bold) != 0);
@@ -123,10 +126,10 @@ public sealed class C4BetaLabelTests {
     [Fact]
     public void MixedPlainAndStyledEdges_KeepTheirOwnRunsAndSemanticEndpoints() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("c4-beta\nlegend off\nsoftwareSystem a \"A\"\nsoftwareSystem b \"`*B*`\"\nsoftwareSystem c \"C\"\nsoftwareSystem d \"D\"\na --> b : \"First\"\nb --> c : \"`**Styled**`\"\nc --> d : \"Third\"\na --> d : \"`*Italic*`\"");
-        Assert.True(C4BetaLayout.Arrange(document, new PixelLayoutOptions(), null, out var drawing, out var size));
-        var scene = drawing.Build(size.X, size.Y);
-        var edges = scene.Parts.Where(part => part.Kind == ScenePartKind.Edge).ToArray();
+        MermaidDocument document = context.ParseReused("c4-beta\nlegend off\nsoftwareSystem a \"A\"\nsoftwareSystem b \"`*B*`\"\nsoftwareSystem c \"C\"\nsoftwareSystem d \"D\"\na --> b : \"First\"\nb --> c : \"`**Styled**`\"\nc --> d : \"Third\"\na --> d : \"`*Italic*`\"");
+        Assert.True(C4BetaLayout.Arrange(document, new PixelLayoutOptions(), null, out PixelSceneBuilder? drawing, out Vector2 size));
+        PixelScene scene = drawing.Build(size.X, size.Y);
+        ScenePart[] edges = scene.Parts.Where(part => part.Kind == ScenePartKind.Edge).ToArray();
         Assert.Equal(new[] { "First", "Styled", "Third", "Italic" }, edges.Select(edge => edge.Text));
         Assert.Equal(new[] { ("a", "b"), ("b", "c"), ("c", "d"), ("a", "d") }, edges.Select(edge => (scene.Parts[edge.From].Id, scene.Parts[edge.To].Id)));
         Assert.Contains(drawing.Labels, label => label.Value == "Styled" && (label.Decoration & LabelDecoration.Bold) != 0);
@@ -145,7 +148,10 @@ public sealed class C4BetaLabelTests {
     public void Relation_TechnologyIsItalicAndTheHeadIsMermaids(string source, bool bold) {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
-        XElement Text(string value) => Assert.Single(root.Descendants(), element => element.Name.LocalName == "text" && element.Value == value);
+        XElement Text(string value) {
+            return Assert.Single(root.Descendants(), element => element.Name.LocalName == "text" && element.Value == value);
+        }
+
         Assert.Equal("italic", (string?)Text("[HTTPS]").Attribute("font-style"));
         Assert.Equal(bold ? "bold" : null, (string?)Text("Reads").Attribute("font-weight"));
         XElement head = Assert.Single(root.Descendants(), static element => element.Name.LocalName == "polygon");

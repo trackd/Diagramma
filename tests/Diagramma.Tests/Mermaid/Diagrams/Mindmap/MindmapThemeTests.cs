@@ -1,6 +1,3 @@
-using Diagramma.Mermaid;
-
-
 namespace Diagramma.Tests.Mermaid.Diagrams.Mindmap;
 
 /// <summary>Mermaid 13's mindmap theme table (packages/diagram-mindmap/src/theme/table.ts, render/paint.ts) and layout config.</summary>
@@ -82,13 +79,13 @@ public sealed class MindmapThemeTests {
         // The theme's own shapes, without an outline (layout/metrics.ts `themed`).
         Assert.Equal(PixelShapes.MindmapCircle, graph.Boxes[0].Shape);
         Assert.Equal(PixelShapes.MindmapRounded, graph.Boxes[2].Shape);
-        Assert.Equal(0, (int)graph.Boxes[0].Style.StrokeWidth!.Value);
+        Assert.Equal(0, graph.Boxes[0].Style.StrokeWidth!.Value);
         // specs/redux.ts: git0 is #7373f8.
         Assert.Equal(0x7373f8, graph.Boxes[0].Fill);
         Assert.Equal(theme.Scale[1].Rgb, graph.Boxes[1].Fill);
         Assert.Equal(theme.Scale[1], graph.Lines[0].Stroke);
         // The filled look's edge widths: 14 − 3d.
-        Assert.Equal(11, (int)graph.Lines[0].Style.StrokeWidth!.Value);
+        Assert.Equal(11, graph.Lines[0].Style.StrokeWidth!.Value);
         Assert.Equal(0xffffff, Arrange("    mindmapOutlinedNodes: false\n", DiagramTheme.Dark).Boxes[0].Fill);
         Assert.Equal(0x123456, Arrange("    mindmapOutlinedNodes: false\n    git0: '#123456'\n").Boxes[0].Fill);
     }
@@ -114,7 +111,7 @@ public sealed class MindmapThemeTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused($"---\nconfig:\n  theme: {theme}\n---\nmindmap\n  root((Center))\n    A\n    B\n    C\n");
         string? caption = null;
-        PixelGraph graph = MindmapLayout.Arrange(document, Diagramma.Mermaid.Parsing.Configuration.ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), ref caption)!;
+        PixelGraph graph = MindmapLayout.Arrange(document, ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), ref caption)!;
         Assert.Equal((root, ring, first, third, rule, link), (graph.Boxes[0].Color, graph.Boxes[0].Stroke, graph.Boxes[1].Color, graph.Boxes[3].Color, graph.Boxes[1].Stroke, graph.Lines[0].Stroke));
     }
 
@@ -158,7 +155,7 @@ public sealed class MindmapThemeTests {
     [Fact]
     public void Padding_ReachesTheClassicPaddedShapesButNotRoundedOnes() {
         const string tree = "mindmap\n  root((Root))\n    A(Alpha)\n    B";
-        PixelGraph Padded(int padding, DiagramTheme theme) {
+        static PixelGraph Padded(int padding, DiagramTheme theme) {
             using var context = new MermaidParserContext();
             MermaidDocument document = context.ParseReused($"---\nconfig:\n  mindmap:\n    padding: {padding}\n---\n{tree}");
             string? caption = null;
@@ -185,7 +182,7 @@ public sealed class MindmapThemeTests {
         static string Svg(string source, out int diagnostics) {
             using var context = new MermaidParserContext();
             MermaidDocument document = context.ParseReused(source);
-            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+            PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
             diagnostics = document.Diagnostics.Length;
             return FlatSvg.EncodeToString(scene, new RasterOptions());
         }

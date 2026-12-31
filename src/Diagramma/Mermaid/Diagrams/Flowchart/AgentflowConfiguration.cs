@@ -12,7 +12,7 @@ internal static class AgentflowConfiguration {
         // A host's neo theme brings its gradient with it.
         bool neo = named || options.Theme?.Tokens.Family == ThemeFamily.Neo;
         (RgbaColor From, RgbaColor To)? gradient = !named && options.Theme?.Gradient is { } own ? (own.From, own.To) : null;
-        var typography = AgentflowTypography.Resolve(document, options,
+        (LabelFont Font, LabelFont Labels) typography = AgentflowTypography.Resolve(document, options,
             options.ResolvedThemeVariables ?? found.Variables, found.VariableSpans,
             options.ThemeValueResolver is null ? found.FontFamily : options.ResolvedFontFamily, found.FontFamilySpan);
         float node = Length("nodeSpacing", 50), rank = Length("rankSpacing", 50);
@@ -21,10 +21,10 @@ internal static class AgentflowConfiguration {
         if (document.TryGetFrontMatter(out FrontMatter matter) && !matter.DecodedTitle.Trim().IsEmpty)
             titleMargin = Length("titleTopMargin", 25);
         float padding = 15;
-        if (found.FlowchartSizes.TryGetValue("padding", out var pad))
+        if (found.FlowchartSizes.TryGetValue("padding", out (string Value, SourceSpan Span, bool IsString) pad))
             padding = ReadLength(pad, 15);
         bool useMaxWidth = true;
-        if (found.AgentflowOptions.TryGetValue("useMaxWidth", out var width)) {
+        if (found.AgentflowOptions.TryGetValue("useMaxWidth", out (string Value, SourceSpan Span, bool IsString) width)) {
             if (!width.IsString && width.Value is "true" or "false")
                 useMaxWidth = width.Value == "true";
             else if (width.IsString || width.Value != "null") // null is an unset key, without a warning
@@ -46,7 +46,7 @@ internal static class AgentflowConfiguration {
             radius = Metric("radius");
             if (variables.TryGetValue("dropShadow", out string? shadow)) {
                 suppressShadow = shadow.Trim().Equals("none", StringComparison.OrdinalIgnoreCase);
-                if (!suppressShadow && AgentflowShadow.TryRead(shadow.AsSpan(), out var parsedShadow))
+                if (!suppressShadow && AgentflowShadow.TryRead(shadow.AsSpan(), out AgentflowShadow parsedShadow))
                     literalShadow = parsedShadow;
                 else if (!suppressShadow)
                     ShadowWarning(found.VariableSpans["dropShadow"]);
@@ -72,9 +72,11 @@ internal static class AgentflowConfiguration {
                     return fallback;
                 if (TryAgentflowPalette(text, paletteBackground, out int[] palette))
                     return palette;
-                foreach (Diagnostic diagnostic in document.Diagnostics)
+                foreach (Diagnostic diagnostic in document.Diagnostics) {
                     if (diagnostic.Code == DiagnosticCode.AgentflowConfigInvalid && diagnostic.Span == found.VariableSpans[key])
                         return fallback;
+                }
+
                 document.Report(DiagnosticSeverity.Warning, found.VariableSpans[key], DiagnosticCode.AgentflowConfigInvalid);
                 return fallback;
             }
@@ -98,8 +100,12 @@ internal static class AgentflowConfiguration {
                 return null;
             }
         }
-        return new(options with { Font = typography.Font, NodeSpacing = node, RankSpacing = rank,
-            Margin = margin },
+        return new(options with {
+            Font = typography.Font,
+            NodeSpacing = node,
+            RankSpacing = rank,
+            Margin = margin
+        },
             wrap, minimum, padding, titleMargin, useMaxWidth, stroke, borders, fills, neo, gradient, typography.Labels, strokeWidth, radius, suppressShadow, literalShadow);
 
         void ShadowWarning(SourceSpan span) {
@@ -111,7 +117,10 @@ internal static class AgentflowConfiguration {
             document.Report(DiagnosticSeverity.Warning, span, DiagnosticCode.NotRendered);
         }
 
-        float Length(string key, float fallback) => found.AgentflowOptions.TryGetValue(key, out var value) ? ReadLength(value, fallback) : fallback;
+        float Length(string key, float fallback) {
+            return found.AgentflowOptions.TryGetValue(key, out (string Value, SourceSpan Span, bool IsString) value) ? ReadLength(value, fallback) : fallback;
+        }
+
         float ReadLength((string Value, SourceSpan Span, bool IsString) value, float fallback) {
             if (TryNonNegativeNumber(value.Value.AsSpan(), out float parsed) && parsed is >= 0 and <= 10000)
                 return parsed;

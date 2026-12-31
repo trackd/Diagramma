@@ -14,11 +14,11 @@ public sealed class C4SpatialGridTests {
             Vector2 min = Point(random);
             boxes[i] = (min, min + new Vector2(random.Next(1, 250), random.Next(1, 120)));
             // Upright, level and slanted stretches, some past the grid's bounds.
-            Vector2 start = Point(random) * 1.2f - new Vector2(100);
+            Vector2 start = (Point(random) * 1.2f) - new Vector2(100);
             stretches[i] = (i % 3) switch {
                 0 => (start, start with { Y = start.Y + random.Next(-900, 900) }),
                 1 => (start, start with { X = start.X + random.Next(-900, 900) }),
-                _ => (start, Point(random) * 1.2f - new Vector2(100)),
+                _ => (start, (Point(random) * 1.2f) - new Vector2(100)),
             };
         }
         grid.Reset(Vector2.Zero, new Vector2(2000), 64, 0);
@@ -27,16 +27,19 @@ public sealed class C4SpatialGridTests {
         for (int i = 0; i < stretches.Length; i++)
             grid.Stretch(boxes.Length + i, stretches[i].From, stretches[i].To);
         for (int query = 0; query < 400; query++) {
-            Vector2 min = Point(random) * 1.1f - new Vector2(100), max = min + new Vector2(random.Next(0, 300), random.Next(0, 300));
+            Vector2 min = (Point(random) * 1.1f) - new Vector2(100), max = min + new Vector2(random.Next(0, 300), random.Next(0, 300));
             var near = new HashSet<int>();
             foreach (int item in grid.Over(min, max))
                 Assert.True(near.Add(item));
-            for (int i = 0; i < boxes.Length; i++)
+            for (int i = 0; i < boxes.Length; i++) {
                 if (MathF.Min(max.X, boxes[i].Max.X) > MathF.Max(min.X, boxes[i].Min.X) && MathF.Min(max.Y, boxes[i].Max.Y) > MathF.Max(min.Y, boxes[i].Min.Y))
                     Assert.Contains(i, near);
-            for (int i = 0; i < stretches.Length; i++)
+            }
+
+            for (int i = 0; i < stretches.Length; i++) {
                 if (PixelRoutes.Crosses(stretches[i].From, stretches[i].To, min, max))
                     Assert.Contains(boxes.Length + i, near);
+            }
             // Along a stretch, with room: every box the stretch crosses, grown by the room.
             Vector2 from = Point(random);
             Vector2 to = query % 2 == 0 ? Point(random) : new(from.X + 500, from.Y);
@@ -44,9 +47,10 @@ public sealed class C4SpatialGridTests {
             var along = new HashSet<int>();
             foreach (int item in grid.Along(from, to, room))
                 Assert.True(along.Add(item));
-            for (int i = 0; i < boxes.Length; i++)
+            for (int i = 0; i < boxes.Length; i++) {
                 if (PixelRoutes.Crosses(from, to, boxes[i].Min - new Vector2(room), boxes[i].Max + new Vector2(room)))
                     Assert.Contains(i, along);
+            }
         }
     }
 

@@ -27,7 +27,6 @@ indent_style = tab
 indent_style = space
 indent_size = 4
 charset = utf-8
-end_of_line = crlf
 insert_final_newline = true
 
 ############################################################
@@ -151,7 +150,7 @@ csharp_style_expression_bodied_properties = when_on_single_line
 
 
 # Helpful IDE rules as suggestions so dotnet-format can apply fixes
-dotnet_diagnostic.IDE0005.severity = suggestion   # Remove unnecessary usings
+dotnet_diagnostic.IDE0005.severity = warning      # Remove unnecessary usings
 dotnet_diagnostic.IDE0059.severity = suggestion   # Unused assignment
 dotnet_diagnostic.IDE0051.severity = suggestion   # Unused private members
 dotnet_diagnostic.IDE0060.severity = suggestion   # Unused parameters
@@ -179,7 +178,8 @@ csharp_prefer_braces = when_multiline
 csharp_indent_block_contents = true
 csharp_indent_braces = false
 csharp_indent_case_contents = true
-csharp_indent_case_contents_when_block = true
+# With Stroustrup braces: `case X: {` and its `}` stand in one column.
+csharp_indent_case_contents_when_block = false
 csharp_indent_switch_labels = true
 csharp_indent_labels = one_less_than_current
 
@@ -187,3 +187,30 @@ csharp_indent_labels = one_less_than_current
 
 # Using directive placement
 csharp_using_directive_placement = outside_namespace
+
+# Asked for on purpose only. A collection expression may allocate where the old form does not, and these others are a matter of the place: nested
+# ?: in place of ifs, tuples taken apart, an index from the end.
+dotnet_diagnostic.IDE0028.severity = silent
+dotnet_diagnostic.IDE0032.severity = silent
+dotnet_diagnostic.IDE0039.severity = silent
+dotnet_diagnostic.IDE0042.severity = silent
+dotnet_diagnostic.IDE0045.severity = silent
+dotnet_diagnostic.IDE0046.severity = silent
+dotnet_diagnostic.IDE0052.severity = silent
+dotnet_diagnostic.IDE0056.severity = silent
+dotnet_diagnostic.IDE0057.severity = silent
+dotnet_diagnostic.IDE0300.severity = silent
+dotnet_diagnostic.IDE0301.severity = silent
+dotnet_diagnostic.IDE0305.severity = silent
+dotnet_diagnostic.IDE0306.severity = silent
+dotnet_diagnostic.JSON002.severity = silent
+
+# Compiled into several projects, which don't all need the same usings.
+[{src/Shared/**.cs,src/Diagramma/Mermaid/Generation/{TypeNames,TypeMembers,ClassMembers}.cs,src/Diagramma.Editor.Web/{EditorEngine,JsonOutput,Grips}.cs,tests/Diagramma.Tests/Guide/*.cs,tools/reference/ApiReference.cs,tools/benchmarks/dotnet/Engines.cs}]
+dotnet_diagnostic.IDE0005.severity = none
+
+# The examples of the guide and of the XML docs, which a test compares with the pages: written to be read, as a user would.
+[tests/Diagramma.Tests/Guide/GuideExamples*.cs]
+dotnet_analyzer_diagnostic.category-Style.severity = silent
+dotnet_diagnostic.IDE0005.severity = none
+dotnet_diagnostic.IDE0055.severity = none

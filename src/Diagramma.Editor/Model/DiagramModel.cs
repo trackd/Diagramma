@@ -8,7 +8,9 @@ namespace Diagramma.Editor;
 /// after an edit, read the new source.
 /// </summary>
 public sealed class DiagramModel {
-    internal DiagramModel(string error) => (Elements, Groups, Links, ElementKinds, LinkKinds, Error) = ([], [], [], [], [], error);
+    internal DiagramModel(string error) {
+        (Elements, Groups, Links, ElementKinds, LinkKinds, Error) = ([], [], [], [], [], error);
+    }
 
     private DiagramModel(SourceModel source) {
         Type = source.Type.Length > 0 ? source.Document.Type : null;
@@ -32,7 +34,9 @@ public sealed class DiagramModel {
         (DiagramKind[] elementKinds, DiagramKind[] linkKinds) = source.HasLinks ? Kinds.Of(source.Type) : (source.Offers.Kinds, source.Offers.LinkKinds);
         (ElementKinds, LinkKinds) = (Array.AsReadOnly(elementKinds), Array.AsReadOnly(linkKinds));
 
-        string? Written(string key) => config.Read(key) is { Length: > 0 } value ? value : null;
+        string? Written(string key) {
+            return config.Read(key) is { Length: > 0 } value ? value : null;
+        }
     }
 
     /// <summary>Why nothing was read, for a source that is too long; null when it was read. The mistakes in a source are in its diagnostics.</summary>

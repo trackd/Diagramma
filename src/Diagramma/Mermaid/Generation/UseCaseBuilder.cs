@@ -40,7 +40,9 @@ public sealed class UseCaseBuilder : MermaidBuilder {
         Start();
     }
 
-    private UseCaseBuilder(UseCaseBuilder diagram, int container) : base(diagram.Source) => (_diagram, Container) = (diagram, container);
+    private UseCaseBuilder(UseCaseBuilder diagram, int container) : base(diagram.Source) {
+        (_diagram, Container) = (diagram, container);
+    }
 
     /// <summary>Adds an actor: a person or a system that uses the one of the diagram.</summary>
     /// <param name="name">The name that lines use.</param>
@@ -383,7 +385,7 @@ public sealed class UseCaseBuilder : MermaidBuilder {
             for (int at = lines.Count - 1; at >= 0; at--) {
                 (string from, string to, Line line) = lines[at];
                 NameEntry first = Source.Names.Use(from), second = Source.Names.Use(to);
-                if (((first.State & second.State) & NameState.Declared) == 0)
+                if ((first.State & second.State & NameState.Declared) == 0)
                     return null; // which the names say better
                 if (first.Number > 0 || second.Number > 0)
                     return $"'{ControlText.Visible(first.Number > 0 ? from : to)}' is a boundary, which has no lines and notes. Name something in it.";

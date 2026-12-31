@@ -16,14 +16,14 @@ internal static class TreeViewConfiguration {
         ReadNumbers(document, values);
         return new(Length(document, values, Key.TreeViewRowIndent), Length(document, values, Key.TreeViewPaddingX),
             Length(document, values, Key.TreeViewPaddingY), Length(document, values, Key.TreeViewLineThickness),
-            ThemeReader.Boolean(document, values[(int)Key.TreeViewShowIcons]));
+            Boolean(document, values[(int)Key.TreeViewShowIcons]));
     }
 
     internal static TreeViewAppearance TreeViewPaint(MermaidDocument document, in LayoutSettings options) {
         TreeViewAppearance paint = default;
         if (!options.ReadsSourceTheme || !HasConfiguration(document))
             return paint;
-        foreach (var setting in RoleSettings(document, TreeViewAppearance.Parse)) {
+        foreach (RoleSetting<TreeViewAppearance.Role> setting in RoleSettings(document, TreeViewAppearance.Parse)) {
             if (setting.Value is not { } value)
                 continue;
             value = Resolved(options, TreeViewAppearance.Name(setting.Role), value);
@@ -33,12 +33,15 @@ internal static class TreeViewConfiguration {
                 else
                     SequenceWarning(document, setting.Span);
             }
-            else if (value.Equals("transparent", StringComparison.OrdinalIgnoreCase))
+            else if (value.Equals("transparent", StringComparison.OrdinalIgnoreCase)) {
                 paint[setting.Role] = default(RgbaColor);
-            else if (ThemeVariables.TryColorComponents(value, out int rgb, out double alpha))
+            }
+            else if (ThemeVariables.TryColorComponents(value, out int rgb, out double alpha)) {
                 paint[setting.Role] = new RgbaColor(rgb, (byte)Math.Round(alpha * 255, MidpointRounding.AwayFromZero));
-            else
+            }
+            else {
                 SequenceWarning(document, setting.Span);
+            }
         }
         return paint;
     }
@@ -51,20 +54,18 @@ internal static class TreeViewConfiguration {
             ReadSource(document);
             cache = document.Table<TreeViewIconMapping>();
         }
-        foreach (var mapping in cache.Items.Span) {
+        foreach (TreeViewIconMapping mapping in cache.Items.Span) {
             if (mapping.Icon == TreeViewIcon.Invalid)
                 SequenceWarning(document, mapping.Span);
         }
         return cache.Items.Span[1..];
     }
 
-    internal static TreeViewIcon DetectTreeViewIcon(ReadOnlySpan<TreeViewIconMapping> mappings, ReadOnlySpan<char> name, out SourceSpan span) {
-        return DetectTreeViewIcon(mappings, name, out span, out _);
-    }
+    internal static TreeViewIcon DetectTreeViewIcon(ReadOnlySpan<TreeViewIconMapping> mappings, ReadOnlySpan<char> name, out SourceSpan span) => DetectTreeViewIcon(mappings, name, out span, out _);
 
     internal static TreeViewIcon DetectTreeViewIcon(ReadOnlySpan<TreeViewIconMapping> mappings, ReadOnlySpan<char> name, out SourceSpan span, out string? decodedReference) {
         decodedReference = null;
-        foreach (var mapping in mappings) {
+        foreach (TreeViewIconMapping mapping in mappings) {
             if (!mapping.Extension && mapping.Name is not null && mapping.Icon is not (TreeViewIcon.Missing or TreeViewIcon.Invalid) && name.SequenceEqual(mapping.Name)) {
                 span = mapping.Span;
                 decodedReference = mapping.DecodedReference;
@@ -79,7 +80,7 @@ internal static class TreeViewConfiguration {
                 // extension: a name ending in `.` has an extension of only the dot.
                 if (pass == 1)
                     extension = extension[1..];
-                foreach (var mapping in mappings) {
+                foreach (TreeViewIconMapping mapping in mappings) {
                     // Extension keys are authored literally; only the filename extension is folded.
                     if (mapping.Extension && mapping.Name is { } key && mapping.Icon is not (TreeViewIcon.Missing or TreeViewIcon.Invalid) && LowercaseExtensionEquals(extension, key)) {
                         span = mapping.Span;
@@ -101,9 +102,11 @@ internal static class TreeViewConfiguration {
     private static bool LowercaseExtensionEquals(ReadOnlySpan<char> extension, ReadOnlySpan<char> key) {
         if (extension.Length != key.Length)
             return false;
-        for (int i = 0; i < extension.Length; i++)
+        for (int i = 0; i < extension.Length; i++) {
             if (char.ToLowerInvariant(extension[i]) != key[i])
                 return false;
+        }
+
         return true;
     }
 }

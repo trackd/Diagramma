@@ -44,7 +44,7 @@ internal sealed class CSharpRequirements(SourceModel model, CSharpCode code) : C
         foreach (SyntaxNode node in Model.Nodes) {
             if (node.Kind != SyntaxKind.RequirementRelationship)
                 continue;
-            var relation = node.As<RequirementRelationship>();
+            RequirementRelationship relation = node.As<RequirementRelationship>();
             Comments(node.Span.Start);
             Code.Call(CSharpNames.Relation, Text(Name(relation.From)), Text(Name(relation.To)), Of(relation.Kind));
         }
@@ -78,12 +78,24 @@ internal sealed class CSharpRequirements(SourceModel model, CSharpCode code) : C
             if (!field.IsEffective)
                 continue; // the first of its kind counts
             switch (field.Kind) {
-                case RequirementFieldKind.Id: id = value; break;
-                case RequirementFieldKind.Text: text = value; break;
-                case RequirementFieldKind.Risk: risk = value; break;
-                case RequirementFieldKind.VerifyMethod: verify = value; break;
-                case RequirementFieldKind.Type: type = value; break;
-                default: document = value; break;
+                case RequirementFieldKind.Id:
+                    id = value;
+                    break;
+                case RequirementFieldKind.Text:
+                    text = value;
+                    break;
+                case RequirementFieldKind.Risk:
+                    risk = value;
+                    break;
+                case RequirementFieldKind.VerifyMethod:
+                    verify = value;
+                    break;
+                case RequirementFieldKind.Type:
+                    type = value;
+                    break;
+                default:
+                    document = value;
+                    break;
             }
         }
         if (box.IsElement) {

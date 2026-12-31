@@ -91,7 +91,7 @@ internal static partial class ArchitectureLayout {
     /// </summary>
     private static Vector2 CaptionPosition(PixelChart chart, List<Vector2> route, Vector2 size, Unit[] units, List<Node> nodes,
         ReadOnlySpan<Vector2> terminals, CaptionSpans spans) {
-        Vector2 preferred = CaptionRun(route, size.X), half = size / 2 + new Vector2(4), port = new(PixelRouter.Clear - 3);
+        Vector2 preferred = CaptionRun(route, size.X), half = (size / 2) + new Vector2(4), port = new(PixelRouter.Clear - 3);
         ReadOnlySpan<(Vector2 Center, Vector2 Half)> placed = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(spans.Placed);
         if (Clear(preferred, terminals, placed))
             return Placed(preferred);
@@ -123,7 +123,7 @@ internal static partial class ArchitectureLayout {
             Consider(low);
             Consider(high);
             foreach (Unit unit in units) {
-                var bounds = CaptionObstacle(chart, unit, nodes[unit.Node]);
+                (Vector2 Min, Vector2 Max) bounds = CaptionObstacle(chart, unit, nodes[unit.Node]);
                 Consider((horizontal ? bounds.Min.X - half.X : bounds.Min.Y - half.Y) - 1);
                 Consider((horizontal ? bounds.Max.X + half.X : bounds.Max.Y + half.Y) + 1);
             }
@@ -164,16 +164,20 @@ internal static partial class ArchitectureLayout {
         }
 
         bool Clear(Vector2 center, ReadOnlySpan<Vector2> ports, ReadOnlySpan<(Vector2 Center, Vector2 Half)> placed) {
-            foreach (Vector2 terminal in spans.Near(ports, true, center.Y, half.Y + port.Y))
+            foreach (Vector2 terminal in spans.Near(ports, true, center.Y, half.Y + port.Y)) {
                 if (Overlaps(center, half, (terminal - port, terminal + port)))
                     return false;
+            }
+
             foreach (Unit unit in units) {
                 if (Overlaps(center, half, CaptionObstacle(chart, unit, nodes[unit.Node])))
                     return false;
             }
-            foreach ((Vector2 at, Vector2 reach) in placed)
+            foreach ((Vector2 at, Vector2 reach) in placed) {
                 if (Overlaps(center, half, (at - reach, at + reach)))
                     return false;
+            }
+
             return true;
         }
     }
@@ -256,9 +260,11 @@ internal static partial class ArchitectureLayout {
                 if (owner != edge && PixelRoutes.Crosses(routes[owner].Points![point - 1], routes[owner].Points![point], min, max))
                     return false;
             }
-            foreach ((Vector2 at, Vector2 reach) in spans.Placed)
+            foreach ((Vector2 at, Vector2 reach) in spans.Placed) {
                 if (Overlaps(center, half, (at - reach, at + reach)))
                     return false;
+            }
+
             return true;
         }
     }
@@ -276,7 +282,7 @@ internal static partial class ArchitectureLayout {
         bool level = edge.FromPort is 'L' or 'R';
         if (route.Count != 2 || level != edge.ToPort is 'L' or 'R' || edge.From == edge.To || (placed.Text!.IsStyled && placed.Text.HasImages))
             return false;
-        Vector2 across = Vector2.Abs(route[1] - route[0]);
+        var across = Vector2.Abs(route[1] - route[0]);
         float width = level ? across.X : across.Y / 1.5f;
         PixelText text = placed.Text;
         if (whole && (level || text.Size.X > across.Y))

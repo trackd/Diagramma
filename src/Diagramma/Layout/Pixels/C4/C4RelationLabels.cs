@@ -98,22 +98,22 @@ internal sealed class C4RelationLabels {
         Vector2 from = path.From, to = path.To;
         // A loop's label stands beside its middle, up or down from there at most.
         if (path.Gap > 0)
-            from = to = Between.Lerp(from, to, 0.5f) + path.Side * path.Gap;
+            from = to = Between.Lerp(from, to, 0.5f) + (path.Side * path.Gap);
         Vector2 along = to - from, half = size / 2;
         bool loop = path.Gap > 0;
         float length = along.Length(), area = size.X * size.Y;
         Vector2 side = spaced ? default : path.Side;
-        float aside = side == default ? 0 : MathF.Abs(side.X) * half.X + MathF.Abs(side.Y) * half.Y + Beside;
+        float aside = side == default ? 0 : (MathF.Abs(side.X) * half.X) + (MathF.Abs(side.Y) * half.Y) + Beside;
         if (path.Lean > 0)
             aside = Math.Clamp(aside - LeanSlack, 0, path.Lean);
         Vector2 online = side * aside, middle = Between.Lerp(from, to, 0.5f) + online;
         float gap = 0; // Between this label and those before it.
         List<Vector2> points = path.Points;
         // Its own arrowheads, at the ends that have one.
-        var first = startArrow ? Head(points[0]) : default;
-        var last = endArrow ? Head(points[^1]) : default;
+        (Vector2 Min, Vector2 Max) first = startArrow ? Head(points[0]) : default;
+        (Vector2 Min, Vector2 Max) last = endArrow ? Head(points[^1]) : default;
         if (offset == default && stagger != Stagger.None && length > 0) {
-            float end = (Arrow + Clear + 1 + (MathF.Abs(along.X) * size.X + MathF.Abs(along.Y) * size.Y) / length / 2) / length;
+            float end = (Arrow + Clear + 1 + (((MathF.Abs(along.X) * size.X) + (MathF.Abs(along.Y) * size.Y)) / length / 2)) / length;
             Vector2 spot = Between.Lerp(from, to, stagger == Stagger.Start ? end : 1 - end);
             if (end <= 0.5f && Bad(spot, 0) == 0 && Frames(spot) == 0 && Cost(spot, out _) == 0)
                 return Put(spot);
@@ -121,7 +121,7 @@ internal sealed class C4RelationLabels {
         // The best place clear of the frames, and the best were they not there.
         Judge off = new(middle), over = new(middle) { Shut = _borders.Count == 0 };
         Vector2 normal = length > 0 ? new(-along.Y / length, along.X / length) : new(0, 1);
-        float near = MathF.Abs(normal.X) * half.X + MathF.Abs(normal.Y) * half.Y + Beside, depth = MathF.Abs(normal.X) * size.X + MathF.Abs(normal.Y) * size.Y;
+        float near = (MathF.Abs(normal.X) * half.X) + (MathF.Abs(normal.Y) * half.Y) + Beside, depth = (MathF.Abs(normal.X) * size.X) + (MathF.Abs(normal.Y) * size.Y);
         // Once the budget is spent, only the coarse places.
         if (!Search(Slides, 1) && !Spent) {
             (off.Shut, over.Shut) = (false, _borders.Count == 0);
@@ -129,14 +129,14 @@ internal sealed class C4RelationLabels {
         }
         // A label does not float far off to clear a frame.
         bool across = _borders.Count > 0 && !over.Crowded && off.Best != over.Best
-            && (off.Crowded || FromLine(off.Best) > FromLine(over.Best) + MathF.Min(size.X, size.Y) / 2);
+            && (off.Crowded || FromLine(off.Best) > FromLine(over.Best) + (MathF.Min(size.X, size.Y) / 2));
         Vector2 found = across ? over.Best : off.Best;
         // Mermaid 13 lets labels touch. One moves along its line, a little apart from those before it, where it is as clear there.
         if (!across && !off.Crowded && length > 0 && !Spent) {
             gap = LabelGap - 0.01f;
             float least = Cost(found, out _);
             for (int nudge = 0; nudge <= LabelGap * 2 && Bad(found, 0) > 0; nudge++) {
-                Vector2 apart = off.Best + along / length * ((nudge + 1) / 2 * ((nudge & 1) == 0 ? 1 : -1));
+                Vector2 apart = off.Best + (along / length * ((nudge + 1) / 2 * ((nudge & 1) == 0 ? 1 : -1)));
                 if (Bad(apart, 0) == 0 && Frames(apart) == 0 && Cost(apart, out _) <= least)
                     found = apart;
             }
@@ -151,7 +151,7 @@ internal sealed class C4RelationLabels {
 
         // Tries the places on the line, then beside it, a step further out each time; true when both have a clear one.
         bool Search(ReadOnlySpan<float> slides, int split) {
-            if (OnLine(slides) || split == 1 && !Spent && OnLine(FineSlides))
+            if (OnLine(slides) || (split == 1 && !Spent && OnLine(FineSlides)))
                 return true;
             for (int k = 0; k < Steps * split; k++) {
                 float away = (float)k / split, start = away * AwayCost * area;
@@ -159,7 +159,7 @@ internal sealed class C4RelationLabels {
                 over.Step(start);
                 if (!off.Taking && !over.Taking)
                     break;
-                Vector2 apart = normal * (near + away * depth);
+                Vector2 apart = normal * (near + (away * depth));
                 if (Try(slides, apart, start) || Try(slides, -apart, start))
                     return true;
             }
@@ -167,15 +167,16 @@ internal sealed class C4RelationLabels {
         }
 
         // An authored offset moves the label from its place on the line, wherever it slides.
-        bool OnLine(ReadOnlySpan<float> slides) =>
-            offset != default && Try(slides, online + offset, 0, authored: true) || Try(slides, online, 0) || side != default && Try(slides, default, 0);
+        bool OnLine(ReadOnlySpan<float> slides) {
+            return (offset != default && Try(slides, online + offset, 0, authored: true)) || Try(slides, online, 0) || (side != default && Try(slides, default, 0));
+        }
 
         // Tries the places along the line; true when neither search takes any more.
         bool Try(ReadOnlySpan<float> slides, Vector2 apart, float start, bool authored = false) {
             foreach (float slide in slides) {
                 Vector2 center = Between.Lerp(from, to, slide) + apart;
                 float worst = MathF.Max(off.Taking ? off.Worst : 0, over.Taking ? over.Worst : 0), bad = Bad(center, worst);
-                if (Past(bad, worst) || authored && !ByItsLine(center))
+                if (Past(bad, worst) || (authored && !ByItsLine(center)))
                     continue;
                 float framed = off.Taking && !Past(bad, off.Worst) ? bad + Frames(center) : float.PositiveInfinity;
                 float cost = float.PositiveInfinity;
@@ -218,14 +219,14 @@ internal sealed class C4RelationLabels {
             int lines = 0;
             bool onLoop = false;
             foreach (int item in grids.Lines.Over(min, max)) {
-                var line = _lines[item];
-                if (line.Owner == owner && (!loop || onLoop) || !PixelRoutes.Crosses(line.From, line.To, min, max))
+                (Vector2 From, Vector2 To, int Owner) line = _lines[item];
+                if ((line.Owner == owner && (!loop || onLoop)) || !PixelRoutes.Crosses(line.From, line.To, min, max))
                     continue;
                 onLoop |= line.Owner == owner;
                 lines++;
             }
             crossed = lines > 0;
-            return Covered(grids.Heads, CollectionsMarshal.AsSpan(_heads), min, max, 0, float.PositiveInfinity, ref grids.Found) + lines * LineCost * area;
+            return Covered(grids.Heads, CollectionsMarshal.AsSpan(_heads), min, max, 0, float.PositiveInfinity, ref grids.Found) + (lines * LineCost * area);
         }
 
         float FromLine(Vector2 point) {
@@ -238,7 +239,7 @@ internal sealed class C4RelationLabels {
         bool ByItsLine(Vector2 point) {
             float own = float.PositiveInfinity, other = float.PositiveInfinity;
             Charge(_lines.Count);
-            foreach (var line in _lines) {
+            foreach ((Vector2 From, Vector2 To, int Owner) line in _lines) {
                 float apart = Apart(point, line.From, line.To);
                 if (line.Owner == owner)
                     own = MathF.Min(own, apart);
@@ -253,7 +254,7 @@ internal sealed class C4RelationLabels {
     private static float Apart(Vector2 point, Vector2 from, Vector2 to) {
         Vector2 way = to - from;
         float squared = way.LengthSquared(), at = squared > 0 ? Math.Clamp(Vector2.Dot(point - from, way) / squared, 0, 1) : 0;
-        return Vector2.Distance(point, from + way * at);
+        return Vector2.Distance(point, from + (way * at));
     }
 
     /// <summary>
@@ -265,13 +266,13 @@ internal sealed class C4RelationLabels {
         Scratch near = t_scratch ?? new();
         t_scratch = null;
         Vector2 min = new(float.PositiveInfinity), max = new(float.NegativeInfinity), sizes = default;
-        foreach (var box in _blocked) {
+        foreach ((Vector2 Min, Vector2 Max) box in _blocked) {
             (min, max) = (Vector2.Min(min, box.Min), Vector2.Max(max, box.Max));
             sizes += Vector2.Abs(box.Max - box.Min);
         }
-        foreach (var line in _lines)
+        foreach ((Vector2 From, Vector2 To, int Owner) line in _lines)
             (min, max) = (Vector2.Min(min, Vector2.Min(line.From, line.To)), Vector2.Max(max, Vector2.Max(line.From, line.To)));
-        foreach (var box in _borders)
+        foreach ((Vector2 Min, Vector2 Max) box in _borders)
             (min, max) = (Vector2.Min(min, box.Min), Vector2.Max(max, box.Max));
         // Cells about as wide as an element, which is about as wide as a label.
         float size = Math.Clamp(_blocked.Count > 0 ? (sizes.X + sizes.Y) / (2 * _blocked.Count) : 0, 32, 512);
@@ -284,7 +285,7 @@ internal sealed class C4RelationLabels {
         near.Lines.Reset(min, max, size, _lines.Count);
         // A long line passes many cells: room for all of them at once, rather than growing step by step.
         int entries = 0;
-        foreach (var line in _lines)
+        foreach ((Vector2 From, Vector2 To, int Owner) line in _lines)
             entries += near.Lines.Cells(line.From, line.To);
         near.Lines.Reserve(entries, _lines.Count);
         for (int i = 0; i < _lines.Count; i++)
@@ -309,7 +310,7 @@ internal sealed class C4RelationLabels {
     }
 
     /// <summary>Whether a sum of covered areas is past the worst so far: more, or as much and more than nothing.</summary>
-    private static bool Past(float bad, float worst) => bad > worst || bad >= worst && bad > 0;
+    private static bool Past(float bad, float worst) => bad > worst || (bad >= worst && bad > 0);
 
     /// <summary>
     /// What <see cref="Covered(ReadOnlySpan{ValueTuple{Vector2, Vector2}}, Vector2, Vector2)"/> sums over every box: the boxes of
@@ -319,7 +320,7 @@ internal sealed class C4RelationLabels {
     private static float Covered(C4SpatialGrid grid, ReadOnlySpan<(Vector2 Min, Vector2 Max)> boxes, Vector2 min, Vector2 max, float before, float worst, ref int[] found) {
         int kept = 0;
         foreach (int index in grid.Over(min, max)) {
-            ref readonly var box = ref boxes[index];
+            ref readonly (Vector2 Min, Vector2 Max) box = ref boxes[index];
             Vector2 shared = Vector2.Min(max, box.Max) - Vector2.Max(min, box.Min);
             if (!(shared.X > 0 && shared.Y > 0))
                 continue;
@@ -331,7 +332,7 @@ internal sealed class C4RelationLabels {
         items.Sort();
         float area = 0;
         foreach (int item in items) {
-            ref readonly var box = ref boxes[item];
+            ref readonly (Vector2 Min, Vector2 Max) box = ref boxes[item];
             Vector2 shared = Vector2.Min(max, box.Max) - Vector2.Max(min, box.Min);
             area += shared.X * shared.Y;
             if (Past(before + area, worst))
@@ -342,7 +343,7 @@ internal sealed class C4RelationLabels {
 
     private static float Covered(ReadOnlySpan<(Vector2 Min, Vector2 Max)> boxes, Vector2 min, Vector2 max) {
         float area = 0;
-        foreach (var box in boxes) {
+        foreach ((Vector2 Min, Vector2 Max) box in boxes) {
             Vector2 shared = Vector2.Min(max, box.Max) - Vector2.Max(min, box.Min);
             if (shared.X > 0 && shared.Y > 0)
                 area += shared.X * shared.Y;

@@ -1,6 +1,6 @@
-using Diagramma.Mermaid;
 using BenchmarkDotNet.Running;
 using Diagramma.Benchmarks;
+using Diagramma.Mermaid;
 
 if (args is ["--sizes"]) {
     ImagingBenchmarks.PrintSizes();

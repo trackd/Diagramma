@@ -3,7 +3,6 @@ using System.Numerics;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams;
 
@@ -23,7 +22,9 @@ public sealed partial class ErMarkSizeTests {
         }
         Assert.Equal(4, halves);
 
-        static float Number(Match match, int group) => float.Parse(match.Groups[group].Value, CultureInfo.InvariantCulture);
+        static float Number(Match match, int group) {
+            return float.Parse(match.Groups[group].Value, CultureInfo.InvariantCulture);
+        }
     }
 
     [Fact]
@@ -49,9 +50,13 @@ public sealed partial class ErMarkSizeTests {
         float across = Beyond("cx", "x", "width"), down = Beyond("cy", "y", "height");
         Assert.True(MathF.Max(across, down) >= Of(circle, "r"), $"{across} {down}");
 
-        float Beyond(string center, string start, string size) =>
-            MathF.Abs(Of(circle, center) - Of(plate, start) - (Of(plate, size) / 2)) - (Of(plate, size) / 2);
-        static float Of(XElement element, string name) => float.Parse((string)element.Attribute(name)!, CultureInfo.InvariantCulture);
+        float Beyond(string center, string start, string size) {
+            return MathF.Abs(Of(circle, center) - Of(plate, start) - (Of(plate, size) / 2)) - (Of(plate, size) / 2);
+        }
+
+        static float Of(XElement element, string name) {
+            return float.Parse((string)element.Attribute(name)!, CultureInfo.InvariantCulture);
+        }
     }
 
     // Box sizes read from Mermaid 13.0.0's drawings: it breaks a name between words and after a hyphen, and where an entity has attributes nowhere.

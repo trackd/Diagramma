@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Text.Json;
 using Diagramma.Mermaid.Diagrams.Agentflow;
 
@@ -70,7 +69,7 @@ public sealed class AgentflowMetadataFragmentTests {
         Assert.Equal(new[] { "label", "shape" }, properties.Select(property => property.GetKeyText()));
         Assert.Equal(new[] { "la}@{bel", "shape" }, properties.Select(property => property.Key.ToString()));
         Assert.Equal(new[] { "fir}@{st", "to}@{ol" }, properties.Select(property => property.Value.ToString()));
-        var before = properties.Select(property => (property.Node.Span, property.KeySpan, property.ValueSpan)).ToArray();
+        (SourceSpan Span, SourceSpan KeySpan, SourceSpan ValueSpan)[] before = properties.Select(property => (property.Node.Span, property.KeySpan, property.ValueSpan)).ToArray();
         foreach (AgentflowNode node in document.Descendants<AgentflowNode>()) {
             Assert.Equal("first", node.GetLabelText());
             Assert.Equal("fir}@{st", document.Text(new FlowchartNode(node.Node).LabelSpan).ToString());

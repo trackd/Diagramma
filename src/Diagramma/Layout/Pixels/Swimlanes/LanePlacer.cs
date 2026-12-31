@@ -1,5 +1,4 @@
 using System.Runtime.InteropServices;
-using static Diagramma.Layout.Pixels.Swimlanes.LaneGeometry;
 
 namespace Diagramma.Layout.Pixels.Swimlanes;
 
@@ -48,9 +47,9 @@ internal sealed class LanePlacer {
         double laneGap = Math.Max(2 * nodeGap, LaneReach());
         double stretch = sideways ? Math.Min(MostStretch, Stretch(nodes, nodeCount)) : 1;
 
-        var heights = new double[rankCount];
-        var room = new double[rankCount];
-        var widths = new double[rankCount];
+        double[] heights = new double[rankCount];
+        double[] room = new double[rankCount];
+        double[] widths = new double[rankCount];
         for (int i = 0; i < nodeCount; i++) {
             if (!IsStep(i))
                 continue;
@@ -60,9 +59,11 @@ internal sealed class LanePlacer {
         NoteLabels(lanes);
         foreach ((int label, _, int rank, _, _) in _beside)
             heights[rank] = Math.Max(heights[rank], nodes[label].Height);
-        if (sideways)
+        if (sideways) {
             for (int r = 0; r + 1 < rankCount; r++)
                 room[r] = Math.Max(0, ((widths[r] + widths[r + 1]) / 2) - ((heights[r] / 2) + (heights[r + 1] / 2)) - rankGap);
+        }
+
         widths.AsSpan().Clear();
         foreach ((int gap, _, int edge) in _between)
             widths[gap] = Math.Max(widths[gap], ((sideways ? nodes[edges[edge].Label].Width : nodes[edges[edge].Label].Height) + (2 * RoundLabel)) / stretch);
@@ -71,8 +72,8 @@ internal sealed class LanePlacer {
         NoteLoops();
 
         // How wide each lane is, and its middle.
-        var breadth = new double[_columns + 1];
-        var middle = new double[_columns + 1];
+        double[] breadth = new double[_columns + 1];
+        double[] middle = new double[_columns + 1];
         foreach (((_, int column), (int first, int count)) in _rows)
             breadth[column] = Math.Max(breadth[column], RowWidth(first, count));
         int most = 0;
@@ -119,9 +120,11 @@ internal sealed class LanePlacer {
         // The ranks, one after the other; into widths the middle of the gap after each.
         double y = 0;
         for (int r = 0; r < rankCount; r++) {
-            for (int c = 1; c <= _columns; c++)
+            for (int c = 1; c <= _columns; c++) {
                 if (_rows.TryGetValue((r, c), out (int First, int Count) row))
                     PlaceRow(row.First, row.Count, middle[c], y + (heights[r] / 2));
+            }
+
             double gap = rankGap + room[r];
             widths[r] = y + heights[r] + (gap / 2);
             y += heights[r] + gap;
@@ -172,12 +175,16 @@ internal sealed class LanePlacer {
             rankCount = Math.Max(rankCount, _ranks[i] + 1);
         }
         _columns = 0;
-        foreach (int lane in lanes)
+        foreach (int lane in lanes) {
             if (_column[lane] > 0)
                 _column[lane] = ++_columns;
-        for (int i = 0; i < _nodeCount; i++)
+        }
+
+        for (int i = 0; i < _nodeCount; i++) {
             if (!_nodes[i].Group || _nodes[i].Parent >= 0)
                 _column[i] = _nodes[i].Lane >= 0 ? _column[_nodes[i].Lane] : 0;
+        }
+
         _byRow.Span().Sort((a, b) => _ranks[a] != _ranks[b] ? _ranks[a].CompareTo(_ranks[b])
             : _column[a] != _column[b] ? _column[a].CompareTo(_column[b]) : keys[a].CompareTo(keys[b]));
         _rows.Clear();
@@ -342,12 +349,16 @@ internal sealed class LanePlacer {
         const int None = int.MinValue;
         foreach (int group in _groups)
             (_titleGap[group], _titleRoom[group]) = (None, 0);
-        for (int i = 0; i < _nodeCount; i++)
+        for (int i = 0; i < _nodeCount; i++) {
             if (IsStep(i))
                 Open(_nodes[i].Parent, _up ? _ranks[i] : _ranks[i] - 1);
-        foreach (int group in _groups)
+        }
+
+        foreach (int group in _groups) {
             if (_titleGap[group] != None)
                 Open(_nodes[group].Parent, _titleGap[group]);
+        }
+
         double[] most = _titles = new double[rankCount];
         foreach (int group in _groups) {
             if (_nodes[group].Parent < 0 || _titleGap[group] == None)
@@ -410,9 +421,10 @@ internal sealed class LanePlacer {
             }
         }
         // Between two groups: at the one the edge goes to, which stands nowhere yet.
-        foreach ((int from, int to, int label) in _edges.AsSpan(0, _edgeCount))
+        foreach ((int from, int to, int label) in _edges.AsSpan(0, _edgeCount)) {
             if (label >= 0 && from != to && _nodes[from].Group && _nodes[to].Group)
                 (_nodes[label].X, _nodes[label].Y) = (0, 0);
+        }
 
         static double Mean(List<double> values) {
             double sum = 0;
@@ -456,8 +468,8 @@ internal sealed class LanePlacer {
     /// the other cover each other when enough frames meet, and the label covers a box.
     /// </summary>
     private void RoomForFrames(double[] heights, double[] room, int rankCount, double rankGap, double stretch) {
-        var first = new int[_nodeCount];
-        var last = new int[_nodeCount];
+        int[] first = new int[_nodeCount];
+        int[] last = new int[_nodeCount];
         first.AsSpan().Fill(int.MaxValue);
         last.AsSpan().Fill(-1);
         for (int i = 0; i < _nodeCount; i++) {
@@ -492,9 +504,17 @@ internal sealed class LanePlacer {
             room[rank] += Math.Max(0, needs - pitch);
         }
 
-        bool IsNested(int node) => _nodes[node].Group && _nodes[node].Parent >= 0;
-        int First(int node) => _nodes[node].Group ? first[node] : _ranks[node];
-        int Last(int node) => _nodes[node].Group ? last[node] : _ranks[node];
+        bool IsNested(int node) {
+            return _nodes[node].Group && _nodes[node].Parent >= 0;
+        }
+
+        int First(int node) {
+            return _nodes[node].Group ? first[node] : _ranks[node];
+        }
+
+        int Last(int node) {
+            return _nodes[node].Group ? last[node] : _ranks[node];
+        }
 
         // How far the frames that begin or end with a row reach into the gap, and how long its nodes are there.
         (double Reach, double Size) Reach(int start, int count, int rank, bool begins) {
@@ -565,9 +585,10 @@ internal sealed class LanePlacer {
         if (_bounds.Length < _nodeCount)
             _bounds = new LaneRect[_nodeCount];
         _bounds.AsSpan(0, _nodeCount).Fill(new(double.PositiveInfinity, double.PositiveInfinity, double.NegativeInfinity, double.NegativeInfinity));
-        for (int i = 0; i < _nodeCount; i++)
+        for (int i = 0; i < _nodeCount; i++) {
             if (!_nodes[i].Group && _nodes[i].Parent >= 0 && !double.IsNaN(_nodes[i].X))
                 Add(_nodes[i].Parent, _nodes[i].Rect, _nodes[i].X, _nodes[i].Y, _nodes[i].Label && !labelsAcross);
+        }
     }
 
     private void Add(int group, in LaneRect box, double x, double y, bool heightOnly) {
@@ -599,15 +620,18 @@ internal sealed class LanePlacer {
         if (double.IsInfinity(top))
             return;
         _lanes.Clear();
-        foreach (int group in _groups)
+        foreach (int group in _groups) {
             if (_nodes[group].Parent < 0 && !double.IsInfinity(_bounds[group].Left))
                 _lanes.Add((_nodes[group].X, _lanes.Count, group));
+        }
+
         _lanes.Span().Sort();
         double margin = Math.Max(padding, Math.Max(LeastHeader, band + LeastHeader - TitleBand));
         double height = Math.Max(0, bottom - top) + (2 * margin), middle = (top + bottom) / 2;
-        foreach (int group in _groups)
+        foreach (int group in _groups) {
             if (_nodes[group].Parent < 0)
                 (_nodes[group].Y, _nodes[group].Height) = (middle, height);
+        }
         // Each border lies as far from one lane's middle as from the next's: only the first lane's breadth is free.
         double low = 0, high = double.PositiveInfinity, offset = 0;
         for (int i = 0; i < _lanes.Count; i++) {
@@ -628,8 +652,13 @@ internal sealed class LanePlacer {
             lane.Title = lane.Width <= 0 || end <= head ? null : new(lane.X - (lane.Width / 2), head, lane.X + (lane.Width / 2), end);
         }
 
-        double Middle(int i) => (_bounds[_lanes[i].Node].Left + _bounds[_lanes[i].Node].Right) / 2;
-        double Least(int i) => Math.Max(0, _bounds[_lanes[i].Node].Right - _bounds[_lanes[i].Node].Left) + (2 * Math.Max(_nodes[_lanes[i].Node].Padding, LeastPadding));
+        double Middle(int i) {
+            return (_bounds[_lanes[i].Node].Left + _bounds[_lanes[i].Node].Right) / 2;
+        }
+
+        double Least(int i) {
+            return Math.Max(0, _bounds[_lanes[i].Node].Right - _bounds[_lanes[i].Node].Left) + (2 * Math.Max(_nodes[_lanes[i].Node].Padding, LeastPadding));
+        }
     }
 
     private readonly List<(double At, int Order, int Node)> _lanes = [];
@@ -647,17 +676,19 @@ internal sealed class LanePlacer {
         var spans = new (double Top, double Bottom)[_nodeCount];
         spans.AsSpan().Fill((double.PositiveInfinity, double.NegativeInfinity));
         for (int i = 0; i < _nodeCount; i++) {
-            if (_nodes[i].Label || _nodes[i].Parent < 0 || double.IsNaN(_nodes[i].X) || _nodes[i].Group && !_nodes[i].HasSize)
+            if (_nodes[i].Label || _nodes[i].Parent < 0 || double.IsNaN(_nodes[i].X) || (_nodes[i].Group && !_nodes[i].HasSize))
                 continue;
             ref (double Top, double Bottom) span = ref spans[_nodes[i].Lane];
             LaneRect box = _nodes[i].Rect;
             span = (Math.Min(span.Top, box.Top), Math.Max(span.Bottom, box.Bottom));
         }
-        foreach (ref (double At, int Order, int Node) lane in _lanes.Span())
+        foreach (ref (double At, int Order, int Node) lane in _lanes.Span()) {
             if (spans[lane.Node] is { Top: < double.PositiveInfinity } span) {
                 _bounds[lane.Node] = _bounds[lane.Node] with { Top = span.Top, Bottom = span.Bottom };
                 lane.At = (span.Top + span.Bottom) / 2;
             }
+        }
+
         _lanes.Span().Sort();
     }
 
@@ -666,9 +697,11 @@ internal sealed class LanePlacer {
     /// <summary><c>leftTitleBandWidth</c>: the breadth of the band at the start of sideways lanes.</summary>
     private double SideBand() {
         double band = LeastHeader;
-        for (int i = 0; i < _nodeCount; i++)
+        for (int i = 0; i < _nodeCount; i++) {
             if (IsLane(i) && _nodes[i].TitleSize is not null)
                 band = Math.Max(band, BandHeight(_nodes[i]) + 15);
+        }
+
         return band;
     }
 
@@ -678,26 +711,34 @@ internal sealed class LanePlacer {
     /// </summary>
     internal void Turn(List<LanePoint>[] routes, bool back) {
         double lowX = double.PositiveInfinity, lowY = double.PositiveInfinity;
-        for (int i = 0; i < _nodeCount; i++)
+        for (int i = 0; i < _nodeCount; i++) {
             if (!_nodes[i].Group && !double.IsNaN(_nodes[i].X))
                 (lowX, lowY) = (Math.Min(lowX, _nodes[i].X), Math.Min(lowY, _nodes[i].Y));
+        }
+
         if (double.IsInfinity(lowX) || (!_sideways && !_up))
             return;
         if (!_sideways) {
             Mirror(routes, false);
             EncloseGroups();
-            for (int i = 0; i < _nodeCount; i++)
+            for (int i = 0; i < _nodeCount; i++) {
                 if (_nodes[i].Title is { } title && _nodes[i].Rect.Top is var top)
                     _nodes[i].Title = title with { Top = top, Bottom = top + (title.Bottom - title.Top) };
+            }
+
             return;
         }
         double band = SideBand(), stretch = Math.Min(MostStretch, Stretch(_nodes, _nodeCount));
-        for (int i = 0; i < _nodeCount; i++)
+        for (int i = 0; i < _nodeCount; i++) {
             if (!_nodes[i].Group && !double.IsNaN(_nodes[i].X))
                 (_nodes[i].X, _nodes[i].Y) = (((_nodes[i].Y - lowY) * stretch) + band, _nodes[i].X - lowX);
-        for (int e = 0; e < _edgeCount; e++)
+        }
+
+        for (int e = 0; e < _edgeCount; e++) {
             foreach (ref LanePoint point in routes[e].Span())
                 point = new(((point.Y - lowY) * stretch) + band, point.X - lowX);
+        }
+
         if (back)
             Mirror(routes, true);
         EncloseGroups();
@@ -719,13 +760,15 @@ internal sealed class LanePlacer {
                 node.X = low + high - node.X;
             else
                 node.Y = low + high - node.Y;
-            if (node.Title is { } title)
+            if (node.Title is { } title) {
                 node.Title = x ? title with { Left = low + high - title.Right, Right = low + high - title.Left }
                     : title with { Top = low + high - title.Bottom, Bottom = low + high - title.Top };
+            }
         }
-        for (int e = 0; e < _edgeCount; e++)
+        for (int e = 0; e < _edgeCount; e++) {
             foreach (ref LanePoint point in routes[e].Span())
                 point = x ? point with { X = low + high - point.X } : point with { Y = low + high - point.Y };
+        }
     }
 
     /// <summary><c>recomputeNestedGroupBounds</c>.</summary>

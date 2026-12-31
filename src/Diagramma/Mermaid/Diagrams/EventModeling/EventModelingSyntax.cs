@@ -1,5 +1,4 @@
 using System.Diagnostics.CodeAnalysis;
-using System.Text;
 
 namespace Diagramma.Mermaid.Diagrams.EventModeling;
 
@@ -55,7 +54,9 @@ internal struct EventModelingStepData {
 /// <summary>An <c>eventmodeling</c> diagram.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct EventModelingDiagram : ISyntaxNode<EventModelingDiagram> {
-    internal EventModelingDiagram(SyntaxNode node) => Node = node;
+    internal EventModelingDiagram(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -76,7 +77,9 @@ public readonly struct EventModelingDiagram : ISyntaxNode<EventModelingDiagram> 
 /// <summary>A timeframe or reset frame.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct EventModelingFrame : ISyntaxNode<EventModelingFrame> {
-    internal EventModelingFrame(SyntaxNode node) => Node = node;
+    internal EventModelingFrame(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -122,7 +125,9 @@ public readonly struct EventModelingFrame : ISyntaxNode<EventModelingFrame> {
 /// <summary>An explicit <c>-&gt;&gt; id</c> source frame reference.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct EventModelingSource : ISyntaxNode<EventModelingSource> {
-    internal EventModelingSource(SyntaxNode node) => Node = node;
+    internal EventModelingSource(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -139,7 +144,9 @@ public readonly struct EventModelingSource : ISyntaxNode<EventModelingSource> {
 /// <summary>An entity declaration.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct EventModelingEntity : ISyntaxNode<EventModelingEntity> {
-    internal EventModelingEntity(SyntaxNode node) => Node = node;
+    internal EventModelingEntity(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -156,7 +163,9 @@ public readonly struct EventModelingEntity : ISyntaxNode<EventModelingEntity> {
 /// <summary>Data between braces or quotes, optionally marked with a backtick-delimited type.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct EventModelingData : ISyntaxNode<EventModelingData> {
-    internal EventModelingData(SyntaxNode node) => Node = node;
+    internal EventModelingData(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -172,7 +181,7 @@ public readonly struct EventModelingData : ISyntaxNode<EventModelingData> {
             return value;
         ReadOnlySpan<char> text = data.PreprocessedText is { } prepared ? prepared.Span : Node.Document.Text(data.Text);
         if (data.PreprocessedText is null && text.Contains("%%{", StringComparison.Ordinal)) {
-            TextBufferWriter withoutDirectives = TextBufferWriter.Rent();
+            var withoutDirectives = TextBufferWriter.Rent();
             try {
                 EventModelingPreprocessor.RemoveDirectives(text, withoutDirectives);
                 return data.NormalizedValue = Normalize(withoutDirectives.WrittenSpan);
@@ -195,7 +204,7 @@ public readonly struct EventModelingData : ISyntaxNode<EventModelingData> {
     static EventModelingData ISyntaxNode<EventModelingData>.Create(SyntaxNode node) => new(node);
 
     private static string Normalize(ReadOnlySpan<char> value) {
-        TextBufferWriter expanded = TextBufferWriter.Rent();
+        var expanded = TextBufferWriter.Rent();
         try {
             DecodeAndExpandTabs(value, expanded);
             ReadOnlySpan<char> text = expanded.WrittenSpan;
@@ -239,7 +248,7 @@ public readonly struct EventModelingData : ISyntaxNode<EventModelingData> {
                 length++;
                 start = end + 1;
             }
-            var state = (expanded.WrittenMemory, first, last, indent);
+            (ReadOnlyMemory<char> WrittenMemory, int first, int last, int indent) state = (expanded.WrittenMemory, first, last, indent);
             return string.Create(length, state, static (destination, state) => {
                 ReadOnlySpan<char> text = state.WrittenMemory.Span;
                 int written = 0;
@@ -300,10 +309,13 @@ public readonly struct EventModelingData : ISyntaxNode<EventModelingData> {
                     WriteExpanded(encoded[..rune.EncodeToUtf16(encoded)], output, ref column);
                 }
             }
-            else if (Entity(name) is { } decoded)
+            else if (Entity(name) is { } decoded) {
                 WriteExpanded(decoded, output, ref column);
-            else
+            }
+            else {
                 WriteExpanded(text.Slice(i, end - i + 1), output, ref column);
+            }
+
             i = end;
         }
     }
@@ -378,7 +390,7 @@ public readonly struct EventModelingData : ISyntaxNode<EventModelingData> {
     internal static string DecodeEntities(ReadOnlySpan<char> text) {
         if (text.IndexOf('#') < 0)
             return text.ToString();
-        TextBufferWriter result = TextBufferWriter.Rent();
+        var result = TextBufferWriter.Rent();
         Span<char> encoded = stackalloc char[2];
         try {
             for (int i = 0; i < text.Length; i++) {
@@ -410,10 +422,13 @@ public readonly struct EventModelingData : ISyntaxNode<EventModelingData> {
                         result.Write(encoded[..rune.EncodeToUtf16(encoded)]);
                     }
                 }
-                else if (Entity(name) is char decoded)
+                else if (Entity(name) is char decoded) {
                     result.Write(decoded);
-                else
+                }
+                else {
                     result.Write(text.Slice(i, end - i + 1));
+                }
+
                 i = end;
             }
             return result.ToString();
@@ -500,7 +515,9 @@ public readonly struct EventModelingData : ISyntaxNode<EventModelingData> {
 /// <summary>A named <c>data</c> block.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct EventModelingDataBlock : ISyntaxNode<EventModelingDataBlock> {
-    internal EventModelingDataBlock(SyntaxNode node) => Node = node;
+    internal EventModelingDataBlock(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -519,7 +536,9 @@ public readonly struct EventModelingDataBlock : ISyntaxNode<EventModelingDataBlo
 /// <summary>A note associated with a frame.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct EventModelingNote : ISyntaxNode<EventModelingNote> {
-    internal EventModelingNote(SyntaxNode node) => Node = node;
+    internal EventModelingNote(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -538,7 +557,9 @@ public readonly struct EventModelingNote : ISyntaxNode<EventModelingNote> {
 /// <summary>A given/when/then scenario associated with a frame.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct EventModelingScenario : ISyntaxNode<EventModelingScenario> {
-    internal EventModelingScenario(SyntaxNode node) => Node = node;
+    internal EventModelingScenario(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -557,7 +578,9 @@ public readonly struct EventModelingScenario : ISyntaxNode<EventModelingScenario
 /// <summary>A step of a given/when/then scenario.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct EventModelingStep : ISyntaxNode<EventModelingStep> {
-    internal EventModelingStep(SyntaxNode node) => Node = node;
+    internal EventModelingStep(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }

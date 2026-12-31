@@ -1,13 +1,5 @@
-using System.Buffers;
 using System.Diagnostics;
-using System.Net;
-using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using System.Text;
-using static Diagramma.Rendering.Scenes.SceneComposer;
-using static Diagramma.Layout.Cells.GraphLayout;
-using static Diagramma.Rendering.Palette;
-using static Diagramma.Mermaid.Parsing.Styles.StyleDirectives;
 using static Diagramma.Mermaid.Parsing.Tokens.SyntaxReader;
 using Canvas = Diagramma.Rendering.Cells.CellCanvas;
 
@@ -60,33 +52,123 @@ internal static partial class GraphLayout {
         internal AstName? Ast { get => AstNames.Of(_ast); set => _ast = AstNames.Keep(value); }
         private int _ast;
         /// <summary>The id <c>grid.placements</c> names the node by, where it is not <see cref="Id"/> (a mindmap node written without one).</summary>
-        internal string? GridKey { get => _extras?.GridKey; set { if (value is not null || _extras is not null) Extras.GridKey = value; } }
+        internal string? GridKey {
+            get => _extras?.GridKey;
+            set {
+                if (value is not null || _extras is not null)
+                    Extras.GridKey = value;
+            }
+        }
         /// <summary>A cluster's own direction.</summary>
-        internal string? Direction { get => _extras?.Direction; set { if (value is not null || _extras is not null) Extras.Direction = value; } }
-        internal List<string>? Classes { get => _extras?.Classes; set { if (value is not null || _extras is not null) Extras.Classes = value; } }
+        internal string? Direction {
+            get => _extras?.Direction;
+            set {
+                if (value is not null || _extras is not null)
+                    Extras.Direction = value;
+            }
+        }
+        internal List<string>? Classes {
+            get => _extras?.Classes;
+            set {
+                if (value is not null || _extras is not null)
+                    Extras.Classes = value;
+            }
+        }
         /// <summary>The name style and class statements reach the node by, where another node has its <see cref="Id"/> (a requirement diagram's element).</summary>
-        internal string? StyleKey { get => _extras?.StyleKey; set { if (value is not null || _extras is not null) Extras.StyleKey = value; } }
-        internal string? IconGlyph { get => _extras?.IconGlyph; set { if (value is not null || _extras is not null) Extras.IconGlyph = value; } }
-        internal ILabelFontFace? IconFace { get => _extras?.IconFace; set { if (value is not null || _extras is not null) Extras.IconFace = value; } }
+        internal string? StyleKey {
+            get => _extras?.StyleKey;
+            set {
+                if (value is not null || _extras is not null)
+                    Extras.StyleKey = value;
+            }
+        }
+        internal string? IconGlyph {
+            get => _extras?.IconGlyph;
+            set {
+                if (value is not null || _extras is not null)
+                    Extras.IconGlyph = value;
+            }
+        }
+        internal ILabelFontFace? IconFace {
+            get => _extras?.IconFace;
+            set {
+                if (value is not null || _extras is not null)
+                    Extras.IconFace = value;
+            }
+        }
         /// <summary>An icon no glyph is drawn for, which a kanban item shows as Mermaid 13's `?` square (diagram-kanban render/assets.ts).</summary>
-        internal bool IconFallback { get => _extras?.IconFallback == true; set { if (value || _extras is not null) Extras.IconFallback = value; } }
+        internal bool IconFallback {
+            get => _extras?.IconFallback == true;
+            set {
+                if (value || _extras is not null)
+                    Extras.IconFallback = value;
+            }
+        }
         /// <summary>In cells, its lines start at the left inside the box, as a kanban card's do in Mermaid 13.</summary>
-        internal bool LeftText { get => _extras?.LeftText == true; set { if (value || _extras is not null) Extras.LeftText = value; } }
-        internal TextScene? Content { get => _extras?.Content; set { if (value is not null || _extras is not null) Extras.Content = value; } }
-        internal bool? HideEmptyMembers { get => _extras?.HideEmptyMembers; set { if (value is not null || _extras is not null) Extras.HideEmptyMembers = value; } }
+        internal bool LeftText {
+            get => _extras?.LeftText == true;
+            set {
+                if (value || _extras is not null)
+                    Extras.LeftText = value;
+            }
+        }
+        internal TextScene? Content {
+            get => _extras?.Content;
+            set {
+                if (value is not null || _extras is not null)
+                    Extras.Content = value;
+            }
+        }
+        internal bool? HideEmptyMembers {
+            get => _extras?.HideEmptyMembers;
+            set {
+                if (value is not null || _extras is not null)
+                    Extras.HideEmptyMembers = value;
+            }
+        }
         /// <summary>C4's name, type and optional description, for styled pixel labels.</summary>
-        internal string[]? C4Sections { get => _extras?.C4Sections; set { if (value is not null || _extras is not null) Extras.C4Sections = value; } }
+        internal string[]? C4Sections {
+            get => _extras?.C4Sections;
+            set {
+                if (value is not null || _extras is not null)
+                    Extras.C4Sections = value;
+            }
+        }
         /// <summary>The embedded diagram this node is, for pixel layout.</summary>
-        internal Mermaid.Parsing.EmbeddedSource? Embedded { get => _extras?.Embedded; set { if (value is not null || _extras is not null) Extras.Embedded = value; } }
+        internal EmbeddedSource? Embedded {
+            get => _extras?.Embedded;
+            set {
+                if (value is not null || _extras is not null)
+                    Extras.Embedded = value;
+            }
+        }
         /// <summary>Optional resolved role font overrides for pixel text measurement and painting.</summary>
-        internal PixelFontOverride? PixelFont { get => _extras?.PixelFont; set { if (value is not null || _extras is not null) Extras.PixelFont = value; } }
+        internal PixelFontOverride? PixelFont {
+            get => _extras?.PixelFont;
+            set {
+                if (value is not null || _extras is not null)
+                    Extras.PixelFont = value;
+            }
+        }
         /// <summary>The rows below the header, in columns: an entity's attributes (type, name, keys, comment).</summary>
-        internal List<string[]>? Table { get => _extras?.Table; set { if (value is not null || _extras is not null) Extras.Table = value; } }
+        internal List<string[]>? Table {
+            get => _extras?.Table;
+            set {
+                if (value is not null || _extras is not null)
+                    Extras.Table = value;
+            }
+        }
         /// <summary>
         /// The links that leave the box and that come into it across a subgraph's frame. The scope the box is in does not route them, but
         /// they need ports as its own do.
         /// </summary>
-        internal (int Out, int In) Crossing { get => _extras?.Crossing ?? default; set { if (value != default || _extras is not null) Extras.Crossing = value; } }
+        internal (int Out, int In) Crossing {
+            get => _extras?.Crossing ?? default;
+            set {
+                if (value != default || _extras is not null)
+                    Extras.Crossing = value;
+            }
+        }
         /// <summary>The flags below, in one byte, so that a node is no larger for them.</summary>
         private NodeFlags _flags;
         /// <summary>A slash across a shape. Pixel layout only.</summary>
@@ -141,7 +223,7 @@ internal static partial class GraphLayout {
         internal TextScene? Content;
         internal bool? HideEmptyMembers;
         internal string[]? C4Sections;
-        internal Mermaid.Parsing.EmbeddedSource? Embedded;
+        internal EmbeddedSource? Embedded;
         internal PixelFontOverride? PixelFont;
         internal List<string[]>? Table;
         internal (int Out, int In) Crossing;
@@ -170,16 +252,58 @@ internal static partial class GraphLayout {
         internal bool Arrow { get => Has(EdgeFlags.Arrow); init => _flags = With(EdgeFlags.Arrow, value); }
         internal bool Dotted { get => Has(EdgeFlags.Dotted); init => _flags = With(EdgeFlags.Dotted, value); }
         internal bool Deferred { get => Has(EdgeFlags.Deferred); init => _flags = With(EdgeFlags.Deferred, value); }
-        internal RelationKind Relation { get => _extras?.Relation ?? RelationKind.Flow; init { if (_extras is not null || value != RelationKind.Flow) _extras = EdgeExtras.Of((_extras ?? EdgeExtras.None) with { Relation = value }); } }
-        internal EdgeCardinality FromCardinality { get => _extras?.FromCardinality ?? EdgeCardinality.Unspecified; init { if (_extras is not null || value != EdgeCardinality.Unspecified) _extras = EdgeExtras.Of((_extras ?? EdgeExtras.None) with { FromCardinality = value }); } }
-        internal EdgeCardinality ToCardinality { get => _extras?.ToCardinality ?? EdgeCardinality.Unspecified; init { if (_extras is not null || value != EdgeCardinality.Unspecified) _extras = EdgeExtras.Of((_extras ?? EdgeExtras.None) with { ToCardinality = value }); } }
-        internal string? FromMultiplicity { get => _extras?.FromMultiplicity; init { if (_extras is not null || value is not null) _extras = EdgeExtras.Of((_extras ?? EdgeExtras.None) with { FromMultiplicity = value }); } }
-        internal string? ToMultiplicity { get => _extras?.ToMultiplicity; init { if (_extras is not null || value is not null) _extras = EdgeExtras.Of((_extras ?? EdgeExtras.None) with { ToMultiplicity = value }); } }
+        internal RelationKind Relation {
+            get => _extras?.Relation ?? RelationKind.Flow;
+            init {
+                if (_extras is not null || value != RelationKind.Flow)
+                    _extras = EdgeExtras.Of((_extras ?? EdgeExtras.None) with { Relation = value });
+            }
+        }
+        internal EdgeCardinality FromCardinality {
+            get => _extras?.FromCardinality ?? EdgeCardinality.Unspecified;
+            init {
+                if (_extras is not null || value != EdgeCardinality.Unspecified)
+                    _extras = EdgeExtras.Of((_extras ?? EdgeExtras.None) with { FromCardinality = value });
+            }
+        }
+        internal EdgeCardinality ToCardinality {
+            get => _extras?.ToCardinality ?? EdgeCardinality.Unspecified;
+            init {
+                if (_extras is not null || value != EdgeCardinality.Unspecified)
+                    _extras = EdgeExtras.Of((_extras ?? EdgeExtras.None) with { ToCardinality = value });
+            }
+        }
+        internal string? FromMultiplicity {
+            get => _extras?.FromMultiplicity;
+            init {
+                if (_extras is not null || value is not null)
+                    _extras = EdgeExtras.Of((_extras ?? EdgeExtras.None) with { FromMultiplicity = value });
+            }
+        }
+        internal string? ToMultiplicity {
+            get => _extras?.ToMultiplicity;
+            init {
+                if (_extras is not null || value is not null)
+                    _extras = EdgeExtras.Of((_extras ?? EdgeExtras.None) with { ToMultiplicity = value });
+            }
+        }
         internal SourceSpan? SourceSpan { get; init; }
         /// <summary>Optional resolved role font overrides for the relationship label.</summary>
-        internal PixelFontOverride? PixelFont { get => _extras?.PixelFont; init { if (_extras is not null || value is not null) _extras = EdgeExtras.Of((_extras ?? EdgeExtras.None) with { PixelFont = value }); } }
+        internal PixelFontOverride? PixelFont {
+            get => _extras?.PixelFont;
+            init {
+                if (_extras is not null || value is not null)
+                    _extras = EdgeExtras.Of((_extras ?? EdgeExtras.None) with { PixelFont = value });
+            }
+        }
         /// <summary>Only the label is drawn, not the line (<c>a ~~~|text| b</c>), on the text path.</summary>
-        internal bool Invisible { get => _extras?.Invisible == true; init { if (_extras is not null || value) _extras = EdgeExtras.Of((_extras ?? EdgeExtras.None) with { Invisible = value }); } }
+        internal bool Invisible {
+            get => _extras?.Invisible == true;
+            init {
+                if (_extras is not null || value)
+                    _extras = EdgeExtras.Of((_extras ?? EdgeExtras.None) with { Invisible = value });
+            }
+        }
         internal char FromPort { get; init; }
         internal char ToPort { get; init; }
         internal bool FromArrow { get => Has(EdgeFlags.FromArrow); init => _flags = With(EdgeFlags.FromArrow, value); }
@@ -192,11 +316,11 @@ internal static partial class GraphLayout {
         /// <summary>How many ranks it spans at least. Pixel layout only.</summary>
         internal int Length { get; init; } = 1;
         /// <summary>What pixel layout draws at each end, when it is not what <see cref="Relation"/> says.</summary>
-        internal Pixels.Drawing.EdgeMarker? FromMarker { get; init; }
-        internal Pixels.Drawing.EdgeMarker? ToMarker { get; init; }
+        internal EdgeMarker? FromMarker { get; init; }
+        internal EdgeMarker? ToMarker { get; init; }
         /// <summary>
         /// A class relationship on the cell path: <see cref="FromMarker"/> and <see cref="ToMarker"/> drawn at its ends, its multiplicities past
-        /// them. Class layout gives its relations both markers, <see cref="Pixels.Drawing.EdgeMarker.None"/> for none; a requirement's relation has
+        /// them. Class layout gives its relations both markers, <see cref="EdgeMarker.None"/> for none; a requirement's relation has
         /// a class relationship's kind and no marker, and other graphs' edges are flows.
         /// </summary>
         internal bool ClassEnds => Relation is not (RelationKind.Flow or RelationKind.EntityRelationship) && FromMarker is not null;
@@ -241,10 +365,10 @@ internal static partial class GraphLayout {
     }
 
     /// <summary>The cell glyph Mermaid 13's text draws for an end in place of the arrowhead: a circle, a cross or a hollow triangle; none for an arrowhead.</summary>
-    internal static char CellMark(Pixels.Drawing.EdgeMarker? marker) => marker switch {
-        Pixels.Drawing.EdgeMarker.Circle => '●',
-        Pixels.Drawing.EdgeMarker.Cross => '✕',
-        Pixels.Drawing.EdgeMarker.Triangle => '▷',
+    internal static char CellMark(EdgeMarker? marker) => marker switch {
+        EdgeMarker.Circle => '●',
+        EdgeMarker.Cross => '✕',
+        EdgeMarker.Triangle => '▷',
         _ => '\0',
     };
 
@@ -264,8 +388,8 @@ internal static partial class GraphLayout {
         internal char ToPort { get; init; }
         internal bool FromArrow { get; init; }
         /// <summary>What pixel layout draws at each end.</summary>
-        internal Pixels.Drawing.EdgeMarker FromMarker { get; init; }
-        internal Pixels.Drawing.EdgeMarker ToMarker { get; init; }
+        internal EdgeMarker FromMarker { get; init; }
+        internal EdgeMarker ToMarker { get; init; }
         internal bool Thick { get; init; }
         /// <summary>The cell glyph at each end in place of the arrowhead, or none.</summary>
         internal char ToMark { get; init; }
@@ -387,7 +511,7 @@ internal static partial class GraphLayout {
     }
 
     /// <summary>
-    /// The width the caller asked for while a scene is drawn wider than it (<see cref="Mermaid.Parsing.SceneParser"/>); 0 otherwise. A
+    /// The width the caller asked for while a scene is drawn wider than it (<see cref="SceneParser"/>); 0 otherwise. A
     /// graph turns from LR to TB by this width, not by the wider one it is drawn at.
     /// </summary>
     [ThreadStatic]
@@ -617,7 +741,10 @@ internal static partial class GraphLayout {
             near[index] = near[index] == int.MinValue ? int.MinValue : near[index] - lowest;
         widest = highest - lowest;
 
-        static int Place(int item, Span<int> place, Span<int> passing) => item >= 0 ? place[item] : passing[~item];
+        static int Place(int item, Span<int> place, Span<int> passing) {
+            return item >= 0 ? place[item] : passing[~item];
+        }
+
         static void Move(int item, int by, Span<int> place, Span<int> passing) {
             if (item >= 0)
                 place[item] += by;
@@ -738,8 +865,9 @@ internal static partial class GraphLayout {
             Node node = nodes[index];
             bool table = IsTable(node);
             int width = 0;
-            if (table)
+            if (table) {
                 width = TableWidths(node, TableHeaderWidth(node), columnWidths);
+            }
             else {
                 foreach (Range line in node.Label.AsSpan().Split('\n')) {
                     int cells = TerminalCells.Measure(node.Label.AsSpan()[line]);
@@ -997,7 +1125,7 @@ internal static partial class GraphLayout {
 
         // The nth of count pairs of cells, two apart, round the middle of a side and off its corners.
         static (int, int) Pair(int low, int high, int nth, int count) {
-            int first = Math.Max(low + 1, (low + high - ((2 * count) - 1) * 2) >> 1);
+            int first = Math.Max(low + 1, (low + high - (((2 * count) - 1) * 2)) >> 1);
             int start = Math.Min(high - 1, first + (4 * nth));
             return (start, Math.Min(high - 1, start + 2));
         }
@@ -1045,8 +1173,7 @@ internal static partial class GraphLayout {
         // Nothing more is tried once a title had no room: the layout starts again with a row for each.
         if (t_titleShort || t_boxRoom == BoxRoom.Shut)
             return false;
-        if (AnyContent(nodes) || AnyPortOrTailArrow(edges))
-        {
+        if (AnyContent(nodes) || AnyPortOrTailArrow(edges)) {
             int routes = t_straightRoutes;
             if (PlacesContent(nodes, edges) && Placed(nodes, edges, direction, source, width, out scene, boundaryEdges))
                 return true;
@@ -1193,7 +1320,7 @@ internal static partial class GraphLayout {
                 Add(node.Y);
                 Add(node.Rank);
                 Add(TitleOnFrame(node) ? 1 : 0);
-                Add(node.Content is null || !contents ? 0 : System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(node.Content));
+                Add(node.Content is null || !contents ? 0 : RuntimeHelpers.GetHashCode(node.Content));
                 // The same label wrapped at another width has other rows, whatever its box.
                 Add(node.HeaderLines);
                 Add(node.Lines.Count);
@@ -1393,97 +1520,97 @@ internal static partial class GraphLayout {
         }
         int roomWidth = 0;
         if (!placing) {
-        nodeWidth = (width - Math.Max(reserve, labelReserve) - (gap * (columns - 1)) - (horizontalMargin * 2)) / columns;
-        // An entity table is as wide as its columns, which never wrap, as in Mermaid 13.
-        Span<int> columnWidths = stackalloc int[TableColumns];
-        int widestTable = 0;
-        foreach (Node node in nodes) {
-            if (IsTable(node))
-                widestTable = Math.Max(widestTable, TableWidths(node, TableHeaderWidth(node), columnWidths));
-        }
-        if (!AnyContent(nodes))
-            nodeWidth = Math.Min(Math.Max(AnyClass(nodes) ? MostCellWidth + 2 : MostCellWidth, widestTable), nodeWidth);
-        if (nodeWidth < Math.Max(5, widestTable))
-            return false;
-        int desiredWidth = Math.Max(5, widestTable), words = 0;
-        foreach (Node node in nodes) {
-            if (node.Content is { } child)
-                desiredWidth = Math.Max(desiredWidth, child.Width + 4);
-            if (IsTable(node))
-                continue;
-            words = Math.Max(words, WordWidth(node, ShapePadding(node.Shape)));
-            foreach (Range line in node.Label.AsSpan().Split('\n')) {
-                int cells = TerminalCells.Measure(node.Label.AsSpan()[line]);
-                if (node.WrapWidth > 0)
-                    cells = WrappedWidth(node.Label.AsSpan()[line], node.WrapWidth);
-                desiredWidth = Math.Max(desiredWidth, Diamond(node) ? (cells * 2) + 3 : cells + ShapePadding(node.Shape));
+            nodeWidth = (width - Math.Max(reserve, labelReserve) - (gap * (columns - 1)) - (horizontalMargin * 2)) / columns;
+            // An entity table is as wide as its columns, which never wrap, as in Mermaid 13.
+            Span<int> columnWidths = stackalloc int[TableColumns];
+            int widestTable = 0;
+            foreach (Node node in nodes) {
+                if (IsTable(node))
+                    widestTable = Math.Max(widestTable, TableWidths(node, TableHeaderWidth(node), columnWidths));
             }
-        }
-
-        roomWidth = nodeWidth;
-        // A scope narrower than a word that the whole drawing's columns hold (t_columns) breaks it only in the last attempt
-        // (t_breakWords): until then the drawing fails here, so that it is drawn wider, placed, with CellsTooWide, as Mermaid 13 draws
-        // it too wide (ASCII_TOO_WIDE) rather than break the word. A word wider than all the columns breaks, as Mermaid 13 wraps it.
-        if (words > width && words <= t_columns && !t_breakWords) {
-            t_wordsWidened = true;
-            return false;
-        }
-        // Every box is at least as wide as the longest word of any label, so a label wraps only between words; a drawing that is
-        // then wider than the columns is turned or drawn wider, and breaks words only when it fits no other way (t_breakWords).
-        nodeWidth = KeepWords(Math.Min(nodeWidth, desiredWidth), Math.Min(words, width));
-        foreach (Node node in nodes) {
-            if (node.Content is { } child && child.Width + 4 > nodeWidth)
+            if (!AnyContent(nodes))
+                nodeWidth = Math.Min(Math.Max(AnyClass(nodes) ? MostCellWidth + 2 : MostCellWidth, widestTable), nodeWidth);
+            if (nodeWidth < Math.Max(5, widestTable))
                 return false;
-            if (nodeWidth <= ShapePadding(node.Shape))
-                return false;
-            bool table = IsTable(node);
-            ReadOnlySpan<char> named = table ? TableHeader(node) : node.Label;
-            int header = HeaderSourceLines(node), sourceLine = 0;
-            foreach (Range line in named.Split('\n')) {
-                ReadOnlySpan<char> remaining = named[line];
-                do {
-                    int labelWidth = Diamond(node) ? Math.Max(1, (nodeWidth - 3) / 2) : Math.Max(1, nodeWidth - ShapePadding(node.Shape));
-                    int length = TerminalCells.WrapLength(remaining, labelWidth, out int consumed);
-                    if (consumed == 0 && !remaining.IsEmpty)
-                        return false;
-                    node.Lines.Add(remaining[..length].ToString());
-                    remaining = remaining[consumed..];
+            int desiredWidth = Math.Max(5, widestTable), words = 0;
+            foreach (Node node in nodes) {
+                if (node.Content is { } child)
+                    desiredWidth = Math.Max(desiredWidth, child.Width + 4);
+                if (IsTable(node))
+                    continue;
+                words = Math.Max(words, WordWidth(node, ShapePadding(node.Shape)));
+                foreach (Range line in node.Label.AsSpan().Split('\n')) {
+                    int cells = TerminalCells.Measure(node.Label.AsSpan()[line]);
+                    if (node.WrapWidth > 0)
+                        cells = WrappedWidth(node.Label.AsSpan()[line], node.WrapWidth);
+                    desiredWidth = Math.Max(desiredWidth, Diamond(node) ? (cells * 2) + 3 : cells + ShapePadding(node.Shape));
                 }
-                while (!remaining.IsEmpty);
-                if (!table && node.Shape is ShapeKind.Class or ShapeKind.Entity)
-                    Rules(node, ++sourceLine, header);
-            }
-            // A table: its name, a rule, and a row for each attribute.
-            if (table) {
-                node.HeaderLines = node.Lines.Count;
-                nodeHeight = Math.Max(nodeHeight, node.Lines.Count + node.Table!.Count + 3);
             }
 
-            nodeHeight = Math.Max(nodeHeight, Diamond(node) ? (node.Lines.Count * 3) + 2 : node.Lines.Count + 2 + BlankRows(node));
-            if (node.Figure)
-                nodeHeight = Math.Max(nodeHeight, node.Lines.Count + FigureRows);
-            if (node.Content is { } content)
-                nodeHeight = Math.Max(nodeHeight, content.Height + node.Lines.Count + 3);
-            if (node.HeaderLines > 0)
-                nodeHeight = Math.Max(nodeHeight, node.Lines.Count + 2 + RuleRows(node));
-            if (node.Shape is ShapeKind.Circle or ShapeKind.DoubleCircle) {
-                nodeHeight = Math.Max(nodeHeight, ((nodeWidth + 1) / 2) + (node.Shape == ShapeKind.DoubleCircle ? 2 : 0));
+            roomWidth = nodeWidth;
+            // A scope narrower than a word that the whole drawing's columns hold (t_columns) breaks it only in the last attempt
+            // (t_breakWords): until then the drawing fails here, so that it is drawn wider, placed, with CellsTooWide, as Mermaid 13 draws
+            // it too wide (ASCII_TOO_WIDE) rather than break the word. A word wider than all the columns breaks, as Mermaid 13 wraps it.
+            if (words > width && words <= t_columns && !t_breakWords) {
+                t_wordsWidened = true;
+                return false;
             }
-        }
+            // Every box is at least as wide as the longest word of any label, so a label wraps only between words; a drawing that is
+            // then wider than the columns is turned or drawn wider, and breaks words only when it fits no other way (t_breakWords).
+            nodeWidth = KeepWords(Math.Min(nodeWidth, desiredWidth), Math.Min(words, width));
+            foreach (Node node in nodes) {
+                if (node.Content is { } child && child.Width + 4 > nodeWidth)
+                    return false;
+                if (nodeWidth <= ShapePadding(node.Shape))
+                    return false;
+                bool table = IsTable(node);
+                ReadOnlySpan<char> named = table ? TableHeader(node) : node.Label;
+                int header = HeaderSourceLines(node), sourceLine = 0;
+                foreach (Range line in named.Split('\n')) {
+                    ReadOnlySpan<char> remaining = named[line];
+                    do {
+                        int labelWidth = Diamond(node) ? Math.Max(1, (nodeWidth - 3) / 2) : Math.Max(1, nodeWidth - ShapePadding(node.Shape));
+                        int length = TerminalCells.WrapLength(remaining, labelWidth, out int consumed);
+                        if (consumed == 0 && !remaining.IsEmpty)
+                            return false;
+                        node.Lines.Add(remaining[..length].ToString());
+                        remaining = remaining[consumed..];
+                    }
+                    while (!remaining.IsEmpty);
+                    if (!table && node.Shape is ShapeKind.Class or ShapeKind.Entity)
+                        Rules(node, ++sourceLine, header);
+                }
+                // A table: its name, a rule, and a row for each attribute.
+                if (table) {
+                    node.HeaderLines = node.Lines.Count;
+                    nodeHeight = Math.Max(nodeHeight, node.Lines.Count + node.Table!.Count + 3);
+                }
 
-        // Each edge end has a port of its own on its side of the box, a cell apart where there is room.
-        int ports = 1;
-        for (int index = 0; index < nodes.Count; index++)
-            ports = Math.Max(ports, PortsOf(nodes[index], degrees[index], incoming[index]));
-        if (horizontal)
-            nodeHeight = Math.Max(nodeHeight, (2 * ports) + 1);
-        else
-            nodeWidth = Math.Max(nodeWidth, Math.Max(ports + 2, Math.Min(roomWidth, (2 * ports) + 1)));
-        // A self-loop's two ends are two cells apart along the side it goes on, four from the next loop's.
-        if (horizontal)
-            nodeWidth = Math.Max(nodeWidth, (4 * loopCount) + 1);
-        else
-            nodeHeight = Math.Max(nodeHeight, (4 * loopCount) + 1);
+                nodeHeight = Math.Max(nodeHeight, Diamond(node) ? (node.Lines.Count * 3) + 2 : node.Lines.Count + 2 + BlankRows(node));
+                if (node.Figure)
+                    nodeHeight = Math.Max(nodeHeight, node.Lines.Count + FigureRows);
+                if (node.Content is { } content)
+                    nodeHeight = Math.Max(nodeHeight, content.Height + node.Lines.Count + 3);
+                if (node.HeaderLines > 0)
+                    nodeHeight = Math.Max(nodeHeight, node.Lines.Count + 2 + RuleRows(node));
+                if (node.Shape is ShapeKind.Circle or ShapeKind.DoubleCircle) {
+                    nodeHeight = Math.Max(nodeHeight, ((nodeWidth + 1) / 2) + (node.Shape == ShapeKind.DoubleCircle ? 2 : 0));
+                }
+            }
+
+            // Each edge end has a port of its own on its side of the box, a cell apart where there is room.
+            int ports = 1;
+            for (int index = 0; index < nodes.Count; index++)
+                ports = Math.Max(ports, PortsOf(nodes[index], degrees[index], incoming[index]));
+            if (horizontal)
+                nodeHeight = Math.Max(nodeHeight, (2 * ports) + 1);
+            else
+                nodeWidth = Math.Max(nodeWidth, Math.Max(ports + 2, Math.Min(roomWidth, (2 * ports) + 1)));
+            // A self-loop's two ends are two cells apart along the side it goes on, four from the next loop's.
+            if (horizontal)
+                nodeWidth = Math.Max(nodeWidth, (4 * loopCount) + 1);
+            else
+                nodeHeight = Math.Max(nodeHeight, (4 * loopCount) + 1);
         }
         if (!placing) {
             for (int index = 0; index < n; index++) {
@@ -1639,12 +1766,14 @@ internal static partial class GraphLayout {
             (route.X2, route.Y2) = At(edge.To, route.X2, route.Y2, (route.End + 2) & 3, boxes);
         }
 
-        (int X, int Y) At(int index, int x, int y, int side, ReadOnlySpan<int> boxes) => side switch {
-            0 => (x + shiftX, nodes[index].Y - 1),
-            1 => (nodes[index].X + boxes[2 * index], y + shiftY),
-            2 => (x + shiftX, nodes[index].Y + boxes[(2 * index) + 1]),
-            _ => (nodes[index].X - 1, y + shiftY),
-        };
+        (int X, int Y) At(int index, int x, int y, int side, ReadOnlySpan<int> boxes) {
+            return side switch {
+                0 => (x + shiftX, nodes[index].Y - 1),
+                1 => (nodes[index].X + boxes[2 * index], y + shiftY),
+                2 => (x + shiftX, nodes[index].Y + boxes[(2 * index) + 1]),
+                _ => (nodes[index].X - 1, y + shiftY),
+            };
+        }
 
         bool alone = boundaryEdges is null or { Count: 0 };
         ulong placed = 0;
@@ -1763,7 +1892,9 @@ internal static partial class GraphLayout {
         }
 
         // A place along the flow as a row or a column: a BT or RL graph's are counted from the far side.
-        int Turn(int cell, int part) => part < 0 ? -1 : reverse ? -cell : cell;
+        int Turn(int cell, int part) {
+            return part < 0 ? -1 : reverse ? -cell : cell;
+        }
 
         // Keep what is drawn: the boxes, the routes and their labels (and the padding boundary edges route in).
         int minX = int.MaxValue, minY = int.MaxValue, maxX = int.MinValue, maxY = int.MinValue;
@@ -2074,7 +2205,7 @@ internal static partial class GraphLayout {
     private static int TitleRows(Node node) => TitleOnFrame(node) || (node.Label.Length == 0 && !node.Split) ? 0 : node.Lines.Count;
 
     /// <summary>Writes the titles in the borders once every link is routed, each beside the links that cross there; false when one has no room.</summary>
-    private static bool Titled(CellCanvas canvas) {
+    private static bool Titled(Canvas canvas) {
         if (t_frames is null)
             return true;
         foreach (Node node in t_frames) {
@@ -2281,9 +2412,13 @@ internal static partial class GraphLayout {
             return Scope(-1, width, inherited, out whole);
         }
 
-        int FirstIn(int scope) => first[scope < 0 ? allNodes.Count : scope];
+        int FirstIn(int scope) {
+            return first[scope < 0 ? allNodes.Count : scope];
+        }
 
-        bool Member(int node, int group) => place[node] > place[group] && place[node] < end[group];
+        bool Member(int node, int group) {
+            return place[node] > place[group] && place[node] < end[group];
+        }
 
         int Project(int node, int scope) {
             while (allNodes[node].Parent != scope) {
@@ -2437,8 +2572,9 @@ internal static partial class GraphLayout {
                             node.Content = child;
                             left -= child!.Width;
                         }
-                        else if (pass == 1)
+                        else if (pass == 1) {
                             return false;
+                        }
                         else {
                             wanting++;
                             ClearMembers(i);

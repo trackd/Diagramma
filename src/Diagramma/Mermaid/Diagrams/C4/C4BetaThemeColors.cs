@@ -19,7 +19,7 @@ internal struct C4BetaThemeColors {
     private Slots _colors;
 
     internal static bool IsDark(DiagramTheme? theme) => theme is not null &&
-        (((theme.Background.Rgb >> 16) & 255) * 299 + ((theme.Background.Rgb >> 8) & 255) * 587 + (theme.Background.Rgb & 255) * 114) < 128000;
+        ((((theme.Background.Rgb >> 16) & 255) * 299) + (((theme.Background.Rgb >> 8) & 255) * 587) + ((theme.Background.Rgb & 255) * 114)) < 128000;
 
     internal static C4BetaThemeColors Defaults(DiagramTheme? theme) {
         C4BetaThemeColors colors = default;
@@ -34,22 +34,36 @@ internal struct C4BetaThemeColors {
         bool dark = IsDark(theme);
         if (theme.Tokens.Family == ThemeFamily.Indigo)
             colors.SetIndigo(theme, dark);
-        for (Role role = Role.Person; role <= Role.ExternalBorder; role++)
+        for (Role role = Role.Person; role <= Role.ExternalBorder; role++) {
             colors[role] = TextColor.Of(dark ? role switch {
-                Role.Person => 0x449ff4, Role.PersonBorder => 0x0a7fe5,
-                Role.System => 0x51a0ec, Role.SystemBorder => 0x3d84c7,
-                Role.Container => 0x60a0dc, Role.ContainerBorder => 0x62a3e0,
-                Role.Component => 0x6eaeed, Role.ComponentBorder => 0x96c7f7,
-                Role.Infrastructure => 0x9e9e9e, Role.InfrastructureBorder => 0x8d8d8d,
-                Role.External => 0xbfbfbf, _ => 0xb0b0b0,
+                Role.Person => 0x449ff4,
+                Role.PersonBorder => 0x0a7fe5,
+                Role.System => 0x51a0ec,
+                Role.SystemBorder => 0x3d84c7,
+                Role.Container => 0x60a0dc,
+                Role.ContainerBorder => 0x62a3e0,
+                Role.Component => 0x6eaeed,
+                Role.ComponentBorder => 0x96c7f7,
+                Role.Infrastructure => 0x9e9e9e,
+                Role.InfrastructureBorder => 0x8d8d8d,
+                Role.External => 0xbfbfbf,
+                _ => 0xb0b0b0,
             } : role switch {
-                Role.Person => 0x08427b, Role.PersonBorder => 0x073b6f,
-                Role.System => 0x1168bd, Role.SystemBorder => 0x3c7fc0,
-                Role.Container => 0x296eb8, Role.ContainerBorder => 0x3c7fc0,
-                Role.Component => 0x216ec8, Role.ComponentBorder => 0x5591ce,
-                Role.Infrastructure => 0x6b6b6b, Role.InfrastructureBorder => 0x5a5a5a,
-                Role.External => 0x6c6c6c, _ => 0x8a8a8a,
+                Role.Person => 0x08427b,
+                Role.PersonBorder => 0x073b6f,
+                Role.System => 0x1168bd,
+                Role.SystemBorder => 0x3c7fc0,
+                Role.Container => 0x296eb8,
+                Role.ContainerBorder => 0x3c7fc0,
+                Role.Component => 0x216ec8,
+                Role.ComponentBorder => 0x5591ce,
+                Role.Infrastructure => 0x6b6b6b,
+                Role.InfrastructureBorder => 0x5a5a5a,
+                Role.External => 0x6c6c6c,
+                _ => 0x8a8a8a,
             });
+        }
+
         if (!dark)
             return colors;
         if (colors[Role.Boundary].IsDefault)
@@ -76,14 +90,17 @@ internal struct C4BetaThemeColors {
 
         static void Set(ref C4BetaThemeColors colors, int group, bool outside, int fill, int border, int page) {
             colors[Legacy(group, outside, false)] = TextColor.Of(group switch {
-                0 => ThemeVariables.Mix(border, fill, 0.24), 1 => ThemeVariables.Mix(border, fill, 0.12), 2 => fill, _ => ThemeVariables.Mix(page, fill, 0.5),
+                0 => ThemeVariables.Mix(border, fill, 0.24),
+                1 => ThemeVariables.Mix(border, fill, 0.12),
+                2 => fill,
+                _ => ThemeVariables.Mix(page, fill, 0.5),
             });
             colors[Legacy(group, outside, true)] = TextColor.Of(border);
         }
     }
 
     /// <summary>A legacy C4 group's palette slot: the person (0), system (1), container (2) or component (3), its own or external, fill or outline.</summary>
-    internal static Role Legacy(int group, bool external, bool border) => (Role)((int)Role.PersonBg + group * 4 + (external ? 2 : 0) + (border ? 1 : 0));
+    internal static Role Legacy(int group, bool external, bool border) => (Role)((int)Role.PersonBg + (group * 4) + (external ? 2 : 0) + (border ? 1 : 0));
 
     /// <summary>
     /// A legacy C4 element's text with no <c>$fontColor</c> (render/paint.ts <c>elementText</c>): <c>c4ElementTextColor</c>, or on a
@@ -94,13 +111,13 @@ internal struct C4BetaThemeColors {
     internal readonly int ElementInk(TextColor chosen, int fill) {
         TextColor own = this[Role.ElementText], alt = this[Role.ElementAltText];
         if (own.IsDefault && (alt.IsDefault || chosen.IsDefault))
-            return Layout.Pixels.Drawing.PixelChart.ReadableContrast(chosen.IsDefault ? fill : chosen.Over(0xffffff));
+            return PixelChart.ReadableContrast(chosen.IsDefault ? fill : chosen.Over(0xffffff));
         int below = chosen.IsDefault ? fill : chosen.Over(0xffffff), ownRgb = own.IsDefault ? 0xffffff : own.Over(below), altRgb = alt.IsDefault ? 0xffffff : alt.Over(below);
         if (chosen.IsDefault)
             return ownRgb;
         int ground = chosen.Over(0xffffff);
-        double ownContrast = Layout.Pixels.Drawing.PixelChart.ContrastRatio(ownRgb, ground);
-        return ownContrast >= 4.5 || ownContrast >= Layout.Pixels.Drawing.PixelChart.ContrastRatio(altRgb, ground) ? ownRgb : altRgb;
+        double ownContrast = PixelChart.ContrastRatio(ownRgb, ground);
+        return ownContrast >= 4.5 || ownContrast >= PixelChart.ContrastRatio(altRgb, ground) ? ownRgb : altRgb;
     }
 
     /// <summary>
@@ -108,7 +125,7 @@ internal struct C4BetaThemeColors {
     /// where it reaches AA on <paramref name="tag"/> or reads at least as well as black or white, else the better of those.
     /// </summary>
     internal void SetLabelInk(DiagramTheme theme, int tag) {
-        double black = Layout.Pixels.Drawing.PixelChart.ContrastRatio(0x000000, tag), white = Layout.Pixels.Drawing.PixelChart.ContrastRatio(0xffffff, tag), text = Layout.Pixels.Drawing.PixelChart.ContrastRatio(theme.Text.Rgb, tag);
+        double black = PixelChart.ContrastRatio(0x000000, tag), white = PixelChart.ContrastRatio(0xffffff, tag), text = PixelChart.ContrastRatio(theme.Text.Rgb, tag);
         int fallback = black >= 4.5 || black >= white ? 0x000000 : 0xffffff;
         this[Role.EdgeLabel] = TextColor.Of(text >= 4.5 || text >= Math.Max(black, white) ? theme.Text : fallback);
     }
@@ -118,48 +135,88 @@ internal struct C4BetaThemeColors {
     internal readonly TextColor Border(C4BetaElementKind kind, bool external) => this[(Role)((int)ElementRole(kind, external) + 1)];
 
     private static Role ElementRole(C4BetaElementKind kind, bool external) => external ? Role.External : kind switch {
-        C4BetaElementKind.Person => Role.Person, C4BetaElementKind.SoftwareSystem => Role.System,
-        C4BetaElementKind.Component => Role.Component, C4BetaElementKind.InfrastructureNode => Role.Infrastructure, _ => Role.Container,
+        C4BetaElementKind.Person => Role.Person,
+        C4BetaElementKind.SoftwareSystem => Role.System,
+        C4BetaElementKind.Component => Role.Component,
+        C4BetaElementKind.InfrastructureNode => Role.Infrastructure,
+        _ => Role.Container,
     };
 
     internal static Role Parse(string name) => name switch {
-        "c4PersonColor" => Role.Person, "c4PersonBorder" => Role.PersonBorder,
-        "c4SoftwareSystemColor" => Role.System, "c4SoftwareSystemBorder" => Role.SystemBorder,
-        "c4ContainerColor" => Role.Container, "c4ContainerBorder" => Role.ContainerBorder,
-        "c4ComponentColor" => Role.Component, "c4ComponentBorder" => Role.ComponentBorder,
-        "c4InfrastructureNodeColor" => Role.Infrastructure, "c4InfrastructureNodeBorder" => Role.InfrastructureBorder,
-        "c4ExternalColor" => Role.External, "c4ExternalBorder" => Role.ExternalBorder,
-        "c4BoundaryColor" => Role.Boundary, "c4RelationColor" => Role.Relation,
-        "c4EdgeLabelColor" => Role.EdgeLabel, "c4EdgeLabelBackground" => Role.EdgeBackground, "c4TitleColor" => Role.Title,
-        "c4PersonBgColor" => Role.PersonBg, "c4PersonBorderColor" => Role.PersonBd,
-        "c4ExternalPersonBgColor" => Role.ExternalPersonBg, "c4ExternalPersonBorderColor" => Role.ExternalPersonBd,
-        "c4SystemBgColor" => Role.SystemBg, "c4SystemBorderColor" => Role.SystemBd,
-        "c4ExternalSystemBgColor" => Role.ExternalSystemBg, "c4ExternalSystemBorderColor" => Role.ExternalSystemBd,
-        "c4ContainerBgColor" => Role.ContainerBg, "c4ContainerBorderColor" => Role.ContainerBd,
-        "c4ExternalContainerBgColor" => Role.ExternalContainerBg, "c4ExternalContainerBorderColor" => Role.ExternalContainerBd,
-        "c4ComponentBgColor" => Role.ComponentBg, "c4ComponentBorderColor" => Role.ComponentBd,
-        "c4ExternalComponentBgColor" => Role.ExternalComponentBg, "c4ExternalComponentBorderColor" => Role.ExternalComponentBd,
-        "c4ElementTextColor" => Role.ElementText, "c4ElementAltTextColor" => Role.ElementAltText,
+        "c4PersonColor" => Role.Person,
+        "c4PersonBorder" => Role.PersonBorder,
+        "c4SoftwareSystemColor" => Role.System,
+        "c4SoftwareSystemBorder" => Role.SystemBorder,
+        "c4ContainerColor" => Role.Container,
+        "c4ContainerBorder" => Role.ContainerBorder,
+        "c4ComponentColor" => Role.Component,
+        "c4ComponentBorder" => Role.ComponentBorder,
+        "c4InfrastructureNodeColor" => Role.Infrastructure,
+        "c4InfrastructureNodeBorder" => Role.InfrastructureBorder,
+        "c4ExternalColor" => Role.External,
+        "c4ExternalBorder" => Role.ExternalBorder,
+        "c4BoundaryColor" => Role.Boundary,
+        "c4RelationColor" => Role.Relation,
+        "c4EdgeLabelColor" => Role.EdgeLabel,
+        "c4EdgeLabelBackground" => Role.EdgeBackground,
+        "c4TitleColor" => Role.Title,
+        "c4PersonBgColor" => Role.PersonBg,
+        "c4PersonBorderColor" => Role.PersonBd,
+        "c4ExternalPersonBgColor" => Role.ExternalPersonBg,
+        "c4ExternalPersonBorderColor" => Role.ExternalPersonBd,
+        "c4SystemBgColor" => Role.SystemBg,
+        "c4SystemBorderColor" => Role.SystemBd,
+        "c4ExternalSystemBgColor" => Role.ExternalSystemBg,
+        "c4ExternalSystemBorderColor" => Role.ExternalSystemBd,
+        "c4ContainerBgColor" => Role.ContainerBg,
+        "c4ContainerBorderColor" => Role.ContainerBd,
+        "c4ExternalContainerBgColor" => Role.ExternalContainerBg,
+        "c4ExternalContainerBorderColor" => Role.ExternalContainerBd,
+        "c4ComponentBgColor" => Role.ComponentBg,
+        "c4ComponentBorderColor" => Role.ComponentBd,
+        "c4ExternalComponentBgColor" => Role.ExternalComponentBg,
+        "c4ExternalComponentBorderColor" => Role.ExternalComponentBd,
+        "c4ElementTextColor" => Role.ElementText,
+        "c4ElementAltTextColor" => Role.ElementAltText,
         _ => Role.None,
     };
 
     internal static string Name(Role role) => role switch {
-        Role.Person => "c4PersonColor", Role.PersonBorder => "c4PersonBorder",
-        Role.System => "c4SoftwareSystemColor", Role.SystemBorder => "c4SoftwareSystemBorder",
-        Role.Container => "c4ContainerColor", Role.ContainerBorder => "c4ContainerBorder",
-        Role.Component => "c4ComponentColor", Role.ComponentBorder => "c4ComponentBorder",
-        Role.Infrastructure => "c4InfrastructureNodeColor", Role.InfrastructureBorder => "c4InfrastructureNodeBorder",
-        Role.External => "c4ExternalColor", Role.ExternalBorder => "c4ExternalBorder",
-        Role.Boundary => "c4BoundaryColor", Role.Relation => "c4RelationColor",
-        Role.EdgeLabel => "c4EdgeLabelColor", Role.EdgeBackground => "c4EdgeLabelBackground", Role.Title => "c4TitleColor",
-        Role.PersonBg => "c4PersonBgColor", Role.PersonBd => "c4PersonBorderColor",
-        Role.ExternalPersonBg => "c4ExternalPersonBgColor", Role.ExternalPersonBd => "c4ExternalPersonBorderColor",
-        Role.SystemBg => "c4SystemBgColor", Role.SystemBd => "c4SystemBorderColor",
-        Role.ExternalSystemBg => "c4ExternalSystemBgColor", Role.ExternalSystemBd => "c4ExternalSystemBorderColor",
-        Role.ContainerBg => "c4ContainerBgColor", Role.ContainerBd => "c4ContainerBorderColor",
-        Role.ExternalContainerBg => "c4ExternalContainerBgColor", Role.ExternalContainerBd => "c4ExternalContainerBorderColor",
-        Role.ComponentBg => "c4ComponentBgColor", Role.ComponentBd => "c4ComponentBorderColor",
-        Role.ExternalComponentBg => "c4ExternalComponentBgColor", Role.ExternalComponentBd => "c4ExternalComponentBorderColor",
-        Role.ElementText => "c4ElementTextColor", Role.ElementAltText => "c4ElementAltTextColor", _ => string.Empty,
+        Role.Person => "c4PersonColor",
+        Role.PersonBorder => "c4PersonBorder",
+        Role.System => "c4SoftwareSystemColor",
+        Role.SystemBorder => "c4SoftwareSystemBorder",
+        Role.Container => "c4ContainerColor",
+        Role.ContainerBorder => "c4ContainerBorder",
+        Role.Component => "c4ComponentColor",
+        Role.ComponentBorder => "c4ComponentBorder",
+        Role.Infrastructure => "c4InfrastructureNodeColor",
+        Role.InfrastructureBorder => "c4InfrastructureNodeBorder",
+        Role.External => "c4ExternalColor",
+        Role.ExternalBorder => "c4ExternalBorder",
+        Role.Boundary => "c4BoundaryColor",
+        Role.Relation => "c4RelationColor",
+        Role.EdgeLabel => "c4EdgeLabelColor",
+        Role.EdgeBackground => "c4EdgeLabelBackground",
+        Role.Title => "c4TitleColor",
+        Role.PersonBg => "c4PersonBgColor",
+        Role.PersonBd => "c4PersonBorderColor",
+        Role.ExternalPersonBg => "c4ExternalPersonBgColor",
+        Role.ExternalPersonBd => "c4ExternalPersonBorderColor",
+        Role.SystemBg => "c4SystemBgColor",
+        Role.SystemBd => "c4SystemBorderColor",
+        Role.ExternalSystemBg => "c4ExternalSystemBgColor",
+        Role.ExternalSystemBd => "c4ExternalSystemBorderColor",
+        Role.ContainerBg => "c4ContainerBgColor",
+        Role.ContainerBd => "c4ContainerBorderColor",
+        Role.ExternalContainerBg => "c4ExternalContainerBgColor",
+        Role.ExternalContainerBd => "c4ExternalContainerBorderColor",
+        Role.ComponentBg => "c4ComponentBgColor",
+        Role.ComponentBd => "c4ComponentBorderColor",
+        Role.ExternalComponentBg => "c4ExternalComponentBgColor",
+        Role.ExternalComponentBd => "c4ExternalComponentBorderColor",
+        Role.ElementText => "c4ElementTextColor",
+        Role.ElementAltText => "c4ElementAltTextColor",
+        _ => string.Empty,
     };
 }

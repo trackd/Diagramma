@@ -17,7 +17,7 @@ if (args.Length == 0) {
     Console.Error.WriteLine("usage: gen <dir> | measure <dir>... --out FILE | compare BASE HEAD [--ledger FILE] | trace <dir>...");
     return 2;
 }
-var rest = args[1..];
+string[] rest = args[1..];
 string? Option(string name, string? fallback = null) {
     int index = Array.IndexOf(rest, name);
     return index >= 0 && index + 1 < rest.Length ? rest[index + 1] : fallback;

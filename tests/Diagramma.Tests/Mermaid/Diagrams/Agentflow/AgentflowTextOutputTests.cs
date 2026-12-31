@@ -1,6 +1,3 @@
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
-
 namespace Diagramma.Tests.Mermaid.Diagrams.Agentflow;
 
 /// <summary>
@@ -19,8 +16,7 @@ public sealed class AgentflowTextOutputTests {
     }
 
     [Fact]
-    public void CollapsedFlow_IsOneCardMarkedPlus_StandingInForWhatItHolds() {
-        Assert.Equal("""
+    public void CollapsedFlow_IsOneCardMarkedPlus_StandingInForWhatItHolds() => Assert.Equal("""
              ╭───────╮
              │ Start │
              ╰───────╯
@@ -37,11 +33,9 @@ public sealed class AgentflowTextOutputTests {
               │ Done │
               ╰──────╯
             """, Draw(Collapsed, CellCharset.Unicode));
-    }
 
     [Fact]
-    public void CollapsedFlow_InAscii_KeepsItsPlusMark() {
-        Assert.Equal("""
+    public void CollapsedFlow_InAscii_KeepsItsPlusMark() => Assert.Equal("""
              +-------+
              | Start |
              +-------+
@@ -58,5 +52,4 @@ public sealed class AgentflowTextOutputTests {
               | Done |
               +------+
             """, Draw(Collapsed, CellCharset.Ascii));
-    }
 }

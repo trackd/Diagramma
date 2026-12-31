@@ -16,7 +16,7 @@ internal static class PixelClusters {
         int fill = PixelScene.Backdrop, deepest = -1;
         for (int i = 0; i < boxes.Count; i++) {
             LayeredGraph.Item item = items[i];
-            Vector2 from = Vector2.Abs(point - item.Center);
+            var from = Vector2.Abs(point - item.Center);
             if (boxes[i] is { IsCluster: true, Fill: { } color, Depth: int depth } && depth > deepest && from.X * 2 <= item.Width && from.Y * 2 <= item.Height)
                 (fill, deepest) = (color, depth);
         }
@@ -27,7 +27,7 @@ internal static class PixelClusters {
     /// Whether nothing shows through a backing in this fill: a colour has its transparency above its RGB, and the page's own colour
     /// clears what is under it on a transparent page too.
     /// </summary>
-    internal static bool Hides(int fill) => fill is PixelScene.Foreground or PixelScene.Backdrop or >= 0 and <= 0xffffff;
+    internal static bool Hides(int fill) => fill is PixelScene.Foreground or PixelScene.Backdrop or (>= 0 and <= 0xffffff);
 
     /// <summary>What a group looks like under its title: its fill, or its mix with the page where the author's is translucent.</summary>
     internal static int? Ground(int? fill, in SceneStyle style, DiagramTheme? theme) =>
@@ -50,7 +50,7 @@ internal static class PixelClusters {
         if (!authored.Color.IsDefault || !authored.Fill.IsDefault)
             return Ink(authored, theme);
         DiagramTheme defaults = theme.ModernDefaults;
-        if (theme.ClusterFill == defaults.ClusterFill || theme.Title != defaults.Title && theme.Title != theme.Text)
+        if (theme.ClusterFill == defaults.ClusterFill || (theme.Title != defaults.Title && theme.Title != theme.Text))
             return authored;
         double title = PixelChart.ContrastRatio(theme.Title.Rgb, theme.ClusterFill.Rgb);
         return title >= 4.5 || title >= PixelChart.ContrastRatio(theme.Background.Rgb, theme.ClusterFill.Rgb) ? authored : authored with { Color = TextColor.Of(theme.Background) };

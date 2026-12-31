@@ -1,5 +1,3 @@
-using Diagramma.Mermaid.Parsing;
-
 namespace Diagramma.Mermaid.Diagrams.Flowchart;
 
 /// <summary>Pipeline entry for <c>graph</c>, <c>flowchart</c> and <c>swimlane</c> (or <c>swimlane-beta</c>) diagrams, which are written the same way.</summary>
@@ -27,7 +25,7 @@ internal sealed class FlowchartParser : IDiagramParser, IConfiguredDiagram, ITex
 
     /// <summary>A swimlane reads its theme from the <c>swimlane</c> section; both read the rest from <c>flowchart</c>.</summary>
     DiagramProfile IConfiguredDiagram.Profile(MermaidDocument document) {
-        foreach (var header in document.Root.Children<FlowchartDiagram>())
+        foreach (FlowchartDiagram header in document.Root.Children<FlowchartDiagram>())
             return IsSwimlane(document.Text(header.KeywordSpan)) ? SwimlaneProfile : FlowchartProfile;
         return FlowchartProfile;
     }
@@ -38,7 +36,7 @@ internal sealed class FlowchartParser : IDiagramParser, IConfiguredDiagram, ITex
     string[] IDiagramParser.Headers => ["flowchart", "graph", "swimlane", "swimlane-beta", "flowchart-elk"];
     string[] IDiagramParser.Keywords => ["subgraph", "end", "direction", "classDef", "class", "style", "linkStyle", "click"];
     string[] IDiagramParser.Properties => ["shape", "label", "icon", "form", "pos", "img", "w", "h", "constraint", "animate", "animation", "curve"];
-    (string Word, string[] Values)[] IDiagramParser.Values => [("flowchart", [..FixFinder.Directions]), ("graph", [..FixFinder.Directions]), ("swimlane", [..FixFinder.Directions]), ("swimlane-beta", [..FixFinder.Directions]), ("flowchart-elk", [..FixFinder.Directions]), ("direction", [..FixFinder.Directions]), ("shape", FlowchartSyntaxParser.ShapeNameList), ("form", ["square", "circle", "rounded"]), ("pos", ["t", "b"]), ("constraint", ["on", "off"]), ("animate", ["true", "false"]), ("animation", ["fast", "slow"]), ("curve", [..ThemeReader.CurveNames])];
+    (string Word, string[] Values)[] IDiagramParser.Values => [("flowchart", [.. FixFinder.Directions]), ("graph", [.. FixFinder.Directions]), ("swimlane", [.. FixFinder.Directions]), ("swimlane-beta", [.. FixFinder.Directions]), ("flowchart-elk", [.. FixFinder.Directions]), ("direction", [.. FixFinder.Directions]), ("shape", FlowchartSyntaxParser.ShapeNameList), ("form", ["square", "circle", "rounded"]), ("pos", ["t", "b"]), ("constraint", ["on", "off"]), ("animate", ["true", "false"]), ("animation", ["fast", "slow"]), ("curve", [.. ThemeReader.CurveNames])];
 
     public bool CanParse(ReadOnlySpan<char> header) {
         // The word ends at any blank, U+2028 and U+2029 included.

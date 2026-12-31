@@ -98,8 +98,13 @@ internal static class AgentflowSemantics {
 
         NumberPalette(document, flows);
 
-        ref FlowchartNodeData Data(int row) => ref document.Table<FlowchartNodeData>().Items[document.Row(row).Payload];
-        string Id(int row) => Data(row).GeneratedId ?? document.Text(Data(row).Id).ToString();
+        ref FlowchartNodeData Data(int row) {
+            return ref document.Table<FlowchartNodeData>().Items[document.Row(row).Payload];
+        }
+
+        string Id(int row) {
+            return Data(row).GeneratedId ?? document.Text(Data(row).Id).ToString();
+        }
     }
 
     internal static void ReportWarnings(MermaidDocument document) {
@@ -119,9 +124,10 @@ internal static class AgentflowSemantics {
                 new DiagnosticRelatedInformation(warning.Span, warning.Message ?? message)).ToArray();
             reports.Add((warnings[0], related));
         }
-        foreach (var report in reports.OrderBy(report => report.Warning.Span.Start))
+        foreach ((AgentflowWarning Warning, DiagnosticRelatedInformation[] Related) report in reports.OrderBy(report => report.Warning.Span.Start)) {
             document.Report(DiagnosticSeverity.Warning, report.Warning.Span, report.Warning.Code,
                 report.Warning.Message ?? new Diagnostic(DiagnosticSeverity.Warning, report.Warning.Span, report.Warning.Code).Message, report.Related);
+        }
     }
 
     /// <summary>
@@ -149,7 +155,9 @@ internal static class AgentflowSemantics {
             }
         }
 
-        int Parent(int row) => document.Table<FlowchartNodeData>().Items[document.Row(row).Payload].AgentflowParent;
+        int Parent(int row) {
+            return document.Table<FlowchartNodeData>().Items[document.Row(row).Payload].AgentflowParent;
+        }
     }
 
     private static int Root(Dictionary<int, int> links, int id) {

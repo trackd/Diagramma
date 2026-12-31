@@ -1,5 +1,5 @@
-using Diagramma.Mermaid;
 using System.Collections.ObjectModel;
+using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.EventModeling;
 using Diagramma.Mermaid.Diagrams.Flowchart;
 using Diagramma.Mermaid.Diagrams.ZenUml;
@@ -241,18 +241,22 @@ internal static class Offers {
                 span = SourceSpan.FromBounds(arrow, from.End);
             // A text can be given to a link that has none.
             if (label.IsEmpty && lines.TryGetValue(node, out int at) && Kind(model, node, line, label) is var kind
-                && Array.Exists(model.Offers.Links, offer => offer.Id == kind && offer.Labelled.Length > 0))
+                && Array.Exists(model.Offers.Links, offer => offer.Id == kind && offer.Labelled.Length > 0)) {
                 model.Elements[at] = model.Elements[at] with { Actions = model.Elements[at].Actions | DiagramElementActions.Rename };
+            }
+
             model.Links.Add(new(model.Links.Count, first, second, label.IsEmpty ? "" : SourceModel.Decode(label.Of(source)), Kind(model, node, line, label), span, line, label, node));
         }
 
-        static string Bare(string name) => SourceModel.Bare(name, new(0, name.Length)).Of(name).ToString();
+        static string Bare(string name) {
+            return SourceModel.Bare(name, new(0, name.Length)).Of(name).ToString();
+        }
     }
 
     /// <summary>What is written between the two names, without the quotes around those.</summary>
     private static SourceSpan Between(string source, SyntaxNode node, SourceSpan from, SourceSpan to) {
         if (node.Kind == SyntaxKind.FlowchartEdge) {
-            var edge = node.As<FlowchartEdge>();
+            FlowchartEdge edge = node.As<FlowchartEdge>();
             int stop = edge.HasLabel && edge.LabelSpan.Start >= edge.OperatorSpan.End && source.IndexOf('|', edge.LabelSpan.End) is >= 0 and var bar ? bar + 1 : edge.OperatorSpan.End;
             int start = edge.OperatorSpan.Start;
             while (start > 0 && source[start - 1] is ' ' or '\t')

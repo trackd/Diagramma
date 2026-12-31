@@ -1,7 +1,5 @@
-using Diagramma.Rendering;
+using System.Numerics;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
-using Diagramma.Tests.Imaging;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Block;
 
@@ -47,8 +45,8 @@ public sealed class BlockRowTests {
         Assert.Equal(["a", "b", "c", "d", "e", "f"], nodes);
         Assert.Contains("label", svg, StringComparison.Ordinal);
         // a and b share the first row with a space between them; the composite spans two columns of the second.
-        (System.Numerics.Vector2 Min, System.Numerics.Vector2 Max) a = Bounds(scene, "a"), b = Bounds(scene, "b"), grp = Bounds(scene, "grp");
-        Assert.True(MathF.Abs((a.Min.Y + a.Max.Y) - (b.Min.Y + b.Max.Y)) < 1);
+        (Vector2 Min, Vector2 Max) a = Bounds(scene, "a"), b = Bounds(scene, "b"), grp = Bounds(scene, "grp");
+        Assert.True(MathF.Abs(a.Min.Y + a.Max.Y - (b.Min.Y + b.Max.Y)) < 1);
         Assert.True(b.Min.X - a.Max.X > a.Max.X - a.Min.X);
         Assert.True(grp.Min.Y > a.Max.Y);
         Assert.True(grp.Max.X - grp.Min.X > 1.5f * (a.Max.X - a.Min.X));
@@ -61,13 +59,16 @@ public sealed class BlockRowTests {
     [Fact]
     public void BlockWiderThanItsRow_KeepsItsWidthInsideItsComposite() {
         PixelScene scene = MermaidDiagram.Arrange("block\n  columns 1\n  A:1\n  B:2\n  C:3");
-        float Wide(string id) => Bounds(scene, id).Max.X - Bounds(scene, id).Min.X;
+        float Wide(string id) {
+            return Bounds(scene, id).Max.X - Bounds(scene, id).Min.X;
+        }
+
         Assert.Equal((2 * Wide("A")) + 8, Wide("B"), 0.1f);
         Assert.Equal((3 * Wide("A")) + 16, Wide("C"), 0.1f);
         Assert.Equal(Bounds(scene, "A").Min.X, Bounds(scene, "C").Min.X, 0.1f);
 
         scene = MermaidDiagram.Arrange("block\n  block:g\n    columns 2\n    x y:3\n    z\n  end\n  out");
-        var (group, wide, next, beside) = (Bounds(scene, "g"), Bounds(scene, "y"), Bounds(scene, "z"), Bounds(scene, "out"));
+        ((Vector2 Min, Vector2 Max) group, (Vector2 Min, Vector2 Max) wide, (Vector2 Min, Vector2 Max) next, (Vector2 Min, Vector2 Max) beside) = (Bounds(scene, "g"), Bounds(scene, "y"), Bounds(scene, "z"), Bounds(scene, "out"));
         Assert.Equal(Bounds(scene, "x").Min.Y, wide.Min.Y, 0.1f);
         Assert.True(next.Min.Y > wide.Max.Y && wide.Max.X < group.Max.X && group.Max.X < beside.Min.X);
     }
@@ -89,7 +90,7 @@ public sealed class BlockRowTests {
     [Fact]
     public void Padding_WidensTheGapsBetweenCells() {
         const string body = "block-beta\n  columns 2\n  block:g\n    a b\n  end\n  c\n";
-        float Gap(string source) {
+        static float Gap(string source) {
             PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic }));
             return Bounds(scene, "b").Min.X - Bounds(scene, "a").Max.X;
         }
@@ -137,17 +138,19 @@ public sealed class BlockRowTests {
     [Fact]
     public void SideArrow_HasMermaidsHead() {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("block\n  a<[\"Go\"]>(right)", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
-        System.Numerics.Vector2[] outline = Assert.Single(scene.PartAreas.ToArray()).Points!;
+        Vector2[] outline = Assert.Single(scene.PartAreas.ToArray()).Points!;
         float left = outline.Min(static p => p.X), right = outline.Max(static p => p.X), top = outline.Min(static p => p.Y), bottom = outline.Max(static p => p.Y);
         Assert.Equal(5, left, 0.01f);
         Assert.Equal(scene.GetSize().Width - 5, right, 1f);
         Assert.Contains(outline, p => MathF.Abs(p.X - (right - ((bottom - top) / 2))) < 0.01f && p.Y == top);
     }
 
-    private static (System.Numerics.Vector2 Min, System.Numerics.Vector2 Max) Bounds(PixelScene scene, string id) {
-        for (int i = 0; i < scene.Parts.Count; i++)
+    private static (Vector2 Min, Vector2 Max) Bounds(PixelScene scene, string id) {
+        for (int i = 0; i < scene.Parts.Count; i++) {
             if (scene.Parts[i].Id == id)
                 return scene.PartBounds(i);
+        }
+
         throw new InvalidOperationException(id);
     }
     /// <summary>A route around a block that turns in the gutter before its arrowhead widens that one gutter for the head, and so does a line with two.</summary>
@@ -171,10 +174,10 @@ public sealed class BlockRowTests {
     [InlineData("a b c\nd e f\na -- \"yes\" --> c", 8, 8, 45)]
     public void LabelledDetour_HasRoomForItsHead(string source, int first, int second, int row) {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("block\ncolumns 3\n" + source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
-        var a = Bounds(scene, "a");
-        var b = Bounds(scene, "b");
-        var c = Bounds(scene, "c");
-        var d = Bounds(scene, "d");
+        (Vector2 Min, Vector2 Max) a = Bounds(scene, "a");
+        (Vector2 Min, Vector2 Max) b = Bounds(scene, "b");
+        (Vector2 Min, Vector2 Max) c = Bounds(scene, "c");
+        (Vector2 Min, Vector2 Max) d = Bounds(scene, "d");
         // The rows before the link's end: where it goes down past a block, the second gap.
         float gap = source.Contains("--> h", StringComparison.Ordinal) ? Bounds(scene, "h").Min.Y - d.Max.Y : d.Min.Y - a.Max.Y;
         Assert.Equal((first, second, row), ((int)MathF.Round(b.Min.X - a.Max.X), (int)MathF.Round(c.Min.X - b.Max.X), (int)MathF.Round(gap)));
@@ -189,10 +192,10 @@ public sealed class BlockRowTests {
     [InlineData("a b c\nd e f\na -- \"yes\" --> c", "8 8 45")]
     public void Label_WidensOnlyItsGutter(string source, string gutters) {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("block\ncolumns 3\n" + source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
-        (System.Numerics.Vector2 _, System.Numerics.Vector2 a) = Bounds(scene, "a");
-        var d = Bounds(scene, "d");
-        var e = Bounds(scene, "e");
-        var f = Bounds(scene, "f");
+        (Vector2 _, Vector2 a) = Bounds(scene, "a");
+        (Vector2 Min, Vector2 Max) d = Bounds(scene, "d");
+        (Vector2 Min, Vector2 Max) e = Bounds(scene, "e");
+        (Vector2 Min, Vector2 Max) f = Bounds(scene, "f");
         Assert.Equal(gutters, FormattableString.Invariant($"{MathF.Round(e.Min.X - d.Max.X)} {MathF.Round(f.Min.X - e.Max.X)} {MathF.Round(d.Min.Y - a.Y)}"));
     }
 
@@ -209,7 +212,7 @@ public sealed class BlockRowTests {
                 continue;
             labels++;
             foreach (ScenePart part in scene.Parts.Where(static part => part.Kind == ScenePartKind.Node)) {
-                var block = Bounds(scene, part.Id);
+                (Vector2 Min, Vector2 Max) block = Bounds(scene, part.Id);
                 Assert.False(label.Min.X < block.Max.X && label.Max.X > block.Min.X && label.Min.Y < block.Max.Y && label.Max.Y > block.Min.Y, part.Id);
             }
         }
@@ -220,7 +223,10 @@ public sealed class BlockRowTests {
     [Fact]
     public void TextLabelsOfAPairOfEdges_HaveARowBetweenThem() {
         string[] rows = MermaidDiagram.ArrangeText("block-beta\ncolumns 2\nA-- \"Go\" -->B\nB-- \"Return\" -->A")!.ToText(CellCharset.Unicode).Split('\n');
-        int Row(string label) => Array.FindIndex(rows, row => row.Contains(label, StringComparison.Ordinal));
+        int Row(string label) {
+            return Array.FindIndex(rows, row => row.Contains(label, StringComparison.Ordinal));
+        }
+
         Assert.True(Math.Abs(Row("Go") - Row("Return")) > 1, string.Join('\n', rows));
     }
 

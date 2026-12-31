@@ -106,9 +106,11 @@ internal sealed class ReferenceGrid(ReferenceGrid.Rectangle[] boxes) {
             _across.AddRange(box.Left - 12, box.Right + 12, box.Left - 20, box.Right + 20);
             _along.AddRange(box.Top - 12, box.Bottom + 12, box.Top - 20, box.Bottom + 20);
         }
-        foreach (List<Wall> walls in (ReadOnlySpan<List<Wall>>)[_solid, _references])
+        foreach (List<Wall> walls in (ReadOnlySpan<List<Wall>>)[_solid, _references]) {
             foreach (Wall wall in walls)
                 (wall.Level ? _along : _across).AddRange(wall.At - LaneStep, wall.At + LaneStep);
+        }
+
         _across.AddRange(left - 28, right + 28);
         _along.AddRange(top - 28, bottom + 28);
         Middles(static box => (box.Left, box.Right), _across);
@@ -181,9 +183,10 @@ internal sealed class ReferenceGrid(ReferenceGrid.Rectangle[] boxes) {
         // The steps along `main` that reach between `from` and `to`, on the lines between `low` and `high`.
         static void Mark(double[] costs, ReadOnlySpan<double> main, ReadOnlySpan<double> lines, double from, double to, double low, double high, int step, int next, double cost) {
             int start = Past(main, from), first = Math.Max(0, start - 1);
-            for (int line = Past(lines, low); line < lines.Length && lines[line] < high; line++)
+            for (int line = Past(lines, low); line < lines.Length && lines[line] < high; line++) {
                 for (int at = first; at < main.Length - 1 && main[at] < to; at++)
                     costs[(line * next) + (at * step)] += cost;
+            }
         }
 
         // The one step along `main` over the wall, on each line it runs across.
@@ -232,7 +235,7 @@ internal sealed class ReferenceGrid(ReferenceGrid.Rectangle[] boxes) {
         int width = across.Length, height = along.Length, states = width * height * 3;
         Span<double> costs = _costs.AsSpan(0, states);
         costs.Fill(double.PositiveInfinity);
-        int goalX = At(across, last.X), goalY = At(along, last.Y), start = ((((At(along, first.Y) * width) + At(across, first.X)) * 3) + 2);
+        int goalX = At(across, last.X), goalY = At(along, last.Y), start = (((At(along, first.Y) * width) + At(across, first.X)) * 3) + 2;
         costs[start] = 0;
         _before[start] = -1;
         _heap.Clear();
@@ -245,8 +248,10 @@ internal sealed class ReferenceGrid(ReferenceGrid.Rectangle[] boxes) {
                 (int stepX, int stepY) = way switch { 0 => (1, 0), 1 => (-1, 0), 2 => (0, 1), _ => (0, -1) };
                 int nextX = x + stepX, nextY = y + stepY;
                 if ((uint)nextX >= (uint)width || (uint)nextY >= (uint)height || (came == 2 && stepX == -leave.X && stepY == -leave.Y)
-                    || (nextX == goalX && nextY == goalY && stepX == arrive.X && stepY == arrive.Y))
+                    || (nextX == goalX && nextY == goalY && stepX == arrive.X && stepY == arrive.Y)) {
                     continue;
+                }
+
                 int next = (nextY * width) + nextX, going = way < 2 ? 0 : 1;
                 double extra = (way < 2 ? _right : _below)[Math.Min(point, next)];
                 if (double.IsPositiveInfinity(extra))
@@ -264,9 +269,11 @@ internal sealed class ReferenceGrid(ReferenceGrid.Rectangle[] boxes) {
         return -1;
 
         static int At(ReadOnlySpan<double> lines, double value) {
-            for (int i = 0; i < lines.Length; i++)
+            for (int i = 0; i < lines.Length; i++) {
                 if (Math.Abs(lines[i] - value) < Near)
                     return i;
+            }
+
             return 0;
         }
     }
@@ -319,6 +326,8 @@ internal sealed class ReferenceGrid(ReferenceGrid.Rectangle[] boxes) {
             line.Add(point);
         }
 
-        static bool Same(float a, float b) => MathF.Abs(a - b) < 0.001f;
+        static bool Same(float a, float b) {
+            return MathF.Abs(a - b) < 0.001f;
+        }
     }
 }

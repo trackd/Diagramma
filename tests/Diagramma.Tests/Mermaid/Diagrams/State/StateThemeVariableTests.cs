@@ -1,7 +1,5 @@
-using Diagramma.Mermaid;
 using System.Globalization;
 using System.Xml.Linq;
-using Diagramma.Tests.Imaging;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.State;
 
@@ -68,7 +66,10 @@ public sealed class StateThemeVariableTests {
     public void RoleVariables_TakeTheirMermaid13Roles(string variable, bool classic) {
         XElement svg = Draw("---\nconfig:\n  themeVariables:\n    " + variable + ": '" + Ink + "'\n---\n" + Body, classic);
         XElement[] texts = [.. svg.Descendants(Svg + "text")];
-        string? Text(string value) => (string?)texts.First(text => text.Value == value).Attribute("fill");
+        string? Text(string value) {
+            return (string?)texts.First(text => text.Value == value).Attribute("fill");
+        }
+
         string[] fills = [.. svg.Descendants().Where(static e => (string?)e.Attribute("fill") == Ink).Select(static e => e.Name.LocalName)];
         string[] strokes = [.. svg.Descendants().Where(static e => (string?)e.Attribute("stroke") == Ink).Select(static e => e.Name.LocalName)];
         switch (variable) {
@@ -141,7 +142,9 @@ public sealed class StateThemeVariableTests {
         Assert.Equal(state, InkOf("Idle"));
         Assert.Equal(title, InkOf("Busy"));
 
-        string? InkOf(string label) => (string?)svg.Descendants(Svg + "text").First(text => text.Value == label).Attribute("fill");
+        string? InkOf(string label) {
+            return (string?)svg.Descendants(Svg + "text").First(text => text.Value == label).Attribute("fill");
+        }
     }
 
     /// <summary>An authored class or style still wins over stateBkg and stateLabelColor.</summary>
@@ -159,13 +162,18 @@ public sealed class StateThemeVariableTests {
     public void ChoiceRadius_RoundsTheChoice() {
         // stateBkg marks the choice's outline among the drawing's shapes.
         const string choice = "stateDiagram-v2\n  state pick <<choice>>\n  [*] --> pick\n  pick --> A\n";
-        string Settings(string radius) => "---\nconfig:\n  themeVariables:\n    stateBkg: '" + Ink + "'\n" + radius + "---\n" + choice;
+        static string Settings(string radius) {
+            return "---\nconfig:\n  themeVariables:\n    stateBkg: '" + Ink + "'\n" + radius + "---\n" + choice;
+        }
+
         string plain = Diamond(Draw(Settings(""), false)), rounded = Diamond(Draw(Settings("    stateChoiceRadius: 9\n"), false));
         Assert.NotEmpty(plain);
         Assert.NotEqual(plain, rounded);
 
-        static string Diamond(XElement svg) => string.Join('|', svg.Descendants().Where(static e => (string?)e.Attribute("fill") == Ink
+        static string Diamond(XElement svg) {
+            return string.Join('|', svg.Descendants().Where(static e => (string?)e.Attribute("fill") == Ink
             && e.Name.LocalName is "path" or "polygon").Select(static e => (string?)e.Attribute("d") ?? (string?)e.Attribute("points")));
+        }
     }
 
     /// <summary>
@@ -193,7 +201,9 @@ public sealed class StateThemeVariableTests {
         string value = key == "edgeLengthFactor" ? "\"50\"" : "57";
         Assert.Equal(Text(source), Text("---\nconfig:\n  state:\n    " + key + ": " + value + "\n---\n" + source));
 
-        static string Text(string source) => Draw(source, false).ToString(SaveOptions.DisableFormatting);
+        static string Text(string source) {
+            return Draw(source, false).ToString(SaveOptions.DisableFormatting);
+        }
     }
 
     /// <summary>

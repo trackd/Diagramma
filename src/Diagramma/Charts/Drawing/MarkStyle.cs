@@ -64,8 +64,9 @@ internal readonly record struct MarkStyle(RgbaColor Fill, int Ink, float Outline
                 best = candidate;
                 high = amount;
             }
-            else
+            else {
                 low = amount;
+            }
         }
         return best;
 

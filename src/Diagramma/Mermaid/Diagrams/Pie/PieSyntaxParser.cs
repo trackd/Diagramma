@@ -126,7 +126,7 @@ internal ref struct PieSyntaxParser {
             return;
         }
 
-        SourceSpan valueSpan = SourceSpan.FromBounds(value.Start, value.End);
+        var valueSpan = SourceSpan.FromBounds(value.Start, value.End);
         double number = double.Parse(_source[value.Start..value.End], NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture);
         // A negative value is Mermaid's semantic error, before what follows it on the line; the statement goes on.
         if (number < 0) {

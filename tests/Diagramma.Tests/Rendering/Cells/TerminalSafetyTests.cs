@@ -1,5 +1,3 @@
-using Diagramma.Rendering;
-
 namespace Diagramma.Tests.Rendering.Cells;
 
 /// <summary>Scene cells pass one gate that turns what a terminal acts on into U+FFFD (security audit findings 10 and 11).</summary>

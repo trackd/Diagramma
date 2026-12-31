@@ -1,8 +1,5 @@
 using System.Numerics;
 using System.Xml.Linq;
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
-using Xunit;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.EventModeling;
 
@@ -49,14 +46,17 @@ public sealed class EventModelingSwimlaneTests {
             for (int n = 1; n < area.Points!.Length; n++) {
                 Vector2 low = Vector2.Min(area.Points[n - 1], area.Points[n]), high = Vector2.Max(area.Points[n - 1], area.Points[n]);
                 Assert.True(high.X - low.X < 0.1f || high.Y - low.Y < 0.1f, "a relation leans");
-                for (int b = 0; b < boxes.Length; b++)
+                for (int b = 0; b < boxes.Length; b++) {
                     if (parts[b] != scene.Parts[area.Part].From && parts[b] != scene.Parts[area.Part].To)
                         Assert.False(high.X > boxes[b].Min.X + 1 && low.X < boxes[b].Max.X - 1 && high.Y > boxes[b].Min.Y + 1 && low.Y < boxes[b].Max.Y - 1, $"a relation runs through frame {b + 1}");
+                }
             }
         }
         Assert.Equal(11, lines);
 
-        static float Middle((Vector2 Min, Vector2 Max) box) => (box.Min.X + box.Max.X) / 2;
+        static float Middle((Vector2 Min, Vector2 Max) box) {
+            return (box.Min.X + box.Max.X) / 2;
+        }
     }
 
     // The lanes take the palette's slots, as a flowchart's; a colour the author gives them wins, which Mermaid's slot hides.
@@ -73,5 +73,5 @@ public sealed class EventModelingSwimlaneTests {
     }
 
     private static (Vector2 Min, Vector2 Max)[] Boxes(PixelScene scene) =>
-        [.. Enumerable.Range(0, scene.Parts.Count).Where(i => scene.Parts[i].Kind == ScenePartKind.Node).Select(i => scene.PartBounds(i))];
+        [.. Enumerable.Range(0, scene.Parts.Count).Where(i => scene.Parts[i].Kind == ScenePartKind.Node).Select(scene.PartBounds)];
 }

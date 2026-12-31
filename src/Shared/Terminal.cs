@@ -37,8 +37,10 @@ internal static class Terminal {
                 s_answers = new();
                 TerminalConsole.Ask(question, s_answers, Patience);
             }
-            else if (s_answers is { IsOwed: true })
+            else if (s_answers is { IsOwed: true }) {
                 TerminalConsole.TakeRest(s_answers);
+            }
+
             answers = s_answers;
         }
         return Choose(answers, Environment.GetEnvironmentVariable);
@@ -62,12 +64,16 @@ internal static class Terminal {
             // macOS' own terminal writes the question for kitty out, and shows no pictures.
             || environment("TERM_PROGRAM") is "Apple_Terminal"
             // On Windows VS Code says that it shows sixel, also while its setting for pictures is off, as it is at first.
-            || isWindows && environment("TERM_PROGRAM") is "vscode")
+            || (isWindows && environment("TERM_PROGRAM") is "vscode")) {
             return null;
-        string? term = environment("TERM");
-        return term is "dumb" or "linux" || !isWindows && string.IsNullOrEmpty(term) ? null : Kitty + Cell + Attributes;
+        }
 
-        bool Has(string name) => !string.IsNullOrEmpty(environment(name));
+        string? term = environment("TERM");
+        return term is "dumb" or "linux" || (!isWindows && string.IsNullOrEmpty(term)) ? null : Kitty + Cell + Attributes;
+
+        bool Has(string name) {
+            return !string.IsNullOrEmpty(environment(name));
+        }
     }
 
     /// <summary>The best of what the terminal answered, and without an answer what the environment says.</summary>
@@ -88,7 +94,7 @@ internal static class Terminal {
     /// </summary>
     private static bool IsShared(Func<string, string?> environment) =>
         !string.IsNullOrEmpty(environment("TMUX")) || !string.IsNullOrEmpty(environment("STY"))
-            || environment("TERM") is { } term && (term.StartsWith("screen", StringComparison.Ordinal) || term.StartsWith("tmux", StringComparison.Ordinal));
+            || (environment("TERM") is { } term && (term.StartsWith("screen", StringComparison.Ordinal) || term.StartsWith("tmux", StringComparison.Ordinal)));
 
     private static ImageProtocol? Known(Func<string, string?> environment) {
         string? term = environment("TERM"), program = environment("TERM_PROGRAM");

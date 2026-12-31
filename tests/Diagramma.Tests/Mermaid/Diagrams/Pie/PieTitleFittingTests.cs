@@ -1,5 +1,5 @@
+using System.Numerics;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Pie;
 
@@ -14,22 +14,23 @@ public sealed class PieTitleFittingTests {
     public void WidthHint_WrapsLongTitlesWithoutShrinkingFontsOrCoveringThePlot(int width, int fontSize) {
         string source = "pie title " + Caption + "\n\"Alpha\": 1\n\"Beta\": 2";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         var options = new PixelLayoutOptions {
-            DefaultTheme = DiagramTheme.Default, Width = width,
+            DefaultTheme = DiagramTheme.Default,
+            Width = width,
             Font = new LabelFont { Size = fontSize },
         };
-        Assert.True(PieLayout.Arrange(document, options, null, out var drawing, out var size));
-        var labels = drawing.Labels.Where(label => label.FontSize == fontSize * 25f / 16).ToArray();
+        Assert.True(PieLayout.Arrange(document, options, null, out PixelSceneBuilder? drawing, out Vector2 size));
+        GeometryLabel[] labels = drawing.Labels.Where(label => label.FontSize == fontSize * 25f / 16).ToArray();
         Assert.True(labels.Length > 1);
         Assert.Equal(Caption, string.Join(' ', labels.Select(label => label.Value)));
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.Equal(Caption, scene.AccessibleTitle);
-        Assert.All(labels, label => Assert.True(label.Y + label.LineHeight / 2 < scene.Chart!.Plot.Min.Y));
+        Assert.All(labels, label => Assert.True(label.Y + (label.LineHeight / 2) < scene.Chart!.Plot.Min.Y));
         Assert.All(drawing.Labels, label => {
             Assert.InRange(label.Left, 0, size.X);
             Assert.InRange(label.Left + label.Width, 0, size.X);
-            Assert.InRange(label.Y + label.LineHeight / 2, 0, size.Y);
+            Assert.InRange(label.Y + (label.LineHeight / 2), 0, size.Y);
         });
         if (fontSize == 16)
             Assert.True(drawing.Labels.Min(label => label.FontSize) * width / size.X >= 8);
@@ -50,14 +51,14 @@ public sealed class PieTitleFittingTests {
     public void WrappedTitles_ReserveRoomWithEveryLegendPlacement(string position) {
         string source = "%%{init:{'pie':{'legendPosition':'" + position + "'}}}%%\npie title " + Caption + "\n\"Alpha\": 1\n\"Beta\": 2";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 };
-        Assert.True(PieLayout.Arrange(document, options, null, out var drawing, out _));
-        var title = drawing.Labels.Where(label => label.FontSize == 25).ToArray();
+        Assert.True(PieLayout.Arrange(document, options, null, out PixelSceneBuilder? drawing, out _));
+        GeometryLabel[] title = drawing.Labels.Where(label => label.FontSize == 25).ToArray();
         Assert.True(title.Length > 1);
-        float bottom = title.Max(label => label.Y + label.LineHeight / 2);
-        Assert.All(drawing.Labels.Where(label => label.Value is "Alpha" or "Beta"), label => Assert.True(label.Y - label.LineHeight / 2 > bottom));
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
+        float bottom = title.Max(label => label.Y + (label.LineHeight / 2));
+        Assert.All(drawing.Labels.Where(label => label.Value is "Alpha" or "Beta"), label => Assert.True(label.Y - (label.LineHeight / 2) > bottom));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.True(scene.Chart!.Plot.Min.Y > bottom);
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -66,9 +67,9 @@ public sealed class PieTitleFittingTests {
     public void LongUnbreakableTitle_KeepsEveryCharacterWhenAWidthIsRequested() {
         string title = new('W', 100);
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("pie title " + title + "\n\"Alpha\": 1");
-        Assert.True(PieLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 }, null, out var drawing, out var size));
-        var labels = drawing.Labels.Where(label => label.FontSize == 25).ToArray();
+        MermaidDocument document = context.ParseReused("pie title " + title + "\n\"Alpha\": 1");
+        Assert.True(PieLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 }, null, out PixelSceneBuilder? drawing, out Vector2 size));
+        GeometryLabel[] labels = drawing.Labels.Where(label => label.FontSize == 25).ToArray();
         Assert.True(labels.Length > 1);
         Assert.Equal(title, string.Concat(labels.Select(label => label.Value)));
         Assert.All(labels, label => Assert.True(label.Width <= 450));
@@ -82,8 +83,8 @@ public sealed class PieTitleFittingTests {
     [InlineData("pie title A longer readable title with many complete words describing distribution\n\"Alpha\": 1", 1200)]
     public void TitlesThatAlreadyFit_KeepTheirOrdinaryDrawing(string source, int width) {
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
-        var ordinary = MermaidDiagram.Arrange(source, options);
-        var hinted = MermaidDiagram.Arrange(source, options with { Width = width });
+        PixelScene ordinary = MermaidDiagram.Arrange(source, options);
+        PixelScene hinted = MermaidDiagram.Arrange(source, options with { Width = width });
         var renderer = new ImageRenderer();
         Assert.Equal(renderer.RenderSvg(ordinary), renderer.RenderSvg(hinted));
     }
@@ -92,15 +93,15 @@ public sealed class PieTitleFittingTests {
     public void FrontMatterCaption_WrapsWithoutChangingItsAccessibleText() {
         string source = "---\ntitle: " + Caption + "\n---\npie\n\"Alpha\": 1";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 };
-        Assert.True(PieLayout.Arrange(document, options, Caption, out var drawing, out _));
-        var labels = drawing.Labels.Where(label => label.FontSize == 25).ToArray();
+        Assert.True(PieLayout.Arrange(document, options, Caption, out PixelSceneBuilder? drawing, out _));
+        GeometryLabel[] labels = drawing.Labels.Where(label => label.FontSize == 25).ToArray();
         Assert.True(labels.Length > 1);
         Assert.Equal(Caption, string.Join(' ', labels.Select(label => label.Value)));
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.Equal(Caption, scene.AccessibleTitle);
-        Assert.True(labels.Max(label => label.Y + label.LineHeight / 2) < scene.Chart!.Plot.Min.Y);
+        Assert.True(labels.Max(label => label.Y + (label.LineHeight / 2)) < scene.Chart!.Plot.Min.Y);
         Assert.Empty(document.Diagnostics.ToArray());
     }
 
@@ -109,13 +110,13 @@ public sealed class PieTitleFittingTests {
     [InlineData(300)]
     public void AuthoredTitleBreaks_KeepTheirLinesAndClearThePlot(int width) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("pie title First<br/>Second\n\"Alpha\": 1");
+        MermaidDocument document = context.ParseReused("pie title First<br/>Second\n\"Alpha\": 1");
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width > 0 ? width : null };
-        Assert.True(PieLayout.Arrange(document, options, null, out var drawing, out _));
-        var labels = drawing.Labels.Where(label => label.FontSize == 25).ToArray();
+        Assert.True(PieLayout.Arrange(document, options, null, out PixelSceneBuilder? drawing, out _));
+        GeometryLabel[] labels = drawing.Labels.Where(label => label.FontSize == 25).ToArray();
         Assert.Equal(new[] { "First", "Second" }, labels.Select(label => label.Value));
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
-        Assert.True(labels.Max(label => label.Y + label.LineHeight / 2) < scene.Chart!.Plot.Min.Y);
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
+        Assert.True(labels.Max(label => label.Y + (label.LineHeight / 2)) < scene.Chart!.Plot.Min.Y);
         Assert.Empty(document.Diagnostics.ToArray());
     }
 

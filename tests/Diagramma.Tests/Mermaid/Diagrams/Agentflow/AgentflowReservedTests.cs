@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Text.Json;
 using Diagramma.Mermaid.Diagrams.Agentflow;
 
@@ -27,7 +26,7 @@ public sealed class AgentflowReservedTests {
             properties.Add(property);
         Assert.Equal(["label", "shape", "view"], properties.Select(property => property.Key.ToString()));
         Assert.Equal(["123", "banana", "collapsed"], properties.Select(property => property.Value.ToString()));
-        var spans = properties.Select(property => property.ValueSpan).ToArray();
+        SourceSpan[] spans = properties.Select(property => property.ValueSpan).ToArray();
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal("connectors", Assert.Single(scene.Parts, part => part.Id == "connectors").Text);
         Assert.Equal(spans, properties.Select(property => property.ValueSpan));

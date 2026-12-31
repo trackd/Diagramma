@@ -7,7 +7,7 @@ using Diagramma.Rendering;
 /// images to look at: the pixel scene as SVG and PNG, and the cell scene (80 columns) as SVG, a baked high-resolution
 /// PNG and a cell-mode PNG, all on a dark background. Replaces the test-suite dumps behind <c>DIAGRAMMA_IMAGING_DUMP</c>.
 /// </summary>
-static class Images {
+internal static class Images {
     public static int Run(string input, string output) {
         List<(string Name, string Source)> diagrams = Read(input);
         if (diagrams.Count == 0) {
@@ -17,13 +17,14 @@ static class Images {
         Directory.CreateDirectory(output);
         var renderer = new ImageRenderer();
         var options = new ImageOptions { Raster = new RasterOptions { Labels = RasterLabels.Bake, Background = 0x1e1e1e } };
-        var cells = options with { Raster = options.Raster with { Mode = RasterMode.Cells } };
+        ImageOptions cells = options with { Raster = options.Raster with { Mode = RasterMode.Cells } };
         bool failed = false;
         foreach ((string name, string source) in diagrams) {
             if (MermaidDiagram.TryArrange(source, out PixelScene? pixels, new PixelLayoutOptions { IncludeSource = false })) {
                 File.WriteAllText(Path.Combine(output, name + ".svg"), renderer.RenderSvg(pixels, options));
                 File.WriteAllBytes(Path.Combine(output, name + ".png"), renderer.RenderPng(pixels, options));
-            } else {
+            }
+            else {
                 Console.Error.WriteLine($"{name}: no pixel scene");
                 failed = true;
             }

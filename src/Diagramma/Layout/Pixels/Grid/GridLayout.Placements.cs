@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace Diagramma.Layout.Pixels.Grid;
 
 /// <summary>A row or column as the author wrote it: absent, a number, or a value of another kind, shown as Mermaid shows it.</summary>
@@ -121,12 +119,14 @@ internal sealed partial class GridLayout {
         input.Placements = result;
         foreach (string key in order) {
             int length = checkedMap[key].Length, n = seen.GetValueOrDefault(key);
-            if (n == 0)
+            if (n == 0) {
                 warnings.Add((GridDiagnostic.PlacementUnknownId, string.Concat("grid.placements names \"", key, "\", which is no node or group of this diagram; ignored.")));
-            else if (length > n)
+            }
+            else if (length > n) {
                 warnings.Add((GridDiagnostic.PlacementExtra, string.Concat(
                     "grid.placements has ", length.ToString(CultureInfo.InvariantCulture), " entries for \"", key, "\", which occurs ",
                     n.ToString(CultureInfo.InvariantCulture), " time(s); the last ", (length - n).ToString(CultureInfo.InvariantCulture), " are ignored.")));
+            }
         }
 
         static GridPlacement[] CreateNone(int items) {

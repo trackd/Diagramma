@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Numerics;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.C4;
@@ -18,9 +17,9 @@ public sealed class C4AutomaticPortTests {
         string source = Source("Application");
         if (horizontal)
             source = source.Replace("C4Container\n", "C4Container\ndirection LR\n", StringComparison.Ordinal);
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         string? caption = null;
-        var graph = Assert.IsType<PixelGraph>(C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref caption));
+        PixelGraph graph = Assert.IsType<PixelGraph>(C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref caption));
         var builder = new PixelSceneBuilder();
         graph.Draw(builder, caption, keep: true);
         Vector2[] route = Assert.Single(graph.Drawn).Route;
@@ -29,7 +28,7 @@ public sealed class C4AutomaticPortTests {
             "Rendered: " + string.Join("; ", route) + "; planned: " + string.Join("; ", graph.Graph.Route(0).ToArray()));
         Assert.True(horizontal ? route[0].X < route[^1].X : route[0].Y < route[^1].Y);
         int group = graph.Boxes.ToList().FindIndex(box => box.Id == "app");
-        float left = graph.Graph.Items[group].Center.X - graph.Boxes[group].LabelSize.X / 2;
+        float left = graph.Graph.Items[group].Center.X - (graph.Boxes[group].LabelSize.X / 2);
         float right = left + graph.Boxes[group].LabelSize.X;
         if (!horizontal)
             Assert.True(route[0].X <= left || route[0].X >= right);
@@ -39,15 +38,15 @@ public sealed class C4AutomaticPortTests {
     [Fact]
     public void BlockedSharedColumns_KeepADetourAroundTheTitle() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Source("A long application management title that occupies the shared columns"));
+        MermaidDocument document = context.ParseReused(Source("A long application management title that occupies the shared columns"));
         string? caption = null;
-        var graph = Assert.IsType<PixelGraph>(C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption));
+        PixelGraph graph = Assert.IsType<PixelGraph>(C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption));
         graph.Draw(new PixelSceneBuilder(), caption, keep: true);
         Vector2[] route = Assert.Single(graph.Drawn).Route;
         Assert.True(route.Length > 2);
         int group = graph.Boxes.ToList().FindIndex(box => box.Id == "app");
         Vector2 size = graph.Boxes[group].LabelSize;
-        Vector2 min = new(graph.Graph.Items[group].Center.X - size.X / 2, graph.Graph.Items[group].Top + 8);
+        Vector2 min = new(graph.Graph.Items[group].Center.X - (size.X / 2), graph.Graph.Items[group].Top + 8);
         for (int i = 1; i < route.Length; i++)
             Assert.False(PixelRoutes.Crosses(route[i - 1], route[i], min, min + size));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -64,9 +63,9 @@ public sealed class C4AutomaticPortTests {
 
         Vector2[] Route(string source) {
             using var context = new MermaidParserContext();
-            var document = context.ParseReused(source);
+            MermaidDocument document = context.ParseReused(source);
             string? caption = null;
-            var graph = Assert.IsType<PixelGraph>(C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref caption));
+            PixelGraph graph = Assert.IsType<PixelGraph>(C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref caption));
             graph.Draw(new PixelSceneBuilder(), caption, keep: true);
             Assert.Empty(document.Diagnostics.ToArray());
             return Assert.Single(graph.Drawn).Route;

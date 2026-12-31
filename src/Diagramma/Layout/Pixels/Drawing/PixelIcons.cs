@@ -1,13 +1,10 @@
 using System.Numerics;
-using System.Text;
 
 namespace Diagramma.Layout.Pixels.Drawing;
 
 /// <summary>Single-glyph icon layout; names and glyph strings stay owned by the source or host.</summary>
 internal static class PixelIcons {
-    internal static bool Resolve(MermaidDocument document, SourceSpan span, IDiagramIconResolver? resolver, out DiagramIcon icon) {
-        return Resolve(document.Text(span), span, resolver, out icon);
-    }
+    internal static bool Resolve(MermaidDocument document, SourceSpan span, IDiagramIconResolver? resolver, out DiagramIcon icon) => Resolve(document.Text(span), span, resolver, out icon);
 
     internal static bool Resolve(ReadOnlySpan<char> reference, SourceSpan span, IDiagramIconResolver? resolver, out DiagramIcon icon) {
         if (resolver is not null && resolver.TryResolve(reference, span, out icon) && Supported(icon))
@@ -28,8 +25,10 @@ internal static class PixelIcons {
 
     private static bool Supported(DiagramIcon icon) {
         if (string.IsNullOrEmpty(icon.Glyph) || !Rune.TryGetRuneAt(icon.Glyph, 0, out Rune rune)
-            || rune.Utf16SequenceLength != icon.Glyph.Length || Rune.IsControl(rune) || Rune.IsWhiteSpace(rune))
+            || rune.Utf16SequenceLength != icon.Glyph.Length || Rune.IsControl(rune) || Rune.IsWhiteSpace(rune)) {
             return false;
+        }
+
         return icon.Face is { } face ? !string.IsNullOrWhiteSpace(face.Family)
             : rune.IsBmp && OutlineFont.Sans.Find((char)rune.Value) >= 0;
     }
@@ -47,7 +46,7 @@ internal static class PixelIcons {
         if (glyph is null)
             return text;
         Vector2 icon = Size(glyph, face, label);
-        return new(MathF.Max(text.X, icon.X), text.Y + icon.Y + label.Size / 4);
+        return new(MathF.Max(text.X, icon.X), text.Y + icon.Y + (label.Size / 4));
     }
 
     // Mermaid 13's mindmap icon slot (diagram-mindmap layout/metrics.ts `icon`): a 50 px square beside the label, the
@@ -66,7 +65,7 @@ internal static class PixelIcons {
 
     /// <summary>A circle has its icon slot above the label.</summary>
     internal static bool Round(ShapeKind shape) =>
-        shape is ShapeKind.Circle or ShapeKind.DoubleCircle || shape == PixelShapes.MindmapCircle || shape == PixelShapes.MindmapClassicCircle;
+        shape is ShapeKind.Circle or ShapeKind.DoubleCircle or PixelShapes.MindmapCircle or PixelShapes.MindmapClassicCircle;
 
     /// <summary>A frame with the slot for a reference shown as written: above the label in a circle, else left of it (`frameOf`).</summary>
     internal static Vector2 AddTextSlot(Vector2 frame, bool circle) =>
@@ -77,7 +76,7 @@ internal static class PixelIcons {
 
     /// <summary>Draws a reference shown as written and returns where the label goes, both centred together in the frame.</summary>
     internal static Vector2 DrawText(PixelSceneBuilder scene, PixelText text, Vector2 label, Vector2 labelCenter, bool circle, int color) {
-        Vector2 at = circle ? new(labelCenter.X, labelCenter.Y - label.Y / 2) : new(labelCenter.X - label.X / 2, labelCenter.Y);
+        Vector2 at = circle ? new(labelCenter.X, labelCenter.Y - (label.Y / 2)) : new(labelCenter.X - (label.X / 2), labelCenter.Y);
         text.Draw(scene, at, color, LabelDecoration.None);
         return labelCenter + (circle ? new Vector2(0, TextSlot / 2) : new Vector2(TextSlot / 2, 0));
     }
@@ -89,7 +88,7 @@ internal static class PixelIcons {
     internal static void Unknown(PixelChart chart, Vector2 corner, float size) {
         chart.Fill(corner.X, corner.Y, size, size, 0x087ebf);
         LabelFont mark = chart.Font with { Size = size * 67.75f / 80, Face = null };
-        chart.Put("?", mark, corner.X + size / 2, corner.Y + size / 2, mark.Measure("?"), 0xffffff, anchor: GeometryAnchor.Middle);
+        chart.Put("?", mark, corner.X + (size / 2), corner.Y + (size / 2), mark.Measure("?"), 0xffffff, anchor: GeometryAnchor.Middle);
     }
 
     internal static void Draw(PixelSceneBuilder scene, string glyph, ILabelFontFace? face, LabelFont label, Vector2 center, int color) {
@@ -99,8 +98,16 @@ internal static class PixelIcons {
 
     internal static void Draw(PixelSceneBuilder scene, string glyph, LabelFont font, Vector2 center, int color, float width, byte? alpha = null) {
         scene.Label(new GeometryLabel {
-            X = center.X, Y = center.Y, Anchor = GeometryAnchor.Middle, Width = width,
-            FontSize = font.Size, LineHeight = font.Size, FontFamily = font.Family, FontFace = font.Face, Value = glyph, Color = new(color, alpha ?? 255),
+            X = center.X,
+            Y = center.Y,
+            Anchor = GeometryAnchor.Middle,
+            Width = width,
+            FontSize = font.Size,
+            LineHeight = font.Size,
+            FontFamily = font.Family,
+            FontFace = font.Face,
+            Value = glyph,
+            Color = new(color, alpha ?? 255),
         });
     }
 }

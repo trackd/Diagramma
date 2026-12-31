@@ -59,7 +59,8 @@ internal static partial class GitLayout {
                 int count = 2;
                 if (source == lane && parent + 1 == child) {
                     (points[0], points[1]) = (Project(from, source), Project(to, lane));
-                } else {
+                }
+                else {
                     // A replaced id can put the parent after the commit.
                     int start = Math.Min(from, to), slot = 0;
                     while (slot < trackEnds.Count && trackEnds[slot] >= start)
@@ -100,9 +101,13 @@ internal static partial class GitLayout {
         string ascii = Sketch(true).Write();
         return Sketch(false).Arrange(document, ascii, out scene);
 
-        int Time(int index) => 2 + (index * step);
+        int Time(int index) {
+            return 2 + (index * step);
+        }
 
-        (int X, int Y) Project(int time, int lane) => horizontal ? (nameWidth + 1 + time, head + lane) : (digits + 2 + lane, 2 + (upward ? timeEnd + 2 - time : time));
+        (int X, int Y) Project(int time, int lane) {
+            return horizontal ? (nameWidth + 1 + time, head + lane) : (digits + 2 + lane, 2 + (upward ? timeEnd + 2 - time : time));
+        }
 
         void Arm(int x, int y, int way, int path) {
             ref Ink ink = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(rails, (x, y), out bool exists);
@@ -122,10 +127,11 @@ internal static partial class GitLayout {
             Span<char> number = stackalloc char[11];
             for (int lane = 0; lane < lanes.Length; lane++) {
                 (int x, int y) = Project(0, laneRows[lane]);
-                TextColor color = TextColor.Of(ChartColors[lane % ChartColors.Length]);
+                var color = TextColor.Of(ChartColors[lane % ChartColors.Length]);
                 if (horizontal) {
                     sketch.Text(0, y, branches[lanes[lane]].Name, color);
-                } else {
+                }
+                else {
                     (lane + 1).TryFormat(number, out int length, default, CultureInfo.InvariantCulture);
                     sketch.Text(x, 0, number[..length], color);
                 }
@@ -163,7 +169,8 @@ internal static partial class GitLayout {
                     x = sketch.Text(x, row, commits[commit.First].Id);
                     x = sketch.Text(x, row, " + ");
                     sketch.Text(x, row, commits[commit.Second].Id);
-                } else if (commit.Cherry >= 0) {
+                }
+                else if (commit.Cherry >= 0) {
                     x = sketch.Text(x, row, "  pick ");
                     x = sketch.Text(x, row, commits[commit.Cherry].Id);
                     x = sketch.Text(x, row, " onto ");

@@ -28,13 +28,13 @@ public sealed class RouteIndexTests {
                 LayeredGraph.Item frame = graph.Items[group];
                 var text = new Vector2(20 + random.Next(60), 16);
                 var title = new Vector2(frame.X + random.Next(-20, 21), frame.Top + 12 + random.Next(Math.Max(1, (int)frame.Height - 24)));
-                TitleSpans all = TitleSpans.Start(title, text);
+                var all = TitleSpans.Start(title, text);
                 for (int e = 0; e < edges; e++)
                     all.Add(graph, e, graph.Route(e));
                 Vector2 expected = all.Clear(frame.X, frame.Width, 8);
                 (Vector2 min, Vector2 max) = TitleSpans.Reach(title, text, frame.X, frame.Width, 8);
                 RouteIndex.Found near = index.Near(min, max, found);
-                TitleSpans some = TitleSpans.Start(title, text);
+                var some = TitleSpans.Start(title, text);
                 int last = -1;
                 for (int i = 0; i < near.Count; last = near[i++]) {
                     Assert.True(near[i] > last);

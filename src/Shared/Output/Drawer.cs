@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text;
 using Diagramma.Editor;
 using Diagramma.Mermaid;
 using Diagramma.Mermaid.Syntax;
@@ -135,8 +134,10 @@ internal sealed class Drawer(DrawSettings settings, Action<Finding> say) : IDisp
                 string text = comparison.ToText(settings.Columns, settings.Charset, new TextLayoutOptions { Security = settings.Layout.Security }, stop);
                 drawing = new(Encoding.UTF8.GetBytes(text.TrimEnd('\n') + "\n"), null, null);
             }
-            else
+            else {
                 drawing = Picture(comparison.Arrange(layout: settings.Layout with { ForPicture = format != Format.Svg }, cancellationToken: stop), format, stop);
+            }
+
             if (!comparison.ShowsRemovedParts) {
                 string[] gone = [.. comparison.Changes.Where(static change => change is { Kind: DiagramChangeKind.Removed, Part: not DiagramPartKind.Member }).Select(static change => change.Name)];
                 say(new(source.Name, 0, 0, false, null, Names.Clean($"What was removed is not in the picture: {string.Join("; ", gone.Take(10))}{(gone.Length > 10 ? $"; and {gone.Length - 10} more" : "")}")));
@@ -179,7 +180,9 @@ internal sealed class Drawer(DrawSettings settings, Action<Finding> say) : IDisp
         };
         return new(bytes, scene.AccessibleTitle, scene.AccessibleDescription);
 
-        byte[] Terminal(ImageProtocol protocol) => Encoding.UTF8.GetBytes(_renderer.RenderTerminal(scene, options with { Protocol = protocol }, stop) + "\n");
+        byte[] Terminal(ImageProtocol protocol) {
+            return Encoding.UTF8.GetBytes(_renderer.RenderTerminal(scene, options with { Protocol = protocol }, stop) + "\n");
+        }
     }
 
     /// <summary>Writes the messages; true when one of them is an error.</summary>
@@ -187,17 +190,20 @@ internal sealed class Drawer(DrawSettings settings, Action<Finding> say) : IDisp
         bool failed = false;
         foreach (Diagnostic diagnostic in found) {
             failed |= diagnostic.Severity == DiagnosticSeverity.Error;
-            if (diagnostic.Severity == DiagnosticSeverity.Info || diagnostic.Severity == DiagnosticSeverity.Warning && source.IsGenerated
-                || diagnostic.Code == DiagnosticCode.CellsTooWide && settings.Columns is null) // nobody asked for a width
+            if (diagnostic.Severity == DiagnosticSeverity.Info || (diagnostic.Severity == DiagnosticSeverity.Warning && source.IsGenerated)
+                || (diagnostic.Code == DiagnosticCode.CellsTooWide && settings.Columns is null)) { // nobody asked for a width
                 continue;
+            }
+
             var finding = new Finding(settings.ConfigFile ?? source.Name, 0, 0, diagnostic.Severity == DiagnosticSeverity.Error,
                 string.Create(CultureInfo.InvariantCulture, $"DGM{(int)diagnostic.Code}"), diagnostic.Message);
             if (Own(source.Text, drawn, diagnostic.Span.Start) is { } offset) {
                 (int line, int column) = source.Place(offset);
                 say(finding with { File = source.Name, Line = line, Column = column });
             }
-            else if (_said.Add(finding.ToString()))
+            else if (_said.Add(finding.ToString())) {
                 say(finding);
+            }
         }
         return failed && isRefused;
     }

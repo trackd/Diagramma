@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Numerics;
 using System.Xml.Linq;
 
@@ -9,7 +8,7 @@ public sealed class FlowchartShapeTests {
     private static FlowchartPixelLayout Arrange(string source, out PixelScene scene, DiagramTheme? theme = null) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused(source);
-        Assert.True(FlowchartPixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme ?? DiagramTheme.Terminal }, null, true, out var builder, out Vector2 size, out var layout));
+        Assert.True(FlowchartPixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme ?? DiagramTheme.Terminal }, null, true, out PixelSceneBuilder? builder, out Vector2 size, out FlowchartPixelLayout? layout));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
         scene = builder.Build(size.X, size.Y);
         return layout;
@@ -222,7 +221,7 @@ public sealed class FlowchartShapeTests {
                 3 => new(120 + 60 + ((text + 30) / 2), text + 30),
                 _ => new(120 + 15 + text),
             };
-            var item = chart.Graph.Items[0];
+            LayeredGraph.Item item = chart.Graph.Items[0];
             Assert.Equal(expected.X, item.Width, 0.01f);
             Assert.Equal(expected.Y, item.Height, 0.01f);
         }
@@ -258,10 +257,13 @@ public sealed class FlowchartShapeTests {
 
     private static bool Inside(ReadOnlySpan<Vector2> outline, Vector2 point) {
         bool inside = false;
-        for (int i = 0, last = outline.Length - 1; i < outline.Length; last = i++)
-            if (outline[i].Y > point.Y != outline[last].Y > point.Y &&
-                point.X < ((outline[last].X - outline[i].X) * (point.Y - outline[i].Y) / (outline[last].Y - outline[i].Y)) + outline[i].X)
+        for (int i = 0, last = outline.Length - 1; i < outline.Length; last = i++) {
+            if ((outline[i].Y > point.Y) != (outline[last].Y > point.Y) &&
+                point.X < ((outline[last].X - outline[i].X) * (point.Y - outline[i].Y) / (outline[last].Y - outline[i].Y)) + outline[i].X) {
                 inside = !inside;
+            }
+        }
+
         return inside;
     }
 

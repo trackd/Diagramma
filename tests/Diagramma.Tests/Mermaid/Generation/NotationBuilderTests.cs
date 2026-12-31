@@ -1,13 +1,10 @@
-using Diagramma.Mermaid;
-
-
 namespace Diagramma.Tests.Mermaid.Generation;
 
 /// <summary>The builders of event models, railroad diagrams and JSON: what they write and what they refuse.</summary>
 public sealed class NotationBuilderTests {
     [Fact]
     public void EventModel_NumbersItsSteps() {
-        var model = MermaidDiagram.EventModeling().Ui("Cart").Command("Shop.AddItem", "{ id: 42 }").Event("Shop.ItemAdded").ReadModel("Items", from: "Shop.ItemAdded")
+        EventModelingBuilder model = MermaidDiagram.EventModeling().Ui("Cart").Command("Shop.AddItem", "{ id: 42 }").Event("Shop.ItemAdded").ReadModel("Items", from: "Shop.ItemAdded")
             .NewFlow().Processor("titles", "one\n  { two }\n}").Command("Shop.AddItem", name: "again").Event("Done", null, null, "Shop.AddItem", "again");
         Assert.Equal("""
             eventmodeling
@@ -31,7 +28,7 @@ public sealed class NotationBuilderTests {
 
     [Fact]
     public void EventModel_HasAtMost999Steps() {
-        var model = MermaidDiagram.EventModeling();
+        EventModelingBuilder model = MermaidDiagram.EventModeling();
         for (int i = 0; i < 999; i++)
             _ = model.Event("E");
         Assert.EndsWith("tf 999 evt E\n", model.ToMermaid(), StringComparison.Ordinal);
@@ -56,14 +53,14 @@ public sealed class NotationBuilderTests {
 
     [Fact]
     public void EventModel_RefusesAnUnknownStep() {
-        var model = MermaidDiagram.EventModeling().Ui("a", name: "first");
+        EventModelingBuilder model = MermaidDiagram.EventModeling().Ui("a", name: "first");
         Assert.Throws<ArgumentException>(() => model.Ui("b", from: "c"));
         Assert.Throws<ArgumentException>(() => model.Ui("b", name: "first"));
     }
 
     [Fact]
     public void ZenUml_NestsWhatACallLeadsTo() {
-        var diagram = MermaidDiagram.ZenUml().Actor("Client").Group("Back end", back => back.Database("Order store", "Orders").Participant("Api", stereotype: "service", fill: new RgbaColor(0xff0000)))
+        ZenUmlBuilder diagram = MermaidDiagram.ZenUml().Actor("Client").Group("Back end", back => back.Database("Order store", "Orders").Participant("Api", stereotype: "service", fill: new RgbaColor(0xff0000)))
             .Comment("one\ntwo")
             .Call("Client", "Api", "read(id)", read => read
                 .If("id > 0", found => found.Call(null, "Order store", "load all", returns: "order").Return("order"))
@@ -126,9 +123,9 @@ public sealed class NotationBuilderTests {
     /// <summary>A lambda that uses nothing from around it, and the variable where the builder has one.</summary>
     [Fact]
     public void Notations_AreBuiltAgainForNothing() {
-        var model = MermaidDiagram.EventModeling();
-        var grammar = MermaidDiagram.Railroad();
-        var calls = MermaidDiagram.ZenUml();
+        EventModelingBuilder model = MermaidDiagram.EventModeling();
+        RailroadBuilder grammar = MermaidDiagram.Railroad();
+        ZenUmlBuilder calls = MermaidDiagram.ZenUml();
         MermaidBuilder[] all = [model, grammar, calls];
         Assert.Equal(0, Allocations.Measure(() => {
             foreach (MermaidBuilder builder in all)
@@ -147,7 +144,7 @@ public sealed class NotationBuilderTests {
     [Fact]
     public void Railroad_WritesItsRules() {
         string[] digits = ["0", "1", "\"2\"\\"];
-        var grammar = MermaidDiagram.Railroad()
+        RailroadBuilder grammar = MermaidDiagram.Railroad()
             .Rule("number", number => number.Optional(sign => sign.Terminal("-")).OneOrMore(more => more.Rule("digit")))
             .Rule("digit", digit => digit.Choice(any => {
                 foreach (string value in digits)
@@ -171,7 +168,7 @@ public sealed class NotationBuilderTests {
         Assert.Throws<InvalidOperationException>(() => MermaidDiagram.Railroad().Rule("a", rule => rule.Choice(_ => { })));
         Assert.Throws<ArgumentException>(() => MermaidDiagram.Railroad().Rule("a", rule => rule.Terminal("a")).Rule("a", rule => rule.Terminal("b")));
         RailroadPartBuilder? kept = null;
-        var grammar = MermaidDiagram.Railroad().Rule("a", rule => (kept = rule).Terminal("a"));
+        RailroadBuilder grammar = MermaidDiagram.Railroad().Rule("a", rule => (kept = rule).Terminal("a"));
         Assert.Throws<InvalidOperationException>(() => kept!.Terminal("b"));
         grammar.Clear();
         Assert.Throws<InvalidOperationException>(() => grammar.Rule("a", _ => throw new InvalidOperationException()));
@@ -182,7 +179,7 @@ public sealed class NotationBuilderTests {
 
     [Fact]
     public void Json_IsWrittenAsItIs() {
-        var tree = MermaidDiagram.Json("{\"a b\": {\"c\": [1, \"%%{init}%%\"]}, \"d\": null}", DiagramDirection.TopToBottom).Collapse("[\"a b\"].c").Style(new MermaidStyle { Fill = 0xff0000 }, "d", "$");
+        JsonBuilder tree = MermaidDiagram.Json("{\"a b\": {\"c\": [1, \"%%{init}%%\"]}, \"d\": null}", DiagramDirection.TopToBottom).Collapse("[\"a b\"].c").Style(new MermaidStyle { Fill = 0xff0000 }, "d", "$");
         Assert.Equal("""
             json
             direction TB

@@ -59,7 +59,7 @@ internal static class Preamble {
             int start = position, end = Math.Max(position, contentEnd);
             while (start < end && JavaScriptWhitespace.IsSpace(source[start]))
                 start++;
-            SourceSpan line = SourceSpan.FromBounds(start, end);
+            var line = SourceSpan.FromBounds(start, end);
             if (line.IsEmpty) {
                 position = AfterLine(source, lineEnd);
                 continue;
@@ -194,10 +194,13 @@ internal static class Preamble {
 
         document?.Report(DiagnosticSeverity.Warning, SourceSpan.FromBounds(start, start + 3), DiagnosticCode.InvalidDirective, UnclosedDirective, default);
         SourceSpan value = SourceLines.Trim(source, arguments, end);
-        bool isRead = word || source[name..nameEnd] is "init" or "initialize" && !value.IsEmpty && DirectiveJson.IsAccepted(value.Of(source));
+        bool isRead = word || (source[name..nameEnd] is "init" or "initialize" && !value.IsEmpty && DirectiveJson.IsAccepted(value.Of(source)));
         // A bare word is read as its argument, and so are settings that are whole: only the directive's own end is missing.
         Add(document, SyntaxKind.Directive, start, end, parent, new PreambleData {
-            Key = SourceSpan.FromBounds(name, nameEnd), Value = value, Raw = value, Flags = isRead ? PreambleFlags.None : PreambleFlags.InvalidJson,
+            Key = SourceSpan.FromBounds(name, nameEnd),
+            Value = value,
+            Raw = value,
+            Flags = isRead ? PreambleFlags.None : PreambleFlags.InvalidJson,
         });
         return Spaces(source, end);
 
@@ -297,8 +300,10 @@ internal static class Preamble {
         while (rest < source.Length && source[rest] is not ('\r' or '\n') && char.IsWhiteSpace(source[rest]))
             rest++;
         if (rest < source.Length && source[rest] is not ('\r' or '\n') &&
-            (header || EventModelingParser.Instance.CanParse(source[end..].TrimStart())))
+            (header || EventModelingParser.Instance.CanParse(source[end..].TrimStart()))) {
             return end;
+        }
+
         return AfterStatement(document, source, end);
     }
 
@@ -412,9 +417,11 @@ internal static class Preamble {
                 third = rest[header..].StartsWith("---");
                 if (third)
                     return next + header;
-                foreach (string word in s_hidesFrontMatter)
+                foreach (string word in s_hidesFrontMatter) {
                     if (header < rest.Length && rest[header..].StartsWith(word, StringComparison.Ordinal))
                         return next;
+                }
+
                 return -1;
             }
             at = next;

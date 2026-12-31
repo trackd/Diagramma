@@ -28,8 +28,11 @@ internal static class TestFont {
         byte[] header = [1, 0, 4, 1], names = Index("T"u8.ToArray()), none = [0, 0];
         byte[] glyphs = Index([14], Charstring(500, 800), Charstring(250, 400), Charstring(1000, 800));
         // Every number takes five bytes, so the length of the dictionary doesn't hang on what it says.
-        byte[] Top(int at, int array, int select) => parts
+        byte[] Top(int at, int array, int select) {
+            return parts
             ? [.. Number(at), 17, .. Number(array), 12, 36, .. Number(select), 12, 37] : [.. Number(at), 17];
+        }
+
         int start = header.Length + names.Length + Index(Top(0, 0, 0)).Length + none.Length + none.Length;
         byte[] part = Index([.. Number(0), .. Number(0), 18]);
         byte[] table = [.. header, .. names, .. Index(Top(start, start + glyphs.Length, start + glyphs.Length + part.Length)), .. none, .. none, .. glyphs];
@@ -71,7 +74,7 @@ internal static class TestFont {
         int count = characters.Length;
         byte[] segments = [.. Shorts(4, 16 + (count * 8), 0, count * 2, 0, 0, 0), .. characters.SelectMany(static c => Shorts(c.From)), 0, 0,
             .. characters.SelectMany(static c => Shorts(c.From)), .. characters.SelectMany(static c => Shorts(c.Glyph - c.From)), .. new byte[count * 2]];
-        var groups = characters[..^1].Append((From: 0x1F600, Glyph: 3)).ToArray();
+        (int From, int Glyph)[] groups = characters[..^1].Append((From: 0x1F600, Glyph: 3)).ToArray();
         byte[] all = [.. Shorts(12, 0), .. Int(16 + (groups.Length * 12)), .. Int(0), .. Int(groups.Length),
             .. groups.SelectMany(static g => (byte[])[.. Int(g.From), .. Int(g.From), .. Int(g.Glyph)])];
         return [

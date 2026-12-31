@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.ZenUml;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.ZenUml;
@@ -16,7 +15,7 @@ public sealed class ZenUmlHeaderRecoveryTests {
     internal static List<ZenUmlStatement> WithoutEmptyFrame(MermaidDocument document, string header) {
         var rest = new List<ZenUmlStatement>();
         int frames = 0;
-        foreach (var statement in document.Descendants<ZenUmlStatement>()) {
+        foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>()) {
             if (statement.Kind != ZenUmlStatementKind.Fragment) {
                 rest.Add(statement);
                 continue;
@@ -24,15 +23,15 @@ public sealed class ZenUmlHeaderRecoveryTests {
             frames++;
             Assert.Equal(header, statement.Node.Text.ToString());
             int sections = 0;
-            foreach (var section in statement.Sections) {
+            foreach (ZenUmlSection section in statement.Sections) {
                 sections++;
-                foreach (var _ in section.Statements)
+                foreach (ZenUmlStatement _ in section.Statements)
                     Assert.Fail("A section without a body must stay empty.");
             }
             Assert.Equal(1, sections);
         }
         Assert.Equal(1, frames);
-        var warning = Assert.Single(document.Diagnostics.ToArray());
+        Diagnostic warning = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticSeverity.Warning, warning.Severity);
         Assert.Equal(DiagnosticCode.ZenUmlIncompleteFragment, warning.Code);
         Assert.Equal(header, document.Text(warning.Span).ToString());
@@ -46,15 +45,18 @@ public sealed class ZenUmlHeaderRecoveryTests {
     public void CommentInsteadOfOpeningBrace_PreservesTheFollowingCallAndItsSource(string header) {
         string source = "zenuml\n" + header + " // interrupted\nEnd.read()";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.Equal(NeedsBlock(header), document.HasErrors);
         var calls = new List<ZenUmlStatement>();
-        if (!NeedsBlock(header))
+        if (!NeedsBlock(header)) {
             calls = WithoutEmptyFrame(document, header);
-        else
-            foreach (var statement in document.Descendants<ZenUmlStatement>())
+        }
+        else {
+            foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>())
                 calls.Add(statement);
-        var call = Assert.Single(calls);
+        }
+
+        ZenUmlStatement call = Assert.Single(calls);
         Assert.Equal(ZenUmlStatementKind.Sync, call.Kind);
         Assert.Equal("End", call.To.GetNameText());
         Assert.Equal("End.read()", call.Node.Text.ToString());
@@ -62,7 +64,7 @@ public sealed class ZenUmlHeaderRecoveryTests {
         Assert.Equal(NeedsBlock(header) ? string.Empty : "interrupted", call.GetCommentText());
         if (!NeedsBlock(header))
             return;
-        var error = Assert.Single(document.Diagnostics.ToArray());
+        Diagnostic error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.UnbalancedBracket, error.Code);
         Assert.Equal("// interrupted", document.Text(error.Span).ToString());
     }
@@ -75,11 +77,11 @@ public sealed class ZenUmlHeaderRecoveryTests {
         string source = "zenuml" + newline + "Owner.run(){loop Read // interrupted" + newline
             + "// Retained" + newline + "End.read()}";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
-        var calls = WithoutEmptyFrame(document, "loop Read");
+        List<ZenUmlStatement> calls = WithoutEmptyFrame(document, "loop Read");
         Assert.Equal(2, calls.Count);
-        var nested = Assert.Single(calls, item => item.To.GetNameText() == "End");
+        ZenUmlStatement nested = Assert.Single(calls, item => item.To.GetNameText() == "End");
         Assert.Equal("Owner", nested.From.GetNameText());
         Assert.Equal("interrupted\nRetained", nested.GetCommentText().ReplaceLineEndings("\n"));
         Assert.Equal("End.read()", nested.Node.Text.ToString());
@@ -91,12 +93,14 @@ public sealed class ZenUmlHeaderRecoveryTests {
     public void ValidOpeningBraceOnTheNextLine_RemainsACompleteBlock(string header) {
         string source = "zenuml\n" + header + "\n{" + (header.StartsWith("group", StringComparison.Ordinal) ? "Store" : "Store.load()") + "}\nEnd.read()";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         int calls = 0;
-        foreach (var statement in document.Descendants<ZenUmlStatement>())
+        foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>()) {
             if (statement.Kind == ZenUmlStatementKind.Sync)
                 calls++;
+        }
+
         Assert.Equal(header.StartsWith("group", StringComparison.Ordinal) ? 1 : 2, calls);
     }
 }
@@ -110,11 +114,11 @@ public sealed class ZenUmlHeaderRecoveryAllocationTests {
     public void HeaderWithoutBody_ReparsesWithoutAllocatingAndKeepsTheNextCall(string body) {
         string source = "zenuml\n" + body;
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.Equal(body.StartsWith("group", StringComparison.Ordinal), document.HasErrors);
         Assert.Equal(0, Allocations.Measure(() => document = context.ParseReused(source, ZenUmlParser.Instance), warmup: 256));
         bool found = false;
-        foreach (var statement in document.Descendants<ZenUmlStatement>())
+        foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>())
             found |= !statement.To.Node.IsDefault && statement.To.GetNameText() == "End";
         Assert.True(found);
     }

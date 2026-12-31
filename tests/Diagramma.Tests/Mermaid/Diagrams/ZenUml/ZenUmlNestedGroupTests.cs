@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.ZenUml;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.ZenUml;
@@ -15,9 +14,9 @@ public sealed class ZenUmlNestedGroupTests {
     public void InnerGroup_IsShownBesideTheOuterOne(string body, string groups, string members) {
         using var parser = new MermaidParserContext();
         string source = "zenuml\n" + body;
-        var document = parser.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = parser.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
-        var nested = document.Diagnostics.ToArray().Where(item => item.Code == DiagnosticCode.ZenUmlNestedGroup).ToArray();
+        Diagnostic[] nested = document.Diagnostics.ToArray().Where(item => item.Code == DiagnosticCode.ZenUmlNestedGroup).ToArray();
         Assert.NotEmpty(nested);
         Assert.All(nested, item => {
             Assert.Equal(DiagnosticSeverity.Warning, item.Severity);
@@ -25,30 +24,32 @@ public sealed class ZenUmlNestedGroupTests {
             Assert.Contains("cannot nest", item.Message, StringComparison.Ordinal);
         });
         var foundGroups = new List<string>();
-        foreach (var group in document.Descendants<ZenUmlGroup>()) {
+        foreach (ZenUmlGroup group in document.Descendants<ZenUmlGroup>()) {
             var names = new List<string>();
-            foreach (var participant in group.Node.Children<ZenUmlParticipant>())
+            foreach (ZenUmlParticipant participant in group.Node.Children<ZenUmlParticipant>())
                 names.Add(participant.GetNameText());
             foundGroups.Add(group.GetLabelText() + "[" + string.Join(',', names) + "]");
             Assert.StartsWith("group", group.Node.Text.ToString(), StringComparison.Ordinal);
         }
         Assert.Equal(groups, string.Join(' ', foundGroups));
         var foundMembers = new List<string>();
-        foreach (var participant in document.Descendants<ZenUmlParticipant>())
+        foreach (ZenUmlParticipant participant in document.Descendants<ZenUmlParticipant>()) {
             if (participant.IsCanonical)
                 foundMembers.Add(participant.GetNameText() + "@" + (participant.Group.Node.IsDefault ? "" : participant.Group.GetLabelText()));
+        }
+
         Assert.Equal(members, string.Join(' ', foundMembers));
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal(foundGroups.Count, scene.Parts.Count(part => part.Kind == ScenePartKind.Group));
     }
 
     [Fact]
     public void FollowingMessages_AreKept() {
         using var parser = new MermaidParserContext();
-        var document = parser.ParseReused("zenuml\ngroup Outer { group Inner { Api } Store }\nApi->Store: Read", ZenUmlParser.Instance);
+        MermaidDocument document = parser.ParseReused("zenuml\ngroup Outer { group Inner { Api } Store }\nApi->Store: Read", ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         int messages = 0;
-        foreach (var statement in document.Descendants<ZenUmlStatement>()) {
+        foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>()) {
             messages++;
             Assert.Equal("Api", statement.From.GetNameText());
             Assert.Equal("Store", statement.To.GetNameText());

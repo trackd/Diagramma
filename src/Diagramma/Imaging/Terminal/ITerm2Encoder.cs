@@ -54,7 +54,7 @@ internal static class ITerm2Encoder {
 
     /// <summary>Wraps PNG bytes in an inline-image sequence and returns it as a string.</summary>
     public static string Encode(ReadOnlySpan<byte> png, in ITerm2Options options = default) {
-        TextBufferWriter output = TextBufferWriter.Rent();
+        var output = TextBufferWriter.Rent();
         try {
             Write(output, png, options);
             return output.ToString();

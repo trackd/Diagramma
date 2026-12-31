@@ -1,9 +1,6 @@
-using Diagramma.Layout;
-
-using Diagramma.Tests.Mermaid.Parsing.Styles;
 using System.Numerics;
 using Diagramma.Charts;
-using Diagramma.Mermaid;
+using Diagramma.Tests.Mermaid.Parsing.Styles;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Cartesian;
 
@@ -77,7 +74,10 @@ public sealed class CartesianTests {
         Assert.All(bars, bar => Assert.Equal(bars[0].B.X - bars[0].A.X, bar.B.X - bar.A.X, 2));
         Assert.All(bars, bar => Assert.Equal(bars[0].B.Y, bar.B.Y, 2));
         // Heights follow the linear 0 to 100 axis: the same rise per unit from 30 to 60 as from 60 to 80.
-        float Height(int i) => bars[i].B.Y - bars[i].A.Y;
+        float Height(int i) {
+            return bars[i].B.Y - bars[i].A.Y;
+        }
+
         Assert.True(Height(0) > 0);
         Assert.Equal((Height(1) - Height(0)) / 30, (Height(2) - Height(1)) / 20, 2);
     }
@@ -129,7 +129,7 @@ public sealed class CartesianTests {
         string source = header + "\nx-axis [jan, feb, mar, apr]\ny-axis 0 --> 100\nbar \"Online\" [20, 40, 60, 80]\nline \"Retail\" [30, 50, 40, 70]";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused(source);
-        Assert.True(CartesianLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out var size));
+        Assert.True(CartesianLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out Vector2 size));
         GeometryLabel online = Assert.Single(scene.Labels, label => label.Value == "Online");
         GeometryLabel retail = Assert.Single(scene.Labels, label => label.Value == "Retail");
         Assert.Equal(14, online.FontSize, 3);
@@ -209,7 +209,8 @@ public sealed class CartesianTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused(source);
         Assert.True(CartesianLayout.Arrange(document, new PixelLayoutOptions {
-            DefaultTheme = DiagramTheme.Default, Font = new LabelFont { Size = hostSize },
+            DefaultTheme = DiagramTheme.Default,
+            Font = new LabelFont { Size = hostSize },
         }, null, out PixelSceneBuilder scene, out _));
         Assert.Equal(tickSize, Assert.Single(scene.Labels, label => label.Value == "A").FontSize);
         Assert.Equal(tickSize, Assert.Single(scene.Labels, label => label.Value == "100").FontSize);
@@ -285,9 +286,17 @@ public sealed class CartesianTests {
         const string init = "%%{init: {'theme': 'default', 'themeVariables': {'xyChartTitleColor': '#110001', 'xyChartXAxisLineColor': '#120002', "
             + "'xyChart': {'xAxisTitleColor': '#130003', 'xAxisLabelColor': '#140004', 'xAxisTickColor': '#150005', 'xAxisLineColor': '#ff0000', "
             + "'yAxisTitleColor': '#160006', 'yAxisLabelColor': '#170007', 'yAxisTickColor': '#180008', 'yAxisLineColor': '#190009'}}}}%%\n";
-        var theme = DiagramTheme.Default with { XyChartTitle = 0x110001, XyChartXAxisLine = 0x120002,
-            XyChartXAxisTitle = 0x130003, XyChartXAxisLabel = 0x140004, XyChartXAxisTick = 0x150005,
-            XyChartYAxisTitle = 0x160006, XyChartYAxisLabel = 0x170007, XyChartYAxisTick = 0x180008, XyChartYAxisLine = 0x190009 };
+        DiagramTheme theme = DiagramTheme.Default with {
+            XyChartTitle = 0x110001,
+            XyChartXAxisLine = 0x120002,
+            XyChartXAxisTitle = 0x130003,
+            XyChartXAxisLabel = 0x140004,
+            XyChartXAxisTick = 0x150005,
+            XyChartYAxisTitle = 0x160006,
+            XyChartYAxisLabel = 0x170007,
+            XyChartYAxisTick = 0x180008,
+            XyChartYAxisLine = 0x190009
+        };
         Check(init + body, new LayoutSettings { Theme = DiagramTheme.Default }, horizontal);
         Check(body, new LayoutSettings { Theme = theme, ReadsSourceTheme = false }, horizontal);
         Assert.Throws<ArgumentOutOfRangeException>(() => SceneParser.Arrange(body, new LayoutSettings { Theme = theme with { XyChartXAxisLine = -1 } }));
@@ -303,10 +312,10 @@ public sealed class CartesianTests {
             Assert.Equal(0x140004, Assert.Single(scene.Labels, label => label.Value == "A").Color);
             Assert.Contains(scene.Labels, label => label.Value == "50" && label.Color == 0x170007);
             PixelCommand[] lines = scene.Commands.Where(command => command.Kind == PixelCommandKind.StrokeLine).ToArray();
-            Assert.Contains(lines, line => line.Ink.Rgb == 0x150005 && (line.A.X == line.B.X) != horizontal);
-            Assert.Contains(lines, line => line.Ink.Rgb == 0x180008 && (line.A.X == line.B.X) == horizontal);
-            Assert.Contains(lines, line => line.Ink.Rgb == 0x120002 && (line.A.Y == line.B.Y) != horizontal);
-            Assert.Contains(lines, line => line.Ink.Rgb == 0x190009 && (line.A.Y == line.B.Y) == horizontal);
+            Assert.Contains(lines, line => line.Ink.Rgb == 0x150005 && line.A.X == line.B.X != horizontal);
+            Assert.Contains(lines, line => line.Ink.Rgb == 0x180008 && line.A.X == line.B.X == horizontal);
+            Assert.Contains(lines, line => line.Ink.Rgb == 0x120002 && line.A.Y == line.B.Y != horizontal);
+            Assert.Contains(lines, line => line.Ink.Rgb == 0x190009 && line.A.Y == line.B.Y == horizontal);
         }
     }
 
@@ -348,7 +357,7 @@ public sealed class CartesianTests {
     [Fact]
     public void Mermaid13_DefaultAxisInkUsesThemeTextRatherThanLineOrTitleColor() {
         const string source = "xychart\ntitle Sales\nx-axis Month [A,B]\ny-axis Value 0 --> 100\nbar [20,80]";
-        var theme = DiagramTheme.Default with { Text = 0x123456, Title = 0xabcdef, Line = 0xff0000 };
+        DiagramTheme theme = DiagramTheme.Default with { Text = 0x123456, Title = 0xabcdef, Line = 0xff0000 };
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused(source);
         Assert.True(CartesianLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out PixelSceneBuilder scene, out _));

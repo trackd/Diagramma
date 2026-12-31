@@ -1,4 +1,4 @@
-using Diagramma.Mermaid;
+using System.Numerics;
 using Diagramma.Mermaid.Diagrams.ZenUml;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.ZenUml;
@@ -8,7 +8,7 @@ public sealed class ZenUmlCallLabelTests {
     private static PixelScene Arrange(string body) => Assert.IsType<PixelScene>(MermaidDiagram.Arrange("zenuml\n" + body));
 
     private static string Edges(string body) {
-        var scene = Arrange(body);
+        PixelScene scene = Arrange(body);
         return string.Join(" | ", scene.Parts.Where(part => part.Kind == ScenePartKind.Edge).Select(part => scene.Parts[part.From].Id + ">" + scene.Parts[part.To].Id + " " + part.Text));
     }
 
@@ -37,8 +37,8 @@ public sealed class ZenUmlCallLabelTests {
     [InlineData("plain a_b_c 2 * 3 * 4", "plain a_b_c 2 * 3 * 4", null)]
     public void Comment_IsReadAsMarkdown(string comment, string expected, string? bold) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("zenuml\nA\nB\n// " + comment + "\nA->B: **x**", ZenUmlParser.Instance);
-        Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions(), null, out var drawing, out var size));
+        MermaidDocument document = context.ParseReused("zenuml\nA\nB\n// " + comment + "\nA->B: **x**", ZenUmlParser.Instance);
+        Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions(), null, out PixelSceneBuilder? drawing, out Vector2 size));
         Assert.Equal(expected, Assert.Single(drawing.Build(size.X, size.Y).Parts, part => part.Kind == ScenePartKind.Note).Text);
         Assert.Contains(drawing.Labels, label => label.Value == "**x**"); // a message is not
         Assert.Equal(bold, drawing.Labels.FirstOrDefault(label => label.Value is not ("A" or "B") && (label.Decoration & LabelDecoration.Bold) != 0).Value);

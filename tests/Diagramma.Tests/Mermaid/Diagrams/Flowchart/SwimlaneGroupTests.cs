@@ -2,9 +2,6 @@ using System.Globalization;
 using System.Numerics;
 using System.Text;
 using System.Text.Json;
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
-using Xunit;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Flowchart;
 
@@ -64,7 +61,7 @@ public sealed class SwimlaneGroupTests {
             if (lanes.Parts[group].Kind != ScenePartKind.Group)
                 continue;
             for (int part = 0; part < lanes.Parts.Count; part++) {
-                if (part == group || lanes.Parts[part].Kind == ScenePartKind.Edge || lanes.Parts[part].Kind == ScenePartKind.Group && part > group)
+                if (part == group || lanes.Parts[part].Kind == ScenePartKind.Edge || (lanes.Parts[part].Kind == ScenePartKind.Group && part > group))
                     continue;
                 float shared = Shared(lanes.PartBounds(group), lanes.PartBounds(part)), size = Shared(lanes.PartBounds(part), lanes.PartBounds(part));
                 bool member = Within(group, part), holds = lanes.Parts[part].Kind == ScenePartKind.Group && Within(part, group);
@@ -78,15 +75,21 @@ public sealed class SwimlaneGroupTests {
             if (layered is not null)
                 return Holds(layered.PartBounds(theirs[Array.IndexOf(ours, group)]), layered.PartBounds(theirs[Array.IndexOf(ours, part)]));
             string? at = lanes.Parts[part].Name;
-            while (parents!.TryGetValue(at, out at))
+            while (parents!.TryGetValue(at, out at)) {
                 if (at == lanes.Parts[group].Name)
                     return true;
+            }
+
             return false;
         }
 
-        static bool Holds((Vector2 Min, Vector2 Max) group, (Vector2 Min, Vector2 Max) part) => Shared(group, part) > 0.9f * Shared(part, part);
+        static bool Holds((Vector2 Min, Vector2 Max) group, (Vector2 Min, Vector2 Max) part) {
+            return Shared(group, part) > 0.9f * Shared(part, part);
+        }
 
-        static int[] Boxes(PixelScene scene) => [.. Enumerable.Range(0, scene.Parts.Count).Where(i => scene.Parts[i].Kind != ScenePartKind.Edge)];
+        static int[] Boxes(PixelScene scene) {
+            return [.. Enumerable.Range(0, scene.Parts.Count).Where(i => scene.Parts[i].Kind != ScenePartKind.Edge)];
+        }
 
         // The area two boxes have in common, less a border's width.
         static float Shared((Vector2 Min, Vector2 Max) a, (Vector2 Min, Vector2 Max) b) {

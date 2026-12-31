@@ -1,6 +1,3 @@
-using Diagramma.Mermaid;
-
-
 namespace Diagramma.Cli.Commands;
 
 /// <summary>Draws a file: <c>diagramma flow.mmd -o flow.svg</c>. The options are mmdc's, and a few more.</summary>
@@ -28,7 +25,7 @@ internal static class DrawCommand {
         StandardInput = "stdin";
 
     internal static int Run(ReadOnlySpan<string> words, Shell shell) {
-        Arguments given = Arguments.Read(words, s_options);
+        var given = Arguments.Read(words, s_options);
         if (given.Has(Option.Help)) {
             shell.Write(HelpText.Draw);
             return Tool.Good;
@@ -107,7 +104,7 @@ internal static class DrawCommand {
             ".PDF" => throw new ToolException(NoPdf),
             _ => throw new ToolException($"The ending of '{Names.Clean(target)}' names no format: use .svg, .png, .txt or, for Markdown, .md, or say it with --outputFormat."),
         };
-        if (format is Format.Sixel or Format.Kitty or Format.ITerm2 || intoMarkdown && format == Format.Text)
+        if (format is Format.Sixel or Format.Kitty or Format.ITerm2 || (intoMarkdown && format == Format.Text))
             throw new ToolException($"{OutputFormat}: '{given[OutputFormat]}' cannot be written to '{Names.Clean(target)}'.");
         string folder = Path.GetDirectoryName(Path.GetFullPath(target))!;
         if (!Directory.Exists(folder))
@@ -144,7 +141,7 @@ internal static class DrawCommand {
         if (settings.Columns is null && !isPiped)
             settings = settings with { Columns = shell.Columns };
         if (picture is { CellHeight: > 0 } known)
-            settings = settings with { Terminal = known, Layout = settings.Layout with { Width = settings.Layout.Width ?? shell.Columns * known.Cell.Width } };
+            settings = settings with { Terminal = known, Layout = settings.Layout with { Width = settings.Layout.Width ?? (shell.Columns * known.Cell.Width) } };
         using var drawer = new Drawer(settings, shell.Error);
         int code = Tool.Good;
         using TerminalConsole.Restore restore = isPiped || format is not (Format.Sixel or Format.Kitty or Format.ITerm2) ? default : TerminalConsole.TakeSequences();

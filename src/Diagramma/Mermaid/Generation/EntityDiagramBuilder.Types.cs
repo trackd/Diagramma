@@ -91,8 +91,10 @@ public sealed partial class EntityDiagramBuilder {
                 EntityKeys key = Array.IndexOf(keys, member) >= 0 ? EntityKeys.Primary : EntityKeys.None;
                 // CustomerId beside a property Customer.
                 if (member.Name.EndsWith("Id", StringComparison.OrdinalIgnoreCase)
-                    && links.Exists(link => link.From == type && !link.IsMany && member.Name.AsSpan(0, member.Name.Length - 2).Equals(link.Label, StringComparison.OrdinalIgnoreCase)))
+                    && links.Exists(link => link.From == type && !link.IsMany && member.Name.AsSpan(0, member.Name.Length - 2).Equals(link.Label, StringComparison.OrdinalIgnoreCase))) {
                     key |= EntityKeys.Foreign;
+                }
+
                 entity.Field(member.Name, text, key);
             }
         }
@@ -114,8 +116,7 @@ public sealed partial class EntityDiagramBuilder {
                 Relation(names[back.From], End(link), names[back.To], End(back), back.Label);
                 continue;
             }
-            if (back is not null)
-                back.IsDrawn = true;
+            back?.IsDrawn = true;
             // With no way back, one that is held by a list is taken to be in that list only, and any other to be shared.
             Relation(names[link.From], back is not null ? End(back) : link.IsMany ? EntityCardinality.ExactlyOne : EntityCardinality.ZeroOrMore, names[link.To], End(link), link.Label);
         }

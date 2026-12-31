@@ -1,6 +1,4 @@
-using static Diagramma.Mermaid.Parsing.Configuration.ConfigurationNumbers;
 using static Diagramma.Mermaid.Parsing.Configuration.ThemeReader;
-using Setting = Diagramma.Mermaid.Parsing.Configuration.ConfigurationNumbers.Setting;
 
 namespace Diagramma.Mermaid.Diagrams.Pie;
 
@@ -9,14 +7,14 @@ internal static class PieConfiguration {
     internal static (float Hole, float TextPosition, string LegendPosition, string Highlight) PieOptions(MermaidDocument document) {
         Found found = Read(document);
         string position = "right";
-        if (found.PieOptions.TryGetValue("legendPosition", out var legend)) {
+        if (found.PieOptions.TryGetValue("legendPosition", out (string Value, SourceSpan Span, bool IsString) legend)) {
             if (legend.IsString && legend.Value is "top" or "bottom" or "left" or "right" or "center")
                 position = legend.Value;
             else
                 document.Report(DiagnosticSeverity.Warning, legend.Span, DiagnosticCode.NotRendered);
         }
         string highlight = "";
-        if (found.PieOptions.TryGetValue("highlightSlice", out var selected)) {
+        if (found.PieOptions.TryGetValue("highlightSlice", out (string Value, SourceSpan Span, bool IsString) selected)) {
             if (selected.IsString)
                 highlight = selected.Value;
             // `hover` is taken, but a drawing has no hover styles, which Mermaid 13 says too (diagram-pie render/render.ts).
@@ -26,11 +24,13 @@ internal static class PieConfiguration {
         return (Setting("donutHole", 0, true), Setting("textPosition", 0.75f, false), position, highlight);
 
         float Setting(string key, float fallback, bool hole) {
-            if (!found.PieOptions.TryGetValue(key, out var setting))
+            if (!found.PieOptions.TryGetValue(key, out (string Value, SourceSpan Span, bool IsString) setting))
                 return fallback;
             if (!setting.IsString && float.TryParse(setting.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out float value)
-                && float.IsFinite(value) && (!hole || value >= 0 && value <= 0.9f))
+                && float.IsFinite(value) && (!hole || (value >= 0 && value <= 0.9f))) {
                 return value;
+            }
+
             document.Report(DiagnosticSeverity.Warning, setting.Span, DiagnosticCode.NotRendered);
             return fallback;
         }
@@ -61,7 +61,7 @@ internal static class PieConfiguration {
         };
         if (series.IsEmpty)
             return options;
-        var variables = options.ResolvedThemeVariables ?? found.Variables;
+        IReadOnlyDictionary<string, string> variables = options.ResolvedThemeVariables ?? found.Variables;
         var pie = new RgbaColor[series.Length];
         for (int i = 0; i < pie.Length; i++)
             pie[i] = variables.ContainsKey(s_slotKeys[i]) ? theme.Pie[i % theme.Pie.Count] : series[i];
@@ -85,12 +85,12 @@ internal static class PieConfiguration {
     /// The author's <c>pieStroke1</c>…<c>pieStroke12</c>, <c>pieEmptyStrokeColor</c> and <c>pieLegendStrokeWidth</c>;
     /// an unreadable value warns and leaves its entry to the theme family.
     /// </summary>
-    internal static Charts.Drawing.PiePaint PiePaint(MermaidDocument document, in LayoutSettings options) {
+    internal static PiePaint PiePaint(MermaidDocument document, in LayoutSettings options) {
         if (!options.ReadsSourceTheme || !HasConfiguration(document))
             return Charts.Drawing.PiePaint.None;
         Found found = Read(document);
         IReadOnlyDictionary<string, string> variables = options.ResolvedThemeVariables ?? found.Variables;
-        Charts.Drawing.PiePaint? paint = null;
+        PiePaint? paint = null;
         foreach ((string key, string value) in variables) {
             if (!key.StartsWith("pie", StringComparison.Ordinal))
                 continue;
@@ -128,13 +128,17 @@ internal static class PieConfiguration {
                 if (read)
                     (paint ??= new()).SetStroke(slot - 1, Ink(rgb, alpha));
             }
-            else
+            else {
                 continue;
+            }
+
             if (!read)
                 VariableWarning(document, found, key);
         }
         return paint ?? Charts.Drawing.PiePaint.None;
 
-        static RgbaColor Ink(int rgb, double alpha) => new(rgb, (byte)Math.Round(Math.Clamp(alpha, 0, 1) * 255));
+        static RgbaColor Ink(int rgb, double alpha) {
+            return new(rgb, (byte)Math.Round(Math.Clamp(alpha, 0, 1) * 255));
+        }
     }
 }

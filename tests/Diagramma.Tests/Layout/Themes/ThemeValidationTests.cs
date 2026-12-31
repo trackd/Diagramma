@@ -12,7 +12,7 @@ public sealed class ThemeValidationTests {
     [InlineData("quadrant-text")]
     public void InvalidFinalPaletteColor_IsRejectedByThePublicLayoutEntryPoint(string palette) {
         RgbaColor[] invalid = [0, 0x123456, 0xffffff, -1];
-        var theme = palette switch {
+        DiagramTheme theme = palette switch {
             "pie" => DiagramTheme.Default with { Pie = invalid },
             "git" => DiagramTheme.Default with { Git = invalid },
             "scale" => DiagramTheme.Default with { Scale = invalid },
@@ -22,28 +22,33 @@ public sealed class ThemeValidationTests {
             "quadrant-fill" => DiagramTheme.Default with { QuadrantFills = invalid },
             _ => DiagramTheme.Default with { QuadrantTexts = [null, 0, 0xffffff, -1] }
         };
-        var error = Assert.Throws<ArgumentOutOfRangeException>(() => MermaidDiagram.Arrange("flowchart LR\nA-->B", new PixelLayoutOptions { DefaultTheme = theme }));
+        ArgumentOutOfRangeException error = Assert.Throws<ArgumentOutOfRangeException>(() => MermaidDiagram.Arrange("flowchart LR\nA-->B", new PixelLayoutOptions { DefaultTheme = theme }));
         Assert.Equal(palette switch {
-            "pie" => nameof(DiagramTheme.Pie), "git" => nameof(DiagramTheme.Git), "scale" => nameof(DiagramTheme.Scale), "series" => nameof(DiagramTheme.Series),
-            "venn" => nameof(DiagramTheme.Venn), "kanban" => nameof(DiagramTheme.KanbanColumns), "quadrant-fill" => nameof(DiagramTheme.QuadrantFills),
+            "pie" => nameof(DiagramTheme.Pie),
+            "git" => nameof(DiagramTheme.Git),
+            "scale" => nameof(DiagramTheme.Scale),
+            "series" => nameof(DiagramTheme.Series),
+            "venn" => nameof(DiagramTheme.Venn),
+            "kanban" => nameof(DiagramTheme.KanbanColumns),
+            "quadrant-fill" => nameof(DiagramTheme.QuadrantFills),
             _ => nameof(DiagramTheme.QuadrantTexts),
         }, error.ParamName);
     }
 
     [Fact]
     public void NullableQuadrantInk_AndRgbEndpointsRemainValid() {
-        var theme = DiagramTheme.Default with { Pie = [0, 0xffffff], QuadrantTexts = [null, 0, 0xffffff, null] };
+        DiagramTheme theme = DiagramTheme.Default with { Pie = [0, 0xffffff], QuadrantTexts = [null, 0, 0xffffff, null] };
         Assert.NotNull(MermaidDiagram.Arrange("quadrantChart\nA:[0.5,0.5]", new PixelLayoutOptions { DefaultTheme = theme }));
         theme.Validate();
     }
 
     [Fact]
     public void Validation_NamesTheColor() {
-        var number = Assert.Throws<ArgumentOutOfRangeException>((DiagramTheme.Default with { PacketLabel = 0x1000000 }).Validate);
+        ArgumentOutOfRangeException number = Assert.Throws<ArgumentOutOfRangeException>((DiagramTheme.Default with { PacketLabel = 0x1000000 }).Validate);
         Assert.Equal(nameof(DiagramTheme.PacketLabel), number.ParamName);
         Assert.StartsWith("The theme's PacketLabel is 0x1000000", number.Message, StringComparison.Ordinal);
 
-        var opacity = Assert.Throws<ArgumentOutOfRangeException>((DiagramTheme.Default with { NodeFill = new(0xE8F5E9, 128) }).Validate);
+        ArgumentOutOfRangeException opacity = Assert.Throws<ArgumentOutOfRangeException>((DiagramTheme.Default with { NodeFill = new(0xE8F5E9, 128) }).Validate);
         Assert.Equal(nameof(DiagramTheme.NodeFill), opacity.ParamName);
         Assert.StartsWith("The theme's NodeFill has an opacity", opacity.Message, StringComparison.Ordinal);
     }
@@ -65,7 +70,7 @@ public sealed class ThemeValidationTests {
 
     [Fact]
     public void WarmedThemeValidation_DoesNotAllocateTemporaryPaletteArrays() {
-        var theme = DiagramTheme.Default with { Pie = [0, 0xffffff], QuadrantTexts = [null, 0, 0xffffff, null] };
+        DiagramTheme theme = DiagramTheme.Default with { Pie = [0, 0xffffff], QuadrantTexts = [null, 0, 0xffffff, null] };
         for (int i = 0; i < 10; i++)
             theme.Validate();
         Assert.Equal(0, Allocations.Measure(theme.Validate));

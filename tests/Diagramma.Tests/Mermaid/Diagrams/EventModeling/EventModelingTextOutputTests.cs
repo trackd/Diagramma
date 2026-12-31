@@ -1,6 +1,3 @@
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
-
 namespace Diagramma.Tests.Mermaid.Diagrams.EventModeling;
 
 /// <summary>
@@ -19,8 +16,7 @@ public sealed class EventModelingTextOutputTests {
     }
 
     [Fact]
-    public void Relations_RunOnRails_CrossingEachOther() {
-        Assert.Equal("""
+    public void Relations_RunOnRails_CrossingEachOther() => Assert.Equal("""
                  ┌───────────────────┐
             ┌────┤ 1 evt OrderPlaced │
             │    │ Events            │
@@ -37,11 +33,9 @@ public sealed class EventModelingTextOutputTests {
               └─►┤                    │
                  └────────────────────┘
             """, Draw(Crossing, CellCharset.Unicode));
-    }
 
     [Fact]
-    public void Relations_InAscii_CrossWithAnEqualsSign() {
-        Assert.Equal("""
+    public void Relations_InAscii_CrossWithAnEqualsSign() => Assert.Equal("""
                  +-------------------+
             +----+ 1 evt OrderPlaced |
             |    | Events            |
@@ -58,5 +52,4 @@ public sealed class EventModelingTextOutputTests {
               +->+                    |
                  +--------------------+
             """, Draw(Crossing, CellCharset.Ascii));
-    }
 }

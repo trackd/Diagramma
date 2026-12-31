@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.ZenUml;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.ZenUml;
@@ -14,10 +13,10 @@ public sealed class ZenUmlImpliedAsyncTests {
         string source = "zenuml" + newline + "Owner.read(){\"Public API\": " + caption
             + newline + "Store.read()}" + newline + "End.read()";
         using var parser = new MermaidParserContext();
-        var document = parser.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = parser.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         int messages = 0, following = 0;
-        foreach (var statement in document.Descendants<ZenUmlStatement>()) {
+        foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>()) {
             if (statement.Kind == ZenUmlStatementKind.Async) {
                 messages++;
                 Assert.Equal("Owner", statement.From.GetNameText());
@@ -46,10 +45,10 @@ public sealed class ZenUmlImpliedAsyncTests {
     [InlineData("Api:", "")]
     public void RootMessage_UsesTheImplicitStarter(string body, string label) {
         using var parser = new MermaidParserContext();
-        var document = parser.ParseReused("zenuml\n" + body, ZenUmlParser.Instance);
+        MermaidDocument document = parser.ParseReused("zenuml\n" + body, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         int count = 0;
-        foreach (var statement in document.Descendants<ZenUmlStatement>()) {
+        foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>()) {
             count++;
             Assert.Equal(ZenUmlStatementKind.Async, statement.Kind);
             Assert.True(statement.From.Node.IsDefault);

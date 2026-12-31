@@ -1,3 +1,4 @@
+
 namespace Diagramma.Mermaid.Diagrams.ZenUml;
 
 internal static class ZenUmlText {
@@ -32,9 +33,11 @@ internal static class ZenUmlText {
     internal static bool EqualIdentity(MermaidDocument document, SourceSpan name, SourceSpan instance, SourceSpan other, SourceSpan otherInstance) {
         var first = new IdentityReader(document, name, instance);
         var second = new IdentityReader(document, other, otherInstance);
-        while (first.Next(out char value))
+        while (first.Next(out char value)) {
             if (!second.Next(out char otherValue) || value != otherValue)
                 return false;
+        }
+
         return !second.Next(out _);
     }
 
@@ -118,7 +121,7 @@ internal static class ZenUmlText {
     // Incomplete quoted tokens keep their literal payload during recovery.
     internal static bool ShouldDecodeValue(MermaidDocument document, SourceSpan span) =>
         span.Start == 0 || document.SourceText[span.Start - 1] != '"'
-        || span.End < document.SourceText.Length && document.SourceText[span.End] == '"';
+        || (span.End < document.SourceText.Length && document.SourceText[span.End] == '"');
 
     internal static int ValueLength(MermaidDocument document, SourceSpan span) =>
         ShouldDecodeValue(document, span) ? DecodedLength(document.Text(span)) : span.Length;
@@ -169,17 +172,21 @@ internal static class ZenUmlText {
         if (!decodeFirst)
             return first.SequenceEqual(second);
         int a = 0, b = 0;
-        while (a < first.Length && b < second.Length)
+        while (a < first.Length && b < second.Length) {
             if (Read(first, ref a) != Read(second, ref b))
                 return false;
+        }
+
         return a == first.Length && b == second.Length;
     }
 
     private static bool DecodedEqualsLiteral(ReadOnlySpan<char> decoded, ReadOnlySpan<char> literal) {
         int first = 0, second = 0;
-        while (first < decoded.Length && second < literal.Length)
+        while (first < decoded.Length && second < literal.Length) {
             if (Read(decoded, ref first) != literal[second++])
                 return false;
+        }
+
         return first == decoded.Length && second == literal.Length;
     }
 
@@ -263,7 +270,7 @@ internal static class ZenUmlText {
 
     /// <summary>Length of a call chain's name: every call, with the arguments of all but the last.</summary>
     internal static long ChainLength(MermaidDocument document, int start, int count) {
-        var parts = document.Table<ZenUmlCallPartData>().Items;
+        PooledBuffer<ZenUmlCallPartData> parts = document.Table<ZenUmlCallPartData>().Items;
         long length = count - 1;
         for (int index = start; index < start + count; index++) {
             length += PrefixLength(document, parts[index].Name, false) + ValueLength(document, parts[index].Name);
@@ -274,7 +281,7 @@ internal static class ZenUmlText {
     }
 
     private static int CopyChain(MermaidDocument document, int start, int count, Span<char> target) {
-        var parts = document.Table<ZenUmlCallPartData>().Items;
+        PooledBuffer<ZenUmlCallPartData> parts = document.Table<ZenUmlCallPartData>().Items;
         int written = 0;
         for (int index = start; index < start + count; index++) {
             written += CopyPrefix(document, parts[index].Name, target[written..], false);
@@ -325,12 +332,12 @@ internal static class ZenUmlText {
     internal static string GroupLabel(MermaidDocument document, int start, int count) {
         if (count == 0)
             return string.Empty;
-        var items = document.Table<ZenUmlGroupLabelData>().Items;
+        PooledBuffer<ZenUmlGroupLabelData> items = document.Table<ZenUmlGroupLabelData>().Items;
         if (count == 1)
             return Decorated(document, items[start].Value, ZenUmlShortcodes.Before(document, items[start].Value), true);
         int length = GroupLabelLength(document, start, count);
         return string.Create(length, (document, start, count), static (target, source) => {
-            var items = source.document.Table<ZenUmlGroupLabelData>().Items;
+            PooledBuffer<ZenUmlGroupLabelData> items = source.document.Table<ZenUmlGroupLabelData>().Items;
             int written = 0;
             for (int index = source.start; index < source.start + source.count; index++) {
                 if (index > source.start)
@@ -344,7 +351,7 @@ internal static class ZenUmlText {
     internal static int GroupLabelLength(MermaidDocument document, int start, int count) {
         if (count == 0)
             return 0;
-        var items = document.Table<ZenUmlGroupLabelData>().Items;
+        PooledBuffer<ZenUmlGroupLabelData> items = document.Table<ZenUmlGroupLabelData>().Items;
         int length = count - 1;
         for (int index = start; index < start + count; index++)
             length += ValueLength(document, items[index].Value) + PrefixLength(document, items[index].Value);

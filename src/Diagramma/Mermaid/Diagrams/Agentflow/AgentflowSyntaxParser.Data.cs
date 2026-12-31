@@ -1,5 +1,3 @@
-using Diagramma.Text;
-
 namespace Diagramma.Mermaid.Diagrams.Agentflow;
 
 /// <summary>
@@ -195,7 +193,7 @@ internal ref partial struct AgentflowSyntaxParser {
         // `key: |` or `key: >` with its indicators.
         static bool OpensScalar(ReadOnlySpan<char> code) {
             code = JavaScriptWhitespace.TrimEnd(code);
-            while (code is [.., >= '0' and <= '9' or '+' or '-'])
+            while (code is [.., (>= '0' and <= '9') or '+' or '-'])
                 code = code[..^1];
             return code is [.., '>' or '|'] && JavaScriptWhitespace.TrimEnd(code[..^1]) is [.., ':'];
         }
@@ -235,7 +233,9 @@ internal ref partial struct AgentflowSyntaxParser {
             }
             ReadOnlySpan<char> name = reader.Text(pair.Key), written = data[pair.Value.Start..pair.Value.End];
             int payload = _document.Table<FlowchartPairData>().Items.Add(new FlowchartPairData {
-                Key = key, Value = value, QuotedValue = pair.Value.Quoted,
+                Key = key,
+                Value = value,
+                QuotedValue = pair.Value.Quoted,
                 DecodedKey = name.SequenceEqual(Written(key)) ? null : name.ToString(),
                 ProjectedValue = written.SequenceEqual(Written(value)) ? null : written.ToString(),
             });
@@ -284,9 +284,10 @@ internal ref partial struct AgentflowSyntaxParser {
             "string" => FlowchartLabelType.String,
             _ => FlowchartLabelType.Markdown,
         };
-        if (typed is not ("text" or "string" or "markdown"))
+        if (typed is not ("text" or "string" or "markdown")) {
             AgentflowSemantics.Warn(_document, DiagnosticCode.AgentflowNodeDataCoerced, whole,
                 "Unsupported Agentflow labelType is read as markdown; use text, string or markdown.");
+        }
         // Backticks mark markdown only where no type is written.
         if (NodeData(row).AgentflowBlockLabel is not null)
             NodeData(row).AgentflowBlockLabel = reader.Text(pairs[label].Value).ToString();

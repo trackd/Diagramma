@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.ZenUml;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.ZenUml;
@@ -9,7 +8,7 @@ public sealed class ZenUmlReferenceTitleTests {
     public void Text_DrawsAReferenceWithNoParticipants() {
         // fixtures/ZenUml/reference-title-first.json#ref-only-title: Mermaid 13's text draws the frame alone; the text crashed.
         using var parser = new MermaidParserContext();
-        var document = parser.ParseReused("zenuml\nref(\"Review\")", ZenUmlParser.Instance);
+        MermaidDocument document = parser.ParseReused("zenuml\nref(\"Review\")", ZenUmlParser.Instance);
         string text = Assert.IsType<TextScene>(OrNull.ArrangeText(document)).ToText(CellCharset.Unicode);
         Assert.Contains("Review", text, StringComparison.Ordinal);
         Assert.Contains("ref", text, StringComparison.Ordinal);
@@ -19,10 +18,10 @@ public sealed class ZenUmlReferenceTitleTests {
     public void FirstArgument_IsTheTitleAndRetainsItsOriginalSpan() {
         const string source = "zenuml\nref(\"Read\\norders\", \"A,B\", Store)\nEnd.read()";
         using var parser = new MermaidParserContext();
-        var document = parser.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = parser.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         int frames = 0, references = 0, participants = 0;
-        foreach (var statement in document.Descendants<ZenUmlStatement>()) {
+        foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>()) {
             if (statement.Kind != ZenUmlStatementKind.Reference)
                 continue;
             frames++;
@@ -30,17 +29,19 @@ public sealed class ZenUmlReferenceTitleTests {
             Assert.Equal(new SourceSpan(source.IndexOf("Read", StringComparison.Ordinal), 12), statement.LabelSpan);
             Assert.Equal("ref(\"Read\\norders\", \"A,B\", Store)", statement.Node.Text.ToString());
         }
-        foreach (var reference in document.Descendants<ZenUmlReference>()) {
+        foreach (ZenUmlReference reference in document.Descendants<ZenUmlReference>()) {
             string expected = references++ == 0 ? "A,B" : "Store";
             Assert.Equal(expected, document.Text(reference.NameSpan).ToString());
             Assert.Equal(source.IndexOf(expected, StringComparison.Ordinal), reference.NameSpan.Start);
             Assert.Equal(expected, reference.Participant.GetNameText());
         }
-        foreach (var participant in document.Descendants<ZenUmlParticipant>())
+        foreach (ZenUmlParticipant participant in document.Descendants<ZenUmlParticipant>()) {
             if (participant.IsCanonical) {
                 participants++;
                 Assert.DoesNotContain("Read", participant.GetNameText(), StringComparison.Ordinal);
             }
+        }
+
         Assert.Equal(1, frames);
         Assert.Equal(2, references);
         Assert.Equal(3, participants);
@@ -57,12 +58,14 @@ public sealed class ZenUmlReferenceTitleTests {
     public void TitleGrammar_RetainsTheFollowingCall(string body, bool errors) {
         using var parser = new MermaidParserContext();
         string source = "zenuml\n" + body + "\r\nEnd.read()";
-        var document = parser.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = parser.ParseReused(source, ZenUmlParser.Instance);
         Assert.Equal(errors, document.HasErrors);
         int calls = 0;
-        foreach (var statement in document.Descendants<ZenUmlStatement>())
+        foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>()) {
             if (statement.Kind == ZenUmlStatementKind.Sync && statement.To.GetNameText() == "End")
                 calls++;
+        }
+
         Assert.Equal(1, calls);
     }
 
@@ -72,10 +75,10 @@ public sealed class ZenUmlReferenceTitleTests {
     [InlineData("End /* gap */ .read()")]
     public void SameLineCall_IsNotConsumedAsATrailingCaption(string call) {
         using var parser = new MermaidParserContext();
-        var document = parser.ParseReused("zenuml\nref(\"Review\", Api) " + call, ZenUmlParser.Instance);
+        MermaidDocument document = parser.ParseReused("zenuml\nref(\"Review\", Api) " + call, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         int calls = 0;
-        foreach (var statement in document.Descendants<ZenUmlStatement>()) {
+        foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>()) {
             if (statement.Kind == ZenUmlStatementKind.Reference)
                 Assert.Equal("Review", statement.GetLabelText());
             else if (statement.To.GetNameText() == "End")

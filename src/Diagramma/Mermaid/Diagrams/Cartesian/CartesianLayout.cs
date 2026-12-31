@@ -1,8 +1,6 @@
 using System.Linq;
 using System.Numerics;
 using static Diagramma.Mermaid.Parsing.Tokens.SyntaxReader;
-using static Diagramma.Rendering.Palette;
-using static Diagramma.Rendering.Scenes.SceneComposer;
 
 namespace Diagramma.Mermaid.Diagrams.Cartesian;
 
@@ -80,7 +78,7 @@ internal static partial class CartesianLayout {
                 case SyntaxKind.CartesianAxis: {
                     ref CartesianAxisData data = ref document.Data<CartesianAxisData>(row);
                     MermaidAxis axis = data.Axis == CartesianAxisKind.X ? xAxis : yAxis;
-                    AxisSnapshot before = AxisSnapshot.Of(axis);
+                    var before = AxisSnapshot.Of(axis);
                     if (data.Axis == CartesianAxisKind.X)
                         xAxisSpan = current.Span;
                     axis.Title = null;
@@ -132,8 +130,10 @@ internal static partial class CartesianLayout {
                         if (plotted.Length > categories.Length)
                             plotted = plotted[..categories.Length];
                     }
-                    else if (xAxis.Minimum is null)
+                    else if (xAxis.Minimum is null) {
                         (xAxis.Minimum, xAxis.Maximum) = (1, plotted.Length);
+                    }
+
                     history.Plot(AxisSnapshot.Of(xAxis));
                     series.Add(new(data.Kind == CartesianSeriesKind.Bar ? SeriesKind.Bar : SeriesKind.Line, name, plotted, TextColor.Of(chart.PlotColor(series.Count))) { SourceRow = row });
                     break;
@@ -144,8 +144,10 @@ internal static partial class CartesianLayout {
         if (series.Count == 0)
             return document.Fail(keyword, DiagnosticCode.EmptyDiagram);
         if (string.IsNullOrEmpty(title) && chart.Caption is { } caption && document.TryGetFrontMatter(out FrontMatter matter)
-            && !Label(document, matter.TitleSpan, caption, labelMaximum, true))
+            && !Label(document, matter.TitleSpan, caption, labelMaximum, true)) {
             return false;
+        }
+
         if (xAxis.Categories is { Length: 0 })
             return document.Fail(keyword, DiagnosticCode.InvalidSeries);
         if (history.Differs(AxisSnapshot.Of(xAxis)))
@@ -156,13 +158,15 @@ internal static partial class CartesianLayout {
 
     /// <summary>The text of a title, a name or a category, less its gaps and the blank lines between its lines (core text/label-source.ts).</summary>
     private static string Read(MermaidDocument document, PixelChart? chart, SourceSpan span, Span<char> scratch, bool fold = true) =>
-        LabelMarkup.Decode(document, chart, Flowchart.AgentflowLabelLines.Read(TextGaps.Text(document, span, scratch)), fold: fold,
+        LabelMarkup.Decode(document, chart, AgentflowLabelLines.Read(TextGaps.Text(document, span, scratch)), fold: fold,
             quoted: MermaidLabelText.IsQuoted(document, span));
 
     private static void WarnOnce(MermaidDocument document, SourceSpan span, DiagnosticCode code) {
-        foreach (Diagnostic diagnostic in document.Diagnostics)
+        foreach (Diagnostic diagnostic in document.Diagnostics) {
             if (diagnostic.Code == code && diagnostic.Span == span)
                 return;
+        }
+
         document.Report(DiagnosticSeverity.Warning, span, code);
     }
 
@@ -215,9 +219,11 @@ internal static partial class CartesianLayout {
     }
 
     private static bool FailOnce(MermaidDocument document, SourceSpan span, DiagnosticCode code, in Cap cap = default) {
-        foreach (Diagnostic diagnostic in document.Diagnostics)
+        foreach (Diagnostic diagnostic in document.Diagnostics) {
             if (diagnostic.Severity == DiagnosticSeverity.Error && diagnostic.Code == code && diagnostic.Span == span)
                 return false;
+        }
+
         return document.Fail(span, code, cap);
     }
 }

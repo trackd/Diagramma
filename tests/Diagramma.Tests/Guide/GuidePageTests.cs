@@ -48,7 +48,9 @@ public sealed partial class GuidePageTests {
         Assert.Equal(Lines(block.Groups["output"].Value), Lines(output));
 
         // Editors cut the blanks at a line's end, so they don't count.
-        static string Lines(string text) => string.Join('\n', text.TrimEnd().Split('\n').Select(static line => line.TrimEnd()));
+        static string Lines(string text) {
+            return string.Join('\n', text.TrimEnd().Split('\n').Select(static line => line.TrimEnd()));
+        }
     }
 
     /// <summary>The page shows this drawing, without the code for it.</summary>

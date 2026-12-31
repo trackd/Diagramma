@@ -10,7 +10,7 @@ internal static class Checksums {
     private static readonly uint[] CrcTable = CreateTable();
 
     private static uint[] CreateTable() {
-        var table = new uint[256 * 8];
+        uint[] table = new uint[256 * 8];
         for (uint n = 0; n < 256; n++) {
             uint c = n;
             for (int k = 0; k < 8; k++)
@@ -33,7 +33,7 @@ internal static class Checksums {
             ref byte source = ref MemoryMarshal.GetReference(data);
             Vector128<ulong> x1 = Vector128.LoadUnsafe(ref source, 0).AsUInt64() ^ Vector128.CreateScalar(crc).AsUInt64();
             Vector128<ulong> x2 = Vector128.LoadUnsafe(ref source, 16).AsUInt64(), x3 = Vector128.LoadUnsafe(ref source, 32).AsUInt64(), x4 = Vector128.LoadUnsafe(ref source, 48).AsUInt64();
-            Vector128<ulong> k = Vector128.Create(0x0154442bd4UL, 0x01c6e41596UL);
+            var k = Vector128.Create(0x0154442bd4UL, 0x01c6e41596UL);
             int at = 64;
             for (; at + 64 <= data.Length; at += 64) {
                 x1 = Fold(x1, k) ^ Vector128.LoadUnsafe(ref source, (nuint)at).AsUInt64();
@@ -86,12 +86,12 @@ internal static class Checksums {
             int done = 0;
             if (Ssse3.IsSupported && run >= 16) {
                 // 16 bytes per step: b gains 16a plus each byte weighted by how many steps it still counts for.
-                Vector128<sbyte> weights = Vector128.Create(16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, (sbyte)1);
+                var weights = Vector128.Create(16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1);
                 Vector128<uint> va = Vector128<uint>.Zero, vb = Vector128<uint>.Zero, prefix = Vector128<uint>.Zero;
                 ref byte source = ref MemoryMarshal.GetReference(data);
                 int steps = run / 16;
                 for (int s = 0; s < steps; s++) {
-                    Vector128<byte> bytes = Vector128.LoadUnsafe(ref source, (nuint)(s * 16));
+                    var bytes = Vector128.LoadUnsafe(ref source, (nuint)(s * 16));
                     prefix += va;
                     va += Sse2.SumAbsoluteDifferences(bytes, Vector128<byte>.Zero).AsUInt32();
                     vb += Sse2.MultiplyAddAdjacent(Ssse3.MultiplyAddAdjacent(bytes, weights), Vector128<short>.One).AsUInt32();

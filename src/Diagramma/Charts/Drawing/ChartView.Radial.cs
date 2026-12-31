@@ -1,6 +1,5 @@
 using System.Numerics;
 using System.Runtime.InteropServices;
-using System.Text;
 
 namespace Diagramma.Charts;
 
@@ -100,7 +99,7 @@ public sealed partial class ChartView {
             throw Wrong("A round chart needs a linear Y axis.");
         if (_model.Annotations.Count > 0 || (_model.Thresholds.Count > 0 && (kind != PlotKind.Gauge || AnyThreshold(static threshold => threshold.OnX))))
             throw Wrong("Round charts have no annotations, and only a gauge has thresholds, on its values.");
-        if (!(_model.InnerRadius is >= 0 and <= 0.95f))
+        if (_model.InnerRadius is not (>= 0 and <= 0.95f))
             throw Wrong("A pie's hole can be from 0 to 0.95 of it.");
         if (_model.Rings is < 0 or > 100)
             throw Wrong("A radar has from 0 to 100 rings.");
@@ -244,7 +243,7 @@ public sealed partial class ChartView {
             int columns = _entries.Count == 0 ? 0 : 1;
             float pieLegendHeight = 0, columnTop = 0, columnLimit = position == "center" ? float.PositiveInfinity : 2 * PieRadius;
             for (int i = 0; i < _entries.Count; i++) {
-                float pitch = PieLegendRow + (_entries[i].Item1.AsSpan().Count('\n') * font.LineHeight);
+                float pitch = PieLegendRow + (_entries[i].Text.AsSpan().Count('\n') * font.LineHeight);
                 if (columnTop > 0 && columnTop + pitch > columnLimit) {
                     columns++;
                     columnTop = 0;
@@ -253,7 +252,7 @@ public sealed partial class ChartView {
                 columnTop += pitch;
                 pieLegendHeight = MathF.Max(pieLegendHeight, columnTop);
             }
-            float spread = Math.Max(0, columns - 1) * (2 * PieLegendRow + _pieLegendWidth);
+            float spread = Math.Max(0, columns - 1) * ((2 * PieLegendRow) + _pieLegendWidth);
             float centeredX = PieMiddle - ((spread + _pieLegendWidth) / 2) - PieLegendRow;
             float shiftX = position == "left" ? _pieLegendWidth + PieLegendRow + spread : 0;
             float shiftY = position == "top" ? pieLegendHeight + PieLegendRow : 0;
@@ -261,7 +260,7 @@ public sealed partial class ChartView {
             _center = new(PieMiddle + shiftX, PieMiddle + shiftY);
             string? heading = string.IsNullOrEmpty(_model.Title) ? chart.Caption : _model.Title;
             float availableWidth = chart.Options.Width ?? 0;
-            float titleWidth = MathF.Max(PieCanvas, availableWidth) - chart.Margin * 2;
+            float titleWidth = MathF.Max(PieCanvas, availableWidth) - (chart.Margin * 2);
             float titleWrap = title && availableWidth > 0 && !string.IsNullOrEmpty(heading) && titleFont.Measure(heading) > titleWidth
                 ? MathF.Max(titleFont.Size, titleWidth) : float.PositiveInfinity;
             _titleTop = chart.Begin(title ? _model.Title : null, titleFont, false, columns > 1 ? _center.X : PieMiddle, 20, (chart.Options.Theme?.PieTitle ?? chart.Options.Theme?.Text)?.Rgb, wrapWidth: titleWrap, runs: title ? _pieLook.Title : null);
@@ -269,7 +268,7 @@ public sealed partial class ChartView {
             // above by what passes its top.
             float titleExtra = 0;
             if (chart.TitleWidth > 0) {
-                float extra = MathF.Max(0, _titleTop - chart.Margin * 2 - titleFont.LineHeight);
+                float extra = MathF.Max(0, _titleTop - (chart.Margin * 2) - titleFont.LineHeight);
                 titleExtra = MathF.Max(0, titleFont.Ascent + extra - PieTitleBaseline);
                 chart.SetTitleBottom(PieTitleBaseline - (titleFont.Size * 0.33f));
                 chart.LowerTitle(titleExtra);
@@ -281,7 +280,7 @@ public sealed partial class ChartView {
                 "left" => new(PieMiddle - PieRadius - PieLegendRow, PieMiddle + MathF.Max(-PieRadius, -pieLegendHeight / 2)),
                 "top" => new(centeredX, PieMiddle - PieRadius),
                 "bottom" => new(centeredX, PieMiddle + PieRadius + PieLegendRow),
-                "center" => new(centeredX, PieMiddle - pieLegendHeight / 2),
+                "center" => new(centeredX, PieMiddle - (pieLegendHeight / 2)),
                 _ => new(PieMiddle + PieRightLegendX, PieMiddle + MathF.Max(-PieRadius, -pieLegendHeight / 2))
             };
             _legendAt.Y += titleExtra;
@@ -451,11 +450,13 @@ public sealed partial class ChartView {
         Vector2 low = Vector2.Zero, high = new(canvas.Width + canvas.Left + canvas.Right, canvas.Height + canvas.Top + canvas.Bottom);
         if ((_model.Rings ?? 5) > 0) {
             float ringStroke = paint.GraticuleStrokeWidth / 2;
-            if (!_model.PolygonRings)
+            if (!_model.PolygonRings) {
                 Disc(_center, _radius + ringStroke);
-            else
+            }
+            else {
                 for (int i = 0; i < _spokes; i++)
                     Disc(_center + (Direction(i) * _radius), ringStroke);
+            }
         }
         float axisLength = _radius * (_radarLook.AxisScaleFactor ?? 1), labelRadius = (_radius * (_radarLook.AxisLabelFactor ?? 1.05f)) + 4;
         for (int i = 0; i < _spokes; i++) {
@@ -498,8 +499,9 @@ public sealed partial class ChartView {
                 Vector2 label = Measured(text, legendFont);
                 for (int i = 0; i < _spokeBoxes.Length; i++) {
                     if (Meets(new(_legendAt.X, y), new(swatch), _spokeBoxes[i], _spokeTexts[i].Size)
-                        || Meets(new(_legendAt.X + swatch + 4, y), label, _spokeBoxes[i], _spokeTexts[i].Size))
+                        || Meets(new(_legendAt.X + swatch + 4, y), label, _spokeBoxes[i], _spokeTexts[i].Size)) {
                         right = MathF.Max(right, _spokeBoxes[i].X + _spokeTexts[i].Size.X);
+                    }
                 }
                 y += 20 + label.Y - legendFont.LineHeight;
             }
@@ -538,7 +540,9 @@ public sealed partial class ChartView {
         (_left, _top, _right, _bottom) = (_center.X - _radius, _center.Y - _radius, _center.X + _radius, _center.Y + _radius);
         return true;
 
-        void Disc(Vector2 at, float r) => Box(at - new Vector2(r), new(2 * r));
+        void Disc(Vector2 at, float r) {
+            Box(at - new Vector2(r), new(2 * r));
+        }
 
         void Box(Vector2 corner, Vector2 size) {
             low = Vector2.Min(low, corner);
@@ -546,8 +550,9 @@ public sealed partial class ChartView {
         }
 
         // Two boxes share area; boxes that only touch do not.
-        static bool Meets(Vector2 a, Vector2 aSize, Vector2 b, Vector2 bSize) =>
-            a.X < b.X + bSize.X && b.X < a.X + aSize.X && a.Y < b.Y + bSize.Y && b.Y < a.Y + aSize.Y;
+        static bool Meets(Vector2 a, Vector2 aSize, Vector2 b, Vector2 bSize) {
+            return a.X < b.X + bSize.X && b.X < a.X + aSize.X && a.Y < b.Y + bSize.Y && b.Y < a.Y + aSize.Y;
+        }
 
         // A label of written lines: its widest line, and a line height for each.
         Vector2 Measured(string text, in LabelFont font) {
@@ -630,7 +635,7 @@ public sealed partial class ChartView {
         Plotted first = _series[First];
         if (IsRadar) {
             foreach (Plotted series in _series) {
-                if (series.Shown && (series.Source.Name is { Length: > 0 } || _model.Look is RadarLook && series.Source.Name is not null))
+                if (series.Shown && (series.Source.Name is { Length: > 0 } || (_model.Look is RadarLook && series.Source.Name is not null)))
                     Add(series.Source.Name!, [], series.Color, series.Style);
             }
             return;
@@ -697,8 +702,10 @@ public sealed partial class ChartView {
                 grouped.CopyTo(buffer[2..]);
                 length = grouped.Length;
             }
-            else if (!ValueText(series.Y[i], buffer[2..^1], out length))
+            else if (!ValueText(series.Y[i], buffer[2..^1], out length)) {
                 return default;
+            }
+
             " [".CopyTo(buffer);
             buffer[length + 2] = ']';
             length += 3;
@@ -733,7 +740,7 @@ public sealed partial class ChartView {
         if (sourceFirst >= 0) {
             int areas = _entries.Count;
             for (int i = 0; i < _series[First].Count; i++) {
-                var (start, end) = Slice(i);
+                (double start, double end) = Slice(i);
                 if (end > start)
                     areas++;
             }
@@ -771,13 +778,16 @@ public sealed partial class ChartView {
                     chart.Block(styled, x + PieLegendRow, lineY - (font.LineHeight / 2), color: ink, leftAligned: true);
                     (textWidth, lineY) = (styled.Size.X, lineY + styled.Size.Y);
                 }
-                else foreach (Range range in text.AsSpan().Split('\n')) {
-                    string line = text[range];
-                    float lineWidth = font.Measure(line);
-                    chart.Put(line, font, x + PieLegendRow, lineY, lineWidth, ink);
-                    textWidth = MathF.Max(textWidth, lineWidth);
-                    lineY += font.LineHeight;
+                else {
+                    foreach (Range range in text.AsSpan().Split('\n')) {
+                        string line = text[range];
+                        float lineWidth = font.Measure(line);
+                        chart.Put(line, font, x + PieLegendRow, lineY, lineWidth, ink);
+                        textWidth = MathF.Max(textWidth, lineWidth);
+                        lineY += font.LineHeight;
+                    }
                 }
+
                 if (sourceFirst >= 0) {
                     float halfHeight = MathF.Max(PieSwatch / 2, font.LineHeight / 2);
                     chart.Scene.Area(sourceFirst + i, new(x, y + (PieSwatch / 2) - halfHeight), new(x + PieLegendRow + textWidth, lineY - font.LineHeight + halfHeight));
@@ -800,7 +810,7 @@ public sealed partial class ChartView {
                 }
                 // A name of several lines (a written \n) keeps its first line where one sits; each further line, 1.15 em
                 // down, pushes the rows below down as far.
-                for (int start = 0; ; ) {
+                for (int start = 0; ;) {
                     int end = text.IndexOf('\n', start);
                     string line = end < 0 ? start == 0 ? text : text[start..] : text[start..end];
                     chart.Put(line, font, _legendAt.X + box + 4, y + (font.LineHeight / 2), font.Measure(line), (chart.Options.Theme?.Text ?? PixelScene.Foreground).Rgb);
@@ -867,8 +877,9 @@ public sealed partial class ChartView {
             if (share <= 0)
                 continue;
             int written;
-            if (_model.Look is PieLook)
+            if (_model.Look is PieLook) {
                 written = PieShares.Format(_pieShares[i], percentage);
+            }
             else {
                 (share * 100).TryFormat(percentage, out written, "0.#", DisplayCulture.OrInvariant(_chart.Options.Culture));
                 percentage[written++] = '%';
@@ -888,23 +899,28 @@ public sealed partial class ChartView {
                     (firstSpot, firstWidth) = (spot, textWidth);
             }
             else if (percentageFont.LineHeight > (_radius - hole) * 0.9f || !(sweep >= Math.PI || textWidth + 4 < 2 * at * Math.Sin(sweep / 2))
-                || (hole > 0 && textWidth > _radius - hole))
+                || (hole > 0 && textWidth > _radius - hole)) {
                 continue;
+            }
+
             Vector2 middle = _center + (!_modernPie && share >= 1 - 1e-6 && hole == 0 ? Vector2.Zero : Turn((start + end) / 2) * at);
             // The corner farthest from the centre stays in the circle.
             if (!_modernPie && (Vector2.Abs(middle - _center) + new Vector2(textWidth / 2, percentageFont.Size * 0.4f)).Length() > _radius - 1)
                 continue;
             string percent = _modernPie ? caption.ToString() : _chart.Written(caption);
             if (_modernPie) {
-                _chart.Put(percent, percentageFont, middle.X - textWidth / 2, middle.Y - 5, textWidth, (_chart.Options.Theme?.PieSectionText ?? _chart.Options.Theme?.Text ?? PixelScene.Foreground).Rgb);
+                _chart.Put(percent, percentageFont, middle.X - (textWidth / 2), middle.Y - 5, textWidth, (_chart.Options.Theme?.PieSectionText ?? _chart.Options.Theme?.Text ?? PixelScene.Foreground).Rgb);
             }
-            else
+            else {
                 _chart.Text(percent, middle.X, middle.Y, GeometryAnchor.Middle, _chart.TextOn(StyleOf(series, i).Fill));
+            }
         }
 
         // Two level labels centred at a and b overlap when they are closer than half their widths across and a line down.
-        bool Collides(Vector2 a, float aWidth, Vector2 b, float bWidth) =>
-            bWidth > 0 && MathF.Abs(a.X - b.X) < (aWidth + bWidth) / 2 && MathF.Abs(a.Y - b.Y) < percentageFont.LineHeight;
+        bool Collides(Vector2 a, float aWidth, Vector2 b, float bWidth) {
+            return bWidth > 0 && MathF.Abs(a.X - b.X) < (aWidth + bWidth) / 2 && MathF.Abs(a.Y - b.Y) < percentageFont.LineHeight;
+        }
+
         bool empty = series.Count == 0 || _ends[^1] == 0;
         // A slice's outline is drawn at the slice's opacity (render.ts: the path's `opacity` is pieOpacity, 0.7 unless set).
         byte outlineAlpha = _pieLook.Opacity is { } opacity ? (byte)MathF.Round(opacity * 255, MidpointRounding.AwayFromZero) : (byte)179;
@@ -946,21 +962,24 @@ public sealed partial class ChartView {
             if (!empty)
                 _chart.Scene.StrokeEllipse(_center, new(_radius), new RgbaColor((_chart.Options.Theme?.PieStroke ?? 0x000000).Rgb, outlineAlpha), SliceStroke);
         }
-        else
+        else {
             _chart.Scene.StrokeEllipse(_center, new(_radius), PixelScene.Foreground, 1);
+        }
+
         if (hole > 0)
             _chart.Scene.StrokeEllipse(_center, new(hole), _modernPie ? new RgbaColor((_chart.Options.Theme?.PieStroke ?? 0x000000).Rgb, outlineAlpha) : new RgbaColor(PixelScene.Foreground), _modernPie ? SliceStroke : 1);
         for (int i = 0; i < series.Count; i++) {
             (double start, double end) = Slice(i);
-            if (end - start is > 0 and < 1)
+            if (end - start is > 0 and < 1) {
                 _chart.Scene.StrokeLine(_center + (Turn(start) * hole), _center + (Turn(start) * _radius),
                     _modernPie ? new RgbaColor((_chart.Options.Theme?.PieStroke ?? 0x000000).Rgb, outlineAlpha) : new RgbaColor(PixelScene.Foreground), _modernPie ? SliceStroke : 1);
+            }
         }
         // A slot with an outline of its own (pieStroke<n>) draws it around its slice, at the slice's opacity.
         for (int i = 0; _modernPie && paint.AnyStroke && i < series.Count; i++) {
             (double start, double end) = Slice(i);
             if (end > start && OwnStroke(i) is { } own)
-                SliceOutline(i, start, end, own with { Alpha = (byte)((own.Alpha * SliceAlpha(i, false) + 127) / 255) }, Scale(i));
+                SliceOutline(i, start, end, own with { Alpha = (byte)(((own.Alpha * SliceAlpha(i, false)) + 127) / 255) }, Scale(i));
         }
         // The highlighted slice keeps its outline where it stands out of the circle.
         if (_pieLook.Highlight is var lit && lit >= 0 && lit < series.Count && !(_modernPie && OwnStroke(lit) is not null)) {
@@ -976,13 +995,13 @@ public sealed partial class ChartView {
 
     /// <summary>The outline of a part of a ring, or of a circle when it has no hole.</summary>
     private void RingEdge(float inner, float outer, double start, double end, RgbaColor ink, float width) {
-        _chart.Scene.StrokeArc(_center, new(outer), (float)(start * Math.Tau - Math.PI / 2), (float)((end - start) * Math.Tau), ink, width);
+        _chart.Scene.StrokeArc(_center, new(outer), (float)((start * Math.Tau) - (Math.PI / 2)), (float)((end - start) * Math.Tau), ink, width);
         if (end - start < 1) {
-            _chart.Scene.StrokeLine(_center + Turn(start) * inner, _center + Turn(start) * outer, ink, width);
-            _chart.Scene.StrokeLine(_center + Turn(end) * inner, _center + Turn(end) * outer, ink, width);
+            _chart.Scene.StrokeLine(_center + (Turn(start) * inner), _center + (Turn(start) * outer), ink, width);
+            _chart.Scene.StrokeLine(_center + (Turn(end) * inner), _center + (Turn(end) * outer), ink, width);
         }
         if (inner > 0)
-            _chart.Scene.StrokeArc(_center, new(inner), (float)(start * Math.Tau - Math.PI / 2), (float)((end - start) * Math.Tau), ink, width);
+            _chart.Scene.StrokeArc(_center, new(inner), (float)((start * Math.Tau) - (Math.PI / 2)), (float)((end - start) * Math.Tau), ink, width);
     }
 
     /// <summary>
@@ -1008,7 +1027,7 @@ public sealed partial class ChartView {
     private float OuterStroke => _pieLook.Paint.OuterStrokeWidth is { } width ? width * 0.8f : PieStroke;
 
     /// <summary>A modern pie font: the authored CSS size, else Mermaid 13's (17 or 25 px of a 16 px font).</summary>
-    private LabelFont PieFont(float? authored, float size) => _chart.Font with { Size = authored ?? _chart.Font.Size * (size / 16) };
+    private LabelFont PieFont(float? authored, float size) => _chart.Font with { Size = authored ?? (_chart.Font.Size * (size / 16)) };
 
     /// <summary>
     /// A slice's opacity. Mermaid 13's default and dark themes paint the slot's strong colour mixed into the page (50 %, 42 %
@@ -1180,7 +1199,7 @@ public sealed partial class ChartView {
             bool marked = series.Source.Marker is ChartMarker.Circle or ChartMarker.Diamond;
             for (int i = 0; i < _spokes; i++) {
                 Vector2 at = Vertex(series, i);
-                bool alone = (_model.Look is null && _spokes == 1) || !float.IsFinite(Vertex(series, (i + 1) % _spokes).X) && !float.IsFinite(Vertex(series, (i + _spokes - 1) % _spokes).X);
+                bool alone = (_model.Look is null && _spokes == 1) || (!float.IsFinite(Vertex(series, (i + 1) % _spokes).X) && !float.IsFinite(Vertex(series, (i + _spokes - 1) % _spokes).X));
                 if (float.IsFinite(at.X) && series.FirstPart >= 0)
                     _chart.Scene.Area(series.FirstPart + i, at - new Vector2(3), at + new Vector2(3));
                 if (float.IsFinite(at.X) && (marked || alone))

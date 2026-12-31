@@ -1,6 +1,5 @@
-using Diagramma.Imaging;
-using Diagramma.Mermaid;
 using System.Numerics;
+using Diagramma.Imaging;
 using static Diagramma.Mermaid.Parsing.Styles.StyleDirectives;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Class;
@@ -30,7 +29,7 @@ public sealed class ClassDecorationResetTests {
     [InlineData("text-decoration:line-through,text-decoration:underline", LabelDecoration.Underline, LabelDecoration.Strikethrough | LabelDecoration.Overline)]
     [InlineData("text-decoration:underline line-through", LabelDecoration.Underline | LabelDecoration.Strikethrough, LabelDecoration.Overline)]
     public void CssResetFields_FollowDeclarationOrderWithoutClearingOtherProperties(string css, LabelDecoration set, LabelDecoration reset) {
-        Assert.True(StyleRegistry.Css(css, out var style, decorationResets: true));
+        Assert.True(StyleRegistry.Css(css, out SceneStyle style, decorationResets: true));
         Assert.Equal(set, style.Decoration);
         Assert.Equal(reset, style.DecorationReset);
         const LabelDecoration all = LabelDecoration.Bold | LabelDecoration.Italic | LabelDecoration.Underline | LabelDecoration.Strikethrough;
@@ -45,13 +44,13 @@ public sealed class ClassDecorationResetTests {
     public void EffectiveHeaderWeight_MatchesMeasurementAndSvgAcrossStyleLayers(string styles, bool bold) {
         string name = new('W', 12);
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("classDiagram\nclass A[\"" + name + "\"] {\n+field\n}\n" + styles);
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
+        MermaidDocument document = context.ParseReused("classDiagram\nclass A[\"" + name + "\"] {\n+field\n}\n" + styles);
+        foreach (DiagramTheme? theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             var options = new PixelLayoutOptions { DefaultTheme = theme };
-            var graph = ClassLayout.Arrange(document, options)!;
+            PixelGraph graph = ClassLayout.Arrange(document, options)!;
             var builder = new PixelSceneBuilder();
-            var size = graph.Draw(builder, null);
-            var label = Assert.Single(builder.Labels, label => label.Value == name);
+            Vector2 size = graph.Draw(builder, null);
+            GeometryLabel label = Assert.Single(builder.Labels, label => label.Value == name);
             Assert.Equal(bold, (label.Decoration & LabelDecoration.Bold) != 0);
             Assert.Equal(graph.Boxes[0].Text.Font.Measure(name, bold), label.Width, 2);
             string svg = SvgEncoder.EncodeToString(builder.Build(size.X, size.Y), new RasterOptions(), new SvgOptions());
@@ -66,9 +65,9 @@ public sealed class ClassDecorationResetTests {
     [InlineData("text-decoration:none", LabelDecoration.Bold | LabelDecoration.Italic)]
     public void IndependentResets_ClearOnlyTheirOwnPropertyAcrossStatements(string reset, LabelDecoration expected) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("classDiagram\nclass A {\n+field\n}\nstyle A font-weight:bold,font-style:italic,text-decoration:underline\nstyle A " + reset);
-        Assert.True(ClassLayout.Arrange(document, new PixelLayoutOptions(), null, out var builder, out _));
-        var field = Assert.Single(builder.Labels, label => label.Value == "+field");
+        MermaidDocument document = context.ParseReused("classDiagram\nclass A {\n+field\n}\nstyle A font-weight:bold,font-style:italic,text-decoration:underline\nstyle A " + reset);
+        Assert.True(ClassLayout.Arrange(document, new PixelLayoutOptions(), null, out PixelSceneBuilder? builder, out _));
+        GeometryLabel field = Assert.Single(builder.Labels, label => label.Value == "+field");
         Assert.Equal(expected, field.Decoration);
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -76,8 +75,8 @@ public sealed class ClassDecorationResetTests {
     [Fact]
     public void InlineAndClassifierStyles_RemainAfterResettingTheInheritedNodeStyle() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("classDiagram\nclass A[\"<b>Explicit</b>\"] {\n+run()*\n+count$\n}\nstyle A font-weight:normal,font-style:normal,text-decoration:none");
-        Assert.True(ClassLayout.Arrange(document, new PixelLayoutOptions(), null, out var builder, out _));
+        MermaidDocument document = context.ParseReused("classDiagram\nclass A[\"<b>Explicit</b>\"] {\n+run()*\n+count$\n}\nstyle A font-weight:normal,font-style:normal,text-decoration:none");
+        Assert.True(ClassLayout.Arrange(document, new PixelLayoutOptions(), null, out PixelSceneBuilder? builder, out _));
         Assert.True((Assert.Single(builder.Labels, label => label.Value == "Explicit").Decoration & LabelDecoration.Bold) != 0);
         Assert.True((Assert.Single(builder.Labels, label => label.Value == "+run()").Decoration & LabelDecoration.Italic) != 0);
         Assert.True((Assert.Single(builder.Labels, label => label.Value == "+count").Decoration & LabelDecoration.Underline) != 0);
@@ -94,15 +93,15 @@ public sealed class ClassDecorationResetTests {
         const string style = "style A font-weight:normal,font-style:normal";
         string source = "classDiagram\ndirection " + direction + "\nclass A[\"<i>" + text + "</i>\"]\nclass B\nA --> B\nstyle A font-weight:bold\n" + style;
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         foreach (StyleStatement node in document.Descendants<StyleStatement>())
             Assert.Equal(node.Node.Text.ToString(), document.Text(node.Node.Span).ToString());
         // Side by side, the classes keep the line straight only with room beside each other: no host width there.
         float? host = direction is "TB" or "BT" ? 140 : null;
-        var graph = ClassLayout.Arrange(document, new PixelLayoutOptions { Width = host })!;
+        PixelGraph graph = ClassLayout.Arrange(document, new PixelLayoutOptions { Width = host })!;
         var builder = new PixelSceneBuilder();
-        var size = graph.Draw(builder, null, keep: true);
-        var labels = builder.Labels.Where(label => label.Value.Contains('W')).ToArray();
+        Vector2 size = graph.Draw(builder, null, keep: true);
+        GeometryLabel[] labels = builder.Labels.Where(label => label.Value.Contains('W')).ToArray();
         Assert.Equal(text, string.Concat(labels.Select(label => label.Value)));
         Assert.All(labels, label => {
             Assert.InRange(label.Width, 0, (host ?? float.MaxValue) + 0.1f);
@@ -110,9 +109,9 @@ public sealed class ClassDecorationResetTests {
             Assert.True((label.Decoration & LabelDecoration.Italic) != 0);
             Assert.InRange(label.Left, 0, size.X);
         });
-        var route = Assert.Single(graph.Drawn).Route;
+        Vector2[] route = Assert.Single(graph.Drawn).Route;
         Assert.All(route, point => Assert.InRange(MathF.Abs(direction is "TB" or "BT" ? point.X - route[0].X : point.Y - route[0].Y), 0, 0.01f));
-        var scene = builder.Build(size.X, size.Y);
+        PixelScene scene = builder.Build(size.X, size.Y);
         Assert.Equal(text, Assert.Single(scene.Parts, part => part.Id == "A").Text);
         Assert.Equal("A", document.Text(Assert.Single(scene.Parts, part => part.Id == "A").SourceSpan!.Value).ToString());
         Assert.Empty(document.Diagnostics.ToArray());
@@ -123,7 +122,7 @@ public sealed class ClassDecorationResetTests {
         const string css = "font-weight:bold,font-style:italic,text-decoration:underline,font-weight:normal,font-style:normal,text-decoration:none";
         SceneStyle value = default;
         Assert.Equal(0, Allocations.Measure(() => {
-            StyleRegistry.Css(css, out var style, decorationResets: true);
+            StyleRegistry.Css(css, out SceneStyle style, decorationResets: true);
             value = value.Merge(style);
         }));
         Assert.Equal(LabelDecoration.None, value.Decoration);
@@ -131,7 +130,7 @@ public sealed class ClassDecorationResetTests {
 
     [Fact]
     public void OtherRegistryConsumers_LetTheLaterWeightWin() {
-        Assert.True(StyleRegistry.Css("font-weight:bold,font-weight:normal", out var style));
+        Assert.True(StyleRegistry.Css("font-weight:bold,font-weight:normal", out SceneStyle style));
         // 13.0.0 writes the last one (core/src/svg/declarations.ts setProperty).
         Assert.Equal(LabelDecoration.None, style.Decoration);
         Assert.Equal(LabelDecoration.Bold, style.DecorationReset);
@@ -139,13 +138,13 @@ public sealed class ClassDecorationResetTests {
 
     [Fact]
     public void MergedResetMasks_AllowLaterSetsAndPreserveIndependentClears() {
-        Assert.True(StyleRegistry.Css("font-weight:normal,font-style:normal", out var cleared, decorationResets: true));
-        Assert.True(StyleRegistry.Css("font-weight:bold,text-decoration:underline", out var set, decorationResets: true));
-        var merged = cleared.Merge(set);
+        Assert.True(StyleRegistry.Css("font-weight:normal,font-style:normal", out SceneStyle cleared, decorationResets: true));
+        Assert.True(StyleRegistry.Css("font-weight:bold,text-decoration:underline", out SceneStyle set, decorationResets: true));
+        SceneStyle merged = cleared.Merge(set);
         Assert.Equal(LabelDecoration.Italic | LabelDecoration.Strikethrough | LabelDecoration.Overline, merged.DecorationReset);
         Assert.Equal(LabelDecoration.Bold | LabelDecoration.Underline, merged.Decoration);
         Assert.Equal(LabelDecoration.Bold | LabelDecoration.Underline, merged.Decorate(LabelDecoration.Italic));
-        var reverse = set.Merge(cleared);
+        SceneStyle reverse = set.Merge(cleared);
         Assert.Equal(LabelDecoration.Bold | LabelDecoration.Italic | LabelDecoration.Strikethrough | LabelDecoration.Overline, reverse.DecorationReset);
         Assert.Equal(LabelDecoration.Underline, reverse.Decoration);
     }
@@ -156,7 +155,7 @@ public sealed class ClassDecorationResetTests {
         const string source = "classDiagram\nclass A\n" + statement;
         using var context = new MermaidParserContext();
         Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source)));
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         foreach (StyleStatement node in document.Descendants<StyleStatement>())
             Assert.Equal(statement, node.Node.Text.ToString());
         foreach (StyleDeclaration declaration in document.Descendants<StyleDeclaration>()) {
@@ -168,9 +167,9 @@ public sealed class ClassDecorationResetTests {
 
     [Fact]
     public void ResetMasks_ClearInheritedFlagsWhenResolvingWithoutLosingColorFallbacks() {
-        Assert.True(StyleRegistry.Css("font-weight:normal,font-style:normal", out var style, decorationResets: true));
+        Assert.True(StyleRegistry.Css("font-weight:normal,font-style:normal", out SceneStyle style, decorationResets: true));
         var fallback = new TextStyle(TextColor.FromRgb(0x123456), TextColor.FromRgb(0xabcdef), LabelDecoration.Bold | LabelDecoration.Italic | LabelDecoration.Underline);
-        var result = style.Resolve(fallback);
+        TextStyle result = style.Resolve(fallback);
         Assert.Equal(LabelDecoration.Underline, result.Decoration);
         Assert.Equal(fallback.Foreground, result.Foreground);
         Assert.Equal(fallback.Background, result.Background);
@@ -200,9 +199,9 @@ public sealed class ClassDecorationResetTests {
             _ => "«" + value + "»\nA",
         };
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("classDiagram\n" + statement);
+        MermaidDocument document = context.ParseReused("classDiagram\n" + statement);
         var options = new PixelLayoutOptions { Width = 140, DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
-        Assert.True(ClassLayout.Arrange(document, options, null, out var builder, out var size));
+        Assert.True(ClassLayout.Arrange(document, options, null, out PixelSceneBuilder? builder, out Vector2 size));
         Assert.Equal(expected, Assert.Single(builder.Build(size.X, size.Y).Parts).Text);
         Assert.Equal(expected.Replace("\n", "", StringComparison.Ordinal), string.Concat(builder.Labels.Select(label => label.Value)));
         Assert.All(builder.Labels, label => Assert.InRange(label.Width, 0, 140.1f));
@@ -216,7 +215,7 @@ public sealed class ClassDecorationResetTests {
     [InlineData(4096)]
     public void PlainWrappingMeasurement_StaysLinearForLongHostFontLabels(int length) {
         var face = new CountingFace();
-        var font = new PixelLayoutOptions().Font with { Face = face };
+        LabelFont font = new PixelLayoutOptions().Font with { Face = face };
         string value = new('W', length);
         var text = new PixelText(value.AsMemory(), font, 16, false, breakLongWords: true);
         Assert.Equal(value, string.Concat(text.Lines.ToArray().Select(line => line.Text)));
@@ -229,7 +228,7 @@ public sealed class ClassDecorationResetTests {
     public void ATagInANote_StylesItsWords() {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused("classDiagram\nclass A\nnote for A \"one <b>two</b> <i>three</i>\"");
-        Assert.True(((IPixelLayout)document.Parser!).Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var scene, out _));
+        Assert.True(((IPixelLayout)document.Parser!).Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder? scene, out _));
         Assert.Equal(LabelDecoration.Bold, Assert.Single(scene.Labels, label => label.Value == "two").Decoration);
         Assert.Equal(LabelDecoration.Italic, Assert.Single(scene.Labels, label => label.Value == "three").Decoration);
         Assert.DoesNotContain(scene.Labels, label => label.Value.Contains('<'));

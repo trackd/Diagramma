@@ -32,9 +32,11 @@ internal sealed partial class LaneRoutes {
         NoteWalls();
         _lanes.Clear();
         _placed.Clear();
-        for (int i = 0; i < _nodeCount; i++)
+        for (int i = 0; i < _nodeCount; i++) {
             if (_nodes[i].Group && _nodes[i].Parent < 0 && _nodes[i].HasSize)
                 _lanes.Add((i, _nodes[i].Rect));
+        }
+
         for (int e = 0; e < _edgeCount; e++) {
             int label = _edges[e].Label;
             if (label < 0 || !_nodes[label].HasSize)
@@ -46,7 +48,7 @@ internal sealed partial class LaneRoutes {
             _labelRuns.Clear();
             for (int i = 0; i < _points.Count - 1; i++) {
                 double dx = Math.Abs(_points[i].X - _points[i + 1].X), dy = Math.Abs(_points[i].Y - _points[i + 1].Y);
-                if (dx < Epsilon != dy < Epsilon)
+                if ((dx < Epsilon) != (dy < Epsilon))
                     _labelRuns.Add(new(i, dx + dy, dx >= Epsilon));
             }
             if (_labelRuns.Count == 0)
@@ -54,15 +56,19 @@ internal sealed partial class LaneRoutes {
             if (LaneWork.IsDrained) {
                 if (!RunsThrough(_points.Span(), _nodes[label].Rect)) {
                     LabelRun longest = _labelRuns[0];
-                    foreach (LabelRun run in _labelRuns)
+                    foreach (LabelRun run in _labelRuns) {
                         if (run.Length > longest.Length)
                             longest = run;
+                    }
+
                     LanePoint a = _points[longest.Index], b = _points[longest.Index + 1];
                     (_nodes[label].X, _nodes[label].Y) = ((a.X + b.X) / 2, (a.Y + b.Y) / 2);
                 }
             }
-            else if (Choose(e, width, height) is (int lane, LanePoint at))
+            else if (Choose(e, width, height) is (int lane, LanePoint at)) {
                 (_nodes[label].X, _nodes[label].Y, _nodes[label].Parent) = (at.X, at.Y, lane);
+            }
+
             _placed.Add(_nodes[label].Rect);
         }
     }
@@ -90,13 +96,16 @@ internal sealed partial class LaneRoutes {
         for (int pool = _labelRuns.Count >= 3 ? 0 : 1; pool < 2; pool++) {
             Rank(pool == 0 ? _labelRuns.Span()[1..^1] : _labelRuns.Span());
             foreach (LabelRun run in _ranked) {
-                foreach (double t in s_along)
+                foreach (double t in s_along) {
                     if (Try(run, t, true, true, true) is { } place)
                         return place;
+                }
+
                 int count = ClearRange(run, Half(run) + LabelEndRoom, s_alongClear, clear);
-                foreach (double t in clear[..count])
+                foreach (double t in clear[..count]) {
                     if (Try(run, t, true, true, true) is { } place)
                         return place;
+                }
             }
         }
         Rank(_labelRuns.Span());
@@ -104,14 +113,17 @@ internal sealed partial class LaneRoutes {
             foreach (LabelRun run in _ranked) {
                 loose[0] = double.NaN;
                 int count = 1 + (step == 3 ? ClearRange(run, 0, [0.5, 0, 1], loose[1..]) : 0);
-                foreach (double t in loose[..count])
+                foreach (double t in loose[..count]) {
                     if (Try(run, t, step == 0, step != 2, false) is { } place)
                         return place;
+                }
             }
         }
         return null;
 
-        double Half(LabelRun run) => run.Level ? width / 2 : height / 2;
+        double Half(LabelRun run) {
+            return run.Level ? width / 2 : height / 2;
+        }
 
         // Along the label's long side first, then those it fits on, then the longer.
         void Rank(ReadOnlySpan<LabelRun> pool) {
@@ -155,29 +167,39 @@ internal sealed partial class LaneRoutes {
                 return null;
             double half = Half(run);
             if ((clearEnds && ((run == first && Along(run, placed, a) + Epsilon < half + LabelEndRoom) || (run == last && Along(run, placed, b) + Epsilon < half + LabelEndRoom)))
-                || (run != first && Along(run, placed, a) + Epsilon < half + s_labelTurnRoom) || (run != last && Along(run, placed, b) + Epsilon < half + s_labelTurnRoom))
+                || (run != first && Along(run, placed, a) + Epsilon < half + s_labelTurnRoom) || (run != last && Along(run, placed, b) + Epsilon < half + s_labelTurnRoom)) {
                 return null;
-            LaneRect rect = LaneRect.Around(placed.X, placed.Y, width, height);
+            }
+
+            var rect = LaneRect.Around(placed.X, placed.Y, width, height);
             if (OnArrowhead(rect, true) || OnArrowhead(rect, false))
                 return null;
             LaneWork.Spend(_placed.Count + _solid.Count);
-            foreach (LaneRect other in _placed)
+            foreach (LaneRect other in _placed) {
                 if (rect.Overlaps(other))
                     return null;
+            }
+
             LaneRect room = rect.Grown(LabelRoom);
-            foreach ((_, LaneRect solid) in _solid)
+            foreach ((_, LaneRect solid) in _solid) {
                 if (room.Overlaps(solid))
                     return null;
+            }
+
             return clearRoutes && OnOtherRoute(edge, room) ? null : (lane, placed);
         }
 
-        static double Along(LabelRun run, LanePoint at, LanePoint end) => run.Level ? Math.Abs(at.X - end.X) : Math.Abs(at.Y - end.Y);
+        static double Along(LabelRun run, LanePoint at, LanePoint end) {
+            return run.Level ? Math.Abs(at.X - end.X) : Math.Abs(at.Y - end.Y);
+        }
     }
 
     private static bool RunsThrough(ReadOnlySpan<LanePoint> route, in LaneRect rect) {
-        for (int i = 1; i < route.Length; i++)
+        for (int i = 1; i < route.Length; i++) {
             if (rect.Meets(route[i - 1], route[i]))
                 return true;
+        }
+
         return false;
     }
 
@@ -224,10 +246,12 @@ internal sealed partial class LaneRoutes {
 
     /// <summary>The lane a label at a point stands in, moved into it where it sticks out by less than half of itself.</summary>
     private (int Lane, LanePoint At)? InLane(LanePoint at, double width, double height) {
-        LaneRect rect = LaneRect.Around(at.X, at.Y, width, height);
-        foreach ((int lane, LaneRect lanes) in _lanes)
+        var rect = LaneRect.Around(at.X, at.Y, width, height);
+        foreach ((int lane, LaneRect lanes) in _lanes) {
             if (lanes.Holds(rect))
                 return (lane, at);
+        }
+
         foreach ((int lane, LaneRect lanes) in _lanes) {
             if (!Within(at, lanes))
                 continue;
@@ -240,7 +264,9 @@ internal sealed partial class LaneRoutes {
         }
         return null;
 
-        static bool Within(LanePoint p, in LaneRect r) => p.X >= r.Left - Epsilon && p.X <= r.Right + Epsilon && p.Y >= r.Top - Epsilon && p.Y <= r.Bottom + Epsilon;
+        static bool Within(LanePoint p, in LaneRect r) {
+            return p.X >= r.Left - Epsilon && p.X <= r.Right + Epsilon && p.Y >= r.Top - Epsilon && p.Y <= r.Bottom + Epsilon;
+        }
     }
 
     /// <summary>Whether a label covers its edge's arrowhead: 10 px of the route from its end, 7 to either side.</summary>

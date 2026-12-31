@@ -13,11 +13,11 @@ internal static class TreeViewLayout {
     private const int Icon = 0x546e7a, About = 0x6a9955, Highlight = 0xffc107;
 
     internal static bool Arrange(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out Vector2 size) {
-        var paint = TreeViewConfiguration.TreeViewPaint(document, options);
+        TreeViewAppearance paint = TreeViewConfiguration.TreeViewPaint(document, options);
         var chart = new PixelChart(paint.FontSize is float fontSize && fontSize != options.Font.Size
             ? options with { Font = options.Font with { Size = fontSize } } : options, caption);
-        var geometry = TreeViewConfiguration.TreeViewGeometry(document);
-        var iconMappings = TreeViewConfiguration.TreeViewIconMappings(document);
+        TreeViewConfiguration.TreeViewMetrics geometry = TreeViewConfiguration.TreeViewGeometry(document);
+        ReadOnlySpan<ThemeReader.TreeViewIconMapping> iconMappings = TreeViewConfiguration.TreeViewIconMappings(document);
         string? defaultIconPack = ThemeReader.TreeViewDefaultIconPack(document);
         (scene, size) = (chart.Scene, default);
         string? title = null;
@@ -60,9 +60,13 @@ internal static class TreeViewLayout {
                     if (!node.HasIcon && geometry.ShowIcons == true) {
                         SourceSpan mappedSpan = default;
                         string? decodedReference = null;
-                        var mapped = node.IsFolder ? ThemeReader.TreeViewIcon.Missing : TreeViewConfiguration.DetectTreeViewIcon(iconMappings, name, out mappedSpan, out decodedReference);
-                        icon = mapped switch { ThemeReader.TreeViewIcon.None or ThemeReader.TreeViewIcon.Unsupported => 0,
-                            ThemeReader.TreeViewIcon.File => 1, ThemeReader.TreeViewIcon.Folder => 2, _ => node.IsFolder ? 2 : 1 };
+                        ThemeReader.TreeViewIcon mapped = node.IsFolder ? ThemeReader.TreeViewIcon.Missing : TreeViewConfiguration.DetectTreeViewIcon(iconMappings, name, out mappedSpan, out decodedReference);
+                        icon = mapped switch {
+                            ThemeReader.TreeViewIcon.None or ThemeReader.TreeViewIcon.Unsupported => 0,
+                            ThemeReader.TreeViewIcon.File => 1,
+                            ThemeReader.TreeViewIcon.Folder => 2,
+                            _ => node.IsFolder ? 2 : 1
+                        };
                         iconSpan = mappedSpan;
                         reference = decodedReference is not null ? decodedReference : TreeViewConfiguration.TreeViewIconReference(document, mappedSpan);
                     }
@@ -122,13 +126,13 @@ internal static class TreeViewLayout {
         float step = (geometry.RowIndent ?? 10) + paddingX, margin = shift + paddingX;
         const float iconSide = 14, iconRoom = 18;
         float lineStroke = lineThickness * PixelScene.LinePixel;
-        var tops = new float[rows.Count + 1];
+        float[] tops = new float[rows.Count + 1];
         tops[0] = top;
         float names = 0, abouts = 0;
         // The colours of Mermaid 13's tree view table (diagram-treeview theme/table.ts): v12's black label and lines and
         // blue-grey icons, the dark entry's text and line colours and lighter icons on a dark page.
         int background = theme.Background.Rgb;
-        bool dark = (((background >> 16) & 255) * 299 + ((background >> 8) & 255) * 587 + (background & 255) * 114) < 128000;
+        bool dark = ((((background >> 16) & 255) * 299) + (((background >> 8) & 255) * 587) + ((background & 255) * 114)) < 128000;
         int labelColor = (dark ? theme.Text : 0).Rgb, lineColor = (dark ? theme.Line : 0).Rgb, iconColor = dark ? 0x90a4ae : Icon;
         int? directoryColor = null;
         if (theme.Tokens.Family == ThemeFamily.Indigo) {
@@ -167,11 +171,13 @@ internal static class TreeViewLayout {
         // 10 px wider (13.0.0 layout.ts addHighlights).
         float canvasRight = right;
         // A node's part has its index.
-        foreach ((int row, int parent, _, string name, string about, _, bool folder, _) in rows)
+        foreach ((int row, int parent, _, string name, string about, _, bool folder, _) in rows) {
             chart.Scene.Part(folder || new SyntaxNode(document, row).As<TreeViewNode>().Nodes.GetEnumerator().MoveNext() ? ScenePartKind.Group : ScenePartKind.Node, string.Empty, about.Length == 0 ? name : name + "\n" + about, parent, sourceSpan: row == 0 ? null : document.Row(row).Span,
                 ast: !AstNames.On ? null : row == 0 ? AstName.None : about.Length == 0 && document.Text(document.Data<TreeViewNodeData>(row).Name).SequenceEqual(name) ? null
                     : new("node:", document.Text(document.Data<TreeViewNodeData>(row).Name).ToString()));
-        var last = new int[rows.Count];
+        }
+
+        int[] last = new int[rows.Count];
         for (int i = 0; i < rows.Count; i++) {
             if (rows[i].Parent >= 0)
                 last[rows[i].Parent] = i;
@@ -195,10 +201,12 @@ internal static class TreeViewLayout {
                 chart.Scene.StrokeRectangle(new(corner.X, corner.Y + 1), new(boxRight, corner.Y + line - 1), 3, highlightStroke, PixelScene.LinePixel);
             }
             float iconTop = tops[i] + MathF.Min(paddingY, line - iconSide);
-            if (icon == UnknownIcon)
+            if (icon == UnknownIcon) {
                 PixelIcons.Unknown(chart, new(x, iconTop), iconSide);
-            else if (icon > 0)
+            }
+            else if (icon > 0) {
                 DrawIcon(chart, new(x, iconTop), iconSide, icon == 2, iconInk);
+            }
             else if (icon < 0) {
                 DiagramIcon hostIcon = hostIcons![-icon - 1];
                 float side = iconSide;
@@ -208,7 +216,7 @@ internal static class TreeViewLayout {
                     font = font with { Size = side * side / width };
                     width = font.Measure(hostIcon.Glyph);
                 }
-                PixelIcons.Draw(chart.Scene, hostIcon.Glyph, font, new(x + side / 2, iconTop + side / 2), iconInk.Rgb, width, iconInk.Alpha);
+                PixelIcons.Draw(chart.Scene, hostIcon.Glyph, font, new(x + (side / 2), iconTop + (side / 2)), iconInk.Rgb, width, iconInk.Alpha);
             }
             chart.Scene.Area(i, corner, end);
             if (about.Length > 0)
@@ -223,10 +231,12 @@ internal static class TreeViewLayout {
                 chart.Block(block, text, y - (block.Size.Y / 2), color: style.Color.IsDefault ? nameInk.Rgb : style.Color.Paint, decoration: decoration,
                     alpha: style.Color.IsDefault ? nameInk.Alpha : (byte)255, leftAligned: true);
             }
-            else if (style == default)
+            else if (style == default) {
                 chart.Text(name, text, y, color: nameInk.Rgb, bold: folder, alpha: nameInk.Alpha);
-            else
+            }
+            else {
                 chart.Put(name, chart.Font, text, y, chart.Width(name, bold), style.Color.IsDefault ? nameInk.Rgb : style.Color.Paint, decoration, alpha: style.Color.IsDefault ? nameInk.Alpha : (byte)255);
+            }
             // The description is centred on its row, as the name is (13.0.0: dominant-baseline middle at the label's y).
             if (about.Length > 0) {
                 PixelText description = chart.Wrap(about, float.PositiveInfinity);
@@ -266,9 +276,11 @@ internal static class TreeViewLayout {
     }
 
     private static void ReportIcon(MermaidDocument document, SourceSpan span) {
-        foreach (var diagnostic in document.Diagnostics)
+        foreach (Diagnostic diagnostic in document.Diagnostics) {
             if (diagnostic.Code == DiagnosticCode.NotRendered && diagnostic.Span == span)
                 return;
+        }
+
         document.Report(DiagnosticSeverity.Info, span, DiagnosticCode.NotRendered);
     }
 

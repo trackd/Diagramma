@@ -78,7 +78,9 @@ internal struct WardleyMarkData {
 /// <summary><c>wardley-beta</c>. Children: an optional <see cref="Title"/> and its statements, as written.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct WardleyDiagram : ISyntaxNode<WardleyDiagram> {
-    internal WardleyDiagram(SyntaxNode node) => Node = node;
+    internal WardleyDiagram(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -94,7 +96,9 @@ public readonly struct WardleyDiagram : ISyntaxNode<WardleyDiagram> {
 /// <summary><c>size [width, height]</c>.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct WardleySize : ISyntaxNode<WardleySize> {
-    internal WardleySize(SyntaxNode node) => Node = node;
+    internal WardleySize(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -110,7 +114,9 @@ public readonly struct WardleySize : ISyntaxNode<WardleySize> {
 /// <summary><c>evolution A -&gt; B@0.5 / C</c>. Children: its stages.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct WardleyEvolution : ISyntaxNode<WardleyEvolution> {
-    internal WardleyEvolution(SyntaxNode node) => Node = node;
+    internal WardleyEvolution(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -124,7 +130,9 @@ public readonly struct WardleyEvolution : ISyntaxNode<WardleyEvolution> {
 /// <summary>A stage of evolution.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct WardleyStage : ISyntaxNode<WardleyStage> {
-    internal WardleyStage(SyntaxNode node) => Node = node;
+    internal WardleyStage(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -149,7 +157,9 @@ public readonly struct WardleyStage : ISyntaxNode<WardleyStage> {
 /// <summary><c>component name [visibility, evolution] label [x, y] (strategy) (inertia)</c>, an <c>anchor</c>, or a component of a pipeline.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct WardleyComponent : ISyntaxNode<WardleyComponent> {
-    internal WardleyComponent(SyntaxNode node) => Node = node;
+    internal WardleyComponent(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -180,7 +190,9 @@ public readonly struct WardleyComponent : ISyntaxNode<WardleyComponent> {
 /// <summary><c>pipeline name { … }</c>. Children: its components.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct WardleyPipeline : ISyntaxNode<WardleyPipeline> {
-    internal WardleyPipeline(SyntaxNode node) => Node = node;
+    internal WardleyPipeline(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -200,7 +212,9 @@ public readonly struct WardleyPipeline : ISyntaxNode<WardleyPipeline> {
 /// <summary>A link: <c>A -&gt; B; label</c>, <c>A -.-&gt; B</c>, <c>A +'label'&gt; B</c>, <c>A +&lt;&gt; B</c> and the like.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct WardleyLink : ISyntaxNode<WardleyLink> {
-    internal WardleyLink(SyntaxNode node) => Node = node;
+    internal WardleyLink(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -231,7 +245,9 @@ public readonly struct WardleyLink : ISyntaxNode<WardleyLink> {
 /// <summary><c>evolve name target</c>.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct WardleyEvolve : ISyntaxNode<WardleyEvolve> {
-    internal WardleyEvolve(SyntaxNode node) => Node = node;
+    internal WardleyEvolve(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -249,7 +265,9 @@ public readonly struct WardleyEvolve : ISyntaxNode<WardleyEvolve> {
 /// <summary>A note, annotation, accelerator or deaccelerator, or the place of the annotations' texts.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct WardleyMark : ISyntaxNode<WardleyMark> {
-    internal WardleyMark(SyntaxNode node) => Node = node;
+    internal WardleyMark(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }

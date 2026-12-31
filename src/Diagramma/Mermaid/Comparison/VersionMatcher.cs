@@ -1,3 +1,4 @@
+
 namespace Diagramma.Mermaid.Comparison;
 
 /// <summary>
@@ -85,9 +86,10 @@ internal sealed class VersionMatcher {
         // Where order says nothing, two links between the same boxes are the same one with another text.
         JoinLinks(static (in part, _, _) => part.Ordered ? 0 : Key(part, 0));
 
-        void JoinLinks(PartKey key) =>
+        void JoinLinks(PartKey key) {
             Join((in part, at, old) => key(in part, at, old) is not (not 0 and var rest) ? 0
                 : TextHash.Add(TextHash.Add(rest, End(part.FromPart, part.FromHash, old)), End(part.ToPart, part.ToHash, old)), links: true);
+        }
     }
 
     // The box at an end, by one number in both versions; what no part is known for goes by its name.
@@ -101,7 +103,7 @@ internal sealed class VersionMatcher {
     /// <summary>The links of each box as a sum, so that their order does not count: which way, their text, and the box at the other end, or what that shows while it is not known.</summary>
     private ulong[] Links(bool old) {
         VersionPart[] parts = old ? _old : _new;
-        var sums = new ulong[parts.Length];
+        ulong[] sums = new ulong[parts.Length];
         foreach (ref readonly VersionPart link in parts.AsSpan()) {
             if (link.Kind != DiagramPartKind.Link)
                 continue;
@@ -112,14 +114,16 @@ internal sealed class VersionMatcher {
         }
         return sums;
 
-        ulong Other(int at, ulong name) => at < 0 ? name : (old ? ToNew[at] >= 0 : ToOld[at] >= 0) ? End(at, name, old) : Shown(parts[at]);
+        ulong Other(int at, ulong name) {
+            return at < 0 ? name : (old ? ToNew[at] >= 0 : ToOld[at] >= 0) ? End(at, name, old) : Shown(parts[at]);
+        }
     }
 
     private static ulong Shown(in VersionPart part) => part.LabelHash != 0 ? part.LabelHash : part.IdHash;
 
     /// <summary>What the groups around each part show, the innermost last.</summary>
     private static ulong[] Paths(VersionPart[] parts) {
-        var paths = new ulong[parts.Length];
+        ulong[] paths = new ulong[parts.Length];
         var waiting = new Stack<int>();
         for (int i = 0; i < parts.Length; i++) {
             // A group can be read behind what is in it.
@@ -133,7 +137,7 @@ internal sealed class VersionMatcher {
 
     /// <summary>What the nearest parts before and behind each one in its group show.</summary>
     private static ulong[] Around(VersionPart[] parts) {
-        var around = new ulong[parts.Length];
+        ulong[] around = new ulong[parts.Length];
         var last = new Dictionary<(int, bool), int>();
         for (int i = 0; i < parts.Length; i++) {
             (int, bool) row = (parts[i].Group, IsActor(parts[i]));
@@ -147,7 +151,7 @@ internal sealed class VersionMatcher {
     }
 
     /// <summary>The participants stand beside each other, and all else in a sequence diagram below each other.</summary>
-    private static bool IsActor(in VersionPart part) => part.Syntax is Syntax.SyntaxKind.SequenceParticipant or Syntax.SyntaxKind.ZenUmlParticipant;
+    private static bool IsActor(in VersionPart part) => part.Syntax is SyntaxKind.SequenceParticipant or SyntaxKind.ZenUmlParticipant;
 
 
     /// <param name="key">The key of a part of the older (true) or the newer version; 0 for one that this step leaves out.</param>
@@ -155,9 +159,9 @@ internal sealed class VersionMatcher {
     /// <param name="links">Whether this is about the links, and else about all but them.</param>
     private void Join(PartKey key, bool named = true, bool links = false) {
         for (int i = 0; i < _old.Length; i++)
-            _oldKeys[i] = ToNew[i] < 0 && (_old[i].Kind == DiagramPartKind.Link) == links ? key(in _old[i], i, true) : 0;
+            _oldKeys[i] = ToNew[i] < 0 && _old[i].Kind == DiagramPartKind.Link == links ? key(in _old[i], i, true) : 0;
         for (int i = 0; i < _new.Length; i++)
-            _newKeys[i] = ToOld[i] < 0 && (_new[i].Kind == DiagramPartKind.Link) == links ? key(in _new[i], i, false) : 0;
+            _newKeys[i] = ToOld[i] < 0 && _new[i].Kind == DiagramPartKind.Link == links ? key(in _new[i], i, false) : 0;
         JoinKeys((old, @new) => named || _old[old].IdHash == 0 || _new[@new].IdHash == 0);
     }
 
@@ -205,14 +209,14 @@ internal sealed class VersionMatcher {
         int[] known = old ? ToNew : ToOld;
         keys.AsSpan().Clear();
         // The gap that is open in each row: the part before it, and those in it, linked from the last to the first.
-        var gaps = new Dictionary<(int Group, bool Actor, Syntax.SyntaxKind Syntax), (ulong Before, int Last, int Count)>();
-        var linked = new int[parts.Length];
+        var gaps = new Dictionary<(int Group, bool Actor, SyntaxKind Syntax), (ulong Before, int Last, int Count)>();
+        int[] linked = new int[parts.Length];
         for (int i = 0; i < parts.Length; i++) {
             ref readonly VersionPart part = ref parts[i];
             if (links && !part.Ordered)
                 continue;
             // Messages have all that stands between them as neighbours; boxes only those of their own kind.
-            var row = (Canonical(part.Group, old), IsActor(part), links ? default : part.Syntax);
+            (int, bool, SyntaxKind) row = (Canonical(part.Group, old), IsActor(part), links ? default : part.Syntax);
             bool open = gaps.TryGetValue(row, out (ulong Before, int Last, int Count) gap);
             if (!open)
                 gap = (1, -1, 0);
@@ -221,13 +225,13 @@ internal sealed class VersionMatcher {
                 Close(row.Item1, gap, here);
                 gap = (here, -1, 0);
             }
-            else if ((part.Kind == DiagramPartKind.Link) == links) {
+            else if (part.Kind == DiagramPartKind.Link == links) {
                 linked[i] = gap.Last;
                 gap = (gap.Before, i, gap.Count + 1);
             }
             gaps[row] = gap;
         }
-        foreach (KeyValuePair<(int Group, bool Actor, Syntax.SyntaxKind Syntax), (ulong Before, int Last, int Count)> row in gaps)
+        foreach (KeyValuePair<(int Group, bool Actor, SyntaxKind Syntax), (ulong Before, int Last, int Count)> row in gaps)
             Close(row.Key.Group, row.Value, 1);
 
         void Close(int group, (ulong Before, int Last, int Count) gap, ulong behind) {
@@ -275,7 +279,7 @@ internal sealed class VersionMatcher {
             places.Add(i);
         }
         var tails = new List<int>();
-        var before = new int[_new.Length];
+        int[] before = new int[_new.Length];
         foreach (List<int> places in rows.Values) {
             tails.Clear();
             foreach (int i in places) {

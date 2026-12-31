@@ -1,6 +1,4 @@
-using Diagramma.Mermaid;
 using System.Numerics;
-using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Usecase;
 
@@ -27,7 +25,12 @@ public sealed class UsecaseNotePlaceTests {
                 Assert.False(PixelRoutes.Crosses(from, to, min, max), scene.Parts[i].Id);
         }
 
-        int Find(Func<ScenePart, bool> wanted) => Assert.Single(Enumerable.Range(0, scene.Parts.Count), i => wanted(scene.Parts[i]));
-        Vector2 Middle(int part) => (scene.PartBounds(part).Min + scene.PartBounds(part).Max) / 2;
+        int Find(Func<ScenePart, bool> wanted) {
+            return Assert.Single(Enumerable.Range(0, scene.Parts.Count), i => wanted(scene.Parts[i]));
+        }
+
+        Vector2 Middle(int part) {
+            return (scene.PartBounds(part).Min + scene.PartBounds(part).Max) / 2;
+        }
     }
 }

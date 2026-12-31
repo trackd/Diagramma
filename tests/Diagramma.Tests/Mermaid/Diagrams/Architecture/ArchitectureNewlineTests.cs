@@ -1,5 +1,4 @@
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Architecture;
 
@@ -14,10 +13,10 @@ public sealed class ArchitectureNewlineTests {
     public void LogicalNewlines_KeepTheSameDiagramAndOriginalRanges(string newline) {
         string source = Source.Replace("\n", newline, StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         int services = 0;
-        foreach (var service in document.Descendants<ArchitectureService>()) {
+        foreach (ArchitectureService service in document.Descendants<ArchitectureService>()) {
             Assert.NotEqual("hidden", service.Id.ToString());
             if (service.Id.SequenceEqual("b")) {
                 Assert.Equal(12, service.Node.Line);
@@ -27,10 +26,10 @@ public sealed class ArchitectureNewlineTests {
             services++;
         }
         Assert.Equal(2, services);
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
+        foreach (DiagramTheme? theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             var options = new PixelLayoutOptions { DefaultTheme = theme, Width = 300 };
-            var actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
-            var expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Source, options));
+            PixelScene actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
+            PixelScene expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Source, options));
             Assert.Equal("Services", actual.AccessibleTitle);
             Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
             Assert.Equal(expected.Parts.Select(part => (part.Kind, part.Id, part.Text, part.From, part.To, part.Directed)),
@@ -38,8 +37,8 @@ public sealed class ArchitectureNewlineTests {
         }
         int checksum = 0;
         void Read() {
-            var parsed = context.ParseReused(source);
-            foreach (var node in parsed.Descendants<SyntaxNode>())
+            MermaidDocument parsed = context.ParseReused(source);
+            foreach (SyntaxNode node in parsed.Descendants<SyntaxNode>())
                 checksum += node.Line + node.Column;
         }
         Assert.Equal(0, Allocations.Measure(Read, warmup: 256));
@@ -50,12 +49,12 @@ public sealed class ArchitectureNewlineTests {
     public void BareCarriageReturn_DoesNotAttachTheNextLinesLabelToThePriorService() {
         const string source = "architecture-beta\nservice b(database)\r[Data]\nservice c(server)[Recovered]";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        var diagnostic = Assert.Single(document.Diagnostics.ToArray());
+        MermaidDocument document = context.ParseReused(source);
+        Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal("[Data]", document.Text(diagnostic.Span).ToString());
         Assert.Equal((3, 1), document.GetLineColumn(diagnostic.Span.Start));
         var ids = new List<string>();
-        foreach (var service in document.Descendants<ArchitectureService>()) {
+        foreach (ArchitectureService service in document.Descendants<ArchitectureService>()) {
             ids.Add(service.Id.ToString());
             if (service.Id.SequenceEqual("b"))
                 Assert.False(service.HasTitle);
@@ -66,7 +65,7 @@ public sealed class ArchitectureNewlineTests {
     [Fact]
     public void MixedLineEndings_CountCrLfOnceAndResetTheSourceMapOnReuse() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("architecture-beta\rservice a\r\nservice b\nservice c\r");
+        MermaidDocument document = context.ParseReused("architecture-beta\rservice a\r\nservice b\nservice c\r");
         Assert.False(document.HasErrors);
         Assert.Equal((2, 1), document.GetLineColumn(18));
         Assert.Equal((3, 1), document.GetLineColumn(29));

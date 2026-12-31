@@ -1,7 +1,5 @@
-using Diagramma.Mermaid;
 using System.Globalization;
 using System.Xml.Linq;
-using Diagramma.Tests.Imaging;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Cynefin;
 
@@ -85,7 +83,9 @@ public sealed class CynefinThemeVariableTests {
                 break;
         }
 
-        static string Nested(string variable) => char.ToLowerInvariant(variable["cynefin".Length]) + variable["cynefin".Length..][1..];
+        static string Nested(string variable) {
+            return char.ToLowerInvariant(variable["cynefin".Length]) + variable["cynefin".Length..][1..];
+        }
     }
 
     /// <summary>
@@ -150,20 +150,26 @@ public sealed class CynefinThemeVariableTests {
         // The head is six arrow widths long and wide (v12's markerWidth 6 over its 10 unit box).
         Assert.Equal(2.5, Extent(svg) / Extent(plain), 2);
 
-        static double Width(XElement svg, string stroke, bool dashed = false) => double.Parse((string)svg.Descendants().First(e => (string?)e.Attribute("stroke") == stroke
+        static double Width(XElement svg, string stroke, bool dashed = false) {
+            return double.Parse((string)svg.Descendants().First(e => (string?)e.Attribute("stroke") == stroke
             && (!dashed || ((string?)e.Attribute("stroke-dasharray"))?.StartsWith('6') == true)).Attribute("stroke-width")!, CultureInfo.InvariantCulture);
+        }
+
         static double Extent(XElement svg) {
             double[] points = [.. ((string)svg.Descendants().First(static e => (string?)e.Attribute("fill") == "#000003").Attribute("points")!)
                 .Split([' ', ','], StringSplitOptions.RemoveEmptyEntries).Select(static p => double.Parse(p, CultureInfo.InvariantCulture))];
             double longest = 0;
-            for (int i = 0; i < points.Length; i += 2)
+            for (int i = 0; i < points.Length; i += 2) {
                 for (int j = 0; j < points.Length; j += 2)
                     longest = Math.Max(longest, Math.Sqrt(Math.Pow(points[i] - points[j], 2) + Math.Pow(points[i + 1] - points[j + 1], 2)));
+            }
+
             return longest;
         }
 
-        static string? FontSize(XElement svg, string value) =>
-            (string?)svg.Descendants(Svg + "text").First(text => text.Value == value).Attribute("font-size");
+        static string? FontSize(XElement svg, string value) {
+            return (string?)svg.Descendants(Svg + "text").First(text => text.Value == value).Attribute("font-size");
+        }
     }
 
     private static string Settings(string variables) => "---\nconfig:\n  themeVariables:\n" + variables + "---\n" + Body;

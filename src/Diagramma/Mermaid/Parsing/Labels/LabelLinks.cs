@@ -1,8 +1,3 @@
-using System.Buffers;
-using System.Text;
-using Diagramma.Mermaid.Diagrams.Sequence;
-using Diagramma.Mermaid.Diagrams.ZenUml;
-
 namespace Diagramma.Mermaid.Parsing.Labels;
 
 /// <summary>
@@ -43,9 +38,11 @@ internal static class LabelLinks {
     /// <summary>Mermaid 13's warnings for the links of one label: a refused URL's, or in text output one for the document.</summary>
     internal static void Check(MermaidDocument document, SourceSpan span, ReadOnlySpan<char> text, bool markdown) {
         // ZenUML text and plain sequence text show links as written (RichLabel).
-        if (!(markdown && text.Contains("](", StringComparison.Ordinal)) && !text.Contains("<a", StringComparison.OrdinalIgnoreCase)
-            || document.Parser is ZenUmlParser || !markdown && document.Parser is SequenceParser)
+        if ((!(markdown && text.Contains("](", StringComparison.Ordinal)) && !text.Contains("<a", StringComparison.OrdinalIgnoreCase))
+            || document.Parser is ZenUmlParser || (!markdown && document.Parser is SequenceParser)) {
             return;
+        }
+
         int[]? brackets = null;
         bool open = false;
         foreach (Range range in text.SplitAny('\r', '\n')) {
@@ -90,8 +87,10 @@ internal static class LabelLinks {
     private static void FoundHtml(MermaidDocument document, SourceSpan span, ReadOnlySpan<char> tag) {
         LabelImages.Attributes written = LabelImages.Read(tag);
         if (!Found(document, span, LabelImages.Value(written.Href, written.HasHref)) || written.Target.Trim() is not { Length: > 0 } target
-            || target is "_self" or "_blank" or "_parent" or "_top")
+            || target is "_self" or "_blank" or "_parent" or "_top") {
             return;
+        }
+
         Report(document, span, DiagnosticCode.LinkTargetDropped,
             $"Link target \"{target[..Math.Min(target.Length, 100)]}\" was dropped: use _self, _blank, _parent or _top.", once: false);
     }

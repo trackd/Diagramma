@@ -236,7 +236,7 @@ internal static class LangiumTokens {
         private bool _searched;
 
         internal int After(ReadOnlySpan<char> source, int at) {
-            if (!_searched || at < _from || _at >= 0 && at > _at) {
+            if (!_searched || at < _from || (_at >= 0 && at > _at)) {
                 int next = source[at..].IndexOf('>');
                 t_searched += next < 0 ? source.Length - at : next;
                 (_searched, _from, _at) = (true, at, next < 0 ? -1 : at + next);
@@ -264,8 +264,9 @@ internal static class LangiumTokens {
                     marked = true;
                     closing = i + 1 + close;
                 }
-                else
+                else {
                     tagEnd = i; // an attribute that does not close ends the tag's marks
+                }
             }
             else if (tags && i >= tagEnd && c == '<' && i + 1 < source.Length && IsWord(source[i + 1])) {
                 int gt = tag.After(source, i);
@@ -326,7 +327,9 @@ internal static class LangiumTokens {
             return d;
         return d - s >= 2 ? d - 1 : -1;
 
-        static bool At(ReadOnlySpan<char> source, int at, char c) => at < source.Length && source[at] == c;
+        static bool At(ReadOnlySpan<char> source, int at, char c) {
+            return at < source.Length && source[at] == c;
+        }
 
         static int Digits(ReadOnlySpan<char> source, int at) {
             int end = source[at..].IndexOfAnyExcept(s_digits);

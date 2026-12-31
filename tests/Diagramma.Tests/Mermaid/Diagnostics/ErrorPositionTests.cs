@@ -20,7 +20,7 @@ public sealed class ErrorPositionTests {
     /// <summary>The cases with Mermaid's error position from <paramref name="casesFile"/>, and the known misses per type from <paramref name="baselineFile"/>.</summary>
     private static Recorded Load(string casesFile, string baselineFile) {
         using var corpus = JsonDocument.Parse(File.ReadAllText(Path.Combine(Directory, casesFile)));
-        var cases = corpus.RootElement.GetProperty("cases").EnumerateArray()
+        Case[] cases = corpus.RootElement.GetProperty("cases").EnumerateArray()
             .Where(entry => entry.TryGetProperty("errorAt", out _))
             .Select(entry => {
                 JsonElement at = entry.GetProperty("errorAt");
@@ -56,18 +56,19 @@ public sealed class ErrorPositionTests {
     public void SourceModule_FirstErrorIsNoFurtherFromMermaid13ThanRecorded(string module) => NoFurtherThanRecorded(Sources.Value, module);
 
     private static void NoFurtherThanRecorded(Recorded recorded, string module) {
-        var (cases, types) = recorded;
+        (Case[]? cases, Dictionary<string, Known>? types) = recorded;
         Known known = types.GetValueOrDefault(module) ?? new Known([], []);
         var worse = new List<string>();
         using var context = new MermaidParserContext();
-        foreach (var entry in cases) {
+        foreach (Case entry in cases) {
             if (entry.Module != module || FirstError(context.ParseReused(entry.Source)) is not { } offset)
                 continue;
-            var (line, column) = Position(entry.Source, offset);
+            (int line, int column) = Position(entry.Source, offset);
             if (line != entry.Line) {
                 if (!known.Lines.Contains(entry.Id))
                     worse.Add($"{entry.Id}: Mermaid line {entry.Line}, Diagramma line {line}");
-            } else if (column != entry.Column && !known.Lines.Contains(entry.Id) && !known.Columns.Contains(entry.Id)) {
+            }
+            else if (column != entry.Column && !known.Lines.Contains(entry.Id) && !known.Columns.Contains(entry.Id)) {
                 worse.Add($"{entry.Id}: Mermaid {entry.Line}:{entry.Column}, Diagramma {line}:{column}");
             }
         }
@@ -76,7 +77,7 @@ public sealed class ErrorPositionTests {
 
     [Fact]
     public void Baseline_NamesOnlyRejectedCorpusCases() {
-        foreach (var (cases, types) in new[] { Data.Value, Sources.Value }) {
+        foreach ((Case[]? cases, Dictionary<string, Known>? types) in new[] { Data.Value, Sources.Value }) {
             var ids = cases.Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
             Assert.Empty(types.Values.SelectMany(type => type.Lines.Concat(type.Columns)).Where(id => !ids.Contains(id)));
         }
@@ -91,9 +92,11 @@ public sealed class ErrorPositionTests {
         => Assert.Equal((line, column), Position(source, offset));
 
     private static int? FirstError(MermaidDocument document) {
-        foreach (ref readonly Diagnostic diagnostic in document.Diagnostics)
+        foreach (ref readonly Diagnostic diagnostic in document.Diagnostics) {
             if (Refusal.IsOne(diagnostic))
                 return diagnostic.Span.Start;
+        }
+
         return null;
     }
 

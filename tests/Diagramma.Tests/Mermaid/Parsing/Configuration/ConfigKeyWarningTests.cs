@@ -1,7 +1,5 @@
 using System.Text.Json;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
-using Diagramma.Mermaid.Parsing;
 
 namespace Diagramma.Tests.Mermaid.Parsing.Configuration;
 
@@ -85,7 +83,9 @@ public sealed class ConfigKeyWarningTests {
             AssertPlain(new Diagnostic(DiagnosticSeverity.Warning, default, any).Message);
         foreach (Diagnostic warning in document.Diagnostics)
             AssertPlain(warning.Message);
-        static void AssertPlain(string message) => Assert.DoesNotMatch("(?i)plugin|npm|@mermaid|extension", message);
+        static void AssertPlain(string message) {
+            Assert.DoesNotMatch("(?i)plugin|npm|@mermaid|extension", message);
+        }
     }
 
     [Theory]

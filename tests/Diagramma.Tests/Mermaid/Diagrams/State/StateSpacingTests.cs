@@ -1,7 +1,6 @@
+using System.Numerics;
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.State;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.State;
 
@@ -9,9 +8,11 @@ namespace Diagramma.Tests.Mermaid.Diagrams.State;
 public sealed class StateSpacingTests {
     public static TheoryData<bool, string> Directions() {
         var data = new TheoryData<bool, string>();
-        foreach (bool modern in new[] { false, true })
+        foreach (bool modern in new[] { false, true }) {
             foreach (string direction in new[] { "TB", "BT", "LR", "RL" })
                 data.Add(modern, direction);
+        }
+
         return data;
     }
 
@@ -20,9 +21,9 @@ public sealed class StateSpacingTests {
     public void NodeSpacing_SeparatesSiblingsAcrossTheAuthoredDirection(bool modern, string direction) {
         using var context = new MermaidParserContext();
         string body = Body(direction, "A --> B\nA --> C");
-        var baseline = Graph(context.ParseReused(body), Options(modern));
-        var document = context.ParseReused(Init("'nodeSpacing':180", body));
-        var actual = Graph(document, Options(modern));
+        PixelGraph baseline = Graph(context.ParseReused(body), Options(modern));
+        MermaidDocument document = context.ParseReused(Init("'nodeSpacing':180", body));
+        PixelGraph actual = Graph(document, Options(modern));
         Assert.Equal(30, Gap(baseline, "B", "C", AcrossX(direction)), 3);
         Assert.Equal(180, Gap(actual, "B", "C", AcrossX(direction)), 3);
         Assert.Equal(Size(baseline, "B"), Size(actual, "B"));
@@ -37,7 +38,7 @@ public sealed class StateSpacingTests {
     [InlineData("#nbsp;", 32.1f)]
     public void Mermaid13_LabelWithoutText_HasNoHeight(string label, float height) {
         using var context = new MermaidParserContext();
-        var graph = Graph(context.ParseReused($"stateDiagram-v2\nstate \"{label}\" as A"), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
+        PixelGraph graph = Graph(context.ParseReused($"stateDiagram-v2\nstate \"{label}\" as A"), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Assert.Equal(136, Size(graph, "A").Width, 0.05f);
         Assert.Equal(height, Size(graph, "A").Height, 0.05f);
     }
@@ -47,15 +48,15 @@ public sealed class StateSpacingTests {
     public void RankSpacing_SeparatesConnectedStatesAlongTheAuthoredDirection(bool modern, string direction) {
         using var context = new MermaidParserContext();
         string body = Body(direction, "A --> B");
-        var baseline = Graph(context.ParseReused(body), Options(modern));
-        var document = context.ParseReused(Init("'rankSpacing':240", body));
-        var actual = Graph(document, Options(modern));
+        PixelGraph baseline = Graph(context.ParseReused(body), Options(modern));
+        MermaidDocument document = context.ParseReused(Init("'rankSpacing':240", body));
+        PixelGraph actual = Graph(document, Options(modern));
         Assert.Equal(60, Gap(baseline, "A", "B", !AcrossX(direction)), 3);
         Assert.Equal(240, Gap(actual, "A", "B", !AcrossX(direction)), 3);
         Assert.Equal(Size(baseline, "A"), Size(actual, "A"));
         Assert.Equal(Size(baseline, "B"), Size(actual, "B"));
-        var scene = Scene(document, Options(modern));
-        var edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
+        PixelScene scene = Scene(document, Options(modern));
+        ScenePart edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
         Assert.Equal("A", scene.Parts[edge.From].Id);
         Assert.Equal("B", scene.Parts[edge.To].Id);
         Assert.True(edge.Directed);
@@ -70,8 +71,8 @@ public sealed class StateSpacingTests {
     public void SettingsFormsAndNullPrecedence_KeepEffectiveValuesAndOriginalSource(string preamble) {
         using var context = new MermaidParserContext();
         string source = preamble + "\n" + Body("TB", "A --> B\nA --> C");
-        var document = context.ParseReused(source);
-        var graph = Graph(document, Options(true));
+        MermaidDocument document = context.ParseReused(source);
+        PixelGraph graph = Graph(document, Options(true));
         Assert.Equal(180, Gap(graph, "B", "C", true), 3);
         Assert.Equal(240, Gap(graph, "A", "B", false), 3);
         Assert.Equal(source, document.SourceText);
@@ -80,9 +81,11 @@ public sealed class StateSpacingTests {
 
     public static TheoryData<string, string> InvalidValues() {
         var data = new TheoryData<string, string>();
-        foreach (string key in new[] { "nodeSpacing", "rankSpacing" })
+        foreach (string key in new[] { "nodeSpacing", "rankSpacing" }) {
             foreach (string value in new[] { "-1", "false", "'bad'", "[20]", "{'bad':1}", "'NaN'", "'Infinity'", "10001" })
                 data.Add(key, value);
+        }
+
         return data;
     }
 
@@ -92,10 +95,10 @@ public sealed class StateSpacingTests {
         using var context = new MermaidParserContext();
         string body = Body("TB", "A --> B\nA --> C");
         string baseline = Svg(Scene(context.ParseReused(body), Options(true)));
-        var document = context.ParseReused(Init("'" + key + "':" + value, body));
+        MermaidDocument document = context.ParseReused(Init("'" + key + "':" + value, body));
         Assert.Equal(baseline, Svg(Scene(document, Options(true))));
         _ = Scene(document, Options(true));
-        var diagnostic = Assert.Single(document.Diagnostics.ToArray());
+        Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.NotRendered, diagnostic.Code);
         Assert.Equal(DiagnosticSeverity.Warning, diagnostic.Severity);
         Assert.Equal(value, document.Text(diagnostic.Span).ToString());
@@ -107,8 +110,8 @@ public sealed class StateSpacingTests {
     public void ZeroSpacing_IsAnExplicitCompactLayoutRatherThanTheDefault(bool modern) {
         using var context = new MermaidParserContext();
         string body = Body("TB", "A --> B\nA --> C");
-        var document = context.ParseReused(Init("'nodeSpacing':0,'rankSpacing':0", body));
-        var graph = Graph(document, Options(modern));
+        MermaidDocument document = context.ParseReused(Init("'nodeSpacing':0,'rankSpacing':0", body));
+        PixelGraph graph = Graph(document, Options(modern));
         Assert.Equal(0, Gap(graph, "B", "C", true), 3);
         // A rank gap with tracks grows to hold them (Mermaid 13's stepped routing): the fan's one track and its margins.
         Assert.Equal(OrthogonalRoutes.TrackRoom(1), Gap(graph, "A", "B", false), 3);
@@ -121,14 +124,14 @@ public sealed class StateSpacingTests {
     public void ScopedSpacing_KeepsNestedMembersAndTransitionsInsideTheirComposite(bool modern) {
         const string body = "stateDiagram-v2\nstate Outer {\nA --> B\nA --> C\n}\nOuter --> Finished";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Init("'nodeSpacing':180,'rankSpacing':240", body));
-        var graph = Graph(document, Options(modern));
+        MermaidDocument document = context.ParseReused(Init("'nodeSpacing':180,'rankSpacing':240", body));
+        PixelGraph graph = Graph(document, Options(modern));
         Assert.Equal(180, Gap(graph, "B", "C", true), 3);
         Assert.Equal(240, Gap(graph, "A", "B", false), 3);
-        var scene = Scene(document, Options(modern));
-        var outer = scene.PartBounds(Index(scene, "Outer"));
+        PixelScene scene = Scene(document, Options(modern));
+        (Vector2 Min, Vector2 Max) outer = scene.PartBounds(Index(scene, "Outer"));
         foreach (string id in new[] { "A", "B", "C" }) {
-            var inner = scene.PartBounds(Index(scene, id));
+            (Vector2 Min, Vector2 Max) inner = scene.PartBounds(Index(scene, id));
             Assert.True(inner.Min.X >= outer.Min.X && inner.Min.Y >= outer.Min.Y && inner.Max.X <= outer.Max.X && inner.Max.Y <= outer.Max.Y);
         }
         Assert.Equal(3, scene.Parts.Count(part => part.Kind == ScenePartKind.Edge));
@@ -144,24 +147,24 @@ public sealed class StateSpacingTests {
     public void CachedSourceValues_DoNotCaptureHostSpacingAndContextReuseDropsThem() {
         using var context = new MermaidParserContext();
         string body = Body("TB", "A --> B\nA --> C");
-        var document = context.ParseReused(Init("'rankSpacing':240", body));
-        var first = Graph(document, Options(true));
-        var second = Graph(document, Options(true) with { NodeSpacing = 90, RankSpacing = 120 });
+        MermaidDocument document = context.ParseReused(Init("'rankSpacing':240", body));
+        PixelGraph first = Graph(document, Options(true));
+        PixelGraph second = Graph(document, Options(true) with { NodeSpacing = 90, RankSpacing = 120 });
         Assert.Equal(30, Gap(first, "B", "C", true), 3);
         Assert.Equal(90, Gap(second, "B", "C", true), 3);
         Assert.Equal(240, Gap(second, "A", "B", false), 3);
-        var plain = Graph(context.ParseReused(body), Options(true));
+        PixelGraph plain = Graph(context.ParseReused(body), Options(true));
         Assert.Equal(60, Gap(plain, "A", "B", false), 3);
     }
 
     [Fact]
     public void DirectGeometryReads_KeepSpacingWhenSourcePalettesAreDisabled() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Init("'nodeSpacing':180,'rankSpacing':240", Body("TB", "A --> B\nA --> C")));
-        var geometry = StateConfiguration.StateGeometry(document);
+        MermaidDocument document = context.ParseReused(Init("'nodeSpacing':180,'rankSpacing':240", Body("TB", "A --> B\nA --> C")));
+        (float? WrappingWidth, float? MinNodeWidth, float? NodeSpacing, float? RankSpacing, ThemeReader.CurveSetting Curve) geometry = StateConfiguration.StateGeometry(document);
         Assert.Equal(180, geometry.NodeSpacing);
         Assert.Equal(240, geometry.RankSpacing);
-        var graph = Graph(document, Options(true) with { Theme = DiagramTheme.Default });
+        PixelGraph graph = Graph(document, Options(true) with { Theme = DiagramTheme.Default });
         Assert.Equal(180, Gap(graph, "B", "C", true), 3);
         Assert.Equal(240, Gap(graph, "A", "B", false), 3);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -170,8 +173,8 @@ public sealed class StateSpacingTests {
     [Fact]
     public void SpacingLengthBounds_AcceptTheFiniteUpperBoundary() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Init("'nodeSpacing':10000,'rankSpacing':'10000'", Body("TB", "A --> B")));
-        var geometry = StateConfiguration.StateGeometry(document);
+        MermaidDocument document = context.ParseReused(Init("'nodeSpacing':10000,'rankSpacing':'10000'", Body("TB", "A --> B")));
+        (float? WrappingWidth, float? MinNodeWidth, float? NodeSpacing, float? RankSpacing, ThemeReader.CurveSetting Curve) geometry = StateConfiguration.StateGeometry(document);
         Assert.Equal(10000, geometry.NodeSpacing);
         Assert.Equal(10000, geometry.RankSpacing);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -180,12 +183,12 @@ public sealed class StateSpacingTests {
     [Fact]
     public void WarmedSpacingReads_ReuseTypedPooledSettingsWithoutAllocations() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Init("'nodeSpacing':180,'rankSpacing':240", Body("TB", "A --> B")));
-        var options = Options(true);
+        MermaidDocument document = context.ParseReused(Init("'nodeSpacing':180,'rankSpacing':240", Body("TB", "A --> B")));
+        PixelLayoutOptions options = Options(true);
         _ = Scene(document, options);
         float? read = null;
         void Read() {
-            var geometry = StateConfiguration.StateGeometry(document);
+            (float? WrappingWidth, float? MinNodeWidth, float? NodeSpacing, float? RankSpacing, ThemeReader.CurveSetting Curve) geometry = StateConfiguration.StateGeometry(document);
             read = geometry.NodeSpacing + geometry.RankSpacing;
         }
         for (int i = 0; i < 10; i++)
@@ -200,7 +203,7 @@ public sealed class StateSpacingTests {
         using var context = new MermaidParserContext();
         string body = Body("TB", "A --> B\nA --> C");
         string baseline = Svg(Scene(context.ParseReused(body), Options(true)));
-        var document = context.ParseReused("%%{init:{'flowchart':{'nodeSpacing':180,'rankSpacing':240}}}%%\n" + body);
+        MermaidDocument document = context.ParseReused("%%{init:{'flowchart':{'nodeSpacing':180,'rankSpacing':240}}}%%\n" + body);
         Assert.Equal(baseline, Svg(Scene(document, Options(true))));
         string cells = Assert.IsType<TextScene>(MermaidDiagram.ArrangeText(body, new TextLayoutOptions { Width = 160 })).ToText();
         Assert.Equal(cells, Assert.IsType<TextScene>(MermaidDiagram.ArrangeText(Init("'nodeSpacing':180,'rankSpacing':240", body), new TextLayoutOptions { Width = 160 })).ToText());
@@ -216,12 +219,12 @@ public sealed class StateSpacingTests {
     private static int Index(PixelScene scene, string id) => scene.Parts.ToList().FindIndex(part => part.Id == id);
     private static LayeredGraph.Item Item(PixelGraph graph, string id) => graph.Graph.Items[graph.Boxes.ToList().FindIndex(box => box.Id == id)];
     private static (float Width, float Height) Size(PixelGraph graph, string id) {
-        var item = Item(graph, id);
+        LayeredGraph.Item item = Item(graph, id);
         return (item.Width, item.Height);
     }
     private static float Gap(PixelGraph graph, string first, string second, bool x) {
-        var a = Item(graph, first);
-        var b = Item(graph, second);
+        LayeredGraph.Item a = Item(graph, first);
+        LayeredGraph.Item b = Item(graph, second);
         return x ? MathF.Abs(a.X - b.X) - ((a.Width + b.Width) / 2) : MathF.Abs(a.Y - b.Y) - ((a.Height + b.Height) / 2);
     }
 
@@ -231,12 +234,12 @@ public sealed class StateSpacingTests {
         const string body = "stateDiagram\n[*] --> Idle\nIdle --> Run";
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         using var context = new MermaidParserContext();
-        Assert.True(((IPixelLayout)context.ParseReused(body).Parser!).Arrange(context.ParseReused(body), options, null, out _, out System.Numerics.Vector2 plain));
+        Assert.True(((IPixelLayout)context.ParseReused(body).Parser!).Arrange(context.ParseReused(body), options, null, out _, out Vector2 plain));
         MermaidDocument document = context.ParseReused(body);
-        Assert.True(((IPixelLayout)document.Parser!).Arrange(document, options, "Mail box", out var scene, out System.Numerics.Vector2 titled));
+        Assert.True(((IPixelLayout)document.Parser!).Arrange(document, options, "Mail box", out PixelSceneBuilder? scene, out Vector2 titled));
         GeometryLabel title = Assert.Single(scene.Labels, label => label.Value == "Mail box");
         Assert.Equal((18f, LabelDecoration.None), (title.FontSize, title.Decoration));
-        Assert.Equal(new System.Numerics.Vector2(plain.X, plain.Y + 50), titled);
+        Assert.Equal(new Vector2(plain.X, plain.Y + 50), titled);
     }
 
     /// <summary>Mermaid 13.0.0's sizes with a page 380 px wide: half the node gap, three quarters of the rank gap, 0.6 of a group's padding.</summary>

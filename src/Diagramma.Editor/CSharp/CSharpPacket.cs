@@ -13,11 +13,12 @@ internal sealed class CSharpPacket(SourceModel model, CSharpCode code) : CSharpD
         foreach (SyntaxNode node in Model.Diagram.Children()) {
             Comments(node.Span.Start);
             if (node.Kind == SyntaxKind.PacketField) {
-                var field = node.As<PacketField>();
+                PacketField field = node.As<PacketField>();
                 Code.Call(CSharpNames.PacketField, Text(Plain(field.Label, hasEscapes: true)), CSharpText.Number(field.Bits));
             }
-            else
+            else {
                 TryShared(node);
+            }
         }
     }
 }

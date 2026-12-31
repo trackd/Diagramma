@@ -1,5 +1,3 @@
-using System.Buffers;
-
 namespace Diagramma.Mermaid;
 
 /// <summary>Builds a tree of folders and files. Start with <see cref="MermaidDiagram.TreeView"/>.</summary>
@@ -19,7 +17,9 @@ public sealed class TreeViewBuilder : MermaidBuilder {
     private readonly TreeViewBuilder _tree;
     private List<TreeViewBuilder?>? _folders;
 
-    internal TreeViewBuilder() : base("treeView-beta\n", s_syntax) => _tree = this;
+    internal TreeViewBuilder() : base("treeView-beta\n", s_syntax) {
+        _tree = this;
+    }
 
     private TreeViewBuilder(TreeViewBuilder tree, int container) : base(tree.Source) {
         _tree = tree;

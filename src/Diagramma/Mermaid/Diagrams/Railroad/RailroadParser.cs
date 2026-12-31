@@ -1,5 +1,3 @@
-using Diagramma.Mermaid.Parsing;
-
 namespace Diagramma.Mermaid.Diagrams.Railroad;
 
 /// <summary>Pipeline entry for <c>railroad-beta</c> and its EBNF, ABNF and PEG forms. Drawn in pixels, and as text the same tracks in cells.</summary>

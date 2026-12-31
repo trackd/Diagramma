@@ -26,7 +26,7 @@ internal sealed class ColorQuantizer {
     /// alpha below 128 is transparent and the rest is opaque. The result is this quantizer's raster, overwritten next call.
     /// </summary>
     public Raster Quantize(RgbaRaster source, int matte = -1) {
-        Layout.WorkWatch.Check();
+        WorkWatch.Check();
         ArgumentNullException.ThrowIfNull(source);
         if (matte is < -1 or > 0xffffff)
             throw new ArgumentOutOfRangeException(nameof(matte));
@@ -229,7 +229,7 @@ internal sealed class ColorQuantizer {
         int[] counts = _counts!;
         long[] sums = _sums!;
         long n = counts[bin];
-        return (int)(((sums[bin * 3] + (n / 2)) / n) << 16 | ((sums[(bin * 3) + 1] + (n / 2)) / n) << 8 | ((sums[(bin * 3) + 2] + (n / 2)) / n));
+        return (int)((((sums[bin * 3] + (n / 2)) / n) << 16) | (((sums[(bin * 3) + 1] + (n / 2)) / n) << 8) | ((sums[(bin * 3) + 2] + (n / 2)) / n));
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

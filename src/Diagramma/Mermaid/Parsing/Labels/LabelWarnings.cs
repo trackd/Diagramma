@@ -64,9 +64,11 @@ internal static class LabelWarnings {
     }
 
     private static void Warn(MermaidDocument document, SourceSpan span, DiagnosticCode code) {
-        foreach (Diagnostic diagnostic in document.Diagnostics)
+        foreach (Diagnostic diagnostic in document.Diagnostics) {
             if (diagnostic.Code == code)
                 return;
+        }
+
         document.Report(DiagnosticSeverity.Warning, span, code);
     }
 
@@ -131,20 +133,25 @@ internal static class LabelWarnings {
                     break;
                 at += next;
                 int end = at + length;
-                if (end > text.Length || length == 2 && text[at + 1] != mark || Blank(text[at - 1]))
+                if (end > text.Length || (length == 2 && text[at + 1] != mark) || Blank(text[at - 1]))
                     continue;
-                if (end < text.Length && (Word(text[end]) || text[end] == '.' && end + 1 < text.Length && Word(text[end + 1])))
+                if (end < text.Length && (Word(text[end]) || (text[end] == '.' && end + 1 < text.Length && Word(text[end + 1]))))
                     continue;
                 return at;
             }
             return int.MaxValue;
         }
-        static bool Word(char value) => char.IsAsciiLetterOrDigit(value) || value == '_';
-        static bool Blank(char value) => value is '*' or '_' || char.IsWhiteSpace(value);
+        static bool Word(char value) {
+            return char.IsAsciiLetterOrDigit(value) || value == '_';
+        }
+
+        static bool Blank(char value) {
+            return value is '*' or '_' || char.IsWhiteSpace(value);
+        }
     }
 
     /// <summary>The next closing mark of each kind: <c>*</c>, <c>**</c>, <c>_</c> and <c>__</c>.</summary>
-    [System.Runtime.CompilerServices.InlineArray(4)]
+    [InlineArray(4)]
     private struct Closers {
         private int _first;
     }
@@ -178,16 +185,18 @@ internal static class LabelWarnings {
         for (int at = 0; at < text.Length;) {
             char character = text[at];
             int next = at + 1;
-            if (character == '\\' && at + 1 < text.Length && Escapable(text[at + 1]))
+            if (character == '\\' && at + 1 < text.Length && Escapable(text[at + 1])) {
                 next = at + 2;
-            else if (character == '`' && text[(at + 1)..].IndexOf('`') is var close and > 0 && !HasBreak(text.Slice(at + 1, close)))
+            }
+            else if (character == '`' && text[(at + 1)..].IndexOf('`') is var close and > 0 && !HasBreak(text.Slice(at + 1, close))) {
                 next = at + close + 2;
+            }
             else if (MathEnd(text, at) is var math and > 0) {
                 output[written++] = text[at..math].ContainsAny('\r', '\n') ? '\n' : '.';
                 at = math;
                 continue;
             }
-            else if (character == '\r' || character == '<' && BreakEnd(text, at) > 0) {
+            else if (character == '\r' || (character == '<' && BreakEnd(text, at) > 0)) {
                 output[written++] = '\n';
                 at = character == '\r' ? at + 1 < text.Length && text[at + 1] == '\n' ? at + 2 : at + 1 : BreakEnd(text, at);
                 continue;
@@ -201,9 +210,11 @@ internal static class LabelWarnings {
         static bool HasBreak(ReadOnlySpan<char> code) {
             if (code.ContainsAny('\r', '\n'))
                 return true;
-            for (int at = code.IndexOf('<'); at >= 0; at = code[(at + 1)..].IndexOf('<') is var next and >= 0 ? at + 1 + next : -1)
+            for (int at = code.IndexOf('<'); at >= 0; at = code[(at + 1)..].IndexOf('<') is var next and >= 0 ? at + 1 + next : -1) {
                 if (BreakEnd(code, at) > 0)
                     return true;
+            }
+
             return false;
         }
     }
@@ -226,10 +237,12 @@ internal static class LabelWarnings {
         int escaped = -1;
         for (int at = 0; at < line.Length; at++) {
             char character = line[at];
-            if (character == '\\' && at + 1 < line.Length && Escapable(line[at + 1]))
+            if (character == '\\' && at + 1 < line.Length && Escapable(line[at + 1])) {
                 escaped = ++at;
-            else if (character == '`')
+            }
+            else if (character == '`') {
                 at = CodeSpanClose(line, at);
+            }
             else if (character == '[' && links.At(at, out int close, out int next)) {
                 bool image = at > 0 && line[at - 1] == '!' && escaped != at - 1;
                 int before = image ? at - 2 : at - 1;
@@ -263,7 +276,7 @@ internal static class LabelWarnings {
 
     private static bool IsUrlLike(ReadOnlySpan<char> destination) =>
         destination.ContainsAny('.', '/', '#')
-            || destination.Length > 7 && destination.StartsWith("mailto:", StringComparison.OrdinalIgnoreCase) && !char.IsWhiteSpace(destination[7]);
+            || (destination.Length > 7 && destination.StartsWith("mailto:", StringComparison.OrdinalIgnoreCase) && !char.IsWhiteSpace(destination[7]));
 
     /// <summary>
     /// Whether <paramref name="text"/> holds an HTML tag outside the SVG subset, or <c>&lt;img&gt;</c> without
@@ -361,12 +374,15 @@ internal static class LabelWarnings {
             for (int at = 0; at < line.Length;) {
                 char character = line[at];
                 int next = at + 1;
-                if (character == '\\' && at + 1 < line.Length && Escapable(line[at + 1]))
+                if (character == '\\' && at + 1 < line.Length && Escapable(line[at + 1])) {
                     next = at + 2;
-                else if (character == '`')
+                }
+                else if (character == '`') {
                     next = CodeSpanClose(line, at) + 1;
-                else if (MathEnd(line, at) is var math and > 0)
+                }
+                else if (MathEnd(line, at) is var math and > 0) {
                     next = math;
+                }
                 else if (character == '[' && links.At(at, out int close, out int after)) {
                     ReadOnlySpan<char> label = line[(at + 1)..close];
                     label.CopyTo(output[written..]);
@@ -398,7 +414,7 @@ internal static class LabelWarnings {
 
     /// <summary>ASCII punctuation, which a backslash escapes in markdown.</summary>
     private static bool Escapable(char character) =>
-        character is >= '!' and <= '/' or >= ':' and <= '@' or >= '[' and <= '`' or >= '{' and <= '~';
+        character is (>= '!' and <= '/') or (>= ':' and <= '@') or (>= '[' and <= '`') or (>= '{' and <= '~');
 
     private static bool IsWord(char character) => char.IsAsciiLetterOrDigit(character) || character == '_';
 
@@ -446,8 +462,9 @@ internal static class LabelWarnings {
             int lastAngle = line.LastIndexOf('>'); // once per line: a tag must close before it
             for (int at = 0; at < line.Length; at++) {
                 char character = line[at];
-                if (character == '[')
+                if (character == '[') {
                     _stack[depth++] = at;
+                }
                 else if (character == ']' && depth > 0) {
                     int open = _stack[--depth];
                     if (at < _lastParen && line[at + 1] == '(' && Tail(line, at + 2, out _, out int next)) {
@@ -456,12 +473,15 @@ internal static class LabelWarnings {
                         at = next - 1;
                     }
                 }
-                else if (character == '\\')
+                else if (character == '\\') {
                     at++;
-                else if (character == '`')
+                }
+                else if (character == '`') {
                     at = CodeSpanClose(line, at);
-                else if (character == '<')
+                }
+                else if (character == '<') {
                     at = TagInBracket(line, at, lastAngle);
+                }
             }
         }
 
@@ -486,12 +506,15 @@ internal static class LabelWarnings {
                     if (character == quote)
                         quote = '\0';
                 }
-                else if (character is '"' or '\'')
+                else if (character is '"' or '\'') {
                     quote = character;
-                else if (character == '>')
+                }
+                else if (character == '>') {
                     return index;
-                else if (character is '<' or ']')
+                }
+                else if (character is '<' or ']') {
                     return at;
+                }
             }
             return at;
         }
@@ -539,7 +562,7 @@ internal static class LabelWarnings {
                 char character = line[at];
                 if (character == end)
                     return at + 1;
-                if (character is '\n' or '\r' || forbid != '\0' && character == forbid)
+                if (character is '\n' or '\r' || (forbid != '\0' && character == forbid))
                     return -1;
                 if (character == '\\' && at + 1 < line.Length && Escapable(line[at + 1]))
                     at++;
@@ -551,7 +574,7 @@ internal static class LabelWarnings {
             int depth = 0, at = from;
             for (; at < line.Length; at++) {
                 char character = line[at];
-                if (char.IsWhiteSpace(character) || character == ')' && depth == 0)
+                if (char.IsWhiteSpace(character) || (character == ')' && depth == 0))
                     break;
                 if (character == '\\' && at + 1 < line.Length && Escapable(line[at + 1])) {
                     at++;

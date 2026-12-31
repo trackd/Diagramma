@@ -33,7 +33,9 @@ internal struct SankeyLinkData {
 /// <summary><c>sankey-beta</c> or <c>sankey</c>. Children: nodes (at first mention) and links in source order.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct SankeyDiagram : ISyntaxNode<SankeyDiagram> {
-    internal SankeyDiagram(SyntaxNode node) => Node = node;
+    internal SankeyDiagram(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -56,7 +58,9 @@ public readonly struct SankeyDiagram : ISyntaxNode<SankeyDiagram> {
 /// <summary>A node, unique by name, created at its first mention.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct SankeyNode : ISyntaxNode<SankeyNode> {
-    internal SankeyNode(SyntaxNode node) => Node = node;
+    internal SankeyNode(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -76,7 +80,9 @@ public readonly struct SankeyNode : ISyntaxNode<SankeyNode> {
 /// <summary><c>source,target,value</c>: a CSV row. A value that is not a number, negative or infinite warns and counts as zero.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct SankeyLink : ISyntaxNode<SankeyLink> {
-    internal SankeyLink(SyntaxNode node) => Node = node;
+    internal SankeyLink(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }

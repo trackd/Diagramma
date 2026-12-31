@@ -1,4 +1,3 @@
-using System.Text;
 using System.Text.Json;
 using static Diagramma.Mermaid.Parsing.Configuration.ConfigurationNumbers;
 using Setting = Diagramma.Mermaid.Parsing.Configuration.ConfigurationNumbers.Setting;
@@ -51,12 +50,15 @@ internal static partial class ThemeReader {
                         found.Take(path, string.Empty, false, new SourceSpan(found.Span.Start + baseOffset + begin, at - begin));
                     if (!ignored && Found.IsScalarOption(path))
                         found.Take(path, text[begin..at], valueSpan: new SourceSpan(found.Span.Start + baseOffset + begin, at - begin), numbers: numbers);
-                    if (!ignored && (Found.IsFlowchartSize(path) || Found.IsFlowchartUseMaxWidth(path) || Found.IsSequenceSize(path) || Found.IsSequenceUseMaxWidth(path) || Found.IsWrap(path) || Found.IsMirrorActors(path) || Found.IsShowNumbers(path) || Found.IsSankeySize(path) || Found.IsSankeyLabel(path) || Found.IsCartesianDimension(path) || Found.IsCartesianOrientation(path) || Found.IsSvgWidth(path) || Found.IsKanbanTicketUrl(path)))
+                    if (!ignored && (Found.IsFlowchartSize(path) || Found.IsFlowchartUseMaxWidth(path) || Found.IsSequenceSize(path) || Found.IsSequenceUseMaxWidth(path) || Found.IsWrap(path) || Found.IsMirrorActors(path) || Found.IsShowNumbers(path) || Found.IsSankeySize(path) || Found.IsSankeyLabel(path) || Found.IsCartesianDimension(path) || Found.IsCartesianOrientation(path) || Found.IsSvgWidth(path) || Found.IsKanbanTicketUrl(path))) {
                         found.Take(path, string.Empty, false, new SourceSpan(found.Span.Start + baseOffset + begin, at - begin), numbers);
+                    }
                     // A list is read whole by its key, as a YAML one is; one where a single value belongs is kept to be named in a warning.
-                    else if (!ignored && (list ? Found.IsXYPalette(path) || path.Count is 1 or 2 && !GridConfig.Owns(path) && !Found.IsTreeViewIconMap(path) && !Found.IsScalarOption(path) && !(path.Count == 1 && path[0] is "c4beta" or "c4") && !(found.StateDiagram && Found.IsCurve(path))
-                        : found.JsonDiagram && path.Count == 2 && path[0] == "themeVariables" && found.Profile.ThemeOption!(path[1])))
+                    else if (!ignored && (list ? Found.IsXYPalette(path) || (path.Count is 1 or 2 && !GridConfig.Owns(path) && !Found.IsTreeViewIconMap(path) && !Found.IsScalarOption(path) && !(path.Count == 1 && path[0] is "c4beta" or "c4") && !(found.StateDiagram && Found.IsCurve(path)))
+                        : found.JsonDiagram && path.Count == 2 && path[0] == "themeVariables" && found.Profile.ThemeOption!(path[1]))) {
                         any |= found.Take(path, text[begin..at], valueSpan: new SourceSpan(found.Span.Start + baseOffset + begin, at - begin), numbers: numbers);
+                    }
+
                     return true;
                 }
                 if (text[at] == ',') {
@@ -74,15 +76,18 @@ internal static partial class ThemeReader {
                         return false;
                     }
                     if (text[keyStart] is '"' or '\'') {
-                        if (PlainQuoted(text[keyStart..at], yaml))
+                        if (PlainQuoted(text[keyStart..at], yaml)) {
                             key = CanonicalKey(text[keyRange]);
+                        }
                         else if (!Quoted(text[keyStart..at], yaml, out key)) {
                             found.InvalidScalar(new(found.Span.Start + baseOffset + keyStart, at - keyStart));
                             invalidKey = true;
                         }
                     }
-                    else
+                    else {
                         key = CanonicalKey(text[keyRange]);
+                    }
+
                     Space(text, ref at);
                     if (at >= text.Length || text[at] != ':')
                         return false;
@@ -124,8 +129,10 @@ internal static partial class ThemeReader {
             if (!ignored)
                 any |= found.TakeScalar(path, decoded.AsSpan(), true, valueSpan, numbers, decoded);
         }
-        else if (!ignored)
+        else if (!ignored) {
             any |= found.TakeScalar(path, value, IsString(value), valueSpan, numbers);
+        }
+
         return true;
     }
 
@@ -134,7 +141,7 @@ internal static partial class ThemeReader {
         ReadOnlySpan<char> rest = text[at..].TrimStart();
         int end = rest.IndexOfAny(',', '}', ']');
         ReadOnlySpan<char> scalar = (end < 0 ? rest : rest[..end]).TrimEnd();
-        return scalar is "null" || yaml && scalar is "~" or "Null" or "NULL" or "" ? ConfigValueKind.Null : ConfigValueKind.Value;
+        return scalar is "null" || (yaml && scalar is "~" or "Null" or "NULL" or "") ? ConfigValueKind.Null : ConfigValueKind.Value;
     }
 
     internal static bool Scalar(ReadOnlySpan<char> text, ref int at, bool key, out Range value, bool yaml = false) {
@@ -206,11 +213,12 @@ internal static partial class ThemeReader {
             return true;
         }
         string json;
-        if (token[0] == '"')
+        if (token[0] == '"') {
             json = token.ToString();
+        }
         else {
             // Legacy single-quoted directives use the same escapes, plus an escaped apostrophe.
-            var builder = new StringBuilder(inside.Length + 2).Append('"');
+            StringBuilder builder = new StringBuilder(inside.Length + 2).Append('"');
             for (int i = 0; i < inside.Length; i++) {
                 char character = inside[i];
                 if (character == '\\' && i + 1 < inside.Length) {
@@ -228,7 +236,7 @@ internal static partial class ThemeReader {
             json = builder.Append('"').ToString();
         }
         try {
-            using JsonDocument parsed = JsonDocument.Parse(json);
+            using var parsed = JsonDocument.Parse(json);
             value = parsed.RootElement.GetString()!;
             return true;
         }

@@ -1,4 +1,3 @@
-using System.Globalization;
 using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Ishikawa;
 using Diagramma.Mermaid.Diagrams.Mindmap;
@@ -61,8 +60,9 @@ internal sealed class CSharpMindmap(SourceModel model, CSharpCode code) : CSharp
                 Comments(node.Span.Start);
                 Children(node);
             }
-            else
+            else {
                 TryShared(node);
+            }
         }
     }
 
@@ -73,14 +73,16 @@ internal sealed class CSharpMindmap(SourceModel model, CSharpCode code) : CSharp
             Children(node);
             Code.Close(icon);
         }
-        else if (shape.Length == 0 && icon.Length == 0 && text[0] == '"')
+        else if (shape.Length == 0 && icon.Length == 0 && text[0] == '"') {
             Code.Plain(CSharpNames.Topic, CSharpNames.Topics, Decode(node.As<MindmapNode>().Label));
-        else
+        }
+        else {
             Code.Call(CSharpNames.Topic, text, shape, icon);
+        }
     }
 
     private (string Text, string Shape, string Icon) Look(SyntaxNode node) {
-        var topic = node.As<MindmapNode>();
+        MindmapNode topic = node.As<MindmapNode>();
         string icon = "";
         foreach (SyntaxNode child in node.Children()) {
             if (child.Kind == SyntaxKind.MindmapIcon)
@@ -104,8 +106,9 @@ internal sealed class CSharpIshikawa(SourceModel model, CSharpCode code) : CShar
                 _effect = Text(Decode(node.As<IshikawaNode>().Text));
                 Children(node);
             }
-            else
+            else {
                 TryShared(node);
+            }
         }
     }
 
@@ -126,7 +129,7 @@ internal sealed class CSharpTreeView(SourceModel model, CSharpCode code) : CShar
     protected override string Factory => $"{CSharpNames.TreeView}()";
 
     protected override void Node(SyntaxNode node) {
-        var entry = node.As<TreeViewNode>();
+        TreeViewNode entry = node.As<TreeViewNode>();
         string name = Decode(entry.Name), description = Decode(entry.Description), highlight = "";
         foreach (SyntaxNode child in node.Children()) {
             if (child.Kind != SyntaxKind.StyleClassReference)
@@ -143,10 +146,12 @@ internal sealed class CSharpTreeView(SourceModel model, CSharpCode code) : CShar
             string rest = string.Join(", ", new List<string> { about, icon, highlight }.FindAll(argument => argument.Length > 0));
             Code.Close(rest);
         }
-        else if (about.Length + icon.Length + highlight.Length == 0)
+        else if (about.Length + icon.Length + highlight.Length == 0) {
             Code.Plain(CSharpNames.File, CSharpNames.Files, name);
-        else
+        }
+        else {
             Code.Call(CSharpNames.File, Text(name), about, icon, highlight);
+        }
     }
 }
 
@@ -163,7 +168,7 @@ internal sealed class CSharpTreemap(SourceModel model, CSharpCode code) : CSharp
         foreach (SyntaxNode node in Model.Nodes) {
             if (node.Kind != SyntaxKind.StyleClassDefinition)
                 continue;
-            var definition = node.As<StyleClassDefinition>();
+            StyleClassDefinition definition = node.As<StyleClassDefinition>();
             _ = TryStyle(definition.Declarations, out string? style, partly: true);
             foreach (SourceSpan name in definition.Names) {
                 string its = name.Of(Model.Document.Source).ToString();
@@ -177,13 +182,14 @@ internal sealed class CSharpTreemap(SourceModel model, CSharpCode code) : CSharp
                 Comments(node.Span.Start);
                 Node(node);
             }
-            else if (node.Kind != SyntaxKind.StyleClassDefinition)
+            else if (node.Kind != SyntaxKind.StyleClassDefinition) {
                 TryShared(node);
+            }
         }
     }
 
     protected override void Node(SyntaxNode node) {
-        var item = node.As<TreemapItem>();
+        TreemapItem item = node.As<TreemapItem>();
         string label = Text(Decode(item.Label)), style = "";
         if (item.HasClass && _styles.TryGetValue(item.Class.ToString(), out string? known)) {
             if (known is null || !_whole.Contains(item.Class.ToString()))

@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Text;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Entity;
@@ -266,9 +265,11 @@ public sealed class EntitySyntaxTests {
             int total = 0;
             foreach (EntityRelationship relationship in document.Descendants<EntityRelationship>())
                 total += relationship.From.Length + relationship.Label.Length + (int)relationship.ToCardinality;
-            foreach (EntityDeclaration declaration in document.Descendants<EntityDeclaration>())
+            foreach (EntityDeclaration declaration in document.Descendants<EntityDeclaration>()) {
                 foreach (SyntaxNode child in declaration.Node.Children())
                     total += (int)child.Kind;
+            }
+
             foreach (EntityField field in document.Descendants<EntityField>())
                 total += field.NameSpan.Length + (int)field.Keys;
             return total;

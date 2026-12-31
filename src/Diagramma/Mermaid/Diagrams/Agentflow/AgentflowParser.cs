@@ -1,5 +1,4 @@
 using System.Numerics;
-using Diagramma.Mermaid.Parsing;
 
 namespace Diagramma.Mermaid.Diagrams.Agentflow;
 
@@ -22,7 +21,7 @@ internal sealed class AgentflowParser : IDiagramParser, IConfiguredDiagram, ITex
     string[] IDiagramParser.Headers => ["agentflow", "agentflow-beta"];
     string[] IDiagramParser.Keywords => ["flow", "end", "direction", "classDef", "class", "style", "linkStyle", "click"];
     string[] IDiagramParser.Properties => ["shape", "label"];
-    (string Word, string[] Values)[] IDiagramParser.Values => [("agentflow", [..FixFinder.Directions]), ("agentflow-beta", [..FixFinder.Directions]), ("direction", [..FixFinder.Directions]), ("shape", AgentflowShapes.Names)];
+    (string Word, string[] Values)[] IDiagramParser.Values => [("agentflow", [.. FixFinder.Directions]), ("agentflow-beta", [.. FixFinder.Directions]), ("direction", [.. FixFinder.Directions]), ("shape", AgentflowShapes.Names)];
 
     public bool CanParse(ReadOnlySpan<char> header) {
         // The word ends at a blank, a `;`, a directive that is never closed or the end of the text.
@@ -57,16 +56,18 @@ internal sealed class AgentflowParser : IDiagramParser, IConfiguredDiagram, ITex
                 if (!node.AgentflowConnector) {
                     for (int child = syntax.FirstChild; child >= 0; child = document.Row(child).NextSibling) {
                         if (document.Row(child).Kind == SyntaxKind.FlowchartNodeProperty &&
-                            document.Table<FlowchartPairData>().Items[document.Row(child).Payload].Name(document) is "view")
+                            document.Table<FlowchartPairData>().Items[document.Row(child).Payload].Name(document) is "view") {
                             view = document.Row(child).Span;
+                        }
                     }
                     if (!view.IsEmpty)
                         AgentflowSemantics.Warn(document, DiagnosticCode.AgentflowViewIgnored, view);
                 }
                 AgentflowShapes.Normalize(document, ref node);
             }
-            else if (syntax.Kind == SyntaxKind.FlowchartSubgraph && diagram >= 0 && document.Table<FlowchartNodeData>().Items[syntax.Payload].AgentflowGlobal)
+            else if (syntax.Kind == SyntaxKind.FlowchartSubgraph && diagram >= 0 && document.Table<FlowchartNodeData>().Items[syntax.Payload].AgentflowGlobal) {
                 document.Reparent(row, diagram);
+            }
         }
         // Mermaid 13's flow parser warns CALLBACK_IGNORED once, at the first callback, with the flowchart's message; the others
         // are kept as related spans.
@@ -92,7 +93,7 @@ internal sealed class AgentflowParser : IDiagramParser, IConfiguredDiagram, ITex
     /// Mermaid 13's text output (diagram-agentflow's ascii.ts) lays the flow out in cells with the flowchart's engine and draws each
     /// shape through the shared text forms: here the flowchart's cell layout, which agentflow's rows already are.
     /// </summary>
-    bool ITextLayout.Arrange(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => Flowchart.FlowchartTextLayout.Arrange(document, width, culture, now, out scene);
+    bool ITextLayout.Arrange(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => FlowchartTextLayout.Arrange(document, width, culture, now, out scene);
 
     bool IPixelLayout.Arrange(MermaidDocument document, in LayoutSettings options, string? caption,
         out PixelSceneBuilder scene, out Vector2 size) => FlowchartPixelLayout.Arrange(document, options, caption, out scene, out size);

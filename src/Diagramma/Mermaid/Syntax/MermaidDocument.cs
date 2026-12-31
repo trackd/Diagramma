@@ -30,15 +30,17 @@ public sealed partial class MermaidDocument : IDisposable {
     /// <summary>The row of the recorded directive a lexer last read again, or 0.</summary>
     internal int DirectiveRow;
     /// <summary>The directive closes in <see cref="SourceText"/>.</summary>
-    internal Parsing.Tokens.DirectiveCloses ViewCloses;
+    internal DirectiveCloses ViewCloses;
     /// <summary>The directive closes in <see cref="AuthoredText"/>.</summary>
-    internal Parsing.Tokens.DirectiveCloses AuthoredCloses;
+    internal DirectiveCloses AuthoredCloses;
     /// <summary>In a comparison, what is said behind the members of classes and entities, by where each starts; null in any other drawing.</summary>
     internal Dictionary<int, Comparison.MemberNote>? MemberNotes;
     private int _version;
     private bool _disposed;
 
-    internal MermaidDocument() => Reset(ReadOnlySpan<char>.Empty);
+    internal MermaidDocument() {
+        Reset(ReadOnlySpan<char>.Empty);
+    }
 
     /// <summary>Whether a <see cref="MermaidParserContext"/> reads its next text into this document, and so gives the memory back itself.</summary>
     internal bool IsShared { get; init; }
@@ -79,7 +81,7 @@ public sealed partial class MermaidDocument : IDisposable {
         }
     }
 
-    /// <summary>Where the written header word ends when directives were cut from it (see <see cref="Parsing.Tokens.HeaderSplice"/>), else 0.</summary>
+    /// <summary>Where the written header word ends when directives were cut from it (see <see cref="HeaderSplice"/>), else 0.</summary>
     internal int HeaderWordEnd { get; private set; }
 
     /// <summary>The source view as an array of this document's own, for a parser that cuts more from it; <see cref="Source"/> stays as authored.</summary>
@@ -211,14 +213,14 @@ public sealed partial class MermaidDocument : IDisposable {
     internal IDiagramParser? Parser { get; set; }
 
     /// <summary>
-    /// The source's configuration as <see cref="Parsing.Configuration.ThemeReader.Read"/> finds it, kept once the diagram's parser has run (the
+    /// The source's configuration as <see cref="ThemeReader.Read"/> finds it, kept once the diagram's parser has run (the
     /// front matter and directives are final then) so each reader of one parse shares one read. Every parse clears it.
     /// </summary>
-    internal Parsing.Configuration.ThemeReader.Found? Configuration {
+    internal ThemeReader.Found? Configuration {
         get => Volatile.Read(ref _configuration);
         set => Volatile.Write(ref _configuration, value);
     }
-    private Parsing.Configuration.ThemeReader.Found? _configuration;
+    private ThemeReader.Found? _configuration;
 
     /// <summary>Whether the diagram's parser has run on this parse, so <see cref="Configuration"/> may be kept.</summary>
     internal bool Parsed { get; set; }
@@ -228,12 +230,12 @@ public sealed partial class MermaidDocument : IDisposable {
 
     /// <summary>
     /// Reports source that nests deeper than the thread's stack holds, at the innermost statement that holds something, else over the
-    /// whole source. Whatever calls itself on nesting asks <see cref="System.Runtime.CompilerServices.RuntimeHelpers"/> for room
+    /// whole source. Whatever calls itself on nesting asks <see cref="RuntimeHelpers"/> for room
     /// first: a stack that runs out ends the process, which no host can catch.
     /// </summary>
     internal void NestsTooDeeply(bool parsing = false) {
         Unread |= parsing;
-        var depths = new int[_rows.Count];
+        int[] depths = new int[_rows.Count];
         int deepest = 0;
         for (int row = 1; row < depths.Length; row++) {
             int parent = _rows[row].Parent;
@@ -325,24 +327,29 @@ public sealed partial class MermaidDocument : IDisposable {
 
     /// <summary>The sibling before <paramref name="index"/>, which is not <paramref name="first"/>, the first child. A parser may link rows itself, so a kept sibling counts only while it still leads to the row.</summary>
     private int Previous(int index, int first) {
-        for (int steps = 0, row = first; steps < 32; steps++, row = _rows[row].NextSibling)
+        for (int steps = 0, row = first; steps < 32; steps++, row = _rows[row].NextSibling) {
             if (_rows[row].NextSibling == index)
                 return row;
+        }
+
         if (index < _previous.Count && _rows[_previous[index]].NextSibling == index)
             return _previous[index];
         _previous.Clear();
         for (int row = 0; row < _rows.Count; row++)
             _previous.Add(0);
-        for (int row = 0; row < _rows.Count; row++)
+        for (int row = 0; row < _rows.Count; row++) {
             if (_rows[row].NextSibling is var next and >= 0)
                 _previous[next] = row;
+        }
+
         return _previous[index];
     }
 
     private void LinkChild(int parent, int index) {
         ref SyntaxRow owner = ref _rows[parent];
-        if (owner.LastChild < 0)
+        if (owner.LastChild < 0) {
             owner.FirstChild = index;
+        }
         else {
             _rows[owner.LastChild].NextSibling = index;
             if (_previous.Count > 0) {
@@ -528,7 +535,7 @@ public sealed partial class MermaidDocument : IDisposable {
             order[i] = (items[i].Span.Start, i);
         Array.Sort(order);
         list.ForgetReported();
-        var copy = items.ToArray();
+        Diagnostic[] copy = items.ToArray();
         for (int i = 0; i < items.Length; i++)
             items[i] = copy[order[i].Index];
     }
@@ -538,9 +545,11 @@ public sealed partial class MermaidDocument : IDisposable {
 
     /// <summary>Reports an error unless it is there already: one draw may try several layouts under the same limit.</summary>
     internal void ErrorOnce(SourceSpan span, DiagnosticCode code, in Diagrams.Cap cap = default) {
-        foreach (Diagnostic diagnostic in Said.Items.Span)
+        foreach (Diagnostic diagnostic in Said.Items.Span) {
             if (diagnostic.Severity == DiagnosticSeverity.Error && diagnostic.Span == span && diagnostic.Code == code)
                 return;
+        }
+
         Error(span, code, cap);
     }
 
@@ -588,7 +597,7 @@ public sealed partial class MermaidDocument : IDisposable {
         // Parsers read Mermaid's source view, in which a style line's last `;` may be dropped and directives inside the header
         // word are cut; Source stays as authored.
         _hasSourceView = false;
-        char[]? view = Parsing.Tokens.HeaderSplice.View(source, Parsing.Styles.StyleSemicolons.View(source), out int headerWordEnd);
+        char[]? view = HeaderSplice.View(source, StyleSemicolons.View(source), out int headerWordEnd);
         HeaderWordEnd = headerWordEnd;
         ViewCloses = AuthoredCloses = default;
         _separators = default;
@@ -620,7 +629,7 @@ public sealed partial class MermaidDocument : IDisposable {
         if (!_hasSourceView)
             _sourceText ??= _source.ToString();
         // The styles of some types lose a last `;`, which was not looked for under the header as it was.
-        _source = Parsing.Styles.StyleSemicolons.View(view) ?? view;
+        _source = StyleSemicolons.View(view) ?? view;
         _hasSourceView = true;
     }
 

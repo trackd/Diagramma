@@ -1,4 +1,3 @@
-using System.Buffers;
 using System.Collections;
 
 namespace Diagramma.Layout;
@@ -17,15 +16,19 @@ internal sealed class HostList : IReadOnlyList<string>, IEquatable<HostList> {
     /// <summary>Another list that must allow a URL as well: the drawing's profile and the writer's.</summary>
     private readonly HostList? _and;
 
-    private HostList(string[] entries, HostList? and = null) => (_entries, _and) = (entries, and);
+    private HostList(string[] entries, HostList? and = null) {
+        (_entries, _and) = (entries, and);
+    }
 
     /// <exception cref="ArgumentException">An entry is no host.</exception>
     internal static HostList Of(IReadOnlyList<string> hosts) {
         var entries = new SortedSet<string>(StringComparer.Ordinal);
         foreach (string host in hosts) {
-            if (!IsEntry(host))
+            if (!IsEntry(host)) {
                 throw new ArgumentException($"{(host is null ? "null" : $"'{host}'")} is no host that a security profile can allow. Write a name such as 'contoso.com', '*.contoso.com' for "
                     + "its sub-domains, or 'mailto:', without 'https://', a port or a path, and a name with other letters than a-z in its 'xn--' form.");
+            }
+
             entries.Add(host.ToLowerInvariant());
         }
         return new([.. entries]);
@@ -67,7 +70,7 @@ internal sealed class HostList : IReadOnlyList<string>, IEquatable<HostList> {
         if (scheme.Equals("mailto", StringComparison.OrdinalIgnoreCase))
             return Has(Mailto);
         // "https:host" and "https:/host" name a host for some readers and a path for others.
-        if (!scheme.Equals("http", StringComparison.OrdinalIgnoreCase) && !scheme.Equals("https", StringComparison.OrdinalIgnoreCase) || !rest.StartsWith("//", StringComparison.Ordinal))
+        if ((!scheme.Equals("http", StringComparison.OrdinalIgnoreCase) && !scheme.Equals("https", StringComparison.OrdinalIgnoreCase)) || !rest.StartsWith("//", StringComparison.Ordinal))
             return false;
         rest = rest[2..];
         // A "\" ends the host for a browser and not for other readers: it stays in, and IsName refuses it, as it does "@", "%" and "[".

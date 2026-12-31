@@ -36,7 +36,7 @@ public sealed class ClassTypesTests {
 
     [Fact]
     public void Types_BecomeClasses() {
-        var diagram = MermaidDiagram.ClassDiagram().Type<Order>().Type<Line>().Type<IStored>().Type<IOrder>().Type<Entity>().Type<State>().Type(typeof(Page<>)).Type<Rule>().Type(typeof(Rules));
+        ClassDiagramBuilder diagram = MermaidDiagram.ClassDiagram().Type<Order>().Type<Line>().Type<IStored>().Type<IOrder>().Type<Entity>().Type<State>().Type(typeof(Page<>)).Type<Rule>().Type(typeof(Rules));
         Assert.Equal("""
             classDiagram
             direction TB
@@ -133,7 +133,7 @@ public sealed class ClassTypesTests {
 
     [Fact]
     public void Types_ReadTheSameInAnyOrderAndAfterClear() {
-        var diagram = MermaidDiagram.ClassDiagram().Types(typeof(Line), typeof(Order));
+        ClassDiagramBuilder diagram = MermaidDiagram.ClassDiagram().Types(typeof(Line), typeof(Order));
         Assert.EndsWith("Order --> \"*\" Line\nOrder --> Order\n", Plain(diagram.ToMermaid()), StringComparison.Ordinal);
         diagram.Clear();
         Assert.EndsWith("Order --> Order\n", diagram.Type<Order>().ToMermaid(), StringComparison.Ordinal);
@@ -144,14 +144,14 @@ public sealed class ClassTypesTests {
 
     [Fact]
     public void TwoTypesOfOneName_AreTold() {
-        string source = Plain(MermaidDiagram.ClassDiagram().Type<System.Threading.Timer>().Type<System.Timers.Timer>().ToMermaid());
+        string source = Plain(MermaidDiagram.ClassDiagram().Type<Timer>().Type<System.Timers.Timer>().ToMermaid());
         Assert.Contains("class Timer {", source, StringComparison.Ordinal);
         Assert.Contains("[\"System.Timers.Timer\"]", source, StringComparison.Ordinal);
     }
 
     [Fact]
     public void Path_AddsWhatIsNotThere() {
-        var flow = MermaidDiagram.Flowchart().Decision("Paid?", "Has it been paid?").Path("Cart", "Paid?", "Ship").Path("Paid?", "Remind", "Paid?").Path("Alone").Path();
+        FlowchartBuilder flow = MermaidDiagram.Flowchart().Decision("Paid?", "Has it been paid?").Path("Cart", "Paid?", "Ship").Path("Paid?", "Remind", "Paid?").Path("Alone").Path();
         Assert.Equal("flowchart TB\nPaid{\"Has it been paid?\"}\nCart\nShip\nRemind\nAlone\nCart --> Paid\nPaid --> Ship\nPaid --> Remind\nRemind --> Paid\n", flow.ToMermaid());
         flow.InSubgraph("Later").Path("Ship", "Rate");
         Assert.Contains("subgraph Later [\"Later\"]\n  Rate\n", flow.ToMermaid(), StringComparison.Ordinal);

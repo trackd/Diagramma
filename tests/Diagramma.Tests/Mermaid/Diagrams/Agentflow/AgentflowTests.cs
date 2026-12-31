@@ -1,7 +1,7 @@
+using System.Numerics;
 using System.Text.Json;
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Agentflow;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Agentflow;
@@ -59,8 +59,12 @@ public sealed class AgentflowTests {
             Assert.Equal(reference.GetProperty("id").GetString(), node.Id.ToString());
             Assert.Equal(reference.GetProperty("label").GetString(), new AgentflowNode(node.Node).GetLabelText());
             Assert.Equal(reference.GetProperty("shape").GetString(), node.Shape switch {
-                FlowchartNodeShape.Subroutine => "fr-rect", FlowchartNodeShape.LeanRight => "lean-r",
-                FlowchartNodeShape.Rhombus => "diam", FlowchartNodeShape.Hexagon => "hex", FlowchartNodeShape.Document => "lin-doc", _ => "rounded",
+                FlowchartNodeShape.Subroutine => "fr-rect",
+                FlowchartNodeShape.LeanRight => "lean-r",
+                FlowchartNodeShape.Rhombus => "diam",
+                FlowchartNodeShape.Hexagon => "hex",
+                FlowchartNodeShape.Document => "lin-doc",
+                _ => "rounded",
             });
             var agent = new AgentflowNode(node.Node);
             Assert.Equal(reference.GetProperty("connector").GetBoolean(), agent.IsConnector);
@@ -88,9 +92,9 @@ public sealed class AgentflowTests {
             Assert.Equal(referenceEdges[index].GetProperty("semantic").GetString(), edges[index].Line == FlowchartEdgeStroke.Dotted
                 ? "reference" : edges[index].ToEnd == FlowchartArrowHead.Cross ? "failure" : "sequence");
         }
-        var sourceNodes = All<AgentflowNode>(document).Select(node => (node.Node.Index, Parent: node.Node.Parent.Index,
+        (int Index, int Parent, string Id, bool IsCollapsed, bool IsGlobal, bool IsConnector)[] sourceNodes = All<AgentflowNode>(document).Select(node => (node.Node.Index, Parent: node.Node.Parent.Index,
             Id: node.Id.ToString(), node.IsCollapsed, node.IsGlobal, node.IsConnector)).ToArray();
-        var sourceEdges = edges.Select(edge => (edge.From.Node.Index, edge.To.Node.Index)).ToArray();
+        (int, int)[] sourceEdges = edges.Select(edge => (edge.From.Node.Index, edge.To.Node.Index)).ToArray();
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Equal(sourceNodes, All<AgentflowNode>(document).Select(node => (node.Node.Index, Parent: node.Node.Parent.Index,
             Id: node.Id.ToString(), node.IsCollapsed, node.IsGlobal, node.IsConnector)).ToArray());
@@ -153,7 +157,7 @@ public sealed class AgentflowTests {
         Assert.Contains(0x123456, colors);
         Assert.Contains(0x654321, colors);
         int node = scene.Parts.ToList().FindIndex(part => part.Id == "A");
-        var bounds = scene.PartBounds(node);
+        (Vector2 Min, Vector2 Max) bounds = scene.PartBounds(node);
         Assert.Equal(node, scene.HitTest((bounds.Min + bounds.Max) / 2));
         Assert.Equal("A", source.AsSpan(scene.Parts[node].SourceSpan!.Value.Start, scene.Parts[node].SourceSpan!.Value.Length).ToString());
     }
@@ -209,7 +213,7 @@ public sealed class AgentflowTests {
         string written = source[span.Start..span.End];
         Assert.Equal("--> A", written);
         int card = scene.Parts.ToList().FindIndex(part => part.Id == "work");
-        var bounds = scene.PartBounds(card);
+        (Vector2 Min, Vector2 Max) bounds = scene.PartBounds(card);
         context.ParseReused("agentflow-beta\nX --> Y");
         Assert.Equal(card, scene.HitTest((bounds.Min + bounds.Max) / 2));
         Assert.Equal("Work", scene.DescribeAt((bounds.Min + bounds.Max) / 2));
@@ -230,7 +234,7 @@ public sealed class AgentflowTests {
         XElement[] dots = root.Descendants(svg + "circle").Where(element => (string?)element.Attribute("r") == "2.5").ToArray();
         Assert.Equal(3, dots.Length);
         int doc = scene.Parts.ToList().FindIndex(part => part.Id == "D");
-        var bounds = scene.PartBounds(doc);
+        (Vector2 Min, Vector2 Max) bounds = scene.PartBounds(doc);
         XElement rule = Assert.Single(root.Descendants(svg + "line"), element =>
             (string?)element.Attribute("stroke") == "#123456" &&
             Math.Abs((float)element.Attribute("x1")! - (bounds.Min.X + 8)) < 0.1f &&
@@ -241,13 +245,13 @@ public sealed class AgentflowTests {
         foreach (XElement dot in dots) {
             int x = (int)MathF.Floor((float)dot.Attribute("cx")!), y = (int)MathF.Floor((float)dot.Attribute("cy")!);
             // The dots are the theme's node border at half strength on the card's white.
-            Assert.NotEqual(new byte[] { 255, 255, 255, 255 }, raster.Pixels.Span.Slice((y * raster.Width + x) * 4, 4).ToArray());
+            Assert.NotEqual(new byte[] { 255, 255, 255, 255 }, raster.Pixels.Span.Slice(((y * raster.Width) + x) * 4, 4).ToArray());
         }
         int ruleX = (int)MathF.Floor((float)rule.Attribute("x1")!);
-        int ruleY = (int)MathF.Floor((float)rule.Attribute("y1")! + ((float)rule.Attribute("y2")! - (float)rule.Attribute("y1")!) / 4);
+        int ruleY = (int)MathF.Floor((float)rule.Attribute("y1")! + (((float)rule.Attribute("y2")! - (float)rule.Attribute("y1")!) / 4));
         bool ruleInk = false;
         for (int x = ruleX - 1; x <= ruleX + 1; x++) {
-            ReadOnlySpan<byte> color = raster.Pixels.Span.Slice((ruleY * raster.Width + x) * 4, 4);
+            ReadOnlySpan<byte> color = raster.Pixels.Span.Slice(((ruleY * raster.Width) + x) * 4, 4);
             ruleInk |= color[0] != 255 || color[1] != 255 || color[2] != 255;
         }
         Assert.True(ruleInk, "The refdoc's internal rule must remain visible in the CPU raster.");
@@ -283,11 +287,11 @@ public sealed class AgentflowTests {
         Assert.Contains("Latest", svg);
         var raster = new RgbaRaster();
         scene.Rasterize(raster, new RasterOptions { Labels = RasterLabels.Bake });
-        foreach (var (id, rgb) in new[] { ("service", 0x123456), ("A", 0xff0000) }) {
+        foreach ((string? id, int rgb) in new[] { ("service", 0x123456), ("A", 0xff0000) }) {
             int node = scene.Parts.ToList().FindIndex(part => part.Id == id);
-            var bounds = scene.PartBounds(node);
+            (Vector2 Min, Vector2 Max) bounds = scene.PartBounds(node);
             int x = (int)(bounds.Min.X + 10), y = (int)(bounds.Min.Y + 8);
-            ReadOnlySpan<byte> color = raster.Pixels.Span.Slice((y * raster.Width + x) * 4, 4);
+            ReadOnlySpan<byte> color = raster.Pixels.Span.Slice(((y * raster.Width) + x) * 4, 4);
             Assert.Equal(rgb, (color[0] << 16) | (color[1] << 8) | color[2]);
         }
     }

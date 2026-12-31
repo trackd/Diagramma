@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using Diagramma.Tests.Layout.Pixels.Tree;
 
 namespace Diagramma.Tests.Layout.Pixels.Grid;
@@ -58,7 +57,10 @@ public sealed class GridLayoutTests {
 
         internal GridInput Build(List<(GridDiagnostic, string)> warnings) {
             int items = Nodes.Count + Groups.Count;
-            int Parent(string? id) => id is null ? -1 : Groups.FindIndex(x => x.Id == id);
+            int Parent(string? id) {
+                return id is null ? -1 : Groups.FindIndex(x => x.Id == id);
+            }
+
             var input = new GridInput {
                 Nodes = Nodes.Count,
                 Width = [.. Nodes.Select(n => n.W)],
@@ -72,7 +74,7 @@ public sealed class GridLayoutTests {
                 Padding = Padding,
             };
             var own = new GridRawPlacement[items];
-            var keys = new string?[items];
+            string?[] keys = new string?[items];
             for (int i = 0; i < Nodes.Count; i++)
                 (own[i], keys[i]) = (Nodes[i].P, Nodes[i].Key);
             for (int i = 0; i < Groups.Count; i++)
@@ -161,7 +163,7 @@ public sealed class GridLayoutTests {
                 (laid.Result.EndLabels[e], sizes.HasEndLabel, sizes.EndWidth, sizes.EndHeight) }) {
                 if (!has)
                     continue;
-                GridRect r = GridRect.At(at!.Value.X, at.Value.Y, w, h);
+                var r = GridRect.At(at!.Value.X, at.Value.Y, w, h);
                 foreach ((string node, _, _, _, _, _) in g.Nodes) {
                     if (Overlaps(r, laid.Rect(node)))
                         found.Add(string.Concat(id, ": end label on ", node));
@@ -246,7 +248,7 @@ public sealed class GridLayoutTests {
             p.Row = value;
         else
             p.Column = value;
-        var e = Assert.Throws<GridLayoutException>(() => Lay(new G().Leaf("bad", p: p)));
+        GridLayoutException e = Assert.Throws<GridLayoutException>(() => Lay(new G().Leaf("bad", p: p)));
         Assert.Equal(GridDiagnostic.InvalidCoordinate, e.Code);
         Assert.Contains(row ? "Invalid row for placement \"bad\"" : "Invalid column for placement \"bad\"", e.Message, StringComparison.Ordinal);
     }
@@ -255,7 +257,7 @@ public sealed class GridLayoutTests {
     public void Placement_NamesTheAuthoredKeyOfAGeneratedNodeInTheError() {
         GridRawPlacement half = At(column: 1);
         half.Row = GridCoordinate.Of(0.5);
-        var e = Assert.Throws<GridLayoutException>(() => Lay(new G().Leaf("entity-CUSTOMER-0", key: "CUSTOMER").Place("CUSTOMER", half)));
+        GridLayoutException e = Assert.Throws<GridLayoutException>(() => Lay(new G().Leaf("entity-CUSTOMER-0", key: "CUSTOMER").Place("CUSTOMER", half)));
         Assert.Equal(GridDiagnostic.InvalidCoordinate, e.Code);
         Assert.Contains("\"CUSTOMER\"", e.Message, StringComparison.Ordinal);
         Assert.Contains("received 0.5 (number)", e.Message, StringComparison.Ordinal);
@@ -263,7 +265,7 @@ public sealed class GridLayoutTests {
 
     [Fact]
     public void Placement_RejectsSiblingsInOneCellWithDifferentVerticalAlignments() {
-        var e = Assert.Throws<GridLayoutException>(() => Lay(new G().Leaf("one", p: At(1, 1, vertical: GridAlign.Start)).Leaf("two", p: At(1, 1, vertical: GridAlign.End))));
+        GridLayoutException e = Assert.Throws<GridLayoutException>(() => Lay(new G().Leaf("one", p: At(1, 1, vertical: GridAlign.Start)).Leaf("two", p: At(1, 1, vertical: GridAlign.End))));
         Assert.Equal(GridDiagnostic.CellAlignmentConflict, e.Code);
         Assert.Contains("(1, 1)", e.Message, StringComparison.Ordinal);
     }
@@ -297,7 +299,10 @@ public sealed class GridLayoutTests {
         G g = new G().Leaf("a", parent: "inner").Leaf("b", parent: "outer").Leaf("c")
             .Group("outer", (30, 16)).Group("inner", (20, 16), parent: "outer");
         Laid laid = Lay(g);
-        static bool Inside(GridRect a, GridRect b) => a.X0 >= b.X0 && a.X1 <= b.X1 && a.Y0 >= b.Y0 && a.Y1 <= b.Y1;
+        static bool Inside(GridRect a, GridRect b) {
+            return a.X0 >= b.X0 && a.X1 <= b.X1 && a.Y0 >= b.Y0 && a.Y1 <= b.Y1;
+        }
+
         Assert.True(Inside(laid.Rect("a"), laid.Rect("inner")));
         Assert.True(Inside(laid.Rect("inner"), laid.Rect("outer")));
         Assert.True(Inside(laid.Rect("b"), laid.Rect("outer")));
@@ -307,7 +312,7 @@ public sealed class GridLayoutTests {
     [Fact]
     public void Groups_RejectsAGroupThatHoldsItself() {
         G g = new G().Leaf("a", parent: "x").Group("x", parent: "y").Group("y", parent: "x");
-        var e = Assert.Throws<ArgumentException>(() => Lay(g));
+        ArgumentException e = Assert.Throws<ArgumentException>(() => Lay(g));
         Assert.Contains("is nested inside itself", e.Message, StringComparison.Ordinal);
     }
 
@@ -375,9 +380,7 @@ public sealed class GridLayoutTests {
     }
 
     [Fact]
-    public void Core_LaysOutANodeWithNoSize() {
-        Assert.Empty(Issues(Lay(new G().Leaf("zero", 0, 20).Leaf("peer").Edge("zero", "peer"))));
-    }
+    public void Core_LaysOutANodeWithNoSize() => Assert.Empty(Issues(Lay(new G().Leaf("zero", 0, 20).Leaf("peer").Edge("zero", "peer"))));
 
     [Fact]
     public void Core_AddsDiagramPadding() {
@@ -474,7 +477,7 @@ public sealed class GridLayoutTests {
             .Leaf("w", 40, 40, At(2, 1)).Leaf("e", 40, 40, At(2, 3)).Leaf("far", 40, 40, At(1, 5)).Edge("walled", "far", id: "out");
         g.Settings.RowGap = 0;
         g.Settings.ColumnGap = 0;
-        var e = Assert.Throws<GridLayoutException>(() => Lay(g));
+        GridLayoutException e = Assert.Throws<GridLayoutException>(() => Lay(g));
         Assert.Equal(GridDiagnostic.RouteNotFound, e.Code);
         Assert.Contains("\"out\"", e.Message, StringComparison.Ordinal);
     }
@@ -486,7 +489,7 @@ public sealed class GridLayoutTests {
         Laid laid = Lay(g);
         Assert.Empty(Issues(laid));
         int title = 0;
-        GridRect t = GridRect.At(laid.Result.Titles[title].X, laid.Result.Titles[title].Y, 40, 16);
+        var t = GridRect.At(laid.Result.Titles[title].X, laid.Result.Titles[title].Y, 40, 16);
         Assert.False(Through(laid.Points("out-g"), t));
     }
 
@@ -511,7 +514,7 @@ public sealed class GridLayoutTests {
     private static G Blocked(int n) {
         G g = new();
         for (int i = 0; i < n; i++) {
-            int row = i * 2 + 1;
+            int row = (i * 2) + 1;
             g.Leaf("L" + i, 80, 40, At(row, 1)).Leaf("R" + i, 80, 40, At(row, 3)).Leaf("B" + i, 80, 40, At(row + 1, 2));
         }
         for (int i = 0; i < n; i++)
@@ -554,9 +557,7 @@ public sealed class GridLayoutTests {
     }
 
     [Fact]
-    public void Budget_OneSearchGetsNoMoreThanItsShare() {
-        Assert.Equal([GridDiagnostic.RouteBudgetExhausted], Lay(Blocked(4), GridLimits.Default with { Search = 1 }).Warnings);
-    }
+    public void Budget_OneSearchGetsNoMoreThanItsShare() => Assert.Equal([GridDiagnostic.RouteBudgetExhausted], Lay(Blocked(4), GridLimits.Default with { Search = 1 }).Warnings);
 
     [Fact]
     public void Budget_TakesARouteFoundOnceASearchHasDoneEnough() {
@@ -630,7 +631,7 @@ public sealed class GridLayoutTests {
         for (int e = 0; e < edges; e++) {
             (int s, int t) = shape switch {
                 "random" => (random.Next(nodes), random.Next(nodes)),
-                "hub" => (0, 1 + e % (nodes - 1)),
+                "hub" => (0, 1 + (e % (nodes - 1))),
                 "pair" => (0, 1),
                 "dense" => (random.Next(few), random.Next(few)),
                 _ => (e % nodes, e % nodes),
@@ -707,8 +708,11 @@ public sealed class GridLayoutTests {
             int count = random.Next(1, 200), gone = random.Next(count), back = random.Next(gone, count + 1);
             var walls = new GridLayout.Walls(area, count);
             var list = new List<GridRect>();
-            GridRect Any() => GridRect.At(area.X0 - 100 + random.NextDouble() * (area.X1 - area.X0 + 200), area.Y0 - 100 + random.NextDouble() * (area.Y1 - area.Y0 + 200),
+            GridRect Any() {
+                return GridRect.At(area.X0 - 100 + (random.NextDouble() * (area.X1 - area.X0 + 200)), area.Y0 - 100 + (random.NextDouble() * (area.Y1 - area.Y0 + 200)),
                 random.Next(200), random.Next(200));
+            }
+
             for (int i = 0; i < count; i++) {
                 list.Add(Any());
                 walls.Add(list[i]);
@@ -761,8 +765,11 @@ public sealed class GridLayoutTests {
 
     [Fact]
     public void Labels_WarnsOnceWhenARouteIsLeftOnALabel() {
-        G Cross() => new G().Leaf("top", 80, 40, At(1, 2)).Leaf("left", 80, 40, At(2, 1)).Leaf("right", 80, 40, At(2, 3)).Leaf("bottom", 80, 40, At(3, 2))
+        static G Cross() {
+            return new G().Leaf("top", 80, 40, At(1, 2)).Leaf("left", 80, 40, At(2, 1)).Leaf("right", 80, 40, At(2, 3)).Leaf("bottom", 80, 40, At(3, 2))
             .Edge("left", "right", (60, 20), "across").Edge("top", "bottom", id: "down");
+        }
+
         Assert.Empty(Lay(Cross()).Warnings);
         Laid laid = Lay(Cross(), GridLimits.Default with { Search = 20 });
         Assert.Equal([GridDiagnostic.RouteThroughLabel], laid.Warnings);

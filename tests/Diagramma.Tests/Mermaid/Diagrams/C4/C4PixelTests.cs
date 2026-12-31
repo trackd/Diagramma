@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Numerics;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.C4;
@@ -27,7 +26,7 @@ public sealed class C4PixelTests {
     public void Queue_ShowsItsOpenEnd(string element, int rims) {
         using MermaidDocument document = SceneParser.Parse("C4Context\n" + element);
         PixelScene scene = SceneParser.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal })!;
-        string svg = new Diagramma.ImageRenderer().RenderSvg(scene, new Diagramma.ImageOptions());
+        string svg = new ImageRenderer().RenderSvg(scene, new ImageOptions());
         // An arc that is not closed: only the rim is.
         Assert.Equal(rims, svg.Split("<path ").Skip(1).Select(path => path[..path.IndexOf('>')]).Count(path => path.Contains(" A", StringComparison.Ordinal) && !path.Contains('Z')));
     }
@@ -36,12 +35,12 @@ public sealed class C4PixelTests {
     public void BoundaryMetadata_ReportsUndrawnFieldsOnceWithoutShiftingVisibleRoles() {
         const string source = "C4Deployment\nDeployment_Node(host, \"Host\", \"Linux\", \"Region EU\", \"sprite\", \"tag\", \"https://example.test\") {\nContainer(app, \"Application\", \"C#\")\n}";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         for (int repeat = 0; repeat < 2; repeat++) {
-            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
-            var boundary = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Group);
+            PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+            ScenePart boundary = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Group);
             Assert.Equal("Host\n[Linux]\nRegion EU", boundary.Text);
-            var diagnostic = Assert.Single(document.Diagnostics.ToArray());
+            Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.NotRendered, diagnostic.Code);
             Assert.Equal(DiagnosticSeverity.Info, diagnostic.Severity);
             Assert.Contains("sprite", document.Text(diagnostic.Span).ToString());
@@ -141,10 +140,11 @@ public sealed class C4PixelTests {
         Assert.True(graph.Drawn[1].Route.Length > 2, string.Join("; ", graph.Drawn[1].Route));
         // 13.0.0 draws Rel_D straight beside the first line, as it does Rel.
         Assert.Equal(2, graph.Drawn[2].Route.Length);
-        var longLabel = graph.Graph.Edges[3];
-        foreach (var item in graph.Graph.Items)
-            Assert.True(longLabel.Label.X + longLabel.LabelWidth / 2 <= item.Left || longLabel.Label.X - longLabel.LabelWidth / 2 >= item.Right
-                || longLabel.Label.Y + longLabel.LabelHeight / 2 <= item.Top || longLabel.Label.Y - longLabel.LabelHeight / 2 >= item.Bottom);
+        LayeredGraph.Edge longLabel = graph.Graph.Edges[3];
+        foreach (LayeredGraph.Item item in graph.Graph.Items) {
+            Assert.True(longLabel.Label.X + (longLabel.LabelWidth / 2) <= item.Left || longLabel.Label.X - (longLabel.LabelWidth / 2) >= item.Right
+                || longLabel.Label.Y + (longLabel.LabelHeight / 2) <= item.Top || longLabel.Label.Y - (longLabel.LabelHeight / 2) >= item.Bottom);
+        }
     }
 
     [Fact]
@@ -245,7 +245,7 @@ public sealed class C4PixelTests {
         MermaidDocument document = context.ParseReused(source);
         string? caption = null;
         PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
-        var items = graph.Graph.Items;
+        ReadOnlySpan<LayeredGraph.Item> items = graph.Graph.Items;
         Assert.Equal(50, items[0].Left, 3);
         Assert.True(items[0].Top >= 10);
         for (int i = 1; i < 4; i++) {
@@ -324,7 +324,7 @@ public sealed class C4PixelTests {
         MermaidDocument document = context.ParseReused(source);
         string? caption = null;
         PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
-        var items = graph.Graph.Items;
+        ReadOnlySpan<LayeredGraph.Item> items = graph.Graph.Items;
         LayeredGraph.Item outside = items[0], bank = items[1], api = items[2], data = items[3], db = items[4], other = items[5], service = items[6];
         Assert.Equal("Bank\n[SYSTEM]", graph.Boxes[1].Label);
         Assert.Equal("Data\n[CONTAINER]", graph.Boxes[3].Label);
@@ -358,7 +358,7 @@ public sealed class C4PixelTests {
         PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
         LayeredGraph.Item boundary = graph.Graph.Items[2];
         Vector2 headerSize = graph.Boxes[2].LabelSize;
-        Vector2 min = new(boundary.Center.X - headerSize.X / 2, boundary.Top + 8), max = min + headerSize;
+        Vector2 min = new(boundary.Center.X - (headerSize.X / 2), boundary.Top + 8), max = min + headerSize;
         LayeredGraph.Edge edge = graph.Graph.Edges[0];
         Vector2 half = new(edge.LabelWidth / 2, edge.LabelHeight / 2);
         Assert.True(edge.Label.X + half.X <= min.X || edge.Label.X - half.X >= max.X
@@ -384,7 +384,7 @@ public sealed class C4PixelTests {
         LayeredGraph.Edge reads = graph.Graph.Edges[1];
         LayeredGraph.Edge publishes = graph.Graph.Edges[2];
         LayeredGraph.Item database = graph.Graph.Items[2];
-        Assert.True(database.Top - (publishes.Label.Y + publishes.LabelHeight / 2) >= 8.5f,
+        Assert.True(database.Top - (publishes.Label.Y + (publishes.LabelHeight / 2)) >= 8.5f,
             "The Publishes bubble needs visible clearance above the database.");
         Vector2 half = new(reads.LabelWidth / 2, reads.LabelHeight / 2);
         Vector2 min = reads.Label - half, max = reads.Label + half;
@@ -417,7 +417,7 @@ public sealed class C4PixelTests {
         PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
         LayeredGraph.Item boundary = graph.Graph.Items[5];
         LayeredGraph.Edge reads = graph.Graph.Edges[2];
-        Vector2 half = new(reads.LabelWidth / 2 + 2, reads.LabelHeight / 2 + 2);
+        Vector2 half = new((reads.LabelWidth / 2) + 2, (reads.LabelHeight / 2) + 2);
         Assert.True(reads.Label.Y + half.Y < boundary.Top || reads.Label.Y - half.Y > boundary.Top,
             "The Reads bubble overlaps the Data boundary's top stroke.");
     }
@@ -433,7 +433,7 @@ public sealed class C4PixelTests {
         MermaidDocument document = context.ParseReused(source);
         string? caption = null;
         PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
-        var items = graph.Graph.Items;
+        ReadOnlySpan<LayeredGraph.Item> items = graph.Graph.Items;
         if (columns) {
             Assert.True(items[1].Y > items[0].Y);
             Assert.Equal(items[0].X, items[1].X, 3);
@@ -465,7 +465,7 @@ public sealed class C4PixelTests {
         MermaidDocument document = context.ParseReused(source);
         string? caption = null;
         PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
-        var items = graph.Graph.Items;
+        ReadOnlySpan<LayeredGraph.Item> items = graph.Graph.Items;
         Assert.Equal(items[0].Y, items[1].Y, 3);
         Assert.Equal(items[0].X, items[2].X, 3);
         Assert.True(items[2].Top > items[0].Bottom);
@@ -613,7 +613,9 @@ public sealed class C4PixelTests {
         Assert.Equal(Width(apart, "x"), Width(apart, label));
         Assert.True(Width(together, label) > Width(together, "x") + 200);
 
-        static int Width(string source, string label) => Assert.IsType<PixelScene>(MermaidDiagram.Arrange(
+        static int Width(string source, string label) {
+            return Assert.IsType<PixelScene>(MermaidDiagram.Arrange(
             source.Replace("@", label, StringComparison.Ordinal), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })).GetSize().Width;
+        }
     }
 }

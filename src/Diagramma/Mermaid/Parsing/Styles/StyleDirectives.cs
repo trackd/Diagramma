@@ -1,14 +1,7 @@
-using System.Buffers;
-using System.Net;
 using System.Numerics;
 using System.Runtime.InteropServices;
-using System.Text;
-using static Diagramma.Rendering.Scenes.SceneComposer;
 using static Diagramma.Layout.Cells.GraphLayout;
-using static Diagramma.Rendering.Palette;
-using static Diagramma.Mermaid.Parsing.Styles.StyleDirectives;
 using static Diagramma.Mermaid.Parsing.Tokens.SyntaxReader;
-using Canvas = Diagramma.Rendering.Cells.CellCanvas;
 
 namespace Diagramma.Mermaid.Parsing.Styles;
 
@@ -85,8 +78,9 @@ internal static class StyleDirectives {
                         return Limit("styled boxes");
                     _direct[key] = _direct.GetValueOrDefault(key).Merge(style);
                 }
-                else if (!AddClasses(key, value))
+                else if (!AddClasses(key, value)) {
                     return false;
+                }
             }
 
             return true;
@@ -300,21 +294,21 @@ internal static class StyleDirectives {
                     value = value[..^10].TrimEnd();
                 if (key is "fill" or "stroke" or "color") {
                     // Words that paint nothing would be lost: they keep the ink they had.
-                    if (!Color(value, out TextColor color) || key is "color" && color.Alpha == 0) {
+                    if (!Color(value, out TextColor color) || (key is "color" && color.Alpha == 0)) {
                         skipped = true;
                     }
                     else {
                         style = key switch {
-                        "fill" => style with {
-                            Fill = color
-                        },
-                        "stroke" => style with {
-                            Stroke = color
-                        },
-                        _ => style with {
-                            Color = color
-                        }
-                    };
+                            "fill" => style with {
+                                Fill = color
+                            },
+                            "stroke" => style with {
+                                Stroke = color
+                            },
+                            _ => style with {
+                                Color = color
+                            }
+                        };
                     }
                 }
                 else if (lenient && key is "font-weight" && FontWeight(value) is { } weight) {
@@ -338,7 +332,7 @@ internal static class StyleDirectives {
                         DecorationReset = style.DecorationReset | LabelDecoration.Bold,
                     };
                 }
-                else if (key is "font-style" && (value is "italic" || lenient && value is "oblique")) {
+                else if (key is "font-style" && (value is "italic" || (lenient && value is "oblique"))) {
                     style = style with {
                         Decoration = (style.Decoration ?? LabelDecoration.None) | LabelDecoration.Italic,
                         DecorationReset = style.DecorationReset & ~LabelDecoration.Italic,
@@ -472,7 +466,7 @@ internal static class StyleDirectives {
                 return unit == DashUnit.Percent ? new(0, number / 100) : null;
             bool half = value.EndsWith("ex", StringComparison.OrdinalIgnoreCase) || value.EndsWith("ch", StringComparison.OrdinalIgnoreCase);
             // `em` is of the label's own font, not the root's, which `rem` is.
-            return half || value.EndsWith("em", StringComparison.OrdinalIgnoreCase) && !value.EndsWith("rem", StringComparison.OrdinalIgnoreCase) ? new(0, length / EmPixels) : new(length, 0);
+            return half || (value.EndsWith("em", StringComparison.OrdinalIgnoreCase) && !value.EndsWith("rem", StringComparison.OrdinalIgnoreCase)) ? new(0, length / EmPixels) : new(length, 0);
         }
 
         /// <summary>
@@ -556,7 +550,7 @@ internal static class StyleDirectives {
             if (StyleValues.Dropped("stroke-dashoffset", value) is not null)
                 return false;
             int unit = value.Length;
-            while (unit > 0 && char.IsAsciiLetter(value[unit - 1]) || unit > 0 && value[unit - 1] == '%')
+            while ((unit > 0 && char.IsAsciiLetter(value[unit - 1])) || (unit > 0 && value[unit - 1] == '%'))
                 unit--;
             ReadOnlySpan<char> name = value[unit..];
             float scale = name.IsEmpty || name.Equals("px", StringComparison.OrdinalIgnoreCase) ? 1
@@ -571,7 +565,7 @@ internal static class StyleDirectives {
                 : 0;
             DashUnit relative = name is "%" ? DashUnit.Percent : name.Equals("vw", StringComparison.OrdinalIgnoreCase) ? DashUnit.Width
                 : name.Equals("vh", StringComparison.OrdinalIgnoreCase) ? DashUnit.Height : default;
-            if (scale == 0 && relative == default || !float.TryParse(value[..unit], NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out float number))
+            if ((scale == 0 && relative == default) || !float.TryParse(value[..unit], NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out float number))
                 return false;
             length = MathF.Max(number * scale, StrokePattern.MinOffset);
             if (relative != default)

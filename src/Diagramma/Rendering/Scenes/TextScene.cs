@@ -34,7 +34,7 @@ internal readonly record struct Arrow(int X, int Y, char Direction, bool AtTip =
 
 /// <summary>A diagram laid out as text, from <c>MermaidDiagram.ArrangeText</c>: write it with <see cref="ToText()"/>, as often as you like.</summary>
 public sealed partial class TextScene {
-    private ReadOnlyMemory<char> _source;
+    private readonly ReadOnlyMemory<char> _source;
     private string? _sourceText;
     /// <summary>The number of columns that the drawing takes.</summary>
     public int Width { get; }
@@ -255,7 +255,7 @@ public sealed partial class TextScene {
                 int length = TerminalCells.NextCellLength(text[offset..]);
                 ReadOnlySpan<char> cluster = text.Slice(offset, length);
                 // Labels are sorted by row, then column; skip those that end before this cell.
-                while (next < labels.Length && (labels[next].Y < row || labels[next].Y == row && labels[next].X + TerminalCells.Measure(labels[next].Text) <= column))
+                while (next < labels.Length && (labels[next].Y < row || (labels[next].Y == row && labels[next].X + TerminalCells.Measure(labels[next].Text) <= column)))
                     next++;
                 bool inLabel = false;
                 for (int i = next; i < labels.Length && labels[i].Y == row && labels[i].X <= column; i++)
@@ -300,9 +300,15 @@ public sealed partial class TextScene {
             // Along a horizontal line it runs outwards from the box, over a corner or a crossing there, which are a + too, and across
             // a vertical one to both sides.
             switch (Math.Sign(start.X2 - start.X1)) {
-                case 0: Write(start.X1 - 1, start.Y1, " ⊕ ", "(+)"); break;
-                case 1: Write(start.X1, start.Y1, "⊕~~", "(+)"); break;
-                default: Write(start.X1 - 2, start.Y1, "~~⊕", "(+)"); break;
+                case 0:
+                    Write(start.X1 - 1, start.Y1, " ⊕ ", "(+)");
+                    break;
+                case 1:
+                    Write(start.X1, start.Y1, "⊕~~", "(+)");
+                    break;
+                default:
+                    Write(start.X1 - 2, start.Y1, "~~⊕", "(+)");
+                    break;
             }
             Write(start.X1, start.Y1, "⊕", "+"); // no room for three cells
         }
@@ -332,7 +338,7 @@ public sealed partial class TextScene {
                 return false;
             ReadOnlySpan<char> row = rows[y];
             int at = 0;
-            for (int column = 0; column < x; ) {
+            for (int column = 0; column < x;) {
                 if (at >= row.Length)
                     return false;
                 int length = TerminalCells.NextCellLength(row[at..]);
@@ -577,7 +583,9 @@ public sealed partial class TextScene {
         }
         return;
 
-        byte ColorIndex(TextColor color) => color.IsDefault || color.Alpha == 0 ? (byte)1 : target.ColorIndex(color.Over(background));
+        byte ColorIndex(TextColor color) {
+            return color.IsDefault || color.Alpha == 0 ? (byte)1 : target.ColorIndex(color.Over(background));
+        }
 
         void Ellipse(int left, int top, int right, int bottom, bool lowerOnly) {
             if (left > right || top > bottom)
@@ -680,7 +688,7 @@ internal sealed class Raster {
     public ReadOnlyMemory<int> Palette => _palette.AsMemory(0, _paletteCount);
 
     /// <summary>Encodes geometry as Sixel. The host must place native Labels separately.</summary>
-    public string ToSixel(int foreground = 0xd4d4d4) => Sixel.SixelRenderer.EncodeSixel(this, foreground);
+    public string ToSixel(int foreground = 0xd4d4d4) => SixelRenderer.EncodeSixel(this, foreground);
 
     /// <summary>Sizes and clears the pixel buffer, growing it only when the new raster is larger.</summary>
     internal byte[] Reset(int width, int height) {

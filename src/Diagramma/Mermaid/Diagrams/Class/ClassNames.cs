@@ -14,9 +14,11 @@ internal static class ClassNames {
     /// <c>`literal`</c> last part (<c>N.`x y`</c> is <c>N.x y</c>), whose backticks are not part of the id.
     /// </summary>
     internal static bool HasSpace(ReadOnlySpan<char> text) {
-        foreach (char value in text)
+        foreach (char value in text) {
             if (char.IsWhiteSpace(value) || value == '`')
                 return true;
+        }
+
         return false;
     }
 
@@ -37,9 +39,11 @@ internal static class ClassNames {
         if (Literal(document, name))
             return true;
         int count = 0;
-        foreach (char value in document.Text(name))
+        foreach (char value in document.Text(name)) {
             if (!char.IsWhiteSpace(value) && ++count > MermaidLimits.MaxLabelLength)
                 return false;
+        }
+
         return true;
     }
 

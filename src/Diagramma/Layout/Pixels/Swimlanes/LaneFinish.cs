@@ -33,9 +33,11 @@ internal sealed partial class LaneFinish {
             PartFromFrames();
         }
         // A loop's label stands nowhere until the loop does.
-        foreach (LaneEdge edge in edges.AsSpan(0, edgeCount))
+        foreach (LaneEdge edge in edges.AsSpan(0, edgeCount)) {
             if (edge.From == edge.To && edge.Label >= 0)
                 nodes[edge.Label].X = double.NaN;
+        }
+
         FitToRoutes();
         Passed?.Invoke("fitLanesToRoutes");
         RouteLoops(sides);
@@ -169,12 +171,16 @@ internal sealed partial class LaneFinish {
                 continue;
             // An end on a lane or group lies on its border.
             int from = 0, to = route.Length;
-            if (_nodes[_edges[e].From].Group)
+            if (_nodes[_edges[e].From].Group) {
                 while (from < to && SamePoint(route[from], route[0], 1e-6))
                     from++;
-            if (_nodes[_edges[e].To].Group)
+            }
+
+            if (_nodes[_edges[e].To].Group) {
                 while (to > from && SamePoint(route[to - 1], route[^1], 1e-6))
                     to--;
+            }
+
             foreach (LanePoint point in route[from..to])
                 Hold(new(point.X, point.Y, point.X, point.Y));
         }
@@ -184,8 +190,9 @@ internal sealed partial class LaneFinish {
                 if (!double.IsNaN(_nodes[i].X))
                     Hold(_nodes[i].Rect);
             }
-            else if (IsLane(i) && _nodes[i].HasSize)
+            else if (IsLane(i) && _nodes[i].HasSize) {
                 _lanes.Add((_sideways ? _nodes[i].Y : _nodes[i].X, i));
+            }
         }
         Note(1);
         if (_lanes.Count == 0 || double.IsInfinity(all.Left))
@@ -228,7 +235,9 @@ internal sealed partial class LaneFinish {
             FollowBorder(far, !flow, farHigh, after);
         }
 
-        void Hold(in LaneRect box) => all = new(Math.Min(all.Left, box.Left), Math.Min(all.Top, box.Top), Math.Max(all.Right, box.Right), Math.Max(all.Bottom, box.Bottom));
+        void Hold(in LaneRect box) {
+            all = new(Math.Min(all.Left, box.Left), Math.Min(all.Top, box.Top), Math.Max(all.Right, box.Right), Math.Max(all.Bottom, box.Bottom));
+        }
     }
 
     /// <summary><c>shiftBeyond</c>: everything whose middle, or point, lies from <paramref name="at"/> on moves by <paramref name="by"/>.</summary>
@@ -248,19 +257,23 @@ internal sealed partial class LaneFinish {
             if (node.Title is { } title)
                 node.Title = x ? title with { Left = title.Left + by, Right = title.Right + by } : title with { Top = title.Top + by, Bottom = title.Bottom + by };
         }
-        foreach (List<LanePoint> route in routes)
-            foreach (ref LanePoint point in route.Span())
+        foreach (List<LanePoint> route in routes) {
+            foreach (ref LanePoint point in route.Span()) {
                 if (At(point, x) >= at)
                     point = Moved(point, x, by);
+            }
+        }
     }
 
     /// <summary><c>fitLanesToTitles</c>: a lane is at least as wide across the flow as its title, and what follows makes room.</summary>
     private void FitToTitles() {
         bool x = !_sideways;
         _lanes.Clear();
-        for (int i = 0; i < _nodeCount; i++)
+        for (int i = 0; i < _nodeCount; i++) {
             if (IsLane(i) && _nodes[i].TitleSize is not null && _nodes[i].HasSize)
                 _lanes.Add((x ? _nodes[i].X : _nodes[i].Y, i));
+        }
+
         _lanes.Span().Sort(static (a, b) => a.At.CompareTo(b.At) is var by && by != 0 ? by : a.Node.CompareTo(b.Node));
         foreach ((_, int lane) in _lanes) {
             (double low, double high) = Reach(_nodes[lane], x);

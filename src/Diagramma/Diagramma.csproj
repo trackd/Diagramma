@@ -2,7 +2,6 @@
   <PropertyGroup>
     <RootNamespace>Diagramma</RootNamespace>
     <PackageId>Diagramma</PackageId>
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>icon.png</PackageIcon>
     <Description>Mermaid diagrams in .NET, as SVG, PNG or terminal output. Draw Mermaid text or build diagrams in C#: flowcharts, sequence, class and ER diagrams, Gantt charts and every other type of Mermaid 13. Fast, Native AOT ready, and no browser, JavaScript or other packages.</Description>

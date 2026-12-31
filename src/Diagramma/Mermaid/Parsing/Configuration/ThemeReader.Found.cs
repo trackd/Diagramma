@@ -1,4 +1,3 @@
-using System.Globalization;
 using static Diagramma.Mermaid.Parsing.Configuration.ConfigurationNumbers;
 using Setting = Diagramma.Mermaid.Parsing.Configuration.ConfigurationNumbers.Setting;
 
@@ -34,7 +33,7 @@ internal static partial class ThemeReader {
     }
 
     private static Found ReadOnce(MermaidDocument document) {
-        using var caching = document.CacheConfiguration();
+        using MermaidDocument.ConfigurationCaching caching = document.CacheConfiguration();
         if (document.Configuration is { } found)
             return found;
         found = ReadSource(document);
@@ -44,30 +43,30 @@ internal static partial class ThemeReader {
 
     /// <summary>Reads the source's configuration afresh, into a <see cref="Found"/> the caller owns.</summary>
     internal static Found ReadSource(MermaidDocument document, scoped Span<Setting> numbers = default) {
-        DiagramProfile profile = DiagramProfile.Of(document);
+        var profile = DiagramProfile.Of(document);
         bool configured = HasConfiguration(document);
         // Only the reads that fill the caches wait for each other.
-        using var caching = configured && !(document.Table<NumericSetting>().Filled && (profile.Family != DiagramFamily.TreeView || document.Table<TreeViewIconMapping>().Filled)
-            && (!numbers.IsEmpty || (profile.Family != DiagramFamily.State || document.Table<StateGeometryValues>().Filled)
+        using MermaidDocument.ConfigurationCaching caching = configured && !(document.Table<NumericSetting>().Filled && (profile.Family != DiagramFamily.TreeView || document.Table<TreeViewIconMapping>().Filled)
+            && (!numbers.IsEmpty || ((profile.Family != DiagramFamily.State || document.Table<StateGeometryValues>().Filled)
                 && (profile.Family != DiagramFamily.Json || document.Table<JsonSettings>().Filled)
-                && (profile.Visibility is null || document.Table<CartesianVisibilityValues>().Filled)))
+                && (profile.Visibility is null || document.Table<CartesianVisibilityValues>().Filled))))
             ? document.CacheConfiguration() : default;
-        var iconCache = profile.Family == DiagramFamily.TreeView && configured
+        SideTable<TreeViewIconMapping>? iconCache = profile.Family == DiagramFamily.TreeView && configured
             ? document.Table<TreeViewIconMapping>() : null;
         bool captureIcons = iconCache is { Filled: false };
         if (captureIcons) {
             iconCache!.Items.Clear();
             iconCache.Items.Add(default);
         }
-        var numericCache = configured ? document.Table<NumericSetting>() : null;
+        SideTable<NumericSetting>? numericCache = configured ? document.Table<NumericSetting>() : null;
         bool captureNumbers = numericCache is { Filled: false };
         // Source-only lengths can be retained in the document's pooled tables. Theme/font
         // resolution stays per render, because it may depend on the host's current context.
-        var stateCache = numbers.IsEmpty && profile.Family == DiagramFamily.State && configured
+        SideTable<StateGeometryValues>? stateCache = numbers.IsEmpty && profile.Family == DiagramFamily.State && configured
             ? document.Table<StateGeometryValues>() : null;
-        var jsonCache = numbers.IsEmpty && profile.Family == DiagramFamily.Json && configured
+        SideTable<JsonSettings>? jsonCache = numbers.IsEmpty && profile.Family == DiagramFamily.Json && configured
             ? document.Table<JsonSettings>() : null;
-        var cartesianCache = numbers.IsEmpty && profile.Visibility is not null && configured
+        SideTable<CartesianVisibilityValues>? cartesianCache = numbers.IsEmpty && profile.Visibility is not null && configured
             ? document.Table<CartesianVisibilityValues>() : null;
         bool captureState = stateCache is { Filled: false };
         bool captureJson = jsonCache is { Filled: false };
@@ -81,12 +80,18 @@ internal static partial class ThemeReader {
             Array.Clear(scratch);
             numbers = scratch;
         }
-        var found = new Found { Profile = profile, LayoutSections = LayoutEngines.Sections(document), AgentflowPalettes = profile.Family is DiagramFamily.Agentflow or DiagramFamily.Json,
+        var found = new Found {
+            Profile = profile,
+            LayoutSections = LayoutEngines.Sections(document),
+            AgentflowPalettes = profile.Family is DiagramFamily.Agentflow or DiagramFamily.Json,
             C4BetaDiagram = profile.Family == DiagramFamily.C4Beta,
             JsonDiagram = profile.Family == DiagramFamily.Json,
             SequenceText = profile.Family == DiagramFamily.Sequence,
-            StateDiagram = profile.Family == DiagramFamily.State, ThemeSection = profile.ThemeSection, ThemeChainSection = profile.ThemeChainSection,
-            TreeViewMaps = captureIcons ? iconCache : null };
+            StateDiagram = profile.Family == DiagramFamily.State,
+            ThemeSection = profile.ThemeSection,
+            ThemeChainSection = profile.ThemeChainSection,
+            TreeViewMaps = captureIcons ? iconCache : null
+        };
         if (document.Host is not null)
             Inherit(document, 0, found, numbers);
         if (document.TryGetFrontMatter(out FrontMatter matter) && matter.TryGetEntry("config", out FrontMatterEntry config)) {
@@ -109,9 +114,11 @@ internal static partial class ThemeReader {
             if (!Json(directive.Arguments, found, numbers: numbers))
                 found.Span = before;
         }
-        if (found.InvalidScalars is { } invalidScalars)
+        if (found.InvalidScalars is { } invalidScalars) {
             foreach (SourceSpan span in invalidScalars)
                 SequenceWarning(document, span, "Invalid quoted configuration scalar; value ignored.");
+        }
+
         if (found.Dropped is { } dropped)
             DroppedWarning(document, found, dropped);
         // Within the diagram text the diagram's own section beats the top level, the first of a chain (swimlane, flowchart) first.
@@ -133,11 +140,11 @@ internal static partial class ThemeReader {
             found.Theme = sankeyTheme.Value;
             found.Span = sankeyTheme.Span;
         }
-        if (profile.Family == DiagramFamily.Venn && found.VennOptions.TryGetValue("theme", out var vennTheme)) {
+        if (profile.Family == DiagramFamily.Venn && found.VennOptions.TryGetValue("theme", out (string Value, SourceSpan Span, bool IsString) vennTheme)) {
             found.Theme = vennTheme.Value;
             found.Span = vennTheme.Span;
         }
-        if (profile.Family == DiagramFamily.Agentflow && found.AgentflowOptions.TryGetValue("theme", out var agentflowTheme)) {
+        if (profile.Family == DiagramFamily.Agentflow && found.AgentflowOptions.TryGetValue("theme", out (string Value, SourceSpan Span, bool IsString) agentflowTheme)) {
             found.Theme = agentflowTheme.Value;
             found.Span = agentflowTheme.Span;
         }
@@ -158,14 +165,16 @@ internal static partial class ThemeReader {
             found.UnavailableTheme = named;
         }
         if (!numbers.IsEmpty)
-            ConfigurationNumbers.ClampRanges(document, numbers);
+            ClampRanges(document, numbers);
         if (captureNumbers) {
             // A sentinel also records a configuration that sets no recognized numeric/boolean keys.
             numericCache!.Items.Clear();
             numericCache.Items.Add(new(Key.None, default));
-            for (int i = 1; i < (int)Key.Count; i++)
+            for (int i = 1; i < (int)Key.Count; i++) {
                 if (numbers[i].Kind != Kind.Missing)
                     numericCache.Items.Add(new((Key)i, numbers[i]));
+            }
+
             numericCache.Filled = true;
         }
         if (captureIcons)
@@ -203,8 +212,12 @@ internal static partial class ThemeReader {
         internal SourceSpan? InvalidTheme;
 
         private string? OwnThemeSection => ThemeSection ?? Profile.Family switch {
-            DiagramFamily.Sequence => "sequence", DiagramFamily.Cartesian => "xyChart", DiagramFamily.Sankey => "sankey",
-            DiagramFamily.Venn => "venn", DiagramFamily.Agentflow => "agentflow", _ => null,
+            DiagramFamily.Sequence => "sequence",
+            DiagramFamily.Cartesian => "xyChart",
+            DiagramFamily.Sankey => "sankey",
+            DiagramFamily.Venn => "venn",
+            DiagramFamily.Agentflow => "agentflow",
+            _ => null,
         };
         internal SideTable<TreeViewIconMapping>? TreeViewMaps;
 
@@ -215,35 +228,39 @@ internal static partial class ThemeReader {
             if (TreeViewMaps is null || path.Count != 2 || !IsTreeViewIconMap(path))
                 return;
             for (int i = 1; i < TreeViewMaps.Items.Count; i++) {
-                ref var previous = ref TreeViewMaps.Items[i];
+                ref TreeViewIconMapping previous = ref TreeViewMaps.Items[i];
                 if (previous.Extension == (path[1] == "extensionIcons") && previous.Name is null)
                     previous = previous with { Icon = TreeViewIcon.Missing };
             }
         }
 
         private void TreeViewMap(List<string> path, ReadOnlySpan<char> value, bool isString, SourceSpan span, string? decodedReference) {
-            if (TreeViewMaps is null || !isString && value is "null")
+            if (TreeViewMaps is null || (!isString && value is "null"))
                 return;
             bool extension = path[1] == "extensionIcons";
             string? name = path.Count == 3 ? path[2] : null;
             if (name is null) {
                 int retained = 1;
-                for (int i = 1; i < TreeViewMaps.Items.Count; i++)
+                for (int i = 1; i < TreeViewMaps.Items.Count; i++) {
                     if (TreeViewMaps.Items[i].Extension != extension)
                         TreeViewMaps.Items[retained++] = TreeViewMaps.Items[i];
+                }
+
                 while (TreeViewMaps.Items.Count > retained)
                     TreeViewMaps.Items.RemoveLast();
             }
             TreeViewIcon icon = isString && name is not null ? value switch {
-                "none" => TreeViewIcon.None, "file" or "mermaid-treeview:file" => TreeViewIcon.File,
-                "folder" or "mermaid-treeview:folder" => TreeViewIcon.Folder, "" => TreeViewIcon.Missing,
+                "none" => TreeViewIcon.None,
+                "file" or "mermaid-treeview:file" => TreeViewIcon.File,
+                "folder" or "mermaid-treeview:folder" => TreeViewIcon.Folder,
+                "" => TreeViewIcon.Missing,
                 _ => TreeViewIcon.Unsupported,
             } : TreeViewIcon.Invalid;
             // Plain references remain source-backed; only escaped values need an owned decoded string.
             var mapping = new TreeViewIconMapping(extension, name, icon, span,
                 icon is TreeViewIcon.Invalid or TreeViewIcon.Missing ? null : decodedReference);
             for (int i = 1; i < TreeViewMaps.Items.Count; i++) {
-                ref var previous = ref TreeViewMaps.Items[i];
+                ref TreeViewIconMapping previous = ref TreeViewMaps.Items[i];
                 if (previous.Extension == extension && previous.Name == name) {
                     previous = mapping;
                     return;
@@ -436,7 +453,7 @@ internal static partial class ThemeReader {
                 return;
             foreach ((string name, string value) in _variables) {
                 bool silent = false, hides = ConfigValues.HidesText(name, value);
-                if (!hides && (own && !ThemeVariableKinds.IsSharedSize(name) || !ThemeVariableKinds.IsDropped(Profile, name, value, out silent)))
+                if (!hides && ((own && !ThemeVariableKinds.IsSharedSize(name)) || !ThemeVariableKinds.IsDropped(Profile, name, value, out silent)))
                     continue;
                 if (!silent)
                     Refuse(name, value, VariableSpans[name], hides ? "would hide the text" : "is not allowed");
@@ -469,12 +486,14 @@ internal static partial class ThemeReader {
         private void RecordJourneyPalette(Key key, Span<Setting> numbers) {
             ref List<SourceSpan>? palettes = ref key == Key.JourneyActorColours ? ref JourneyActorPalettes : ref JourneySectionPalettes;
             Setting setting = numbers[(int)key];
-            if (setting.Kind != Kind.Palette)
+            if (setting.Kind != Kind.Palette) {
                 palettes?.Clear();
+            }
             else {
                 palettes ??= [];
-                if (palettes.Count < MaxVariables)
+                if (palettes.Count < MaxVariables) {
                     palettes.Add(setting.Span);
+                }
                 else {
                     palettes.Clear();
                     numbers[(int)key] = setting with { Kind = Kind.Invalid };
@@ -493,7 +512,7 @@ internal static partial class ThemeReader {
                     Keys.Value(path, value, valueSpan ?? Span);
                 return false;
             }
-            if (isString && (ConfigValues.IsUnsafe(path, value) || path.Count == 2 && path[0] == "themeVariables" && ConfigValues.IsDroppedThemeVariable(value))) {
+            if (isString && (ConfigValues.IsUnsafe(path, value) || (path.Count == 2 && path[0] == "themeVariables" && ConfigValues.IsDroppedThemeVariable(value)))) {
                 // The last value written counts, here none that can be used: the theme's own is drawn, not an earlier one.
                 if (path is ["themeVariables", { } dropped])
                     _ = _variables?.Remove(dropped);
@@ -511,11 +530,21 @@ internal static partial class ThemeReader {
             else if (path[0] == ThemeChainSection)
                 SharedFlowchartTheme = null;
             switch (path[0]) {
-                case "sequence": SequenceTheme = null; break;
-                case "xyChart": CartesianTheme = null; break;
-                case "sankey": SankeyTheme = null; break;
-                case "venn": _ = VennOptions.Remove("theme"); break;
-                case "agentflow": _ = AgentflowOptions.Remove("theme"); break;
+                case "sequence":
+                    SequenceTheme = null;
+                    break;
+                case "xyChart":
+                    CartesianTheme = null;
+                    break;
+                case "sankey":
+                    SankeyTheme = null;
+                    break;
+                case "venn":
+                    _ = VennOptions.Remove("theme");
+                    break;
+                case "agentflow":
+                    _ = AgentflowOptions.Remove("theme");
+                    break;
             }
         }
 
@@ -559,12 +588,15 @@ internal static partial class ThemeReader {
                 numbers[(int)Key.C4UseMaxWidth] = default;
             }
             Key numeric = !numbers.IsEmpty && path.Count == 1 ? path[0] switch {
-                "wrap" => Key.RootWrap, "markdownAlwaysOn" => Key.RootMarkdownAlwaysOn, "markdownAutoWrap" => Key.RootMarkdownAutoWrap, _ => Key.None,
+                "wrap" => Key.RootWrap,
+                "markdownAlwaysOn" => Key.RootMarkdownAlwaysOn,
+                "markdownAutoWrap" => Key.RootMarkdownAutoWrap,
+                _ => Key.None,
             } : Option(path);
             if (C4BetaDiagram && path.Count == 2 && path[0] == "c4" && path[1] == "useMaxWidth")
                 numeric = Key.C4UseMaxWidth;
             if (numeric == Key.C4BetaHideStereotypes) {
-                if (numbers.IsEmpty || !isString && value is "null")
+                if (numbers.IsEmpty || (!isString && value is "null"))
                     return false;
                 SourceSpan span = valueSpan ?? Span;
                 bool array = value.Length == span.Length && value.TrimStart().StartsWith('[');
@@ -579,8 +611,9 @@ internal static partial class ThemeReader {
             if (numeric != Key.None) {
                 ConfigurationNumbers.Take(numbers, numeric, value, isString, valueSpan ?? Span);
                 if (!numbers.IsEmpty && (numeric is Key.JourneyActorColours or Key.JourneySectionColours) && (isString || value is not "null")
-                    && (numbers[(int)numeric].Kind != Kind.Palette || value.Length >= 2 && value[^1] == ']'))
+                    && (numbers[(int)numeric].Kind != Kind.Palette || (value.Length >= 2 && value[^1] == ']'))) {
                     RecordJourneyPalette(numeric, numbers);
+                }
                 // Sequence also reads root wrap through its retained string setting.
                 if (numeric != Key.RootWrap)
                     return false;
@@ -593,11 +626,13 @@ internal static partial class ThemeReader {
             if (!isString && value is "null" && (IsFlowchartSize(path) || IsFlowchartUseMaxWidth(path)
                 || IsSequenceSize(path) || IsPacketOption(path) || IsRadarFactor(path) || IsIshikawaPadding(path) || IsCynefinDescriptions(path) || IsCynefinSize(path) || IsCynefinBoundaryOption(path) || IsQuadrantOption(path) || IsKanbanSize(path) || IsKanbanTicketUrl(path) || IsVennOption(path) || IsWrap(path) || IsMirrorActors(path) || IsShowNumbers(path) || IsSequenceUseMaxWidth(path)
                 || IsCartesianDimension(path) || IsCartesianOrientation(path) || IsSankeySize(path) || IsSankeyLabel(path)
-                || path.Count == 1 && path[0] == "fontFamily" || path.Count == 2 && path[0] == "themeVariables" && path[1] == "fontFamily"
-                || (SequenceText || ThemeSection is "class" or "zenuml") && path.Count == 2 && path[0] == "themeVariables" && path[1] == "fontSize"
-                || ThemeSection == "zenuml" && path.Count == 2 && path[0] == "themeVariables" && path[1] is "zenumlFontFamily" or "zenumlActorStrokeWidth" or "zenumlActorRadius" or "zenumlGlyphBand"
-                || path.Count == 2 && path[0] is "flowchart" or "sequence" or "xyChart" or "sankey" && path[1] == "theme"))
+                || (path.Count == 1 && path[0] == "fontFamily") || (path.Count == 2 && path[0] == "themeVariables" && path[1] == "fontFamily")
+                || ((SequenceText || ThemeSection is "class" or "zenuml") && path.Count == 2 && path[0] == "themeVariables" && path[1] == "fontSize")
+                || (ThemeSection == "zenuml" && path.Count == 2 && path[0] == "themeVariables" && path[1] is "zenumlFontFamily" or "zenumlActorStrokeWidth" or "zenumlActorRadius" or "zenumlGlyphBand")
+                || (path.Count == 2 && path[0] is "flowchart" or "sequence" or "xyChart" or "sankey" && path[1] == "theme"))) {
                 return false;
+            }
+
             if (IsPacketOption(path)) {
                 PacketOptions[path[1]] = (value.ToString(), valueSpan ?? Span, isString);
                 return false;
@@ -616,7 +651,7 @@ internal static partial class ThemeReader {
             }
             if (IsGitMainBranchName(path)) {
                 // A number or a boolean is no name: the branch stays `main`, as in Mermaid.
-                GitMainBranchName = isString || value is not ("true" or "false") && !double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out _)
+                GitMainBranchName = isString || (value is not ("true" or "false") && !double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out _))
                     ? (value.ToString(), valueSpan ?? Span, isString) : null;
                 return false;
             }
@@ -665,8 +700,8 @@ internal static partial class ThemeReader {
                 (path[0] == ThemeSection || path[0] == ThemeChainSection) && ConfigKeySchema.Knows(path[0], "theme")) {
                 if (!isString && value is "null")
                     return false;
-                if (!StateDiagram || isString && !value.IsEmpty) {
-                    var setting = (ThemeName(value), valueSpan ?? Span);
+                if (!StateDiagram || (isString && !value.IsEmpty)) {
+                    (string, SourceSpan) setting = (ThemeName(value), valueSpan ?? Span);
                     if (path[0] == ThemeSection)
                         ScopedTheme = setting;
                     else
@@ -717,19 +752,24 @@ internal static partial class ThemeReader {
             if (IsCurve(path)) {
                 SourceSpan curveSpan = StateDiagram ? valueSpan ?? Span : Span;
                 var setting = new CurveSetting(!isString && value is "null" ? CurveKind.Null : CurveName(value), curveSpan);
-                if (path.Count == 1)
+                if (path.Count == 1) {
                     RootCurve = setting;
+                }
                 // Each type with its own key reads it over the top-level one, and no other type's (Mermaid 13's curveResolver).
                 else if (path[0] is "state" or "class" or "requirement" or "usecase" or "agentflow" or "eventmodeling") {
                     if (path[0] == OwnCurveSection)
                         Curve = setting;
                 }
-                else if (OwnCurveSection is not null)
+                else if (OwnCurveSection is not null) {
                     return false;
-                else if (path[0] == "swimlane")
+                }
+                else if (path[0] == "swimlane") {
                     SwimlaneCurve = setting;
-                else
+                }
+                else {
                     Curve = setting;
+                }
+
                 return false;
             }
             if (IsWrap(path)) {
@@ -795,11 +835,24 @@ internal static partial class ThemeReader {
             }
             if (IsSankeyLabel(path)) {
                 switch (path[1]) {
-                    case "showValues": SankeyShowValues = value.ToString(); SankeyShowValuesSpan = valueSpan ?? Span; SankeyShowValuesIsString = isString; break;
-                    case "prefix": SankeyPrefix = (value.ToString(), valueSpan ?? Span, isString); break;
-                    case "suffix": SankeySuffix = (value.ToString(), valueSpan ?? Span, isString); break;
-                    case "nodeAlignment": SankeyAlignment = value.ToString(); SankeyAlignmentSpan = valueSpan ?? Span; break;
-                    case "labelStyle": SankeyLabelStyle = (value.ToString(), valueSpan ?? Span, isString); break;
+                    case "showValues":
+                        SankeyShowValues = value.ToString();
+                        SankeyShowValuesSpan = valueSpan ?? Span;
+                        SankeyShowValuesIsString = isString;
+                        break;
+                    case "prefix":
+                        SankeyPrefix = (value.ToString(), valueSpan ?? Span, isString);
+                        break;
+                    case "suffix":
+                        SankeySuffix = (value.ToString(), valueSpan ?? Span, isString);
+                        break;
+                    case "nodeAlignment":
+                        SankeyAlignment = value.ToString();
+                        SankeyAlignmentSpan = valueSpan ?? Span;
+                        break;
+                    case "labelStyle":
+                        SankeyLabelStyle = (value.ToString(), valueSpan ?? Span, isString);
+                        break;
                 }
                 return false;
             }
@@ -904,23 +957,23 @@ internal static partial class ThemeReader {
             DiagramFamily.EventModeling => "eventmodeling",
             _ => Profile.SvgSection is "class" or "requirement" or "usecase" ? Profile.SvgSection : null,
         };
-        internal static bool IsFlowchartSize(List<string> path) => path.Count == 2 && path[0] == "flowchart" && path[1] is "wrappingWidth" or "minNodeWidth" or "padding" or "stepNumbers"
-            or "nodeSpacing" or "rankSpacing" or "diagramPadding" or "titleTopMargin" or "inheritDir" or "groupTitlePosition"
+        internal static bool IsFlowchartSize(List<string> path) => (path.Count == 2 && path[0] == "flowchart" && path[1] is "wrappingWidth" or "minNodeWidth" or "padding" or "stepNumbers"
+            or "nodeSpacing" or "rankSpacing" or "diagramPadding" or "titleTopMargin" or "inheritDir" or "groupTitlePosition")
             || path is ["groupTitlePosition"] or ["flowchart", "subGraphTitleMargin"] or ["flowchart", "subGraphTitleMargin", "top" or "bottom"] or ["class" or "er" or "state", "groupTitlePosition"];
         /// <summary>The keys <see cref="FlowchartSizes"/> holds the top-level <c>groupTitlePosition</c>, the class, ER and state ones and <c>flowchart.subGraphTitleMargin</c>'s sides under.</summary>
         internal const string RootGroupTitlePosition = "$groupTitlePosition", ClassGroupTitlePosition = "class.groupTitlePosition",
             ErGroupTitlePosition = "er.groupTitlePosition", StateGroupTitlePosition = "state.groupTitlePosition", SubGraphTitleMarginTop = "subGraphTitleMargin.top", SubGraphTitleMarginBottom = "subGraphTitleMargin.bottom";
         internal static bool IsFlowchartUseMaxWidth(List<string> path) => path.Count == 2 && path[0] == "flowchart" && path[1] == "useMaxWidth";
-        internal static bool IsWrap(List<string> path) => path.Count == 1 && path[0] == "wrap"
-            || path.Count == 2 && path[0] == "sequence" && path[1] == "wrap";
+        internal static bool IsWrap(List<string> path) => (path.Count == 1 && path[0] == "wrap")
+            || (path.Count == 2 && path[0] == "sequence" && path[1] == "wrap");
         internal static bool IsMirrorActors(List<string> path) => path.Count == 2 && path[0] == "sequence" && path[1] == "mirrorActors";
         internal static bool IsShowNumbers(List<string> path) => path.Count == 2 && path[0] == "sequence" && path[1] == "showSequenceNumbers";
-        internal static bool IsSequenceSize(List<string> path) => path.Count == 1 && path[0] == "fontSize"
-            || path.Count == 2 && path[0] == "sequence" && path[1] is "width" or "height" or "actorMargin" or "wrapPadding"
+        internal static bool IsSequenceSize(List<string> path) => (path.Count == 1 && path[0] == "fontSize")
+            || (path.Count == 2 && path[0] == "sequence" && path[1] is "width" or "height" or "actorMargin" or "wrapPadding"
             or "diagramMarginX" or "diagramMarginY" or "bottomMarginAdj" or "activationWidth" or "noteMargin" or "boxMargin"
             or "boxTextMargin" or "labelBoxWidth" or "labelBoxHeight" or "rightAngles" or "hideUnusedParticipants" or "messageAlign" or "noteAlign"
             or "actorFontSize" or "messageFontSize" or "noteFontSize" or "actorFontFamily" or "messageFontFamily" or "noteFontFamily"
-            or "actorFontWeight" or "messageFontWeight" or "noteFontWeight";
+            or "actorFontWeight" or "messageFontWeight" or "noteFontWeight");
         internal static bool IsSequenceUseMaxWidth(List<string> path) => path.Count == 2 && path[0] == "sequence" && path[1] == "useMaxWidth";
         internal static bool IsPacketOption(List<string> path) => path.Count == 2 && path[0] == "packet" && path[1] is
             "rowHeight" or "bitWidth" or "bitsPerRow" or "paddingX" or "paddingY" or "showBits" or "bitOrder";
@@ -951,7 +1004,7 @@ internal static partial class ThemeReader {
         internal static bool IsPieOption(List<string> path) => path.Count == 2 && path[0] == "pie" && path[1] is "donutHole" or "textPosition" or "legendPosition" or "highlightSlice";
         internal static bool IsCartesianDimension(List<string> path) => path.Count == 2 && path[0] == "xyChart" && path[1] is "width" or "height";
         internal static bool IsCartesianOrientation(List<string> path) => path.Count == 2 && path[0] == "xyChart" && path[1] == "chartOrientation";
-        internal static bool IsXYPalette(List<string> path) => path.Count == 2 && path[0] == "themeVariables" && path[1] is "xyChartPlotColorPalette" or "plotColorArray"
-            || path.Count == 3 && path[0] == "themeVariables" && path[1] == "xyChart" && path[2] == "plotColorPalette";
+        internal static bool IsXYPalette(List<string> path) => (path.Count == 2 && path[0] == "themeVariables" && path[1] is "xyChartPlotColorPalette" or "plotColorArray")
+            || (path.Count == 3 && path[0] == "themeVariables" && path[1] == "xyChart" && path[2] == "plotColorPalette");
     }
 }

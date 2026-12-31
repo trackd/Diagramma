@@ -1,5 +1,3 @@
-using Diagramma.Text;
-
 namespace Diagramma.Mermaid.Diagrams.Sankey;
 
 /// <summary>
@@ -56,7 +54,7 @@ internal ref struct SankeySyntaxParser {
     }
 
     internal static void Parse(MermaidDocument document) {
-        JisonText jison = JisonText.Build(document, v12Directives: false);
+        var jison = JisonText.Build(document, v12Directives: false);
         var parser = new SankeySyntaxParser(document, jison);
         try {
             parser.Run();
@@ -143,10 +141,12 @@ internal ref struct SankeySyntaxParser {
                         break;
                     end += 2;
                 }
-                else if (e is ',' or '\n' || IsTextData(end))
+                else if (e is ',' or '\n' || IsTextData(end)) {
                     end++;
-                else
+                }
+                else {
                     break;
+                }
             }
             return end > _p ? Emit(Kind.EscapedText, end) : Emit(Kind.Error, Scan(_p, text: false));
         }
@@ -254,8 +254,10 @@ internal ref struct SankeySyntaxParser {
             _document.Report(DiagnosticSeverity.Warning, number, DiagnosticCode.SankeyInvalidValue);
             read = 0;
         }
-        else if (trailing)
+        else if (trailing) {
             _document.Report(DiagnosticSeverity.Warning, number, DiagnosticCode.SankeyValueTrailingText);
+        }
+
         SourceSpan source = Trimmed(from.Start, from.End), target = Trimmed(to.Start, to.End);
         WarnForeign(source);
         WarnForeign(target);
@@ -424,8 +426,10 @@ internal ref struct SankeySyntaxParser {
                             call[++depth] = w;
                             edge[depth] = first[w];
                         }
-                        else if (onStack[w])
+                        else if (onStack[w]) {
                             low[v] = Math.Min(low[v], index[w]);
+                        }
+
                         continue;
                     }
                     if (low[v] == index[v]) {

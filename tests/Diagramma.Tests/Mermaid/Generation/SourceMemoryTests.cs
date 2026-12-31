@@ -25,7 +25,7 @@ public sealed class SourceMemoryTests {
     }
 
     private static string Expected(string prefix, int count = 40) {
-        var flow = MermaidDiagram.Flowchart();
+        FlowchartBuilder flow = MermaidDiagram.Flowchart();
         flow.Clear(); // keeps its own memory, so nothing is lent
         return Fill(flow, prefix, count).ToMermaid();
     }
@@ -36,7 +36,7 @@ public sealed class SourceMemoryTests {
     public void AFinishedBuilder_StaysWholeWhileOthersUseItsMemory(string prefix) {
         string expected = Expected(prefix);
         var buffer = new ArrayBufferWriter<char>();
-        var first = Fill(MermaidDiagram.Flowchart(), prefix);
+        FlowchartBuilder first = Fill(MermaidDiagram.Flowchart(), prefix);
         first.WriteTo(buffer);
         Fill(MermaidDiagram.Flowchart(), "other ").ToMermaid();
         first.WriteTo(buffer);
@@ -48,8 +48,8 @@ public sealed class SourceMemoryTests {
 
     [Fact]
     public void AFinishedBuilder_CanGrowAgain() {
-        var first = MermaidDiagram.Flowchart();
-        var whole = MermaidDiagram.Flowchart();
+        FlowchartBuilder first = MermaidDiagram.Flowchart();
+        FlowchartBuilder whole = MermaidDiagram.Flowchart();
         for (int index = 0; index < 20; index++) {
             string prefix = "n " + index.ToString(CultureInfo.InvariantCulture) + " ";
             var style = new MermaidStyle { Fill = index };
@@ -68,8 +68,8 @@ public sealed class SourceMemoryTests {
 
     [Fact]
     public void ASequence_KeepsItsOpenBranchAndParticipantsAcrossOutputs() {
-        var sequence = MermaidDiagram.Sequence().Participants("a", "b").Activate("b");
-        var alt = sequence.Alt("x", x => x.Call("a", "b", "1"));
+        SequenceBuilder sequence = MermaidDiagram.Sequence().Participants("a", "b").Activate("b");
+        SequenceAltBuilder alt = sequence.Alt("x", x => x.Call("a", "b", "1"));
         string before = sequence.ToMermaid();
         Fill(MermaidDiagram.Flowchart(), "other").ToMermaid();
         alt.Else("y", y => y.Call("a", "b", "2"));
@@ -82,7 +82,7 @@ public sealed class SourceMemoryTests {
     [Fact]
     public void BuildersWithinBuilders_HaveTheirOwnMemory() {
         string inner = "";
-        var outer = Fill(MermaidDiagram.Flowchart(), "o").Subgraph("g", g => {
+        FlowchartBuilder outer = Fill(MermaidDiagram.Flowchart(), "o").Subgraph("g", g => {
             inner = Fill(MermaidDiagram.Flowchart(), "i").ToMermaid();
             Fill(g, "p");
             inner += Fill(MermaidDiagram.Flowchart(), "i").ToMermaid();
@@ -94,20 +94,20 @@ public sealed class SourceMemoryTests {
 
     [Fact]
     public void AnOutputThatFails_GivesNothingBack() {
-        var flow = Fill(MermaidDiagram.Flowchart(), "a");
+        FlowchartBuilder flow = Fill(MermaidDiagram.Flowchart(), "a");
         Assert.Throws<InvalidOperationException>(() => flow.Subgraph("g", g => g.Edge("a1", "missing").ToMermaid()));
         Assert.Throws<InvalidCastException>(() => flow.Subgraph("h", _ => throw new InvalidCastException()));
         Fill(MermaidDiagram.Flowchart(), "other").ToMermaid();
         string text = flow.Node("missing").ToMermaid();
         Assert.Equal(Fill(MermaidDiagram.Flowchart(), "a").Subgraph("g", _ => { }).Subgraph("h", _ => { }).Edge("a1", "missing").Node("missing").ToMermaid(), text);
-        var sequence = MermaidDiagram.Sequence();
+        SequenceBuilder sequence = MermaidDiagram.Sequence();
         Assert.Throws<InvalidOperationException>(() => sequence.Loop("x", loop => loop.ToMermaid()));
         Assert.Equal("sequenceDiagram\nloop x\nend\n", sequence.ToMermaid());
     }
 
     [Fact]
     public async Task ABuilderThatMovesToAnotherThread_IsNeverShared() {
-        var flow = Fill(MermaidDiagram.Flowchart(), "a");
+        FlowchartBuilder flow = Fill(MermaidDiagram.Flowchart(), "a");
         await Task.Factory.StartNew(() => flow.Node("there"), CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
         string text = flow.ToMermaid();
         Fill(MermaidDiagram.Flowchart(), "other").ToMermaid();
@@ -120,7 +120,7 @@ public sealed class SourceMemoryTests {
         for (int round = 0; round < 50; round++) {
             string prefix = "r" + round.ToString(CultureInfo.InvariantCulture) + "_";
             string expected = Expected(prefix);
-            var flow = Fill(MermaidDiagram.Flowchart(), prefix);
+            FlowchartBuilder flow = Fill(MermaidDiagram.Flowchart(), prefix);
             Parallel.For(0, 16, index => {
                 var buffer = new ArrayBufferWriter<char>();
                 flow.WriteTo(buffer);
@@ -134,7 +134,7 @@ public sealed class SourceMemoryTests {
     public void ABuilderMisusedByTwoThreads_SpoilsNoOther() {
         string expected = Expected("good");
         for (int round = 0; round < 50; round++) {
-            var bad = MermaidDiagram.Flowchart();
+            FlowchartBuilder bad = MermaidDiagram.Flowchart();
             Parallel.Invoke([.. Enumerable.Range(0, 4).Select(thread => (Action)(() => {
                 for (int index = 0; index < 200; index++) {
                     try {

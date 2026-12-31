@@ -10,7 +10,7 @@ public sealed class GeometryImageAllocationTests(ITestOutputHelper output) {
     public void NativeRasterDrawing_ReusesCallerBuffersWithoutAllocation() {
         var builder = new PixelSceneBuilder();
         builder.Image(new GeometryImage(2, 1, new byte[] { 255, 0, 0, 128, 0, 0, 255, 255 }), Vector2.Zero, new(64, 32));
-        var scene = builder.Build(64, 32);
+        PixelScene scene = builder.Build(64, 32);
         var options = new RasterOptions { Background = null };
         var raster = new RgbaRaster();
         long bytes = Allocations.Measure(() => scene.Rasterize(raster, options), warmup: 256);
@@ -26,8 +26,8 @@ public sealed class GeometryImageAllocationTests(ITestOutputHelper output) {
             builder.Image(new GeometryImage(width, height, pixels), Vector2.Zero, new(width, height));
             return builder.Build(width, height);
         }
-        var small = Make(2, 1);
-        var large = Make(80, 40);
+        PixelScene small = Make(2, 1);
+        PixelScene large = Make(80, 40);
         var options = new RasterOptions();
         var buffer = new ByteBuffer();
         void Write(PixelScene scene) {

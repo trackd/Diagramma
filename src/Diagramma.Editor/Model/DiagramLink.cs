@@ -5,8 +5,9 @@ namespace Diagramma.Editor;
 
 /// <summary>A link, message, relation or transition.</summary>
 public sealed class DiagramLink {
-    internal DiagramLink(in Link link) =>
+    internal DiagramLink(in Link link) {
         (Index, From, To, Label, Kind, Span, LabelSpan) = (link.Index, link.From, link.To, link.Label, link.Kind, link.Span, link.LabelSpan);
+    }
 
     /// <summary>What edits name it by: its place among the links, in the order of the source. An edit can change it.</summary>
     public int Index { get; }

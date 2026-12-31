@@ -1,8 +1,7 @@
 using System.Globalization;
+using System.Text;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Layout.Pixels.Layered;
 
@@ -15,7 +14,7 @@ namespace Diagramma.Tests.Layout.Pixels.Layered;
 public sealed partial class LayeredGroupOrderTests {
     [Fact]
     public void ManyEdgesFromAGroupToItsOwnBoxes_AreDrawn() {
-        var source = new System.Text.StringBuilder("flowchart TB\nsubgraph g\n");
+        var source = new StringBuilder("flowchart TB\nsubgraph g\n");
         for (int i = 0; i < 40; i++)
             source.Append('n').Append(i).Append('\n');
         source.Append("end\n");
@@ -31,14 +30,14 @@ public sealed partial class LayeredGroupOrderTests {
     [InlineData("LR", 20)]
     [InlineData("LR", 200)]
     public void LinksBetweenAGroupAndItsOwnBoxes_AreDrawn(string direction, int links) {
-        foreach (int boxes in (int[])[1, 7])
-            foreach (int nested in (int[])[0, 1, 3])
+        foreach (int boxes in (int[])[1, 7]) {
+            foreach (int nested in (int[])[0, 1, 3]) {
                 for (int ways = 1; ways <= 3; ways++) {
                     Draw("flowchart ", "\n", "subgraph g\n", "subgraph h", "\n", "", "end\n");
                     Draw("stateDiagram-v2\ndirection ", "\n", "state g {\n", "state h", " {\n", "state ", "}\n");
 
                     void Draw(string header, string afterDirection, string group, string inner, string open, string box, string close) {
-                        var source = new System.Text.StringBuilder(header).Append(direction).Append(afterDirection).Append(group);
+                        StringBuilder source = new StringBuilder(header).Append(direction).Append(afterDirection).Append(group);
                         for (int i = 0; i < nested; i++)
                             source.Append(inner).Append(i).Append(open);
                         for (int i = 0; i < boxes; i++)
@@ -52,6 +51,8 @@ public sealed partial class LayeredGroupOrderTests {
                         Assert.True(MermaidDiagram.TryArrange(source.ToString(), out _, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), source.ToString());
                     }
                 }
+            }
+        }
     }
 
     private const string Source = "flowchart TB\n    c1-->a2\n    subgraph one\n    a1-->a2\n    end\n    subgraph two\n    b1-->b2\n    end\n"
@@ -186,7 +187,10 @@ public sealed partial class LayeredGroupOrderTests {
     public void Mermaid13_EdgesToAGroupAndToItsMember_AreAPortPitchApartOrMore(string source, bool sideways) {
         List<List<(float X, float Y)>> lines = Lines(Svg(source));
         Assert.Equal(2, lines.Count);
-        float Across(int line) => sideways ? lines[line][^1].Y : lines[line][^1].X;
+        float Across(int line) {
+            return sideways ? lines[line][^1].Y : lines[line][^1].X;
+        }
+
         Assert.True(MathF.Abs(Across(0) - Across(1)) >= 15.9f);
         if (!sideways)
             Assert.Contains(lines, static line => line.All(point => MathF.Abs(point.X - line[0].X) < 0.1f));
@@ -222,7 +226,9 @@ public sealed partial class LayeredGroupOrderTests {
             return false;
         }
 
-        static float Side((float X, float Y) p, (float X, float Y) q, (float X, float Y) at) => MathF.Sign(((q.X - p.X) * (at.Y - p.Y)) - ((q.Y - p.Y) * (at.X - p.X)));
+        static float Side((float X, float Y) p, (float X, float Y) q, (float X, float Y) at) {
+            return MathF.Sign(((q.X - p.X) * (at.Y - p.Y)) - ((q.Y - p.Y) * (at.X - p.X)));
+        }
     }
 
     private static List<List<(float X, float Y)>> Lines(XElement svg) => [.. svg.Descendants().Where(static e => e.Name.LocalName == "path" && (string?)e.Attribute("fill") == "none")
@@ -309,8 +315,9 @@ public sealed partial class LayeredGroupOrderTests {
         }
         return false;
 
-        static bool Overlap(float a0, float a1, float b0, float b1) =>
-            MathF.Sign(a1 - a0) != MathF.Sign(b1 - b0) && MathF.Min(MathF.Max(a0, a1), MathF.Max(b0, b1)) - MathF.Max(MathF.Min(a0, a1), MathF.Min(b0, b1)) >= 3;
+        static bool Overlap(float a0, float a1, float b0, float b1) {
+            return MathF.Sign(a1 - a0) != MathF.Sign(b1 - b0) && MathF.Min(MathF.Max(a0, a1), MathF.Max(b0, b1)) - MathF.Max(MathF.Min(a0, a1), MathF.Min(b0, b1)) >= 3;
+        }
     }
 
     private static bool Meets((float X, float Y) p, (float X, float Y) q, float[] box) {

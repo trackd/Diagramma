@@ -154,7 +154,7 @@ public sealed class CartesianSyntaxTests {
         builder.Append("]\ny-axis Revenue 0 --> 1000\n");
         for (int s = 0; s < 8; s++) {
             builder.Append(s % 2 == 0 ? "bar " : "line ").Append(CultureInfo.InvariantCulture, $"\"S{s}\" [");
-            builder.AppendJoin(", ", Enumerable.Range(0, 60).Select(i => (i * 10.5 + s).ToString(CultureInfo.InvariantCulture)));
+            builder.AppendJoin(", ", Enumerable.Range(0, 60).Select(i => ((i * 10.5) + s).ToString(CultureInfo.InvariantCulture)));
             builder.Append("]\n");
         }
         string source = builder.ToString();

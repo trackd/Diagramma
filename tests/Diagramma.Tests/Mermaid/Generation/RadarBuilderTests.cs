@@ -1,13 +1,10 @@
-using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Radar;
-
 namespace Diagramma.Tests.Mermaid.Generation;
 
 /// <summary>A radar chart: the values of a curve stand in the order of the axes.</summary>
 public sealed class RadarBuilderTests {
     [Fact]
     public void Curves_FollowTheOrderOfTheAxes() {
-        var chart = MermaidDiagram.Radar()
+        RadarBuilder chart = MermaidDiagram.Radar()
             .Curve("First one", 8, 6.5, 9)
             .Axis("speed", "Speed").Axes("Memory", "axis", "Title 1")
             .Curve("Second", [1, 2, 3], value => value)
@@ -34,7 +31,7 @@ public sealed class RadarBuilderTests {
 
     [Fact]
     public void WhatMermaidCannotDraw_IsRefused() {
-        var chart = MermaidDiagram.Radar().Axis("a");
+        RadarBuilder chart = MermaidDiagram.Radar().Axis("a");
         Assert.Throws<ArgumentException>(() => chart.Axis("a"));
         Assert.Throws<ArgumentException>(() => chart.Curve("c"));
         Assert.Throws<ArgumentOutOfRangeException>(() => chart.Curve("c", -1));

@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Numerics;
 
 namespace Diagramma.Tests.Rendering.Scenes;
@@ -81,6 +80,6 @@ public sealed class EntityTableGeometryTests {
         }
         // A column with no divider stays blank across an attribute row.
         int free = Enumerable.Range(table.X + 2, table.Width - 4).First(x => !dividers.Contains(x) && rows[rule + 1][x] == ' ');
-        Assert.Equal(0, pixels[(((rule + 1) * 20) + 10) * raster.Width + (free * 10) + 5]);
+        Assert.Equal(0, pixels[((((rule + 1) * 20) + 10) * raster.Width) + (free * 10) + 5]);
     }
 }

@@ -1,8 +1,5 @@
-using Diagramma.Mermaid;
 using System.Globalization;
 using System.Text.RegularExpressions;
-using Diagramma.Mermaid.Diagrams.Flowchart;
-using Diagramma.Mermaid.Diagrams.Gantt;
 
 namespace Diagramma.Tests.Mermaid.Parsing.Tokens;
 
@@ -32,7 +29,7 @@ public sealed class HandWrittenPatternTests {
         Same("#;aé_7 ٣\u0301\u0903\u200d\u203f-", 12, text => Read(text, @"#\w+;", match => $"<{match.Value}>"), text => MermaidText.ReplaceCodes(text, code => $"<{code}>"));
         for (int character = 0; character <= char.MaxValue; character++) {
             string text = $"#{(char)character};";
-            Assert.Equal((Read(text, @"#\w+;", "") != text), MermaidText.ReplaceCodes(text, _ => "") != text);
+            Assert.Equal(Read(text, @"#\w+;", "") != text, MermaidText.ReplaceCodes(text, _ => "") != text);
         }
     }
 

@@ -1,7 +1,5 @@
-using Diagramma.Mermaid;
 using System.Text;
 using Diagramma.Shared;
-using Xunit;
 
 namespace Diagramma.Cli.Tests;
 
@@ -109,7 +107,7 @@ public sealed class TerminalTests {
     public void AnyInput_IsReadToItsEnd() {
         const string Letters = "\e\e\e[[??66;;44ctG_\\\a\rx1AO~ é";
         var random = new Random(13);
-        var input = new char[60];
+        char[] input = new char[60];
         for (int run = 0; run < 20_000; run++) {
             for (int i = 0; i < input.Length; i++)
                 input[i] = Letters[random.Next(Letters.Length)];
@@ -210,7 +208,9 @@ public sealed class TerminalTests {
         Assert.StartsWith("<svg", Draw(new(ImageProtocol.Sixel), "-", "-e", "svg"), StringComparison.Ordinal);
         Assert.Equal(4, asked);
 
-        string Draw(TerminalPicture? shown, params string[] args) => Run(Folder.Flow, shown, () => asked++, args);
+        string Draw(TerminalPicture? shown, params string[] args) {
+            return Run(Folder.Flow, shown, () => asked++, args);
+        }
     }
 
     [Fact]
@@ -241,7 +241,10 @@ public sealed class TerminalTests {
         using MemoryStream input = new(Encoding.UTF8.GetBytes(source)), output = new();
         using var error = new StringWriter();
         int code = Tool.Run(args, new Shell(input, output, error) {
-            IsTerminal = true, HasInput = true, Columns = 60, Pictures = () => {
+            IsTerminal = true,
+            HasInput = true,
+            Columns = 60,
+            Pictures = () => {
                 ask?.Invoke();
                 return shown;
             },

@@ -21,7 +21,7 @@ internal sealed class EventModelingPreprocessor {
                 reported.Add(diagnostic.Span.Start);
         }
         bool[]? quotes = TagQuotes(source, document.BodyStart);
-        TextBufferWriter text = TextBufferWriter.Rent();
+        var text = TextBufferWriter.Rent();
         try {
             int directiveClose = -1;
             bool searchedToEnd = false;
@@ -108,8 +108,10 @@ internal sealed class EventModelingPreprocessor {
 
     private string DropSemicolons(ReadOnlySpan<char> text, int start) {
         if (!text[start..].Contains(';') ||
-            !(text[start..].Contains("style", StringComparison.Ordinal) || text[start..].Contains("classDef", StringComparison.Ordinal)))
+            !(text[start..].Contains("style", StringComparison.Ordinal) || text[start..].Contains("classDef", StringComparison.Ordinal))) {
             return text.ToString();
+        }
+
         bool[]? dropped = null;
         for (int line = start; line < text.Length;) {
             int end = line;
@@ -122,7 +124,7 @@ internal sealed class EventModelingPreprocessor {
         if (dropped is null)
             return text.ToString();
         _changed = true;
-        TextBufferWriter result = TextBufferWriter.Rent();
+        var result = TextBufferWriter.Rent();
         int kept = 0;
         try {
             for (int i = 0; i < text.Length; i++) {
@@ -148,19 +150,21 @@ internal sealed class EventModelingPreprocessor {
         for (int i = line + offset + word.Length; i < end; i++) {
             if (dropped is not null && dropped[i])
                 continue;
-            if (text[i] == ':')
+            if (text[i] == ':') {
                 colon = true;
+            }
             else if (text[i] == '#' && colon) {
                 hash = i;
                 break;
             }
-            else if (JavaScriptWhitespace.IsSpace(text[i]))
+            else if (JavaScriptWhitespace.IsSpace(text[i])) {
                 colon = false;
+            }
         }
         if (hash < 0)
             return;
         for (int i = end - 1; i > hash; i--) {
-            if (text[i] != ';' || dropped is not null && dropped[i])
+            if (text[i] != ';' || (dropped is not null && dropped[i]))
                 continue;
             (dropped ??= new bool[text.Length])[i] = true;
             return;
@@ -168,7 +172,7 @@ internal sealed class EventModelingPreprocessor {
     }
 
     internal static string RemoveDirectives(ReadOnlySpan<char> source) {
-        TextBufferWriter result = TextBufferWriter.Rent();
+        var result = TextBufferWriter.Rent();
         try {
             RemoveDirectives(source, result);
             return result.ToString();
@@ -206,8 +210,10 @@ internal sealed class EventModelingPreprocessor {
     internal static bool HasName(ReadOnlySpan<char> source, int start, bool lineOnly = false) {
         int at = start + 3;
         while (at < source.Length && JavaScriptWhitespace.IsJsonSpace(source[at]) &&
-            (!lineOnly || source[at] is not ('\r' or '\n')))
+            (!lineOnly || source[at] is not ('\r' or '\n'))) {
             at++;
+        }
+
         return at < source.Length && (char.IsAsciiLetterOrDigit(source[at]) || source[at] == '_');
     }
 
@@ -264,45 +270,45 @@ internal sealed class EventModelingPreprocessor {
     private int CopyPayload(MermaidDocument source, SyntaxRow row) {
         switch (row.Kind) {
             case SyntaxKind.EventModelingFrame: {
-                    EventModelingFrameData data = source.Table<EventModelingFrameData>().Items[row.Payload];
-                    data.Id = Map(data.Id);
-                    data.Name = Map(data.Name);
-                    data.DataRef = Map(data.DataRef);
-                    data.KindKeyword = Map(data.KindKeyword);
-                    return _document.Table<EventModelingFrameData>().Items.Add(data);
-                }
+                EventModelingFrameData data = source.Table<EventModelingFrameData>().Items[row.Payload];
+                data.Id = Map(data.Id);
+                data.Name = Map(data.Name);
+                data.DataRef = Map(data.DataRef);
+                data.KindKeyword = Map(data.KindKeyword);
+                return _document.Table<EventModelingFrameData>().Items.Add(data);
+            }
             case SyntaxKind.EventModelingSource:
             case SyntaxKind.EventModelingEntity:
             case SyntaxKind.EventModelingDataBlock:
             case SyntaxKind.EventModelingNote:
             case SyntaxKind.EventModelingScenario: {
-                    EventModelingNameData data = source.Table<EventModelingNameData>().Items[row.Payload];
-                    data.Name = Map(data.Name);
-                    return _document.Table<EventModelingNameData>().Items.Add(data);
-                }
+                EventModelingNameData data = source.Table<EventModelingNameData>().Items[row.Payload];
+                data.Name = Map(data.Name);
+                return _document.Table<EventModelingNameData>().Items.Add(data);
+            }
             case SyntaxKind.EventModelingData: {
-                    EventModelingDataData data = source.Table<EventModelingDataData>().Items[row.Payload];
-                    data.PreprocessedText = source.SourceMemory.Slice(data.Text.Start, data.Text.Length);
-                    data.Text = MapContent(data.Text);
-                    data.Type = Map(data.Type);
-                    return _document.Table<EventModelingDataData>().Items.Add(data);
-                }
+                EventModelingDataData data = source.Table<EventModelingDataData>().Items[row.Payload];
+                data.PreprocessedText = source.SourceMemory.Slice(data.Text.Start, data.Text.Length);
+                data.Text = MapContent(data.Text);
+                data.Type = Map(data.Type);
+                return _document.Table<EventModelingDataData>().Items.Add(data);
+            }
             case SyntaxKind.EventModelingStep: {
-                    EventModelingStepData data = source.Table<EventModelingStepData>().Items[row.Payload];
-                    data.Name = Map(data.Name);
-                    data.KindKeyword = Map(data.KindKeyword);
-                    return _document.Table<EventModelingStepData>().Items.Add(data);
-                }
+                EventModelingStepData data = source.Table<EventModelingStepData>().Items[row.Payload];
+                data.Name = Map(data.Name);
+                data.KindKeyword = Map(data.KindKeyword);
+                return _document.Table<EventModelingStepData>().Items.Add(data);
+            }
             case SyntaxKind.Title:
             case SyntaxKind.AccessibleTitle:
             case SyntaxKind.AccessibleDescription: {
-                    PreambleData data = source.Table<PreambleData>().Items[row.Payload];
-                    data.NormalizedValue = source.Text(data.Value).ToString();
-                    data.Key = Map(data.Key);
-                    data.Value = Map(data.Value);
-                    data.Raw = Map(data.Raw);
-                    return _document.Table<PreambleData>().Items.Add(data);
-                }
+                PreambleData data = source.Table<PreambleData>().Items[row.Payload];
+                data.NormalizedValue = source.Text(data.Value).ToString();
+                data.Key = Map(data.Key);
+                data.Value = Map(data.Value);
+                data.Raw = Map(data.Raw);
+                return _document.Table<PreambleData>().Items.Add(data);
+            }
             default:
                 throw new InvalidOperationException($"Unexpected Eventmodeling syntax kind {row.Kind}.");
         }

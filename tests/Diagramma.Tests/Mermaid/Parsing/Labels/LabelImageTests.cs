@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Parsing.Labels;
 
@@ -247,7 +246,7 @@ public sealed class LabelImageTests {
         Assert.Contains("**Core**", document.Text(warning.Span).ToString(), StringComparison.Ordinal);
     }
 
-    private static byte[] Pixel(RgbaRaster raster, int x, int y) => raster.Pixels.Span.Slice((y * raster.Width + x) * 4, 4).ToArray();
+    private static byte[] Pixel(RgbaRaster raster, int x, int y) => raster.Pixels.Span.Slice(((y * raster.Width) + x) * 4, 4).ToArray();
 
     private sealed class Blue(bool available = true) : IDiagramImageResolver {
         internal List<string> Asked { get; } = [];

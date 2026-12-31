@@ -1,4 +1,4 @@
-using Diagramma.Mermaid;
+using System.Numerics;
 using System.Text.Json;
 using Diagramma.Mermaid.Diagrams.Agentflow;
 
@@ -17,7 +17,7 @@ public sealed class AgentflowBulletTests {
         foreach (AgentflowNode node in document.Descendants<AgentflowNode>())
             original = node.GetLabelText();
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
-        Assert.True(FlowchartPixelLayout.Arrange(document, options, null, true, out var builder, out var size, out _));
+        Assert.True(FlowchartPixelLayout.Arrange(document, options, null, true, out PixelSceneBuilder? builder, out Vector2 size, out _));
         GeometryLabel[][] lines = builder.Labels.GroupBy(label => label.Y).OrderBy(line => line.Key).Select(line => line.ToArray()).ToArray();
         Assert.True(lines.Length >= 4);
         int nested = Array.FindIndex(lines, line => line[0].Value.StartsWith('◦'));
@@ -45,7 +45,7 @@ public sealed class AgentflowBulletTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused("agentflow-beta\nA@{label: \"- First\\n  - Second\",labelType: " + type + "}");
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
-        Assert.True(FlowchartPixelLayout.Arrange(document, options, null, true, out var builder, out _, out _));
+        Assert.True(FlowchartPixelLayout.Arrange(document, options, null, true, out PixelSceneBuilder? builder, out _, out _));
         Assert.Equal(new[] { "- First", "- Second" }, builder.Labels.Select(label => label.Value));
         Assert.All(builder.Labels, label => Assert.Equal(LabelDecoration.None, label.Decoration));
     }
@@ -58,11 +58,11 @@ public sealed class AgentflowBulletTests {
         MermaidDocument document = context.ParseReused("%%{init: {\"agentflow\":{\"wrappingWidth\":1000}}}%%\n" + entry.GetProperty("source").GetString()!);
         Assert.False(document.HasErrors);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
-        Assert.True(FlowchartPixelLayout.Arrange(document, options, null, true, out var builder, out _, out _));
+        Assert.True(FlowchartPixelLayout.Arrange(document, options, null, true, out PixelSceneBuilder? builder, out _, out _));
         float[] baselines = builder.Labels.Select(label => label.Y).Distinct().Order().ToArray();
-        var actual = builder.Labels.Select(label => (label.Value, (label.Decoration & LabelDecoration.Bold) != 0,
+        (string Value, bool, bool, bool, int)[] actual = builder.Labels.Select(label => (label.Value, (label.Decoration & LabelDecoration.Bold) != 0,
             (label.Decoration & LabelDecoration.Italic) != 0, label.FontFamily.Contains("mono", StringComparison.OrdinalIgnoreCase), Array.IndexOf(baselines, label.Y))).ToArray();
-        var expected = entry.GetProperty("runs").EnumerateArray().Select(run => (run.GetProperty("text").GetString()!, run.GetProperty("bold").GetBoolean(),
+        (string, bool, bool, bool, int)[] expected = entry.GetProperty("runs").EnumerateArray().Select(run => (run.GetProperty("text").GetString()!, run.GetProperty("bold").GetBoolean(),
             run.GetProperty("italic").GetBoolean(), run.GetProperty("mono").GetBoolean(), run.GetProperty("line").GetInt32())).ToArray();
         Assert.Equal(expected, actual);
     }

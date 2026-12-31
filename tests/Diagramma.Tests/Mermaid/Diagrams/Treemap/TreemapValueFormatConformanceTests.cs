@@ -1,8 +1,6 @@
-using Diagramma.Mermaid;
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
-using Diagramma.Mermaid.Diagrams.Treemap;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Treemap;
 
@@ -20,7 +18,7 @@ public sealed class TreemapValueFormatConformanceTests {
 
     private static readonly Lazy<Table> Data = new(() => {
         using var table = JsonDocument.Parse(File.ReadAllText(Path.Combine(Directory, "mermaid13-treemap-value-formats.json")));
-        var values = table.RootElement.GetProperty("values").EnumerateArray()
+        string[] values = table.RootElement.GetProperty("values").EnumerateArray()
             .Select(value => value.ValueKind == JsonValueKind.String ? value.GetString()! : value.GetRawText()).ToArray();
         var rows = table.RootElement.GetProperty("rows").EnumerateArray().ToDictionary(row => row.GetProperty("specifier").GetString()!,
             row => row.GetProperty("outputs").EnumerateArray().Select(output => output.GetString()!).ToArray(), StringComparer.Ordinal);
@@ -39,9 +37,9 @@ public sealed class TreemapValueFormatConformanceTests {
     [Theory]
     [MemberData(nameof(Specifiers))]
     public void Specifier_FormatsLikeMermaid13ExceptForKnownMismatches(string specifier) {
-        var table = Data.Value;
+        Table table = Data.Value;
         var differences = new List<string>();
-        foreach (var (value, mermaid, diagramma) in Compare(specifier, table)) {
+        foreach ((string? value, string? mermaid, string? diagramma) in Compare(specifier, table)) {
             string? known = table.Known.GetValueOrDefault((specifier, value));
             string? actual = diagramma == mermaid ? null : diagramma;
             if (actual != known)
@@ -53,16 +51,16 @@ public sealed class TreemapValueFormatConformanceTests {
 
     [Fact]
     public void Baseline_NamesOnlyTablePairs() {
-        var table = Data.Value;
+        Table table = Data.Value;
         if (Environment.GetEnvironmentVariable("DIAGRAMMA_UPDATE_BASELINES") == "1")
             WriteBaseline(table);
-        var values = table.Values.ToHashSet(StringComparer.Ordinal);
+        HashSet<string> values = table.Values.ToHashSet(StringComparer.Ordinal);
         Assert.Empty(table.Known.Keys.Where(key => !table.Rows.ContainsKey(key.Specifier) || !values.Contains(key.Value)));
         Assert.All(table.Rows.Values, outputs => Assert.Equal(table.Values.Length, outputs.Length));
     }
 
     private static IEnumerable<(string Value, string Mermaid, string Diagramma)> Compare(string specifier, Table table) {
-        var format = Resolve(specifier);
+        TreemapValueFormat format = Resolve(specifier);
         string[] expected = table.Rows[specifier];
         for (int i = 0; i < table.Values.Length; i++)
             yield return (table.Values[i], expected[i], format.Format(double.Parse(table.Values[i], NumberStyles.Float, CultureInfo.InvariantCulture), null));
@@ -71,7 +69,7 @@ public sealed class TreemapValueFormatConformanceTests {
     /// <summary>The format a treemap draws with when <paramref name="specifier"/> is its authored <c>valueFormat</c>.</summary>
     private static TreemapValueFormat Resolve(string specifier) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("%%{init:{\"treemap\":{\"valueFormat\":" + JsonSerializer.Serialize(specifier) + "}}}%%\ntreemap\n\"A\": 1");
+        MermaidDocument document = context.ParseReused("%%{init:{\"treemap\":{\"valueFormat\":" + JsonSerializer.Serialize(specifier) + "}}}%%\ntreemap\n\"A\": 1");
         return TreemapConfiguration.TreemapGeometry(document).ValueFormat ?? TreemapValueFormat.Default;
     }
 
@@ -86,7 +84,7 @@ public sealed class TreemapValueFormatConformanceTests {
     [InlineData("---\nconfig:\n  treemap:\n    valueFormat: \"$<10,.2f\"\n---\ntreemap\n\"A\": 1", "$1.00      ")]
     public void AlignedSpecifier_InDiagramText_Formats(string source, string one) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray());
         TreemapValueFormat format = Assert.NotNull(TreemapConfiguration.TreemapGeometry(document).ValueFormat);
         Assert.Equal(one, format.Format(1, null));
@@ -101,7 +99,7 @@ public sealed class TreemapValueFormatConformanceTests {
     [InlineData("---\nconfig:\n  themeVariables:\n    primaryColor: \"<8\"\n---\ntreemap\n\"A\": 1", "themeVariables.primaryColor")]
     public void MarkupInDiagramText_IsDroppedAsUnsafe(string source, string path) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         Diagnostic warning = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.ConfigUnsafeValue, warning.Code);
         Assert.Equal($"Config value of \"{path}\" contains markup or a data URL; ignored.", warning.Message);
@@ -114,7 +112,7 @@ public sealed class TreemapValueFormatConformanceTests {
             .Append("over mermaid13-treemap-value-formats.json. TreemapValueFormatConformanceTests fails when this list and Diagramma disagree; fixes remove entries.\",\"mismatches\":[");
         bool first = true;
         foreach (string specifier in table.Rows.Keys) {
-            foreach (var (value, mermaid, diagramma) in Compare(specifier, table)) {
+            foreach ((string? value, string? mermaid, string? diagramma) in Compare(specifier, table)) {
                 if (mermaid == diagramma)
                     continue;
                 builder.Append(first ? "\n " : ",\n ").Append(JsonSerializer.Serialize(new { specifier, value, mermaid, diagramma }, Options));

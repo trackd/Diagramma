@@ -74,10 +74,18 @@ internal sealed partial class TidyTree {
             double label = edge.HasLabel ? (rows * (upright ? edge.LabelHeight : edge.LabelWidth)) + ((rows - 1) * LabelPlacer.Gap) + OwnStub : 0;
             double room = Math.Max(OwnLength, edge.OwnTail + edge.OwnHead + label);
             switch (side) {
-                case TreeSide.Top: group.PadTop = Math.Max(group.PadTop, room + group.Header); break;
-                case TreeSide.Bottom: group.PadBottom = Math.Max(group.PadBottom, room); break;
-                case TreeSide.Left: group.PadLeft = Math.Max(group.PadLeft, room); break;
-                default: group.PadRight = Math.Max(group.PadRight, room); break;
+                case TreeSide.Top:
+                    group.PadTop = Math.Max(group.PadTop, room + group.Header);
+                    break;
+                case TreeSide.Bottom:
+                    group.PadBottom = Math.Max(group.PadBottom, room);
+                    break;
+                case TreeSide.Left:
+                    group.PadLeft = Math.Max(group.PadLeft, room);
+                    break;
+                default:
+                    group.PadRight = Math.Max(group.PadRight, room);
+                    break;
             }
         }
     }
@@ -127,8 +135,9 @@ internal sealed partial class TidyTree {
                     continue;
                 ref readonly TreeRect other = ref boxes[i];
                 if (way.X0 <= other.X1 && way.X1 >= other.X0 && way.Y0 <= other.Y1 && way.Y1 >= other.Y0
-                    && _hierarchy.Within(i, link.Group) && !(link.Member >= n && _hierarchy.Within(i, link.Member - n)))
+                    && _hierarchy.Within(i, link.Group) && !(link.Member >= n && _hierarchy.Within(i, link.Member - n))) {
                     return false;
+                }
             }
             return true;
         }

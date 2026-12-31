@@ -1,6 +1,3 @@
-using System.Buffers;
-using Diagramma.Rendering;
-
 namespace Diagramma.Mermaid.Parsing.Styles;
 
 /// <summary>
@@ -32,7 +29,7 @@ internal static class StyleValues {
                 && value[0] != '-' && unit is "" or "%",
             "stroke-dasharray" => IsDash(value),
             "font-weight" => Is(value, "normal") || Is(value, "bold") || Is(value, "bolder") || Is(value, "lighter") || Is(value, "initial")
-                || value.Length == 3 && value[0] is >= '1' and <= '9' && value[1..] is "00",
+                || (value.Length == 3 && value[0] is >= '1' and <= '9' && value[1..] is "00"),
             "font-style" => Is(value, "normal") || Is(value, "italic") || Is(value, "oblique") || Is(value, "initial"),
             "text-decoration" => IsDecoration(value),
             "font-family" => IsFamily(value),
@@ -49,32 +46,32 @@ internal static class StyleValues {
 
     /// <summary>
     /// A <c>font-size</c> that labels cannot have: 0 or below, of the window (<c>vw</c>, <c>vh</c>), or 1000 px and more
-    /// (<see cref="Rendering.SceneStyle.Font"/>). Mermaid 13 sizes the box for the inherited size and draws the letters at this one.
+    /// (<see cref="SceneStyle.Font"/>). Mermaid 13 sizes the box for the inherited size and draws the letters at this one.
     /// </summary>
     internal static bool IsUnusableFontSize(ReadOnlySpan<char> property, ReadOnlySpan<char> value) => Is(property, "font-size")
-        && TryFontSize(value, out float size) && (size >= 1000 || size == -1 && !(TryLength(value, out double number, out ReadOnlySpan<char> unit)
-            && number > 0 && (unit is "%" || Is(unit, "em") || Is(unit, "ex") || Is(unit, "ch"))));
+        && TryFontSize(value, out float size) && (size >= 1000 || (size == -1 && !(TryLength(value, out double number, out ReadOnlySpan<char> unit)
+            && number > 0 && (unit is "%" || Is(unit, "em") || Is(unit, "ex") || Is(unit, "ch")))));
 
     /// <summary>
     /// Warns of each <c>font-size</c> in <c>em</c>, <c>ex</c>, <c>ch</c> or <c>%</c> that comes to 1000 px or more of the theme's
     /// <c>fontSize</c>, as <see cref="IsUnusableFontSize"/> does of a length: labels keep the size they had. <paramref name="theme"/> is
     /// null where the document's own theme is not read yet.
     /// </summary>
-    internal static void WarnLargeFontSizes(MermaidDocument document, Layout.Themes.ThemeTokens? theme) {
+    internal static void WarnLargeFontSizes(MermaidDocument document, ThemeTokens? theme) {
         ReadOnlySpan<StyleDeclarationData> declarations = document.TableItems<StyleDeclarationData>();
         for (int i = 0; i < declarations.Length; i++) {
             SourceSpan value = declarations[i].Value;
             // A theme's own size is under 1000 px, so a multiple under 1 is never too large.
             if (!Is(document.Text(declarations[i].Property), "font-size") || !TryFontSize(document.Text(value), out float size) || size >= -1)
                 continue;
-            theme ??= ThemeReader.Apply(document, new Layout.LayoutSettings()).Theme?.Tokens ?? Layout.Themes.ThemeTokens.Classic;
+            theme ??= ThemeReader.Apply(document, new LayoutSettings()).Theme?.Tokens ?? ThemeTokens.Classic;
             if (-size * theme.FontSize >= 1000)
                 document.WarnOnce(value, DiagnosticCode.StyleValueDropped);
         }
     }
 
     /// <summary>
-    /// A <c>font-size</c> as <see cref="Rendering.SceneStyle.FontSize"/> holds it (core/src/text/font-size.ts <c>fontSizePx</c>):
+    /// A <c>font-size</c> as <see cref="SceneStyle.FontSize"/> holds it (core/src/text/font-size.ts <c>fontSizePx</c>):
     /// pixels, or a negated multiple of the inherited size. A size Mermaid 13 keeps but cannot measure (<c>0</c>, a negative one,
     /// <c>vw</c> and <c>vh</c>) is the inherited size, -1; one it drops is false.
     /// </summary>
@@ -109,8 +106,10 @@ internal static class StyleValues {
             return false;
         unit = digits[end..];
         if (!(unit.IsEmpty || unit is "%" || Is(unit, "px") || Is(unit, "em") || Is(unit, "rem") || Is(unit, "ex") || Is(unit, "ch") || Is(unit, "pt")
-            || Is(unit, "pc") || Is(unit, "cm") || Is(unit, "mm") || Is(unit, "in") || Is(unit, "vw") || Is(unit, "vh")))
+            || Is(unit, "pc") || Is(unit, "cm") || Is(unit, "mm") || Is(unit, "in") || Is(unit, "vw") || Is(unit, "vh"))) {
             return false;
+        }
+
         return double.TryParse(value[..^unit.Length], NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out number);
     }
 

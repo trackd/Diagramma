@@ -1,6 +1,4 @@
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Imaging.Security;
 
@@ -114,7 +112,7 @@ public sealed class RasterLimitTests {
             var outline = new System.Numerics.Vector2[random.Next(3, 12)];
             foreach (ref System.Numerics.Vector2 point in outline.AsSpan())
                 point = new(random.NextSingle() * Size, random.NextSingle() * Size);
-            var pixels = new byte[Size * Size * 4];
+            byte[] pixels = new byte[Size * Size * 4];
             var painter = new PixelPainter(pixels, Size, Size, new float[Size + 2]);
             painter.SetInk(new RgbaColor(0));
             painter.FillPolygon(outline);

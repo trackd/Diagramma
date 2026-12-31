@@ -194,7 +194,7 @@ internal static class WardleyKey {
             stages = [("Genesis", null), ("Custom Built", null), ("Product", null), ("Commodity", null)];
         string[]? heading = title is null ? null : Lines(title);
         int columns = Math.Max(8, Math.Min(52, width));
-        var groups = GroupMarks(items, columns, (heading?.Length ?? 0) + 1);
+        List<Group> groups = GroupMarks(items, columns, (heading?.Length ?? 0) + 1);
         var plot = new Plot(heading, stages, groups, byId, trends, drawn, lists, columns);
         string ascii = plot.Draw(ascii: true).Write();
         return plot.Draw(ascii: false).Arrange(document, ascii, out scene);
@@ -349,7 +349,7 @@ internal static class WardleyKey {
                 _sketch.Text(0, row++, string.Concat("Evolve ", node.Key, " -> ", destination.Key));
             }
             foreach ((string parent, List<string> children) in pipelines) {
-                var line = new StringBuilder("Pipeline ").Append(byId[parent].Key).Append("  ");
+                StringBuilder line = new StringBuilder("Pipeline ").Append(byId[parent].Key).Append("  ");
                 bool first = true;
                 foreach (string id in children) {
                     if (!byId.TryGetValue(id, out Item? child))

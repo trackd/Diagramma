@@ -1,6 +1,5 @@
 using System.Runtime.InteropServices;
 using Diagramma.Mermaid.Diagrams.Json;
-using Diagramma.Mermaid.Diagrams.Treemap;
 
 namespace Diagramma.Mermaid.Parsing.Styles;
 
@@ -25,7 +24,7 @@ internal sealed class UnknownClasses {
     /// <summary>Called after a parse, for every type.</summary>
     internal static void Report(MermaidDocument document) {
         // Behind an error a classDef may be missing.
-        if (document.HasErrors || document.Table<StyleStatementData>().Items.Count == 0 && document.Table<JsonStatementData>().Items.Count == 0)
+        if (document.HasErrors || (document.Table<StyleStatementData>().Items.Count == 0 && document.Table<JsonStatementData>().Items.Count == 0))
             return;
         UnknownClasses names = t_kept ?? new UnknownClasses();
         t_kept = null;
@@ -47,9 +46,10 @@ internal sealed class UnknownClasses {
             };
             if (names.IsEmpty)
                 continue;
-            foreach (SourceSpan name in new NameList(document, names))
+            foreach (SourceSpan name in new NameList(document, names)) {
                 if (!Find(document, name, out _))
                     Add(document, name, defined: true);
+            }
         }
         return _forms.Count > 0;
     }
@@ -76,7 +76,9 @@ internal sealed class UnknownClasses {
             }
         }
 
-        ReadOnlySpan<char> Start(SourceSpan name) => document.Text(name)[..Math.Min(name.Length, 40)];
+        ReadOnlySpan<char> Start(SourceSpan name) {
+            return document.Text(name)[..Math.Min(name.Length, 40)];
+        }
     }
 
     /// <summary>Whether a name is known as it is written, or has too many forms to say; else the first defined one that differs in case alone, or nothing.</summary>

@@ -1,6 +1,5 @@
 using System.Collections;
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Syntax;
 using Diagramma.Projects;
 
 namespace Diagramma.PowerShell;
@@ -140,8 +139,9 @@ public sealed class NewDiagramCommand : DiagramCommand {
                 throw new SettingException("NoType", "Say with -Type which diagram to make of the objects, for example -Type Flowchart.");
             Rows.Check(Type, s_map.Where(Has));
         }
-        else if (ParameterSetName == ScriptSet && !Has(nameof(Type)) && Begin is null)
+        else if (ParameterSetName == ScriptSet && !Has(nameof(Type)) && Begin is null) {
             throw new SettingException("NoType", "Say with -Type which builder $diagram is, or output a builder from -Begin.");
+        }
     });
 
     /// <inheritdoc/>
@@ -152,8 +152,9 @@ public sealed class NewDiagramCommand : DiagramCommand {
             foreach (object? item in list)
                 Take(item is null ? null : PSObject.AsPSObject(item));
         }
-        else
+        else {
             Take(InputObject);
+        }
     }
 
     private void Take(PSObject? item) {
@@ -285,7 +286,7 @@ public sealed class NewDiagramCommand : DiagramCommand {
     }
 
     /// <summary>A solution or project on its own, and a folder when a flowchart is asked for, is what its projects refer to.</summary>
-    private FileSystemInfo? SolutionIn(PSObject[] items) => ParameterSetName != AutoSet || Has(nameof(Type)) && Type != DiagramType.Flowchart ? null : items switch {
+    private FileSystemInfo? SolutionIn(PSObject[] items) => ParameterSetName != AutoSet || (Has(nameof(Type)) && Type != DiagramType.Flowchart) ? null : items switch {
         [{ BaseObject: FileInfo file }] when SolutionEndings.Split(' ').Contains(file.Extension, StringComparer.OrdinalIgnoreCase) => file,
         [{ BaseObject: DirectoryInfo folder }] when Has(nameof(Type)) => folder,
         _ => null,
@@ -312,7 +313,7 @@ public sealed class NewDiagramCommand : DiagramCommand {
             return text;
         object value = items.Length == 1 ? items[0] : items;
         // PowerShell's own way of writing objects, with what it says of a depth that is not enough.
-        ScriptBlock convert = ScriptBlock.Create("param($value, $depth) Microsoft.PowerShell.Utility\\ConvertTo-Json -InputObject $value -Depth $depth -EnumsAsStrings");
+        var convert = ScriptBlock.Create("param($value, $depth) Microsoft.PowerShell.Utility\\ConvertTo-Json -InputObject $value -Depth $depth -EnumsAsStrings");
         return LanguagePrimitives.ConvertTo<string>(SessionState.InvokeCommand.InvokeScript(SessionState, convert, value, Has(nameof(Depth)) ? Depth : 5)[0]);
     }
 
@@ -325,9 +326,9 @@ public sealed class NewDiagramCommand : DiagramCommand {
     private MermaidBuilder Classes(PSObject[] items) {
         (Func<System.Reflection.MemberInfo, bool>? shows, bool isAll) = Reader.Choice;
         MermaidBuilder builder = Builders.Create(Has(nameof(Type)) ? Type : DiagramType.ClassDiagram, Flow, Title, _settings);
-        IEnumerable<System.Type> all = TypeGraph.From(items.Select(item => (System.Type)item.BaseObject), Steps, shows, isAll);
-        var types = new List<System.Type>();
-        foreach (System.Type type in all) {
+        IEnumerable<Type> all = TypeGraph.From(items.Select(item => (Type)item.BaseObject), Steps, shows, isAll);
+        var types = new List<Type>();
+        foreach (Type type in all) {
             Stopped.ThrowIfCancellationRequested();
             if (types.Count < Limit)
                 types.Add(type);

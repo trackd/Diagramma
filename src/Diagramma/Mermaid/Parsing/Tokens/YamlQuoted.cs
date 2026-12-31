@@ -1,6 +1,3 @@
-using System.Buffers;
-using System.Globalization;
-
 namespace Diagramma.Mermaid.Parsing.Tokens;
 
 /// <summary>
@@ -73,33 +70,66 @@ internal static class YamlQuoted {
         int digits = escape switch { 'x' => 2, 'u' => 4, 'U' => 8, _ => 0 };
         if (digits > 0) {
             if (text.Length <= digits || text.Slice(1, digits).ContainsAnyExcept(HexDigits) || !uint.TryParse(text.Slice(1, digits), NumberStyles.AllowHexSpecifier,
-                CultureInfo.InvariantCulture, out uint code) || code > 0x10ffff)
+                CultureInfo.InvariantCulture, out uint code) || code > 0x10ffff) {
                 return false;
+            }
+
             read += digits;
             if (code > char.MaxValue) {
                 first = (char)(0xd800 + ((code - 0x10000) >> 10));
                 second = (char)(0xdc00 + ((code - 0x10000) & 0x3ff));
             }
-            else
+            else {
                 first = (char)code;
+            }
+
             return true;
         }
         switch (escape) {
-            case '0': first = '\0'; break;
-            case 'a': first = '\a'; break;
-            case 'b': first = '\b'; break;
-            case 't': first = '\t'; break;
-            case 'n': first = '\n'; break;
-            case 'v': first = '\v'; break;
-            case 'f': first = '\f'; break;
-            case 'r': first = '\r'; break;
-            case 'e': first = '\u001b'; break;
-            case 'N': first = '\u0085'; break;
-            case '_': first = '\u00a0'; break;
-            case 'L': first = '\u2028'; break;
-            case 'P': first = '\u2029'; break;
-            case ' ' or '"' or '/' or '\\': first = escape; break;
-            default: return false;
+            case '0':
+                first = '\0';
+                break;
+            case 'a':
+                first = '\a';
+                break;
+            case 'b':
+                first = '\b';
+                break;
+            case 't':
+                first = '\t';
+                break;
+            case 'n':
+                first = '\n';
+                break;
+            case 'v':
+                first = '\v';
+                break;
+            case 'f':
+                first = '\f';
+                break;
+            case 'r':
+                first = '\r';
+                break;
+            case 'e':
+                first = '\u001b';
+                break;
+            case 'N':
+                first = '\u0085';
+                break;
+            case '_':
+                first = '\u00a0';
+                break;
+            case 'L':
+                first = '\u2028';
+                break;
+            case 'P':
+                first = '\u2029';
+                break;
+            case ' ' or '"' or '/' or '\\':
+                first = escape;
+                break;
+            default:
+                return false;
         }
         return true;
     }

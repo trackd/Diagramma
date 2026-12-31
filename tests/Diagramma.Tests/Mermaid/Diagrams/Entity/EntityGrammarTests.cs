@@ -61,8 +61,10 @@ public sealed class EntityGrammarTests {
             Assert.Empty(document.Diagnostics.ToArray());
             Assert.Equal(names, Names(document));
         }
-        else
+        else {
             Assert.Single(document.Diagnostics.ToArray());
+        }
+
         Assert.Equal(relationships, Relationships(document));
     }
 

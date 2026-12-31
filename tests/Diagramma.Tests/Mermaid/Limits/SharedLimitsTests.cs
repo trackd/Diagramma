@@ -1,8 +1,6 @@
-using Diagramma.Mermaid;
 using System.Globalization;
 using System.Text;
 using Diagramma.Mermaid.Diagrams;
-using Diagramma.Mermaid.Diagrams.Block;
 
 namespace Diagramma.Tests.Mermaid.Limits;
 
@@ -18,7 +16,7 @@ public sealed class SharedLimitsTests : IDisposable {
     private MermaidDocument Parse(string source) => _context.ParseReused(source);
 
     private static string Lines(string header, int count, Func<int, string> line) {
-        var source = new StringBuilder(header).Append('\n');
+        StringBuilder source = new StringBuilder(header).Append('\n');
         for (int i = 0; i < count; i++)
             source.Append(line(i)).Append('\n');
         return source.ToString();
@@ -79,7 +77,7 @@ public sealed class SharedLimitsTests : IDisposable {
 
         // A group past the nodes names one of them again; the nodes past the groups stand alone.
         bool Draws(int nodes, int groups) {
-            var source = new StringBuilder(header).Append('\n');
+            StringBuilder source = new StringBuilder(header).Append('\n');
             for (int i = 0; i < groups; i++)
                 source.AppendFormat(CultureInfo.InvariantCulture, group, i, string.Format(CultureInfo.InvariantCulture, node, i % nodes));
             for (int i = groups; i < nodes; i++)

@@ -1,6 +1,3 @@
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
-
 namespace Diagramma.Tests.Mermaid.Diagrams.ZenUml;
 
 /// <summary>
@@ -62,7 +59,7 @@ public sealed class ZenUmlTextOutputTests {
         Assert.True(At(text, "<<service>>") < At(text, "1. run()"));
         Assert.Contains("●", text);
         string ascii = Draw("zenuml\n  @Actor Alice\n  <<service>> Api\n  Api.run()", CellCharset.Ascii);
-        Assert.All(ascii, c => Assert.True(c <= '~' || c == '\n', $"U+{(int)c:X4} in ASCII output"));
+        Assert.All(ascii, c => Assert.True(c is <= '~' or '\n', $"U+{(int)c:X4} in ASCII output"));
     }
 
     [Fact]
@@ -178,7 +175,9 @@ public sealed class ZenUmlTextOutputTests {
         string text = Draw("zenuml\n  new A1\n  a = new A2(x) {\n    A1.run()\n  }", charset);
         Assert.Equal(Rows(expected), Rows(text));
 
-        static string[] Rows(string value) => [.. value.ReplaceLineEndings("\n").Split('\n').Select(static row => row.TrimEnd())];
+        static string[] Rows(string value) {
+            return [.. value.ReplaceLineEndings("\n").Split('\n').Select(static row => row.TrimEnd())];
+        }
     }
 
     [Fact]

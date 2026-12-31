@@ -1,5 +1,3 @@
-using Diagramma.Mermaid.Parsing;
-
 namespace Diagramma.Mermaid.Diagrams.Agentflow;
 
 /// <summary>
@@ -268,7 +266,7 @@ internal ref struct AgentflowText {
                     return;
                 attributes = at + next;
             }
-            if (at == source.Length || !char.IsAsciiLetterOrDigit(source[at]) && source[at] != '_')
+            if (at == source.Length || (!char.IsAsciiLetterOrDigit(source[at]) && source[at] != '_'))
                 continue;
             int close = source[at..].IndexOf('>');
             if (close < 0)

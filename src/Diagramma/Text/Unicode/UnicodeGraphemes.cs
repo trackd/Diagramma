@@ -48,8 +48,7 @@ internal static partial class UnicodeGraphemes {
                 state = 0;
             }
 
-            for (; ; )
-{
+            for (; ; ) {
                 if (!resume) {
                     int w = UcdToCharacterWidth(lead);
                     if (w == 3) {

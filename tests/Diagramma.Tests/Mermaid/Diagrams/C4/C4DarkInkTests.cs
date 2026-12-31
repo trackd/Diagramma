@@ -1,6 +1,3 @@
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
-
 namespace Diagramma.Tests.Mermaid.Diagrams.C4;
 
 /// <summary>
@@ -14,8 +11,8 @@ public sealed class C4DarkInkTests {
     [Fact]
     public void DarkTheme_RelationsLabelsAndBoundariesReadOnThePage() {
         DiagramTheme theme = DiagramTheme.Dark;
-        var drawing = Draw(theme, out PixelGraph graph);
-        var line = Assert.Single(graph.Lines);
+        PixelSceneBuilder drawing = Draw(theme, out PixelGraph graph);
+        PixelGraph.Line line = Assert.Single(graph.Lines);
         Assert.Equal(theme.Text, line.Stroke);
         GeometryLabel label = Assert.Single(drawing.Labels, item => item.Value == "Uses");
         Assert.True(Contrast(label.Color.Rgb, (theme.EdgeLabelBackground ?? theme.Background).Rgb) >= 4.5, $"{label.Color:x6} on {theme.EdgeLabelBackground ?? theme.Background:x6}");
@@ -29,7 +26,7 @@ public sealed class C4DarkInkTests {
     [Fact]
     public void LightTheme_RelationsTakeThePageTextAndBoundariesTheFamilyInk() {
         DiagramTheme theme = DiagramTheme.Default;
-        var drawing = Draw(theme, out PixelGraph graph);
+        PixelSceneBuilder drawing = Draw(theme, out PixelGraph graph);
         Assert.Equal(theme.Text, Assert.Single(graph.Lines).Stroke);
         Assert.Equal(theme.Text, Assert.Single(drawing.Labels, item => item.Value == "Uses").Color);
         // The indigo family's boundaries are #5b5e78; the classic family keeps v12's grey (theme/table.ts).
@@ -39,7 +36,7 @@ public sealed class C4DarkInkTests {
 
     private static PixelSceneBuilder Draw(DiagramTheme theme, out PixelGraph graph) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Source);
+        MermaidDocument document = context.ParseReused(Source);
         string? caption = null;
         graph = Assert.IsType<PixelGraph>(C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, ref caption));
         var drawing = new PixelSceneBuilder();

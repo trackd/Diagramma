@@ -38,8 +38,10 @@ internal static class ClassMembers {
         }
         foreach (MethodInfo method in choice.Methods(type)) {
             if (method.IsSpecialName || method.IsDefined(typeof(CompilerGeneratedAttribute), inherit: false) || method.GetBaseDefinition().DeclaringType == typeof(object)
-                || (isDelegate && method.Name != "Invoke"))
+                || (isDelegate && method.Name != "Invoke")) {
                 continue;
+            }
+
             string name = method.IsGenericMethod ? $"{method.Name}<{string.Join(", ", method.GetGenericArguments().Select(TypeNames.Of))}>" : method.Name;
             added.Method(name, method.ReturnType == typeof(void) ? null : TypeNames.Of(method.ReturnParameter), TypeNames.Of(method.GetParameters()), Visibility(method), Classifier(method, type));
         }

@@ -4,7 +4,6 @@
   <PropertyGroup>
     <RootNamespace>Diagramma.Blazor</RootNamespace>
     <PackageId>Diagramma.Blazor</PackageId>
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>icon.png</PackageIcon>
     <Description>A Blazor component for Mermaid diagrams. Give it Mermaid text or a diagram built in C#, and it draws SVG in the page: on the server, in WebAssembly and in static pages, with no JavaScript to add.</Description>

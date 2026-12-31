@@ -21,7 +21,7 @@ internal sealed class CSharpPie(SourceModel model, CSharpCode code) : CSharpDiag
                 TryShared(node);
                 continue;
             }
-            var slice = node.As<PieSlice>();
+            PieSlice slice = node.As<PieSlice>();
             string written = slice.GetLabelText(), label = Decode(written);
             if (IsKnown(label) || IsMarkup(written))
                 Raw(node.Text, "Slice takes each label once, as plain text: Raw has the others.");
@@ -60,7 +60,7 @@ internal sealed class CSharpXyChart(SourceModel model, CSharpCode code) : CSharp
         if (node.IsDefault)
             return;
         Comments(node);
-        var axis = node.As<CartesianAxis>();
+        CartesianAxis axis = node.As<CartesianAxis>();
         string call = axis.Axis == CartesianAxisKind.X ? CSharpNames.XAxis : CSharpNames.YAxis;
         var arguments = new List<string?> { Text(Decode(axis.Title)) };
         if (axis.Form == CartesianAxisForm.Range)
@@ -115,8 +115,9 @@ internal sealed class CSharpGantt(SourceModel model, CSharpCode code) : CSharpDi
     protected override void Write() {
         string format = "YYYY-MM-DD";
         foreach (SyntaxNode node in Model.Nodes) {
-            if (node.Kind == SyntaxKind.GanttSetting && node.As<GanttSetting>() is { Kind: GanttSettingKind.DateFormat } setting)
+            if (node.Kind == SyntaxKind.GanttSetting && node.As<GanttSetting>() is { Kind: GanttSettingKind.DateFormat } setting) {
                 format = setting.Value.ToString();
+            }
             else if (node.Kind == SyntaxKind.GanttTask && node.As<GanttTask>() is { HasId: true } task) {
                 _tasks[node] = task.Id.ToString();
                 _byId.TryAdd(task.Id.ToString(), task);
@@ -138,8 +139,9 @@ internal sealed class CSharpGantt(SourceModel model, CSharpCode code) : CSharpDi
         var sections = new HashSet<string>(StringComparer.Ordinal);
         string? previous = null;
         foreach (SyntaxNode node in Model.Diagram.Children()) {
-            if (node.Kind == SyntaxKind.GanttTask)
+            if (node.Kind == SyntaxKind.GanttTask) {
                 previous = Task(node.As<GanttTask>(), previous);
+            }
             else if (node.Kind == SyntaxKind.GanttSection) {
                 string name = Decode(node.As<GanttSection>().Name);
                 if (!sections.Add(name))
@@ -262,7 +264,7 @@ internal sealed class CSharpGantt(SourceModel model, CSharpCode code) : CSharpDi
         foreach (SyntaxNode child in setting.Node.Children()) {
             if (child.Kind != SyntaxKind.GanttExclusion)
                 continue;
-            var day = child.As<GanttExclusion>();
+            GanttExclusion day = child.As<GanttExclusion>();
             weekends |= day.Kind == GanttExclusionKind.Weekends;
             others |= day.Kind == GanttExclusionKind.Day;
             written.Add(day.Kind switch {
@@ -275,8 +277,9 @@ internal sealed class CSharpGantt(SourceModel model, CSharpCode code) : CSharpDi
         }
         if (written.Count == 0)
             return;
-        if (others)
+        if (others) {
             Raw($"{(setting.Kind == GanttSettingKind.Includes ? "includes" : "excludes")} {string.Join(", ", written)}", "Exclude takes weekends and dates: Raw has days of the week and what is included.");
+        }
         else {
             days.Insert(0, $"{CSharpNames.Weekends}: {(weekends ? "true" : "false")}");
             Code.Call(CSharpNames.Exclude, days.ToArray());

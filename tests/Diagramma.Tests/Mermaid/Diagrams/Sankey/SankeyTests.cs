@@ -1,7 +1,6 @@
-using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Sankey;
-using Diagramma.Mermaid.Parsing;
+using System.Numerics;
 using System.Xml.Linq;
+using Diagramma.Charts;
 namespace Diagramma.Tests.Mermaid.Diagrams.Sankey;
 
 public sealed class SankeyTests {
@@ -19,14 +18,14 @@ public sealed class SankeyTests {
     [InlineData("A,B,4\nA,C,0\nB,D,4\nC,D,0")]
     public void PixelSankey_ZeroNodeLabelsRemainInsideTheRequestedCanvas(string body) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("sankey-beta\n" + body);
-        Assert.True(SankeyLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out var size));
+        MermaidDocument document = context.ParseReused("sankey-beta\n" + body);
+        Assert.True(SankeyLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder? builder, out Vector2 size));
         Assert.Equal(4, builder.Labels.Count);
-        foreach (var label in builder.Labels) {
+        foreach (GeometryLabel label in builder.Labels) {
             Assert.InRange(label.Left, 0, size.X);
             Assert.InRange(label.Left + label.Width, 0, size.X);
-            Assert.InRange(label.Y - label.LineHeight / 2, 0, size.Y);
-            Assert.InRange(label.Y + label.LineHeight / 2, 0, size.Y);
+            Assert.InRange(label.Y - (label.LineHeight / 2), 0, size.Y);
+            Assert.InRange(label.Y + (label.LineHeight / 2), 0, size.Y);
         }
     }
     [Theory]
@@ -34,17 +33,17 @@ public sealed class SankeyTests {
     [InlineData(true)]
     public void PixelSankey_ZeroFlowsKeepLabelsAndZeroHitValues(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("sankey-beta\nA,B,0");
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
+        MermaidDocument document = context.ParseReused("sankey-beta\nA,B,0");
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
         Assert.Empty(document.Diagnostics.ToArray());
         XNamespace ns = "http://www.w3.org/2000/svg";
-        var root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         Assert.Equal(new[] { "A 0", "B 0" }, root.Descendants(ns + "text").Select(label => label.Value).ToArray());
-        var ribbon = Assert.Single(root.Descendants(ns + "polygon"));
-        var points = ribbon.Attribute("points")!.Value.Split(' ').Select(pair => pair.Split(',').Select(value => float.Parse(value, System.Globalization.CultureInfo.InvariantCulture)).ToArray()).Select(pair => new System.Numerics.Vector2(pair[0], pair[1])).ToArray();
+        XElement ribbon = Assert.Single(root.Descendants(ns + "polygon"));
+        Vector2[] points = ribbon.Attribute("points")!.Value.Split(' ').Select(pair => pair.Split(',').Select(value => float.Parse(value, System.Globalization.CultureInfo.InvariantCulture)).ToArray()).Select(pair => new Vector2(pair[0], pair[1])).ToArray();
         Assert.All(points, point => Assert.True(float.IsFinite(point.X) && float.IsFinite(point.Y)));
-        var center = (points[16] + points[^17]) / 2;
-        var hit = scene.Chart!.HitTest(center)!.Value;
+        Vector2 center = (points[16] + points[^17]) / 2;
+        ChartHit hit = scene.Chart!.HitTest(center)!.Value;
         Assert.Equal(0, hit.Series);
         Assert.Equal(0, hit.Index);
         Assert.Equal(0, hit.Y);
@@ -54,7 +53,7 @@ public sealed class SankeyTests {
         scene.Rasterize(raster, new RasterOptions { Labels = RasterLabels.Bake });
         Assert.InRange(raster.Width, 1, 2048);
         Assert.InRange(raster.Height, 1, 2048);
-        int pixel = ((int)center.Y * raster.Width + (int)center.X) * 4;
+        int pixel = (((int)center.Y * raster.Width) + (int)center.X) * 4;
         Assert.False(raster.Pixels.Span.Slice(pixel, 4).SequenceEqual(raster.Pixels.Span[..4]));
     }
     [Theory]
@@ -156,8 +155,9 @@ public sealed class SankeyTests {
         XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XElement b = Assert.Single(root.Descendants(svg + "rect"), e => (string?)e.Attribute("fill") == "#f28e2c");
         XElement c = Assert.Single(root.Descendants(svg + "rect"), e => (string?)e.Attribute("fill") == "#e15759");
-        static float Number(XElement element, string name) =>
-            float.Parse((string)element.Attribute(name)!, System.Globalization.CultureInfo.InvariantCulture);
+        static float Number(XElement element, string name) {
+            return float.Parse((string)element.Attribute(name)!, System.Globalization.CultureInfo.InvariantCulture);
+        }
         // Mermaid 13 adds 15 to the node padding of 12 while values are shown (the default), in every theme.
         Assert.InRange(Number(c, "y") - Number(b, "y") - Number(b, "height"), 26.98f, 27.02f);
     }
@@ -178,7 +178,7 @@ public sealed class SankeyTests {
         float topOfTest = float.Parse(nodes[2].Attribute("y")!.Value, System.Globalization.CultureInfo.InvariantCulture);
         Assert.InRange(topOfTest - bottomOfBuild, 26.98f, 27.02f);
         Assert.All(root.Descendants(svg + "text"), label => Assert.Equal("14", label.Attribute("font-size")!.Value));
-        Assert.NotNull(scene.Chart!.HitTest(new System.Numerics.Vector2(5, 200)));
+        Assert.NotNull(scene.Chart!.HitTest(new Vector2(5, 200)));
         Assert.Equal(320, MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 320 }).GetSize().Width);
         Assert.Equal(600, MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }).GetSize().Width);
     }
@@ -194,7 +194,9 @@ public sealed class SankeyTests {
         PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         XNamespace svg = "http://www.w3.org/2000/svg";
         XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
-        float Number(XElement element, string name) => float.Parse(element.Attribute(name)!.Value, System.Globalization.CultureInfo.InvariantCulture);
+        static float Number(XElement element, string name) {
+            return float.Parse(element.Attribute(name)!.Value, System.Globalization.CultureInfo.InvariantCulture);
+        }
         // The first column's labels, right of its bars (x 0, 10 wide, then a gap of 6), top to bottom.
         string[] order = root.Descendants(svg + "text").Where(text => text.Attribute("x")?.Value == "16")
             .OrderBy(text => Number(text, "y")).Select(text => text.Value).ToArray();
@@ -415,10 +417,9 @@ public sealed class SankeyTests {
             Assert.False(document.HasErrors);
         }
         source.Append("s0,u,1\n");
-        using (MermaidDocument over = SceneParser.Parse(source.ToString())) {
-            Assert.False(SankeyLayout.Arrange(over, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = 10_000, MaxEdges = 5_000 }, null, out _, out _));
-            Assert.Contains(over.Diagnostics.ToArray(), diagnostic => diagnostic.Severity == DiagnosticSeverity.Error && diagnostic.Code is DiagnosticCode.TooManyNodes or DiagnosticCode.TooManyEdges);
-        }
+        using MermaidDocument over = SceneParser.Parse(source.ToString());
+        Assert.False(SankeyLayout.Arrange(over, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = 10_000, MaxEdges = 5_000 }, null, out _, out _));
+        Assert.Contains(over.Diagnostics.ToArray(), diagnostic => diagnostic.Severity == DiagnosticSeverity.Error && diagnostic.Code is DiagnosticCode.TooManyNodes or DiagnosticCode.TooManyEdges);
     }
 
     /// <summary>
@@ -512,7 +513,7 @@ public sealed class SankeyTests {
     [InlineData(1_000)]
     public void AdaptiveOrder_IsTheStableOrder(int count) {
         var random = new Random(count);
-        double[] keys = [.. Enumerable.Range(0, count).Select(_ => (double)random.Next(count / 2 + 1))];
+        double[] keys = [.. Enumerable.Range(0, count).Select(_ => (double)random.Next((count / 2) + 1))];
         int[] map = [.. Enumerable.Range(0, count).OrderBy(_ => random.Next())];
         foreach (bool byItem in (bool[])[false, true]) {
             foreach (int[] start in (int[][])[[.. Enumerable.Range(0, count)], [.. Enumerable.Range(0, count).Reverse()], [.. Enumerable.Range(0, count).OrderBy(i => keys[i])], [.. map]]) {

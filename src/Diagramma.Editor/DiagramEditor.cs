@@ -88,9 +88,11 @@ public sealed class DiagramEditor : IDisposable {
             int errors = Errors(document);
             (string changed, SourceSpan select) = Change(document, request);
             MermaidDocument after = _reader.ParseReused(changed);
-            if (Errors(after) > errors)
+            if (Errors(after) > errors) {
                 throw new EditException(request is { Op: "add", Kind: "group" } && DiagramTypes.Name(DiagramTypes.Diagram(after)) == "class"
                     ? "A namespace needs a class: move one into a new group." : "Mermaid cannot read the diagram with this change.");
+            }
+
             return new EditResult(changed, select);
         }
         catch (Exception exception) when (exception is not OutOfMemoryException) {
@@ -293,10 +295,12 @@ public sealed class DiagramEditor : IDisposable {
             var known = new List<KeyValuePair<string, string>>();
             foreach (KeyValuePair<string, string> setting in settings) {
                 if (known.Count < MaxSettings && setting.Value.Length <= MaxSettingLength && setting.Key is not ("title" or "displayMode")
-                    && With(_reader.ParseReused(Probe), setting) is { } tried && _reader.ParseReused(tried).Diagnostics.IsEmpty)
+                    && With(_reader.ParseReused(Probe), setting) is { } tried && _reader.ParseReused(tried).Diagnostics.IsEmpty) {
                     known.Add(setting);
-                else
+                }
+                else {
                     leftOut.Add(setting.Key);
+                }
             }
             MermaidDocument document = _reader.ParseReused(changed);
             int errors = Errors(document);

@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Text;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Layout.Pixels.Compass;
 
@@ -10,7 +9,7 @@ namespace Diagramma.Tests.Layout.Pixels.Compass;
 /// </summary>
 public sealed class CompassWorkTests {
     private static string Source(string header, int nodes, int groups, int links, Func<int, int, string> link) {
-        var source = new StringBuilder("---\nconfig:\n  layout: compass\n---\n").Append(header).Append('\n');
+        StringBuilder source = new StringBuilder("---\nconfig:\n  layout: compass\n---\n").Append(header).Append('\n');
         (string open, string close) = header.StartsWith("state", StringComparison.Ordinal) ? ("state g{0} {{", "}") : ("subgraph g{0}", "end");
         for (int g = 0; g < groups; g++) {
             source.AppendFormat(CultureInfo.InvariantCulture, open, g).Append('\n');
@@ -20,7 +19,10 @@ public sealed class CompassWorkTests {
         }
         uint seed = 1;
         // The high bits: the low ones of this generator repeat every few numbers.
-        int Next(int n) => (int)((seed = (seed * 1103515245) + 12345) >> 16) % n;
+        int Next(int n) {
+            return (int)((seed = (seed * 1103515245) + 12345) >> 16) % n;
+        }
+
         for (int i = 0; i < links; i++) {
             int a = Next(nodes), b = Next(nodes);
             source.Append(link(a, a == b ? (b + 1) % nodes : b)).Append('\n');

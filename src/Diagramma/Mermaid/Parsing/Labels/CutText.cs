@@ -1,5 +1,3 @@
-using Diagramma.Text;
-
 namespace Diagramma.Mermaid.Parsing.Labels;
 
 /// <summary>
@@ -27,7 +25,7 @@ internal static class CutText {
     internal static bool Cut(MermaidDocument document) {
         if (!document.SourceText[document.BodyStart..].Contains("%%", StringComparison.Ordinal))
             return false;
-        CutText.Blank(document.OwnView(), document.BodyStart);
+        Blank(document.OwnView(), document.BodyStart);
         return true;
     }
 
@@ -64,7 +62,7 @@ internal static class CutText {
         for (int at = from; view[at..].IndexOf("%%", StringComparison.Ordinal) is var open and >= 0;) {
             at += open;
             int start = at, text = at + 2;
-            while (start > cut && (view[start - 1] == mark || JavaScriptWhitespace.IsSpace(view[start - 1]) && view[start - 1] is not ('\n' or '\r' or '\u2028' or '\u2029')))
+            while (start > cut && (view[start - 1] == mark || (JavaScriptWhitespace.IsSpace(view[start - 1]) && view[start - 1] is not ('\n' or '\r' or '\u2028' or '\u2029'))))
                 start--;
             while (text < view.Length && view[text] == mark)
                 text++;
@@ -106,7 +104,7 @@ internal static class CutText {
     internal static string Cooked(ReadOnlySpan<char> raw) {
         if (raw.IndexOf("%%", StringComparison.Ordinal) < 0)
             return raw.ToString();
-        TextBufferWriter builder = TextBufferWriter.Rent();
+        var builder = TextBufferWriter.Rent();
         try {
             // Directives first, as a comment may only start its line, or only end, once they are gone.
             int copied = 0;

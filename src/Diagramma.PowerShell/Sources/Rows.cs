@@ -67,7 +67,7 @@ internal sealed class Rows {
                 Graph(items, (into, name, label) => into.State(name, label), states, group => states.InComposite(group), (from, to, label) => states.Transition(from, to, label));
                 break;
             case ClassDiagramBuilder classes:
-                Graph(items, (into, name, label) => into.Class(name, label), classes, group => classes.InNamespace(group), (from, to, label) => classes.Relation(from, to, label));
+                Graph(items, (into, name, label) => into.Class(name, label), classes, classes.InNamespace, (from, to, label) => classes.Relation(from, to, label));
                 break;
             case EntityDiagramBuilder entities:
                 Graph(items, (into, name, _) => into.Entity(name), entities, _ => entities, (from, to, label) => entities.OneToMany(from, to, label ?? ""));
@@ -93,11 +93,11 @@ internal sealed class Rows {
                 Groups(items, treemap, group => treemap.InGroup(group), (into, item) => into.Leaf(NameOf(item), _value.Number(item)));
                 break;
             case TimelineBuilder timeline:
-                Groups(items, timeline, group => timeline.InSection(group), (into, item) => into.Period(NameOf(item), (string[])[.. _label.Texts(item)]));
+                Groups(items, timeline, timeline.InSection, (into, item) => into.Period(NameOf(item), (string[])[.. _label.Texts(item)]));
                 break;
             case GanttBuilder gantt:
                 var tasks = new Unique();
-                Groups(items, gantt, group => gantt.InSection(group), (into, item) => Task(into, item, tasks));
+                Groups(items, gantt, gantt.InSection, (into, item) => Task(into, item, tasks));
                 break;
             case KanbanBuilder kanban:
                 var cards = new Unique();
@@ -123,7 +123,7 @@ internal sealed class Rows {
     private string NameOf(PSObject item) => TryName(item) ?? throw _name.Missing();
 
     private string? TryName(PSObject item) => _name.Text(item) is { Length: > 0 } name ? name
-        : !_name.IsGiven && item.BaseObject is string or IConvertible and not PSCustomObject ? Selector.ToText(item) is { Length: > 0 } own ? own : null : null;
+        : !_name.IsGiven && item.BaseObject is string or (IConvertible and not PSCustomObject) ? Selector.ToText(item) is { Length: > 0 } own ? own : null : null;
 
     private delegate void AddNode<T>(T into, string name, string? label);
 
@@ -171,8 +171,9 @@ internal sealed class Rows {
         void Add(string name, string? label, string? group) {
             label = string.IsNullOrEmpty(label) ? null : label;
             group = string.IsNullOrEmpty(group) ? null : group;
-            if (known.TryGetValue(name, out (string? Label, string? Group) old))
+            if (known.TryGetValue(name, out (string? Label, string? Group) old)) {
                 known[name] = (old.Label ?? label, old.Group ?? group);
+            }
             else {
                 known.Add(name, (label, group));
                 order.Add(name);
@@ -220,10 +221,12 @@ internal sealed class Rows {
         }
         var top = new List<Node>();
         foreach (Node node in nodes) {
-            if (node.Parent is null)
+            if (node.Parent is null) {
                 top.Add(node);
-            else if (byName.TryGetValue(node.Parent, out Node? parent))
+            }
+            else if (byName.TryGetValue(node.Parent, out Node? parent)) {
                 parent.Children.Add(node);
+            }
             else {
                 // A group that only its members name.
                 parent = new Node(node.Parent, null, null);

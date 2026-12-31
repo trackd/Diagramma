@@ -111,8 +111,9 @@ internal sealed class TerminalAnswers {
     private TerminalInput Attribute(char next) {
         if (next == '\e')
             return Hold(Place.Escape);
-        if (char.IsAsciiDigit(next))
+        if (char.IsAsciiDigit(next)) {
             Digit(next);
+        }
         else if (next is ';' or 'c') {
             _hasSixel |= _index > 0 && _number == 4;
             (_index, _number) = (_index + 1, 0);
@@ -120,22 +121,26 @@ internal sealed class TerminalAnswers {
             if (next == 'c')
                 (_place, ShowsSixel, IsComplete, IsOwed) = (Place.Text, _hasSixel, true, false);
         }
-        else if (next < ' ')
+        else if (next < ' ') {
             return TerminalInput.Typed;
-        else if (next is >= '@' and <= '~')
+        }
+        else if (next is >= '@' and <= '~') {
             _place = Place.Text;
+        }
+
         return TerminalInput.Answer;
     }
 
     /// <summary><c>Gi=31;OK</c>, or an error in place of the OK. It ends with an escape and a backslash.</summary>
     private TerminalInput Picture(char next) {
         const string Fine = "Gi=31;OK";
-        if (_place == Place.PictureEnd && next == '\\' || next == '\a') {
+        if ((_place == Place.PictureEnd && next == '\\') || next == '\a') {
             ShowsKitty |= _isKittys && _index == Fine.Length;
             _place = Place.Text;
         }
-        else if (next == '\e')
+        else if (next == '\e') {
             _place = Place.PictureEnd;
+        }
         else {
             _isKittys = _isKittys && _index < Fine.Length && next == Fine[_index];
             _index = Math.Min(_index + 1, Fine.Length + 1);

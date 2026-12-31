@@ -14,7 +14,10 @@ internal enum TreeRouting : byte { Curved, Stepped, Straight }
 /// <summary>A box by its corners.</summary>
 internal struct TreeRect {
     internal double X0, Y0, X1, Y1;
-    internal TreeRect(double x0, double y0, double x1, double y1) => (X0, Y0, X1, Y1) = (x0, y0, x1, y1);
+    internal TreeRect(double x0, double y0, double x1, double y1) {
+        (X0, Y0, X1, Y1) = (x0, y0, x1, y1);
+    }
+
     internal readonly double CenterX => (X0 + X1) / 2;
     internal readonly double CenterY => (Y0 + Y1) / 2;
     internal readonly TreeRect Offset(double dx, double dy) => new(X0 + dx, Y0 + dy, X1 + dx, Y1 + dy);
@@ -127,7 +130,7 @@ internal sealed partial class TidyTree {
         _graph = graph;
         _forest = new Forest(graph);
         _hierarchy = new Hierarchy(graph);
-        int capacity = Math.Max(4, graph.NodeCount * 2 + 2);
+        int capacity = Math.Max(4, (graph.NodeCount * 2) + 2);
         _pool = new TidyNode[capacity];
         _kids = new int[capacity];
         int n = Math.Max(1, graph.NodeCount);
@@ -215,7 +218,7 @@ internal sealed partial class TidyTree {
         int n = graph.NodeCount, g = graph.GroupCount;
         var centers = new (double X, double Y)[n];
         var boxes = new TreeRect[n + g];
-        var hasBox = new bool[n + g];
+        bool[] hasBox = new bool[n + g];
         sbyte[]? side = null;
         bool acrossY = twoSided || Horizontal(direction);
         MeasureAbreast(acrossY);
@@ -275,7 +278,7 @@ internal sealed partial class TidyTree {
             if (hasBox[i])
                 all.Merge(boxes[i]);
         }
-        foreach (var point in points)
+        foreach ((double X, double Y) point in points)
             all.Merge(new TreeRect(point.X, point.Y, point.X, point.Y));
         for (int e = 0; e < graph.Edges.Length; e++) {
             ref readonly TreeEdge edge = ref graph.Edges[e];
@@ -332,7 +335,7 @@ internal sealed partial class TidyTree {
         double drop = (group.TitleBottom ? group.PadBottom : group.PadTop) / 2;
         double inset = group.TitleAlign < 0 ? group.PadLeft : group.PadRight;
         double reach = ((rect.X1 - rect.X0) / 2) - inset - (group.TitleWidth / 2);
-        return ((rect.X0 + rect.X1) / 2 + (group.TitleAlign * reach), group.TitleBottom ? rect.Y1 - drop : rect.Y0 + drop);
+        return (((rect.X0 + rect.X1) / 2) + (group.TitleAlign * reach), group.TitleBottom ? rect.Y1 - drop : rect.Y0 + drop);
     }
 
     internal static bool Horizontal(TreeDirection direction) => direction is TreeDirection.LR or TreeDirection.RL;
@@ -440,7 +443,9 @@ internal sealed partial class TidyTree {
         internal double[] LowY;
         internal int[] Index, Next;
         internal int Count;
-        internal BoundList(int capacity) => (LowY, Index, Next, Count) = (new double[capacity], new int[capacity], new int[capacity], 0);
+        internal BoundList(int capacity) {
+            (LowY, Index, Next, Count) = (new double[capacity], new int[capacity], new int[capacity], 0);
+        }
 
         internal int Push(double minY, int index, int head) {
             int cur = head;
@@ -465,8 +470,16 @@ internal sealed partial class TidyTree {
             Array.Resize(ref _kids, Math.Max(_kids.Length * 2, _kidCount + children.Length));
         children.CopyTo(_kids.AsSpan(_kidCount));
         _pool[_poolCount] = new TidyNode {
-            Index = index, Width = width, Height = height, Y = y, ChildStart = _kidCount, ChildCount = children.Length,
-            LeftThread = -1, RightThread = -1, ExtremeLeft = -1, ExtremeRight = -1,
+            Index = index,
+            Width = width,
+            Height = height,
+            Y = y,
+            ChildStart = _kidCount,
+            ChildCount = children.Length,
+            LeftThread = -1,
+            RightThread = -1,
+            ExtremeLeft = -1,
+            ExtremeRight = -1,
         };
         _kidCount += children.Length;
         return _poolCount++;
@@ -638,7 +651,9 @@ internal sealed partial class TidyTree {
         }
         return places;
 
-        bool Abreast(int parent, int child) => child < _graph.NodeCount && _abreast[child] > 0 && _forest.Parent[child] == parent;
+        bool Abreast(int parent, int child) {
+            return child < _graph.NodeCount && _abreast[child] > 0 && _forest.Parent[child] == parent;
+        }
     }
 
     // ---- Subtrees (engine.ts) ----
@@ -770,7 +785,7 @@ internal sealed partial class TidyTree {
 
     private sbyte[] LayoutTwoSided((double X, double Y)[] centers, TreeRect[] boxes) {
         int n = _graph.NodeCount;
-        var side = new sbyte[n];
+        sbyte[] side = new sbyte[n];
         var placed = new List<(int Index, double X, double Y)>();
         double cursor = 0;
         for (int t = 0; t < _forest.Roots.Length; t++) {

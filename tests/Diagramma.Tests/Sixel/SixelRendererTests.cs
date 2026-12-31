@@ -1,6 +1,5 @@
-using Diagramma.Mermaid;
-using Diagramma.Tests.Mermaid.Parsing.Styles;
 using System.Runtime.CompilerServices;
+using Diagramma.Tests.Mermaid.Parsing.Styles;
 
 namespace Diagramma.Tests.Sixel;
 
@@ -27,7 +26,7 @@ public sealed class SixelRendererTests {
 
     [Fact]
     public void IndexedSixel_DefinesRegistersAtFirstUseWithTransparentRunsAndMasks() {
-        var raster = new Raster(3, 2, (byte[])[1, 2, 0, 0, 2, 1], (int[])[0, 0xff0000, 0x00ff00]);
+        var raster = new Raster(3, 2, [1, 2, 0, 0, 2, 1], [0, 0xff0000, 0x00ff00]);
         // TextMate's encoder defined both registers before the first band; the merged one defines each at first use.
         string expected = "\u001bP0;1q\"1;1;3;2#1;2;100;0;0@?A$#2;2;0;100;0?B\u001b\\";
         Assert.Equal(expected, raster.ToSixel());

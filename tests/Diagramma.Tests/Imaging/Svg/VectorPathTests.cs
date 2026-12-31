@@ -1,5 +1,4 @@
 using System.Numerics;
-using Diagramma.Tests.Sixel;
 
 namespace Diagramma.Tests.Imaging.Svg;
 
@@ -99,7 +98,9 @@ public sealed class VectorPathTests {
                 Assert.True(narrow.Pixels.Span.Slice(y * 160, 160).SequenceEqual(wide.Pixels.Span.Slice(y * 256, 160)), $"{a} {b} {width} row {y}");
         }
 
-        Vector2 Point() => new(random.NextSingle() * 40, random.NextSingle() * 40);
+        Vector2 Point() {
+            return new(random.NextSingle() * 40, random.NextSingle() * 40);
+        }
 
         static RgbaRaster Draw(int size, Vector2 a, Vector2 b, float width) {
             var raster = new RgbaRaster();
@@ -135,7 +136,7 @@ public sealed class VectorPathTests {
             Span<byte> pixels = raster.Reset(64, 64, 0);
             var palette = new HashSet<int>();
             for (int i = 0; i < 64 * 64;) {
-                int rgb = random.Next(colors) * 40_503 & 0xffffff;
+                int rgb = (random.Next(colors) * 40_503) & 0xffffff;
                 for (int run = random.Next(1, 9); run > 0 && i < 64 * 64; run--, i++) {
                     (pixels[i * 4], pixels[(i * 4) + 1], pixels[(i * 4) + 2]) = ((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb);
                     palette.Add(rgb);

@@ -7,7 +7,7 @@ internal static class LineLabel {
     /// <c>"`…`"</c> or <paramref name="markdown"/> says that every label is, else the text as written but for drawn tags, line
     /// breaks and character references.
     /// </summary>
-    internal static string Read(MermaidDocument document, ReadOnlySpan<char> text, SourceSpan span, bool markdown, Layout.Pixels.Drawing.PixelChart? chart = null, bool icons = true) {
+    internal static string Read(MermaidDocument document, ReadOnlySpan<char> text, SourceSpan span, bool markdown, PixelChart? chart = null, bool icons = true) {
         markdown |= MermaidLabelText.TakeMarkdownString(ref text, unquote: false);
         LabelWarnings.Check(document, span, text, markdown, icons || markdown);
         if (chart is not null)

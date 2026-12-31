@@ -1,6 +1,4 @@
-using Diagramma.Mermaid;
 using System.Xml.Linq;
-using Diagramma.Tests.Imaging;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Venn;
 
@@ -81,7 +79,7 @@ public sealed class VennThemeVariableTests {
     [InlineData(1600, 900, "48", "5")]
     public void LabelsAndOutlines_ScaleWithTheCanvas(int width, int height, string font, string stroke) {
         string source = $"---\nconfig:\n  venn:\n    width: {width}\n    height: {height}\n---\nvenn-beta\n  set A\n  set B\n";
-        XDocument svg = XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source,
+        var svg = XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source,
             new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })), new RasterOptions()));
         Assert.All(svg.Descendants(Svg + "circle"), c => Assert.Equal(stroke, (string?)c.Attribute("stroke-width")));
         Assert.All(svg.Descendants(Svg + "text"), t => Assert.Equal(font, (string?)t.Attribute("font-size")));

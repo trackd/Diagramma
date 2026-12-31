@@ -12,9 +12,9 @@ public sealed class FlowLinkParityTests {
         JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Completion", "mermaid13-flow-links.json")));
 
     public static TheoryData<string> Cases() {
-        using var corpus = Corpus();
+        using JsonDocument corpus = Corpus();
         var data = new TheoryData<string>();
-        foreach (var entry in corpus.RootElement.GetProperty("cases").EnumerateArray())
+        foreach (JsonElement entry in corpus.RootElement.GetProperty("cases").EnumerateArray())
             data.Add(entry.GetProperty("id").GetString()!);
         return data;
     }
@@ -22,11 +22,11 @@ public sealed class FlowLinkParityTests {
     [Theory]
     [MemberData(nameof(Cases))]
     public void Source_AcceptedExactlyWhenMermaid13AcceptsIt(string id) {
-        using var corpus = Corpus();
-        var entry = corpus.RootElement.GetProperty("cases").EnumerateArray().Single(e => e.GetProperty("id").GetString() == id);
+        using JsonDocument corpus = Corpus();
+        JsonElement entry = corpus.RootElement.GetProperty("cases").EnumerateArray().Single(e => e.GetProperty("id").GetString() == id);
         bool expected = entry.GetProperty("accepted").GetBoolean();
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(entry.GetProperty("source").GetString()!);
+        MermaidDocument document = context.ParseReused(entry.GetProperty("source").GetString()!);
         Assert.True(expected != document.HasErrors, $"{id}: Mermaid 13 {(expected ? "accepts" : "rejects")} it, Diagramma {(document.HasErrors ? "rejects" : "accepts")} it.");
         if (expected) {
             Assert.NotNull(MermaidDiagram.Arrange(document));

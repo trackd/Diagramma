@@ -1,7 +1,5 @@
 using System.Globalization;
 using System.Text;
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Mermaid;
 

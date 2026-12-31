@@ -1,6 +1,5 @@
 using System.Buffers.Binary;
 using System.Numerics;
-using System.Text;
 
 namespace Diagramma.Text.Fonts;
 
@@ -36,8 +35,10 @@ internal sealed class OpenTypeFont {
                 throw new ArgumentOutOfRangeException(nameof(index), index, $"The collection has {count} fonts, numbered from 0.");
             start = Offset(U32(file, 12 + (index * 4)));
         }
-        else if (index != 0)
+        else if (index != 0) {
             throw new ArgumentOutOfRangeException(nameof(index), index, "The file has one font, which is number 0.");
+        }
+
         if (U32(file, start) is not (0x00010000 or 0x74727565 or 0x4F54544F))
             throw new InvalidDataException("This is not a TrueType or OpenType font.");
 
@@ -88,8 +89,9 @@ internal sealed class OpenTypeFont {
 
     /// <summary>Gives a glyph's outline to the pen.</summary>
     internal void Draw(int glyph, ref GlyphPen pen) {
-        if (_compact is { } compact)
+        if (_compact is { } compact) {
             compact.Draw(_data.Span, glyph, ref pen);
+        }
         else {
             int components = MaxComponents;
             Draw(_data.Span, glyph, ref pen, 0, ref components);
@@ -137,8 +139,9 @@ internal sealed class OpenTypeFont {
             Vector2 leading = default, control = default, first = default;
             bool started = false, pending = false, led = false;
             for (; point < end; point++) {
-                if (repeat > 0)
+                if (repeat > 0) {
                     repeat--;
+                }
                 else {
                     now = U8(glyf, flags++);
                     if ((now & 8) != 0)
@@ -174,8 +177,10 @@ internal sealed class OpenTypeFont {
                     pen.QuadraticTo(control, (control + leading) / 2);
                 pen.QuadraticTo(leading, first);
             }
-            else if (pending)
+            else if (pending) {
                 pen.QuadraticTo(control, first);
+            }
+
             pen.Close();
         }
     }
@@ -237,7 +242,7 @@ internal sealed class OpenTypeFont {
             int entry = cmap.Start + 4 + (i * 8);
             if (entry + 8 > cmap.End)
                 break;
-            int platform = U16(file, entry), encoding = U16(file, entry + 2), start = Offset(cmap.Start + (long)U32(file, entry + 4));
+            int platform = U16(file, entry), encoding = U16(file, entry + 2), start = Offset(cmap.Start + U32(file, entry + 4));
             if (platform is not 0 && !(platform is 3 && encoding is 1 or 10))
                 continue;
             int format = U16(file, start), now = format switch { 12 => 2, 4 => 1, _ => 0 };
@@ -259,7 +264,7 @@ internal sealed class OpenTypeFont {
                 else if ((uint)character > U32(file, group + 4))
                     low = middle + 1;
                 else
-                    return Known((long)U32(file, group + 8) + character - first);
+                    return Known(U32(file, group + 8) + character - first);
             }
             return 0;
         }
@@ -315,8 +320,9 @@ internal sealed class OpenTypeFont {
         for (int i = 0; i < count; i++) {
             int entry = 6 + (i * 12), at = texts + U16(names, entry + 10), length = U16(names, entry + 8);
             if (U16(names, entry + 6) is 1 or 16 && length > 0 && at + length <= names.Length
-                && family.Equals(Clean((U16(names, entry) is 0 or 3 ? Encoding.BigEndianUnicode : Encoding.Latin1).GetString(names.Slice(at, length))), StringComparison.OrdinalIgnoreCase))
+                && family.Equals(Clean((U16(names, entry) is 0 or 3 ? Encoding.BigEndianUnicode : Encoding.Latin1).GetString(names.Slice(at, length))), StringComparison.OrdinalIgnoreCase)) {
                 return true;
+            }
         }
         return false;
     }
@@ -324,9 +330,10 @@ internal sealed class OpenTypeFont {
     /// <summary>The name goes into the CSS of an SVG, so it keeps no character that means something there.</summary>
     internal static string Clean(string name) => string.Create(Count(name), name, static (output, name) => {
         int at = 0;
-        foreach (char c in name)
+        foreach (char c in name) {
             if (IsPlain(c))
                 output[at++] = c;
+        }
     }).Trim();
 
     private static int Count(string name) {

@@ -50,8 +50,9 @@ internal static partial class DocPictures {
                 last = Local(image.Groups["url"].Value) is { } target ? new(line, marks + 1, target) : null;
                 isRight = last is not null;
             }
-            else if (!Opening.IsMatch(rest))
+            else if (!Opening.IsMatch(rest)) {
                 isRight = false;
+            }
         }
     }
 

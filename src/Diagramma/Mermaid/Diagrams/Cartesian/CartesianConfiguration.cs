@@ -10,7 +10,7 @@ internal static class CartesianConfiguration {
         if (!HasConfiguration(document))
             return default;
         if (document.Filled<CartesianVisibilityValues>() is not { } cache) {
-            using var caching = document.CacheConfiguration();
+            using MermaidDocument.ConfigurationCaching caching = document.CacheConfiguration();
             cache = document.Table<CartesianVisibilityValues>();
             if (!cache.Filled) {
                 cache.Items.Clear();
@@ -24,18 +24,18 @@ internal static class CartesianConfiguration {
         return cache.Items[0];
     }
     internal static CartesianVisibilityValues CartesianVisibility(MermaidDocument document, ReadOnlySpan<Setting> values) =>
-        new(ThemeReader.Boolean(document, values[(int)Key.CartesianShowTitle]), ThemeReader.Boolean(document, values[(int)Key.CartesianShowLegend]),
+        new(Boolean(document, values[(int)Key.CartesianShowTitle]), Boolean(document, values[(int)Key.CartesianShowLegend]),
             CartesianHidden(document, values, Key.CartesianXShowTitle), CartesianHidden(document, values, Key.CartesianYShowTitle),
-            CartesianTypography(document, values), ThemeReader.Boolean(document, values[(int)Key.CartesianShowDataLabel]),
-            ThemeReader.Boolean(document, values[(int)Key.CartesianOutsideDataLabel]), values[(int)Key.CartesianShowDataLabel].Span,
+            CartesianTypography(document, values), Boolean(document, values[(int)Key.CartesianShowDataLabel]),
+            Boolean(document, values[(int)Key.CartesianOutsideDataLabel]), values[(int)Key.CartesianShowDataLabel].Span,
             Length(document, values, Key.CartesianPlotReservedSpacePercent, 100));
-    private static Charts.Drawing.CartesianTypography? CartesianTypography(MermaidDocument document, ReadOnlySpan<Setting> values) {
+    private static CartesianTypography? CartesianTypography(MermaidDocument document, ReadOnlySpan<Setting> values) {
         float? title = Metric(Key.CartesianTitleFontSize, values), titlePadding = Metric(Key.CartesianTitlePadding, values, true);
         float? legend = Metric(Key.CartesianLegendFontSize, values), legendPadding = Metric(Key.CartesianLegendPadding, values, true);
-        var x = new Charts.Drawing.CartesianAxisTypography(Metric(Key.CartesianXLabelFontSize, values), Metric(Key.CartesianXLabelPadding, values, true),
+        var x = new CartesianAxisTypography(Metric(Key.CartesianXLabelFontSize, values), Metric(Key.CartesianXLabelPadding, values, true),
             Metric(Key.CartesianXTitleFontSize, values), Metric(Key.CartesianXTitlePadding, values, true), Angle(Key.CartesianXLabelRotation, values),
             Metric(Key.CartesianXTickLength, values, true), Metric(Key.CartesianXTickWidth, values, stroke: true), Metric(Key.CartesianXAxisLineWidth, values, stroke: true));
-        var y = new Charts.Drawing.CartesianAxisTypography(Metric(Key.CartesianYLabelFontSize, values), Metric(Key.CartesianYLabelPadding, values, true),
+        var y = new CartesianAxisTypography(Metric(Key.CartesianYLabelFontSize, values), Metric(Key.CartesianYLabelPadding, values, true),
             Metric(Key.CartesianYTitleFontSize, values), Metric(Key.CartesianYTitlePadding, values, true), Angle(Key.CartesianYLabelRotation, values),
             Metric(Key.CartesianYTickLength, values, true), Metric(Key.CartesianYTickWidth, values, stroke: true), Metric(Key.CartesianYAxisLineWidth, values, stroke: true));
         return title.HasValue || titlePadding.HasValue || legend.HasValue || legendPadding.HasValue || x != default || y != default
@@ -46,8 +46,10 @@ internal static class CartesianConfiguration {
             if (setting.Kind == Kind.Missing)
                 return null;
             if (setting.Kind == Kind.Number && (padding ? setting.Value is >= 0 and <= 10000
-                : stroke ? setting.Value is >= 0 and <= 256 : setting.Value is >= 1 and <= 256))
+                : stroke ? setting.Value is >= 0 and <= 256 : setting.Value is >= 1 and <= 256)) {
                 return setting.Value;
+            }
+
             SequenceWarning(document, setting.Span);
             return null;
         }
@@ -61,9 +63,11 @@ internal static class CartesianConfiguration {
     }
     private static Charts.ChartAxisParts CartesianHidden(MermaidDocument document, ReadOnlySpan<Setting> values, Key first) {
         Charts.ChartAxisParts hidden = default;
-        for (int i = 0; i < 4; i++)
-            if (ThemeReader.Boolean(document, values[(int)first + i]) is false)
+        for (int i = 0; i < 4; i++) {
+            if (Boolean(document, values[(int)first + i]) is false)
                 hidden |= (Charts.ChartAxisParts)(1 << i);
+        }
+
         return hidden;
     }
     internal static (int Width, int Height) CartesianSize(MermaidDocument document) => CartesianSize(document, out _);

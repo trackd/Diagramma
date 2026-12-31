@@ -1,5 +1,4 @@
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Sequence;
 
@@ -47,7 +46,7 @@ public sealed class SequenceTokenTests {
         Assert.Equal(2, All<SequenceParticipant>(document).Count);
         TextScene scene = MermaidDiagram.ArrangeText(source)!;
         Assert.Equal("hi there", Assert.Single(scene.Links.ToArray()).Label);
-        var pixels = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source));
+        PixelScene pixels = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source));
         string[] text = [.. pixels.Parts.Select(part => part.Text)];
         Assert.Contains("AB", text);
         Assert.Contains("hi there", text); // Drawn with its runs of spaces as one, as in Mermaid 13.
@@ -233,7 +232,10 @@ public sealed class SequenceTokenTests {
     [InlineData("box re%%{a}%%d wr%%{a}%%ap: Team\nparticipant A\nend", "box red wrap: Team\nparticipant A\nend")]
     [InlineData("rect rgb(0,%%{a}%%255,0)\nA->>B: x\nend", "rect rgb(0,255,0)\nA->>B: x\nend")]
     public void Directives_AreCutFromBoxColoursAndPrefixes(string cut, string plain) {
-        string Draw(string body) => SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange("sequenceDiagram\n" + body)), new RasterOptions());
+        static string Draw(string body) {
+            return SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange("sequenceDiagram\n" + body)), new RasterOptions());
+        }
+
         Assert.Equal(Draw(plain), Draw(cut));
     }
 

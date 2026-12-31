@@ -1,5 +1,3 @@
-using Diagramma.Mermaid.Syntax;
-
 namespace Diagramma.Mermaid.Comparison;
 
 /// <summary>An element, a group or a link of one version, as <see cref="VersionReader"/> found it. The hashes are 0 for what is not there.</summary>

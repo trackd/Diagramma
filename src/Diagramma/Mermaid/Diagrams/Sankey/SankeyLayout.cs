@@ -5,7 +5,7 @@ using static Diagramma.Rendering.Palette;
 namespace Diagramma.Mermaid.Diagrams.Sankey;
 
 /// <summary>
-/// Sankey scene path: parse into a <see cref="MermaidDocument"/>, rank the nodes by their depth (<see cref="Diagramma.Charts.Content.FlowContent.Depths"/>), then draw each
+/// Sankey scene path: parse into a <see cref="MermaidDocument"/>, rank the nodes by their depth (<see cref="FlowContent.Depths"/>), then draw each
 /// node as an <see cref="Area"/> and each link as a filled <see cref="ScenePath"/>, with a numbered legend. Names are literal (no
 /// entity decoding). Renderer limits are 3xx diagnostics.
 /// </summary>
@@ -62,12 +62,12 @@ internal static partial class SankeyLayout {
                     ref SankeyNodeData data = ref document.Data<SankeyNodeData>(row);
                     LabelWarnings.CheckWritten(document, data.Name);
                     string written = NodeName(document, data.Name, data.Quoted);
-                    string name = MermaidText.ReadBreaks(Flowchart.AgentflowLabelLines.WithoutBlankLines(written));
+                    string name = MermaidText.ReadBreaks(AgentflowLabelLines.WithoutBlankLines(written));
                     if (!ValidDiagramLabel(name, literal: true))
                         return document.Fail(data.Name, DiagnosticCode.InvalidLabelText);
                     // A quoted name in one pair of backticks is a markdown string (diagram-sankey parser.ts RE_IN_BACKTICKS); its id keeps them.
                     bool marked = data.Quoted && name is ['`', .. var inner, '`'] && !inner.Contains('`');
-                    nodes.Add(new(name, data.Name, marked, marked || ThemeReader.MarkdownAlwaysOn(document) && !MermaidLabelText.IsUnderscoredName(name)));
+                    nodes.Add(new(name, data.Name, marked, marked || (ThemeReader.MarkdownAlwaysOn(document) && !MermaidLabelText.IsUnderscoredName(name))));
                     AstNames.Tell(nodes[^1], written);
                     break;
                 }
@@ -105,7 +105,7 @@ internal static partial class SankeyLayout {
         var connections = new GraphConnection[flows.Count];
         for (int i = 0; i < flows.Count; i++)
             connections[i] = new(flows[i].From, flows[i].To);
-        if (Diagramma.Charts.Content.FlowContent.Depths(nodes.Count, connections) is not int[] ranks)
+        if (FlowContent.Depths(nodes.Count, connections) is not int[] ranks)
             return false;
         int layers = 1;
         foreach (Flow flow in flows) {
@@ -152,7 +152,7 @@ internal static partial class SankeyLayout {
             node.Input = node.Y + ((node.Total - node.Incoming) / maximum * scale / 2);
             node.Output = node.Y + ((node.Total - node.Outgoing) / maximum * scale / 2);
             string text = showValues ?? true
-                ? string.Create(culture, $"{i + 1}. {Shown(node)}: {prefix}{Diagramma.Charts.Content.FlowContent.SankeyTotal(node.Total, culture)}{suffix}")
+                ? string.Create(culture, $"{i + 1}. {Shown(node)}: {prefix}{FlowContent.SankeyTotal(node.Total, culture)}{suffix}")
                 : string.Create(culture, $"{i + 1}. {Shown(node)}");
             if (!List(text, i))
                 return false;
@@ -224,9 +224,11 @@ internal static partial class SankeyLayout {
     private static string Shown(Node node) {
         string name = node.Marked ? node.Name[1..^1] : node.Name;
         if (node.Markdown && !MermaidLabelText.HasMath(name)
-            && RichLabel.TryRead(Flowchart.AgentflowLabelLines.WithoutEnd(SyntaxReader.Folded(name)), markdown: true, out _, out string plain))
+            && RichLabel.TryRead(AgentflowLabelLines.WithoutEnd(Folded(name)), markdown: true, out _, out string plain)) {
             return plain;
-        return SyntaxReader.Folded(MermaidText.DecodeReferences(SyntaxReader.WithoutMarkup(name, markdown: false)));
+        }
+
+        return Folded(MermaidText.DecodeReferences(WithoutMarkup(name, markdown: false)));
     }
 
     /// <summary>
@@ -238,7 +240,7 @@ internal static partial class SankeyLayout {
         bool dropped = !view.SequenceEqual(written);
         if (!dropped && view.IndexOf("%%") < 0 && view.IndexOf('\r') < 0 && !(quoted && view.Contains("\"\"", StringComparison.Ordinal)))
             return view.ToString();
-        TextBufferWriter builder = TextBufferWriter.Rent();
+        var builder = TextBufferWriter.Rent();
         try {
             bool lineStart = false;
             for (int at = 0; at < view.Length; at++) {

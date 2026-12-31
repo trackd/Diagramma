@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Xml.Linq;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Sequence;
@@ -19,13 +18,14 @@ public sealed class SequenceCreatedActivationTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused(source);
         Assert.True(SequencePixelLayout.Arrange(document, new PixelLayoutOptions {
-            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 600,
-        }, null, out var scene, out _, out var layout));
-        var bar = Assert.Single(layout.Bars);
+            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
+            Width = 600,
+        }, null, out PixelSceneBuilder? scene, out _, out SequencePixelLayout? layout));
+        SequencePixelLayout.Bar bar = Assert.Single(layout.Bars);
         // The name's last line, which a classic theme's 16 px name may wrap to under the host's automatic wrap.
         string last = layout.Columns[1].Text.Lines[^1].Text;
-        var name = scene.Labels.Where(label => label.Value == last).OrderBy(label => label.Y).First();
-        Assert.True(bar.Top >= name.Y + name.LineHeight / 2 + 2,
+        GeometryLabel name = scene.Labels.Where(label => label.Value == last).OrderBy(label => label.Y).First();
+        Assert.True(bar.Top >= name.Y + (name.LineHeight / 2) + 2,
             $"Activation top {bar.Top}; name center {name.Y}, line height {name.LineHeight}; header bottom {layout.Columns[1].Top}.");
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -107,9 +107,9 @@ public sealed class SequenceCreatedActivationTests {
         using var context = new MermaidParserContext();
         Assert.True(SequencePixelLayout.Arrange(context.ParseReused(
             $"sequenceDiagram\nautonumber\nparticipant A\ncreate participant N as Name\nA->>N: Start\nA->>C: Next\ndestroy N\n{message}\n"),
-            new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var scene, out _, out _));
-        var name = scene.Labels.Where(label => label.Value == "Name").MaxBy(label => label.Y);
-        var number = Assert.Single(scene.Labels, label => label.Value == "3");
+            new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder? scene, out _, out _));
+        GeometryLabel name = scene.Labels.Where(label => label.Value == "Name").MaxBy(label => label.Y);
+        GeometryLabel number = Assert.Single(scene.Labels, label => label.Value == "3");
         Assert.Equal(name.Y, number.Y, 1f);
         Assert.Equal(75 + 12, side * (number.X - name.X), 1f);
     }

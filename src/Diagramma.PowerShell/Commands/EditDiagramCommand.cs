@@ -1,5 +1,5 @@
-using System.Globalization;
 using System.Collections;
+using System.Globalization;
 using Diagramma.Editor;
 using Diagramma.Mermaid;
 
@@ -247,7 +247,7 @@ public sealed class EditDiagramCommand : DiagramCommand {
             group = GroupId(source, Group);
             if (group is null) {
                 source = Apply(source, DiagramEdit.Add(Group, GroupKind, IsPlain(Group) ? Group : null));
-                group = Ids(source).First(id => before.Add(id));
+                group = Ids(source).First(before.Add);
             }
         }
         string added = Apply(source, DiagramEdit.Add(Add, KindOf(source, isLink: false), Id, group, after: BehindLink));
@@ -279,9 +279,11 @@ public sealed class EditDiagramCommand : DiagramCommand {
         bool isInside = Group is not null && _editor.Read(source).FindElement(id) is { } element && (element.Actions & DiagramElementActions.MoveInto) != 0;
         if (isInside && (Element.Length > 1 || Has(nameof(Move))))
             throw new SettingException("OneAtATime", "In this type of diagram, -Group takes one element at a time and does not go with -Move.");
-        if (Group is not null && !isInside)
+        if (Group is not null && !isInside) {
             source = Apply(source, Group.Length == 0 ? DiagramEdit.MoveToGroup(id, null)
                 : GroupId(source, Group) is { } known ? DiagramEdit.MoveToGroup(id, known) : DiagramEdit.MoveToGroup(id, Group, Group));
+        }
+
         if (HasColors)
             source = Apply(source, DiagramEdit.SetColors(id, Fill, Stroke, TextColor));
         if (Value is not null)
@@ -363,7 +365,7 @@ public sealed class EditDiagramCommand : DiagramCommand {
 
     /// <summary>The kind as the model names it; it is found without its case, and by the name that people read.</summary>
     private string? KindOf(string source, bool isLink) {
-        if (Kind is null || !isLink && Kind.Equals(GroupKind, StringComparison.OrdinalIgnoreCase))
+        if (Kind is null || (!isLink && Kind.Equals(GroupKind, StringComparison.OrdinalIgnoreCase)))
             return Kind is null ? null : GroupKind;
         DiagramModel model = _editor.Read(source);
         IReadOnlyList<DiagramKind> kinds = isLink ? model.LinkKinds : model.ElementKinds;

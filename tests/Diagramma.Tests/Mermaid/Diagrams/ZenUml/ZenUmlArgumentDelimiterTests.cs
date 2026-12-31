@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.ZenUml;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.ZenUml;
@@ -10,10 +9,10 @@ public sealed class ZenUmlArgumentDelimiterTests {
     public void LiteralQuoteCharacters_DoNotHideStructuralParenthesesOrCaptureFollowingBodies(string quote) {
         string source = "zenuml\nApi.read(" + quote + "a) b" + quote + ", c) {Store.load()}\r\nEnd.read()";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.True(document.HasErrors);
         int calls = 0;
-        foreach (var statement in document.Descendants<ZenUmlStatement>()) {
+        foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>()) {
             calls++;
             Assert.True(statement.To.Name.SequenceEqual("Api") || statement.To.Name.SequenceEqual("End"));
             if (statement.To.Name.SequenceEqual("Api")) {
@@ -22,8 +21,9 @@ public sealed class ZenUmlArgumentDelimiterTests {
                 Assert.Equal(source.IndexOf(')'), statement.ArgumentsSpan.End);
                 Assert.Equal("Api.read(" + quote + "a)", document.Text(statement.Node.Span).ToString());
             }
-            else
+            else {
                 Assert.Equal("End.read()", document.Text(statement.Node.Span).ToString());
+            }
         }
         Assert.Equal(2, calls);
     }
@@ -32,10 +32,10 @@ public sealed class ZenUmlArgumentDelimiterTests {
     public void DoubleQuotedParentheses_RetainTheirOriginalArgumentsAndNestedInvocation() {
         const string source = "zenuml\nApi.read(\"a) b\", c){Store.load()}\nEnd.read()";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         int nested = 0;
-        foreach (var statement in document.Descendants<ZenUmlStatement>()) {
+        foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>()) {
             if (statement.To.Name.SequenceEqual("Api"))
                 Assert.Equal("\"a) b\", c", statement.Arguments.ToString());
             if (statement.To.Name.SequenceEqual("Store")) {

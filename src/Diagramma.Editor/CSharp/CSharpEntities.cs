@@ -18,7 +18,7 @@ internal sealed class CSharpEntities(SourceModel model, CSharpCode code) : CShar
         foreach (SyntaxNode node in Model.Nodes) {
             if (node.Kind != SyntaxKind.EntityField)
                 continue;
-            var field = node.As<EntityField>();
+            EntityField field = node.As<EntityField>();
             string owner = field.Owner.Name.ToString();
             if (!_fields.TryGetValue(owner, out List<EntityField>? fields))
                 _fields[owner] = fields = [];
@@ -43,8 +43,9 @@ internal sealed class CSharpEntities(SourceModel model, CSharpCode code) : CShar
     private void Entity(Element entity) {
         if (!_related.Contains(entity.Node.Line))
             Comments(entity.Node);
-        if (!_fields.TryGetValue(entity.Id, out List<EntityField>? fields))
+        if (!_fields.TryGetValue(entity.Id, out List<EntityField>? fields)) {
             Code.Call(CSharpNames.Entity, Text(Decode(entity.Id)));
+        }
         else {
             Code.Open(CSharpNames.Entity, "entity", Text(Decode(entity.Id)));
             foreach (EntityField field in fields) {
@@ -93,7 +94,7 @@ internal sealed class CSharpEntities(SourceModel model, CSharpCode code) : CShar
                 Relationship(node.As<EntityRelationship>());
                 break;
             case SyntaxKind.EntityDeclaration: {
-                var declared = node.As<EntityDeclaration>();
+                EntityDeclaration declared = node.As<EntityDeclaration>();
                 string id = declared.Name.Trim('"').ToString();
                 if (declared.HasAlias)
                     Raw($"{Quoted(id)}[{declared.Alias}]", "The builder has no label for an entity beside its name: Raw has it.");
@@ -124,8 +125,9 @@ internal sealed class CSharpEntities(SourceModel model, CSharpCode code) : CShar
             _ => null,
         };
         string text = Text(Decode(label));
-        if (call is not null)
+        if (call is not null) {
             Code.Call(call, Text(Decode(from)), Text(Decode(to)), text);
+        }
         else {
             Code.Call(CSharpNames.Relation, Text(Decode(from)), Of(relation.FromCardinality), Text(Decode(to)), Of(relation.ToCardinality), text,
                 relation.IsIdentifying ? null : Named(CSharpNames.Identifying, "false"));

@@ -1,7 +1,6 @@
 using System.Numerics;
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Parsing.Configuration;
 
@@ -13,29 +12,31 @@ public sealed class GraphGeometryConfigurationTests {
     [InlineData("rankSpacing", true)]
     public void EntitySpacing_SeparatesSiblingsOrRanks(string key, bool modern) {
         const string body = "erDiagram\nA ||--|| B : first\nA ||--|| C : second";
-        var small = Render("er", "\"" + key + "\":20", body, modern);
-        var large = Render("er", "\"" + key + "\":140", body, modern);
-        if (key == "nodeSpacing")
+        PixelScene small = Render("er", "\"" + key + "\":20", body, modern);
+        PixelScene large = Render("er", "\"" + key + "\":140", body, modern);
+        if (key == "nodeSpacing") {
             Assert.True(MathF.Abs(Bounds(large, "B").Min.X - Bounds(large, "C").Min.X)
                 > MathF.Abs(Bounds(small, "B").Min.X - Bounds(small, "C").Min.X));
-        else
+        }
+        else {
             Assert.True(Bounds(large, "B").Min.Y - Bounds(large, "A").Max.Y
                 > Bounds(small, "B").Min.Y - Bounds(small, "A").Max.Y);
+        }
     }
 
     [Fact]
     public void InvalidMetrics_WarnOnceAtTheirAuthoredValueAndKeepTheDefault() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("%%{init:{\"architecture\":{\"iconSize\":-1}}}%%\narchitecture-beta\nservice A(server)[Alpha]");
+        MermaidDocument document = context.ParseReused("%%{init:{\"architecture\":{\"iconSize\":-1}}}%%\narchitecture-beta\nservice A(server)[Alpha]");
         PixelScene? first = null;
         for (int retry = 0; retry < 2; retry++) {
-            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+            PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
             first ??= scene;
-            var diagnostic = Assert.Single(document.Diagnostics.ToArray());
+            Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticSeverity.Warning, diagnostic.Severity);
             Assert.Equal("-1", document.Text(diagnostic.Span).ToString());
         }
-        var defaults = Render("architecture", "", "architecture-beta\nservice A(server)[Alpha]", true);
+        PixelScene defaults = Render("architecture", "", "architecture-beta\nservice A(server)[Alpha]", true);
         Assert.Equal(Size(defaults, "A"), Size(first!, "A"));
     }
 
@@ -44,12 +45,12 @@ public sealed class GraphGeometryConfigurationTests {
     [InlineData(true)]
     public void ArchitectureIconSize_ResizesServicesAndKeepsTheJunctionStraight(bool modern) {
         const string body = "architecture-beta\nservice a(server)[API]\njunction j\nservice b(database)[Data]\na:R -- L:j\nj:R --> L:b";
-        var small = Render("architecture", "\"iconSize\":40", body, modern);
-        var large = Render("architecture", "\"iconSize\":120", body, modern);
+        PixelScene small = Render("architecture", "\"iconSize\":40", body, modern);
+        PixelScene large = Render("architecture", "\"iconSize\":120", body, modern);
         Assert.True(Size(large, "a").X > Size(small, "a").X);
         Assert.True(Size(large, "a").Y > Size(small, "a").Y);
-        foreach (var scene in new[] { small, large }) {
-            var routes = scene.PartAreas.ToArray().Where(area => area.Line).ToArray();
+        foreach (PixelScene? scene in new[] { small, large }) {
+            SceneArea[] routes = scene.PartAreas.ToArray().Where(area => area.Line).ToArray();
             Assert.Equal(2, routes.Length);
             Assert.All(routes.SelectMany(route => route.Points!), point => Assert.Equal(routes[0].Points![0].Y, point.Y, 2));
             Assert.Equal(routes[0].Points![^1], routes[1].Points![0]);
@@ -65,12 +66,12 @@ public sealed class GraphGeometryConfigurationTests {
     [InlineData("er", "erDiagram\nA", true)]
     public void DiagramPadding_MovesTheContentWithoutResizingIt(string family, string body, bool modern) {
         string key = family == "architecture" ? "padding" : "diagramPadding";
-        var small = Render(family, "\"" + key + "\":10", body, modern);
-        var large = Render(family, "\"" + key + "\":50", body, modern);
+        PixelScene small = Render(family, "\"" + key + "\":10", body, modern);
+        PixelScene large = Render(family, "\"" + key + "\":50", body, modern);
         Assert.Equal(Size(small, "A").X, Size(large, "A").X, 2);
         Assert.Equal(Size(small, "A").Y, Size(large, "A").Y, 2);
-        var before = Bounds(small, "A");
-        var after = Bounds(large, "A");
+        (Vector2 Min, Vector2 Max) before = Bounds(small, "A");
+        (Vector2 Min, Vector2 Max) after = Bounds(large, "A");
         Assert.Equal(40, after.Min.X - before.Min.X, 2);
         Assert.Equal(40, after.Min.Y - before.Min.Y, 2);
     }
@@ -86,8 +87,8 @@ public sealed class GraphGeometryConfigurationTests {
     // Mermaid 13 pads its theme shapes by fixed px (layout/metrics.ts); `mindmap.padding` reaches a bang in every theme.
     [InlineData("mindmap", "mindmap\nA))Alpha((\n  B[Beta]", "padding", true)]
     public void NodePadding_IncreasesTheLabelContainer(string family, string body, string key, bool modern) {
-        var small = Render(family, "\"" + key + "\":4", body, modern);
-        var large = Render(family, "\"" + key + "\":30", body, modern);
+        PixelScene small = Render(family, "\"" + key + "\":4", body, modern);
+        PixelScene large = Render(family, "\"" + key + "\":30", body, modern);
         Assert.True(Size(large, "A").X > Size(small, "A").X);
         Assert.True(Size(large, "A").Y > Size(small, "A").Y);
     }
@@ -96,7 +97,7 @@ public sealed class GraphGeometryConfigurationTests {
     [InlineData(false)]
     [InlineData(true)]
     public void EntityMinimumWidth_ReservesTheRequestedTableWidth(bool modern) {
-        var scene = Render("er", "\"minEntityWidth\":300", "erDiagram\nA {\nstring name\n}", modern);
+        PixelScene scene = Render("er", "\"minEntityWidth\":300", "erDiagram\nA {\nstring name\n}", modern);
         Assert.True(Size(scene, "A").X >= 300);
         Assert.Contains(scene.Parts, part => part.Id == "A" && part.SourceSpan.HasValue);
     }
@@ -107,8 +108,8 @@ public sealed class GraphGeometryConfigurationTests {
     // Mermaid 13 leaves out every empty compartment (diagram-class layout/box.ts): probed with 13.0.0 in Edge, a class with one
     // attribute is 82 px tall, its name and its attribute, and 106 without the setting.
     public void ClassHideEmpty_RemovesEachEmptyCompartment(bool modern) {
-        var shown = Render("class", "\"hideEmptyMembersBox\":false", "classDiagram\nclass A", modern);
-        var hidden = Render("class", "\"hideEmptyMembersBox\":true", "classDiagram\nclass A", modern);
+        PixelScene shown = Render("class", "\"hideEmptyMembersBox\":false", "classDiagram\nclass A", modern);
+        PixelScene hidden = Render("class", "\"hideEmptyMembersBox\":true", "classDiagram\nclass A", modern);
         Assert.True(Size(shown, "A").Y > Size(hidden, "A").Y);
         const string members = "classDiagram\nclass A {\n+string name\n}";
         float withEmpty = Size(Render("class", "\"hideEmptyMembersBox\":false", members, modern), "A").Y;
@@ -122,8 +123,8 @@ public sealed class GraphGeometryConfigurationTests {
     [InlineData(true)]
     public void MindmapMaximumWidth_WrapsTheLabelIntoMoreLines(bool modern) {
         const string body = "mindmap\nA[Many useful words in a readable root label]";
-        var wide = Render("mindmap", "\"maxNodeWidth\":500", body, modern);
-        var narrow = Render("mindmap", "\"maxNodeWidth\":120", body, modern);
+        PixelScene wide = Render("mindmap", "\"maxNodeWidth\":500", body, modern);
+        PixelScene narrow = Render("mindmap", "\"maxNodeWidth\":120", body, modern);
         Assert.True(Size(narrow, "A").Y > Size(wide, "A").Y);
         Assert.True(Size(narrow, "A").X < Size(wide, "A").X);
         Assert.Contains("readable", XDocument.Parse(SvgEncoder.EncodeToString(narrow, new RasterOptions())).Root!.Value, StringComparison.Ordinal);
@@ -131,8 +132,8 @@ public sealed class GraphGeometryConfigurationTests {
 
     private static PixelScene Render(string family, string settings, string body, bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("%%{init:{\"" + family + "\":{" + settings + "}}}%%\n" + body);
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
+        MermaidDocument document = context.ParseReused("%%{init:{\"" + family + "\":{" + settings + "}}}%%\n" + body);
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
         }));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -142,7 +143,7 @@ public sealed class GraphGeometryConfigurationTests {
     private static (Vector2 Min, Vector2 Max) Bounds(PixelScene scene, string id) => scene.PartBounds(
         Assert.Single(scene.Parts.Select((part, index) => (part, index)), item => item.part.Id == id).index);
     private static Vector2 Size(PixelScene scene, string id) {
-        var bounds = Bounds(scene, id);
+        (Vector2 Min, Vector2 Max) bounds = Bounds(scene, id);
         return bounds.Max - bounds.Min;
     }
 }

@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Globalization;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Railroad;
@@ -53,9 +52,10 @@ public sealed class RailroadCorpusGapTests {
         foreach (string[] path in svg.Split("<path d=\"").Skip(1).Select(static path => path.Split('"')).Where(static path => path[2] == "none")) {
             float[][] points = [.. path[0].Split(' ').Where(static point => point.Contains(',')).Select(static point =>
                 point.TrimStart('M', 'C', 'L').Split(',').Select(static number => float.Parse(number, CultureInfo.InvariantCulture)).ToArray())];
-            for (int i = 1; i < points.Length; i++)
+            for (int i = 1; i < points.Length; i++) {
                 if (points[i][0] == points[i - 1][0])
                     uprights.Add((points[i][0], MathF.Min(points[i][1], points[i - 1][1]), MathF.Max(points[i][1], points[i - 1][1])));
+            }
         }
         float height = uprights.Max(static line => line.Bottom) - uprights.Min(static line => line.Top);
         Assert.True(height > pieces * 20);
@@ -95,8 +95,10 @@ public sealed class RailroadCorpusGapTests {
     [InlineData("(b | ", ")")]
     [InlineData("(b | [", "])")]
     public void Nested_choices_are_drawn_or_refused_without_painting_them_all(string open, string close) {
-        static string Nested(string open, string close, int levels) =>
-            $"railroad-ebnf-beta\na = {string.Concat(Enumerable.Repeat(open, levels))}c{string.Concat(Enumerable.Repeat(close, levels))} ;\n";
+        static string Nested(string open, string close, int levels) {
+            return $"railroad-ebnf-beta\na = {string.Concat(Enumerable.Repeat(open, levels))}c{string.Concat(Enumerable.Repeat(close, levels))} ;\n";
+        }
+
         Assert.True(MermaidDiagram.TryArrangeText(Nested(open, close, 8), out _));
         foreach (int levels in (ReadOnlySpan<int>)[32, 50, 100]) {
             using var context = new MermaidParserContext();

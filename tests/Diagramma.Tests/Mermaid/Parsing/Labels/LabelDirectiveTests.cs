@@ -1,6 +1,4 @@
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
-using Diagramma.Mermaid.Syntax;
 
 namespace Diagramma.Tests.Mermaid.Parsing.Labels;
 
@@ -42,7 +40,7 @@ public sealed class LabelDirectiveTests {
     [InlineData("cynefin-beta\ncomplex\n  \"ab" + Directive + "cd\"")]
     public void DirectiveCutFromALabel_IsStillRead(string source) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         int directives = 0;
         for (int row = 0; row < document.NodeCount; row++)
             directives += document.Row(row).Kind == SyntaxKind.Directive ? 1 : 0;

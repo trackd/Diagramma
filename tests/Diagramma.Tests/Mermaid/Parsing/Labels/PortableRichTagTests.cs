@@ -1,3 +1,4 @@
+
 namespace Diagramma.Tests.Mermaid.Parsing.Labels;
 
 public sealed class PortableRichTagTests {
@@ -16,10 +17,10 @@ public sealed class PortableRichTagTests {
     [InlineData("malformed")]
     [InlineData("unknown-break-prefix")]
     public void RecognizedTags_KeepCaseIndependentStylesAndShowOtherTagsAsWritten(string id) {
-        var expected = Case(id);
-        Assert.True(RichLabel.TryRead(expected.Source, false, out var lines, out string plain));
+        (string Source, string Visible, LabelDecoration Decoration) expected = Case(id);
+        Assert.True(RichLabel.TryRead(expected.Source, false, out List<PixelTextLine>? lines, out string plain));
         Assert.Equal(expected.Visible, plain);
-        var run = Assert.Single(Assert.Single(lines).Runs);
+        PixelTextRun run = Assert.Single(Assert.Single(lines).Runs);
         Assert.Equal(expected.Visible, run.Text);
         Assert.Equal(expected.Decoration, run.Decoration);
         Assert.False(run.Monospace);
@@ -30,7 +31,7 @@ public sealed class PortableRichTagTests {
     [InlineData("empty")]
     public void PlainInput_KeepsItsOriginalText(string id) {
         string source = id == "plain" ? "Read current account" : string.Empty;
-        Assert.False(RichLabel.TryRead(source, false, out var lines, out string plain));
+        Assert.False(RichLabel.TryRead(source, false, out List<PixelTextLine>? lines, out string plain));
         Assert.Same(source, plain);
         Assert.Empty(lines);
     }
@@ -46,7 +47,7 @@ public sealed class PortableRichTagTests {
             "spaced" => "Read<Br />write",
             _ => throw new ArgumentOutOfRangeException(nameof(id)),
         };
-        Assert.True(RichLabel.TryRead(source, false, out var lines, out string plain));
+        Assert.True(RichLabel.TryRead(source, false, out List<PixelTextLine>? lines, out string plain));
         Assert.Equal("Read\nwrite", plain);
         Assert.Equal(["Read", "write"], lines.Select(line => Assert.Single(line.Runs).Text));
     }
@@ -54,9 +55,9 @@ public sealed class PortableRichTagTests {
     [Fact]
     public void MarkdownAndHtml_KeepIndependentRunDecorationsAndVisibleText() {
         const string source = "`Read` **bold** <I>italic</I>";
-        Assert.True(RichLabel.TryRead(source, true, out var lines, out string plain));
+        Assert.True(RichLabel.TryRead(source, true, out List<PixelTextLine>? lines, out string plain));
         Assert.Equal("Read bold italic", plain);
-        var words = Assert.Single(lines).Runs.Where(run => !string.IsNullOrWhiteSpace(run.Text)).ToArray();
+        PixelTextRun[] words = Assert.Single(lines).Runs.Where(run => !string.IsNullOrWhiteSpace(run.Text)).ToArray();
         Assert.Equal(["Read", "bold", "italic"], words.Select(run => run.Text.Trim()));
         Assert.True(words[0].Monospace);
         Assert.Equal(LabelDecoration.Bold, words[1].Decoration);

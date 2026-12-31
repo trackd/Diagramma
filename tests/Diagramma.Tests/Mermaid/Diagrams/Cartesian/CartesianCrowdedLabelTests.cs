@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Globalization;
 using System.Xml.Linq;
 
@@ -11,9 +10,9 @@ public sealed class CartesianCrowdedLabelTests {
 
     private static string[] Texts(string source) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
-        Assert.True(CartesianLayout.Arrange(document, options, null, out var builder, out _));
+        MermaidDocument document = context.ParseReused(source);
+        LayoutSettings options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
+        Assert.True(CartesianLayout.Arrange(document, options, null, out PixelSceneBuilder? builder, out _));
         return [.. builder.Labels.Select(static label => label.Value)];
     }
 

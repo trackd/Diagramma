@@ -1,5 +1,3 @@
-using Diagramma.Text;
-
 namespace Diagramma.Mermaid.Diagrams.Requirement;
 
 /// <summary>
@@ -95,7 +93,7 @@ internal ref struct RequirementSyntaxParser {
     }
 
     internal static void Parse(MermaidDocument document) {
-        JisonText jison = JisonText.Build(document, v12Directives: false);
+        var jison = JisonText.Build(document, v12Directives: false);
         var parser = new RequirementSyntaxParser(document, jison);
         try {
             parser.Lex();
@@ -200,8 +198,10 @@ internal ref struct RequirementSyntaxParser {
                         Pop();
                         Emit(Kind.Quote, _p, _p + 1);
                     }
-                    else
+                    else {
                         Emit(Kind.QString, _p, Until('"', _p));
+                    }
+
                     break;
                 case State.Style:
                     Style(c);
@@ -217,8 +217,10 @@ internal ref struct RequirementSyntaxParser {
                         Pop();
                         Emit(Kind.AccDescrClose, _p, _p + 1);
                     }
-                    else
+                    else {
                         Emit(Kind.AccDescrMultilineValue, _p, Until('}', _p));
+                    }
+
                     break;
             }
         }
@@ -553,7 +555,9 @@ internal ref struct RequirementSyntaxParser {
         _document.Report(DiagnosticSeverity.Warning, related[0].Span, DiagnosticCode.DuplicateIdentifier, _shared.Count == 1 ? Message(first)
             : $"{_shared.Count} names are each used by a requirement and an element (the first: \"{first}\"): both boxes are drawn, and relations, `style` and `class` reach the requirement.", related);
 
-        static string Message(string name) => $"A requirement and an element are both named \"{name}\": both are drawn, and relations, `style` and `class` naming \"{name}\" reach the requirement.";
+        static string Message(string name) {
+            return $"A requirement and an element are both named \"{name}\": both are drawn, and relations, `style` and `class` naming \"{name}\" reach the requirement.";
+        }
     }
 
     private readonly string NameAt(int row) => _document.Text(Data<RequirementDefinitionData>(row).Name).ToString();
@@ -639,10 +643,13 @@ internal ref struct RequirementSyntaxParser {
                 Token token = Consume();
                 (item, end) = (token.Start, token.End);
             }
-            else if (ReadName(out Name name, code))
+            else if (ReadName(out Name name, code)) {
                 (item, end) = (name.OuterStart, name.OuterEnd);
-            else
+            }
+            else {
                 return false;
+            }
+
             if (first)
                 start = item;
             first = false;
@@ -686,8 +693,9 @@ internal ref struct RequirementSyntaxParser {
         });
         if (!duplicate) {
             int first = _document.FindId(_document.Text(nameSpan));
-            if (first < 0)
+            if (first < 0) {
                 _document.AddId(nameSpan, _definition);
+            }
             else {
                 _document.Table<RequirementDefinitionData>().Items[_document.Row(first).Payload].Other = _definition;
                 (_shared ??= []).Add((_definition, first));
@@ -796,8 +804,10 @@ internal ref struct RequirementSyntaxParser {
             (valueStart, valueEnd) = (value.OuterStart, value.OuterEnd);
             unquoted = !value.Quoted;
         }
-        else
+        else {
             return false;
+        }
+
         RequirementFieldKind kind = key switch {
             Kind.Id => RequirementFieldKind.Id,
             Kind.Text => RequirementFieldKind.Text,
@@ -808,13 +818,15 @@ internal ref struct RequirementSyntaxParser {
         };
         bool duplicate = (_fields & (1 << (int)kind)) != 0;
         _fields |= 1 << (int)kind;
-        if (_definition >= 0)
+        if (_definition >= 0) {
             Add(SyntaxKind.RequirementField, Span(keyToken.Start, valueEnd), _definition, new RequirementFieldData {
-            Key = Span(keyToken.Start, keyToken.End),
-            Value = Span(valueStart, valueEnd),
-            Kind = kind,
-            IsDuplicate = duplicate,
-        });
+                Key = Span(keyToken.Start, keyToken.End),
+                Value = Span(valueStart, valueEnd),
+                Kind = kind,
+                IsDuplicate = duplicate,
+            });
+        }
+
         SkipSoft(true);
         return unquoted && !IsNewline(K) ? FailUnquoted(DiagnosticCode.UnexpectedToken) : Newline();
     }
@@ -829,7 +841,9 @@ internal ref struct RequirementSyntaxParser {
             if (!IdList(out int classStart, out int classEnd, DiagnosticCode.InvalidIdentifier))
                 return false;
             int payload = _document.Table<StyleStatementData>().Items.Add(new StyleStatementData {
-                Targets = Span(a.Start, a.End), Value = Span(classStart, classEnd), Flags = StyleFlags.Shorthand,
+                Targets = Span(a.Start, a.End),
+                Value = Span(classStart, classEnd),
+                Flags = StyleFlags.Shorthand,
             });
             _document.AddRow(SyntaxKind.StyleClassAssignment, Span(start, _last), _diagram, payload);
             return true;
@@ -963,7 +977,7 @@ internal ref struct RequirementSyntaxParser {
         int row = document.FindId(name);
         if (row < 0)
             return -1;
-        ref var data = ref document.Table<RequirementDefinitionData>().Items[document.Row(row).Payload];
+        ref RequirementDefinitionData data = ref document.Table<RequirementDefinitionData>().Items[document.Row(row).Payload];
         if (data.Kind == RequirementKind.Element == (element ?? false))
             return row;
         return data.Other > 0 ? data.Other : element is null ? row : -1;

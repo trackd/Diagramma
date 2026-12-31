@@ -140,12 +140,14 @@ internal sealed partial class ApiReference {
             Made("Events", "Event", events), Made("Conversions", "Conversion", conversions),
         }.Where(static group => group.Members.Count > 0)];
 
-        static Group Made(string heading, string kind, List<MemberInfo> members) => new(heading, kind, [.. members.GroupBy(MemberName, StringComparer.Ordinal)
+        static Group Made(string heading, string kind, List<MemberInfo> members) {
+            return new(heading, kind, [.. members.GroupBy(MemberName, StringComparer.Ordinal)
             .OrderBy(static named => named.Key, StringComparer.OrdinalIgnoreCase).ThenBy(static named => named.Key, StringComparer.Ordinal)
             .Select(static named => (named.Key, named.OrderBy(static member => Parameters(member).Length)
                 // The text of a diagram before a document that was read, and a span before the array for languages without spans.
                 .ThenBy(static member => Parameters(member) is [{ } first, ..] && first.ParameterType != typeof(string))
                 .ThenBy(static member => Parameters(member) is [.., { } last] && last.IsDefined(typeof(ParamArrayAttribute))).ThenBy(Id, StringComparer.Ordinal).ToList()))]);
+        }
     }
 
     private static bool HasTable(List<Group> groups) => groups.Sum(static group => group.Members.Count) >= TableFrom;
@@ -358,9 +360,24 @@ internal sealed partial class ApiReference {
     // ---- C# ----
 
     private static readonly Dictionary<Type, string> Keywords = new() {
-        [typeof(bool)] = "bool", [typeof(byte)] = "byte", [typeof(sbyte)] = "sbyte", [typeof(short)] = "short", [typeof(ushort)] = "ushort", [typeof(int)] = "int",
-        [typeof(uint)] = "uint", [typeof(long)] = "long", [typeof(ulong)] = "ulong", [typeof(float)] = "float", [typeof(double)] = "double", [typeof(decimal)] = "decimal",
-        [typeof(char)] = "char", [typeof(string)] = "string", [typeof(object)] = "object", [typeof(void)] = "void", [typeof(nint)] = "nint", [typeof(nuint)] = "nuint",
+        [typeof(bool)] = "bool",
+        [typeof(byte)] = "byte",
+        [typeof(sbyte)] = "sbyte",
+        [typeof(short)] = "short",
+        [typeof(ushort)] = "ushort",
+        [typeof(int)] = "int",
+        [typeof(uint)] = "uint",
+        [typeof(long)] = "long",
+        [typeof(ulong)] = "ulong",
+        [typeof(float)] = "float",
+        [typeof(double)] = "double",
+        [typeof(decimal)] = "decimal",
+        [typeof(char)] = "char",
+        [typeof(string)] = "string",
+        [typeof(object)] = "object",
+        [typeof(void)] = "void",
+        [typeof(nint)] = "nint",
+        [typeof(nuint)] = "nuint",
     };
 
     private static string Name(Type type) => Written(type, null, null);
@@ -395,7 +412,9 @@ internal sealed partial class ApiReference {
         }
         return $"{outer}{type.Name[..type.Name.IndexOf('`', StringComparison.Ordinal)]}<{string.Join(", ", arguments.Select((argument, index) => Written(argument, Inside(index), tupleNames)))}>{mark}";
 
-        NullabilityInfo? Inside(int index) => nulls is not null && nulls.GenericTypeArguments.Length > index ? nulls.GenericTypeArguments[index] : null;
+        NullabilityInfo? Inside(int index) {
+            return nulls is not null && nulls.GenericTypeArguments.Length > index ? nulls.GenericTypeArguments[index] : null;
+        }
     }
 
     private static Queue<string?>? TupleNames(ICustomAttributeProvider member) =>
@@ -407,8 +426,9 @@ internal sealed partial class ApiReference {
             return $"{(type.IsDefined(typeof(FlagsAttribute)) ? "[Flags]\n" : "")}public enum {Name(type)}";
         bool record = IsRecord(type);
         _ = text.Append("public ");
-        if (type.IsInterface)
+        if (type.IsInterface) {
             _ = text.Append("interface ");
+        }
         else if (type.IsValueType) {
             _ = text.Append(type.IsDefined(typeof(IsReadOnlyAttribute)) ? "readonly " : "").Append(type.IsByRefLike ? "ref " : "").Append(record ? "record struct " : "struct ");
         }
@@ -457,11 +477,19 @@ internal sealed partial class ApiReference {
                 throw new InvalidOperationException(member.ToString());
         }
 
-        string Access(MethodBase method) => inside ? "" : method.IsPublic ? "public " : "protected ";
-        string Kind(MethodInfo method) => method.IsStatic ? inside && method.IsAbstract ? "static abstract " : "static " : inside ? ""
-            : method.GetBaseDefinition() != method ? "override " : method.IsAbstract ? "abstract " : method is { IsVirtual: true, IsFinal: false } ? "virtual " : "";
-        string Result(MethodInfo method) => (method.ReturnType.IsByRef ? method.ReturnParameter.IsDefined(typeof(IsReadOnlyAttribute)) ? "ref readonly " : "ref " : "")
-            + Written(method.ReturnType, nulls.Create(method.ReturnParameter), TupleNames(method.ReturnParameter));
+        string Access(MethodBase method) {
+            return inside ? "" : method.IsPublic ? "public " : "protected ";
+        }
+
+        string Kind(MethodInfo method) {
+            return method.IsStatic ? inside && method.IsAbstract ? "static abstract " : "static " : inside ? ""
+                    : method.GetBaseDefinition() != method ? "override " : method.IsAbstract ? "abstract " : method is { IsVirtual: true, IsFinal: false } ? "virtual " : "";
+        }
+
+        string Result(MethodInfo method) {
+            return (method.ReturnType.IsByRef ? method.ReturnParameter.IsDefined(typeof(IsReadOnlyAttribute)) ? "ref readonly " : "ref " : "")
+                    + Written(method.ReturnType, nulls.Create(method.ReturnParameter), TupleNames(method.ReturnParameter));
+        }
 
         // One line while it is short, else a line for each parameter.
         string Called(string start, ParameterInfo[] parameters, string end) {
@@ -484,8 +512,10 @@ internal sealed partial class ApiReference {
     private static string Default(PropertyInfo property) {
         Type type = property.DeclaringType!;
         if (!IsRecord(type) || property.SetMethod is not { IsPublic: true, IsStatic: false } || type.GetConstructors().Any(static constructor => constructor.GetParameters().Length > 0)
-            || (!type.IsValueType && type.GetConstructor(Type.EmptyTypes) is null) || property.IsDefined(typeof(RequiredMemberAttribute)))
+            || (!type.IsValueType && type.GetConstructor(Type.EmptyTypes) is null) || property.IsDefined(typeof(RequiredMemberAttribute))) {
             return "";
+        }
+
         object? value = property.GetValue(Activator.CreateInstance(type));
         return value is bool or Enum or string or int or long or float or double ? $" = {Value(value.GetType(), value is Enum ? Convert.ToInt64(value, CultureInfo.InvariantCulture) : value)};" : "";
     }
@@ -538,7 +568,9 @@ internal sealed partial class ApiReference {
             _ => throw new InvalidOperationException(member.ToString()),
         };
 
-        static string Taken(ParameterInfo[] parameters) => parameters.Length == 0 ? "" : $"({string.Join(',', parameters.Select(static parameter => Full(parameter.ParameterType)))})";
+        static string Taken(ParameterInfo[] parameters) {
+            return parameters.Length == 0 ? "" : $"({string.Join(',', parameters.Select(static parameter => Full(parameter.ParameterType)))})";
+        }
     }
 
     private static string Full(Type type) {
@@ -654,7 +686,9 @@ internal sealed partial class ApiReference {
                 paragraphs.Add(text[0] is '#' or '+' or '-' or '=' || (char.IsAsciiDigit(text[0]) && ListNumber().IsMatch(text)) ? AtStart(text) : text);
         }
 
-        static string AtStart(string text) => char.IsAsciiDigit(text[0]) ? ListNumber().Replace(text, "$1\\$2") : "\\" + text;
+        static string AtStart(string text) {
+            return char.IsAsciiDigit(text[0]) ? ListNumber().Replace(text, "$1\\$2") : "\\" + text;
+        }
     }
 
     [GeneratedRegex(@"^(\d+)([.)])(?= )")]

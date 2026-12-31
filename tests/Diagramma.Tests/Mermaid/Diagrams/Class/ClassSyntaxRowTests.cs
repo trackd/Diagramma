@@ -1,7 +1,5 @@
-using Diagramma.Mermaid;
 using System.Globalization;
 using System.Xml.Linq;
-using Diagramma.Tests.Imaging;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Class;
 
@@ -44,7 +42,10 @@ public sealed class ClassSyntaxRowTests {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("classDiagram\n  class A\n  class B\n  class C\n  class D\n  class E\n"
             + "  link A \"https://example.com/a\" \"Tip A\"\n  click B href \"https://example.com/b\" \"Tip B\"\n  callback C \"fn\" \"Tip C\"\n  click D call fn()\n"
             + "  click E href \"https://example.com/e\" _blank\n"));
-        ScenePart Part(string id) => scene.Parts.Single(part => part.Id == id && part.Kind == ScenePartKind.Node);
+        ScenePart Part(string id) {
+            return scene.Parts.Single(part => part.Id == id && part.Kind == ScenePartKind.Node);
+        }
+
         Assert.Equal("https://example.com/a", Part("A").Link?.Url);
         Assert.Equal("Tip A", Part("A").Tooltip);
         Assert.Equal("https://example.com/b", Part("B").Link?.Url);

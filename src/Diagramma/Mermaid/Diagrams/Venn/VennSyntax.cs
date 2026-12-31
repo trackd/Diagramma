@@ -26,7 +26,9 @@ internal struct VennTextData {
 /// <summary><c>venn-beta</c>. Children: an optional <see cref="Title"/>, its areas, texts and styles, as written.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct VennDiagram : ISyntaxNode<VennDiagram> {
-    internal VennDiagram(SyntaxNode node) => Node = node;
+    internal VennDiagram(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -44,7 +46,9 @@ public readonly struct VennDiagram : ISyntaxNode<VennDiagram> {
 /// <summary><c>set A ["label"] : size</c>, or <c>union A,B ["label"] : size</c>, which is where they overlap. Children: the names of its sets.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct VennArea : ISyntaxNode<VennArea> {
-    internal VennArea(SyntaxNode node) => Node = node;
+    internal VennArea(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -73,7 +77,9 @@ public readonly struct VennArea : ISyntaxNode<VennArea> {
 /// <summary>A set's name in an area, text or style.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct VennMember : ISyntaxNode<VennMember> {
-    internal VennMember(SyntaxNode node) => Node = node;
+    internal VennMember(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -91,7 +97,9 @@ public readonly struct VennMember : ISyntaxNode<VennMember> {
 /// <summary>Text in an area: <c>text A,B id ["label"]</c>, or indented below the area without its names. Children: the names of its sets, if it has them.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct VennText : ISyntaxNode<VennText> {
-    internal VennText(SyntaxNode node) => Node = node;
+    internal VennText(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -126,7 +134,9 @@ public readonly struct VennText : ISyntaxNode<VennText> {
 /// <summary><c>style A,B fill:#f00, color:#fff</c>. Children: the names of its sets, then its declarations.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct VennStyle : ISyntaxNode<VennStyle> {
-    internal VennStyle(SyntaxNode node) => Node = node;
+    internal VennStyle(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }

@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Text.Json;
 
 namespace Diagramma.Tests.Mermaid.Generation;
@@ -23,8 +22,14 @@ public sealed class LiteralTextTests {
         yield return ("edge", MermaidDiagram.Flowchart().Nodes("a", "b").Edge("a", "b", text));
         yield return ("subgraph", MermaidDiagram.Flowchart().Subgraph(text, group => group.Node("a")));
 
-        static void Body(SequenceBuilder steps) => steps.NoteRight("a", "n");
-        static SequenceBuilder Start() => MermaidDiagram.Sequence().Participant("a");
+        static void Body(SequenceBuilder steps) {
+            steps.NoteRight("a", "n");
+        }
+
+        static SequenceBuilder Start() {
+            return MermaidDiagram.Sequence().Participant("a");
+        }
+
         yield return ("participant", MermaidDiagram.Sequence().Participant(text).Actor("b").Send(text, "b", "m"));
         yield return ("message", Start().Participant("b").Call("a", "b", text).Reply("b", "a", text));
         yield return ("note", Start().NoteRight("a", text));
@@ -43,7 +48,10 @@ public sealed class LiteralTextTests {
         yield return ("field type", MermaidDiagram.EntityDiagram().Entity("a", a => a.Field("f", text)));
         yield return ("field comment", MermaidDiagram.EntityDiagram().Entity("a", a => a.Field("f", "int", comment: text)));
 
-        static ClassDiagramBuilder A() => MermaidDiagram.ClassDiagram().Class("a");
+        static ClassDiagramBuilder A() {
+            return MermaidDiagram.ClassDiagram().Class("a");
+        }
+
         yield return ("class", MermaidDiagram.ClassDiagram().Class(text));
         yield return ("class with members", MermaidDiagram.ClassDiagram().Class("a", text, a => a.Attribute("x")));
         yield return ("attribute", MermaidDiagram.ClassDiagram().Class("a", a => a.Attribute(text)));
@@ -129,7 +137,10 @@ public sealed class LiteralTextTests {
         yield return ("terminal", MermaidDiagram.Railroad().Rule("a", rule => rule.Terminal(text)));
         yield return ("reference", MermaidDiagram.Railroad().Rule("a", rule => rule.Rule(text)));
         yield return ("special", MermaidDiagram.Railroad().Rule("a", rule => rule.Special(text)));
-        static ZenUmlBuilder Zen() => MermaidDiagram.ZenUml();
+        static ZenUmlBuilder Zen() {
+            return MermaidDiagram.ZenUml();
+        }
+
         yield return ("zenuml name", Zen().Participant(text));
         yield return ("zenuml label", Zen().Participant("a", text));
         yield return ("zenuml group", Zen().Group(text, group => group.Participant("a")));
@@ -224,7 +235,7 @@ public sealed class LiteralTextTests {
     [InlineData("A \uFB02ower and \u00B6 paragraph \u00DF")]
     [InlineData("Read(id): Task")]
     public void OrdinaryText_StaysReadableInTheSource(string text) {
-        var flow = MermaidDiagram.Flowchart().Node("a", text);
+        FlowchartBuilder flow = MermaidDiagram.Flowchart().Node("a", text);
         Assert.Equal($"flowchart TB\na[\"{text}\"]\n", flow.ToMermaid());
     }
 
@@ -233,26 +244,26 @@ public sealed class LiteralTextTests {
     [InlineData("a\tb\0c", "a b\uFFFDc")]
     [InlineData("", " ")]
     public void TextThatNoDiagramCanHold_IsReplaced(string text, string written) {
-        var flow = MermaidDiagram.Flowchart().Node("a", text);
+        FlowchartBuilder flow = MermaidDiagram.Flowchart().Node("a", text);
         Assert.Equal($"flowchart TB\na[\"{written}\"]\n", flow.ToMermaid());
         GeneratedDiagram.Parse(flow);
     }
 
     [Fact]
     public void ListMarks_AreEncodedWhereMermaidDrawsBullets() {
-        var model = MermaidDiagram.EntityDiagram().Title("a\n- b").Entity("- x-y\n+ z");
+        EntityDiagramBuilder model = MermaidDiagram.EntityDiagram().Title("a\n- b").Entity("- x-y\n+ z");
         Assert.Equal("---\ntitle: \"a<br/>&#45; b\"\n---\nerDiagram\n\"#45; x-y<br/>#43; z\"\n", model.ToMermaid());
     }
 
     [Fact]
     public void HalfSurrogatePairs_AreReplaced() {
-        var flow = MermaidDiagram.Flowchart().Node("a", "\uDE00a\uD83Db\uD83D\uDE00");
+        FlowchartBuilder flow = MermaidDiagram.Flowchart().Node("a", "\uDE00a\uD83Db\uD83D\uDE00");
         Assert.Equal("flowchart TB\na[\"\uFFFDa\uFFFDb\uD83D\uDE00\"]\n", flow.ToMermaid());
     }
 
     [Fact]
     public void Markdown_IsReadOnlyWhenChosen() {
-        var flow = MermaidDiagram.Flowchart().Node("a", "**a**").Node("b", MermaidLabel.Markdown("**b** <i>")).Edge("a", "b", MermaidLabel.Markdown("*c*"));
+        FlowchartBuilder flow = MermaidDiagram.Flowchart().Node("a", "**a**").Node("b", MermaidLabel.Markdown("**b** <i>")).Edge("a", "b", MermaidLabel.Markdown("*c*"));
         Assert.Equal("flowchart TB\na[\"#42;#42;a#42;#42;\"]\nb[\"`**b** #lt;i#gt;`\"]\na -->|\"`*c*`\"| b\n", flow.ToMermaid());
         string drawn = GeneratedDiagram.DrawnText(flow);
         Assert.Contains("**a**", drawn, StringComparison.Ordinal);

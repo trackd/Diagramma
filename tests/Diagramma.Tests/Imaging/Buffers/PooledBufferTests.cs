@@ -2,8 +2,6 @@ using System.Buffers;
 using System.Diagnostics.Tracing;
 using System.Numerics;
 using System.Runtime.InteropServices;
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Imaging.Buffers;
 
@@ -24,9 +22,10 @@ public sealed class PooledBufferTests {
                 Dirty(pattern);
                 string[] drawn = Outputs(source);
                 first ??= drawn;
-                for (int i = 0; i < drawn.Length; i++)
+                for (int i = 0; i < drawn.Length; i++) {
                     if (drawn[i] != first[i])
                         faults.Add($"{name}: output {i} with 0x{pattern:x2}");
+                }
             }
         }
         Assert.True(faults.Count == 0, string.Join('\n', faults));
@@ -66,7 +65,7 @@ public sealed class PooledBufferTests {
         if (!MermaidDiagram.TryArrange(source, out PixelScene? scene, new PixelLayoutOptions { Now = new DateTime(2026, 1, 1), ImageLabels = true }))
             return [text, "", "", "", "", ""];
         var renderer = new ImageRenderer();
-        var security = SecurityProfile.Standard with { MaxRasterPixels = 2_000_000 };
+        SecurityProfile security = SecurityProfile.Standard with { MaxRasterPixels = 2_000_000 };
         bool small = scene.CanRasterize(out int width, out int height) && (long)width * height <= security.MaxRasterPixels;
         return [text, renderer.RenderSvg(scene), small ? Convert.ToHexString(renderer.RenderPng(scene)) : "",
             small ? renderer.RenderTerminal(scene, new ImageOptions { Protocol = ImageProtocol.Sixel }) : "",

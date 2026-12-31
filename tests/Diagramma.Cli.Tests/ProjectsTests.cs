@@ -133,7 +133,7 @@ public sealed class ProjectsTests : IDisposable {
     [Fact]
     public void Graph_IsReadWithoutTheCommand() {
         Three();
-        ProjectGraph graph = ProjectGraph.Read(_folder.Root);
+        var graph = ProjectGraph.Read(_folder.Root);
         Assert.Equal(["App", "Lib", "App.Tests"], graph.Projects.Select(static project => project.Name));
         Assert.Equal("src/Lib/Lib.csproj", graph.Relative(Assert.Single(graph.Projects[0].References)));
         Assert.Equal(new PackageNeed("Pack", "2.0.0"), Assert.Single(graph.Projects[1].Packages));

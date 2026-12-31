@@ -1,5 +1,3 @@
-using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Flowchart;
 using System.Numerics;
 using System.Xml.Linq;
 
@@ -48,7 +46,9 @@ public sealed class SwimlaneUsecaseTests {
         Assert.DoesNotContain("▼", text);
         Assert.DoesNotContain("hello", Told(source.Replace("|hello|", "")));
 
-        static string Told(string source) => MermaidDiagram.ArrangeText(source, new TextLayoutOptions { Width = 160 }).ToText(CellCharset.Unicode);
+        static string Told(string source) {
+            return MermaidDiagram.ArrangeText(source, new TextLayoutOptions { Width = 160 }).ToText(CellCharset.Unicode);
+        }
     }
 
     [Fact]
@@ -69,14 +69,14 @@ public sealed class SwimlaneUsecaseTests {
     [InlineData("RL", true)]
     public void HorizontalLanes_StretchRanksByTheNodesAspectRatio(string direction, bool modern) {
         string source = "swimlane-beta " + direction + "\nsubgraph Client\nsubgraph Browser\nA[Request] --> B[Validate]\nend\nC[Confirm]\nend\nsubgraph Server\nD[Process]\nend\nB --> C\nC --> D";
-        var scene = Arrange(source, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, RankSpacing = 50 });
-        var a = Bounds(scene, "A");
-        var b = Bounds(scene, "B");
+        PixelScene scene = Arrange(source, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, RankSpacing = 50 });
+        (Vector2 Min, Vector2 Max) a = Bounds(scene, "A");
+        (Vector2 Min, Vector2 Max) b = Bounds(scene, "B");
         float gap = direction == "LR" ? b.Min.X - a.Max.X : a.Min.X - b.Max.X;
         // Mermaid 13's flowAxisStretch: the pitch of the ranks grows with how much wider than tall the nodes are.
         Vector2 node = a.Max - a.Min;
         Assert.InRange((gap + node.X) / ((node.Y + 50) * (node.X / node.Y)), 1, 2);
-        var edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge && part.From == Part(scene, "A") && part.To == Part(scene, "B"));
+        ScenePart edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge && part.From == Part(scene, "A") && part.To == Part(scene, "B"));
         Assert.True(edge.Directed);
     }
 
@@ -92,19 +92,19 @@ public sealed class SwimlaneUsecaseTests {
     public void NestedLaneBoxes_ContainTheFullNodeWidthAtEveryHostBudget(string direction, bool modern) {
         string source = "swimlane-beta " + direction + "\nsubgraph Client\nsubgraph Browser\nA[Request] --> B[Validate]\nend\nC[Confirm]\nend\nsubgraph Server\nD[Process]\nend\nB --> C\nC --> D";
         foreach (float width in new[] { 300f, 600f, 1200f }) {
-            var scene = Arrange(source, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width });
-            var group = Bounds(scene, "Browser");
+            PixelScene scene = Arrange(source, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width });
+            (Vector2 Min, Vector2 Max) group = Bounds(scene, "Browser");
             foreach (string id in new[] { "A", "B" }) {
-                var node = Bounds(scene, id);
+                (Vector2 Min, Vector2 Max) node = Bounds(scene, id);
                 Assert.True(node.Min.X >= group.Min.X && node.Max.X <= group.Max.X && node.Min.Y >= group.Min.Y && node.Max.Y <= group.Max.Y,
                     $"{id} protrudes from Browser in {direction}, modern={modern}, width={width}: {node} outside {group}");
             }
-            var outside = Bounds(scene, "C");
+            (Vector2 Min, Vector2 Max) outside = Bounds(scene, "C");
             Assert.True(outside.Max.X <= group.Min.X || outside.Min.X >= group.Max.X || outside.Max.Y <= group.Min.Y || outside.Min.Y >= group.Max.Y);
-            var parent = Bounds(scene, "Client");
+            (Vector2 Min, Vector2 Max) parent = Bounds(scene, "Client");
             Assert.True(group.Min.X >= parent.Min.X && group.Max.X <= parent.Max.X && group.Min.Y >= parent.Min.Y && group.Max.Y <= parent.Max.Y,
                 $"Browser outside Client in {direction}, modern={modern}: {group} outside {parent}; A={Bounds(scene, "A")}, B={Bounds(scene, "B")}");
-            foreach (var edge in scene.Parts.Where(part => part.Kind == ScenePartKind.Edge)) {
+            foreach (ScenePart? edge in scene.Parts.Where(part => part.Kind == ScenePartKind.Edge)) {
                 Assert.InRange(edge.From, 0, scene.Parts.Count - 1);
                 Assert.InRange(edge.To, 0, scene.Parts.Count - 1);
             }
@@ -190,9 +190,9 @@ public sealed class SwimlaneUsecaseTests {
         string source = $"swimlane-beta {direction}\nsubgraph Customer\nA[Browse] --> B[Place order]\nend\nsubgraph Fulfillment\nC[Validate] --> D{{In stock?}}\nD -->|yes| E[Pack]\nD -->|no| F[Backorder]\nend\nsubgraph Delivery\nG[Ship] --> H[Notify customer]\nend\nB --> C\nE --> G";
         PixelScene scene = Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
 
-        foreach (var (from, to) in new[] { ("A", "B"), ("C", "D"), ("D", "E"), ("G", "H") })
+        foreach ((string? from, string? to) in new[] { ("A", "B"), ("C", "D"), ("D", "E"), ("G", "H") })
             Assert.True((Middle(scene, to).X - Middle(scene, from).X) * sign > 0, $"{from} -> {to}: {Middle(scene, from)} -> {Middle(scene, to)} in {direction}");
-        foreach (var (from, to) in new[] { ("B", "C"), ("E", "G") })
+        foreach ((string? from, string? to) in new[] { ("B", "C"), ("E", "G") })
             Assert.True((Middle(scene, to).X - Middle(scene, from).X) * sign >= 0);
         Assert.InRange((Middle(scene, "H").X - Middle(scene, "A").X) * sign, 600, 3200);
     }
@@ -205,7 +205,10 @@ public sealed class SwimlaneUsecaseTests {
     public void Mermaid13_CrossLaneEdgesCanShareRankButSameLaneNodesCannot(string direction, bool across, int sign) {
         string source = $"swimlane-beta {direction}\nsubgraph First\nA --> C\nend\nsubgraph Second\nB --> D\nend\nA --> B\nC --> D";
         PixelScene scene = Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
-        float Rank(string id) => across ? Middle(scene, id).X : Middle(scene, id).Y;
+        float Rank(string id) {
+            return across ? Middle(scene, id).X : Middle(scene, id).Y;
+        }
+
         Assert.Equal(Rank("A"), Rank("B"), 2);
         Assert.Equal(Rank("C"), Rank("D"), 2);
         Assert.True((Rank("C") - Rank("A")) * sign > 0);
@@ -222,7 +225,10 @@ public sealed class SwimlaneUsecaseTests {
     public void Mermaid13_SwimlaneBranchesFollowDeclarationOrder(string direction, bool across, int sign) {
         string source = $"swimlane-beta {direction}\nsubgraph First\nA --> B{{Decision}}\nB -->|yes| C[Pack]\nB -->|no| D[Backorder]\nend\nsubgraph Second\nE[Ship]\nend\nC --> E";
         PixelScene scene = Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
-        float Rank(string id) => across ? Middle(scene, id).X : Middle(scene, id).Y;
+        float Rank(string id) {
+            return across ? Middle(scene, id).X : Middle(scene, id).Y;
+        }
+
         Assert.True((Rank("C") - Rank("B")) * sign > 0);
         Assert.True((Rank("D") - Rank("C")) * sign > 0);
         Assert.Equal(Rank("C"), Rank("E"), 2);
@@ -327,9 +333,10 @@ public sealed class SwimlaneUsecaseTests {
             // reach over one of them.
             foreach (SceneArea area in scene.PartAreas.ToArray().Where(static area => area.Line)) {
                 ScenePart edge = scene.Parts[area.Part];
-                foreach (ScenePart node in scene.Parts.Where(part => part.Kind == ScenePartKind.Node))
+                foreach (ScenePart node in scene.Parts.Where(part => part.Kind == ScenePartKind.Node)) {
                     if (node.Id != scene.Parts[edge.From].Id && node.Id != scene.Parts[edge.To].Id)
                         SwimlaneDirectRoutingTests.AssertAvoidsNode(scene, area.Points!, node.Id);
+                }
             }
         }
     }
@@ -352,9 +359,9 @@ public sealed class SwimlaneUsecaseTests {
     [Fact]
     public void GroupEndpoints_RetainBothRelationships() {
         using MermaidDocument document = Parse("swimlane-beta\nsubgraph L\na\nend\nsubgraph M\nb\nend\na --> M\na --> b");
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Empty(document.Diagnostics.ToArray());
-        var edges = scene.Parts.Where(part => part.Kind == ScenePartKind.Edge).ToArray();
+        ScenePart[] edges = scene.Parts.Where(part => part.Kind == ScenePartKind.Edge).ToArray();
         Assert.Equal(2, edges.Length);
         Assert.Equal("M", scene.Parts[edges[0].To].Id);
         Assert.Equal("b", scene.Parts[edges[1].To].Id);
@@ -367,7 +374,7 @@ public sealed class SwimlaneUsecaseTests {
         var watch = System.Diagnostics.Stopwatch.StartNew();
         Assert.Equal(488 + 472, Arrange(source).Parts.Count);
         // The steps are the limit, on every machine. The minute is no speed limit: it only stops a layout that hangs, for steps not counted.
-        Assert.InRange(Diagramma.Layout.Pixels.Swimlanes.LaneWork.Spent, 1, 2 * Diagramma.Layout.Pixels.Swimlanes.LaneWork.Allowance(488, 472));
+        Assert.InRange(LaneWork.Spent, 1, 2 * LaneWork.Allowance(488, 472));
         Assert.InRange(watch.Elapsed.TotalSeconds, 0, 60);
     }
 
@@ -376,7 +383,10 @@ public sealed class SwimlaneUsecaseTests {
     [Fact]
     public void Mermaid13_ColorsActorsBoundariesAndUsecasesAndRespectsStyles() {
         const string source = "usecase-beta\nactor Customer\nsystemBoundary Shop\nBrowse(\"Browse\")\nend\nCustomer --> Browse\nstyle Browse fill:#123456,stroke:#654321";
-        string Render(DiagramTheme theme) => FlatSvg.EncodeToString(Arrange(source, new PixelLayoutOptions { DefaultTheme = theme }), new RasterOptions());
+        static string Render(DiagramTheme theme) {
+            return FlatSvg.EncodeToString(Arrange(source, new PixelLayoutOptions { DefaultTheme = theme }), new RasterOptions());
+        }
+
         string modern = Render(DiagramTheme.Default);
         Assert.Contains("fill=\"#fdf4ff\"", modern);
         Assert.Contains("stroke=\"#e879f9\"", modern);
@@ -401,7 +411,10 @@ public sealed class SwimlaneUsecaseTests {
     public void Mermaid13_UsecaseUsesReferenceActorAndLabelMetrics() {
         const string source = "usecase-beta\nactor Customer\nsystemBoundary Shop\n Browse(\"Browse\")\nend\nCustomer --> Browse";
         XNamespace ns = "http://www.w3.org/2000/svg";
-        XElement Render(PixelLayoutOptions options) => XDocument.Parse(FlatSvg.EncodeToString(Arrange(source, options), new RasterOptions())).Root!;
+        static XElement Render(PixelLayoutOptions options) {
+            return XDocument.Parse(FlatSvg.EncodeToString(Arrange(source, options), new RasterOptions())).Root!;
+        }
+
         XElement root = Render(new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Assert.Equal("391", root.Attribute("width")!.Value);
         Assert.Equal("162", root.Attribute("height")!.Value);
@@ -556,8 +569,10 @@ public sealed class SwimlaneUsecaseTests {
         foreach (string expected in new[] {
             "The customer", "Broker", "«Employee»\nOrder staff", "«Core»\nCheck out\nnow", "Reset password", "Payment", "Ordering System", "OrderData", "Validates the cart",
             "Checkout → Payment: «include»", "Apply → Checkout: «extend»", "The customer → Checkout: places order", "Broker → The customer", "Staff → Review order: why",
-        })
+        }) {
             Assert.True(told.Contains(expected), expected + " is not in: " + string.Join(" | ", told));
+        }
+
         Assert.Equal(Part(scene, "Checkout"), scene.Parts[Array.IndexOf(told, "Validates the cart")].From);
         // Elements are in their boundary.
         (Vector2 low, Vector2 high) = Bounds(scene, "ordering");
@@ -568,7 +583,7 @@ public sealed class SwimlaneUsecaseTests {
         foreach (string color in new[] { "#c8a02a", "#3572a5", "#6b46c1" })
             Assert.Contains(color, svg, StringComparison.OrdinalIgnoreCase);
         foreach (string cell in new[] { "items[0].name", "Book } &quot; x", "tags", "none", "{}" })
-            Assert.Contains(cell.Replace("&quot;", "\"", StringComparison.Ordinal), System.Xml.Linq.XDocument.Parse(svg).Descendants().Where(static e => e.Name.LocalName == "text").Select(static e => e.Value));
+            Assert.Contains(cell.Replace("&quot;", "\"", StringComparison.Ordinal), XDocument.Parse(svg).Descendants().Where(static e => e.Name.LocalName == "text").Select(static e => e.Value));
     }
 
     [Theory]
@@ -614,13 +629,15 @@ public sealed class SwimlaneUsecaseTests {
         Assert.Equal(looks.Length, looks.Distinct().Count());
         Assert.NotEqual(Look("rect"), Look("package"));
 
-        static string Look(string type) => FlatSvg.EncodeToString(Arrange("usecase-beta\nsystemBoundary S@{ type: " + type + " }\nA(a)\nend"), new RasterOptions());
+        static string Look(string type) {
+            return FlatSvg.EncodeToString(Arrange("usecase-beta\nsystemBoundary S@{ type: " + type + " }\nA(a)\nend"), new RasterOptions());
+        }
     }
 
     [Fact]
     public void Duplicates_InJson_HaveTheirLastValueInTheirFirstPlace() {
         string svg = FlatSvg.EncodeToString(Arrange("usecase-beta\njson J@{ \"a\": 1, \"b\": 2, \"a\": 3 }"), new RasterOptions());
-        List<string> texts = [.. System.Xml.Linq.XDocument.Parse(svg).Descendants().Where(static e => e.Name.LocalName == "text").Select(static e => e.Value)];
+        List<string> texts = [.. XDocument.Parse(svg).Descendants().Where(static e => e.Name.LocalName == "text").Select(static e => e.Value)];
         Assert.Equal(["J", "a", "3", "b", "2"], texts);
     }
 

@@ -1,9 +1,4 @@
-using Diagramma.Layout;
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
 using Diagramma.Tests.Imaging.Security;
-using Diagramma.Tests.Imaging;
-using Diagramma.Text;
 
 namespace Diagramma.Tests.Rendering;
 
@@ -121,9 +116,10 @@ public sealed class BidiTextTests {
     [Fact]
     public void StricterPolicyWins() {
         BidiPolicy[] order = [BidiPolicy.Keep, BidiPolicy.Default, BidiPolicy.Isolate, BidiPolicy.Strip];
-        for (int a = 0; a < order.Length; a++)
+        for (int a = 0; a < order.Length; a++) {
             for (int b = 0; b < order.Length; b++)
                 Assert.Equal(order[Math.Max(a, b)], new SecurityProfile { Bidi = order[a] }.Apply(new SvgOptions { Bidi = order[b] }).Bidi);
+        }
     }
 
     /// <summary>A cell scene written as SVG by a renderer that isolates too has one isolate per label.</summary>

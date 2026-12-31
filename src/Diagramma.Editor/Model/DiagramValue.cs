@@ -17,8 +17,9 @@ public enum DiagramValueKind {
 
 /// <summary>A number, a date, a duration or a tag that an element of a diagram has, such as the size of a slice or the start of a task.</summary>
 public sealed class DiagramValue {
-    internal DiagramValue(in ItemValue value, string source) =>
+    internal DiagramValue(in ItemValue value, string source) {
         (Name, Kind, Text, Number, Minimum, Maximum, Span) = (value.Name, value.Kind, value.Span.Of(source).ToString(), value.Number, value.Minimum, value.Maximum, value.Span);
+    }
 
     /// <summary>What <see cref="DiagramEdit.SetValues"/> and a reader know it by, such as <c>Start</c>. An element has each name once.</summary>
     public string Name { get; }

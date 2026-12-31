@@ -1,4 +1,3 @@
-using static Diagramma.Mermaid.Parsing.Configuration.ConfigurationNumbers;
 using static Diagramma.Mermaid.Parsing.Configuration.ThemeReader;
 
 namespace Diagramma.Mermaid.Diagrams.Sankey;
@@ -12,14 +11,14 @@ internal static class SankeyConfiguration {
     internal static (int? Width, int? Height, float? NodeWidth, float? NodePadding) SankeySize(MermaidDocument document) {
         Found found = Read(document);
         // Colours go by a node's name; one value for all of them names none.
-        if (found.SankeySizes.TryGetValue("nodeColors", out var colors))
+        if (found.SankeySizes.TryGetValue("nodeColors", out (string Value, SourceSpan Span) colors))
             SequenceWarning(document, colors.Span);
         float? width = Length("width", 1), height = Length("height", 1);
         return (width.HasValue ? (int)Math.Ceiling(width.Value) : null, height.HasValue ? (int)Math.Ceiling(height.Value) : null,
             Length("nodeWidth", 0), Length("nodePadding", 0));
 
         float? Length(string key, float minimum) {
-            if (!found.SankeySizes.TryGetValue(key, out var setting))
+            if (!found.SankeySizes.TryGetValue(key, out (string Value, SourceSpan Span) setting))
                 return null;
             if (float.TryParse(setting.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out float value) && value >= minimum && value <= 16384)
                 return value;
@@ -34,8 +33,10 @@ internal static class SankeyConfiguration {
             SequenceWarning(document, found.SankeyShowValuesSpan);
             showValues = null;
         }
-        else
-            showValues = ThemeReader.Boolean(document, found.SankeyShowValues, found.SankeyShowValuesSpan).Value;
+        else {
+            showValues = Boolean(document, found.SankeyShowValues, found.SankeyShowValuesSpan).Value;
+        }
+
         return (showValues, Text(found.SankeyPrefix), Text(found.SankeySuffix));
 
         string? Text((string Value, SourceSpan Span, bool IsString)? setting) {
@@ -50,14 +51,15 @@ internal static class SankeyConfiguration {
         static bool Renderable(string value) {
             for (int i = 0; i < value.Length; i++) {
                 char character = value[i];
-                if (character is '\ufffe' or '\uffff' || character < ' ' && character is not ('\t' or '\n' or '\r'))
+                if (character is '\ufffe' or '\uffff' or (< ' ' and not ('\t' or '\n' or '\r')))
                     return false;
                 if (char.IsHighSurrogate(character)) {
                     if (i + 1 >= value.Length || !char.IsLowSurrogate(value[++i]))
                         return false;
                 }
-                else if (char.IsLowSurrogate(character))
+                else if (char.IsLowSurrogate(character)) {
                     return false;
+                }
             }
             return true;
         }

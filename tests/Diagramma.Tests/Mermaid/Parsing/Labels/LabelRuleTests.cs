@@ -1,7 +1,6 @@
 using System.Diagnostics;
 using System.Text.RegularExpressions;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Parsing.Labels;
 
@@ -53,7 +52,7 @@ public sealed partial class LabelRuleTests {
         MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         string text = Assert.IsType<TextScene>(OrNull.ArrangeText(document, new TextLayoutOptions { Width = 160 })).ToText(CellCharset.Unicode);
-        return string.Join(' ', text.Split((char[])[' ', '\n', '\r', '│', '┆', '─'], StringSplitOptions.RemoveEmptyEntries));
+        return string.Join(' ', text.Split([' ', '\n', '\r', '│', '┆', '─'], StringSplitOptions.RemoveEmptyEntries));
     }
 
     [GeneratedRegex("viewBox=\"[^\"]*\"|<text [^>]*?( y=\"[^\"]*\")")]
@@ -230,7 +229,10 @@ public sealed partial class LabelRuleTests {
     /// <summary>The words a part reads as have neither the soft hyphens nor the breaks taken at them; a zero-width space breaks a word without a hyphen.</summary>
     [Fact]
     public void BreakHints_LeaveTheWordsOfAPart() {
-        PixelText Wrapped(string text, bool literal = false) => new(text.AsMemory(), new LabelFont(), 40, false, literal: literal);
+        static PixelText Wrapped(string text, bool literal = false) {
+            return new(text.AsMemory(), new LabelFont(), 40, false, literal: literal);
+        }
+
         Assert.Equal(["co-", "operate"], Wrapped("co\u00adoperate").Lines.ToArray().Select(static line => line.Text));
         Assert.Equal("cooperate", Wrapped("co\u00adoperate").Whole);
         Assert.Equal(["request\u200b", "handler"], Wrapped("request\u200bhandler").Lines.ToArray().Select(static line => line.Text));
@@ -534,7 +536,7 @@ public sealed partial class LabelRuleTests {
         uint state = 5;
         int found = 0;
         for (int i = 0; i < 200_000; i++) {
-            var text = new char[1 + (i % 13)];
+            char[] text = new char[1 + (i % 13)];
             for (int at = 0; at < text.Length; at++)
                 text[at] = Alphabet[(int)(((state = (state * 1_664_525) + 1_013_904_223) >> 12) % (uint)Alphabet.Length)];
             string label = new(text);

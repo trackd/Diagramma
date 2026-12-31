@@ -15,7 +15,9 @@ public sealed class PicturesWithSource : ICollectionFixture<PicturesWithSource.D
     internal static void LeaveOut() => PictureSource.IsLeftOut = true;
 
     public sealed class Default : IDisposable {
-        public Default() => PictureSource.IsLeftOut = false;
+        public Default() {
+            PictureSource.IsLeftOut = false;
+        }
 
         public void Dispose() => PictureSource.IsLeftOut = true;
     }

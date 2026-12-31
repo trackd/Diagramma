@@ -1,4 +1,3 @@
-using System.Buffers;
 using System.Numerics;
 
 namespace Diagramma.Layout.Pixels.Routing;
@@ -108,9 +107,11 @@ internal sealed partial class PixelRouter {
     /// <summary>The lines at this clearance, brought up to date with the boxes and groups added since.</summary>
     private LineSet Lines(SearchScratch scratch, float clearance) {
         LineSet? set = null;
-        foreach (LineSet candidate in scratch.Sets)
+        foreach (LineSet candidate in scratch.Sets) {
             if (candidate.Clearance.Equals(clearance))
                 set = candidate;
+        }
+
         if (set is null) {
             set = new LineSet { Clearance = clearance };
             if (scratch.Sets.Count >= 8)
@@ -263,10 +264,12 @@ internal sealed partial class PixelRouter {
             hits.Clear();
             if (Built > 0 && max.X >= _left && max.Y >= _top && min.X <= _left + (_columns * _size) && min.Y <= _top + (_rows * _size)) {
                 (int x0, int y0, int x1, int y1) = Cover(min, max);
-                for (int y = y0; y <= y1; y++)
-                    for (int x = x0; x <= x1; x++)
+                for (int y = y0; y <= y1; y++) {
+                    for (int x = x0; x <= x1; x++) {
                         for (int at = _start[(y * _columns) + x], last = _start[(y * _columns) + x + 1]; at < last; at++)
                             hits.Add(_items[at]);
+                    }
+                }
             }
             for (int i = Built; i < count; i++)
                 hits.Add(i);
@@ -350,16 +353,21 @@ internal sealed partial class PixelRouter {
             int first = Bucket(low), last = Bucket(high);
             // The caller puts what it gets in order, so a long stretch may as well be looked up from the few buckets there are.
             if (last - first > _heads.Count) {
-                foreach ((int key, int head) in _heads)
-                    if ((key & 1) == (vertical ? 1 : 0) && key >> 1 >= first && key >> 1 <= last)
+                foreach ((int key, int head) in _heads) {
+                    if ((key & 1) == (vertical ? 1 : 0) && key >> 1 >= first && key >> 1 <= last) {
                         for (int at = head; at >= 0; at = _next[at])
                             hits.Add(at);
+                    }
+                }
+
                 return;
             }
-            for (int bucket = first; bucket <= last; bucket++)
-                if (_heads.TryGetValue(Key(bucket, vertical), out int at))
+            for (int bucket = first; bucket <= last; bucket++) {
+                if (_heads.TryGetValue(Key(bucket, vertical), out int at)) {
                     for (; at >= 0; at = _next[at])
                         hits.Add(at);
+                }
+            }
         }
     }
 
@@ -416,25 +424,32 @@ internal sealed partial class PixelRouter {
             // Mermaid's `crossingPenalty`: every step across the earlier route.
             else if (_crossing > 0 && (vertical
                 ? y0 > low.Y + 0.01f && y0 < high.Y - 0.01f && x0 < low.X - 0.01f && x1 > low.X + 0.01f
-                : x0 > low.X + 0.01f && x0 < high.X - 0.01f && y0 < low.Y - 0.01f && y1 > low.Y + 0.01f))
+                : x0 > low.X + 0.01f && x0 < high.X - 0.01f && y0 < low.Y - 0.01f && y1 > low.Y + 0.01f)) {
                 cost += _crossing;
+            }
         }
         return cost;
 
         // As the grid marked a rectangle: a step along a row inside it, or down a column inside it, that enters it.
-        bool Enters(Vector2 min, Vector2 max) => down
+        bool Enters(Vector2 min, Vector2 max) {
+            return down
             ? y0 < max.Y && y1 > min.Y && x0 < max.X && x0 > min.X
             : y0 < max.Y && y0 > min.Y && x0 < max.X && x1 > min.X;
+        }
 
-        static bool Holds(Vector2 min, Vector2 max, Vector2 point) => point.X >= min.X - 0.1f && point.X <= max.X + 0.1f && point.Y >= min.Y - 0.1f && point.Y <= max.Y + 0.1f;
+        static bool Holds(Vector2 min, Vector2 max, Vector2 point) {
+            return point.X >= min.X - 0.1f && point.X <= max.X + 0.1f && point.Y >= min.Y - 0.1f && point.Y <= max.Y + 0.1f;
+        }
 
         // In the order added, each once.
         static void Ordered(List<int> hits) {
             hits.Sort();
             int kept = 0;
-            for (int i = 0; i < hits.Count; i++)
+            for (int i = 0; i < hits.Count; i++) {
                 if (kept == 0 || hits[kept - 1] != hits[i])
                     hits[kept++] = hits[i];
+            }
+
             hits.RemoveRange(kept, hits.Count - kept);
         }
     }
@@ -475,7 +490,7 @@ internal sealed partial class PixelRouter {
             // The page the states end in holds steps too.
             if (!_filled[_offset >> PageBits])
                 Fill(_offset >> PageBits);
-            _filled.AsSpan(_offset >> PageBits, (((_offset + (cells * 2)) - 1) >> PageBits) - (_offset >> PageBits) + 1).Fill(true);
+            _filled.AsSpan(_offset >> PageBits, ((_offset + (cells * 2) - 1) >> PageBits) - (_offset >> PageBits) + 1).Fill(true);
             Span<float> steps = _costs.AsSpan(_offset, cells * 2);
             steps.Clear();
             return steps;
@@ -574,8 +589,9 @@ internal sealed partial class PixelRouter {
                 ArrayPool<int>.Shared.Return(_before);
                 ArrayPool<bool>.Shared.Return(_filled);
             }
-            else
+            else {
                 ArrayPool<long>.Shared.Return(_slots);
+            }
         }
     }
 
@@ -589,9 +605,11 @@ internal sealed partial class PixelRouter {
         // A box is in the way when a step comes closer than half the clearance.
         foreach ((Vector2 min, Vector2 max) in _boxes)
             Block(min - new Vector2(clearance / 2), max + new Vector2(clearance / 2), right, down, true);
-        foreach ((Vector2 min, Vector2 max) in _areas)
+        foreach ((Vector2 min, Vector2 max) in _areas) {
             if (!Holds(min, max, start) && !Holds(min, max, end))
                 Block(min, max, right, down, false);
+        }
+
         foreach (int run in Scratch().Used.Kept) {
             (Vector2 from, Vector2 to) = _used[run];
             bool vertical = MathF.Abs(from.X - to.X) < 0.01f;
@@ -603,9 +621,10 @@ internal sealed partial class PixelRouter {
                 for (int y = y0; y <= y1; y++) {
                     if (MathF.Min(high.Y, ys[y + 1]) - MathF.Max(low.Y, ys[y]) <= 0.5f)
                         continue;
-                    for (int x = x0; x <= x1; x++)
+                    for (int x = x0; x <= x1; x++) {
                         if (MathF.Abs(xs[x] - low.X) < 3)
                             down[(y * columns) + x] = MathF.Max(down[(y * columns) + x], _shared);
+                    }
                 }
                 if (_crossing == 0)
                     continue;
@@ -613,9 +632,10 @@ internal sealed partial class PixelRouter {
                 float before = low.X - 0.01f, after = low.X + 0.01f;
                 int r0 = Above(ys, rows, low.Y + 0.01f), r1 = Below(ys, rows, high.Y - 0.01f) - 1;
                 int c0 = Math.Max(0, Above(xs, columns, after) - 1), c1 = Math.Min(columns - 2, Below(xs, columns, before) - 1);
-                for (int y = r0; y <= r1; y++)
+                for (int y = r0; y <= r1; y++) {
                     for (int x = c0; x <= c1; x++)
                         right[(y * columns) + x] += _crossing;
+                }
             }
             else {
                 int y0 = Above(ys, rows, low.Y - 4), y1 = Below(ys, rows, low.Y + 4) - 1;
@@ -623,18 +643,20 @@ internal sealed partial class PixelRouter {
                 for (int y = y0; y <= y1; y++) {
                     if (MathF.Abs(ys[y] - low.Y) >= 3)
                         continue;
-                    for (int x = x0; x <= x1; x++)
+                    for (int x = x0; x <= x1; x++) {
                         if (MathF.Min(high.X, xs[x + 1]) - MathF.Max(low.X, xs[x]) > 0.5f)
                             right[(y * columns) + x] = MathF.Max(right[(y * columns) + x], _shared);
+                    }
                 }
                 if (_crossing == 0)
                     continue;
                 float before = low.Y - 0.01f, after = low.Y + 0.01f;
                 int c0 = Above(xs, columns, low.X + 0.01f), c1 = Below(xs, columns, high.X - 0.01f) - 1;
                 int r0 = Math.Max(0, Above(ys, rows, after) - 1), r1 = Math.Min(rows - 2, Below(ys, rows, before) - 1);
-                for (int x = c0; x <= c1; x++)
+                for (int x = c0; x <= c1; x++) {
                     for (int y = r0; y <= r1; y++)
                         down[(y * columns) + x] += _crossing;
+                }
             }
         }
 
@@ -643,16 +665,20 @@ internal sealed partial class PixelRouter {
             int above = Above(ys, rows, min.Y), below = Below(ys, rows, max.Y);
             int left = Above(xs, columns, min.X), before = Below(xs, columns, max.X);
             // Steps right along the rows inside, from the column before the first inside.
-            for (int y = above; y < below; y++)
+            for (int y = above; y < below; y++) {
                 for (int x = Math.Max(0, left - 1); x < before && x + 1 < columns; x++)
                     right[(y * columns) + x] += box ? float.PositiveInfinity : 0 + (4 * (xs[x + 1] - xs[x]));
+            }
             // Steps down the columns inside, from the row before the first inside.
-            for (int y = Math.Max(0, above - 1); y < below && y + 1 < rows; y++)
+            for (int y = Math.Max(0, above - 1); y < below && y + 1 < rows; y++) {
                 for (int x = left; x < before; x++)
                     down[(y * columns) + x] += box ? float.PositiveInfinity : 0 + (4 * (ys[y + 1] - ys[y]));
+            }
         }
 
-        static bool Holds(Vector2 min, Vector2 max, Vector2 point) => point.X >= min.X - 0.1f && point.X <= max.X + 0.1f && point.Y >= min.Y - 0.1f && point.Y <= max.Y + 0.1f;
+        static bool Holds(Vector2 min, Vector2 max, Vector2 point) {
+            return point.X >= min.X - 0.1f && point.X <= max.X + 0.1f && point.Y >= min.Y - 0.1f && point.Y <= max.Y + 0.1f;
+        }
     }
 
     /// <summary>The first line above <paramref name="value"/>.</summary>

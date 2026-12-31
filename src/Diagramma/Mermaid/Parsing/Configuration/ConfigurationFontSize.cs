@@ -5,7 +5,12 @@ internal readonly record struct ConfigurationFontSize(float Value, Configuration
     internal enum Unit : byte { Pixels, Em, Rem, Ex, Percent, Smaller }
 
     internal float Resolve(float basis) => Value * (Units switch {
-        Unit.Em => basis, Unit.Rem => 16, Unit.Ex => basis / 2, Unit.Percent => basis / 100, Unit.Smaller => basis / 1.2f, _ => 1
+        Unit.Em => basis,
+        Unit.Rem => 16,
+        Unit.Ex => basis / 2,
+        Unit.Percent => basis / 100,
+        Unit.Smaller => basis / 1.2f,
+        _ => 1
     });
 
     internal static bool TryParse(ReadOnlySpan<char> text, out ConfigurationFontSize size) {

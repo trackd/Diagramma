@@ -1,5 +1,3 @@
-using Diagramma.Rendering;
-
 namespace Diagramma.Layout.Cells;
 
 internal static partial class GraphLayout {

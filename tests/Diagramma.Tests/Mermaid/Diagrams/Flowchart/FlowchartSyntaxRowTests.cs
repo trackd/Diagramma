@@ -1,7 +1,5 @@
-using Diagramma.Mermaid;
 using System.Numerics;
 using System.Xml.Linq;
-using Diagramma.Tests.Imaging;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Flowchart;
 
@@ -41,7 +39,10 @@ public sealed class FlowchartSyntaxRowTests {
         Assert.Equal("A described flow", svg.Element(Svg + "desc")?.Value);
         ScenePart[] edges = [.. scene.Parts.Where(static part => part.Kind == ScenePartKind.Edge)];
         Assert.Equal(10, edges.Length);
-        string Id(int part) => scene.Parts[part].Id;
+        string Id(int part) {
+            return scene.Parts[part].Id;
+        }
+
         foreach ((string from, string to) in ((string, string)[])[("A", "C"), ("A", "D"), ("B", "C"), ("B", "D")])
             Assert.Contains(edges, edge => Id(edge.From) == from && Id(edge.To) == to);
         Assert.Contains(edges, static edge => edge.Text == "text");
@@ -78,7 +79,10 @@ public sealed class FlowchartSyntaxRowTests {
         Assert.True(Center(scene, "a2").Y > Center(scene, "a1").Y);
         Assert.True(Center(scene, "b2").X > Center(scene, "b1").X);
         Assert.True(Center(scene, "b1").Y > Center(scene, "a2").Y);
-        ScenePart Node(string id) => scene.Parts.First(part => part.Id == id && part.Kind == ScenePartKind.Node);
+        ScenePart Node(string id) {
+            return scene.Parts.First(part => part.Id == id && part.Kind == ScenePartKind.Node);
+        }
+
         Assert.Equal("https://example.com", Node("a1").Link?.Url);
         Assert.Equal("tip", Node("a1").Tooltip);
         Assert.Equal(("https://example.org", "_blank"), (Node("a2").Link?.Url, Node("a2").Link?.Target));

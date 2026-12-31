@@ -1,8 +1,6 @@
-using Diagramma.Mermaid;
-using Diagramma.Tests.Mermaid.Families;
 using System.Text;
 using System.Text.Json;
-using Diagramma.Rendering;
+using Diagramma.Tests.Mermaid.Families;
 
 namespace Diagramma.Tests.Mermaid.Conformance;
 
@@ -82,7 +80,7 @@ public sealed class Mermaid13AsciiMeaningTests {
     public void TextGolden_IsMermaid13sText(string id) {
         Golden golden = Data.Value[id];
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(golden.Input);
+        MermaidDocument document = context.ParseReused(golden.Input);
         TextScene scene = Assert.IsType<TextScene>(OrNull.ArrangeText(document, new TextLayoutOptions { Width = golden.MaxWidth!.Value }));
         Assert.Equal(golden.Unicode, scene.ToText(CellCharset.Unicode));
         Assert.Equal(golden.Ascii, scene.ToText(CellCharset.Ascii));
@@ -109,7 +107,10 @@ public sealed class Mermaid13AsciiMeaningTests {
     /// <summary>Every box of a Unicode drawing, by its rows, with its border tees as plain border (a rule's ends kept), in order.</summary>
     private static List<string> Boxes(string drawing) {
         string[] rows = drawing.Split('\n');
-        char At(int x, int y) => y >= 0 && y < rows.Length && x >= 0 && x < rows[y].Length ? rows[y][x] : ' ';
+        char At(int x, int y) {
+            return y >= 0 && y < rows.Length && x >= 0 && x < rows[y].Length ? rows[y][x] : ' ';
+        }
+
         var boxes = new List<string>();
         for (int y = 0; y < rows.Length; y++) {
             for (int x = 0; x < rows[y].Length; x++) {
@@ -170,7 +171,7 @@ public sealed class Mermaid13AsciiMeaningTests {
     /// <summary>What differs between Mermaid 13's drawing and Diagramma's, as findings; empty when they say the same.</summary>
     private static string[] Findings(Golden golden) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(golden.Input);
+        MermaidDocument document = context.ParseReused(golden.Input);
         if (document.HasErrors)
             return ["rejected"];
         if (OrNull.ArrangeText(document, new TextLayoutOptions { Width = Math.Max(8, golden.MaxWidth ?? Width) }) is not { } scene)

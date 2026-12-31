@@ -10,7 +10,7 @@ internal sealed class FileTree {
             if (item.BaseObject is FileSystemInfo live)
                 return new(live.FullName, live is DirectoryInfo, 0, live);
             bool isFolder = ObjectReader.Is(item, "System.IO.DirectoryInfo");
-            if (!isFolder && !ObjectReader.Is(item, "System.IO.FileInfo") || item.Properties["FullName"]?.Value is not { } path || LanguagePrimitives.ConvertTo<string>(path) is not { Length: > 0 } full)
+            if ((!isFolder && !ObjectReader.Is(item, "System.IO.FileInfo")) || item.Properties["FullName"]?.Value is not { } path || LanguagePrimitives.ConvertTo<string>(path) is not { Length: > 0 } full)
                 return null;
             // A path of Windows is read elsewhere too.
             if (!OperatingSystem.IsWindows() && full.Contains('\\', StringComparison.Ordinal) && !full.StartsWith('/'))
@@ -63,8 +63,9 @@ internal sealed class FileTree {
                 parent.Entry.Children.Add(entry);
                 entry.Name = Relative(parent.Path, path);
             }
-            else
+            else {
                 _top.Add(entry);
+            }
         }
         NameTop();
 

@@ -305,7 +305,7 @@ internal ref struct TreemapSyntaxParser {
 
         if (group == 0 && i == text.Length)
             return digits > 0;
-        if (group >= 0 && group != 3)
+        if (group is >= 0 and not 3)
             return false;
         if (i < text.Length && text[i] == '.') {
             int decimals = text[++i..].IndexOfAnyExcept(MermaidText.Digits);
@@ -388,7 +388,9 @@ internal ref struct TreemapSyntaxParser {
                 return Take(Kind.Unknown, p, p + 1, startsLine);
         }
 
-        static Kind Text(LangiumText text) => text switch { LangiumText.Title => Kind.Title, LangiumText.AccTitle => Kind.AccTitle, _ => Kind.AccDescr };
+        static Kind Text(LangiumText text) {
+            return text switch { LangiumText.Title => Kind.Title, LangiumText.AccTitle => Kind.AccTitle, _ => Kind.AccDescr };
+        }
     }
 
     /// <summary>

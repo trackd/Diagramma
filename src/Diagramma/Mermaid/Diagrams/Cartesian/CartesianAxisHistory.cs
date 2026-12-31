@@ -15,8 +15,9 @@ internal static partial class CartesianLayout {
                 double numeric = Categories is null ? count == 1 ? Minimum : CartesianPlot.Lerp(Minimum, Maximum, i / (double)(count - 1)) : 0;
                 if (final.Categories is { } categories) {
                     scoped ReadOnlySpan<char> name;
-                    if (Categories is { } previous)
+                    if (Categories is { } previous) {
                         name = previous[i];
+                    }
                     else {
                         int written = JavaScriptNumber.Write(numeric, canonical);
                         name = canonical[..written];
@@ -58,9 +59,11 @@ internal static partial class CartesianLayout {
         }
 
         internal readonly bool Differs(in AxisSnapshot final) {
-            foreach (var axis in _axes.Span)
+            foreach (AxisSnapshot axis in _axes.Span) {
                 if (!axis.SameData(final))
                     return true;
+            }
+
             return false;
         }
 
@@ -91,5 +94,5 @@ internal static partial class CartesianLayout {
         return double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out value) && double.IsFinite(value);
     }
 
-    private static bool CoordinateSpace(char value) => value == '\uFEFF' || value != '\u0085' && char.IsWhiteSpace(value);
+    private static bool CoordinateSpace(char value) => value == '\uFEFF' || (value != '\u0085' && char.IsWhiteSpace(value));
 }

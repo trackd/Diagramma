@@ -89,7 +89,7 @@ internal sealed class GraphContent : ChartContent {
             if (node?.Name is null || node.Shape > GraphNodeShape.Terminal)
                 throw new InvalidOperationException("A node needs a name and a shape there is.");
         }
-        var degrees = new int[Nodes.Count];
+        int[] degrees = new int[Nodes.Count];
         for (int edgeIndex = 0; edgeIndex < Edges.Count; edgeIndex++) {
             GraphEdge edge = Edges[edgeIndex];
             if (edge is null || (uint)edge.From >= (uint)Nodes.Count || (uint)edge.To >= (uint)Nodes.Count)
@@ -131,7 +131,9 @@ internal sealed class GraphContent : ChartContent {
         Paint(canvas, placed, degrees, corner, 1 / shrink, written);
         canvas.Finish(extent.X + (chart.Margin * 2), top + extent.Y + chart.Margin);
 
-        static float Over(Placed placed, Vector2 room) => MathF.Max(placed.Size.X / room.X, placed.Size.Y / room.Y);
+        static float Over(Placed placed, Vector2 room) {
+            return MathF.Max(placed.Size.X / room.X, placed.Size.Y / room.Y);
+        }
     }
 
     private Placed Place(LabelFont font, bool labels) {
@@ -148,7 +150,13 @@ internal sealed class GraphContent : ChartContent {
         for (int e = 0; labels && e < edgeTexts.Length; e++)
             edgeTexts[e] = string.IsNullOrEmpty(Edges[e].Label) ? null : new PixelText(Edges[e].Label.AsMemory(), font, em * 10, false);
         var placed = new Placed {
-            Font = font, Texts = texts, Labels = edgeTexts, Sizes = sizes, Centers = new Vector2[Nodes.Count], Routes = new Vector2[Edges.Count][], LabelCenters = new Vector2[Edges.Count],
+            Font = font,
+            Texts = texts,
+            Labels = edgeTexts,
+            Sizes = sizes,
+            Centers = new Vector2[Nodes.Count],
+            Routes = new Vector2[Edges.Count][],
+            LabelCenters = new Vector2[Edges.Count],
         };
         if (Style == GraphStyle.Layered)
             Layered(placed, em);
@@ -315,7 +323,9 @@ internal sealed class GraphContent : ChartContent {
         }
         placed.Size = high - low + new Vector2(2);
 
-        static (int, int) Pair(GraphEdge edge) => edge.From < edge.To ? (edge.From, edge.To) : (edge.To, edge.From);
+        static (int, int) Pair(GraphEdge edge) {
+            return edge.From < edge.To ? (edge.From, edge.To) : (edge.To, edge.From);
+        }
     }
 
     /// <summary>Moves nodes that overlap apart, along the way that is shorter; those that still do go below what they overlap.</summary>
@@ -393,7 +403,9 @@ internal sealed class GraphContent : ChartContent {
             Write(chart, placed.Font, text, center, (Edges[e].Color ?? theme?.Text ?? PixelScene.Foreground).Rgb);
         }
 
-        Vector2 At(Vector2 point) => corner + (point * scale);
+        Vector2 At(Vector2 point) {
+            return corner + (point * scale);
+        }
     }
 
     private static void Write(PixelChart chart, LabelFont font, PixelText text, Vector2 center, int color) {

@@ -5,9 +5,11 @@ namespace Diagramma.Tests.Imaging.Buffers;
 public sealed class Base64BufferWriterTests {
     public static TheoryData<int, int> Chunks() {
         var rows = new TheoryData<int, int>();
-        foreach (int length in new[] { 0, 1, 2, 3, 7, 128, 4096, 65537 })
+        foreach (int length in new[] { 0, 1, 2, 3, 7, 128, 4096, 65537 }) {
             foreach (int chunk in new[] { 1, 2, 5, 4096 })
                 rows.Add(length, chunk);
+        }
+
         return rows;
     }
 

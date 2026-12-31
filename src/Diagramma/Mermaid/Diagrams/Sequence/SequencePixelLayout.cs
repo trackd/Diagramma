@@ -1,4 +1,3 @@
-using System.Buffers;
 using System.Numerics;
 using static Diagramma.Mermaid.Parsing.Tokens.SyntaxReader;
 
@@ -109,8 +108,12 @@ internal sealed class SequencePixelLayout {
         internal required SequenceBlockKind Kind { get; init; }
         internal string Keyword => KeywordFor(Kind);
         internal static string KeywordFor(SequenceBlockKind kind) => kind switch {
-            SequenceBlockKind.Loop => "loop", SequenceBlockKind.Alt => "alt", SequenceBlockKind.Opt => "opt",
-            SequenceBlockKind.Par => "par", SequenceBlockKind.Critical => "critical", SequenceBlockKind.Break => "break",
+            SequenceBlockKind.Loop => "loop",
+            SequenceBlockKind.Alt => "alt",
+            SequenceBlockKind.Opt => "opt",
+            SequenceBlockKind.Par => "par",
+            SequenceBlockKind.Critical => "critical",
+            SequenceBlockKind.Break => "break",
             _ => "rect",
         };
         internal required string PartText { get; init; }
@@ -172,7 +175,7 @@ internal sealed class SequencePixelLayout {
     private ref T Data<T>(int row) where T : struct => ref _document.Table<T>().Items[_document.Row(row).Payload];
     private float LineHeight => _options.Font.LineHeight;
     private float ActorMargin => _actorMargin ?? (_compactSpacing ? MathF.Min(_options.NodeSpacing, 20 * _options.Font.Size / 16) : _options.NodeSpacing);
-    private float ParticipantWidth => _participantWidth ?? 150 * _options.Font.Size / 16;
+    private float ParticipantWidth => _participantWidth ?? (150 * _options.Font.Size / 16);
     // Mermaid 13 draws a box 2·boxMargin.x outside its members' margins, which hold boxTextMargin.x (layout/layout.ts boxLayoutsOf,
     // layout/columns.ts boxSizes): 25 by default.
     /// <summary>
@@ -187,7 +190,7 @@ internal sealed class SequencePixelLayout {
         return (left >= 0 ? (_boxMargin ?? 10) + BoxSideMargin : 0) + (right >= 0 ? BoxSideMargin : 0);
     }
     private float BoxSideMargin => _boxTextMargin ?? 5;
-    private float GroupPadding => _boxMargin is null && _boxTextMargin is null ? (_compactSpacing ? 10 : 25) : 2 * (_boxMargin ?? 10) + (_boxTextMargin ?? 5);
+    private float GroupPadding => _boxMargin is null && _boxTextMargin is null ? (_compactSpacing ? 10 : 25) : (2 * (_boxMargin ?? 10)) + (_boxTextMargin ?? 5);
     private float WrapPadding => _wrapPadding ?? _options.Padding;
     private LabelFont SequenceFont => Tokens.Font(_options.Font);
     private float SequenceLineHeight => _fonts.Message.LineHeight;
@@ -222,8 +225,8 @@ internal sealed class SequencePixelLayout {
     // actorRadius: 6 in the redux family, 3 in the classic one (diagram-sequence theme/table.ts NEO, CLASSIC).
     private float ActorRadius => _options.Theme?.SequenceActorRadius ?? Tokens.Sequence.ActorRadius;
     private bool SlotsOverAuthored => ColorSlots && _options.Theme!.SlotsOverAuthored;
-    private bool ParticipantSlots => SlotsOverAuthored || ColorSlots && _options.Theme!.ActorFill == _options.Theme.ModernDefaults.ActorFill && _options.Theme.ActorStroke == _options.Theme.ModernDefaults.ActorStroke;
-    private bool ActivationSlots => SlotsOverAuthored || ColorSlots && _options.Theme!.ActivationFill == _options.Theme.ModernDefaults.ActivationFill && _options.Theme.ActivationStroke == _options.Theme.ModernDefaults.ActivationStroke;
+    private bool ParticipantSlots => SlotsOverAuthored || (ColorSlots && _options.Theme!.ActorFill == _options.Theme.ModernDefaults.ActorFill && _options.Theme.ActorStroke == _options.Theme.ModernDefaults.ActorStroke);
+    private bool ActivationSlots => SlotsOverAuthored || (ColorSlots && _options.Theme!.ActivationFill == _options.Theme.ModernDefaults.ActivationFill && _options.Theme.ActivationStroke == _options.Theme.ModernDefaults.ActivationStroke);
 
     private float WrapWidth(SequenceTextWrap wrap) => wrap switch {
         SequenceTextWrap.Wrap => SequenceWrapWidth,
@@ -234,7 +237,7 @@ internal sealed class SequencePixelLayout {
     };
 
     private float TitleWrapWidth => _wrap != false && _options.Width is float available
-        ? MathF.Max(1, available - 2 * (_diagramMarginX ?? _options.Margin))
+        ? MathF.Max(1, available - (2 * (_diagramMarginX ?? _options.Margin)))
         : float.PositiveInfinity;
 
     private float SequenceWrapWidth => _participantWidth == 0 ? _options.WrapWidth : _participantWidth is not null || _wrapPadding is not null
@@ -248,7 +251,7 @@ internal sealed class SequencePixelLayout {
     private bool Text(SourceSpan span, float wrap, bool bold, out PixelText? text, out string value, LabelFont? font = null, float? lineHeight = null, TextForm form = TextForm.Plain, bool breakLongWords = false, bool name = false) {
         text = null;
         // A participant named `__init__` keeps its marks.
-        if (!SequenceLabelText.TryReadMarkdown(_document, span, form, _markdown && !(name && MermaidLabelText.IsUnderscoredName(_document.Text(span))), out var runs, out value))
+        if (!SequenceLabelText.TryReadMarkdown(_document, span, form, _markdown && !(name && MermaidLabelText.IsUnderscoredName(_document.Text(span))), out List<PixelTextLine>? runs, out value))
             value = span.IsEmpty ? string.Empty : MermaidText.OneSpace(SequenceLabelText.Decode(_document, span, form));
         if (!ValidText(value, span))
             return false;
@@ -280,7 +283,7 @@ internal sealed class SequencePixelLayout {
         _markdown = MermaidLabelText.MarkdownAlwaysOn(_document, "sequence", byDefault: false);
         _mirrorActors = SequenceConfiguration.SequenceMirrorActors(_document) ?? true;
         _showNumbers = SequenceConfiguration.SequenceShowNumbers(_document) ?? false;
-        var (width, height, margin, padding, span) = SequenceConfiguration.SequenceGeometry(_document);
+        (float? width, float? height, float? margin, float? padding, SourceSpan span) = SequenceConfiguration.SequenceGeometry(_document);
         (_participantWidth, _participantHeight, _actorMargin, _wrapPadding) = (width, height, margin, padding);
         (_diagramMarginX, _diagramMarginY, _bottomMarginAdj, _useMaxWidth) = SequenceConfiguration.SequencePresentation(_document);
         (_activationWidth, _noteMargin, _boxMargin, _boxTextMargin, _labelWidth, _labelHeight, _rightAngles) = SequenceConfiguration.SequenceDetails(_document);
@@ -317,8 +320,10 @@ internal sealed class SequencePixelLayout {
             fill = Color(data.Color);
         float width = data.Wrap == SequenceTextWrap.Default && _wrap is null ? float.PositiveInfinity : WrapWidth(data.Wrap);
         if (!Text(data.Title, width, _fonts.SourceMessage && _fonts.MessageBold, out PixelText? title, out _,
-            font: _fonts.Message, lineHeight: SequenceLineHeight))
+            font: _fonts.Message, lineHeight: SequenceLineHeight)) {
             return false;
+        }
+
         _groups.Add(new Group(title, fill, Row(row).Span));
         return true;
     }
@@ -349,19 +354,24 @@ internal sealed class SequencePixelLayout {
         if (ParticipantWidth > 0 && float.IsFinite(wrap))
             wrap = MathF.Min(wrap, MathF.Max(1, ParticipantWidth - (WrapPadding * 2)));
         if (!Text(data.HasAlias ? data.Alias : data.Id, wrap, _fonts.ActorBold, out PixelText? text, out _,
-            font: font, lineHeight: null, form: data.HasAlias ? data.AliasForm : TextForm.Plain, name: !data.HasAlias))
+            font: font, lineHeight: null, form: data.HasAlias ? data.AliasForm : TextForm.Plain, name: !data.HasAlias)) {
             return false;
+        }
+
         float nameHeight = text?.Size.Y ?? 0; // A blank name takes no line.
         text ??= new PixelText(" ".AsMemory(), font, float.PositiveInfinity, _fonts.ActorBold);
         // Mermaid 13 gives every kind a column `width` wide at least and its label's width with wrapPadding, and a row 65 tall
         // at least, or as tall as the glyph band's stack (diagram-sequence layout/columns.ts measureColumns, bandStack); the
         // symbol is drawn inside it (render/symbols.ts).
-        float textHeight = nameHeight + (GlyphBand > 0 ? GlyphBand + GlyphGap * 2 : _options.Padding * 2);
-        Vector2 size = new(MathF.Max(ParticipantWidth, text.Size.X + (WrapPadding * 2)), MathF.Max(_participantHeight ?? 65 * _options.Font.Size / 16, textHeight));
+        float textHeight = nameHeight + (GlyphBand > 0 ? GlyphBand + (GlyphGap * 2) : _options.Padding * 2);
+        Vector2 size = new(MathF.Max(ParticipantWidth, text.Size.X + (WrapPadding * 2)), MathF.Max(_participantHeight ?? (65 * _options.Font.Size / 16), textHeight));
         _columnOf[row] = _columns.Count;
         _columns.Add(new Column {
             SourceSpan = Row(row).Span,
-            Id = CutText.Cooked(_document.Text(data.Id)), Text = text, Kind = data.Kind, Group = group,
+            Id = CutText.Cooked(_document.Text(data.Id)),
+            Text = text,
+            Kind = data.Kind,
+            Group = group,
             Size = size,
         });
         return true;
@@ -472,13 +482,15 @@ internal sealed class SequencePixelLayout {
             number = _next.ToString(CultureInfo.InvariantCulture);
         }
         _next = SequenceNumbering.Advance(_next, _step);
-        bool modernWrap = data.Wrap == SequenceTextWrap.Wrap || data.Wrap == SequenceTextWrap.Default && _wrap == true;
+        bool modernWrap = data.Wrap == SequenceTextWrap.Wrap || (data.Wrap == SequenceTextWrap.Default && _wrap == true);
         float wrap = WrapWidth(data.Wrap);
         if (modernWrap)
             wrap = MathF.Min(wrap, MathF.Max(1, ParticipantWidth - (2 * WrapPadding)));
         if (!Text(data.Text, wrap, _fonts.MessageBold, out PixelText? text, out _,
-            font: _fonts.Message, lineHeight: SequenceLineHeight))
+            font: _fonts.Message, lineHeight: SequenceLineHeight)) {
             return false;
+        }
+
         int from = _columnOf[data.From], to = _columnOf[data.To];
         float numberSize = number is { Length: > 5 } ? 12 : number is { Length: > 3 } ? 10 : 12;
         PixelText? numberText = number is not null
@@ -487,14 +499,25 @@ internal sealed class SequencePixelLayout {
             _columns[from].Size = new(MathF.Max(_columns[from].Size.X, numberText.Size.X + (_options.Font.Size * 0.75f)), _columns[from].Size.Y);
         var item = new Item {
             SourceSpan = Row(row).Span,
-            Kind = ItemKind.Message, Text = text, TextSpan = data.Text, Wrap = modernWrap,
-            Number = number, From = from, To = to, Dotted = data.Line == SequenceLineStyle.Dotted, Head = data.Head, Both = data.Bidirectional,
+            Kind = ItemKind.Message,
+            Text = text,
+            TextSpan = data.Text,
+            Wrap = modernWrap,
+            Number = number,
+            From = from,
+            To = to,
+            Dotted = data.Line == SequenceLineStyle.Dotted,
+            Head = data.Head,
+            Both = data.Bidirectional,
             NumberText = numberText,
-            Reverse = data.Reverse, FromCentral = data.FromCentral, ToCentral = data.ToCentral,
+            Reverse = data.Reverse,
+            FromCentral = data.FromCentral,
+            ToCentral = data.ToCentral,
         };
         _items.Add(item);
-        if (_creating >= 0 && to == _creating && !item.IsSelf)
+        if (_creating >= 0 && to == _creating && !item.IsSelf) {
             _columns[to].CreatedBy = _items.Count - 1;
+        }
         else {
             // A message that creates a participant leaves a `destroy` before it to the next one (Mermaid 13 parser/builder.ts).
             if (_destroying >= 0 && (from == _destroying || to == _destroying))
@@ -526,20 +549,34 @@ internal sealed class SequencePixelLayout {
         bool richNote = !_markdown && raw.Span.Contains('<') && !raw.Span.Trim().StartsWith("\"`");
         if (richNote)
             LabelWarnings.Check(_document, data.Text, raw.Span, false);
-        if (richNote && RichLabel.TryReadSequence(raw, out var runs, out string value)) {
+        if (richNote && RichLabel.TryReadSequence(raw, out List<PixelTextLine>? runs, out string value)) {
             if (!ValidText(value, data.Text))
                 return false;
-            note = new RichNote { Kind = ItemKind.Note, Runs = runs,
+            note = new RichNote {
+                Kind = ItemKind.Note,
+                Runs = runs,
                 Text = value.Length == 0 ? null : new PixelText(runs, _fonts.Note, wrap, _fonts.NoteBold, NoteLineHeight),
-                SourceSpan = Row(row).Span, TextSpan = data.Text, Wrap = float.IsFinite(WrapWidth(data.Wrap)),
-                From = Math.Min(first, second), To = Math.Max(first, second), Placement = data.Placement };
+                SourceSpan = Row(row).Span,
+                TextSpan = data.Text,
+                Wrap = float.IsFinite(WrapWidth(data.Wrap)),
+                From = Math.Min(first, second),
+                To = Math.Max(first, second),
+                Placement = data.Placement
+            };
         }
         else {
             if (!Text(data.Text, wrap, _fonts.NoteBold, out PixelText? text, out _, font: _fonts.Note, lineHeight: NoteLineHeight))
                 return false;
-            note = new Item { Kind = ItemKind.Note, Text = text,
-                SourceSpan = Row(row).Span, TextSpan = data.Text, Wrap = float.IsFinite(WrapWidth(data.Wrap)),
-                From = Math.Min(first, second), To = Math.Max(first, second), Placement = data.Placement };
+            note = new Item {
+                Kind = ItemKind.Note,
+                Text = text,
+                SourceSpan = Row(row).Span,
+                TextSpan = data.Text,
+                Wrap = float.IsFinite(WrapWidth(data.Wrap)),
+                From = Math.Min(first, second),
+                To = Math.Max(first, second),
+                Placement = data.Placement
+            };
         }
         _items.Add(note);
         return true;
@@ -560,13 +597,17 @@ internal sealed class SequencePixelLayout {
         string labelText = string.Empty;
         float captionWrap = CaptionWrapWidth;
         if (!rect && !Text(data.Label, captionWrap, _fonts.MessageBold, out label, out labelText,
-            font: _fonts.Message, lineHeight: SequenceLineHeight, breakLongWords: float.IsFinite(captionWrap)))
+            font: _fonts.Message, lineHeight: SequenceLineHeight, breakLongWords: float.IsFinite(captionWrap))) {
             return false;
+        }
+
         string keyword = Frame.KeywordFor(data.Block);
         var frame = new Frame { SourceSpan = Row(row).Span, Kind = data.Block, Label = label, LabelSpan = data.Label, PartText = label is null ? keyword : string.Concat(keyword, " ", labelText), Depth = _depth, Fill = rect ? RectFill(data.Label) : null };
-        if (AstNames.On)
+        if (AstNames.On) {
             AstNames.Tell(frame, rect ? AstNames.Next(this).ToString(CultureInfo.InvariantCulture)
                 : data.Block == SequenceBlockKind.Par && _document.Text(Row(row).Span).StartsWith("par_over", StringComparison.OrdinalIgnoreCase) ? "par_over" : frame.Keyword);
+        }
+
         _frames.Add(frame);
         _items.Add(new Item { Kind = ItemKind.Open, Frame = frame });
         _depth++;
@@ -581,13 +622,16 @@ internal sealed class SequencePixelLayout {
         ref SequenceBlockData data = ref Data<SequenceBlockData>(row);
         float captionWrap = CaptionWrapWidth;
         if (!Room(row) || !Text(data.Label, captionWrap, _fonts.MessageBold, out PixelText? label, out _,
-            font: _fonts.Message, lineHeight: SequenceLineHeight, breakLongWords: float.IsFinite(captionWrap)))
+            font: _fonts.Message, lineHeight: SequenceLineHeight, breakLongWords: float.IsFinite(captionWrap))) {
             return false;
+        }
+
         Frame frame = null!;
         int open = 0;
         for (int i = _items.Count - 1; i >= 0; i--) {
-            if (_items[i].Kind == ItemKind.Close)
+            if (_items[i].Kind == ItemKind.Close) {
                 open++;
+            }
             else if (_items[i].Kind == ItemKind.Open && open-- == 0) {
                 frame = _items[i].Frame!;
                 break;
@@ -601,7 +645,7 @@ internal sealed class SequencePixelLayout {
         Vector2 text = note.Text?.Size ?? new(0, NoteLineHeight);
         Vector2 size = text + new Vector2((_noteMargin ?? _options.Padding) * 2,
             _noteMargin is { } margin ? margin * 2 : _options.Padding * 2);
-        if ((note.Placement != SequenceNotePlacement.Over || note.From == note.To)) {
+        if (note.Placement != SequenceNotePlacement.Over || note.From == note.To) {
             float width = note.Placement == SequenceNotePlacement.Over ? MathF.Max(ParticipantWidth, _columns[note.From].Size.X)
                 : _compactSpacing && _participantWidth is null ? MinBox * _options.Font.Size / 16
                 // A note beside a participant is as wide as its box (diagram-sequence layout/geometry.ts noteX).
@@ -617,15 +661,15 @@ internal sealed class SequencePixelLayout {
         int last = _columns.Count - 1;
         float left = 0, right = 0;
         float halfGap = ActorMargin / 2;
-        float leftGap = _activationWidth.HasValue ? MathF.Max(halfGap, BarWidth / 2 + Gap) : halfGap;
+        float leftGap = _activationWidth.HasValue ? MathF.Max(halfGap, (BarWidth / 2) + Gap) : halfGap;
         float rightGap = _activationWidth.HasValue ? MathF.Max(halfGap, Reach(last) + Gap) : halfGap;
         foreach (Item note in _items) {
             if (note.Kind != ItemKind.Note)
                 continue;
             if (note.Placement == SequenceNotePlacement.LeftOf && note.From == 0)
-                left = MathF.Max(left, NoteSize(note).X + leftGap - _columns[0].Size.X / 2);
+                left = MathF.Max(left, NoteSize(note).X + leftGap - (_columns[0].Size.X / 2));
             else if (note.Placement == SequenceNotePlacement.RightOf && note.From == last)
-                right = MathF.Max(right, NoteSize(note).X + rightGap - _columns[last].Size.X / 2);
+                right = MathF.Max(right, NoteSize(note).X + rightGap - (_columns[last].Size.X / 2));
         }
         return left + right;
     }
@@ -672,7 +716,7 @@ internal sealed class SequencePixelLayout {
                     last = column;
                 }
                 if (last > first) {
-                    float required = title.Size.X + 16 - GroupPadding * 2 - (_columns[first].Size.X + _columns[last].Size.X) / 2;
+                    float required = title.Size.X + 16 - (GroupPadding * 2) - ((_columns[first].Size.X + _columns[last].Size.X) / 2);
                     if (required > minimum)
                         after[first].Add((last, required));
                 }
@@ -680,9 +724,14 @@ internal sealed class SequencePixelLayout {
         }
         // Mermaid 13 adds a box's margins to the gap its members' messages and notes widen (diagram-sequence
         // layout/columns.ts placeColumns); a host too narrow for the full spacing keeps that room for itself.
-        void Add(int left, int right, float distance) => after[left].Add((right, distance + (right == left + 1 && !_compactSpacing ? BoxGap(left) + CreatedRoom(right) : 0)));
+        void Add(int left, int right, float distance) {
+            after[left].Add((right, distance + (right == left + 1 && !_compactSpacing ? BoxGap(left) + CreatedRoom(right) : 0)));
+        }
         // Half a created participant's box more stands before it (layout/columns.ts placeColumns).
-        float CreatedRoom(int column) => !_compactSpacing && _columns[column].CreatedBy >= 0 ? _columns[column].Size.X / 2 : 0;
+        float CreatedRoom(int column) {
+            return !_compactSpacing && _columns[column].CreatedBy >= 0 ? _columns[column].Size.X / 2 : 0;
+        }
+
         foreach (Item item in _items) {
             float text = item.Text?.Size.X ?? 0;
             if (item.Kind == ItemKind.Message && !item.IsSelf) {
@@ -769,7 +818,7 @@ internal sealed class SequencePixelLayout {
     private void RewrapCaptions() {
         if (_frames.Count == 0)
             return;
-        float labelBox = _labelWidth ?? 50 * _options.Font.Size / 16;
+        float labelBox = _labelWidth ?? (50 * _options.Font.Size / 16);
         var reach = new Dictionary<Frame, (float From, float To, float Width)>();
         var open = new List<Frame>();
         foreach (Item item in _items) {
@@ -829,8 +878,10 @@ internal sealed class SequencePixelLayout {
             // The first line has one bracket and the last the other: lines of the whole width, unless either of these two has no room for its own.
             if (!Text(span, width, _fonts.MessageBold, out PixelText? wrapped, out _, font: _fonts.Message, lineHeight: SequenceLineHeight, breakLongWords: true)
                 || (wrapped is { Lines: { Count: > 0 } lines } && (lines.Count == 1 || MathF.Max(lines[0].Width, lines[^1].Width) + (brackets / 2) > width)
-                    && !Text(span, MathF.Max(1, width - (lines.Count == 1 ? brackets : brackets / 2)), _fonts.MessageBold, out wrapped, out _, font: _fonts.Message, lineHeight: SequenceLineHeight, breakLongWords: true)))
+                    && !Text(span, MathF.Max(1, width - (lines.Count == 1 ? brackets : brackets / 2)), _fonts.MessageBold, out wrapped, out _, font: _fonts.Message, lineHeight: SequenceLineHeight, breakLongWords: true))) {
                 return text;
+            }
+
             return wrapped;
         }
         foreach (Frame frame in _frames) {
@@ -858,7 +909,7 @@ internal sealed class SequencePixelLayout {
         }
         float left = item.Placement switch {
             SequenceNotePlacement.RightOf => from + (_activationWidth.HasValue ? MathF.Max(ActorMargin / 2, Reach(item.From) + Gap) : ActorMargin / 2),
-            SequenceNotePlacement.LeftOf => from - (_activationWidth.HasValue ? MathF.Max(ActorMargin / 2, BarWidth / 2 + Gap) : ActorMargin / 2) - width,
+            SequenceNotePlacement.LeftOf => from - (_activationWidth.HasValue ? MathF.Max(ActorMargin / 2, (BarWidth / 2) + Gap) : ActorMargin / 2) - width,
             _ => ((from + to) / 2) - (width / 2),
         };
         return (left, left + width);
@@ -893,7 +944,7 @@ internal sealed class SequencePixelLayout {
                         float reach = item.Y + 60;
                         _selfReach = MathF.Max(_selfReach, reach);
                         for (int k = 0; k < open.Count; k++)
-                            open[k].Reach = MathF.Max(open[k].Reach, reach + (open.Count - k) * FrameGap);
+                            open[k].Reach = MathF.Max(open[k].Reach, reach + ((open.Count - k) * FrameGap));
                     }
                     break;
                 case ItemKind.Note: {
@@ -911,18 +962,21 @@ internal sealed class SequencePixelLayout {
                     if (!frame.IsRect && ExplicitFrameMetrics)
                         frame.TagWidth = MathF.Max(frame.TagWidth, _options.Font.Measure(frame.Keyword, _fonts.MessageBold) + 6);
                     if (!frame.IsRect)
-                        frame.TagWidth = MathF.Max(_labelWidth ?? 50 * _options.Font.Size / 16, frame.TagWidth);
+                        frame.TagWidth = MathF.Max(_labelWidth ?? (50 * _options.Font.Size / 16), frame.TagWidth);
                     // Mermaid 13: max(labelBoxHeight, the keyword) + labelBoxExtraHeight, 15 in the redux family and 0 in the classic
                     // one (layout/rows.ts, theme/table.ts).
-                    frame.TagHeight = MathF.Max(_labelHeight ?? 20 * _options.Font.Size / 16, MathF.Max(7, FrameLineHeight))
+                    frame.TagHeight = MathF.Max(_labelHeight ?? (20 * _options.Font.Size / 16), MathF.Max(7, FrameLineHeight))
                         + (_options.Theme?.SequenceLabelBoxExtraHeight ?? Tokens.Sequence.LabelBoxExtraHeight);
                     // The rows below start past boxMargin, boxTextMargin and the title's room, max(title, labelBoxHeight); a
                     // frame without a title takes none (layout/rows.ts fragment titleRoom).
-                    if (!frame.IsRect)
+                    if (!frame.IsRect) {
                         y = frame.Top + FrameGap + (_boxTextMargin ?? 5)
-                            + (frame.Label is null ? 0 : MathF.Max(_labelHeight ?? 20 * _options.Font.Size / 16, frame.Label.Size.Y));
-                    else
+                            + (frame.Label is null ? 0 : MathF.Max(_labelHeight ?? (20 * _options.Font.Size / 16), frame.Label.Size.Y));
+                    }
+                    else {
                         y = frame.Top + FrameGap; // layout/rows.ts rect.
+                    }
+
                     open.Add(frame);
                     break;
                 }
@@ -944,9 +998,10 @@ internal sealed class SequencePixelLayout {
                     if (open.Count > 0)
                         open[^1].Reach = MathF.Max(open[^1].Reach, y + FrameGap);
                     // A frame that holds nothing spans the participants (columnSpan), with no margin of its own.
-                    if (frame.Left > frame.Right)
+                    if (frame.Left > frame.Right) {
                         (frame.Left, frame.Right) = _columns.Count == 0 ? (0, 0)
                             : (_columns[0].X - (_columns[0].Size.X / 2) + FramePad, _columns[^1].X + (_columns[^1].Size.X / 2) - FramePad);
+                    }
                     // Room for its header, then for a frame around it.
                     frame.Left -= FramePad;
                     float brackets = _fonts.SourceMessage ? FrameFont.Measure("[]", _fonts.MessageBold) : 12;
@@ -958,8 +1013,9 @@ internal sealed class SequencePixelLayout {
             if (item.Kind is ItemKind.Message or ItemKind.Note) {
                 if (open.Count > 0)
                     open[^1].Reach = MathF.Max(open[^1].Reach, (item.Kind == ItemKind.Message ? item.Y : y) + FrameGap);
-                if (item.Kind == ItemKind.Note)
+                if (item.Kind == ItemKind.Note) {
                     Include(open, item.Min.X, item.Max.X);
+                }
                 else {
                     // Up to the lifelines it runs between, 1 px each side, or the bars open on them (layout/geometry.ts barBounds).
                     (int left, int leftBars, int right, int rightBars) = _columns[item.From].X <= _columns[item.To].X
@@ -982,7 +1038,7 @@ internal sealed class SequencePixelLayout {
                     Include(open, _columns[boxed].X - half, _columns[boxed].X + half);
                     _selfReach = MathF.Max(_selfReach, reach + (open.Count * FrameGap));
                     for (int k = 0; k < open.Count; k++)
-                        open[k].Reach = MathF.Max(open[k].Reach, reach + (open.Count - k) * FrameGap);
+                        open[k].Reach = MathF.Max(open[k].Reach, reach + ((open.Count - k) * FrameGap));
                 }
             }
             item.After = y;
@@ -994,7 +1050,7 @@ internal sealed class SequencePixelLayout {
                 float reach = _bars[ended].Bottom;
                 _selfReach = MathF.Max(_selfReach, reach + (open.Count * FrameGap));
                 for (int k = 0; k < open.Count; k++)
-                    open[k].Reach = MathF.Max(open[k].Reach, reach + (open.Count - k) * FrameGap);
+                    open[k].Reach = MathF.Max(open[k].Reach, reach + ((open.Count - k) * FrameGap));
             }
             if (item.Kind == ItemKind.Branch && item.Text is { } label && float.IsFinite(item.Frame!.Left))
                 item.Frame.Right = MathF.Max(item.Frame.Right, item.Frame.Left + label.Size.X + (FrameTextGap * 2));
@@ -1033,7 +1089,7 @@ internal sealed class SequencePixelLayout {
             int boxed = to.CreatedBy == index ? item.To : _mirrorActors ? item.Destroys : -1;
             item.Y = item.Min.Y + text.Y + textToLine;
             if (boxed >= 0) {
-                center += ((HalfSymbol(_columns[boxed]) + (boxed == item.To ? 3 : 0)) / 2) * MathF.Sign(from.X + to.X - (2 * _columns[boxed].X));
+                center += (HalfSymbol(_columns[boxed]) + (boxed == item.To ? 3 : 0)) / 2 * MathF.Sign(from.X + to.X - (2 * _columns[boxed].X));
                 item.Y = MathF.Max(item.Y, y + (_columns[boxed].Size.Y / 2));
                 item.Min = new(0, item.Y - text.Y - textToLine);
             }
@@ -1144,8 +1200,9 @@ internal sealed class SequencePixelLayout {
     }
 
     private Vector2 Draw(PixelSceneBuilder scene) {
-        var state = new DrawState();
-        state.VisibleFont = FitSpacing();
+        var state = new DrawState {
+            VisibleFont = FitSpacing()
+        };
         PlaceVertically(ref state);
         PlaceAcross(ref state);
         MeasureHeight(ref state);
@@ -1161,16 +1218,19 @@ internal sealed class SequencePixelLayout {
     /// <summary>The smallest font drawn; whether the host is too narrow for the full spacing, and the headers and notes narrowed if so.</summary>
     private float FitSpacing() {
         float visibleFont = _fonts.Actor.Size;
-        foreach (Item item in _items)
+        foreach (Item item in _items) {
             if (item.Text is { } text)
                 visibleFont = MathF.Min(visibleFont, text.MinimumFontSize);
-        foreach (Frame frame in _frames)
+        }
+
+        foreach (Frame frame in _frames) {
             if (!frame.IsRect)
                 visibleFont = MathF.Min(visibleFont, FrameFont.Size);
+        }
         // Participants are Mermaid 13's size in every theme, so a narrow host narrows them in every theme too.
         if (_options.Width is float available
             && _actorMargin is null && _diagramMarginX is null && _options.NodeSpacing == 50 && !_options.HasMargin) {
-            float intrinsicWidth = 2 * MathF.Max(_options.Margin, 50 * _options.Font.Size / 16) + Math.Max(0, _columns.Count - 1) * ActorMargin;
+            float intrinsicWidth = (2 * MathF.Max(_options.Margin, 50 * _options.Font.Size / 16)) + (Math.Max(0, _columns.Count - 1) * ActorMargin);
             foreach (Column column in _columns)
                 intrinsicWidth += column.Size.X;
             intrinsicWidth += OutsideNoteReserve();
@@ -1184,11 +1244,11 @@ internal sealed class SequencePixelLayout {
                     SequenceParticipantKind.Boundary => MathF.Max(110 * _options.Font.Size / 16, column.Text.Size.X),
                     // The name stands in the middle, clear of the open end on the right.
                     SequenceParticipantKind.Queue => MathF.Max(MinBox * _options.Font.Size / 16, column.Text.Size.X + MathF.Max(WrapPadding * 2, (4 * QueueCap(column.Size.Y)) + 6)),
-                    _ => MathF.Max(MinBox * _options.Font.Size / 16, column.Text.Size.X + WrapPadding * 2),
+                    _ => MathF.Max(MinBox * _options.Font.Size / 16, column.Text.Size.X + (WrapPadding * 2)),
                 };
                 column.Size = new(MathF.Min(column.Size.X, headerWidth), column.Size.Y);
             }
-            float noteWidth = MathF.Max(1, MinBox * _options.Font.Size / 16 - WrapPadding * 2);
+            float noteWidth = MathF.Max(1, (MinBox * _options.Font.Size / 16) - (WrapPadding * 2));
             foreach (Item note in _items) {
                 if (note.Kind != ItemKind.Note || note.Placement == SequenceNotePlacement.Over || !note.Wrap || note.Text is null || note.Text.Size.X <= noteWidth)
                     continue;
@@ -1220,11 +1280,11 @@ internal sealed class SequencePixelLayout {
         float top = _diagramMarginY is null ? 2 * _options.Font.Size / 16 : 0, groupHeight = 0;
         state.GroupTopOffset = top;
         if (_groups.Count > 0) {
-            float lift = MathF.Max(0, BoxMarginY / 2 - (state.MarginY + top));
+            float lift = MathF.Max(0, (BoxMarginY / 2) - (state.MarginY + top));
             groupHeight = lift + BoxMarginY;
             foreach (Group group in _groups)
                 groupHeight = MathF.Max(groupHeight, lift + BoxMarginY + (group.Text?.Size.Y ?? 0));
-            state.GroupTopOffset = top + lift - BoxMarginY / 2;
+            state.GroupTopOffset = top + lift - (BoxMarginY / 2);
         }
         state.Footer = PlaceItems(state.MarginY + top + state.TitleHeight + groupHeight);
         float footHeight = 0;
@@ -1259,9 +1319,11 @@ internal sealed class SequencePixelLayout {
         }
         foreach (Frame frame in _frames)
             Span(frame.Left, frame.Right);
-        if (_activationWidth.HasValue)
+        if (_activationWidth.HasValue) {
             foreach (Bar bar in _bars)
                 Span(BarMin(bar).X, BarMin(bar).X + BarWidth);
+        }
+
         for (int g = 0; g < _groups.Count; g++) {
             (float left, float right) = GroupSpan(g);
             if (left <= right) {
@@ -1276,8 +1338,10 @@ internal sealed class SequencePixelLayout {
         // Reclaim only implicit outside margins after measuring that overhang; no second layout pass.
         if (!_compactSpacing && _groups.Count == 0 && _options.Width is float hostWidth
             && _actorMargin is null && _diagramMarginX is null && _options.NodeSpacing == 50 && !_options.HasMargin
-            && hostWidth * state.VisibleFont < (high - low + sideMargin * 2) * 8)
+            && hostWidth * state.VisibleFont < (high - low + (sideMargin * 2)) * 8) {
             sideMargin = _options.Margin;
+        }
+
         float width = high - low + (sideMargin * 2), shift = sideMargin - low;
         // A title wider than the drawing with its margins widens the page to its own ends (layout/layout.ts enclose).
         if (_title is { } wide && wide.Size.X > width) {
@@ -1292,7 +1356,9 @@ internal sealed class SequencePixelLayout {
             (frame.Left, frame.Right) = (frame.Left + shift, frame.Right + shift);
         state.Width = width;
 
-        void Span(float left, float right) => (low, high) = (MathF.Min(low, left), MathF.Max(high, right));
+        void Span(float left, float right) {
+            (low, high) = (MathF.Min(low, left), MathF.Max(high, right));
+        }
     }
 
     /// <summary>The bottom of the footer and the drawing's height.</summary>
@@ -1300,7 +1366,7 @@ internal sealed class SequencePixelLayout {
         float bottom = state.Footer + state.FootHeight;
         // Without footers the drawing ends at its lowest content, which a self message's loop room reaches past the rows
         // (layout/rows.ts boundMessage selfLoopReserve; layout/layout.ts viewBox).
-        float content = _mirrorActors ? bottom : MathF.Max(bottom, _selfReach + 2 * FrameGap);
+        float content = _mirrorActors ? bottom : MathF.Max(bottom, _selfReach + (2 * FrameGap));
         float height = content + (_groups.Count > 0 ? BoxMarginY : 0) + state.MarginY + (_options.Theme?.SequenceActorFooterPadding is { } footer && _columns.Count > 0 ? footer
             : Tokens.Sequence.ActorFooterPadding * _options.Font.Size / 16);
         if (Modern && !_mirrorActors) {
@@ -1320,9 +1386,10 @@ internal sealed class SequencePixelLayout {
             height += (_bottomMarginAdj ?? 1) + (_diagramMarginY is null ? 2 * _options.Font.Size / 16 : 0);
         // Mermaid 13 grows the drawing to hold a name that hangs below a classic footer symbol (layout/layout.ts enclose).
         if (_mirrorActors) {
-            foreach (Column column in _columns)
+            foreach (Column column in _columns) {
                 if (float.IsNaN(column.Bottom))
                     height = MathF.Max(height, state.Footer + LabelY(column, true) + (column.Text.Size.Y / 2));
+            }
         }
         (state.Bottom, state.Height) = (bottom, height);
         // ...and to hold the boxes, which reach below a small diagramMarginY (layout/layout.ts enclose).
@@ -1365,9 +1432,11 @@ internal sealed class SequencePixelLayout {
             if (frame.Fill is { } fill)
                 scene.FillRectangle(new(frame.Left, frame.Top), new(frame.Right, frame.Bottom), 0, fill);
         }
-        foreach (Frame frame in _frames)
+        foreach (Frame frame in _frames) {
             scene.Area(scene.Part(ScenePartKind.Group, string.Empty, frame.PartText, sourceSpan: frame.SourceSpan,
                 ast: AstNames.Written(frame) is not { } written ? null : frame.IsRect ? new("st:", written) : new("f:", written, "#", AstName.Counted)), new(frame.Left, frame.Top), new(frame.Right, frame.Bottom));
+        }
+
         for (int i = 0; i < _columns.Count; i++) {
             Column column = _columns[i];
             float start = column.HeadY - (column.Size.Y / 2) + LifelineOffset(column);
@@ -1406,26 +1475,28 @@ internal sealed class SequencePixelLayout {
             if (_mirrorActors && float.IsNaN(_columns[i].Bottom))
                 scene.Area(i, new Vector2(_columns[i].X, state.Footer + half.Y) - half, new Vector2(_columns[i].X, state.Footer + half.Y) + half);
             DrawParticipant(scene, _columns[i], _columns[i].HeadY, i, false);
-            if (_mirrorActors && float.IsNaN(_columns[i].Bottom))
+            if (_mirrorActors && float.IsNaN(_columns[i].Bottom)) {
                 DrawParticipant(scene, _columns[i], state.Footer + (_columns[i].Size.Y / 2), i, true);
+            }
             else if (!float.IsNaN(_columns[i].FootY)) {
                 Vector2 foot = new(_columns[i].X, _columns[i].FootY);
                 scene.Area(i, foot - half, foot + half);
                 DrawParticipant(scene, _columns[i], _columns[i].FootY, i, true);
             }
-            else if (!float.IsNaN(_columns[i].Bottom))
+            else if (!float.IsNaN(_columns[i].Bottom)) {
                 DrawCross(scene, new(_columns[i].X, _columns[i].Bottom), 7, Thick);
+            }
         }
     }
 
     /// <summary>All text: the title, group and participant names, fragment labels, messages, notes and numbers.</summary>
     private void DrawTexts(PixelSceneBuilder scene, in DrawState state) {
         const LabelDecoration heading = LabelDecoration.None;
-        _title?.Draw(scene, new(state.Width / 2, MathF.Min(state.TitleHeight - 20 * _options.Font.Size / 16, state.TitleHeight + state.MarginY - _title.Size.Y / 2)), _options.Theme!.Text.Rgb, heading);
+        _title?.Draw(scene, new(state.Width / 2, MathF.Min(state.TitleHeight - (20 * _options.Font.Size / 16), state.TitleHeight + state.MarginY - (_title.Size.Y / 2))), _options.Theme!.Text.Rgb, heading);
         for (int g = 0; g < _groups.Count; g++) {
             (float left, float right) = GroupSpan(g);
             if (left <= right)
-                _groups[g].Text?.Draw(scene, new((left + right) / 2, state.MarginY + state.TitleHeight + state.GroupTopOffset + BoxMarginY / 2 + (_boxTextMargin ?? 5) + (_groups[g].Text!.Size.Y / 2)), PixelScene.Foreground, _fonts.SourceMessage ? MessageDecoration : heading);
+                _groups[g].Text?.Draw(scene, new((left + right) / 2, state.MarginY + state.TitleHeight + state.GroupTopOffset + (BoxMarginY / 2) + (_boxTextMargin ?? 5) + (_groups[g].Text!.Size.Y / 2)), PixelScene.Foreground, _fonts.SourceMessage ? MessageDecoration : heading);
         }
         foreach (Column column in _columns) {
             // A stack's name is on its front box, stackOffset left (render/symbols.ts drawSymbol).
@@ -1442,22 +1513,25 @@ internal sealed class SequencePixelLayout {
             float middle = frame.Top + (frame.TagHeight / 2);
             int labelColor = (_options.Theme!.SequenceFragmentLabel ?? _options.Theme.ActorText).Rgb;
             new PixelText(frame.Keyword.AsMemory(), FrameFont, float.PositiveInfinity, _fonts.MessageBold, FrameLineHeight).Draw(scene, new(frame.Left + (frame.TagWidth / 2), middle), labelColor, MessageDecoration);
-            if (frame.Label is { } label)
+            if (frame.Label is { } label) {
                 DrawBracketedCaption(scene, label, new((frame.Left + frame.Right + frame.TagWidth) / 2,
-                    frame.Top + (_boxTextMargin ?? 5) + label.Size.Y / 2), (_options.Theme.SequenceFragmentText ?? _options.Theme.ActorText).Rgb);
+                    frame.Top + (_boxTextMargin ?? 5) + (label.Size.Y / 2)), (_options.Theme.SequenceFragmentText ?? _options.Theme.ActorText).Rgb);
+            }
         }
         foreach (Item item in _items) {
-            if (item.Kind == ItemKind.Branch && item.Text is { } branch)
+            if (item.Kind == ItemKind.Branch && item.Text is { } branch) {
                 DrawBracketedCaption(scene, branch, new((item.Frame!.Left + item.Frame.Right) / 2, item.Y + (_boxTextMargin ?? 5) + (branch.Size.Y / 2)), (_options.Theme!.SequenceFragmentText ?? _options.Theme.ActorText).Rgb);
-            else if (item.IsSelf && item.Kind == ItemKind.Message)
+            }
+            else if (item.IsSelf && item.Kind == ItemKind.Message) {
                 item.Text?.Draw(scene, new(item.Min.X + (item.Text.Size.X / 2), (item.Min.Y + item.Max.Y) / 2), SignalTextColor, MessageDecoration);
+            }
             else {
                 Vector2 center = (item.Min + item.Max) / 2;
                 if (item.Kind == ItemKind.Note && item.Text is { } text) {
                     float pad = _noteMargin ?? _options.Padding;
                     center.X = _noteAlign switch {
-                        "left" => item.Min.X + pad + text.Size.X / 2,
-                        "right" => item.Max.X - pad - text.Size.X / 2,
+                        "left" => item.Min.X + pad + (text.Size.X / 2),
+                        "right" => item.Max.X - pad - (text.Size.X / 2),
                         _ => center.X,
                     };
                 }
@@ -1501,14 +1575,16 @@ internal sealed class SequencePixelLayout {
         if (column.Group < 0)
             return half;
         float reach = half + GroupPadding;
-        foreach (Column other in _columns)
+        foreach (Column other in _columns) {
             if (!ReferenceEquals(other, column) && other.Group == column.Group)
                 return reach;
+        }
+
         return _groups[column.Group].Text is { } title ? MathF.Max(reach, (title.Size.X + 16) / 2) : reach;
     }
 
     private void DrawBracketedCaption(PixelSceneBuilder scene, PixelText text, Vector2 center, int color) {
-        var lines = text.Lines;
+        TextLines lines = text.Lines;
         LabelFont font = FrameFont;
         float y = center.Y - ((lines.Count - 1) * FrameLineHeight / 2);
         if (text.IsStyled) {
@@ -1525,19 +1601,39 @@ internal sealed class SequencePixelLayout {
                 : index == lines.Count - 1 ? string.Concat(lines[index].Text, "]") : lines[index].Text;
             if (value.Length > 0) {
                 scene.Label(new GeometryLabel {
-                    X = center.X, Y = y, Anchor = GeometryAnchor.Middle,
+                    X = center.X,
+                    Y = y,
+                    Anchor = GeometryAnchor.Middle,
                     Width = index == 0 || index == lines.Count - 1 ? font.Measure(value, _fonts.MessageBold) : lines[index].Width,
-                    FontSize = font.Size, LineHeight = FrameLineHeight, FontFamily = font.Family, FontFace = font.Face, Weight = font.Weight,
-                    Value = value, Color = color, Decoration = MessageDecoration,
+                    FontSize = font.Size,
+                    LineHeight = FrameLineHeight,
+                    FontFamily = font.Family,
+                    FontFace = font.Face,
+                    Weight = font.Weight,
+                    Value = value,
+                    Color = color,
+                    Decoration = MessageDecoration,
                 });
             }
             y += FrameLineHeight;
         }
 
-        void Bracket(string value, float x, float middle, GeometryAnchor anchor) => scene.Label(new GeometryLabel {
-            X = x, Y = middle, Anchor = anchor, Width = font.Measure(value, _fonts.MessageBold), FontSize = font.Size, LineHeight = FrameLineHeight,
-            FontFamily = font.Family, FontFace = font.Face, Weight = font.Weight, Value = value, Color = color, Decoration = MessageDecoration,
-        });
+        void Bracket(string value, float x, float middle, GeometryAnchor anchor) {
+            scene.Label(new GeometryLabel {
+                X = x,
+                Y = middle,
+                Anchor = anchor,
+                Width = font.Measure(value, _fonts.MessageBold),
+                FontSize = font.Size,
+                LineHeight = FrameLineHeight,
+                FontFamily = font.Family,
+                FontFace = font.Face,
+                Weight = font.Weight,
+                Value = value,
+                Color = color,
+                Decoration = MessageDecoration,
+            });
+        }
     }
 
     private void PlaceBars(float footer) {
@@ -1593,11 +1689,11 @@ internal sealed class SequencePixelLayout {
             if (frame.IsRect || frame.Label is not { } label)
                 continue;
             float center = (frame.Left + frame.Right + frame.TagWidth) / 2;
-            float halfWidth = (label.Size.X + FrameFont.Measure("[]", _fonts.MessageBold)) / 2 + 2;
+            float halfWidth = ((label.Size.X + FrameFont.Measure("[]", _fonts.MessageBold)) / 2) + 2;
             if (x <= center - halfWidth || x >= center + halfWidth)
                 continue;
-            float middle = frame.Top + (_boxTextMargin ?? 5) + label.Size.Y / 2;
-            float top = middle - label.Size.Y / 2 - 2, bottom = middle + label.Size.Y / 2 + 2;
+            float middle = frame.Top + (_boxTextMargin ?? 5) + (label.Size.Y / 2);
+            float top = middle - (label.Size.Y / 2) - 2, bottom = middle + (label.Size.Y / 2) + 2;
             top = MathF.Min(top, end);
             if (top > at)
                 scene.StrokeLine(new(x, at), new(x, top), actorLine, Thick);
@@ -1743,7 +1839,10 @@ internal sealed class SequencePixelLayout {
             case SequenceParticipantKind.Actor: {
                 // v12's stick figure from its classic top; on the band scaled to it, its feet (60) on the band's edge.
                 float scale = _options.Font.Size / 16, k = band ? GlyphBand / 65 : scale;
-                Vector2 At(float x, float down) => new(cx + (x * k), band ? glyphBottom - ((60 - down) * k) : top + (down * scale));
+                Vector2 At(float x, float down) {
+                    return new(cx + (x * k), band ? glyphBottom - ((60 - down) * k) : top + (down * scale));
+                }
+
                 scene.StrokeLine(At(0, 25), At(0, 45), stroke, figureStroke);
                 scene.StrokeLine(At(-18, 33), At(18, 33), stroke, figureStroke);
                 scene.StrokeLine(At(-18, 60), At(0, 45), stroke, figureStroke);
@@ -1759,7 +1858,10 @@ internal sealed class SequencePixelLayout {
         float classic = 22 * _options.Font.Size / 16;
         float r = band ? GlyphBand / 2 : classic, scaleBy = r / 22;
         float cy = band ? glyphBottom - r : top + (_options.Font.Size / 16 * column.Kind switch {
-            SequenceParticipantKind.Control => 32, SequenceParticipantKind.Entity => 31, _ => 33 });
+            SequenceParticipantKind.Control => 32,
+            SequenceParticipantKind.Entity => 31,
+            _ => 33
+        });
         Vector2 center = new(cx, cy);
         if (column.Kind == SequenceParticipantKind.Boundary) {
             float bar = cx - (2.5f * r), tick = 10 * scaleBy;
@@ -1771,8 +1873,9 @@ internal sealed class SequencePixelLayout {
         if (fill is { } disc)
             scene.FillEllipse(center, new(r), disc);
         scene.StrokeEllipse(center, new(r), stroke, figureStroke);
-        if (column.Kind == SequenceParticipantKind.Entity)
+        if (column.Kind == SequenceParticipantKind.Entity) {
             scene.StrokeLine(new(cx - r, cy + r), new(cx + r, cy + r), stroke, figureStroke);
+        }
         else if (column.Kind == SequenceParticipantKind.Control) {
             // v12's -filled-head-control marker on the circle's top, turned 172.5°, never larger than v12's.
             float size = 2 * MathF.Min(scaleBy, 1);
@@ -1805,7 +1908,7 @@ internal sealed class SequencePixelLayout {
         float direction = MathF.Sign(to.X - from.X);
         bool foot = item.Destroys >= 0 && !float.IsNaN(_columns[item.Destroys].FootY);
         // 3 px short of a box drawn here (layout/metrics.ts createGap).
-        float end = to.CreatedBy >= 0 && ReferenceEquals(_items[to.CreatedBy], item) || (foot && item.Destroys == item.To) ? HalfSymbol(to) + 3 : Near(item.ToBars, -direction);
+        float end = (to.CreatedBy >= 0 && ReferenceEquals(_items[to.CreatedBy], item)) || (foot && item.Destroys == item.To) ? HalfSymbol(to) + 3 : Near(item.ToBars, -direction);
         float start = foot && item.Destroys == item.From ? HalfSymbol(from) : Near(item.FromBars, direction);
         // An authored messageEndGap stops every message but `->` short of its target, and starts a two-headed one in (layout/geometry.ts).
         if (_options.Theme?.SequenceMessageEndGap is { } gap) {
@@ -1816,7 +1919,9 @@ internal sealed class SequencePixelLayout {
         }
         return (new(from.X + (direction * start), item.Y), new(to.X - (direction * end), item.Y));
 
-        float Near(int bars, float side) => side > 0 ? BarEdge(bars) : bars == 0 ? 0 : BarWidth / 2;
+        float Near(int bars, float side) {
+            return side > 0 ? BarEdge(bars) : bars == 0 ? 0 : BarWidth / 2;
+        }
     }
 
     /// <summary>
@@ -1940,8 +2045,9 @@ internal sealed class SequencePixelLayout {
                     scene.FillRectangle(center - half, center + half, radius, ink);
                     scene.Area(part, center - half, center + half);
                 }
-                else
+                else {
                     scene.FillEllipse(center, new(radius), ink);
+                }
             }
         }
     }
@@ -1985,7 +2091,9 @@ internal sealed class SequencePixelLayout {
                 break;
         }
 
-        Vector2 At(float x, float y, float refX, float refY, float scale) => at + (forward * ((x - refX) * scale)) + (side * ((y - refY) * scale));
+        Vector2 At(float x, float y, float refX, float refY, float scale) {
+            return at + (forward * ((x - refX) * scale)) + (side * ((y - refY) * scale));
+        }
     }
 
     /// <summary>
@@ -2037,6 +2145,8 @@ internal sealed class SequencePixelLayout {
         }
 
         // A point of the marker, in its units, about its reference point: x along the line, y down from the top.
-        Vector2 At(float x, float y, float refX, float refY) => end - (back * (x - refX)) + (top * (refY - y));
+        Vector2 At(float x, float y, float refX, float refY) {
+            return end - (back * (x - refX)) + (top * (refY - y));
+        }
     }
 }

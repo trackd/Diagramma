@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Reflection;
 using Diagramma.Charts;
 
 namespace Diagramma.PowerShell.Settings;

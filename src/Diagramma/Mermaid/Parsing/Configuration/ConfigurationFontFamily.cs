@@ -23,8 +23,9 @@ internal static class ConfigurationFontFamily {
                     return false;
                 item = false;
             }
-            else if (!char.IsWhiteSpace(character))
+            else if (!char.IsWhiteSpace(character)) {
                 item = true;
+            }
         }
         return quote == '\0' && item;
     }
@@ -69,7 +70,7 @@ internal static class ConfigurationFontFamily {
     /// <summary>The built-in face of one family name, unquoted and trimmed; <paramref name="quoted"/> rules out the generic names.</summary>
     internal static bool TryName(ReadOnlySpan<char> name, bool quoted, out LabelFontKind kind) {
         kind = LabelFontKind.Sans;
-        if (Is(name, "Arimo") || Is(name, "Arial") || Is(name, "Liberation Sans") || Is(name, "Helvetica") || !quoted && Is(name, "sans-serif"))
+        if (Is(name, "Arimo") || Is(name, "Arial") || Is(name, "Liberation Sans") || Is(name, "Helvetica") || (!quoted && Is(name, "sans-serif")))
             return true;
         kind = LabelFontKind.Trebuchet;
         if (Is(name, "Trebuchet MS"))
@@ -81,14 +82,18 @@ internal static class ConfigurationFontFamily {
         if (Is(name, "Recursive") || Is(name, "Recursive Variable"))
             return true;
         kind = LabelFontKind.Monospace;
-        if (!quoted && (Is(name, "monospace") || Is(name, "ui-monospace")) || Is(name, "Courier New") || Is(name, "Courier") ||
+        if ((!quoted && (Is(name, "monospace") || Is(name, "ui-monospace"))) || Is(name, "Courier New") || Is(name, "Courier") ||
             Is(name, "Andale Mono") || Is(name, "DejaVu Sans Mono") || Is(name, "Liberation Mono") || Is(name, "Menlo") ||
-            Is(name, "Monaco") || Is(name, "PT Mono"))
+            Is(name, "Monaco") || Is(name, "PT Mono")) {
             return true;
+        }
+
         kind = default;
         return false;
 
-        static bool Is(ReadOnlySpan<char> name, string family) => name.Equals(family, StringComparison.OrdinalIgnoreCase);
+        static bool Is(ReadOnlySpan<char> name, string family) {
+            return name.Equals(family, StringComparison.OrdinalIgnoreCase);
+        }
     }
 
     /// <summary>
@@ -102,10 +107,12 @@ internal static class ConfigurationFontFamily {
         resolved = font;
         if (!Valid(family))
             return false;
-        if (resolver?.Resolve(family, font.Kind) is { } face)
+        if (resolver?.Resolve(family, font.Kind) is { } face) {
             resolved = font with { Face = face, AuthoredFamily = null };
-        else if (TrySingle(family, out LabelFontKind kind))
+        }
+        else if (TrySingle(family, out LabelFontKind kind)) {
             resolved = font with { Face = null, Kind = kind, AuthoredFamily = null };
+        }
         else {
             // Only a list with no table is measured by the host's face.
             if (font.Face is null && resolver is not null && !TryBuiltin(family, out _))
@@ -139,8 +146,10 @@ internal static class ConfigurationFontFamily {
         family = family.Trim();
         // A list this library wrote names its own face.
         if (family.SequenceEqual(LabelFont.SansFamily) || family.SequenceEqual(LabelFont.MonospaceFamily) || family.SequenceEqual(LabelFont.TrebuchetFamily) ||
-            family.SequenceEqual(LabelFont.VerdanaFamily) || family.SequenceEqual(LabelFont.RecursiveFamily))
+            family.SequenceEqual(LabelFont.VerdanaFamily) || family.SequenceEqual(LabelFont.RecursiveFamily)) {
             return TryBuiltin(family, out kind);
+        }
+
         bool quoted = family.Length >= 2 && family[0] is '\'' or '"' && family[^1] == family[0];
         if (quoted)
             family = family[1..^1].Trim();

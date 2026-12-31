@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Numerics;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.C4;
@@ -63,10 +62,10 @@ public sealed class C4MermaidGridTests {
     [InlineData(false, 800f)]
     [InlineData(true, 800f)]
     public void ComponentDiagram_FillsMermaidsRowsUnderEveryThemeAndPage(bool modern, float? width) {
-        var graph = Draw(Component, modern, width);
+        PixelGraph graph = Draw(Component, modern, width);
         AssertRow(graph, "spa", "ma", "db", "mbs");
         AssertRow(graph, "sign", "accounts", "security", "mbsfacade");
-        var boundary = Item(graph, "api");
+        LayeredGraph.Item boundary = Item(graph, "api");
         Assert.True(boundary.Top > Item(graph, "spa").Bottom);
         Assert.True(boundary.Top > Item(graph, "mbs").Bottom);
         // Mermaid 13 draws two crossings: spa to accounts over ma to sign, and the two lines under the boundary's row.
@@ -77,7 +76,7 @@ public sealed class C4MermaidGridTests {
     [InlineData(false)]
     [InlineData(true)]
     public void ContainerDiagram_FillsMermaidsRowsAndCrossesAsOften(bool modern) {
-        var graph = Draw(Container, modern, 800);
+        PixelGraph graph = Draw(Container, modern, 800);
         AssertRow(graph, "email_system", "customer", "banking_system");
         AssertRow(graph, "spa", "mobile_app", "web_app", "database");
         Assert.True(Item(graph, "backend_api").Top > Item(graph, "spa").Bottom);
@@ -89,8 +88,8 @@ public sealed class C4MermaidGridTests {
 
     [Fact]
     public void ClassicTheme_TakesTheGridItsRowsAndItsRoutes() {
-        var classic = Draw(Component, false, 800);
-        var modern = Draw(Component, true, 800);
+        PixelGraph classic = Draw(Component, false, 800);
+        PixelGraph modern = Draw(Component, true, 800);
         Assert.Equal(modern.Graph.Edges.Length, classic.Graph.Edges.Length);
         for (int i = 0; i < modern.Graph.Edges.Length; i++)
             Assert.Equal(modern.Drawn[i].Route.Length, classic.Drawn[i].Route.Length);
@@ -106,39 +105,49 @@ public sealed class C4MermaidGridTests {
 
     private static int Crossings(PixelGraph graph) {
         int count = 0;
-        for (int i = 0; i < graph.Drawn.Count; i++)
+        for (int i = 0; i < graph.Drawn.Count; i++) {
             for (int j = i + 1; j < graph.Drawn.Count; j++)
                 count += Crossings(graph.Drawn[i].Route, graph.Drawn[j].Route);
+        }
+
         return count;
     }
 
     private static int Crossings(Vector2[] first, Vector2[] second) {
         int count = 0;
-        for (int a = 1; a < first.Length; a++)
-            for (int b = 1; b < second.Length; b++)
+        for (int a = 1; a < first.Length; a++) {
+            for (int b = 1; b < second.Length; b++) {
                 if (Proper(first[a - 1], first[a], second[b - 1], second[b]))
                     count++;
+            }
+        }
+
         return count;
 
-        static bool Proper(Vector2 p, Vector2 q, Vector2 r, Vector2 s) =>
-            Turn(p, q, r) * Turn(p, q, s) < 0 && Turn(r, s, p) * Turn(r, s, q) < 0;
+        static bool Proper(Vector2 p, Vector2 q, Vector2 r, Vector2 s) {
+            return Turn(p, q, r) * Turn(p, q, s) < 0 && Turn(r, s, p) * Turn(r, s, q) < 0;
+        }
 
-        static float Turn(Vector2 a, Vector2 b, Vector2 c) => (b.X - a.X) * (c.Y - a.Y) - (b.Y - a.Y) * (c.X - a.X);
+        static float Turn(Vector2 a, Vector2 b, Vector2 c) {
+            return ((b.X - a.X) * (c.Y - a.Y)) - ((b.Y - a.Y) * (c.X - a.X));
+        }
     }
 
     private static LayeredGraph.Item Item(PixelGraph graph, string id) {
-        for (int i = 0; i < graph.Boxes.Count; i++)
+        for (int i = 0; i < graph.Boxes.Count; i++) {
             if (graph.Boxes[i].Id == id)
                 return graph.Graph.Items[i];
+        }
+
         throw new InvalidOperationException(id);
     }
 
     private static PixelGraph Draw(string source, bool modern, float? width) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         string? title = null;
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width };
-        var graph = Assert.IsType<PixelGraph>(C4Layout.Arrange(document, options, ref title));
+        PixelGraph graph = Assert.IsType<PixelGraph>(C4Layout.Arrange(document, options, ref title));
         graph.Draw(new PixelSceneBuilder(), title, keep: true);
         Assert.Empty(document.Diagnostics.ToArray());
         return graph;

@@ -10,7 +10,7 @@ internal static class StateConfiguration {
         if (!HasConfiguration(document))
             return default;
         if (document.Filled<StateGeometryValues>() is not { } cache) {
-            using var caching = document.CacheConfiguration();
+            using MermaidDocument.ConfigurationCaching caching = document.CacheConfiguration();
             cache = document.Table<StateGeometryValues>();
             if (!cache.Filled) {
                 cache.Items.Clear();

@@ -1,5 +1,3 @@
-using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Architecture;
 
 namespace Diagramma.Tests.Mermaid.Parsing.Configuration;
 
@@ -9,7 +7,7 @@ public sealed class NumericConfigurationCacheTests {
     [InlineData(true)]
     public void WarmedGeometryReads_DoNotAllocateTemporaryConfigurationObjects(bool readThemeFirst) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("%%{init:{\"class\":{\"padding\":27,\"diagramPadding\":14,\"hideEmptyMembersBox\":true}}}%%\nclassDiagram\nA --> B");
+        MermaidDocument document = context.ParseReused("%%{init:{\"class\":{\"padding\":27,\"diagramPadding\":14,\"hideEmptyMembersBox\":true}}}%%\nclassDiagram\nA --> B");
         if (readThemeFirst)
             ThemeReader.Apply(document, new PixelLayoutOptions());
         for (int i = 0; i < 100; i++)
@@ -29,7 +27,7 @@ public sealed class NumericConfigurationCacheTests {
     [Fact]
     public void ReusingTheParserContext_DropsPreviousValuesIncludingAnEmptyConfiguration() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("%%{init:{\"architecture\":{\"padding\":40,\"iconSize\":64}}}%%\narchitecture-beta\nservice A(server)[Alpha]");
+        MermaidDocument document = context.ParseReused("%%{init:{\"architecture\":{\"padding\":40,\"iconSize\":64}}}%%\narchitecture-beta\nservice A(server)[Alpha]");
         Assert.Equal((40f, 64f), ArchitectureConfiguration.ArchitectureGeometry(document));
         document = context.ParseReused("%%{init:{\"theme\":\"dark\"}}%%\narchitecture-beta\nservice A(server)[Alpha]");
         Assert.Equal(default, ArchitectureConfiguration.ArchitectureGeometry(document));
@@ -42,12 +40,12 @@ public sealed class NumericConfigurationCacheTests {
     [Fact]
     public void MergedDirectivesAndWarnings_KeepTheWinningValueAndItsOriginalSpan() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("---\nconfig:\n  class:\n    padding: 18\n    diagramPadding: 9\n---\n%%{init:{\"class\":{\"padding\":25}}}%%\n%%{init:{\"class\":{\"diagramPadding\":-1}}}%%\nclassDiagram\nclass A");
+        MermaidDocument document = context.ParseReused("---\nconfig:\n  class:\n    padding: 18\n    diagramPadding: 9\n---\n%%{init:{\"class\":{\"padding\":25}}}%%\n%%{init:{\"class\":{\"diagramPadding\":-1}}}%%\nclassDiagram\nclass A");
         for (int retry = 0; retry < 2; retry++) {
-            var geometry = ThemeReader.GraphMetrics(document);
+            ThemeReader.GraphGeometry geometry = ThemeReader.GraphMetrics(document);
             Assert.Equal(25, geometry.Padding);
             Assert.Null(geometry.Margin);
-            var warning = Assert.Single(document.Diagnostics.ToArray());
+            Diagnostic warning = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal("-1", document.Text(warning.Span).ToString());
         }
     }
@@ -63,13 +61,13 @@ public sealed class NumericConfigurationCacheTests {
     [Fact]
     public void HostThemeResolution_RemainsPerRenderWhileSourceMetricsStayCached() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("%%{init:{\"theme\":\"base\",\"class\":{\"padding\":27},\"themeVariables\":{\"primaryColor\":\"token\"}}}%%\nclassDiagram\nclass A");
+        MermaidDocument document = context.ParseReused("%%{init:{\"theme\":\"base\",\"class\":{\"padding\":27},\"themeVariables\":{\"primaryColor\":\"token\"}}}%%\nclassDiagram\nclass A");
         var resolver = new ChangingResolver();
         var options = new PixelLayoutOptions { ThemeValueResolver = resolver };
-        var first = ThemeReader.Apply(document, options);
+        LayoutSettings first = ThemeReader.Apply(document, options);
         Assert.Equal(27, ThemeReader.GraphMetrics(document).Padding);
         resolver.Color = "#abcdef";
-        var second = ThemeReader.Apply(document, options);
+        LayoutSettings second = ThemeReader.Apply(document, options);
         Assert.Equal(0x123456, first.Theme!.NodeFill);
         Assert.Equal(0xabcdef, second.Theme!.NodeFill);
         Assert.Equal(27, ThemeReader.GraphMetrics(document).Padding);

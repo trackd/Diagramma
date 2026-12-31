@@ -1,6 +1,3 @@
-using System.Buffers;
-using System.Runtime.CompilerServices;
-
 namespace Diagramma.Layout.Pixels.Swimlanes;
 
 /// <summary>
@@ -30,9 +27,11 @@ internal static class LaneSort {
         if (run >= count)
             return;
         T[] scratch = ArrayPool<T>.Shared.Rent(count);
-        for (; run < count; run *= 2)
+        for (; run < count; run *= 2) {
             for (int at = 0; at + run < count; at += 2 * run)
                 Merge(items[at..Math.Min(at + (2 * run), count)], run, scratch, order);
+        }
+
         ArrayPool<T>.Shared.Return(scratch, RuntimeHelpers.IsReferenceOrContainsReferences<T>());
     }
 
@@ -42,7 +41,7 @@ internal static class LaneSort {
         // The run the list starts with, turned round when it falls.
         int start = 2;
         bool falls = order.Compare(items[1], items[0]) < 0;
-        while (start < items.Length && order.Compare(items[start], items[start - 1]) < 0 == falls)
+        while (start < items.Length && (order.Compare(items[start], items[start - 1]) < 0) == falls)
             start++;
         if (falls)
             items[..start].Reverse();
@@ -76,7 +75,7 @@ internal static class LaneSort {
     internal static long Fixed(double value, double scale) {
         double size = Math.Abs(value), scaled = size * scale;
         // What the product lost: both halves of the value times a small scale are exact.
-        double upper = BitConverter.Int64BitsToDouble(BitConverter.DoubleToInt64Bits(size) & -1L << 27), error = (upper * scale) - scaled + ((size - upper) * scale);
+        double upper = BitConverter.Int64BitsToDouble(BitConverter.DoubleToInt64Bits(size) & (-1L << 27)), error = (upper * scale) - scaled + ((size - upper) * scale);
         double whole = Math.Floor(scaled), rest = scaled - whole - 0.5;
         long steps = (long)whole + (rest > 0 || (rest == 0 && error >= 0) ? 1 : 0);
         return value >= 0 ? steps : steps == 0 ? long.MinValue : -steps;

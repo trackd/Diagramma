@@ -35,14 +35,29 @@ internal static class GanttFormats {
             return false;
         }
         switch (value[digits..]) {
-            case "millisecond": unit = ScheduleUnit.Millisecond; return true;
-            case "second": unit = ScheduleUnit.Second; return true;
-            case "minute": unit = ScheduleUnit.Minute; return true;
-            case "hour": unit = ScheduleUnit.Hour; return true;
-            case "day": return true;
-            case "week": unit = ScheduleUnit.Week; return true;
-            case "month": unit = ScheduleUnit.Month; return true;
-            default: every = 0; return false;
+            case "millisecond":
+                unit = ScheduleUnit.Millisecond;
+                return true;
+            case "second":
+                unit = ScheduleUnit.Second;
+                return true;
+            case "minute":
+                unit = ScheduleUnit.Minute;
+                return true;
+            case "hour":
+                unit = ScheduleUnit.Hour;
+                return true;
+            case "day":
+                return true;
+            case "week":
+                unit = ScheduleUnit.Week;
+                return true;
+            case "month":
+                unit = ScheduleUnit.Month;
+                return true;
+            default:
+                every = 0;
+                return false;
         }
     }
 
@@ -114,7 +129,7 @@ internal static class GanttFormats {
 
     /// <summary>The year, month and day a .NET date format does not read (a weekday name is not a day).</summary>
     internal static GanttDateParts Missing(string format) {
-        var found = GanttDateParts.None;
+        GanttDateParts found = GanttDateParts.None;
         for (int i = 0; i < format.Length; i++) {
             char value = format[i];
             if (value is '\'' or '"') {
@@ -181,13 +196,27 @@ internal static class GanttFormats {
             while (i + run < format.Length && format[i + run] == value)
                 run++;
             string? token = (value, run) switch {
-                ('Y', 4) => "yyyy", ('Y', 2) => "yy",
-                ('M', 1) => "M", ('M', 2) => "MM", ('M', 3) => "MMM", ('M', 4) => "MMMM",
-                ('D', 1) => "d", ('D', 2) => "dd",
-                ('d', 3) => "ddd", ('d', 4) => "dddd",
-                ('H', 1) => "H", ('H', 2) => "HH", ('h', 1) => "h", ('h', 2) => "hh",
-                ('m', 1) => "m", ('m', 2) => "mm", ('s', 1) => "s", ('s', 2) => "ss",
-                ('S', 1) => "f", ('S', 2) => "ff", ('S', 3) => "fff",
+                ('Y', 4) => "yyyy",
+                ('Y', 2) => "yy",
+                ('M', 1) => "M",
+                ('M', 2) => "MM",
+                ('M', 3) => "MMM",
+                ('M', 4) => "MMMM",
+                ('D', 1) => "d",
+                ('D', 2) => "dd",
+                ('d', 3) => "ddd",
+                ('d', 4) => "dddd",
+                ('H', 1) => "H",
+                ('H', 2) => "HH",
+                ('h', 1) => "h",
+                ('h', 2) => "hh",
+                ('m', 1) => "m",
+                ('m', 2) => "mm",
+                ('s', 1) => "s",
+                ('s', 2) => "ss",
+                ('S', 1) => "f",
+                ('S', 2) => "ff",
+                ('S', 3) => "fff",
                 ('A' or 'a', 1) => "tt",
                 ('T', 1) => "'T'",
                 _ => char.IsAsciiLetter(value) ? null : string.Empty,
@@ -289,41 +318,105 @@ internal static class GanttFormats {
             if (format[i] is '-' or '_' or '0')
                 pad = format[i++];
             switch (format[i]) {
-                case 'a': builder.Append(date.ToString("ddd", names)); break;
-                case 'A': builder.Append(date.ToString("dddd", names)); break;
-                case 'b': builder.Append(date.ToString("MMM", names)); break;
-                case 'B': builder.Append(date.ToString("MMMM", names)); break;
+                case 'a':
+                    builder.Append(date.ToString("ddd", names));
+                    break;
+                case 'A':
+                    builder.Append(date.ToString("dddd", names));
+                    break;
+                case 'b':
+                    builder.Append(date.ToString("MMM", names));
+                    break;
+                case 'B':
+                    builder.Append(date.ToString("MMMM", names));
+                    break;
                 // d3's en-US locale: %x is %-m/%-d/%Y, %X is %-I:%M:%S %p and %c is "%x, %X".
-                case 'c': builder.Append(culture is null ? Axis(date, "%-m/%-d/%Y, %-I:%M:%S %p") : date.ToString("G", culture)); break;
-                case 'x': builder.Append(culture is null ? Axis(date, "%-m/%-d/%Y") : date.ToString("d", culture)); break;
-                case 'X': builder.Append(culture is null ? Axis(date, "%-I:%M:%S %p") : date.ToString("T", culture)); break;
-                case 'p': builder.Append(culture is null ? date.Hour >= 12 ? "PM" : "AM" : date.ToString("tt", culture)); break;
-                case 'd': Number(date.Day, 2, '0'); break;
-                case 'e': Number(date.Day, 2, ' '); break;
-                case 'H': Number(date.Hour, 2, '0'); break;
-                case 'I': Number((date.Hour + 11) % 12 + 1, 2, '0'); break;
-                case 'j': Number(date.DayOfYear, 3, '0'); break;
-                case 'm': Number(date.Month, 2, '0'); break;
-                case 'M': Number(date.Minute, 2, '0'); break;
-                case 'S': Number(date.Second, 2, '0'); break;
-                case 'L': Number(date.Millisecond, 3, '0'); break;
-                case 'f': Number((int)(date.Ticks % TimeSpan.TicksPerSecond / 10), 6, '0'); break;
-                case 'q': Number(((date.Month - 1) / 3) + 1, 1, '0'); break;
-                case 'y': Number(date.Year % 100, 2, '0'); break;
-                case 'Y': Number(date.Year, 4, '0'); break;
-                case 'g': Number(ISOWeek.GetYear(date) % 100, 2, '0'); break;
-                case 'G': Number(ISOWeek.GetYear(date), 4, '0'); break;
-                case 'V': Number(ISOWeek.GetWeekOfYear(date), 2, '0'); break;
+                case 'c':
+                    builder.Append(culture is null ? Axis(date, "%-m/%-d/%Y, %-I:%M:%S %p") : date.ToString("G", culture));
+                    break;
+                case 'x':
+                    builder.Append(culture is null ? Axis(date, "%-m/%-d/%Y") : date.ToString("d", culture));
+                    break;
+                case 'X':
+                    builder.Append(culture is null ? Axis(date, "%-I:%M:%S %p") : date.ToString("T", culture));
+                    break;
+                case 'p':
+                    builder.Append(culture is null ? date.Hour >= 12 ? "PM" : "AM" : date.ToString("tt", culture));
+                    break;
+                case 'd':
+                    Number(date.Day, 2, '0');
+                    break;
+                case 'e':
+                    Number(date.Day, 2, ' ');
+                    break;
+                case 'H':
+                    Number(date.Hour, 2, '0');
+                    break;
+                case 'I':
+                    Number(((date.Hour + 11) % 12) + 1, 2, '0');
+                    break;
+                case 'j':
+                    Number(date.DayOfYear, 3, '0');
+                    break;
+                case 'm':
+                    Number(date.Month, 2, '0');
+                    break;
+                case 'M':
+                    Number(date.Minute, 2, '0');
+                    break;
+                case 'S':
+                    Number(date.Second, 2, '0');
+                    break;
+                case 'L':
+                    Number(date.Millisecond, 3, '0');
+                    break;
+                case 'f':
+                    Number((int)(date.Ticks % TimeSpan.TicksPerSecond / 10), 6, '0');
+                    break;
+                case 'q':
+                    Number(((date.Month - 1) / 3) + 1, 1, '0');
+                    break;
+                case 'y':
+                    Number(date.Year % 100, 2, '0');
+                    break;
+                case 'Y':
+                    Number(date.Year, 4, '0');
+                    break;
+                case 'g':
+                    Number(ISOWeek.GetYear(date) % 100, 2, '0');
+                    break;
+                case 'G':
+                    Number(ISOWeek.GetYear(date), 4, '0');
+                    break;
+                case 'V':
+                    Number(ISOWeek.GetWeekOfYear(date), 2, '0');
+                    break;
                 // Weeks from the first Sunday or Monday; the days before it are week 0.
-                case 'U': Number((date.DayOfYear + 6 - (int)date.DayOfWeek) / 7, 2, '0'); break;
-                case 'W': Number((date.DayOfYear + 6 - (((int)date.DayOfWeek + 6) % 7)) / 7, 2, '0'); break;
-                case 'u': Number((((int)date.DayOfWeek + 6) % 7) + 1, 1, '0'); break;
-                case 'w': Number((int)date.DayOfWeek, 1, '0'); break;
+                case 'U':
+                    Number((date.DayOfYear + 6 - (int)date.DayOfWeek) / 7, 2, '0');
+                    break;
+                case 'W':
+                    Number((date.DayOfYear + 6 - (((int)date.DayOfWeek + 6) % 7)) / 7, 2, '0');
+                    break;
+                case 'u':
+                    Number((((int)date.DayOfWeek + 6) % 7) + 1, 1, '0');
+                    break;
+                case 'w':
+                    Number((int)date.DayOfWeek, 1, '0');
+                    break;
                 // Seconds and milliseconds since 1970: negative before it, so the sign is the culture's and never the machine's.
-                case 's': builder.Append(names, $"{(date.Ticks - DateTime.UnixEpoch.Ticks) / TimeSpan.TicksPerSecond}"); break;
-                case 'Q': builder.Append(names, $"{(date.Ticks - DateTime.UnixEpoch.Ticks) / TimeSpan.TicksPerMillisecond}"); break;
-                case 'Z': builder.Append("+0000"); break;
-                default: builder.Append('%'); break;
+                case 's':
+                    builder.Append(names, $"{(date.Ticks - DateTime.UnixEpoch.Ticks) / TimeSpan.TicksPerSecond}");
+                    break;
+                case 'Q':
+                    builder.Append(names, $"{(date.Ticks - DateTime.UnixEpoch.Ticks) / TimeSpan.TicksPerMillisecond}");
+                    break;
+                case 'Z':
+                    builder.Append("+0000");
+                    break;
+                default:
+                    builder.Append('%');
+                    break;
             }
 
             void Number(int number, int width, char fill) {

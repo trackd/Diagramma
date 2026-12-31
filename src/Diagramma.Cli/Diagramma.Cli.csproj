@@ -20,6 +20,7 @@
     <!-- A short run: ready code at once is worth more than the best code later. -->
     <TieredPGO>false</TieredPGO>
     <IncludeSymbols>false</IncludeSymbols>
+    <PublishDocumentationFile>false</PublishDocumentationFile>
     <!-- Not the libraries' documentation and symbols, which are most of the size. -->
     <AllowedReferenceRelatedFileExtensions>none</AllowedReferenceRelatedFileExtensions>
   </PropertyGroup>
@@ -32,6 +33,7 @@
     <ProjectReference Include="../Diagramma/Diagramma.csproj" />
     <ProjectReference Include="../Diagramma.Editor/Diagramma.Editor.csproj" />
     <Compile Include="../Shared/**/*.cs" LinkBase="Shared" />
+    <Using Include="System.Text" />
     <Using Include="Diagramma.Shared" />
     <Using Include="Diagramma.Shared.Output" />
     <!-- An example of each type, for diagramma mcp: those of the live editor. -->

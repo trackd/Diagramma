@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Numerics;
-using Diagramma.Editor;
 using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Cartesian;
 using Diagramma.Mermaid.Diagrams.Radar;
@@ -368,8 +367,9 @@ internal sealed class Grips {
             whole.TryFormat(digits, out int written, default, CultureInfo.InvariantCulture);
             json.Text(name, digits[..written]);
         }
-        else
+        else {
             json.Text(name, Text(value));
+        }
     }
 
     private static string Text(double value) => value.ToString("R", CultureInfo.InvariantCulture);

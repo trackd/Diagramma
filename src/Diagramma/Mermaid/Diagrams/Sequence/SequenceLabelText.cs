@@ -1,4 +1,3 @@
-using System.Buffers;
 using Diagramma.Mermaid.Diagrams.Json;
 
 namespace Diagramma.Mermaid.Diagrams.Sequence;
@@ -22,23 +21,23 @@ internal static class SequenceLabelText {
         LabelWarnings.Check(document, span, marked ? text[2..^2] : text, marked || alwaysOn);
         // With ImageLabels on, a plain label that holds an `<img>` is read for it, as Mermaid 13 reads every label's images.
         if (!marked && !alwaysOn && form == TextForm.Plain && LabelImages.On && text.Contains("<img", StringComparison.OrdinalIgnoreCase)
-            && RichLabel.TryReadSequence(CutText.Cooked(text).AsMemory(), out var images, out plain)) {
+            && RichLabel.TryReadSequence(CutText.Cooked(text).AsMemory(), out List<PixelTextLine>? images, out plain)) {
             runs = images;
             return true;
         }
         if (!marked && !alwaysOn && text.Contains('<')
-            && RichLabel.TryReadTags(form == TextForm.Plain ? CutText.Cooked(text) : Cook(document, span, form), sequence: true, out var tagged, out plain)) {
+            && RichLabel.TryReadTags(form == TextForm.Plain ? CutText.Cooked(text) : Cook(document, span, form), sequence: true, out List<PixelTextLine>? tagged, out plain)) {
             runs = tagged;
             return true;
         }
-        if (text.IsEmpty || !marked && (!alwaysOn || MermaidLabelText.HasMath(text)))
+        if (text.IsEmpty || (!marked && (!alwaysOn || MermaidLabelText.HasMath(text))))
             return false;
         string source = marked ? CutText.Cooked(text[2..^2]) : form == TextForm.Plain ? CutText.Cooked(text) : Cook(document, span, form);
         if (!MermaidLabelText.NeedsMarkup(source, true)) {
             plain = SyntaxReader.Decode(source, unquote: false);
             return true;
         }
-        if (!RichLabel.TryRead(source, true, out var lines, out plain))
+        if (!RichLabel.TryRead(source, true, out List<PixelTextLine>? lines, out plain))
             return true;
         MermaidLabelText.SpaceTabs(lines);
         plain = plain.Replace('\t', ' ');

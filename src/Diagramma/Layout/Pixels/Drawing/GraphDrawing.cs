@@ -6,7 +6,7 @@ namespace Diagramma.Layout.Pixels.Drawing;
 internal interface IDrawnBox : IClusterBox {
     Vector2[] Outline { get; }
     /// <summary>The outline kept as its shape, which a hit area takes as it is; null where only <see cref="Outline"/> has it.</summary>
-    Rendering.Geometry.ShapeOutline? LazyOutline => null;
+    ShapeOutline? LazyOutline => null;
 }
 
 /// <summary>Draws one box of a graph drawing: a cluster in the layers behind the edges, a node in front of them.</summary>
@@ -21,12 +21,22 @@ internal readonly struct GraphLabels {
     internal readonly List<(int Part, Vector2 Center, Vector2 Size)> Areas;
     internal readonly List<GeometryLabel> Obstacles;
 
-    public GraphLabels() => (Areas, Obstacles) = ([], []);
+    public GraphLabels() {
+        (Areas, Obstacles) = ([], []);
+    }
 
     /// <summary>A label routes keep clear of: its text, framed to <paramref name="size"/>.</summary>
     internal void Obstacle(Vector2 center, Vector2 size, string whole) =>
-        Obstacles.Add(new GeometryLabel { X = center.X, Y = center.Y, Anchor = GeometryAnchor.Middle,
-            Width = size.X, FontSize = size.Y, LineHeight = size.Y, Value = whole, Color = default });
+        Obstacles.Add(new GeometryLabel {
+            X = center.X,
+            Y = center.Y,
+            Anchor = GeometryAnchor.Middle,
+            Width = size.X,
+            FontSize = size.Y,
+            LineHeight = size.Y,
+            Value = whole,
+            Color = default
+        });
 
     internal void Area(int part, Vector2 center, Vector2 size) => Areas.Add((part, center, size));
 }
@@ -136,7 +146,7 @@ internal static class GraphDrawing {
     internal static void EdgeText(PixelSceneBuilder scene, PixelText? text, Vector2 center, int color, in SceneStyle style) {
         if (text is null)
             return;
-        var start = scene.Recorded;
+        (int Commands, int Labels) start = scene.Recorded;
         text.Draw(scene, center, color, style.Decoration ?? LabelDecoration.None);
         scene.Fade(start, style, line: true);
     }

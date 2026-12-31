@@ -1,8 +1,6 @@
-using System.Globalization;
 using System.Linq;
 using System.Numerics;
 using System.Runtime.InteropServices;
-using System.Text;
 using static Diagramma.Mermaid.Parsing.Tokens.SyntaxReader;
 
 namespace Diagramma.Mermaid.Diagrams.Railroad;
@@ -179,7 +177,7 @@ internal sealed class RailroadLayout {
         foreach (RailroadDiagram diagram in document.Descendants<RailroadDiagram>())
             _raw = diagram.Notation == RailroadNotation.Abnf;
         _markdown = MermaidLabelText.MarkdownAlwaysOn(document, "railroad", byDefault: false);
-        var geometry = RailroadConfiguration.RailroadGeometry(document);
+        RailroadConfiguration.RailroadMetrics geometry = RailroadConfiguration.RailroadGeometry(document);
         _radius = geometry.ArcRadius ?? _radius;
         _gap = geometry.HorizontalSeparation ?? _gap;
         _space = geometry.VerticalSeparation ?? _space;
@@ -294,7 +292,7 @@ internal sealed class RailroadLayout {
             widest = MathF.Max(widest, piece.Width);
         }
         float centre = height / 2, top = 0, above = float.PositiveInfinity, below = float.PositiveInfinity;
-        var tracks = new float[pieces.Count];
+        float[] tracks = new float[pieces.Count];
         for (int i = 0; i < tracks.Length; i++) {
             float track = tracks[i] = top + pieces[i].Up - centre;
             if (track < -onLine)
@@ -324,7 +322,9 @@ internal sealed class RailroadLayout {
         int before = inside.IsEmpty ? 0 : text.Length - text.AsSpan().TrimStart(' ').Length, after = inside.IsEmpty ? 0 : text.Length - before - inside.Length;
         float blank = before + after == 0 ? 0 : _font.Measure(" ");
         return new Station(block, kind, _chart.Scene.Part(ScenePartKind.Node, id, text, _rule, sourceSpan: sourceSpan), (before - after) * blank / 2) {
-            Width = block.Size.X + ((before + after) * blank) + (_pad * 2), Up = height / 2, Down = height / 2,
+            Width = block.Size.X + ((before + after) * blank) + (_pad * 2),
+            Up = height / 2,
+            Down = height / 2,
         };
     }
 
@@ -359,8 +359,8 @@ internal sealed class RailroadLayout {
             return piece;
         // Mermaid 13 draws EBNF's stacked loops one around the other.
         if (element.Loops is not 0 and var loops) {
-            for (int at = 62 - ((BitOperations.LeadingZeroCount(loops) / 2) * 2); at >= 0; at -= 2)
-                piece = Around(piece, (loops >> at & 1) != 0, (loops >> at & 2) != 0);
+            for (int at = 62 - (BitOperations.LeadingZeroCount(loops) / 2 * 2); at >= 0; at -= 2)
+                piece = Around(piece, ((loops >> at) & 1) != 0, ((loops >> at) & 2) != 0);
             return piece;
         }
         bool around = minimum == 0, back = maximum != 1;
@@ -371,7 +371,8 @@ internal sealed class RailroadLayout {
     }
 
     private Loop Around(Piece piece, bool around, bool back, PixelText? times = null) => new(piece, around, back, times) {
-        Width = MathF.Max(piece.Width, times?.Size.X ?? 0) + (_radius * 4), Up = piece.Up + (around ? Gap : 0),
+        Width = MathF.Max(piece.Width, times?.Size.X ?? 0) + (_radius * 4),
+        Up = piece.Up + (around ? Gap : 0),
         Down = piece.Down + (back ? Gap + (times?.Size.Y ?? 0) : 0),
     };
 
@@ -410,12 +411,14 @@ internal sealed class RailroadLayout {
     /// <summary>The one element between a group's brackets, or null where there are more.</summary>
     private static RailroadElement? Only(RailroadElement group) {
         RailroadElement? only = null;
-        foreach (RailroadAlternative alternative in group.Alternatives)
+        foreach (RailroadAlternative alternative in group.Alternatives) {
             foreach (RailroadElement element in alternative.Elements) {
                 if (only is not null)
                     return null;
                 only = element;
             }
+        }
+
         return only;
     }
 

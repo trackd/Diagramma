@@ -21,8 +21,8 @@ using Diagramma.Mermaid.Diagrams.Railroad;
 using Diagramma.Mermaid.Diagrams.Requirement;
 using Diagramma.Mermaid.Diagrams.Sankey;
 using Diagramma.Mermaid.Diagrams.Timeline;
-using Diagramma.Mermaid.Diagrams.TreeView;
 using Diagramma.Mermaid.Diagrams.Treemap;
+using Diagramma.Mermaid.Diagrams.TreeView;
 using Diagramma.Mermaid.Diagrams.Usecase;
 using Diagramma.Mermaid.Diagrams.Venn;
 using Diagramma.Mermaid.Diagrams.Wardley;
@@ -130,7 +130,8 @@ internal static class Items {
             SyntaxKind.WardleyEvolve => new("evolve", default, node.As<WardleyEvolve>().NameSpan, Delete),
             SyntaxKind.WardleyMark => new("note", node.As<WardleyMark>().TextSpan, default, Delete | (node.As<WardleyMark>().TextSpan.IsEmpty ? None : Rename)),
             SyntaxKind.ZenUmlParticipant when node.As<ZenUmlParticipant>() is var participant => new("participant", participant.LabelSpan.IsEmpty ? participant.NameSpan : participant.LabelSpan, default, participant.IsExplicit ? Whole : Rename | Delete | AddAfter) {
-                IsName = participant.LabelSpan.IsEmpty || participant.LabelSpan == participant.Canonical.NameSpan || participant.LabelSpan == participant.NameSpan, IsImplied = !participant.IsExplicit,
+                IsName = participant.LabelSpan.IsEmpty || participant.LabelSpan == participant.Canonical.NameSpan || participant.LabelSpan == participant.NameSpan,
+                IsImplied = !participant.IsExplicit,
             },
             SyntaxKind.ZenUmlStatement when node.As<ZenUmlStatement>() is var statement => new("message", statement.LabelSpan.IsEmpty ? statement.MethodSpan : statement.LabelSpan, default,
                 Delete | Move | (statement.LabelSpan.IsEmpty && statement.MethodSpan.IsEmpty ? None : Rename)),
@@ -235,8 +236,9 @@ internal static class Items {
         ReadOnlySpan<char> before = source.AsSpan(from, id.Start - from).TrimStart();
         for (int start = -1; start != at;) {
             start = at;
-            if (source.AsSpan(at) is ['[' or '(' or '{' or '>', ..] or ['@', '{', ..])
+            if (source.AsSpan(at) is ['[' or '(' or '{' or '>', ..] or ['@', '{', ..]) {
                 at = Closed(source, at);
+            }
             else if (source.AsSpan(at) is [':', ':', ':', ..]) {
                 at += 3;
                 while (at < source.Length && (char.IsLetterOrDigit(source[at]) || source[at] is '_' or '-'))

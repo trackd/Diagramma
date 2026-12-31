@@ -126,13 +126,18 @@ internal static class Kinds {
         };
         return edge.Line == FlowchartEdgeStroke.Invisible ? line : $"{Text(heads.Start)}{line}{Text(heads.End)}";
 
-        static char Head(FlowchartArrowHead head, char arrow) => head switch {
-            FlowchartArrowHead.Arrow => arrow,
-            FlowchartArrowHead.Circle => 'o',
-            FlowchartArrowHead.Cross => 'x',
-            _ => '\0',
-        };
-        static string Text(char head) => head == '\0' ? "" : head.ToString();
+        static char Head(FlowchartArrowHead head, char arrow) {
+            return head switch {
+                FlowchartArrowHead.Arrow => arrow,
+                FlowchartArrowHead.Circle => 'o',
+                FlowchartArrowHead.Cross => 'x',
+                _ => '\0',
+            };
+        }
+
+        static string Text(char head) {
+            return head == '\0' ? "" : head.ToString();
+        }
     }
 
     public static string Name(SequenceParticipantKind kind) => SequenceNodes[(int)kind].Id;

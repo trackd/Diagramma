@@ -1,6 +1,4 @@
 using System.Xml.Linq;
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Mermaid.Parsing.Styles;
 
@@ -21,10 +19,11 @@ public sealed class StyleValueTests {
     [InlineData("c4-beta\nsoftwareSystem b \"Word\" :::hot\nstyle hot fill:#ffff00\nstyle hot color:transparent", null)]
     [InlineData("venn-beta\nset A[\"Word\"]\nstyle A color:none", null)]
     public void TextColour_StaysAsWritten_UnlessItPaintsNothing(string source, string? ink) {
-        XElement word = Draw(source, out var diagnostics).Descendants().Last(static element => element.Name.LocalName == "text" && element.Value.Contains("Word", StringComparison.Ordinal));
+        XElement word = Draw(source, out Diagnostic[]? diagnostics).Descendants().Last(static element => element.Name.LocalName == "text" && element.Value.Contains("Word", StringComparison.Ordinal));
         string drawn = word.Attribute("fill")!.Value;
-        if (ink is not null)
+        if (ink is not null) {
             Assert.Equal(ink, drawn);
+        }
         else {
             Assert.StartsWith("#", drawn);
             Assert.Null(word.Attribute("fill-opacity"));
@@ -64,7 +63,7 @@ public sealed class StyleValueTests {
     [InlineData("block\nA" + Classes + "style A " + Hot + "\nclass A cold", true)]
     [InlineData("json-beta" + Classes + "class a cold\nclass a hot\n{ \"a\": 1 }", true)]
     public void Classes_CountInTheOrderTheyWereWritten(string source, bool hot) {
-        string svg = Draw(source, out var diagnostics).ToString();
+        string svg = Draw(source, out Diagnostic[]? diagnostics).ToString();
         Assert.Empty(diagnostics);
         Assert.Contains(hot ? "#ff9966" : "#6699ff", svg, StringComparison.Ordinal);
         Assert.DoesNotContain(hot ? "#6699ff" : "#ff9966", svg, StringComparison.Ordinal);
@@ -98,7 +97,7 @@ public sealed class StyleValueTests {
     public void StyleEntries_HaveOneLimitInEveryType(string type) {
         (string head, string assign, string style) = Form(type);
         string classes = head + "\n" + Lines(300, static i => $"classDef c{i} fill:#00{i:x4}") + Lines(300, i => $"{assign} c{i}");
-        Assert.Contains("#00012b", Draw(classes, out var diagnostics).ToString(), StringComparison.Ordinal);
+        Assert.Contains("#00012b", Draw(classes, out Diagnostic[]? diagnostics).ToString(), StringComparison.Ordinal);
         Assert.Empty(diagnostics);
         Assert.True(MermaidDiagram.TryArrangeText(classes, out _));
         // The styled boxes: one style a box, and the boxes a class names.
@@ -120,13 +119,15 @@ public sealed class StyleValueTests {
             Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxStyleEntries = 3 }));
         }
 
-        static string Numbered(string statement, int i) => statement.Replace("A", "A" + i, StringComparison.Ordinal);
+        static string Numbered(string statement, int i) {
+            return statement.Replace("A", "A" + i, StringComparison.Ordinal);
+        }
     }
 
     [Fact]
     public void Treemap_TakesAsManyClassesAsTheOtherTypes() {
         string source = "treemap-beta\n" + Lines(300, static i => $"\"N{i}\": 5:::c{i}") + Lines(300, static i => $"classDef c{i} fill:#00{i:x4}");
-        string svg = Draw(source, out var diagnostics).ToString();
+        string svg = Draw(source, out Diagnostic[]? diagnostics).ToString();
         Assert.Empty(diagnostics);
         Assert.Contains("#000000", svg, StringComparison.Ordinal);
         Assert.Contains("#00012b", svg, StringComparison.Ordinal);
@@ -235,7 +236,7 @@ public sealed class StyleValueTests {
     [InlineData("flowchart LR\nA --- B\nstyle A stroke-width:8px,stroke-linecap:square", null)]
     [InlineData("usecase\nactor User\nstyle User stroke-linecap:square", "square")]
     public void LineCap_IsDrawnOnALineWithoutDashes(string source, string? cap) {
-        var caps = Draw(source, out _).Descendants().Where(static element => element.Name.LocalName != "g").Attributes("stroke-linecap");
+        IEnumerable<XAttribute> caps = Draw(source, out _).Descendants().Where(static element => element.Name.LocalName != "g").Attributes("stroke-linecap");
         Assert.Equal(cap, caps.FirstOrDefault()?.Value);
     }
 
@@ -379,8 +380,10 @@ public sealed class StyleValueTests {
             Assert.NotNull(MermaidDiagram.ArrangeText(document));
             Assert.Equal(expected, Dropped(document));
 
-            string[] Dropped(MermaidDocument document) => [.. document.Diagnostics.ToArray().Where(static diagnostic => diagnostic.Code == DiagnosticCode.StyleValueDropped)
+            string[] Dropped(MermaidDocument document) {
+                return [.. document.Diagnostics.ToArray().Where(static diagnostic => diagnostic.Code == DiagnosticCode.StyleValueDropped)
                 .Select(diagnostic => source.Substring(diagnostic.Span.Start, diagnostic.Span.Length))];
+            }
         }
     }
 
@@ -421,8 +424,8 @@ public sealed class StyleValueTests {
         XElement svg = Draw(source, out Diagnostic[] diagnostics);
         Assert.Empty(diagnostics);
         Assert.Contains(svg.Descendants(), static part =>
-            (string?)part.Attribute("fill") == "#ff0000" && ((string?)part.Attribute("fill-opacity"))?.StartsWith("0.5", StringComparison.Ordinal) == true
-            || (string?)part.Attribute("stroke") == "#ff0000" && ((string?)part.Attribute("stroke-opacity"))?.StartsWith("0.5", StringComparison.Ordinal) == true);
+            ((string?)part.Attribute("fill") == "#ff0000" && ((string?)part.Attribute("fill-opacity"))?.StartsWith("0.5", StringComparison.Ordinal) == true)
+            || ((string?)part.Attribute("stroke") == "#ff0000" && ((string?)part.Attribute("stroke-opacity"))?.StartsWith("0.5", StringComparison.Ordinal) == true));
     }
 
     /// <summary>The CSS forms 13.0.0 keeps, in a type whose statements take parentheses.</summary>
@@ -470,7 +473,7 @@ public sealed class StyleValueTests {
     [InlineData("transparent", 0x123456, 0x123456)]
     [InlineData("none", -1, -1)]
     public void Color_IsMixedOverTheTerminalCell(string color, int behind, int expected) {
-        var scene = MermaidDiagram.ArrangeText("flowchart TD\n A[Alpha]\n style A fill:" + color);
+        TextScene scene = MermaidDiagram.ArrangeText("flowchart TD\n A[Alpha]\n style A fill:" + color);
         SceneLabel label = Assert.Single(scene.Labels.ToArray());
         Assert.Equal(expected, scene.CellStyle(label.X, label.Y, new TextStyle(background: behind < 0 ? default : TextColor.FromRgb(behind))).Background.Rgb);
     }
@@ -499,7 +502,7 @@ public sealed class StyleValueTests {
     private static XElement Draw(string source, out Diagnostic[] diagnostics) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused(source);
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         diagnostics = document.Diagnostics.ToArray();
         return XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
     }

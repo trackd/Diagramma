@@ -1,5 +1,4 @@
 using System.Numerics;
-using Diagramma.Text;
 
 namespace Diagramma.Rendering;
 
@@ -47,7 +46,7 @@ public sealed partial class TextScene {
             }
         }
         foreach (SceneLabel label in labels) {
-            Layout.WorkWatch.Check();
+            WorkWatch.Check();
             sink.DrawText(new GeometryText {
                 Left = label.X * cellWidth,
                 Top = label.Y * cellHeight,
@@ -106,14 +105,14 @@ public sealed partial class TextScene {
         }
 
         foreach (SceneShape shape in Shapes.Span) {
-            Layout.WorkWatch.Check();
+            WorkWatch.Check();
             if (shape.Style.Fill.IsDefault || shape.Kind is ShapeKind.Actor or ShapeKind.ForkState or ShapeKind.JoinState or ShapeKind.Text)
                 continue;
             FillOutline(ref sink, shape, points, cellWidth, cellHeight, Ink(shape.Style.Fill));
         }
 
         var plain = new GeometryStroke(new RgbaColor(foreground), line, false);
-        var dotted = plain with { Dotted = true };
+        GeometryStroke dotted = plain with { Dotted = true };
         foreach (SceneStroke stroke in Strokes.Span) {
             GeometryStroke style = stroke.Dotted ? dotted : plain;
             sink.StrokeLine(CellCenter(stroke.X1, stroke.Y1), CellCenter(stroke.X2, stroke.Y2), style);
@@ -194,10 +193,21 @@ public sealed partial class TextScene {
         }
         return;
 
-        float CenterX(int column) => Center(column, cellWidth);
-        float CenterY(int row) => Center(row, cellHeight);
-        Vector2 CellCenter(int column, int row) => new(Center(column, cellWidth), Center(row, cellHeight));
-        RgbaColor Ink(TextColor color) => new(color.IsDefault ? foreground : color.Rgb, color.Alpha);
+        float CenterX(int column) {
+            return Center(column, cellWidth);
+        }
+
+        float CenterY(int row) {
+            return Center(row, cellHeight);
+        }
+
+        Vector2 CellCenter(int column, int row) {
+            return new(Center(column, cellWidth), Center(row, cellHeight));
+        }
+
+        RgbaColor Ink(TextColor color) {
+            return new(color.IsDefault ? foreground : color.Rgb, color.Alpha);
+        }
     }
 
     /// <summary>Row <paramref name="row"/> of the drawing, without its line break; empty past the last.</summary>
@@ -315,7 +325,7 @@ public sealed partial class TextScene {
     /// <summary>A cell's center on a pixel center: the cell rasterizer's X and Y plus half a pixel, so axis-aligned lines stay crisp.</summary>
     private static float Center(int cell, int cellSize) => (cell * cellSize) + (cellSize / 2) + 0.5f;
 
-    /// <summary>The kinds of outline a shape has; <see cref="OutlineKind.None"/> for the actor, fork and join bars and text.</summary>
+    /// <summary>The kinds of outline a shape has; <see cref="None"/> for the actor, fork and join bars and text.</summary>
     private enum OutlineKind : byte { None, Polygon, Ellipse, RoundedRectangle }
 
     /// <summary>

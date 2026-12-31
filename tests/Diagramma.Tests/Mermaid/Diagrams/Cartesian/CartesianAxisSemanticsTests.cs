@@ -1,7 +1,5 @@
 using System.Numerics;
 using Diagramma.Charts;
-using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Cartesian;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Cartesian;
 
@@ -12,7 +10,7 @@ public sealed class CartesianAxisSemanticsTests {
     public void NumericSeries_InterpolateIndependentlyAndPlaceSingletonsAtTheMinimum(bool horizontal) {
         using var context = new MermaidParserContext();
         string source = Header(horizontal) + "\nx-axis Position 10 --> 30\ny-axis Value 0 --> 10\nline [2,4,6]\nline [3,5]\nbar [7]";
-        var scene = Render(context, source, true);
+        PixelScene scene = Render(context, source, true);
         Assert.Equal((10d, 30d), scene.Chart!.XRange);
         AssertData(scene.Chart.Model.Series[0], [10, 20, 30], [2, 4, 6]);
         AssertData(scene.Chart.Model.Series[1], [10, 30], [3, 5]);
@@ -24,12 +22,12 @@ public sealed class CartesianAxisSemanticsTests {
     [InlineData(true)]
     public void OmittedXAxis_UsesTheFirstSeriesNumericDomainWithoutWideningIt(bool modern) {
         using var context = new MermaidParserContext();
-        var scene = Render(context, "xychart\ny-axis 0 --> 10\nbar [2,4]\nline [3,5,7]", modern);
+        PixelScene scene = Render(context, "xychart\ny-axis 0 --> 10\nbar [2,4]\nline [3,5,7]", modern);
         Assert.Equal(ChartScale.Linear, scene.Chart!.Model.XAxis.Scale);
         Assert.Equal((1d, 2d), scene.Chart.XRange);
         AssertData(scene.Chart.Model.Series[0], [1, 2], [2, 4]);
         AssertData(scene.Chart.Model.Series[1], [1, 1.5, 2], [3, 5, 7]);
-        var reversed = Render(context, "xychart\ny-axis 0 --> 10\nline [3,5,7]\nbar [2,4]", modern);
+        PixelScene reversed = Render(context, "xychart\ny-axis 0 --> 10\nline [3,5,7]\nbar [2,4]", modern);
         Assert.Equal((1d, 3d), reversed.Chart!.XRange);
         AssertData(reversed.Chart.Model.Series[1], [1, 3], [2, 4]);
     }
@@ -39,7 +37,7 @@ public sealed class CartesianAxisSemanticsTests {
     [InlineData(true)]
     public void SingletonInferredX_KeepsEverySeriesAtOneWithReadableResolvedBounds(bool modern) {
         using var context = new MermaidParserContext();
-        var scene = Render(context, "xychart\ny-axis 0 --> 10\nbar [4]\nline [2,5,8]", modern);
+        PixelScene scene = Render(context, "xychart\ny-axis 0 --> 10\nbar [4]\nline [2,5,8]", modern);
         AssertData(scene.Chart!.Model.Series[0], [1], [4]);
         AssertData(scene.Chart.Model.Series[1], [1, 1, 1], [2, 5, 8]);
         var hits = new ChartHit[2];
@@ -58,8 +56,8 @@ public sealed class CartesianAxisSemanticsTests {
     public void CrossZeroBars_StartAtZeroAndDoNotDrawAZeroAreaBar(bool modern, bool horizontal) {
         using var context = new MermaidParserContext();
         string source = Header(horizontal) + "\nx-axis [Negative,Positive,Zero]\ny-axis -10 --> 10\nbar [-5,5,0]";
-        var scene = Render(context, source, modern);
-        var bars = Bars(context, source, modern);
+        PixelScene scene = Render(context, source, modern);
+        PixelCommand[] bars = Bars(context, source, modern);
         Assert.Equal(2, bars.Length);
         var hits = new ChartHit[1];
         Assert.Equal(1, scene.Chart!.NearestAt(2, hits));
@@ -88,8 +86,8 @@ public sealed class CartesianAxisSemanticsTests {
     public void NegativeToZeroDomain_UsesZeroAtTheUpperBoundary(bool modern, bool horizontal) {
         using var context = new MermaidParserContext();
         string source = Header(horizontal) + "\nx-axis [Negative,Zero]\ny-axis -10 --> 0\nbar [-5,0]";
-        var scene = Render(context, source, modern);
-        var bar = Assert.Single(Bars(context, source, modern));
+        PixelScene scene = Render(context, source, modern);
+        PixelCommand bar = Assert.Single(Bars(context, source, modern));
         var hits = new ChartHit[1];
         Assert.Equal(1, scene.Chart!.NearestAt(1, hits));
         Assert.Equal(0, hits[0].Y);
@@ -104,7 +102,7 @@ public sealed class CartesianAxisSemanticsTests {
     public void AutomaticValueDomain_UsesDataExtremaWithoutForcingZero(bool modern, double minimum, double maximum) {
         using var context = new MermaidParserContext();
         string source = "xychart\nx-axis [A,B,C]\nbar [" + minimum + "," + ((minimum + maximum) / 2) + "," + maximum + "]";
-        var scene = Render(context, source, modern);
+        PixelScene scene = Render(context, source, modern);
         Assert.Equal((minimum, maximum), scene.Chart!.YRange);
         // Mermaid 13's value scale, in every theme, retains endpoint padding, so the minimum
         // datum has a short bar from the range edge to its tick position.
@@ -119,10 +117,10 @@ public sealed class CartesianAxisSemanticsTests {
     public void EntirelyNegativeDomains_UseTheRangeEdgeBaseline(bool modern, bool horizontal) {
         using var context = new MermaidParserContext();
         string source = Header(horizontal) + "\nx-axis [Lower,Higher]\ny-axis -10 --> -1\nbar [-8,-2]";
-        var scene = Render(context, source, modern);
-        var bars = Bars(context, source, modern);
+        PixelScene scene = Render(context, source, modern);
+        PixelCommand[] bars = Bars(context, source, modern);
         Assert.Equal(2, bars.Length);
-        foreach (var bar in bars)
+        foreach (PixelCommand bar in bars)
             Assert.Equal(horizontal ? scene.Chart!.Plot.Min.X : scene.Chart!.Plot.Max.Y, horizontal ? bar.A.X : bar.B.Y, 3);
     }
 
@@ -131,7 +129,7 @@ public sealed class CartesianAxisSemanticsTests {
     [InlineData(true)]
     public void HorizontalNumericX_IncreasesUpwardAndInteractionUsesTheSameMapping(bool modern) {
         using var context = new MermaidParserContext();
-        var scene = Render(context, "xychart horizontal\nx-axis 10 --> 30\ny-axis 0 --> 10\nbar [2,5,8]", modern);
+        PixelScene scene = Render(context, "xychart horizontal\nx-axis 10 --> 30\ny-axis 0 --> 10\nbar [2,5,8]", modern);
         var lower = new ChartHit[1];
         var upper = new ChartHit[1];
         Assert.Equal(1, scene.Chart!.NearestAt(10, lower));
@@ -147,8 +145,8 @@ public sealed class CartesianAxisSemanticsTests {
     public void CategoryOverflow_IsClippedBeforeValueDomainInferenceAndRetainsRawSource() {
         using var context = new MermaidParserContext();
         const string source = "xychart\nx-axis [A,B,C]\nbar [2,4,6,100]\nline [3,5]";
-        var document = context.ParseReused(source);
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        MermaidDocument document = context.ParseReused(source);
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Equal((2d, 6d), scene.Chart!.YRange);
         AssertData(scene.Chart.Model.Series[0], [0, 1, 2], [2, 4, 6]);
         AssertData(scene.Chart.Model.Series[1], [0, 1], [3, 5]);
@@ -165,7 +163,7 @@ public sealed class CartesianAxisSemanticsTests {
         }
         Assert.Equal(6, rawValues);
         Assert.True(retainedClippedValue);
-        var warning = Assert.Single(document.Diagnostics.ToArray());
+        Diagnostic warning = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.MissingSeriesValues, warning.Code);
         Assert.Equal("line [3,5]", document.Text(warning.Span).ToString());
     }
@@ -174,7 +172,7 @@ public sealed class CartesianAxisSemanticsTests {
     public void GenericChartSemanticsAndCellRestrictions_ArePreserved() {
         var model = new ChartModel { Horizontal = true };
         model.Plots.Add(new ChartSeries(ChartData.From(new double[] { 10, 30 }, new double[] { 2, 8 }), PlotKind.Line));
-        var chart = model.Arrange(new ChartSettings { Width = 700, Height = 500 });
+        ChartView chart = model.Arrange(new ChartSettings { Width = 700, Height = 500 });
         var lower = new ChartHit[1];
         var upper = new ChartHit[1];
         chart.NearestAt(10, lower);
@@ -195,7 +193,7 @@ public sealed class CartesianAxisSemanticsTests {
         // Mermaid 13 accepts `y-axis 100 --> 0` and draws 100 at the axis start, so a smaller value makes a longer bar.
         using var context = new MermaidParserContext();
         string source = Header(horizontal) + "\nx-axis [a, b, c]\ny-axis 100 --> 0\nbar [20, 50, 80]";
-        var scene = Render(context, source, modern);
+        PixelScene scene = Render(context, source, modern);
         Assert.Equal(100, scene.Chart!.Model.YAxis.Minimum);
         Assert.Equal(0, scene.Chart.Model.YAxis.Maximum);
         PixelCommand[] bars = Bars(context, source, modern);
@@ -232,7 +230,7 @@ public sealed class CartesianAxisSemanticsTests {
         using var context = new MermaidParserContext();
         string source = Header(horizontal) + "\nx-axis [Lower,Higher]\nbar [-5, 10]";
         Render(context, source, modern);
-        var bars = Bars(context, source, modern);
+        PixelCommand[] bars = Bars(context, source, modern);
         Assert.Equal(2, bars.Length);
         // Both bars start on one baseline, zero, and run to their values on either side of it: -5 half as far as 10.
         (float negative, float positive, float negativeBase, float positiveBase) = horizontal
@@ -243,13 +241,13 @@ public sealed class CartesianAxisSemanticsTests {
     }
 
     private static PixelScene Render(MermaidParserContext context, string source, bool modern) {
-        var document = context.ParseReused(source);
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
+        MermaidDocument document = context.ParseReused(source);
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
         Assert.Empty(document.Diagnostics.ToArray());
         return scene;
     }
     private static PixelCommand[] Bars(MermaidParserContext context, string source, bool modern) {
-        Assert.True(CartesianLayout.Arrange(context.ParseReused(source), new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, null, out var builder, out _));
+        Assert.True(CartesianLayout.Arrange(context.ParseReused(source), new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, null, out PixelSceneBuilder? builder, out _));
         return builder.Commands.Where(command => command.Kind == PixelCommandKind.FillRectangle).ToArray();
     }
 }

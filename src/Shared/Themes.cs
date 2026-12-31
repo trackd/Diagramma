@@ -14,7 +14,8 @@ internal static class Themes {
         return null;
 
         // As Mermaid 13 names it: ReduxDarkColor is redux-dark-color.
-        static string MermaidName(string name) =>
-            string.Concat(name.Select(static (letter, i) => i > 0 && char.IsAsciiLetterUpper(letter) ? $"-{char.ToLowerInvariant(letter)}" : $"{char.ToLowerInvariant(letter)}"));
+        static string MermaidName(string name) {
+            return string.Concat(name.Select(static (letter, i) => i > 0 && char.IsAsciiLetterUpper(letter) ? $"-{char.ToLowerInvariant(letter)}" : $"{char.ToLowerInvariant(letter)}"));
+        }
     }
 }

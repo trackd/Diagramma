@@ -18,8 +18,9 @@ public enum MermaidSettingType {
 
 /// <summary>A setting that a diagram can have in the <c>config:</c> at its top (<see cref="MermaidNames.GetSettings"/>).</summary>
 public sealed class MermaidSetting {
-    internal MermaidSetting(string key, MermaidSettingType type, IReadOnlyList<string> values, double minimum, double maximum, string? usual) =>
+    internal MermaidSetting(string key, MermaidSettingType type, IReadOnlyList<string> values, double minimum, double maximum, string? usual) {
         (Key, Type, Values, Minimum, Maximum, Default) = (key, type, values, minimum, maximum, usual);
+    }
 
     /// <summary>Its name, with a dot between the parts: <c>flowchart.nodeSpacing</c>.</summary>
     public string Key { get; }

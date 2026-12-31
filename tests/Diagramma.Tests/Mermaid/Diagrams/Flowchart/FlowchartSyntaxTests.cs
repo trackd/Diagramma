@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Globalization;
 using System.Text;
 using Diagramma.Mermaid.Diagrams.Agentflow;
@@ -383,9 +382,11 @@ public sealed class FlowchartSyntaxTests {
                 total += node.Id.Length + (int)node.Shape;
             foreach (FlowchartEdge edge in document.Descendants<FlowchartEdge>())
                 total += edge.From.Id.Length;
-            foreach (SyntaxNode child in document.Root.Children())
+            foreach (SyntaxNode child in document.Root.Children()) {
                 foreach (SyntaxNode grandchild in child.Children())
                     total += (int)grandchild.Kind;
+            }
+
             return total + document.Root.Descendants<SyntaxNode>().GetEnumerator().Current.Index;
         }
 

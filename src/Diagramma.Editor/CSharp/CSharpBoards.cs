@@ -24,10 +24,12 @@ internal abstract class CSharpSections(SourceModel model, CSharpCode code, Synta
                     WriteItem(child);
                 Code.Close();
             }
-            else if (node.Kind == item)
+            else if (node.Kind == item) {
                 WriteItem(node);
-            else
+            }
+            else {
                 TryShared(node);
+            }
         }
     }
 
@@ -58,7 +60,7 @@ internal sealed class CSharpTimeline(SourceModel model, CSharpCode code) : CShar
     protected override string SectionName(SyntaxNode node) => Decode(InQuotes(node.As<TimelineSection>().NameSpan, node.As<TimelineSection>().NameForm));
 
     protected override void Item(SyntaxNode node) {
-        var period = node.As<TimelinePeriod>();
+        TimelinePeriod period = node.As<TimelinePeriod>();
         var arguments = new List<string?> { Written(period.TextSpan, period.TextForm) };
         foreach (TimelineEvent happened in period.Events)
             arguments.Add(Written(happened.TextSpan, happened.TextForm));
@@ -73,9 +75,9 @@ internal sealed class CSharpJourney(SourceModel model, CSharpCode code) : CSharp
     protected override string SectionName(SyntaxNode node) => Decode(node.As<JourneySection>().Name);
 
     protected override void Item(SyntaxNode node) {
-        var task = node.As<JourneyTask>();
+        JourneyTask task = node.As<JourneyTask>();
         double score = task.Score;
-        if (!(score is >= 0 and <= 5)) {
+        if (score is not (>= 0 and <= 5)) {
             Code.Note("The builder takes a score from 0 to 5: the program has the nearest one.");
             score = double.IsNaN(score) ? 0 : Math.Clamp(score, 0, 5);
         }
@@ -107,7 +109,7 @@ internal sealed class CSharpKanban(SourceModel model, CSharpCode code) : CSharpD
                 TryShared(node);
                 continue;
             }
-            var column = node.As<KanbanColumn>();
+            KanbanColumn column = node.As<KanbanColumn>();
             Comments(node.Span.Start);
             (string name, string shown) = Names(node, column.Id, column.Label, column.HasBrackets, isColumn: true);
             Code.Open(CSharpNames.Column, "column", Text(name), shown);
@@ -154,8 +156,10 @@ internal sealed class CSharpKanban(SourceModel model, CSharpCode code) : CSharpD
             label = markdown;
             form = TextForm.Markdown;
         }
-        else if (label is ['"', .. var quoted, '"'])
+        else if (label is ['"', .. var quoted, '"']) {
             label = quoted;
+        }
+
         foreach (KanbanMetadata detail in node.Children<KanbanMetadata>()) {
             if (detail.Kind == KanbanMetadataKind.Label)
                 label = detail.Value;

@@ -1,6 +1,5 @@
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Kanban;
 
@@ -10,10 +9,13 @@ public sealed class KanbanAccessibilityTests {
 
     public static TheoryData<string, bool, bool> Placements() {
         var data = new TheoryData<string, bool, bool>();
-        foreach (string placement in new[] { "before", "between", "after", "repeated" })
-            foreach (bool crlf in new[] { false, true })
+        foreach (string placement in new[] { "before", "between", "after", "repeated" }) {
+            foreach (bool crlf in new[] { false, true }) {
                 foreach (bool modern in new[] { false, true })
                     data.Add(placement, crlf, modern);
+            }
+        }
+
         return data;
     }
 
@@ -30,15 +32,15 @@ public sealed class KanbanAccessibilityTests {
         if (crlf)
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        var columns = All<KanbanColumn>(document);
+        MermaidDocument document = context.ParseReused(source);
+        List<KanbanColumn> columns = All<KanbanColumn>(document);
         Assert.Equal(new[] { "todo", "done" }, columns.Select(column => column.Id.ToString()));
-        var cards = All<KanbanCard>(document);
+        List<KanbanCard> cards = All<KanbanCard>(document);
         Assert.Equal(new[] { "task", "shipped" }, cards.Select(card => card.Id.ToString()));
         Assert.Equal(new[] { "todo", "done" }, cards.Select(card => card.Owner.Id.ToString()));
         Assert.Equal(new[] { "Delivery board" }, All<AccessibleTitle>(document).TakeLast(1).Select(title => title.Text.ToString()));
         Assert.All(All<AccessibleDescription>(document), description => Assert.Equal(description.Text.ToString(), document.Text(description.TextSpan).ToString()));
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
         string description = placement == "between" ? "Work queue\nTeam review" : "Work queue";
         Assert.Equal("Delivery board", scene.AccessibleTitle);
         Assert.Equal(description, scene.AccessibleDescription);
@@ -61,8 +63,8 @@ public sealed class KanbanAccessibilityTests {
     public void MetadataOnlyBoard_KeepsItsCaptionWithoutInventingColumns(string metadata, string title, string? description, bool modern) {
         using var context = new MermaidParserContext();
         string source = "---\ntitle: Empty delivery\n---\nkanban\n" + metadata;
-        var document = context.ParseReused(source);
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
+        MermaidDocument document = context.ParseReused(source);
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
         Assert.Equal(title, scene.AccessibleTitle);
         Assert.Equal(description, scene.AccessibleDescription);
         Assert.Empty(scene.Parts);
@@ -85,12 +87,12 @@ public sealed class KanbanAccessibilityTests {
         if (crlf)
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal("accTitleCard", Assert.Single(All<KanbanColumn>(document)).Id.ToString());
         Assert.Equal("accDescrTask", Assert.Single(All<KanbanCard>(document)).Id.ToString());
         Assert.Empty(All<AccessibleTitle>(document));
         Assert.Empty(All<AccessibleDescription>(document));
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Null(scene.AccessibleTitle);
         Assert.Null(scene.AccessibleDescription);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -104,8 +106,8 @@ public sealed class KanbanAccessibilityTests {
         if (crlf)
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        var diagnostic = Assert.Single(document.Diagnostics.ToArray());
+        MermaidDocument document = context.ParseReused(source);
+        Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.UnclosedDescription, diagnostic.Code);
         Assert.Equal("accDescr { Unclosed", document.Text(diagnostic.Span).ToString());
         Assert.Equal(2, All<KanbanColumn>(document).Count);
@@ -119,7 +121,7 @@ public sealed class KanbanAccessibilityTests {
     [InlineData("kanban\n")]
     public void HeaderWithNothingAfter_IsAnEmptyDrawing(string source) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         // Mermaid 13 draws an empty canvas; the terminal still has nothing to show.
         Assert.NotNull(MermaidDiagram.Arrange(document));
         Assert.False(document.HasErrors);

@@ -1,4 +1,3 @@
-using System.Text;
 using Diagramma.Mermaid;
 
 namespace Diagramma.PowerShell.Sources;

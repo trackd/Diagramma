@@ -17,20 +17,27 @@ using Diagramma.Benchmarks;
 if (args.Length > 0 && args[0] == "support") return Support.Run(args[1], args[2], args.Length > 3 ? args[3] : null);
 if (args.Length > 0 && args[0] == "exec") return Exec.Run(args[1..]);
 // `bench` stays the SVG rows alone, whatever the filter, so its results keep their shape.
-if (args.Length > 0 && args[0] == "bench") { BenchmarkSwitcher.FromTypes([typeof(RenderBenchmark)]).Run(args[1..]); return 0; }
-if (args.Length > 0 && args[0] == "bench-png") { BenchmarkSwitcher.FromTypes([typeof(PngBenchmark), typeof(PngSplitBenchmark)]).Run(args[1..]); return 0; }
+if (args.Length > 0 && args[0] == "bench") {
+    BenchmarkSwitcher.FromTypes([typeof(RenderBenchmark)]).Run(args[1..]);
+    return 0;
+}
+if (args.Length > 0 && args[0] == "bench-png") {
+    BenchmarkSwitcher.FromTypes([typeof(PngBenchmark), typeof(PngSplitBenchmark)]).Run(args[1..]);
+    return 0;
+}
 if (args.Length > 2 && args[0] == "outputs") return Outputs.Run(args[1], args[2]);
 Console.Error.WriteLine("usage: support <corpusDir> <out.json> [drawingsDir] | bench [BenchmarkDotNet args] | bench-png [BenchmarkDotNet args] | outputs <corpusDir> <outDir>");
 return 2;
 
-static class Support {
+internal static class Support {
     public static int Run(string corpus, string output, string? drawings) {
         var entries = JsonDocument.Parse(File.ReadAllText(Path.Combine(corpus, "support.json"))).RootElement.EnumerateArray()
             .Select(e => (name: e.GetProperty("name").GetString()!, type: e.GetProperty("type").GetString()!)).ToList();
         var results = new List<Dictionary<string, object?>>();
         foreach (var engine in Engine.All) {
             int ok = 0;
-            if (drawings is not null) Directory.CreateDirectory(Path.Combine(drawings, engine.Name));
+            if (drawings is not null)
+                Directory.CreateDirectory(Path.Combine(drawings, engine.Name));
             foreach (var (name, type) in entries) {
                 string source = File.ReadAllText(Path.Combine(corpus, "support", name + ".mmd"));
                 var r = new Dictionary<string, object?> { ["name"] = name, ["engine"] = engine.Name, ["expectedType"] = type };
@@ -43,13 +50,19 @@ static class Support {
                         var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Ignore, XmlResolver = null };
                         using var reader = XmlReader.Create(new StringReader(output1.Svg), settings);
                         reader.MoveToContent();
-                        if (reader.LocalName != "svg") throw new EngineException("output root is <" + reader.LocalName + ">", false);
+                        if (reader.LocalName != "svg")
+                            throw new EngineException("output root is <" + reader.LocalName + ">", false);
                         while (reader.Read()) { }
                         r["svgLength"] = output1.Svg.Length;
-                        if (drawings is not null) File.WriteAllText(Path.Combine(drawings, engine.Name, name + ".svg"), engine.RenderMarked(source));
+                        if (drawings is not null)
+                            File.WriteAllText(Path.Combine(drawings, engine.Name, name + ".svg"), engine.RenderMarked(source));
                     }
-                    else r["pixels"] = output1.Pixels;
-                    if (output1.Warnings.Length > 0) r["warnings"] = output1.Warnings.Length;
+                    else {
+                        r["pixels"] = output1.Pixels;
+                    }
+
+                    if (output1.Warnings.Length > 0)
+                        r["warnings"] = output1.Warnings.Length;
                     r["status"] = "renders";
                     ok++;
                 }
@@ -59,7 +72,10 @@ static class Support {
                     r["reportedType"] = ex.ReportedType;
                     r["error"] = Trim(ex.Message);
                 }
-                catch (TimeoutException) { r["status"] = "errors"; r["error"] = "timeout after 30 s"; }
+                catch (TimeoutException) {
+                    r["status"] = "errors";
+                    r["error"] = "timeout after 30 s";
+                }
                 catch (Exception ex) when (ex is not OutOfMemoryException) {
                     r["ms"] = sw.Elapsed.TotalMilliseconds;
                     r["status"] = ex is XmlException ? "errors" : Engine.LooksUnsupported(ex.Message) ? "unsupported" : "errors";
@@ -88,13 +104,13 @@ public class RenderBenchmark {
     private static readonly string Corpus = Environment.GetEnvironmentVariable("BENCH_CORPUS") ?? Path.GetFullPath("tools/benchmarks/.cache/corpus");
 
     public static IEnumerable<string> Inputs() {
-        var filter = Environment.GetEnvironmentVariable("BENCH_INPUTS");
-        var names = filter is { Length: > 0 } ? filter.Split(',') : ["bench-flow-10", "bench-flow-50", "bench-flow-200", "bench-sequence-20", "bench-class-20", "bench-pie-10"];
+        string? filter = Environment.GetEnvironmentVariable("BENCH_INPUTS");
+        string[] names = filter is { Length: > 0 } ? filter.Split(',') : ["bench-flow-10", "bench-flow-50", "bench-flow-200", "bench-sequence-20", "bench-class-20", "bench-pie-10"];
         return names;
     }
 
     public static IEnumerable<string> Engines() {
-        var filter = Environment.GetEnvironmentVariable("BENCH_ENGINES");
+        string? filter = Environment.GetEnvironmentVariable("BENCH_ENGINES");
         return Engine.All.Select(e => e.Name).Where(n => filter is not { Length: > 0 } || filter.Split(',').Contains(n));
     }
 
@@ -123,7 +139,7 @@ public class PngBenchmark {
     public static IEnumerable<string> Inputs() => RenderBenchmark.Inputs();
 
     public static IEnumerable<string> Engines() {
-        var filter = Environment.GetEnvironmentVariable("BENCH_ENGINES");
+        string? filter = Environment.GetEnvironmentVariable("BENCH_ENGINES");
         return Engine.All.Where(e => e.HasPng).Select(e => e.Name).Where(n => filter is not { Length: > 0 } || filter.Split(',').Contains(n));
     }
 
@@ -169,18 +185,20 @@ public class PngSplitBenchmark {
     [Benchmark] public PngOutput ScenePng() => _engine.EncodePng(_scene);
 }
 
-static class Outputs {
+internal static class Outputs {
     public static int Run(string corpus, string output) {
         var inputs = JsonDocument.Parse(File.ReadAllText(Path.Combine(corpus, "perf.json"))).RootElement.EnumerateArray().Select(e => e.GetProperty("name").GetString()!).ToList();
-        var filter = Environment.GetEnvironmentVariable("BENCH_INPUTS");
-        if (filter is { Length: > 0 }) inputs = inputs.Where(filter.Split(',').Contains).ToList();
+        string? filter = Environment.GetEnvironmentVariable("BENCH_INPUTS");
+        if (filter is { Length: > 0 })
+            inputs = inputs.Where(filter.Split(',').Contains).ToList();
         var results = new List<Dictionary<string, object?>>();
         foreach (var engine in Engine.All) {
             Directory.CreateDirectory(Path.Combine(output, engine.Name));
             foreach (string input in inputs) {
                 string source = File.ReadAllText(Path.Combine(corpus, "perf", input + ".mmd"));
                 foreach (string kind in new[] { "svg", "png" }) {
-                    if (kind == "svg" ? engine.Output != OutputKind.Svg : !engine.HasPng) continue;
+                    if (kind == "svg" ? engine.Output != OutputKind.Svg : !engine.HasPng)
+                        continue;
                     var r = new Dictionary<string, object?> { ["engine"] = engine.Name, ["input"] = input, ["kind"] = kind };
                     string file = Path.Combine(output, engine.Name, input + "." + kind);
                     try {
@@ -189,13 +207,15 @@ static class Outputs {
                                 string svg = engine.Render(source).Svg!;
                                 File.WriteAllText(file, svg);
                                 r["bytes"] = System.Text.Encoding.UTF8.GetByteCount(svg);
-                            } else {
+                            }
+                            else {
                                 var png = engine.RenderPng(source);
                                 File.WriteAllBytes(file, png.Png);
                                 (r["bytes"], r["width"], r["height"]) = (png.Png.Length, png.Width, png.Height);
                             }
                         }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
-                        if (!task.Wait(TimeSpan.FromSeconds(60))) throw new TimeoutException("timeout after 60 s");
+                        if (!task.Wait(TimeSpan.FromSeconds(60)))
+                            throw new TimeoutException("timeout after 60 s");
                         r["ok"] = true;
                         r["file"] = Path.Combine(engine.Name, input + "." + kind).Replace('\\', '/');
                     }

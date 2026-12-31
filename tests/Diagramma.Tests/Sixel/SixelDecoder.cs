@@ -12,7 +12,7 @@ internal static class SixelDecoder {
         int width = Number(sixel, ref i);
         Expect(sixel, ref i, ';');
         int height = Number(sixel, ref i);
-        var pixels = new byte[width * height];
+        byte[] pixels = new byte[width * height];
         var registers = new Dictionary<int, (int, int, int)>();
         int end = sixel.Length - 2, x = 0, band = 0, color = -1;
         while (i < end) {

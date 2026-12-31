@@ -1,4 +1,4 @@
-using Diagramma.Mermaid;
+using System.Numerics;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Class;
 
@@ -27,16 +27,16 @@ public sealed class ClassMemberGenericTests {
     [InlineData("Unknown~&#128512;~ value", "Unknown<\U0001F600> value")]
     public void MemberGenerics_StayScopedNestedAndLiteralWhereUnmatched(string authored, string expected) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Source(authored));
+        MermaidDocument document = context.ParseReused(Source(authored));
         Assert.False(document.HasErrors);
         foreach (bool modern in new[] { false, true }) {
             // Keep this formatting check independent of the narrow-width wrapping policy.
-            Assert.True(ClassLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, WrapWidth = 1024 }, null, out var builder, out var size));
+            Assert.True(ClassLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, WrapWidth = 1024 }, null, out PixelSceneBuilder? builder, out Vector2 size));
             Assert.Equal("A\n" + expected, Assert.Single(builder.Build(size.X, size.Y).Parts).Text);
             Assert.Contains(builder.Labels, label => label.Value == expected);
         }
         int members = 0;
-        foreach (var member in document.Descendants<ClassMember>()) {
+        foreach (ClassMember member in document.Descendants<ClassMember>()) {
             members++;
             Assert.Equal(authored, member.Text.ToString());
         }
@@ -49,14 +49,14 @@ public sealed class ClassMemberGenericTests {
     [InlineData("+get(List~T~ x)$ List~U~", "+get(List<T> x) : List<U>")]
     public void NestedGenericBudgets_CountDisplayTextAndPreserveRetriableSpans(string authored, string expected) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Source(authored));
+        MermaidDocument document = context.ParseReused(Source(authored));
         for (int retry = 0; retry < 2; retry++) {
             Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = expected.Length - 1 }));
-            var error = Assert.Single(document.Diagnostics.ToArray());
+            Diagnostic error = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.TextTooLong, error.Code);
             Assert.Equal(authored, document.Text(error.Span).ToString());
         }
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = expected.Length }));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = expected.Length }));
         Assert.Equal("A\n" + expected, Assert.Single(scene.Parts).Text);
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -65,8 +65,8 @@ public sealed class ClassMemberGenericTests {
     public void OverlappingMalformedCommaGroups_DoNotDiscardEarlierText() {
         const string authored = "A~B,C~D,E~";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Source(authored));
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
+        MermaidDocument document = context.ParseReused(Source(authored));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         string text = Assert.Single(scene.Parts).Text[2..];
         Assert.Equal("A<B,C>D,E~", text);
         Assert.Equal(authored, text.Replace('<', '~').Replace('>', '~'));
@@ -78,8 +78,8 @@ public sealed class ClassMemberGenericTests {
         string parameters = string.Join(',', Enumerable.Repeat("List~List~T~~ value", 120));
         string expectedParameters = string.Join(',', Enumerable.Repeat("List<List<T>> value", 120));
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Source("+get(" + parameters + ")$ List~T~"));
-        Assert.True(ClassLayout.Arrange(document, new PixelLayoutOptions(), null, out var builder, out var size));
+        MermaidDocument document = context.ParseReused(Source("+get(" + parameters + ")$ List~T~"));
+        Assert.True(ClassLayout.Arrange(document, new PixelLayoutOptions(), null, out PixelSceneBuilder? builder, out Vector2 size));
         Assert.Equal("A\n+get(" + expectedParameters + ") : List<T>", Assert.Single(builder.Build(size.X, size.Y).Parts).Text);
         Assert.All(builder.Labels.Where(label => label.Value != "A"), label => Assert.True((label.Decoration & LabelDecoration.Underline) != 0));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -87,7 +87,7 @@ public sealed class ClassMemberGenericTests {
 
     [Fact]
     public void CellGenericFormatting_IsThatOfPixels() {
-        var scene = Assert.IsType<TextScene>(MermaidDiagram.ArrangeText(Source("List~List~int~~ values"), new TextLayoutOptions { Width = 100 }));
+        TextScene scene = Assert.IsType<TextScene>(MermaidDiagram.ArrangeText(Source("List~List~int~~ values"), new TextLayoutOptions { Width = 100 }));
         Assert.Contains("List<List<int>> values", scene.ToText());
         // Mermaid 13 draws a type that is not closed as it is written.
         Assert.Contains("List~unbalanced", Assert.IsType<TextScene>(MermaidDiagram.ArrangeText(Source("List~unbalanced"), new TextLayoutOptions { Width = 100 })).ToText());

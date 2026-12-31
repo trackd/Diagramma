@@ -1,5 +1,3 @@
-using Diagramma.Mermaid.Parsing;
-
 namespace Diagramma.Mermaid.Diagrams.Gantt;
 
 /// <summary>Pipeline entry for <c>gantt</c>.</summary>

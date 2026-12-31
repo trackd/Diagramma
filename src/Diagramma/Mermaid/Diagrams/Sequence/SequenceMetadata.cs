@@ -154,7 +154,7 @@ internal ref struct SequenceMetadata {
                 }
                 return true;
             }
-            if (unit < ' ' && unit != '\t')
+            if (unit is < ' ' and not '\t')
                 return Fail(_at - 1);
             if (quote != '"' || unit != '\\')
                 continue;
@@ -175,8 +175,9 @@ internal ref struct SequenceMetadata {
                 if (scalar > 0x10ffff)
                     return Fail(_at - digits, digits);
             }
-            else if (escape is not ('"' or '\\' or '/' or 'b' or 'f' or 'n' or 'r' or 't' or '0' or 'a' or 'v' or 'e' or ' ' or '\t' or 'N' or '_' or 'L' or 'P'))
+            else if (escape is not ('"' or '\\' or '/' or 'b' or 'f' or 'n' or 'r' or 't' or '0' or 'a' or 'v' or 'e' or ' ' or '\t' or 'N' or '_' or 'L' or 'P')) {
                 return Fail(_at - 1);
+            }
         }
         return Fail(_at);
     }

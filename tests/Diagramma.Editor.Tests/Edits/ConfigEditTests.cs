@@ -83,9 +83,7 @@ public sealed class ConfigEditTests {
         "securityLevel nonsense title themeCSS flowchart.htmlLabels __proto__.theme constructor \"a.b\" secure")]
     [InlineData("pie", """{"fontFamily":"<img src=x onerror=alert(1)>","themeVariables":{"primaryColor":"red\n  theme: dark"}}""", "pie", "fontFamily themeVariables.primaryColor")]
     [InlineData("pie", "[1]", "pie", "")]
-    public void MergeSettings_TakesWhatMermaidReadsAndNamesTheRest(string source, string settings, string expected, string leftOut) {
-        Assert.Equal((expected, leftOut), MergeSettings(source, settings));
-    }
+    public void MergeSettings_TakesWhatMermaidReadsAndNamesTheRest(string source, string settings, string expected, string leftOut) => Assert.Equal((expected, leftOut), MergeSettings(source, settings));
 
     [Fact]
     public void MergeSettings_AreBounded() {

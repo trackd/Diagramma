@@ -23,7 +23,9 @@ internal struct CynefinTransitionData {
 /// <summary><c>cynefin-beta</c>. Children: an optional <see cref="Title"/>, its domains and transitions, as written.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct CynefinDiagram : ISyntaxNode<CynefinDiagram> {
-    internal CynefinDiagram(SyntaxNode node) => Node = node;
+    internal CynefinDiagram(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -39,7 +41,9 @@ public readonly struct CynefinDiagram : ISyntaxNode<CynefinDiagram> {
 /// <summary>A domain's name on a line, with items below it. Children: its items. The span is its name.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct CynefinDomain : ISyntaxNode<CynefinDomain> {
-    internal CynefinDomain(SyntaxNode node) => Node = node;
+    internal CynefinDomain(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -61,7 +65,9 @@ public readonly struct CynefinDomain : ISyntaxNode<CynefinDomain> {
 /// <summary>A quoted item of a domain.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct CynefinItem : ISyntaxNode<CynefinItem> {
-    internal CynefinItem(SyntaxNode node) => Node = node;
+    internal CynefinItem(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -81,7 +87,9 @@ public readonly struct CynefinItem : ISyntaxNode<CynefinItem> {
 /// <summary><c>from --&gt; to : "label"</c>.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct CynefinTransition : ISyntaxNode<CynefinTransition> {
-    internal CynefinTransition(SyntaxNode node) => Node = node;
+    internal CynefinTransition(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }

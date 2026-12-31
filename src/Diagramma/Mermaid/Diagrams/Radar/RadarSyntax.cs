@@ -55,7 +55,9 @@ internal struct RadarOptionData {
 /// <summary><c>radar-beta</c>. Children: statements in source order (each axis and curve of a list is its own row).</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct RadarDiagram : ISyntaxNode<RadarDiagram> {
-    internal RadarDiagram(SyntaxNode node) => Node = node;
+    internal RadarDiagram(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -78,7 +80,9 @@ public readonly struct RadarDiagram : ISyntaxNode<RadarDiagram> {
 /// <summary>One axis of an <c>axis a, b["Label"], …</c> statement; ids are unique.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct RadarAxis : ISyntaxNode<RadarAxis> {
-    internal RadarAxis(SyntaxNode node) => Node = node;
+    internal RadarAxis(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -104,7 +108,9 @@ public readonly struct RadarAxis : ISyntaxNode<RadarAxis> {
 /// </summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct RadarCurve : ISyntaxNode<RadarCurve> {
-    internal RadarCurve(SyntaxNode node) => Node = node;
+    internal RadarCurve(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -129,7 +135,9 @@ public readonly struct RadarCurve : ISyntaxNode<RadarCurve> {
 /// <summary><c>value</c> or <c>axis: value</c> inside a curve's braces.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct RadarValue : ISyntaxNode<RadarValue> {
-    internal RadarValue(SyntaxNode node) => Node = node;
+    internal RadarValue(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -152,7 +160,9 @@ public readonly struct RadarValue : ISyntaxNode<RadarValue> {
 /// <summary><c>min n</c>, <c>max n</c>, <c>ticks n</c> (0–32, as in Mermaid; more is clamped to 32 with a warning), <c>graticule circle|polygon</c> or <c>showLegend true|false</c>.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct RadarOption : ISyntaxNode<RadarOption> {
-    internal RadarOption(SyntaxNode node) => Node = node;
+    internal RadarOption(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }

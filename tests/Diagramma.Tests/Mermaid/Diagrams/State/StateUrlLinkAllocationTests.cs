@@ -1,5 +1,3 @@
-using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.State;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.State;
 
@@ -14,11 +12,11 @@ public sealed class StateUrlLinkAllocationTests {
             source.Append("click A href \"https://example.test/").Append(i).Append("\"\n");
         using var first = new MermaidParserContext();
         using var second = new MermaidParserContext();
-        var shortDocument = first.ParseReused(prefix + "click A href \"" + url + "\"");
-        var longDocument = second.ParseReused(source.ToString());
+        MermaidDocument shortDocument = first.ParseReused(prefix + "click A href \"" + url + "\"");
+        MermaidDocument longDocument = second.ParseReused(source.ToString());
         var options = new PixelLayoutOptions();
-        var shortGraph = Assert.IsType<Diagramma.Layout.Pixels.Drawing.PixelGraph>(StateLayout.Arrange(shortDocument, options));
-        var longGraph = Assert.IsType<Diagramma.Layout.Pixels.Drawing.PixelGraph>(StateLayout.Arrange(longDocument, options));
+        PixelGraph shortGraph = Assert.IsType<PixelGraph>(StateLayout.Arrange(shortDocument, options));
+        PixelGraph longGraph = Assert.IsType<PixelGraph>(StateLayout.Arrange(longDocument, options));
         var shortBuilder = new PixelSceneBuilder();
         var longBuilder = new PixelSceneBuilder();
         shortGraph.Draw(shortBuilder, null);
@@ -36,8 +34,8 @@ public sealed class StateUrlLinkAllocationTests {
     [InlineData(true)]
     public void NoActiveLink_AttachmentDoesNotAllocateRegistryOrStrings(bool reset) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("stateDiagram-v2\nA --> B" + (reset ? "\nclick A \"\" \"Details\"" : ""));
-        var graph = Assert.IsType<Diagramma.Layout.Pixels.Drawing.PixelGraph>(StateLayout.Arrange(document, new PixelLayoutOptions()));
+        MermaidDocument document = context.ParseReused("stateDiagram-v2\nA --> B" + (reset ? "\nclick A \"\" \"Details\"" : ""));
+        PixelGraph graph = Assert.IsType<PixelGraph>(StateLayout.Arrange(document, new PixelLayoutOptions()));
         var builder = new PixelSceneBuilder();
         graph.Draw(builder, null);
         Assert.Equal(0, Allocations.Measure(() => StateInteractions.Attach(document, graph, builder), warmup: 256));

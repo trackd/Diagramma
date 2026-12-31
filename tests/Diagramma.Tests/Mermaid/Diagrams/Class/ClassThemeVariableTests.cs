@@ -1,7 +1,5 @@
-using Diagramma.Mermaid;
 using System.Globalization;
 using System.Xml.Linq;
-using Diagramma.Tests.Imaging;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Class;
 
@@ -36,7 +34,10 @@ public sealed class ClassThemeVariableTests {
     [InlineData(false)]
     public void ClassText_InksClassesAndInterfaces(bool classic) {
         XElement svg = Draw("---\nconfig:\n  themeVariables:\n    classText: '#cc0000'\n---\n" + Body, classic);
-        string? Fill(string value) => (string?)svg.Descendants(Svg + "text").Where(text => text.Value == value).Select(static text => text.Attribute("fill")).Last();
+        string? Fill(string value) {
+            return (string?)svg.Descendants(Svg + "text").Where(text => text.Value == value).Select(static text => text.Attribute("fill")).Last();
+        }
+
         Assert.Equal("#cc0000", Fill("Leg"));
         Assert.Equal("#cc0000", Fill("Api"));
         Assert.Equal("#cc0000", Fill("Animal"));
@@ -54,7 +55,9 @@ public sealed class ClassThemeVariableTests {
     public void InertKeys_ChangeNothing(string key, string value) {
         Assert.Equal(Text(Body), Text("---\nconfig:\n  class:\n    " + key + ": " + value + "\n---\n" + Body));
 
-        static string Text(string source) => Draw(source, false).ToString(SaveOptions.DisableFormatting);
+        static string Text(string source) {
+            return Draw(source, false).ToString(SaveOptions.DisableFormatting);
+        }
     }
 
     private static float Size(XElement text) {

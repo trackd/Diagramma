@@ -1,7 +1,4 @@
-using Diagramma.Mermaid;
 using System.Text.Json;
-using Diagramma.Mermaid.Diagrams.Entity;
-using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Mermaid.Generation;
 
@@ -30,15 +27,17 @@ public class GeneratedModelTests {
             (MermaidBuilder builder, List<string> labels) = Generate(type, index);
             string source = builder.ToMermaid();
             MermaidDocument document = SceneParser.Parse(source);
-            if (!document.Diagnostics.IsEmpty)
+            if (!document.Diagnostics.IsEmpty) {
                 broken.Add($"{index}: {document.Diagnostics[0].Code}\n{source}");
+            }
             else {
                 string drawn = GeneratedDiagram.DrawnText(builder);
-                foreach (string label in labels)
+                foreach (string label in labels) {
                     if (!drawn.Contains(GeneratedDiagram.WithoutSpace(label), StringComparison.Ordinal)) {
                         broken.Add($"{index}: lacks {label}\n{source}");
                         break;
                     }
+                }
             }
         }
         Assert.True(broken.Count == 0, $"{broken.Count} of {Count}:\n{string.Join('\n', broken.Take(3))}");
@@ -98,13 +97,19 @@ public class GeneratedModelTests {
             parts.Add($"N{from}>N{to}");
             return (Name(from), Name(to));
         }
-        string? Tip() => random.Next(2) == 0 ? null : "a tip";
+        string? Tip() {
+            return random.Next(2) == 0 ? null : "a tip";
+        }
+
         int Ink() {
             int ink = random.Next(0x1000000);
             parts.Add($"#{ink:x6}"); // A colour the drawing must hold.
             return ink;
         }
-        MermaidStyle Look() => new() { Fill = Ink(), Stroke = Ink(), Text = random.Next(0x1000000), StrokeWidth = random.Next(1, 5), Dashed = random.Next(2) == 0, Bold = random.Next(2) == 0 };
+        MermaidStyle Look() {
+            return new() { Fill = Ink(), Stroke = Ink(), Text = random.Next(0x1000000), StrokeWidth = random.Next(1, 5), Dashed = random.Next(2) == 0, Bold = random.Next(2) == 0 };
+        }
+
         switch (type) {
             case "flowchart": {
                 FlowchartBuilder chart = MermaidDiagram.Flowchart();
@@ -162,7 +167,7 @@ public class GeneratedModelTests {
                     (string from, string to) = Line(random.Next(nodes), random.Next(nodes));
                     _ = body.Message(from, to, text);
                 }
-                for (int i = 0; i < 3; i++)
+                for (int i = 0; i < 3; i++) {
                     _ = random.Next(7) switch {
                         0 => chart.Loop("again", body => Say(body, "in a loop")),
                         1 => chart.Opt("perhaps", body => Say(body, "in an option")),
@@ -172,6 +177,8 @@ public class GeneratedModelTests {
                         5 => chart.Break("stop", body => Say(body, "in a break")),
                         _ => chart.Rect(new RgbaColor(Ink()), body => Say(body, "in a ground")),
                     };
+                }
+
                 Say(chart.AutoNumber(random.Next(99), random.Next(1, 9)), "at the end");
                 return (chart, parts);
             }
@@ -477,8 +484,13 @@ public class GeneratedModelTests {
                     AgentflowBuilder at = i == 0 ? inner : places[random.Next(3)];
                     string label = $"step {i}";
                     _ = random.Next(7) switch {
-                        0 => at.Input(Name(i), label, value: "[1]"), 1 => at.Tool(Name(i), label, "a :: B", "C", "d.e"), 2 => at.Decision(Name(i), label), 3 => at.Reference(Name(i), label),
-                        4 => at.Action(Name(i), label), 5 => at.Connector(Name(i), label, "http"), _ => at.Task(Name(i), label),
+                        0 => at.Input(Name(i), label, value: "[1]"),
+                        1 => at.Tool(Name(i), label, "a :: B", "C", "d.e"),
+                        2 => at.Decision(Name(i), label),
+                        3 => at.Reference(Name(i), label),
+                        4 => at.Action(Name(i), label),
+                        5 => at.Connector(Name(i), label, "http"),
+                        _ => at.Task(Name(i), label),
                     };
                     if (i == 0)
                         continue;
@@ -529,8 +541,14 @@ public class GeneratedModelTests {
             return label;
         }
         int nodes = random.Next(2, 6);
-        string Name(int at) => $"N{at}";
-        string Any() => Name(random.Next(nodes));
+        string Name(int at) {
+            return $"N{at}";
+        }
+
+        string Any() {
+            return Name(random.Next(nodes));
+        }
+
         switch (type) {
             case "flowchart": {
                 FlowchartBuilder chart = MermaidDiagram.Flowchart();

@@ -44,7 +44,7 @@ public sealed class HonourSidesTests {
         for (int i = 1; i < route.Count; i++) {
             Vector2 leg = route[i] - route[i - 1];
             Assert.True(leg.X == 0 ^ leg.Y == 0, $"leg {i} is not square: {route[i - 1]} {route[i]}");
-            Vector2 way = Vector2.Normalize(leg);
+            var way = Vector2.Normalize(leg);
             Assert.False(i > 1 && Vector2.Dot(way, before) < -0.5f, $"leg {i} doubles back");
             before = way;
             foreach ((Vector2 Min, Vector2 Max) box in boxes)
@@ -54,18 +54,20 @@ public sealed class HonourSidesTests {
 
     public static TheoryData<char, char, bool> SidePairs() {
         var data = new TheoryData<char, char, bool>();
-        foreach (char s in Sides)
+        foreach (char s in Sides) {
             foreach (char t in Sides) {
                 data.Add(s, t, false);
                 data.Add(s, t, true);
             }
+        }
+
         return data;
     }
 
     [Theory]
     [MemberData(nameof(SidePairs))]
     public void EverySidePair_LeavesAndEntersTheSidesNamed_Square_AndClearOfEveryBox(char s, char t, bool against) {
-        var boxes = Column();
+        (Vector2 Min, Vector2 Max)[] boxes = Column();
         (int from, int to) = against ? (1, 0) : (0, 1);
         List<Vector2>[] routes = [Straight(boxes[from], boxes[to])];
         Vector2[] labels = [default];
@@ -85,7 +87,7 @@ public sealed class HonourSidesTests {
     [InlineData('B')]
     [InlineData('L')]
     public void OneSideNamed_KeepsTheOtherEndWhereTheEngineDrewIt(char side) {
-        var boxes = Column();
+        (Vector2 Min, Vector2 Max)[] boxes = Column();
         for (int which = 0; which < 2; which++) {
             List<Vector2> engine = Straight(boxes[0], boxes[1]);
             List<Vector2>[] routes = [[.. engine]];
@@ -104,7 +106,7 @@ public sealed class HonourSidesTests {
 
     [Fact]
     public void PastTheBudget_LinesStillLeaveAndEnterTheirSides_Square() {
-        var boxes = Column();
+        (Vector2 Min, Vector2 Max)[] boxes = Column();
         List<Vector2>[] routes = [Straight(boxes[0], boxes[1]), Straight(boxes[1], boxes[2])];
         Vector2[] labels = [default, default];
         long left = HonourSides.Apply(boxes, [float.NaN, float.NaN, float.NaN],
@@ -114,15 +116,17 @@ public sealed class HonourSidesTests {
         Assert.Equal(Middle(boxes[1], 'L'), routes[0][^1]);
         Assert.Equal(Middle(boxes[1], 'B'), routes[1][0]);
         Assert.Equal(Middle(boxes[2], 'T'), routes[1][^1]);
-        foreach (List<Vector2> route in routes)
+        foreach (List<Vector2> route in routes) {
             for (int i = 1; i < route.Count; i++)
                 Assert.True(route[i].X == route[i - 1].X ^ route[i].Y == route[i - 1].Y);
+        }
+
         Assert.True(float.IsFinite(labels[0].X) && float.IsFinite(labels[0].Y));
     }
 
     [Fact]
     public void NoSideNamed_ChangesNothing() {
-        var boxes = Column();
+        (Vector2 Min, Vector2 Max)[] boxes = Column();
         List<Vector2> engine = Straight(boxes[0], boxes[1]);
         List<Vector2>[] routes = [engine];
         Vector2[] labels = [new(7, 9)];
@@ -133,7 +137,7 @@ public sealed class HonourSidesTests {
 
     [Fact]
     public void LeftAndRightEnds_MeetTheAnchor() {
-        var boxes = Column();
+        (Vector2 Min, Vector2 Max)[] boxes = Column();
         List<Vector2>[] routes = [Straight(boxes[0], boxes[1])];
         HonourSides.Apply(boxes, [12, 5, float.NaN], [new(0, 1, 'R', 'L', Vector2.Zero)], routes, new Vector2[1], []);
         Assert.Equal(boxes[0].Min.Y + 12, routes[0][0].Y);
@@ -185,7 +189,7 @@ public sealed class HonourSidesTests {
     [InlineData('B')]
     [InlineData('L')]
     public void ALabel_GoesBesideTheRouteDrawnAgain_ClearOfTheNodes(char s) {
-        var boxes = Column();
+        (Vector2 Min, Vector2 Max)[] boxes = Column();
         List<Vector2>[] routes = [Straight(boxes[0], boxes[1])];
         Vector2 size = new(40, 14);
         Vector2[] labels = [(routes[0][0] + routes[0][1]) / 2];
@@ -198,7 +202,7 @@ public sealed class HonourSidesTests {
         List<Vector2> route = routes[0];
         for (int i = 1; i < route.Count; i++) {
             Vector2 lo = Vector2.Min(route[i - 1], route[i]), hi = Vector2.Max(route[i - 1], route[i]);
-            Vector2 gap = Vector2.Max(Vector2.Zero, Vector2.Max(lo - label.Max, label.Min - hi));
+            var gap = Vector2.Max(Vector2.Zero, Vector2.Max(lo - label.Max, label.Min - hi));
             nearest = MathF.Min(nearest, gap.Length());
         }
         Assert.InRange(nearest, 7.5f, 8.5f);
@@ -225,7 +229,7 @@ public sealed class HonourSidesTests {
 
     [Fact]
     public void ASelfLoopOnOneSide_KeepsTheEnginesLoop() {
-        var boxes = Column();
+        (Vector2 Min, Vector2 Max)[] boxes = Column();
         List<Vector2> loop = [new(140, 45), new(160, 45), new(160, 55), new(140, 55)];
         List<Vector2>[] routes = [loop];
         HonourSides.Apply(boxes, [float.NaN, float.NaN, float.NaN], [new(0, 0, 'R', 'R', Vector2.Zero)], routes, new Vector2[1], []);
@@ -235,7 +239,7 @@ public sealed class HonourSidesTests {
     [Fact]
     public void LaterRoutes_KeepOffTheRunsOfEarlierOnes() {
         // Two edges between the same sides of a and b: their runs out are a pitch apart, and they share no run.
-        var boxes = Column();
+        (Vector2 Min, Vector2 Max)[] boxes = Column();
         List<Vector2>[] routes = [Straight(boxes[0], boxes[1]), Straight(boxes[0], boxes[1])];
         HonourSides.Apply(boxes, [float.NaN, float.NaN, float.NaN], [new(0, 1, 'R', 'R', Vector2.Zero), new(0, 1, 'R', 'R', Vector2.Zero)], routes, new Vector2[2], []);
         Assert.NotEqual(routes[0][0], routes[1][0]);

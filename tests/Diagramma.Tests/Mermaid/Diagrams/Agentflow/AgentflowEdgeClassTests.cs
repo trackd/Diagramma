@@ -1,6 +1,6 @@
+using System.Numerics;
 using System.Text.Json;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Agentflow;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Agentflow;
@@ -93,7 +93,7 @@ public sealed class AgentflowEdgeClassTests {
         }
         // Pin the reference's default edge ink (13.0.0 `default` theme); theme defaults have separate visual contracts.
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default with { Line = 0x1f2240 } };
-        Assert.True(FlowchartPixelLayout.Arrange(document, options, null, true, out var builder, out var size, out _));
+        Assert.True(FlowchartPixelLayout.Arrange(document, options, null, true, out PixelSceneBuilder? builder, out Vector2 size, out _));
         PixelScene scene = builder.Build(size.X, size.Y, theme: options.DefaultTheme);
         JsonElement[] painted = entry.GetProperty("painted").EnumerateArray().ToArray();
         PixelCommand[] strokes = builder.Commands.Where(command => command.Kind == PixelCommandKind.StrokeBezier).ToArray();

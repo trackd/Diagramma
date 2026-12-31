@@ -34,7 +34,7 @@ public sealed class FormTests {
                             samples.Add($"{name} {element.Id} {element.Form} to {form.Id}: {result.Error} <{source.AsSpan(element.Span.Start, Math.Min(90, element.Span.Length))}>");
                             continue;
                         }
-                        if (editor.Read(result.Source).Elements.Any(other => other.Label == element.Label && other.Form == form.Id) is false)
+                        if (!editor.Read(result.Source).Elements.Any(other => other.Label == element.Label && other.Form == form.Id))
                             faults.Add($"{name} {element.Id} to {form.Id}\n{result.Source}");
                         // One place changes: all lines but its own stay.
                         string[] was = source.Split('\n'), now = result.Source.Split('\n');

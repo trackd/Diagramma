@@ -31,7 +31,9 @@ public sealed class C4Builder : MermaidBuilder {
         Start();
     }
 
-    private C4Builder(C4Builder diagram, int container) : base(diagram.Source) => (_diagram, base.Container) = (diagram, container);
+    private C4Builder(C4Builder diagram, int container) : base(diagram.Source) {
+        (_diagram, base.Container) = (diagram, container);
+    }
 
     /// <summary>Adds a person.</summary>
     /// <param name="name">The name that relations use.</param>

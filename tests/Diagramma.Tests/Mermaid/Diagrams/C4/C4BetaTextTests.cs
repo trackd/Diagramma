@@ -1,6 +1,3 @@
-using Diagramma.Mermaid;
-
-
 namespace Diagramma.Tests.Mermaid.Diagrams.C4;
 
 /// <summary>c4-beta text output says what Mermaid 13's does (diagram-c4's ascii.ts over beta/cells.ts).</summary>
@@ -28,8 +25,10 @@ public sealed class C4BetaTextTests {
         MermaidDocument document = context.ParseReused(source);
         string text = MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 160 }).ToText(CellCharset.Unicode);
         foreach (string said in new[] { "Sign in", "User", "[Person]", "Shop", "Sells things.", "API", "[Container: Kotlin]", "Serves orders.", "Store", "[Container]",
-            "Data centre", "[Linux] x2..4", "Load balancer", "[Infrastructure Node]", "1. Signs in [HTTPS]", "Shares" })
+            "Data centre", "[Linux] x2..4", "Load balancer", "[Infrastructure Node]", "1. Signs in [HTTPS]", "Shares" }) {
             Assert.Contains(said, text, StringComparison.Ordinal);
+        }
+
         Assert.Contains('╒', text); // the cylinder's cap
         // Mermaid 13 says the legend is dropped, as its swatches key colours.
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.AsciiDropped && diagnostic.Message.Contains("legend", StringComparison.Ordinal));

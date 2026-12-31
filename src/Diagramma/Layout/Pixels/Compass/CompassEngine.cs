@@ -59,9 +59,11 @@ internal static class CompassEngine {
         for (int i = 0; i < count; i++)
             children[ContainerSlot(items[i].Parent, count)].Add(i);
         var cells = new Cell[count];
-        for (int c = 0; c <= count; c++)
+        for (int c = 0; c <= count; c++) {
             for (int i = 0; i < children[c].Count; i++)
                 cells[children[c][i]].Slot = i;
+        }
+
         Trunks trunks = new(graph, step, parentFirst);
         Lay(new(graph, children, Links.Of(graph, parentFirst), cells, step, [], [], parentFirst, trunks), -1);
         // Into the drawing: each child's box is within its container's.
@@ -75,9 +77,11 @@ internal static class CompassEngine {
         List<List<Vector2>> routes = Route(graph, cells, step, parentFirst, trunks, out Vector2[] labels, out float[] titles);
         graph.PlaceNodes(centers, spacing.Margin);
         Vector2 shift = count > 0 ? graph.Items[0].Center - centers[0] : Vector2.Zero;
-        foreach (List<Vector2> route in routes)
+        foreach (List<Vector2> route in routes) {
             for (int p = 0; p < route.Count; p++)
                 route[p] += shift;
+        }
+
         for (int e = 0; e < labels.Length; e++)
             labels[e] += shift;
         foreach (ref float title in titles.AsSpan())
@@ -110,7 +114,9 @@ internal static class CompassEngine {
         private readonly int[] _first;
         private readonly (int Edge, int From, int To)[] _links;
 
-        private Links(int[] first, (int Edge, int From, int To)[] links) => (_first, _links) = (first, links);
+        private Links(int[] first, (int Edge, int From, int To)[] links) {
+            (_first, _links) = (first, links);
+        }
 
         /// <summary>The edges of a container, with the two of its children each runs between.</summary>
         internal ReadOnlySpan<(int Edge, int From, int To)> this[int slot] => _links.AsSpan(_first[slot].._first[slot + 1]);
@@ -118,7 +124,7 @@ internal static class CompassEngine {
         internal static Links Of(LayeredGraph graph, bool parentFirst) {
             ReadOnlySpan<LayeredGraph.Item> items = graph.Items;
             ReadOnlySpan<LayeredGraph.Edge> edges = graph.Edges;
-            var first = new int[items.Length + 2];
+            int[] first = new int[items.Length + 2];
             var met = new (int Slot, int From, int To)[edges.Length];
             for (int e = 0; e < edges.Length; e++) {
                 (int from, int to) = LaneRanks.Ends(edges[e], parentFirst);
@@ -129,10 +135,12 @@ internal static class CompassEngine {
             for (int slot = 0; slot <= items.Length; slot++)
                 first[slot + 1] += first[slot];
             var links = new (int, int, int)[first[^1]];
-            var next = first.AsSpan(0, items.Length + 1).ToArray();
-            for (int e = 0; e < edges.Length; e++)
+            int[] next = first.AsSpan(0, items.Length + 1).ToArray();
+            for (int e = 0; e < edges.Length; e++) {
                 if (met[e].Slot >= 0)
                     links[next[met[e].Slot]++] = (e, met[e].From, met[e].To);
+            }
+
             return new(first, links);
         }
 
@@ -217,8 +225,8 @@ internal static class CompassEngine {
         int columns = 0, rows = 0;
         foreach (int child in mine)
             (columns, rows) = (Math.Max(columns, cells[child].Column + 1), Math.Max(rows, cells[child].Row + 1));
-        var widths = new float[columns];
-        var heights = new float[rows];
+        float[] widths = new float[columns];
+        float[] heights = new float[rows];
         foreach (int child in mine) {
             widths[cells[child].Column] = MathF.Max(widths[cells[child].Column], cells[child].Size.X);
             heights[cells[child].Row] = MathF.Max(heights[cells[child].Row], cells[child].Size.Y);
@@ -232,17 +240,19 @@ internal static class CompassEngine {
         else
             width += Folds.Sum(before) + Folds.Sum(after);
         // Where each column and each row starts.
-        var lefts = new float[columns];
-        var tops = new float[rows];
+        float[] lefts = new float[columns];
+        float[] tops = new float[rows];
         float x = pad.Left, y = pad.Top;
         for (int c = 0; c < columns; c++)
             (lefts[c], x) = (x, x + (widths[c] + gap.X));
         for (int r = 0; r < rows; r++)
             (tops[r], y) = (y, y + (heights[r] + gap.Y));
         float[] starts = sideways ? tops : lefts;
-        for (int at = 0; at < before.Length; at++)
+        for (int at = 0; at < before.Length; at++) {
             for (int i = at; i >= 0; i--)
                 starts[at] += before[i] + (i > 0 ? after[i - 1] : 0);
+        }
+
         foreach (int child in mine) {
             ref Cell cell = ref cells[child];
             cell.Min = new(lefts[cell.Column] + ((widths[cell.Column] - cell.Size.X) / 2), tops[cell.Row] + ((heights[cell.Row] - cell.Size.Y) / 2));
@@ -288,7 +298,7 @@ internal static class CompassEngine {
                 float ahead = Vector2.Dot(new(cells[to].Column - cells[from].Column, cells[to].Row - cells[from].Row), step);
                 (int, int) pair = (Math.Min(from, to), Math.Max(from, to));
                 float label = sideways ? edges[e].LabelHeight : edges[e].LabelWidth;
-                (float Along, float Reach, int Back) taken = pairs is not null && pairs.TryGetValue(pair, out var found) ? found : default;
+                (float Along, float Reach, int Back) taken = pairs is not null && pairs.TryGetValue(pair, out (float Along, float Reach, int Back) found) ? found : default;
                 if (pass == 0) {
                     if (ahead > 0)
                         (pairs ??= [])[pair] = (taken.Along + label + (taken.Along > 0 ? LinkLabels.Gap : 0), 0, 0);
@@ -300,7 +310,7 @@ internal static class CompassEngine {
                 // What its label has to clear: the box it goes round or the longer of its two, beside which the middle of the link is,
                 // unless that is in the gap between them; then the label of the link there, and that of the last one back.
                 float past = 0;
-                if (from == to || ahead != -1 || (MathF.Abs(Length(from) - Length(to)) + (sideways ? edges[e].LabelWidth : edges[e].LabelHeight)) / 2 + LinkLabels.Gap > space / 2)
+                if (from == to || ahead != -1 || ((MathF.Abs(Length(from) - Length(to)) + (sideways ? edges[e].LabelWidth : edges[e].LabelHeight)) / 2) + LinkLabels.Gap > space / 2)
                     past = half;
                 if (taken.Along > 0)
                     past = MathF.Max(past, taken.Along / 2);
@@ -325,8 +335,13 @@ internal static class CompassEngine {
         }
         return (before, after);
 
-        float Half(int item) => (sideways ? cells[item].Size.Y : cells[item].Size.X) / 2;
-        float Length(int item) => sideways ? cells[item].Size.X : cells[item].Size.Y;
+        float Half(int item) {
+            return (sideways ? cells[item].Size.Y : cells[item].Size.X) / 2;
+        }
+
+        float Length(int item) {
+            return sideways ? cells[item].Size.X : cells[item].Size.Y;
+        }
     }
 
     /// <summary>
@@ -376,7 +391,7 @@ internal static class CompassEngine {
             }
         }
         Span<Vector2> points = stackalloc Vector2[6];
-        var loops = new int[items.Length];
+        int[] loops = new int[items.Length];
         // Labels whose place is settled with their route.
         Vector2?[] apart = any ? new Vector2?[edges.Length] : [];
         for (int e = 0; e < edges.Length; e++) {
@@ -444,9 +459,11 @@ internal static class CompassEngine {
         for (int e = 0; e < edges.Length; e++)
             sizes[e] = edges[e].HasLabel ? new(edges[e].LabelWidth, edges[e].LabelHeight) : Vector2.Zero;
         var boxes = new List<(Vector2 Min, Vector2 Max)>(items.Length);
-        foreach ((Vector2 min, Vector2 max, _, bool area) in obstacles)
+        foreach ((Vector2 min, Vector2 max, _, bool area) in obstacles) {
             if (!area)
                 boxes.Add((min, max));
+        }
+
         var pairs = new (int From, int To)[edges.Length];
         for (int e = 0; e < edges.Length; e++)
             pairs[e] = (edges[e].From, edges[e].To);
@@ -475,9 +492,11 @@ internal static class CompassEngine {
             boxes.Add((new(titles[i] - (title / 2), top), new(titles[i] + (title / 2), top + items[i].Insets.Top)));
         }
         labels = LinkLabels.Place(routes, sizes, boxes, fromStart, apart, out _);
-        for (int e = 0; e < own.Length; e++)
+        for (int e = 0; e < own.Length; e++) {
             if (OnLoop(edges[e], routes[e], obstacles))
                 labels[e] = own[e];
+        }
+
         Enter();
         return routes;
 
@@ -518,13 +537,15 @@ internal static class CompassEngine {
             var ends = new Dictionary<(int, bool), int>(graph.Items.Length * 2);
             foreach (LayeredGraph.Edge edge in graph.Edges) {
                 (int from, int to) = LaneRanks.Ends(edge, parentFirst);
-                System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(ends, (from, true), out _)++;
-                System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(ends, (to, false), out _)++;
+                CollectionsMarshal.GetValueRefOrAddDefault(ends, (from, true), out _)++;
+                CollectionsMarshal.GetValueRefOrAddDefault(ends, (to, false), out _)++;
             }
             return ends;
         }
 
-        CompassRoutes.Port Port(int item, Vector2 way) => new(Side(item, way), way, cells[item].Min, cells[item].Min + cells[item].Size);
+        CompassRoutes.Port Port(int item, Vector2 way) {
+            return new(Side(item, way), way, cells[item].Min, cells[item].Min + cells[item].Size);
+        }
 
         // Where an end may move to (compass.ts face): along a group's whole side, on a box as far to either side as it is high over its middle, and
         // no farther than the middle two thirds of its side: near a diamond's corner a line seems to meet the next side.
@@ -558,23 +579,27 @@ internal static class CompassEngine {
             return flat ? new(middle.X, end.Y) : new(end.X, middle.Y);
         }
 
-        static bool Passed((float Low, float High) spread, float offset) => (offset > -0.5f && spread.High > offset + 0.5f) || (offset < 0.5f && spread.Low < offset - 0.5f);
+        static bool Passed((float Low, float High) spread, float offset) {
+            return (offset > -0.5f && spread.High > offset + 0.5f) || (offset < 0.5f && spread.Low < offset - 0.5f);
+        }
 
-        Vector2 Side(int item, Vector2 way) => cells[item].Min + (cells[item].Size / 2) + (way * cells[item].Size / 2);
+        Vector2 Side(int item, Vector2 way) {
+            return cells[item].Min + (cells[item].Size / 2) + (way * cells[item].Size / 2);
+        }
     }
 
     /// <summary>How far in from its group's left border a title starts, and the room it keeps from a line that comes down there and from the right border (metrics.ts).</summary>
     private const float TitleLeft = 10, TitleClear = 6, TitleRight = 4;
 
     /// <summary>The width of a group's title; 0 where it has none.</summary>
-    private static float TitleWidth(in LayeredGraph.Item item) => item.Kind == LayeredGraph.ItemKind.Cluster ? item.Title ?? item.MinWidth - item.Insets.Left - item.Insets.Right : 0;
+    private static float TitleWidth(in LayeredGraph.Item item) => item.Kind == LayeredGraph.ItemKind.Cluster ? item.Title ?? (item.MinWidth - item.Insets.Left - item.Insets.Right) : 0;
 
     /// <summary>
     /// The middle of each group's title across: at the group's left, or after the lines that come down there where it has the
     /// room (compass.ts <c>groupBox</c>). Not a number for a group without a title.
     /// </summary>
     private static float[] PlaceTitles(ReadOnlySpan<LayeredGraph.Item> items, List<(Vector2 Min, Vector2 Max)> rects, List<List<Vector2>> routes) {
-        var titles = new float[items.Length];
+        float[] titles = new float[items.Length];
         titles.AsSpan().Fill(float.NaN);
         bool any = false;
         foreach (ref readonly LayeredGraph.Item item in items)
@@ -641,9 +666,11 @@ internal static class CompassEngine {
             List<Vector2> route = routes[e];
             Vector2 half = new Vector2(edge.LabelWidth, edge.LabelHeight) / 2, gap = new(CompassRoutes.Stub / 2);
             int count = 0, level = -1;
-            for (int i = 1; i < route.Count; i++)
+            for (int i = 1; i < route.Count; i++) {
                 if (MathF.Abs(route[i].Y - route[i - 1].Y) < 0.01f && (level < 0 || Length(i) > Length(level) + 0.01f))
                     level = i;
+            }
+
             Vector2 run = (route[2] + route[3]) / 2;
             if (level > 0 && Length(level) >= edge.LabelWidth + 8) {
                 Vector2 middle = (route[level] + route[level - 1]) / 2;
@@ -664,17 +691,23 @@ internal static class CompassEngine {
                 }
             }
 
-            float Length(int i) => MathF.Abs(route[i].X - route[i - 1].X) + MathF.Abs(route[i].Y - route[i - 1].Y);
+            float Length(int i) {
+                return MathF.Abs(route[i].X - route[i - 1].X) + MathF.Abs(route[i].Y - route[i - 1].Y);
+            }
 
-            Vector2 OffBox(Vector2 place, bool below) => place with { Y = below ? MathF.Max(place.Y, max.Y + half.Y + (gap.Y / 2)) : MathF.Min(place.Y, min.Y - half.Y - (gap.Y / 2)) };
+            Vector2 OffBox(Vector2 place, bool below) {
+                return place with { Y = below ? MathF.Max(place.Y, max.Y + half.Y + (gap.Y / 2)) : MathF.Min(place.Y, min.Y - half.Y - (gap.Y / 2)) };
+            }
         }
 
         bool Free(Vector2 low, Vector2 high, int e, bool lines) {
             ReadOnlySpan<LayeredGraph.Edge> all = graph.Edges;
             work -= obstacles.Count + (all.Length * 6);
-            foreach ((Vector2 min, Vector2 max, _, bool area) in obstacles)
+            foreach ((Vector2 min, Vector2 max, _, bool area) in obstacles) {
                 if (!area && Meets(low, high, min, max))
                     return false;
+            }
+
             for (int i = 0; i < all.Length; i++) {
                 if (i == e)
                     continue;
@@ -682,13 +715,16 @@ internal static class CompassEngine {
                 Vector2 other = new Vector2(all[i].LabelWidth, all[i].LabelHeight) / 2;
                 if (i < e && OnLoop(all[i], routes[i], obstacles) && Meets(low, high, labels[i] - other, labels[i] + other))
                     return false;
-                for (int k = 1; lines && k < routes[i].Count; k++)
+                for (int k = 1; lines && k < routes[i].Count; k++) {
                     if (Meets(low, high, Vector2.Min(routes[i][k - 1], routes[i][k]), Vector2.Max(routes[i][k - 1], routes[i][k])))
                         return false;
+                }
             }
             return true;
         }
 
-        static bool Meets(Vector2 low, Vector2 high, Vector2 min, Vector2 max) => low.X < max.X && high.X > min.X && low.Y < max.Y && high.Y > min.Y;
+        static bool Meets(Vector2 low, Vector2 high, Vector2 min, Vector2 max) {
+            return low.X < max.X && high.X > min.X && low.Y < max.Y && high.Y > min.Y;
+        }
     }
 }

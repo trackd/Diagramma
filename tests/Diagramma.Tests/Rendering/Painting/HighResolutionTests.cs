@@ -84,7 +84,7 @@ public sealed class HighResolutionTests {
     [Theory]
     [MemberData(nameof(Kinds))]
     public void EveryShapeKind_Renders(string kindCase) {
-        var kind = Enum.Parse<ShapeKind>(kindCase);
+        ShapeKind kind = Enum.Parse<ShapeKind>(kindCase);
         var shape = new SceneShape(2, 1, 12, 7, kind, "s") { Style = new SceneStyle { Fill = TextColor.FromRgb(0xff0000) }, HeaderRows = 1 };
         RgbaRaster raster = Draw(Build(shapes: [shape]));
         (int partial, int full) = CountAlpha(raster);
@@ -104,7 +104,7 @@ public sealed class HighResolutionTests {
     [Fact]
     public void RoundedShapes_HaveCurvedCorners() {
         var rect = new SceneShape(2, 1, 12, 7, ShapeKind.Rectangle, "r");
-        var stadium = rect with { Kind = ShapeKind.Stadium };
+        SceneShape stadium = rect with { Kind = ShapeKind.Stadium };
         int x = (int)(2.5 * 8), y = (int)(1.5 * 16);
         Assert.True(ImagingSamples.Alpha(Draw(Build(shapes: [rect])), x, y) > 128);
         Assert.Equal(0, ImagingSamples.Alpha(Draw(Build(shapes: [stadium])), x, y));

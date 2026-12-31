@@ -48,9 +48,11 @@ internal static class JourneyConfiguration {
                 ReadOnlySpan<char> token = text.Slice(item.Start, item.Length);
                 var origin = new SourceSpan(list.Start + item.Start, Math.Max(1, token.Length));
                 bool duplicate = false;
-                if (part > 0)
+                if (part > 0) {
                     for (int i = 0; i < count; i++)
                         duplicate |= PaletteTokensEqual(document, origins[i], origin);
+                }
+
                 if (duplicate)
                     continue;
                 if (count == JourneyPaletteLimit) {
@@ -70,14 +72,18 @@ internal static class JourneyConfiguration {
                     else
                         valid = false;
                 }
-                else
+                else {
                     valid = valid && yaml && IsString(token) && token[0] is not ('{' or '[');
+                }
+
                 if (valid && CssColor.TryRead(value, out RgbaColor color)) {
                     if (count < colors.Length)
                         colors[count] = color;
                 }
-                else
+                else {
                     SequenceWarning(document, origin);
+                }
+
                 count++;
             }
         }

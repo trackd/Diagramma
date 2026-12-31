@@ -27,13 +27,13 @@ public sealed class StateDiagnosticStabilityTests {
             MaxVertices = kind == "geometry" ? 1 : 200_000,
         };
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         int rows = document.NodeCount;
         Diagnostic? first = null;
         for (int i = 0; i < 8; i++) {
             Assert.Null(OrNull.Arrange(document, options));
-            var actual = Assert.Single(document.Diagnostics.ToArray());
+            Diagnostic actual = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(expected, actual.Code);
             Assert.Equal(DiagnosticSeverity.Error, actual.Severity);
             Assert.False(actual.Span.IsEmpty);
@@ -48,14 +48,14 @@ public sealed class StateDiagnosticStabilityTests {
     [Fact]
     public void DifferentExcessStates_RetainTheirDistinctSourceLocations() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("stateDiagram-v2\nA\nB\nC");
+        MermaidDocument document = context.ParseReused("stateDiagram-v2\nA\nB\nC");
         for (int i = 0; i < 6; i++) {
             Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxNodes = (i % 2) + 1 }));
-            var error = Assert.Single(document.Diagnostics.ToArray());
+            Diagnostic error = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.TooManyNodes, error.Code);
             Assert.Equal(i % 2 == 0 ? "B" : "C", document.Text(error.Span).ToString());
         }
-        var scene = OrNull.Arrange(document, new PixelLayoutOptions { MaxNodes = 3 });
+        PixelScene? scene = OrNull.Arrange(document, new PixelLayoutOptions { MaxNodes = 3 });
         Assert.NotNull(scene);
         Assert.Equal(3, scene.Parts.Count(part => part.Kind == ScenePartKind.Node));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -64,12 +64,12 @@ public sealed class StateDiagnosticStabilityTests {
     [Fact]
     public void DifferentCodes_AtTheSameSpanRemainDistinct() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("stateDiagram-v2\nA\nBB");
+        MermaidDocument document = context.ParseReused("stateDiagram-v2\nA\nBB");
         for (int i = 0; i < 3; i++) {
             Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxNodes = 1 }));
-            var nodes = Assert.Single(document.Diagnostics.ToArray());
+            Diagnostic nodes = Assert.Single(document.Diagnostics.ToArray());
             Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 1 }));
-            var text = Assert.Single(document.Diagnostics.ToArray());
+            Diagnostic text = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.TooManyNodes, nodes.Code);
             Assert.Equal(DiagnosticCode.TextTooLong, text.Code);
             Assert.Equal(nodes.Span, text.Span);
@@ -84,7 +84,7 @@ public sealed class StateDiagnosticStabilityTests {
         using var context = new MermaidParserContext();
         const string source = "stateDiagram-v2\nA\nB";
         var options = new PixelLayoutOptions { MaxNodes = 1 };
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Null(OrNull.Arrange(document, options));
         Assert.Null(OrNull.Arrange(document, options));
         Assert.Single(document.Diagnostics.ToArray());

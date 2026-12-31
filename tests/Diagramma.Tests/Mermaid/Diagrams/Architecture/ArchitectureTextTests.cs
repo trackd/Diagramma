@@ -1,5 +1,3 @@
-using Diagramma.Mermaid;
-
 namespace Diagramma.Tests.Mermaid.Diagrams.Architecture;
 
 /// <summary>Architecture text as Mermaid 13's ascii.ts writes it (each expected drawing is Mermaid 13's, charset unicode).</summary>
@@ -82,7 +80,7 @@ public sealed class ArchitectureTextTests {
     [Fact]
     public void Text_DropsIconsWithAWarningAndWritesTextIcons() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("architecture-beta\nservice a(logos:aws-s3)[S3]\nservice b \"WWW\"[Web]\na:R --> L:b");
+        MermaidDocument document = context.ParseReused("architecture-beta\nservice a(logos:aws-s3)[S3]\nservice b \"WWW\"[Web]\na:R --> L:b");
         // A named icon is dropped, warned of once; a text icon is written over the id and title. A title that is the id alone
         // is written once.
         Assert.Equal("""

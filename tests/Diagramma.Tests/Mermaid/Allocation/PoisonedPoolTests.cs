@@ -1,6 +1,5 @@
 using System.Buffers;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Allocation;
 
@@ -42,7 +41,7 @@ public sealed class PoisonedPoolTests {
     /// <summary>Fills the arrays that this thread gets from the pool with a value that is no index.</summary>
     private static void Poison() {
         for (int size = 16; size <= 4096; size *= 2) {
-            var rented = new int[32][];
+            int[][] rented = new int[32][];
             for (int i = 0; i < rented.Length; i++) {
                 rented[i] = ArrayPool<int>.Shared.Rent(size);
                 Array.Fill(rented[i], int.MaxValue);

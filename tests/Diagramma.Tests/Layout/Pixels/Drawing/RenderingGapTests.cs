@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Numerics;
 using System.Xml.Linq;
 using Diagramma.Tests.Imaging;
@@ -24,7 +23,7 @@ public sealed class RenderingGapTests {
     private static List<string> Labels(string source, int reported = 0) => [.. Scene(source, reported).Labels.Select(static label => label.Value)];
 
     private static Vector2 Place(string source, string label, int reported = 0) {
-        var found = Scene(source, reported).Labels.Single(item => item.Value == label);
+        GeometryLabel found = Scene(source, reported).Labels.Single(item => item.Value == label);
         return new(found.X, found.Y);
     }
 
@@ -81,8 +80,9 @@ public sealed class RenderingGapTests {
     public void CssThatIsNotDrawn_IsSkipped(string css) {
         foreach (string source in new[] {
             $"flowchart TD\nA --> B\nstyle A {css}", $"flowchart TD\nA\nclassDef c {css}", $"stateDiagram-v2\nA --> B\nstyle A {css}", $"classDiagram\nA --> B\nstyle A {css}",
-            $"block\na\nstyle a {css}", $"treemap\n\"a\": 1\nclassDef cc {css}" })
+            $"block\na\nstyle a {css}", $"treemap\n\"a\": 1\nclassDef cc {css}" }) {
             Scene(source);
+        }
         // Mermaid's requirement and ER styles are words and a few marks only (`:#-;`, ER also `,*`).
         if (!css.AsSpan().ContainsAny('.', '!')) {
             Scene($"requirementDiagram\nrequirement a {{\n}}\nstyle a {css}");
@@ -342,7 +342,10 @@ public sealed class RenderingGapTests {
     [Fact]
     public void GanttSectionNames_KeepRowsUnlessTheyWouldTouch() {
         const string Tail = "section S\nB: b, 2026-01-02, 1d";
-        float Pitch(string source) => Place(Gantt + source, "B").Y - Place(Gantt + source, "A").Y;
+        static float Pitch(string source) {
+            return Place(Gantt + source, "B").Y - Place(Gantt + source, "A").Y;
+        }
+
         Assert.Equal(24, Pitch("section L1<br>L2<br>L3\nA: a, 2026-01-01, 4d\n" + Tail), 0.1f);
         const string Both = "section L1<br>L2<br>L3\nA: a, 2026-01-01, 4d\nsection M1<br>M2<br>M3\nB: b, 2026-01-02, 1d";
         Assert.True(Place(Gantt + Both, "M1").Y - Place(Gantt + Both, "L3").Y >= 11);
@@ -403,7 +406,7 @@ public sealed class RenderingGapTests {
             for (int i = 0; i < outline.Length; i++) {
                 Vector2 next = outline[(i + 1) % outline.Length];
                 for (int step = 0; step < 4; step++) {
-                    Vector2 point = Vector2.Lerp(outline[i], next, step / 4f);
+                    var point = Vector2.Lerp(outline[i], next, step / 4f);
                     Assert.False(MathF.Abs(point.X) < half.X && MathF.Abs(point.Y) < half.Y, $"{point} is inside the label {label}.");
                 }
             }
@@ -493,7 +496,7 @@ public sealed class RenderingGapTests {
     }
 
     private static string[] SvgTexts(string source) =>
-        [.. System.Xml.Linq.XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }), new RasterOptions()))
+        [.. XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }), new RasterOptions()))
             .Descendants().Where(static element => element.Name.LocalName == "text").Select(static element => element.Value)];
 
     [Fact]
@@ -527,7 +530,10 @@ public sealed class RenderingGapTests {
     public void MindmapIndentation_CountsTabsAsOneColumnAndTakesByteOrderMarks() {
         PixelScene scene = MermaidDiagram.Arrange("mindmap\nroot\n  a\n\tb\n\t\tc\n \uFEFFd", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         ScenePart[] parts = [.. scene.Parts];
-        int Index(string text) => Array.FindIndex(parts, part => part.Kind == ScenePartKind.Node && part.Text == text);
+        int Index(string text) {
+            return Array.FindIndex(parts, part => part.Kind == ScenePartKind.Node && part.Text == text);
+        }
+
         (int, int)[] edges = [.. parts.Where(static part => part.Kind == ScenePartKind.Edge).Select(static part => (part.From, part.To))];
         Assert.Equal([(Index("root"), Index("a")), (Index("root"), Index("b")), (Index("b"), Index("c")), (Index("b"), Index("d"))], edges);
     }
@@ -543,7 +549,7 @@ public sealed class RenderingGapTests {
     [InlineData("packet\n0-15: \"Source\\nPort\"\n16-31: \"Dest\\\\nAddr\"", "Source|Port|Dest|Addr")]
     [InlineData("wardley-beta\ncomponent \"Cu\\np\" [0.5, 0.6]\nnote \"No\\\\nte\" [0.3, 0.3]", "Cu|p|No|te")]
     public void Mermaid13_LabelsBreakAtAWrittenLineBreak(string source, string lines) {
-        string[] texts = [.. System.Xml.Linq.XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions()))
+        string[] texts = [.. XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions()))
             .Descendants().Where(static element => element.Name.LocalName == "text").Select(static element => element.Value)];
         Assert.All(lines.Split('|'), line => Assert.Contains(line, texts));
         Assert.DoesNotContain(texts, static text => text.Contains('\n') || text.Contains('\\'));

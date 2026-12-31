@@ -143,8 +143,12 @@ internal sealed record ThemeTokens {
 
     /// <summary>Mermaid 13's <c>default</c> and <c>dark</c> (the indigo family): redux's, with diamond tips rounded by 4 (specs/default.ts, dark.ts).</summary>
     internal static ThemeTokens Indigo { get; } = Redux with {
-        Family = ThemeFamily.Indigo, DiamondRadius = 4, StateChoiceRadius = 2, EventModeling = new(8, 1.5f, 12, 0.4f, false),
-        XyChartBarStrokeWidth = 1, XyChartLineWidth = 2.5f,
+        Family = ThemeFamily.Indigo,
+        DiamondRadius = 4,
+        StateChoiceRadius = 2,
+        EventModeling = new(8, 1.5f, 12, 0.4f, false),
+        XyChartBarStrokeWidth = 1,
+        XyChartLineWidth = 2.5f,
     };
 
     /// <summary><c>neo</c> and <c>neo-dark</c>: redux's geometry with a 3 px radius (specs/neo.ts).</summary>

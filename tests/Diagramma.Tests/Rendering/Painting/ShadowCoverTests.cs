@@ -1,5 +1,4 @@
 using System.Numerics;
-using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Rendering.Painting;
 
@@ -8,12 +7,14 @@ public sealed class ShadowCoverTests {
     private static Vector2[] Rounded(Vector2 min, Vector2 max, float radius) {
         var points = new List<Vector2>();
         ReadOnlySpan<Vector2> centers = [new(max.X - radius, min.Y + radius), new(max.X - radius, max.Y - radius), new(min.X + radius, max.Y - radius), new(min.X + radius, min.Y + radius)];
-        for (int corner = 0; corner < 4; corner++)
+        for (int corner = 0; corner < 4; corner++) {
             for (int step = 0; step <= 6; step++) {
                 (float sin, float cos) = MathF.SinCos(((corner - 1) * MathF.PI / 2) + (step * MathF.PI / 12));
                 // The ends of a turn lie on the sides to the bit, as those of a drawn box do.
                 points.Add(step is 0 or 6 ? centers[corner] + (new Vector2(MathF.Round(cos), MathF.Round(sin)) * radius) : centers[corner] + (new Vector2(cos, sin) * radius));
             }
+        }
+
         return [.. points];
     }
 
@@ -25,7 +26,9 @@ public sealed class ShadowCoverTests {
         0 => [new(10.3f, 8.6f), new(90.7f, 8.6f), new(90.7f, 100.2f), new(10.3f, 100.2f)],
         1 => Rounded(new(10.3f, 8.6f), new(90.7f, 100.2f), 9),
         2 => Rounded(new(10, 8), new(60, 58), 25),
-        3 => s_notched, 4 => s_slotted, _ => s_leaning,
+        3 => s_notched,
+        4 => s_slotted,
+        _ => s_leaning,
     };
 
     [Theory]
@@ -38,9 +41,9 @@ public sealed class ShadowCoverTests {
     public void APictureIsTheSame_AsWithTheWholeShadow(int which) {
         Vector2[] shape = Shape(which);
         var offset = new Vector2(4, 4.5f);
-        foreach (RgbaColor fill in (RgbaColor[])[new(0xfff7dd), new(0xfff7dd, 254), new(0xfff7dd, 90), new(PixelScene.Foreground), new(0x40fff7dd)])
-            foreach (RgbaColor ink in (RgbaColor[])[new(0x000000, 15), new(0xffffff, 64)])
-                foreach (int? background in (int?[])[null, 0x305070])
+        foreach (RgbaColor fill in (RgbaColor[])[new(0xfff7dd), new(0xfff7dd, 254), new(0xfff7dd, 90), new(PixelScene.Foreground), new(0x40fff7dd)]) {
+            foreach (RgbaColor ink in (RgbaColor[])[new(0x000000, 15), new(0xffffff, 64)]) {
+                foreach (int? background in (int?[])[null, 0x305070]) {
                     foreach (int scale in (int[])[1, 2, 3]) {
                         var options = new RasterOptions { Background = background, Scale = scale };
                         Assert.Equal(Draw(true), Draw(false));
@@ -60,6 +63,9 @@ public sealed class ShadowCoverTests {
                             return target.Pixels.ToArray();
                         }
                     }
+                }
+            }
+        }
     }
 
     [Fact]
@@ -90,7 +96,7 @@ public sealed class ShadowCoverTests {
     [InlineData("rx:14,ry:6", 14f, 6f, 255, 15)]
     [InlineData("rx:14,fill-opacity:0.4", 14f, 14f, 102, 6)]
     public void AStyledBox_HasTheShadowOfItsOwnShape(string css, float across, float down, int alpha, int shade) {
-        Assert.True(Diagramma.Mermaid.Parsing.Styles.StyleDirectives.StyleRegistry.Css(css, out SceneStyle style));
+        Assert.True(StyleDirectives.StyleRegistry.Css(css, out SceneStyle style));
         Vector2 min = new(10, 10), max = new(90, 70), offset = new(4, 4);
         for (int kind = 0; kind < 3; kind++) {
             PixelScene styled = Scene(kind, style), square = Scene(kind, default);
@@ -110,7 +116,7 @@ public sealed class ShadowCoverTests {
 
         PixelScene Scene(int kind, SceneStyle look) {
             var scene = new PixelSceneBuilder();
-            var start = scene.Recorded;
+            (int Commands, int Labels) start = scene.Recorded;
             if (kind == 0)
                 scene.FillShadowShape(ShapeKind.Rectangle, (min + max) / 2, max - min, null, offset, new(0, 15));
             else if (kind == 1)
@@ -123,7 +129,7 @@ public sealed class ShadowCoverTests {
         }
 
         void Box(PixelSceneBuilder scene, Vector2 low, Vector2 high, RgbaColor ink) {
-            var start = scene.Recorded;
+            (int Commands, int Labels) start = scene.Recorded;
             scene.FillRectangle(low, high, 0, ink);
             if (across > 0)
                 scene.Fade(start, new SceneStyle { More = new() { RadiusX = across, RadiusY = down } });
@@ -135,7 +141,9 @@ public sealed class ShadowCoverTests {
             return target.Pixels.ToArray();
         }
 
-        static byte At(byte[] pixels, int x, int y) => pixels[(((y * 120) + x) * 4) + 3];
+        static byte At(byte[] pixels, int x, int y) {
+            return pixels[(((y * 120) + x) * 4) + 3];
+        }
     }
 
     [Fact]

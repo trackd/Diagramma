@@ -23,9 +23,9 @@ internal enum AgentflowToken : byte {
 internal static class AgentflowTokens {
     internal static readonly ulong Id = Set(AgentflowToken.Number, AgentflowToken.Word, AgentflowToken.Down, AgentflowToken.Minus, AgentflowToken.Default,
         AgentflowToken.Comma, AgentflowToken.Colon, AgentflowToken.Ampersand, AgentflowToken.Hash, AgentflowToken.Star, AgentflowToken.Letter);
-    internal static readonly ulong Alphanumeric = Id & ~Set(AgentflowToken.Default) | Set(AgentflowToken.Direction);
+    internal static readonly ulong Alphanumeric = (Id & ~Set(AgentflowToken.Default)) | Set(AgentflowToken.Direction);
     /// <summary>The name of a flow or connector, blanks included.</summary>
-    internal static readonly ulong Name = Alphanumeric & ~Set(AgentflowToken.Comma) | Set(AgentflowToken.Space, AgentflowToken.Style, AgentflowToken.LinkStyle,
+    internal static readonly ulong Name = (Alphanumeric & ~Set(AgentflowToken.Comma)) | Set(AgentflowToken.Space, AgentflowToken.Style, AgentflowToken.LinkStyle,
         AgentflowToken.ClassDef, AgentflowToken.Class, AgentflowToken.ClickTarget, AgentflowToken.Header, AgentflowToken.Flow, AgentflowToken.Global,
         AgentflowToken.Connector, AgentflowToken.EndKeyword, AgentflowToken.Up, AgentflowToken.StartLink);
     internal static readonly ulong Style = Set(AgentflowToken.Number, AgentflowToken.Word, AgentflowToken.Colon, AgentflowToken.Space, AgentflowToken.Hash, AgentflowToken.Style);
@@ -43,7 +43,7 @@ internal static class AgentflowTokens {
     /// <summary>Tokens that may hold a control character.</summary>
     internal static readonly ulong Free = Inside | Set(AgentflowToken.LinkId, AgentflowToken.AccessibleValue, AgentflowToken.MultilineDescription, AgentflowToken.DirectionStatement);
 
-    internal static bool In(this AgentflowToken token, ulong set) => (int)token < 64 && (set >> (int)token & 1) != 0;
+    internal static bool In(this AgentflowToken token, ulong set) => (int)token < 64 && ((set >> (int)token) & 1) != 0;
 
     private static ulong Set(params ReadOnlySpan<AgentflowToken> tokens) {
         ulong set = 0;

@@ -182,7 +182,7 @@ public sealed class GanttSyntaxTests {
             if (i == 0)
                 builder.Append("Task 0: done, t0, 2020-01-01, 2d\n");
             else
-                builder.Append(CultureInfo.InvariantCulture, $"Task {i}: crit, t{i}, after t{i - 1}, {i % 5 + 1}d\n");
+                builder.Append(CultureInfo.InvariantCulture, $"Task {i}: crit, t{i}, after t{i - 1}, {(i % 5) + 1}d\n");
         }
         string source = builder.ToString();
         using var context = new MermaidParserContext();

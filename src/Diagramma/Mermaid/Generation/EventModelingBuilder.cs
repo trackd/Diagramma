@@ -1,5 +1,4 @@
 using System.Collections.Frozen;
-using System.Linq;
 
 namespace Diagramma.Mermaid;
 

@@ -1,9 +1,4 @@
-using System.Buffers;
-using System.Globalization;
 using System.Numerics;
-using System.Text;
-using Diagramma.Rendering;
-using Diagramma.Rendering.Painting;
 using Diagramma.Text.Fonts;
 
 namespace Diagramma;
@@ -72,9 +67,11 @@ public sealed class FontFile : ILabelFontFace, ILabelFontResolver {
     public static FontFile? FromSystem(params string[] families) {
         ArgumentNullException.ThrowIfNull(families);
         string[] folders = SystemFonts.Folders();
-        foreach (string family in families)
+        foreach (string family in families) {
             if (SystemFonts.Find(family, folders) is { } font)
                 return font;
+        }
+
         return null;
     }
 
@@ -112,9 +109,11 @@ public sealed class FontFile : ILabelFontFace, ILabelFontResolver {
             return false;
         if (Find(text, LabelDecoration.None).Font is not { } font)
             return OutlineFont.Sans.FindCluster(text) >= 0;
-        foreach (Rune rune in text.EnumerateRunes())
+        foreach (Rune rune in text.EnumerateRunes()) {
             if (!IsInvisible(rune) && !font.HasInk(font.Glyph(rune.Value)))
                 return false;
+        }
+
         return true;
     }
 
@@ -189,11 +188,13 @@ public sealed class FontFile : ILabelFontFace, ILabelFontResolver {
             pen.Begin(new(new(scale * stretch, 0), new(choice.IsSlanted ? 0.2f * scale * stretch : 0, -scale), at), size);
             font.Draw(glyph, ref pen);
             Span<Vector4> edges = pen.Edges;
-            if (rotation is { } turn)
+            if (rotation is { } turn) {
                 foreach (ref Vector4 edge in edges) {
                     Vector2 start = turn.Turn(new(edge.X, edge.Y)), end = turn.Turn(new(edge.Z, edge.W));
                     edge = new(start.X, start.Y, end.X, end.Y);
                 }
+            }
+
             painter.FillEdges(edges);
             if (choice.IsThickened) {
                 var shift = new Vector2(size / 22, 0);
@@ -212,9 +213,11 @@ public sealed class FontFile : ILabelFontFace, ILabelFontResolver {
             return new LabelFont { Size = size }.Measure(cluster);
         float width = 0;
         char composed = choice.Composed;
-        foreach (Rune rune in (composed != '\0' ? new ReadOnlySpan<char>(in composed) : cluster).EnumerateRunes())
+        foreach (Rune rune in (composed != '\0' ? new ReadOnlySpan<char>(in composed) : cluster).EnumerateRunes()) {
             if (!IsInvisible(rune))
                 width += font.Advance(font.Glyph(rune.Value));
+        }
+
         return width * size;
     }
 
@@ -253,14 +256,15 @@ public sealed class FontFile : ILabelFontFace, ILabelFontResolver {
                 return true;
             choice = choice with { Composed = '\0' };
         }
-        foreach (Rune rune in cluster.EnumerateRunes())
+        foreach (Rune rune in cluster.EnumerateRunes()) {
             if (!IsInvisible(rune) && font.Glyph(rune.Value) == 0)
                 return false;
+        }
+
         return true;
     }
 
     /// <summary>What says how other characters are shown and draws nothing: controls, joiners, and the choice between a sign and an emoji.</summary>
-    private static bool IsInvisible(Rune rune) => rune.Value >= ' ' && rune.Value < 127 ? false
-        : rune.Value is (>= 0xFE00 and <= 0xFE0F) or (>= 0xE0100 and <= 0xE01EF) or 0x2028 or 0x2029
-            || Rune.GetUnicodeCategory(rune) is UnicodeCategory.Control or UnicodeCategory.Format;
+    private static bool IsInvisible(Rune rune) => (rune.Value < ' ' || rune.Value >= 127) && (rune.Value is (>= 0xFE00 and <= 0xFE0F) or (>= 0xE0100 and <= 0xE01EF) or 0x2028 or 0x2029
+            || Rune.GetUnicodeCategory(rune) is UnicodeCategory.Control or UnicodeCategory.Format);
 }

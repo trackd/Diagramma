@@ -53,12 +53,14 @@ internal static class JsonPath {
                             return false;
                         char escape = path[at++];
                         if (escape == 'u') {
-                            for (int i = 0; i < 4; i++)
+                            for (int i = 0; i < 4; i++) {
                                 if (at == path.Length || JsonText.Hex(path[at++]) < 0)
                                     return false;
+                            }
                         }
-                        else if (escape is not ('"' or '\\' or '/' or 'b' or 'f' or 'n' or 'r' or 't'))
+                        else if (escape is not ('"' or '\\' or '/' or 'b' or 'f' or 'n' or 'r' or 't')) {
                             return false;
+                        }
                     }
                     if (!closed)
                         return false;
@@ -91,12 +93,13 @@ internal static class JsonPath {
                 found = false;
                 if (index && value.Kind == JsonDatumKind.Array) {
                     int item = 0;
-                    foreach (JsonDatum child in value.Items)
+                    foreach (JsonDatum child in value.Items) {
                         if (item++ == number) {
                             value = child;
                             found = true;
                             break;
                         }
+                    }
                 }
                 else if (!index && value.Kind == JsonDatumKind.Object) {
                     foreach (JsonMember member in value.Members) {

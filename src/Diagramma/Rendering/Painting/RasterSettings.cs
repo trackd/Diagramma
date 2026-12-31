@@ -57,7 +57,7 @@ internal readonly record struct RasterSettings {
             throw new ArgumentOutOfRangeException(nameof(Scale), Scale, ScaleRange);
         if (Mode == RasterMode.Cells && (PixelCellWidth > 128 || PixelCellHeight > 256))
             throw new ArgumentOutOfRangeException(nameof(Scale), "Cell mode supports at most 128×256 pixel cells.");
-        if (!(LineWidth is > 0 and <= 64))
+        if (LineWidth is not (> 0 and <= 64))
             throw new ArgumentOutOfRangeException(nameof(LineWidth));
         if ((uint)Foreground > 0xffffff)
             throw new ArgumentOutOfRangeException(nameof(Foreground));

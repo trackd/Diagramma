@@ -47,7 +47,9 @@ internal struct GitStatementData {
 /// <summary><c>gitGraph</c> with an optional direction2. Children: statements in source order.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct GitDiagram : ISyntaxNode<GitDiagram> {
-    internal GitDiagram(SyntaxNode node) => Node = node;
+    internal GitDiagram(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -67,7 +69,9 @@ public readonly struct GitDiagram : ISyntaxNode<GitDiagram> {
 /// <summary><c>commit [id: "x"] [type: NORMAL|REVERSE|HIGHLIGHT] [tag: "x"]</c>.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct GitCommit : ISyntaxNode<GitCommit> {
-    internal GitCommit(SyntaxNode node) => Node = node;
+    internal GitCommit(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -96,7 +100,9 @@ public readonly struct GitCommit : ISyntaxNode<GitCommit> {
 /// <summary><c>branch name [order: n]</c>: creates a branch at the current head and checks it out.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct GitBranch : ISyntaxNode<GitBranch> {
-    internal GitBranch(SyntaxNode node) => Node = node;
+    internal GitBranch(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -115,7 +121,9 @@ public readonly struct GitBranch : ISyntaxNode<GitBranch> {
 /// <summary><c>checkout name</c> or <c>switch name</c>.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct GitCheckout : ISyntaxNode<GitCheckout> {
-    internal GitCheckout(SyntaxNode node) => Node = node;
+    internal GitCheckout(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -134,7 +142,9 @@ public readonly struct GitCheckout : ISyntaxNode<GitCheckout> {
 /// <summary><c>merge name [id: "x"] [type: …] [tag: "x"]</c>: a commit on the current branch whose second parent is the head of <c>name</c>.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct GitMerge : ISyntaxNode<GitMerge> {
-    internal GitMerge(SyntaxNode node) => Node = node;
+    internal GitMerge(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -165,7 +175,9 @@ public readonly struct GitMerge : ISyntaxNode<GitMerge> {
 /// <summary><c>cherry-pick id: "x" [parent: "y"] [tag: "x"]</c>: copies commit <c>x</c> (from another branch) onto the current branch.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct GitCherryPick : ISyntaxNode<GitCherryPick> {
-    internal GitCherryPick(SyntaxNode node) => Node = node;
+    internal GitCherryPick(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -194,7 +206,9 @@ public readonly struct GitCherryPick : ISyntaxNode<GitCherryPick> {
 /// <summary>A commit's second or later <c>tag:</c>; its parent is the commit, merge or cherry-pick.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct GitTag : ISyntaxNode<GitTag> {
-    internal GitTag(SyntaxNode node) => Node = node;
+    internal GitTag(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }

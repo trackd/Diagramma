@@ -42,16 +42,19 @@ internal sealed partial class LaneLayout {
         int count = graph.Items.Length, edgeCount = graph.Edges.Length;
         bool sideways = direction is FlowDirection.Right or FlowDirection.Left;
         bool[] holds = new bool[count];
-        foreach (LayeredGraph.Item item in graph.Items)
+        foreach (LayeredGraph.Item item in graph.Items) {
             if (item.Parent >= 0)
                 holds[item.Parent] = true;
+        }
         // A nested group with nothing in it takes part as a node the size of its room and title.
         LayeredGraph ranked = graph;
-        for (int i = 0; i < count; i++)
+        for (int i = 0; i < count; i++) {
             if (IsHollow(graph, i, holds)) {
                 ranked = WithNodesFor(graph, facts, holds);
                 break;
             }
+        }
+
         int[] itemRanks = LaneRanks.Compute(ranked, count, edgeCount, out bool[] closing, parentFirst, (tuning & LaneTuning.CrossLaneRanks) != 0, direction == FlowDirection.Right, byName);
         if (graph.LaneRanks is { } given)
             itemRanks = given;
@@ -59,7 +62,7 @@ internal sealed partial class LaneLayout {
         int[] lanes = Lanes(ranked, edgeCount, (tuning & LaneTuning.AutomaticOrder) != 0, names, out bool loose);
 
         // Mermaid's order: the groups from the last and innermost to the first, the nodes, the lane of the loose ones, the labels.
-        var depths = new int[count];
+        int[] depths = new int[count];
         var order = new List<int>(count);
         for (int i = 0; i < count; i++) {
             for (int p = graph.Items[i].Parent; p >= 0; p = graph.Items[p].Parent)
@@ -69,10 +72,12 @@ internal sealed partial class LaneLayout {
                 order.Add(i);
         }
         LaneGeometry.Span(order).Sort((a, b) => depths[a] != depths[b] ? depths[b].CompareTo(depths[a]) : b.CompareTo(a));
-        for (int i = 0; i < count; i++)
+        for (int i = 0; i < count; i++) {
             if (!IsGroup(ranked, i))
                 order.Add(i);
-        var placeOf = new int[count];
+        }
+
+        int[] placeOf = new int[count];
         for (int i = 0; i < count; i++)
             placeOf[order[i]] = i;
         // An empty lane has no place while the others are laid out and the links are routed. One that a link leads to gets a member
@@ -90,16 +95,21 @@ internal sealed partial class LaneLayout {
         for (int e = 0; e < edgeCount; e++)
             labels += LabelSize(e) != Vector2.Zero ? 1 : 0;
         var nodes = new LaneNode[nodeCount + labels];
-        var ranks = new int[nodes.Length];
+        int[] ranks = new int[nodes.Length];
         for (int i = 0; i < count; i++) {
             LayeredGraph.Item item = ranked.Items[order[i]];
             LaneItem fact = facts[order[i]];
             bool group = IsGroup(ranked, order[i]);
             Insets pad = fact.Padding;
             nodes[i] = new() {
-                Group = group, Width = group ? 0 : Exact(item.Width), Height = group ? 0 : Exact(item.Height),
-                Parent = item.Parent >= 0 ? placeOf[item.Parent] : group ? -1 : looseAt, Shape = fact.Shape, DrawsBox = fact.DrawsBox,
-                Padding = Exact(Math.Max(pad.Left, pad.Right)), Inset = group ? new(Exact(pad.Left), Exact(pad.Top), Exact(pad.Right), Exact(pad.Bottom)) : null,
+                Group = group,
+                Width = group ? 0 : Exact(item.Width),
+                Height = group ? 0 : Exact(item.Height),
+                Parent = item.Parent >= 0 ? placeOf[item.Parent] : group ? -1 : looseAt,
+                Shape = fact.Shape,
+                DrawsBox = fact.DrawsBox,
+                Padding = Exact(Math.Max(pad.Left, pad.Right)),
+                Inset = group ? new(Exact(pad.Left), Exact(pad.Top), Exact(pad.Right), Exact(pad.Bottom)) : null,
                 TitleSize = group && fact.Title != Vector2.Zero ? (Exact(fact.Title.X), Exact(fact.Title.Y)) : null,
             };
             ranks[i] = itemRanks[order[i]];
@@ -111,12 +121,16 @@ internal sealed partial class LaneLayout {
         for (int i = 0; i < nodeCount; i++)
             nodes[i].Lane = nodes[i].Parent < 0 ? i : nodes[i].Parent;
         // Outer groups come later in the order, the loose nodes' lane last: from the back each parent knows its lane already.
-        for (int i = nodeCount - 1; i >= 0; i--)
+        for (int i = nodeCount - 1; i >= 0; i--) {
             if (nodes[i].Group && nodes[i].Parent >= 0)
                 nodes[i].Lane = nodes[nodes[i].Parent].Lane;
-        for (int i = 0; i < nodeCount; i++)
+        }
+
+        for (int i = 0; i < nodeCount; i++) {
             if (!nodes[i].Group)
                 nodes[i].Lane = nodes[nodes[i].Parent].Lane;
+        }
+
         var edges = new LaneEdge[edgeCount];
         var routes = new List<LanePoint>[edgeCount];
         for (int e = 0, next = nodeCount; e < edgeCount; e++) {
@@ -126,9 +140,11 @@ internal sealed partial class LaneLayout {
                 label = next++;
                 int parent = Container(nodes, Container(nodes, from) != Container(nodes, to) ? to : from);
                 // The label of a link that enters a region or a whole group from outside is in none, or it would stretch that one over the next.
-                for (int g = parent; g >= 0; g = nodes[g].Parent)
-                    if (g < count && (facts[order[g]].Region || nodes[g].Parent >= 0 && whole?.Contains(order[nodes[g].Lane]) == true) && !IsIn(from, g))
+                for (int g = parent; g >= 0; g = nodes[g].Parent) {
+                    if (g < count && (facts[order[g]].Region || (nodes[g].Parent >= 0 && whole?.Contains(order[nodes[g].Lane]) == true)) && !IsIn(from, g))
                         parent = nodes[g].Parent;
+                }
+
                 nodes[label] = new() { Label = true, Width = Exact(size.X), Height = Exact(size.Y), Parent = parent, Lane = nodes[parent].Lane };
             }
             edges[e] = new(from, to, label);
@@ -160,9 +176,10 @@ internal sealed partial class LaneLayout {
                     return true;
                 if (whole is not null || spread) {
                     wide = true;
-                    for (int i = 0; i < count; i++)
+                    for (int i = 0; i < count; i++) {
                         if (IsGroup(ranked, i) && ranked.Items[i].Parent < 0)
                             mixed.Add(i);
+                    }
                 }
                 if (mixed.Count > 0)
                     whole = mixed;
@@ -198,9 +215,13 @@ internal sealed partial class LaneLayout {
             return node >= 0;
         }
 
-        bool IsEmptyLane(int item) => ranked.Items[item].Parent < 0 && !holds[item] && IsGroup(ranked, item);
+        bool IsEmptyLane(int item) {
+            return ranked.Items[item].Parent < 0 && !holds[item] && IsGroup(ranked, item);
+        }
 
-        Vector2 LabelSize(int edge) => labelSizes is not null ? labelSizes[edge] : graph.Edges[edge].HasLabel ? new(graph.Edges[edge].LabelWidth, graph.Edges[edge].LabelHeight) : default;
+        Vector2 LabelSize(int edge) {
+            return labelSizes is not null ? labelSizes[edge] : graph.Edges[edge].HasLabel ? new(graph.Edges[edge].LabelWidth, graph.Edges[edge].LabelHeight) : default;
+        }
     }
 
     /// <summary>Whether every box and nested group lies in its own lane.</summary>
@@ -219,33 +240,44 @@ internal sealed partial class LaneLayout {
     private static void NoteMixed(LaneNode[] nodes, int count, Func<int, bool> asked, Action<int> note) {
         // By lane, the nested groups and then the boxes. Mermaid's order has the groups first.
         var lanes = new Dictionary<int, List<int>>();
-        for (int i = 0; i < count; i++)
+        for (int i = 0; i < count; i++) {
             if (nodes[i].Group && nodes[i].Parent >= 0 && asked(nodes[i].Lane))
                 (CollectionsMarshal.GetValueRefOrAddDefault(lanes, nodes[i].Lane, out _) ??= []).Add(i);
+        }
+
         if (lanes.Count == 0)
             return;
         var groups = new Dictionary<int, int>();
         foreach ((int lane, List<int> nested) in lanes)
             groups[lane] = nested.Count;
-        for (int i = 0; i < count; i++)
-            if (!nodes[i].Group && lanes.TryGetValue(nodes[i].Lane, out var there))
+        for (int i = 0; i < count; i++) {
+            if (!nodes[i].Group && lanes.TryGetValue(nodes[i].Lane, out List<int>? there))
                 there.Add(i);
+        }
         // The items in order from each group on, all in it right after it, so that a look at two places tells what is in what. Groups
         // come before those they are in, and after them the boxes.
-        var (sizes, places) = (new int[nodes.Length], new int[nodes.Length]);
-        for (int i = count - 1; i >= 0; i--)
+        (int[]? sizes, int[]? places) = (new int[nodes.Length], new int[nodes.Length]);
+        for (int i = count - 1; i >= 0; i--) {
             if (!nodes[i].Group && nodes[i].Parent >= 0)
                 sizes[nodes[i].Parent]++;
-        for (int i = 0; i < count; i++)
+        }
+
+        for (int i = 0; i < count; i++) {
             if (nodes[i].Group && nodes[i].Parent >= 0)
                 sizes[nodes[i].Parent] += sizes[i] + 1;
-        var free = new int[nodes.Length];
-        for (int i = count - 1, next = 0; i >= 0; i--)
+        }
+
+        int[] free = new int[nodes.Length];
+        for (int i = count - 1, next = 0; i >= 0; i--) {
             if (nodes[i].Group)
                 Place(i, ref nodes[i].Parent >= 0 ? ref free[nodes[i].Parent] : ref next);
-        for (int i = 0; i < count; i++)
+        }
+
+        for (int i = 0; i < count; i++) {
             if (!nodes[i].Group && nodes[i].Parent >= 0)
                 Place(i, ref free[nodes[i].Parent]);
+        }
+
         foreach ((int lane, List<int> all) in lanes) {
             bool mixed = false;
             for (int i = 0; i < groups[lane] && !mixed; i++) {
@@ -285,9 +317,11 @@ internal sealed partial class LaneLayout {
     private static double TightStretch(LaneNode[] nodes, double rankGap) {
         double width = 0;
         int steps = 0;
-        foreach (ref readonly LaneNode node in nodes.AsSpan())
+        foreach (ref readonly LaneNode node in nodes.AsSpan()) {
             if (!node.Group && !node.Label)
                 (width, steps) = (width + node.Width, steps + 1);
+        }
+
         return width > 0 ? 1 + (rankGap * steps / width) : 1;
     }
 
@@ -324,18 +358,20 @@ internal sealed partial class LaneLayout {
                 if (graph.Items[i].Parent < 0)
                     lanes.Add(i);
             }
-            else if (LaneRanks.Lane(graph.Items, i) is >= 0 and int lane)
+            else if (LaneRanks.Lane(graph.Items, i) is >= 0 and int lane) {
                 holds.Add(lane);
-            else
+            }
+            else {
                 loose = true;
+            }
         }
         if (loose)
             lanes.Insert(0, -1);
         int[] written = [.. lanes];
         if (!ordered)
             return written;
-        var empty = new bool[written.Length];
-        var texts = new string[written.Length];
+        bool[] empty = new bool[written.Length];
+        string[] texts = new string[written.Length];
         for (int i = 0; i < written.Length; i++)
             (empty[i], texts[i]) = written[i] < 0 ? (false, LaneOrdering.DefaultLane) : (!holds.Contains(written[i]), names(written[i]));
         if (LaneOrdering.Order(graph, edgeCount, written, empty, texts) is not { } order)
@@ -350,16 +386,18 @@ internal sealed partial class LaneLayout {
     /// the nodes that lead to them stand, rank after rank. Simpler than Mermaid's ordering, which sweeps back and forth.
     /// </summary>
     private static int[] Keys(LaneNode[] nodes, int nodeCount, LaneEdge[] edges, int[] ranks, ReadOnlySpan<int> lanes, bool[] closing) {
-        var keys = new int[nodes.Length];
+        int[] keys = new int[nodes.Length];
         for (int i = 0; i < keys.Length; i++)
             keys[i] = i;
-        var column = new int[nodes.Length];
+        int[] column = new int[nodes.Length];
         for (int i = 0; i < lanes.Length; i++)
             column[lanes[i]] = i;
         var steps = new List<int>();
-        for (int i = 0; i < nodeCount; i++)
+        for (int i = 0; i < nodeCount; i++) {
             if (!nodes[i].Group)
                 steps.Add(i);
+        }
+
         Span<int> sorted = LaneGeometry.Span(steps);
         sorted.Sort((a, b) => ranks[a] != ranks[b] ? ranks[a].CompareTo(ranks[b]) : nodes[a].Lane != nodes[b].Lane ? column[nodes[a].Lane].CompareTo(column[nodes[b].Lane]) : a.CompareTo(b));
         bool shared = false;
@@ -369,9 +407,11 @@ internal sealed partial class LaneLayout {
             return keys;
         var pulls = new (double Sum, int Count)[nodes.Length];
         var leaving = new List<int>?[nodes.Length];
-        for (int e = 0; e < edges.Length; e++)
+        for (int e = 0; e < edges.Length; e++) {
             if (!closing[e])
                 (leaving[edges[e].From] ??= []).Add(edges[e].To);
+        }
+
         for (int first = 0, next; first < sorted.Length; first = next) {
             for (next = first + 1; next < sorted.Length && ranks[sorted[next]] == ranks[sorted[first]] && nodes[sorted[next]].Lane == nodes[sorted[first]].Lane; next++) { }
             Span<int> row = sorted[first..next];
@@ -385,7 +425,9 @@ internal sealed partial class LaneLayout {
         }
         return keys;
 
-        double Pull(int node) => pulls[node].Count == 0 ? column[nodes[node].Lane] : pulls[node].Sum / pulls[node].Count;
+        double Pull(int node) {
+            return pulls[node].Count == 0 ? column[nodes[node].Lane] : pulls[node].Sum / pulls[node].Count;
+        }
     }
 
     /// <summary><c>placeEmptyLanes</c>: lanes with nothing in them stand between their neighbours, as wide as their titles.</summary>
@@ -462,9 +504,11 @@ internal sealed partial class LaneLayout {
         route.Append(inner ? [new(x, own), new(x, outer)] : [new(x, outer), new(x, own)]);
 
         bool Holds(int group, int node) {
-            for (int p = nodes[node].Parent; p >= 0; p = nodes[p].Parent)
+            for (int p = nodes[node].Parent; p >= 0; p = nodes[p].Parent) {
                 if (p == group)
                     return true;
+            }
+
             return false;
         }
     }
@@ -484,7 +528,9 @@ internal sealed partial class LaneLayout {
             (nodes[edge.Label].X, nodes[edge.Label].Y) = (nodes[edge.Label].X + by.X, nodes[edge.Label].Y + by.Y);
 
         // Only one that was cut: the others end at the border, as in Mermaid.
-        bool IsInside(LaneRect box) => loop[3].X > box.Left + 0.5 && loop[3].X < box.Right - 0.5 && loop[3].Y > box.Top + 0.5 && loop[3].Y < box.Bottom - 0.5;
+        bool IsInside(LaneRect box) {
+            return loop[3].X > box.Left + 0.5 && loop[3].X < box.Right - 0.5 && loop[3].Y > box.Top + 0.5 && loop[3].Y < box.Bottom - 0.5;
+        }
     }
 
     /// <summary>The least run that has room for an arrowhead.</summary>
@@ -551,9 +597,11 @@ internal sealed partial class LaneLayout {
                 (label.X, label.Y, label.Width, label.Height) = (nodes[edges[e].From].X, nodes[edges[e].From].Y, 0, 0);
             }
         }
-        foreach (ref readonly LaneNode node in nodes.AsSpan())
+        foreach (ref readonly LaneNode node in nodes.AsSpan()) {
             if ((!node.Group || node.Parent >= 0) && node.HasSize)
                 Take(sideways ? node.Y : node.X, (sideways ? node.Height : node.Width) / 2);
+        }
+
         LaneWork.Spend(nodes.Length + edges.Length);
         int first = -1, last = -1;
         foreach (int lane in lanes) {
@@ -567,9 +615,13 @@ internal sealed partial class LaneLayout {
         Trim(ref nodes[first], low - beside, true);
         Trim(ref nodes[last], high + beside, false);
 
-        double At(int lane) => sideways ? nodes[lane].Y : nodes[lane].X;
+        double At(int lane) {
+            return sideways ? nodes[lane].Y : nodes[lane].X;
+        }
 
-        void Take(double at, double half) => (low, high) = (Math.Min(low, at - half), Math.Max(high, at + half));
+        void Take(double at, double half) {
+            (low, high) = (Math.Min(low, at - half), Math.Max(high, at + half));
+        }
 
         void Trim(ref LaneNode lane, double to, bool start) {
             LaneRect box = lane.Rect;
@@ -592,9 +644,11 @@ internal sealed partial class LaneLayout {
         (double left, double top, double right, double bottom) = (double.PositiveInfinity, double.PositiveInfinity, double.NegativeInfinity, double.NegativeInfinity);
         foreach (ref readonly LaneNode node in nodes.AsSpan())
             Take(node.Rect);
-        foreach (List<LanePoint> route in routes)
+        foreach (List<LanePoint> route in routes) {
             foreach (LanePoint point in route)
                 Take(new(point.X, point.Y, point.X, point.Y));
+        }
+
         if (double.IsInfinity(left))
             (left, top, right, bottom) = (0, 0, 0, 0);
         var at = new Vector2[placeOf.Length];
@@ -624,9 +678,12 @@ internal sealed partial class LaneLayout {
         }
         return new() { At = at, Sizes = sizes, Titles = titles, Labels = labels, Routes = drawn, Loose = loose, Lanes = lanes, Size = Point(right, bottom) };
 
-        void Take(in LaneRect box) =>
+        void Take(in LaneRect box) {
             (left, top, right, bottom) = (Math.Min(left, box.Left), Math.Min(top, box.Top), Math.Max(right, box.Right), Math.Max(bottom, box.Bottom));
+        }
 
-        Vector2 Point(double x, double y) => new((float)(x - left), (float)(y - top));
+        Vector2 Point(double x, double y) {
+            return new((float)(x - left), (float)(y - top));
+        }
     }
 }

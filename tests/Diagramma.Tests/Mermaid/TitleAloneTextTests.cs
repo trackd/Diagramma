@@ -1,5 +1,3 @@
-using Diagramma.Mermaid;
-
 namespace Diagramma.Tests.Mermaid;
 
 /// <summary>What text output draws where there are no boxes, bars or circle to draw but Mermaid 13's text still says something.</summary>

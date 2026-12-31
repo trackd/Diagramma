@@ -10,9 +10,11 @@ internal sealed class ClassNamespaceComparer(MermaidDocument document) : IEquali
     public int GetHashCode(ClassNamespaceKey key) {
         var hash = new HashCode();
         hash.Add(key.Parent);
-        foreach (char value in document.Text(key.Name))
+        foreach (char value in document.Text(key.Name)) {
             if (key.Literal || !char.IsWhiteSpace(value))
                 hash.Add(value);
+        }
+
         return hash.ToHashCode();
     }
 }

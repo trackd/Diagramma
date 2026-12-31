@@ -5,7 +5,7 @@ namespace Diagramma.Mermaid.Comparison;
 /// <param name="Mark">What happened to it, as <see cref="Of"/> has it.</param>
 internal readonly record struct MemberNote(string Text, LabelDecoration Mark) {
     /// <summary>
-    /// The bits of a decoration that no text style uses. The layout carries them to the drawn text, and <see cref="Rendering.PixelScene.MarkChanges"/>
+    /// The bits of a decoration that no text style uses. The layout carries them to the drawn text, and <see cref="PixelScene.MarkChanges"/>
     /// makes them its colour, so nothing else sees them.
     /// </summary>
     internal const LabelDecoration Added = (LabelDecoration)1024, Removed = (LabelDecoration)2048, Changed = Added | Removed, Operation = (LabelDecoration)4096;

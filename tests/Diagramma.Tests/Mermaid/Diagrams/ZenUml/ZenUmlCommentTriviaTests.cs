@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.ZenUml;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.ZenUml;
@@ -14,17 +13,17 @@ public sealed class ZenUmlCommentTriviaTests {
     public void CommentTrivia_PreservesEveryAuthoredNoteLineWithoutIncludingBlockComments(string between, string expected) {
         string source = "zenuml\n// First" + between + "\nClient->Api: Read";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         var statements = new List<ZenUmlStatement>();
-        foreach (var statement in document.Descendants<ZenUmlStatement>())
+        foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>())
             statements.Add(statement);
-        var call = Assert.Single(statements);
+        ZenUmlStatement call = Assert.Single(statements);
         Assert.Equal(expected, call.GetCommentText());
         string raw = "// First" + between;
         Assert.Equal(raw, document.Text(call.CommentSpan).ToString());
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
-        var note = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Note);
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
+        ScenePart note = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Note);
         // A drawing has no blank line where a comment line is empty, as in Mermaid 13.
         Assert.Equal(expected.Replace("\n\n", "\n", StringComparison.Ordinal), note.Text);
         Assert.Equal(raw, document.Text(note.SourceSpan!.Value).ToString());
@@ -37,13 +36,13 @@ public sealed class ZenUmlCommentTriviaTests {
     public void CommentBudget_CountsAllVisibleLinesAndExcludesHiddenTrivia(string between) {
         string source = "zenuml\n// First" + between + "\nClient->Api: Read";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source, ZenUmlParser.Instance);
-        var scene = OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 11 });
+        MermaidDocument document = context.ParseReused(source, ZenUmlParser.Instance);
+        PixelScene? scene = OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 11 });
         Assert.NotNull(scene);
         Assert.Equal("First\nThird", Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Note).Text);
         document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 10 }));
-        var error = Assert.Single(document.Diagnostics.ToArray());
+        Diagnostic error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TextTooLong, error.Code);
         Assert.Equal("// First" + between, document.Text(error.Span).ToString());
     }
@@ -55,9 +54,9 @@ public sealed class ZenUmlCommentTriviaAllocationTests {
     public void TriviaSeparatedNotes_CountWithoutAllocatingAndOwnOnlyTheirJoinedText() {
         const string source = "zenuml\n// First\n;/* ignored\n// hidden\n*/ // Third\nClient->Api: Read";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = context.ParseReused(source, ZenUmlParser.Instance);
         SourceSpan span = default;
-        foreach (var statement in document.Descendants<ZenUmlStatement>())
+        foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>())
             span = statement.CommentSpan;
         int length = -1;
         Assert.Equal(0, Allocations.Measure(() => length = ZenUmlText.CommentLength(document.Text(span)), warmup: 256));

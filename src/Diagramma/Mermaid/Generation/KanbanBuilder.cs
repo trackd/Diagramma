@@ -79,8 +79,9 @@ public sealed class KanbanBuilder : MermaidBuilder {
     /// <exception cref="ArgumentException">A card has this name, or the column shows something else.</exception>
     public KanbanColumnBuilder InColumn(string name, MermaidLabel label = default) {
         ref NameEntry entry = ref Source.Names.Use(name);
-        if (entry.Number > 0)
+        if (entry.Number > 0) {
             Source.Containers.CheckSame(entry.Number, 0, "column", name, label.Text, label.IsMarkdown, direction: null);
+        }
         else {
             entry = ref Source.Names.Declare(name);
             string shown = label.Text ?? name;
@@ -102,7 +103,9 @@ public sealed class KanbanBuilder : MermaidBuilder {
 
 /// <summary>Builds a column of a Kanban board. <see cref="KanbanBuilder.InColumn"/> returns it.</summary>
 public sealed class KanbanColumnBuilder : MermaidBuilder {
-    internal KanbanColumnBuilder(MermaidSource source, int container) : base(source) => Container = container;
+    internal KanbanColumnBuilder(MermaidSource source, int container) : base(source) {
+        Container = container;
+    }
 
     /// <summary>Adds a card.</summary>
     /// <param name="name">Its name, which no other card or column has.</param>

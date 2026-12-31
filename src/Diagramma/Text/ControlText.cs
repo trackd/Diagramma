@@ -1,4 +1,3 @@
-using System.Buffers;
 using System.Diagnostics.CodeAnalysis;
 
 namespace Diagramma.Text;
@@ -10,7 +9,7 @@ namespace Diagramma.Text;
 /// </summary>
 internal static class ControlText {
     /// <summary>
-    /// The UTF-16 units shown: C0, DEL, C1, the line and paragraph separators, the BiDi controls (<see cref="Layout.BidiText.Controls"/>)
+    /// The UTF-16 units shown: C0, DEL, C1, the line and paragraph separators, the BiDi controls (<see cref="BidiText.Controls"/>)
     /// and the blanks of no width that no script or emoji sequence is built with (U+200B, U+2060-2064, U+FEFF). The joiners U+200C and
     /// U+200D, the variation selectors and the tag characters stay: Persian, Indic scripts, emoji and flags are written with them.
     /// </summary>

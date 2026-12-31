@@ -5,13 +5,13 @@ public sealed class SixelEncoderTests {
     private static SixelColor[] Palette(int count) {
         var palette = new SixelColor[count];
         for (int i = 1; i < count; i++)
-            palette[i] = new((byte)(i * 37), (byte)(255 - i * 11), (byte)(i * 5));
+            palette[i] = new((byte)(i * 37), (byte)(255 - (i * 11)), (byte)(i * 5));
         return palette;
     }
 
     private static byte[] Random(int width, int height, int colors, int seed) {
         var random = new Random(seed);
-        var pixels = new byte[width * height];
+        byte[] pixels = new byte[width * height];
         for (int i = 0; i < pixels.Length; i++)
             pixels[i] = random.Next(3) == 0 ? (byte)0 : (byte)random.Next(colors);
         return pixels;
@@ -25,7 +25,7 @@ public sealed class SixelEncoderTests {
     [InlineData(3, 1, 256)]
     public void IndexedRoundTrip_DecodesToTheSameRaster(int width, int height, int colors) {
         SixelColor[] palette = Palette(colors);
-        byte[] pixels = Random(width, height, colors, seed: width * 1000 + height);
+        byte[] pixels = Random(width, height, colors, seed: (width * 1000) + height);
         SixelImage image = SixelDecoder.Decode(SixelEncoder.Encode(pixels, width, height, palette));
         Assert.Equal(width, image.Width);
         Assert.Equal(height, image.Height);

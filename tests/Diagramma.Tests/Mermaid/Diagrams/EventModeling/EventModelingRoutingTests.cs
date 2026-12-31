@@ -1,3 +1,5 @@
+using System.Numerics;
+
 namespace Diagramma.Tests.Mermaid.Diagrams.EventModeling;
 
 public sealed class EventModelingRoutingTests {
@@ -14,24 +16,25 @@ public sealed class EventModelingRoutingTests {
             _ => "eventmodeling\ntf 1 evt Cart.Start ->> 1",
         };
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 }));
+        MermaidDocument document = context.ParseReused(source);
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 }));
         int edge = Enumerable.Range(0, scene.Parts.Count).Single(index => scene.Parts[index] is { Kind: ScenePartKind.Edge } part
             && scene.Parts[part.From].Id == from && scene.Parts[part.To].Id == to);
-        var (min, max) = scene.PartBounds(edge);
-        var node = scene.PartBounds(scene.Parts[edge].From);
-        if (under)
+        (Vector2 min, Vector2 max) = scene.PartBounds(edge);
+        (Vector2 Min, Vector2 Max) node = scene.PartBounds(scene.Parts[edge].From);
+        if (under) {
             Assert.True(max.Y > node.Max.Y + 5);
+        }
         else {
             Assert.True(min.Y > node.Min.Y);
             Assert.True(max.Y < node.Max.Y);
         }
         Assert.True(max.Y < scene.GetSize().Height);
-        var span = Assert.IsType<SourceSpan>(scene.Parts[edge].SourceSpan);
+        SourceSpan span = Assert.IsType<SourceSpan>(scene.Parts[edge].SourceSpan);
         Assert.InRange(span.Start, 0, source.Length);
         Assert.InRange(span.End, span.Start, source.Length);
         Assert.Contains(from, document.Text(span).ToString());
-        var warnings = document.Diagnostics.ToArray();
+        Diagnostic[] warnings = document.Diagnostics.ToArray();
         Assert.NotEmpty(warnings);
         Assert.All(warnings, warning => {
             Assert.Equal(DiagnosticCode.EventModelingInvalidSource, warning.Code);

@@ -1,5 +1,4 @@
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Agentflow;
 
 namespace Diagramma.Tests.Mermaid.Parsing;
@@ -19,21 +18,21 @@ public sealed class CurrentHeaderAliasTests {
     public void ArchitectureHeaders_PreserveSourceGroupsServicesAndPorts(string header) {
         using var context = new MermaidParserContext();
         string source = header + "\r\ngroup g(cloud)[Cloud]\r\nservice a(server)[API] in g\r\nservice b(database)[Data] in g\r\na:R --> L:b";
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray());
-        var diagram = Assert.Single(All<ArchitectureDiagram>(document));
+        ArchitectureDiagram diagram = Assert.Single(All<ArchitectureDiagram>(document));
         Assert.Equal(header, document.Text(diagram.KeywordSpan).ToString());
         Assert.Equal(source, document.SourceText);
         Assert.Equal("g", Assert.Single(All<ArchitectureGroup>(document)).Id.ToString());
         Assert.Equal(new[] { "a", "b" }, All<ArchitectureService>(document).Select(node => node.Id.ToString()));
-        var edge = Assert.Single(All<ArchitectureEdge>(document));
+        ArchitectureEdge edge = Assert.Single(All<ArchitectureEdge>(document));
         Assert.Equal("a", edge.From.ToString());
         Assert.Equal("b", edge.To.ToString());
         Assert.Equal(ArchitecturePort.Right, edge.FromPort);
         Assert.Equal(ArchitecturePort.Left, edge.ToPort);
         Assert.False(edge.FromEnd == FlowchartArrowHead.Arrow);
         Assert.True(edge.ToEnd == FlowchartArrowHead.Arrow);
-        var scene = OrNull.Arrange(document);
+        PixelScene? scene = OrNull.Arrange(document);
         Assert.NotNull(scene);
         string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
         Assert.Contains(">API</text>", svg);
@@ -52,16 +51,16 @@ public sealed class CurrentHeaderAliasTests {
         foreach (string header in new[] { "agentflow", "agentflow-beta" }) {
             using var context = new MermaidParserContext();
             string source = header + suffix + "\na[\"First\"] --> b[\"Second\"]";
-            var document = context.ParseReused(source);
+            MermaidDocument document = context.ParseReused(source);
             Assert.Empty(document.Diagnostics.ToArray());
-            var diagram = Assert.Single(All<AgentflowDiagram>(document));
+            AgentflowDiagram diagram = Assert.Single(All<AgentflowDiagram>(document));
             Assert.Equal(header, document.Text(diagram.KeywordSpan).ToString());
             Assert.Equal(expected, diagram.Direction);
             Assert.Equal(source, document.SourceText);
-            var edge = Assert.Single(All<AgentflowEdge>(document));
+            AgentflowEdge edge = Assert.Single(All<AgentflowEdge>(document));
             Assert.Equal("a", edge.From.Id.ToString());
             Assert.Equal("b", edge.To.Id.ToString());
-            var scene = OrNull.Arrange(document);
+            PixelScene? scene = OrNull.Arrange(document);
             Assert.NotNull(scene);
             string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
             Assert.Contains(">First</text>", svg);
@@ -80,7 +79,7 @@ public sealed class CurrentHeaderAliasTests {
     [InlineData("architecture-beta2")]
     public void HeaderPrefixes_DoNotAcceptDifferentKeywords(string header) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(header + "\na --> b");
+        MermaidDocument document = context.ParseReused(header + "\na --> b");
         Assert.True(document.HasErrors);
         Assert.Null(OrNull.Arrange(document));
     }
@@ -90,7 +89,7 @@ public sealed class CurrentHeaderAliasTests {
         using var context = new MermaidParserContext();
         foreach (string header in new[] { "agentflow LR", "architecture", "agentflow", "architecture-beta", "agentflow-beta BT" }) {
             bool architecture = header.StartsWith("architecture", StringComparison.Ordinal);
-            var document = context.ParseReused(header + (architecture ? "\nservice a(server)[API]" : "\na[Agent]"));
+            MermaidDocument document = context.ParseReused(header + (architecture ? "\nservice a(server)[API]" : "\na[Agent]"));
             Assert.Empty(document.Diagnostics.ToArray());
             Assert.Equal(architecture ? 1 : 0, All<ArchitectureDiagram>(document).Count);
             Assert.Equal(architecture ? 0 : 1, All<AgentflowDiagram>(document).Count);

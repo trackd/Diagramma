@@ -7,7 +7,7 @@ namespace Diagramma.Mermaid.Diagrams.Ishikawa;
 internal static class IshikawaConfiguration {
     internal static float? IshikawaPadding(MermaidDocument document) {
         Found found = Read(document);
-        if (!found.IshikawaOptions.TryGetValue("diagramPadding", out var setting))
+        if (!found.IshikawaOptions.TryGetValue("diagramPadding", out (string Value, SourceSpan Span, bool IsString) setting))
             return null;
         if (TryNonNegativeNumber(setting.Value, out float value) && value <= 10000)
             return value;

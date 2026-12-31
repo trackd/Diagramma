@@ -1,6 +1,4 @@
-using System.Reflection;
 using System.Runtime.Loader;
-using Diagramma.Mermaid;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Xunit;
@@ -22,7 +20,7 @@ public sealed class SampleTests {
         var compilation = CSharpCompilation.Create(name + "Sample", [CSharpSyntaxTree.ParseText(source), CSharpSyntaxTree.ParseText(Usings)], references,
             new CSharpCompilationOptions(OutputKind.ConsoleApplication, nullableContextOptions: NullableContextOptions.Enable));
         using var assembly = new MemoryStream();
-        Assert.Empty(compilation.Emit(assembly).Diagnostics.Where(fault => fault.Severity >= Microsoft.CodeAnalysis.DiagnosticSeverity.Warning));
+        Assert.Empty(compilation.Emit(assembly).Diagnostics.Where(fault => fault.Severity >= DiagnosticSeverity.Warning));
         assembly.Position = 0;
         string svg = Path.Combine(Path.GetTempPath(), $"diagramma-sample-{Guid.NewGuid():N}.svg");
         try {

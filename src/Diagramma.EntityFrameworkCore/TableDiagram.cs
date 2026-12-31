@@ -16,8 +16,8 @@ internal static class TableDiagram {
         }
         var view = new ModelView(model, options);
         List<ITable> tables = [.. relational.Tables.Where(table => table.EntityTypeMappings.Any(mapping => mapping.TypeBase is IEntityType type && view.IsShown(type)))];
-        Dictionary<string, int> uses = tables.CountBy(static table => table.Name, StringComparer.Ordinal).ToDictionary(StringComparer.Ordinal);
-        Dictionary<ITable, string> names = tables.ToDictionary(static table => table, table => uses[table.Name] > 1 ? table.SchemaQualifiedName : table.Name);
+        var uses = tables.CountBy(static table => table.Name, StringComparer.Ordinal).ToDictionary(StringComparer.Ordinal);
+        var names = tables.ToDictionary(static table => table, table => uses[table.Name] > 1 ? table.SchemaQualifiedName : table.Name);
         foreach (ITable table in tables)
             diagram.Add(names[table], Fields(table), options.Fields);
         foreach (ITable table in tables) {

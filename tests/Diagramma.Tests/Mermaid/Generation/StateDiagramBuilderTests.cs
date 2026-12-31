@@ -1,9 +1,10 @@
+
 namespace Diagramma.Tests.Mermaid.Generation;
 
 public sealed class StateDiagramBuilderTests {
     [Fact]
     public void StatesAndTransitions_WriteReadableSource() {
-        var order = MermaidDiagram.StateDiagram(DiagramDirection.LeftToRight)
+        StateDiagramBuilder order = MermaidDiagram.StateDiagram(DiagramDirection.LeftToRight)
             .Start("Open")
             .State("Open")
             .Choice("paid")
@@ -42,13 +43,13 @@ public sealed class StateDiagramBuilderTests {
 
     [Fact]
     public void Points_RoundTrip() {
-        var states = GeneratedDiagram.All<StateDeclaration>(MermaidDiagram.StateDiagram().Choice("a b").Fork("f").Join("j"));
+        List<StateDeclaration> states = GeneratedDiagram.All<StateDeclaration>(MermaidDiagram.StateDiagram().Choice("a b").Fork("f").Join("j"));
         Assert.Equal([("a_b", StateNodeKind.Choice), ("f", StateNodeKind.Fork), ("j", StateNodeKind.Join)], states.Select(state => (state.Id.ToString(), state.Stereotype)));
     }
 
     [Fact]
     public void AnyBuilder_AddsToItsOwnState() {
-        var diagram = MermaidDiagram.StateDiagram();
+        StateDiagramBuilder diagram = MermaidDiagram.StateDiagram();
         diagram.Composite("one", one => one.Composite("two", two => two.Composite("three", three => {
             three.State("c");
             two.State("b");
@@ -84,15 +85,15 @@ public sealed class StateDiagramBuilderTests {
 
     [Fact]
     public void Regions_RunBesideEachOther() {
-        var diagram = MermaidDiagram.StateDiagram().Composite("both", both => both.Start("a").State("a").Region().Start("b").State("b"));
+        StateDiagramBuilder diagram = MermaidDiagram.StateDiagram().Composite("both", both => both.Start("a").State("a").Region().Start("b").State("b"));
         Assert.Equal(2, GeneratedDiagram.All<StateRegion>(diagram).Count);
-        Assert.Throws<InvalidOperationException>(() => diagram.Region());
+        Assert.Throws<InvalidOperationException>(diagram.Region);
     }
 
     [Fact]
     public void Collections_DescribeATransitionTable() {
         (string From, string To, string? On)[] table = [("a", "b", "go"), ("b", "a", null)];
-        var diagram = MermaidDiagram.StateDiagram().States("a", "b").Transitions(table, row => row.From, row => row.To, row => row.On);
+        StateDiagramBuilder diagram = MermaidDiagram.StateDiagram().States("a", "b").Transitions(table, row => row.From, row => row.To, row => row.On);
         Assert.EndsWith("a --> b : go\nb --> a\n", diagram.ToMermaid(), StringComparison.Ordinal);
         GeneratedDiagram.Parse(diagram);
     }
@@ -104,18 +105,18 @@ public sealed class StateDiagramBuilderTests {
     [InlineData("Active", "Active")]
     [InlineData("[*]", "n")]
     public void Ids_AreNeverKeywordsOrSyntax(string name, string id) {
-        var transition = Assert.Single(GeneratedDiagram.All<StateTransition>(MermaidDiagram.StateDiagram().Transition(name, name).State(name)));
+        StateTransition transition = Assert.Single(GeneratedDiagram.All<StateTransition>(MermaidDiagram.StateDiagram().Transition(name, name).State(name)));
         Assert.Equal(id, transition.From.Id.ToString());
     }
 
     [Fact]
     public void Misuse_IsReported() {
-        var diagram = MermaidDiagram.StateDiagram().State("a");
+        StateDiagramBuilder diagram = MermaidDiagram.StateDiagram().State("a");
         Assert.Throws<ArgumentException>(() => diagram.Choice("a"));
         Assert.Throws<ArgumentNullException>(() => diagram.NoteLeft("a", null!));
         Assert.Equal("'b' is used but never added. Add it with State, Path, Choice, Fork, Join or Composite.",
             Assert.Throws<InvalidOperationException>(() => diagram.Start("b").ToMermaid()).Message);
-        var part = diagram.InComposite("c");
+        StateDiagramBuilder part = diagram.InComposite("c");
         diagram.Clear();
         Assert.Throws<InvalidOperationException>(() => part.Start("a"));
         Assert.Equal("stateDiagram-v2\ndirection TB\n", diagram.ToMermaid());

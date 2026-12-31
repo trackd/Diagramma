@@ -1,5 +1,3 @@
-using System.Buffers;
-using System.Text;
 using static Diagramma.Layout.Cells.GraphLayout;
 
 namespace Diagramma.Mermaid.Diagrams.Class;
@@ -124,7 +122,7 @@ internal sealed class ClassKey(List<string> markers) {
         ReadOnlySpan<SceneShape> shapes = drawn.Shapes.Span;
         // A dense graph has hundreds of thousands of crossings. The key of a drawing past the size limit of the other types lists as many
         // as such a drawing has rows, and counts the rest: each crossing is still drawn ×.
-        int most = drawn.Width <= Parsing.SceneParser.MaxCellColumns && drawn.Height <= MermaidLimits.MaxTextRows && drawn.Width * drawn.Height <= MermaidLimits.MaxTextCells
+        int most = drawn.Width <= SceneParser.MaxCellColumns && drawn.Height <= MermaidLimits.MaxTextRows && drawn.Width * drawn.Height <= MermaidLimits.MaxTextCells
             ? int.MaxValue : MermaidLimits.MaxLongTextRows;
         var keys = new List<string>(key._markers.Count + Math.Min(members.Count, most));
         keys.AddRange(key._markers);
@@ -184,7 +182,7 @@ internal sealed class ClassKey(List<string> markers) {
         text.Append('\n');
         // The glyphs before each name (a marker's line and the marker, or a crossing's ×) are cells of the drawing, which the ASCII
         // charset writes as Mermaid's (`-O`, `.T`, `x`); the name is text. The raster font has no such glyph, so a raster draws the names.
-        SceneLabel[] labels = new SceneLabel[scene.Labels.Length + keys.Count];
+        var labels = new SceneLabel[scene.Labels.Length + keys.Count];
         scene.Labels.Span.CopyTo(labels);
         int width = scene.Width;
         for (int i = 0; i < keys.Count; i++) {
@@ -199,7 +197,9 @@ internal sealed class ClassKey(List<string> markers) {
         };
 
         // A lollipop's interface is named by its id, as Mermaid names it (`interface0`).
-        static string Id(string id) => id.StartsWith(ClassLayout.InterfacePrefix, StringComparison.Ordinal) ? id[1..] : id;
+        static string Id(string id) {
+            return id.StartsWith(ClassLayout.InterfacePrefix, StringComparison.Ordinal) ? id[1..] : id;
+        }
     }
 
     /// <summary>Whether <paramref name="link"/> is a note's edge, from its <c>$note</c> box to the class.</summary>

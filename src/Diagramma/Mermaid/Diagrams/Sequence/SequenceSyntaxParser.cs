@@ -1,8 +1,3 @@
-using System.Buffers;
-using System.Text;
-using Diagramma.Mermaid.Parsing;
-using Diagramma.Text;
-
 namespace Diagramma.Mermaid.Diagrams.Sequence;
 
 /// <summary>
@@ -99,7 +94,7 @@ internal ref struct SequenceSyntaxParser {
 
     /// <summary>Parses <see cref="MermaidDocument.Source"/> into a freshly reset document.</summary>
     internal static void Parse(MermaidDocument document) {
-        JisonText jison = JisonText.Build(document, v12Directives: false);
+        var jison = JisonText.Build(document, v12Directives: false);
         try {
             var parser = new SequenceSyntaxParser(document, jison);
             parser.Run();
@@ -377,14 +372,15 @@ internal ref struct SequenceSyntaxParser {
             }
             int rest = Blanks(end);
             _p = rest;
-            if (rest > end && AliasAt(rest))
+            if (rest > end && AliasAt(rest)) {
                 (tail, _p) = (IdTail.Alias, rest + 2);
+            }
             else if (!EndsStatement(rest)) {
                 Fail(rest, DiagnosticCode.UnexpectedToken);
                 return;
             }
 
-            if (type.Token.Length > 0 && type.Kind != Diagrams.Json.JsonDatumKind.Null) {
+            if (type.Token.Length > 0 && type.Kind != Json.JsonDatumKind.Null) {
                 SequenceParticipantKind? known = type.Matches(_text, "participant") ? SequenceParticipantKind.Participant
                     : type.Matches(_text, "actor") ? SequenceParticipantKind.Actor
                     : type.Matches(_text, "boundary") ? SequenceParticipantKind.Boundary
@@ -422,8 +418,9 @@ internal ref struct SequenceSyntaxParser {
         else {
             // A participant stays in its box, and can be in one box only.
             int parent = _document.Row(row).Parent;
-            if (_document.Row(parent).Kind != SyntaxKind.SequenceBox)
+            if (_document.Row(parent).Kind != SyntaxKind.SequenceBox) {
                 _document.Reparent(row, _container);
+            }
             else if (InBox && parent != _container) {
                 Fail(span, DiagnosticCode.InvalidBox);
                 return;
@@ -465,8 +462,9 @@ internal ref struct SequenceSyntaxParser {
                     return false;
                 at++;
             }
-            else if (char.IsLowSurrogate(value))
+            else if (char.IsLowSurrogate(value)) {
                 return false;
+            }
         }
 
         return true;
@@ -501,7 +499,7 @@ internal ref struct SequenceSyntaxParser {
 
     private readonly ref SequenceParticipantData ParticipantData(int row) => ref _participants.Items[_document.Row(row).Payload];
 
-    private int AddParticipant(int parent, SourceSpan span, in SequenceParticipantData data) {
+    private readonly int AddParticipant(int parent, SourceSpan span, in SequenceParticipantData data) {
         int row = Add(SyntaxKind.SequenceParticipant, span, parent, data);
         AddName(data.Id, row);
         return row;
@@ -686,8 +684,9 @@ internal ref struct SequenceSyntaxParser {
             _p = Spaces(_p);
         SequenceActivationChange activation = SequenceActivationChange.None;
         bool toCentral = false;
-        if (!fromCentral && At(_p) is '+' or '-')
+        if (!fromCentral && At(_p) is '+' or '-') {
             activation = _text[_p++] == '+' ? SequenceActivationChange.Activate : SequenceActivationChange.Deactivate;
+        }
         else {
             _p = Skip(_p);
             toCentral = Parentheses(_p);
@@ -803,7 +802,7 @@ internal ref struct SequenceSyntaxParser {
     /// <summary>
     /// <c>links</c>, <c>link</c>, <c>properties</c> and <c>details</c>: a menu of a participant, which they add. There is nothing to
     /// open in a drawing: Mermaid 13's SVG holds no menu either (its interactions plugin builds one in the page). The statement is kept
-    /// as a <see cref="Syntax.Setting"/> a host can read. Like Mermaid 13 (diagram-sequence parser/normalise.ts menuData), the text of
+    /// as a <see cref="Setting"/> a host can read. Like Mermaid 13 (diagram-sequence parser/normalise.ts menuData), the text of
     /// <c>links</c> and <c>properties</c>, past any <c>wrap:</c>, must be a JSON value, or the statement is ignored with a warning.
     /// </summary>
     private void Menu(int start, Key key) {
@@ -815,7 +814,7 @@ internal ref struct SequenceSyntaxParser {
         }
         SourceSpan span = Finish(start, end);
         Mention(id);
-        Syntax.Setting.Add(_document, span.Start, span.End, _container);
+        Setting.Add(_document, span.Start, span.End, _container);
         if (key is Key.Links or Key.Properties) {
             // The text is read where the parser reads it, which a cut directive can make differ from the source's offsets.
             int data = TextStart(_text, text, end, out _, out _), last = end;
@@ -875,8 +874,10 @@ internal ref struct SequenceSyntaxParser {
             data.Off = true;
             at = end = off;
         }
-        else if (Number(ref at, ref end, out data.StartSpan, out data.Start) && Number(ref at, ref end, out data.StepSpan, out double step))
+        else if (Number(ref at, ref end, out data.StartSpan, out data.Start) && Number(ref at, ref end, out data.StepSpan, out double step)) {
             data.Step = step;
+        }
+
         _p = Blanks(at);
         if (EndsStatement(_p))
             Add(SyntaxKind.SequenceAutonumber, Finish(start, end), _container, data);

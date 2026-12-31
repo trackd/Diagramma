@@ -1,5 +1,5 @@
-using System.Runtime.InteropServices;
 using System.Numerics;
+using System.Runtime.InteropServices;
 
 namespace Diagramma.Layout.Pixels.Drawing;
 
@@ -52,7 +52,7 @@ internal sealed record PixelLabelImage(string Href, float? Width, float? Height,
 
     /// <summary>The box's size in a label whose font is <paramref name="fontSize"/> pixels (<c>makeImageBox</c>).</summary>
     internal Vector2 Size(float fontSize) {
-        float side = Width ?? Height ?? fontSize * 5;
+        float side = Width ?? Height ?? (fontSize * 5);
         return new(Width ?? side, Height ?? side);
     }
 }
@@ -112,11 +112,15 @@ internal sealed partial class PixelText {
     /// <summary>Whether a run of it is an image.</summary>
     internal bool HasImages {
         get {
-            if (_styledLines is not null)
-                foreach (StyledLine line in _styledLines)
-                    foreach (PixelTextRun run in line.Runs)
+            if (_styledLines is not null) {
+                foreach (StyledLine line in _styledLines) {
+                    foreach (PixelTextRun run in line.Runs) {
                         if (run.Image is not null)
                             return true;
+                    }
+                }
+            }
+
             return false;
         }
     }
@@ -134,11 +138,15 @@ internal sealed partial class PixelText {
     /// <summary>The smallest drawn run font, without retained fitting state.</summary>
     internal float MinimumFontSize {
         get {
-            if (_styledLines is not null)
-                foreach (StyledLine line in _styledLines)
-                    foreach (PixelTextRun run in line.Runs)
+            if (_styledLines is not null) {
+                foreach (StyledLine line in _styledLines) {
+                    foreach (PixelTextRun run in line.Runs) {
                         if (run.Script != PixelTextScript.None)
                             return FontOf(run).Size;
+                    }
+                }
+            }
+
             return _font.Size;
         }
     }
@@ -175,9 +183,11 @@ internal sealed partial class PixelText {
             while (position < content.Length) {
                 int end = MermaidPieceEnd(content, position);
                 // A word also breaks where a plain one does (core text label.ts, lineBreaks).
-                for (int at = position + 1; at < end; at++)
+                for (int at = position + 1; at < end; at++) {
                     if (BreaksBetween(at > 1 ? content[at - 2] : ' ', content[at - 1], content[at]))
                         end = at;
+                }
+
                 while (position < end) {
                     PixelTextRun source = logical.Runs[runIndex];
                     int count = Math.Min(end - position, source.Text.Length - runOffset);
@@ -298,7 +308,7 @@ internal sealed partial class PixelText {
                         }
                         offset += run.Text.Length;
                         // It is too wide already: a long chain of soft hyphens is not gone through for each word.
-                        if (offset >= end || _font.Face is null && reach - (_font.Size * 3) > wrap - indent - hang)
+                        if (offset >= end || (_font.Face is null && reach - (_font.Size * 3) > wrap - indent - hang))
                             break;
                     }
                     if (Measure(whole) > wrap - indent - hang)
@@ -339,9 +349,11 @@ internal sealed partial class PixelText {
                 }
                 // A line holding an image taller than the font grows around it, the image centered (core text label.ts, grownBaselines).
                 float tall = _lineHeight;
-                foreach (PixelTextRun run in current)
+                foreach (PixelTextRun run in current) {
                     if (run.Image is { } image)
                         tall = MathF.Max(tall, image.Size(_font.Size).Y);
+                }
+
                 tallLines |= tall > _lineHeight;
                 height += tall;
                 _styledLines.Add(new(current, offset, tall));
@@ -406,17 +418,19 @@ internal sealed partial class PixelText {
             return font.Measure(fragment, decoration);
         char[]? rented = null;
         Span<char> text = fragment.Length <= 256 ? stackalloc char[fragment.Length]
-            : (rented = System.Buffers.ArrayPool<char>.Shared.Rent(fragment.Length));
+            : (rented = ArrayPool<char>.Shared.Rent(fragment.Length));
         try {
             int count = 0;
-            foreach (char character in fragment)
+            foreach (char character in fragment) {
                 if (character != '\u00ad')
                     text[count++] = character;
+            }
+
             return font.Measure(text[..count], decoration);
         }
         finally {
             if (rented is not null)
-                System.Buffers.ArrayPool<char>.Shared.Return(rented);
+                ArrayPool<char>.Shared.Return(rented);
         }
     }
 
@@ -473,9 +487,20 @@ internal sealed partial class PixelText {
                 LabelFont font = FontOf(run);
                 float width = Measure(run);
                 var label = new GeometryLabel {
-                    X = x, Y = y + ScriptShift(run.Script, _font.Size), Anchor = GeometryAnchor.Start, Width = width,
-                    FontSize = font.Size, LineHeight = run.Script == PixelTextScript.None ? _lineHeight : font.LineHeight,
-                    FontFamily = font.Family, FontFace = font.Face, Weight = font.Weight, LetterSpacing = font.LetterSpacing, Value = run.Text, Color = new(color, alpha ?? 255), Decoration = decoration | run.Decoration, Link = run.Link,
+                    X = x,
+                    Y = y + ScriptShift(run.Script, _font.Size),
+                    Anchor = GeometryAnchor.Start,
+                    Width = width,
+                    FontSize = font.Size,
+                    LineHeight = run.Script == PixelTextScript.None ? _lineHeight : font.LineHeight,
+                    FontFamily = font.Family,
+                    FontFace = font.Face,
+                    Weight = font.Weight,
+                    LetterSpacing = font.LetterSpacing,
+                    Value = run.Text,
+                    Color = new(color, alpha ?? 255),
+                    Decoration = decoration | run.Decoration,
+                    Link = run.Link,
                 };
                 if (target is null)
                     scene!.Label(label);

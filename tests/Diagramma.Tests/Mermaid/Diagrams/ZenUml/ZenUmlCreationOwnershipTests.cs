@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Text.Json.Nodes;
 using Diagramma.Mermaid.Diagrams.ZenUml;
 
@@ -7,9 +6,11 @@ namespace Diagramma.Tests.Mermaid.Diagrams.ZenUml;
 public sealed class ZenUmlCreationOwnershipTests {
     public static TheoryData<string> Cases() {
         var result = new TheoryData<string>();
-        foreach (var entry in ZenUmlConformanceTests.Corpus())
+        foreach (JsonNode? entry in ZenUmlConformanceTests.Corpus()) {
             if (entry!["creationOwners"] is JsonArray)
                 result.Add(entry["id"]!.GetValue<string>());
+        }
+
         return result;
     }
 
@@ -19,17 +20,17 @@ public sealed class ZenUmlCreationOwnershipTests {
         JsonNode entry = ZenUmlConformanceTests.Corpus().Single(entry => entry!["id"]!.GetValue<string>() == id)!;
         string source = entry["source"]!.GetValue<string>();
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
-        var expected = entry["creationOwners"]!.AsArray();
+        JsonArray expected = entry["creationOwners"]!.AsArray();
         int count = 0;
-        foreach (var participant in document.Descendants<ZenUmlParticipant>()) {
+        foreach (ZenUmlParticipant participant in document.Descendants<ZenUmlParticipant>()) {
             if (!participant.IsCanonical || participant.Creation.Node.IsDefault)
                 continue;
             count++;
             string name = participant.GetNameText();
-            var owner = expected.Single(item => item!["participant"]!.GetValue<string>() == name)!;
-            var statement = participant.Creation;
+            JsonNode owner = expected.Single(item => item!["participant"]!.GetValue<string>() == name)!;
+            ZenUmlStatement statement = participant.Creation;
             Assert.Equal(ZenUmlStatementKind.Create, statement.Kind);
             Assert.Equal(owner["from"]!.GetValue<string>(), statement.From.Node.IsDefault ? "_STARTER_" : statement.From.GetNameText());
             Assert.Equal(owner["to"]!.GetValue<string>(), statement.To.GetNameText());

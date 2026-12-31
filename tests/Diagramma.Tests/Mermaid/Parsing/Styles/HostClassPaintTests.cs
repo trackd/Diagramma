@@ -1,5 +1,4 @@
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Parsing.Styles;
 
@@ -13,8 +12,9 @@ public sealed class HostClassPaintTests {
     public void ResolvedClassFill_IsPaintedInSvgAndCpu(string family, bool modern) {
         string source = family == "mindmap" ? "mindmap\nroot[Root]\n  a[Alpha]\n  :::accent"
             : "kanban\n  todo[To do]\n    a[Alpha]\n    :::accent";
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions {
-            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, ClassResolver = new Resolver(),
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions {
+            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
+            ClassResolver = new Resolver(),
         }));
         Assert.Contains("fill=\"#2468ac\"", SvgEncoder.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);
         var raster = new RgbaRaster();

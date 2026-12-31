@@ -48,12 +48,14 @@ internal sealed class DiagramBlockRenderer(DiagrammaMarkdownOptions options, str
         }
 
         renderer.EnsureLine();
-        if (mistake is not null)
+        if (mistake is not null) {
             WriteMistake(renderer, block, mistake);
+        }
         else {
             WriteStart(renderer, block, "diagramma", options.CssClass);
-            if (options.DarkTheme is null)
+            if (options.DarkTheme is null) {
                 WriteSvg(renderer, _svg.WrittenSpan, _shrinks);
+            }
             else {
                 renderer.WriteLine("<div class=\"diagramma-light\">");
                 WriteSvg(renderer, _svg.WrittenSpan[..light], _shrinks);
@@ -126,8 +128,10 @@ internal sealed class DiagramBlockRenderer(DiagrammaMarkdownOptions options, str
                     AddLines(block, ref hash);
             }
         }
-        else if (text is FencedCodeBlock block)
+        else if (text is FencedCodeBlock block) {
             AddLines(block, ref hash);
+        }
+
         return string.Create(CultureInfo.InvariantCulture, $"d{hash:x8}");
 
         static void AddLines(FencedCodeBlock block, ref uint hash) {

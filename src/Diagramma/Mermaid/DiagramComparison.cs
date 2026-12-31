@@ -1,7 +1,6 @@
 using System.Linq;
 using System.Runtime.InteropServices;
 using Diagramma.Mermaid.Comparison;
-using Diagramma.Mermaid.Syntax;
 
 namespace Diagramma.Mermaid;
 
@@ -52,7 +51,7 @@ public sealed partial class DiagramComparison {
         security?.Validate();
         if (SceneParser.RefusedForPixels(source.Length, security))
             throw MermaidException.From(source, [SceneParser.Refusal(DiagnosticCode.SourceOverSecurityLimit, source.Length, security)]);
-        using MermaidDocument document = MermaidDocument.Parse(source);
+        using var document = MermaidDocument.Parse(source);
         if (security is not null && SceneParser.RefusedAsParsed(document, security))
             throw MermaidException.From(source, document.Diagnostics);
         foreach (Diagnostic diagnostic in document.Diagnostics) {
@@ -152,7 +151,9 @@ public sealed partial class DiagramComparison {
             changes.Add((part, new(DiagramChangeKind.Removed, DiagramPartKind.Member, $"{owner}.{Shown(_old, before[i].Name)}", before[i].Text, null)));
         }
 
-        static (ulong Name, ulong Text) Key(DiagramVersion version, in VersionMember member) => (TextHash.Of(version.Text(member.Name)), TextHash.Of(version.Text(member.Text)));
+        static (ulong Name, ulong Text) Key(DiagramVersion version, in VersionMember member) {
+            return (TextHash.Of(version.Text(member.Name)), TextHash.Of(version.Text(member.Text)));
+        }
     }
 
     private static string Name(DiagramVersion version, int at) {

@@ -1,6 +1,5 @@
 using System.Numerics;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.C4;
 
@@ -11,9 +10,9 @@ public sealed class C4GridMarginTests {
     [InlineData(false)]
     [InlineData(true)]
     public void DefaultOuterMargins_StayMermaidsWhateverTheHint(bool modern) {
-        var actual = Render("'diagramMarginY':10", Body, modern, 300);
-        var authored = Render("'diagramMarginY':10,'diagramMarginX':50", Body, modern, 300);
-        var baseline = Render("'diagramMarginY':10", Body, modern, null);
+        (PixelSceneBuilder Drawing, Vector2 Size) actual = Render("'diagramMarginY':10", Body, modern, 300);
+        (PixelSceneBuilder Drawing, Vector2 Size) authored = Render("'diagramMarginY':10,'diagramMarginX':50", Body, modern, 300);
+        (PixelSceneBuilder Drawing, Vector2 Size) baseline = Render("'diagramMarginY':10", Body, modern, null);
         Assert.Equal(Svg(authored), Svg(actual));
         Assert.Equal(Svg(baseline), Svg(actual));
     }
@@ -23,8 +22,8 @@ public sealed class C4GridMarginTests {
     [InlineData(true)]
     public void AlreadyFittingGrid_KeepsNaturalDefaultMargins(bool modern) {
         const string body = "C4Context\nSystem(a,\"Alpha\")";
-        var baseline = Render("'diagramMarginY':10", body, modern, null);
-        var hinted = Render("'diagramMarginY':10", body, modern, 600);
+        (PixelSceneBuilder Drawing, Vector2 Size) baseline = Render("'diagramMarginY':10", body, modern, null);
+        (PixelSceneBuilder Drawing, Vector2 Size) hinted = Render("'diagramMarginY':10", body, modern, 600);
         Assert.Equal(Svg(baseline), Svg(hinted));
     }
 
@@ -36,8 +35,8 @@ public sealed class C4GridMarginTests {
     public void AuthoredHorizontalDirectionsAndPorts_KeepTheirNaturalLayout(bool modern, string form) {
         string body = form == "direction" ? "C4Context\ndirection LR\nSystem(a,\"Alpha\")\nSystem(b,\"Beta\")\nRel(a,b,\"Calls\")"
             : "C4Context\nSystem(a,\"Alpha\")\nSystem(b,\"Beta\")\nRel_D(a,b,\"Calls\")";
-        var baseline = Render("'diagramMarginY':10", body, modern, null);
-        var hinted = Render("'diagramMarginY':10", body, modern, 100);
+        (PixelSceneBuilder Drawing, Vector2 Size) baseline = Render("'diagramMarginY':10", body, modern, null);
+        (PixelSceneBuilder Drawing, Vector2 Size) hinted = Render("'diagramMarginY':10", body, modern, 100);
         Assert.Equal(Svg(baseline), Svg(hinted));
     }
 
@@ -48,8 +47,8 @@ public sealed class C4GridMarginTests {
     [InlineData("A title that is a good deal wider than the one element it stands over, going on and on")]
     public void Title_StandsInMermaid13sRowBetweenTheMargins(string title) {
         const string body = "System(a,\"Alpha\")";
-        var plain = Render("", "C4Context\n" + body, true, null);
-        var titled = Render("", "C4Context\ntitle " + title + "\n" + body, true, null);
+        (PixelSceneBuilder Drawing, Vector2 Size) plain = Render("", "C4Context\n" + body, true, null);
+        (PixelSceneBuilder Drawing, Vector2 Size) titled = Render("", "C4Context\ntitle " + title + "\n" + body, true, null);
         Assert.Equal(plain.Size.Y + 60, titled.Size.Y, 2);
         float width = titled.Drawing.Labels.First(label => label.Value == title).Width;
         Assert.Equal(MathF.Max(plain.Size.X, width + 100), titled.Size.X, 1);
@@ -61,7 +60,7 @@ public sealed class C4GridMarginTests {
     [InlineData("'diagramMarginX':20", 20)]
     public void RelationLabelPastTheElements_KeepsTheOuterMargin(string settings, float margin) {
         const string label = "a very long label that sticks out of both elements on each of its sides, surely, and beyond";
-        var drawn = Render(settings + (settings.Length > 0 ? "," : "") + "'c4ShapeInRow':1", "C4Context\nSystem(a,\"A\")\nSystem(b,\"B\")\nRel(a,b,\"" + label + "\")", true, null);
+        (PixelSceneBuilder Drawing, Vector2 Size) drawn = Render(settings + (settings.Length > 0 ? "," : "") + "'c4ShapeInRow':1", "C4Context\nSystem(a,\"A\")\nSystem(b,\"B\")\nRel(a,b,\"" + label + "\")", true, null);
         float width = drawn.Drawing.Labels.First(text => text.Value == label).Width;
         Assert.True(width > 216);
         // The label keeps 8 px on each side inside the margins.
@@ -72,8 +71,8 @@ public sealed class C4GridMarginTests {
 
     private static (PixelSceneBuilder Drawing, Vector2 Size) Render(string settings, string body, bool modern, float? width) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("%%{init:{'c4':{" + settings + "}}}%%\n" + body);
-        Assert.True(C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width }, null, out var drawing, out var size));
+        MermaidDocument document = context.ParseReused("%%{init:{'c4':{" + settings + "}}}%%\n" + body);
+        Assert.True(C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width }, null, out PixelSceneBuilder? drawing, out Vector2 size));
         Assert.Empty(document.Diagnostics.ToArray());
         return (drawing, size);
     }

@@ -26,11 +26,14 @@ internal sealed partial class GridLayout {
 
     private void BuildScene() {
         int groups = _in.Groups.Length, nodes = _in.Nodes;
-        var boxes = new List<SceneBox>(groups * 2 + nodes);
+        var boxes = new List<SceneBox>((groups * 2) + nodes);
         _at = new int[_in.Items];
         int[] outer = new int[groups];
         StableByDepth(outer, descending: false);
-        int Up(int item) => Container(item) is int g and >= 0 ? _at[nodes + g] : -1;
+        int Up(int item) {
+            return Container(item) is int g and >= 0 ? _at[nodes + g] : -1;
+        }
+
         var top = new List<int>();
         var children = new Dictionary<int, List<int>>();
         void Child(int up, int index) {
@@ -54,7 +57,7 @@ internal sealed partial class GridLayout {
                 continue;
             int at = _at[nodes + g];
             GridRect gb = boxes[at].R;
-            GridRect t = GridRect.At(_out.Titles[g].X, _out.Titles[g].Y, group.TitleWidth, group.TitleHeight);
+            var t = GridRect.At(_out.Titles[g].X, _out.Titles[g].Y, group.TitleWidth, group.TitleHeight);
             var wall = new GridRect(Math.Max(gb.X0, t.X0 - TitleRoom), Math.Max(gb.Y0, t.Y0 - TitleRoom), Math.Min(gb.X1, t.X1 + TitleRoom), Math.Min(gb.Y1, t.Y1 + TitleRoom));
             titles.Add((at, boxes.Count));
             boxes.Add(new SceneBox { R = wall, Kind = BoxKind.Title, Parent = at, Item = nodes + g });
@@ -124,18 +127,19 @@ internal sealed partial class GridLayout {
             output.Add(lo + half);
             output.Add(lo + half + off);
         }
-        else
+        else {
             output.Add(lo + half);
+        }
     }
 
     private static void OuterLanes(double edge, int dir, double? limit, int count, List<double> output) {
-        double bound = limit is { } l ? (l - edge) * dir - Corner : double.PositiveInfinity;
+        double bound = limit is { } l ? ((l - edge) * dir) - Corner : double.PositiveInfinity;
         for (int k = 0; k < count; k++) {
-            double off = Clear + k * Lane;
+            double off = Clear + (k * Lane);
             if (off <= bound)
-                output.Add(edge + dir * off);
+                output.Add(edge + (dir * off));
             else if (k == 0 && bound >= Lane)
-                output.Add(edge + dir * bound);
+                output.Add(edge + (dir * bound));
         }
     }
 
@@ -187,7 +191,7 @@ internal sealed partial class GridLayout {
     }
 
     private static void Slots(double lo, double hi, Demand demand, List<double> more, bool coarse, List<double> output) {
-        double mid = (lo + hi) / 2, room = (hi - lo) / 2 - Corner;
+        double mid = (lo + hi) / 2, room = ((hi - lo) / 2) - Corner;
         output.Add(mid);
         output.AddRange(more);
         if (!coarse && demand.Degree > 1 && room >= Slot) {
@@ -195,8 +199,8 @@ internal sealed partial class GridLayout {
             output.Add(mid - o);
             output.Add(mid + o);
             if (demand.Degree > 3 && room >= 2 * o) {
-                output.Add(mid - 2 * o);
-                output.Add(mid + 2 * o);
+                output.Add(mid - (2 * o));
+                output.Add(mid + (2 * o));
             }
         }
         foreach (double o in demand.Offsets) {
@@ -224,8 +228,10 @@ internal sealed partial class GridLayout {
                     kept.RemoveAt(last);
                 }
             }
-            else if (last >= 0 && v - output[last] < Near)
+            else if (last >= 0 && v - output[last] < Near) {
                 continue;
+            }
+
             output.Add(v);
             kept.Add(needed);
         }
@@ -469,7 +475,10 @@ internal sealed partial class GridLayout {
     }
 
     private static void OwnCrossings(Crossings c, Line line, bool upright, List<int> list) {
-        void Add(double v) => list.Add(upright ? c.At(line.At, v) : c.At(v, line.At));
+        void Add(double v) {
+            list.Add(upright ? c.At(line.At, v) : c.At(v, line.At));
+        }
+
         foreach ((double lo, double hi) in line.Spans) {
             Add(lo);
             Add(hi);
@@ -483,7 +492,7 @@ internal sealed partial class GridLayout {
     }
 
     private bool Meet(Crossings c, List<Line> rows, List<Line> columns, int most) {
-        var ys = new double[rows.Count];
+        double[] ys = new double[rows.Count];
         for (int j = 0; j < rows.Count; j++)
             ys[j] = rows[j].At;
         for (int i = 0; i < columns.Count; i++) {
@@ -518,8 +527,8 @@ internal sealed partial class GridLayout {
     private static (double[] At, int[][] On) Link(Lattice l, List<Line> lines, List<int>[] lists, int forward) {
         double[] along = forward == 0 ? l.X : l.Y;
         int[] box = forward == 0 ? l.BoxH : l.BoxV;
-        var on = new int[lines.Count][];
-        var at = new double[lines.Count];
+        int[][] on = new int[lines.Count][];
+        double[] at = new double[lines.Count];
         var seen = new HashSet<int>();
         for (int k = 0; k < lines.Count; k++) {
             Line line = lines[k];
@@ -544,8 +553,8 @@ internal sealed partial class GridLayout {
                 int s = SpanAt(line.Spans, along[a]);
                 if (s < 0 || line.Spans[s].Hi < along[b])
                     continue;
-                l.Next[a * 4 + forward] = b;
-                l.Next[b * 4 + forward + 2] = a;
+                l.Next[(a * 4) + forward] = b;
+                l.Next[(b * 4) + forward + 2] = a;
                 box[a] = OwnerAt(line, (along[a] + along[b]) / 2);
             }
             on[k] = ordered;
@@ -579,9 +588,18 @@ internal sealed partial class GridLayout {
         if (count > most)
             return null;
         var l = new Lattice {
-            Count = count, X = c.X.ToArray(), Y = c.Y.ToArray(), Next = new int[count * 4],
-            BoxH = new int[count], BoxV = new int[count], LabelH = new int[count], LabelV = new int[count],
-            UsedH = new ushort[count], UsedV = new ushort[count], LevelAt = new ushort[count], UprightAt = new ushort[count],
+            Count = count,
+            X = c.X.ToArray(),
+            Y = c.Y.ToArray(),
+            Next = new int[count * 4],
+            BoxH = new int[count],
+            BoxV = new int[count],
+            LabelH = new int[count],
+            LabelV = new int[count],
+            UsedH = new ushort[count],
+            UsedV = new ushort[count],
+            LevelAt = new ushort[count],
+            UprightAt = new ushort[count],
         };
         Array.Fill(l.Next, -1);
         (l.RowAt, l.RowOn) = Link(l, rows, c.Rows, 0);
@@ -601,7 +619,7 @@ internal sealed partial class GridLayout {
         int[] label = rows ? l.LabelH : l.LabelV;
         for (int k = LowerBound(index, acrossLo); k < index.Length && index[k] <= acrossHi; k++) {
             foreach (int v in on[k]) {
-                int to = l.Next[v * 4 + forward];
+                int to = l.Next[(v * 4) + forward];
                 if (to >= 0 && along[v] < alongHi && along[to] > alongLo)
                     label[v] = value;
             }

@@ -17,7 +17,7 @@ internal sealed record SourceText(string Name, string Text, MarkdownBlock? Block
         ReadOnlySpan<char> before = Text.AsSpan(0, Math.Clamp(offset, 0, Text.Length));
         int line = 0, start = 0;
         for (int i = 0; i < before.Length; i++) {
-            if (before[i] == '\n' || before[i] == '\r' && (i + 1 == Text.Length || Text[i + 1] != '\n'))
+            if (before[i] == '\n' || (before[i] == '\r' && (i + 1 == Text.Length || Text[i + 1] != '\n')))
                 (line, start) = (line + 1, i + 1);
         }
         int column = before.Length - start + 1;

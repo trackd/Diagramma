@@ -2,7 +2,6 @@ using System.Globalization;
 using System.Numerics;
 using Diagramma.Charts;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Charts;
 
@@ -192,7 +191,7 @@ public sealed class LiveChartTests {
                 model.Plots.Add(new ChartSeries(ChartData.From(new double[1])));
             else
                 model.Plots[0].LineWidth = 99;
-            Assert.Throws<InvalidOperationException>(() => view.Update());
+            Assert.Throws<InvalidOperationException>(view.Update);
             Assert.DoesNotContain("<text", Svg(view), StringComparison.Ordinal);
             for (int i = 0; i < 100; i++)
                 Assert.Null(view.HitTest(new Vector2(i * 4, i * 2)));
@@ -240,7 +239,7 @@ public sealed class LiveChartTests {
             Assert.NotEqual(plain, SvgEncoder.EncodeToString(scene, new RasterOptions()));
             scene.Chart.Mark();
             Assert.Equal(plain, SvgEncoder.EncodeToString(scene, new RasterOptions()));
-            Assert.Throws<InvalidOperationException>(() => scene.Chart.Update());
+            Assert.Throws<InvalidOperationException>(scene.Chart.Update);
             Assert.Equal(plain, SvgEncoder.EncodeToString(scene, new RasterOptions()));
         }
     }
@@ -296,7 +295,7 @@ public sealed class LiveChartTests {
         int round = 0;
         Assert.Equal(0, Allocations.Measure(() => {
             for (int i = 0; i < one.Length; i++)
-                (one[i], two[i]) = (1 + ((i + round) % 90), 1 + ((i * 7) + round) % 80);
+                (one[i], two[i]) = (1 + ((i + round) % 90), 1 + (((i * 7) + round) % 80));
             round++;
             view.Update();
         }, warmup: 300));
@@ -314,7 +313,7 @@ public sealed class LiveChartTests {
     public void UpdatesOfRoundAndShapedCharts_AllocateNothing_WhenLabelsStay(string kindCase) {
         PlotKind kind = Enum.Parse<PlotKind>(kindCase);
         double[] one = new double[8], two = new double[8];
-        var model = new ChartModel { Title = "load", ShowValues = !(kind is >= PlotKind.Pie and <= PlotKind.Radar), YAxis = { Minimum = 0, Maximum = 100 }, XAxis = { Categories = ["a", "b", "c", "d", "e", "f", "g", "h"] } };
+        var model = new ChartModel { Title = "load", ShowValues = kind is not (>= PlotKind.Pie and <= PlotKind.Radar), YAxis = { Minimum = 0, Maximum = 100 }, XAxis = { Categories = ["a", "b", "c", "d", "e", "f", "g", "h"] } };
         model.Plots.Add(new ChartSeries(ChartData.From(one), kind, "one"));
         if (kind is PlotKind.Radar or PlotKind.Heatmap or PlotKind.Marimekko)
             model.Plots.Add(new ChartSeries(ChartData.From(two), kind, "two"));

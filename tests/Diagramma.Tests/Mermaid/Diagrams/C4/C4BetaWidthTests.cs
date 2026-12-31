@@ -1,6 +1,6 @@
-using Diagramma.Imaging;
-using Diagramma.Mermaid;
 using System.Globalization;
+using System.Numerics;
+using Diagramma.Imaging;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.C4;
 
@@ -16,10 +16,10 @@ public sealed class C4BetaWidthTests {
         string config = setting switch { 0 => "\"c4\":{\"width\":700}", 1 => "\"c4\":{\"wrap\":false}", _ => "\"wrap\":false" };
         string source = "%%{init:{" + config + "}}%%\nc4-beta\nlegend off\ncontainer a \"" + new string('W', 160) + "\"";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         var natural = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
-        var first = Assert.IsType<PixelScene>(OrNull.Arrange(document, natural));
-        var second = Assert.IsType<PixelScene>(OrNull.Arrange(document, natural with { Width = 300 }));
+        PixelScene first = Assert.IsType<PixelScene>(OrNull.Arrange(document, natural));
+        PixelScene second = Assert.IsType<PixelScene>(OrNull.Arrange(document, natural with { Width = 300 }));
         Assert.Equal(SvgEncoder.EncodeToString(first, new RasterOptions()), SvgEncoder.EncodeToString(second, new RasterOptions()));
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -31,18 +31,18 @@ public sealed class C4BetaWidthTests {
         string word = string.Concat(Enumerable.Repeat("A\u030A\U0001F469\u200D\U0001F4BB", 60));
         string source = "c4-beta\nlegend off\ncontainer a \"" + word + "\"";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         var font = new LabelFont { Kind = LabelFontKind.Monospace, Size = 20 };
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300, Font = font };
         string? title = null;
-        var graph = Assert.IsType<PixelGraph>(C4BetaLayout.Arrange(document, options, ref title));
-        var text = Assert.Single(graph.Boxes).Text;
+        PixelGraph graph = Assert.IsType<PixelGraph>(C4BetaLayout.Arrange(document, options, ref title));
+        PixelText text = Assert.Single(graph.Boxes).Text;
         Assert.Equal(font.Family, text.Font.Family);
         Assert.Equal(17.5f, text.Font.Size);
         Assert.Equal(word, string.Concat(text.Lines.ToArray().Select(line => line.Text)));
         var boundaries = StringInfo.ParseCombiningCharacters(word).Append(word.Length).ToHashSet();
         int at = 0;
-        foreach (var line in text.Lines) {
+        foreach ((string Text, float Width) line in text.Lines) {
             at += line.Text.Length;
             Assert.Contains(at, boundaries);
         }
@@ -63,12 +63,12 @@ public sealed class C4BetaWidthTests {
         string source = "c4-beta\nlegend off\ncontainer a " + (field == 0 ? rich : "\"API\"")
             + " " + (field == 1 ? rich : "\"Description\"") + " " + (field == 2 ? rich : "\"C#\"");
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300 };
-        Assert.True(C4BetaLayout.Arrange(document, options, null, out var drawing, out var size));
+        Assert.True(C4BetaLayout.Arrange(document, options, null, out PixelSceneBuilder? drawing, out Vector2 size));
         Assert.InRange(size.X, 160, 301);
         Assert.Contains(word, Assert.Single(drawing.Build(size.X, size.Y).Parts).Text);
-        var runs = drawing.Labels.Where(label => word.Contains(label.Value, StringComparison.Ordinal) && label.Value.Length > 0).ToArray();
+        GeometryLabel[] runs = drawing.Labels.Where(label => word.Contains(label.Value, StringComparison.Ordinal) && label.Value.Length > 0).ToArray();
         Assert.True(runs.Length > 1);
         Assert.Equal(word, string.Concat(runs.Select(label => label.Value)));
         Assert.All(runs, label => Assert.True((label.Decoration & LabelDecoration.Bold) != 0));
@@ -87,16 +87,17 @@ public sealed class C4BetaWidthTests {
     public void Wrapping_TurnsSidewaysDownAndKeepsRelationshipOwnership(bool modern, string direction) {
         string source = "c4-beta\nlegend off\ndirection " + direction + "\ncontainer a \"" + new string('W', 160) + "\"\ncontainer b \"Storage\"\na --> b : \"Writes\"";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         string? title = null;
-        var graph = Assert.IsType<PixelGraph>(C4BetaLayout.Arrange(document, new PixelLayoutOptions {
-            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300,
+        PixelGraph graph = Assert.IsType<PixelGraph>(C4BetaLayout.Arrange(document, new PixelLayoutOptions {
+            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
+            Width = 300,
         }, ref title));
-        var from = graph.Graph.Items[0].Center;
-        var to = graph.Graph.Items[1].Center;
+        Vector2 from = graph.Graph.Items[0].Center;
+        Vector2 to = graph.Graph.Items[1].Center;
         // A sideways drawing too wide for a page under 640 px runs down (core/src/layout/layered/index.ts).
         Assert.True(direction == "BT" ? from.Y > to.Y : from.Y < to.Y);
-        var edge = Assert.Single(graph.Lines);
+        PixelGraph.Line edge = Assert.Single(graph.Lines);
         Assert.Equal("a --> b : \"Writes\"", source.Substring(edge.SourceSpan!.Value.Start, edge.SourceSpan.Value.Length));
         Assert.Equal(14, graph.Boxes[0].Text.Font.Size);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -111,16 +112,16 @@ public sealed class C4BetaWidthTests {
         foreach (string name in new[] { "A service responsible for accepting customer orders and coordinating reliable delivery with external partners", string.Concat(Enumerable.Repeat("UnbreakableIdentifier", 12)) }) {
             string source = "c4-beta\nlegend off\n" + (nested ? "group g \"Delivery\" {\n" : "") + "container a \"" + name + "\"" + (nested ? "\n}" : "");
             using var context = new MermaidParserContext();
-            var document = context.ParseReused(source);
+            MermaidDocument document = context.ParseReused(source);
             var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300 };
-            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
-            Assert.True(C4BetaLayout.Arrange(document, options, null, out _, out var size));
+            PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
+            Assert.True(C4BetaLayout.Arrange(document, options, null, out _, out Vector2 size));
             Assert.True(size.X <= 301, $"The implicit card should fit 300px, actual {size.X}.");
-            var item = Assert.Single(scene.Parts, part => part.Id == "a");
+            ScenePart item = Assert.Single(scene.Parts, part => part.Id == "a");
             Assert.Equal(name + "\n[Container]", item.Text);
             Assert.Equal("container a \"" + name + "\"", source.Substring(item.SourceSpan!.Value.Start, item.SourceSpan.Value.Length));
             string? title = null;
-            var graph = Assert.IsType<PixelGraph>(C4BetaLayout.Arrange(document, options, ref title));
+            PixelGraph graph = Assert.IsType<PixelGraph>(C4BetaLayout.Arrange(document, options, ref title));
             Assert.Equal(14, graph.Boxes[nested ? 1 : 0].Text.Font.Size);
             Assert.True(graph.Boxes[nested ? 1 : 0].Text.Lines.Count > 1);
             Assert.Empty(document.Diagnostics.ToArray());

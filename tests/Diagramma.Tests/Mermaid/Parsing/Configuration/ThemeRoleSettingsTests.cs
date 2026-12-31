@@ -1,6 +1,4 @@
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Mermaid.Parsing.Configuration;
 
@@ -98,5 +96,5 @@ public sealed class ThemeRoleSettingsTests {
     /// <summary>Courier New's lines are 1.133 em apart (core/src/text/table.ts).</summary>
     [Fact]
     public void MonospaceLines_AreAsHighAsCourierNews() =>
-        Assert.Equal(18.128f, new Diagramma.LabelFont { Size = 16, Kind = Diagramma.LabelFontKind.Monospace }.LineHeight, 3);
+        Assert.Equal(18.128f, new LabelFont { Size = 16, Kind = LabelFontKind.Monospace }.LineHeight, 3);
 }

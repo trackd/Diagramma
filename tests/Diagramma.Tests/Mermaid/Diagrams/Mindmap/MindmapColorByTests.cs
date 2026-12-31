@@ -1,5 +1,3 @@
-using Diagramma.Mermaid;
-
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Mindmap;
 
@@ -42,7 +40,7 @@ public sealed class MindmapColorByTests {
         // colorBy example sets #374151), with text that reads on it.
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused("---\nconfig:\n  " + config + "\n---\n" + Tree);
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
+        LayoutSettings options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         string? caption = null;
         PixelGraph graph = MindmapLayout.Arrange(document, options, ref caption)!;
         Assert.Equal(fill, graph.Boxes[0].Fill!.Value);

@@ -6,7 +6,7 @@ internal static class ClassMemberText {
         document.Text(member.Name).Contains('~') || document.Text(member.Parameters).Contains('~') || document.Text(member.ReturnType).Contains('~');
 
     internal static string Read(MermaidDocument document, in ClassMemberData member) {
-        int capacity = checked(member.Text.Length * 2 + 16);
+        int capacity = checked((member.Text.Length * 2) + 16);
         char[]? rented = null;
         Span<char> buffer = capacity <= 1024 ? stackalloc char[capacity] : (rented = ArrayPool<char>.Shared.Rent(capacity));
         try {

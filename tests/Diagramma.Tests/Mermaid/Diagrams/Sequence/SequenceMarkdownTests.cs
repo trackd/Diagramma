@@ -1,7 +1,5 @@
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Sequence;
 
@@ -38,7 +36,7 @@ public sealed class SequenceMarkdownTests {
     [Fact]
     public void BracketedCaptions_KeepTheirStyledText() {
         const string source = "sequenceDiagram\nalt \"`is **bold** here`\"\nA->>B: x\nelse \"`an *italic* one`\"\nB->>A: y\nend";
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         XElement[] labels = [.. XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants().Where(element => element.Name.LocalName == "text")];
         string text = string.Join('|', labels.Select(label => label.Value));
         Assert.Contains("bold", text, StringComparison.Ordinal);

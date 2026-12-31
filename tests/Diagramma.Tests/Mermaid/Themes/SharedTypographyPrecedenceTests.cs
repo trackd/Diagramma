@@ -1,5 +1,4 @@
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Themes;
 
@@ -11,14 +10,14 @@ public sealed class SharedTypographyPrecedenceTests {
         using var parser = new MermaidParserContext();
         using var controlParser = new MermaidParserContext();
         string source = actualPrefix + body;
-        var document = parser.ParseReused(source);
-        var control = controlParser.ParseReused(expectedPrefix + body);
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
+        MermaidDocument document = parser.ParseReused(source);
+        MermaidDocument control = controlParser.ParseReused(expectedPrefix + body);
+        foreach (DiagramTheme? theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             foreach (int width in new[] { 300, 600 }) {
                 var options = new PixelLayoutOptions { DefaultTheme = theme, Width = width };
-                var expected = Assert.IsType<PixelScene>(OrNull.Arrange(control, options));
+                PixelScene expected = Assert.IsType<PixelScene>(OrNull.Arrange(control, options));
                 for (int retry = 0; retry < 2; retry++) {
-                    var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
+                    PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
                     Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(scene, new RasterOptions()));
                     Assert.Empty(document.Diagnostics.ToArray());
                     Assert.True(document.SourceText.SequenceEqual(source));
@@ -42,8 +41,10 @@ public sealed class SharedTypographyPrecedenceTests {
         foreach (string settings in new[] {
             "\"fontFamily\":\"monospace\",\"themeVariables\":{\"fontFamily\":\"Arial\"}",
             "\"themeVariables\":{\"fontFamily\":\"Arial\"},\"fontFamily\":\"monospace\""
-        })
+        }) {
             Equivalent(body, Arial, "%%{init:{" + settings + "}}%%\n");
+        }
+
         Equivalent(body, Arial, Arial + "%%{init:{\"fontFamily\":null}}%%\n");
     }
 
@@ -53,9 +54,9 @@ public sealed class SharedTypographyPrecedenceTests {
     public void ShadowedRootFamily_DoesNotProduceAnUnusedFontWarning(string body) {
         using var parser = new MermaidParserContext();
         string source = Mono + "%%{init:{\"fontFamily\":\"Missing Font\"}}%%\n" + body;
-        var document = parser.ParseReused(source);
+        MermaidDocument document = parser.ParseReused(source);
         for (int retry = 0; retry < 2; retry++) {
-            var options = ThemeReader.DiagramTypography(document, new PixelLayoutOptions());
+            LayoutSettings options = ThemeReader.DiagramTypography(document, new PixelLayoutOptions());
             Assert.Equal(LabelFontKind.Monospace, options.Font.Kind);
             Assert.Empty(document.Diagnostics.ToArray());
             Assert.True(document.SourceText.SequenceEqual(source));

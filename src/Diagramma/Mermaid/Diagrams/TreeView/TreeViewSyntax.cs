@@ -15,7 +15,9 @@ internal struct TreeViewNodeData {
 /// <summary><c>treeView-beta</c>. Children: an optional <see cref="Title"/>, then the topmost <see cref="TreeViewNode"/>s.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct TreeViewDiagram : ISyntaxNode<TreeViewDiagram> {
-    internal TreeViewDiagram(SyntaxNode node) => Node = node;
+    internal TreeViewDiagram(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -29,7 +31,9 @@ public readonly struct TreeViewDiagram : ISyntaxNode<TreeViewDiagram> {
 /// <summary>A file, folder or other node: <c>name :::class icon(pack:name) ## description</c>. Children: a <see cref="StyleClassReference"/> for each class, then the nodes in it. It may come after box drawing characters, as in the output of <c>tree</c>. The span is its own line, without those.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct TreeViewNode : ISyntaxNode<TreeViewNode> {
-    internal TreeViewNode(SyntaxNode node) => Node = node;
+    internal TreeViewNode(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }

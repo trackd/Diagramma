@@ -31,17 +31,17 @@ internal static class GitConfiguration {
         if (!HasConfiguration(document))
             return GitSettings.Defaults;
         if (document.Filled<GitSettings>() is not { } cache) {
-            using var caching = document.CacheConfiguration();
+            using MermaidDocument.ConfigurationCaching caching = document.CacheConfiguration();
             cache = document.Table<GitSettings>();
             if (!cache.Filled) {
                 cache.Items.Clear();
                 Span<Setting> values = stackalloc Setting[(int)Key.Count];
                 values.Clear();
                 ReadNumbers(document, values);
-                cache.Items.Add(new(ThemeReader.Boolean(document, values[(int)Key.GitShowBranches]) ?? true,
-                    ThemeReader.Boolean(document, values[(int)Key.GitShowCommitLabel]) ?? true,
-                    ThemeReader.Boolean(document, values[(int)Key.GitParallelCommits]) ?? false,
-                    ThemeReader.Boolean(document, values[(int)Key.GitRotateCommitLabel]) ?? true,
+                cache.Items.Add(new(Boolean(document, values[(int)Key.GitShowBranches]) ?? true,
+                    Boolean(document, values[(int)Key.GitShowCommitLabel]) ?? true,
+                    Boolean(document, values[(int)Key.GitParallelCommits]) ?? false,
+                    Boolean(document, values[(int)Key.GitRotateCommitLabel]) ?? true,
                     values[(int)Key.GitMainBranchOrder].Kind == Kind.Number ? values[(int)Key.GitMainBranchOrder].Value : 0,
                     Length(document, values, Key.GitTitleTopMargin) is { } titleMargin ? titleMargin - DefaultTitleTopMargin : 0,
                     Length(document, values, Key.GitDiagramPadding) is { } padding ? padding - DefaultDiagramPadding : 0));

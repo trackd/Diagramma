@@ -297,6 +297,8 @@ internal static class D3SankeyLayout {
             inStale[node] = false;
         }
 
-        static bool Before(double y, int link, double otherY, int other) => y < otherY || (y == otherY && link < other);
+        static bool Before(double y, int link, double otherY, int other) {
+            return y < otherY || (y == otherY && link < other);
+        }
     }
 }

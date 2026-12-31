@@ -3,10 +3,6 @@ using System.Diagnostics;
 using System.Diagnostics.Tracing;
 using System.IO.Pipelines;
 using System.Text;
-using Diagramma.Layout;
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
-using Diagramma.Text;
 
 namespace Diagramma.Tests.Mermaid.Limits;
 
@@ -77,8 +73,10 @@ public sealed class CancellationTests {
         using (WorkWatch.Begin(() => {
             if (++seen == (checks + 1) / 2)
                 stop.Cancel();
-        }))
+        })) {
             Assert.Equal(stop.Token, Assert.Throws<OperationCanceledException>(() => s_calls[call](stop.Token)).CancellationToken);
+        }
+
         Assert.InRange(seen, 1, ((checks + 1) / 2) + 1);
     }
 
@@ -86,7 +84,7 @@ public sealed class CancellationTests {
     public void TokenCancelledFromAnotherThread_StopsALargeLayoutSoon() {
         var source = new StringBuilder("flowchart TD\n");
         for (int i = 0; i < 1500; i++)
-            source.Append('n').Append(i).Append("-->n").Append((i * 7 + 1) % 1500).Append('\n').Append('n').Append(i).Append("-->n").Append((i * 13 + 5) % 1500).Append('\n');
+            source.Append('n').Append(i).Append("-->n").Append(((i * 7) + 1) % 1500).Append('\n').Append('n').Append(i).Append("-->n").Append(((i * 13) + 5) % 1500).Append('\n');
         using var stop = new CancellationTokenSource(TimeSpan.FromMilliseconds(100));
         long start = Stopwatch.GetTimestamp();
         Assert.Throws<OperationCanceledException>(void () => {
@@ -103,9 +101,11 @@ public sealed class CancellationTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused(Source);
         SecurityProfile late = SecurityProfile.Standard with { Deadline = TimeSpan.FromTicks(1) };
-        bool Draw(SecurityProfile? security) => text
+        bool Draw(SecurityProfile? security) {
+            return text
             ? OrNull.ArrangeText(document, new TextLayoutOptions { Security = security }) is not null
             : OrNull.Arrange(document, new PixelLayoutOptions { Security = security }) is not null;
+        }
 
         int all = 0, before = 0;
         using (WorkWatch.Begin(() => all++))
@@ -161,8 +161,10 @@ public sealed class CancellationTests {
             using (WorkWatch.Begin(() => {
                 if (++seen == at)
                     stop.Cancel();
-            }))
+            })) {
                 Assert.Equal(stop.Token, Assert.Throws<OperationCanceledException>(() => Draw(stop.Token)).CancellationToken);
+            }
+
             Assert.Equal(expected, Draw(default));
         }
     }
@@ -205,8 +207,9 @@ public sealed class CancellationTests {
                     using (WorkWatch.Begin(() => {
                         if (++seen == at)
                             throw new OperationCanceledException();
-                    }))
+                    })) {
                         _ = Draw();
+                    }
                 });
                 TextBufferWriter.Rent().Dispose(); // the one each thread keeps for its next drawing
                 Assert.True(rented.Count == 0, $"{output}, stopped at check {at} of {checks}: {rented.Count} buffers are not back.");

@@ -88,7 +88,9 @@ internal struct C4BetaLegendData {
 /// <summary><c>c4-beta [context|container|component|dynamic|deployment]</c>. Children are authored top-level statements.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct C4BetaDiagram : ISyntaxNode<C4BetaDiagram> {
-    internal C4BetaDiagram(SyntaxNode node) => Node = node;
+    internal C4BetaDiagram(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -116,7 +118,9 @@ public readonly struct C4BetaDiagram : ISyntaxNode<C4BetaDiagram> {
 /// <summary>One authored typed element. Its span includes the body and closing brace; children are tags and nested elements.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct C4BetaElement : ISyntaxNode<C4BetaElement> {
-    internal C4BetaElement(SyntaxNode node) => Node = node;
+    internal C4BetaElement(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -168,7 +172,7 @@ public readonly struct C4BetaElement : ISyntaxNode<C4BetaElement> {
         get {
             if (Kind is C4BetaElementKind.Group or C4BetaElementKind.DeploymentNode)
                 return true;
-            foreach (var child in Elements)
+            foreach (C4BetaElement child in Elements)
                 return true;
             return false;
         }
@@ -184,7 +188,9 @@ public readonly struct C4BetaElement : ISyntaxNode<C4BetaElement> {
 /// <summary>An authored relation, with raw left/right endpoints and the semantic direction exposed separately. Children are tags.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct C4BetaRelation : ISyntaxNode<C4BetaRelation> {
-    internal C4BetaRelation(SyntaxNode node) => Node = node;
+    internal C4BetaRelation(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -240,7 +246,9 @@ public readonly struct C4BetaRelation : ISyntaxNode<C4BetaRelation> {
 /// <summary>One <c>:::tag</c>, including its colons in the node span.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct C4BetaTag : ISyntaxNode<C4BetaTag> {
-    internal C4BetaTag(SyntaxNode node) => Node = node;
+    internal C4BetaTag(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -255,7 +263,9 @@ public readonly struct C4BetaTag : ISyntaxNode<C4BetaTag> {
 /// <summary><c>style kind-or-tag key:value, …</c>. Children are entries in authored order.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct C4BetaStyle : ISyntaxNode<C4BetaStyle> {
-    internal C4BetaStyle(SyntaxNode node) => Node = node;
+    internal C4BetaStyle(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -274,7 +284,9 @@ public readonly struct C4BetaStyle : ISyntaxNode<C4BetaStyle> {
 /// <summary>One authored style key/value entry, including unsupported keys.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct C4BetaStyleEntry : ISyntaxNode<C4BetaStyleEntry> {
-    internal C4BetaStyleEntry(SyntaxNode node) => Node = node;
+    internal C4BetaStyleEntry(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -295,7 +307,9 @@ public readonly struct C4BetaStyleEntry : ISyntaxNode<C4BetaStyleEntry> {
 /// <summary>A top-level <c>direction TB|BT|LR|RL</c> statement.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct C4BetaDirection : ISyntaxNode<C4BetaDirection> {
-    internal C4BetaDirection(SyntaxNode node) => Node = node;
+    internal C4BetaDirection(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -310,7 +324,9 @@ public readonly struct C4BetaDirection : ISyntaxNode<C4BetaDirection> {
 /// <summary>A top-level <c>legend on|off</c> statement.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct C4BetaLegend : ISyntaxNode<C4BetaLegend> {
-    internal C4BetaLegend(SyntaxNode node) => Node = node;
+    internal C4BetaLegend(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -356,11 +372,13 @@ internal static class C4BetaText {
 
     internal static int DecodedLength(ReadOnlySpan<char> raw) {
         int length = raw.Length;
-        for (int i = 0; i < raw.Length - 1; i++)
+        for (int i = 0; i < raw.Length - 1; i++) {
             if (raw[i] == '\\') {
                 length--;
                 i++;
             }
+        }
+
         return length;
     }
 

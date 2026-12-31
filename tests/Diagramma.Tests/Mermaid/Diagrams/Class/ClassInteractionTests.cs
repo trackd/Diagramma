@@ -1,6 +1,6 @@
+using System.Numerics;
 using System.Text.Json;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Class;
 
@@ -14,11 +14,11 @@ public sealed class ClassInteractionTests {
     public void InteractionIdentityAndPrecedence_MatchBothNativeModels(string id) {
         JsonElement row = Corpus.RootElement.GetProperty("cases").EnumerateArray().Single(row => row.GetProperty("id").GetString() == id);
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(row.GetProperty("source").GetString()!);
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
-            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
+        MermaidDocument document = context.ParseReused(row.GetProperty("source").GetString()!);
+        foreach (DiagramTheme? theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
+            PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             foreach (JsonElement expected in row.GetProperty("classes").EnumerateArray()) {
-                var part = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Node && part.Id == expected.GetProperty("id").GetString());
+                ScenePart part = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Node && part.Id == expected.GetProperty("id").GetString());
                 Assert.Equal(expected.GetProperty("link").GetString(), part.Link?.Url);
                 Assert.Equal(expected.GetProperty("target").GetString(), part.Link?.Target);
                 Assert.Equal(expected.GetProperty("tooltip").GetString(), part.Tooltip);
@@ -42,9 +42,9 @@ public sealed class ClassInteractionTests {
     public void NoteAnchors_AreLinksAsInMermaid(string text, string? url, string? target) {
         string source = "classDiagram\nclass test { }\nnote for test \"" + text + "\"";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
-        var note = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Note);
+        MermaidDocument document = context.ParseReused(source);
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
+        ScenePart note = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Note);
         Assert.Equal(url, note.Link?.Url);
         Assert.Equal(target, note.Link?.Target);
         if (note.Link?.SourceSpan is { } span)
@@ -58,18 +58,18 @@ public sealed class ClassInteractionTests {
         const string callback = "click A call inspect(42, \"detail\") \"Inspect orders\"";
         string source = "classDiagram\nnamespace N { class A }\n" + link + "\n" + callback;
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
+        MermaidDocument document = context.ParseReused(source);
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         int index = scene.Parts.ToList().FindIndex(part => part.Id == "A");
-        var part = scene.Parts[index];
+        ScenePart part = scene.Parts[index];
         Assert.Equal(link, source[part.Link!.SourceSpan!.Value.Start..part.Link.SourceSpan.Value.End]);
-        var action = Assert.Single(part.Callbacks);
+        SceneCallback action = Assert.Single(part.Callbacks);
         Assert.Equal(callback, source[action.SourceSpan!.Value.Start..action.SourceSpan.Value.End]);
         Assert.Equal("42, \"detail\"", action.Arguments);
         Assert.Equal("Inspect orders", source[part.TooltipSourceSpan!.Value.Start..part.TooltipSourceSpan.Value.End]);
-        var bounds = scene.PartBounds(index);
+        (Vector2 Min, Vector2 Max) bounds = scene.PartBounds(index);
         Assert.Equal("Inspect orders", scene.DescribeAt((bounds.Min + bounds.Max) / 2));
-        var actions = Assert.IsAssignableFrom<IList<SceneCallback>>(part.Callbacks);
+        IList<SceneCallback> actions = Assert.IsAssignableFrom<IList<SceneCallback>>(part.Callbacks);
         Assert.True(actions.IsReadOnly);
         Assert.Throws<NotSupportedException>(() => actions.Add(new("other")));
         context.ParseReused("classDiagram\nclass Other");
@@ -84,7 +84,7 @@ public sealed class ClassInteractionTests {
     [InlineData("_parent")]
     [InlineData("_top")]
     public void ExplicitLinkTargets_ReachSvgWithoutChangingClassText(string target) {
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange($"classDiagram\nclass A\nclick A href \"/orders?a=1&b=2\" \"Orders <detail>\" {target}"));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange($"classDiagram\nclass A\nclick A href \"/orders?a=1&b=2\" \"Orders <detail>\" {target}"));
         string svg = SvgEncoder.EncodeToString(scene, new RasterOptions(), new SvgOptions());
         Assert.Contains("href=\"/orders?a=1&amp;b=2\"", svg);
         Assert.Contains("target=\"" + target + "\"", svg);
@@ -96,8 +96,8 @@ public sealed class ClassInteractionTests {
     [Fact]
     public void CallbacksRemainInertAndSvgPolicyFiltersLinks_WhileCpuPaintStaysReadable() {
         const string body = "classDiagram\nclass A { +run() }";
-        var baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(body));
-        var actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(body + "\nlink A \"javascript:launch()\" \"Details\"\ncallback A \"launch\""));
+        PixelScene baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(body));
+        PixelScene actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(body + "\nlink A \"javascript:launch()\" \"Details\"\ncallback A \"launch\""));
         Assert.Equal("javascript:launch()", actual.Parts[0].Link!.Url);
         var options = new RasterOptions { Labels = RasterLabels.Bake };
         var disabled = new SvgOptions { Links = LinkPolicy.None };
@@ -121,8 +121,8 @@ public sealed class ClassInteractionTests {
         const string source = "classDiagram\nclass `A B`\nlink `A B` \"/a\" \"Details\"\ncallback `A B` \"inspect\"";
         using var context = new MermaidParserContext();
         Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source)));
-        var document = context.ParseReused("classDiagram\n" + body);
-        var graph = ClassLayout.Arrange(document, new PixelLayoutOptions())!;
+        MermaidDocument document = context.ParseReused("classDiagram\n" + body);
+        PixelGraph graph = ClassLayout.Arrange(document, new PixelLayoutOptions())!;
         var builder = new PixelSceneBuilder();
         Assert.Equal(0, Allocations.Measure(() => ClassInteractions.Attach(document, graph, builder)));
     }
@@ -133,7 +133,7 @@ public sealed class ClassInteractionTests {
     [InlineData("https://example.test/orders", true, false)]
     [InlineData("javascript:launch()", false, false)]
     public void SvgLinkPolicy_PreservesMetadataAndFiltersUnusableAnchors(string url, bool relativeOnly, bool anchor) {
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange($"classDiagram\nclass A\nlink A \"{url}\""));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange($"classDiagram\nclass A\nlink A \"{url}\""));
         string svg = SvgEncoder.EncodeToString(scene, new RasterOptions(), new SvgOptions { Links = relativeOnly ? LinkPolicy.RelativeOnly : LinkPolicy.Default });
         Assert.Equal(url, Assert.Single(scene.Parts).Link!.Url);
         Assert.Equal(anchor, svg.Contains("<a data-id", StringComparison.Ordinal));
@@ -145,8 +145,8 @@ public sealed class ClassInteractionTests {
     [InlineData("callback A")]
     public void MalformedInteractionTargets_RetainPreciseErrorsAndRecover(string statement) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("classDiagram\nclass A\n" + statement + "\nclass B");
-        var error = Assert.Single(document.Diagnostics.ToArray());
+        MermaidDocument document = context.ParseReused("classDiagram\nclass A\n" + statement + "\nclass B");
+        Diagnostic error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.InvalidClick, error.Code);
         Assert.Equal(statement, document.Text(error.Span).ToString());
         Assert.Null(OrNull.Arrange(document));
@@ -161,9 +161,9 @@ public sealed class ClassInteractionTests {
     [InlineData("callback")]
     public void EmptyActionValues_PreserveAuthoredFieldsInsteadOfNativeEmptyTokenShift(string action) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused($"classDiagram\nclass A\n{action} A \"\" \"Details\"");
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
-        var part = Assert.Single(scene.Parts);
+        MermaidDocument document = context.ParseReused($"classDiagram\nclass A\n{action} A \"\" \"Details\"");
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
+        ScenePart part = Assert.Single(scene.Parts);
         Assert.Equal("Details", part.Tooltip);
         if (action == "link")
             Assert.Equal("", part.Link!.Url);

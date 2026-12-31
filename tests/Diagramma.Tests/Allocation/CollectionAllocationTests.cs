@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using Diagramma.Tests.Imaging;
 
 namespace Diagramma.Tests.Allocation;

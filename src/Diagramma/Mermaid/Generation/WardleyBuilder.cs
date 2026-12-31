@@ -1,5 +1,4 @@
 using System.Numerics;
-using Diagramma.Mermaid.Diagrams.Wardley;
 
 namespace Diagramma.Mermaid;
 
@@ -233,7 +232,7 @@ public sealed class WardleyBuilder : MermaidBuilder {
         CheckPlace(visibility, evolution, text);
         if (number < 0)
             throw new ArgumentOutOfRangeException(nameof(number), number, "The number of an annotation is zero or more.");
-        _annotations = number ?? _annotations + 1;
+        _annotations = number ?? (_annotations + 1);
         SourceText output = Source.Steps;
         output.Write("annotation ");
         output.Write(_annotations);
@@ -379,7 +378,9 @@ public sealed class WardleyBuilder : MermaidBuilder {
 
 /// <summary>Adds components to a pipeline of a Wardley map. <see cref="WardleyBuilder.InPipeline"/> returns it.</summary>
 public sealed class WardleyPipelineBuilder : MermaidBuilder {
-    internal WardleyPipelineBuilder(MermaidSource source, int container) : base(source) => Container = container;
+    internal WardleyPipelineBuilder(MermaidSource source, int container) : base(source) {
+        Container = container;
+    }
 
     /// <summary>Adds a component, which is as visible as the pipeline is.</summary>
     /// <param name="name">Its name, which is also what it shows. No other component of the map has it.</param>

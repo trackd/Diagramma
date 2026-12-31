@@ -6,7 +6,7 @@ public sealed class LineHopsTests {
     [Fact]
     public void Crossing_HorizontalSegmentYieldsRegardlessOfDrawOrder() {
         List<List<Vector2>> routes = [[new(0, 20), new(40, 20)], [new(20, 0), new(20, 40)]];
-        var hops = LineHops.Find(routes);
+        Dictionary<(int Edge, int Segment), List<LineHops.Hop>> hops = LineHops.Find(routes);
         LineHops.Hop hop = Assert.Single(Assert.Single(hops).Value);
         Assert.True(hops.ContainsKey((0, 0)));
         Assert.Equal(20, hop.Distance);
@@ -33,7 +33,7 @@ public sealed class LineHopsTests {
             [new(16, 0), new(16, 40)], [new(21, 0), new(21, 40)],
             [new(29, 0), new(29, 40)], [new(38, 0), new(38, 40)],
         ];
-        var hops = LineHops.Find(routes);
+        Dictionary<(int Edge, int Segment), List<LineHops.Hop>> hops = LineHops.Find(routes);
         Assert.Equal(
             [new LineHops.Hop(15.5f, 4, 9.5f), new LineHops.Hop(29, 4, 4), new LineHops.Hop(38, 4.5f, 4.5f)],
             hops[(0, 0)]);
@@ -77,7 +77,7 @@ public sealed class LineHopsTests {
             routes.Add([new(0, 100 + (i * 10)), new(40, 100 + (i * 10))]);
         routes.Add([new(20, 0), new(20, 40)]);
 
-        var hops = LineHops.Find(routes);
+        Dictionary<(int Edge, int Segment), List<LineHops.Hop>> hops = LineHops.Find(routes);
         LineHops.Hop hop = Assert.Single(Assert.Single(hops).Value);
         Assert.True(hops.ContainsKey((0, 0)));
         Assert.Equal(20, hop.Distance);
@@ -102,7 +102,7 @@ public sealed class LineHopsTests {
     public void SortedRuns_FindTheSameHops(int runs) {
         List<List<Vector2>> routes = SquareRoutes(runs);
         Assert.Equal(runs, routes.Sum(static route => route.Count - 1));
-        var all = LineHops.Find(routes, int.MaxValue);
+        Dictionary<(int Edge, int Segment), List<LineHops.Hop>> all = LineHops.Find(routes, int.MaxValue);
         Assert.True(all.Count > runs / 10);
         Same(all, LineHops.Find(routes, 0));
         Same(all, LineHops.Find(routes));
@@ -112,7 +112,7 @@ public sealed class LineHopsTests {
 
         static void Same(Dictionary<(int Edge, int Segment), List<LineHops.Hop>> expected, Dictionary<(int Edge, int Segment), List<LineHops.Hop>> actual) {
             Assert.Equal(expected.Count, actual.Count);
-            foreach (var (run, hops) in expected)
+            foreach (((int Edge, int Segment) run, List<LineHops.Hop>? hops) in expected)
                 Assert.Equal(hops, actual[run]);
         }
     }

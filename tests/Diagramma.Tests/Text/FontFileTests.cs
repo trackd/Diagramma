@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using Diagramma.Text.Fonts;
 
 namespace Diagramma.Tests.Text;
@@ -23,8 +22,17 @@ public sealed class FontFileTests {
         byte[] coverage = new byte[Width * Height];
         float width = font.Measure(text, 20, decoration);
         font.Rasterize(new GeometryLabel {
-            X = 0, Y = 14, Anchor = GeometryAnchor.Start, Width = width, FontSize = 20, LineHeight = 20, Value = text, Decoration = decoration,
-            Color = new(0), FontFamily = font.Family, FontFace = font,
+            X = 0,
+            Y = 14,
+            Anchor = GeometryAnchor.Start,
+            Width = width,
+            FontSize = 20,
+            LineHeight = 20,
+            Value = text,
+            Decoration = decoration,
+            Color = new(0),
+            FontFamily = font.Family,
+            FontFace = font,
         }, coverage, Width, Height);
         (int left, int top, int right, int bottom, int ink) = (Width, Height, 0, 0, 0);
         for (int i = 0; i < coverage.Length; i++) {
@@ -109,7 +117,10 @@ public sealed class FontFileTests {
         string folder = Directory.CreateTempSubdirectory("fonts").FullName;
         try {
             Directory.CreateDirectory(Path.Combine(folder, "more", "deep"));
-            void Save(string name, byte[] font) => File.WriteAllBytes(Path.Combine(folder, name), font);
+            void Save(string name, byte[] font) {
+                File.WriteAllBytes(Path.Combine(folder, name), font);
+            }
+
             Save("a.ttf", TestFont.TrueType("Mine", block: 100, weight: 300));
             Save("b.ttf", TestFont.TrueType("Mine", block: 500));
             Save("more/c.TTF", TestFont.TrueType("Mine", block: 200, weight: 700));
@@ -174,7 +185,10 @@ public sealed class FontFileTests {
     [Fact]
     public void AStyleThatNamesAFont_KeepsTheFile_UnlessItIsMonospace() {
         var options = new PixelLayoutOptions { FontResolver = new FontFile(TestFont.TrueType()), IncludeSource = false };
-        string Style(string family) => MermaidDiagram.ToSvg("flowchart LR\nA\nstyle A font-family:" + family, layout: options);
+        string Style(string family) {
+            return MermaidDiagram.ToSvg("flowchart LR\nA\nstyle A font-family:" + family, layout: options);
+        }
+
         Assert.Contains("Test Sans", Style("Arial"), StringComparison.Ordinal);
         Assert.DoesNotContain("Test Sans", Style("monospace"), StringComparison.Ordinal);
     }

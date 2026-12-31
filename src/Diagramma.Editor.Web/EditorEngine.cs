@@ -3,7 +3,6 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Text.Json;
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Syntax;
 using Diagramma.Rendering;
 
 namespace Diagramma.Editor.Web;
@@ -24,6 +23,7 @@ public sealed partial class EditorEngine : IDisposable {
     private string? _drawnSource;
     private MermaidDocument? _drawn;
 
+    /// <inheritdoc/>
     public void Dispose() {
         _reader.Dispose();
         _editor.Dispose();
@@ -44,8 +44,9 @@ public sealed partial class EditorEngine : IDisposable {
         string? failure = null;
         try {
             (DiagramTheme theme, float? width, SecurityProfile security, bool includeSource) = ReadOptions(options);
-            if (security.MaxSourceLength > 0 && source.Length > security.MaxSourceLength)
+            if (security.MaxSourceLength > 0 && source.Length > security.MaxSourceLength) {
                 isTooLong = true;
+            }
             else {
                 (_drawnSource, _drawn) = (null, null);
                 document = _reader.ParseReused(source);
@@ -332,17 +333,28 @@ public sealed partial class EditorEngine : IDisposable {
             return texts;
         }
 
-        static DiagramDirection? Direction(string? name) => name switch {
-            "TB" or "TD" => DiagramDirection.TopToBottom,
-            "BT" => DiagramDirection.BottomToTop,
-            "LR" => DiagramDirection.LeftToRight,
-            "RL" => DiagramDirection.RightToLeft,
-            _ => null,
-        };
-        int? Number(string name) => root.TryGetProperty(name, out JsonElement value) && value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out int number) ? number : null;
-        string? Scalar(string name) => root.TryGetProperty(name, out JsonElement value) && value.ValueKind is JsonValueKind.Number or JsonValueKind.True or JsonValueKind.False
-            ? value.GetRawText() : Text(name);
-        string? Text(string name) => root.TryGetProperty(name, out JsonElement value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+        static DiagramDirection? Direction(string? name) {
+            return name switch {
+                "TB" or "TD" => DiagramDirection.TopToBottom,
+                "BT" => DiagramDirection.BottomToTop,
+                "LR" => DiagramDirection.LeftToRight,
+                "RL" => DiagramDirection.RightToLeft,
+                _ => null,
+            };
+        }
+
+        int? Number(string name) {
+            return root.TryGetProperty(name, out JsonElement value) && value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out int number) ? number : null;
+        }
+
+        string? Scalar(string name) {
+            return root.TryGetProperty(name, out JsonElement value) && value.ValueKind is JsonValueKind.Number or JsonValueKind.True or JsonValueKind.False
+                    ? value.GetRawText() : Text(name);
+        }
+
+        string? Text(string name) {
+            return root.TryGetProperty(name, out JsonElement value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+        }
     }
 
     /// <summary>The drawing as terminal text, or an empty string when there is none.</summary>
@@ -450,8 +462,14 @@ public sealed partial class EditorEngine : IDisposable {
         foreach (Completion item in found.Items) {
             json.StartObject();
             json.Text("kind", item.Kind switch {
-                CompletionKind.Type => "type", CompletionKind.Keyword => "keyword", CompletionKind.Setting => "setting", CompletionKind.Value => "value",
-                CompletionKind.Shape => "shape", CompletionKind.Link => "link", CompletionKind.Element => "element", _ => "icon",
+                CompletionKind.Type => "type",
+                CompletionKind.Keyword => "keyword",
+                CompletionKind.Setting => "setting",
+                CompletionKind.Value => "value",
+                CompletionKind.Shape => "shape",
+                CompletionKind.Link => "link",
+                CompletionKind.Element => "element",
+                _ => "icon",
             });
             json.Text("text", item.Text);
             if (item.Name.Length > 0)
@@ -475,7 +493,10 @@ public sealed partial class EditorEngine : IDisposable {
             json.StartObject();
             json.Text("key", setting.Key);
             json.Text("type", setting.Type switch {
-                MermaidSettingType.Number => "number", MermaidSettingType.Boolean => "boolean", MermaidSettingType.Choice => "choice", _ => "text",
+                MermaidSettingType.Number => "number",
+                MermaidSettingType.Boolean => "boolean",
+                MermaidSettingType.Choice => "choice",
+                _ => "text",
             });
             if (setting.Values.Count > 0) {
                 json.StartArray("values");
@@ -484,9 +505,9 @@ public sealed partial class EditorEngine : IDisposable {
                 json.EndArray();
             }
             if (double.IsFinite(setting.Minimum))
-                json.Text("minimum", setting.Minimum.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                json.Text("minimum", setting.Minimum.ToString(CultureInfo.InvariantCulture));
             if (double.IsFinite(setting.Maximum))
-                json.Text("maximum", setting.Maximum.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                json.Text("maximum", setting.Maximum.ToString(CultureInfo.InvariantCulture));
             if (setting.Default is { Length: > 0 } usual)
                 json.Text("usual", usual);
             if (written.Value.Length > 0)
@@ -555,8 +576,9 @@ public sealed partial class EditorEngine : IDisposable {
             };
         }
         if (json.RootElement.TryGetProperty("width", out JsonElement number) && number.ValueKind == JsonValueKind.Number
-            && number.TryGetSingle(out float pixels) && pixels >= 1 && float.IsFinite(pixels))
+            && number.TryGetSingle(out float pixels) && pixels >= 1 && float.IsFinite(pixels)) {
             width = pixels;
+        }
         // Anything but the exact word stays strict.
         if (json.RootElement.TryGetProperty("security", out JsonElement level) && level.ValueKind == JsonValueKind.String && level.ValueEquals("standard"))
             security = SecurityProfile.Standard;

@@ -57,7 +57,7 @@ internal static partial class GraphLayout {
             widest <<= 1;
         // RANK, items, pos, initial, two found orders, best, bary sum and count, moving, stack (all + segments), owner (dummies),
         // succ and pred starts, layer starts, EF, ET, succE, predE, targets, the tree.
-        return (10 * all) + all + segments + dummies + (2 * (all + 1)) + (maxRank + 2) + (5 * segments) + (2 * widest)
+        return (10 * all) + all + segments + dummies + (2 * (all + 1)) + maxRank + 2 + (5 * segments) + (2 * widest)
             + (placing ? PlaceSize(all, segments) : 0);
     }
 
@@ -215,8 +215,10 @@ internal static partial class GraphLayout {
                     if ((labelRank & 1) == 1)
                         labelRank += reversed ? 1 : -1;
                 }
-                else if (step == 2 && (labelRank & 1) == 0)
+                else if (step == 2 && (labelRank & 1) == 0) {
                     labelRank += reversed ? 1 : -1;
+                }
+
                 int labelWide = labelSize[index];
                 labelSize[index] = int.MinValue;
                 if (labelRank > ra && labelRank < rb) {
@@ -228,7 +230,7 @@ internal static partial class GraphLayout {
             centre = Take(work, ref taken, all);
             o.Place(room, kind, nodeSep, edgeSep, centre, work[taken..]);
             for (int index = 0; index < edges.Count; index++)
-                labelSize[index] = labelSize[index] < 0 && labelSize[index] != int.MinValue ? centre[~labelSize[index]] : int.MinValue;
+                labelSize[index] = labelSize[index] is < 0 and not int.MinValue ? centre[~labelSize[index]] : int.MinValue;
         }
 
         int k2 = 0;
@@ -399,7 +401,7 @@ internal static partial class GraphLayout {
                         for (int pass = 0; pass < 2; pass++) {
                             if (pass == 1 && lo == hi)
                                 break;
-                            int e = list[(pass == 0) != right ? lo : hi], w = other[e];
+                            int e = list[pass == 0 != right ? lo : hi], w = other[e];
                             int index = right ? adjacentLast - Pos[w] : Pos[w];
                             if (align[v] == v && previousIndex < index && conflict[e] == 0) {
                                 align[w] = v;

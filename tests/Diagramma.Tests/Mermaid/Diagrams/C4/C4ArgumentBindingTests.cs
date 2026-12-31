@@ -1,6 +1,5 @@
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.C4;
 
@@ -10,10 +9,10 @@ public sealed class C4ArgumentBindingTests {
     public void ResolvedArgumentTextAndShape_SurviveParserContextReuse() {
         const string source = "C4Container\nContainer(a, \"Gateway\", $descr=\"first\", \"Retained description\", $tags=\"db\")";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
+        MermaidDocument document = context.ParseReused(source);
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
-        var node = Assert.Single(scene.Parts);
+        ScenePart node = Assert.Single(scene.Parts);
         Assert.Equal("Gateway\n[Container]\nRetained description", node.Text);
         context.ParseReused("C4Context\nPerson(a, \"Replacement\")");
         Assert.Equal(svg, SvgEncoder.EncodeToString(scene, new RasterOptions()));
@@ -32,8 +31,8 @@ public sealed class C4ArgumentBindingTests {
     [InlineData("c4-beta\nlegend off\nperson a \"C:\\\\temp\" \"C:\\\\temp\\\\\"", "C:\\temp", "C:\\temp\\")]
     public void EscapedQuotes_AreQuotesInEveryOutput(string source, string name, string description) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
+        MermaidDocument document = context.ParseReused(source);
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal($"{name}\n[Person]\n{description}", Assert.Single(scene.Parts).Text);
         string text = MermaidDiagram.ArrangeText(document).ToText(CellCharset.Unicode);
         foreach (string line in $"{name}\n{description}".Split('\n'))
@@ -49,15 +48,15 @@ public sealed class C4ArgumentBindingTests {
     public void EmptyNamedValues_ReportWhereMermaidFailsAndKeepFollowingStatements(string argument, int fromEquals) {
         string source = "C4Context\nPerson(a, \"A\", " + argument + ")\nSystem(b, \"B\")";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        var diagnostic = Assert.Single(document.Diagnostics.ToArray(), item => item.Code == DiagnosticCode.InvalidArguments);
+        MermaidDocument document = context.ParseReused(source);
+        Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray(), item => item.Code == DiagnosticCode.InvalidArguments);
         int equals = source.IndexOf(argument, StringComparison.Ordinal) + argument.IndexOf('=');
         Assert.Equal(equals + fromEquals, diagnostic.Span.Start);
         Assert.Equal(1, diagnostic.Span.Length);
         var elements = new List<C4Element>();
-        foreach (var element in document.Descendants<C4Element>())
+        foreach (C4Element element in document.Descendants<C4Element>())
             elements.Add(element);
-        var following = Assert.Single(elements, item => item.Alias.SequenceEqual("b"));
+        C4Element following = Assert.Single(elements, item => item.Alias.SequenceEqual("b"));
         Assert.Equal("System(b, \"B\")", document.Text(following.Node.Span).ToString());
         Assert.Equal(source, document.SourceText);
     }
@@ -73,13 +72,13 @@ public sealed class C4ArgumentBindingTests {
     [InlineData("Person(a, \"A\", \"Description\", \"PiPe\")", "queue", false)]
     [InlineData("Person(a, \"A\", $shape=\"rounded\")", "box", false)]
     public void BuiltInShapeFields_KeepPriorityAndTheAuthoredMacroMeaning(string call, string expected, bool omitted) {
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
+        foreach (DiagramTheme? theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             using var context = new MermaidParserContext();
-            var document = context.ParseReused("C4Context\n" + call);
+            MermaidDocument document = context.ParseReused("C4Context\n" + call);
             var options = new PixelLayoutOptions { DefaultTheme = theme };
             string? caption = null;
-            var graph = Assert.IsType<PixelGraph>(C4Layout.Arrange(document, options, ref caption));
-            var box = Assert.Single(graph.Boxes);
+            PixelGraph graph = Assert.IsType<PixelGraph>(C4Layout.Arrange(document, options, ref caption));
+            PixelGraph.Box box = Assert.Single(graph.Boxes);
             ShapeKind kind = expected switch {
                 "queue" => PixelShapes.C4Queue,
                 "cylinder" => PixelShapes.Mermaid13Cylinder,
@@ -92,11 +91,11 @@ public sealed class C4ArgumentBindingTests {
             Assert.Contains("[Person]", box.Label, StringComparison.Ordinal);
             if (expected != "person")
                 Assert.InRange(graph.Graph.Items[0].Height, 1, 200);
-            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
-            var node = Assert.Single(scene.Parts);
+            PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
+            ScenePart node = Assert.Single(scene.Parts);
             Assert.Contains("[Person]", node.Text, StringComparison.Ordinal);
             Assert.Equal(call, document.Text(node.SourceSpan!.Value).ToString());
-            var diagnostics = document.Diagnostics.ToArray();
+            Diagnostic[] diagnostics = document.Diagnostics.ToArray();
             Assert.Equal(omitted ? 1 : 0, diagnostics.Length);
             if (omitted)
                 Assert.Equal(DiagnosticCode.NotRendered, diagnostics[0].Code);
@@ -119,11 +118,11 @@ public sealed class C4ArgumentBindingTests {
     [InlineData("System(a, \"A\", $techn=\"SQL\")", "A\n[Software System: SQL]")]
     [InlineData("Container(a, \"A\", $descr=\"D\", \"\")", "A\n[Container]")]
     public void MixedOptionalArguments_KeepAuthoredSlotsAndLastAssignment(string call, string expected) {
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
+        foreach (DiagramTheme? theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             using var context = new MermaidParserContext();
-            var document = context.ParseReused("C4Container\n" + call);
-            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
-            var node = Assert.Single(scene.Parts);
+            MermaidDocument document = context.ParseReused("C4Container\n" + call);
+            PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
+            ScenePart node = Assert.Single(scene.Parts);
             Assert.Equal(expected, node.Text);
             Assert.Equal(call, document.Text(node.SourceSpan!.Value).ToString());
             Assert.Empty(document.Diagnostics.ToArray());
@@ -139,9 +138,9 @@ public sealed class C4ArgumentBindingTests {
     [InlineData("\"HTTP\", $techn=\"Queue\"", "Uses [Queue]")]
     public void RelationshipArguments_UseTheSameSlotAndAssignmentRules(string arguments, string expected) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("C4Context\nPerson(a, \"A\")\nSystem(b, \"B\")\nRel(a, b, \"Uses\", " + arguments + ")");
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
-        var edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
+        MermaidDocument document = context.ParseReused("C4Context\nPerson(a, \"A\")\nSystem(b, \"B\")\nRel(a, b, \"Uses\", " + arguments + ")");
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
+        ScenePart edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
         Assert.Equal(expected, edge.Text);
         Assert.Equal("a", scene.Parts[edge.From].Id);
         Assert.Equal("b", scene.Parts[edge.To].Id);

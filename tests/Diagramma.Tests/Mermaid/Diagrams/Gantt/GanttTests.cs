@@ -1,9 +1,8 @@
 
-using Diagramma.Mermaid;
-using Diagramma.Tests.Mermaid.Parsing.Styles;
 using System.Globalization;
 using System.Xml.Linq;
 using Diagramma.Tests.Imaging;
+using Diagramma.Tests.Mermaid.Parsing.Styles;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Gantt;
 
@@ -25,9 +24,12 @@ public sealed class GanttTests {
     /// <summary>A schedule shorter than a second fills the plot as any other does.</summary>
     [Fact]
     public void ScheduleOfMilliseconds_FillsThePlot() {
-        static float[] Bars(string format, string unit) => [.. XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(
+        static float[] Bars(string format, string unit) {
+            return [.. XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(
             $"gantt\ndateFormat {format}\ntodayMarker off\nA :a, 0, 30{unit}\nB :after a, 20{unit}", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal })), new RasterOptions()))
             .Descendants(Svg + "rect").Where(static x => x.Attribute("width") is not null).Select(static x => (float)x.Attribute("width")!)];
+        }
+
         float[] seconds = Bars("X", "s");
         Assert.NotEmpty(seconds);
         Assert.Equal(seconds, Bars("x", "ms"));
@@ -37,9 +39,15 @@ public sealed class GanttTests {
     public void CriticalDoneTask_IsFilledAsDoneWithTheCriticalBorder() {
         // Mermaid 13's gantt paint.ts: `doneCrit` takes doneTaskBkgColor and critBorderColor (docs/syntax/gantt.md#2).
         DiagramTheme theme = DiagramTheme.Default;
-        string Drawn(string tags) => FlatSvg.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(
+        string Drawn(string tags) {
+            return FlatSvg.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(
             $"gantt\ndateFormat YYYY-MM-DD\nT :{tags}a1, 2024-01-01, 3d", new PixelLayoutOptions { DefaultTheme = theme })), new RasterOptions());
-        static string Hex(int rgb) => "#" + rgb.ToString("x6", CultureInfo.InvariantCulture);
+        }
+
+        static string Hex(int rgb) {
+            return "#" + rgb.ToString("x6", CultureInfo.InvariantCulture);
+        }
+
         Assert.Contains(Hex(theme.TaskCritical.Rgb), Drawn("crit, "));
         string both = Drawn("crit, done, ");
         Assert.Contains(Hex(theme.TaskDone.Rgb), both);
@@ -52,7 +60,7 @@ public sealed class GanttTests {
         // Mermaid's lexer ends a click after its `href "…"`, so the rest of the line is a task.
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(
             "gantt\ndateFormat YYYY-MM-DD\na :a1, 2024-01-01, 1d\nclick a1 href \"u\" c :2024-01-03, 1d", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
-        XDocument svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
+        var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         string[] labels = svg.Descendants(Svg + "text").Select(x => x.Value).ToArray();
         Assert.Contains("c", labels);
         Assert.DoesNotContain(labels, label => label.Contains("click", StringComparison.Ordinal));
@@ -313,7 +321,9 @@ public sealed class GanttTests {
         Assert.Null(Marker(MarkerSource + "todayMarker off", midpoint).Marker);
         Assert.NotNull(Marker(MarkerSource + "todayMarker off\ntodayMarker stroke:#123456", midpoint).Marker);
 
-        static float X(XElement? marker) => float.Parse(Assert.IsType<XElement>(marker).Attribute("x1")!.Value, CultureInfo.InvariantCulture);
+        static float X(XElement? marker) {
+            return float.Parse(Assert.IsType<XElement>(marker).Attribute("x1")!.Value, CultureInfo.InvariantCulture);
+        }
     }
 
     [Fact]
@@ -447,7 +457,7 @@ public sealed class GanttTests {
     [InlineData("excludes weekends\nweekend friday", "2026-01-08", 0.2, 0.4)]
     [InlineData("excludes 2026-01-10", "2026-01-09", 0.25, 0.25)]
     public void ExcludedDays_ShadeResolvedDates(string settings, string start, double offset, double fraction) {
-        var (scene, root) = ExclusionScene($"gantt\ntodayMarker off\n{settings}\nTask: {start}, 3d");
+        (PixelScene? scene, XElement? root) = ExclusionScene($"gantt\ntodayMarker off\n{settings}\nTask: {start}, 3d");
         XElement shade = Assert.Single(Shades(root));
         (double left, double right) = Plot(root);
         double width = right - left;
@@ -457,7 +467,7 @@ public sealed class GanttTests {
 
         var raster = new RgbaRaster();
         scene.Rasterize(raster, new RasterOptions { LineWidth = 1, Labels = RasterLabels.Overlay });
-        int x = (int)(Number(shade, "x") + Number(shade, "width") * 0.37);
+        int x = (int)(Number(shade, "x") + (Number(shade, "width") * 0.37));
         int y = (int)Number(shade, "y") + 1;
         Assert.InRange(ImagingSamples.Alpha(raster, x, y), 40, 56);
     }
@@ -477,7 +487,7 @@ public sealed class GanttTests {
         Assert.True(Number(shade, "x") >= Plot(root).Left);
         var raster = new RgbaRaster();
         scene.Rasterize(raster, new RasterOptions { LineWidth = 1, Labels = RasterLabels.Overlay });
-        int x = (int)(Number(shade, "x") + Number(shade, "width") * 0.37);
+        int x = (int)(Number(shade, "x") + (Number(shade, "width") * 0.37));
         int y = (int)Number(shade, "y") + 1;
         Assert.Equal(0x123456, ImagingSamples.Rgb(raster, x, y));
         Assert.Equal(255, ImagingSamples.Alpha(raster, x, y));
@@ -516,7 +526,7 @@ public sealed class GanttTests {
     [Fact]
     public void ExcludedDays_ClipPartialDaysAndHandleMaximumDate() {
         const string prefix = "gantt\ntodayMarker off\ndateFormat YYYY-MM-DD HH:mm\n";
-        var (_, root) = ExclusionScene(prefix + "excludes 2026-01-02\nA: milestone, 2026-01-02 12:00, 0d\nB: milestone, 2026-01-03 12:00, 0d");
+        (PixelScene _, XElement? root) = ExclusionScene(prefix + "excludes 2026-01-02\nA: milestone, 2026-01-02 12:00, 0d\nB: milestone, 2026-01-03 12:00, 0d");
         XElement shade = Assert.Single(Shades(root));
         (double left, double right) = Plot(root);
         Assert.Equal(left, Number(shade, "x"), 1);
@@ -542,7 +552,7 @@ public sealed class GanttTests {
 
     [Fact]
     public void ExcludedDays_MultipleRangesAndIncludedExceptions() {
-        var (_, root) = ExclusionScene("gantt\ntodayMarker off\nexcludes weekends\nTask: 2026-01-09, 10d");
+        (PixelScene _, XElement? root) = ExclusionScene("gantt\ntodayMarker off\nexcludes weekends\nTask: 2026-01-09, 10d");
         Assert.Equal(2, Shades(root).Count());
 
         (_, root) = ExclusionScene("gantt\ntodayMarker off\nexcludes weekends\nincludes 2026-01-10, 2026-01-11\nTask: 2026-01-09, 3d");
@@ -575,7 +585,7 @@ public sealed class GanttTests {
     // Excluded days sit under the grid, from gridLineStartPadding 35 to the bottom axis (diagram-gantt layout/parts.ts excludesOf).
     [Fact]
     public void ExcludedDays_SpanTheGridUnderItsLines() {
-        var (_, root) = ExclusionScene("gantt\ntodayMarker off\nexcludes weekends\nTask: 2026-01-09, 3d");
+        (PixelScene _, XElement? root) = ExclusionScene("gantt\ntodayMarker off\nexcludes weekends\nTask: 2026-01-09, 3d");
         XElement shade = Assert.Single(Shades(root));
         Assert.Equal(35, Number(shade, "y"), 1);
         // One row: the chart is 2 topPaddings and a 24 px row tall, and the bottom axis is a topPadding above its foot.
@@ -591,7 +601,7 @@ public sealed class GanttTests {
     // topPaddings and a row of barHeight + barGap, and the plot runs from leftPadding to useWidth less rightPadding.
     [Fact]
     public void Configuration_SetsTheBarsPaddingsAndWidth() {
-        var (_, root) = ExclusionScene("%%{init: {\"gantt\": {\"barHeight\": 30, \"barGap\": 10, \"topPadding\": 60, \"gridLineStartPadding\": 20, "
+        (PixelScene _, XElement? root) = ExclusionScene("%%{init: {\"gantt\": {\"barHeight\": 30, \"barGap\": 10, \"topPadding\": 60, \"gridLineStartPadding\": 20, "
             + "\"leftPadding\": 100, \"rightPadding\": 40, \"useWidth\": 900}}}%%\ngantt\ntodayMarker off\nexcludes weekends\nTask: 2026-01-09, 3d");
         Assert.Equal(900, Number(root, "width"), 1);
         XElement shade = Assert.Single(Shades(root));
@@ -605,8 +615,8 @@ public sealed class GanttTests {
 
     [Fact]
     public void Configuration_ValuesMermaidIgnoresKeepTheDefaults() {
-        var (_, plain) = ExclusionScene("gantt\ntodayMarker off\nTask: 2026-01-09, 3d");
-        var (_, ignored) = ExclusionScene("%%{init: {\"gantt\": {\"barHeight\": -3, \"topPadding\": \"60\", \"numberSectionStyles\": 0, \"fontSize\": 0}}}%%\n"
+        (PixelScene _, XElement? plain) = ExclusionScene("gantt\ntodayMarker off\nTask: 2026-01-09, 3d");
+        (PixelScene _, XElement? ignored) = ExclusionScene("%%{init: {\"gantt\": {\"barHeight\": -3, \"topPadding\": \"60\", \"numberSectionStyles\": 0, \"fontSize\": 0}}}%%\n"
             + "gantt\ntodayMarker off\nTask: 2026-01-09, 3d");
         Assert.Equal(Number(plain, "height"), Number(ignored, "height"), 1);
     }
@@ -671,7 +681,7 @@ public sealed class GanttTests {
             }
             TextScene scene = MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 100 });
             Assert.False(document.HasErrors, string.Join('\n', document.Diagnostics.ToArray()));
-            var last = scene.Schedule.Span[^1];
+            ScheduleTask last = scene.Schedule.Span[^1];
             Assert.Equal(DateTime.Parse(start, CultureInfo.InvariantCulture), last.Start);
             Assert.Equal(DateTime.Parse(end, CultureInfo.InvariantCulture), last.End);
         }
@@ -772,7 +782,10 @@ public sealed class GanttTests {
     [Fact]
     public void NarrowChart_GridLeavesNamesFree() {
         const string Source = "section S\nCompleted task :2024-01-01, 2d\nz :2024-01-01, 40d\n";
-        static int Lines(XElement svg) => svg.Descendants().Count(static element => element.Name.LocalName is "line" or "path" && (string?)element.Attribute("stroke-opacity") is not null);
+        static int Lines(XElement svg) {
+            return svg.Descendants().Count(static element => element.Name.LocalName is "line" or "path" && (string?)element.Attribute("stroke-opacity") is not null);
+        }
+
         int whole = Lines(AtWidth(Source, 1200)), broken = Lines(AtWidth(Source, 300));
         Assert.True(broken > whole, $"{broken} pieces, {whole} lines");
         Assert.Equal(whole, Lines(Mermaid13(Source)));

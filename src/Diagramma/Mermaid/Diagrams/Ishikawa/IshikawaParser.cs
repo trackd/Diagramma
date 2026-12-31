@@ -1,5 +1,3 @@
-using Diagramma.Mermaid.Parsing;
-
 namespace Diagramma.Mermaid.Diagrams.Ishikawa;
 
 /// <summary>Pipeline entry for <c>ishikawa</c> and <c>ishikawa-beta</c>: a fishbone in pixels, an outline as text.</summary>

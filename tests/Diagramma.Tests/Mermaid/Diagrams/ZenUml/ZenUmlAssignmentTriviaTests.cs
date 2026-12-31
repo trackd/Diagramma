@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.ZenUml;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.ZenUml;
@@ -11,11 +10,11 @@ public sealed class ZenUmlAssignmentTriviaTests {
         string assignment = modifier + "Type /* type */ result /* before equals */ = await Api.read() {Store.load()}";
         string source = "zenuml\r\nClient.run(){" + assignment + "}\r\nEnd.read()";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         int assigned = 0;
         int nested = 0;
-        foreach (var statement in document.Descendants<ZenUmlStatement>()) {
+        foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>()) {
             if (statement.To.Name.SequenceEqual("Api")) {
                 assigned++;
                 Assert.Equal("Client", statement.From.Name.ToString());
@@ -44,12 +43,13 @@ public sealed class ZenUmlAssignmentTriviaAllocationTests {
         using var context = new MermaidParserContext();
         int assignments = 0;
         void Parse() {
-            var document = context.ParseReused(source, ZenUmlParser.Instance);
+            MermaidDocument document = context.ParseReused(source, ZenUmlParser.Instance);
             if (document.HasErrors)
                 throw new InvalidOperationException("The commented typed assignment must parse.");
-            foreach (var statement in document.Descendants<ZenUmlStatement>())
+            foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>()) {
                 if (!statement.AssigneeTypeSpan.IsEmpty)
                     assignments++;
+            }
         }
         Assert.Equal(0, Allocations.Measure(Parse, warmup: 256));
         Assert.True(assignments > 0);

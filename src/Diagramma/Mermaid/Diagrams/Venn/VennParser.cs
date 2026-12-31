@@ -1,5 +1,3 @@
-using Diagramma.Mermaid.Parsing;
-
 namespace Diagramma.Mermaid.Diagrams.Venn;
 
 /// <summary>Pipeline entry for <c>venn-beta</c>: circles in pixels, a table of regions as text.</summary>

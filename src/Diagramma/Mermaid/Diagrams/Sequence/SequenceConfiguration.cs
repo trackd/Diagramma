@@ -7,8 +7,8 @@ namespace Diagramma.Mermaid.Diagrams.Sequence;
 internal static class SequenceConfiguration {
     internal static (bool? Value, SourceSpan Span) SequenceWrap(MermaidDocument document) {
         Found found = Read(document);
-        var global = ThemeReader.Boolean(document, found.Wrap, found.WrapSpan, found.WrapIsString);
-        var scoped = ThemeReader.Boolean(document, found.SequenceWrap, found.SequenceWrapSpan, found.SequenceWrapIsString);
+        (bool? Value, SourceSpan Span) global = Boolean(document, found.Wrap, found.WrapSpan, found.WrapIsString);
+        (bool? Value, SourceSpan Span) scoped = Boolean(document, found.SequenceWrap, found.SequenceWrapSpan, found.SequenceWrapIsString);
         return global.Value == true ? global : scoped.Value == true ? scoped : scoped.Value.HasValue ? scoped : global;
     }
 
@@ -18,10 +18,12 @@ internal static class SequenceConfiguration {
     /// </summary>
     internal static bool[]? UsedParticipants(MermaidDocument document) {
         Found found = Read(document);
-        if (!found.SequenceSizes.TryGetValue("hideUnusedParticipants", out var flag)
-            || ThemeReader.Boolean(document, flag.Value, flag.Span, flag.IsString).Value != true)
+        if (!found.SequenceSizes.TryGetValue("hideUnusedParticipants", out (string Value, SourceSpan Span, bool IsString) flag)
+            || Boolean(document, flag.Value, flag.Span, flag.IsString).Value != true) {
             return null;
-        var used = new bool[document.NodeCount];
+        }
+
+        bool[] used = new bool[document.NodeCount];
         for (int row = 1; row < document.NodeCount; row++) {
             ref SyntaxRow node = ref document.Row(row);
             switch (node.Kind) {
@@ -52,24 +54,24 @@ internal static class SequenceConfiguration {
 
     internal static bool? SequenceMirrorActors(MermaidDocument document) {
         Found found = Read(document);
-        return ThemeReader.Boolean(document, found.MirrorActors, found.MirrorActorsSpan, found.MirrorActorsIsString).Value;
+        return Boolean(document, found.MirrorActors, found.MirrorActorsSpan, found.MirrorActorsIsString).Value;
     }
 
     internal static bool? SequenceShowNumbers(MermaidDocument document) {
         Found found = Read(document);
-        return ThemeReader.Boolean(document, found.ShowNumbers, found.ShowNumbersSpan, found.ShowNumbersIsString).Value;
+        return Boolean(document, found.ShowNumbers, found.ShowNumbersSpan, found.ShowNumbersIsString).Value;
     }
 
     internal static (float? ActivationWidth, float? NoteMargin, float? BoxMargin, float? BoxTextMargin,
         float? LabelWidth, float? LabelHeight, bool? RightAngles) SequenceDetails(MermaidDocument document) {
         Found found = Read(document);
-        bool? rightAngles = found.SequenceSizes.TryGetValue("rightAngles", out var flag)
-            ? ThemeReader.Boolean(document, flag.Value, flag.Span, flag.IsString).Value : null;
+        bool? rightAngles = found.SequenceSizes.TryGetValue("rightAngles", out (string Value, SourceSpan Span, bool IsString) flag)
+            ? Boolean(document, flag.Value, flag.Span, flag.IsString).Value : null;
         return (Length("activationWidth", 1), Length("noteMargin"), Length("boxMargin"), Length("boxTextMargin"),
             Length("labelBoxWidth"), Length("labelBoxHeight"), rightAngles);
 
         float? Length(string key, float minimum = 0) {
-            if (!found.SequenceSizes.TryGetValue(key, out var setting))
+            if (!found.SequenceSizes.TryGetValue(key, out (string Value, SourceSpan Span, bool IsString) setting))
                 return null;
             return SequenceLength(document, setting.Value, setting.IsString, setting.Span) is { } value ? MathF.Max(minimum, value) : null;
         }
@@ -93,7 +95,7 @@ internal static class SequenceConfiguration {
         return (ReadAlignment("messageAlign"), ReadAlignment("noteAlign"));
 
         string? ReadAlignment(string key) {
-            if (!found.SequenceSizes.TryGetValue(key, out var setting))
+            if (!found.SequenceSizes.TryGetValue(key, out (string Value, SourceSpan Span, bool IsString) setting))
                 return null;
             if (setting.Value is "left" or "right" or "center")
                 return setting.Value;
@@ -128,16 +130,19 @@ internal static class SequenceConfiguration {
                 common = common with { Size = parsed };
                 sourceSize = true;
             }
-            else
+            else {
                 SequenceWarning(document, found.VariableSpans["fontSize"]);
+            }
         }
         string? family = variables.GetValueOrDefault("fontFamily")
             ?? (settings.ThemeValueResolver is null ? found.FontFamily : settings.ResolvedFontFamily);
         // The options already draw the document's fontFamily, or warned of it (ThemeReader.SourceFamily).
-        if (family is not null && settings.SourceFamilyApplied)
+        if (family is not null && settings.SourceFamilyApplied) {
             sourceFamily = ConfigurationFontFamily.Valid(family);
-        else if (family is not null)
+        }
+        else if (family is not null) {
             common = Family(family, variables.ContainsKey("fontFamily") ? found.VariableSpans["fontFamily"] : found.FontFamilySpan, common, out sourceFamily);
+        }
         else if (common.Face is null && settings.FontResolver is { } resolver) {
             common = common with { Face = resolver.Resolve(common.Family, common.Kind) };
             common.Validate();
@@ -145,35 +150,37 @@ internal static class SequenceConfiguration {
         }
         LabelFont title = common with { Size = sourceSize ? themeSize : fallback.Size };
         bool rootSize = false;
-        if (found.SequenceSizes.TryGetValue("$fontSize", out var root)) {
+        if (found.SequenceSizes.TryGetValue("$fontSize", out (string Value, SourceSpan Span, bool IsString) root)) {
             if (TryFontSize(root.Value, themeSize, out float parsed)) {
                 common = common with { Size = parsed };
                 rootSize = true;
             }
-            else
+            else {
                 SequenceWarning(document, root.Span);
+            }
         }
-        var actor = Role("actor");
-        var message = Role("message");
-        var note = Role("note");
+        (LabelFont Font, bool Bold, bool Explicit) actor = Role("actor");
+        (LabelFont Font, bool Bold, bool Explicit) message = Role("message");
+        (LabelFont Font, bool Bold, bool Explicit) note = Role("note");
         return new(actor.Font, message.Font, note.Font, title, actor.Bold, message.Bold, note.Bold, message.Explicit);
 
         (LabelFont Font, bool Bold, bool Explicit) Role(string prefix) {
             LabelFont font = common;
             bool bold = false, explicitStyle = sourceSize || sourceFamily || rootSize;
-            if (found.SequenceSizes.TryGetValue(prefix + "FontSize", out var roleSize)) {
+            if (found.SequenceSizes.TryGetValue(prefix + "FontSize", out (string Value, SourceSpan Span, bool IsString) roleSize)) {
                 if (TryFontSize(roleSize.Value, themeSize, out float parsed)) {
                     font = font with { Size = parsed };
                     explicitStyle = true;
                 }
-                else
+                else {
                     SequenceWarning(document, roleSize.Span);
+                }
             }
-            if (found.SequenceSizes.TryGetValue(prefix + "FontFamily", out var roleFamily)) {
+            if (found.SequenceSizes.TryGetValue(prefix + "FontFamily", out (string Value, SourceSpan Span, bool IsString) roleFamily)) {
                 font = Family(roleFamily.Value, roleFamily.Span, font, out bool applied, roleFamily.IsString);
                 explicitStyle |= applied;
             }
-            if (found.SequenceSizes.TryGetValue(prefix + "FontWeight", out var weight)) {
+            if (found.SequenceSizes.TryGetValue(prefix + "FontWeight", out (string Value, SourceSpan Span, bool IsString) weight)) {
                 if (weight.Value is "normal" or "lighter" or "bold" or "bolder") {
                     bold = weight.Value is "bold" or "bolder";
                     explicitStyle = true;
@@ -187,8 +194,9 @@ internal static class SequenceConfiguration {
                         SequenceWarning(document, weight.Span);
                     }
                 }
-                else
+                else {
                     SequenceWarning(document, weight.Span);
+                }
             }
             font.Validate();
             return (font, bold, explicitStyle);
@@ -200,10 +208,12 @@ internal static class SequenceConfiguration {
                 face = settings.FontResolver?.Resolve(value, font.Kind);
                 faces[value] = face;
             }
-            if (face is not null)
+            if (face is not null) {
                 font = font with { Face = face, AuthoredFamily = null };
-            else if (ConfigurationFontFamily.TrySingle(value, out LabelFontKind kind))
+            }
+            else if (ConfigurationFontFamily.TrySingle(value, out LabelFontKind kind)) {
                 font = font with { Face = null, Kind = kind, AuthoredFamily = null };
+            }
             else if (text && ConfigurationFontFamily.Valid(value)) {
                 // Mermaid 13 writes the family it is given (diagram-sequence render: `font-family` on the participants,
                 // notes and messages) and measures with the first family in the list that has a table, else the default.
@@ -225,7 +235,7 @@ internal static class SequenceConfiguration {
         return (Length("width"), Length("height"), Length("actorMargin"), Length("wrapPadding"), span);
 
         float? Length(string key) {
-            if (!found.SequenceSizes.TryGetValue(key, out var setting))
+            if (!found.SequenceSizes.TryGetValue(key, out (string Value, SourceSpan Span, bool IsString) setting))
                 return null;
             span = setting.Span;
             return SequenceLength(document, setting.Value, setting.IsString, setting.Span);
@@ -236,11 +246,11 @@ internal static class SequenceConfiguration {
         Found found = Read(document);
         bool? useMaxWidth = null;
         if (found.SequenceUseMaxWidth is { } responsive)
-            useMaxWidth = ThemeReader.Responsive(document, responsive.Value, responsive.Span, responsive.IsString);
+            useMaxWidth = Responsive(document, responsive.Value, responsive.Span, responsive.IsString);
         return (Length("diagramMarginX"), Length("diagramMarginY"), Length("bottomMarginAdj"), useMaxWidth);
 
         float? Length(string key) {
-            if (!found.SequenceSizes.TryGetValue(key, out var setting))
+            if (!found.SequenceSizes.TryGetValue(key, out (string Value, SourceSpan Span, bool IsString) setting))
                 return null;
             return SequenceLength(document, setting.Value, setting.IsString, setting.Span);
         }

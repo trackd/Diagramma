@@ -1,7 +1,5 @@
-using Diagramma.Mermaid;
 using System.Buffers;
 using System.Buffers.Binary;
-using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Imaging.Png;
 
@@ -36,7 +34,7 @@ public sealed class PngScaleTests {
     [MemberData(nameof(Calls))]
     public void AScaleOutOfItsRange_IsRefusedAtOnce(string call) {
         foreach (float scale in (float[])[0, -1, 8.01f, float.NaN, float.PositiveInfinity, float.NegativeInfinity]) {
-            var refusal = Assert.Throws<ArgumentOutOfRangeException>("scale", () => s_calls[call](scale, null));
+            ArgumentOutOfRangeException refusal = Assert.Throws<ArgumentOutOfRangeException>("scale", () => s_calls[call](scale, null));
             Assert.StartsWith("The scale is a number above 0 and at most 8.", refusal.Message, StringComparison.Ordinal);
         }
     }

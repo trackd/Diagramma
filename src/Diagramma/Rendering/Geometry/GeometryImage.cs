@@ -43,13 +43,13 @@ internal static class GeometryImages {
             int x = 0;
             while (x < image.Width) {
                 int first = x;
-                uint value = BinaryPrimitives.ReadUInt32LittleEndian(pixels.Slice((y * image.Width + x) * 4, 4));
-                while (++x < image.Width && BinaryPrimitives.ReadUInt32LittleEndian(pixels.Slice((y * image.Width + x) * 4, 4)) == value) {
+                uint value = BinaryPrimitives.ReadUInt32LittleEndian(pixels.Slice(((y * image.Width) + x) * 4, 4));
+                while (++x < image.Width && BinaryPrimitives.ReadUInt32LittleEndian(pixels.Slice(((y * image.Width) + x) * 4, 4)) == value) {
                 }
                 byte alpha = (byte)(value >> 24);
                 if (alpha > 0) {
                     int color = (int)(((value & 255) << 16) | (value & 0xff00) | ((value >> 16) & 255));
-                    sink.FillRectangle(min.X + first * sx, min.Y + y * sy, min.X + x * sx, min.Y + (y + 1) * sy, new(color, alpha));
+                    sink.FillRectangle(min.X + (first * sx), min.Y + (y * sy), min.X + (x * sx), min.Y + ((y + 1) * sy), new(color, alpha));
                 }
             }
         }

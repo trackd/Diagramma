@@ -49,15 +49,19 @@ internal static class DataText {
         if (aKind >= DataEncoding.YamlPlain || bKind >= DataEncoding.YamlPlain) {
             var aReader = new YamlFlowText(left, aKind);
             var bReader = new YamlFlowText(right, bKind);
-            while (aReader.MoveNext(out char aUnit))
+            while (aReader.MoveNext(out char aUnit)) {
                 if (!bReader.MoveNext(out char bUnit) || aUnit != bUnit)
                     return false;
+            }
+
             return !bReader.MoveNext(out _);
         }
         int a = Start(aKind), b = Start(bKind), aEnd = End(left, aKind), bEnd = End(right, bKind);
-        while (a < aEnd && b < bEnd)
+        while (a < aEnd && b < bEnd) {
             if (Unit(left, aKind, ref a) != Unit(right, bKind, ref b))
                 return false;
+        }
+
         return a == aEnd && b == bEnd;
     }
 

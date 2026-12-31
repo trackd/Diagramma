@@ -118,11 +118,15 @@ internal sealed partial class LaneRouter {
             return false;
         (int firstA, int countA) = _linkSegments[segments[a].Link];
         (int firstB, int countB) = _linkSegments[segments[b].Link];
-        for (int x = a - 1; x <= a + 1; x += 2)
-            for (int y = b - 1; y <= b + 1; y += 2)
+        for (int x = a - 1; x <= a + 1; x += 2) {
+            for (int y = b - 1; y <= b + 1; y += 2) {
                 if (x >= firstA && x < firstA + countA && y >= firstB && y < firstB + countB && segments[x].Upright != segments[y].Upright
-                    && (segments[x].Upright ? Cross(segments[y], segments[x]) : Cross(segments[x], segments[y])))
+                    && (segments[x].Upright ? Cross(segments[y], segments[x]) : Cross(segments[x], segments[y]))) {
                     return true;
+                }
+            }
+        }
+
         return false;
     }
 
@@ -178,9 +182,11 @@ internal sealed partial class LaneRouter {
         GroupHandles(head: true);
         // Links to segments, once ordered.
         Span<int> handles = CollectionsMarshal.AsSpan(_handles);
-        for (int group = 0; group < _handleGroups.Count; group++)
+        for (int group = 0; group < _handleGroups.Count; group++) {
             for (int i = _handleGroups[group].Start; i < _handleGroups[group].End; i++)
                 handles[i] = group < leaving ? _linkSegments[handles[i]].First : _linkSegments[handles[i]].First + _linkSegments[handles[i]].Count - 1;
+        }
+
         _lineSegments.Clear();
         for (int i = 0; i < _segments.Count; i++)
             _lineSegments.Add(i);
@@ -238,9 +244,11 @@ internal sealed partial class LaneRouter {
             return (0, 0);
         Span<Segment> segments = Segments;
         double at = _lines[segments[first].Line].Coord;
-        for (int i = first + 1; i < first + count; i++)
+        for (int i = first + 1; i < first + count; i++) {
             if (!segments[i].Upright)
                 return (Math.Abs(segments[i].From - at) > Math.Abs(segments[i].To - at) ? segments[i].From : segments[i].To, at);
+        }
+
         return (at, at);
     }
 
@@ -340,9 +348,11 @@ internal sealed partial class LaneRouter {
         int cluster = 0;
         for (int line = 0; line < _lines.Count; line++) {
             _lineSegments.Clear();
-            for (int track = _lines[line].FirstTrack; track >= 0; track = Tracks[track].Next)
+            for (int track = _lines[line].FirstTrack; track >= 0; track = Tracks[track].Next) {
                 for (int segment = Tracks[track].First; segment >= 0; segment = Segments[segment].Next)
                     _lineSegments.Add(segment);
+            }
+
             Span<int> runs = CollectionsMarshal.AsSpan(_lineSegments);
             LaneSort.Sort(runs, new ByStart(Segments));
             for (int start = 0; start < runs.Length;) {
@@ -467,12 +477,17 @@ internal sealed partial class LaneRouter {
         if (Math.Abs(last.X - head.X) > Epsilon || Math.Abs(last.Y - head.Y) > Epsilon)
             _full.Add(head);
         route.Clear();
-        foreach (LanePoint point in _full)
+        foreach (LanePoint point in _full) {
             if (route.Count == 0 || Math.Abs(point.X - route[^1].X) > Epsilon || Math.Abs(point.Y - route[^1].Y) > Epsilon)
                 route.Add(point);
+        }
 
-        static LanePoint On(in Segment run, double along) => run.Upright ? new(run.Coord, along) : new(along, run.Coord);
-        static double Shared(in Segment run, in Segment next) =>
-            Math.Abs(run.To - next.From) < Epsilon || Math.Abs(run.To - next.To) < Epsilon ? run.To : run.From;
+        static LanePoint On(in Segment run, double along) {
+            return run.Upright ? new(run.Coord, along) : new(along, run.Coord);
+        }
+
+        static double Shared(in Segment run, in Segment next) {
+            return Math.Abs(run.To - next.From) < Epsilon || Math.Abs(run.To - next.To) < Epsilon ? run.To : run.From;
+        }
     }
 }

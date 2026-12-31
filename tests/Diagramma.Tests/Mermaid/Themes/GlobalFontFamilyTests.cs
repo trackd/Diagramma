@@ -1,6 +1,5 @@
 using System.Text.RegularExpressions;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Themes;
 
@@ -43,8 +42,8 @@ public sealed partial class GlobalFontFamilyTests {
 
     private static string Svg(string source, DiagramTheme? theme = null) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme ?? DiagramTheme.Default }));
+        MermaidDocument document = context.ParseReused(source);
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme ?? DiagramTheme.Default }));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), d => d.Code == DiagnosticCode.NotRendered && document.Text(d.Span).ToString() is "\"Georgia\"" or "\"Georgia, Courier New\"");
         return SvgEncoder.EncodeToString(scene, new RasterOptions());
     }
@@ -100,9 +99,9 @@ public sealed partial class GlobalFontFamilyTests {
     [Fact]
     public void UnreadableFamily_WarnsAndKeepsTheDefault() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("%%{init: {\"fontFamily\":\"var(--missing)\"}}%%\nflowchart LR\n  A --> B");
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
-        var warning = Assert.Single(document.Diagnostics.ToArray());
+        MermaidDocument document = context.ParseReused("%%{init: {\"fontFamily\":\"var(--missing)\"}}%%\nflowchart LR\n  A --> B");
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        Diagnostic warning = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.ThemeVariableDropped, warning.Code);
         Assert.Equal("\"var(--missing)\"", document.Text(warning.Span).ToString());
         Assert.All(FamiliesOf(SvgEncoder.EncodeToString(scene, new RasterOptions())),

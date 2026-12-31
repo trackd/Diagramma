@@ -6,6 +6,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <!-- The style rules of .editorconfig hold in every build: an unused using fails it. -->
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <!-- The compiler looks for unused usings only where it reads the documentation comments. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <!-- One set of rules with every SDK: a newer one brings rules that would fail the build of whoever refers to the source. -->
     <AnalysisLevel>10.0-Recommended</AnalysisLevel>
     <CodeAnalysisTreatWarningsAsErrors>true</CodeAnalysisTreatWarningsAsErrors>
@@ -14,6 +18,10 @@
     <IsTrimmable>true</IsTrimmable>
     <!-- The syntax trees are experimental for users; what is built here follows them. -->
     <NoWarn>$(NoWarn);DIAGRAMMA001</NoWarn>
+  </PropertyGroup>
+  <PropertyGroup Condition="!$(MSBuildProjectDirectory.Replace('\', '/').Contains('/src/'))">
+    <!-- Only the libraries document everything. -->
+    <NoWarn>$(NoWarn);CS1591;CS1573;CS1572;CS1574;CS1587</NoWarn>
   </PropertyGroup>
   <!-- Package metadata shared by every packable project. -->
   <PropertyGroup>

@@ -73,9 +73,13 @@ internal static partial class ArchitectureLayout {
         // The label's first line has its middle one font size under the icon (diagram-architecture layout/metrics.ts `labelGap`).
         float captionGap = chart.Font.Size - (chart.Line / 2);
         for (int i = 0; i < nodes.Count; i++) {
-            units[i] = new Unit(i) { Icon = icons[i], CaptionGap = captionGap,
+            units[i] = new Unit(i) {
+                Icon = icons[i],
+                CaptionGap = captionGap,
                 IconText = icons[i] == IconKind.Text ? Prepared(richLabels, IconTextKey + i) : null,
-                RequestedIconSize = nodes[i].Shape == ShapeKind.Cluster ? null : iconSize, Padding = padding };
+                RequestedIconSize = nodes[i].Shape == ShapeKind.Cluster ? null : iconSize,
+                Padding = padding
+            };
             if (nodes[i].IconGlyph is { } glyph) {
                 float side = nodes[i].Shape == ShapeKind.Cluster ? units[i].GroupIcon : units[i].IconSize;
                 float size = side * 0.5625f;
@@ -94,10 +98,12 @@ internal static partial class ArchitectureLayout {
             (nodes[i].Parent < 0 ? root : units[nodes[i].Parent]).Children.Add(units[i]);
         }
         var routes = new EdgePlacement[edges.Count];
-        for (int i = 0; i < edges.Count; i++)
+        for (int i = 0; i < edges.Count; i++) {
             if (edges[i].Label.Length > 0)
                 routes[i].Text = Wrap(chart, edges[i].Label, float.PositiveInfinity, prepared: Prepared(richLabels, -i - 1));
-        float margin = padding ?? chart.Margin + 32;
+        }
+
+        float margin = padding ?? (chart.Margin + 32);
         if (chart.Options.Engine is not (GraphEngine.Default or GraphEngine.Compass) && nodes.Count > 0)
             return DrawByEngine(chart, top, margin, root, nodes, edges, units, richLabels, routes, out simplified);
         Arrange(chart, root, nodes, edges, units, aligned, richLabels, routes);
@@ -112,16 +118,16 @@ internal static partial class ArchitectureLayout {
         // The ends that meet at one point on one side, gathered once: end 2i leaves edge i and end 2i + 1 arrives, and an end's
         // ordinal is its place among them. An end whose point is not a number meets none, as no comparison holds.
         int ends = edges.Count * 2;
-        int[] rented = System.Buffers.ArrayPool<int>.Shared.Rent(Math.Max(1, ends * 2));
+        int[] rented = ArrayPool<int>.Shared.Rent(Math.Max(1, ends * 2));
         Span<int> meeting = rented.AsSpan(0, ends), ordinals = rented.AsSpan(ends, ends);
         List<PortBundle> bundles = Meetings(meeting, ordinals);
         for (int index = 0; index < edges.Count; index++) {
             terminals[index * 2] = Endpoint(index, true, meeting, ordinals);
-            terminals[index * 2 + 1] = Endpoint(index, false, meeting, ordinals);
+            terminals[(index * 2) + 1] = Endpoint(index, false, meeting, ordinals);
         }
         for (int index = 0; index < edges.Count; index++)
             LineUp(index, meeting, terminals);
-        System.Buffers.ArrayPool<int>.Shared.Return(rented);
+        ArrayPool<int>.Shared.Return(rented);
         Vector2 low, high;
         // One budget for every route of the render: both passes, and both clearances of an edge.
         var work = new PixelRouter.SearchWork();
@@ -134,13 +140,14 @@ internal static partial class ArchitectureLayout {
             for (int edgeIndex = 0; edgeIndex < edges.Count; edgeIndex++) {
                 Edge edge = edges[edgeIndex];
                 Vector2 leave = Way(edge.FromPort), arrive = Way(edge.ToPort);
-                Vector2 from = terminals[edgeIndex * 2], to = terminals[edgeIndex * 2 + 1];
+                Vector2 from = terminals[edgeIndex * 2], to = terminals[(edgeIndex * 2) + 1];
                 PixelText? text = routes[edgeIndex].Text;
                 float clearance = EdgeClearance(edge, text);
                 List<Vector2> route;
                 bool noted = false;
-                if (edge.From == edge.To && nodes[edge.From].Shape == ShapeKind.InitialState)
+                if (edge.From == edge.To && nodes[edge.From].Shape == ShapeKind.InitialState) {
                     route = JunctionLoop(from, edge, JunctionRadius(edgeIndex, edges, routes));
+                }
                 else if (edge.From != edge.To && Compass(edgeIndex, from, to) is { } simple) {
                     route = simple;
                     noted = true;
@@ -168,7 +175,7 @@ internal static partial class ArchitectureLayout {
         }
         if (spans is not null)
             PlaceCaptions(chart, units, nodes, edges, routes, terminals, spans, ref low, ref high);
-        Vector2 shift = Vector2.Max(Vector2.Zero, root.Min - low);
+        var shift = Vector2.Max(Vector2.Zero, root.Min - low);
         return Finish(chart, root, nodes, edges, routes, shift, high + shift, margin, alongRoute: false);
 
         List<PortBundle> Meetings(Span<int> meeting, Span<int> ordinals) {
@@ -233,14 +240,14 @@ internal static partial class ArchitectureLayout {
             Unit unit = units[node], owner = group && nodes[node].Parent >= 0 ? units[nodes[node].Parent] : unit;
             Vector2 min = owner.Min, max = owner.Max;
             if (owner == unit && nodes[node].Shape != ShapeKind.Cluster) {
-                min = new(unit.Center.X - unit.BodySize.X / 2, unit.Min.Y);
+                min = new(unit.Center.X - (unit.BodySize.X / 2), unit.Min.Y);
                 max = min + unit.BodySize;
             }
             float center = way.X == 0 ? point.X : point.Y;
             float low = way.X == 0 ? min.X : min.Y, high = way.X == 0 ? max.X : max.Y;
             float room = MathF.Max(0, MathF.Min(center - low, high - center) - PixelRouter.Clear);
             float step = MathF.Min(bundle.Pitch, room * 2 / (bundle.Count - 1));
-            float offset = (ordinals[end] - (bundle.Count - 1) / 2f) * step;
+            float offset = (ordinals[end] - ((bundle.Count - 1) / 2f)) * step;
             return point + (way.X == 0 ? new Vector2(offset, 0) : new Vector2(0, offset));
         }
 
@@ -311,8 +318,10 @@ internal static partial class ArchitectureLayout {
             return new(at, way, min, max);
         }
 
-        (Vector2 Min, Vector2 Max) Square(Unit unit) => nodes[unit.Node].Shape != ShapeKind.InitialState ? (unit.Min, unit.Max)
+        (Vector2 Min, Vector2 Max) Square(Unit unit) {
+            return nodes[unit.Node].Shape != ShapeKind.InitialState ? (unit.Min, unit.Max)
             : (unit.Center - new Vector2(unit.IconSize / 2), unit.Center + new Vector2(unit.IconSize / 2));
+        }
 
         // Where an end may move to along its side (compass.ts face): all of a group's border, and a service's icon, not its label.
         // Not at all at a junction, where Mermaid leaves the line's end in the air beside the point the others meet at.
@@ -327,10 +336,13 @@ internal static partial class ArchitectureLayout {
         }
 
         // The route's end drawn on along its side's axis to the icon or the junction's point.
-        static void Meet(List<Vector2> route, int index, char port, Vector2 end) =>
+        static void Meet(List<Vector2> route, int index, char port, Vector2 end) {
             route[index] = port is 'L' or 'R' ? new(end.X, route[index].Y) : new(route[index].X, end.Y);
+        }
 
-        int Owner(int node, bool group) => group && nodes[node].Parent >= 0 ? nodes[node].Parent : node;
+        int Owner(int node, bool group) {
+            return group && nodes[node].Parent >= 0 ? nodes[node].Parent : node;
+        }
 
         // A title is in the way only when no place in its group's top is clear of the lines.
         void AddObstacles(bool titles) {
@@ -348,7 +360,7 @@ internal static partial class ArchitectureLayout {
                 if (nodes[unit.Node].Shape == ShapeKind.InitialState)
                     continue;
                 if (nodes[unit.Node].Shape != ShapeKind.Cluster) {
-                    Box(new(unit.Center.X - unit.BodySize.X / 2, unit.Min.Y), new(unit.Center.X + unit.BodySize.X / 2, unit.Min.Y + unit.BodySize.Y));
+                    Box(new(unit.Center.X - (unit.BodySize.X / 2), unit.Min.Y), new(unit.Center.X + (unit.BodySize.X / 2), unit.Min.Y + unit.BodySize.Y));
                     if (unit.Text is not null && !unit.Framed)
                         Box(new(unit.Center.X - (unit.Text.Size.X / 2), unit.Min.Y + unit.BodySize.Y + unit.CaptionGap), new(unit.Center.X + (unit.Text.Size.X / 2), unit.Max.Y));
                 }
@@ -356,7 +368,7 @@ internal static partial class ArchitectureLayout {
                     if (!titles)
                         unit.TitleOffset = new(10, 6);
                     router.AddArea(unit.Min, unit.Max);
-                    var heading = CaptionObstacle(chart, unit, nodes[unit.Node]);
+                    (Vector2 Min, Vector2 Max) heading = CaptionObstacle(chart, unit, nodes[unit.Node]);
                     if (titles && unit.TitleCrossed && heading.Max.X > heading.Min.X && heading.Max.Y > heading.Min.Y) {
                         Box(heading.Min, heading.Max);
                         boxes.Add((heading.Min, heading.Max));
@@ -378,7 +390,7 @@ internal static partial class ArchitectureLayout {
             if (nodes[node].Shape == ShapeKind.InitialState)
                 return unit.Center;
             bool iconService = nodes[node].Shape != ShapeKind.Cluster;
-            Vector2 unitCenter = iconService ? new(unit.Center.X, unit.Min.Y + unit.BodySize.Y / 2) : unit.Center;
+            Vector2 unitCenter = iconService ? new(unit.Center.X, unit.Min.Y + (unit.BodySize.Y / 2)) : unit.Center;
             Vector2 ownerCenter = owner == unit ? unitCenter : owner.Center;
             Vector2 ownerSize = owner == unit && iconService ? unit.BodySize : owner.Size;
             if (owner == unit && iconService && way.Y > 0 && unit.Text is not null && !unit.Framed)
@@ -398,7 +410,7 @@ internal static partial class ArchitectureLayout {
         Prepared(richLabels, unit.Node) ?? (node.Label.Length == 0 || unit.Icon == IconKind.Text || ReferenceEquals(node.Label, node.Id) ? null : chart.Wrap(node.Label, width));
 
     private static PixelText? Prepared(Dictionary<int, PixelText>? labels, int key) =>
-        labels is not null && labels.TryGetValue(key, out var text) ? text : null;
+        labels is not null && labels.TryGetValue(key, out PixelText? text) ? text : null;
 
     private static float NodeLabelWidth(bool group, float iconSize) => group ? float.PositiveInfinity : iconSize * 1.5f;
 
@@ -407,8 +419,9 @@ internal static partial class ArchitectureLayout {
             float center = anchor == GeometryAnchor.Middle ? x : anchor == GeometryAnchor.End ? x - (text.Size.X / 2) : x + (text.Size.X / 2);
             text.Draw(chart.Scene, new(center, top + (text.Size.Y / 2)), color, decoration, anchor != GeometryAnchor.Middle);
         }
-        else
+        else {
             chart.Block(text, x, top, anchor, color, decoration, lineHeight);
+        }
     }
 
     private static void Move(Unit unit, Vector2 by) {
@@ -420,7 +433,7 @@ internal static partial class ArchitectureLayout {
 
     private static void Paint(PixelChart chart, Unit unit, List<Node> nodes, bool groups) {
         RuntimeHelpers.EnsureSufficientExecutionStack();
-        if (unit.Node >= 0 && (nodes[unit.Node].Shape == ShapeKind.Cluster) == groups) {
+        if (unit.Node >= 0 && nodes[unit.Node].Shape == ShapeKind.Cluster == groups) {
             if (nodes[unit.Node].Shape == ShapeKind.InitialState)
                 chart.Scene.Area(unit.Node, unit.Center - new Vector2(4), unit.Center + new Vector2(4));
             else
@@ -443,7 +456,7 @@ internal static partial class ArchitectureLayout {
             }
             else {
                 DiagramTheme? theme = chart.Options.Theme;
-                float x = unit.Center.X - unit.BodySize.X / 2, y = unit.Min.Y, contentY = y;
+                float x = unit.Center.X - (unit.BodySize.X / 2), y = unit.Min.Y, contentY = y;
                 if (unit.Framed) {
                     chart.Fill(x, y, unit.BodySize.X, unit.BodySize.Y, (theme?.NodeFill ?? PixelScene.Backdrop).Rgb, radius: 5);
                     chart.Outline(x, y, unit.BodySize.X, unit.BodySize.Y, (theme?.NodeStroke ?? PixelScene.Foreground).Rgb, radius: 5);
@@ -455,11 +468,14 @@ internal static partial class ArchitectureLayout {
                     PixelShapes.TopRounded(outline, new(x, y), unit.BodySize, MathF.Min(5, unit.IconSize / 2));
                     chart.Scene.StrokePolygon(outline, BorderColor(theme), BorderWidth(theme), (8, 8));
                 }
-                else
-                    Tile(chart, unit, nodes[unit.Node], new(unit.Center.X, contentY + unit.IconSize / 2), unit.IconSize);
-                if (unit.Text is not null)
+                else {
+                    Tile(chart, unit, nodes[unit.Node], new(unit.Center.X, contentY + (unit.IconSize / 2)), unit.IconSize);
+                }
+
+                if (unit.Text is not null) {
                     Block(chart, unit.Text, unit.Center.X, (unit.Framed ? contentY + unit.IconSize : y + unit.BodySize.Y) + unit.CaptionGap, GeometryAnchor.Middle,
                         ((unit.Framed ? theme?.NodeText : theme?.Text) ?? PixelScene.Foreground).Rgb);
+                }
             }
         }
         foreach (Unit child in unit.Children)
@@ -479,7 +495,7 @@ internal static partial class ArchitectureLayout {
             PixelIcons.Unknown(chart, center - new Vector2(size / 2), size);
             return;
         }
-        chart.Fill(center.X - size / 2, center.Y - size / 2, size, size, 0x087ebf);
+        chart.Fill(center.X - (size / 2), center.Y - (size / 2), size, size, 0x087ebf);
         if (unit.Icon == IconKind.Host)
             HostGlyph(chart.Scene, unit, node, center, 0xffffff);
         else if (unit.Icon != IconKind.Text)
@@ -515,7 +531,10 @@ internal static partial class ArchitectureLayout {
     private static void ModernGlyph(PixelSceneBuilder scene, IconKind icon, Vector2 at, float size) {
         float scale = size / 22.5f, width = 2 * scale * PixelScene.LinePixel;
         const int white = 0xffffff;
-        Vector2 P(float x, float y) => at + new Vector2(x * scale, y * scale);
+        Vector2 P(float x, float y) {
+            return at + new Vector2(x * scale, y * scale);
+        }
+
         switch (icon) {
             case IconKind.Server:
                 scene.StrokeRectangle(P(-22.5f, -22.5f), P(22.5f, 22.5f), 2 * scale, white, width);
@@ -533,13 +552,15 @@ internal static partial class ArchitectureLayout {
                 scene.StrokeLine(P(-20, -17.86f), P(-20, 17.86f), white, width);
                 scene.StrokeLine(P(20, -17.86f), P(20, 17.86f), white, width);
                 for (int row = -1; row <= 1; row++)
-                    scene.StrokeArc(P(0, row * 11.9f + 5.95f), new Vector2(20 * scale, 7.14f * scale), 0, MathF.PI, white, width);
+                    scene.StrokeArc(P(0, (row * 11.9f) + 5.95f), new Vector2(20 * scale, 7.14f * scale), 0, MathF.PI, white, width);
                 break;
             case IconKind.Disk:
                 scene.StrokeRectangle(P(-20, -25), P(20, 25), scale, white, width);
-                foreach (float x in (ReadOnlySpan<float>)[-16, 16])
+                foreach (float x in (ReadOnlySpan<float>)[-16, 16]) {
                     foreach (float y in (ReadOnlySpan<float>)[-20.8f, 20.8f])
                         scene.FillEllipse(P(x, y), new Vector2(1.3f * scale), white);
+                }
+
                 scene.StrokeEllipse(P(0, -6.25f), new Vector2(14 * scale, 14.58f * scale), white, width);
                 scene.FillEllipse(P(0, -6.25f), new Vector2(4 * scale, 4.17f * scale), white);
                 scene.StrokePolygon([P(-4, 1), P(-13, 13), P(-8, 16), P(-2, 3)], white, width);

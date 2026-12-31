@@ -1,6 +1,3 @@
-using System.Buffers;
-using Diagramma.Mermaid.Parsing;
-
 namespace Diagramma.Mermaid.Diagrams.EventModeling;
 
 internal sealed partial class EventModelingParser : IDiagramParser, IConfiguredDiagram, ITextLayout, IPixelLayout {
@@ -40,10 +37,13 @@ internal sealed partial class EventModelingParser : IDiagramParser, IConfiguredD
         ReadOnlySpan<char> source = document.SourceText[document.BodyStart..];
         if (document.SourceText.Contains("%%{", StringComparison.Ordinal) ||
             (source.Contains('<') && source.Contains("=\"", StringComparison.Ordinal)) ||
-            (source.Contains(';') && (source.Contains("style", StringComparison.Ordinal) || source.Contains("classDef", StringComparison.Ordinal))))
+            (source.Contains(';') && (source.Contains("style", StringComparison.Ordinal) || source.Contains("classDef", StringComparison.Ordinal)))) {
             new EventModelingPreprocessor(document).Parse();
-        else
+        }
+        else {
             ParseNormalized(document);
+        }
+
         NormalizeMetadata(document);
     }
 
@@ -131,8 +131,9 @@ internal sealed partial class EventModelingParser : IDiagramParser, IConfiguredD
                     i++;
                 result.Append('\n');
             }
-            else
+            else {
                 result.Append(current);
+            }
         }
         return result.ToString();
     }
@@ -177,7 +178,7 @@ internal sealed partial class EventModelingParser : IDiagramParser, IConfiguredD
             searchFrom = from;
             searchResult = -1;
             for (int i = from; i < source.Length; i++) {
-                if (source[i - 1] is ('\r' or '\n') && ClosesYaml(source, i)) {
+                if (source[i - 1] is '\r' or '\n' && ClosesYaml(source, i)) {
                     searchResult = i;
                     break;
                 }
@@ -209,7 +210,7 @@ internal sealed partial class EventModelingParser : IDiagramParser, IConfiguredD
             searchFrom = from;
             searchResult = -1;
             for (int i = from; i < source.Length; i++) {
-                if (source[i - 1] is ('\r' or '\n') && ClosesDataBlock(source, i)) {
+                if (source[i - 1] is '\r' or '\n' && ClosesDataBlock(source, i)) {
                     searchResult = i;
                     break;
                 }
@@ -283,13 +284,13 @@ internal sealed partial class EventModelingParser : IDiagramParser, IConfiguredD
 
         internal void Add(SourceSpan span, string message) => (_cases ??= []).Add(new DiagnosticRelatedInformation(span, message));
 
-        internal void Report(MermaidDocument document, bool sort = false) {
+        internal readonly void Report(MermaidDocument document, bool sort = false) {
             if (_cases is null)
                 return;
             if (sort)
                 _cases.Sort(static (a, b) => a.Span.Start.CompareTo(b.Span.Start));
             DiagnosticRelatedInformation first = _cases[0];
-            DiagnosticRelatedInformation[] related = new DiagnosticRelatedInformation[_cases.Count - 1];
+            var related = new DiagnosticRelatedInformation[_cases.Count - 1];
             _cases.CopyTo(1, related, 0, related.Length);
             document.Report(DiagnosticSeverity.Warning, first.Span, code, first.Message.AsSpan(), related);
         }

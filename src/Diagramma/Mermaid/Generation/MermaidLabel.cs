@@ -23,7 +23,9 @@ public readonly record struct MermaidLabel {
     public static MermaidLabel FromString(string? text) => new(text, false);
 
     /// <summary>A literal label: <paramref name="text"/> is drawn as it is.</summary>
-    public static implicit operator MermaidLabel(string? text) => FromString(text);
+    public static implicit operator MermaidLabel(string? text) {
+        return FromString(text);
+    }
 
     /// <summary>The text of the label; empty when it has none.</summary>
     public override string ToString() => Text ?? string.Empty;

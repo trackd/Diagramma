@@ -25,7 +25,9 @@ public partial class ZenUmlBuilder : MermaidBuilder {
         Container = group;
     }
 
-    private protected ZenUmlBuilder(ZenUmlBuilder diagram) : base(diagram.Source) => _diagram = diagram;
+    private protected ZenUmlBuilder(ZenUmlBuilder diagram) : base(diagram.Source) {
+        _diagram = diagram;
+    }
 
     private protected ZenUmlBuilder Diagram => _diagram ?? this;
 

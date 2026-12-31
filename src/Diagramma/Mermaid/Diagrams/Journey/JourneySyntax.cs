@@ -26,7 +26,9 @@ internal struct JourneyTaskData {
 /// <summary><c>journey</c>. Children: titles, tasks before the first section, and sections in source order.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct JourneyDiagram : ISyntaxNode<JourneyDiagram> {
-    internal JourneyDiagram(SyntaxNode node) => Node = node;
+    internal JourneyDiagram(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -42,7 +44,9 @@ public readonly struct JourneyDiagram : ISyntaxNode<JourneyDiagram> {
 /// <summary><c>section name</c>. Its span runs to its last task, and its children are the tasks up to the next section.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct JourneySection : ISyntaxNode<JourneySection> {
-    internal JourneySection(SyntaxNode node) => Node = node;
+    internal JourneySection(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -60,7 +64,9 @@ public readonly struct JourneySection : ISyntaxNode<JourneySection> {
 /// <summary><c>name: score[: actor, …]</c>. Children: one <see cref="JourneyActor"/> per comma-separated actor.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct JourneyTask : ISyntaxNode<JourneyTask> {
-    internal JourneyTask(SyntaxNode node) => Node = node;
+    internal JourneyTask(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -87,7 +93,9 @@ public readonly struct JourneyTask : ISyntaxNode<JourneyTask> {
 /// <summary>One actor of a task; its span is the trimmed name.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct JourneyActor : ISyntaxNode<JourneyActor> {
-    internal JourneyActor(SyntaxNode node) => Node = node;
+    internal JourneyActor(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }

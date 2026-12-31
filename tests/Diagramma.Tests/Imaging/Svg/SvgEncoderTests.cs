@@ -5,7 +5,6 @@ using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Imaging.Svg;
 
@@ -240,22 +239,29 @@ public sealed class SvgEncoderTests {
         MermaidDiagram.WriteSvg(source, written, layout: layout);
         FlowchartBuilder chart = MermaidDiagram.Flowchart().Node("A");
         foreach (string svg in (string[])[MermaidDiagram.ToSvg(source, layout: layout), System.Text.Encoding.UTF8.GetString(written.WrittenSpan), chart.ToSvg(layout: layout),
-            MermaidDiagram.ToSvg(source, layout: layout with { Mode = LayoutMode.Cells }), MermaidDiagram.ToSvg(source, layout: layout with { Security = SecurityProfile.Strict })])
+            MermaidDiagram.ToSvg(source, layout: layout with { Mode = LayoutMode.Cells }), MermaidDiagram.ToSvg(source, layout: layout with { Security = SecurityProfile.Strict })]) {
             Assert.Equal("cart", (string?)Parse(svg).Root!.Attribute("id"));
+        }
         // The writer's own name wins.
         Assert.Equal("own", (string?)Parse(new ImageRenderer().RenderSvg(MermaidDiagram.Arrange(source, layout), new ImageOptions { Svg = new() { IdPrefix = "own" } })).Root!.Attribute("id"));
     }
 
     [Fact]
     public void WithoutAPrefix_DrawingsShareAnIdOnlyForTheSame() {
-        TextScene Cells(int x, string text) => Build(strokes: [new SceneStroke(1, 2, 18, 2, false)], labels: [new SceneLabel(x, 2, text)]);
+        TextScene Cells(int x, string text) {
+            return Build(strokes: [new SceneStroke(1, 2, 18, 2, false)], labels: [new SceneLabel(x, 2, text)]);
+        }
+
         string first = SvgEncoder.EncodeToString(Cells(3, "AB"), Options), moved = SvgEncoder.EncodeToString(Cells(5, "AB"), Options), longer = SvgEncoder.EncodeToString(Cells(3, "ABC"), Options);
         Assert.NotEmpty(Ids(first).References);
         Assert.Empty(Ids(first).Ids.Intersect(Ids(moved).Ids));
         Assert.Empty(Ids(first).Ids.Intersect(Ids(longer).Ids));
         Assert.Equal(first, SvgEncoder.EncodeToString(Cells(3, "AB"), Options));
         // A box in the colour of a page that is not known is erased through a mask too.
-        string Boxes(string label) => MermaidDiagram.ToSvg($"sequenceDiagram\nA->>B: {label}");
+        string Boxes(string label) {
+            return MermaidDiagram.ToSvg($"sequenceDiagram\nA->>B: {label}");
+        }
+
         Assert.Empty(Ids(Boxes("x")).Ids.Intersect(Ids(Boxes("much longer than that")).Ids));
     }
 
@@ -422,7 +428,7 @@ public sealed class SvgEncoderTests {
     }
 
     /// <summary>Records the commands the walk sends, as the rasterizer receives them.</summary>
-    private struct Recorder : IGeometrySink {
+    private readonly struct Recorder : IGeometrySink {
         public Recorder() {
         }
 

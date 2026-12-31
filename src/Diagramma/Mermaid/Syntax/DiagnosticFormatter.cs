@@ -170,7 +170,7 @@ public static class DiagnosticFormatter {
 
     /// <summary>Mermaid's <c>isSpace</c> (core/src/parser-kit/word-space.ts).</summary>
     private static bool IsSpace(char c) => c < 128
-        ? c == ' ' || c is >= '\t' and <= '\r'
+        ? c is ' ' or (>= '\t' and <= '\r')
         : c is '\u00a0' or '\u1680' or (>= '\u2000' and <= '\u200a') or '\u2028' or '\u2029' or '\u202f' or '\u205f' or '\u3000' or '\ufeff';
 
     private static int Digits(int value) {

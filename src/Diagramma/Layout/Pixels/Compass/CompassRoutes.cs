@@ -28,8 +28,10 @@ internal static partial class CompassRoutes {
             if (Vector2.Dot(e.At - s.At, s.Way) > 0)
                 return Facing(in s, in e, offset, points);
         }
-        else if (MathF.Abs(offset) >= 1)
+        else if (MathF.Abs(offset) >= 1) {
             return Alike(in s, in e, points);
+        }
+
         return Around(in s, in e, points);
 
         static int Turn(in Port s, in Port e, Span<Vector2> points) {
@@ -74,8 +76,9 @@ internal static partial class CompassRoutes {
             return Points(points, s.At, s1, new(x, s1.Y), new(x, e1.Y), e1, e.At);
         }
 
-        static float Lane(float a0, float a1, float b0, float b1) =>
-            a1 + Stub <= b0 ? (a1 + b0) / 2 : b1 + Stub <= a0 ? (b1 + a0) / 2 : MathF.Max(a1, b1) + Stub;
+        static float Lane(float a0, float a1, float b0, float b1) {
+            return a1 + Stub <= b0 ? (a1 + b0) / 2 : b1 + Stub <= a0 ? (b1 + a0) / 2 : MathF.Max(a1, b1) + Stub;
+        }
     }
 
     /// <summary>Writes the corners, dropping repeats and points in line with their neighbours (compass route.ts <c>simplify</c>).</summary>
@@ -90,8 +93,9 @@ internal static partial class CompassRoutes {
         }
         return count;
 
-        static bool InLine(Vector2 a, Vector2 b, Vector2 c) =>
-            (MathF.Abs(a.X - b.X) < 0.01f && MathF.Abs(b.X - c.X) < 0.01f) || (MathF.Abs(a.Y - b.Y) < 0.01f && MathF.Abs(b.Y - c.Y) < 0.01f);
+        static bool InLine(Vector2 a, Vector2 b, Vector2 c) {
+            return (MathF.Abs(a.X - b.X) < 0.01f && MathF.Abs(b.X - c.X) < 0.01f) || (MathF.Abs(a.Y - b.Y) < 0.01f && MathF.Abs(b.Y - c.Y) < 0.01f);
+        }
     }
 
     /// <summary>
@@ -109,8 +113,9 @@ internal static partial class CompassRoutes {
         }
         return true;
 
-        static bool Holds(Vector2 min, Vector2 max, Vector2 point) =>
-            point.X >= min.X - 0.1f && point.X <= max.X + 0.1f && point.Y >= min.Y - 0.1f && point.Y <= max.Y + 0.1f;
+        static bool Holds(Vector2 min, Vector2 max, Vector2 point) {
+            return point.X >= min.X - 0.1f && point.X <= max.X + 0.1f && point.Y >= min.Y - 0.1f && point.Y <= max.Y + 0.1f;
+        }
     }
 
     /// <summary>Boxes a route may not cross and the grid of cells over them, built once they are all in.</summary>
@@ -143,10 +148,13 @@ internal static partial class CompassRoutes {
 
         /// <summary>Whether the route crosses none, not even those its ends are on.</summary>
         internal bool Clear(ReadOnlySpan<Vector2> route) {
-            for (int i = 1; i < route.Length; i++)
-                foreach (int item in _grid.Along(route[i - 1], route[i], 0))
+            for (int i = 1; i < route.Length; i++) {
+                foreach (int item in _grid.Along(route[i - 1], route[i], 0)) {
                     if (item < _boxes.Count && PixelRoutes.Crosses(route[i - 1], route[i], _boxes[item].Min, _boxes[item].Max))
                         return false;
+                }
+            }
+
             return true;
         }
     }

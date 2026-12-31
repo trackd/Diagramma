@@ -1,6 +1,5 @@
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Architecture;
 
@@ -29,10 +28,10 @@ public sealed class ArchitectureTitleTests {
     [InlineData("Title Shop")]
     public void InvalidTitleBoundaries_PreserveThePriorTitleAndFollowingService(string declaration) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("architecture-beta\ntitle Old\n" + declaration + "\n" + Service);
+        MermaidDocument document = context.ParseReused("architecture-beta\ntitle Old\n" + declaration + "\n" + Service);
         Assert.True(document.HasErrors);
         var titles = new List<string>();
-        foreach (var title in document.Descendants<Title>())
+        foreach (Title title in document.Descendants<Title>())
             titles.Add(title.Text.ToString());
         Assert.Equal(new[] { "Old" }, titles);
         int services = 0;
@@ -48,15 +47,15 @@ public sealed class ArchitectureTitleTests {
     [Theory]
     [MemberData(nameof(Titles))]
     public void Titles_AreMetadataOnlyAndLeaveServicePaintAndSourceOwnershipIntact(string source, string expected, string raw) {
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
+        foreach (DiagramTheme? theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             var options = new PixelLayoutOptions { DefaultTheme = theme, Width = 300 };
             using var context = new MermaidParserContext();
-            var document = context.ParseReused(source);
-            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
+            MermaidDocument document = context.ParseReused(source);
+            PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
             Assert.Equal(expected, scene.AccessibleTitle ?? string.Empty);
-            Assert.True(document.TryGetTitle(out var span));
+            Assert.True(document.TryGetTitle(out SourceSpan span));
             Assert.Equal(raw, document.Text(span).ToString());
-            var node = Assert.Single(scene.Parts);
+            ScenePart node = Assert.Single(scene.Parts);
             Assert.Equal("api", node.Id);
             Assert.Equal(Service, document.Text(node.SourceSpan!.Value).ToString());
             var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
@@ -65,7 +64,7 @@ public sealed class ArchitectureTitleTests {
                 Assert.DoesNotContain(svg.Descendants(), element => element.Name.LocalName == "title");
             else
                 Assert.Equal(expected, Assert.Single(svg.Descendants(), element => element.Name.LocalName == "title").Value);
-            var control = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Control, options));
+            PixelScene control = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Control, options));
             Assert.Equal(control.GetSize(), scene.GetSize());
             var renderer = new ImageRenderer();
             var image = new ImageOptions { Raster = new RasterOptions { Labels = RasterLabels.Bake } };
@@ -79,8 +78,8 @@ public sealed class ArchitectureTitleTests {
     [InlineData(true)]
     public void TitleOnlyDiagrams_KeepMetadataWithoutAddingVisibleHeadingSpace(bool modern) {
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("architecture-beta\ntitle Empty shop", options));
-        var control = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("architecture-beta", options));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("architecture-beta\ntitle Empty shop", options));
+        PixelScene control = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("architecture-beta", options));
         Assert.Equal("Empty shop", scene.AccessibleTitle);
         Assert.Empty(scene.Parts);
         Assert.Equal(control.GetSize(), scene.GetSize());
@@ -91,8 +90,8 @@ public sealed class ArchitectureTitleTests {
     [Fact]
     public void RetainedTitles_UseOneDecodeAndSurviveParserContextReuse() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("architecture-beta\ntitle &amp;lt;Literal&amp;gt;\n" + Service);
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
+        MermaidDocument document = context.ParseReused("architecture-beta\ntitle &amp;lt;Literal&amp;gt;\n" + Service);
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         context.ParseReused("architecture-beta\ntitle Different\nservice other[Other]");
         Assert.Equal("&lt;Literal&gt;", scene.AccessibleTitle);
         var root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
@@ -103,12 +102,12 @@ public sealed class ArchitectureTitleTests {
     public void BodyTitleMetadata_UsesTheMetadataBudgetAndOriginalDiagnosticSpan() {
         string title = new('x', SceneParser.MaxMetadataLength);
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("architecture-beta\ntitle " + title + "\n" + Service);
+        MermaidDocument document = context.ParseReused("architecture-beta\ntitle " + title + "\n" + Service);
         Assert.NotNull(MermaidDiagram.Arrange(document));
         document = context.ParseReused("architecture-beta\ntitle " + title + "x\n" + Service);
         Assert.Null(OrNull.Arrange(document));
         Assert.Null(OrNull.Arrange(document));
-        var diagnostic = Assert.Single(document.Diagnostics.ToArray());
+        Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.MetadataTooLong, diagnostic.Code);
         Assert.Equal(title + "x", document.Text(diagnostic.Span).ToString());
     }
@@ -117,8 +116,8 @@ public sealed class ArchitectureTitleTests {
     public void ExplicitAccessibility_OverridesTheUnusedBodyTitleAndKeepsDescription() {
         string title = new('x', SceneParser.MaxMetadataLength + 1);
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("architecture-beta\ntitle " + title + "\naccTitle: Safe\naccDescr {\n First\n Second\n}\n" + Service);
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
+        MermaidDocument document = context.ParseReused("architecture-beta\ntitle " + title + "\naccTitle: Safe\naccDescr {\n First\n Second\n}\n" + Service);
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal("Safe", scene.AccessibleTitle);
         Assert.Equal("First\nSecond", scene.AccessibleDescription);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -127,7 +126,7 @@ public sealed class ArchitectureTitleTests {
     [Fact]
     public void ControlsInTheTitle_AreDroppedAsMermaidDrawsThem() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("architecture-beta\ntitle Bad &#0; title\n" + Service);
+        MermaidDocument document = context.ParseReused("architecture-beta\ntitle Bad &#0; title\n" + Service);
         Assert.NotNull(MermaidDiagram.Arrange(document));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.InvalidLabelText);
     }
@@ -136,7 +135,7 @@ public sealed class ArchitectureTitleTests {
     [InlineData("pie\ntitle Visible\n\"A\": 1")]
     [InlineData("sequenceDiagram\ntitle Visible\nA->>B: Read")]
     public void OtherFamilies_KeepTheirVisibleTitles(string source) {
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source));
         var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
         Assert.Contains(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Visible");
     }

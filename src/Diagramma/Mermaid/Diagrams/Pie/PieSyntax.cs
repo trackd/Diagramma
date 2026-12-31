@@ -21,7 +21,9 @@ internal struct PieSliceData {
 /// <summary><c>pie [showData] [title text]</c>. Children: titles (including one on the header line) and slices in source order.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct PieDiagram : ISyntaxNode<PieDiagram> {
-    internal PieDiagram(SyntaxNode node) => Node = node;
+    internal PieDiagram(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -41,7 +43,9 @@ public readonly struct PieDiagram : ISyntaxNode<PieDiagram> {
 /// <summary><c>"label" : value</c>, with a nonnegative value. Numeric overflow is retained with a warning and omitted from rendering.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct PieSlice : ISyntaxNode<PieSlice> {
-    internal PieSlice(SyntaxNode node) => Node = node;
+    internal PieSlice(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }

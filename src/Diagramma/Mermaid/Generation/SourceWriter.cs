@@ -1,8 +1,5 @@
-using System.Buffers;
 using System.Collections.Frozen;
 using System.Linq;
-using System.Runtime.CompilerServices;
-using Diagramma.Text;
 
 namespace Diagramma.Mermaid.Generation;
 
@@ -127,12 +124,15 @@ internal static class SourceWriter {
                 output.Write("&#");
                 output.Write(value.Value);
             }
-            else
+            else {
                 output.Write((char)value.Value);
+            }
         }
         output.Write('"');
 
-        static bool Has(string text, int at, char value) => (uint)at < (uint)text.Length && text[at] == value;
+        static bool Has(string text, int at, char value) {
+            return (uint)at < (uint)text.Length && text[at] == value;
+        }
     }
 
     private static bool IsBareField(string text) {
@@ -250,7 +250,7 @@ internal static class SourceWriter {
                 start = at + 1;
                 continue;
             }
-            if (list && value is ('-' or '+') && IsLineStart(text, at)) {
+            if (list && value is '-' or '+' && IsLineStart(text, at)) {
                 output.Write(text[start..at]);
                 Code(output, value == '-' ? "#45;" : "#43;", twice);
                 start = at + 1;
@@ -359,8 +359,10 @@ internal static class SourceWriter {
     private static bool IsColonSyntax(ReadOnlySpan<char> text, int at, TextPlace place) {
         ReadOnlySpan<char> rest = text[(at + 1)..];
         if (place is TextPlace.Gantt or TextPlace.Class or TextPlace.State or TextPlace.Timeline or TextPlace.Journey or TextPlace.JourneyPerson or TextPlace.ColonMarkdown
-            || (place == TextPlace.TimelineEvent && (rest.IsEmpty || char.IsWhiteSpace(rest[0]))) || rest.StartsWith("fa") || (place is TextPlace.Sequence or TextPlace.Link && text[..at].EndsWith("wrap", StringComparison.OrdinalIgnoreCase)))
+            || (place == TextPlace.TimelineEvent && (rest.IsEmpty || char.IsWhiteSpace(rest[0]))) || rest.StartsWith("fa") || (place is TextPlace.Sequence or TextPlace.Link && text[..at].EndsWith("wrap", StringComparison.OrdinalIgnoreCase))) {
             return true;
+        }
+
         const int Scanned = 64; // a longer word counts as holding a code, which keeps this linear
         int blank = rest[..Math.Min(rest.Length, Scanned)].IndexOfAny(s_blanks);
         if (blank < 0)
@@ -388,17 +390,20 @@ internal static class SourceWriter {
                 output.Write(next);
                 at++;
             }
-            else if (value == '\t')
+            else if (value == '\t') {
                 output.Write(' ');
-            else if (value is < ' ' or '\uFFFE' or '\uFFFF' || char.IsControl(value) || char.IsSurrogate(value))
+            }
+            else if (value is < ' ' or '\uFFFE' or '\uFFFF' || char.IsControl(value) || char.IsSurrogate(value)) {
                 output.Write('\uFFFD');
+            }
             else if (value is '-' or '+' ? IsLineStart(title, at) : value is ':' ? next == 'f' : s_special.Contains(value)) {
                 output.Write("&#");
                 output.Write((int)value);
                 output.Write(';');
             }
-            else
+            else {
                 output.Write(value);
+            }
         }
         output.Write("\"\n");
     }

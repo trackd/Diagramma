@@ -378,7 +378,7 @@ public enum DiagnosticCode : ushort {
     MarkdownNotRead = 349,
     /// <summary>
     /// A warning, once per diagram: a flowchart, class or gantt diagram binds a callback (<c>click A callback</c>,
-    /// <c>call f()</c>, class <c>callback</c>), which rendering never runs; it is kept as a <see cref="Diagramma.Rendering.SceneCallback"/>
+    /// <c>call f()</c>, class <c>callback</c>), which rendering never runs; it is kept as a <see cref="SceneCallback"/>
     /// for the host to dispatch (Mermaid 13's <c>CALLBACK_IGNORED</c>, given without the interactions plugin).
     /// </summary>
     CallbackIgnored = 350,
@@ -494,7 +494,9 @@ public enum DiagnosticCode : ushort {
 
 /// <summary>Additional information associated with a diagnostic.</summary>
 public readonly record struct DiagnosticRelatedInformation {
-    internal DiagnosticRelatedInformation(SourceSpan span, string message) => (Span, Message) = (span, message);
+    internal DiagnosticRelatedInformation(SourceSpan span, string message) {
+        (Span, Message) = (span, message);
+    }
 
     /// <summary>The place in the source.</summary>
     public SourceSpan Span { get; internal init; }
@@ -513,7 +515,9 @@ public readonly record struct DiagnosticRelatedInformation {
 /// }
 /// </code></example>
 public readonly record struct Diagnostic {
-    internal Diagnostic(DiagnosticSeverity severity, SourceSpan span, DiagnosticCode code) => (Severity, Span, Code) = (severity, span, code);
+    internal Diagnostic(DiagnosticSeverity severity, SourceSpan span, DiagnosticCode code) {
+        (Severity, Span, Code) = (severity, span, code);
+    }
 
     /// <summary>Whether it stops the drawing.</summary>
     public DiagnosticSeverity Severity { get; }
@@ -614,7 +618,7 @@ internal static class DiagnosticMessages {
         DiagnosticCode.InvalidIdentifier => "Expected an identifier of 1-512 letters, digits, '_' or '-'.",
         DiagnosticCode.ReservedIdentifier => "A keyword cannot be used as an identifier here.",
         DiagnosticCode.UnexpectedToken => "Unexpected text.",
-        DiagnosticCode.InvalidEmbeddedDiagram => "Malformed embedded diagram. " + Parsing.EmbeddedBlocks.Hint,
+        DiagnosticCode.InvalidEmbeddedDiagram => "Malformed embedded diagram. " + EmbeddedBlocks.Hint,
         DiagnosticCode.UnclosedEmbeddedDiagram => "An embedded diagram has no closing '}'. Add it on its own line.",
         DiagnosticCode.EmbeddedDiagramWithoutType => "An embedded diagram must start with a diagram type, such as 'sequenceDiagram'.",
         DiagnosticCode.EmbeddedDiagramTooDeep => "Embedded diagrams nest more than 4 deep.",

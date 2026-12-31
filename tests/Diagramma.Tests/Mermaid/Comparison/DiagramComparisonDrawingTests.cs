@@ -1,5 +1,4 @@
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
+using System.Numerics;
 
 namespace Diagramma.Tests.Mermaid.Comparison;
 
@@ -92,8 +91,8 @@ public sealed class DiagramComparisonDrawingTests {
         int at = scene.Parts.ToList().IndexOf(gone);
         // Inside the box of the group that it was in.
         if (group is not null) {
-            var box = scene.PartBounds(at);
-            var home = scene.PartBounds(scene.Parts.ToList().FindIndex(part => part.Text == group));
+            (Vector2 Min, Vector2 Max) box = scene.PartBounds(at);
+            (Vector2 Min, Vector2 Max) home = scene.PartBounds(scene.Parts.ToList().FindIndex(part => part.Text == group));
             Assert.True(home.Min.X <= box.Min.X && home.Min.Y <= box.Min.Y && home.Max.X >= box.Max.X && home.Max.Y >= box.Max.Y);
         }
     }
@@ -212,11 +211,11 @@ public sealed class DiagramComparisonDrawingTests {
     [Fact]
     public void MarkingAPart_KeepsTheChanges() {
         PixelScene scene = MermaidDiagram.Compare(Before, After).Arrange();
-        string svg = new Diagramma.ImageRenderer().RenderSvg(scene);
+        string svg = new ImageRenderer().RenderSvg(scene);
         Assert.True(scene.MarkPart(0));
-        Assert.NotEqual(svg, new Diagramma.ImageRenderer().RenderSvg(scene));
+        Assert.NotEqual(svg, new ImageRenderer().RenderSvg(scene));
         Assert.True(scene.MarkPart());
-        Assert.Equal(svg, new Diagramma.ImageRenderer().RenderSvg(scene));
+        Assert.Equal(svg, new ImageRenderer().RenderSvg(scene));
     }
 
     [Fact]

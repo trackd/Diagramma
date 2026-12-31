@@ -1,6 +1,6 @@
+using System.Numerics;
 using System.Text.Json;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Agentflow;
 
@@ -28,8 +28,8 @@ public sealed class AgentflowShadowTests {
         JsonElement entry = Corpus.RootElement.GetProperty("cases").EnumerateArray().Single(entry => entry.GetProperty("id").GetString() == id);
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused(entry.GetProperty("source").GetString()!);
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
-        Assert.True(FlowchartPixelLayout.Arrange(document, options, null, false, out var scene, out _, out var layout));
+        LayoutSettings options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
+        Assert.True(FlowchartPixelLayout.Arrange(document, options, null, false, out PixelSceneBuilder? scene, out _, out FlowchartPixelLayout? layout));
         bool expected = entry.GetProperty("expected").EnumerateArray().Any(node => node.GetProperty("shadow").GetBoolean());
         Assert.Equal(expected, scene.Commands.Any(command => command.Kind == PixelCommandKind.FillPolygon && command.Ink.Alpha is > 0 and < 255));
         Assert.Equal(entry.GetProperty("expected").GetArrayLength(), layout.Boxes.Count);
@@ -113,16 +113,16 @@ public sealed class AgentflowShadowTests {
     public void LiteralShadow_PreservesAuthoredOffsetsColorAndVisibleCanvasBounds(string value, float dx, float dy) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused($"---\ntitle: Processing\n---\n%%{{init: {{'theme': 'neo', 'themeVariables': {{'dropShadow': '{value}'}}}}}}%%\nagentflow-beta\nA -->|Edge| B");
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions());
-        var settings = AgentflowConfiguration.Agentflow(document, options);
-        var shadow = Assert.IsType<AgentflowShadow>(settings.Shadow);
-        Assert.Equal(new System.Numerics.Vector2(dx, dy), shadow.Offset);
+        LayoutSettings options = ThemeReader.Apply(document, new PixelLayoutOptions());
+        AgentflowSettings settings = AgentflowConfiguration.Agentflow(document, options);
+        AgentflowShadow shadow = Assert.IsType<AgentflowShadow>(settings.Shadow);
+        Assert.Equal(new Vector2(dx, dy), shadow.Offset);
         Assert.Equal(0x123456, shadow.Ink.Rgb);
-        Assert.True(FlowchartPixelLayout.Arrange(document, options, "Processing", true, out var scene, out var size, out var layout));
-        var masks = scene.Commands.Where(command => command.Kind == PixelCommandKind.FillPolygon && command.Ink.Rgb == 0x123456).ToArray();
+        Assert.True(FlowchartPixelLayout.Arrange(document, options, "Processing", true, out PixelSceneBuilder? scene, out Vector2 size, out FlowchartPixelLayout? layout));
+        PixelCommand[] masks = scene.Commands.Where(command => command.Kind == PixelCommandKind.FillPolygon && command.Ink.Rgb == 0x123456).ToArray();
         Assert.Equal(2, masks.Length);
-        foreach (var mask in masks) {
-            foreach (var point in scene.Points.Skip(mask.First).Take(mask.Count)) {
+        foreach (PixelCommand mask in masks) {
+            foreach (Vector2 point in scene.Points.Skip(mask.First).Take(mask.Count)) {
                 Assert.InRange(point.X, 0, size.X);
                 Assert.InRange(point.Y, 0, size.Y);
             }
@@ -180,9 +180,9 @@ public sealed class AgentflowShadowTests {
         };
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused("%%{init: {'theme': 'neo', 'themeVariables': {'dropShadow': 'drop-shadow(-20px 20px #123456)'}}}%%\nagentflow-beta\n" + body);
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions());
-        Assert.True(FlowchartPixelLayout.Arrange(document, options, null, false, out var scene, out _, out var layout));
-        var box = Assert.Single(layout.Boxes);
+        LayoutSettings options = ThemeReader.Apply(document, new PixelLayoutOptions());
+        Assert.True(FlowchartPixelLayout.Arrange(document, options, null, false, out PixelSceneBuilder? scene, out _, out FlowchartPixelLayout? layout));
+        FlowchartPixelLayout.Box box = Assert.Single(layout.Boxes);
         Assert.Equal(role == "card", box.IsCollapsed);
         Assert.Single(scene.Commands, command => command.Kind == PixelCommandKind.FillPolygon && command.Ink.Rgb == 0x123456);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -194,9 +194,9 @@ public sealed class AgentflowShadowTests {
     public void LiteralShadow_PreservesColorAlphaAndNestedColorSyntax(string value) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused($"%%{{init: {{'theme': 'neo', 'themeVariables': {{'dropShadow': '{value}'}}}}}}%%\nagentflow-beta\nA");
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions());
-        Assert.True(FlowchartPixelLayout.Arrange(document, options, null, false, out var scene, out _, out _));
-        var mask = Assert.Single(scene.Commands, command => command.Kind == PixelCommandKind.FillPolygon && command.Ink.Rgb == 0x123456);
+        LayoutSettings options = ThemeReader.Apply(document, new PixelLayoutOptions());
+        Assert.True(FlowchartPixelLayout.Arrange(document, options, null, false, out PixelSceneBuilder? scene, out _, out _));
+        PixelCommand mask = Assert.Single(scene.Commands, command => command.Kind == PixelCommandKind.FillPolygon && command.Ink.Rgb == 0x123456);
         Assert.Equal(128, mask.Ink.Alpha);
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -219,20 +219,21 @@ public sealed class AgentflowShadowTests {
         using var context = new MermaidParserContext();
         string fill = filled ? ",fill:#ddeeff" : "";
         MermaidDocument document = context.ParseReused("%%{init: {'theme': 'neo', 'themeVariables': {'dropShadow': 'drop-shadow(-100px 100px #12345680)'}}}%%\nagentflow-beta\nflow frame[Frame]\nA\nend\nstyle frame stroke-width:8px" + fill);
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions());
-        Assert.True(FlowchartPixelLayout.Arrange(document, options, null, false, out var scene, out var size, out var layout));
-        var frame = Assert.Single(layout.Boxes, box => box.IsCluster);
+        LayoutSettings options = ThemeReader.Apply(document, new PixelLayoutOptions());
+        Assert.True(FlowchartPixelLayout.Arrange(document, options, null, false, out PixelSceneBuilder? scene, out Vector2 size, out FlowchartPixelLayout? layout));
+        FlowchartPixelLayout.Box frame = Assert.Single(layout.Boxes, box => box.IsCluster);
         Assert.Equal(filled, frame.Fill is not null);
         Assert.Equal(8 * PixelScene.LinePixel, frame.StrokeWidth);
-        var shadows = scene.Commands.Where(command => command.Ink.Rgb == 0x123456).ToArray();
+        PixelCommand[] shadows = scene.Commands.Where(command => command.Ink.Rgb == 0x123456).ToArray();
         Assert.Equal(2, shadows.Length);
         Assert.All(shadows, command => Assert.Equal(128, command.Ink.Alpha));
-        if (filled)
+        if (filled) {
             Assert.All(shadows, command => Assert.Equal(PixelCommandKind.FillPolygon, command.Kind));
+        }
         else {
-            var outline = Assert.Single(shadows, command => command.Kind == PixelCommandKind.StrokePolygon);
+            PixelCommand outline = Assert.Single(shadows, command => command.Kind == PixelCommandKind.StrokePolygon);
             Assert.Equal(8 * PixelScene.LinePixel, outline.Width);
-            foreach (var point in scene.Points.Skip(outline.First).Take(outline.Count)) {
+            foreach (Vector2 point in scene.Points.Skip(outline.First).Take(outline.Count)) {
                 Assert.InRange(point.X - 4, 0, size.X);
                 Assert.InRange(point.X + 4, 0, size.X);
                 Assert.InRange(point.Y - 4, 0, size.Y);
@@ -246,9 +247,9 @@ public sealed class AgentflowShadowTests {
     public void LiteralUnfilledFrameShadow_RetainsTheAuthoredDashPattern() {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused("%%{init: {'theme': 'neo', 'themeVariables': {'dropShadow': 'drop-shadow(20px 20px #12345680)'}}}%%\nagentflow-beta\nflow frame[Frame]\nA\nend\nstyle frame stroke-dasharray:6 3");
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions());
-        Assert.True(FlowchartPixelLayout.Arrange(document, options, null, false, out var scene, out _, out var layout));
-        var outline = Assert.Single(scene.Commands, command => command.Kind == PixelCommandKind.StrokePolygon && command.Ink.Rgb == 0x123456);
+        LayoutSettings options = ThemeReader.Apply(document, new PixelLayoutOptions());
+        Assert.True(FlowchartPixelLayout.Arrange(document, options, null, false, out PixelSceneBuilder? scene, out _, out FlowchartPixelLayout? layout));
+        PixelCommand outline = Assert.Single(scene.Commands, command => command.Kind == PixelCommandKind.StrokePolygon && command.Ink.Rgb == 0x123456);
         Assert.True(outline.Dotted);
         Assert.Equal((6f, 3f), outline.Pattern);
         Assert.Equal(128, outline.Ink.Alpha);
@@ -256,13 +257,13 @@ public sealed class AgentflowShadowTests {
         Assert.Contains("stroke-dasharray=\"6 3\"", SvgEncoder.EncodeToString(rendered, new RasterOptions()));
         var raster = new RgbaRaster();
         rendered.Rasterize(raster, new RasterOptions { Labels = RasterLabels.Bake });
-        var frame = Assert.Single(layout.Boxes, box => box.IsCluster);
+        FlowchartPixelLayout.Box frame = Assert.Single(layout.Boxes, box => box.IsCluster);
         int y = (int)MathF.Floor(frame.Outline.Max(point => point.Y) + 20);
         int left = (int)MathF.Ceiling(frame.Outline.Min(point => point.X) + 24);
         int right = (int)MathF.Floor(frame.Outline.Max(point => point.X) + 16);
         bool ink = false, gap = false;
         for (int x = left; x < right; x++) {
-            byte red = raster.Pixels.Span[(y * raster.Width + x) * 4];
+            byte red = raster.Pixels.Span[((y * raster.Width) + x) * 4];
             ink |= red < 250;
             gap |= red == 255;
         }

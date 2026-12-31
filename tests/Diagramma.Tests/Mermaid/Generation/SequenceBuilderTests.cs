@@ -11,7 +11,7 @@ public sealed class SequenceBuilderTests {
 
     [Fact]
     public void Script_IsWrittenInTheOrderOfTheCode() {
-        var sequence = MermaidDiagram.Sequence()
+        SequenceBuilder sequence = MermaidDiagram.Sequence()
             .Actor("User")
             .Participant("api", "Order API")
             .Database("Orders")
@@ -40,32 +40,39 @@ public sealed class SequenceBuilderTests {
 
             """, sequence.ToMermaid(), ignoreLineEndingDifferences: true);
         Assert.Equal(5, sequence.Arrange().Parts.Count(part => part.Kind == ScenePartKind.Edge));
-        var branch = Assert.Single(GeneratedDiagram.All<SequenceBranch>(sequence));
+        SequenceBranch branch = Assert.Single(GeneratedDiagram.All<SequenceBranch>(sequence));
         Assert.Equal((SequenceBranchKind.Else, SequenceBlockKind.Alt), (branch.Kind, branch.Owner.Kind));
     }
 
     [Fact]
     public void Arrows_RoundTripInEveryCombination() {
-        foreach (var head in Enum.GetValues<SequenceArrowHead>())
-            foreach (var line in Enum.GetValues<SequenceLineStyle>())
+        foreach (SequenceArrowHead head in Enum.GetValues<SequenceArrowHead>()) {
+            foreach (SequenceLineStyle line in Enum.GetValues<SequenceLineStyle>()) {
                 for (int flags = 0; flags < 16; flags++) {
                     var arrow = new SequenceArrow {
-                        Head = head, Line = line, CircleAtSender = (flags & 1) != 0, CircleAtReceiver = (flags & 2) != 0, TwoWay = (flags & 4) != 0, AtSender = (flags & 8) != 0,
+                        Head = head,
+                        Line = line,
+                        CircleAtSender = (flags & 1) != 0,
+                        CircleAtReceiver = (flags & 2) != 0,
+                        TwoWay = (flags & 4) != 0,
+                        AtSender = (flags & 8) != 0,
                     };
                     if ((arrow.TwoWay && (head != SequenceArrowHead.Filled || arrow.AtSender)) || (arrow.AtSender && head < SequenceArrowHead.FilledTop)) {
                         Assert.Throws<ArgumentException>(() => Pair().Message("a", "b", "x", arrow));
                         continue;
                     }
-                    var parsed = Assert.Single(GeneratedDiagram.All<SequenceMessage>(Pair().Message("a", "b", "x", arrow)));
+                    SequenceMessage parsed = Assert.Single(GeneratedDiagram.All<SequenceMessage>(Pair().Message("a", "b", "x", arrow)));
                     Assert.Equal((head, line, arrow.TwoWay, arrow.AtSender, arrow.CircleAtSender, arrow.CircleAtReceiver),
                         (parsed.Head, parsed.Line, parsed.IsBidirectional, parsed.IsReverse, parsed.IsFromCentral, parsed.IsToCentral));
                     Assert.Equal(("a", "b"), (parsed.From.Id.ToString(), parsed.To.Id.ToString()));
                 }
+            }
+        }
     }
 
     [Fact]
     public void MessageKinds_HaveTheirUsualArrows() {
-        var sequence = Pair().Call("a", "b", "1").Reply("b", "a", "2").Send("a", "b", "3").Message("a", "b", "4")
+        SequenceBuilder sequence = Pair().Call("a", "b", "1").Reply("b", "a", "2").Send("a", "b", "3").Message("a", "b", "4")
             .Message("a", "b", "5", new() { Head = SequenceArrowHead.None, Line = SequenceLineStyle.Dotted });
         Assert.Equal("a->>b: 1\nb-->>a: 2\na-)b: 3\na->>b: 4\na-->b: 5", Steps(sequence));
         Assert.Equal(SequenceArrowHead.Filled, default(SequenceArrow).Head);
@@ -81,16 +88,19 @@ public sealed class SequenceBuilderTests {
     [InlineData(SequenceParticipantKind.Collections)]
     [InlineData(SequenceParticipantKind.Queue)]
     public void Kinds_RoundTripForDeclaredAndCreatedParticipants(SequenceParticipantKind kind) {
-        var sequence = MermaidDiagram.Sequence().Participant("first", "First one", kind).Create("first", "Second; <one>", "new", kind: kind);
-        var parsed = GeneratedDiagram.All<SequenceParticipant>(sequence);
+        SequenceBuilder sequence = MermaidDiagram.Sequence().Participant("first", "First one", kind).Create("first", "Second; <one>", "new", kind: kind);
+        List<SequenceParticipant> parsed = GeneratedDiagram.All<SequenceParticipant>(sequence);
         Assert.Equal([(kind, false, "First one"), (kind, true, "Second; <one>")], parsed.Select(item => (item.Kind, item.IsCreated, item.GetLabelText().ToString())));
         Assert.NotEmpty(sequence.Arrange().Parts);
     }
 
     [Fact]
     public void Blocks_NestAndKeepTheirBranches() {
-        static void Note(SequenceBuilder steps) => steps.NoteOver("a", "n");
-        var sequence = Pair()
+        static void Note(SequenceBuilder steps) {
+            steps.NoteOver("a", "n");
+        }
+
+        SequenceBuilder sequence = Pair()
             .Loop("l", loop => loop.Opt("o", Note).Break("b", Note).Rect(new RgbaColor(0x010203, 128), Note))
             .Par("p", Note).And("q", and => and.Critical("c", Note).Option("d", Note)).And("r", _ => { })
             .NoteOver("a", "last");
@@ -124,11 +134,11 @@ public sealed class SequenceBuilderTests {
 
     [Fact]
     public void OpenedBlocks_WriteTheSameAsLambdas() {
-        var sequence = Pair().Alt("x", x => x.NoteOver("a", "1")).Else("y", y => y.NoteOver("a", "2"));
-        var opened = Pair();
+        SequenceAltBuilder sequence = Pair().Alt("x", x => x.NoteOver("a", "1")).Else("y", y => y.NoteOver("a", "2"));
+        SequenceBuilder opened = Pair();
         using (opened.OpenBlock(SequenceBlockKind.Alt, "x")) {
             opened.NoteOver("a", "1");
-            Assert.Throws<InvalidOperationException>(() => opened.ToMermaid());
+            Assert.Throws<InvalidOperationException>(opened.ToMermaid);
         }
         using (opened.OpenBranch("y"))
             opened.NoteOver("a", "2");
@@ -137,15 +147,15 @@ public sealed class SequenceBuilderTests {
 
     [Fact]
     public void Branches_FollowTheirBlockAtOnce() {
-        var sequence = Pair();
-        var alt = sequence.Alt("x", _ => { });
+        SequenceBuilder sequence = Pair();
+        SequenceAltBuilder alt = sequence.Alt("x", _ => { });
         sequence.NoteOver("a", "1");
         Assert.Throws<InvalidOperationException>(() => alt.Else("y", _ => { }));
         sequence.Par("p", _ => { });
         Assert.Throws<InvalidOperationException>(() => alt.Else("y", _ => { }));
         sequence.Loop("l", _ => { });
         Assert.Throws<InvalidOperationException>(() => sequence.OpenBranch("y"));
-        var loop = sequence.OpenBlock(SequenceBlockKind.Loop, "outer");
+        MermaidScope loop = sequence.OpenBlock(SequenceBlockKind.Loop, "outer");
         alt.Alt("in", _ => { });
         loop.Dispose();
         Assert.Throws<InvalidOperationException>(() => alt.Else("y", _ => { }));
@@ -157,8 +167,8 @@ public sealed class SequenceBuilderTests {
 
     [Fact]
     public void WritingTheSource_DoesNotEndTheLastBlockForGood() {
-        var sequence = Pair();
-        var alt = sequence.Alt("x", x => x.NoteOver("a", "1"));
+        SequenceBuilder sequence = Pair();
+        SequenceAltBuilder alt = sequence.Alt("x", x => x.NoteOver("a", "1"));
         Assert.EndsWith("Note over a: 1\nend\n", sequence.ToMermaid(), StringComparison.Ordinal);
         alt.Else("y", y => y.NoteOver("a", "2"));
         Assert.Equal("alt x\nNote over a: 1\nelse y\nNote over a: 2\nend", Steps(sequence));
@@ -166,7 +176,7 @@ public sealed class SequenceBuilderTests {
 
     [Fact]
     public void ABodyThatThrows_LeavesItsBlockClosed() {
-        var sequence = Pair();
+        SequenceBuilder sequence = Pair();
         Assert.Throws<InvalidCastException>(() => sequence.Loop("l", _ => throw new InvalidCastException()));
         Assert.Throws<InvalidCastException>(() => sequence.Call("a", "b", "x", _ => throw new InvalidCastException()));
         Assert.Throws<InvalidCastException>(() => sequence.Box("box", _ => throw new InvalidCastException()));
@@ -175,7 +185,7 @@ public sealed class SequenceBuilderTests {
 
     [Fact]
     public void Lifetimes_BeginAndEndWithAMessage() {
-        var sequence = Pair()
+        SequenceBuilder sequence = Pair()
             .Call("a", "b", "1")
             .Create("a", "job", "start", "The job")
             .Reply("job", "a", "ready")
@@ -194,21 +204,21 @@ public sealed class SequenceBuilderTests {
     [Fact]
     public void Activations_MustBeOpenToEndAndEndWithTheirTarget() {
         Assert.Throws<InvalidOperationException>(() => Pair().Deactivate("a"));
-        var sequence = Pair().Call("a", "b", "work", steps => steps.DestroySelf("b", "a", "gone"));
+        SequenceBuilder sequence = Pair().Call("a", "b", "work", steps => steps.DestroySelf("b", "a", "gone"));
         Assert.Equal("a->>b: work\nactivate b\ndestroy b\nb->>a: gone", Steps(sequence));
         GeneratedDiagram.Parse(sequence);
     }
 
     [Fact]
     public void Notes_StandBesideOrOverLifelines() {
-        var sequence = Pair().NoteLeft("a", "1").NoteRight("a", "2").NoteOver("a", "3").NoteOver("b", "a", "4");
+        SequenceBuilder sequence = Pair().NoteLeft("a", "1").NoteRight("a", "2").NoteOver("a", "3").NoteOver("b", "a", "4");
         Assert.Equal("Note left of a: 1\nNote right of a: 2\nNote over a: 3\nNote over b,a: 4", Steps(sequence));
         Assert.Equal(4, GeneratedDiagram.All<SequenceNote>(sequence).Count);
     }
 
     [Fact]
     public void Boxes_KeepColorsApartFromTitles() {
-        var sequence = MermaidDiagram.Sequence()
+        SequenceBuilder sequence = MermaidDiagram.Sequence()
             .Box("red", box => box.Actor("a").Queue("q"))
             .Participant("b")
             .Box("", box => box.Database("d"), new RgbaColor(0xEEF4FF))
@@ -236,9 +246,9 @@ public sealed class SequenceBuilderTests {
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("fr-FR");
         try {
             for (int alpha = 0; alpha < 256; alpha++) {
-                var sequence = MermaidDiagram.Sequence().Rect(new RgbaColor(0x123456, (byte)alpha), _ => { });
-                var block = Assert.Single(GeneratedDiagram.All<SequenceBlock>(sequence));
-                Assert.True(Diagramma.Styling.CssColor.TryRead(block.Label, out var read));
+                SequenceBuilder sequence = MermaidDiagram.Sequence().Rect(new RgbaColor(0x123456, (byte)alpha), _ => { });
+                SequenceBlock block = Assert.Single(GeneratedDiagram.All<SequenceBlock>(sequence));
+                Assert.True(Diagramma.Styling.CssColor.TryRead(block.Label, out RgbaColor read));
                 Assert.Equal(new RgbaColor(0x123456, (byte)alpha), read);
             }
         }
@@ -253,8 +263,8 @@ public sealed class SequenceBuilderTests {
     [InlineData("loop", "loop_")]
     [InlineData("a->>b", "a_b")]
     public void Ids_AreNeverKeywordsOrSyntax(string name, string id) {
-        var sequence = MermaidDiagram.Sequence().Call(name, name, "x").Participant(name);
-        var participant = Assert.Single(GeneratedDiagram.All<SequenceParticipant>(sequence));
+        SequenceBuilder sequence = MermaidDiagram.Sequence().Call(name, name, "x").Participant(name);
+        SequenceParticipant participant = Assert.Single(GeneratedDiagram.All<SequenceParticipant>(sequence));
         Assert.Equal((id, name), (participant.Id.ToString(), participant.GetLabelText().ToString()));
     }
 
@@ -264,7 +274,7 @@ public sealed class SequenceBuilderTests {
 
     [Fact]
     public void Misuse_ThrowsBeforeChangingAnything() {
-        var sequence = Pair().Call("a", "b", "x");
+        SequenceBuilder sequence = Pair().Call("a", "b", "x");
         string before = sequence.ToMermaid();
         Assert.Throws<ArgumentException>(() => sequence.Participant("a"));
         Assert.Throws<ArgumentNullException>(() => sequence.Call("a", "b", null!));
@@ -278,7 +288,7 @@ public sealed class SequenceBuilderTests {
         Assert.Throws<ArgumentOutOfRangeException>(() => sequence.Participant("c", kind: (SequenceParticipantKind)255));
         Assert.Equal(before, sequence.ToMermaid());
         sequence.Call("a", "nobody", "x");
-        Assert.Contains("'nobody'", Assert.Throws<InvalidOperationException>(() => sequence.ToMermaid()).Message, StringComparison.Ordinal);
+        Assert.Contains("'nobody'", Assert.Throws<InvalidOperationException>(sequence.ToMermaid).Message, StringComparison.Ordinal);
         sequence.Clear();
         Assert.Equal("sequenceDiagram\n", sequence.ToMermaid());
     }

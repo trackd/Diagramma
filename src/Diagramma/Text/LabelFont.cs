@@ -123,9 +123,11 @@ public readonly record struct LabelFont {
     /// <summary>How many characters (code points) <paramref name="text"/> has, which letter spacing follows each of.</summary>
     internal static int Characters(ReadOnlySpan<char> text) {
         int count = 0;
-        for (int i = 0; i < text.Length; i++)
+        for (int i = 0; i < text.Length; i++) {
             if (!char.IsLowSurrogate(text[i]) || i == 0 || !char.IsHighSurrogate(text[i - 1]))
                 count++;
+        }
+
         return count;
     }
 
@@ -164,14 +166,15 @@ public readonly record struct LabelFont {
             }
             int length = TerminalCells.NextClusterLength(text);
             int cells = TerminalCells.Measure(text[..length]);
-            if (cells >= 2)
+            if (cells >= 2) {
                 thousandths += WideAdvance;
+            }
             else if (cells == 1) {
-                int glyph = Rendering.Painting.OutlineFont.Sans.FindCluster(text[..length]);
+                int glyph = OutlineFont.Sans.FindCluster(text[..length]);
                 if (glyph < 0)
                     thousandths += bold ? FallbackAdvanceBold : FallbackAdvance;
                 else
-                    embedded += Rendering.Painting.OutlineFont.Sans.Advance(glyph);
+                    embedded += OutlineFont.Sans.Advance(glyph);
             }
             text = text[length..];
         }
@@ -228,7 +231,7 @@ public readonly record struct LabelFont {
     }
 
     internal void Validate() {
-        if (!(Size is >= 1 and <= 256))
+        if (Size is not (>= 1 and <= 256))
             throw new ArgumentOutOfRangeException(nameof(Size), Size, "A label font has a size from 1 to 256 pixels.");
         if (Kind > LabelFontKind.Recursive)
             throw new ArgumentOutOfRangeException(nameof(Kind));

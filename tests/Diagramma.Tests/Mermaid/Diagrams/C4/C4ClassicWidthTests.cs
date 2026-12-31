@@ -1,5 +1,4 @@
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.C4;
 
@@ -25,9 +24,9 @@ public sealed class C4ClassicWidthTests {
         if (form == "rank")
             options = options with { RankSpacing = 90 };
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        var natural = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
-        var narrow = Assert.IsType<PixelScene>(OrNull.Arrange(document, options with { Width = 300 }));
+        MermaidDocument document = context.ParseReused(source);
+        PixelScene natural = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
+        PixelScene narrow = Assert.IsType<PixelScene>(OrNull.Arrange(document, options with { Width = 300 }));
         Assert.Equal(Svg(natural), Svg(narrow));
         Assert.False(document.HasErrors);
     }
@@ -35,10 +34,10 @@ public sealed class C4ClassicWidthTests {
     [Fact]
     public void AlreadyFittingClassicChain_KeepsItsOriginalDrawing() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Body);
+        MermaidDocument document = context.ParseReused(Body);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic };
-        var natural = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
-        var roomy = Assert.IsType<PixelScene>(OrNull.Arrange(document, options with { Width = 2000 }));
+        PixelScene natural = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
+        PixelScene roomy = Assert.IsType<PixelScene>(OrNull.Arrange(document, options with { Width = 2000 }));
         Assert.Equal(Svg(natural), Svg(roomy));
         Assert.Empty(document.Diagnostics.ToArray());
     }

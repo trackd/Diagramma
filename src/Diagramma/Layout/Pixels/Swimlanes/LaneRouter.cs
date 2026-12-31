@@ -110,9 +110,10 @@ internal sealed partial class LaneRouter {
         ReleaseSearch();
         ReduceCrossings();
         SetTracksApart();
-        for (int link = 0; link < linkCount; link++)
+        for (int link = 0; link < linkCount; link++) {
             if (_linkSegments[link].Count > 0)
                 Rebuild(link, routes[link]);
+        }
     }
 
     private static bool IsUpright(LaneFace face) => face is LaneFace.Top or LaneFace.Bottom;
@@ -148,9 +149,11 @@ internal sealed partial class LaneRouter {
         // 6.2b: an edge out of a diamond by a face another arrives on moves to its other face when that is free; a face of a
         // diamond has one pin, at its vertex.
         _arrivals.Clear();
-        for (int i = 0; i < _linkCount; i++)
+        for (int i = 0; i < _linkCount; i++) {
             if (_links[i].From != _links[i].To)
                 _arrivals.Add((_links[i].To, all[i].Arrive));
+        }
+
         for (int i = 0; i < _linkCount; i++) {
             LaneLink link = _links[i];
             if (link.From == link.To || _boxes[link.From].Shape != LaneShape.Diamond || !_arrivals.Contains((link.From, all[i].Leave)))
@@ -162,9 +165,11 @@ internal sealed partial class LaneRouter {
 
         // 6.2c: an edge into a hexagon by a face another leaves by moves likewise; its left and right faces end in a vertex.
         _departures.Clear();
-        for (int i = 0; i < _linkCount; i++)
+        for (int i = 0; i < _linkCount; i++) {
             if (_links[i].From != _links[i].To)
                 _departures.Add((_links[i].From, all[i].Leave));
+        }
+
         for (int i = 0; i < _linkCount; i++) {
             LaneLink link = _links[i];
             if (link.From == link.To || _boxes[link.To].Shape != LaneShape.Hexagon || !_departures.Contains((link.To, all[i].Arrive)))
@@ -193,9 +198,10 @@ internal sealed partial class LaneRouter {
     /// </summary>
     private void SplitSiblings(Span<Ends> all) {
         _siblings.Clear();
-        for (int i = 0; i < _linkCount; i++)
+        for (int i = 0; i < _linkCount; i++) {
             if (_links[i].From != _links[i].To)
                 _siblings.Add(i);
+        }
         // A group changes the load of its own box alone, so only a box's own groups must come in the order of their first edge.
         Span<int> list = CollectionsMarshal.AsSpan(_siblings);
         LaneSort.Sort(list, new ByTail(_links, all));
@@ -359,8 +365,9 @@ internal sealed partial class LaneRouter {
             (double wallLeft, double wallTop, double wallRight, double wallBottom, int box) = walls[wall];
             if ((level ? wallTop < a.Y && wallBottom > a.Y && wallRight > left && wallLeft < right
                     : wallLeft < a.X && wallRight > a.X && wallBottom > top && wallTop < bottom)
-                && box != from && box != to)
+                && box != from && box != to) {
                 return true;
+            }
         }
         return false;
     }
@@ -369,10 +376,13 @@ internal sealed partial class LaneRouter {
     private int WallAt(LanePoint point, LaneLink link) {
         ReadOnlySpan<(double Left, double Top, double Right, double Bottom, int Box)> walls = CollectionsMarshal.AsSpan(_walls);
         int first = -1;
-        foreach ((_, int i) in Reaching(_wallsByTop, _tallest, point.Y, point.Y))
+        foreach ((_, int i) in Reaching(_wallsByTop, _tallest, point.Y, point.Y)) {
             if ((first < 0 || i < first) && point.X > walls[i].Left && point.X < walls[i].Right && point.Y > walls[i].Top && point.Y < walls[i].Bottom
-                && walls[i].Box != link.From && walls[i].Box != link.To)
+                && walls[i].Box != link.From && walls[i].Box != link.To) {
                 first = i;
+            }
+        }
+
         return first;
     }
 
@@ -536,8 +546,10 @@ internal sealed partial class LaneRouter {
         }
         LanePoint first = new(beside, start.Y), second = new(beside, back), third = new(end.X, back);
         if (Blocked(start, first, link.From, link.To) || Blocked(first, second, link.From, link.To) || Blocked(second, third, link.From, link.To)
-            || (back != end.Y && Blocked(third, end, link.From, link.To)))
+            || (back != end.Y && Blocked(third, end, link.From, link.To))) {
             return;
+        }
+
         _path.Clear();
         _path.Add(start);
         _path.Add(first);

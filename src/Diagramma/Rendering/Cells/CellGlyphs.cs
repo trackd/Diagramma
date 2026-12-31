@@ -68,5 +68,5 @@ internal static class CellGlyphs {
     internal static bool IsMark(string text, bool outline = false) =>
         outline ? text is "●" or "○" or "• " or "◦ " : text.Length == 1 && text[0] > '~' && IsGlyph(text[0]);
 
-    private static bool IsGlyph(char c) => c is >= '\u2500' and <= '\u25ff' || c is '✕' or '★' or 'Λ' or >= '\u2190' and <= '\u21ff';
+    private static bool IsGlyph(char c) => c is (>= '\u2500' and <= '\u25ff') or '✕' or '★' or 'Λ' or (>= '\u2190' and <= '\u21ff');
 }

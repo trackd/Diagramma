@@ -1,6 +1,4 @@
-using Diagramma.Mermaid;
 using System.Xml.Linq;
-using Diagramma.Tests.Imaging;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Wardley;
 
@@ -57,7 +55,10 @@ public sealed class WardleyThemeVariableTests {
         Assert.Equal(svg.ToString(), Draw(Settings("    wardley:\n      " + Nested(variable) + ": '" + Ink + "'\n", variable == "wardleyGridColor"), classic).ToString(),
             ignoreLineEndingDifferences: true);
         XElement[] texts = [.. svg.Descendants(Svg + "text")];
-        string? Text(string value) => (string?)texts.First(text => text.Value == value).Attribute("fill");
+        string? Text(string value) {
+            return (string?)texts.First(text => text.Value == value).Attribute("fill");
+        }
+
         string[] fills = [.. svg.Descendants().Where(static e => (string?)e.Attribute("fill") == Ink).Select(static e => e.Name.LocalName)];
         string[] strokes = [.. svg.Descendants().Where(static e => (string?)e.Attribute("stroke") == Ink).Select(static e => e.Name.LocalName)];
         Assert.NotEmpty(fills.Concat(strokes));
@@ -114,12 +115,16 @@ public sealed class WardleyThemeVariableTests {
                 break;
         }
 
-        static string Settings(string variables, bool grid) =>
-            "---\nconfig:\n" + (grid ? "  wardley-beta:\n    showGrid: true\n" : "") + "  themeVariables:\n" + variables + "---\n" + Body;
-        static string Nested(string variable) => variable switch {
-            "wardleyEvolutionColor" => "evolutionStroke",
-            _ => char.ToLowerInvariant(variable["wardley".Length]) + variable["wardley".Length..][1..],
-        };
+        static string Settings(string variables, bool grid) {
+            return "---\nconfig:\n" + (grid ? "  wardley-beta:\n    showGrid: true\n" : "") + "  themeVariables:\n" + variables + "---\n" + Body;
+        }
+
+        static string Nested(string variable) {
+            return variable switch {
+                "wardleyEvolutionColor" => "evolutionStroke",
+                _ => char.ToLowerInvariant(variable["wardley".Length]) + variable["wardley".Length..][1..],
+            };
+        }
     }
 
     /// <summary>

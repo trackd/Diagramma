@@ -7,7 +7,7 @@ public sealed class ChartBuilderTests {
 
     [Fact]
     public void Gantt_WritesTasksSectionsAndSettings() {
-        var plan = MermaidDiagram.Gantt()
+        GanttBuilder plan = MermaidDiagram.Gantt()
             .Title("Release")
             .AxisFormat("%d %b")
             .Exclude(weekends: true, new DateOnly(2026, 1, 6))
@@ -32,7 +32,7 @@ public sealed class ChartBuilderTests {
             excludes weekends, 2026-01-06
 
             """, plan.ToMermaid(), ignoreLineEndingDifferences: true);
-        var tasks = GeneratedDiagram.All<GanttTask>(plan);
+        List<GanttTask> tasks = GeneratedDiagram.All<GanttTask>(plan);
         Assert.Equal(["Plan", "Write_it", "test", "Out"], tasks.Select(task => task.Id.ToString()));
         Assert.Equal([GanttTags.None, GanttTags.Done, GanttTags.Active | GanttTags.Critical, GanttTags.Milestone], tasks.Select(task => task.Tags));
         Assert.Equal((new DateTime(2026, 1, 2, 9, 30, 0), new DateTime(2026, 1, 2, 17, 0, 0)), (tasks[0].StartDate, tasks[0].EndDate));
@@ -49,14 +49,14 @@ public sealed class ChartBuilderTests {
     [InlineData(172_800_000, "2d")]
     [InlineData(172_800_001, "172800001ms")]
     public void Lengths_AreExact(long milliseconds, string written) {
-        var chart = MermaidDiagram.Gantt().Task("a", s_monday, TimeSpan.FromMilliseconds(milliseconds));
+        GanttBuilder chart = MermaidDiagram.Gantt().Task("a", s_monday, TimeSpan.FromMilliseconds(milliseconds));
         Assert.EndsWith(", " + written + "\n", chart.ToMermaid(), StringComparison.Ordinal);
         Assert.Equal(TimeSpan.FromMilliseconds(milliseconds), Assert.Single(GeneratedDiagram.All<GanttTask>(chart)).Duration);
     }
 
     [Fact]
     public void GanttTasks_StandInTheSectionOfTheirBuilder() {
-        var chart = MermaidDiagram.Gantt();
+        GanttBuilder chart = MermaidDiagram.Gantt();
         chart.Section("One", one => {
             one.Task("a", s_monday, TimeSpan.FromDays(1));
             chart.Task("top", s_monday, TimeSpan.FromDays(1));
@@ -75,7 +75,7 @@ public sealed class ChartBuilderTests {
     [Fact]
     public void GanttCollections_AddTasksInSections() {
         (string Name, string Team, DateOnly Start, int Days)[] jobs = [("a", "One", s_monday, 1), ("b", "Two", s_monday, 2), ("c", "One", s_monday, 3)];
-        var chart = MermaidDiagram.Gantt().Sections(jobs.GroupBy(job => job.Team), team => team.Key, static (section, team) => section
+        GanttBuilder chart = MermaidDiagram.Gantt().Sections(jobs.GroupBy(job => job.Team), team => team.Key, static (section, team) => section
             .Tasks(team, job => job.Name, job => job.Start, job => TimeSpan.FromDays(job.Days), job => job.Days > 2 ? GanttTags.Critical : GanttTags.None));
         Assert.Equal(["One", "Two"], GeneratedDiagram.All<GanttSection>(chart).Select(section => section.Name.ToString()));
         Assert.Equal(["a", "c", "b"], GeneratedDiagram.All<GanttTask>(chart).Select(task => task.Id.ToString()));
@@ -88,7 +88,7 @@ public sealed class ChartBuilderTests {
     [InlineData("click")]
     [InlineData("gantt")]
     public void GanttTasks_AreNeverReadAsSettings(string name) {
-        var chart = MermaidDiagram.Gantt().Section(name, section => section.Task(name, s_monday, TimeSpan.FromDays(1)));
+        GanttBuilder chart = MermaidDiagram.Gantt().Section(name, section => section.Task(name, s_monday, TimeSpan.FromDays(1)));
         Assert.Single(GeneratedDiagram.All<GanttTask>(chart));
         Assert.Contains(GeneratedDiagram.WithoutSpace(name), GeneratedDiagram.DrawnText(chart), StringComparison.Ordinal);
     }
@@ -96,7 +96,7 @@ public sealed class ChartBuilderTests {
     [Fact]
     public void GanttMisuse_IsReportedBeforeChangingAnything() {
         var day = TimeSpan.FromDays(1);
-        var chart = MermaidDiagram.Gantt().Task("a", s_monday, day).Exclude(weekends: true);
+        GanttBuilder chart = MermaidDiagram.Gantt().Task("a", s_monday, day).Exclude(weekends: true);
         string before = chart.ToMermaid();
         Assert.Throws<ArgumentException>(() => chart.Task("a", s_monday, day));
         Assert.Throws<ArgumentOutOfRangeException>(() => chart.Task("b", default, day));
@@ -115,7 +115,7 @@ public sealed class ChartBuilderTests {
 
     [Fact]
     public void XyChart_WritesAxesAndSeries() {
-        var chart = MermaidDiagram.XyChart().Title("Sales")
+        XyChartBuilder chart = MermaidDiagram.XyChart().Title("Sales")
             .XAxis("Month", "Jan", "Feb", "Mar")
             .YAxis("Revenue", 0, 12.5)
             .Bar("2026", 5, 7.25, 1e-7)
@@ -131,7 +131,7 @@ public sealed class ChartBuilderTests {
             line [4, -6, 1000000000000000000000]
 
             """, chart.ToMermaid(), ignoreLineEndingDifferences: true);
-        var series = GeneratedDiagram.All<CartesianSeries>(chart);
+        List<CartesianSeries> series = GeneratedDiagram.All<CartesianSeries>(chart);
         Assert.Equal([CartesianSeriesKind.Bar, CartesianSeriesKind.Line], series.Select(item => item.Kind));
         Assert.Equal(3, GeneratedDiagram.All<CartesianCategory>(chart).Count);
         Assert.NotEmpty(chart.Arrange().Parts);
@@ -139,7 +139,10 @@ public sealed class ChartBuilderTests {
 
     [Fact]
     public void XyChartAxes_HaveEveryForm() {
-        static string Axis(XyChartBuilder chart) => chart.Bar("", 1).ToMermaid().Split('\n')[1];
+        static string Axis(XyChartBuilder chart) {
+            return chart.Bar("", 1).ToMermaid().Split('\n')[1];
+        }
+
         Assert.Equal("x-axis \"T\"", Axis(MermaidDiagram.XyChart().XAxis("T")));
         Assert.Equal("x-axis [\"a\"]", Axis(MermaidDiagram.XyChart().XAxis("", "a")));
         Assert.Equal("x-axis 1 --> 5", Axis(MermaidDiagram.XyChart().XAxis("", 1, 5)));
@@ -154,7 +157,7 @@ public sealed class ChartBuilderTests {
         CultureInfo previous = CultureInfo.CurrentCulture;
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");
         try {
-            var chart = MermaidDiagram.XyChart().XAxis("Month", months, month => month.Month).Bar("Orders", months, month => month.Orders).Line("Revenue", months, month => month.Revenue);
+            XyChartBuilder chart = MermaidDiagram.XyChart().XAxis("Month", months, month => month.Month).Bar("Orders", months, month => month.Orders).Line("Revenue", months, month => month.Revenue);
             Assert.Equal("xychart\nx-axis \"Month\" [\"Jan\", \"Feb\"]\nbar \"Orders\" [3, 4]\nline \"Revenue\" [10.5, 12]\n", chart.ToMermaid());
             GeneratedDiagram.Parse(chart);
         }
@@ -165,8 +168,8 @@ public sealed class ChartBuilderTests {
 
     [Fact]
     public void XyChartMisuse_IsReported() {
-        var chart = MermaidDiagram.XyChart().XAxis("x");
-        Assert.Contains("no values", Assert.Throws<InvalidOperationException>(() => chart.ToMermaid()).Message, StringComparison.Ordinal);
+        XyChartBuilder chart = MermaidDiagram.XyChart().XAxis("x");
+        Assert.Contains("no values", Assert.Throws<InvalidOperationException>(chart.ToMermaid).Message, StringComparison.Ordinal);
         Assert.Throws<InvalidOperationException>(() => chart.ToSvg());
         Assert.Throws<InvalidOperationException>(() => chart.XAxis("again"));
         Assert.Throws<ArgumentException>(() => chart.Bar("none"));

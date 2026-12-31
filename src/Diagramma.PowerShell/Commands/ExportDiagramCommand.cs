@@ -1,6 +1,4 @@
-using System.Text;
 using Diagramma.Charts;
-using Diagramma.Mermaid;
 
 namespace Diagramma.PowerShell;
 
@@ -74,9 +72,10 @@ public sealed class ExportDiagramCommand : DrawingCommand {
             }
             if (PictureFolder is not null)
                 throw new SettingException("NoDocument", "-PictureFolder is for a copy of a Markdown file. Name one with -Path, such as out.md.", PictureFolder);
-            if (MyInvocation.BoundParameters.ContainsKey(nameof(Format)))
+            if (MyInvocation.BoundParameters.ContainsKey(nameof(Format))) {
                 _format = Format;
-            else if (!_isFolder)
+            }
+            else if (!_isFolder) {
                 _format = System.IO.Path.GetExtension(_target).ToUpperInvariant() switch {
                     ".SVG" => DiagramFileFormat.Svg,
                     ".PNG" => DiagramFileFormat.Png,
@@ -85,6 +84,7 @@ public sealed class ExportDiagramCommand : DrawingCommand {
                     ".CS" => DiagramFileFormat.CSharp,
                     var other => throw new SettingException("UnknownExtension", $"{(other.Length == 0 ? "A file without an extension" : $"The extension '{Names.Clean(other.ToLowerInvariant())}'")} does not say what to write. Use .svg, .png, .txt, .mmd or .cs, .md for a copy of a Markdown file, or add -Format. For a folder that is not there yet, end the path with a slash and add -Force.", _target),
                 };
+            }
         });
     }
 
@@ -98,8 +98,9 @@ public sealed class ExportDiagramCommand : DrawingCommand {
                     throw new SettingException("PathNotSingle", $"'{Names.Clean(path)}' fits {all.Count} files. Name one file or folder; -LiteralPath takes the characters *, ? and [ as they are.", path);
                 found = all[0];
             }
-            else
+            else {
                 found = SessionState.Path.GetUnresolvedProviderPathFromPSPath(ParameterSetName == PathSet ? WildcardPattern.Unescape(path) : path, out provider, out _);
+            }
         }
         catch (Exception exception) when (exception is ItemNotFoundException or System.Management.Automation.DriveNotFoundException or ProviderNotFoundException or PSArgumentException or ProviderInvocationException or NotSupportedException) {
             throw new SettingException("PathNotFound", exception.Message, path, exception);

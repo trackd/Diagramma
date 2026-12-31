@@ -1,5 +1,5 @@
-using Diagramma.Mermaid;
 using System.Runtime.CompilerServices;
+using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Class;
 using Diagramma.Mermaid.Diagrams.Entity;
 

@@ -1,7 +1,3 @@
-using Diagramma.Mermaid;
-using Diagramma.Mermaid.Parsing;
-using Diagramma.Mermaid.Syntax;
-
 namespace Diagramma.Tests.Mermaid.Diagnostics;
 
 /// <summary>docs/internal/diagnostic-fixes.md says of every code whether <see cref="MermaidDiagram.GetFixes"/> has a fix, and shows one.</summary>

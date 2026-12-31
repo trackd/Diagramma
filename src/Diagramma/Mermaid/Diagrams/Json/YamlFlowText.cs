@@ -2,7 +2,7 @@ namespace Diagramma.Mermaid.Diagrams.Json;
 
 /// <summary>Streaming decoding for YAML flow scalars, including physical line folding.</summary>
 internal ref struct YamlFlowText {
-    [System.Runtime.CompilerServices.InlineArray(64)]
+    [InlineArray(64)]
     private struct KeyBuffer { private char _first; }
     private KeyBuffer _key;
     private readonly ReadOnlySpan<char> _raw;
@@ -58,8 +58,9 @@ internal ref struct YamlFlowText {
                 return true;
             }
             unit = _raw[_at++];
-            if (_encoding == DataEncoding.YamlSingle && unit == '\'')
+            if (_encoding == DataEncoding.YamlSingle && unit == '\'') {
                 _at++;
+            }
             else if (_encoding == DataEncoding.YamlDouble && unit == '\\') {
                 if (_raw[_at] is '\r' or '\n') {
                     int remaining = Fold() - 1;
@@ -81,15 +82,28 @@ internal ref struct YamlFlowText {
                         unit = (char)(0xd800 + (scalar >> 10));
                         _pending = (char)(0xdc00 + (scalar & 1023));
                     }
-                    else
+                    else {
                         unit = (char)scalar;
+                    }
                 }
-                else
+                else {
                     unit = escape switch {
-                        '0' => '\0', 'a' => '\a', 'b' => '\b', 't' => '\t', 'n' => '\n', 'v' => '\v', 'f' => '\f',
-                        'r' => '\r', 'e' => (char)27, 'N' => (char)0x85, '_' => (char)0xa0,
-                        'L' => (char)0x2028, 'P' => (char)0x2029, _ => escape,
+                        '0' => '\0',
+                        'a' => '\a',
+                        'b' => '\b',
+                        't' => '\t',
+                        'n' => '\n',
+                        'v' => '\v',
+                        'f' => '\f',
+                        'r' => '\r',
+                        'e' => (char)27,
+                        'N' => (char)0x85,
+                        '_' => (char)0xa0,
+                        'L' => (char)0x2028,
+                        'P' => (char)0x2029,
+                        _ => escape,
                     };
+                }
             }
             return true;
         }

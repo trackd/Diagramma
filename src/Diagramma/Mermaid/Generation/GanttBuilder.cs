@@ -1,5 +1,3 @@
-using System.Buffers;
-
 namespace Diagramma.Mermaid;
 
 /// <summary>When a task of a Gantt chart starts: at a time, or after other tasks.</summary>
@@ -20,10 +18,14 @@ public readonly struct GanttStart {
     }
 
     /// <summary>At a time.</summary>
-    public static implicit operator GanttStart(DateTime time) => new() { Time = time };
+    public static implicit operator GanttStart(DateTime time) {
+        return new() { Time = time };
+    }
 
     /// <summary>At the beginning of a day.</summary>
-    public static implicit operator GanttStart(DateOnly day) => day.ToDateTime(TimeOnly.MinValue);
+    public static implicit operator GanttStart(DateOnly day) {
+        return day.ToDateTime(TimeOnly.MinValue);
+    }
 }
 
 /// <summary>Builds a Gantt chart: tasks along a time axis, in sections. Start with <see cref="MermaidDiagram.Gantt"/>.</summary>
@@ -45,7 +47,9 @@ public sealed class GanttBuilder : MermaidBuilder {
     private List<GanttBuilder?>? _sections;
     private bool _hasExcluded;
 
-    internal GanttBuilder() : base("gantt\ndateFormat YYYY-MM-DD HH:mm:ss\n", s_syntax) => _chart = this;
+    internal GanttBuilder() : base("gantt\ndateFormat YYYY-MM-DD HH:mm:ss\n", s_syntax) {
+        _chart = this;
+    }
 
     private GanttBuilder(GanttBuilder chart, int container) : base(chart.Source) {
         _chart = chart;
@@ -246,8 +250,9 @@ public sealed class GanttBuilder : MermaidBuilder {
         WriteTag(output, tags, GanttTags.Vertical, "vert, ");
         output.Write(id);
         output.Write(", ");
-        if (start.Tasks is null)
+        if (start.Tasks is null) {
             WriteTime(output, start.Time);
+        }
         else {
             output.Write("after");
             foreach (string task in start.Tasks) {

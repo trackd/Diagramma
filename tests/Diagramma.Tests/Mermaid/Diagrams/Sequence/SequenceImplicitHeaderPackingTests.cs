@@ -1,7 +1,6 @@
-using Diagramma.Mermaid;
 using System.Globalization;
+using System.Numerics;
 using System.Xml.Linq;
-using Diagramma.Mermaid.Diagrams.Sequence;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Sequence;
 
@@ -47,17 +46,17 @@ public sealed class SequenceImplicitHeaderPackingTests {
         var options = new PixelLayoutOptions { DefaultTheme = dark ? DiagramTheme.Dark : DiagramTheme.Default, Width = 300 };
         // Labels reflow into the narrow host only where they wrap: `wrap: true`, as Mermaid 13 wraps no label without it.
         const string source = "%%{init:{\"wrap\":true}}%%\n" + Source;
-        var narrow = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, options));
-        var baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, options with { Width = 600 }));
+        PixelScene narrow = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, options));
+        PixelScene baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, options with { Width = 600 }));
         Assert.True(narrow.GetSize().Width < baseline.GetSize().Width);
         var svg = XDocument.Parse(FlatSvg.EncodeToString(narrow, new RasterOptions()));
         float width = narrow.GetSize().Width;
-        foreach (var text in svg.Descendants().Where(element => element.Name.LocalName == "text"))
+        foreach (XElement? text in svg.Descendants().Where(element => element.Name.LocalName == "text"))
             Assert.True(float.Parse(text.Attribute("font-size")!.Value, CultureInfo.InvariantCulture) * MathF.Min(1, 300 / width) >= 8, $"Width {width}; text {text.Value}; font {text.Attribute("font-size")!.Value}");
         Assert.Equal(baseline.Parts.Select(part => (part.Kind, part.Id, part.Text, part.From, part.To, part.Directed, part.SourceSpan)),
             narrow.Parts.Select(part => (part.Kind, part.Id, part.Text, part.From, part.To, part.Directed, part.SourceSpan)));
         foreach (int index in Enumerable.Range(0, narrow.Parts.Count)) {
-            var bounds = narrow.PartBounds(index);
+            (Vector2 Min, Vector2 Max) bounds = narrow.PartBounds(index);
             Assert.InRange(bounds.Min.X, 0, width);
             Assert.InRange(bounds.Max.X, bounds.Min.X, width);
         }
@@ -76,10 +75,10 @@ public sealed class SequenceImplicitHeaderPackingTests {
     [Fact]
     public void AuthoredParticipantWidth_RemainsIntactWhenMarginsAreReclaimed() {
         string source = "%%{init:{\"sequence\":{\"width\":180}}}%%\n" + Source;
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source,
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source,
             new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 }));
         int index = Enumerable.Range(0, scene.Parts.Count).Single(index => scene.Parts[index].Id == "api" && scene.Parts[index].Kind == ScenePartKind.Node);
-        var bounds = scene.PartBounds(index);
+        (Vector2 Min, Vector2 Max) bounds = scene.PartBounds(index);
         Assert.Equal(180, bounds.Max.X - bounds.Min.X, 3);
     }
 
@@ -90,16 +89,16 @@ public sealed class SequenceImplicitHeaderPackingTests {
         string source = $"%%{{init:{{\"sequence\":{{\"wrap\":{(noWrap ? "false" : "true")}}}}}}}%%\n"
             + Source.Replace("Choose an order", "Choose <b>an</b> order");
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
-        Assert.True(SequencePixelLayout.Arrange(document, options, null, out var natural, out _));
-        Assert.True(SequencePixelLayout.Arrange(document, options with { Width = 300 }, null, out var narrow, out _));
-        var before = Assert.Single(natural.Labels, label => label.Value == "an");
-        var after = Assert.Single(narrow.Labels, label => label.Value == "an");
+        LayoutSettings options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
+        Assert.True(SequencePixelLayout.Arrange(document, options, null, out PixelSceneBuilder? natural, out _));
+        Assert.True(SequencePixelLayout.Arrange(document, options with { Width = 300 }, null, out PixelSceneBuilder? narrow, out _));
+        GeometryLabel before = Assert.Single(natural.Labels, label => label.Value == "an");
+        GeometryLabel after = Assert.Single(narrow.Labels, label => label.Value == "an");
         Assert.Equal(before.FontSize, after.FontSize);
         Assert.Equal(before.Decoration, after.Decoration);
-        var noteLabels = narrow.Labels.Where(label => label.Value.Trim() is "Choose" or "an" or "order").ToArray();
+        GeometryLabel[] noteLabels = narrow.Labels.Where(label => label.Value.Trim() is "Choose" or "an" or "order").ToArray();
         Assert.True(noteLabels.Length >= 2);
         Assert.Equal(!noWrap, noteLabels.Select(label => label.Y).Distinct().Count() > 1);
     }

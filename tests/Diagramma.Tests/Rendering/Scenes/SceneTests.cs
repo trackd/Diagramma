@@ -1,7 +1,5 @@
-using Diagramma.Mermaid;
-using Diagramma.Tests.Mermaid.Parsing.Styles;
 using System.Globalization;
-using System.Text;
+using Diagramma.Tests.Mermaid.Parsing.Styles;
 
 namespace Diagramma.Tests.Rendering.Scenes;
 
@@ -125,7 +123,7 @@ public sealed class SceneTests {
         Assert.Equal(error, format.Diagnostics[0]);
         Assert.Equal(DiagnosticFormatter.Format(Invalid, error), format.Message);
 
-        string large = "flowchart TD\nA --> B\n%% " + new string('x', Diagramma.Mermaid.Parsing.SceneParser.MaxCellSourceLength);
+        string large = "flowchart TD\nA --> B\n%% " + new string('x', SceneParser.MaxCellSourceLength);
         MermaidException limit = Assert.Throws<MermaidException>(() => MermaidDiagram.ArrangeText(large));
         Assert.Equal(DiagnosticCode.SourceTooLarge, limit.Diagnostics[0].Code);
     }

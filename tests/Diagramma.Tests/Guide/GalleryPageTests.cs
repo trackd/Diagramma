@@ -1,7 +1,6 @@
 using System.Text;
 using System.Text.RegularExpressions;
 using Diagramma.Charts;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Guide;
 
@@ -38,7 +37,9 @@ public sealed partial class GalleryPageTests {
             Assert.True(version ? drawn.AsSpan().StartsWith("<svg"u8) : Text(drawn) == Text(file), $"{name} is not what its source draws: run tools/readme/DrawGuide.cs");
         }
 
-        static string Text(byte[] svg) => Encoding.UTF8.GetString(svg).ReplaceLineEndings("\n");
+        static string Text(byte[] svg) {
+            return Encoding.UTF8.GetString(svg).ReplaceLineEndings("\n");
+        }
     }
 
     [Fact]
@@ -90,7 +91,7 @@ public sealed partial class GalleryPageTests {
             int defaults = group.Count(static option => option.Setting is "flowchart: { curve: rounded }" or "flowchart TB");
             Assert.Equal(pictures.Length - Math.Max(0, defaults - 1), pictures.Distinct().Count());
             foreach ((_, string setting, string source) in group.Where(static option => option.Setting.Contains(": ", StringComparison.Ordinal) && !option.Setting.StartsWith("scale: ", StringComparison.Ordinal))) {
-                using MermaidDocument document = MermaidDocument.Parse(GuidePictures.With(setting, source));
+                using var document = MermaidDocument.Parse(GuidePictures.With(setting, source));
                 Assert.NotNull(MermaidDiagram.Arrange(document));
                 Assert.True(document.Diagnostics.IsEmpty, $"{setting}: {(document.Diagnostics.IsEmpty ? "" : document.Diagnostics[0].Message)}");
             }

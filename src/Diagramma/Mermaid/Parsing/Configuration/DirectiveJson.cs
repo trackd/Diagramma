@@ -16,9 +16,11 @@ internal static class DirectiveJson {
     internal static bool IsAccepted(ReadOnlySpan<char> text) => IsWord(text) || IsValid(text);
 
     private static bool IsWord(ReadOnlySpan<char> text) {
-        foreach (char c in text)
+        foreach (char c in text) {
             if (!char.IsAsciiLetterOrDigit(c) && c != '_')
                 return false;
+        }
+
         return !text.IsEmpty;
     }
 
@@ -35,22 +37,15 @@ internal static class DirectiveJson {
         position = Skip(text, position);
         if (position >= text.Length)
             return false;
-        switch (text[position]) {
-            case '{':
-                return depth < MaxDepth && Object(text, ref position, depth + 1, apostrophes);
-            case '[':
-                return depth < MaxDepth && Array(text, ref position, depth + 1, apostrophes);
-            case '"' or '\'' when apostrophes || text[position] == '"':
-                return String(text, ref position, apostrophes);
-            case 't':
-                return Literal(text, ref position, "true");
-            case 'f':
-                return Literal(text, ref position, "false");
-            case 'n':
-                return Literal(text, ref position, "null");
-            default:
-                return Number(text, ref position);
-        }
+        return text[position] switch {
+            '{' => depth < MaxDepth && Object(text, ref position, depth + 1, apostrophes),
+            '[' => depth < MaxDepth && Array(text, ref position, depth + 1, apostrophes),
+            '"' or '\'' when apostrophes || text[position] == '"' => String(text, ref position, apostrophes),
+            't' => Literal(text, ref position, "true"),
+            'f' => Literal(text, ref position, "false"),
+            'n' => Literal(text, ref position, "null"),
+            _ => Number(text, ref position),
+        };
     }
 
     private static bool Object(ReadOnlySpan<char> text, ref int position, int depth, bool apostrophes) {
@@ -123,8 +118,10 @@ internal static class DirectiveJson {
                     break;
                 case 'u':
                     if (i + 4 >= text.Length || !char.IsAsciiHexDigit(text[i + 1]) || !char.IsAsciiHexDigit(text[i + 2]) ||
-                        !char.IsAsciiHexDigit(text[i + 3]) || !char.IsAsciiHexDigit(text[i + 4]))
+                        !char.IsAsciiHexDigit(text[i + 3]) || !char.IsAsciiHexDigit(text[i + 4])) {
                         return false;
+                    }
+
                     i += 4;
                     break;
                 default:

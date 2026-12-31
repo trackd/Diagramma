@@ -35,8 +35,18 @@ internal readonly record struct WardleyThemeColors {
 
     /// <summary>The table's rules over the canvas colours, before any author variable: the fills canvasBkg (mainBkg in a dark theme).</summary>
     internal static WardleyThemeColors FromCanvas(int background, int line, int text, int mainFill, bool dark) => new() {
-        IsSet = true, Background = background, Axis = line, AxisText = text, Grid = 0xd3d3d3,
-        ComponentFill = dark ? mainFill : background, ComponentStroke = line, ComponentLabel = text, Link = line,
-        Evolution = dark ? 0xff6b6b : 0xdc3545, AnnotationStroke = line, AnnotationText = text, AnnotationFill = dark ? mainFill : background,
+        IsSet = true,
+        Background = background,
+        Axis = line,
+        AxisText = text,
+        Grid = 0xd3d3d3,
+        ComponentFill = dark ? mainFill : background,
+        ComponentStroke = line,
+        ComponentLabel = text,
+        Link = line,
+        Evolution = dark ? 0xff6b6b : 0xdc3545,
+        AnnotationStroke = line,
+        AnnotationText = text,
+        AnnotationFill = dark ? mainFill : background,
     };
 }

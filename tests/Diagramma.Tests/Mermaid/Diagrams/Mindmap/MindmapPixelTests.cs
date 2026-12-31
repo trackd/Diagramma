@@ -1,7 +1,6 @@
 using System.Numerics;
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Mindmap;
 
@@ -29,7 +28,10 @@ public sealed class MindmapPixelTests {
     public void Mermaid13_NamedThemesKeepHostFontSizeAndExplicitSpacing() {
         const string source = "---\nconfig:\n  theme: base\n---\nmindmap\n  Root\n    Parent\n      First\n      Second";
         var options = new PixelLayoutOptions {
-            DefaultTheme = DiagramTheme.Default, Font = new LabelFont { Size = 20 }, NodeSpacing = 27, RankSpacing = 42,
+            DefaultTheme = DiagramTheme.Default,
+            Font = new LabelFont { Size = 20 },
+            NodeSpacing = 27,
+            RankSpacing = 42,
         };
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused(source);
@@ -109,14 +111,16 @@ public sealed class MindmapPixelTests {
         Vector2 min = points[0], max = min;
         foreach (Vector2 point in points) {
             (min, max) = (Vector2.Min(min, point), Vector2.Max(max, point));
-            Vector2 from = Vector2.Abs(point - new Vector2(500, 300) - offset);
+            var from = Vector2.Abs(point - new Vector2(500, 300) - offset);
             // With little padding a tall label is under Mermaid's own spikes.
             Assert.False(padding >= 10 && from.X < (width / 2) - 0.1f && from.Y < (height / 2) - 0.1f, $"{point} is inside the label.");
         }
         Near(new(500, 300), (min + max) / 2);
         Near(size, max - min);
 
-        static void Near(Vector2 expected, Vector2 actual) => Assert.True(Vector2.Distance(expected, actual) < 0.1f, $"{actual} is not {expected}.");
+        static void Near(Vector2 expected, Vector2 actual) {
+            Assert.True(Vector2.Distance(expected, actual) < 0.1f, $"{actual} is not {expected}.");
+        }
     }
 
     [Theory]
@@ -131,7 +135,7 @@ public sealed class MindmapPixelTests {
         Vector2 page = graph.Draw(drawing, null, keep: true);
         drawing.Build(page.X, page.Y);
         for (int i = 1; i <= 2; i++) {
-            var box = graph.Boxes[i];
+            PixelGraph.Box box = graph.Boxes[i];
             Assert.Equal(i == 1 ? PixelShapes.MindmapBang : PixelShapes.MindmapCloud, box.Shape);
             Vector3 frame = box.ArcFrame!.Value;
             // The slot for an icon shown as written is 50 px, its frame at least 60 px tall.
@@ -152,7 +156,7 @@ public sealed class MindmapPixelTests {
         MermaidDocument document = context.ParseReused(source);
         string? caption = null;
         PixelGraph graph = MindmapLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
-        var items = graph.Graph.Items;
+        ReadOnlySpan<LayeredGraph.Item> items = graph.Graph.Items;
         float root = items[0].X;
         Assert.True(items[1].X > root && items[2].X > items[1].X);
         // Of two cuts as even as each other, the one Mermaid 13.0.0 draws: two branches right, one left.
@@ -180,7 +184,7 @@ public sealed class MindmapPixelTests {
         }
         using var context = new MermaidParserContext();
         string? title = null;
-        var graph = Assert.IsType<PixelGraph>(MindmapLayout.Arrange(context.ParseReused(source.ToString()), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref title, out _));
+        PixelGraph graph = Assert.IsType<PixelGraph>(MindmapLayout.Arrange(context.ParseReused(source.ToString()), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref title, out _));
         float root = graph.Graph.Items[0].Center.X;
         Assert.Equal(right, Enumerable.Range(0, branches).Count(branch => graph.Graph.Items[1 + (branch * (leaves + 1))].Center.X > root));
     }
@@ -192,7 +196,7 @@ public sealed class MindmapPixelTests {
         MermaidDocument document = context.ParseReused(source);
         string? caption = null;
         PixelGraph graph = MindmapLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, ref caption)!;
-        var items = graph.Graph.Items;
+        ReadOnlySpan<LayeredGraph.Item> items = graph.Graph.Items;
         Assert.True(items[1].X > items[0].X);
         Assert.True(items[5].X < items[0].X && items[6].X < items[0].X && items[7].X < items[0].X);
     }
@@ -246,7 +250,7 @@ public sealed class MindmapPixelTests {
         MermaidDocument document = context.ParseReused(source);
         string? caption = null;
         PixelGraph graph = MindmapLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, NodeSpacing = 24, RankSpacing = 40 }, ref caption)!;
-        var items = graph.Graph.Items;
+        ReadOnlySpan<LayeredGraph.Item> items = graph.Graph.Items;
         Assert.Equal(items[2].Left, items[3].Left, 3);
         Assert.Equal(items[6].Right, items[9].Right, 3);
         Assert.Equal((items[2].Y + items[3].Y) / 2, items[1].Y, 3);
@@ -271,9 +275,12 @@ public sealed class MindmapPixelTests {
         MermaidDocument document = context.ParseReused(source);
         string? caption = null;
         PixelGraph graph = MindmapLayout.Arrange(document, new PixelLayoutOptions {
-            DefaultTheme = DiagramTheme.Default, WrapWidth = 75, NodeSpacing = 10, RankSpacing = 30,
+            DefaultTheme = DiagramTheme.Default,
+            WrapWidth = 75,
+            NodeSpacing = 10,
+            RankSpacing = 30,
         }, ref caption)!;
-        var items = graph.Graph.Items;
+        ReadOnlySpan<LayeredGraph.Item> items = graph.Graph.Items;
         for (int i = 0; i < items.Length; i++) {
             for (int j = i + 1; j < items.Length; j++) {
                 bool overlap = items[i].Left < items[j].Right - 0.001f && items[j].Left < items[i].Right - 0.001f
@@ -364,7 +371,7 @@ public sealed class MindmapPixelTests {
     public void HostTheme_CanOverrideSourceGitAndScaleColors() {
         const string source = "%%{init: {'theme': 'default', 'themeVariables': {'git0': '#123456', 'cScale1': '#abcdef'}}}%%\n" +
             "mindmap\n  Root\n    Branch";
-        var theme = DiagramTheme.Classic with { Git = [0x345678], Scale = [0x111111, 0x56789a] };
+        DiagramTheme theme = DiagramTheme.Classic with { Git = [0x345678], Scale = [0x111111, 0x56789a] };
         var options = new PixelLayoutOptions { Theme = theme };
         string svg = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, options), new RasterOptions());
         Assert.Contains("fill=\"#345678\"", svg);

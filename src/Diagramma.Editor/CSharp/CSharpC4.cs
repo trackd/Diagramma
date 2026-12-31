@@ -20,7 +20,7 @@ internal sealed class CSharpC4(SourceModel model, CSharpCode code) : CSharpDiagr
     protected override string Factory {
         get {
             var arguments = new List<string>();
-            var diagram = Model.Diagram.As<C4Diagram>();
+            C4Diagram diagram = Model.Diagram.As<C4Diagram>();
             if (diagram.Kind != C4DiagramKind.Context)
                 arguments.Add(Of(diagram.Kind));
             string direction = DirectionIn([Model.Diagram]);
@@ -59,8 +59,9 @@ internal sealed class CSharpC4(SourceModel model, CSharpCode code) : CSharpDiagr
 
     protected override void Write() {
         foreach (SyntaxNode node in Model.Nodes) {
-            if (node.Kind == SyntaxKind.C4Element)
+            if (node.Kind == SyntaxKind.C4Element) {
                 _elements[node.As<C4Element>().Alias.ToString()] = node.As<C4Element>(); // the last one counts
+            }
             else if (node.Kind == SyntaxKind.C4Boundary) {
                 string alias = node.As<C4Boundary>().Alias.ToString();
                 if (!_boundaries.TryGetValue(alias, out List<C4Boundary>? parts))
@@ -204,8 +205,9 @@ internal sealed class CSharpC4(SourceModel model, CSharpCode code) : CSharpDiagr
                 else
                     stroke = color;
             }
-            else
+            else {
                 isPlain = false;
+            }
         }
         if (!isPlain) {
             Raw(Rewrite(node.Span, names.ConvertAll(name => name.ValueSpan).ToArray()), "The builder's styles have only colours: Raw has the other parts.");
@@ -221,7 +223,9 @@ internal sealed class CSharpC4(SourceModel model, CSharpCode code) : CSharpDiagr
         else
             Code.Call(CSharpNames.Style, style, Text(End(names[0])));
 
-        static string Part(string name, string value) => value.Length == 0 ? "" : $"{name} = {value}";
+        static string Part(string name, string value) {
+            return value.Length == 0 ? "" : $"{name} = {value}";
+        }
     }
 
     /// <summary>The builder's name of what a relation or a style is about.</summary>
@@ -236,7 +240,7 @@ internal sealed class CSharpC4(SourceModel model, CSharpCode code) : CSharpDiagr
         int at = 0;
         foreach (C4Argument argument in node.Children<C4Argument>()) {
             string name = argument.IsNamed ? argument.Name[1..].Trim().ToString() : at < slots.Length ? slots[at] : "";
-            if (at++ >= slots.Length || name.Length == 0 || argument.Value.Trim().IsEmpty && name is "sprite" or "tags" or "link")
+            if (at++ >= slots.Length || name.Length == 0 || (argument.Value.Trim().IsEmpty && name is "sprite" or "tags" or "link"))
                 continue;
             if (name is "sprite" or "tags" or "link")
                 Code.Lost(NotDrawn);

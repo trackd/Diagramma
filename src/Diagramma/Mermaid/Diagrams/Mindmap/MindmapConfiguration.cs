@@ -1,5 +1,3 @@
-using System.Globalization;
-using Diagramma.Layout;
 using static Diagramma.Mermaid.Parsing.Configuration.ConfigurationNumbers;
 using static Diagramma.Mermaid.Parsing.Configuration.ThemeReader;
 using Setting = Diagramma.Mermaid.Parsing.Configuration.ConfigurationNumbers.Setting;
@@ -15,7 +13,7 @@ internal static class MindmapConfiguration {
         Span<Setting> values = stackalloc Setting[(int)Key.Count];
         values.Clear();
         ReadNumbers(document, values);
-        return ThemeReader.Boolean(document, values[(int)Key.MindmapColorBy]) == true;
+        return Boolean(document, values[(int)Key.MindmapColorBy]) == true;
     }
 
     /// <summary>
@@ -65,16 +63,26 @@ internal static class MindmapConfiguration {
                 else if (value is "true" or "false") {
                     bool on = value == "true";
                     switch (key) {
-                        case "mindmapRoundedNodes": rounded = on; break;
-                        case "mindmapOutlinedNodes": outlined = on; break;
-                        case "mindmapBorderEdges": borderEdges = on; break;
-                        case "mindmapTintedNodes": tinted = on; break;
+                        case "mindmapRoundedNodes":
+                            rounded = on;
+                            break;
+                        case "mindmapOutlinedNodes":
+                            outlined = on;
+                            break;
+                        case "mindmapBorderEdges":
+                            borderEdges = on;
+                            break;
+                        case "mindmapTintedNodes":
+                            tinted = on;
+                            break;
                     }
                 }
-                else if (key == "mindmapRootStrokeWidth" && VariableSize(value, ref size))
+                else if (key == "mindmapRootStrokeWidth" && VariableSize(value, ref size)) {
                     rootWidth = size!.Value;
-                else if (key == "mindmapRootFontWeight")
+                }
+                else if (key == "mindmapRootFontWeight") {
                     bold = value is "bold" or "bolder" || (int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out int weight) && weight >= 600);
+                }
             }
         }
         // paint.ts: edges in nodeBorder only on outlined nodes; the tint only over the rounded, outlined look.

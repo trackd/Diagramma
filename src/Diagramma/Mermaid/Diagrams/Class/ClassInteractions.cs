@@ -15,7 +15,7 @@ internal static class ClassInteractions {
     /// <summary>A note holding an <c>&lt;a href&gt;</c> is a link in Mermaid: its note keeps the first one's address and target.</summary>
     private static void AttachNoteLinks(MermaidDocument document, PixelGraph graph, PixelSceneBuilder scene) {
         for (int part = 0; part < graph.Boxes.Count; part++) {
-            var box = graph.Boxes[part];
+            PixelGraph.Box box = graph.Boxes[part];
             if (!box.IsNote || box.SourceSpan is not { } span)
                 continue;
             ReadOnlySpan<char> text = document.Text(span);
@@ -64,7 +64,7 @@ internal static class ClassInteractions {
 
     private static void AttachTargets(MermaidDocument document, PixelGraph graph, PixelSceneBuilder scene) {
         for (int part = 0; part < graph.Boxes.Count; part++) {
-            var box = graph.Boxes[part];
+            PixelGraph.Box box = graph.Boxes[part];
             if (box.IsCluster || box.IsNote)
                 continue;
             int link = -1, tooltip = -1;
@@ -78,8 +78,9 @@ internal static class ClassInteractions {
                 // Native Class ignores empty/omitted tooltips rather than clearing an earlier value.
                 if (!click.Tooltip.IsEmpty)
                     tooltip = click.Node.Index;
-                if (click.Action == ClickAction.Link)
+                if (click.Action == ClickAction.Link) {
                     link = click.Node.Index;
+                }
                 else {
                     callbacks ??= [];
                     callbacks.Add(new(click.Value.ToString(), click.Arguments.IsEmpty ? null : click.Arguments.ToString()) {
@@ -96,7 +97,7 @@ internal static class ClassInteractions {
                     SourceSpan = click.Node.Span,
                 };
             }
-            var tip = tooltip >= 0 ? new Click(new SyntaxNode(document, tooltip)) : default;
+            Click tip = tooltip >= 0 ? new Click(new SyntaxNode(document, tooltip)) : default;
             scene.Interactions(part, retainedLink, callbacks is null ? Array.Empty<SceneCallback>() : callbacks.AsReadOnly(),
                 tooltip >= 0 ? tip.Tooltip.ToString() : null, tooltip >= 0 ? tip.TooltipSpan : null);
         }

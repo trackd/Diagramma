@@ -1,10 +1,5 @@
 using System.Numerics;
 using Diagramma.Layout.Pixels;
-using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Class;
-using Diagramma.Mermaid.Diagrams.Entity;
-using Diagramma.Mermaid.Diagrams.State;
-using Diagramma.Mermaid.Parsing;
 
 namespace Diagramma.Tests.Mermaid.Diagrams;
 
@@ -33,7 +28,7 @@ public sealed class GroupTitlePositionTests {
 
     /// <summary>The titled frame's bounds and its title's center and size.</summary>
     private static (Vector2 Min, Vector2 Max, Vector2 Title, Vector2 Text) Frame(PixelGraph graph) {
-        var box = graph.Boxes.Single(static box => box.IsCluster && box.Label.Length > 0);
+        PixelGraph.Box box = graph.Boxes.Single(static box => box.IsCluster && box.Label.Length > 0);
         Vector2 min = new(float.PositiveInfinity), max = new(float.NegativeInfinity);
         foreach (Vector2 point in box.Outline)
             (min, max) = (Vector2.Min(min, point), Vector2.Max(max, point));
@@ -52,9 +47,9 @@ public sealed class GroupTitlePositionTests {
     [InlineData(State, "state", "top-center", 0, false)]
     [InlineData(State, "state", "top-right", 1, false)]
     public void TypeKey_PlacesTheTitle(string body, string section, string place, int side, bool low) {
-        var (document, graph) = Arrange(Yaml("  " + section + ":\n    groupTitlePosition: " + place, body));
+        (MermaidDocument? document, PixelGraph? graph) = Arrange(Yaml("  " + section + ":\n    groupTitlePosition: " + place, body));
         Assert.Empty(document.Diagnostics.ToArray());
-        var (min, max, title, text) = Frame(graph);
+        (Vector2 min, Vector2 max, Vector2 title, Vector2 text) = Frame(graph);
         float middle = (min.X + max.X) / 2;
         if (side == 0)
             Assert.Equal(middle, title.X, 1);
@@ -73,16 +68,16 @@ public sealed class GroupTitlePositionTests {
     [InlineData(Er)]
     [InlineData(State)]
     public void Compass_PutsTheTitleAtTheLeft(string body) {
-        var (_, graph) = Arrange(body, GraphEngine.Compass);
-        var (min, _, title, text) = Frame(graph);
+        (MermaidDocument _, PixelGraph? graph) = Arrange(body, GraphEngine.Compass);
+        (Vector2 min, Vector2 _, Vector2 title, Vector2 text) = Frame(graph);
         Assert.Equal(10, title.X - (text.X / 2) - min.X, 0.01f);
         Assert.Equal(6, title.Y - (text.Y / 2) - min.Y, 0.01f);
     }
 
     [Fact]
     public void Compass_PutsTheTitlePastALineThatComesDownThere() {
-        var (_, graph) = Arrange("classDiagram\nnamespace Pay {\nclass C\nclass ALongerNameOfAClass\n}\nclass Up\nUp --> C", GraphEngine.Compass);
-        var (min, max, title, text) = Frame(graph);
+        (MermaidDocument _, PixelGraph? graph) = Arrange("classDiagram\nnamespace Pay {\nclass C\nclass ALongerNameOfAClass\n}\nclass Up\nUp --> C", GraphEngine.Compass);
+        (Vector2 min, Vector2 max, Vector2 title, Vector2 text) = Frame(graph);
         float line = graph.Graph.Route(0)[^1].X + (min.X - (graph.Graph.Items[0].X - (graph.Graph.Items[0].Width / 2)));
         Assert.InRange(line, min.X, min.X + 10 + text.X + 6);
         Assert.Equal(6, title.X - (text.X / 2) - line, 0.01f);
@@ -94,14 +89,14 @@ public sealed class GroupTitlePositionTests {
     [InlineData("stateDiagram-v2\nstate Payments {\nCharge --> Done\n}\nPayments --> Charge\nDone --> Payments")]
     [InlineData("erDiagram\nsubgraph G [Pay]\nCHARGE ||--o{ DONE : x\nend\nG ||--o{ CHARGE : y\nDONE ||--o{ G : z")]
     public void Compass_KeepsTheTitleOfAGroupWithLinksToItsOwnMembers(string body) {
-        var (_, graph) = Arrange(body, GraphEngine.Compass);
-        var (min, _, title, text) = Frame(graph);
+        (MermaidDocument _, PixelGraph? graph) = Arrange(body, GraphEngine.Compass);
+        (Vector2 min, Vector2 _, Vector2 title, Vector2 text) = Frame(graph);
         Assert.Equal(10, title.X - (text.X / 2) - min.X, 0.01f);
         Assert.Equal(6, title.Y - (text.Y / 2) - min.Y, 0.01f);
-        var item = graph.Graph.Items[graph.Boxes.ToList().FindIndex(static box => box.IsCluster)];
+        LayeredGraph.Item item = graph.Graph.Items[graph.Boxes.ToList().FindIndex(static box => box.IsCluster)];
         Vector2 shift = min - new Vector2(item.X - (item.Width / 2), item.Top), low = title - (text / 2) - shift, high = title + (text / 2) - shift;
         for (int edge = 0; edge < 3; edge++) {
-            var route = graph.Graph.Route(edge);
+            ReadOnlySpan<Vector2> route = graph.Graph.Route(edge);
             for (int p = 1; p < route.Length; p++) {
                 (Vector2 from, Vector2 to) = (Vector2.Min(route[p - 1], route[p]), Vector2.Max(route[p - 1], route[p]));
                 Assert.False(from.X < high.X && to.X > low.X && from.Y < high.Y && to.Y > low.Y, $"link {edge} runs through the title");
@@ -112,8 +107,8 @@ public sealed class GroupTitlePositionTests {
     // A place its author names is kept, as `titlePosition` is there.
     [Fact]
     public void Compass_KeepsAnAuthorsPlace() {
-        var (_, graph) = Arrange(Yaml("  class:\n    groupTitlePosition: top-right", Class), GraphEngine.Compass);
-        var (min, max, title, _) = Frame(graph);
+        (MermaidDocument _, PixelGraph? graph) = Arrange(Yaml("  class:\n    groupTitlePosition: top-right", Class), GraphEngine.Compass);
+        (Vector2 min, Vector2 max, Vector2 title, Vector2 _) = Frame(graph);
         Assert.True(title.X > (min.X + max.X) / 2);
     }
 
@@ -122,8 +117,8 @@ public sealed class GroupTitlePositionTests {
     // the frame's centre for a namespace Payments round class Charge. It was 16 px, so that title stood nearly centred.
     [Fact]
     public void ClassTitle_IsClassTextAndEndsThePaddingShortOfTheFrame() {
-        var (_, graph) = Arrange(Yaml("  class:\n    groupTitlePosition: top-right", Class));
-        var (_, max, title, text) = Frame(graph);
+        (MermaidDocument _, PixelGraph? graph) = Arrange(Yaml("  class:\n    groupTitlePosition: top-right", Class));
+        (Vector2 _, Vector2 max, Vector2 title, Vector2 text) = Frame(graph);
         Assert.Equal(14 * 1.15f, text.Y, 0.01f);
         Assert.Equal(new LabelFont { Size = 14 }.Measure("Pay"), text.X, 0.01f);
         Assert.Equal(16, max.X - (title.X + (text.X / 2)), 0.5f);
@@ -131,37 +126,37 @@ public sealed class GroupTitlePositionTests {
 
     [Fact]
     public void BottomTitle_KeepsTheContentClearOfIt() {
-        var (_, graph) = Arrange(Yaml("  class:\n    groupTitlePosition: bottom-center", Class));
-        var (_, _, title, text) = Frame(graph);
-        var node = graph.Boxes.Single(static box => box.Label == "Charge");
+        (MermaidDocument _, PixelGraph? graph) = Arrange(Yaml("  class:\n    groupTitlePosition: bottom-center", Class));
+        (Vector2 _, Vector2 _, Vector2 title, Vector2 text) = Frame(graph);
+        PixelGraph.Box node = graph.Boxes.Single(static box => box.Label == "Charge");
         float bottom = node.Outline.Max(static point => point.Y);
         Assert.True(title.Y - (text.Y / 2) > bottom, $"title top {title.Y - (text.Y / 2)}, node bottom {bottom}");
     }
 
     [Fact]
     public void TopLevelKey_AppliesUnderTheTypeKey() {
-        var (_, top) = Arrange(Yaml("  groupTitlePosition: top-left", Er));
-        var (min, max, title, _) = Frame(top);
-        Assert.True(title.X < (min.X + max.X) / 2 - 1);
-        var (_, typed) = Arrange(Yaml("  groupTitlePosition: top-left\n  er:\n    groupTitlePosition: top-right", Er));
+        (MermaidDocument _, PixelGraph? top) = Arrange(Yaml("  groupTitlePosition: top-left", Er));
+        (Vector2 min, Vector2 max, Vector2 title, Vector2 _) = Frame(top);
+        Assert.True(title.X < ((min.X + max.X) / 2) - 1);
+        (MermaidDocument _, PixelGraph? typed) = Arrange(Yaml("  groupTitlePosition: top-left\n  er:\n    groupTitlePosition: top-right", Er));
         (min, max, title, _) = Frame(typed);
-        Assert.True(title.X > (min.X + max.X) / 2 + 1);
+        Assert.True(title.X > ((min.X + max.X) / 2) + 1);
     }
 
     [Fact]
     public void StateBottomPlace_IsIgnoredWithAWarning() {
-        var (document, graph) = Arrange(Yaml("  state:\n    groupTitlePosition: bottom-left", State));
+        (MermaidDocument? document, PixelGraph? graph) = Arrange(Yaml("  state:\n    groupTitlePosition: bottom-left", State));
         Assert.Contains(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
-        var (min, max, title, _) = Frame(graph);
+        (Vector2 min, Vector2 max, Vector2 title, Vector2 _) = Frame(graph);
         Assert.True(title.Y < (min.Y + max.Y) / 2);
         Assert.Equal((min.X + max.X) / 2, title.X, 1);
     }
 
     [Fact]
     public void Unset_KeepsTheTitleAtTheTop() {
-        var (document, graph) = Arrange(Class);
+        (MermaidDocument? document, PixelGraph? graph) = Arrange(Class);
         Assert.Empty(document.Diagnostics.ToArray());
-        var (min, max, title, _) = Frame(graph);
+        (Vector2 min, Vector2 max, Vector2 title, Vector2 _) = Frame(graph);
         Assert.True(title.Y < (min.Y + max.Y) / 2);
     }
 
@@ -169,21 +164,21 @@ public sealed class GroupTitlePositionTests {
     [InlineData("classDiagram\nnamespace Payments {\nclass Charge\nclass Refund\n}\nCharge --> Refund")]
     [InlineData("erDiagram\nsubgraph G [Payments]\nCHARGE\nend")]
     public void Auto_TakesATopPlaceNoRouteCrosses(string body) {
-        var (document, graph) = Arrange(Yaml("  groupTitlePosition: auto", body));
+        (MermaidDocument? document, PixelGraph? graph) = Arrange(Yaml("  groupTitlePosition: auto", body));
         Assert.Empty(document.Diagnostics.ToArray());
-        var (min, max, title, _) = Frame(graph);
+        (Vector2 min, Vector2 max, Vector2 title, Vector2 _) = Frame(graph);
         // Nothing crosses the title, so it stays at the ladder's first place.
         Assert.True(title.Y < (min.Y + max.Y) / 2);
-        var box = graph.Boxes.Single(static box => box.IsCluster && box.Label.Length > 0);
-        Assert.Equal(Diagramma.Mermaid.Diagrams.Flowchart.GroupTitlePlace.TopLeft, box.TitlePlace);
+        PixelGraph.Box box = graph.Boxes.Single(static box => box.IsCluster && box.Label.Length > 0);
+        Assert.Equal(GroupTitlePlace.TopLeft, box.TitlePlace);
     }
     /// <summary>The links of the frame itself count among the lines through its title, as in 13.0.0 (core/src/layout/validate.ts countTitleCrossings).</summary>
     [Theory]
-    [InlineData("Layered", "erDiagram\nsubgraph G [Shop title here]\nA\nB\nC\nend\nC ||--o{ G : x", Diagramma.Mermaid.Diagrams.Flowchart.GroupTitlePlace.TopCenter)]
-    [InlineData("Swimlane", "erDiagram\nsubgraph G [Shop title here]\nA0\nA1\nA2\nA3\nend\nA0 ||--o{ G : x", Diagramma.Mermaid.Diagrams.Flowchart.GroupTitlePlace.BottomCenter)]
-    [InlineData("TidyTree", "stateDiagram-v2\nstate \"Shop title here\" as G {\nA0\nA0 --> A1\n}\nA0 --> G\nA0 --> G\nA1 --> G", Diagramma.Mermaid.Diagrams.Flowchart.GroupTitlePlace.TopCenter)]
+    [InlineData("Layered", "erDiagram\nsubgraph G [Shop title here]\nA\nB\nC\nend\nC ||--o{ G : x", GroupTitlePlace.TopCenter)]
+    [InlineData("Swimlane", "erDiagram\nsubgraph G [Shop title here]\nA0\nA1\nA2\nA3\nend\nA0 ||--o{ G : x", GroupTitlePlace.BottomCenter)]
+    [InlineData("TidyTree", "stateDiagram-v2\nstate \"Shop title here\" as G {\nA0\nA0 --> A1\n}\nA0 --> G\nA0 --> G\nA1 --> G", GroupTitlePlace.TopCenter)]
     public void Auto_KeepsOffTheFramesOwnLinks(string engine, string body, Enum place) {
-        var (document, graph) = Arrange(Yaml("  groupTitlePosition: auto", body), Enum.Parse<GraphEngine>(engine));
+        (MermaidDocument? document, PixelGraph? graph) = Arrange(Yaml("  groupTitlePosition: auto", body), Enum.Parse<GraphEngine>(engine));
         Assert.False(document.HasErrors);
         Assert.Equal(place, graph.Boxes.Single(static box => box.IsCluster && box.Label.Length > 0).TitlePlace);
     }

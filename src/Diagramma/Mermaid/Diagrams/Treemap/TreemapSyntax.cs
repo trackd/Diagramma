@@ -26,7 +26,9 @@ internal struct TreemapItemData {
 /// <summary><c>treemap-beta</c> or <c>treemap</c>. Children: top-level items and <c>classDef</c> statements in source order.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct TreemapDiagram : ISyntaxNode<TreemapDiagram> {
-    internal TreemapDiagram(SyntaxNode node) => Node = node;
+    internal TreemapDiagram(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -45,7 +47,9 @@ public readonly struct TreemapDiagram : ISyntaxNode<TreemapDiagram> {
 /// </summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct TreemapItem : ISyntaxNode<TreemapItem> {
-    internal TreemapItem(SyntaxNode node) => Node = node;
+    internal TreemapItem(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }

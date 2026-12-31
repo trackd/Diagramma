@@ -1,5 +1,4 @@
 using System.Numerics;
-using Diagramma.Charts;
 using static Diagramma.Mermaid.Parsing.Tokens.SyntaxReader;
 using static Diagramma.Rendering.Palette;
 
@@ -104,7 +103,7 @@ internal static partial class RadarLayout {
         }
 
         if (axes.Count == 0 && chart is null)
-            return Rendering.Scenes.SceneComposer.TitleAlone(document, title, keyword, width, out scene);
+            return SceneComposer.TitleAlone(document, title, keyword, width, out scene);
         var series = new List<Series>();
         // Mermaid's default max is the largest value written, whatever min is.
         double highest = double.NegativeInfinity;
@@ -122,7 +121,7 @@ internal static partial class RadarLayout {
                 // Mermaid's layout leaves out a positional curve whose value count is not the axis count.
                 SourceSpan span = document.Row(curve).Span;
                 bool reported = false;
-                foreach (var diagnostic in document.Diagnostics)
+                foreach (Diagnostic diagnostic in document.Diagnostics)
                     reported |= diagnostic.Code == DiagnosticCode.InvalidCurve && diagnostic.Span == span;
                 if (!reported)
                     document.Report(DiagnosticSeverity.Warning, span, DiagnosticCode.InvalidCurve);
@@ -180,7 +179,7 @@ internal static partial class RadarLayout {
         entries.Clear();
         foreach (Axis axis in axes)
             entries.TryAdd(axis.Id, 0);
-        var named = entries.GetAlternateLookup<ReadOnlySpan<char>>();
+        Dictionary<string, int>.AlternateLookup<ReadOnlySpan<char>> named = entries.GetAlternateLookup<ReadOnlySpan<char>>();
         for (int child = document.Row(curve).FirstChild; child >= 0; child = document.Row(child).NextSibling) {
             ref RadarValueData value = ref document.Data<RadarValueData>(child);
             if (!value.Keyed || named.ContainsKey(document.Text(value.Key)))
@@ -198,7 +197,7 @@ internal static partial class RadarLayout {
     /// </summary>
     private static bool KeyedRows(MermaidDocument document, int curve, List<Axis> axes, Dictionary<string, int> entries, Span<int> rows) {
         entries.Clear();
-        var first = entries.GetAlternateLookup<ReadOnlySpan<char>>();
+        Dictionary<string, int>.AlternateLookup<ReadOnlySpan<char>> first = entries.GetAlternateLookup<ReadOnlySpan<char>>();
         for (int child = document.Row(curve).FirstChild; child >= 0; child = document.Row(child).NextSibling) {
             ref RadarValueData value = ref document.Data<RadarValueData>(child);
             if (value.Keyed)

@@ -2,7 +2,6 @@ using System.Diagnostics;
 using System.Text;
 using System.Text.RegularExpressions;
 using Diagramma.Editor;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Guide;
 
@@ -16,7 +15,9 @@ public sealed partial class PowerShellPageTests {
         private static readonly string? s_reason = Run("-NoProfile", "-Command", "[Environment]::Version.Major") is not { } version ? "PowerShell (pwsh) is not installed"
             : int.Parse(version, System.Globalization.CultureInfo.InvariantCulture) < 10 ? "This PowerShell runs on a .NET older than 10" : null;
 
-        public PowerShellFactAttribute() => Skip = s_reason;
+        public PowerShellFactAttribute() {
+            Skip = s_reason;
+        }
     }
 
     [PowerShellFact]
@@ -32,7 +33,8 @@ public sealed partial class PowerShellPageTests {
             Assert.Equal("PNG"u8.ToArray(), picture[1..4]);
             // The width, in the header of a PNG.
             Assert.Equal(2 * System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(picture.AsSpan(16)), System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(large.AsSpan(16)));
-        } finally {
+        }
+        finally {
             Directory.Delete(folder, recursive: true);
         }
     }
@@ -43,7 +45,8 @@ public sealed partial class PowerShellPageTests {
         string folder = Directory.CreateTempSubdirectory("diagramma-guide-").FullName;
         try {
             Assert.Equal(Lines(shown), Lines(RunIn(folder, powershell)));
-        } finally {
+        }
+        finally {
             Directory.Delete(folder, recursive: true);
         }
     }
@@ -59,7 +62,8 @@ public sealed partial class PowerShellPageTests {
             Assert.All(["Memory", "pwsh", "code", "800 MB"], text => Assert.Contains(text, memory, StringComparison.Ordinal));
             Assert.Equal("PNG"u8.ToArray(), File.ReadAllBytes(Path.Combine(folder, "pie.png"))[1..4]);
             Assert.Contains("width=\"640\"", File.ReadAllText(Path.Combine(folder, "visits.svg")), StringComparison.Ordinal);
-        } finally {
+        }
+        finally {
             Directory.Delete(folder, recursive: true);
         }
     }
@@ -89,7 +93,8 @@ public sealed partial class PowerShellPageTests {
         Process? process;
         try {
             process = Process.Start(start);
-        } catch (System.ComponentModel.Win32Exception) {
+        }
+        catch (System.ComponentModel.Win32Exception) {
             return null;
         }
         using (process) {

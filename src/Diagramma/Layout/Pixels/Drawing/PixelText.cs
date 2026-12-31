@@ -1,4 +1,3 @@
-using System.Buffers;
 using System.Numerics;
 
 namespace Diagramma.Layout.Pixels.Drawing;
@@ -91,13 +90,13 @@ internal sealed partial class PixelText {
             if (_lines.Count == 1)
                 return _lines[0].Text;
             int length = _lines.Count - 1 - BitOperations.PopCount(_inWord);
-            foreach (var line in _lines)
+            foreach ((string Text, float Width) line in _lines)
                 length = checked(length + line.Text.Length);
             return string.Create(length, (_lines, _inWord), static (destination, state) => {
                 (TextLines lines, ulong inWord) = state;
                 int at = 0;
                 for (int i = 0; i < lines.Count; i++) {
-                    if (i > 0 && (i >= 64 || (inWord >> i & 1) == 0))
+                    if (i > 0 && (i >= 64 || ((inWord >> i) & 1) == 0))
                         destination[at++] = ' ';
                     string text = lines[i].Text;
                     text.AsSpan().CopyTo(destination[at..]);
@@ -220,8 +219,10 @@ internal sealed partial class PixelText {
             while (at < line.Length && !JavaScriptWhitespace.IsSpace(line[at]) && !IsMermaidCjk(line[at]) && !IsMermaidHint(line[at])) {
                 if (line[at] == '-' && at > start && at + 1 < line.Length &&
                     (char.IsLetter(line[at - 1]) || char.IsNumber(line[at - 1])) &&
-                    char.IsLetter(line[at + 1]) && (!IsMermaidCjk(line[at + 1]) || IsMermaidClose(line[at + 1])))
+                    char.IsLetter(line[at + 1]) && (!IsMermaidCjk(line[at + 1]) || IsMermaidClose(line[at + 1]))) {
                     return at + 1;
+                }
+
                 at++;
             }
             while (at < line.Length && IsMermaidHint(line[at]))
@@ -239,7 +240,7 @@ internal sealed partial class PixelText {
     }
 
     private static bool IsMermaidCjk(char c) =>
-        c is >= '\u2e80' and <= '\u9fff' or >= '\uf900' and <= '\ufaff' or >= '\uff00' and <= '\uff60';
+        c is (>= '\u2e80' and <= '\u9fff') or (>= '\uf900' and <= '\ufaff') or (>= '\uff00' and <= '\uff60');
     private static bool IsMermaidHint(char c) => c is '\u200b' or '\u00ad';
     private static bool IsMermaidOpen(char c) => "（［｛「『【〔〈《〘〖([{".AsSpan().Contains(c);
     private static bool IsMermaidClose(char c) => "、。，．：；！？）］｝」』】〕〉》〙〗ー…‥・ゝゞぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮ,.:;?!)]}".AsSpan().Contains(c);
@@ -252,9 +253,11 @@ internal sealed partial class PixelText {
             (rented = ArrayPool<char>.Shared.Rent(text.Length + 1));
         try {
             int length = 0;
-            foreach (char c in text)
+            foreach (char c in text) {
                 if (c != '\u00ad')
                     buffer[length++] = c;
+            }
+
             if (appendHyphen)
                 buffer[length++] = '-';
             return _font.Measure(buffer[..length], bold);
@@ -267,25 +270,35 @@ internal sealed partial class PixelText {
 
     private static string FinishMermaidData(ReadOnlyMemory<char> text, char[]? prefix, int prefixLength, bool broken) {
         int softHyphens = 0;
-        if (prefix is not null)
-            foreach (char c in prefix.AsSpan(0, prefixLength))
+        if (prefix is not null) {
+            foreach (char c in prefix.AsSpan(0, prefixLength)) {
                 if (c == '\u00ad')
                     softHyphens++;
-        foreach (char c in text.Span)
+            }
+        }
+
+        foreach (char c in text.Span) {
             if (c == '\u00ad')
                 softHyphens++;
+        }
+
         if (softHyphens == 0 && prefixLength == 0)
             return text.ToString();
         bool appendHyphen = broken && (text.IsEmpty ? prefixLength > 0 && prefix![prefixLength - 1] == '\u00ad' : text.Span[^1] == '\u00ad');
         return string.Create(prefixLength + text.Length - softHyphens + (appendHyphen ? 1 : 0), (text, prefix, prefixLength, appendHyphen), static (destination, state) => {
             int at = 0;
-            if (state.prefix is not null)
-                foreach (char c in state.prefix.AsSpan(0, state.prefixLength))
+            if (state.prefix is not null) {
+                foreach (char c in state.prefix.AsSpan(0, state.prefixLength)) {
                     if (c != '\u00ad')
                         destination[at++] = c;
-            foreach (char c in state.text.Span)
+                }
+            }
+
+            foreach (char c in state.text.Span) {
                 if (c != '\u00ad')
                     destination[at++] = c;
+            }
+
             if (state.appendHyphen)
                 destination[at] = '-';
         });
@@ -344,10 +357,13 @@ internal sealed partial class PixelText {
     private static int NextBreak(ReadOnlySpan<char> line, int from, bool inWords) {
         int space = from >= line.Length ? -1 : line[from..].IndexOf(' ');
         int end = space < 0 ? line.Length : from + space;
-        if (inWords)
-            for (int at = Math.Max(1, from); at < end; at++)
+        if (inWords) {
+            for (int at = Math.Max(1, from); at < end; at++) {
                 if (BreaksBetween(at > 1 ? line[at - 2] : ' ', line[at - 1], line[at]))
                     return at;
+            }
+        }
+
         return space < 0 ? -1 : end;
     }
 
@@ -373,7 +389,9 @@ internal sealed partial class PixelText {
             _ => false,
         };
 
-        static bool IsCurrency(char c) => c is '€' or '£' or '¥' or '¢' or '°' or '±' or '‰';
+        static bool IsCurrency(char c) {
+            return c is '€' or '£' or '¥' or '¢' or '°' or '±' or '‰';
+        }
     }
 
     /// <summary>A drawing's <paramref name="title"/>, or null for none, with its styles where it is the front matter's.</summary>
@@ -400,8 +418,19 @@ internal sealed partial class PixelText {
         foreach ((string text, float width) in _lines) {
             if (text.Length > 0) {
                 scene.Label(new GeometryLabel {
-                    X = x, Y = y, Anchor = anchor, Width = width, FontSize = _font.Size, LineHeight = _lineHeight,
-                    FontFamily = _font.Family, FontFace = _font.Face, Weight = _font.Weight, LetterSpacing = _font.LetterSpacing, Value = text, Color = color, Decoration = decoration,
+                    X = x,
+                    Y = y,
+                    Anchor = anchor,
+                    Width = width,
+                    FontSize = _font.Size,
+                    LineHeight = _lineHeight,
+                    FontFamily = _font.Family,
+                    FontFace = _font.Face,
+                    Weight = _font.Weight,
+                    LetterSpacing = _font.LetterSpacing,
+                    Value = text,
+                    Color = color,
+                    Decoration = decoration,
                 });
             }
             y += _lineHeight;

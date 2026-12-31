@@ -1,7 +1,6 @@
+using System.Globalization;
 using System.Numerics;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Cartesian;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Cartesian;
 
@@ -11,10 +10,13 @@ public sealed class CartesianDataLabelTests {
 
     public static TheoryData<bool, bool, bool> Modes() {
         var result = new TheoryData<bool, bool, bool>();
-        foreach (bool modern in new[] { false, true })
-            foreach (bool horizontal in new[] { false, true })
+        foreach (bool modern in new[] { false, true }) {
+            foreach (bool horizontal in new[] { false, true }) {
                 foreach (bool outside in new[] { false, true })
                     result.Add(modern, horizontal, outside);
+            }
+        }
+
         return result;
     }
 
@@ -23,10 +25,10 @@ public sealed class CartesianDataLabelTests {
     public void BarLabels_UseTheAuthoredPlacementAndRemainInsideThePlot(bool modern, bool horizontal, bool outside) {
         using var context = new MermaidParserContext();
         string source = Source("'showDataLabel':true,'showDataLabelOutsideBar':" + (outside ? "true" : "false"), horizontal);
-        var (scene, builder) = Render(context, source, modern);
-        var labels = ValueLabels(scene, builder);
+        (PixelScene? scene, PixelSceneBuilder? builder) = Render(context, source, modern);
+        GeometryLabel[] labels = ValueLabels(scene, builder);
         Assert.Equal(new[] { "3", "6", "9" }, labels.Select(label => label.Value));
-        var bars = builder.Commands.Where(command => command.Kind == PixelCommandKind.FillRectangle).ToArray();
+        PixelCommand[] bars = builder.Commands.Where(command => command.Kind == PixelCommandKind.FillRectangle).ToArray();
         Assert.Equal(3, bars.Length);
         for (int i = 0; i < labels.Length; i++) {
             Assert.Equal(outside, horizontal ? labels[i].Left > bars[i].B.X : labels[i].Y + (labels[i].LineHeight / 2) < bars[i].A.Y);
@@ -47,18 +49,21 @@ public sealed class CartesianDataLabelTests {
         using var context = new MermaidParserContext();
         string source = Source("'showDataLabel':true", horizontal).Replace("[A,B,C]", "[A,B]", StringComparison.Ordinal)
             .Replace("0 --> 10", "0 --> 100", StringComparison.Ordinal).Replace("bar [3,6,9]", "bar [20,40]\nbar [60,80]", StringComparison.Ordinal);
-        var (scene, builder) = Render(context, source, modern);
-        var labels = ValueLabels(scene, builder);
+        (PixelScene? scene, PixelSceneBuilder? builder) = Render(context, source, modern);
+        GeometryLabel[] labels = ValueLabels(scene, builder);
         Assert.Equal(new[] { "20", "40", "60", "80" }, labels.Select(label => label.Value));
         AssertNoOverlap(labels);
         Assert.Equal(2, scene.Chart!.Model.Series.Count);
-        var bars = builder.Commands.Where(command => command.Kind == PixelCommandKind.FillRectangle).ToArray();
-        for (int i = 0; i < 2; i++)
+        PixelCommand[] bars = builder.Commands.Where(command => command.Kind == PixelCommandKind.FillRectangle).ToArray();
+        for (int i = 0; i < 2; i++) {
             Assert.False(labels[i].Left < bars[i + 2].B.X && labels[i].Left + labels[i].Width > bars[i + 2].A.X
-                && labels[i].Y - labels[i].LineHeight / 2 < bars[i + 2].B.Y && labels[i].Y + labels[i].LineHeight / 2 > bars[i + 2].A.Y);
-        if (modern)
+                && labels[i].Y - (labels[i].LineHeight / 2) < bars[i + 2].B.Y && labels[i].Y + (labels[i].LineHeight / 2) > bars[i + 2].A.Y);
+        }
+
+        if (modern) {
             for (int i = 0; i < 2; i++)
                 Assert.Equal(horizontal ? bars[i].B.X : bars[i].A.Y, horizontal ? labels[i].X : labels[i].Y, 3);
+        }
     }
 
     [Theory]
@@ -68,9 +73,9 @@ public sealed class CartesianDataLabelTests {
         using var context = new MermaidParserContext();
         string source = Source("'showDataLabel':true,'showDataLabelOutsideBar':true", horizontal)
             .Replace("[A,B,C]", "[A]", StringComparison.Ordinal).Replace("[3,6,9]", "[10]", StringComparison.Ordinal);
-        var (scene, builder) = Render(context, source, true);
-        var label = Assert.Single(ValueLabels(scene, builder));
-        var bar = Assert.Single(builder.Commands, command => command.Kind == PixelCommandKind.FillRectangle);
+        (PixelScene? scene, PixelSceneBuilder? builder) = Render(context, source, true);
+        GeometryLabel label = Assert.Single(ValueLabels(scene, builder));
+        PixelCommand bar = Assert.Single(builder.Commands, command => command.Kind == PixelCommandKind.FillRectangle);
         Assert.Equal("10", label.Value);
         Assert.InRange(label.Left, bar.A.X, bar.B.X - label.Width);
         Assert.InRange(label.Y, bar.A.Y + (label.LineHeight / 2), bar.B.Y - (label.LineHeight / 2));
@@ -83,8 +88,8 @@ public sealed class CartesianDataLabelTests {
         using var context = new MermaidParserContext();
         string source = Source("'showDataLabel':true,'showDataLabelOutsideBar':true", horizontal)
             .Replace("0 --> 10", "-10 --> 10", StringComparison.Ordinal).Replace("[3,6,9]", "[-20,0,20]", StringComparison.Ordinal);
-        var (scene, builder) = Render(context, source, true);
-        var labels = ValueLabels(scene, builder);
+        (PixelScene? scene, PixelSceneBuilder? builder) = Render(context, source, true);
+        GeometryLabel[] labels = ValueLabels(scene, builder);
         Assert.Equal(new[] { "-20", "20" }, labels.Select(label => label.Value));
         AssertNoOverlap(labels);
         double[] x = [], y = [];
@@ -97,8 +102,8 @@ public sealed class CartesianDataLabelTests {
     [InlineData(true)]
     public void UniformFont_IsCappedByTheLogicalYLabelFontInBothOrientations(bool horizontal) {
         using var context = new MermaidParserContext();
-        var (scene, builder) = Render(context, Source("'showDataLabel':true,'xAxis':{'labelFontSize':24},'yAxis':{'labelFontSize':10}", horizontal), true);
-        var labels = ValueLabels(scene, builder);
+        (PixelScene? scene, PixelSceneBuilder? builder) = Render(context, Source("'showDataLabel':true,'xAxis':{'labelFontSize':24},'yAxis':{'labelFontSize':10}", horizontal), true);
+        GeometryLabel[] labels = ValueLabels(scene, builder);
         Assert.Equal(3, labels.Length);
         Assert.All(labels, label => Assert.Equal(10, label.FontSize));
     }
@@ -108,16 +113,16 @@ public sealed class CartesianDataLabelTests {
     [InlineData("'showDataLabelOutsideBar':true")]
     public void DisabledAndOutsideOnlyOptions_PreserveTheDefaultDrawing(string settings) {
         using var context = new MermaidParserContext();
-        var baseline = Render(context, Source(""), true).Scene;
-        var actual = Render(context, Source(settings), true).Scene;
+        PixelScene baseline = Render(context, Source(""), true).Scene;
+        PixelScene actual = Render(context, Source(settings), true).Scene;
         Assert.Equal(SvgEncoder.EncodeToString(baseline, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
     }
 
     [Fact]
     public void LineOnlyPlots_DoNotAcquireBarValueLabelsOrWarnings() {
         using var context = new MermaidParserContext();
-        var baseline = Render(context, Source("").Replace("bar [", "line [", StringComparison.Ordinal), true).Scene;
-        var actual = Render(context, Source("'showDataLabel':true").Replace("bar [", "line [", StringComparison.Ordinal), true).Scene;
+        PixelScene baseline = Render(context, Source("").Replace("bar [", "line [", StringComparison.Ordinal), true).Scene;
+        PixelScene actual = Render(context, Source("'showDataLabel':true").Replace("bar [", "line [", StringComparison.Ordinal), true).Scene;
         Assert.Equal(SvgEncoder.EncodeToString(baseline, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
     }
 
@@ -129,12 +134,12 @@ public sealed class CartesianDataLabelTests {
     public void InvalidFlags_WarnAtTheirOriginalValueWithoutEnablingLabels(string value) {
         using var context = new MermaidParserContext();
         string source = Source("'showDataLabel':" + value);
-        var document = context.ParseReused(source);
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
-        var diagnostic = Assert.Single(document.Diagnostics.ToArray());
+        MermaidDocument document = context.ParseReused(source);
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.NotRendered, diagnostic.Code);
         Assert.Equal(value, document.Text(diagnostic.Span).ToString());
-        var baseline = Render(context, Source(""), true).Scene;
+        PixelScene baseline = Render(context, Source(""), true).Scene;
         Assert.Equal(SvgEncoder.EncodeToString(baseline, new RasterOptions()), SvgEncoder.EncodeToString(scene, new RasterOptions()));
     }
 
@@ -143,11 +148,11 @@ public sealed class CartesianDataLabelTests {
         using var context = new MermaidParserContext();
         string source = Source("'showDataLabel':true").Replace("0 --> 10", "0 --> 1000", StringComparison.Ordinal)
             .Replace("[3,6,9]", "[0.01,0.02,0.03]", StringComparison.Ordinal);
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         _ = OrNull.Arrange(document, options);
-        var diagnostic = Assert.Single(document.Diagnostics.ToArray());
+        Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.NotRendered, diagnostic.Code);
         Assert.Equal(DiagnosticSeverity.Warning, diagnostic.Severity);
         Assert.Equal("true", document.Text(diagnostic.Span).ToString());
@@ -159,11 +164,11 @@ public sealed class CartesianDataLabelTests {
     public void NullMerges_PreserveEnabledLabelsAndAccessibilityMetadata() {
         using var context = new MermaidParserContext();
         string source = "---\nconfig: {xyChart: {showDataLabel: true}}\n---\n" + Source("'showDataLabel':null") + "\naccTitle: Data overview\naccDescr: Three observations";
-        var (scene, builder) = Render(context, source, true);
+        (PixelScene? scene, PixelSceneBuilder? builder) = Render(context, source, true);
         Assert.Equal(3, ValueLabels(scene, builder).Length);
         Assert.Equal("Data overview", scene.AccessibleTitle);
         Assert.Equal("Three observations", scene.AccessibleDescription);
-        var reset = Render(context, Source(""), true);
+        (PixelScene Scene, PixelSceneBuilder Builder) reset = Render(context, Source(""), true);
         Assert.Empty(ValueLabels(reset.Scene, reset.Builder));
     }
 
@@ -177,8 +182,8 @@ public sealed class CartesianDataLabelTests {
     public void AuthoredDataLabelInk_UsesExistingAliasPrecedence(bool modern, string variables, int color) {
         using var context = new MermaidParserContext();
         string source = "%%{init:{'themeVariables':{" + variables + "}}}%%\n" + Source("'showDataLabel':true");
-        var (scene, builder) = Render(context, source, modern);
-        var labels = ValueLabels(scene, builder);
+        (PixelScene? scene, PixelSceneBuilder? builder) = Render(context, source, modern);
+        GeometryLabel[] labels = ValueLabels(scene, builder);
         Assert.Equal(3, labels.Length);
         Assert.All(labels, label => Assert.Equal(color, label.Color));
     }
@@ -187,8 +192,8 @@ public sealed class CartesianDataLabelTests {
     [Fact]
     public void DataLabelInk_IsTheThemesText() {
         using var context = new MermaidParserContext();
-        var (scene, builder) = Render(context, Source("'showDataLabel':true"), true);
-        var labels = ValueLabels(scene, builder);
+        (PixelScene? scene, PixelSceneBuilder? builder) = Render(context, Source("'showDataLabel':true"), true);
+        GeometryLabel[] labels = ValueLabels(scene, builder);
         Assert.Equal(3, labels.Length);
         Assert.All(labels, label => Assert.Equal(DiagramTheme.Default.Text, label.Color));
     }
@@ -197,11 +202,11 @@ public sealed class CartesianDataLabelTests {
     public void HostDataLabelInk_WithSourceThemeOptOut_AppliesOnlyToValueLabels() {
         using var context = new MermaidParserContext();
         string source = "%%{init:{'themeVariables':{'xyChart':{'dataLabelColor':'#123456'}}}}%%\n" + Source("'showDataLabel':true");
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         var options = new PixelLayoutOptions { Theme = DiagramTheme.Default with { XyChartDataLabel = 0x456789 } };
-        var scene = Assert.IsType<PixelScene>(SceneParser.Arrange(document, options));
-        Assert.True(CartesianLayout.Arrange(document, options, null, out var builder, out _));
-        var labels = ValueLabels(scene, builder);
+        PixelScene scene = Assert.IsType<PixelScene>(SceneParser.Arrange(document, options));
+        Assert.True(CartesianLayout.Arrange(document, options, null, out PixelSceneBuilder? builder, out _));
+        GeometryLabel[] labels = ValueLabels(scene, builder);
         Assert.Equal(3, labels.Length);
         Assert.All(labels, label => Assert.Equal(0x456789, label.Color));
         Assert.NotEqual(0x456789, Assert.Single(builder.Labels, label => label.Value == "0").Color);
@@ -221,45 +226,45 @@ public sealed class CartesianDataLabelTests {
         using var context = new MermaidParserContext();
         string source = Source("'showDataLabel':true,'showDataLabelOutsideBar':true").Replace("[A,B,C]", "[A,B]", StringComparison.Ordinal)
             .Replace("bar [3,6,9]", "bar [5,5]\nline [5.1,5.1]", StringComparison.Ordinal);
-        var (scene, builder) = Render(context, source, true);
-        var labels = ValueLabels(scene, builder);
+        (PixelScene? scene, PixelSceneBuilder? builder) = Render(context, source, true);
+        GeometryLabel[] labels = ValueLabels(scene, builder);
         Assert.Equal(new[] { "5", "5" }, labels.Select(label => label.Value));
-        var bars = builder.Commands.Where(command => command.Kind == PixelCommandKind.FillRectangle).ToArray();
+        PixelCommand[] bars = builder.Commands.Where(command => command.Kind == PixelCommandKind.FillRectangle).ToArray();
         for (int i = 0; i < labels.Length; i++)
-            Assert.True(labels[i].Y - labels[i].LineHeight / 2 > bars[i].A.Y);
+            Assert.True(labels[i].Y - (labels[i].LineHeight / 2) > bars[i].A.Y);
         AssertNoOverlap(labels);
     }
 
     [Fact]
     public void NumericLabels_UseInvariantFormattingRegardlessOfHostCulture() {
-        var previous = System.Globalization.CultureInfo.CurrentCulture;
+        CultureInfo previous = CultureInfo.CurrentCulture;
         try {
-            System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.GetCultureInfo("sv-SE");
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("sv-SE");
             using var context = new MermaidParserContext();
-            var (scene, builder) = Render(context, Source("'showDataLabel':true").Replace("[3,6,9]", "[1.25,2.5,9.5]", StringComparison.Ordinal), true);
+            (PixelScene? scene, PixelSceneBuilder? builder) = Render(context, Source("'showDataLabel':true").Replace("[3,6,9]", "[1.25,2.5,9.5]", StringComparison.Ordinal), true);
             Assert.Equal(new[] { "1.25", "2.5", "9.5" }, ValueLabels(scene, builder).Select(label => label.Value));
         }
         finally {
-            System.Globalization.CultureInfo.CurrentCulture = previous;
+            CultureInfo.CurrentCulture = previous;
         }
     }
 
     [Fact]
     public void InvalidOutsideFlag_DoesNotDisableTheValidShowFlag() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Source("'showDataLabel':true,'showDataLabelOutsideBar':0"));
+        MermaidDocument document = context.ParseReused(Source("'showDataLabel':true,'showDataLabelOutsideBar':0"));
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
-        var scene = Assert.IsType<PixelScene>(SceneParser.Arrange(document, options));
-        Assert.True(CartesianLayout.Arrange(document, options, null, out var builder, out _));
+        PixelScene scene = Assert.IsType<PixelScene>(SceneParser.Arrange(document, options));
+        Assert.True(CartesianLayout.Arrange(document, options, null, out PixelSceneBuilder? builder, out _));
         Assert.Equal(3, ValueLabels(scene, builder).Length);
-        var diagnostic = Assert.Single(document.Diagnostics.ToArray());
+        Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal("0", document.Text(diagnostic.Span).ToString());
     }
 
     [Fact]
     public void WarmedDataLabelFlags_AllocateNothingAndResetWithTheirSourceSpan() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Source("'showDataLabel':true,'showDataLabelOutsideBar':true"));
+        MermaidDocument document = context.ParseReused(Source("'showDataLabel':true,'showDataLabelOutsideBar':true"));
         _ = CartesianConfiguration.CartesianVisibility(document);
         ThemeReader.CartesianVisibilityValues settings = default;
         void Read() {
@@ -271,30 +276,32 @@ public sealed class CartesianDataLabelTests {
         Assert.True(settings.ShowDataLabels);
         Assert.True(settings.OutsideDataLabels);
         Assert.Equal("true", document.Text(settings.DataLabelSpan).ToString());
-        var reset = context.ParseReused(Source("'showDataLabel':false"));
-        var defaults = CartesianConfiguration.CartesianVisibility(reset);
+        MermaidDocument reset = context.ParseReused(Source("'showDataLabel':false"));
+        ThemeReader.CartesianVisibilityValues defaults = CartesianConfiguration.CartesianVisibility(reset);
         Assert.False(defaults.ShowDataLabels);
         Assert.Null(defaults.OutsideDataLabels);
         Assert.Equal("false", reset.Text(defaults.DataLabelSpan).ToString());
     }
 
     private static void AssertNoOverlap(GeometryLabel[] labels) {
-        for (int i = 0; i < labels.Length; i++)
-            for (int j = i + 1; j < labels.Length; j++)
+        for (int i = 0; i < labels.Length; i++) {
+            for (int j = i + 1; j < labels.Length; j++) {
                 Assert.False(labels[i].Left < labels[j].Left + labels[j].Width && labels[j].Left < labels[i].Left + labels[i].Width
                     && MathF.Abs(labels[i].Y - labels[j].Y) < (labels[i].LineHeight + labels[j].LineHeight) / 2);
+            }
+        }
     }
     private static GeometryLabel[] ValueLabels(PixelScene scene, PixelSceneBuilder builder) {
-        var (min, max) = scene.Chart!.Plot;
+        (Vector2 min, Vector2 max) = scene.Chart!.Plot;
         return builder.Labels.Where(label => label.Left >= min.X && label.Left + label.Width <= max.X
-            && label.Y - label.LineHeight / 2 >= min.Y && label.Y + label.LineHeight / 2 <= max.Y).ToArray();
+            && label.Y - (label.LineHeight / 2) >= min.Y && label.Y + (label.LineHeight / 2) <= max.Y).ToArray();
     }
     private static string Source(string settings, bool horizontal = false) => "%%{init:{'xyChart':{'width':700,'height':500" + (settings.Length == 0 ? "" : "," + settings) + "}}}%%\n" + (horizontal ? Body.Replace("xychart\n", "xychart horizontal\n", StringComparison.Ordinal) : Body);
     private static (PixelScene Scene, PixelSceneBuilder Builder) Render(MermaidParserContext context, string source, bool modern) {
-        var document = context.ParseReused(source);
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
-        var scene = Assert.IsType<PixelScene>(SceneParser.Arrange(document, options));
-        Assert.True(CartesianLayout.Arrange(document, options, null, out var builder, out Vector2 _));
+        MermaidDocument document = context.ParseReused(source);
+        LayoutSettings options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
+        PixelScene scene = Assert.IsType<PixelScene>(SceneParser.Arrange(document, options));
+        Assert.True(CartesianLayout.Arrange(document, options, null, out PixelSceneBuilder? builder, out Vector2 _));
         Assert.Empty(document.Diagnostics.ToArray());
         return (scene, builder);
     }

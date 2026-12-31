@@ -1,6 +1,5 @@
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Pie;
 
@@ -51,10 +50,9 @@ public sealed partial class PieShareTests {
     }
 
     [Fact]
-    public void ClassicPie_WritesWholePercentsToo() {
+    public void ClassicPie_WritesWholePercentsToo() =>
         // The classic appearance draws the slices under 1% as well, but writes the shares the way Mermaid writes them.
         Assert.Equal("38% 63%", Shares("pie\n\"A\": 3\n\"B\": 5", DiagramTheme.Classic));
-    }
 
     private static string Shares(string source, DiagramTheme theme) {
         XNamespace svg = "http://www.w3.org/2000/svg";

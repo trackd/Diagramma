@@ -117,8 +117,9 @@ internal struct C4Structure : IDisposable {
                     if (!C4Arguments.Consumed(kind, Data(document, row).Kind, ordinal++))
                         continue;
                     ref C4ArgumentData argument = ref document.Table<C4ArgumentData>().Items[document.Row(child).Payload];
-                    if (C4Arguments.Key(document, argument.Name) is "alias")
+                    if (C4Arguments.Key(document, argument.Name) is "alias") {
                         Rename(document, owner, C4Arguments.InnerValue(document, argument.Value));
+                    }
                     else if (C4Arguments.Key(document, argument.Name) is "parentBoundary") {
                         SourceSpan span = C4Arguments.InnerValue(document, argument.Value);
                         ReadOnlySpan<char> value = document.Text(span);
@@ -174,16 +175,20 @@ internal struct C4Structure : IDisposable {
     }
 
     private static void Warn(MermaidDocument document, SourceSpan span) {
-        foreach (Diagnostic diagnostic in document.Diagnostics)
+        foreach (Diagnostic diagnostic in document.Diagnostics) {
             if (diagnostic.Code == DiagnosticCode.NotRendered && diagnostic.Span == span && diagnostic.Severity == DiagnosticSeverity.Warning)
                 return;
+        }
+
         document.Report(DiagnosticSeverity.Warning, span, DiagnosticCode.NotRendered);
     }
 
     private static bool Error(MermaidDocument document, SourceSpan span, DiagnosticCode code, in Cap cap = default) {
-        foreach (Diagnostic diagnostic in document.Diagnostics)
+        foreach (Diagnostic diagnostic in document.Diagnostics) {
             if (diagnostic.Code == code && diagnostic.Span == span && diagnostic.Severity == DiagnosticSeverity.Error)
                 return false;
+        }
+
         document.Error(span, code, cap);
         return false;
     }

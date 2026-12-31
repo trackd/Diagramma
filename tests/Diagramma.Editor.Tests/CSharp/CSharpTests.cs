@@ -1,12 +1,10 @@
-using Diagramma.Editor.Tests.Edits;
 using System.Reflection;
 using System.Runtime.Loader;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using Diagramma.Mermaid;
+using Diagramma.Editor.Tests.Edits;
 using Diagramma.Mermaid.Diagrams.Entity;
-using Diagramma.Mermaid.Syntax;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Xunit;
@@ -316,10 +314,12 @@ public sealed partial class CSharpTests {
         int written = 0;
         foreach (string text in (string[])["\"); Evil(); //", "\\\"); Evil(); //", "\"\"\"); Evil(); //", "\"\"\"\"\"\"); Evil(); //", "#quot;); Evil(); //", "#quot;#quot;#quot;); Evil(); //", "\\", "\\u0022); Evil(); //",
             "x\u2028Evil();", "x\u2029Evil();", "x\u0085Evil();", "x#8232;Evil();", "x#133;Evil();", "x\rEvil();", "x<br>Evil();", "x\\nEvil();", "*/ Evil(); /*", "{Evil()}", "{{Evil()}}", "$\"{Evil()}\"", "'); Evil(); //",
-            "a\"\"\"\nEvil();\n\"\"\"b", "\nEvil();", "#10;Evil();", "x\fEvil();", "\\\nEvil();"])
+            "a\"\"\"\nEvil();\n\"\"\"b", "\nEvil();", "#10;Evil();", "x\fEvil();", "\\\nEvil();"]) {
             // Each line by itself too: a whole diagram is often refused for one of them.
             for (int line = -1; line < lines.Length; line++)
                 written += ReadsAsCSharp(engine.CSharp(string.Join('\n', lines.Select((one, i) => one.Replace("{0}", line < 0 || i == line ? text : "plain", StringComparison.Ordinal))))).Length > 0 ? 1 : 0;
+        }
+
         Assert.True(written > lines.Length, $"{written} programs");
     }
 
@@ -331,10 +331,10 @@ public sealed partial class CSharpTests {
         if (code.Length > 0)
             Assert.StartsWith(Head + "using ", code, StringComparison.Ordinal);
         SyntaxTree tree = CSharpSyntaxTree.ParseText(code, AsFile);
-        Microsoft.CodeAnalysis.Diagnostic? fault = tree.GetDiagnostics().FirstOrDefault(fault => fault.Severity == Microsoft.CodeAnalysis.DiagnosticSeverity.Error);
+        Diagnostic? fault = tree.GetDiagnostics().FirstOrDefault(fault => fault.Severity == DiagnosticSeverity.Error);
         Assert.True(fault is null, $"{fault}\n{code}");
         Assert.Equal(code.Length > 0 ? 2 : 0, tree.GetRoot().DescendantTrivia(descendIntoTrivia: true).Count(trivia => trivia.IsDirective));
-        Assert.DoesNotContain(tree.GetRoot().DescendantTokens(), token => token.IsKind(Microsoft.CodeAnalysis.CSharp.SyntaxKind.IdentifierToken) && token.ValueText == "Evil");
+        Assert.DoesNotContain(tree.GetRoot().DescendantTokens(), token => token.IsKind(SyntaxKind.IdentifierToken) && token.ValueText == "Evil");
         return code;
     }
 
@@ -362,7 +362,7 @@ public sealed partial class CSharpTests {
         string Relation(Link link) {
             string from = Name(link.From), to = Name(link.To), kind = link.Kind;
             if (model.Type == "er") {
-                var relation = link.Node.As<EntityRelationship>();
+                EntityRelationship relation = link.Node.As<EntityRelationship>();
                 kind = $"{relation.FromCardinality} {(relation.IsIdentifying ? "--" : "..")} {relation.ToCardinality}";
             }
             else if (model.Type == "class" && string.CompareOrdinal(from, to) > 0) {
@@ -372,7 +372,9 @@ public sealed partial class CSharpTests {
             return $"{from} {kind} {to}: {link.Label.Trim()}";
         }
 
-        string Name(string id) => id.StartsWith("box@", StringComparison.Ordinal) ? "box" + model.Groups.FindIndex(group => group.Id == id) : id.StartsWith("[*]", StringComparison.Ordinal) ? id : NoId().Replace(id.Length > 0 && char.IsAsciiDigit(id[0]) ? "n" + id : id, "_").Trim('_').Replace("namespace_", "", StringComparison.Ordinal);
+        string Name(string id) {
+            return id.StartsWith("box@", StringComparison.Ordinal) ? "box" + model.Groups.FindIndex(group => group.Id == id) : id.StartsWith("[*]", StringComparison.Ordinal) ? id : NoId().Replace(id.Length > 0 && char.IsAsciiDigit(id[0]) ? "n" + id : id, "_").Trim('_').Replace("namespace_", "", StringComparison.Ordinal);
+        }
     }
 
     /// <summary>The words and the colours of the drawing, which have what the model has not: members, notes, classes and styles.</summary>
@@ -433,7 +435,7 @@ public sealed partial class CSharpTests {
         var compilation = CSharpCompilation.Create("Programs", trees, references, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable));
         using var assembly = new MemoryStream();
         Microsoft.CodeAnalysis.Emit.EmitResult result = compilation.Emit(assembly);
-        Assert.True(result.Success, string.Join("\n", result.Diagnostics.Where(fault => fault.Severity == Microsoft.CodeAnalysis.DiagnosticSeverity.Error).Take(20)
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics.Where(fault => fault.Severity == DiagnosticSeverity.Error).Take(20)
             .Select(fault => $"{fault}\n{fault.Location.SourceTree?.GetText().Lines[fault.Location.GetLineSpan().StartLinePosition.Line]}")));
         assembly.Position = 0;
         Assembly loaded = AssemblyLoadContext.Default.LoadFromStream(assembly);
@@ -452,7 +454,7 @@ public sealed partial class CSharpTests {
         Assert.StartsWith(Head, code, StringComparison.Ordinal);
         code = code[Head.Length..];
         int body = code.IndexOf("\n\n", StringComparison.Ordinal), end = code.LastIndexOf("File.WriteAllText", StringComparison.Ordinal);
-        var text = new StringBuilder("using System; using System.Collections.Generic; using System.IO;\nnamespace P").Append(number).Append(" {\n").Append(code, 0, body);
+        StringBuilder text = new StringBuilder("using System; using System.Collections.Generic; using System.IO;\nnamespace P").Append(number).Append(" {\n").Append(code, 0, body);
         text.Append("\nstatic class Program { public static string Run() {\n").Append(code, body, end - body);
         return text.Append("return ").Append(code.AsSpan(end).Contains("diagram.To", StringComparison.Ordinal) ? "diagram.ToMermaid()" : "source").Append("; } } }\n").ToString();
     }

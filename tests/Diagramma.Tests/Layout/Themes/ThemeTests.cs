@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 
@@ -106,7 +105,7 @@ public sealed partial class ThemeTests {
             ("json\n{\"name\":\"x\",\"deps\":{\"a\":1,\"b\":[1,2]}}", json),
             ("timeline\n  section S\n  2002 : LinkedIn\n  2004 : Facebook : Google", timeline),
             ("requirementDiagram\n  requirement r {\n    id: 1\n  }\n  element e {\n    type: sim\n  }\n  e - satisfies -> r", requirement)]) {
-            XDocument svg = XDocument.Parse(Svg($"---\nconfig:\n  theme: {theme}\n---\n{source}", new() { DefaultTheme = DiagramTheme.Default }));
+            var svg = XDocument.Parse(Svg($"---\nconfig:\n  theme: {theme}\n---\n{source}", new() { DefaultTheme = DiagramTheme.Default }));
             XElement[] cast = [.. svg.Descendants().Where(static element => element.Attribute("filter") is not null)];
             Assert.Equal(count, cast.Length);
             Assert.All(cast, element => Assert.Equal(filter, (string?)element.Attribute("filter")));
@@ -316,7 +315,10 @@ public sealed partial class ThemeTests {
         const string body = "gantt\ndateFormat YYYY-MM-DD\nsection S\nA :a1, 2026-01-01, 3d\nB :crit, done, after a1, 2d\n" +
             "C :active, 2026-01-03, 2d\nRelease :vert, 2026-01-04, 0d\n";
         var host = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Now = new DateTime(2026, 1, 4) };
-        string Svg(string source) => FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, host), new RasterOptions());
+        string Svg(string source) {
+            return FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, host), new RasterOptions());
+        }
+
         string plain = Svg(body);
         Assert.Equal(plain, Svg("---\nconfig:\n  theme: default\n---\n" + body));
         Assert.Equal(plain, Svg("%%{init: {\"theme\": \"default\"}}%%\n" + body));
@@ -439,8 +441,10 @@ public sealed partial class ThemeTests {
     [Fact]
     public void VennPalettes_RespectThemeOverrides() {
         var overrides = new Dictionary<string, string> {
-            ["primaryColor"] = "#ff0000", ["secondaryColor"] = "#00ff00",
-            ["cScale1"] = "#123456", ["venn3"] = "#abcdef"
+            ["primaryColor"] = "#ff0000",
+            ["secondaryColor"] = "#00ff00",
+            ["cScale1"] = "#123456",
+            ["venn3"] = "#abcdef"
         };
         DiagramTheme standard = ThemeVariables.Calculate("default", overrides)!;
         Assert.Equal(DiagramTheme.Mermaid12.Venn![0], standard.Venn![0]);
@@ -470,8 +474,10 @@ public sealed partial class ThemeTests {
     [Fact]
     public void DefaultPalettes_RespectExplicitOverridesButNotLatePrimaryChanges() {
         DiagramTheme theme = ThemeVariables.Calculate("default", new Dictionary<string, string> {
-            ["primaryColor"] = "#ff0000", ["secondaryColor"] = "#00ff00",
-            ["cScale0"] = "#123456", ["git0"] = "#abcdef"
+            ["primaryColor"] = "#ff0000",
+            ["secondaryColor"] = "#00ff00",
+            ["cScale0"] = "#123456",
+            ["git0"] = "#abcdef"
         })!;
         Assert.Equal(0x123456, theme.Scale[0]);
         Assert.Equal(0xabcdef, theme.Git[0]);
@@ -520,7 +526,9 @@ public sealed partial class ThemeTests {
         Assert.Equal(0x333333, Of(("darkMode", "true")).NodeText);
         Assert.Equal(0xf4f4f4, Of(("darkMode", "true"), ("primaryColor", "#224466")).NodeText);
 
-        static DiagramTheme Of(params (string Name, string Value)[] set) => ThemeVariables.Calculate("base", set.ToDictionary(pair => pair.Name, pair => pair.Value), mermaid13: true)!;
+        static DiagramTheme Of(params (string Name, string Value)[] set) {
+            return ThemeVariables.Calculate("base", set.ToDictionary(pair => pair.Name, pair => pair.Value), mermaid13: true)!;
+        }
     }
 
     [Fact]
@@ -651,8 +659,8 @@ public sealed partial class ThemeTests {
     [InlineData("neo-dark", "mindmap\n root\n  Mark", "#e0dfdf", null)]
     public void Mermaid13_DarkThemes_WriteNotesTitlesAndMindmapsInTheirInk(string name, string body, string ink, string? fill) {
         string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange($"---\nconfig:\n  theme: {name}\n---\n{body}", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions());
-        System.Xml.Linq.XElement root = System.Xml.Linq.XDocument.Parse(svg).Root!;
-        System.Xml.Linq.XElement label = Assert.Single(root.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Mark");
+        XElement root = XDocument.Parse(svg).Root!;
+        XElement label = Assert.Single(root.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Mark");
         Assert.Equal(ink, (string?)label.Attribute("fill"));
         if (fill is not null)
             Assert.Contains($"fill=\"{fill}\"", svg, StringComparison.Ordinal);
@@ -959,7 +967,9 @@ public sealed partial class ThemeTests {
         PixelScene scene = MermaidDiagram.Arrange("%%{init: {\"theme\": \"" + name + "\"}}%%\nkanban\n  a[A]", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         DiagramTheme theme = scene.Theme!;
         int[] actual = type switch {
-            "venn" => [.. theme.Venn!.Select(static color => color.Rgb)], "kanban" => [.. theme.KanbanColumns!.Select(static color => color.Rgb)], _ => [.. theme.QuadrantTexts!.Select(static color => color!.Value.Rgb)],
+            "venn" => [.. theme.Venn!.Select(static color => color.Rgb)],
+            "kanban" => [.. theme.KanbanColumns!.Select(static color => color.Rgb)],
+            _ => [.. theme.QuadrantTexts!.Select(static color => color!.Value.Rgb)],
         };
         Assert.Equal(expected, actual[..expected.Length]);
     }

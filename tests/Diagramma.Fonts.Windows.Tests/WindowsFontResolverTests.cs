@@ -1,9 +1,8 @@
-using Diagramma.Fonts.Windows;
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
 using System.Globalization;
 using System.Numerics;
 using System.Xml.Linq;
+using Diagramma.Mermaid;
+using Diagramma.Rendering;
 using Xunit;
 
 namespace Diagramma.Fonts.Windows.Tests;
@@ -18,15 +17,16 @@ public sealed class WindowsFontResolverTests {
         string source = (sourceFamily ? "%%{init:{\"fontFamily\":\"Arial\"}}%%\n" : string.Empty)
             + "zenuml\n@Actor Client as \"Client Å\"\nClient->Api: العربية request\nRecord result = Api.read()";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
+        MermaidDocument document = context.ParseReused(source);
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
             Theme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
-            Width = 300, FontResolver = new WindowsFontResolver(),
+            Width = 300,
+            FontResolver = new WindowsFontResolver(),
         }));
         Assert.False(document.HasErrors);
         XNamespace svg = "http://www.w3.org/2000/svg";
         XElement root = XDocument.Parse(new ImageRenderer().RenderSvg(scene)).Root!;
-        var labels = root.Descendants(svg + "text").ToArray();
+        XElement[] labels = root.Descendants(svg + "text").ToArray();
         Assert.NotEmpty(labels);
         Assert.All(labels, label => Assert.StartsWith("\"Arial\"", Inherited(label, "font-family"), StringComparison.Ordinal));
         string content = string.Join(' ', labels.Select(label => label.Value));
@@ -84,27 +84,36 @@ public sealed class WindowsFontResolverTests {
     [InlineData(-30, LabelDecoration.None, "日本語 العربية")]
     public void Rasterize_RespectsInkBoundsAndDrawsText(float rotation, LabelDecoration decoration, string value) {
         ILabelFontFace face = Arial;
-        var label = new GeometryLabel { Color = 0,
-            X = 160, Y = 160, Anchor = GeometryAnchor.Middle,
+        var label = new GeometryLabel {
+            Color = 0,
+            X = 160,
+            Y = 160,
+            Anchor = GeometryAnchor.Middle,
             Width = face.Measure(value, 30, decoration),
-            FontSize = 30, LineHeight = 45, Value = value, FontFamily = face.Family,
-            Decoration = decoration, Rotation = rotation,
+            FontSize = 30,
+            LineHeight = 45,
+            Value = value,
+            FontFamily = face.Family,
+            Decoration = decoration,
+            Rotation = rotation,
         };
         LabelInkBounds ink = face.GetInkBounds(label);
-        (var min, var max) = (ink.Min, ink.Max);
+        (Vector2 min, Vector2 max) = (ink.Min, ink.Max);
         byte[] coverage = new byte[320 * 320];
         face.Rasterize(label, coverage, 320, 320);
         Assert.Contains(coverage, x => x > 0);
-        for (int y = 0; y < 320; y++)
-            for (int x = 0; x < 320; x++)
+        for (int y = 0; y < 320; y++) {
+            for (int x = 0; x < 320; x++) {
                 if (coverage[(y * 320) + x] != 0)
                     Assert.True(x + 1 >= min.X && x <= max.X && y + 1 >= min.Y && y <= max.Y);
+            }
+        }
     }
 
     [Fact]
     public void EventModeling_UsesSystemFontForSvgAndRaster() {
         const string source = "%%{init: {'fontFamily': 'Arial'}}%%\neventmodeling tf 1 evt Order {payload}";
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions {
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions {
             FontResolver = new WindowsFontResolver(),
         }));
         XNamespace svg = "http://www.w3.org/2000/svg";
@@ -129,10 +138,10 @@ public sealed class WindowsFontResolverTests {
         XNamespace svg = "http://www.w3.org/2000/svg";
         XElement root = XDocument.Parse(new ImageRenderer().RenderSvg(scene)).Root!;
         XElement label = Assert.Single(root.Descendants(svg + "text"), text => text.Value == "A");
-        Assert.Equal((float)size, float.Parse(Inherited(label, "font-size")!, CultureInfo.InvariantCulture));
+        Assert.Equal(size, float.Parse(Inherited(label, "font-size")!, CultureInfo.InvariantCulture));
         Assert.Equal("\"Arial\"", Inherited(label, "font-family"));
         XElement data = Assert.Single(root.Descendants(svg + "text"), text => text.Value == "B");
-        Assert.Equal((float)size, float.Parse(Inherited(data, "font-size")!, CultureInfo.InvariantCulture));
+        Assert.Equal(size, float.Parse(Inherited(data, "font-size")!, CultureInfo.InvariantCulture));
         if (size == 300) {
             var raster = new RgbaRaster();
             scene.Rasterize(raster, new RasterOptions { Labels = RasterLabels.Bake });
@@ -145,19 +154,29 @@ public sealed class WindowsFontResolverTests {
     [InlineData(30)]
     public void LargeFont_ScalesInkBoundsAndRotation(float rotation) {
         ILabelFontFace face = Arial;
-        var smaller = new GeometryLabel { Color = 0,
-            X = 250, Y = 300, Value = "AV", FontSize = 32000, LineHeight = 48000,
-            Width = face.Measure("AV", 32000, LabelDecoration.Bold), FontFamily = face.Family,
-            Decoration = LabelDecoration.Bold, Rotation = rotation,
+        var smaller = new GeometryLabel {
+            Color = 0,
+            X = 250,
+            Y = 300,
+            Value = "AV",
+            FontSize = 32000,
+            LineHeight = 48000,
+            Width = face.Measure("AV", 32000, LabelDecoration.Bold),
+            FontFamily = face.Family,
+            Decoration = LabelDecoration.Bold,
+            Rotation = rotation,
         };
-        var larger = smaller with {
-            X = smaller.X * 2, Y = smaller.Y * 2, FontSize = smaller.FontSize * 2,
-            LineHeight = smaller.LineHeight * 2, Width = face.Measure("AV", 64000, LabelDecoration.Bold),
+        GeometryLabel larger = smaller with {
+            X = smaller.X * 2,
+            Y = smaller.Y * 2,
+            FontSize = smaller.FontSize * 2,
+            LineHeight = smaller.LineHeight * 2,
+            Width = face.Measure("AV", 64000, LabelDecoration.Bold),
         };
         Assert.Equal(smaller.Width * 2, larger.Width);
         LabelInkBounds ink = face.GetInkBounds(smaller), scaled = face.GetInkBounds(larger);
-        (var min, var max) = (ink.Min, ink.Max);
-        (var scaledMin, var scaledMax) = (scaled.Min, scaled.Max);
+        (Vector2 min, Vector2 max) = (ink.Min, ink.Max);
+        (Vector2 scaledMin, Vector2 scaledMax) = (scaled.Min, scaled.Max);
         Assert.True(Vector2.Distance(min * 2, scaledMin) < 0.1f);
         Assert.True(Vector2.Distance(max * 2, scaledMax) < 0.1f);
     }
@@ -165,12 +184,18 @@ public sealed class WindowsFontResolverTests {
     [Fact]
     public void LargeFont_RasterizesIntoClippedMask() {
         ILabelFontFace face = Arial;
-        var label = new GeometryLabel { Color = 0,
-            X = 0, Y = 0, Value = "I", FontSize = 64000, LineHeight = 96000,
-            Width = face.Measure("I", 64000, LabelDecoration.Bold), FontFamily = face.Family,
+        var label = new GeometryLabel {
+            Color = 0,
+            X = 0,
+            Y = 0,
+            Value = "I",
+            FontSize = 64000,
+            LineHeight = 96000,
+            Width = face.Measure("I", 64000, LabelDecoration.Bold),
+            FontFamily = face.Family,
             Decoration = LabelDecoration.Bold,
         };
-        var min = face.GetInkBounds(label).Min;
+        Vector2 min = face.GetInkBounds(label).Min;
         label = label with { X = label.X - min.X + 5, Y = label.Y - min.Y + 5 };
         byte[] coverage = new byte[128 * 128];
         face.Rasterize(label, coverage, 128, 128);
@@ -179,7 +204,7 @@ public sealed class WindowsFontResolverTests {
 
     [Fact]
     public void EventModeling_UsesInstalledDefaultFamilyWithoutSourceOverride() {
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("eventmodeling tf 1 evt Order",
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("eventmodeling tf 1 evt Order",
             new PixelLayoutOptions { FontResolver = new WindowsFontResolver() }));
         XNamespace svg = "http://www.w3.org/2000/svg";
         XElement root = XDocument.Parse(new ImageRenderer().RenderSvg(scene)).Root!;
@@ -190,11 +215,18 @@ public sealed class WindowsFontResolverTests {
     [Fact]
     public async Task RetainedFace_CanBeUsedFromMultipleThreads() {
         ILabelFontFace face = Arial;
-        var tasks = Enumerable.Range(0, 4).Select(_ => Task.Run(() => {
+        Task<float>[] tasks = Enumerable.Range(0, 4).Select(_ => Task.Run(() => {
             float width = face.Measure("AV日本語", 24, LabelDecoration.Bold);
-            var label = new GeometryLabel { Color = 0,
-                X = 10, Y = 40, Width = width, Value = "AV日本語", FontSize = 24,
-                LineHeight = 36, FontFamily = face.Family, Decoration = LabelDecoration.Bold,
+            var label = new GeometryLabel {
+                Color = 0,
+                X = 10,
+                Y = 40,
+                Width = width,
+                Value = "AV日本語",
+                FontSize = 24,
+                LineHeight = 36,
+                FontFamily = face.Family,
+                Decoration = LabelDecoration.Bold,
             };
             byte[] mask = new byte[200 * 80];
             face.Rasterize(label, mask, 200, 80);

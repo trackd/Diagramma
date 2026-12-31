@@ -80,20 +80,20 @@ public readonly record struct SceneStyle {
     internal LabelDecoration Decorate(LabelDecoration inherited) => (inherited & ~DecorationReset) | (Decoration ?? LabelDecoration.None);
 
     internal SceneStyle Merge(in SceneStyle other) => new() {
-            Stroke = other.Stroke.IsDefault ? Stroke : other.Stroke,
-            Fill = other.Fill.IsDefault ? Fill : other.Fill,
-            Color = other.Color.IsDefault ? Color : other.Color,
-            Decoration = Decoration is null && other.Decoration is null && other.DecorationReset == LabelDecoration.None ? null : other.Decorate(Decoration ?? LabelDecoration.None),
-            StrokeWidth = other.StrokeWidth ?? StrokeWidth,
-            StrokeDash = (other.DashOffset ?? DashOffset) is { } offset ? (other.StrokeDash ?? StrokeDash)?.WithOffset(offset) : other.StrokeDash ?? StrokeDash,
-            More = StyleExtras.Merge(More, other.More, (((other.Decoration ?? LabelDecoration.None) | other.DecorationReset) & LabelDecoration.Bold) != 0),
-            LineCap = other.LineCap ?? LineCap,
-            FillOpacity = other.FillOpacity ?? FillOpacity,
-            Opacity = other.Opacity ?? Opacity,
-            FontSize = other.FontSize == 0 ? FontSize : other.FontSize,
-            ExactWidth = other.StrokeWidth is null ? ExactWidth : other.ExactWidth,
-            DecorationReset = (DecorationReset | other.DecorationReset) & ~(other.Decoration ?? LabelDecoration.None),
-        };
+        Stroke = other.Stroke.IsDefault ? Stroke : other.Stroke,
+        Fill = other.Fill.IsDefault ? Fill : other.Fill,
+        Color = other.Color.IsDefault ? Color : other.Color,
+        Decoration = Decoration is null && other.Decoration is null && other.DecorationReset == LabelDecoration.None ? null : other.Decorate(Decoration ?? LabelDecoration.None),
+        StrokeWidth = other.StrokeWidth ?? StrokeWidth,
+        StrokeDash = (other.DashOffset ?? DashOffset) is { } offset ? (other.StrokeDash ?? StrokeDash)?.WithOffset(offset) : other.StrokeDash ?? StrokeDash,
+        More = StyleExtras.Merge(More, other.More, (((other.Decoration ?? LabelDecoration.None) | other.DecorationReset) & LabelDecoration.Bold) != 0),
+        LineCap = other.LineCap ?? LineCap,
+        FillOpacity = other.FillOpacity ?? FillOpacity,
+        Opacity = other.Opacity ?? Opacity,
+        FontSize = other.FontSize == 0 ? FontSize : other.FontSize,
+        ExactWidth = other.StrokeWidth is null ? ExactWidth : other.ExactWidth,
+        DecorationReset = (DecorationReset | other.DecorationReset) & ~(other.Decoration ?? LabelDecoration.None),
+    };
 
     /// <summary>
     /// The style of a terminal cell, which has no opacity: a translucent fill is mixed over the cell's own background, and the text

@@ -24,7 +24,7 @@ Fuzzer.LibFuzzer.Run(bytes => {
     }
     string source = Encoding.UTF8.GetString(bytes);
     using var context = new MermaidParserContext();
-    var document = context.ParseReused(source);
+    MermaidDocument document = context.ParseReused(source);
     if (MermaidDiagram.TryArrangeText(document, out TextScene? text))
         _ = text.ToText();
     Draw(document, layout);
@@ -44,7 +44,7 @@ void Draw(MermaidDocument document, PixelLayoutOptions? layout) {
 /// Answers a 1-pixel image for every other URL, so PNG draws label images, and throws when a label image's URL (asked for with an
 /// empty span) is one the image check refuses or would change. Flowchart image metadata comes with its span, as written.
 /// </summary>
-sealed class CheckingResolver : IDiagramImageResolver {
+internal sealed class CheckingResolver : IDiagramImageResolver {
     // SvgLinks.CheckImage(url, relativeOnly, hosts): the library's own type of a host list has no name here.
     private static readonly MethodInfo s_checkImage = typeof(PixelScene).Assembly.GetType("Diagramma.Imaging.Svg.SvgLinks", true)!
         .GetMethod("CheckImage", BindingFlags.NonPublic | BindingFlags.Static)!;
@@ -53,8 +53,8 @@ sealed class CheckingResolver : IDiagramImageResolver {
 
     public bool TryResolve(ReadOnlySpan<char> reference, SourceSpan span, out GeometryImage image) {
         image = default;
-        if (span.Length == 0 && s_checkImage.Invoke(null, [reference.ToString(), false, null]) as string != reference.ToString())
-            throw new InvalidOperationException($"A refused image URL reached the resolver: {reference.ToString()}");
+        if (span.Length == 0 && (s_checkImage.Invoke(null, [reference.ToString(), false, null]) as string) != reference.ToString())
+            throw new InvalidOperationException($"A refused image URL reached the resolver: {reference}");
         if (_count++ % 2 != 0)
             return false;
         image = new GeometryImage(1, 1, s_pixel);

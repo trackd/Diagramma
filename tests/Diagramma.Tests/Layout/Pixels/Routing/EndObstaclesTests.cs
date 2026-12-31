@@ -48,6 +48,8 @@ public sealed class EndObstaclesTests {
         all.Fill(shift);
         Assert.True(all.IsClear(Vector2.Zero, Vector2.One));
 
-        Vector2 Point() => new(random.NextSingle() * 3_000 * flat, random.NextSingle() * 3_000 / flat);
+        Vector2 Point() {
+            return new(random.NextSingle() * 3_000 * flat, random.NextSingle() * 3_000 / flat);
+        }
     }
 }

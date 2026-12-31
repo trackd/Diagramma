@@ -1,5 +1,4 @@
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.ZenUml;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.ZenUml;
@@ -19,23 +18,23 @@ public sealed class ZenUmlTerminalFragmentTests {
             string source = "zenuml\n" + header + suffix;
             using var parser = new MermaidParserContext();
             using var controlParser = new MermaidParserContext();
-            var document = parser.ParseReused(source, ZenUmlParser.Instance);
-            var control = controlParser.ParseReused("zenuml\n" + header + " {}", ZenUmlParser.Instance);
+            MermaidDocument document = parser.ParseReused(source, ZenUmlParser.Instance);
+            MermaidDocument control = controlParser.ParseReused("zenuml\n" + header + " {}", ZenUmlParser.Instance);
             Assert.False(document.HasErrors);
-            var warning = Assert.Single(document.Diagnostics.ToArray());
+            Diagnostic warning = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticSeverity.Warning, warning.Severity);
             Assert.Equal(DiagnosticCode.ZenUmlIncompleteFragment, warning.Code);
             Assert.Equal(header, document.Text(warning.Span).ToString());
             var frames = new List<ZenUmlStatement>();
-            foreach (var statement in document.Descendants<ZenUmlStatement>())
+            foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>())
                 frames.Add(statement);
-            var frame = Assert.Single(frames);
+            ZenUmlStatement frame = Assert.Single(frames);
             Assert.Equal(ZenUmlStatementKind.Fragment, frame.Kind);
             Assert.Equal(header, frame.Node.Text.ToString());
-            foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
+            foreach (DiagramTheme? theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
                 var options = new PixelLayoutOptions { DefaultTheme = theme, Width = 300 };
-                var expected = Assert.IsType<PixelScene>(OrNull.Arrange(control, options));
-                var actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
+                PixelScene expected = Assert.IsType<PixelScene>(OrNull.Arrange(control, options));
+                PixelScene actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
                 Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
             }
             Assert.Single(document.Diagnostics.ToArray());
@@ -51,7 +50,7 @@ public sealed class ZenUmlTerminalFragmentTests {
     [InlineData("Owner.run(){if")]
     public void UnsafeIncompleteConstructs_KeepTheirErrors(string body) {
         using var parser = new MermaidParserContext();
-        var document = parser.ParseReused("zenuml\n" + body, ZenUmlParser.Instance);
+        MermaidDocument document = parser.ParseReused("zenuml\n" + body, ZenUmlParser.Instance);
         Assert.True(document.HasErrors);
         Assert.Null(OrNull.Arrange(document));
     }
@@ -61,7 +60,7 @@ public sealed class ZenUmlTerminalFragmentTests {
         const string source = "zenuml\nApi.read()\nloop \"Read orders\"\r\n";
         using var parser = new MermaidParserContext();
         void Parse() {
-            var document = parser.ParseReused(source, ZenUmlParser.Instance);
+            MermaidDocument document = parser.ParseReused(source, ZenUmlParser.Instance);
             if (document.HasErrors || document.Diagnostics.Length != 1)
                 throw new InvalidOperationException("Terminal preview changed its diagnostic result.");
         }

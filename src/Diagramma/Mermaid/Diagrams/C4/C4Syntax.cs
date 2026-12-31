@@ -118,7 +118,9 @@ internal struct C4ArgumentData {
 /// <summary><c>C4Context</c>, <c>C4Container</c>, <c>C4Component</c>, <c>C4Dynamic</c> or <c>C4Deployment</c>. Children: statements in source order.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct C4Diagram : ISyntaxNode<C4Diagram> {
-    internal C4Diagram(SyntaxNode node) => Node = node;
+    internal C4Diagram(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -148,7 +150,9 @@ public readonly struct C4Diagram : ISyntaxNode<C4Diagram> {
 /// <summary><c>Person(alias, label, …)</c>, <c>System…</c>, <c>Container…</c> or <c>Component…</c>. Children: its <see cref="C4Argument"/>s.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct C4Element : ISyntaxNode<C4Element> {
-    internal C4Element(SyntaxNode node) => Node = node;
+    internal C4Element(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -180,7 +184,9 @@ public readonly struct C4Element : ISyntaxNode<C4Element> {
 /// </summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct C4Boundary : ISyntaxNode<C4Boundary> {
-    internal C4Boundary(SyntaxNode node) => Node = node;
+    internal C4Boundary(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -207,7 +213,9 @@ public readonly struct C4Boundary : ISyntaxNode<C4Boundary> {
 /// <summary><c>Rel(from, to, label, ?techn, ?descr, …)</c> and its variants; <c>RelIndex</c> takes an index first. Children: its arguments.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct C4Relationship : ISyntaxNode<C4Relationship> {
-    internal C4Relationship(SyntaxNode node) => Node = node;
+    internal C4Relationship(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -228,7 +236,9 @@ public readonly struct C4Relationship : ISyntaxNode<C4Relationship> {
 /// <summary><c>UpdateElementStyle</c>, <c>UpdateRelStyle</c> or <c>UpdateLayoutConfig</c>. Children: its arguments.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct C4Style : ISyntaxNode<C4Style> {
-    internal C4Style(SyntaxNode node) => Node = node;
+    internal C4Style(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -247,7 +257,9 @@ public readonly struct C4Style : ISyntaxNode<C4Style> {
 /// <summary>One comma-separated argument (commas inside quotes do not split): positional, or <c>$name=value</c>.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct C4Argument : ISyntaxNode<C4Argument> {
-    internal C4Argument(SyntaxNode node) => Node = node;
+    internal C4Argument(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }

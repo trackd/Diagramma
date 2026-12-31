@@ -1,5 +1,3 @@
-using Diagramma.Mermaid.Diagrams.Flowchart;
-
 namespace Diagramma.Mermaid.Parsing.Labels;
 
 /// <summary>
@@ -29,7 +27,7 @@ internal static class LabelMarkup {
             return plain;
         if (MermaidLabelText.TakeMarkdownString(ref text, unquote: false, quoted || inside))
             markdown = true;
-        if (!markdown && !text.Contains('<') || !MermaidLabelText.NeedsMarkup(text, markdown))
+        if ((!markdown && !text.Contains('<')) || !MermaidLabelText.NeedsMarkup(text, markdown))
             return plain;
         string source = SyntaxReader.Folded(MermaidText.ReadBreaks(text.ToString()));
         bool read = RichLabel.TryRead(source, markdown, out List<PixelTextLine> runs, out string drawn);

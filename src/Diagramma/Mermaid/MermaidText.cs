@@ -1,7 +1,4 @@
-using System.Buffers;
 using System.Collections.Frozen;
-using System.Globalization;
-using System.Text;
 
 namespace Diagramma.Mermaid;
 
@@ -133,8 +130,10 @@ public static class MermaidText {
         return result?.Append(text, kept, text.Length - kept).ToString() ?? text;
 
         // \w of .NET.
-        static bool IsWord(char character) => char.IsLetterOrDigit(character)
+        static bool IsWord(char character) {
+            return char.IsLetterOrDigit(character)
             || char.GetUnicodeCategory(character) is UnicodeCategory.NonSpacingMark or UnicodeCategory.ConnectorPunctuation;
+        }
     }
 
     /// <summary>The text inside one pair of double quotes, single quotes or backticks, and which pair it was.</summary>
@@ -188,7 +187,7 @@ public static class MermaidText {
     internal static string DecodeReferences(ReadOnlySpan<char> text, bool htmlBreaks = true) {
         if (!text.ContainsAny(s_decoded))
             return text.ToString();
-        TextBufferWriter writer = TextBufferWriter.Rent();
+        var writer = TextBufferWriter.Rent();
         try {
             writer.Advance(Decode(text, writer.GetSpan(text.Length), breaks: false, htmlBreaks));
             return writer.ToString();
@@ -205,7 +204,7 @@ public static class MermaidText {
     internal static string ReadBreaks(string text) {
         if (!text.Contains("\\n", StringComparison.OrdinalIgnoreCase))
             return text;
-        TextBufferWriter writer = TextBufferWriter.Rent();
+        var writer = TextBufferWriter.Rent();
         try {
             ReadOnlySpan<char> source = WithoutEndBreaks(text);
             int mathEnd = 0;
@@ -214,8 +213,9 @@ public static class MermaidText {
                     writer.Write('\n');
                     i++;
                 }
-                else
+                else {
                     writer.Write(source[i]);
+                }
             }
             return writer.ToString();
         }
@@ -265,14 +265,12 @@ public static class MermaidText {
                 continue;
             }
             char character = text[i];
-            int used;
-            Rune decoded;
             switch (character) {
                 case '<' when htmlBreaks && BreakLength(text[i..]) is > 0 and var lineBreak:
                     destination[length++] = '\n';
                     i += lineBreak - 1;
                     continue;
-                case '#' when (i == 0 || text[i - 1] != '&') && HashReference(text[(i + 1)..], out decoded, out used):
+                case '#' when (i == 0 || text[i - 1] != '&') && HashReference(text[(i + 1)..], out Rune decoded, out int used):
                 case '&' when Reference(text[(i + 1)..], out decoded, out used):
                     length += Put(decoded, destination[length..]);
                     i += used;
@@ -315,7 +313,7 @@ public static class MermaidText {
         if (end < 1)
             return false;
         ReadOnlySpan<char> body = text[..end];
-        if (!body.ContainsAnyExcept(MermaidText.Digits)) {
+        if (!body.ContainsAnyExcept(Digits)) {
             decoded = CodePoint(body, 10);
             used = end + 1;
             return true;
@@ -384,7 +382,9 @@ public static class MermaidText {
         }
         return value > 0 && Rune.IsValid(value) ? new Rune(value) : Rune.ReplacementChar;
 
-        static int HexConverter(char digit) => digit <= '9' ? digit - '0' : (digit | 0x20) - 'a' + 10;
+        static int HexConverter(char digit) {
+            return digit <= '9' ? digit - '0' : (digit | 0x20) - 'a' + 10;
+        }
     }
 
     /// <summary>
@@ -414,8 +414,9 @@ public static class MermaidText {
             ReadOnlySpan<char> prefix = text[..colon];
             text = text[(colon + 4)..];
             if (!text.IsEmpty && (char.IsAsciiLetterOrDigit(text[0]) || text[0] is '_' or '-')
-                && (prefix.EndsWith("fa") || prefix is [.., 'f', 'a', 'b' or 'd' or 'k' or 'l' or 'r' or 's']))
+                && (prefix.EndsWith("fa") || prefix is [.., 'f', 'a', 'b' or 'd' or 'k' or 'l' or 'r' or 's'])) {
                 return true;
+            }
         }
         return false;
     }

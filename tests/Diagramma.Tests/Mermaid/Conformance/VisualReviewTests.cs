@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Globalization;
 using System.Xml.Linq;
 
@@ -11,7 +10,7 @@ public sealed class VisualReviewTests {
     public void Flowchart_GroupPalettePreservesHostAndAuthoredPaint() {
         const string source = "flowchart TB\nsubgraph GROUP\nA[ALPHA] --> B[BETA]\nend";
         Assert.Contains(Render(source).Descendants(Svg + "rect"), rect => (string?)rect.Attribute("fill") == "#fdf4ff");
-        var host = DiagramTheme.Default with { ClusterFill = 0x112233, ClusterStroke = 0x445566 };
+        DiagramTheme host = DiagramTheme.Default with { ClusterFill = 0x112233, ClusterStroke = 0x445566 };
         XElement custom = Render(source, host);
         Assert.Contains(custom.Descendants(Svg + "rect"), rect => (string?)rect.Attribute("fill") == "#112233");
         Assert.Contains(custom.Descendants(Svg + "rect"), rect => (string?)rect.Attribute("stroke") == "#445566");
@@ -97,12 +96,12 @@ public sealed class VisualReviewTests {
         const string source = "sequenceDiagram\nparticipant A\nparticipant B\nparticipant C\nloop RETRY UNTIL COMPLETE\nA->>C: REQUEST\nend";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused(source);
-        Assert.True(SequencePixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out _, out _, out var sequence));
-        var frame = Assert.Single(sequence.Frames);
+        Assert.True(SequencePixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out _, out _, out SequencePixelLayout? sequence));
+        SequencePixelLayout.Frame frame = Assert.Single(sequence.Frames);
         // Mermaid 13 keeps it on one line: the A to C message gives the loop a 400 px reach (layout/rows.ts titleOf).
         Assert.Single(frame.Label!.Lines.ToArray());
         Assert.Equal(35, frame.TagHeight);
-        var message = Assert.Single(sequence.Items, item => item.Kind == SequencePixelLayout.ItemKind.Message);
+        SequencePixelLayout.Item message = Assert.Single(sequence.Items, item => item.Kind == SequencePixelLayout.ItemKind.Message);
         Assert.True(message.Min.Y >= frame.Top + 5 + frame.Label.Size.Y + 5);
         XElement root = Render(source);
         XElement caption = Assert.Single(root.Descendants(Svg + "text"), text => text.Value.StartsWith("[RETRY", StringComparison.Ordinal));
@@ -128,7 +127,7 @@ public sealed class VisualReviewTests {
     public void Mindmap_HostPaletteRemainsAuthoritative() {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused("mindmap\n  root((Root))\n    Child");
-        var theme = DiagramTheme.Default with { Scale = [0x112233, 0xabcdef], NodeText = 0x123456 };
+        DiagramTheme theme = DiagramTheme.Default with { Scale = [0x112233, 0xabcdef], NodeText = 0x123456 };
         string? caption = null;
         PixelGraph graph = Assert.IsType<PixelGraph>(MindmapLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, ref caption));
         // The tinted root is ringed in lineColor (render/paint.ts); a section takes the host's cScale.
@@ -143,8 +142,8 @@ public sealed class VisualReviewTests {
     public void Flowchart_EdgesBetweenASubgraphAndItsOwnMembersAreDrawn(string source) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused(source);
-        Assert.True(Diagramma.Mermaid.Diagrams.Flowchart.FlowchartPixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default },
-            null, true, out _, out _, out var layout));
+        Assert.True(FlowchartPixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default },
+            null, true, out _, out _, out FlowchartPixelLayout? layout));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
         Assert.Equal(2, layout.Drawn.Count);
         Assert.All(layout.Drawn, static edge => Assert.True(edge.Route.Length >= 2));

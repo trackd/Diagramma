@@ -66,20 +66,23 @@ internal sealed class CompassPlacer {
     /// <summary>Places every node and group by the edges between nodes: the ends and the side each leaves by.</summary>
     internal void Place(ReadOnlySpan<(int A, int B, int SideA, int SideB)> edges) {
         // An edge between two like sides says least about where its ends go, so those come last.
-        for (int pass = 0; pass < 2; pass++)
-            foreach ((int a, int b, int sa, int sb) in edges)
+        for (int pass = 0; pass < 2; pass++) {
+            foreach ((int a, int b, int sa, int sb) in edges) {
                 if (sa == sb == (pass == 1))
                     Add(a, b, sa, sb, _edgeHead, _edgeTail);
+            }
+        }
+
         AddTwins(edges);
 
         // The children of each container: its nodes, then its groups.
-        var starts = new int[_groups + 2];
-        var kids = new int[_parent.Length];
+        int[] starts = new int[_groups + 2];
+        int[] kids = new int[_parent.Length];
         foreach (int parent in _parent)
             starts[parent + 1]++;
         for (int c = 0; c <= _groups; c++)
             starts[c + 1] += starts[c];
-        var at = starts.AsSpan(0, _groups + 1).ToArray();
+        int[] at = starts.AsSpan(0, _groups + 1).ToArray();
         for (int item = 0; item < _parent.Length; item++)
             kids[at[_parent[item]]++] = item;
         for (int c = _groups - 1; c >= 0; c--)
@@ -186,9 +189,10 @@ internal sealed class CompassPlacer {
             _large.Add(item);
             return;
         }
-        for (int row = y; row < y + _h[item]; row++)
+        for (int row = y; row < y + _h[item]; row++) {
             for (int column = x; column < x + _w[item]; column++)
                 _cells[(column, row)] = item;
+        }
     }
 
     private bool Overlaps(int item, int x, int y, int w, int h) =>
@@ -196,18 +200,25 @@ internal sealed class CompassPlacer {
 
     private int Collide(int x, int y, int w, int h) {
         if ((long)w * h > Small) {
-            for (int i = _first; i < _order.Count; i++)
+            for (int i = _first; i < _order.Count; i++) {
                 if (Overlaps(_order[i], x, y, w, h))
                     return _order[i];
+            }
+
             return -1;
         }
-        for (int row = y; row < y + h; row++)
-            for (int column = x; column < x + w; column++)
+        for (int row = y; row < y + h; row++) {
+            for (int column = x; column < x + w; column++) {
                 if (_cells.TryGetValue((column, row), out int hit))
                     return hit;
-        foreach (int item in _large)
+            }
+        }
+
+        foreach (int item in _large) {
             if (Overlaps(item, x, y, w, h))
                 return item;
+        }
+
         return -1;
     }
 
@@ -246,8 +257,9 @@ internal sealed class CompassPlacer {
             (x, y) = (dx > 0 ? _x[from] + _w[from] : _x[from] - _w[to], _y[from] + fromY + bendY - toY);
         else
             (x, y) = (_x[from] + fromX + bendX - toX, dy > 0 ? _y[from] + _h[from] : _y[from] - _h[to]);
-        if (facing)
+        if (facing) {
             (x, y) = LineUp(to, side, enters, dx != 0, x, y);
+        }
         else {
             int far = Slide(x, y, to, dx, dy);
             (x, y) = (x + (dx * far), y + (dy * far));
@@ -278,9 +290,11 @@ internal sealed class CompassPlacer {
         int wayX = needY == 0 ? Math.Sign(needX) : 0, wayY = Math.Sign(needY);
         int far = Slide(x + needX, y + needY, to, wayX, wayY);
         (int X, int Y) moved = (x + needX + (wayX * far), y + needY + (wayY * far));
-        for (int entry = _edgeHead[to]; entry >= 0; entry = _next[entry])
+        for (int entry = _edgeHead[to]; entry >= 0; entry = _next[entry]) {
             if (Need(entry >> 1, to, moved.X, moved.Y, entry >> 1 == index ? -1 : from) != (0, 0))
                 return (x, y);
+        }
+
         return moved;
     }
 
@@ -355,10 +369,12 @@ internal sealed class CompassPlacer {
                 Follow(_order[edgeAt], entry >> 1);
                 entry = _next[entry];
             }
-            else if (++edgeAt < _order.Count)
+            else if (++edgeAt < _order.Count) {
                 entry = _edgeHead[_order[edgeAt]];
-            else
+            }
+            else {
                 return;
+            }
         }
     }
 

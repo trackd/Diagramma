@@ -1,5 +1,4 @@
 using System.Numerics;
-using System.Text;
 
 namespace Diagramma.Charts.Content;
 
@@ -56,17 +55,17 @@ internal sealed class QuadrantContent : ChartContent {
         LabelFont yFont = chart.Font with { Size = metrics?.YAxisFontSize ?? chart.Font.Size };
         LabelFont quadrantFont = chart.Font with { Size = metrics?.QuadrantFontSize ?? chart.Font.Size };
         LabelFont pointFont = chart.Font with { Size = metrics?.PointFontSize ?? chart.Em(HasLook ? 0.75f : 1) };
-        float xPadding = metrics?.XAxisPadding ?? gap / 2, yPadding = metrics?.YAxisPadding ?? gap;
+        float xPadding = metrics?.XAxisPadding ?? (gap / 2), yPadding = metrics?.YAxisPadding ?? gap;
         float maxRadius = 0;
         for (int i = 0; i < Items.Count; i++) {
             QuadrantItem item = Items[i];
-            float reach = (item.Radius ?? metrics?.PointRadius ?? chart.Em(HasLook ? 0.3125f : 0.32f)) + (item.StrokeWidth ?? (item.Stroke is null ? 0 : 1)) / 2;
+            float reach = (item.Radius ?? metrics?.PointRadius ?? chart.Em(HasLook ? 0.3125f : 0.32f)) + ((item.StrokeWidth ?? (item.Stroke is null ? 0 : 1)) / 2);
             maxRadius = i == 0 ? reach : Folds.Max(maxRadius, reach);
         }
         float borderReach = (metrics?.ExternalBorderWidth ?? (HasLook ? 2 : 1.25f)) / 2;
         float plotPadding = (metrics?.Padding ?? 0) + MathF.Max(0, MathF.Max(maxRadius, borderReach) - chart.Margin);
         bool yRight = metrics?.YAxisPosition == QuadrantAxisPosition.Right;
-        bool xTop = Items.Count == 0 && (metrics?.XAxisPosition == QuadrantAxisPosition.Top || HasLook && metrics?.XAxisPosition != QuadrantAxisPosition.Bottom);
+        bool xTop = Items.Count == 0 && (metrics?.XAxisPosition == QuadrantAxisPosition.Top || (HasLook && metrics?.XAxisPosition != QuadrantAxisPosition.Bottom));
         PixelText low = Wrap(YAxis.Low, yFont, chart.Em(8)), high = Wrap(YAxis.High, yFont, chart.Em(8));
         float beside = HasLook
             ? MathF.Max(YAxis.Low.Length == 0 ? 0 : low.Size.Y, YAxis.High.Length == 0 ? 0 : high.Size.Y)
@@ -80,21 +79,21 @@ internal sealed class QuadrantContent : ChartContent {
             for (int quarter = 0; quarter < Quarters.Count; quarter++) {
                 string name = Quarters[quarter];
                 PixelText text = Wrap(name, quadrantFont, chart.Em(8), !HasLook);
-                minimumWidth = MathF.Max(minimumWidth, text.Size.X + gap * 2);
-                minimumHeight = MathF.Max(minimumHeight, text.Size.Y + gap * 2);
+                minimumWidth = MathF.Max(minimumWidth, text.Size.X + (gap * 2));
+                minimumHeight = MathF.Max(minimumHeight, text.Size.Y + (gap * 2));
             }
             for (int itemIndex = 0; itemIndex < Items.Count; itemIndex++) {
                 QuadrantItem item = Items[itemIndex];
                 PixelText text = Wrap(item.Name, pointFont, chart.Em(8));
-                minimumWidth = MathF.Max(minimumWidth, text.Size.X + gap * 2);
-                minimumHeight = MathF.Max(minimumHeight, text.Size.Y + maxRadius * 2 + (configured.PointTextPadding ?? 1) + gap * 2);
+                minimumWidth = MathF.Max(minimumWidth, text.Size.X + (gap * 2));
+                minimumHeight = MathF.Max(minimumHeight, text.Size.Y + (maxRadius * 2) + (configured.PointTextPadding ?? 1) + (gap * 2));
             }
             minimumWidth = MathF.Max(minimumWidth, MathF.Max(Wrap(XAxis.Low, xFont, chart.Em(8)).Size.X, Wrap(XAxis.High, xFont, chart.Em(8)).Size.X) + gap);
             if (HasLook)
                 minimumHeight = MathF.Max(minimumHeight, MathF.Max(high.Size.X, low.Size.X / (YAxis.High.Length == 0 ? 2 : 1)));
-            half = MathF.Max(minimumWidth, configured.Width.HasValue ? (configured.Width.Value - chart.Margin * 2 - beside - plotPadding * 2) / 2 : half);
+            half = MathF.Max(minimumWidth, configured.Width.HasValue ? (configured.Width.Value - (chart.Margin * 2) - beside - (plotPadding * 2)) / 2 : half);
             float axisHeight = MathF.Max(Wrap(XAxis.Low, xFont, half - gap).Size.Y, Wrap(XAxis.High, xFont, half - gap).Size.Y) + (XAxis.Low.Length == 0 && XAxis.High.Length == 0 ? 0 : xPadding * 2);
-            halfHeight = MathF.Max(minimumHeight, configured.Height.HasValue ? (configured.Height.Value - top - chart.Margin - plotPadding * 2 - axisHeight) / 2 : halfHeight);
+            halfHeight = MathF.Max(minimumHeight, configured.Height.HasValue ? (configured.Height.Value - top - chart.Margin - (plotPadding * 2) - axisHeight) / 2 : halfHeight);
         }
         bool named = true;
         if (canvas.HasWidth || canvas.HasHeight) {
@@ -122,7 +121,7 @@ internal sealed class QuadrantContent : ChartContent {
             int lines = Math.Max(1, (int)((halfHeight - gap) / yFont.LineHeight));
             (low, high) = (chart.Fit(YAxis.Low, yFont, chart.Em(8), lines), chart.Fit(YAxis.High, yFont, chart.Em(8), lines));
         }
-        float xAxisHeight = named && (XAxis.Low.Length > 0 || XAxis.High.Length > 0) ? MathF.Max(near.Size.Y, far.Size.Y) + xPadding * 2 : 0;
+        float xAxisHeight = named && (XAxis.Low.Length > 0 || XAxis.High.Length > 0) ? MathF.Max(near.Size.Y, far.Size.Y) + (xPadding * 2) : 0;
         top += plotPadding + (xTop ? xAxisHeight : 0);
         float axisBottomOverhang = 0;
         if (HasLook && named) {
@@ -160,26 +159,26 @@ internal sealed class QuadrantContent : ChartContent {
                     color: HasLook || chart.Options.Theme is not null ? QuadrantTextColor(chart, i) : PixelScene.Foreground,
                     decoration: HasLook ? LabelDecoration.None : LabelDecoration.Bold);
                 if (quadrantFont.Size > 0)
-                    placed.Add((x + half / 2, textTop, label.Size.X, label.Size.Y));
+                    placed.Add((x + (half / 2), textTop, label.Size.X, label.Size.Y));
             }
         }
         if (HasLook || chart.Options.Theme is not null) {
             DiagramTheme? theme = chart.Options.Theme;
-            chart.Outline(left, top, half * 2, halfHeight * 2, Border(theme?.QuadrantExternalBorder?.Rgb), metrics?.ExternalBorderWidth * 0.8f ?? 1.6f);
+            chart.Outline(left, top, half * 2, halfHeight * 2, Border(theme?.QuadrantExternalBorder?.Rgb), (metrics?.ExternalBorderWidth * 0.8f) ?? 1.6f);
             // Unset, both borders are primaryBorderColor (diagram-quadrant theme/table.ts): classic #c7c7f1, forest #abb594, neutral #d4d4d4.
             int stroke = Border(theme?.QuadrantInternalBorder?.Rgb);
-            chart.Scene.StrokeLine(new(left + half, top), new(left + half, top + (halfHeight * 2)), stroke, metrics?.InternalBorderWidth * 0.8f ?? 0.8f);
-            chart.Scene.StrokeLine(new(left, top + halfHeight), new(left + (half * 2), top + halfHeight), stroke, metrics?.InternalBorderWidth * 0.8f ?? 0.8f);
+            chart.Scene.StrokeLine(new(left + half, top), new(left + half, top + (halfHeight * 2)), stroke, (metrics?.InternalBorderWidth * 0.8f) ?? 0.8f);
+            chart.Scene.StrokeLine(new(left, top + halfHeight), new(left + (half * 2), top + halfHeight), stroke, (metrics?.InternalBorderWidth * 0.8f) ?? 0.8f);
         }
         else {
-            chart.Outline(left, top, half * 2, halfHeight * 2, line: metrics?.ExternalBorderWidth * 0.8f ?? 1);
+            chart.Outline(left, top, half * 2, halfHeight * 2, line: (metrics?.ExternalBorderWidth * 0.8f) ?? 1);
             if (metrics?.InternalBorderWidth is float lineWidth) {
-                chart.Scene.StrokeLine(new(left + half, top), new(left + half, top + halfHeight * 2), PixelScene.Foreground, lineWidth * 0.8f);
-                chart.Scene.StrokeLine(new(left, top + halfHeight), new(left + half * 2, top + halfHeight), PixelScene.Foreground, lineWidth * 0.8f);
+                chart.Scene.StrokeLine(new(left + half, top), new(left + half, top + (halfHeight * 2)), PixelScene.Foreground, lineWidth * 0.8f);
+                chart.Scene.StrokeLine(new(left, top + halfHeight), new(left + (half * 2), top + halfHeight), PixelScene.Foreground, lineWidth * 0.8f);
             }
             else {
-                chart.Rule(left + half, top, left + half, top + halfHeight * 2);
-                chart.Rule(left, top + halfHeight, left + half * 2, top + halfHeight);
+                chart.Rule(left + half, top, left + half, top + (halfHeight * 2));
+                chart.Rule(left, top + halfHeight, left + (half * 2), top + halfHeight);
             }
         }
         float right = left + (half * 2), bottom = top + (halfHeight * 2);
@@ -242,7 +241,7 @@ internal sealed class QuadrantContent : ChartContent {
             under += xTop ? 0 : xAxisHeight;
 
             void VerticalAxis(PixelText text, float y) {
-                float x = yRight ? right + plotPadding + yPadding + yFont.LineHeight / 2 : left - plotPadding - yPadding - text.Size.Y + yFont.LineHeight / 2;
+                float x = yRight ? right + plotPadding + yPadding + (yFont.LineHeight / 2) : left - plotPadding - yPadding - text.Size.Y + (yFont.LineHeight / 2);
                 foreach ((string line, float width) in text.Lines) {
                     if (yFont.Size > 0)
                         chart.Put(line, yFont, x, y, width, yColor, anchor: GeometryAnchor.Middle, rotation: -90);
@@ -319,15 +318,20 @@ internal sealed class QuadrantContent : ChartContent {
         bool Free(float x, float y, Vector2 size) {
             if (x - (size.X / 2) < left || x + (size.X / 2) > right || y < top || y + size.Y > bottom)
                 return false;
-            foreach ((float otherX, float otherY, float width, float height) in placed)
+            foreach ((float otherX, float otherY, float width, float height) in placed) {
                 if (y < otherY + height && y + size.Y > otherY && MathF.Abs(otherX - x) < (width + size.X) / 2)
                     return false;
+            }
+
             return true;
         }
 
         canvas.Finish(right + plotPadding + (yRight ? beside : 0) + chart.Margin, bottom + MathF.Max(under, axisBottomOverhang) + chart.Margin);
 
-        PixelText Wrap(string value, LabelFont font, float width, bool bold = false, float? lineHeight = null) => chart.Wrap(value, font, width, bold, lineHeight);
+        PixelText Wrap(string value, LabelFont font, float width, bool bold = false, float? lineHeight = null) {
+            return chart.Wrap(value, font, width, bold, lineHeight);
+        }
+
         void Paint(PixelText text, float x, float y, GeometryAnchor anchor, int color, LabelDecoration decoration = LabelDecoration.None) {
             if (text.Font.Size == 0)
                 return;
@@ -336,9 +340,9 @@ internal sealed class QuadrantContent : ChartContent {
                 return;
             }
             float lineHeight = text.Size.Y / text.Lines.Count;
-            foreach (var (line, width) in text.Lines) {
-                float left = anchor == GeometryAnchor.Middle ? x - width / 2 : anchor == GeometryAnchor.End ? x - width : x;
-                chart.Put(line, text.Font, left, y + lineHeight / 2, width, color, decoration, lineHeight: lineHeight);
+            foreach ((string? line, float width) in text.Lines) {
+                float left = anchor == GeometryAnchor.Middle ? x - (width / 2) : anchor == GeometryAnchor.End ? x - width : x;
+                chart.Put(line, text.Font, left, y + (lineHeight / 2), width, color, decoration, lineHeight: lineHeight);
                 y += lineHeight;
             }
         }
@@ -408,7 +412,7 @@ internal sealed class QuadrantContent : ChartContent {
             }
         }
         var centers = new Vector2[Items.Count];
-        var radii = new float[Items.Count];
+        float[] radii = new float[Items.Count];
         for (int i = 0; i < Items.Count; i++) {
             QuadrantItem item = Items[i];
             centers[i] = new(left + ((float)item.X * side), top + tall - ((float)item.Y * tall));
@@ -471,11 +475,21 @@ internal sealed class QuadrantContent : ChartContent {
             label.Paint(chart, shift);
         canvas.Finish(MathF.Max(1, high.X - low.X), MathF.Max(1, high.Y - low.Y));
 
-        float Px(float pixels) => chart.Em(pixels / 16);
-        static bool Stroked(QuadrantItem item) => item.Stroke.HasValue && item.StrokeWidth is > 0;
-        static float Extra(PixelText text) => text.Lines.Count > 1 ? text.Size.Y - text.Font.LineHeight : 0;
+        float Px(float pixels) {
+            return chart.Em(pixels / 16);
+        }
+
+        static bool Stroked(QuadrantItem item) {
+            return item.Stroke.HasValue && item.StrokeWidth is > 0;
+        }
+
+        static float Extra(PixelText text) {
+            return text.Lines.Count > 1 ? text.Size.Y - text.Font.LineHeight : 0;
+        }
         // A word wider than its line breaks, as in Mermaid 13: whole, it ran over the label of the next quadrant or axis half.
-        PixelText Wrap(string value, LabelFont font, float width) => chart.WrapBounded(value, font, MathF.Max(1, width));
+        PixelText Wrap(string value, LabelFont font, float width) {
+            return chart.WrapBounded(value, font, MathF.Max(1, width));
+        }
     }
 
     /// <summary>
@@ -510,13 +524,17 @@ internal sealed class QuadrantContent : ChartContent {
                 // A start-anchored label of several lines is left-aligned; a middle-anchored one centres each line.
                 float x = Start ? Left + (width / 2) : 0;
                 // A reader's own font may draw an arrow or an emoji wider than it is measured here: such a line is held at its anchor.
-                if (!Ascii.IsValid(line))
+                if (!Ascii.IsValid(line)) {
                     chart.Put(line, Text.Font, Turned ? X + y + shift.X : X + (Start ? Left : 0) + shift.X, Turned ? Y - (Start ? Left : 0) + shift.Y : Y + y + shift.Y, width, Color,
                         anchor: Start ? GeometryAnchor.Start : GeometryAnchor.Middle, rotation: Turned ? -90 : 0);
-                else if (Turned)
+                }
+                else if (Turned) {
                     chart.Put(line, Text.Font, X + y + shift.X, Y - x + shift.Y, width, Color, anchor: GeometryAnchor.Middle, rotation: -90);
-                else
+                }
+                else {
                     chart.Put(line, Text.Font, X + x - (width / 2) + shift.X, Y + y + shift.Y, width, Color);
+                }
+
                 y += lineHeight;
             }
         }

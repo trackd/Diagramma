@@ -51,7 +51,9 @@ public sealed class DrawingTests {
         Assert.Equal(2, Width(twice) / (double)Width(once), 0.02);
         Assert.Empty(engine.Png("no diagram", 1, "theme"));
 
-        static int Width(byte[] png) => BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(16));
+        static int Width(byte[] png) {
+            return BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(16));
+        }
     }
 
     [Fact]
@@ -68,8 +70,8 @@ public sealed class DrawingTests {
             return answer[..answer.AsSpan().LastIndexOf((byte)'\n')];
         }
         string? Read(byte[] picture) {
-            using var answer = System.Text.Json.JsonDocument.Parse(engine.ReadSource(picture));
-            return answer.RootElement.TryGetProperty("source", out System.Text.Json.JsonElement found) ? found.GetString() : null;
+            using var answer = JsonDocument.Parse(engine.ReadSource(picture));
+            return answer.RootElement.TryGetProperty("source", out JsonElement found) ? found.GetString() : null;
         }
     }
 

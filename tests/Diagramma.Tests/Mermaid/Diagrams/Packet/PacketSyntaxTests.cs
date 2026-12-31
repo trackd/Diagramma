@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Globalization;
 using System.Text;
 using System.Xml.Linq;
@@ -30,7 +29,7 @@ public sealed class PacketSyntaxTests {
     [InlineData(4_160, "AAA")]
     [InlineData(9_999, "BbP")]
     public void Reference_IsUniquePastSixtyFourFields(int index, string expected) =>
-        Assert.Equal(expected, Diagramma.Mermaid.Diagrams.Packet.PacketLayout.Reference(index));
+        Assert.Equal(expected, PacketLayout.Reference(index));
 
     [Theory]
     [InlineData(true)]
@@ -39,7 +38,7 @@ public sealed class PacketSyntaxTests {
         string source = "packet\n" + string.Join('\n', Enumerable.Range(0, 100).Select(i => "+1: \"a label too long for one bit\""));
         string drawn = pixels
             ? FlatSvg.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source)), new RasterOptions())
-            : Assert.IsType<TextScene>(OrNull.ArrangeText(new MermaidParserContext().ParseReused(source), new TextLayoutOptions { Width = 120 })).ToText(Diagramma.CellCharset.Unicode);
+            : Assert.IsType<TextScene>(OrNull.ArrangeText(new MermaidParserContext().ParseReused(source), new TextLayoutOptions { Width = 120 })).ToText(CellCharset.Unicode);
         Assert.Contains("AA: 64-64 a label too long for one bit", drawn, StringComparison.Ordinal);
         Assert.Contains("Aj: 99-99 a label too long for one bit", drawn, StringComparison.Ordinal);
     }
@@ -76,7 +75,10 @@ public sealed class PacketSyntaxTests {
     [Fact]
     public void Mermaid13_PaintsPastelSeparatedFieldsAndClassicThemesTheirOneFill() {
         const string source = "packet\n0-7: \"First\"\n8-15: \"Second\"";
-        string Render(DiagramTheme theme) => FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme }), new RasterOptions());
+        static string Render(DiagramTheme theme) {
+            return FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme }), new RasterOptions());
+        }
+
         XNamespace svg = "http://www.w3.org/2000/svg";
         XElement[] fields = XDocument.Parse(Render(DiagramTheme.Default)).Descendants(svg + "rect")
             .Where(rect => (string?)rect.Attribute("fill") is "#fdf4ff" or "#f0fdfa").ToArray();
@@ -193,11 +195,13 @@ public sealed class PacketSyntaxTests {
     [Fact]
     public void ReusedContext_ParsesWithoutAllocating() {
         var builder = new StringBuilder("packet\ntitle Big\n");
-        for (int i = 0; i < 100; i++)
+        for (int i = 0; i < 100; i++) {
             if (i % 2 == 0)
-                builder.Append(CultureInfo.InvariantCulture, $"{i * 8}-{i * 8 + 7}: \"Field {i}\"\n");
+                builder.Append(CultureInfo.InvariantCulture, $"{i * 8}-{(i * 8) + 7}: \"Field {i}\"\n");
             else
                 builder.Append(CultureInfo.InvariantCulture, $"+8: \"Field {i}\"\n");
+        }
+
         string source = builder.ToString();
         using var context = new MermaidParserContext();
         for (int i = 0; i < 3; i++)

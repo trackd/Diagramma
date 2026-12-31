@@ -1,4 +1,3 @@
-using static Diagramma.Mermaid.Parsing.Configuration.ConfigurationNumbers;
 using Setting = Diagramma.Mermaid.Parsing.Configuration.ConfigurationNumbers.Setting;
 
 namespace Diagramma.Mermaid.Parsing.Configuration;
@@ -70,9 +69,11 @@ internal static partial class ThemeReader {
         // A host that is embedded itself has reported its own.
         if (found.DroppedSpan.Start > document.SourceText.Length)
             return;
-        foreach (Diagnostic diagnostic in document.Diagnostics)
+        foreach (Diagnostic diagnostic in document.Diagnostics) {
             if (diagnostic.Code == DiagnosticCode.EmbeddedConfigurationIgnored)
                 return;
+        }
+
         document.Report(DiagnosticSeverity.Warning, found.DroppedSpan, DiagnosticCode.EmbeddedConfigurationIgnored,
             $"An embedded diagram can set only diagram sections (such as `sequence`), not `{string.Join("`, `", dropped)}`: the rest, theme and font included, comes from its host.", default);
     }

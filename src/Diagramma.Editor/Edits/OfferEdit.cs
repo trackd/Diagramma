@@ -1,5 +1,4 @@
 using Diagramma.Mermaid;
-using System.Globalization;
 using Diagramma.Mermaid.Diagrams.EventModeling;
 using Diagramma.Mermaid.Diagrams.Flowchart;
 using Diagramma.Mermaid.Diagrams.Wardley;
@@ -19,10 +18,8 @@ internal sealed partial class ItemEdit {
         List<Link> links = model.Links;
         Offers.Set offers = model.Offers;
         if (request.Op == "add") {
-            Offer? offer = Array.Find(offers.Elements, known => known.Id == request.Kind) ?? (string.IsNullOrEmpty(request.Kind) && offers.Elements.Length > 0
-                ? before.FindIndex(element => element.Id == request.Group) is >= 0 and var inside && Editor.Suggestions.Offers.Fitting(offers, before[inside].Kind) is { } fitting ? fitting : offers.Elements[0] : null);
-            if (offer is null)
-                throw new EditException("This type of diagram has no such element.");
+            Offer? offer = (Array.Find(offers.Elements, known => known.Id == request.Kind) ?? (string.IsNullOrEmpty(request.Kind) && offers.Elements.Length > 0
+                ? before.FindIndex(element => element.Id == request.Group) is >= 0 and var inside && Offers.Fitting(offers, before[inside].Kind) is { } fitting ? fitting : offers.Elements[0] : null)) ?? throw new EditException("This type of diagram has no such element.");
             if (label.Length == 0)
                 throw new EditException("This needs a text.");
             foreach (Way way in Places(model, offer, request.Group, label)) {
@@ -34,9 +31,7 @@ internal sealed partial class ItemEdit {
         }
         if (request.Op == "connect") {
             Element from = End(request.From), to = End(request.To);
-            LinkOffer? wanted = string.IsNullOrEmpty(request.Kind) ? offers.Links[0] : Array.Find(offers.Links, known => known.Id == request.Kind);
-            if (wanted is null)
-                throw new EditException("There is no such kind of link.");
+            LinkOffer? wanted = (string.IsNullOrEmpty(request.Kind) ? offers.Links[0] : Array.Find(offers.Links, known => known.Id == request.Kind)) ?? throw new EditException("There is no such kind of link.");
             foreach (Way way in Connected(model, wanted, from, to, label, Sides(request.Sides))) {
                 if (Read(way) is not { } after || after.Links.Count != links.Count + 1 || !Has(after.Elements, Names(before, null)))
                     continue;
@@ -316,6 +311,8 @@ internal sealed partial class ItemEdit {
         return ways;
 
         // With the quotes it stands in.
-        SourceSpan Around(SourceSpan name) => name.Start > 0 && name.End < source.Length && source[name.Start - 1] is '"' or '\'' && source[name.End] == source[name.Start - 1] ? new(name.Start - 1, name.Length + 2) : name;
+        SourceSpan Around(SourceSpan name) {
+            return name.Start > 0 && name.End < source.Length && source[name.Start - 1] is '"' or '\'' && source[name.End] == source[name.Start - 1] ? new(name.Start - 1, name.Length + 2) : name;
+        }
     }
 }

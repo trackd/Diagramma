@@ -75,8 +75,9 @@ public static class MermaidNames {
                 foreach (ConfigKeySchema.Entry inner in ConfigKeySchema.Branch(entry.Index))
                     Add(inner, $"{path}.{inner.Key}");
             }
-            else if (entry.Kind == ConfigKeyKind.Open)
+            else if (entry.Kind == ConfigKeyKind.Open) {
                 settings.Add(new(path, MermaidSettingType.List, [], double.NegativeInfinity, double.PositiveInfinity, null));
+            }
             else if (entry.Kind == ConfigKeyKind.Leaf && ConfigKeySchema.Rule(entry) is { IsRead: true } rule && (all || IsUsed(type, path))) {
                 string[] values = rule.Choices.Length > 0 ? rule.Choices : entry.Key switch {
                     "layout" when type == DiagramType.EventModeling => ["swimlane"],
@@ -92,12 +93,14 @@ public static class MermaidNames {
         }
 
         // A section's own theme and layout are first those of the whole diagram.
-        string? Usual(in ConfigKeySchema.Entry entry, string path) => entry.Key is not ("theme" or "layout") ? entry.Default : path.Contains('.') ? null : entry.Key == "theme" ? entry.Default : type switch {
-            DiagramType.Mindmap => "tree",
-            DiagramType.Architecture => "compass",
-            DiagramType.EventModeling => null,
-            _ => entry.Default,
-        };
+        string? Usual(in ConfigKeySchema.Entry entry, string path) {
+            return entry.Key is not ("theme" or "layout") ? entry.Default : path.Contains('.') ? null : entry.Key == "theme" ? entry.Default : type switch {
+                DiagramType.Mindmap => "tree",
+                DiagramType.Architecture => "compass",
+                DiagramType.EventModeling => null,
+                _ => entry.Default,
+            };
+        }
     }
 
     /// <summary>Whether a type reads a section of the settings: its own, and those of the text drawing and the layouts for all.</summary>
@@ -122,8 +125,10 @@ public static class MermaidNames {
     private static bool IsUsed(DiagramType? type, ReadOnlySpan<char> path) {
         if (path is "darkMode" or "deterministicIds" or "deterministicIDSeed" or "flowchart.useWidth" or "flowchart.stepDuration" or "er.useWidth"
             or "sequence.useWidth" or "sequence.forceMenus" or "swimlane.useWidth" or "swimlane.markdownAlwaysOn" or "swimlane.optimizeRanksByCrossings"
-            or "eventmodeling.layout" or "eventmodeling.markdownAlwaysOn" or "gitGraph.markdownAlwaysOn" or "xyChart.yAxis.labelRotation" or "grid.titleGap")
+            or "eventmodeling.layout" or "eventmodeling.markdownAlwaysOn" or "gitGraph.markdownAlwaysOn" or "xyChart.yAxis.labelRotation" or "grid.titleGap") {
             return false;
+        }
+
         if (type is not { } own)
             return true;
         bool isFlowchart = own is DiagramType.Flowchart or DiagramType.Swimlane;
@@ -140,11 +145,11 @@ public static class MermaidNames {
             "markdownAutoWrap" => isFlowchart,
             "markdownAlwaysOn" => own is not (DiagramType.EventModeling or DiagramType.GitGraph or DiagramType.Info or DiagramType.Json),
             "ascii.charset" => own != DiagramType.Info,
-            "ascii.padding" => hasLayout && own != DiagramType.StateDiagram || own is DiagramType.C4 or DiagramType.EventModeling or DiagramType.TreeView,
+            "ascii.padding" => (hasLayout && own != DiagramType.StateDiagram) || own is DiagramType.C4 or DiagramType.EventModeling or DiagramType.TreeView,
             "ascii.maxWidth" => own is not (DiagramType.Architecture or DiagramType.EventModeling or DiagramType.GitGraph or DiagramType.Info or DiagramType.Ishikawa
                 or DiagramType.Railroad or DiagramType.TreeView or DiagramType.Venn),
             "grid.curve" or "grid.edgeCornerRadius" => hasLayout && own is not (DiagramType.Architecture or DiagramType.Json),
-            _ => path.StartsWith("grid.") || path.StartsWith("tidyTree.") || path.EndsWith(".layout") ? hasLayout : true,
+            _ => (!path.StartsWith("grid.") && !path.StartsWith("tidyTree.") && !path.EndsWith(".layout")) || hasLayout,
         };
     }
 

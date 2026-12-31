@@ -1,8 +1,6 @@
+using System.Globalization;
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using System.Globalization;
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Quadrant;
 
@@ -12,8 +10,7 @@ public sealed class QuadrantTextTests {
     private const string Edges = "quadrantChart\nx-axis A --> B\nx-axis C -->\ny-axis D -->\nA: [0, 1]\nB: [1, 0]\nC: [0.000, 0.999]\nName: [0.5, 0.6]\na_b-c: [0.4, 0.5]\nquadrant-1 \"a: b<br>c\"\nquadrant-2 A quadrant name that is wider than its box\n";
 
     [Fact]
-    public void Text_NamesTheQuadrantsAndNumbersThePoints_Unicode() {
-        Assert.Equal("""
+    public void Text_NamesTheQuadrantsAndNumbersThePoints_Unicode() => Assert.Equal("""
             Reach and engagement of campaigns
             High Engagement
             ┌────────────────┬────────────────┐
@@ -39,11 +36,9 @@ public sealed class QuadrantTextTests {
             5  Campaign E (0.40, 0.34)
             6  Campaign F (0.35, 0.78)
             """.ReplaceLineEndings("\n"), MermaidDiagram.ArrangeText(Campaigns).ToText(CellCharset.Unicode));
-    }
 
     [Fact]
-    public void Text_NamesTheQuadrantsAndNumbersThePoints_Ascii() {
-        Assert.Equal("""
+    public void Text_NamesTheQuadrantsAndNumbersThePoints_Ascii() => Assert.Equal("""
             Reach and engagement of campaigns
             High Engagement
             +----------------+----------------+
@@ -69,12 +64,10 @@ public sealed class QuadrantTextTests {
             5  Campaign E (0.40, 0.34)
             6  Campaign F (0.35, 0.78)
             """.ReplaceLineEndings("\n"), MermaidDiagram.ArrangeText(Campaigns).ToText(CellCharset.Ascii));
-    }
 
     /// <summary>Unnamed quadrants are Q1–Q4, a name wider than its box goes below, points of one cell share a number, a point on a boundary sits on the rule, and an arrow with nothing after it is drawn on the start label.</summary>
     [Fact]
-    public void Text_WritesFallbackNamesSharedCellsAndArrows_Unicode() {
-        Assert.Equal("""
+    public void Text_WritesFallbackNamesSharedCellsAndArrows_Unicode() => Assert.Equal("""
             ┌─────────────────┬─────────────────┐
             │Q2               │a: b c           │
             │1                │                 │
@@ -97,11 +90,9 @@ public sealed class QuadrantTextTests {
             3  Name (0.5, 0.6)
             4  a_b-c (0.4, 0.5)
             """.ReplaceLineEndings("\n"), MermaidDiagram.ArrangeText(Edges, new TextLayoutOptions { Width = 38 }).ToText(CellCharset.Unicode));
-    }
 
     [Fact]
-    public void Text_WritesFallbackNamesSharedCellsAndArrows_Ascii() {
-        Assert.Equal("""
+    public void Text_WritesFallbackNamesSharedCellsAndArrows_Ascii() => Assert.Equal("""
             +-----------------+-----------------+
             |Q2               |a: b c           |
             |1                |                 |
@@ -124,7 +115,6 @@ public sealed class QuadrantTextTests {
             3  Name (0.5, 0.6)
             4  a_b-c (0.4, 0.5)
             """.ReplaceLineEndings("\n"), MermaidDiagram.ArrangeText(Edges, new TextLayoutOptions { Width = 38 }).ToText(CellCharset.Ascii));
-    }
 
     [Fact]
     public void Text_KeepsEachPointsColourOnItsNumber() {

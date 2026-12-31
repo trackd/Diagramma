@@ -1,8 +1,6 @@
-using Diagramma.Mermaid;
-using System.Numerics;
 using System.Globalization;
+using System.Numerics;
 using System.Xml.Linq;
-using Diagramma.Tests.Imaging;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Wardley;
 
@@ -73,7 +71,7 @@ public sealed class WardleySyntaxRowTests {
         XElement svg = Xml(scene);
         Assert.Equal("bold", (string?)Texts(svg).Single(static text => text.Value == "User").Attribute("font-weight"));
         XElement kettle = Texts(svg).Single(static text => text.Value == "Kettle");
-        float circle = svg.Descendants(Svg + "circle").Select(static c => F(c, "cx")).Min();
+        float circle = svg.Descendants(Svg + "circle").Min(static c => F(c, "cx"));
         Assert.True(F(kettle, "x") < circle, "label [-30, 10] puts the label left of its circle");
     }
 
@@ -106,8 +104,11 @@ public sealed class WardleySyntaxRowTests {
     [Fact]
     public void Evolve_OfAPipelinesParentSlopes() {
         XElement svg = Draw("wardley\nsize [800, 500]\ncomponent K [0.5, 0.35]\ncomponent P [0.2, 0.5]\npipeline K {\n  component G [0.3]\n  component E [0.55]\n}\nK +> P\nevolve K 0.8\n");
-        float[][] Head(bool trend) => [.. ((string)svg.Descendants(Svg + "polygon").Single(p => (string?)p.Attribute("fill") == "#dc3545" == trend).Attribute("points")!)
+        float[][] Head(bool trend) {
+            return [.. ((string)svg.Descendants(Svg + "polygon").Single(p => (string?)p.Attribute("fill") == "#dc3545" == trend).Attribute("points")!)
             .Split(' ').Select(static point => Array.ConvertAll(point.Split(','), static value => float.Parse(value, CultureInfo.InvariantCulture)))];
+        }
+
         float[][] trend = Head(true), link = Head(false);
         Assert.Equal(5, MathF.Sqrt(MathF.Pow(link[1][0] - link[2][0], 2) + MathF.Pow(link[1][1] - link[2][1], 2)), 0.1f);
         Assert.Equal(6, MathF.Sqrt(MathF.Pow(trend[1][0] - trend[2][0], 2) + MathF.Pow(trend[1][1] - trend[2][1], 2)), 0.1f);

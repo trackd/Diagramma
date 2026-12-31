@@ -44,7 +44,7 @@ internal sealed class ObjectReader(Func<string, object, IEnumerable<PSObject>> r
     internal WildcardPattern[]? Asked => members;
 
     /// <summary>A single value, which has no properties of its own that anybody means.</summary>
-    internal static bool IsPlain(object? value) => value is null || Records.Unwrap(value) is var plain && plain is not PSObject && plain is string or IConvertible or IFormattable or Type or Version or Uri or ScriptBlock or SwitchParameter;
+    internal static bool IsPlain(object? value) => value is null || (Records.Unwrap(value) is var plain && plain is not PSObject && plain is string or IConvertible or IFormattable or Type or Version or Uri or ScriptBlock or SwitchParameter);
 
     /// <summary>A list whose entries count, not itself; a list that says what it holds is told by its type.</summary>
     internal static bool IsList(object value) => value is ICollection and not IDictionary;
@@ -127,7 +127,9 @@ internal sealed class ObjectReader(Func<string, object, IEnumerable<PSObject>> r
         foreach (PSPropertyInfo property in all.Where(property => IsAskedFor(property.Name) && !IsNoise(property) && (isAll || !IsHidden(item, property))).Take(MostMembers))
             yield return new(property.Name, property, null);
 
-        bool IsContent(PSPropertyInfo property) => property.MemberType == PSMemberTypes.Property && !order.ContainsKey(property.Name) && Find(item.BaseObject.GetType(), property.Name) is null;
+        bool IsContent(PSPropertyInfo property) {
+            return property.MemberType == PSMemberTypes.Property && !order.ContainsKey(property.Name) && Find(item.BaseObject.GetType(), property.Name) is null;
+        }
     }
 
     /// <summary>The properties that somebody added to an object of a class.</summary>
@@ -169,7 +171,7 @@ internal sealed class ObjectReader(Func<string, object, IEnumerable<PSObject>> r
         var found = new List<MemberInfo>();
         foreach (Type level in levels) {
             const BindingFlags Own = BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly;
-            foreach (MemberInfo member in level.GetMembers(Own).Where(static member => member is FieldInfo || member is PropertyInfo { CanRead: true } property && property.GetIndexParameters().Length == 0)
+            foreach (MemberInfo member in level.GetMembers(Own).Where(static member => member is FieldInfo || (member is PropertyInfo { CanRead: true } property && property.GetIndexParameters().Length == 0))
                 .OrderBy(static member => member.MetadataToken)) {
                 int old = found.FindIndex(other => other.Name == member.Name);
                 if (old < 0)

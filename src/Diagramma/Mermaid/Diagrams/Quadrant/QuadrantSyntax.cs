@@ -48,7 +48,9 @@ internal struct QuadrantPointData {
 /// <summary><c>quadrantChart</c>. Children: statements in source order.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct QuadrantDiagram : ISyntaxNode<QuadrantDiagram> {
-    internal QuadrantDiagram(SyntaxNode node) => Node = node;
+    internal QuadrantDiagram(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -64,7 +66,9 @@ public readonly struct QuadrantDiagram : ISyntaxNode<QuadrantDiagram> {
 /// <summary><c>x-axis low [--> high]</c> or <c>y-axis …</c>. The last one per axis wins; spans are empty when absent.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct QuadrantAxis : ISyntaxNode<QuadrantAxis> {
-    internal QuadrantAxis(SyntaxNode node) => Node = node;
+    internal QuadrantAxis(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -93,7 +97,9 @@ public readonly struct QuadrantAxis : ISyntaxNode<QuadrantAxis> {
 /// <summary><c>quadrant-N text</c> with N from 1 (top right) to 4 (bottom right), counter-clockwise.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct QuadrantLabel : ISyntaxNode<QuadrantLabel> {
-    internal QuadrantLabel(SyntaxNode node) => Node = node;
+    internal QuadrantLabel(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -114,7 +120,9 @@ public readonly struct QuadrantLabel : ISyntaxNode<QuadrantLabel> {
 /// </summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct QuadrantPoint : ISyntaxNode<QuadrantPoint> {
-    internal QuadrantPoint(SyntaxNode node) => Node = node;
+    internal QuadrantPoint(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }

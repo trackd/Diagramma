@@ -1,5 +1,3 @@
-using Diagramma.Mermaid.Parsing;
-
 namespace Diagramma.Mermaid.Diagrams.Sankey;
 
 /// <summary>Pipeline entry for <c>sankey-beta</c> and <c>sankey</c>.</summary>

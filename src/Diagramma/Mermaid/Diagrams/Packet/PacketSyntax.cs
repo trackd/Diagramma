@@ -21,7 +21,9 @@ internal struct PacketFieldData {
 /// <summary><c>packet</c> or <c>packet-beta</c>. Children: titles and fields in source order.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct PacketDiagram : ISyntaxNode<PacketDiagram> {
-    internal PacketDiagram(SyntaxNode node) => Node = node;
+    internal PacketDiagram(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -42,7 +44,9 @@ public readonly struct PacketDiagram : ISyntaxNode<PacketDiagram> {
 /// </summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct PacketField : ISyntaxNode<PacketField> {
-    internal PacketField(SyntaxNode node) => Node = node;
+    internal PacketField(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }

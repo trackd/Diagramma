@@ -11,7 +11,7 @@ public sealed class SourceLengthLimitTests {
 
     [Fact]
     public void LongSource_CellRenderReportsSourceTooLargeOnceAndPixelsStillArrange() {
-        string source = Flowchart(Diagramma.Mermaid.Parsing.SceneParser.MaxCellSourceLength);
+        string source = Flowchart(SceneParser.MaxCellSourceLength);
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused(source);
         Assert.Null(OrNull.ArrangeText(document));
@@ -26,7 +26,7 @@ public sealed class SourceLengthLimitTests {
     [Fact]
     public void SourceAtTheLimit_StillRendersCells() {
         string source = "flowchart TD\nA --> B\n";
-        const int Limit = Diagramma.Mermaid.Parsing.SceneParser.MaxCellSourceLength;
+        const int Limit = SceneParser.MaxCellSourceLength;
         while (source.Length < Limit)
             source += "%%" + new string('x', Math.Min(200, Limit - source.Length - 3)) + "\n";
         Assert.Equal(Limit, source.Length);

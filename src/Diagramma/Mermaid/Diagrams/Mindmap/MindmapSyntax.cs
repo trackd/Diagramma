@@ -36,7 +36,9 @@ internal struct MindmapClassData {
 /// <summary><c>mindmap</c>. Its one child is the root <see cref="MindmapNode"/>.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct MindmapDiagram : ISyntaxNode<MindmapDiagram> {
-    internal MindmapDiagram(SyntaxNode node) => Node = node;
+    internal MindmapDiagram(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -62,7 +64,9 @@ public readonly struct MindmapDiagram : ISyntaxNode<MindmapDiagram> {
 /// </summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct MindmapNode : ISyntaxNode<MindmapNode> {
-    internal MindmapNode(SyntaxNode node) => Node = node;
+    internal MindmapNode(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -89,7 +93,9 @@ public readonly struct MindmapNode : ISyntaxNode<MindmapNode> {
 /// <summary><c>::icon(fa fa-book)</c> on its own line; a child of the node before it.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct MindmapIcon : ISyntaxNode<MindmapIcon> {
-    internal MindmapIcon(SyntaxNode node) => Node = node;
+    internal MindmapIcon(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -110,7 +116,9 @@ public readonly struct MindmapIcon : ISyntaxNode<MindmapIcon> {
 /// is the one that counts. The terminal does not draw it.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct MindmapClass : ISyntaxNode<MindmapClass> {
-    internal MindmapClass(SyntaxNode node) => Node = node;
+    internal MindmapClass(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }

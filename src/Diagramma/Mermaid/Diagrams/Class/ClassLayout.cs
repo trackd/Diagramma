@@ -227,12 +227,12 @@ internal static class ClassLayout {
             bool literal = ClassNames.Literal(document, data.Name), labeled = data.Label.Start > 0;
             int parentRow = Row(row).Parent;
             int parent = Row(parentRow).Kind == SyntaxKind.ClassNamespace ? graphIndex[parentRow] : -1;
-            var names = _namespaceIndex ??= new(new ClassNamespaceComparer(document));
+            Dictionary<ClassNamespaceKey, NamespaceEntry> names = _namespaceIndex ??= new(new ClassNamespaceComparer(document));
             foreach (Range range in Text(data.Name).Split('.')) {
                 var span = new SourceSpan(data.Name.Start + range.Start.Value, range.End.Value - range.Start.Value);
                 bool last = range.End.Value == data.Name.Length;
                 var key = new ClassNamespaceKey(parent, span, literal);
-                if (!names.TryGetValue(key, out var entry)) {
+                if (!names.TryGetValue(key, out NamespaceEntry entry)) {
                     SourceSpan owner = last ? Row(row).Span : span;
                     if (_namespaceCount >= maximumNodes)
                         return document.FailOnce(Text(data.Name).Contains('.') ? span : owner, DiagnosticCode.TooManyNodes, Cap.Nodes(maximumNodes, "namespaces", pixels));
@@ -292,7 +292,7 @@ internal static class ClassLayout {
             string label = Row(parentRow).Kind == SyntaxKind.ClassNamespace ? string.Concat(_nodes[graphIndex[parentRow]].Label, ".", own) : own;
             if (!ValidText(data.Name, label))
                 return false;
-            var groups = _flatNamespaceIndex ??= new(StringComparer.Ordinal);
+            Dictionary<string, int> groups = _flatNamespaceIndex ??= new(StringComparer.Ordinal);
             if (!groups.TryGetValue(label, out int index)) {
                 if (_namespaceCount >= maximumNodes)
                     return document.FailOnce(Row(row).Span, DiagnosticCode.TooManyNodes, Cap.Nodes(maximumNodes, "namespaces", pixels));
@@ -340,7 +340,7 @@ internal static class ClassLayout {
                 return false;
             if (!data.HasLabel)
                 return true;
-            var parsed = pixels ? MermaidLabelText.Read(document, data.Label, _markdownAlwaysOn) : default;
+            MermaidLabelText parsed = pixels ? MermaidLabelText.Read(document, data.Label, _markdownAlwaysOn) : default;
             string label = pixels ? parsed.Text : CellLabel(data.Label);
             if (!ValidText(data.Label, label))
                 return false;
@@ -402,8 +402,9 @@ internal static class ClassLayout {
                 int classifier = -1;
                 if (pixels && data.Classifier != ClassMemberClassifier.None) {
                     char marker = data.Classifier == ClassMemberClassifier.Static ? '$' : '*';
-                    if (written[^1] == marker)
+                    if (written[^1] == marker) {
                         end--;
+                    }
                     else if (data.Kind == ClassMemberKind.Method) {
                         int afterClose = data.Parameters.End + 1;
                         if (afterClose < data.Text.End && afterClose < data.ReturnType.Start && document.SourceText[afterClose] == marker)
@@ -460,9 +461,10 @@ internal static class ClassLayout {
                 text += note.Text;
                 if (styled is { Count: > 0 })
                     styled[^1].Runs.Add(new(note.Text));
-                foreach (PixelTextLine line in styled ?? [])
+                foreach (PixelTextLine line in styled ?? []) {
                     foreach (ref PixelTextRun run in CollectionsMarshal.AsSpan(line.Runs))
                         run = run with { Decoration = run.Decoration | note.Mark };
+                }
             }
 
             if (pixels && !ValidText(data.Text, text))
@@ -483,18 +485,20 @@ internal static class ClassLayout {
                     lines = methods;
                 }
             }
-            else if (lines.Count >= maximumNodes)
+            else if (lines.Count >= maximumNodes) {
                 return document.FailOnce(Row(row).Span, DiagnosticCode.TooManyStatements, Cap.Nodes(maximumNodes, "members of a class", pixels));
+            }
+
             if (pixels) {
                 List<LabelDecoration>? decorations = null;
                 _memberDecorations?.TryGetValue(owner, out decorations);
                 if (data.Classifier != ClassMemberClassifier.None || note.Mark != LabelDecoration.None || decorations is not null) {
                     if (decorations is null) {
                         decorations = [];
-                        foreach (string previous in lines)
+                        foreach (string previous in lines) {
                             foreach (Range _ in previous.AsSpan().Split('\n'))
                                 decorations.Add(LabelDecoration.None);
-                        (_memberDecorations ??= []).Add(owner, decorations);
+                        } (_memberDecorations ??= []).Add(owner, decorations);
                     }
                     LabelDecoration decoration = data.Classifier switch {
                         ClassMemberClassifier.Static => LabelDecoration.Underline,
@@ -508,16 +512,19 @@ internal static class ClassLayout {
                 if (_memberRuns?.TryGetValue(owner, out cells) == true || styled is not null) {
                     if (cells is null) {
                         (_memberRuns ??= []).Add(owner, cells = []);
-                        foreach (string previous in lines)
+                        foreach (string previous in lines) {
                             foreach (Range _ in previous.AsSpan().Split('\n'))
                                 cells.Add(null);
+                        }
                     }
-                    if (styled is not null)
+                    if (styled is not null) {
                         foreach (PixelTextLine line in styled)
                             cells.Add([line.Runs]);
-                    else
+                    }
+                    else {
                         foreach (Range _ in text.AsSpan().Split('\n'))
                             cells.Add(null);
+                    }
                 }
             }
             lines.Add(text);
@@ -533,23 +540,26 @@ internal static class ClassLayout {
             bool visible = written is ['+' or '-' or '#' or '~', ..];
             ReadOnlySpan<char> body = visible ? written[1..] : written;
             bool markdown = body is ['"', '`', .., '`', '"'] && body.Length > 4 && !body[2..^2].Contains('`');
-            if (markdown)
+            if (markdown) {
                 body = body[2..^2];
+            }
             else {
                 markdown = _markdownAlwaysOn && MermaidLabelText.NeedsMarkup(body, true) && !MermaidLabelText.HasMath(body);
                 if (!markdown && !(pixels && written.Contains('<')))
                     return null;
             }
             string source = !markdown ? written.ToString() : visible ? string.Concat("\\", written[..1], body) : body.ToString();
-            MermaidLabelText label = MermaidLabelText.ReadDecoded(document, span, source, markdown);
+            var label = MermaidLabelText.ReadDecoded(document, span, source, markdown);
             return label.Runs is { } runs && LabelMarkup.Styled(runs) ? label : label with { Runs = null };
         }
 
         internal bool Relation(int row) {
             ref ClassRelationData data = ref Data<ClassRelationData>(row);
-            if (!Cardinality(data.FromCardinality, out var fromText) || !Cardinality(data.ToCardinality, out var toText)
-                || (!data.IsFromInterface && !Generic(data.From)) || (!data.IsToInterface && !Generic(data.To)))
+            if (!Cardinality(data.FromCardinality, out MermaidLabelText fromText) || !Cardinality(data.ToCardinality, out MermaidLabelText toText)
+                || (!data.IsFromInterface && !Generic(data.From)) || (!data.IsToInterface && !Generic(data.To))) {
                 return false;
+            }
+
             if (pixels && ((data.FromEnd != ClassRelationEnd.None && data.ToEnd != ClassRelationEnd.None) || data.FromEnd == ClassRelationEnd.Lollipop || data.ToEnd == ClassRelationEnd.Lollipop))
                 return Ended(ref data, row, fromText, toText);
             if (!pixels)
@@ -646,12 +656,13 @@ internal static class ClassLayout {
         private static List<PixelTextLine>? TerminalRuns(List<PixelTextLine>? lines) {
             if (lines is null)
                 return null;
-            foreach (var line in lines) {
+            foreach (PixelTextLine line in lines) {
                 if (line.Bullet >= 0)
                     return lines;
-                foreach (var run in line.Runs)
+                foreach (PixelTextRun run in line.Runs) {
                     if (run.Styled)
                         return lines;
+                }
             }
             return null;
         }
@@ -704,8 +715,10 @@ internal static class ClassLayout {
                 if (_notes.Count >= maximumNodes)
                     return document.FailOnce(Row(row).Span, DiagnosticCode.TooManyNodes, Cap.Nodes(maximumNodes, "notes", host: true));
             }
-            else if (_notes.Count == MaxNotes)
+            else if (_notes.Count == MaxNotes) {
                 return document.FailOnce(Row(row).Span, DiagnosticCode.TooManyStatements, Cap.Nodes(MaxNotes, "notes", host: false));
+            }
+
             string text;
             List<PixelTextLine>? runs = null;
             if (!data.Block) {
@@ -757,13 +770,13 @@ internal static class ClassLayout {
 
             // A markdown string and a tag as <b> keep their styles in pixels (diagram-class layout/prepare.ts noteViews).
             MermaidLabelText NoteText(ReadOnlySpan<char> written) {
-                ReadOnlySpan<char> inner = SyntaxReader.Unquote(written.Trim());
+                ReadOnlySpan<char> inner = Unquote(written.Trim());
                 bool markdownString = MermaidLabelText.TakeMarkdownString(ref inner, unquote: false, quoted: true);
                 if (!markdownString && !_markdownAlwaysOn && !(pixels && inner.Contains('<'))) {
                     LabelWarnings.Check(document, Data<ClassNoteData>(row).Text, inner, false);
                     return new(Decode(written), null);
                 }
-                MermaidLabelText label = MermaidLabelText.ReadText(document, Data<ClassNoteData>(row).Text, inner, _markdownAlwaysOn, markdownString: markdownString);
+                var label = MermaidLabelText.ReadText(document, Data<ClassNoteData>(row).Text, inner, _markdownAlwaysOn, markdownString: markdownString);
                 return pixels ? label : label with { Runs = null };
             }
         }
@@ -849,7 +862,7 @@ internal static class ClassLayout {
                     string annotation = string.Concat("«", AnnotationText(name), "»");
                     node.Label = annotation + "\n" + node.Label;
                     node.HeaderLines = Math.Max(1, node.HeaderLines) + 1;
-                    if (_richLabels is { } labels && labels.TryGetValue(index, out var runs))
+                    if (_richLabels is { } labels && labels.TryGetValue(index, out List<PixelTextLine>? runs))
                         runs.Insert(0, new PixelTextLine([new(annotation)]));
                 }
             }
@@ -941,9 +954,11 @@ internal static class ClassLayout {
             foreach ((int index, Header header) in _headers) {
                 Node node = _nodes[index];
                 int length = node.Label.Length + (header.Type.IsEmpty ? 0 : header.Type.Length + 2);
-                if (header.Annotations is { } annotations)
+                if (header.Annotations is { } annotations) {
                     foreach (SourceSpan name in annotations)
                         length += name.Length + 3;
+                }
+
                 if (length > maximumTextLength) {
                     document.ErrorOnce(header.LastSpan, DiagnosticCode.TextTooLong, Cap.Length(maximumTextLength, "A class's name with its type and annotations", host: true, length));
                     return false;
@@ -977,9 +992,11 @@ internal static class ClassLayout {
                         runs[^1].Runs.Add(new(string.Concat("<", Text(header.Type), ">")));
                     if (header.Annotations is { } styledNames) {
                         // The name is bold and what is over it is not (diagram-class layout/box.ts measureBox).
-                        foreach (PixelTextLine name in runs)
+                        foreach (PixelTextLine name in runs) {
                             foreach (ref PixelTextRun run in CollectionsMarshal.AsSpan(name.Runs))
                                 run = run with { Decoration = run.Decoration | LabelDecoration.Bold };
+                        }
+
                         int line = 0;
                         foreach (SourceSpan name in styledNames)
                             runs.Insert(line++, new PixelTextLine([new(string.Concat("«", AnnotationText(name), "»"))]));
@@ -1006,7 +1023,10 @@ internal static class ClassLayout {
                         return document.FailOnce(_keyword, DiagnosticCode.LayoutFailed);
                     int index = _nodes.Count;
                     _nodes.Add(new Node(NoteLayout.NotePrefix + i.ToString(CultureInfo.InvariantCulture)) {
-                        Label = note.Text, Parent = _noteParents?[i] ?? -1, Shape = ShapeKind.RoundedRectangle, SourceSpan = note.SourceSpan,
+                        Label = note.Text,
+                        Parent = _noteParents?[i] ?? -1,
+                        Shape = ShapeKind.RoundedRectangle,
+                        SourceSpan = note.SourceSpan,
                         Style = new() { Stroke = TextColor.Of(0xb9a557), Fill = TextColor.Of(0x443a26), Color = TextColor.Of(0xffffe0) }
                     });
                     if (target >= 0)
@@ -1024,14 +1044,14 @@ internal static class ClassLayout {
             }
             // Mermaid 13 writes the drawing from its first drawn row and column (finish and trimmed in shared/ascii/diagram.ts); a
             // namespace's top level keeps a margin to route in, which goes where nothing is drawn.
-            scene = Rendering.Cells.CellCanvas.Cropped(scene!);
+            scene = CellCanvas.Cropped(scene!);
             // The key goes under the drawing once the scene parser has put the title over it.
             ClassKey.t_drawn = ClassKey.Of(_edges, _notes.Count);
             return true;
         }
 
         internal PixelGraph? Arrange(in LayoutSettings options) {
-            var geometry = ThemeReader.GraphMetrics(document);
+            ThemeReader.GraphGeometry geometry = ThemeReader.GraphMetrics(document);
             foreach (Node node in _nodes) {
                 if (node.Shape == ShapeKind.Class) {
                     node.HideEmptyMembers = geometry.HideEmpty;
@@ -1043,11 +1063,15 @@ internal static class ClassLayout {
             // `class.nodeSpacing` runs across the flow and `class.rankSpacing` along it, 50 each when unset (diagram-class layout/prepare.ts graphSpacing).
             // `class.padding` is the room around each part of a class box (diagram-class layout/box.ts); the layout pads a class box
             // 1.2 times its options' padding (12 from the default 10), so the source's value is given at that ratio.
-            LayoutSettings layout = options with { Padding = geometry.Padding / 1.2f ?? options.Padding, Margin = geometry.Margin ?? options.Margin,
-                NodeSpacing = geometry.NodeSpacing ?? options.NodeSpacing, RankSpacing = geometry.RankSpacing ?? options.RankSpacing,
+            LayoutSettings layout = options with {
+                Padding = (geometry.Padding / 1.2f) ?? options.Padding,
+                Margin = geometry.Margin ?? options.Margin,
+                NodeSpacing = geometry.NodeSpacing ?? options.NodeSpacing,
+                RankSpacing = geometry.RankSpacing ?? options.RankSpacing,
                 TitleShift = ThemeReader.TitleShift(document),
                 RootTitlePad = 8,
-                GroupTitlePlace = Flowchart.FlowchartConfiguration.GroupTitlePosition(document, Parsing.Configuration.ThemeReader.Found.ClassGroupTitlePosition, topOnly: false) };
+                GroupTitlePlace = FlowchartConfiguration.GroupTitlePosition(document, ThemeReader.Found.ClassGroupTitlePosition, topOnly: false)
+            };
             // Mermaid 13's class ink is one rule for every family (diagram-class theme/table.ts classText: primaryTextColor in
             // the classic family, textColor in redux); palette slots only where the theme writes a palette
             // (shared/src/svg/document.ts paletteSlots).
@@ -1059,30 +1083,41 @@ internal static class ClassLayout {
                         defaults = defaults.Merge(theme.NodeSlot(slot++));
                         node.Style = defaults.Merge(PixelClusters.Ink(node.Style, theme));
                     }
-                    else if (node.Shape == ShapeKind.Cluster)
+                    else if (node.Shape == ShapeKind.Cluster) {
                         node.Style = PixelClusters.TitleInk(node.Style, theme);
+                    }
                     // A lollipop's interface name is class text too (render/render.ts classText).
-                    else if (theme.ClassText?.Rgb is int ink && node.Shape == ShapeKind.Text && node.Id.StartsWith(InterfacePrefix, StringComparison.Ordinal))
+                    else if (theme.ClassText?.Rgb is int ink && node.Shape == ShapeKind.Text && node.Id.StartsWith(InterfacePrefix, StringComparison.Ordinal)) {
                         node.Style = new SceneStyle { Color = TextColor.Of(ink) }.Merge(node.Style);
+                    }
                 }
                 // A relation label is inked in classEdgeLabelColor, which falls back to textColor, not classText (theme/table.ts).
-                for (int i = 0; i < _edges.Count; i++)
+                for (int i = 0; i < _edges.Count; i++) {
                     // Multiplicities are class text (render/render.ts classText).
-                    _edges[i] = _edges[i] with { Style = new SceneStyle { Color = TextColor.Of(theme.EdgeLabelText ?? theme.Text) }.Merge(_edges[i].Style),
-                        EndColor = TextColor.Of(theme.ClassText ?? theme.NodeText) };
+                    _edges[i] = _edges[i] with {
+                        Style = new SceneStyle { Color = TextColor.Of(theme.EdgeLabelText ?? theme.Text) }.Merge(_edges[i].Style),
+                        EndColor = TextColor.Of(theme.ClassText ?? theme.NodeText)
+                    };
+                }
             }
             List<Note> notes = _notes.ConvertAll(static note => note with { Left = true });
             List<PixelRichLabel>? rich = null;
             if (_richLabels is { Count: > 0 } || _memberDecorations is { Count: > 0 } || _memberRuns is { Count: > 0 } || _terminalRuns is { Count: > 0 }) {
                 int count = _richLabels?.Count ?? 0;
-                if (_memberDecorations is { } memberDecorations)
-                    foreach (int owner in memberDecorations.Keys)
+                if (_memberDecorations is { } memberDecorations) {
+                    foreach (int owner in memberDecorations.Keys) {
                         if (_richLabels is null || !_richLabels.ContainsKey(owner))
                             count++;
-                if (_terminalRuns is { } terminalRuns)
-                    foreach (int edge in terminalRuns.Keys)
+                    }
+                }
+
+                if (_terminalRuns is { } terminalRuns) {
+                    foreach (int edge in terminalRuns.Keys) {
                         if (_richLabels is null || !_richLabels.ContainsKey(~edge))
                             count++;
+                    }
+                }
+
                 rich = new(count + (_memberRuns?.Count ?? 0));
                 for (int i = 0; i < _nodes.Count; i++) {
                     List<PixelTextLine>? runs = null;
@@ -1104,11 +1139,12 @@ internal static class ClassLayout {
                 }
             }
             (EdgeCurve? curve, EdgeRouting routing) = ThemeReader.TypeRouting(document, curvedByDefault: false);
-            PixelGraph? graph = PixelGraph.Arrange(_nodes, _edges, notes, _direction, layout, responsiveLayout: true, classDiagram: true, richLabels: rich, noteParents: _noteParents, routing: routing,
+            var graph = PixelGraph.Arrange(_nodes, _edges, notes, _direction, layout, responsiveLayout: true, classDiagram: true, richLabels: rich, noteParents: _noteParents, routing: routing,
                 // Namespaces and notes are padded by class.padding too, 16 and 6 when unset (diagram-class layout/prepare.ts GROUP_PAD, NOTE_PAD).
                 compoundPadding: geometry.Padding ?? 16, notePadding: geometry.Padding ?? 6);
-            if (graph is null)
+            if (graph is null) {
                 MermaidLimits.FailLayout(document, _keyword);
+            }
             else {
                 MermaidLimits.ReportSimplified(document, graph.Graph.Simplified);
                 graph.AvoidHeaderEdges = true;

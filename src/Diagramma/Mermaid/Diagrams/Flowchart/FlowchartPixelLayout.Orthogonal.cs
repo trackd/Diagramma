@@ -1,5 +1,4 @@
 using System.Numerics;
-using Diagramma.Rendering;
 
 namespace Diagramma.Mermaid.Diagrams.Flowchart;
 

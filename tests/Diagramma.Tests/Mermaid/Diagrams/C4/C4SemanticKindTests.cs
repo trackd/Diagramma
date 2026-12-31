@@ -1,6 +1,3 @@
-using Diagramma.Mermaid;
-
-
 namespace Diagramma.Tests.Mermaid.Diagrams.C4;
 
 [Collection(SerialAllocations.Name)]
@@ -12,7 +9,7 @@ public sealed class C4SemanticKindTests {
         SourceSpan span = default;
         C4ElementKind kind = default;
         void Read() {
-            var document = context.ParseReused(source);
+            MermaidDocument document = context.ParseReused(source);
             int row = document.FindId("a");
             Span<SourceSpan> fields = stackalloc SourceSpan[(int)C4Arguments.Role.Count];
             C4Arguments.Read(document, row, fields, out _, out _, includeStyles: true);
@@ -23,11 +20,11 @@ public sealed class C4SemanticKindTests {
             Read();
         Assert.Equal(0, Allocations.Measure(Read));
         Assert.Equal(C4ElementKind.ComponentQueueExt, kind);
-        var parsed = context.ParseReused(source);
+        MermaidDocument parsed = context.ParseReused(source);
         Assert.Equal("\"external_component_queue\"", parsed.Text(span).ToString());
         Assert.Empty(parsed.Diagnostics.ToArray());
         int declarations = 0;
-        foreach (var syntax in parsed.Descendants<C4Element>()) {
+        foreach (C4Element syntax in parsed.Descendants<C4Element>()) {
             declarations++;
             Assert.Equal(C4ElementKind.System, syntax.Kind);
         }
@@ -39,12 +36,12 @@ public sealed class C4SemanticKindTests {
     [InlineData(true)]
     public void ChangedKind_UsesItsConfiguredFontRoleWithoutChangingOtherElements(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("%%{init:{\"c4\":{\"personFontSize\":28,\"systemFontSize\":11,\"personFontFamily\":\"monospace\"}}}%%\nC4Context\nSystem(a,\"Target\")\nSystem(b,\"Other\")\nUpdateElementStyle(a,$typeC4Shape=\"person\")");
-        var graph = Arrange(document, modern);
+        MermaidDocument document = context.ParseReused("%%{init:{\"c4\":{\"personFontSize\":28,\"systemFontSize\":11,\"personFontFamily\":\"monospace\"}}}%%\nC4Context\nSystem(a,\"Target\")\nSystem(b,\"Other\")\nUpdateElementStyle(a,$typeC4Shape=\"person\")");
+        PixelGraph graph = Arrange(document, modern);
         var builder = new PixelSceneBuilder();
         graph.Draw(builder, null);
-        var target = Assert.Single(builder.Labels, label => label.Value == "Target");
-        var other = Assert.Single(builder.Labels, label => label.Value == "Other");
+        GeometryLabel target = Assert.Single(builder.Labels, label => label.Value == "Target");
+        GeometryLabel other = Assert.Single(builder.Labels, label => label.Value == "Other");
         Assert.Equal(28, target.FontSize);
         Assert.Equal(LabelFont.MonospaceFamily, target.FontFamily);
         Assert.Equal(11, other.FontSize);
@@ -67,8 +64,8 @@ public sealed class C4SemanticKindTests {
     public void SemanticKind_ChangesTypePaletteAndDefaultOutline(string value, bool external) {
         foreach (bool modern in new[] { false, true }) {
             using var context = new MermaidParserContext();
-            var document = context.ParseReused("C4Context\nSystem(a,\"Target\",\"Details\")\nUpdateElementStyle(a,$typeC4Shape=\"" + value + "\")");
-            var box = Assert.Single(Arrange(document, modern).Boxes);
+            MermaidDocument document = context.ParseReused("C4Context\nSystem(a,\"Target\",\"Details\")\nUpdateElementStyle(a,$typeC4Shape=\"" + value + "\")");
+            PixelGraph.Box box = Assert.Single(Arrange(document, modern).Boxes);
             string kind = external ? value[9..] : value;
             string family = kind.Split('_')[0];
             string stereotype = family switch { "person" => "Person", "system" => "Software System", "container" => "Container", _ => "Component" };
@@ -89,8 +86,8 @@ public sealed class C4SemanticKindTests {
     public void KindResetsAndOutlineOverrides_FollowIndependentSourceFields(string tail, string label, string shape) {
         foreach (bool modern in new[] { false, true }) {
             using var context = new MermaidParserContext();
-            var document = context.ParseReused("C4Context\nSystem(a,\"Target\")\n" + tail);
-            var box = Assert.Single(Arrange(document, modern).Boxes);
+            MermaidDocument document = context.ParseReused("C4Context\nSystem(a,\"Target\")\n" + tail);
+            PixelGraph.Box box = Assert.Single(Arrange(document, modern).Boxes);
             Assert.Equal(label, box.Label);
             Assert.Equal(shape == "queue" ? PixelShapes.C4Queue : shape == "database" ? PixelShapes.Mermaid13Cylinder : PixelShapes.C4Box, box.Shape);
             Assert.Empty(document.Diagnostics.ToArray());
@@ -102,11 +99,11 @@ public sealed class C4SemanticKindTests {
     [InlineData("unknown")]
     public void InvalidFinalKind_KeepsPriorValidKindAndReportsItsValueSpan(string value) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("C4Context\nSystem(a,\"Target\")\nUpdateElementStyle(a,$typeC4Shape=\"person\")\nUpdateElementStyle(a,$typeC4Shape=\"" + value + "\")");
-        var box = Assert.Single(Arrange(document, true).Boxes);
+        MermaidDocument document = context.ParseReused("C4Context\nSystem(a,\"Target\")\nUpdateElementStyle(a,$typeC4Shape=\"person\")\nUpdateElementStyle(a,$typeC4Shape=\"" + value + "\")");
+        PixelGraph.Box box = Assert.Single(Arrange(document, true).Boxes);
         Assert.Equal(PixelShapes.C4Person, box.Shape);
         Assert.Equal("Target\n[Person]", box.Label);
-        var warning = Assert.Single(document.Diagnostics.ToArray());
+        Diagnostic warning = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticSeverity.Warning, warning.Severity);
         Assert.Equal(DiagnosticCode.NotRendered, warning.Code);
         Assert.Equal(value, document.Text(warning.Span).ToString());
@@ -115,8 +112,8 @@ public sealed class C4SemanticKindTests {
     [Fact]
     public void KindStylesBeforeDeclaration_DoNotAffectLaterElements() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("C4Context\nUpdateElementStyle(a,$typeC4Shape=\"person\")\nSystem(a,\"Target\")");
-        var box = Assert.Single(Arrange(document, true).Boxes);
+        MermaidDocument document = context.ParseReused("C4Context\nUpdateElementStyle(a,$typeC4Shape=\"person\")\nSystem(a,\"Target\")");
+        PixelGraph.Box box = Assert.Single(Arrange(document, true).Boxes);
         Assert.Equal(PixelShapes.C4Box, box.Shape);
         Assert.Equal("Target\n[Software System]", box.Label);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -127,8 +124,8 @@ public sealed class C4SemanticKindTests {
     [InlineData(true)]
     public void ColorResets_UseEffectiveKindDefaultsAndPreserveExplicitOutline(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("C4Context\nSystem(a,\"Target\")\nUpdateElementStyle(a,$typeC4Shape=\"person\",$shape=\"queue\",$bgColor=\"red\",$fontColor=\"lime\",$borderColor=\"blue\")\nUpdateElementStyle(a,\"\",\"\",\"\")");
-        var box = Assert.Single(Arrange(document, modern).Boxes);
+        MermaidDocument document = context.ParseReused("C4Context\nSystem(a,\"Target\")\nUpdateElementStyle(a,$typeC4Shape=\"person\",$shape=\"queue\",$bgColor=\"red\",$fontColor=\"lime\",$borderColor=\"blue\")\nUpdateElementStyle(a,\"\",\"\",\"\")");
+        PixelGraph.Box box = Assert.Single(Arrange(document, modern).Boxes);
         Assert.Equal(PixelShapes.C4Queue, box.Shape);
         Assert.Equal("Target\n[Person]", box.Label);
         Assert.Equal(C4Palette.Fill(modern, "person", false), box.Fill);

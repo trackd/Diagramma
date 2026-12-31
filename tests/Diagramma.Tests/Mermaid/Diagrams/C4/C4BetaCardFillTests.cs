@@ -1,6 +1,3 @@
-using Diagramma.Mermaid;
-
-
 namespace Diagramma.Tests.Mermaid.Diagrams.C4;
 
 /// <summary>Mermaid 13's c4-beta cards and frames (packages/diagram-c4/src/beta/paint.ts, render/render.ts).</summary>

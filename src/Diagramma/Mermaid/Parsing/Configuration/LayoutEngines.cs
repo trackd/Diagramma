@@ -40,7 +40,7 @@ internal static class LayoutEngines {
         Diagrams.Json.JsonParser => ("json", null),
         MindmapParser => ("mindmap", null),
         ArchitectureParser => ("architecture", null),
-        C4Parser when Diagrams.C4.C4BetaSyntaxParser.IsBeta(document) => ("c4beta", "c4"),
+        C4Parser when C4BetaSyntaxParser.IsBeta(document) => ("c4beta", "c4"),
         _ => (null, null),
     };
 
@@ -87,7 +87,7 @@ internal static class LayoutEngines {
         Kind kind = KindOf(document);
         if (document.Parser is C4Parser)
             WarnC4Beta(document);
-        bool eventModeling = document.Parser is Diagrams.EventModeling.EventModelingParser;
+        bool eventModeling = document.Parser is EventModelingParser;
         if ((kind == Kind.None && !eventModeling) || !ThemeReader.HasConfiguration(document))
             return options;
         ThemeReader.Found found = ThemeReader.Read(document);
@@ -105,9 +105,11 @@ internal static class LayoutEngines {
             Warn(document, found.LayoutSpan, resolution.Warning, resolution.Message!);
         // Mermaid 13's chooseLayout (mermaid-base/src/draw-context.ts): only a type with a lanes part (flowchart's
         // `flowchartLanes`) draws lanes under swimlane; every other graph type says so.
-        if (resolution.Engine == GraphEngine.Swimlane && document.Parser is not FlowchartParser)
+        if (resolution.Engine == GraphEngine.Swimlane && document.Parser is not FlowchartParser) {
             Warn(document, found.LayoutSpan, DiagnosticCode.SwimlaneLanesNotDrawn,
                 string.Concat("Layout \"swimlane\" draws lanes only for flowchart; this ", Sections(document).First, " diagram's groups are placed side by side as plain groups."));
+        }
+
         if (kind == Kind.Architecture)
             WarnArchitecture(document, found.LayoutSpan, asked, resolution.Engine);
         if (resolution.Engine == GraphEngine.Grid)
@@ -140,7 +142,7 @@ internal static class LayoutEngines {
     private static void WarnArchitecture(MermaidDocument document, SourceSpan span, string asked, GraphEngine engine) {
         if (GraphEngines.ReadsSides(engine))
             return;
-        (int edges, bool groupEnds, bool aligns) = Diagrams.Architecture.ArchitectureLayout.Placement(document);
+        (int edges, bool groupEnds, bool aligns) = ArchitectureLayout.Placement(document);
         string layout = string.Concat("Layout \"", asked, "\"");
         string sides = edges == 0 ? string.Empty
             : string.Concat(layout, " does not place services on the sides their edges name (L, R, T, B); the sides only set where lines attach.");
@@ -158,7 +160,7 @@ internal static class LayoutEngines {
 
     /// <summary>c4-beta is always laid out by <c>layered</c> and says so of any other name (<c>warnLayoutIgnored</c> in diagram-c4/src/beta/layout.ts).</summary>
     private static void WarnC4Beta(MermaidDocument document) {
-        if (!Diagrams.C4.C4BetaSyntaxParser.IsBeta(document) || !ThemeReader.HasConfiguration(document))
+        if (!C4BetaSyntaxParser.IsBeta(document) || !ThemeReader.HasConfiguration(document))
             return;
         ThemeReader.Found found = ThemeReader.Read(document);
         if (found.Layout is { } asked and not ("layered" or "dagre"))
@@ -183,7 +185,7 @@ internal static class LayoutEngines {
         if (kind == Kind.Mindmap && asked == "cose-bilkent")
             asked = "tree";
         string engine = kind switch { Kind.Mindmap => "tree", Kind.Architecture => "compass", _ => "layered" };
-        if (asked == engine || engine == "layered" && asked == "dagre")
+        if (asked == engine || (engine == "layered" && asked == "dagre"))
             return;
         Warn(document, found.LayoutSpan, DiagnosticCode.AsciiDropped,
             string.Concat("Text output lays out with the built-in ", engine, " engine; layout \"", asked, "\" is not used."));
@@ -194,12 +196,18 @@ internal static class LayoutEngines {
         valid = true;
         if (isString) {
             switch (value) {
-                case "auto": return TidyTreeOrientation.Auto;
-                case "two-sided": return TidyTreeOrientation.TwoSided;
-                case "TB": return TidyTreeOrientation.TB;
-                case "BT": return TidyTreeOrientation.BT;
-                case "LR": return TidyTreeOrientation.LR;
-                case "RL": return TidyTreeOrientation.RL;
+                case "auto":
+                    return TidyTreeOrientation.Auto;
+                case "two-sided":
+                    return TidyTreeOrientation.TwoSided;
+                case "TB":
+                    return TidyTreeOrientation.TB;
+                case "BT":
+                    return TidyTreeOrientation.BT;
+                case "LR":
+                    return TidyTreeOrientation.LR;
+                case "RL":
+                    return TidyTreeOrientation.RL;
             }
         }
         valid = false;

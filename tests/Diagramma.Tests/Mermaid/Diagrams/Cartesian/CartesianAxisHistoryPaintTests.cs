@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Security.Cryptography;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Cartesian;
@@ -14,9 +13,9 @@ public sealed class CartesianAxisHistoryPaintTests {
         const string equivalent = prefix + "x-axis [C,A,B]\nbar [8,2,5]";
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        var actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
-        var expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(equivalent, options));
+        MermaidDocument document = context.ParseReused(source);
+        PixelScene actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
+        PixelScene expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(equivalent, options));
         var actualRaster = new RgbaRaster();
         var expectedRaster = new RgbaRaster();
         var rasterOptions = new RasterOptions { Labels = RasterLabels.Bake };

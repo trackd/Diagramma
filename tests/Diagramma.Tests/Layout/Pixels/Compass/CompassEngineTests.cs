@@ -1,7 +1,6 @@
-using Diagramma.Tests.Layout.Pixels.Swimlanes;
 using System.Numerics;
 using Diagramma.Layout.Pixels;
-using Diagramma.Mermaid;
+using Diagramma.Tests.Layout.Pixels.Swimlanes;
 
 namespace Diagramma.Tests.Layout.Pixels.Compass;
 
@@ -89,8 +88,9 @@ public sealed class CompassEngineTests {
                 for (int i = 1; i < one.Length; i++) {
                     for (int j = 1; j < other.Length; j++) {
                         if (one[i].Y == one[i - 1].Y && other[j].Y == other[j - 1].Y && MathF.Abs(one[i].Y - other[j].Y) < 7
-                            && MathF.Min(MathF.Max(one[i].X, one[i - 1].X), MathF.Max(other[j].X, other[j - 1].X)) - MathF.Max(MathF.Min(one[i].X, one[i - 1].X), MathF.Min(other[j].X, other[j - 1].X)) > 10)
+                            && MathF.Min(MathF.Max(one[i].X, one[i - 1].X), MathF.Max(other[j].X, other[j - 1].X)) - MathF.Max(MathF.Min(one[i].X, one[i - 1].X), MathF.Min(other[j].X, other[j - 1].X)) > 10) {
                             shared++;
+                        }
                     }
                 }
             }

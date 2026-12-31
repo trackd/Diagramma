@@ -41,20 +41,24 @@ app.MapPost("/engine/{call}", async (string call, HttpRequest request) => {
 Console.WriteLine($"http://127.0.0.1:{port}/");
 await app.RunAsync().ConfigureAwait(false);
 
-static object? Answer(EditorEngine engine, string call, JsonElement a) => call switch {
-    "render" => engine.Render(a[0].GetString()!, a.GetArrayLength() > 1 ? a[1].GetString() ?? "" : ""),
-    "model" => engine.Model(a[0].GetString()!),
-    "edit" => engine.Edit(a[0].GetString()!, a[1].GetString()!),
-    "text" => EditorEngine.Text(a[0].GetString()!, a[1].GetInt32(), a[2].GetBoolean()),
-    "terminal" => engine.Terminal(a[0].GetString()!, a[1].GetString()!),
-    "png" => engine.Png(a[0].GetString()!, a[1].GetInt32(), a[2].GetString() ?? "", a.GetArrayLength() > 3 && a[3].GetBoolean()),
-    "readSource" => engine.ReadSource([.. a[0].EnumerateArray().Select(value => value.GetByte())]),
-    "fixes" => engine.Fixes(a[0].GetString()!),
-    "complete" => engine.Complete(a[0].GetString()!, a[1].GetInt32()),
-    "settings" => engine.Settings(a[0].GetString()!),
-    "findId" => engine.FindId(a[0].GetString()!, a[1].GetInt32()),
-    "csharp" => engine.CSharp(a[0].GetString()!),
-    _ => null,
-};
+static object? Answer(EditorEngine engine, string call, JsonElement a) {
+    return call switch {
+        "render" => engine.Render(a[0].GetString()!, a.GetArrayLength() > 1 ? a[1].GetString() ?? "" : ""),
+        "model" => engine.Model(a[0].GetString()!),
+        "edit" => engine.Edit(a[0].GetString()!, a[1].GetString()!),
+        "text" => EditorEngine.Text(a[0].GetString()!, a[1].GetInt32(), a[2].GetBoolean()),
+        "terminal" => engine.Terminal(a[0].GetString()!, a[1].GetString()!),
+        "png" => engine.Png(a[0].GetString()!, a[1].GetInt32(), a[2].GetString() ?? "", a.GetArrayLength() > 3 && a[3].GetBoolean()),
+        "readSource" => engine.ReadSource([.. a[0].EnumerateArray().Select(value => value.GetByte())]),
+        "fixes" => engine.Fixes(a[0].GetString()!),
+        "complete" => engine.Complete(a[0].GetString()!, a[1].GetInt32()),
+        "settings" => engine.Settings(a[0].GetString()!),
+        "findId" => engine.FindId(a[0].GetString()!, a[1].GetInt32()),
+        "csharp" => engine.CSharp(a[0].GetString()!),
+        _ => null,
+    };
+}
 
-static string Folder([CallerFilePath] string file = "") => Path.GetDirectoryName(file)!;
+static string Folder([CallerFilePath] string file = "") {
+    return Path.GetDirectoryName(file)!;
+}

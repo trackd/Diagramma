@@ -73,7 +73,7 @@ internal sealed class Base64BufferWriter(IBufferWriter<byte> output) : IBufferWr
         if (bytes.IsEmpty)
             return;
         int length = (bytes.Length + 2) / 3 * 4;
-        var status = Base64.EncodeToUtf8(bytes, output.GetSpan(length), out _, out int written);
+        OperationStatus status = Base64.EncodeToUtf8(bytes, output.GetSpan(length), out _, out int written);
         if (status != OperationStatus.Done)
             throw new InvalidOperationException("Base64 output buffer was too small.");
         output.Advance(written);

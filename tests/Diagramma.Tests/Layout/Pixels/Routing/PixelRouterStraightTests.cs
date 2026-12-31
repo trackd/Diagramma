@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Numerics;
 
 namespace Diagramma.Tests.Layout.Pixels.Routing;
@@ -15,9 +14,9 @@ public sealed class PixelRouterStraightTests {
     }
     [Fact]
     public void BlockConnections_UseClearStraightSegments() {
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("block-beta\ncolumns 2\nA B\nspace C\nA --> C"));
-        var area = Assert.Single(scene.PartAreas.ToArray().Where(area => area.Line));
-        var points = area.Points!;
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("block-beta\ncolumns 2\nA B\nspace C\nA --> C"));
+        SceneArea area = Assert.Single(scene.PartAreas.ToArray().Where(area => area.Line));
+        Vector2[] points = area.Points!;
         Vector2 delta = points[^1] - points[0];
         foreach (Vector2 point in points) {
             Vector2 relative = point - points[0];
@@ -27,7 +26,7 @@ public sealed class PixelRouterStraightTests {
     [Fact]
     public void ShortClearConnection_DoesNotNeedApproachDetours() {
         var router = new PixelRouter();
-        Assert.True(router.TryRoute(Vector2.Zero, Vector2.UnitX, new(12, 0), -Vector2.UnitX, 10, out var route));
+        Assert.True(router.TryRoute(Vector2.Zero, Vector2.UnitX, new(12, 0), -Vector2.UnitX, 10, out List<Vector2>? route));
         Assert.Equal(new[] { Vector2.Zero, new Vector2(12, 0) }, route);
     }
 }

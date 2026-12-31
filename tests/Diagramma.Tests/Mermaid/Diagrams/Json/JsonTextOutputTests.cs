@@ -1,6 +1,3 @@
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
-
 namespace Diagramma.Tests.Mermaid.Diagrams.Json;
 
 /// <summary>
@@ -21,8 +18,7 @@ public sealed class JsonTextOutputTests {
         """;
 
     [Fact]
-    public void Json_IsATableBoxAPath_NestedValuesInTheirOwnBox() {
-        Assert.Equal("""
+    public void Json_IsATableBoxAPath_NestedValuesInTheirOwnBox() => Assert.Equal("""
             ┌──────────────────┐
             │                  │      ┌───────┐
             ├──────┬───────────┤      │ tags  │
@@ -31,11 +27,9 @@ public sealed class JsonTextOutputTests {
             │ age  │ 36        │      │ 1 │ y │
             └──────┴───────────┘      └───┴───┘
             """, Draw(Json, CellCharset.Unicode));
-    }
 
     [Fact]
-    public void Json_InAscii_IsTheSameBoxes() {
-        Assert.Equal("""
+    public void Json_InAscii_IsTheSameBoxes() => Assert.Equal("""
             +------------------+
             |                  |      +-------+
             +------+-----------+      | tags  |
@@ -44,7 +38,6 @@ public sealed class JsonTextOutputTests {
             | age  | 36        |      | 1 | y |
             +------+-----------+      +---+---+
             """, Draw(Json, CellCharset.Ascii));
-    }
 
     [Fact]
     public void Yaml_IsDrawnAsTheSameBoxes() {

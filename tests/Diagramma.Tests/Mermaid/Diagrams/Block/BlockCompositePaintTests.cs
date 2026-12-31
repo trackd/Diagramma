@@ -1,6 +1,4 @@
-using Diagramma.Mermaid;
 using System.Xml.Linq;
-using Diagramma.Tests.Imaging;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Block;
 
@@ -70,14 +68,17 @@ public sealed class BlockCompositePaintTests {
                 continue;
             }
             XElement? outline = rects.Skip(i + 1).FirstOrDefault(r => (string?)r.Attribute("fill") == "none" && Same(r, rects[i]));
-            if (outline is not null)
+            if (outline is not null) {
                 boxes.Add(((string?)rects[i].Attribute("fill"), (string?)outline.Attribute("stroke"), (string?)rects[i].Attribute("fill-opacity"),
                     double.Parse((string)rects[i].Attribute("width")!, System.Globalization.CultureInfo.InvariantCulture)));
+            }
         }
         return boxes;
 
-        static bool Same(XElement a, XElement b) => (string?)a.Attribute("x") == (string?)b.Attribute("x") && (string?)a.Attribute("y") == (string?)b.Attribute("y")
+        static bool Same(XElement a, XElement b) {
+            return (string?)a.Attribute("x") == (string?)b.Attribute("x") && (string?)a.Attribute("y") == (string?)b.Attribute("y")
             && (string?)a.Attribute("width") == (string?)b.Attribute("width");
+        }
     }
 
     private static XElement Draw(string source, bool classic) => XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(

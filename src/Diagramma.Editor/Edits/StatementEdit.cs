@@ -197,19 +197,24 @@ internal class StatementEdit(SourceModel model) : SourceEdit(model) {
             return;
         }
         string written = Inside(label);
-        if (element.Kind == "group" && Model.Type == "state")
+        if (element.Kind == "group" && Model.Type == "state") {
             Insert(IdSpan(element).Start, $"\"{written}\" as ");
-        else if (element.Kind == "group")
+        }
+        else if (element.Kind == "group") {
             Insert(NameEnd(IdSpan(element)), $"{(Model.Type == "er" ? " " : "")}[\"{written}\"]");
+        }
         else if (Model.Type == "state") {
             written = LabelText.AfterColon("state", label);
             InsertAfter(Place(element), $"{Written(element.Id)} : {written}");
         }
-        else if (Declaration(element.Id) is { } declared)
+        else if (Declaration(element.Id) is { } declared) {
             Insert(declared.Kind == SyntaxKind.ClassDeclaration && declared.As<ClassDeclaration>() is { HasGenerics: true } generic
                 ? generic.GenericsSpan.End + 1 : NameEnd(declared.Kind == SyntaxKind.ClassDeclaration ? declared.As<ClassDeclaration>().IdSpan : declared.As<EntityDeclaration>().NameSpan), $"[\"{written}\"]");
-        else
+        }
+        else {
             InsertLine($"{(Model.Type == "class" ? "class " : "")}{Written(element.Id)}[\"{written}\"]", null);
+        }
+
         SelectLast(written);
     }
 
@@ -310,10 +315,12 @@ internal class StatementEdit(SourceModel model) : SourceEdit(model) {
             InsertText(link.Span, " : " + written);
             SelectLast(written);
         }
-        else if (label.Length > 0)
+        else if (label.Length > 0) {
             SetText(link.LabelSpan, label, Model.Type);
-        else if (Model.Type == "er")
+        }
+        else if (Model.Type == "er") {
             Replace(link.LabelSpan, Source[link.LabelSpan.Start - 1] == '"' ? "" : "\"\"");
+        }
         else {
             int colon = Source.LastIndexOf(':', link.LabelSpan.Start);
             Replace(Source.AsSpan(0, colon).TrimEnd().Length, link.LabelSpan.End, "");
@@ -344,8 +351,10 @@ internal class StatementEdit(SourceModel model) : SourceEdit(model) {
         };
         return (Whole(from), Whole(to));
 
-        SourceSpan Whole(SourceSpan span) => span.Start > 0 && span.End < Source.Length && Source[span.Start - 1] is '"' or '`' && Source[span.End] == Source[span.Start - 1]
+        SourceSpan Whole(SourceSpan span) {
+            return span.Start > 0 && span.End < Source.Length && Source[span.Start - 1] is '"' or '`' && Source[span.End] == Source[span.Start - 1]
             ? new(span.Start - 1, span.Length + 2) : span;
+        }
     }
 
     protected override void Move(Element element, Element? group) {
@@ -379,7 +388,7 @@ internal class StatementEdit(SourceModel model) : SourceEdit(model) {
                 Remove(span);
                 InsertLine(span.Of(Source).ToString(), null, IndentAt(span.Start));
                 string other = statement.First == element.Id ? statement.Second : statement.First;
-                if (other != element.Id && !Survives(other, gone => gone.Role == Role.Link && gone.First == element.Id || gone.Second == element.Id, old))
+                if (other != element.Id && !Survives(other, gone => (gone.Role == Role.Link && gone.First == element.Id) || gone.Second == element.Id, old))
                     stay.Add(other);
             }
             else if (statement.Role == Role.Declares && statement.Node.Kind != SyntaxKind.StateDescription) {
@@ -421,8 +430,9 @@ internal class StatementEdit(SourceModel model) : SourceEdit(model) {
     protected bool Survives(string id, Func<Statement, bool> goes, Element? scope = null) {
         foreach (Statement statement in Statements) {
             if (statement.Role != Role.About && (statement.First == id || statement.Second == id) && !goes(statement)
-                && (scope is not { } around || (around.Span.Start <= statement.Node.Span.Start && statement.Node.Span.End <= around.Span.End)))
+                && (scope is not { } around || (around.Span.Start <= statement.Node.Span.Start && statement.Node.Span.End <= around.Span.End))) {
                 return true;
+            }
         }
         return false;
     }
@@ -441,7 +451,9 @@ internal class StatementEdit(SourceModel model) : SourceEdit(model) {
         string scope = "@" + element.Id, region = scope + "#";
         Take(statement => statement.First == element.Id || statement.Second == element.Id || (isState && (IsOwn(statement.First) || IsOwn(statement.Second))), element.Id);
 
-        bool IsOwn(string id) => IsMarker(id) && (id.EndsWith(scope, StringComparison.Ordinal) || id.Contains(region, StringComparison.Ordinal));
+        bool IsOwn(string id) {
+            return IsMarker(id) && (id.EndsWith(scope, StringComparison.Ordinal) || id.Contains(region, StringComparison.Ordinal));
+        }
     }
 
     protected override void Delete(Link link) => Take(statement => statement.Node == link.Node, null);

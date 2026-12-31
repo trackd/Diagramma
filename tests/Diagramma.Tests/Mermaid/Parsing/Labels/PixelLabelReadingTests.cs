@@ -1,6 +1,4 @@
-using Diagramma.Mermaid;
 using System.Numerics;
-using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Mermaid.Parsing.Labels;
 

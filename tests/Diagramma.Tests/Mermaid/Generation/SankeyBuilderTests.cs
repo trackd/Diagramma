@@ -1,13 +1,10 @@
-using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Sankey;
-
 namespace Diagramma.Tests.Mermaid.Generation;
 
 /// <summary>A Sankey diagram: a flow adds its nodes, names are quoted by its own rules, and a circle is refused.</summary>
 public sealed class SankeyBuilderTests {
     [Fact]
     public void Flows_AddTheirNodes() {
-        var flows = MermaidDiagram.Sankey().Flow("Solar", "House", 6).Flow("Solar", "A \"big\" battery, new", 4.5).Flows([("House", "Heat & light", 3m)], flow => flow.Item1, flow => flow.Item2, flow => flow.Item3);
+        SankeyBuilder flows = MermaidDiagram.Sankey().Flow("Solar", "House", 6).Flow("Solar", "A \"big\" battery, new", 4.5).Flows([("House", "Heat & light", 3m)], flow => flow.Item1, flow => flow.Item2, flow => flow.Item3);
         Assert.Equal("""
             sankey
             Solar,House,6
@@ -36,7 +33,7 @@ public sealed class SankeyBuilderTests {
 
     [Fact]
     public void ACircle_IsAnErrorOfTheCall() {
-        var flows = MermaidDiagram.Sankey().Flow("a", "b", 1).Flow("b", "c", 1).Flow("a", "c", 1).Flow("c", "d", 1);
+        SankeyBuilder flows = MermaidDiagram.Sankey().Flow("a", "b", 1).Flow("b", "c", 1).Flow("a", "c", 1).Flow("c", "d", 1);
         Assert.Contains("'d' to 'a'", Assert.Throws<ArgumentException>(() => flows.Flow("d", "a", 1)).Message, StringComparison.Ordinal);
         Assert.Throws<ArgumentException>(() => flows.Flow("a", "a", 1));
         Assert.Throws<ArgumentException>(() => flows.Flow("", " ", 1));

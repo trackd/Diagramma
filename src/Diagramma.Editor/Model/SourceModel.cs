@@ -39,7 +39,7 @@ internal sealed class SourceModel {
     public bool HasLinks => Type is "flowchart" or "swimlane" or "sequence" or "class" or "state" or "er";
     public bool Editable => HasLinks || Elements.Count > 0 || Offers.Elements.Length > 0;
     /// <summary>What can be added when the elements are statements.</summary>
-    public Offers.Set Offers { get; private set; } = Editor.Suggestions.Offers.Of("");
+    public Offers.Set Offers { get; private set; } = Suggestions.Offers.Of("");
     public string Direction { get; private set; } = "";
     public List<Element> Groups { get; } = [];
     public List<Element> Elements { get; } = [];
@@ -100,7 +100,7 @@ internal sealed class SourceModel {
     private void ReadItems() {
         // The beta form of C4 has other statements for the same things.
         if (!Nodes.Exists(node => node.Kind is SyntaxKind.C4BetaElement or SyntaxKind.C4BetaRelation))
-            Offers = Editor.Suggestions.Offers.Of(Type);
+            Offers = Suggestions.Offers.Of(Type);
         Dictionary<string, SyntaxNode>? chosen = Type is "usecase" or "zenuml" ? new(StringComparer.Ordinal) : null;
         var shared = new HashSet<int>();
         if (chosen is not null)
@@ -126,8 +126,8 @@ internal sealed class SourceModel {
                 else
                     item = item with { Actions = item.Actions & ~(DiagramElementActions.MoveUp | DiagramElementActions.MoveDown) };
             }
-            (string? form, System.Collections.ObjectModel.ReadOnlyCollection<DiagramKind>? forms) = Editor.Suggestions.Forms.Of(Type, node);
-            AddElement(new(ItemId(item.Kind, node), label, item.Kind, parent, span, text, node) { Actions = item.Actions | (forms is null ? 0 : DiagramElementActions.ChangeKind) | (Offers.IsEnd(item.Kind) ? DiagramElementActions.Connect : 0), Item = item, Form = form, Forms = forms, Values = Editor.Suggestions.Values.Of(node, Document.Source) is { Count: > 0 } values ? values : null });
+            (string? form, System.Collections.ObjectModel.ReadOnlyCollection<DiagramKind>? forms) = Forms.Of(Type, node);
+            AddElement(new(ItemId(item.Kind, node), label, item.Kind, parent, span, text, node) { Actions = item.Actions | (forms is null ? 0 : DiagramElementActions.ChangeKind) | (Offers.IsEnd(item.Kind) ? DiagramElementActions.Connect : 0), Item = item, Form = form, Forms = forms, Values = Values.Of(node, Document.Source) is { Count: > 0 } values ? values : null });
         }
         if (Type is "treeview" or "ishikawa" or "venn") {
             // Here a node ends with its line, and what is in it follows.
@@ -146,15 +146,17 @@ internal sealed class SourceModel {
                 if (!CanSwap(Elements[before], Elements[i]))
                     (Elements[before], Elements[i]) = (Without(before, DiagramElementActions.MoveDown), Without(i, DiagramElementActions.MoveUp));
             }
-            else
+            else {
                 Elements[i] = Without(i, DiagramElementActions.MoveUp);
+            }
+
             last[parent] = i;
         }
         foreach (int i in last.Values)
             Elements[i] = Without(i, DiagramElementActions.MoveDown);
         FindHomes();
         if (Offers.Links.Length > 0)
-            Editor.Suggestions.Offers.ReadLinks(this);
+            Suggestions.Offers.ReadLinks(this);
     }
 
     // What takes something inside it, and what has another place to go to than where it is, or than in itself.
@@ -162,12 +164,12 @@ internal sealed class SourceModel {
         // How many that hold each kind stand before each element.
         Dictionary<string, int[]>? holders = null;
         for (int i = 0; i < Elements.Count; i++) {
-            if (Editor.Suggestions.Offers.Holds(Offers, Elements[i]))
+            if (Suggestions.Offers.Holds(Offers, Elements[i]))
                 Elements[i] = Elements[i] with { Actions = Elements[i].Actions | DiagramElementActions.AddInside };
         }
         for (int i = 0; i < Elements.Count; i++) {
             Element element = Elements[i];
-            System.Collections.ObjectModel.ReadOnlyCollection<string> homes = element.Item.IsImplied ? [] : Editor.Suggestions.Offers.Homes(Type, element.Kind);
+            System.Collections.ObjectModel.ReadOnlyCollection<string> homes = element.Item.IsImplied ? [] : Suggestions.Offers.Homes(Type, element.Kind);
             // The middle of a tree is its first.
             if (homes.Count == 0 || !HasPlace(i) || (element.Group is null && Type is "mindmap" or "ishikawa"))
                 continue;
@@ -270,17 +272,17 @@ internal sealed class SourceModel {
                 AddElement(new(box.Id.ToString(), Label(box), Kinds.Name(box.Shape), Type == "agentflow" ? FlowOf(node.As<AgentflowNode>()) : GroupOf(node.Parent), box.IdSpan, box.HasLabel ? box.LabelSpan : default, node));
                 break;
             case SyntaxKind.FlowchartEdge: {
-                var edge = node.As<FlowchartEdge>();
+                FlowchartEdge edge = node.As<FlowchartEdge>();
                 Add(edge.From.Id, edge.To.Id, edge.Label, Kinds.Name(edge), edge.OperatorSpan, edge.HasLabel ? edge.LabelSpan : default, node);
                 break;
             }
             case SyntaxKind.SequenceBox: {
-                var box = node.As<SequenceBox>();
+                SequenceBox box = node.As<SequenceBox>();
                 AddGroup(new(BoxId(node), Decode(box.Label), "group", null, node.Span, box.LabelSpan, node));
                 break;
             }
             case SyntaxKind.SequenceParticipant: {
-                var participant = node.As<SequenceParticipant>();
+                SequenceParticipant participant = node.As<SequenceParticipant>();
                 string? group = participant.TryGetBox(out SequenceBox inside) ? BoxId(inside.Node) : null;
                 string id = participant.Id.ToString();
                 AddElement(new(id, participant.HasAlias ? Decode(participant.GetLabelText()) : id, Kinds.Name(participant.Kind), group,
@@ -288,17 +290,17 @@ internal sealed class SourceModel {
                 break;
             }
             case SyntaxKind.SequenceMessage: {
-                var message = node.As<SequenceMessage>();
+                SequenceMessage message = node.As<SequenceMessage>();
                 Add(message.From.Id, message.To.Id, message.Text, message.Operator.ToString(), message.OperatorSpan, message.TextSpan, node);
                 break;
             }
             case SyntaxKind.ClassNamespace: {
-                var space = node.As<ClassNamespace>();
+                ClassNamespace space = node.As<ClassNamespace>();
                 AddGroup(new(space.Name.ToString(), Decode(space.HasLabel ? space.Label : space.Name), "group", GroupOf(node.Parent), node.Span, space.HasLabel ? space.LabelSpan : default, node));
                 break;
             }
             case SyntaxKind.ClassNode: {
-                var type = node.As<ClassNode>();
+                ClassNode type = node.As<ClassNode>();
                 AddElement(new(type.Id.ToString(), type.Id.ToString(), "class", type.TryGetNamespace(out ClassNamespace around) ? around.Name.ToString() : null, type.IdSpan, default, node));
                 break;
             }
@@ -309,12 +311,12 @@ internal sealed class SourceModel {
                 Change(node.As<ClassAnnotation>().Owner.Id, element => element with { Kind = Kinds.Name(node.As<ClassAnnotation>().Name) });
                 break;
             case SyntaxKind.ClassRelation: {
-                var relation = node.As<ClassRelation>();
+                ClassRelation relation = node.As<ClassRelation>();
                 Add(relation.From.Id, relation.To.Id, relation.Label, relation.Operator.ToString(), relation.OperatorSpan, relation.LabelSpan, node);
                 break;
             }
             case SyntaxKind.StateNode: {
-                var state = node.As<StateNode>();
+                StateNode state = node.As<StateNode>();
                 string? group = state.TryGetParent(out StateComposite around) ? around.State.Id.ToString() : null;
                 if (!state.IsComposite)
                     AddElement(new(StateId(state), state.IsMarker ? "" : Decode(state.Label), Kinds.Name(state.Kind), group, state.IsMarker ? node.Span : state.IdSpan, state.HasLabel ? state.LabelSpan : default, node));
@@ -326,18 +328,18 @@ internal sealed class SourceModel {
                 break;
             }
             case SyntaxKind.StateTransition: {
-                var transition = node.As<StateTransition>();
+                StateTransition transition = node.As<StateTransition>();
                 Add(StateId(transition.From), StateId(transition.To), transition.Label, "-->", transition.OperatorSpan, transition.LabelSpan, node);
                 break;
             }
             case SyntaxKind.EntitySubgraph: {
-                var group = node.As<EntitySubgraph>();
+                EntitySubgraph group = node.As<EntitySubgraph>();
                 AddGroup(new(group.Name.ToString(), Decode(group.Title.IsEmpty ? group.Name : group.Title.Trim('"')), "group", GroupOf(node.Parent), node.Span,
                     group.TitleSpan == group.NameSpan ? default : Unquoted(group.TitleSpan), node));
                 break;
             }
             case SyntaxKind.EntityNode: {
-                var entity = node.As<EntityNode>();
+                EntityNode entity = node.As<EntityNode>();
                 AddElement(new(entity.Name.ToString(), Decode(entity.Name), "entity", GroupOf(node.Parent), entity.NameSpan, default, node));
                 break;
             }
@@ -345,7 +347,7 @@ internal sealed class SourceModel {
                 Change(declared.Name, element => element with { Label = Decode(node.As<EntityDeclaration>().Alias.Trim('"')), LabelSpan = Unquoted(node.As<EntityDeclaration>().AliasSpan) });
                 break;
             case SyntaxKind.EntityRelationship: {
-                var relation = node.As<EntityRelationship>();
+                EntityRelationship relation = node.As<EntityRelationship>();
                 Add(relation.FromSpan.Of(Document.Source), relation.ToSpan.Of(Document.Source), relation.Label.Trim('"'), relation.Operator.ToString(), relation.OperatorSpan, Unquoted(relation.LabelSpan), node);
                 break;
             }

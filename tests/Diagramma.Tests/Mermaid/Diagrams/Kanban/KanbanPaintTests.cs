@@ -1,3 +1,5 @@
+using System.Xml.Linq;
+
 namespace Diagramma.Tests.Mermaid.Diagrams.Kanban;
 
 public sealed class KanbanPaintTests {
@@ -141,14 +143,14 @@ public sealed class KanbanPaintTests {
         PixelLayoutOptions options = new() { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         Assert.True(KanbanLayout.Arrange(document, options, null, out PixelSceneBuilder built, out _));
         float line = (modern ? 14 : 16) * 1.15f;
-        var squares = built.Commands.Where(command => command.Kind == PixelCommandKind.FillRectangle && command.Ink.Rgb == 0x087ebf).ToArray();
+        PixelCommand[] squares = built.Commands.Where(command => command.Kind == PixelCommandKind.FillRectangle && command.Ink.Rgb == 0x087ebf).ToArray();
         Assert.Equal(2, squares.Length);
         Assert.All(squares, square => Assert.Equal(line, square.B.X - square.A.X, 0.01f));
-        var svg = System.Xml.Linq.XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(OrNull.Arrange(document, options)), new RasterOptions()));
-        var marks = svg.Descendants().Where(element => element.Name.LocalName == "text" && element.Value == "?").ToArray();
+        var svg = XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(OrNull.Arrange(document, options)), new RasterOptions()));
+        XElement[] marks = svg.Descendants().Where(element => element.Name.LocalName == "text" && element.Value == "?").ToArray();
         Assert.Equal(2, marks.Length);
         Assert.All(marks, mark => Assert.Equal("#FFFFFF", ((string?)mark.Attribute("fill"))?.ToUpperInvariant()));
-        var title = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Write docs");
+        XElement title = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Write docs");
         float titleX = float.Parse(title.Attribute("x")!.Value, System.Globalization.CultureInfo.InvariantCulture);
         Assert.Contains(squares, square => square.B.X < titleX && titleX - square.B.X < line);
     }
@@ -156,7 +158,7 @@ public sealed class KanbanPaintTests {
     /// <summary>`@{ icon }` draws on a column and on a card, as `::icon()` does (13.0.0 layout/layout.ts `placeHeader`).</summary>
     [Fact]
     public void MetadataIcons_AreDrawnOnColumnsAndCards() {
-        var svg = System.Xml.Linq.XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(
+        var svg = XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(
             MermaidDiagram.Arrange("kanban\n  a@{ icon: star }\n    b@{ icon: 'pack:name' }\n    c")), new RasterOptions()));
         Assert.Equal(2, svg.Descendants().Count(static element => element.Name.LocalName == "text" && element.Value == "?"));
         Assert.Equal(2, svg.Descendants().Count(static element => (string?)element.Attribute("fill") == "#087ebf"));

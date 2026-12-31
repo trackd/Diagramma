@@ -13,7 +13,7 @@ public sealed class DiagnosticOrderTests {
     [InlineData("gitGraph\ncommit\ncheckout x\nbranch a order:x\nmerge y\ncommit", 3, 10)]
     public void FirstError_IsTheEarliest(string source, int line, int column) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         Diagnostic[] errors = [.. document.Diagnostics.ToArray().Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)];
         Assert.True(errors.Length > 1);
         Assert.Equal((line, column), Position(source, errors[0].Span.Start));
@@ -26,7 +26,7 @@ public sealed class DiagnosticOrderTests {
         // Mermaid 13's usecase has no unclosed boundary error: the missing `}` fails at the end, after the others.
         using var context = new MermaidParserContext();
         const string source = "usecase-beta\nactor User\nsystemBoundary Shop\n  Browse\nUser --> Browse";
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal([DiagnosticCode.UnexpectedToken, DiagnosticCode.UnclosedBlock], document.Diagnostics.ToArray().Select(diagnostic => diagnostic.Code));
         Assert.Equal(5, Position(source, document.Diagnostics[0].Span.Start).Line);
     }
@@ -35,7 +35,7 @@ public sealed class DiagnosticOrderTests {
     public void WardleyPipeline_ClosesAtABraceAfterAComponent() {
         using var context = new MermaidParserContext();
         const string source = "wardley-beta\ncomponent P [0.5, 0.5]\npipeline P {\n  component c [0.2] }\nP -> P";
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         Diagnostic error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.UnexpectedToken, error.Code);
         Assert.Equal("}", source.Substring(error.Span.Start, error.Span.Length));
@@ -43,9 +43,11 @@ public sealed class DiagnosticOrderTests {
 
     private static (int Line, int Column) Position(string source, int offset) {
         int line = 1, start = 0;
-        for (int i = 0; i < offset; i++)
+        for (int i = 0; i < offset; i++) {
             if (source[i] == '\n')
                 (line, start) = (line + 1, i + 1);
+        }
+
         return (line, offset - start + 1);
     }
 }

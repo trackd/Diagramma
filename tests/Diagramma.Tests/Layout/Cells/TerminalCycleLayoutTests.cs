@@ -1,5 +1,3 @@
-using Diagramma.Mermaid;
-
 namespace Diagramma.Tests.Layout.Cells;
 
 /// <summary>
@@ -36,7 +34,7 @@ public sealed class TerminalCycleLayoutTests {
     [Fact]
     public void LeftToRightCycle_KeepsTheNodesInARow() {
         // As Mermaid 13 draws it: A and C level, B beside the back edge's bend and sharing a row with them.
-        var boxes = Boxes(Render("graph LR\nA --> B --> C --> A"));
+        Dictionary<string, SceneShape> boxes = Boxes(Render("graph LR\nA --> B --> C --> A"));
         Assert.Equal(boxes["A"].Y, boxes["C"].Y);
         Assert.True(boxes["B"].Y <= boxes["A"].Y + boxes["A"].Height - 1 && boxes["A"].Y <= boxes["B"].Y + boxes["B"].Height - 1);
         Assert.True(boxes["A"].X < boxes["B"].X && boxes["B"].X < boxes["C"].X);
@@ -46,7 +44,7 @@ public sealed class TerminalCycleLayoutTests {
     public void TopDownCycle_KeepsTheNodesInAColumn() {
         // As Mermaid 13 draws it: each rank under the last, the back edges' bends and labels right of them, so B steps left of A
         // and C comes back between them.
-        var boxes = Boxes(Render("graph TD\nA-->B\nB-->C\nC-->|back1|A\nC-->|back2|B"));
+        Dictionary<string, SceneShape> boxes = Boxes(Render("graph TD\nA-->B\nB-->C\nC-->|back1|A\nC-->|back2|B"));
         Assert.True(boxes["A"].Y < boxes["B"].Y && boxes["B"].Y < boxes["C"].Y);
         Assert.True(boxes["B"].X < boxes["C"].X && boxes["C"].X < boxes["A"].X);
     }
@@ -54,7 +52,7 @@ public sealed class TerminalCycleLayoutTests {
     [Fact]
     public void SelfLoop_DoesNotMoveTheNode() {
         TextScene scene = Render("graph LR\nA --> A\nA --> B");
-        var boxes = Boxes(scene);
+        Dictionary<string, SceneShape> boxes = Boxes(scene);
         Assert.Equal(boxes["A"].Y, boxes["B"].Y);
         Assert.True(boxes["A"].X < boxes["B"].X);
         Assert.Equal(2, scene.Links.Length);
@@ -65,7 +63,7 @@ public sealed class TerminalCycleLayoutTests {
     [InlineData("TD")]
     public void TwoNodeBidirectional_PutsTheNodesInFlowOrder(string direction) {
         TextScene scene = Render($"graph {direction}\nA -->|workload exits| B\nB -->|run| A");
-        var boxes = Boxes(scene);
+        Dictionary<string, SceneShape> boxes = Boxes(scene);
         if (direction == "LR")
             Assert.True(boxes["A"].Y == boxes["B"].Y && boxes["A"].X < boxes["B"].X);
         else
@@ -87,7 +85,7 @@ public sealed class TerminalCycleLayoutTests {
 
     private static TextScene Render(string source) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         return OrNull.ArrangeText(document, new TextLayoutOptions { Width = 160 }) ?? throw new InvalidOperationException("No scene.");
     }

@@ -199,7 +199,7 @@ public sealed class CssColorTests {
 
     private static void AssertInk(string value, int rgb, int alpha) {
         Assert.True(CssColor.TryRead(value, out RgbaColor ink));
-        Assert.Equal((rgb, alpha), (ink.Rgb, (int)ink.Alpha));
+        Assert.Equal((rgb, alpha), (ink.Rgb, ink.Alpha));
     }
 
     /// <summary>The name table is CSS's: every opaque, non-system <see cref="System.Drawing.KnownColor"/>, plus the <c>grey</c> spellings.</summary>
@@ -303,7 +303,7 @@ public sealed class CssColorTests {
 
     [Fact]
     public void ThemeComponentsArePrecise() {
-        Assert.True(CssColor.TryReadComponents("rgb(127.5, 0, 0)", out int rgb, out _, out var precise));
+        Assert.True(CssColor.TryReadComponents("rgb(127.5, 0, 0)", out int rgb, out _, out (double R, double G, double B) precise));
         Assert.Equal(0x800000, rgb);
         Assert.Equal(0.5, precise.R, 10);
     }
@@ -337,9 +337,9 @@ public sealed class CssColorTests {
     [InlineData("color-mix(in srgb, lab(none none none / none), rgb(none 255 255 / .4))", 0x00ffff, 102)]
     [InlineData("color-mix(in srgb, rgb(100% 0% 0%), blue)", 0x800080, 255)]
     public void LabFamilies_MatchBrowserWithinOneChannelValue(string value, int expected, int alpha) {
-        Assert.True(CssColor.TryRead(value.AsSpan(), out var ink));
-        Assert.InRange(Math.Abs((ink.Rgb >> 16 & 255) - (expected >> 16 & 255)), 0, 1);
-        Assert.InRange(Math.Abs((ink.Rgb >> 8 & 255) - (expected >> 8 & 255)), 0, 1);
+        Assert.True(CssColor.TryRead(value.AsSpan(), out RgbaColor ink));
+        Assert.InRange(Math.Abs(((ink.Rgb >> 16) & 255) - ((expected >> 16) & 255)), 0, 1);
+        Assert.InRange(Math.Abs(((ink.Rgb >> 8) & 255) - ((expected >> 8) & 255)), 0, 1);
         Assert.InRange(Math.Abs((ink.Rgb & 255) - (expected & 255)), 0, 1);
         Assert.Equal(alpha, ink.Alpha);
     }
@@ -368,9 +368,9 @@ public sealed class CssColorTests {
     [InlineData("color-mix(in srgb, color(prophoto-rgb none .2 .3), rgb(255 100 200))", 0xff5795)]
     [InlineData("color-mix(in srgb, color(display-p3 none none none), rgb(none 100 200))", 0x0064c8)]
     public void PredefinedSpaces_MatchBrowserWithinOneChannelValue(string value, int expected) {
-        Assert.True(CssColor.TryRead(value.AsSpan(), out var ink));
-        Assert.InRange(Math.Abs((ink.Rgb >> 16 & 255) - (expected >> 16 & 255)), 0, 1);
-        Assert.InRange(Math.Abs((ink.Rgb >> 8 & 255) - (expected >> 8 & 255)), 0, 1);
+        Assert.True(CssColor.TryRead(value.AsSpan(), out RgbaColor ink));
+        Assert.InRange(Math.Abs(((ink.Rgb >> 16) & 255) - ((expected >> 16) & 255)), 0, 1);
+        Assert.InRange(Math.Abs(((ink.Rgb >> 8) & 255) - ((expected >> 8) & 255)), 0, 1);
         Assert.InRange(Math.Abs((ink.Rgb & 255) - (expected & 255)), 0, 1);
         Assert.Equal(255, ink.Alpha);
     }
@@ -385,14 +385,14 @@ public sealed class CssColorTests {
     [Fact]
     public void Mix_AcceptsFormFeedWhitespaceInRgbOperands() {
         Assert.True(CssColor.TryRead(
-            "color-mix(in srgb, rgb(255\f0\f0), blue)", out var ink));
+            "color-mix(in srgb, rgb(255\f0\f0), blue)", out RgbaColor ink));
         Assert.Equal(0x800080, ink.Rgb);
     }
 
     [Fact]
     public void Normalization_UsesNoWarmAllocations() {
         const string color = "RGB(255\t0\f0 / 50%)";
-        Assert.True(CssColor.TryRead(color, out var ink));
+        Assert.True(CssColor.TryRead(color, out RgbaColor ink));
         Assert.Equal(0xff0000, ink.Rgb);
         Assert.Equal(128, ink.Alpha);
         Assert.Equal(0, Allocations.Measure(() =>
@@ -408,7 +408,7 @@ public sealed class CssColorTests {
     [InlineData("darkslategrey", 0x2f4f4f)]
     [InlineData("lightslategrey", 0x778899)]
     public void GreyAliases_AllocateNothing(string color, int expected) {
-        Assert.True(CssColor.TryRead(color.AsSpan(), out var ink));
+        Assert.True(CssColor.TryRead(color.AsSpan(), out RgbaColor ink));
         Assert.Equal(expected, ink.Rgb);
         Assert.Equal(0, Allocations.Measure(() => CssColor.TryRead(color.AsSpan(), out _)));
     }
@@ -416,7 +416,7 @@ public sealed class CssColorTests {
     [Fact]
     public void GreyAliasInsideMix_AllocatesNothing() {
         const string color = "color-mix(in srgb, grey, rgb(255 255 255))";
-        Assert.True(CssColor.TryRead(color.AsSpan(), out var ink));
+        Assert.True(CssColor.TryRead(color.AsSpan(), out RgbaColor ink));
         Assert.Equal(0xc0c0c0, ink.Rgb);
         Assert.Equal(0, Allocations.Measure(() => CssColor.TryRead(color.AsSpan(), out _)));
     }
@@ -447,7 +447,7 @@ public sealed class CssColorTests {
     [Fact]
     public void LongNormalization_UsesPooledBuffer() {
         string color = "RGB(255" + new string(' ', 300) + "0 0 / 50%)";
-        Assert.True(CssColor.TryRead(color, out var ink));
+        Assert.True(CssColor.TryRead(color, out RgbaColor ink));
         Assert.Equal(0xff0000, ink.Rgb);
         Assert.Equal(128, ink.Alpha);
         Assert.Equal(0, Allocations.Measure(() =>

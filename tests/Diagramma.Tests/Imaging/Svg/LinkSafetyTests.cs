@@ -1,6 +1,3 @@
-using Diagramma.Mermaid;
-
-
 namespace Diagramma.Tests.Imaging.Svg;
 
 /// <summary>The links a host is given: checked as Mermaid 13's url.ts does, with format characters made inert.</summary>
@@ -38,7 +35,7 @@ public sealed class LinkSafetyTests {
     [InlineData("#frag", true, "#frag")]
     [InlineData("https://ok.example/\u202Egpj.exe", false, "https://ok.example/%E2%80%AEgpj.exe")]
     public void SceneLink_TryGetSafeUrl_ChecksAsTheSvgDoes(string written, bool relativeOnly, string? safe) {
-        var link = new Diagramma.Rendering.SceneLink(written);
+        var link = new SceneLink(written);
         Assert.Equal(safe is not null, link.TryGetSafeUrl(relativeOnly, out string? url));
         Assert.Equal(safe, url);
         Assert.Equal(written, link.Url);
@@ -46,8 +43,8 @@ public sealed class LinkSafetyTests {
 
     [Fact]
     public void AScenePartsLink_IsKeptAsWritten_AndRefusedByTheCheck() {
-        Diagramma.Rendering.PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA\nclick A href \"javascript:alert(1)\"");
-        Diagramma.Rendering.SceneLink link = scene.Parts.Select(static part => part.Link).Single(static link => link is not null)!;
+        PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA\nclick A href \"javascript:alert(1)\"");
+        SceneLink link = scene.Parts.Select(static part => part.Link).Single(static link => link is not null)!;
         Assert.Equal("javascript:alert(1)", link.Url);
         Assert.False(link.TryGetSafeUrl(relativeOnly: false, out _));
     }

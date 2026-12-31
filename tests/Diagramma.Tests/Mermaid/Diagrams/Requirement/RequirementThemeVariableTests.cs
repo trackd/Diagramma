@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Globalization;
 using System.Xml.Linq;
 
@@ -43,8 +42,11 @@ public sealed class RequirementThemeVariableTests {
         Assert.Contains(svg.Descendants(Svg + "rect"), static rect => (string?)rect.Attribute("rx") is not null && (string?)rect.Attribute("stroke") == "#ff0000");
         Assert.Equal("#ffcc00", Ink(svg, "<<satisfies>>"));
         Assert.Contains(svg.Descendants(Svg + "path"), static path => (string?)path.Attribute("stroke") == "#ff0000");
-        float Width(XElement drawing) => drawing.Descendants(Svg + "path").Where(static p => (string?)p.Attribute("fill") == "none")
+        static float Width(XElement drawing) {
+            return drawing.Descendants(Svg + "path").Where(static p => (string?)p.Attribute("fill") == "none")
             .Max(static p => float.Parse((string)p.Attribute("stroke-width")!, CultureInfo.InvariantCulture));
+        }
+
         XElement plain = Draw(Body, classic), wide = Draw(Themed("relationStrokeWidth: 3"), classic);
         Assert.Equal(3, Width(wide), 2);
         Assert.True(Width(plain) < Width(wide));
@@ -67,7 +69,7 @@ public sealed class RequirementThemeVariableTests {
     [Fact]
     public void UnreadableValue_IsReportedAndDropped() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Themed("relationColor: 'nope'", "relationStrokeWidth: wide"));
+        MermaidDocument document = context.ParseReused(Themed("relationColor: 'nope'", "relationStrokeWidth: wide"));
         Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Equal(2, document.Diagnostics.ToArray().Count(static d => d.Code == DiagnosticCode.ThemeVariableDropped));
     }
@@ -149,7 +151,7 @@ public sealed class RequirementThemeVariableTests {
         string[] fills = [.. svg.Descendants(Svg + "rect").Where(static rect => (string?)rect.Attribute("width") != "100%").Select(static rect => (string)rect.Attribute("fill")!).Where(static fill => fill != "none")];
         Assert.Equal(["#eeeeee", "#f0fdfa", "#eeeeee"], fills);
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Equal(2, document.Diagnostics.ToArray().Count(static diagnostic => diagnostic.Code == DiagnosticCode.NotRendered));
     }

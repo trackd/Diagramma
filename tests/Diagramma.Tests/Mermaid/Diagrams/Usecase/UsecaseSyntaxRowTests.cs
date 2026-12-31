@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Numerics;
 using System.Xml.Linq;
 
@@ -54,7 +53,7 @@ public sealed class UsecaseSyntaxRowTests {
     }
 
     /// <summary>
-    /// `--o` and `o--` end in an 11 px dot in the line's colour and `--x`, `x--` in a cross; `-->`, `<--` point, `--` and
+    /// `--o` and `o--` end in an 11 px dot in the line's colour and `--x`, `x--` in a cross; `-->`, `&lt;--` point, `--` and
     /// `--|>` (a hollow triangle) as in Mermaid 13 (diagram-usecase render/markers.ts).
     /// </summary>
     [Theory]
@@ -86,8 +85,13 @@ public sealed class UsecaseSyntaxRowTests {
         // A backward operator points at its source, as in Mermaid 13's model (`reversed…` arrow types).
         Assert.Equal(relation.Contains("<--", StringComparison.Ordinal) || relation.Contains("x--", StringComparison.Ordinal), scene.Parts.Single(static p => p.Kind == ScenePartKind.Edge).From == Part(scene, "B"));
 
-        static float Length(XElement line) => Vector2.Distance(new(F(line, "x1"), F(line, "y1")), new(F(line, "x2"), F(line, "y2")));
-        static float F(XElement line, string name) => float.Parse((string)line.Attribute(name)!, System.Globalization.CultureInfo.InvariantCulture);
+        static float Length(XElement line) {
+            return Vector2.Distance(new(F(line, "x1"), F(line, "y1")), new(F(line, "x2"), F(line, "y2")));
+        }
+
+        static float F(XElement line, string name) {
+            return float.Parse((string)line.Attribute(name)!, System.Globalization.CultureInfo.InvariantCulture);
+        }
     }
 
     /// <summary>
@@ -148,12 +152,15 @@ public sealed class UsecaseSyntaxRowTests {
         Assert.Equal((width, height), (Math.Round(max.X - min.X, 2), Math.Round(max.Y - min.Y, 2)));
         XElement[] cells = [.. Xml(scene).Descendants().Where(static e => e.Name.LocalName == "rect" && e.Attribute("stroke") is not null)];
         Assert.Equal(outlines, cells.Length);
-        static double Number(XElement element, string name) => double.Parse(element.Attribute(name)!.Value, System.Globalization.CultureInfo.InvariantCulture);
+        static double Number(XElement element, string name) {
+            return double.Parse(element.Attribute(name)!.Value, System.Globalization.CultureInfo.InvariantCulture);
+        }
+
         Assert.All(cells, cell => Assert.True(Number(cell, "x") >= min.X - 0.01 && Number(cell, "x") + Number(cell, "width") <= max.X + 0.01));
         Assert.Equal((width - 2, 24.1), (Math.Round(Number(cells[1], "width"), 2), Number(cells[1], "height")));
         XElement text = Xml(scene).Descendants().Single(e => e.Name.LocalName == "text" && e.Value == value);
         Assert.Equal("middle", (string?)text.Attribute("text-anchor"));
-        Assert.Equal(valueCenter, Number(text, "x") - (min.X + max.X) / 2, 0.02);
+        Assert.Equal(valueCenter, Number(text, "x") - ((min.X + max.X) / 2), 0.02);
         Assert.DoesNotContain("drop-shadow", FlatSvg.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);
     }
 
@@ -258,8 +265,10 @@ public sealed class UsecaseSyntaxRowTests {
     [InlineData(false)]
     public void Mermaid13_RectanglesNotesAndOutlines_AreMermaids(bool modern) {
         XElement root = Xml(Arrange("usecase\nactor U\nsystemBoundary S\nA(Sign in to the shop)\nend\nB[Rect]\nU --> A\nU --o B\nA ..> : include B\nnote for A \"a note\"", modern)).Root!;
-        float Stroke(string name, string width, string height) => float.Parse((string)root.Descendants().First(e => e.Name.LocalName == name && e.Attribute("stroke-width") is not null
+        float Stroke(string name, string width, string height) {
+            return float.Parse((string)root.Descendants().First(e => e.Name.LocalName == name && e.Attribute("stroke-width") is not null
             && (string?)e.Attribute(name == "ellipse" ? "rx" : "width") == width && (string?)e.Attribute(name == "ellipse" ? "ry" : "height") == height).Attribute("stroke-width")!, System.Globalization.CultureInfo.InvariantCulture);
+        }
         // The boundary is 13.0.0's 240 wide: 20 (groupPad) and 20 more on the side U's edge crosses (portSep), round the 160 use case.
         float boundary = Stroke("rect", "240", modern ? "109.9" : "112.2");
         Assert.Equal(2 * boundary, Stroke("ellipse", "80", "26.9"), 0.01f);

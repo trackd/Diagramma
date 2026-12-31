@@ -1,6 +1,5 @@
 using System.Text.Json;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Agentflow;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Agentflow;
@@ -111,12 +110,12 @@ public sealed class AgentflowClickableTests {
         }
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
-        Assert.True(FlowchartPixelLayout.Arrange(document, ThemeReader.Apply(document, options), null, false, out _, out _, out var layout));
+        Assert.True(FlowchartPixelLayout.Arrange(document, ThemeReader.Apply(document, options), null, false, out _, out _, out FlowchartPixelLayout? layout));
         JsonElement[] colors = entry.GetProperty("expected").GetProperty("colors").EnumerateArray().ToArray();
         Assert.Equal(colors.Length, layout.Boxes.Count);
         string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
         foreach (JsonElement reference in colors) {
-            var box = Assert.Single(layout.Boxes, box => new AgentflowNode(new SyntaxNode(document, box.Row)).Id.SequenceEqual(reference.GetProperty("id").GetString()));
+            FlowchartPixelLayout.Box box = Assert.Single(layout.Boxes, box => new AgentflowNode(new SyntaxNode(document, box.Row)).Id.SequenceEqual(reference.GetProperty("id").GetString()));
             string? fill = reference.GetProperty("fill").GetString();
             Assert.Equal(fill, box.Fill is { } actual ? $"#{actual:x6}" : null);
             Assert.Equal(reference.GetProperty("stroke").GetString(), $"#{box.Stroke:x6}");

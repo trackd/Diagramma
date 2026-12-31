@@ -88,10 +88,13 @@ internal static class LaneGeometry {
 
     internal static int Crossings(ReadOnlySpan<LaneRun> first, ReadOnlySpan<LaneRun> second) {
         int count = 0;
-        foreach (ref readonly LaneRun a in first)
-            foreach (ref readonly LaneRun b in second)
+        foreach (ref readonly LaneRun a in first) {
+            foreach (ref readonly LaneRun b in second) {
                 if (Cross(a, b))
                     count++;
+            }
+        }
+
         return count;
     }
 
@@ -120,18 +123,21 @@ internal static class LaneGeometry {
     /// <summary>Drops the points that repeat the one before; how many are left, at the front.</summary>
     internal static int Dedupe(Span<LanePoint> points, double epsilon = Epsilon) {
         int kept = 0;
-        for (int i = 0; i < points.Length; i++)
+        for (int i = 0; i < points.Length; i++) {
             if (kept == 0 || !SamePoint(points[kept - 1], points[i], epsilon))
                 points[kept++] = points[i];
+        }
+
         return kept;
     }
 
     /// <summary>Copies a route without the points that repeat the one before.</summary>
     internal static void Dedupe(ReadOnlySpan<LanePoint> points, List<LanePoint> into, double epsilon = Epsilon) {
         into.Clear();
-        foreach (LanePoint point in points)
+        foreach (LanePoint point in points) {
             if (into.Count == 0 || !SamePoint(into[^1], point, epsilon))
                 into.Add(point);
+        }
     }
 
     /// <summary>Adds a corner to every slanted leg, where the run into it goes on, into <paramref name="into"/>.</summary>
@@ -172,11 +178,14 @@ internal static class LaneGeometry {
         }
         return count;
 
-        static bool GoesOn(LanePoint a, LanePoint b, LanePoint c) =>
-            Near(a.X, b.X) && Near(b.X, c.X) ? Between(b.Y, a.Y, c.Y)
+        static bool GoesOn(LanePoint a, LanePoint b, LanePoint c) {
+            return Near(a.X, b.X) && Near(b.X, c.X) ? Between(b.Y, a.Y, c.Y)
             : Near(a.Y, b.Y) && Near(b.Y, c.Y) && Between(b.X, a.X, c.X);
+        }
 
-        static bool Between(double value, double a, double b) => value > Math.Min(a, b) + Epsilon && value < Math.Max(a, b) - Epsilon;
+        static bool Between(double value, double a, double b) {
+            return value > Math.Min(a, b) + Epsilon && value < Math.Max(a, b) - Epsilon;
+        }
     }
 
     /// <summary>The middle of a box's face.</summary>

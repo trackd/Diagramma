@@ -51,7 +51,7 @@ internal sealed class Drawer : IDisposable {
         bool mayConfigure = _layout.Security is not { UseSourceConfig: false };
         if (config is not null && !mayConfigure)
             throw new SettingException("ConfigNotAllowed", "-Config changes nothing with this -Security, which takes no settings.");
-        if (config is not null || _theme is { Name: not null, Variables.Count: > 0 } && mayConfigure)
+        if (config is not null || (_theme is { Name: not null, Variables.Count: > 0 } && mayConfigure))
             _editor = new();
         if (config is not null && _editor!.Apply("flowchart LR", DiagramEdit.MergeSettings(config)).Error is { } error)
             throw new SettingException("InvalidConfig", $"-Config: {Names.Clean(error)}");
@@ -63,7 +63,7 @@ internal sealed class Drawer : IDisposable {
             return;
         (int width, int height) = terminal.Cell;
         _image = _image with { Raster = _image.Raster with { CellWidth = width, CellHeight = height, Scale = _hasScale ? _image.Raster.Scale : terminal.Scale } };
-        _layout = _layout with { Width = _layout.Width ?? columns * width };
+        _layout = _layout with { Width = _layout.Width ?? (columns * width) };
     }
 
     internal string Text(object drawable, int? width, CellCharset? charset, CancellationToken stop) {
@@ -169,7 +169,9 @@ internal sealed class Drawer : IDisposable {
         }
         return themed;
 
-        string? Set(string text, string key, string? value) => _editor.Apply(text, DiagramEdit.SetSettingUnchecked(key, value)) is { IsApplied: true } result ? result.Source : null;
+        string? Set(string text, string key, string? value) {
+            return _editor.Apply(text, DiagramEdit.SetSettingUnchecked(key, value)) is { IsApplied: true } result ? result.Source : null;
+        }
     }
 
     public void Dispose() => _editor?.Dispose();
@@ -187,7 +189,7 @@ internal sealed class Drawer : IDisposable {
             }
         }
         // A document of its own: what the drawing finds is added to it.
-        using MermaidDocument document = MermaidDocument.Parse(source);
+        using var document = MermaidDocument.Parse(source);
         bool isDrawn = MermaidDiagram.TryArrange(document, out _, _layout, stop);
         Diagnostic[] found = document.Diagnostics.ToArray();
         // Refused without an error of its own: the exception says so.

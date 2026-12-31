@@ -11,7 +11,7 @@ internal static class DocsCommand {
     ];
 
     internal static int Run(ReadOnlySpan<string> words, Shell shell) {
-        Arguments given = Arguments.Read(words, s_options);
+        var given = Arguments.Read(words, s_options);
         if (given.Has(Option.Help)) {
             shell.Write(HelpText.Docs);
             return Tool.Good;
@@ -62,7 +62,9 @@ internal static class DocsCommand {
             shell.Error.WriteLine(new Finding(note.Page.Name, note.Image.Line + 1, note.Image.Column, isError, null, Names.Clean(text)).ToString());
         }
 
-        static string Count(int number, string what) => $"{number} {what}{(number == 1 ? "" : "s")}";
+        static string Count(int number, string what) {
+            return $"{number} {what}{(number == 1 ? "" : "s")}";
+        }
     }
 
     /// <summary>The files, each once.</summary>

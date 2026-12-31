@@ -27,7 +27,9 @@ internal static class Measure {
 
     /// <summary>Best time (µs) and least allocation of <paramref name="runs"/> runs; fewer runs when one takes over 300 ms.</summary>
     private static (double Us, long Bytes, T Result) Best<T>(int runs, Func<object?> prepare, Func<object?, T> work) {
-        double best = double.MaxValue; long bytes = long.MaxValue; T result = default!;
+        double best = double.MaxValue;
+        long bytes = long.MaxValue;
+        T result = default!;
         for (int run = 0; run < runs; run++) {
             object? input = prepare();
             long before = GC.GetAllocatedBytesForCurrentThread();
@@ -60,19 +62,26 @@ internal static class Measure {
             void Stage(string key, Action action) {
                 try {
                     action();
-                } catch (Exception e) {
+                }
+                catch (Exception e) {
                     r[key] = "throw " + e.GetType().Name + ": " + e.Message;
                 }
             }
             string Why(MermaidDocument doc) {
-                foreach (var d in doc.Diagnostics)
+                foreach (var d in doc.Diagnostics) {
                     if (d.Severity == DiagnosticSeverity.Error)
                         return "none " + d.Code;
+                }
+
                 return "none";
             }
             Stage("parse", () => {
-                var parse = Best(runs, () => null, _ => { using var doc = context.ParseReused(item.Source); return doc.NodeCount; });
-                r["parseUs"] = parse.Us; r["parseBytes"] = parse.Bytes;
+                var parse = Best(runs, () => null, _ => {
+                    using var doc = context.ParseReused(item.Source);
+                    return doc.NodeCount;
+                });
+                r["parseUs"] = parse.Us;
+                r["parseBytes"] = parse.Bytes;
             });
             // Cells at 160 columns (timed) and 80 (hashed).
             Stage("cells160", () => {
@@ -81,7 +90,9 @@ internal static class Measure {
                     r["cells160"] = Why((MermaidDocument)cells.Result.doc!);
                     return;
                 }
-                r["cellUs"] = cells.Us; r["cellBytes"] = cells.Bytes; r["cells160"] = Hash(scene.ToText());
+                r["cellUs"] = cells.Us;
+                r["cellBytes"] = cells.Bytes;
+                r["cells160"] = Hash(scene.ToText());
                 r["cells80"] = MermaidDiagram.TryArrangeText(context.ParseReused(item.Source), out TextScene? narrow) ? Hash(narrow.ToText()) : "none";
             });
             foreach (var (theme, name) in new[] { (DiagramTheme.Default, "m13"), (DiagramTheme.Classic, "default") }) {
@@ -91,10 +102,12 @@ internal static class Measure {
                 Stage("px-" + name, () => {
                     var px = Best(time ? runs : 1, () => context.ParseReused(item.Source), doc => (doc, MermaidDiagram.TryArrange((MermaidDocument)doc!, out PixelScene? drawn, options) ? drawn : null));
                     pixels = px.Result.Item2;
-                    if (pixels is null)
+                    if (pixels is null) {
                         r["px-" + name] = Why((MermaidDocument)px.Result.doc!);
+                    }
                     else if (time) {
-                        r["pxUs"] = px.Us; r["pxBytes"] = px.Bytes;
+                        r["pxUs"] = px.Us;
+                        r["pxBytes"] = px.Bytes;
                     }
                 });
                 if (pixels is null)
@@ -103,14 +116,17 @@ internal static class Measure {
                     var svg = Best(time ? runs : 1, () => null, _ => new ImageRenderer().RenderSvg(pixels));
                     r["svg-" + name] = Hash(svg.Result);
                     if (time) {
-                        r["svgUs"] = svg.Us; r["svgBytes"] = svg.Bytes; r["svgLength"] = svg.Result.Length;
+                        r["svgUs"] = svg.Us;
+                        r["svgBytes"] = svg.Bytes;
+                        r["svgLength"] = svg.Result.Length;
                     }
                 });
                 Stage("png-" + name, () => {
                     var png = Best(time ? Math.Min(runs, 3) : 1, () => null, _ => new ImageRenderer().RenderPng(pixels));
                     r["png-" + name] = Hash(png.Result);
                     if (time) {
-                        r["pngUs"] = png.Us; r["pngBytes"] = png.Bytes;
+                        r["pngUs"] = png.Us;
+                        r["pngBytes"] = png.Bytes;
                     }
                 });
             }
@@ -162,12 +178,16 @@ internal static class Measure {
             if (!after.TryGetValue(id, out var a))
                 continue;
             var item = new JsonObject { ["id"] = id, ["type"] = (string)b!["type"]! };
-            foreach (string metric in Metrics)
+            foreach (string metric in Metrics) {
                 if (b[metric] is not null || a![metric] is not null)
                     item[metric] = new JsonArray(Num(b, metric), Num(a, metric));
-            foreach (string key in Hashes)
+            }
+
+            foreach (string key in Hashes) {
                 if (b[key]?.ToJsonString() != a![key]?.ToJsonString())
                     changed.Add($"{id} {key} {b[key]?.ToJsonString()} -> {a[key]?.ToJsonString()}");
+            }
+
             items.Add(item);
         }
         Console.WriteLine($"{"type",-14}{"n",5}{"cell ms",16}{"cell MB",14}{"px ms",16}{"px MB",14}{"svg ms",16}{"png ms",16}");

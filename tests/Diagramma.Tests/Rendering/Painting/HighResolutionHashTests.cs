@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Security.Cryptography;
 using System.Text;
 using Diagramma.Tests.Imaging;

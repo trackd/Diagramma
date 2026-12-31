@@ -7,8 +7,14 @@ internal static class AgentflowShapes {
         "diamond", "lin-doc", "lined-document", "hexagon", "hex", "rect", "round"];
 
     internal static string Resolve(string name) => name switch {
-        "task" => "roundedRect", "tool" => "subroutine", "input" or "lean_right" => "lean-right",
-        "decision" => "diamond", "refdoc" => "lin-doc", "action" => "hexagon", "round" => "rect", _ => name,
+        "task" => "roundedRect",
+        "tool" => "subroutine",
+        "input" or "lean_right" => "lean-right",
+        "decision" => "diamond",
+        "refdoc" => "lin-doc",
+        "action" => "hexagon",
+        "round" => "rect",
+        _ => name,
     };
 
     /// <summary>The other shape names Mermaid takes; agentflow draws none of them.</summary>

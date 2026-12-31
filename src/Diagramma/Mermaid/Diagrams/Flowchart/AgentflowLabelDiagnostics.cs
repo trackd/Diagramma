@@ -18,7 +18,7 @@ internal sealed partial class AgentflowLabelDiagnostics(MermaidDocument document
     }
 
     internal void Report() {
-        foreach (var entry in _locations.OrderBy(entry => entry.Value.Min(span => span.Start))) {
+        foreach (KeyValuePair<DiagnosticCode, List<SourceSpan>> entry in _locations.OrderBy(entry => entry.Value.Min(span => span.Start))) {
             SourceSpan[] spans = entry.Value.Distinct().OrderBy(span => span.Start).ToArray();
             string message = new Diagnostic(DiagnosticSeverity.Warning, spans[0], entry.Key).Message;
             // Arrange may be called repeatedly on the same retained document.

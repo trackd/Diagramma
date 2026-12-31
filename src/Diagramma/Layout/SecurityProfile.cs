@@ -1,5 +1,3 @@
-using Diagramma.Rendering;
-
 namespace Diagramma;
 
 /// <summary>Which links a drawing keeps (<see cref="SecurityProfile.Links"/>).</summary>
@@ -15,7 +13,7 @@ public enum LinkPolicy : byte {
 /// <summary>What labels do with bidirectional controls (<see cref="SecurityProfile.Bidi"/>).</summary>
 public enum BidiPolicy : byte {
     /// <summary>
-    /// Not set, which is what each output does without a profile. Text (<see cref="Mermaid.MermaidDiagram.ToText"/> and every other cell drawing)
+    /// Not set, which is what each output does without a profile. Text (<see cref="MermaidDiagram.ToText"/> and every other cell drawing)
     /// isolates as <see cref="Isolate"/> does, since a control in one label would reorder the rest of its row; that holds for a cell
     /// scene written as SVG too. The SVG of a pixel layout and the texts of its parts keep them as written, as <see cref="Keep"/> does,
     /// since each stands on its own there. PNG reorders nothing, whatever the policy.
@@ -214,7 +212,7 @@ public sealed partial record SecurityProfile {
     internal SvgOptions Apply(in SvgOptions svg) {
         LinkPolicy links = Links > svg.Links ? Links : svg.Links;
         BidiPolicy bidi = Strictness(Bidi) > Strictness(svg.Bidi) ? Bidi : svg.Bidi;
-        HostList? hosts = HostList.Both(svg.Hosts, _hosts);
+        var hosts = HostList.Both(svg.Hosts, _hosts);
         ReferencePolicy references = References > svg.References ? References : svg.References;
         return links == svg.Links && bidi == svg.Bidi && ReferenceEquals(hosts, svg.Hosts) && references == svg.References ? svg
             : svg with { Links = links, Bidi = bidi, Hosts = hosts, References = references };

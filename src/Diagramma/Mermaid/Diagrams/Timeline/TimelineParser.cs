@@ -1,5 +1,3 @@
-using Diagramma.Mermaid.Parsing;
-
 namespace Diagramma.Mermaid.Diagrams.Timeline;
 
 /// <summary>Pipeline entry for <c>timeline</c>.</summary>

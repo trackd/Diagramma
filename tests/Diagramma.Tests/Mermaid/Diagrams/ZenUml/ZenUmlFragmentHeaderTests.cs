@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.ZenUml;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.ZenUml;
@@ -24,10 +23,10 @@ public sealed class ZenUmlFragmentHeaderTests {
     [InlineData("try{A->B: x}catch(e){A->B: y}finally{A->B: z}", "1|TRY|CATCH|e|FINALLY")]
     public void Header_ShowsKindNumberAndCondition(string body, string expected) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("zenuml\n" + body, ZenUmlParser.Instance);
+        MermaidDocument document = context.ParseReused("zenuml\n" + body, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         // Mermaid 13 writes the kind in a tab and the keyword and condition of each branch under it (diagram-zenuml/src/render/core-fragment.ts).
-        Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var drawing, out _));
+        Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder? drawing, out _));
         Assert.Equal(expected, string.Join('|', drawing.Labels.Where(label => label.Value is not ("A" or "B" or "x" or "y" or "z" or "note") && !label.Value.StartsWith("1.", StringComparison.Ordinal)).Select(label => label.Value)));
     }
 }

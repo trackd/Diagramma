@@ -1,6 +1,3 @@
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
-
 namespace Diagramma.Tests.Mermaid.Diagrams.C4;
 
 /// <summary>
@@ -17,7 +14,7 @@ public sealed class C4RelationInkTests {
     [InlineData(true)]
     public void Legacy_ArrowheadsTakeThePageText(bool dark) {
         DiagramTheme theme = dark ? DiagramTheme.Dark : DiagramTheme.Default;
-        var drawing = Draw(Legacy, theme, out PixelGraph graph);
+        PixelSceneBuilder drawing = Draw(Legacy, theme, out PixelGraph graph);
         Assert.Equal(theme.Text, Assert.Single(graph.Lines).Stroke);
         Assert.All(Heads(drawing), head => Assert.Equal(theme.Text, head.Ink.Rgb));
     }
@@ -25,7 +22,7 @@ public sealed class C4RelationInkTests {
     [Fact]
     public void Legacy_AuthoredLineColorLeavesTheArrowheadsThePageText() {
         DiagramTheme theme = DiagramTheme.Default;
-        var drawing = Draw(Legacy + "\nUpdateRelStyle(a, b, $lineColor=\"#abcdef\")", theme, out PixelGraph graph);
+        PixelSceneBuilder drawing = Draw(Legacy + "\nUpdateRelStyle(a, b, $lineColor=\"#abcdef\")", theme, out PixelGraph graph);
         Assert.Equal(0xabcdef, Assert.Single(graph.Lines).Stroke);
         Assert.Contains(drawing.Commands, command => command.Kind == PixelCommandKind.StrokeBezier && command.Ink.Rgb == 0xabcdef);
         Assert.All(Heads(drawing), head => Assert.Equal(theme.Text, head.Ink.Rgb));
@@ -35,7 +32,7 @@ public sealed class C4RelationInkTests {
     public void Legacy_ThemeVariablesPaintTheLineAndTheTag() {
         DiagramTheme theme = DiagramTheme.Default;
         const string init = "%%{init: {'themeVariables': {'c4RelationColor': '#aa2200', 'c4EdgeLabelBackground': '#102030'}}}%%\n";
-        var drawing = Draw(init + Legacy, theme, out PixelGraph graph);
+        PixelSceneBuilder drawing = Draw(init + Legacy, theme, out PixelGraph graph);
         Assert.Equal(0xaa2200, Assert.Single(graph.Lines).Stroke);
         Assert.All(Heads(drawing), head => Assert.Equal(theme.Text, head.Ink.Rgb));
         Assert.Contains(drawing.Commands, command => command.Kind == PixelCommandKind.FillRectangle && command.Radius == 6 && command.Ink.Rgb == 0x102030);
@@ -46,14 +43,14 @@ public sealed class C4RelationInkTests {
     [Fact]
     public void Beta_RelationColorPaintsOnlyTheLine() {
         DiagramTheme theme = DiagramTheme.Default;
-        var drawing = Draw("%%{init: {'themeVariables': {'c4RelationColor': '#aa2200'}}}%%\n" + Beta, theme, out PixelGraph graph);
+        PixelSceneBuilder drawing = Draw("%%{init: {'themeVariables': {'c4RelationColor': '#aa2200'}}}%%\n" + Beta, theme, out PixelGraph graph);
         Assert.Equal(0xaa2200, Assert.Single(graph.Lines).Stroke);
         Assert.All(Heads(drawing), head => Assert.Equal(theme.Text, head.Ink.Rgb));
     }
 
     [Fact]
     public void Beta_StyleStrokePaintsTheLineAndTheArrowheads() {
-        var drawing = Draw(Beta + " :::wire\nstyle wire stroke:#aa2200", DiagramTheme.Default, out PixelGraph graph);
+        PixelSceneBuilder drawing = Draw(Beta + " :::wire\nstyle wire stroke:#aa2200", DiagramTheme.Default, out PixelGraph graph);
         Assert.Equal(0xaa2200, Assert.Single(graph.Lines).Stroke);
         Assert.All(Heads(drawing), head => Assert.Equal(0xaa2200, head.Ink.Rgb));
     }
@@ -66,7 +63,7 @@ public sealed class C4RelationInkTests {
 
     private static PixelSceneBuilder Draw(string source, DiagramTheme theme, out PixelGraph graph) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         string? caption = null;
         var options = new PixelLayoutOptions { DefaultTheme = theme };
         graph = Assert.IsType<PixelGraph>(source.Contains("c4-beta", StringComparison.Ordinal)

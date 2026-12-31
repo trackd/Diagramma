@@ -1,5 +1,3 @@
-using System.Buffers;
-
 namespace Diagramma.Mermaid.Parsing.Configuration;
 
 /// <summary>
@@ -122,10 +120,10 @@ internal static class ThemeVariableKinds {
         if (kind == default)
             return false;
         value = value.Trim();
-        silent = value.IsEmpty || kind == 'c' && value is "[]";
+        silent = value.IsEmpty || (kind == 'c' && value is "[]");
         // An embedded state's frame takes the state's own fill for it.
         bool inherits = name is "stateEmbedFrameBkg" && value.Equals("currentColor", StringComparison.OrdinalIgnoreCase);
-        return silent || !inherits && !IsTaken(kind, value);
+        return silent || (!inherits && !IsTaken(kind, value));
     }
 
     /// <summary>The kind a list has the word under, a blank for a colour; the default when it has no such word.</summary>
@@ -152,7 +150,7 @@ internal static class ThemeVariableKinds {
         'w' => value.Equals("normal", StringComparison.OrdinalIgnoreCase) || value.Equals("bold", StringComparison.OrdinalIgnoreCase)
             || value is [>= '1' and <= '9', '0', '0'],
         'f' => IsFamily(value),
-        's' => value.Equals("none", StringComparison.OrdinalIgnoreCase) || value.StartsWith("drop-shadow(", StringComparison.OrdinalIgnoreCase) && value[^1] == ')',
+        's' => value.Equals("none", StringComparison.OrdinalIgnoreCase) || (value.StartsWith("drop-shadow(", StringComparison.OrdinalIgnoreCase) && value[^1] == ')'),
         'b' => value.Equals("true", StringComparison.OrdinalIgnoreCase) || value.Equals("false", StringComparison.OrdinalIgnoreCase),
         'o' => value[^1] == '%' ? IsUnder(value[..^1], 3, 100) : IsUnder(value, 6, 1),
         _ => true,
@@ -162,9 +160,11 @@ internal static class ThemeVariableKinds {
     internal static bool IsFamily(ReadOnlySpan<char> value) {
         if (value.Length > 200 || !value.ContainsAnyExcept(s_number))
             return false;
-        foreach (char character in value)
+        foreach (char character in value) {
             if (!char.IsLetterOrDigit(character) && !char.IsWhiteSpace(character) && !char.IsSurrogate(character) && character is not (',' or '\'' or '"' or '_' or '.' or '-'))
                 return false;
+        }
+
         return true;
     }
 
@@ -176,7 +176,7 @@ internal static class ThemeVariableKinds {
         if (!value.EndsWith("padding"))
             return false;
         value = value[..^7].TrimEnd();
-        return value.IsEmpty || value[^1] == '*' && IsNumber(value[..^1].TrimEnd(), 6);
+        return value.IsEmpty || (value[^1] == '*' && IsNumber(value[..^1].TrimEnd(), 6));
     }
 
     private static bool IsUnder(ReadOnlySpan<char> value, int digits, double most) =>

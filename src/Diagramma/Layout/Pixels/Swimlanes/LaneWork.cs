@@ -4,7 +4,7 @@ namespace Diagramma.Layout.Pixels.Swimlanes;
 /// The work budget of a swimlane layout (of a graph type under <c>layout: swimlane</c>, and of the swimlane diagram type): the steps
 /// of its loops that grow faster than its nodes and edges (ordering the edges, spreading their ends, finding line hops and
 /// drawing them, placing labels, turning routes past boxes). The node and edge budgets bound a diagram's size, but a host may
-/// raise them; this bounds the time, whatever they are. <see cref="Mermaid.Parsing.SceneParser"/> arms it for a diagram laid
+/// raise them; this bounds the time, whatever they are. <see cref="SceneParser"/> arms it for a diagram laid
 /// out in lanes; a layout that spends it all stops with <see cref="Exhausted"/>, reported as <c>TooManyEdges</c>.
 /// </summary>
 internal static class LaneWork {

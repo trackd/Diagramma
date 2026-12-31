@@ -165,22 +165,21 @@ internal static class PngEncoder {
             Span<byte> previous = rented.AsSpan(rowBytes, rowBytes);
             Span<byte> line = rented.AsSpan(rowBytes * 2, scanline);
             previous.Clear();
-            using (var zlib = new ZLibStream(new IdatStream(output), new ZLibCompressionOptions { CompressionLevel = level }, leaveOpen: false)) {
-                for (int y = 0; y < height; y++) {
-                    Layout.WorkWatch.Check();
-                    rows.Fill(y, current);
-                    if (adaptive) {
-                        Filters.Apply(Filters.Choose(current, previous, bytesPerPixel), current, previous, bytesPerPixel, line);
-                        Span<byte> swap = previous;
-                        previous = current;
-                        current = swap;
-                    }
-                    else {
-                        line[0] = 0;
-                        current.CopyTo(line[1..]);
-                    }
-                    zlib.Write(line);
+            using var zlib = new ZLibStream(new IdatStream(output), new ZLibCompressionOptions { CompressionLevel = level }, leaveOpen: false);
+            for (int y = 0; y < height; y++) {
+                WorkWatch.Check();
+                rows.Fill(y, current);
+                if (adaptive) {
+                    Filters.Apply(Filters.Choose(current, previous, bytesPerPixel), current, previous, bytesPerPixel, line);
+                    Span<byte> swap = previous;
+                    previous = current;
+                    current = swap;
                 }
+                else {
+                    line[0] = 0;
+                    current.CopyTo(line[1..]);
+                }
+                zlib.Write(line);
             }
         }
         finally {
@@ -206,7 +205,7 @@ internal static class PngEncoder {
         long remaining = total;
         int blockLeft = 0;
         for (int y = 0; y < height; y++) {
-            Layout.WorkWatch.Check();
+            WorkWatch.Check();
             // The filter byte, then the row, split across block boundaries as needed.
             for (int part = 0; part < 2; part++) {
                 int count = part == 0 ? 1 : rowBytes;
@@ -264,7 +263,7 @@ internal static class PngEncoder {
             int from = 0, to = 0;
             if (Vector128.IsHardwareAccelerated) {
                 // Four pixels at a time; the four bytes left over are written again by the next.
-                Vector128<byte> colors = Vector128.Create((byte)0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14, 255, 255, 255, 255);
+                var colors = Vector128.Create(0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14, 255, 255, 255, 255);
                 for (; to + 16 <= row.Length; from += 16, to += 12)
                     Vector128.Shuffle(Vector128.Create(pixels.Slice(from, 16)), colors).CopyTo(row[to..]);
             }

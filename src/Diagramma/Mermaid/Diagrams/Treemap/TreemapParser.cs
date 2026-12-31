@@ -1,5 +1,3 @@
-using Diagramma.Mermaid.Parsing;
-
 namespace Diagramma.Mermaid.Diagrams.Treemap;
 
 /// <summary>Pipeline entry for <c>treemap-beta</c> and <c>treemap</c>.</summary>

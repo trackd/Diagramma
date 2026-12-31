@@ -1,4 +1,3 @@
-using Diagramma.Mermaid.Parsing;
 using static Diagramma.Layout.Cells.GraphLayout;
 using static Diagramma.Mermaid.Parsing.Styles.StyleDirectives;
 using static Diagramma.Mermaid.Parsing.Tokens.SyntaxReader;
@@ -31,7 +30,7 @@ internal static class FlowchartTextLayout {
         scene = null;
         if (document.HasErrors)
             return false;
-        var curve = FlowchartConfiguration.FlowchartCurve(document);
+        ThemeReader.CurveSetting curve = FlowchartConfiguration.FlowchartCurve(document);
         if (curve.Present)
             document.Report(DiagnosticSeverity.Info, curve.Span, DiagnosticCode.NotRendered);
         int[] graphIndex = ArrayPool<int>.Shared.Rent(document.NodeCount);
@@ -131,8 +130,9 @@ internal static class FlowchartTextLayout {
                 Collapsed = collapsed,
             };
             // These show no text, not even their id.
-            if (node.Shape is ShapeKind.InitialState or ShapeKind.FinalState or ShapeKind.ForkState)
+            if (node.Shape is ShapeKind.InitialState or ShapeKind.FinalState or ShapeKind.ForkState) {
                 node.Label = string.Empty;
+            }
             else if ((data.LabelForm & FlowchartLabelFlags.Present) != 0) {
                 CheckLabel(document, data.Label, data.LabelForm, data.AgentflowBlockLabel);
                 node.Label = Label(data.Label, data.LabelForm, data.AgentflowBlockLabel);
@@ -200,10 +200,13 @@ internal static class FlowchartTextLayout {
             string source = AgentflowLabelLines.Read(FlowchartLabels.AgentflowNormalized(document, in data));
             LabelWarnings.CheckIcon(document, data.Label.IsEmpty ? data.Id : data.Label, source);
             if (source.AsSpan().IndexOfAny(RichMarks) >= 0 &&
-                RichLabel.TryRead(source, _markdownAlwaysOn && !data.Label.IsEmpty || data.AgentflowLabelType == FlowchartLabelType.Markdown, out _, out string plain))
+                RichLabel.TryRead(source, (_markdownAlwaysOn && !data.Label.IsEmpty) || data.AgentflowLabelType == FlowchartLabelType.Markdown, out _, out string plain)) {
                 node.Label = plain;
-            else
+            }
+            else {
                 node.Label = AgentflowLabelLines.ReadDecoded(node.Label, source);
+            }
+
             if (flow && !collapsed) {
                 _subgraphs = true;
                 if (data.Direction is { } direction)
@@ -214,8 +217,10 @@ internal static class FlowchartTextLayout {
                         return document.Fail(Row(row).Span, DiagnosticCode.SubgraphTooDeep, Cap.Depth(MaxSubgraphDepth, "Subgraphs", host: false));
                 }
             }
-            else
+            else {
                 node.WrapWidth = NodeWrapWidth;
+            }
+
             graphIndex[row] = _nodes.Count;
             _nodes.Add(node);
             return true;
@@ -332,7 +337,7 @@ internal static class FlowchartTextLayout {
                 return true;
             }
 
-            if (name is "shape" or "label" || name is "view" && Data<FlowchartNodeData>(Row(row).Parent).Embedded > 0)
+            if (name is "shape" or "label" || (name is "view" && Data<FlowchartNodeData>(Row(row).Parent).Embedded > 0))
                 return true;
             // A collapsed subgraph is a box marked + holding its title, as Mermaid 13's text draws it (shared/src/ascii/forms.ts).
             if (name is "view" && Row(Row(row).Parent).Kind == SyntaxKind.FlowchartSubgraph && value is "collapsed" or "expanded")
@@ -341,11 +346,14 @@ internal static class FlowchartTextLayout {
                 return document.Fail(key, DiagnosticCode.UnsupportedAttribute);
             // Mermaid 13's text drops an image or icon and keeps the label (diagram-flowchart ascii/warnings.ts); an image's or icon's
             // place and size, a grid placement and a title place change nothing it draws, and nor does a key it does not define.
-            if (name is "icon" or "img")
+            if (name is "icon" or "img") {
                 TextDrops.Warn(document, Row(row).Span, "images and icons (labels kept)");
-            else
+            }
+            else {
                 document.Report(name is "form" or "pos" or "w" or "h" or "constraint" or "row" or "column" or "horizontalAlign" or "verticalAlign" or "titlePosition"
                     ? DiagnosticSeverity.Info : DiagnosticSeverity.Warning, Row(row).Span, DiagnosticCode.NotRendered);
+            }
+
             return true;
         }
 
@@ -403,7 +411,7 @@ internal static class FlowchartTextLayout {
         if (blockLabel is not null)
             return MermaidText.Decode(WithoutMarkup(blockLabel, markdown: markdownOverride ?? true, preserveWhitespace: true));
         SourceSpan inner = FlowchartLabels.Inner(document, span, form, out TextForm kind);
-        bool markdown = markdownOverride ?? (kind & TextForm.Markdown) != 0;
+        bool markdown = markdownOverride ?? ((kind & TextForm.Markdown) != 0);
         // Marks are removed before decoding, so a written `#lt;b#gt;` is text and not a tag.
         string text = WithoutMarkup(FlowchartLabels.Scalar(document.Text(inner), form), markdown);
         return Folded(MermaidText.Decode(markdown ? text : text.AsSpan().Trim()));
@@ -415,7 +423,7 @@ internal static class FlowchartTextLayout {
         LabelWarnings.Check(document, span, block ?? document.Text(inner), (kind & TextForm.Markdown) != 0 || (form & FlowchartLabelFlags.MetadataMarkdown) != 0 || ThemeReader.MarkdownAlwaysOn(document));
     }
 
-        private static string Direction(DiagramDirection direction) => direction switch {
+    private static string Direction(DiagramDirection direction) => direction switch {
         DiagramDirection.BottomToTop => "BT",
         DiagramDirection.LeftToRight => "LR",
         DiagramDirection.RightToLeft => "RL",

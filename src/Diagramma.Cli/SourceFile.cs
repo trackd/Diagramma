@@ -1,4 +1,3 @@
-using System.Text;
 using Diagramma.Mermaid;
 
 namespace Diagramma.Cli;
@@ -16,8 +15,10 @@ internal static class SourceFile {
         ReadOnlySpan<byte> bytes = buffer.GetBuffer().AsSpan(0, (int)buffer.Length);
         // No diagram starts with a tag. What is piped in has no ending to tell by.
         if (!(bytes.StartsWith((ReadOnlySpan<byte>)[0x89, 0x50, 0x4E, 0x47]) || bytes.TrimStart("\uFEFF \r\n\t"u8).StartsWith("<"u8)
-            || Path.GetExtension(name).ToUpperInvariant() is ".SVG" or ".PNG"))
+            || Path.GetExtension(name).ToUpperInvariant() is ".SVG" or ".PNG")) {
             return new(name, Text(buffer));
+        }
+
         return MermaidDiagram.TryReadSource(bytes, out string? source) ? new(name, source) { IsFromPicture = true }
             : throw new ToolException($"'{Names.Clean(name)}' is a picture without its Mermaid source: another program made it, or it was drawn with {DrawCommand.NoSource}.");
     }

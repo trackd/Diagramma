@@ -54,7 +54,7 @@ public abstract class DiagramCommand : PSCmdlet, IDisposable {
         catch (SettingException exception) {
             WriteError(new ErrorRecord(exception, exception.Id, ErrorCategory.InvalidArgument, target));
         }
-        catch (Exception exception) when (exception is InvalidOperationException or ArgumentException or NotSupportedException or OverflowException && exception is not RuntimeException) {
+        catch (Exception exception) when (exception is (InvalidOperationException or ArgumentException or NotSupportedException or OverflowException) and not RuntimeException) {
             WriteError(new ErrorRecord(exception, "CannotDraw", ErrorCategory.InvalidOperation, target));
         }
         return false;
@@ -64,7 +64,7 @@ public abstract class DiagramCommand : PSCmdlet, IDisposable {
     private static ErrorRecord Mistake(MermaidException exception, object? target) {
         DiagnosticCode? code = exception.Diagnostics is [var first, ..] ? first.Code : null;
         ErrorCategory category = code is { } known && known.IsLimit() ? ErrorCategory.LimitsExceeded
-            : exception.Kind is Mermaid.MermaidErrorKind.UnsupportedFormat ? ErrorCategory.NotImplemented : ErrorCategory.ParserError;
+            : exception.Kind is MermaidErrorKind.UnsupportedFormat ? ErrorCategory.NotImplemented : ErrorCategory.ParserError;
         var record = new ErrorRecord(exception, code is { } number ? CodeOf(number) : exception.Code, category, target);
         string where = target is Diagram { Path: { } path } diagram ? string.Create(CultureInfo.InvariantCulture, $"{Names.Clean(path)}:{diagram.Line + exception.Line - 1}: ") : "";
         string hint = target is Diagram { Path: null } text && !text.Source.Contains('\n', StringComparison.Ordinal) && exception.Line == 1
@@ -138,7 +138,7 @@ public abstract class DiagramCommand : PSCmdlet, IDisposable {
         if (!IsFileSystem(provider, path))
             yield break;
         foreach (string file in found) {
-            if (File.Exists(file) || withFolders && Directory.Exists(file))
+            if (File.Exists(file) || (withFolders && Directory.Exists(file)))
                 yield return file;
             else if (!Directory.Exists(file))
                 Fail("PathNotFound", ErrorCategory.ObjectNotFound, $"There is no file '{Names.Clean(file)}'.", path);

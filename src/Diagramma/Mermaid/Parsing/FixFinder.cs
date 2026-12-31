@@ -1,9 +1,4 @@
-using System.Buffers;
 using System.Collections.Frozen;
-using Diagramma.Layout;
-using Diagramma.Mermaid.Diagrams.Flowchart;
-using Diagramma.Mermaid.Syntax;
-using Diagramma.Rendering;
 
 namespace Diagramma.Mermaid.Parsing;
 
@@ -191,9 +186,11 @@ internal sealed class FixFinder : IDisposable {
             path = path[(dot + 1)..];
         }
         var keys = new List<string>();
-        foreach (ConfigKeySchema.Entry entry in ConfigKeySchema.Branch(branch))
+        foreach (ConfigKeySchema.Entry entry in ConfigKeySchema.Branch(branch)) {
             if (entry.Kind != ConfigKeyKind.Removed)
                 keys.Add(entry.Key);
+        }
+
         return [.. keys];
     }
 
@@ -232,9 +229,11 @@ internal sealed class FixFinder : IDisposable {
         }
 
         static bool StartsDiagram(ReadOnlySpan<char> line) {
-            foreach (IDiagramParser parser in MermaidPipeline.Default.Parsers)
+            foreach (IDiagramParser parser in MermaidPipeline.Default.Parsers) {
                 if (parser.CanParse(line))
                     return true;
+            }
+
             return false;
         }
     }
@@ -292,8 +291,9 @@ internal sealed class FixFinder : IDisposable {
         SourceSpan line = LineAt(_mistake.Span.Start);
         int next = Next(line), indent = Indent(line);
         if (line.Start + indent == _mistake.Span.Start && _source.AsSpan(_mistake.Span.End, line.End - _mistake.Span.End).TrimStart() is [':', ..]
-            && (next == _source.Length || Indent(LineAt(next)) <= indent))
+            && (next == _source.Length || Indent(LineAt(next)) <= indent)) {
             _ = Try("Remove this setting", At(SourceSpan.FromBounds(line.Start, next), ""));
+        }
     }
 
     /// <summary>Closes a block after the lines that are indented deeper than its first, or else at the end of the text.</summary>
@@ -311,7 +311,7 @@ internal sealed class FixFinder : IDisposable {
         }
         string text = string.Concat(_eol, _source.AsSpan(opener.Start, indent), closer), title = $"Add '{closer}'";
         int last = _source.AsSpan().TrimEnd().Length;
-        return end > opener.End && Try(title, At(new(end, 0), text)) || (last != end || end == opener.End) && Try(title, At(new(last, 0), text));
+        return (end > opener.End && Try(title, At(new(end, 0), text))) || ((last != end || end == opener.End) && Try(title, At(new(last, 0), text)));
     }
 
     /// <summary>Ends a description after its indented lines, or after one line: what follows is the diagram.</summary>
@@ -380,17 +380,18 @@ internal sealed class FixFinder : IDisposable {
             if (_type == DiagramType.Sequence && length > 2 && text[at + length - 1] == '-' && text[at + length - 2] == '>')
                 length--;
             ReadOnlySpan<char> arrow = text.Slice(at, length);
-            if ((arrow.IndexOfAny('>', '→') >= 0 || _type == DiagramType.Requirements && arrow is "--") && !IsArrow(arrow, _type))
+            if ((arrow.IndexOfAny('>', '→') >= 0 || (_type == DiagramType.Requirements && arrow is "--")) && !IsArrow(arrow, _type))
                 changes.Add(new(new(line.Start + at, length), Arrow(arrow, usual)));
             at += length - 1;
         }
-        if (changes.Count > 0)
+        if (changes.Count > 0) {
             _ = Try(changes.Count > 1 ? "Correct the arrows" : usual switch {
                 "||--o{" => "Change to '||--o{', one to many",
                 "||--||" => "Change to '||--||', one to one",
                 "}o--o{" => "Change to '}o--o{', many to many",
                 _ => $"Change to '{changes[0].Text}'",
             }, [.. changes]);
+        }
     }
 
     private string Arrow(ReadOnlySpan<char> written, string usual) => _type switch {
@@ -418,22 +419,25 @@ internal sealed class FixFinder : IDisposable {
         int quote = -1, first = -1;
         for (int i = 0; i < text.Length; i++) {
             char c = text[i];
-            if (c == '"')
+            if (c == '"') {
                 quote = quote < 0 ? i : -1;
-            else if (quote >= 0)
+            }
+            else if (quote >= 0) {
                 continue;
+            }
             else if (c is '[' or '(' or '{') {
                 if (open.Count == 0)
                     first = i;
                 open.Push(c switch { '[' => ']', '(' => ')', _ => '}' });
             }
-            else if (open.Count > 0 && c == open.Peek())
+            else if (open.Count > 0 && c == open.Peek()) {
                 open.Pop();
+            }
         }
         if (quote >= 0) {
             // A["text] has its bracket: the quote goes before it.
             int close = quote + 1 + Math.Max(0, text[(quote + 1)..].IndexOfAny("])}"));
-            return close > quote + 1 && Insert("\"", close) || Insert(string.Concat("\"", new string([.. open])), text.Length);
+            return (close > quote + 1 && Insert("\"", close)) || Insert(string.Concat("\"", new string([.. open])), text.Length);
         }
         if (open.Count == 0)
             return false;
@@ -441,9 +445,11 @@ internal sealed class FixFinder : IDisposable {
         int arrow = first + Math.Max(0, text[first..].IndexOfAny("-=<>"));
         while (arrow > first && text[arrow - 1] is ' ' or '\t')
             arrow--;
-        return arrow > first + 1 && Insert(closers, arrow) || Insert(closers, text.Length);
+        return (arrow > first + 1 && Insert(closers, arrow)) || Insert(closers, text.Length);
 
-        bool Insert(string added, int at) => Try($"Add the missing {added}", At(new(line.Start + at, 0), added));
+        bool Insert(string added, int at) {
+            return Try($"Add the missing {added}", At(new(line.Start + at, 0), added));
+        }
     }
 
     /// <summary>Takes a closing bracket out that nothing opened.</summary>
@@ -453,10 +459,12 @@ internal sealed class FixFinder : IDisposable {
         var open = new Stack<char>();
         for (int i = 0; i < text.Length; i++) {
             char c = text[i];
-            if (c == '"' && text[(i + 1)..].IndexOf('"') is >= 0 and var quoted)
+            if (c == '"' && text[(i + 1)..].IndexOf('"') is >= 0 and var quoted) {
                 i += quoted + 1;
-            else if (c is '[' or '(' or '{')
+            }
+            else if (c is '[' or '(' or '{') {
                 open.Push(c switch { '[' => ']', '(' => ')', _ => '}' });
+            }
             else if (c is ']' or ')' or '}') {
                 if (open.Count == 0 || open.Peek() != c)
                     return !(_isUnsure && text.Trim().Length == 1) && Try($"Remove this '{c}'", At(new(line.Start + i, 1), ""));
@@ -500,9 +508,11 @@ internal sealed class FixFinder : IDisposable {
     /// <summary>Quotes around a text, and <c>#quot;</c> for those in it.</summary>
     private DiagnosticFixChange[] Quoted(int start, int end) {
         var changes = new List<DiagnosticFixChange> { At(new(start, 0), "\"") };
-        for (int i = start; i < end; i++)
+        for (int i = start; i < end; i++) {
             if (_source[i] == '"')
                 changes.Add(At(new(i, 1), "#quot;"));
+        }
+
         changes.Add(At(new(end, 0), "\""));
         return [.. changes];
     }
@@ -561,9 +571,10 @@ internal sealed class FixFinder : IDisposable {
     }
 
     private static void Collect(MermaidDocument document, HashSet<(DiagnosticCode, int)> into) {
-        foreach (Diagnostic diagnostic in document.Diagnostics)
+        foreach (Diagnostic diagnostic in document.Diagnostics) {
             if (diagnostic.Severity != DiagnosticSeverity.Info)
                 into.Add((diagnostic.Code, diagnostic.Span.Start));
+        }
     }
 
     private bool Try(string title, params DiagnosticFixChange[] changes) {
@@ -584,7 +595,7 @@ internal sealed class FixFinder : IDisposable {
             if (after.Severity == DiagnosticSeverity.Info)
                 continue;
             int start = Before(after.Span.Start, changes);
-            if (after.Code == _mistake.Code && start == _mistake.Span.Start || start <= _listed && !before.Contains((after.Code, start)))
+            if ((after.Code == _mistake.Code && start == _mistake.Span.Start) || (start <= _listed && !before.Contains((after.Code, start))))
                 return false;
         }
         return true;
@@ -596,9 +607,10 @@ internal sealed class FixFinder : IDisposable {
         var left = new HashSet<(DiagnosticCode, int)>();
         foreach (Diagnostic after in read.Diagnostics)
             left.Add((after.Code, Before(after.Span.Start, changes)));
-        foreach ((DiagnosticCode Code, int Start) mistake in _read)
+        foreach ((DiagnosticCode Code, int Start) mistake in _read) {
             if (!left.Contains(mistake))
                 _solved.Add(mistake);
+        }
     }
 
     /// <summary>
@@ -614,12 +626,16 @@ internal sealed class FixFinder : IDisposable {
         foreach (ref readonly SyntaxRow row in read.Rows)
             now.Add((row.Kind, Before(row.Span.Start, changes)));
         var kept = new HashSet<int>(_rows.Length);
-        foreach ((SyntaxKind Kind, int Start) row in _rows)
+        foreach ((SyntaxKind Kind, int Start) row in _rows) {
             if (now.Contains(row))
                 kept.Add(LineAt(row.Start).Start);
-        foreach ((_, int start) in _rows)
+        }
+
+        foreach ((_, int start) in _rows) {
             if ((start < from || start > to) && !kept.Contains(LineAt(start).Start))
                 return false;
+        }
+
         return true;
     }
 

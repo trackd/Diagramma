@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 
@@ -17,7 +16,7 @@ public sealed class TextStyleTests {
 
     [Fact]
     public void Colors_HaveNoOpacityInACell() {
-        TextColor half = TextColor.FromInk(new RgbaColor(0x123456, 128));
+        var half = TextColor.FromInk(new RgbaColor(0x123456, 128));
         Assert.Equal(new TextStyle(TextColor.FromRgb(0x123456), TextColor.FromRgb(0x123456)), new TextStyle(half, half));
     }
 

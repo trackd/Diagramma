@@ -169,7 +169,7 @@ internal static partial class ArchitectureLayout {
         /// </summary>
         internal List<(int X, int Y)>? Search(RouteEdge edge, (int X, int Y) start, int inward, (int X, int Y) goal, int goalOut,
             (int Left, int Top, int Right, int Bottom) window, CellMarks own) {
-            Layout.WorkWatch.Check();
+            WorkWatch.Check();
             int columns = window.Right - window.Left + 1, rows = window.Bottom - window.Top + 1;
             int states = columns * rows * 4, target = states;
             if (_stamp.Length < states + 1) {
@@ -229,9 +229,18 @@ internal static partial class ArchitectureLayout {
             cells.Reverse();
             return cells;
 
-            int State(int sx, int sy, int d) => ((((sy - window.Top) * columns) + (sx - window.Left)) * 4) + d;
-            int Distance(int dx, int dy) => Math.Abs(dx - goal.X) + Math.Abs(dy - goal.Y);
-            int CostOf(int state) => _stamp[state] == run ? _cost[state] : int.MaxValue;
+            int State(int sx, int sy, int d) {
+                return ((((sy - window.Top) * columns) + (sx - window.Left)) * 4) + d;
+            }
+
+            int Distance(int dx, int dy) {
+                return Math.Abs(dx - goal.X) + Math.Abs(dy - goal.Y);
+            }
+
+            int CostOf(int state) {
+                return _stamp[state] == run ? _cost[state] : int.MaxValue;
+            }
+
             void Reach(int state, int value, int previous) {
                 _stamp[state] = run;
                 _cost[state] = value;
@@ -329,7 +338,7 @@ internal static partial class ArchitectureLayout {
                     t++;
                 int m = result.Count - 1;
                 int inward = m == 0 ? Opposite(edge.SourceArm) : Step(result, m - 1);
-                if (Detour(edge, path, result, s, t, inward) is ({ } cells, int end)) {
+                if (Detour(edge, path, result, s, t, inward) is ( { } cells, int end)) {
                     t = end;
                     result.AddRange(cells);
                     changed = true;
@@ -374,7 +383,7 @@ internal static partial class ArchitectureLayout {
                 for (int i = end + 1; i < path.Count; i++)
                     own.Add(field.Index(path[i].X, path[i].Y));
                 foreach (int margin in (ReadOnlySpan<int>)[4, 16, 64]) {
-                    var window = (Math.Max(0, left - margin), Math.Max(0, top - margin), Math.Min(field.Width - 1, right + margin), Math.Min(field.Height - 1, bottom + margin));
+                    (int, int, int, int) window = (Math.Max(0, left - margin), Math.Max(0, top - margin), Math.Min(field.Width - 1, right + margin), Math.Min(field.Height - 1, bottom + margin));
                     if (field.Search(edge, start, inward, path[end], goalOut, window, own) is { } cells)
                         return (cells, end);
                 }

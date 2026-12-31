@@ -40,7 +40,9 @@ public enum DirectiveKind : byte {
 /// </summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct FrontMatter : ISyntaxNode<FrontMatter> {
-    internal FrontMatter(SyntaxNode node) => Node = node;
+    internal FrontMatter(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -100,7 +102,9 @@ public readonly struct FrontMatter : ISyntaxNode<FrontMatter> {
 /// </summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct FrontMatterEntry : ISyntaxNode<FrontMatterEntry> {
-    internal FrontMatterEntry(SyntaxNode node) => Node = node;
+    internal FrontMatterEntry(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -143,7 +147,9 @@ public readonly struct FrontMatterEntry : ISyntaxNode<FrontMatterEntry> {
 /// </summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct Directive : ISyntaxNode<Directive> {
-    internal Directive(SyntaxNode node) => Node = node;
+    internal Directive(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -180,7 +186,9 @@ public readonly struct Directive : ISyntaxNode<Directive> {
 /// <summary><c>accTitle: text</c>. The text runs to the end of the line, trimmed. The last one wins.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct AccessibleTitle : ISyntaxNode<AccessibleTitle> {
-    internal AccessibleTitle(SyntaxNode node) => Node = node;
+    internal AccessibleTitle(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -202,7 +210,9 @@ public readonly struct AccessibleTitle : ISyntaxNode<AccessibleTitle> {
 /// </summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct AccessibleDescription : ISyntaxNode<AccessibleDescription> {
-    internal AccessibleDescription(SyntaxNode node) => Node = node;
+    internal AccessibleDescription(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -226,7 +236,9 @@ public readonly struct AccessibleDescription : ISyntaxNode<AccessibleDescription
 /// </summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct Title : ISyntaxNode<Title> {
-    internal Title(SyntaxNode node) => Node = node;
+    internal Title(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -251,7 +263,9 @@ public readonly struct Title : ISyntaxNode<Title> {
 /// </summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct Setting : ISyntaxNode<Setting> {
-    internal Setting(SyntaxNode node) => Node = node;
+    internal Setting(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }

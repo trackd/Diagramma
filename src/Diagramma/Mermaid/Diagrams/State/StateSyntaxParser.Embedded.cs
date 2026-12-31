@@ -16,7 +16,7 @@ internal ref partial struct StateSyntaxParser {
         int brace = opener.End - 1, line = LineEnd(opener.Start);
         int body = line + 1, close = EmbeddedBlocks.ClosingLine(_text[.._n], body, anySpace: true);
         SourceSpan openerSpan = Span(opener.Start, opener.End);
-        SourceSpan bodySpan = SourceSpan.FromBounds(Span(line, body).End, close < 0 ? _source.Length : Span(close, close + 1).Start);
+        var bodySpan = SourceSpan.FromBounds(Span(line, body).End, close < 0 ? _source.Length : Span(close, close + 1).Start);
 
         int i = opener.Start + 7;
         while (_text[i] is ' ' or '\t')
@@ -97,11 +97,13 @@ internal ref partial struct StateSyntaxParser {
         ref PooledBuffer<EmbeddedDiagramData> blocks = ref _document.Table<EmbeddedDiagramData>().Items;
         foreach (StateFoldData fold in folds.Items.Span) {
             int state = _document.FindId(_document.Text(fold.Id));
-            if (state >= 0 && StateData(state).Embedded is var block and > 0)
+            if (state >= 0 && StateData(state).Embedded is var block and > 0) {
                 blocks[block - 1].Folded = true;
-            else
+            }
+            else {
                 _document.Report(DiagnosticSeverity.Error, fold.Id, DiagnosticCode.InvalidStateData,
                     $"`@{{ view: collapsed }}` folds a `mermaid` block, and `{_document.Text(fold.Id)}` is not one. Folding other states is not supported.", default);
+            }
         }
     }
 }

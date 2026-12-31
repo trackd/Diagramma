@@ -1,7 +1,6 @@
 using System.Numerics;
 using Diagramma.Charts;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Rendering.Scenes;
 
@@ -211,7 +210,7 @@ public sealed class ScenePartTests {
     [Fact]
     public void GeneratedAndCellScenes_DoNotInventSourceSpans() {
         PixelScene cynefin = Arrange("cynefin-beta\nclear \"Routine\"");
-        var defaults = cynefin.Parts.Where(part => part.Kind == ScenePartKind.Group && part.Id != "clear").ToArray();
+        ScenePart[] defaults = cynefin.Parts.Where(part => part.Kind == ScenePartKind.Group && part.Id != "clear").ToArray();
         Assert.Equal(4, defaults.Length);
         Assert.All(defaults, static part => Assert.Null(part.SourceSpan));
         PixelScene cells = Arrange("flowchart LR\nA --> B", new PixelLayoutOptions { Mode = LayoutMode.Cells });
@@ -219,10 +218,7 @@ public sealed class ScenePartTests {
     }
 
     [Fact]
-    public void InvisibleEdges_AreNotParts() {
-        Assert.Equal(["A", "B"], Told(Arrange("flowchart LR\nA ~~~ B")));
-        // Mermaid 13's block has no invisible link: `~~~` is a block there (BlockIds_FollowMermaid13sLexer).
-    }
+    public void InvisibleEdges_AreNotParts() => Assert.Equal(["A", "B"], Told(Arrange("flowchart LR\nA ~~~ B")));// Mermaid 13's block has no invisible link: `~~~` is a block there (BlockIds_FollowMermaid13sLexer).
 
     [Fact]
     public void States() {

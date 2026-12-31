@@ -65,7 +65,7 @@ internal static class EventModelingCurve {
         /// <summary>Whether the route turns a right angle at the point.</summary>
         internal readonly bool Turns(int index) => Kind != CurveKind.Linear && index > 0 && index < Last && Aligned(index) && Aligned(index + 1)
             && Length(index) >= Near && Length(index + 1) >= Near
-            && MathF.Abs(_points[index].X - _points[index - 1].X) < Near != MathF.Abs(_points[index + 1].X - _points[index].X) < Near;
+            && (MathF.Abs(_points[index].X - _points[index - 1].X) < Near) != (MathF.Abs(_points[index + 1].X - _points[index].X) < Near);
 
         /// <summary>Whether the point lies part of the way along one straight run, where it adds nothing.</summary>
         internal readonly bool MidRun(int index) => index < Last && Aligned(index) && Aligned(index + 1)
@@ -144,10 +144,14 @@ internal static class EventModelingCurve {
             if (Between(b.Y, a.Y, d.Y))
                 route[1].Y = route[2].Y = StepCorner(kind, a.Y, d.Y, HeadLength);
         }
-        else if (Same(a.Y, b.Y) && Same(b.X, c.X) && Same(c.Y, d.Y) && Between(b.X, a.X, d.X))
+        else if (Same(a.Y, b.Y) && Same(b.X, c.X) && Same(c.Y, d.Y) && Between(b.X, a.X, d.X)) {
             route[1].X = route[2].X = StepCorner(kind, a.X, d.X, HeadLength);
+        }
 
-        static bool Same(float left, float right) => MathF.Abs(left - right) < Near;
+        static bool Same(float left, float right) {
+            return MathF.Abs(left - right) < Near;
+        }
+
         static bool Between(float at, float from, float to) {
             float sign = MathF.Sign(to - from);
             return sign != 0 && sign * (at - from) > 0 && sign * (to - (sign * HeadLength) - at) > 0;

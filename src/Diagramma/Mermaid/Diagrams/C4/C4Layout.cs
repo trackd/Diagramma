@@ -35,11 +35,13 @@ internal static class C4Layout {
         var edges = new List<Edge>();
         string? title = null;
         if (!Read(document, nodes, edges, false, out bool groups, out _, out _, out _, out _, ref title, out string direction, out SourceSpan keyword)
-            || !MermaidLimits.FitsCellLayout(document, nodes.Count))
+            || !MermaidLimits.FitsCellLayout(document, nodes.Count)) {
             return false;
+        }
+
         C4Configuration.C4Metrics metrics = C4Configuration.C4Geometry(document);
         int shapesPerRow = metrics.ShapesPerRow ?? 4, boundariesPerRow = metrics.BoundariesPerRow ?? 2;
-        bool rows = edges.Count == 0 && direction is ("TD" or "TB");
+        bool rows = edges.Count == 0 && direction is "TD" or "TB";
         if (!RowCounts(document, rows, ref shapesPerRow, ref boundariesPerRow))
             return false;
         if (rows)
@@ -63,11 +65,13 @@ internal static class C4Layout {
         Span<int?> fontWeights = fontWeightsBuffer[..C4Configuration.C4FontCount];
         Buffer32<SceneStyle> colorsBuffer = default;
         Span<SceneStyle> colors = colorsBuffer[..((int)C4ElementKind.ComponentQueueExt + 1)];
-        var metrics = C4Configuration.C4Geometry(document, fontSizes, fontFamilies, options, fontWeights, colors);
+        C4Configuration.C4Metrics metrics = C4Configuration.C4Geometry(document, fontSizes, fontFamilies, options, fontWeights, colors);
         // Mermaid 13 lays every C4 diagram out on its grid (diagram-c4 layout/grid.ts), whatever the theme.
-        if (!Read(document, nodes, edges, true, out _, out var labelOffsets, out var scopedNodes, out var richLabels, out captionRuns, ref caption, out _, out SourceSpan keyword, true, fontSizes, fontFamilies, fontWeights,
-            Math.Min(options.MaxNodes, MaxElements), Math.Min(options.MaxEdges, MaxRelationships), options.MaxDepth, colors, Inks.Of(C4Configuration.C4BetaPaint(document, options), options.Theme ?? DiagramTheme.Mermaid12), options.MaxStyleEntries))
+        if (!Read(document, nodes, edges, true, out _, out List<(int Edge, Vector2 Offset)>? labelOffsets, out Dictionary<int, int>? scopedNodes, out List<PixelRichLabel>? richLabels, out captionRuns, ref caption, out _, out SourceSpan keyword, true, fontSizes, fontFamilies, fontWeights,
+            Math.Min(options.MaxNodes, MaxElements), Math.Min(options.MaxEdges, MaxRelationships), options.MaxDepth, colors, Inks.Of(C4Configuration.C4BetaPaint(document, options), options.Theme ?? DiagramTheme.Mermaid12), options.MaxStyleEntries)) {
             return null;
+        }
+
         bool grid = nodes.Count > 0;
         string gridDirection = "TB";
         int shapesPerRow = metrics.ShapesPerRow ?? 4, boundariesPerRow = metrics.BoundariesPerRow ?? 2;
@@ -76,11 +80,16 @@ internal static class C4Layout {
         for (int row = 1; row < document.NodeCount; row++) {
             if (document.Row(row).Kind == SyntaxKind.Setting && document.Text(document.Data<PreambleData>(row).Key) is "direction") {
                 string value = document.Text(document.Data<PreambleData>(row).Value) switch {
-                    "TB" => "TB", "BT" => "BT", "LR" => "LR", "RL" => "RL", _ => string.Empty,
+                    "TB" => "TB",
+                    "BT" => "BT",
+                    "LR" => "LR",
+                    "RL" => "RL",
+                    _ => string.Empty,
                 };
                 int parent = document.Row(row).Parent;
-                if (document.Row(parent).Kind == SyntaxKind.C4Diagram)
+                if (document.Row(parent).Kind == SyntaxKind.C4Diagram) {
                     gridDirection = value;
+                }
                 else if (document.Row(parent).Kind == SyntaxKind.C4Boundary) {
                     if (scopedNodes is not null && scopedNodes.TryGetValue(parent, out int scopedNode)) {
                         nodes[scopedNode].Direction = value;
@@ -93,11 +102,16 @@ internal static class C4Layout {
         // Mermaid 13 wraps an element's text unless `wrap` is false, and a relation or boundary only at a root `wrap: true`
         // (diagram-c4 config.ts `wrap`, `wrapAll`).
         bool wraps13 = options.Theme is not null;
-        PixelGraph? graph = PixelGraph.Arrange(nodes, edges, [], gridDirection, options, c4Grid: grid,
+        var graph = PixelGraph.Arrange(nodes, edges, [], gridDirection, options, c4Grid: grid,
             c4ShapesPerRow: shapesPerRow, c4BoundariesPerRow: boundariesPerRow,
             richLabels: richLabels, c4Spacing: new(metrics.MarginX, metrics.MarginY, metrics.ShapeMargin) {
-                NodeWidth = metrics.Width, NodePadding = metrics.ShapePadding, NextLinePadding = metrics.NextLinePadding,
-                WrapElements = metrics.WrapElements ?? (wraps13 ? true : null), WrapOthers = metrics.WrapOthers ?? (wraps13 ? false : null), WrapTitle = metrics.WrapOthers, TitleRow = C4GridSpacing.Mermaid13TitleRow,
+                NodeWidth = metrics.Width,
+                NodePadding = metrics.ShapePadding,
+                NextLinePadding = metrics.NextLinePadding,
+                WrapElements = metrics.WrapElements ?? (wraps13 ? true : null),
+                WrapOthers = metrics.WrapOthers ?? (wraps13 ? false : null),
+                WrapTitle = metrics.WrapOthers,
+                TitleRow = C4GridSpacing.Mermaid13TitleRow,
                 LabelOffsets = labelOffsets,
             });
         if (graph is null)
@@ -151,7 +165,7 @@ internal static class C4Layout {
                 scope = ([], []);
             (nodes[i].Shape == ShapeKind.Cluster ? scope.Boundaries : scope.Shapes).Add(i);
         }
-        foreach (var (shapes, boundaries) in scopes.Values) {
+        foreach ((List<int>? shapes, List<int>? boundaries) in scopes.Values) {
             Below(shapes, shapesPerRow);
             Below(boundaries, boundariesPerRow);
             if (shapes.Count == 0)
@@ -165,13 +179,15 @@ internal static class C4Layout {
             for (int i = 0; i < items.Count - perRow; i++)
                 Link(items[i], items[i + perRow]);
         }
-        void Link(int from, int to) => edges.Add(new(from, to, string.Empty, false, false, Deferred: true));
+        void Link(int from, int to) {
+            edges.Add(new(from, to, string.Empty, false, false, Deferred: true));
+        }
     }
 
     internal static bool Arrange(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out Vector2 size) {
         scene = new PixelSceneBuilder(options.DrawnOnce);
         size = default;
-        if (Arrange(document, options, ref caption, out var captionRuns) is not { } graph)
+        if (Arrange(document, options, ref caption, out List<PixelTextLine>? captionRuns) is not { } graph)
             return false;
         // The title takes c4TitleColor (render/paint.ts), the page's text unless a theme or the author sets it.
         TextColor titleInk = C4Configuration.C4BetaPaint(document, options)[C4BetaThemeColors.Role.Title];
@@ -224,7 +240,7 @@ internal static class C4Layout {
             return document.FailOnce(document.Row(styleUsage.Over).Span, DiagnosticCode.StyleLimitExceeded, Cap.Styles(maxStyles, "style calls", pixels));
         // A cell box has no colours: only a relation's named arguments say more than colour (`$type="birel"`, `$techn`).
         styleUsage.Elements &= pixels;
-        using C4Structure structure = C4Structure.Create(document, sharedDeclarations || structuralUpdates, maxNodes, out bool validStructure);
+        using var structure = C4Structure.Create(document, sharedDeclarations || structuralUpdates, maxNodes, out bool validStructure);
         if (!validStructure || !structure.Validate(document, maxDepth, pixels))
             return false;
         bool hasStatements = false;
@@ -239,7 +255,7 @@ internal static class C4Layout {
                     hasStatements = current.FirstChild >= 0;
                     break;
                 case SyntaxKind.Title: {
-                    var parsed = pixels ? MermaidLabelText.Read(document, document.Data<PreambleData>(row).Value, markdown) : default;
+                    MermaidLabelText parsed = pixels ? MermaidLabelText.Read(document, document.Data<PreambleData>(row).Value, markdown) : default;
                     title = pixels ? parsed.Text : LabelMarkup.Decode(document, null, document.Text(document.Data<PreambleData>(row).Value));
                     titleRuns = parsed.Runs;
                     if (!pixels)
@@ -289,8 +305,12 @@ internal static class C4Layout {
                         string? key = equals < 0
                             ? relation ? i switch { 2 or 3 => "colour", 4 or 5 => "offset", _ => null } : i switch { 1 => "fill", 2 => "color", 3 => "stroke", _ => null }
                             : item[..equals].Trim() switch {
-                                "$bgColor" when !relation => "fill", "$fontColor" when !relation => "color", "$borderColor" when !relation => "stroke",
-                                "$textColor" or "$lineColor" when relation => "colour", "$offsetX" or "$offsetY" when relation => "offset", _ => null,
+                                "$bgColor" when !relation => "fill",
+                                "$fontColor" when !relation => "color",
+                                "$borderColor" when !relation => "stroke",
+                                "$textColor" or "$lineColor" when relation => "colour",
+                                "$offsetX" or "$offsetY" when relation => "offset",
+                                _ => null,
                             };
                         string value = Decode(equals < 0 ? item : item[(equals + 1)..]);
                         if (key is null || value.AsSpan().Trim().IsEmpty) {
@@ -298,8 +318,9 @@ internal static class C4Layout {
                                 Omitted(document, row);
                             continue;
                         }
-                        if (key == "colour")
+                        if (key == "colour") {
                             TextDrops.Warn(document, current.Span, C4Colours);
+                        }
                         else if (key == "offset") {
                             if (double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out double offset) && offset != 0)
                                 TextDrops.Warn(document, current.Span, "label offsets ($offsetX, $offsetY)");
@@ -333,9 +354,10 @@ internal static class C4Layout {
                     : document.Row(parent).Kind == SyntaxKind.C4Diagram ? -1 : nodeOfRow[parent];
             }
             if (structure.Enabled) {
-                for (int row = 1; row < document.NodeCount; row++)
+                for (int row = 1; row < document.NodeCount; row++) {
                     if (document.Row(row).Kind == SyntaxKind.C4Boundary)
                         nodeOfRow[row] = nodeOfRow[structure.Last(row)];
+                }
             }
             if (pixels)
                 scopedNodes = nodeOfRow;
@@ -367,16 +389,20 @@ internal static class C4Layout {
                         writtenTo = fields[(int)Role.To];
                         if (!LabelField(document, fields[(int)Role.Label], markdown, out relationName)
                             || !LabelField(document, fields[(int)Role.Technology], markdown, out relationType)
-                            || !LabelField(document, fields[(int)Role.Description], markdown, out relationDescription))
+                            || !LabelField(document, fields[(int)Role.Description], markdown, out relationDescription)) {
                             return false;
+                        }
+
                         for (int i = 0; i < first + 2; i++)
                             args.Add(string.Empty); // the index and the ends, which are no labels
                         args.Add(relationName.Text);
                         args.Add(relationType.Text);
                         args.Add(relationDescription.Text);
                         if (extra || C4Arguments.HasValue(document, fields, Role.Sprite) || C4Arguments.HasValue(document, fields, Role.Tags)
-                            || C4Arguments.HasValue(document, fields, Role.Link) || C4Arguments.HasValue(document, fields, Role.Shape))
+                            || C4Arguments.HasValue(document, fields, Role.Link) || C4Arguments.HasValue(document, fields, Role.Shape)) {
                             Omitted(document, row);
+                        }
+
                         authored = new SceneStyle { Color = EffectiveColor(document, fields[(int)Role.TextColor], words: true), Stroke = EffectiveColor(document, fields[(int)Role.LineColor]) };
                     }
                     else {
@@ -385,8 +411,10 @@ internal static class C4Layout {
                         Span<SourceSpan> fields = relationshipFields;
                         if (!Arguments(document, row, args) || !C4Arguments.Read(document, row, fields, out bool extra, out _, styleUsage.Relationships)
                             || !CellField(document, fields[(int)Role.Label], out string name) || !CellField(document, fields[(int)Role.Technology], out string technology)
-                            || !CellField(document, fields[(int)Role.Description], out string description))
+                            || !CellField(document, fields[(int)Role.Description], out string description)) {
                             return false;
+                        }
+
                         kind = C4Arguments.RelationshipKind(document, fields, kind);
                         args.Clear();
                         for (int i = 0; i < first + 2; i++)
@@ -443,9 +471,12 @@ internal static class C4Layout {
                             (labelOffsets ??= []).Add((edges.Count, offset));
                     }
                     edges.Add(new(from, to, label, true, false) {
-                        FromArrow = kind == C4RelationKind.TwoWay, FromPort = fromPort, ToPort = toPort,
+                        FromArrow = kind == C4RelationKind.TwoWay,
+                        FromPort = fromPort,
+                        ToPort = toPort,
                         // In pixels a line runs as it is written, a Rel_Back's arrowhead at its start.
-                        ReverseRanking = pixels ? kind == C4RelationKind.Back : fromPort is 'T' or 'L', SourceSpan = current.Span,
+                        ReverseRanking = pixels ? kind == C4RelationKind.Back : fromPort is 'T' or 'L',
+                        SourceSpan = current.Span,
                         PixelFont = C4Fonts.Resolve(C4Configuration.C4MessageFontIndex, fontSizes, fontFamilies, fontWeights, fonts),
                         Style = pixels
                             ? new SceneStyle { Stroke = TextColor.Of(inks.Relation), Color = TextColor.Of(inks.Label) }.Merge(authored) with { Fill = inks.Tag }
@@ -469,11 +500,11 @@ internal static class C4Layout {
 
     private static bool Element(MermaidDocument document, int row, List<string> args, List<Node> nodes, Dictionary<int, int> nodeOfRow, bool pixels, ref bool groups,
         ReadOnlySpan<float?> fontSizes, ReadOnlySpan<LabelFont?> fontFamilies, ReadOnlySpan<int?> fontWeights, Span<PixelFontOverride?> fonts, int maxNodes, int maxDepth, bool includeStyles, in C4Structure structure, bool markdown, ref List<PixelRichLabel>? richLabels, ReadOnlySpan<SceneStyle> colors, in Inks inks) {
-        Layout.WorkWatch.Check();
+        WorkWatch.Check();
         ref SyntaxRow current = ref document.Row(row);
         ref C4CallData data = ref document.Data<C4CallData>(row);
         bool block = current.Kind == SyntaxKind.C4Boundary;
-        C4ElementKind semanticKind = (C4ElementKind)data.Kind;
+        var semanticKind = (C4ElementKind)data.Kind;
         if (!pixels && args.Count == 1)
             args.Add(string.Empty);
         ReadOnlySpan<char> method = document.Text(data.Macro);
@@ -495,8 +526,10 @@ internal static class C4Layout {
             Buffer32<SourceSpan> fieldsBuffer = default;
             Span<SourceSpan> fields = fieldsBuffer[..(int)Role.Count];
             if (!C4Arguments.Read(document, row, fields, out bool extra, out _, includeStyles || structure.Enabled, structure)
-                || !LabelField(document, fields[(int)Role.Label], markdown, out nameText))
+                || !LabelField(document, fields[(int)Role.Label], markdown, out nameText)) {
                 return false;
+            }
+
             if (!block) {
                 semanticKind = C4Arguments.Kind(document, row, fields);
                 person = semanticKind is C4ElementKind.Person or C4ElementKind.PersonExt;
@@ -513,8 +546,10 @@ internal static class C4Layout {
             args.Add(nameText.Text);
             if (block) {
                 if (!LabelField(document, fields[(int)Role.Type], markdown, out typeText)
-                    || !LabelField(document, fields[(int)Role.Description], markdown, out descriptionText))
+                    || !LabelField(document, fields[(int)Role.Description], markdown, out descriptionText)) {
                     return false;
+                }
+
                 boundaryType = typeText.Text;
                 boundaryDescription = descriptionText.Text;
                 if (fields[(int)Role.Type].Start == 0)
@@ -522,8 +557,10 @@ internal static class C4Layout {
             }
             else {
                 if (!LabelField(document, fields[(int)Role.Technology], markdown, out typeText)
-                    || !LabelField(document, fields[(int)Role.Description], markdown, out descriptionText))
+                    || !LabelField(document, fields[(int)Role.Description], markdown, out descriptionText)) {
                     return false;
+                }
+
                 technology = typeText.Text;
                 if (maximum == 4)
                     args.Add(technology);
@@ -534,10 +571,15 @@ internal static class C4Layout {
             deployment |= block && fields[(int)Role.NodeKind].Start > 0;
             if (extra || C4Arguments.HasValue(document, fields, Role.Link)
                 || ((block || !shapeOverride.HasValue) && (C4Arguments.HasValue(document, fields, Role.Shape)
-                    || C4Arguments.HasValue(document, fields, Role.Sprite) || C4Arguments.HasValue(document, fields, Role.Tags))))
+                    || C4Arguments.HasValue(document, fields, Role.Sprite) || C4Arguments.HasValue(document, fields, Role.Tags)))) {
                 Omitted(document, row);
-            authored = new SceneStyle { Fill = EffectiveColor(document, fields[(int)Role.BackgroundColor]),
-                Color = EffectiveColor(document, fields[(int)Role.FontColor], words: true), Stroke = EffectiveColor(document, fields[(int)Role.BorderColor]) };
+            }
+
+            authored = new SceneStyle {
+                Fill = EffectiveColor(document, fields[(int)Role.BackgroundColor]),
+                Color = EffectiveColor(document, fields[(int)Role.FontColor], words: true),
+                Stroke = EffectiveColor(document, fields[(int)Role.BorderColor])
+            };
         }
         else {
             // The text path reads the arguments by role too, as Mermaid 13 does: a named one (`$descr`) fills its slot, a
@@ -546,8 +588,10 @@ internal static class C4Layout {
             Buffer32<SourceSpan> fieldsBuffer = default;
             Span<SourceSpan> fields = fieldsBuffer[..(int)Role.Count];
             if (!C4Arguments.Read(document, row, fields, out bool extra, out _) || !CellField(document, fields[(int)Role.Label], out string name)
-                || !CellField(document, fields[(int)Role.Description], out string written))
+                || !CellField(document, fields[(int)Role.Description], out string written)) {
                 return false;
+            }
+
             args.RemoveRange(1, args.Count - 1);
             args.Add(name);
             if (block) {
@@ -694,7 +738,7 @@ internal static class C4Layout {
         foreach (ReadOnlySpan<char> line in text.EnumerateLines()) {
             ReadOnlySpan<char> trimmed = line.Trim();
             // Mermaid 13 leaves out a blank line between written lines (core text/label-source.ts labelSource).
-            if (trimmed is ['%', '%', not '{', ..] || trimmed.IsEmpty && !first)
+            if (trimmed is ['%', '%', not '{', ..] || (trimmed.IsEmpty && !first))
                 continue;
             if (!first)
                 lines.Append('\n');
@@ -723,9 +767,11 @@ internal static class C4Layout {
             if (ThemeVariables.TryColorComponents(decoded, out rgb, out alpha) && alpha == 1)
                 return TextColor.Of(rgb);
         }
-        foreach (Diagnostic diagnostic in document.Diagnostics)
+        foreach (Diagnostic diagnostic in document.Diagnostics) {
             if (diagnostic.Code == DiagnosticCode.NotRendered && diagnostic.Span == span)
                 return default;
+        }
+
         document.Report(DiagnosticSeverity.Warning, span, DiagnosticCode.NotRendered);
         return default;
     }
@@ -759,9 +805,11 @@ internal static class C4Layout {
 
     private static void Omitted(MermaidDocument document, int row) {
         SourceSpan span = document.Row(row).Span;
-        foreach (Diagnostic diagnostic in document.Diagnostics)
+        foreach (Diagnostic diagnostic in document.Diagnostics) {
             if (diagnostic.Code == DiagnosticCode.NotRendered && diagnostic.Span == span)
                 return;
+        }
+
         document.Report(DiagnosticSeverity.Info, span, DiagnosticCode.NotRendered);
     }
 }

@@ -1,6 +1,5 @@
 using System.Numerics;
 using System.Runtime.InteropServices;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Rendering;
 
@@ -25,7 +24,9 @@ public enum ScenePartKind : byte {
 /// instead, which applies the checks of the SVG export.
 /// </remarks>
 public sealed record SceneLink {
-    internal SceneLink(string url, string? target = null) => (Url, Target) = (url, target);
+    internal SceneLink(string url, string? target = null) {
+        (Url, Target) = (url, target);
+    }
 
     /// <summary>The URL as written in the diagram.</summary>
     public string Url { get; }
@@ -44,7 +45,7 @@ public sealed record SceneLink {
     /// <param name="url">The URL to use, or null.</param>
     /// <returns>Whether there is a URL to use.</returns>
     public bool TryGetSafeUrl(bool relativeOnly, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out string? url) {
-        url = Imaging.Svg.SvgLinks.Check(Url, relativeOnly);
+        url = SvgLinks.Check(Url, relativeOnly);
         return url is not null;
     }
 }
@@ -57,7 +58,9 @@ internal sealed record LabelLink(string Url, string Target, string? Title);
 
 /// <summary>A declarative callback for a host to dispatch. Rendering never invokes it.</summary>
 public sealed class SceneCallback {
-    internal SceneCallback(string name, string? arguments = null) => (Name, Arguments) = (name, arguments);
+    internal SceneCallback(string name, string? arguments = null) {
+        (Name, Arguments) = (name, arguments);
+    }
 
     /// <summary>The callback name.</summary>
     public string Name { get; }
@@ -138,7 +141,9 @@ internal sealed class AstNames {
 
 /// <summary>Something of a diagram that can be pointed at, found by <see cref="PixelScene.HitTest"/>.</summary>
 public sealed record ScenePart {
-    internal ScenePart(ScenePartKind kind, string id, string text) => (Kind, Id, Text) = (kind, id, text);
+    internal ScenePart(ScenePartKind kind, string id, string text) {
+        (Kind, Id, Text) = (kind, id, text);
+    }
 
     /// <summary>What it is.</summary>
     public ScenePartKind Kind { get; }
@@ -165,7 +170,7 @@ public sealed record ScenePart {
     /// <summary>The tooltip value's range, excluding quotes, in the Mermaid source.</summary>
     public SourceSpan? TooltipSourceSpan { get; internal init; }
 
-    /// <summary>What Mermaid 13's <c>data-ast</c> calls it, where the type's scheme does not say so from the part itself (<see cref="Imaging.Svg.SvgAstIds"/>).</summary>
+    /// <summary>What Mermaid 13's <c>data-ast</c> calls it, where the type's scheme does not say so from the part itself (<see cref="SvgAstIds"/>).</summary>
     internal AstName? Ast { get => AstNames.Of(_ast); init => _ast = AstNames.Keep(value); }
     private readonly int _ast;
     /// <summary>Whether an edge's statement names <see cref="To"/> before <see cref="From"/>, as <c>A &lt;|-- B</c> does.</summary>
@@ -187,14 +192,18 @@ internal readonly record struct SceneArea {
     private readonly ReadOnlyMemory<Vector2> _curve;
     private readonly Vector2 _min, _max;
 
-    internal SceneArea(int part, Vector2 min, Vector2 max, Vector2[]? points, bool line) =>
+    internal SceneArea(int part, Vector2 min, Vector2 max, Vector2[]? points, bool line) {
         (Part, _min, _max, _points, Line) = (part, min, max, points, line);
+    }
 
-    private SceneArea(int part, Vector2 min, Vector2 max, ReadOnlyMemory<Vector2> curve) =>
+    private SceneArea(int part, Vector2 min, Vector2 max, ReadOnlyMemory<Vector2> curve) {
         (Part, _min, _max, _curve, Line) = (part, min, max, curve, true);
+    }
 
     /// <summary>The polygon of <paramref name="outline"/>, its points and bounds worked out when first asked for.</summary>
-    internal SceneArea(int part, AreaOutline outline) => (Part, _points) = (part, outline);
+    internal SceneArea(int part, AreaOutline outline) {
+        (Part, _points) = (part, outline);
+    }
 
     /// <summary>A line along the Bézier chain <paramref name="curve"/>, with the corners of the points along it.</summary>
     internal static SceneArea Curve(int part, Vector2 min, Vector2 max, ReadOnlyMemory<Vector2> curve) => new(part, min, max, curve);
@@ -223,7 +232,7 @@ internal readonly record struct SceneArea {
         bool inside = false;
         Vector2 b = points[^1];
         foreach (Vector2 a in points) {
-            if (a.Y > point.Y != b.Y > point.Y && point.X < ((b.X - a.X) * (point.Y - a.Y) / (b.Y - a.Y)) + a.X)
+            if ((a.Y > point.Y) != (b.Y > point.Y) && point.X < ((b.X - a.X) * (point.Y - a.Y) / (b.Y - a.Y)) + a.X)
                 inside = !inside;
             b = a;
         }
@@ -552,7 +561,7 @@ public sealed partial class PixelScene {
     internal void MapLabelLinks<TState>(TState state, Func<PixelScene, TState, GeometryLabel, LabelLink?> map) {
         bool copied = _pooledLabels;
         for (int i = 0; i < _labelCount; i++) {
-            if (_labels[i].Link is not { } link || map(this, state, _labels[i]) is var kept && kept == link)
+            if (_labels[i].Link is not { } link || (map(this, state, _labels[i]) is var kept && kept == link))
                 continue;
             if (!copied) {
                 _labels = _labels.AsSpan(0, _labelCount).ToArray();

@@ -1,9 +1,7 @@
-using Diagramma.Tests.Mermaid.Parsing.Configuration;
 using System.Numerics;
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Cartesian;
+using Diagramma.Tests.Mermaid.Parsing.Configuration;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Cartesian;
 
@@ -13,11 +11,15 @@ public sealed class CartesianAxisVisibilityTests {
 
     public static TheoryData<bool, bool, string, string> Cases() {
         var cases = new TheoryData<bool, bool, string, string>();
-        foreach (bool modern in new[] { false, true })
-            foreach (bool horizontal in new[] { false, true })
-                foreach (string axis in new[] { "xAxis", "yAxis" })
+        foreach (bool modern in new[] { false, true }) {
+            foreach (bool horizontal in new[] { false, true }) {
+                foreach (string axis in new[] { "xAxis", "yAxis" }) {
                     foreach (string option in new[] { "showTitle", "showLabel", "showTick", "showAxisLine" })
                         cases.Add(modern, horizontal, axis, option);
+                }
+            }
+        }
+
         return cases;
     }
 
@@ -25,8 +27,8 @@ public sealed class CartesianAxisVisibilityTests {
     [MemberData(nameof(Cases))]
     public void IndependentAxisFlags_RemoveOnlyTheAuthoredLogicalComponent(bool modern, bool horizontal, string axis, string option) {
         using var context = new MermaidParserContext();
-        var baseline = Render(context, Source("", horizontal), modern);
-        var hidden = Render(context, Source("'" + axis + "':{'" + option + "':false}", horizontal), modern);
+        PixelScene baseline = Render(context, Source("", horizontal), modern);
+        PixelScene hidden = Render(context, Source("'" + axis + "':{'" + option + "':false}", horizontal), modern);
         string title = axis == "xAxis" ? "Months" : "Revenue";
         string otherTitle = axis == "xAxis" ? "Revenue" : "Months";
         Assert.Equal(option != "showTitle", Labels(hidden).Contains(title));
@@ -63,8 +65,8 @@ public sealed class CartesianAxisVisibilityTests {
     [InlineData(true, "yAxis", "showAxisLine", 1)]
     public void HiddenTicksAndLines_RemoveTheExpectedGeometryAndRetainTheSeries(bool horizontal, string axis, string option, int removed) {
         using var context = new MermaidParserContext();
-        var baseline = Arrange(context, Source("", horizontal));
-        var actual = Arrange(context, Source("'" + axis + "':{'" + option + "':false}", horizontal));
+        PixelSceneBuilder baseline = Arrange(context, Source("", horizontal));
+        PixelSceneBuilder actual = Arrange(context, Source("'" + axis + "':{'" + option + "':false}", horizontal));
         Assert.Equal(removed, baseline.Commands.Count(command => command.Kind == PixelCommandKind.StrokeLine) - actual.Commands.Count(command => command.Kind == PixelCommandKind.StrokeLine));
         Assert.Equal(3, actual.Commands.Count(command => command.Kind == PixelCommandKind.FillRectangle && command.B.X - command.A.X > 20 && command.B.Y - command.A.Y > 20));
         Assert.Single(actual.Commands, command => command.Kind == PixelCommandKind.StrokePolyline);
@@ -78,10 +80,10 @@ public sealed class CartesianAxisVisibilityTests {
         using var context = new MermaidParserContext();
         const string flags = "{'showTitle':false,'showLabel':false,'showTick':false,'showAxisLine':false}";
         string source = Source("'xAxis':" + flags + ",'yAxis':" + flags, horizontal);
-        var scene = Render(context, source, true);
+        PixelScene scene = Render(context, source, true);
         Assert.Equal(new[] { "Axis probe", "Sales", "Trend" }, Labels(scene).Order());
         Assert.Equal(0, scene.Chart!.Plot.Min.X);
-        var geometry = Arrange(context, source);
+        PixelSceneBuilder geometry = Arrange(context, source);
         // Mermaid 13 keeps the legend right of the plot with every axis part hidden: the plot ends where the legend's box starts,
         // legendPadding, the marker and its gap left of the names, and the box's right padding meets the canvas edge.
         GeometryLabel trend = Assert.Single(geometry.Labels, label => label.Value == "Trend");
@@ -103,13 +105,13 @@ public sealed class CartesianAxisVisibilityTests {
     [InlineData("{'bad':1}")]
     public void InvalidNestedValues_KeepDefaultsAndPointToTheOriginalValue(string value) {
         using var context = new MermaidParserContext();
-        var expected = Render(context, Source(""), true);
+        PixelScene expected = Render(context, Source(""), true);
         string source = Source("'xAxis':{'showLabel':" + value + "}");
-        var document = context.ParseReused(source);
-        var scene = Arrange(document, true);
+        MermaidDocument document = context.ParseReused(source);
+        PixelScene scene = Arrange(document, true);
         _ = Arrange(document, true);
         Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(scene, new RasterOptions()));
-        var diagnostic = Assert.Single(document.Diagnostics.ToArray());
+        Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.NotRendered, diagnostic.Code);
         Assert.Equal(value, document.Text(diagnostic.Span).ToString());
         Assert.Equal(source, document.SourceText);
@@ -120,7 +122,7 @@ public sealed class CartesianAxisVisibilityTests {
         using var context = new MermaidParserContext();
         const string preamble = "---\nconfig:\n  xyChart:\n    xAxis:\n      showTitle: false\n      showLabel: false\n    yAxis:\n      showLabel: false\n---\n";
         string source = preamble + "%%{init:{\"xyChart\":{\"xAxis\":{\"showLabel\":null},\"yAxis\":{\"showLabel\":true}}}}%%\n" + Body;
-        var scene = Render(context, source, true);
+        PixelScene scene = Render(context, source, true);
         Assert.DoesNotContain("Months", Labels(scene));
         Assert.DoesNotContain("Jan", Labels(scene));
         Assert.Contains("0", Labels(scene));
@@ -131,11 +133,11 @@ public sealed class CartesianAxisVisibilityTests {
     [Fact]
     public void SourceThemeOptOutAndOtherScopes_DoNotChangeLogicalVisibility() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Source("'xAxis':{'showLabel':false}"));
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Default }));
+        MermaidDocument document = context.ParseReused(Source("'xAxis':{'showLabel':false}"));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Default }));
         Assert.DoesNotContain("Jan", Labels(scene));
         Assert.Contains("0", Labels(scene));
-        var unrelated = Render(context, "%%{init:{'state':{'xAxis':{'showLabel':false}},'xyChart':{'other':{'showLabel':false}}}}%%\n" + Body, true);
+        PixelScene unrelated = Render(context, "%%{init:{'state':{'xAxis':{'showLabel':false}},'xyChart':{'other':{'showLabel':false}}}}%%\n" + Body, true);
         Assert.Contains("Jan", Labels(unrelated));
         // The text drawing follows the setting as Mermaid 13's does: the categories go, the value ticks, titles and legend stay.
         string cells = Assert.IsType<TextScene>(MermaidDiagram.ArrangeText(Body, new TextLayoutOptions { Width = 160 })).ToText();
@@ -156,7 +158,7 @@ public sealed class CartesianAxisVisibilityTests {
     public void NumericXLabels_StayIndependentFromValueAxisLabels(bool modern, bool horizontal) {
         using var context = new MermaidParserContext();
         string source = Source("'xAxis':{'showLabel':false}", horizontal).Replace("[Jan,Feb,Mar]", "100 --> 300", StringComparison.Ordinal);
-        var scene = Render(context, source, modern);
+        PixelScene scene = Render(context, source, modern);
         Assert.DoesNotContain("100", Labels(scene));
         Assert.DoesNotContain("300", Labels(scene));
         Assert.Contains("0", Labels(scene));
@@ -174,12 +176,12 @@ public sealed class CartesianAxisVisibilityTests {
         using var context = new MermaidParserContext();
         string source = Source("'xAxis':{'showLabel':false},'yAxis':{'showLabel':false}", horizontal)
             .Replace("'width':700,'height':500", "'width':" + size + ",'height':" + size, StringComparison.Ordinal);
-        var scene = Render(context, source, true);
+        PixelScene scene = Render(context, source, true);
         Assert.DoesNotContain("Jan", Labels(scene));
         Assert.DoesNotContain("0", Labels(scene));
         Assert.InRange(scene.Chart!.Plot.Min.X, 0, size);
         Assert.InRange(scene.Chart.Plot.Max.Y, scene.Chart.Plot.Min.Y + 1, size);
-        var recovered = Render(context, Source("", horizontal), true);
+        PixelScene recovered = Render(context, Source("", horizontal), true);
         Assert.Contains("Jan", Labels(recovered));
         Assert.Contains("0", Labels(recovered));
         Assert.Equal(700, recovered.GetSize(new RasterOptions { Scale = 1 }).Width);
@@ -188,7 +190,7 @@ public sealed class CartesianAxisVisibilityTests {
     [Fact]
     public void WarmedAxisSettings_ReadWithoutAllocationsAndClearOnContextReuse() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Source("'xAxis':{'showTitle':false,'showTick':false},'yAxis':{'showLabel':false,'showAxisLine':false}"));
+        MermaidDocument document = context.ParseReused(Source("'xAxis':{'showTitle':false,'showTick':false},'yAxis':{'showLabel':false,'showAxisLine':false}"));
         _ = Arrange(document, true);
         ThemeReader.CartesianVisibilityValues settings = default;
         void Read() {
@@ -199,27 +201,27 @@ public sealed class CartesianAxisVisibilityTests {
         Assert.Equal(0, Allocations.Measure(Read));
         Assert.Equal(Diagramma.Charts.ChartAxisParts.Title | Diagramma.Charts.ChartAxisParts.Ticks, settings.XHidden);
         Assert.Equal(Diagramma.Charts.ChartAxisParts.Labels | Diagramma.Charts.ChartAxisParts.Line, settings.YHidden);
-        var defaults = CartesianConfiguration.CartesianVisibility(context.ParseReused(Source("")));
+        ThemeReader.CartesianVisibilityValues defaults = CartesianConfiguration.CartesianVisibility(context.ParseReused(Source("")));
         Assert.Equal(Diagramma.Charts.ChartAxisParts.None, defaults.XHidden);
         Assert.Equal(Diagramma.Charts.ChartAxisParts.None, defaults.YHidden);
         Assert.Empty(context.ParseReused(Body).Diagnostics.ToArray());
     }
 
     private static float Area(PixelScene scene) {
-        var (min, max) = scene.Chart!.Plot;
+        (Vector2 min, Vector2 max) = scene.Chart!.Plot;
         return (max.X - min.X) * (max.Y - min.Y);
     }
     private static string Source(string settings, bool horizontal = false) => "%%{init:{'xyChart':{'width':700,'height':500" + (settings.Length == 0 ? "" : "," + settings) + "}}}%%\n" + (horizontal ? Body.Replace("xychart\n", "xychart horizontal\n", StringComparison.Ordinal) : Body);
     private static PixelScene Render(MermaidParserContext context, string source, bool modern) {
-        var document = context.ParseReused(source);
-        var scene = Arrange(document, modern);
+        MermaidDocument document = context.ParseReused(source);
+        PixelScene scene = Arrange(document, modern);
         Assert.Empty(document.Diagnostics.ToArray().WithoutConfigKeys());
         return scene;
     }
     private static PixelScene Arrange(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
     private static string[] Labels(PixelScene scene) => XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value).ToArray();
     private static PixelSceneBuilder Arrange(MermaidParserContext context, string source) {
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.True(CartesianLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder builder, out Vector2 _));
         Assert.Empty(document.Diagnostics.ToArray());
         return builder;

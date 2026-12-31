@@ -1,5 +1,3 @@
-using static Diagramma.Layout.Pixels.Swimlanes.LaneGeometry;
-
 namespace Diagramma.Layout.Pixels.Swimlanes;
 
 // Where the titles of nested groups go (Mermaid 13's core/src/layout/swimlane/nestedTitles.ts).
@@ -146,10 +144,13 @@ internal sealed partial class LaneFinish {
             (from, to) = (from + (splits && lane ? 0 : by), to + by);
             node.Title = x ? title with { Left = from, Right = to } : title with { Top = from, Bottom = to };
         }
-        for (int e = 0; e < _edgeCount; e++)
-            foreach (ref LanePoint point in _routes[e].Span())
+        for (int e = 0; e < _edgeCount; e++) {
+            foreach (ref LanePoint point in _routes[e].Span()) {
                 if (At(point, x) >= at)
                     point = Moved(point, x, by);
+            }
+        }
+
         Note(1);
         _hasLegs = false;
     }
@@ -157,9 +158,11 @@ internal sealed partial class LaneFinish {
     /// <summary>The first line from a place on, or back from it, that goes through no box.</summary>
     private double FreeLine(bool x, double from, bool back) {
         _reaches.Clear();
-        for (int i = 0; i < _nodeCount; i++)
+        for (int i = 0; i < _nodeCount; i++) {
             if (!_nodes[i].Group && _nodes[i].HasSize)
                 _reaches.Add(Reach(_nodes[i], x));
+        }
+
         LaneWork.Spend(_reaches.Count);
         if (back)
             _reaches.Span().Sort(static (a, b) => b.High.CompareTo(a.High));
@@ -269,16 +272,20 @@ internal sealed partial class LaneFinish {
         return (at, Math.Max(0, (sign * (outerTo - at)) + FarInset));
 
         bool Grows(int node) {
-            foreach ((int grown, _) in _grown)
+            foreach ((int grown, _) in _grown) {
                 if (grown == node)
                     return true;
+            }
+
             return false;
         }
 
         bool IsIn(int root, int node) {
-            for (int i = node; i >= 0; i = _nodes[i].Parent)
+            for (int i = node; i >= 0; i = _nodes[i].Parent) {
                 if (i == root)
                     return true;
+            }
+
             return false;
         }
     }

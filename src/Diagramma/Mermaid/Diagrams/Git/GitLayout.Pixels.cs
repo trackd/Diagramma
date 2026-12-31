@@ -48,9 +48,11 @@ internal static partial class GitLayout {
             slots = 0;
             for (int i = 0; i < commits.Count; i++) {
                 int step = 0;
-                foreach (int parent in (ReadOnlySpan<int>)[commits[i].First, commits[i].Second, commits[i].Cherry])
+                foreach (int parent in (ReadOnlySpan<int>)[commits[i].First, commits[i].Second, commits[i].Cherry]) {
                     if (parent >= 0 && parent < i)
                         step = Math.Max(step, slot[parent] + 1);
+                }
+
                 slot[i] = step;
                 slots = Math.Max(slots, step + 1);
             }
@@ -65,7 +67,9 @@ internal static partial class GitLayout {
         // The theme's drop shadow (dropShadow): none in the classic family, or where the document sets none.
         bool shadow = theme.CastsShadow;
         // PixelScene applies the default 1.25 line width; compensate to preserve Mermaid's authored widths.
-        static float Stroke(float width) => width * 0.8f;
+        static float Stroke(float width) {
+            return width * 0.8f;
+        }
         // Mermaid 13's paint (diagram-gitgraph render/paint.ts) follows the two flags, not the family: gitNodeColors puts the
         // node colours on the labels, tags and bullet insides (false: v12's classic label backgrounds, tag colours, 2-dash lane
         // lines and 3 px reverse crosses), and which branches take the node colours follows gitPaletteColors and whether the
@@ -88,12 +92,12 @@ internal static partial class GitLayout {
         float top = chart.Begin(title, titleFont, bold: false);
         bool titled = chart.Scene.Heading is not null;
         float radius = paint.CommitRadius, gap = chart.Em(0.5f), margin = chart.Margin, pad = chart.Em(0.4f), side = 5;
-        var idFont = chart.Font with { Size = chart.Font.Size * (paint.CommitLabelFontSize / 16) };
-        var tagFont = chart.Font with { Size = chart.Font.Size * (paint.TagLabelFontSize / 16) };
+        LabelFont idFont = chart.Font with { Size = chart.Font.Size * (paint.CommitLabelFontSize / 16) };
+        LabelFont tagFont = chart.Font with { Size = chart.Font.Size * (paint.TagLabelFontSize / 16) };
         // Branch names are set in the theme's fontSize (diagram-gitgraph layout/env.ts fonts.branch): 16 px in the classic family, 14
         // in redux, indigo and neo; bold outside the classic look (Mermaid's 600 has no semibold here).
         float branchSize = theme.Tokens.FontSize;
-        var branchFont = branchSize == 16 ? chart.Font : chart.Font with { Size = chart.Font.Size * (branchSize / 16) };
+        LabelFont branchFont = branchSize == 16 ? chart.Font : chart.Font with { Size = chart.Font.Size * (branchSize / 16) };
         LabelDecoration branchWeight = classic ? LabelDecoration.None : LabelDecoration.Bold, idWeight = classic ? LabelDecoration.None : LabelDecoration.Bold;
         // Mermaid 13: the name's lines, boxExtraY 4 and branchLabelPaddingY (diagram-gitgraph layout/labels.ts, metrics.ts branchLabel).
         float branchHeight = branchFont.LineHeight + 4 + paint.BranchLabelPaddingY;
@@ -132,12 +136,20 @@ internal static partial class GitLayout {
                 lastTag[row] = i;
             }
         }
-        float BranchWidth(string text) => BranchTextWidth(text) + 18 + paint.BranchLabelPaddingX;
-        float BranchTextWidth(string text) => WidestLine(text, static (chart, font, line, classic) =>
-            font.Measure(line, !classic));
+        float BranchWidth(string text) {
+            return BranchTextWidth(text) + 18 + paint.BranchLabelPaddingX;
+        }
+
+        float BranchTextWidth(string text) {
+            return WidestLine(text, static (chart, font, line, classic) =>
+                    font.Measure(line, !classic));
+        }
         // A branch name of several lines (a quoted name with a line break, Mermaid 13 e2e git #97) stacks them in a taller box.
         float branchLine = branchFont.LineHeight;
-        float BranchHeight(string text) => branchHeight + ((text.AsSpan().Count('\n')) * branchLine);
+        float BranchHeight(string text) {
+            return branchHeight + (text.AsSpan().Count('\n') * branchLine);
+        }
+
         float WidestLine(string text, Func<PixelChart, LabelFont, ReadOnlySpan<char>, bool, float> measure) {
             if (!text.Contains('\n'))
                 return measure(chart, branchFont, text, classic);
@@ -343,9 +355,11 @@ internal static partial class GitLayout {
             chart.Scene.Area(part, new(x, y), new(x + width, y + height));
             // The theme's drop shadow behind every branch label box, none in the classic family (render/paint.ts boxFilter).
             (int boxFill, int? boxStroke) = LabelBox(lane, color);
-            if (shadow)
+            if (shadow) {
                 chart.Scene.FillShadowRectangle(new Vector2(x, y) + GraphDrawing.ShadowOffset(theme), new Vector2(x + width, y + height) + GraphDrawing.ShadowOffset(theme),
                     paint.BranchLabelRadius, GraphDrawing.ShadowInk(theme));
+            }
+
             chart.Fill(x, y, width, height, boxFill, radius: paint.BranchLabelRadius);
             if (boxStroke is { } outline)
                 chart.Outline(x, y, width, height, outline, Stroke(strokeWidth), paint.BranchLabelRadius);
@@ -391,16 +405,19 @@ internal static partial class GitLayout {
                 float inner = paint.HighlightInnerSize / 2;
                 chart.Fill(center.X - inner, center.Y - inner, inner * 2, inner * 2, inset);
             }
-            else
+            else {
                 // A cherry-pick's body is the first branch's ink with the node colours, else the text colour, on every branch.
                 chart.Scene.FillEllipse(center, new(radius), commit.Cherry >= 0 ? nodeColors ? mainInk : theme.Text : color);
+            }
+
             if (commit.Type == GitCommitType.Reverse) {
                 float arm = paint.ReverseCrossSize, crossWidth = nodeColors ? strokeWidth : 3;
                 chart.Scene.StrokeLine(center - new Vector2(arm), center + new Vector2(arm), inset, Stroke(crossWidth));
                 chart.Scene.StrokeLine(center + new Vector2(-arm, arm), center + new Vector2(arm, -arm), inset, Stroke(crossWidth));
             }
-            else if (commit.Second >= 0)
+            else if (commit.Second >= 0) {
                 chart.Scene.FillEllipse(center, new(paint.MergeRadius), inset);
+            }
             else if (commit.Cherry >= 0) {
                 int cherryInk = (theme.GitCherryPick ?? (dark ? 0x000000 : 0xffffff)).Rgb;
                 float dot = paint.CherryPickDotRadius;
@@ -473,8 +490,10 @@ internal static partial class GitLayout {
                             Vector2 end = FlatId(center, ids[i].Size.X, new(center.X + (width / 2), y));
                             chart.Put(text, idFont, end.X, end.Y, width, CommitLabelInk(), idWeight, GeometryAnchor.End, -45);
                         }
-                        else
+                        else {
                             chart.Put(text, idFont, center.X - (width / 2), y, width, CommitLabelInk(), idWeight);
+                        }
+
                         y += idFont.LineHeight;
                     }
                 }
@@ -498,9 +517,13 @@ internal static partial class GitLayout {
         }
         return chart.Finish(right + margin, bottom + margin, titled ? origin.X + titleCenter : null);
 
-        Vector2 At(int commit, int row, bool turned) => AtStep(slot[commit], row, turned);
+        Vector2 At(int commit, int row, bool turned) {
+            return AtStep(slot[commit], row, turned);
+        }
 
-        Vector2 AtStep(int time, int row, bool turned) => origin + Along(time, row, turned);
+        Vector2 AtStep(int time, int row, bool turned) {
+            return origin + Along(time, row, turned);
+        }
 
         // A commit's place before the drawing moves to the margin: TB/BT in Mermaid 13's frame, LR with the first commit of the
         // first lane at 0.
@@ -515,13 +538,19 @@ internal static partial class GitLayout {
             return new(lanePos[branches[commits[commit].Branch].Lane], 40 + (step * stride));
         }
 
-        void Cover(Vector2 point) => (low, high) = (Vector2.Min(low, point), Vector2.Max(high, point));
+        void Cover(Vector2 point) {
+            (low, high) = (Vector2.Min(low, point), Vector2.Max(high, point));
+        }
 
         // TB/BT: a branch label box's left edge from its lane (half the name, 10 and gitBranchLabelShiftX) and its top: above
         // 0 by gitBranchLabelOffsetY in TB, below maxPos by as much in BT (layout/labels.ts labelSpan, lanesOf).
-        float SideBoxLeft(float nameWidth) => (-nameWidth / 2) - 10 - paint.BranchLabelShiftX;
+        float SideBoxLeft(float nameWidth) {
+            return (-nameWidth / 2) - 10 - paint.BranchLabelShiftX;
+        }
 
-        float SideBoxTop(float height) => reverse ? maxPos + paint.BranchLabelOffsetY : -paint.BranchLabelOffsetY;
+        float SideBoxTop(float height) {
+            return reverse ? maxPos + paint.BranchLabelOffsetY : -paint.BranchLabelOffsetY;
+        }
 
         // TB/BT: the id's box, commitLabel.pad 2 round the text that ends 16 left of the bullet and 5 more for the box, its top
         // 12 above the centre; turned with the id (layout/labels.ts commitLabel). The first four corners.
@@ -536,8 +565,10 @@ internal static partial class GitLayout {
         // LR (layout/labels.ts commitLabel): an id's box is commitLabel.pad 2 round the text, its top 13.5 below the commit; turned,
         // it goes -45 degrees about the commit's raw position (10 before it) and moves by v12's shift, which grows with the width
         // (metrics.ts commitLabel shiftX, shiftY).
-        Vector2 FlatId(Vector2 center, float width, Vector2 point) => !rotate ? point
+        Vector2 FlatId(Vector2 center, float width, Vector2 point) {
+            return !rotate ? point
             : Turn(point, center - new Vector2(10, 0), -45) + new Vector2(-7.5f - ((width + 10) / 25 * 9.5f), 10 + (width / 25 * 8.5f));
+        }
 
         // LR: the four corners of an id's box, as drawn.
         void FlatIdBox(Vector2 center, PixelText id, Span<Vector2> corners) {
@@ -595,15 +626,19 @@ internal static partial class GitLayout {
 
         // Mermaid 13 draws no shadow behind a tag. Without the node colours the tag reads the tag label colours (v12's
         // primaryColor and primaryBorderColor where they are unset); with them it is the node fill behind the first branch's ink.
-        (int Fill, int Border, int Text) TagInks() => (
-            (nodeColors ? theme.NodeFill : paint.TagLabelBackground ?? (theme.GitTagLabelBackground ?? primary)).Rgb,
+        (int Fill, int Border, int Text) TagInks() {
+            return (
+            (nodeColors ? theme.NodeFill : paint.TagLabelBackground ?? theme.GitTagLabelBackground ?? primary).Rgb,
             (nodeColors ? mainInk : paint.TagLabelBorder ?? (!indigo ? theme.PrimaryBorder ?? theme.NodeStroke : dark ? 0xcccccc : 0x171717)).Rgb,
             (paint.TagLabelColor ?? theme.GitTagLabel ?? theme.NodeText).Rgb);
+        }
 
 
         // Whether a link goes round a commit in its way (layout/arrows.ts reroute): one made between its two on the further
         // lane of them, along which it would run.
-        bool Rerouted(int child, int parent) => spacing.HasBetween(Math.Max(laneOf[parent], laneOf[child]), parent, child);
+        bool Rerouted(int child, int parent) {
+            return spacing.HasBetween(Math.Max(laneOf[parent], laneOf[child]), parent, child);
+        }
 
         // Branching off turns at the parent, merging at the child; a link with a commit in its way leaves both lanes for a free
         // track between them, with smaller corners (layout/arrows.ts arrowsOf).
@@ -619,14 +654,18 @@ internal static partial class GitLayout {
                 route = vertical ? [a, new(origin.X + track, a.Y), new(origin.X + track, b.Y), b] : [a, new(a.X, origin.Y + track), new(b.X, origin.Y + track), b];
                 color = from < to ? color : from;
             }
-            else
+            else {
                 route = from == to ? [a, b] : [a, branching ? At(parent, to, true) : At(child, from, true), b];
+            }
+
             chart.Scene.Line(chart.Scene.Part(ScenePartKind.Edge, string.Empty, string.Empty, parent, child, true, commits[child].Span), [.. route]);
             PixelRouter.Draw(chart.Scene, route, EdgeMarker.None, EdgeMarker.None, BranchColor(color), Stroke(paint.ArrowWidth), false, cornerRadius: rerouted ? 10 : 20);
         }
 
         // A place in the drawing's frame as (along the lanes, across them), and a tag's flag in the direction's own way.
-        Vector2 AlongLanes(Vector2 point) => vertical ? new(point.Y, point.X) : point;
+        Vector2 AlongLanes(Vector2 point) {
+            return vertical ? new(point.Y, point.X) : point;
+        }
 
         void Flag(Vector2 center, int tag, int count, float textWidth, Span<Vector2> points) {
             if (vertical)
@@ -638,12 +677,16 @@ internal static partial class GitLayout {
         // Whether a lane is drawn in the node colours (render/paint.ts plain): with a border palette only the first; else every
         // lane without the git palettes (gitPaletteColors false), and slot 0's, every eighth, with the node colours on. The colours
         // go by the lane, so `order:` moves them (render/render.ts slots).
-        bool Plain(int lane) => bordered ? lane == 0 : !paint.PaletteColors || (nodeColors && lane % 8 == 0);
+        bool Plain(int lane) {
+            return bordered ? lane == 0 : !paint.PaletteColors || (nodeColors && lane % 8 == 0);
+        }
 
         // A plain branch takes the first branch's ink: the line ink (gitInk) on Mermaid 13's default and dark themes, else the
         // node border. The others take their palette slot: with a border palette slot 0 is the first branch's and the rest go
         // round slots 1 to 7, else the git palette goes round by the lane (render/paint.ts slot).
-        int BranchColor(int lane) => Plain(lane) ? mainInk : chart.GitColor(lane, bordered);
+        int BranchColor(int lane) {
+            return Plain(lane) ? mainInk : chart.GitColor(lane, bordered);
+        }
 
         // A branch label box's fill and outline (render/paint.ts laneOf): the node fill behind the first branch's ink on a plain
         // branch; in a border palette slot the slot colour, or its label tint with the node colours; in a git palette slot the
@@ -653,18 +696,23 @@ internal static partial class GitLayout {
         (int Fill, int? Stroke) LabelBox(int branch, int color) {
             if (Plain(branch))
                 return (theme.NodeFill.Rgb, nodeColors ? theme.OutlineInk(mainInk) : mainInk);
-            if (bordered)
+            if (bordered) {
                 return (!nodeColors ? color : indigo ? IndigoLabelFill(theme, paint, branch, color)
                     : paint.BranchLabelFill(((branch - 1) % GitPaint.BranchLabelSlots) + 1) ?? (dark ? theme.NodeFill.Rgb : color), color);
+            }
+
             return nodeColors ? (theme.NodeFill.Rgb, theme.OutlineInk(mainInk)) : (color, null);
         }
 
         // Commit labels: the text ink with the node colours; without them commitLabelColor over commitLabelBackground at half
         // opacity (v12's secondary colour and its inverse).
-        int CommitLabelInk() => nodeColors ? textInk
+        int CommitLabelInk() {
+            return nodeColors ? textInk
             : paint.CommitLabelColor ?? theme.GitCommitLabel?.Ink ?? ThemeVariables.Invert((!indigo ? theme.ClusterFill : dark ? ThemeVariables.Adjust(0x1f2020, 0, 0, 16) : secondary).Rgb);
+        }
 
-        int CommitLabelFill() => (paint.CommitLabelBackground ?? theme.GitCommitLabel?.Fill ?? (indigo ? secondary : theme.ClusterFill)).Rgb;
-
+        int CommitLabelFill() {
+            return (paint.CommitLabelBackground ?? theme.GitCommitLabel?.Fill ?? (indigo ? secondary : theme.ClusterFill)).Rgb;
+        }
     }
 }

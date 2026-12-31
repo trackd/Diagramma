@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using Diagramma.Tests.Mermaid.Parsing.Styles;
 
 namespace Diagramma.Tests.Mermaid.Parsing.Tokens;

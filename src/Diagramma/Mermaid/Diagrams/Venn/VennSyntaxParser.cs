@@ -1,5 +1,3 @@
-using Diagramma.Text;
-
 namespace Diagramma.Mermaid.Diagrams.Venn;
 
 /// <summary>
@@ -58,7 +56,7 @@ internal ref struct VennSyntaxParser {
     }
 
     internal static void Parse(MermaidDocument document) {
-        JisonText jison = JisonText.Build(document, v12Directives: false);
+        var jison = JisonText.Build(document, v12Directives: false);
         var parser = new VennSyntaxParser(document, jison);
         try {
             parser.Run();
@@ -71,7 +69,7 @@ internal ref struct VennSyntaxParser {
     /// <summary>Mermaid 13's detector: <c>venn-beta</c>, or <c>venn</c> not followed by a word character or <c>-</c>.</summary>
     internal static bool IsHeader(ReadOnlySpan<char> header) =>
         header.StartsWith("venn-beta", StringComparison.Ordinal)
-        || header.StartsWith("venn", StringComparison.Ordinal) && (header.Length == 4 || !IsWord(header[4]) && header[4] != '-');
+        || (header.StartsWith("venn", StringComparison.Ordinal) && (header.Length == 4 || (!IsWord(header[4]) && header[4] != '-')));
 
     private readonly int Add<T>(SyntaxKind kind, SourceSpan span, int parent, in T data) where T : struct =>
         _document.AddRow(kind, span, parent, _document.Table<T>().Items.Add(data));
@@ -126,7 +124,7 @@ internal ref struct VennSyntaxParser {
                 return new(Kind.Eof, _n, _n);
             char c = _text[_p], d = At(_p + 1);
             // `%%(?!{)` and `[^}]%%`: a comment to the line end, the character before it included.
-            if (c == '%' && d == '%' && At(_p + 2) != '{' || c != '}' && d == '%' && At(_p + 2) == '%') {
+            if ((c == '%' && d == '%' && At(_p + 2) != '{') || (c != '}' && d == '%' && At(_p + 2) == '%')) {
                 _p = LineEnd(_p + 1);
                 continue;
             }
@@ -322,8 +320,10 @@ internal ref struct VennSyntaxParser {
             _headerSeen = true;
             Advance();
         }
-        else if (!Fail(DiagnosticCode.ExpectedHeader))
+        else if (!Fail(DiagnosticCode.ExpectedHeader)) {
             Recover();
+        }
+
         bool afterSet = false;
         while (_token.Kind != Kind.Eof) {
             Kind kind = _token.Kind;

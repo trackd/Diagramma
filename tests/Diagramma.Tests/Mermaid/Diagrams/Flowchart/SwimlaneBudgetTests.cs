@@ -1,6 +1,5 @@
 using System.Text;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Flowchart;
 
@@ -25,7 +24,9 @@ public sealed class SwimlaneBudgetTests {
         }
         return source.ToString();
 
-        uint Next() => (state = (state * 1664525) + 1013904223) >> 8;
+        uint Next() {
+            return (state = (state * 1664525) + 1013904223) >> 8;
+        }
     }
 
     private static (PixelScene Scene, Diagnostic[] Diagnostics) Arrange(string source, SecurityProfile? security) {
@@ -172,12 +173,12 @@ public sealed class SwimlaneBudgetTests {
     // Outside a render nothing is armed, whatever the last one spent: a sum with "no limit" would turn negative.
     [Fact]
     public void TheReserve_HasNoEndWhereNothingIsArmed() {
-        var saved = LaneWork.Begin(true);
+        (long Left, bool Armed, long Allowance, long Beyond, int Plain, int Links) saved = LaneWork.Begin(true);
         LaneWork.Allow(10, 10);
         LaneWork.Spend(1_000);
         long armed = LaneWork.ReserveEnd;
         LaneWork.GiveBack(0);
-        var inner = LaneWork.Begin(true);
+        (long Left, bool Armed, long Allowance, long Beyond, int Plain, int Links) inner = LaneWork.Begin(true);
         LaneWork.Allow(10, 10);
         LaneWork.End(inner);
         bool affords = LaneWork.Affords(LaneWork.Granted(10, 10) - 1);
@@ -196,7 +197,7 @@ public sealed class SwimlaneBudgetTests {
             routes.Add([new(0, 10 * i), new(400, 10 * i)]);
             routes.Add([new((10 * i) + 5, -5), new((10 * i) + 5, 400 - i), new((10 * i) + 25, 400 - i)]);
         }
-        var saved = LaneWork.Begin(true);
+        (long Left, bool Armed, long Allowance, long Beyond, int Plain, int Links) saved = LaneWork.Begin(true);
         LaneWork.Allow(10, 10);
         LineHops.Find(routes, indexedFrom: 0);
         long steps = LaneWork.Spent;
@@ -227,7 +228,7 @@ public sealed class SwimlaneBudgetTests {
         var routes = new List<LanePoint>[links.Length];
         for (int i = 0; i < links.Length; i++)
             (links[i], routes[i]) = (new() { From = i % 20, To = ((i * 7) + 1) % 20 }, []);
-        var saved = LaneWork.Begin(true);
+        (long Left, bool Armed, long Allowance, long Beyond, int Plain, int Links) saved = LaneWork.Begin(true);
         LaneWork.Allow(boxes.Length, links.Length);
         new LaneRouter().Route(boxes, boxes.Length, links, links.Length, routes);
         LaneWork.End(saved);

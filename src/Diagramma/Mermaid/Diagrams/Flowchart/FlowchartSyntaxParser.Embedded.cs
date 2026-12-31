@@ -40,9 +40,11 @@ internal ref partial struct FlowchartSyntaxParser {
         next = rest;
         while (next < _source.Length && _source[next] is not (';' or '\r' or '\n'))
             next++;
-        if (next > rest)
+        if (next > rest) {
             _document.Report(DiagnosticSeverity.Error, SourceSpan.FromBounds(rest, next), DiagnosticCode.UnexpectedToken,
                 "Unexpected text after the '}' that closes an embedded diagram; write it on a line of its own.", default);
+        }
+
         next++;
         return true;
     }
@@ -58,8 +60,8 @@ internal ref partial struct FlowchartSyntaxParser {
             bool bracketed = _source[title] == '[' && _source[titleEnd - 1] == ']' && titleEnd - title > 2;
             if (bracketed)
                 Label(title + 1, titleEnd - 1, out label, out flags);
-            if (!bracketed || id.IsEmpty || label.IsEmpty && (flags & FlowchartLabelFlags.Quoted) == 0 || titleEnd - title == 4 && label.IsEmpty
-                || (flags & FlowchartLabelFlags.Quoted) == 0 && _source[(title + 1)..(titleEnd - 1)].IndexOfAny(ShapeCharacters) >= 0
+            if (!bracketed || id.IsEmpty || (label.IsEmpty && (flags & FlowchartLabelFlags.Quoted) == 0) || (titleEnd - title == 4 && label.IsEmpty)
+                || ((flags & FlowchartLabelFlags.Quoted) == 0 && _source[(title + 1)..(titleEnd - 1)].IndexOfAny(ShapeCharacters) >= 0)
                 || !ValidLabel(title + 1, titleEnd - 1, flags, brackets: false)) {
                 Malformed(opener);
                 return;

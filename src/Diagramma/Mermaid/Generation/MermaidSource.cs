@@ -1,5 +1,3 @@
-using Diagramma.Text;
-
 namespace Diagramma.Mermaid.Generation;
 
 /// <summary>
@@ -107,7 +105,7 @@ internal sealed class MermaidSource(string keyword, SourceSyntax syntax) {
         lock (_gate) {
             if (_text is not null)
                 return _text;
-            TextBufferWriter output = TextBufferWriter.Rent();
+            var output = TextBufferWriter.Rent();
             try {
                 Compose(output, missing);
                 string text = output.ToString();
@@ -137,8 +135,9 @@ internal sealed class MermaidSource(string keyword, SourceSyntax syntax) {
                 _ = Ascii.FromUtf16(text, bytes, out _);
                 GiveBack(null, bytes);
             }
-            else
+            else {
                 GiveBack(text.ToString(), null);
+            }
         }
     }
 
@@ -191,10 +190,10 @@ internal sealed class MermaidSource(string keyword, SourceSyntax syntax) {
             _isShared |= _thread != Environment.CurrentManagedThreadId;
             if (_memory is { } present)
                 return present;
-            SourceMemory memory = SourceMemory.Take();
+            var memory = SourceMemory.Take();
             memory.Names.Syntax = memory.Containers.Syntax = syntax;
             if (_text is not null || _ascii is not null) {
-                TextBufferWriter copy = TextBufferWriter.Rent();
+                var copy = TextBufferWriter.Rent();
                 try {
                     WriteCopy(copy);
                     ReadOnlySpan<char> text = copy.WrittenSpan;

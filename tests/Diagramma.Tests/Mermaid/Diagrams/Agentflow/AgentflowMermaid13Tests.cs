@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Globalization;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -55,9 +54,10 @@ public sealed partial class AgentflowMermaid13Tests {
                 fill = boxes.LastOrDefault(item => item.X == at[0] && item.Y == at[1] && item.Width == at[2] && item.Height == at[3]).Fill ?? fill;
             boxes.Add((at[0], at[1], at[2], at[3], fill, stroke, element.Attribute("stroke-dasharray") is not null));
         }
-        foreach (JsonElement box in entry.GetProperty("boxes").EnumerateArray())
+        foreach (JsonElement box in entry.GetProperty("boxes").EnumerateArray()) {
             Assert.Contains(boxes, item => Near(item.X, box[0]) && Near(item.Y, box[1]) && Near(item.Width, box[2]) && Near(item.Height, box[3])
                 && Same(item.Fill, box[4]) && Same(item.Stroke, box[5]) && item.Dashed == box[6].GetBoolean());
+        }
 
         var links = new List<(float[] At, string Stroke, bool Dashed)>();
         foreach (XElement element in root.Descendants().Where(element => element.Name.LocalName == "path" && (string?)element.Attribute("fill") == "none")) {
@@ -65,9 +65,10 @@ public sealed partial class AgentflowMermaid13Tests {
             links.Add(([at[0], at[1], at[^2], at[^1]], (string)element.Attribute("stroke")!, element.Attribute("stroke-dasharray") is not null));
         }
         // 13.0.0 ends a line inside its head, Diagramma at the head's other side.
-        foreach (JsonElement link in entry.GetProperty("links").EnumerateArray())
+        foreach (JsonElement link in entry.GetProperty("links").EnumerateArray()) {
             Assert.Contains(links, item => Near(item.At[0], link[0]) && Near(item.At[1], link[1]) && Near(item.At[2], link[2], 8) && Near(item.At[3], link[3], 8)
                 && Same(item.Stroke, link[4]) && item.Dashed == link[5].GetBoolean());
+        }
     }
 
     private static float[] Read(string text) => Numbers().Matches(text).Select(match => float.Parse(match.Value, CultureInfo.InvariantCulture)).ToArray();

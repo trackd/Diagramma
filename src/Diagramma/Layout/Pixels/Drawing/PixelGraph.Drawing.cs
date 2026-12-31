@@ -1,5 +1,4 @@
 using System.Numerics;
-using Diagramma.Mermaid.Diagrams.Flowchart;
 
 namespace Diagramma.Layout.Pixels.Drawing;
 
@@ -83,7 +82,7 @@ internal sealed partial class PixelGraph : IBoxPainter {
             if (!box.IsCluster && !box.IsNote && box.LazyOutline is null)
                 points += box.Outline.Length;
             // A state's composite is its frame, title band, rule and title, a class has two rules, a node its shadow, shape, outline and text.
-            commands += _class13 || _state13 && box.IsCluster ? 6 : 4;
+            commands += _class13 || (_state13 && box.IsCluster) ? 6 : 4;
             labels++;
         }
         for (int e = 0; e < _lines.Count; e++) {
@@ -109,7 +108,7 @@ internal sealed partial class PixelGraph : IBoxPainter {
         or ShapeKind.Circle or ShapeKind.InitialState or ShapeKind.FinalState or ShapeKind.Class or ShapeKind.Entity;
 
     void IBoxPainter.PaintBox(PixelSceneBuilder scene, int index, Vector2 shift) {
-        var start = scene.Recorded;
+        (int Commands, int Labels) start = scene.Recorded;
         if (_boxes[index].IsCluster)
             DrawCluster(scene, index, shift);
         else
@@ -157,7 +156,7 @@ internal sealed partial class PixelGraph : IBoxPainter {
         }
         float contentWidth = high.X - low.X;
         float width = MathF.Max(contentWidth, title is null ? 0 : title.Size.X + (marginX * 2));
-        var shift = new Vector2((width - contentWidth) / 2 - low.X, (title is null ? 0 : title.Size.Y + MathF.Max(0, marginY + _options.TitleShift)) - low.Y);
+        var shift = new Vector2(((width - contentWidth) / 2) - low.X, (title is null ? 0 : title.Size.Y + MathF.Max(0, marginY + _options.TitleShift)) - low.Y);
         (state.Title, state.MarginX, state.MarginY) = (title, marginX, marginY);
         (state.TitleCenter, state.TitleTop) = (width / 2, marginY);
         if (_c4Spacing.TitleRow > 0 && title is not null) {
@@ -208,13 +207,13 @@ internal sealed partial class PixelGraph : IBoxPainter {
                 continue;
             if (_lines[e].StartText is null && _lines[e].EndText is null)
                 continue;
-            var terminal = TerminalLabels(e);
+            (PixelText? Start, PixelText? End) terminal = TerminalLabels(e);
             ReadOnlySpan<Vector2> path = Graph.Route(e);
             if (path.Length < 2)
                 continue;
             if (Graph.Edges[e].From == Graph.Edges[e].To) {
                 Vector2 startSize = EndSize(_lines[e].StartText, terminal.Start), endSize = EndSize(_lines[e].EndText, terminal.End);
-                var positions = LoopLabelCenters(path, startSize, endSize);
+                (Vector2 Start, Vector2 End) positions = LoopLabelCenters(path, startSize, endSize);
                 ReserveLoop(positions.Start, startSize);
                 ReserveLoop(positions.End, endSize);
                 continue;
@@ -235,13 +234,20 @@ internal sealed partial class PixelGraph : IBoxPainter {
             // The trial's builder, painter and lists are this thread's scratch, kept from one drawing to the next.
             TrialScratch scratch = t_trial ??= new TrialScratch();
             scratch.Scene.Reset();
-            var trial = new DrawState { Scene = scratch.Scene, Unbounded = true, Painter = scratch.Painter, Route = scratch.Route,
-                Ends = scratch.Ends, Labels = scratch.Labels, EndBlocks = scratch.EndBlocks };
+            var trial = new DrawState {
+                Scene = scratch.Scene,
+                Unbounded = true,
+                Painter = scratch.Painter,
+                Route = scratch.Route,
+                Ends = scratch.Ends,
+                Labels = scratch.Labels,
+                EndBlocks = scratch.EndBlocks
+            };
             PlaceBoxes(ref trial);
             DrawEdges(ref trial);
             for (int i = 0; i < trial.Ends.Count; i++) {
                 (string text, Vector2 center, _) = trial.Ends[i];
-                Vector2 half = (trial.EndBlocks is not null && trial.EndBlocks.TryGetValue(i, out var block) ? block.Size
+                Vector2 half = (trial.EndBlocks is not null && trial.EndBlocks.TryGetValue(i, out PixelText? block) ? block.Size
                     : new Vector2(EndFont.Measure(text), EndLine)) / 2;
                 low = Vector2.Min(low, center - half - new Vector2(marginX, marginY));
                 high = Vector2.Max(high, center + half + new Vector2(marginX, marginY));
@@ -263,8 +269,8 @@ internal sealed partial class PixelGraph : IBoxPainter {
         void ReserveLoop(Vector2 center, Vector2 size) {
             if (size == Vector2.Zero)
                 return;
-            low = Vector2.Min(low, center - size / 2 - new Vector2(marginX, marginY));
-            high = Vector2.Max(high, center + size / 2 + new Vector2(marginX, marginY));
+            low = Vector2.Min(low, center - (size / 2) - new Vector2(marginX, marginY));
+            high = Vector2.Max(high, center + (size / 2) + new Vector2(marginX, marginY));
         }
 
         void ReserveTerminal(string? value, PixelText? block, Vector2 direction, int parallel) {
@@ -293,8 +299,9 @@ internal sealed partial class PixelGraph : IBoxPainter {
             bool usecaseActor = PixelShapes.IsActor(box.Shape);
             ShapeKind kind = usecaseActor ? ShapeKind.Rectangle : box.Shape;
             float? radius = CornerRadius(box);
-            if (!state.Unbounded && DrawnWithoutPoints(kind))
+            if (!state.Unbounded && DrawnWithoutPoints(kind)) {
                 box.LazyOutline = new ShapeOutline(kind, center, size, radius);
+            }
             else {
                 Span<Vector2> points = outline[..(box.ArcFrame is { } frame ? PixelShapes.ArcOutline(kind, center, frame, outline) : PixelShapes.Outline(kind, center, size, outline, radius))];
                 box.Outline = state.Unbounded ? TrialOutline(i, points) : points.ToArray();
@@ -355,8 +362,9 @@ internal sealed partial class PixelGraph : IBoxPainter {
             state.Painter.Arrowhead = new(0, C4Arrow, C4Arrow);
         else if (_usecase13)
             state.Painter.Arrowhead = new(0, UsecaseArrow, UsecaseArrow);
-        if (state.Route is null)
+        if (state.Route is null) {
             (state.Route, state.Ends, state.Labels) = ([], [], new GraphLabels());
+        }
         else {
             state.Route.Clear();
             state.Ends.Clear();
@@ -427,7 +435,7 @@ internal sealed partial class PixelGraph : IBoxPainter {
                 curve = EdgeCurve.Step;
             if (Graph.LaneFacts.Length > 0 && curve is EdgeCurve.Basis or EdgeCurve.Sweep or EdgeCurve.SweepVertical && edge.From != edge.To)
                 HoldCurve(e, route, shift, painter, curve, ref curveWork);
-            var start = scene.Recorded;
+            (int Commands, int Labels) start = scene.Recorded;
             painter.Draw(scene, System.Runtime.InteropServices.CollectionsMarshal.AsSpan(route), from, to,
                 line.Stroke, line.Style.LineWidth(LinePixels), _usecaseDiagram ? pattern is not null : line.Dotted, line.Start, line.End, curve,
                 pattern: pattern, er13: _entityLines13,
@@ -440,9 +448,9 @@ internal sealed partial class PixelGraph : IBoxPainter {
                 if (line.Text is { } label)
                     state.Labels.Area(edgePart, edge.Label + shift, label.Size + (FramedLabels ? GraphDrawing.LabelFramePadding(1) : Vector2.Zero));
             }
-            var terminal = TerminalLabels(e);
+            (PixelText? Start, PixelText? End) terminal = TerminalLabels(e);
             bool loop = _classDiagram && edge.From == edge.To;
-            var loopCenters = loop ? LoopLabelCenters(painter.Route, EndSize(line.StartText, terminal.Start), EndSize(line.EndText, terminal.End)) : default;
+            (Vector2 Start, Vector2 End) loopCenters = loop ? LoopLabelCenters(painter.Route, EndSize(line.StartText, terminal.Start), EndSize(line.EndText, terminal.End)) : default;
             AddEnd(ref state, line.StartText, terminal.Start, painter.Route[0], painter.Route[1], painter.Route[^1], line.Start, head: false, Lean(painter.Route), line.EndColor.IsDefault ? line.Color : line.EndColor.Paint, edge.From, loop ? loopCenters.Start : null);
             AddEnd(ref state, line.EndText, terminal.End, painter.Route[^1], painter.Route[^2], painter.Route[0], line.End, head: true, Lean(painter.Route, fromEnd: true), line.EndColor.IsDefault ? line.Color : line.EndColor.Paint, edge.To, loop ? loopCenters.End : null);
             if (keep)
@@ -482,11 +490,13 @@ internal sealed partial class PixelGraph : IBoxPainter {
             if (_lines[e].Text is { } text && !Graph.Edges[e].Skipped) {
                 Vector2 center = Graph.Edges[e].Label + shift;
                 int fill = BackingFill(e, useEdgeLabelFill);
-                if (FramedLabels)
+                if (FramedLabels) {
                     GraphDrawing.LabelFrame(scene, center, text.Size, 1, fill,
                         (_c4Style13 || _requirement13 || ((_usecase13 || _state13) && !_lines[e].Style.Stroke.IsDefault) ? _lines[e].Stroke : _options.Theme?.Line ?? PixelScene.Foreground).Rgb, 1);
-                else
+                }
+                else {
                     PixelClusters.Behind(scene, center, text.Size, LabelPadding, fill);
+                }
             }
         }
     }
@@ -497,7 +507,7 @@ internal sealed partial class PixelGraph : IBoxPainter {
     /// <summary>Whether no edge label's backing lets a line under it show through. Asked for lines of an authored width alone.</summary>
     private bool OpaqueBackings(bool useEdgeLabelFill) {
         bool wide = false;
-        foreach (var line in _lines)
+        foreach (Line line in _lines)
             wide |= line.Style.Width is not null;
         for (int e = 0; wide && e < _lines.Count; e++) {
             if (_lines[e].Text is not null && !Graph.Edges[e].Skipped && !PixelClusters.Hides(BackingFill(e, useEdgeLabelFill)))
@@ -510,11 +520,13 @@ internal sealed partial class PixelGraph : IBoxPainter {
     private void DrawTexts(in DrawState state, int? captionColor) {
         PixelSceneBuilder scene = state.Scene;
         Vector2 shift = state.Shift;
-        if (state.Title is { } title)
+        if (state.Title is { } title) {
             title.Draw(scene, new Vector2(state.TitleCenter, state.TitleTop + (title.Size.Y / 2)), (captionColor ?? _options.Theme?.Heading ?? _options.Theme?.Title ?? PixelScene.Foreground).Rgb,
                 PlainTitle ? LabelDecoration.None : LabelDecoration.Bold);
+        }
+
         for (int i = 0; i < _boxes.Count; i++) {
-            var start = scene.Recorded;
+            (int Commands, int Labels) start = scene.Recorded;
             DrawText(scene, i, shift);
             scene.Fade(start, _boxes[i].Style);
         }
@@ -524,7 +536,7 @@ internal sealed partial class PixelGraph : IBoxPainter {
         }
         for (int i = 0; i < state.Ends.Count; i++) {
             (string text, Vector2 center, int color) = state.Ends[i];
-            if (state.EndBlocks is not null && state.EndBlocks.TryGetValue(i, out var block))
+            if (state.EndBlocks is not null && state.EndBlocks.TryGetValue(i, out PixelText? block))
                 block.Draw(scene, center, color, LabelDecoration.None);
             else
                 Label(scene, text, center.X - (EndFont.Measure(text) / 2), center.Y, EndFont.Measure(text), color, LabelDecoration.None, EndFont);
@@ -552,7 +564,7 @@ internal sealed partial class PixelGraph : IBoxPainter {
         float beside = (outside ? 6 : 5) + Vector2.Dot(Vector2.Abs(side), half);
         bool measured = _classDiagram && (block is not null || half.X > Graph.Width / 4);
         if (measured) {
-            var item = Graph.Items[owner];
+            LayeredGraph.Item item = Graph.Items[owner];
             float sideExtent = Vector2.Dot(Vector2.Abs(side), new Vector2(item.Width, item.Height) / 2);
             beside += MathF.Max(0, sideExtent - Vector2.Dot(side, tip - item.Center - shift));
         }
@@ -569,13 +581,13 @@ internal sealed partial class PixelGraph : IBoxPainter {
         if (!obstacles.IsClear(center, half)) {
             bool placed = !loopSide && outside && PushAlong(in state, obstacles, tip, back, side, along, beside, far, half, ref center);
             float stepSize = _classDiagram || measured
-                ? MathF.Max(EndFont.Size, Vector2.Dot(Vector2.Abs(side), half) * 2 + 4)
+                ? MathF.Max(EndFont.Size, (Vector2.Dot(Vector2.Abs(side), half) * 2) + 4)
                 : EndFont.Size;
             int steps = _classDiagram ? Math.Max(4, state.Ends.Count + 1) : 4;
             for (int step = 0; step < steps && !placed; step++) {
                 for (int sign = 1; sign >= -1; sign -= 2) {
                     // Keep the label at its own endpoint; search sideways rather than toward the other node.
-                    Vector2 candidate = loopSide ? center + side * (step * stepSize) * sign
+                    Vector2 candidate = loopSide ? center + (side * (step * stepSize) * sign)
                         : tip + (back * along) + (side * (beside + (step * stepSize)) * sign);
                     candidate = Within(in state, candidate, half);
                     if (!obstacles.IsClear(candidate, half))
@@ -675,7 +687,7 @@ internal sealed partial class PixelGraph : IBoxPainter {
         for (int i = 0; i < _boxes.Count; i++) {
             if (_boxes[i].IsCluster)
                 continue;
-            var item = Graph.Items[i];
+            LayeredGraph.Item item = Graph.Items[i];
             obstacles.AddBox(new(item.X, item.Y), new(item.Width / 2, item.Height / 2));
         }
         for (int i = 0; i < _lines.Count; i++) {
@@ -784,11 +796,11 @@ internal sealed partial class PixelGraph : IBoxPainter {
         foreach (Vector2 point in path)
             outside = MathF.Max(outside, sign * (right ? point.X : point.Y));
         outside *= sign;
-        Vector2 start = right ? new(outside + sign * (5 + startSize.X / 2), path[0].Y) : new(path[0].X, outside + sign * (5 + startSize.Y / 2));
-        Vector2 end = right ? new(outside + sign * (5 + endSize.X / 2), path[^1].Y) : new(path[^1].X, outside + sign * (5 + endSize.Y / 2));
+        Vector2 start = right ? new(outside + (sign * (5 + (startSize.X / 2))), path[0].Y) : new(path[0].X, outside + (sign * (5 + (startSize.Y / 2))));
+        Vector2 end = right ? new(outside + (sign * (5 + (endSize.X / 2))), path[^1].Y) : new(path[^1].X, outside + (sign * (5 + (endSize.Y / 2))));
         if (startSize != Vector2.Zero && endSize != Vector2.Zero) {
             float first = right ? start.Y : start.X, last = right ? end.Y : end.X;
-            float required = (right ? startSize.Y + endSize.Y : startSize.X + endSize.X) / 2 + 5;
+            float required = ((right ? startSize.Y + endSize.Y : startSize.X + endSize.X) / 2) + 5;
             float extra = MathF.Max(0, required - MathF.Abs(last - first)) / 2;
             Vector2 adjustment = right ? new(0, extra) : new(extra, 0);
             if (last < first)
@@ -800,7 +812,7 @@ internal sealed partial class PixelGraph : IBoxPainter {
     }
 
     /// <summary>The room a caption keeps from an edge's line.</summary>
-    private float HeaderPadding(int edge) => 1 + (_classDiagram ? LabelPadding : 0) + (_lines[edge].Style.Width ?? EdgeWidth) / 2;
+    private float HeaderPadding(int edge) => 1 + (_classDiagram ? LabelPadding : 0) + ((_lines[edge].Style.Width ?? EdgeWidth) / 2);
 
     // Keep a caption away from an existing relationship when the title band has a clear side.
     private void PlaceUsecaseHeaders(Vector2 shift) {
@@ -814,8 +826,9 @@ internal sealed partial class PixelGraph : IBoxPainter {
             if (left > right)
                 continue;
             bool leftClear = Clear(left), rightClear = Clear(right);
-            if (leftClear || rightClear)
+            if (leftClear || rightClear) {
                 box.LabelCenter = box.LabelCenter with { X = leftClear && (!rightClear || box.LabelCenter.X - left <= right - box.LabelCenter.X) ? left : right };
+            }
             else if (_classDiagram) {
                 float origin = box.LabelCenter.X, best = origin, distance = float.PositiveInfinity;
                 Vector2 reach = (labelSize / 2) + new Vector2(_widestPadding);
@@ -827,8 +840,8 @@ internal sealed partial class PixelGraph : IBoxPainter {
                     if (link.Skipped || link.From == group || link.To == group)
                         continue;
                     float padding = HeaderPadding(edge);
-                    float low = box.LabelCenter.Y - labelSize.Y / 2 - padding;
-                    float high = box.LabelCenter.Y + labelSize.Y / 2 + padding;
+                    float low = box.LabelCenter.Y - (labelSize.Y / 2) - padding;
+                    float high = box.LabelCenter.Y + (labelSize.Y / 2) + padding;
                     ReadOnlySpan<Vector2> route = Graph.Route(edge);
                     for (int point = 1; point < route.Length; point++) {
                         Vector2 start = route[point - 1] + shift, end = route[point] + shift;
@@ -838,7 +851,7 @@ internal sealed partial class PixelGraph : IBoxPainter {
                             float first = Math.Clamp((low - start.Y) / (end.Y - start.Y), 0, 1);
                             float last = Math.Clamp((high - start.Y) / (end.Y - start.Y), 0, 1);
                             Vector2 delta = end - start;
-                            end = start + delta * MathF.Max(first, last);
+                            end = start + (delta * MathF.Max(first, last));
                             start += delta * MathF.Min(first, last);
                         }
                         Try(MathF.Min(start.X, end.X) - half - padding - 0.25f);
@@ -856,7 +869,9 @@ internal sealed partial class PixelGraph : IBoxPainter {
                 }
             }
 
-            bool Clear(float x) => HeaderClear(group, new Vector2(x, box.LabelCenter.Y) - shift, labelSize);
+            bool Clear(float x) {
+                return HeaderClear(group, new Vector2(x, box.LabelCenter.Y) - shift, labelSize);
+            }
         }
     }
 
@@ -908,7 +923,9 @@ internal sealed partial class PixelGraph : IBoxPainter {
                 continue;
             nodes[group].HeaderSideRoom = any = true;
 
-            bool Clear(float x) => HeaderClear(group, new Vector2(x, middle), box.LabelSize);
+            bool Clear(float x) {
+                return HeaderClear(group, new Vector2(x, middle), box.LabelSize);
+            }
         }
         DropRoutes();
         return any;
@@ -955,7 +972,7 @@ internal sealed partial class PixelGraph : IBoxPainter {
     private int StateHeaderFill(Box box) {
         // A palette slot's fill, then an authored compositeTitleBackground, is the band (diagram-state render/render.ts drawComposite).
         int stroke = box.Stroke == PixelScene.GradientOutline ? _options.Theme?.NodeStroke.Rgb ?? 0 : box.Stroke;
-        if (_options.Theme?.State.CompositeSlots is { } slots && slots.TryGetValue(box.Id, out var slot)) {
+        if (_options.Theme?.State.CompositeSlots is { } slots && slots.TryGetValue(box.Id, out (int? Band, int Stroke) slot)) {
             if (slot.Band is int slotFill)
                 return slotFill;
             stroke = slot.Stroke;
@@ -964,22 +981,24 @@ internal sealed partial class PixelGraph : IBoxPainter {
             return band;
         // The indigo family's box-coloured composite (any of its bodies): the box fill, or #16141f in the dark theme.
         if (_options.Theme is { Tokens.Family: ThemeFamily.Indigo } indigo && stroke == indigo.NodeStroke
-            && box.Fill is int body && (body == indigo.Background || body == StateThemeColors.ModernAltComposite || body == StateThemeColors.ModernDarkComposite))
+            && box.Fill is int body && (body == indigo.Background || body == StateThemeColors.ModernAltComposite || body == StateThemeColors.ModernDarkComposite)) {
             return indigo.IsDark == true ? StateThemeColors.ModernDarkComposite : indigo.NodeFill.Rgb;
+        }
+
         if (_options.Theme is { IsDark: true } dark && box.Fill == dark.Background && stroke == dark.NodeStroke)
             return 0x141422;
         if (_options.Theme is { } theme && box.Fill == theme.Background && stroke == theme.NodeStroke)
             return theme.NodeFill.Rgb;
         int fill = (box.Fill ?? _options.Theme?.Background ?? 0xffffff).Rgb, tint = 0;
         for (int channel = 0; channel <= 16; channel += 8)
-            tint |= ((((fill >> channel) & 255) * 9 + ((stroke >> channel) & 255)) / 10) << channel;
+            tint |= (((((fill >> channel) & 255) * 9) + ((stroke >> channel) & 255)) / 10) << channel;
         return tint;
     }
 
     private void DrawStateCluster(PixelSceneBuilder scene, int index, Vector2 shift) {
         Box box = _boxes[index];
         LayeredGraph.Item item = Graph.Items[index];
-        Vector2 min = item.Center + shift - new Vector2(item.Width, item.Height) / 2, max = min + new Vector2(item.Width, item.Height);
+        Vector2 min = item.Center + shift - (new Vector2(item.Width, item.Height) / 2), max = min + new Vector2(item.Width, item.Height);
         // Without a title the band ends a quarter of its padding below the middle of the room above the content.
         float header = MathF.Min(max.Y, (box.Label.Length == 0 ? min.Y + StateRoom(StateGroupPad / 2) : box.LabelCenter.Y + (box.Text.Size.Y / 2)) + StatePad(StateTitlePad / 4)), radius = Tokens.Radius;
         int fill = (box.Fill ?? _options.Theme?.Background ?? 0xffffff).Rgb, tint = StateHeaderFill(box);
@@ -1103,8 +1122,10 @@ internal sealed partial class PixelGraph : IBoxPainter {
             return;
         }
         if ((_state13 && CastsShadow && box.Shape is ShapeKind.RoundedRectangle or ShapeKind.InitialState or ShapeKind.FinalState)
-            || (CastsShadow && ((_mindmapEdges && box.Style.Width != 0) || ((_class13 || _requirement13) && box.Shape == ShapeKind.Class) || (_entity13 && box.Shape == ShapeKind.Entity))))
+            || (CastsShadow && ((_mindmapEdges && box.Style.Width != 0) || ((_class13 || _requirement13) && box.Shape == ShapeKind.Class) || (_entity13 && box.Shape == ShapeKind.Entity)))) {
             GraphDrawing.DropShadow(scene, box, _options.Theme);
+        }
+
         if (_state13 && box.Shape == ShapeKind.FinalState) {
             // The ring takes stateBkg where the author set it (diagram-state theme/table.ts).
             scene.FillEllipse(center, half, box.Fill ?? _options.Theme?.NodeFill ?? PixelScene.Backdrop);
@@ -1119,16 +1140,19 @@ internal sealed partial class PixelGraph : IBoxPainter {
             scene.StrokeEllipse(center, half, box.Stroke, width, box.Style.StrokeDash);
             return;
         }
-        if (PixelShapes.IsActor(box.Shape))
+        if (PixelShapes.IsActor(box.Shape)) {
             // The figure is 2 px unless a class or style sets stroke-width (diagram-usecase render/nodes.ts). Their dashes run
             // along each part of it, as along each part of 13.0.0's one path.
             PixelShapes.Figure(scene, box.Shape, center, size, box.Fill, box.Stroke, box.Style.LineWidth(2), box.Style.StrokeDash, box.Slash);
+        }
         else if (_mindmapEdges && box.Fill is int fill && box.Shape is
-            (PixelShapes.MindmapClassicDefault or PixelShapes.MindmapClassicRounded or PixelShapes.MindmapClassicCircle or PixelShapes.MindmapClassicHexagon or ShapeKind.Rectangle)) {
-            if (box.Shape == PixelShapes.MindmapClassicCircle)
+            PixelShapes.MindmapClassicDefault or PixelShapes.MindmapClassicRounded or PixelShapes.MindmapClassicCircle or PixelShapes.MindmapClassicHexagon or ShapeKind.Rectangle) {
+            if (box.Shape == PixelShapes.MindmapClassicCircle) {
                 scene.FillEllipse(center, half, fill);
-            else if (box.Shape == PixelShapes.MindmapClassicHexagon)
+            }
+            else if (box.Shape == PixelShapes.MindmapClassicHexagon) {
                 FillOutline(scene, box.Shape, center, size, fill);
+            }
             else {
                 scene.FillRectangle(min, max, box.Shape == ShapeKind.Rectangle ? 0 : 5, fill);
                 if (box.Shape == PixelShapes.MindmapClassicDefault)
@@ -1165,15 +1189,16 @@ internal sealed partial class PixelGraph : IBoxPainter {
             if (bar != box.Stroke)
                 scene.StrokeRectangle(min, max, 0, box.Stroke, box.Style.LineWidth(1), box.Style.StrokeDash);
         }
-        else
+        else {
             PixelShapes.Draw(scene, box.Shape, center, size, box.Fill, box.Stroke, width, box.Style.StrokeDash, CornerRadius(box), drawOutline: !_mindmapEdges || width != 0);
-            // Outlined, a plain mindmap node keeps its rule but under a gradient (diagram-mindmap render/paint.ts).
-            if (box.Shape == PixelShapes.MindmapFlatDefault && _options.Theme?.Gradient is null)
-                scene.StrokeLine(new(min.X, max.Y), max, (box.Fill ?? 0) ^ 0xffffff, 3 * PixelScene.LinePixel);
+        }
+        // Outlined, a plain mindmap node keeps its rule but under a gradient (diagram-mindmap render/paint.ts).
+        if (box.Shape == PixelShapes.MindmapFlatDefault && _options.Theme?.Gradient is null)
+            scene.StrokeLine(new(min.X, max.Y), max, (box.Fill ?? 0) ^ 0xffffff, 3 * PixelScene.LinePixel);
         if (box.Slash && box.Shape == PixelShapes.Ellipse)
             PixelShapes.Slash(scene, center, size, box.Stroke, box.Style.LineWidth(1));
         if (box.Description is not null) {
-            float divider = box.LabelCenter.Y + box.Text.Size.Y / 2 + box.DescriptionGap / 2;
+            float divider = box.LabelCenter.Y + (box.Text.Size.Y / 2) + (box.DescriptionGap / 2);
             scene.StrokeLine(new(min.X, divider), new(max.X, divider), box.Stroke, width);
             return;
         }
@@ -1241,7 +1266,7 @@ internal sealed partial class PixelGraph : IBoxPainter {
     /// An embedded diagram's frame and the diagram in it, or its folded box, as Mermaid 13's state renderer draws them: the frame
     /// rounded by the theme's radius, shadowed, filled with the theme's background in the indigo themes; a folded box unfilled.
     /// </summary>
-    private void DrawEmbedded(PixelSceneBuilder scene, Box box, Mermaid.Parsing.EmbeddedPicture picture, Vector2 center, float width) {
+    private void DrawEmbedded(PixelSceneBuilder scene, Box box, EmbeddedPicture picture, Vector2 center, float width) {
         int background = (_options.Theme?.Background ?? 0xffffff).Rgb;
         if (picture.IsFolded) {
             picture.DrawFolded(scene, center, box.Stroke, width, box.Color, ThemeVariables.Mix(box.Stroke, background, 0.65));
@@ -1304,8 +1329,10 @@ internal sealed partial class PixelGraph : IBoxPainter {
                         var styled = new PixelText([new PixelTextLine(runs)], rowFont, float.PositiveInfinity, false);
                         styled.Draw(scene, new Vector2(requirement.Left + shift.X + 10 + (styled.Size.X / 2), rowY), box.Color, decoration, leftAligned: true);
                     }
-                    else if (row.Length > 0)
+                    else if (row.Length > 0) {
                         Label(scene, row[0], requirement.Left + shift.X + 10, rowY, Measure(box, row[0], false, true), box.Color, decoration, rowFont);
+                    }
+
                     rowY += rowHeight;
                 }
             }
@@ -1316,8 +1343,9 @@ internal sealed partial class PixelGraph : IBoxPainter {
             DrawJsonText(scene, box, json, new Vector2(grid.Left, grid.Top) + shift, grid.Width, decoration);
             return;
         }
-        if (box.C4Text is { } c4Text)
+        if (box.C4Text is { } c4Text) {
             c4Text.Draw(scene, box.LabelCenter, box.Color, decoration);
+        }
         else {
             // Only a note with a fold has its text beside the middle.
             Vector2 textCenter = box.IsNote && _notePadding is null && !_stateDiagram ? box.LabelCenter - new Vector2(Fold / 2, 0) : box.LabelCenter;
@@ -1326,14 +1354,16 @@ internal sealed partial class PixelGraph : IBoxPainter {
                 PixelIcons.Draw(scene, glyph, box.IconFace, box.Text.Font, textCenter - new Vector2(0, (box.Text.Size.Y + gap) / 2), box.Color);
                 textCenter += new Vector2(0, (box.IconSize.Y + gap) / 2);
             }
-            else if (box.IconText is { } iconText)
+            else if (box.IconText is { } iconText) {
                 textCenter = PixelIcons.DrawText(scene, iconText, box.Text.Size, textCenter, PixelIcons.Round(box.Shape), box.Color);
+            }
+
             LabelDecoration header = table && !(_entity13 && box.Shape == ShapeKind.Entity) && !box.Text.OwnsWeight ? decoration | LabelDecoration.Bold : decoration;
             // A class note's lines start at one edge, its text in the middle of the box (diagram-class render/render.ts drawNote).
             box.Text.Draw(scene, textCenter, box.Color, _classDiagram ? box.Style.Decorate(header) : header, leftAligned: box.IsNote && _class13);
         }
         if (box.Description is { } description) {
-            description.Draw(scene, box.LabelCenter + new Vector2(0, (box.Text.Size.Y + description.Size.Y) / 2 + box.DescriptionGap), box.Color, decoration);
+            description.Draw(scene, box.LabelCenter + new Vector2(0, ((box.Text.Size.Y + description.Size.Y) / 2) + box.DescriptionGap), box.Color, decoration);
             return;
         }
         if (!box.HasSections)
@@ -1400,8 +1430,20 @@ internal sealed partial class PixelGraph : IBoxPainter {
             return;
         LabelFont labelFont = font ?? _options.Font;
         scene.Label(new GeometryLabel {
-            X = x, Y = y, Anchor = GeometryAnchor.Start, Width = width, FontSize = labelFont.Size, LineHeight = labelFont.LineHeight,
-            FontFamily = labelFont.Family, FontFace = labelFont.Face, Weight = labelFont.Weight, LetterSpacing = labelFont.LetterSpacing, Value = text, Color = color, Decoration = decoration, Link = link,
+            X = x,
+            Y = y,
+            Anchor = GeometryAnchor.Start,
+            Width = width,
+            FontSize = labelFont.Size,
+            LineHeight = labelFont.LineHeight,
+            FontFamily = labelFont.Family,
+            FontFace = labelFont.Face,
+            Weight = labelFont.Weight,
+            LetterSpacing = labelFont.LetterSpacing,
+            Value = text,
+            Color = color,
+            Decoration = decoration,
+            Link = link,
         });
     }
 }

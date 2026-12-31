@@ -1,7 +1,3 @@
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
-using Diagramma.Text;
-
 namespace Diagramma.Tests.Rendering.Cells;
 
 /// <summary>
@@ -93,7 +89,7 @@ public sealed class CellCharsetTests {
 
     [Fact]
     public void Charset_ReachesTheFluentBuilder() {
-        var builder = MermaidDiagram.Flowchart(Diagramma.Mermaid.DiagramDirection.LeftToRight).Raw("A ==> B");
+        FlowchartBuilder builder = MermaidDiagram.Flowchart(DiagramDirection.LeftToRight).Raw("A ==> B");
         Assert.Contains("=", builder.ToText(80, CellCharset.Ascii), StringComparison.Ordinal);
         Assert.Contains("━", builder.ToText(80), StringComparison.Ordinal);
     }
@@ -141,13 +137,13 @@ public sealed class CellCharsetTests {
     [InlineData("ab 日本語", 5, new[] { "ab", "日本", "語" })]
     public void Wrap_BreaksBetweenWordsAndSplitsOnlyLongWords(string text, int width, string[] lines) {
         var wrapped = new List<string>();
-        Assert.True(Diagramma.Mermaid.Parsing.Tokens.SyntaxReader.Wrap(text, width, wrapped));
+        Assert.True(SyntaxReader.Wrap(text, width, wrapped));
         Assert.Equal(lines, wrapped);
     }
 
     /// <summary>The library's mark test, restated: a label of one drawing glyph is a mark, not text.</summary>
     private static class CellGlyphsForTests {
         internal static bool IsMark(string text) => text.Length == 1 && text[0] > '~'
-            && (text[0] is >= '\u2500' and <= '\u25ff' or '✕' or '★' or >= '\u2190' and <= '\u21ff');
+            && (text[0] is (>= '\u2500' and <= '\u25ff') or '✕' or '★' or (>= '\u2190' and <= '\u21ff'));
     }
 }

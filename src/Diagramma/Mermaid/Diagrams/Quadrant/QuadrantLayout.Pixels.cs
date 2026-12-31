@@ -15,7 +15,7 @@ internal static partial class QuadrantLayout {
         Buffer16<SourceSpan?> quadrantSpansBuffer = default;
         Span<SourceSpan?> quadrantSpans = quadrantSpansBuffer[..4];
         quadrantSpans.Clear();
-        foreach (var label in document.Descendants<QuadrantLabel>())
+        foreach (QuadrantLabel label in document.Descendants<QuadrantLabel>())
             quadrantSpans[label.Index - 1] = label.Node.Span;
         content.Parts.AxisFirst = chart.Scene.PartCount;
         for (int i = 0; i < 4; i++)
@@ -23,7 +23,7 @@ internal static partial class QuadrantLayout {
         int first = chart.Scene.PartCount;
         for (int i = 0; i < points.Count; i++)
             chart.Scene.Part(ScenePartKind.Node, string.Empty, points[i].Label, sourceSpan: document.Row(pointRows[i]).Span, ast: AstNames.On ? new("pt:", Written(document.Text(document.Data<QuadrantPointData>(pointRows[i]).Name).Trim())) : null);
-        ChartView view = ChartView.Draw(new ChartModel { Title = title, Content = content }, chart);
+        var view = ChartView.Draw(new ChartModel { Title = title, Content = content }, chart);
         foreach (ChartShape shape in view.ContentShapes)
             chart.Scene.Area(first + shape.Index, shape.Min, shape.Max);
         return true;

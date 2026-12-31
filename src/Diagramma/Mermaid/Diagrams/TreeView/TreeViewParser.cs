@@ -1,5 +1,3 @@
-using Diagramma.Mermaid.Parsing;
-
 namespace Diagramma.Mermaid.Diagrams.TreeView;
 
 /// <summary>Pipeline entry for <c>treeView-beta</c>: pixels, and Mermaid 13's text outline (<see cref="TreeViewCells"/>).</summary>

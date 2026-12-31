@@ -1,8 +1,5 @@
-using Diagramma.Layout;
-using Diagramma.Mermaid;
-
-using Diagramma.Tests.Mermaid.Parsing.Styles;
 using System.Xml.Linq;
+using Diagramma.Tests.Mermaid.Parsing.Styles;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Pie;
 
@@ -17,7 +14,10 @@ public sealed class PieTests {
     [InlineData("neo", "#ececfe", "#e9e9f1")]
     [InlineData("redux-color", "#f4a8ff", "#46ecd5")]
     public void ReduxAndNeo_PaintTheThemesSeriesColours(string theme, string first, string second) {
-        static XElement Render(string source) => XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions())).Root!;
+        static XElement Render(string source) {
+            return XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions())).Root!;
+        }
+
         XNamespace svg = "http://www.w3.org/2000/svg";
         const string body = "pie title Pets\n\"Dogs\" : 386\n\"Cats\" : 85";
         XElement root = Render("%%{init: {\"theme\": \"" + theme + "\"}}%%\n" + body);
@@ -31,7 +31,10 @@ public sealed class PieTests {
 
     [Fact]
     public void Mermaid13_PieFollowsTheIndigoSlotsShowsNarrowSharesAndReadsOpacity() {
-        static XElement Render(string source) => XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions())).Root!;
+        static XElement Render(string source) {
+            return XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions())).Root!;
+        }
+
         const string body = "pie\n\"Dogs\" : 386\n\"Cats\" : 85\n\"Rats\" : 15\n\"Fish\" : 40";
         XNamespace svg = "http://www.w3.org/2000/svg";
         XElement light = Render(body);
@@ -118,7 +121,10 @@ public sealed class PieTests {
 
     [Fact]
     public void Mermaid13_PieReadsSlotOutlinesAndLegendStrokeWidth() {
-        static XElement Render(string source) => XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions())).Root!;
+        static XElement Render(string source) {
+            return XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions())).Root!;
+        }
+
         XNamespace svg = "http://www.w3.org/2000/svg";
         // Indigo: slot 2's own outline outlines its slice and swatch; pieLegendStrokeWidth sets every swatch's width.
         XElement indigo = Render("%%{init: {\"themeVariables\": {\"pieStroke2\": \"#ff0000\", \"pieLegendStrokeWidth\": \"3px\"}}}%%\npie\n\"A\": 1\n\"B\": 1");
@@ -320,7 +326,7 @@ public sealed class PieTests {
     [InlineData("pie\n\"**as written**\" : 40\n", "**as written**", null, "**as written**")]
     public void Mermaid13_AMarkdownSliceLabel_DrawsItsRunsInTheLegend(string source, string legend, string? view, string text) {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
-        var svg = System.Xml.Linq.XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
+        var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         Assert.Equal(legend, string.Join('|', svg.Descendants().Where(element => element.Name.LocalName == "text" && !element.Value.EndsWith('%')).Select(element =>
             (string?)element.Attribute("font-weight") == "bold" ? $"*{element.Value}*" : (string?)element.Attribute("font-style") == "italic" ? $"/{element.Value}/" : element.Value)));
         if (view is not null)

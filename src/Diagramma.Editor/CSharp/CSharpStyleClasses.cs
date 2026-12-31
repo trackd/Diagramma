@@ -1,5 +1,5 @@
-using Diagramma.Mermaid;
 using System.Diagnostics.CodeAnalysis;
+using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Block;
 using Diagramma.Mermaid.Diagrams.Class;
 using Diagramma.Mermaid.Diagrams.Flowchart;
@@ -96,7 +96,7 @@ internal abstract partial class CSharpDiagram {
         foreach (SyntaxNode node in Model.Nodes) {
             if (node.Kind != SyntaxKind.StyleClassDefinition)
                 continue;
-            var definition = node.As<StyleClassDefinition>();
+            StyleClassDefinition definition = node.As<StyleClassDefinition>();
             bool isKnown = TryStyle(definition.Declarations, out string? style);
             foreach (SourceSpan span in definition.Names) {
                 string name = span.Of(source).ToString();
@@ -147,14 +147,15 @@ internal abstract partial class CSharpDiagram {
         string source = Model.Document.Source;
         var uses = new List<(string, string)>();
         foreach (SyntaxNode node in Model.Nodes) {
-            if (node.Kind == SyntaxKind.StyleClassReference && ClassOwner(node.Parent, node.Span) is { } owner)
+            if (node.Kind == SyntaxKind.StyleClassReference && ClassOwner(node.Parent, node.Span) is { } owner) {
                 uses.Add((owner, node.Text.ToString()));
+            }
             else if (node.Kind == SyntaxKind.RequirementDefinition && node.As<RequirementDefinition>() is { HasClass: true } box) {
                 foreach (string name in box.Class.ToString().Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
                     uses.Add((ClassOwner(node, default)!, name));
             }
             else if (node.Kind == SyntaxKind.StyleClassAssignment) {
-                var assignment = node.As<StyleClassAssignment>();
+                StyleClassAssignment assignment = node.As<StyleClassAssignment>();
                 foreach (SourceSpan target in assignment.Targets) {
                     foreach (SourceSpan name in assignment.Classes)
                         uses.Add((NameAt(target), name.Of(source).ToString()));

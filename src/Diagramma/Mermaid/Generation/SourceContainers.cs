@@ -1,5 +1,3 @@
-using Diagramma.Text;
-
 namespace Diagramma.Mermaid.Generation;
 
 /// <summary>A subgraph, box or other element that holds elements. The first one is the diagram itself.</summary>

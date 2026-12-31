@@ -1,6 +1,3 @@
-using System.Text;
-using Diagramma.Text;
-
 namespace Diagramma.Mermaid.Diagrams.Gantt;
 
 /// <summary>
@@ -75,7 +72,7 @@ internal ref struct GanttSyntaxParser {
     }
 
     internal static void Parse(MermaidDocument document) {
-        JisonText jison = JisonText.Build(document, v12Directives: false);
+        var jison = JisonText.Build(document, v12Directives: false);
         try {
             var parser = new GanttSyntaxParser(document, jison);
             parser.Run();
@@ -338,8 +335,10 @@ internal ref struct GanttSyntaxParser {
             if (_token.Start == keyword && _token.Kind is not (Kind.Newline or Kind.Eof or Kind.End))
                 glued = Span(_token.Start, Math.Max(_token.End, _token.Start + 1));
         }
-        else
+        else {
             Fail(DiagnosticCode.ExpectedHeader);
+        }
+
         while (_token.Kind is not (Kind.Eof or Kind.End)) {
             if (_token.Kind == Kind.Newline)
                 Advance();
@@ -541,7 +540,7 @@ internal ref struct GanttSyntaxParser {
             return;
         }
         Token data = _token;
-        SourceSpan span = SourceSpan.FromBounds(Span(text.Start, text.End).Start, Span(data.Start, data.End).End);
+        var span = SourceSpan.FromBounds(Span(text.Start, text.End).Start, Span(data.Start, data.End).End);
         SourceSpan fields = Span(data.Start + 1, data.End);
         var task = new GanttTaskData { Label = Trimmed(text.Start, text.End) };
         SourceSpan first = default, second = default, third = default;
@@ -702,8 +701,10 @@ internal ref struct GanttSyntaxParser {
                 ref GanttExclusionData exclusion = ref _document.Table<GanttExclusionData>().Items[current.Payload];
                 // A day written in the format or as YYYY-MM-DD.
                 if (exclusion.Kind == GanttExclusionKind.Date && !TryDate(_document.Text(current.Span), out exclusion.Date, out exclusion.Missing)
-                    && !DateTime.TryParseExact(_document.Text(current.Span), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out exclusion.Date))
+                    && !DateTime.TryParseExact(_document.Text(current.Span), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out exclusion.Date)) {
                     _document.Report(DiagnosticSeverity.Warning, current.Span, DiagnosticCode.InvalidValue);
+                }
+
                 continue;
             }
             if (current.Kind != SyntaxKind.GanttTask)
@@ -716,8 +717,9 @@ internal ref struct GanttSyntaxParser {
             if (task.EndKind == GanttEndKind.Until)
                 continue;
             ReadOnlySpan<char> end = _document.Text(task.End);
-            if (TryDate(end, out task.EndDate, out task.EndMissing))
+            if (TryDate(end, out task.EndDate, out task.EndMissing)) {
                 task.EndKind = GanttEndKind.Date;
+            }
             else if (!Duration(end, out task.Duration, out task.Months)) {
                 // Mermaid ends a task whose end it cannot read where it starts.
                 _document.Report(DiagnosticSeverity.Warning, task.End, DiagnosticCode.InvalidDate);
@@ -759,8 +761,10 @@ internal ref struct GanttSyntaxParser {
         ReadOnlySpan<char> number = text[..^suffix];
         int dot = number.IndexOf('.');
         if (!Digits(dot < 0 ? number : number[..dot]) || (dot >= 0 && !Digits(number[(dot + 1)..]))
-            || !double.TryParse(number, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out double value))
+            || !double.TryParse(number, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out double value)) {
             return false;
+        }
+
         switch (text[^suffix..]) {
             case "M" or "y": {
                 double count = Math.Truncate(value) * (text[^1] == 'y' ? 12 : 1);
@@ -789,6 +793,8 @@ internal ref struct GanttSyntaxParser {
         ticks = (long)Math.Round(value * unit);
         return true;
 
-        static bool Digits(ReadOnlySpan<char> part) => !part.IsEmpty && !part.ContainsAnyExcept(MermaidText.Digits);
+        static bool Digits(ReadOnlySpan<char> part) {
+            return !part.IsEmpty && !part.ContainsAnyExcept(MermaidText.Digits);
+        }
     }
 }

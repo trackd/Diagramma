@@ -1,6 +1,5 @@
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Entity;
 
@@ -40,7 +39,7 @@ public sealed class EntityCardinalityAliasTests {
             foreach (StyleClassReference reference in classes)
                 Assert.Equal(reference.Name.ToString(), document.Text(reference.Node.Span).ToString());
             foreach (DiagramTheme theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
-                var scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, Width = 600 });
+                PixelScene? scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, Width = 600 });
                 Assert.NotNull(scene);
                 string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
                 Assert.Contains("#123456", svg);

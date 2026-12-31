@@ -101,7 +101,7 @@ public sealed class RadarSyntaxTests {
 
     [Fact]
     public void ManyKeyedEntries_CheckInLinearTime() {
-        var source = new System.Text.StringBuilder("radar-beta\naxis a0");
+        var source = new StringBuilder("radar-beta\naxis a0");
         for (int i = 1; i < 10000; i++)
             source.Append(", a").Append(i);
         source.Append("\ncurve c{");

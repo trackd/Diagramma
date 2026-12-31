@@ -1,6 +1,6 @@
+using System.Numerics;
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 namespace Diagramma.Tests.Mermaid.Diagrams.Git;
 
 /// <summary>Mermaid 13's derived commit ids and the <c>gitGraph</c> switches <c>showBranches</c>, <c>showCommitLabel</c> and <c>parallelCommits</c>.</summary>
@@ -76,7 +76,10 @@ public sealed class GitOptionsTests {
     [Fact]
     public void ParallelCommits_PutsIndependentCommitsInOneColumn() {
         const string body = "gitGraph\ncommit id: \"a\"\nbranch develop\ncommit id: \"b\"\ncheckout main\ncommit id: \"c\"";
-        float X(XElement root, string id) => (float)root.Descendants(Svg + "circle").ElementAt(Array.IndexOf(["a", "b", "c"], id)).Attribute("cx")!;
+        static float X(XElement root, string id) {
+            return (float)root.Descendants(Svg + "circle").ElementAt(Array.IndexOf(["a", "b", "c"], id)).Attribute("cx")!;
+        }
+
         XElement serial = Render(body);
         XElement parallel = Render("---\nconfig:\n  gitGraph:\n    parallelCommits: true\n---\n" + body);
         Assert.True(X(serial, "c") > X(serial, "b"));
@@ -93,12 +96,15 @@ public sealed class GitOptionsTests {
         const string source = "gitGraph LR:\n  commit id: \"1\"\n  branch \"Feature A\n  (ongoing)\"\n  commit id: \"2\"\n  checkout main\n  commit id: \"4\"";
         foreach (DiagramTheme theme in new[] { DiagramTheme.Default, DiagramTheme.Classic }) {
             PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme });
-            var root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+            XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
             string[] texts = Texts(root);
             Assert.Contains("Feature A", texts);
             Assert.Contains("(ongoing)", texts);
             int main = Index(scene, static part => part.Id == "main"), feature = Index(scene, static part => part.Id.StartsWith("Feature A", StringComparison.Ordinal));
-            float Height(int part) => scene.PartBounds(part).Max.Y - scene.PartBounds(part).Min.Y;
+            float Height(int part) {
+                return scene.PartBounds(part).Max.Y - scene.PartBounds(part).Min.Y;
+            }
+
             Assert.True(Height(feature) > Height(main) * 1.4f);
         }
     }
@@ -124,7 +130,7 @@ public sealed class GitOptionsTests {
         Assert.Contains("a-rather-long-commit-identifier-2", Texts(level));
         Assert.True((float)turned.Attribute("width")! < (float)level.Attribute("width")!);
         PixelScene scene = MermaidDiagram.Arrange(body, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
-        var commits = scene.Parts.Where(static part => part.Kind == ScenePartKind.Node && part.Id.StartsWith("a-rather", StringComparison.Ordinal)).Select(part => scene.PartBounds(scene.Parts.ToList().IndexOf(part)).Max.X).ToArray();
+        float[] commits = scene.Parts.Where(static part => part.Kind == ScenePartKind.Node && part.Id.StartsWith("a-rather", StringComparison.Ordinal)).Select(part => scene.PartBounds(scene.Parts.ToList().IndexOf(part)).Max.X).ToArray();
         Assert.Equal(3, commits.Length);
         Assert.Equal(50, commits[1] - commits[0], 0.5f);
     }
@@ -141,27 +147,29 @@ public sealed class GitOptionsTests {
         (float Gap, float Center) Measure(string variables) {
             PixelScene scene = MermaidDiagram.Arrange((variables.Length > 0 ? "%%{init:{\"themeVariables\":{" + variables + "}}}%%\n" : "") + body,
                 new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
-            var label = scene.PartBounds(Index(scene, static part => part.Kind == ScenePartKind.Group && part.Id == "main"));
-            var commit = scene.PartBounds(Index(scene, part => part.Kind == ScenePartKind.Node && part.Id == (direction == "TB" ? "a" : "b")));
+            (Vector2 Min, Vector2 Max) label = scene.PartBounds(Index(scene, static part => part.Kind == ScenePartKind.Group && part.Id == "main"));
+            (Vector2 Min, Vector2 Max) commit = scene.PartBounds(Index(scene, part => part.Kind == ScenePartKind.Node && part.Id == (direction == "TB" ? "a" : "b")));
             // The part's bounds take its lane line too: TB keeps the label at the top and moves the commits down, BT moves the
             // label (below the line's end) down.
             float gap = direction == "TB" ? commit.Min.Y : label.Max.Y - commit.Max.Y;
             return (gap, ((label.Min.X + label.Max.X) / 2) - ((commit.Min.X + commit.Max.X) / 2));
         }
         // The default family is redux (22 and 11); 0 is classic's.
-        var plain = Measure("\"gitBranchLabelOffsetY\":0,\"gitBranchLabelShiftX\":0");
-        var redux = Measure("");
+        (float Gap, float Center) plain = Measure("\"gitBranchLabelOffsetY\":0,\"gitBranchLabelShiftX\":0");
+        (float Gap, float Center) redux = Measure("");
         Assert.Equal(plain.Gap + 22, redux.Gap, 0.5f);
         Assert.Equal(plain.Center - 11, redux.Center, 0.5f);
-        var moved = Measure("\"gitBranchLabelOffsetY\":30,\"gitBranchLabelShiftX\":10");
+        (float Gap, float Center) moved = Measure("\"gitBranchLabelOffsetY\":30,\"gitBranchLabelShiftX\":10");
         Assert.Equal(plain.Gap + 30, moved.Gap, 0.5f);
         Assert.Equal(plain.Center - 10, moved.Center, 0.5f);
     }
 
     private static int Index(PixelScene scene, Func<ScenePart, bool> match) {
-        for (int i = 0; i < scene.Parts.Count; i++)
+        for (int i = 0; i < scene.Parts.Count; i++) {
             if (match(scene.Parts[i]))
                 return i;
+        }
+
         return -1;
     }
 

@@ -18,7 +18,7 @@ public sealed partial class ChartView {
     private double _largest;
     // A Marimekko chart's columns: where each ends, as a part of the width.
     private double[] _widths = [];
-    private List<(int Column, double From, double To, int Point, bool Yang, bool Joint)> _kagi = [];
+    private readonly List<(int Column, double From, double To, int Point, bool Yang, bool Joint)> _kagi = [];
 
     /// <summary>Viridis, from dark to light.</summary>
     private static readonly int[] s_heat = [0x440154, 0x414487, 0x2a788e, 0x22a884, 0x7ad151, 0xfde725];
@@ -140,7 +140,9 @@ public sealed partial class ChartView {
                 break;
         }
 
-        static double Finite(double value, double otherwise) => double.IsFinite(value) ? value : otherwise;
+        static double Finite(double value, double otherwise) {
+            return double.IsFinite(value) ? value : otherwise;
+        }
     }
 
     private void Columns(List<string> names) {

@@ -1,5 +1,3 @@
-using Diagramma.Mermaid.Diagrams.Entity;
-
 namespace Diagramma.Mermaid;
 
 /// <summary>Builds an entity relationship diagram: entities with their fields, and how they relate. Start with <see cref="MermaidDiagram.EntityDiagram"/>.</summary>
@@ -196,7 +194,7 @@ public sealed partial class EntityDiagramBuilder : MermaidBuilder {
         char previous = ' ';
         foreach (char value in word) {
             // An underscore beside another one or at the end could be emphasis.
-            if (!char.IsAsciiLetterOrDigit(value) && (value is not ('_' or '(' or ')') || value == '_' && previous == '_'))
+            if (!char.IsAsciiLetterOrDigit(value) && (value is not ('_' or '(' or ')') || (value == '_' && previous == '_')))
                 return false;
             previous = value;
         }

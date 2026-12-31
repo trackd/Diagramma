@@ -1,7 +1,3 @@
-using Diagramma.Layout;
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
-
 namespace Diagramma.Tests.Imaging.Security;
 
 /// <summary><see cref="SecurityProfile.AllowedHosts"/>: which URLs it keeps, and that it holds in each output.</summary>

@@ -2,8 +2,6 @@ using System.Globalization;
 using System.Numerics;
 using System.Text.RegularExpressions;
 using Diagramma.Charts;
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Charts;
 
@@ -15,14 +13,20 @@ public sealed partial class ChartRuleTests {
 
     public static TheoryData<string, bool, bool> Charts() {
         var data = new TheoryData<string, bool, bool>();
-        foreach (PlotKind kind in Enum.GetValues<PlotKind>())
-            foreach (bool horizontal in new[] { false, true })
-                foreach (bool hard in new[] { false, true })
+        foreach (PlotKind kind in Enum.GetValues<PlotKind>()) {
+            foreach (bool horizontal in new[] { false, true }) {
+                foreach (bool hard in new[] { false, true }) {
                     if (!horizontal || kind is < PlotKind.Pie or PlotKind.Waterfall)
                         data.Add(kind.ToString(), horizontal, hard);
-        foreach (string content in Contents)
+                }
+            }
+        }
+
+        foreach (string content in Contents) {
             foreach (bool hard in new[] { false, true })
                 data.Add(content, false, hard);
+        }
+
         return data;
     }
 
@@ -37,7 +41,7 @@ public sealed partial class ChartRuleTests {
     [MemberData(nameof(Charts))]
     public void Marks_AreSeenAndStayOnTheCanvas_InEveryTheme(string kind, bool horizontal, bool hard) {
         ChartModel model = Model(kind, horizontal, hard);
-        foreach (DiagramTheme theme in new[] { DiagramTheme.Classic, DiagramTheme.ClassicDark, DiagramTheme.Default, DiagramTheme.Dark })
+        foreach (DiagramTheme theme in new[] { DiagramTheme.Classic, DiagramTheme.ClassicDark, DiagramTheme.Default, DiagramTheme.Dark }) {
             foreach ((int width, int height) in new[] { (640, 400), (0, 0) }) {
                 ChartView view = model.Arrange(new ChartSettings { Width = width, Height = height, Theme = theme });
                 var drawn = new Drawn(theme.Background.Rgb, view.Texts.Size) {
@@ -47,6 +51,7 @@ public sealed partial class ChartRuleTests {
                 view.Scene.Draw(new RasterOptions(), ref drawn);
                 Assert.True(drawn.Faults.Count == 0, $"{(theme.IsDark == true ? "dark" : "light")} {width}x{height}: {string.Join("; ", drawn.Faults.Distinct().Take(6))}");
             }
+        }
     }
 
     [Theory]
@@ -54,7 +59,7 @@ public sealed partial class ChartRuleTests {
     [InlineData(24f)]
     [InlineData(64f)]
     public void AThickLinesCorners_StayOnTheCanvas(float width) {
-        foreach (PlotKind kind in new[] { PlotKind.Line, PlotKind.Step, PlotKind.Area, PlotKind.Radar })
+        foreach (PlotKind kind in new[] { PlotKind.Line, PlotKind.Step, PlotKind.Area, PlotKind.Radar }) {
             foreach (bool horizontal in new[] { false, true }) {
                 if (horizontal && kind == PlotKind.Radar)
                     continue;
@@ -64,6 +69,7 @@ public sealed partial class ChartRuleTests {
                 view.Scene.Draw(new RasterOptions(), ref drawn);
                 Assert.True(drawn.Faults.Count == 0, $"{kind} {horizontal}: {string.Join("; ", drawn.Faults.Take(4))}");
             }
+        }
     }
 
     public static TheoryData<bool, bool> Themes() => new() { { false, false }, { false, true }, { true, false }, { true, true } };
@@ -83,7 +89,7 @@ public sealed partial class ChartRuleTests {
         var drawn = new Drawn(theme.Background.Rgb, view.Texts.Size) { Ground = new(16) };
         view.Scene.Draw(new RasterOptions(), ref drawn);
 
-        var cells = drawn.Fills.FindAll(fill => Vector2.Clamp(fill.Min, view.Plot.Min, view.Plot.Max) == fill.Min && Vector2.Clamp(fill.Max, view.Plot.Min, view.Plot.Max) == fill.Max);
+        List<(Vector2 Min, Vector2 Max, int Rgb)> cells = drawn.Fills.FindAll(fill => Vector2.Clamp(fill.Min, view.Plot.Min, view.Plot.Max) == fill.Min && Vector2.Clamp(fill.Max, view.Plot.Min, view.Plot.Max) == fill.Max);
         Assert.Equal(12, cells.Count);
         Vector2 plot = view.Plot.Max - view.Plot.Min;
         Assert.InRange(cells.Sum(static cell => (cell.Max.X - cell.Min.X) * (cell.Max.Y - cell.Min.Y)), plot.X * plot.Y * 0.95f, plot.X * plot.Y * 1.001f);
@@ -101,7 +107,7 @@ public sealed partial class ChartRuleTests {
         var drawn = new Drawn(theme.Background.Rgb, view.Texts.Size) { Ground = new(16) };
         view.Scene.Draw(new RasterOptions(), ref drawn);
 
-        var quarters = drawn.Fills.FindAll(static fill => fill.Max.X - fill.Min.X > 60 && fill.Max.Y - fill.Min.Y > 60);
+        List<(Vector2 Min, Vector2 Max, int Rgb)> quarters = drawn.Fills.FindAll(static fill => fill.Max.X - fill.Min.X > 60 && fill.Max.Y - fill.Min.Y > 60);
         Assert.Equal(4, quarters.Count);
         Vector2 low = quarters.Aggregate(quarters[0].Min, static (at, fill) => Vector2.Min(at, fill.Min)), high = quarters.Aggregate(quarters[0].Max, static (at, fill) => Vector2.Max(at, fill.Max));
         Assert.Equal((high.X - low.X) * (high.Y - low.Y), quarters.Sum(static fill => (fill.Max.X - fill.Min.X) * (fill.Max.Y - fill.Min.Y)), 1f);
@@ -111,13 +117,15 @@ public sealed partial class ChartRuleTests {
         Assert.Contains(drawn.Marks, mark => Near(mark.Min, new(middle.X, low.Y)) && Near(mark.Max, new(middle.X, high.Y)));
         Assert.Contains(drawn.Marks, mark => Near(mark.Min, new(low.X, middle.Y)) && Near(mark.Max, new(high.X, middle.Y)));
         foreach ((Vector2 min, Vector2 max, int rgb) in drawn.Marks) {
-            foreach (var quarter in quarters) {
+            foreach ((Vector2 Min, Vector2 Max, int Rgb) quarter in quarters) {
                 if (min.X < quarter.Max.X && max.X > quarter.Min.X && min.Y < quarter.Max.Y && max.Y > quarter.Min.Y)
                     Assert.True(PixelChart.ContrastRatio(rgb, quarter.Rgb) >= 2.95, $"#{rgb:x6} on #{quarter.Rgb:x6}");
             }
         }
 
-        static bool Near(Vector2 a, Vector2 b) => Vector2.Distance(a, b) < 3;
+        static bool Near(Vector2 a, Vector2 b) {
+            return Vector2.Distance(a, b) < 3;
+        }
     }
 
     [Theory]
@@ -151,7 +159,7 @@ public sealed partial class ChartRuleTests {
     [Theory]
     [MemberData(nameof(Kinds))]
     public void ANameOrValueThatIsNotDrawn_IsCounted(string kind) {
-        foreach (int count in new[] { 6, 40, 60 })
+        foreach (int count in new[] { 6, 40, 60 }) {
             foreach (bool named in new[] { false, true }) {
                 (ChartModel model, string[] names, string[] values) = Counted(kind, count, named ? " " + Long : string.Empty);
                 foreach ((int width, int height) in new[] { (640, 400), (480, 320), (240, 200), (0, 0) }) {
@@ -173,9 +181,11 @@ public sealed partial class ChartRuleTests {
                     Assert.True(valueless == valuesCounted + (values.Length > 0 && kind != "Gauge" ? namesCounted : 0), $"{what}: {valueless} values are not drawn, {valuesCounted} are counted, and {namesCounted} names");
                 }
             }
+        }
 
-        static bool Holds(string label, string value) =>
-            label == value || label.EndsWith(" " + value, StringComparison.Ordinal) || label.EndsWith("[" + value + "]", StringComparison.Ordinal);
+        static bool Holds(string label, string value) {
+            return label == value || label.EndsWith(" " + value, StringComparison.Ordinal) || label.EndsWith("[" + value + "]", StringComparison.Ordinal);
+        }
     }
 
     [GeneratedRegex("(\\d+) more( values?)?")]
@@ -187,7 +197,10 @@ public sealed partial class ChartRuleTests {
         string[] starts = [.. names.Select(static name => name[..3])];
         // Values of three digits and a half, and a zero among them where the kind has one.
         double[] numbers = [.. Enumerable.Range(0, count).Select(static i => 100.5 + (i * 7 % 61))];
-        static string[] Written(IEnumerable<double> values) => [.. values.Select(static value => value.ToString("G6", CultureInfo.InvariantCulture))];
+        static string[] Written(IEnumerable<double> values) {
+            return [.. values.Select(static value => value.ToString("G6", CultureInfo.InvariantCulture))];
+        }
+
         if (Enum.TryParse(kind, out PlotKind plot)) {
             if (plot == PlotKind.Gauge)
                 numbers = numbers[..1];
@@ -266,7 +279,7 @@ public sealed partial class ChartRuleTests {
     [InlineData(ChartScale.Linear)]
     [InlineData(ChartScale.Logarithmic)]
     public void NoTwoTicks_HaveTheSameLabel(ChartScale scale) {
-        foreach (double low in new[] { 1e-12, 1e-3, 1, 1234.5, 999_999, 1e6, 1e9, 3e12, 1e15, 1e18 })
+        foreach (double low in new[] { 1e-12, 1e-3, 1, 1234.5, 999_999, 1e6, 1e9, 3e12, 1e15, 1e18 }) {
             foreach (double range in new[] { 1e-6, 1e-3, 0.5, 3, 1e5, 1e6, 1e10, 1e16 }) {
                 if (range < low * 1e-13)
                     continue; // finer than a double is
@@ -276,6 +289,7 @@ public sealed partial class ChartRuleTests {
                 axis.Ticks(8, ticks, null);
                 Assert.True(ticks.Select(static tick => tick.Label).Distinct().Count() == ticks.Select(static tick => tick.Value).Distinct().Count(), $"{low:R} and {range:R} up: {string.Join(" ", ticks.Select(static tick => tick.Label))}");
             }
+        }
     }
 
     [Theory]
@@ -302,9 +316,11 @@ public sealed partial class ChartRuleTests {
         Assert.DoesNotContain(view.Texts.Labels, static label => label.Value == "nothing");
         Assert.Contains(view.Texts.Labels, static label => label.Value == "1 more");
         int child = 0;
-        for (int x = 0; x < 480; x += 4)
+        for (int x = 0; x < 480; x += 4) {
             for (int y = 0; y < 320; y += 4)
                 child += view.HitTest(new(x, y))?.Index == 2 ? 1 : 0;
+        }
+
         Assert.InRange(child, 480 * 320 / 16 * 0.12, 480 * 320 / 16 * 0.27);
     }
 
@@ -406,7 +422,10 @@ public sealed partial class ChartRuleTests {
 
     private static ChartContent Content(string name, bool hard) {
         int count = hard ? 40 : 6;
-        string Name(int i) => (hard ? Long : "n") + i.ToString(CultureInfo.InvariantCulture);
+        string Name(int i) {
+            return (hard ? Long : "n") + i.ToString(CultureInfo.InvariantCulture);
+        }
+
         switch (name) {
             case "Flow":
                 var flow = new FlowContent();
@@ -417,10 +436,14 @@ public sealed partial class ChartRuleTests {
                 return flow;
             case "Schedule":
                 var schedule = new ScheduleContent();
-                for (int i = 0; i < count; i++)
+                for (int i = 0; i < count; i++) {
                     schedule.Items.Add(new ScheduleItem(Name(i), new DateTime(2026, 1, 1).AddDays(i), new DateTime(2026, 1, 4).AddDays(i * 2)) {
-                        Section = hard ? Long + (i / 8) : "s" + (i / 3), Status = (ScheduleTaskStatus)(i % Enum.GetValues<ScheduleTaskStatus>().Length), Progress = i % 3 == 0 ? 0.4 : null,
+                        Section = hard ? Long + (i / 8) : "s" + (i / 3),
+                        Status = (ScheduleTaskStatus)(i % Enum.GetValues<ScheduleTaskStatus>().Length),
+                        Progress = i % 3 == 0 ? 0.4 : null,
                     });
+                }
+
                 return schedule;
             case "Quadrant":
                 var quadrant = new QuadrantContent { XAxis = ("Low " + Name(0), "High " + Name(1)), YAxis = ("Low " + Name(2), "High " + Name(3)) };
@@ -440,7 +463,7 @@ public sealed partial class ChartRuleTests {
                 var tree = new TreeContent { Style = Enum.Parse<TreeStyle>(name) };
                 tree.Items.Add(new TreeItem("root", -1, 0));
                 for (int i = 1; i <= count; i++)
-                    tree.Items.Add(new TreeItem(Name(i), i < 4 ? 0 : i % 3 + 1, 3 + (i % 5)));
+                    tree.Items.Add(new TreeItem(Name(i), i < 4 ? 0 : (i % 3) + 1, 3 + (i % 5)));
                 return tree;
         }
     }
@@ -479,7 +502,7 @@ public sealed partial class ChartRuleTests {
             boxes.Add((middle - half, middle + half, label.Value));
         }
         for (int i = 0; i < boxes.Count; i++) {
-            var (min, max, text) = boxes[i];
+            (Vector2 min, Vector2 max, string? text) = boxes[i];
             Assert.True(min.X >= -0.5f && min.Y >= -0.5f && max.X <= size.X + 0.5f && max.Y <= size.Y + 0.5f, $"{what}: '{text}' lies outside the canvas: {min} {max}");
             for (int j = 0; j < i; j++)
                 Assert.False(min.X < boxes[j].Max.X - 0.5f && max.X > boxes[j].Min.X + 0.5f && min.Y < boxes[j].Max.Y - 0.5f && max.Y > boxes[j].Min.Y + 0.5f, $"{what}: '{text}' overlaps '{boxes[j].Text}'");
@@ -545,7 +568,7 @@ public sealed partial class ChartRuleTests {
         private void FillPolygon(scoped ReadOnlySpan<Vector2> points, RgbaColor from, RgbaColor to) {
             (Vector2 min, Vector2 max) = Bounds(points);
             var shape = new ChartShape(min, max, points.ToArray(), 0, 0, 0);
-            Fill(min, max, point => shape.Contains(point), from, to);
+            Fill(min, max, shape.Contains, from, to);
         }
 
         public void FillEllipse(Vector2 center, Vector2 radii, RgbaColor ink) {
@@ -608,7 +631,7 @@ public sealed partial class ChartRuleTests {
                 return;
             Vector2 at = new(label.Left + (label.Width / 2), label.Y);
             int from = page, to = page;
-            foreach (var fill in _fills) {
+            foreach ((Vector2 Min, Vector2 Max, Func<Vector2, bool> Holds, RgbaColor From, RgbaColor To) fill in _fills) {
                 if (Vector2.Clamp(at, fill.Min, fill.Max) == at && fill.Holds(at))
                     (from, to) = (ThemeVariables.Mix(fill.From.Rgb, from, fill.From.Alpha / 255.0), ThemeVariables.Mix(fill.To.Rgb, to, fill.To.Alpha / 255.0));
             }
@@ -620,9 +643,11 @@ public sealed partial class ChartRuleTests {
         // One line around it, or several that reach all its sides, as a slice's two edges and its arc do.
         private bool Outlined(Vector2 min, Vector2 max) {
             Vector2 low = max, high = min, slack = new(2.5f);
-            foreach ((Vector2 from, Vector2 to) in _outlines)
+            foreach ((Vector2 from, Vector2 to) in _outlines) {
                 if (Vector2.Clamp(from, min - slack, max + slack) == from && Vector2.Clamp(to, min - slack, max + slack) == to)
                     (low, high) = (Vector2.Min(low, from), Vector2.Max(high, to));
+            }
+
             return Vector2.Distance(low, min) < 4 && Vector2.Distance(high, max) < 4;
         }
 

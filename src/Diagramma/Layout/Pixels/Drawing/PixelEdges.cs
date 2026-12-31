@@ -107,8 +107,10 @@ internal sealed class PixelEdges {
             if (clipTo)
                 ClipStep(_route, to, false, loop);
         }
-        else
+        else {
             _route.AddRange(route);
+        }
+
         Span<Vector2> points = CollectionsMarshal.AsSpan(_route);
         if (curve is not (EdgeCurve.RoundedStep or EdgeCurve.RoundedStepVertical or EdgeCurve.RoundedOrthogonal)) {
             bool swept = stepped || curve is EdgeCurve.Sweep or EdgeCurve.SweepVertical, along = stepped ? StepsDown : curve == EdgeCurve.SweepVertical;
@@ -193,8 +195,9 @@ internal sealed class PixelEdges {
             if (part >= 0 && labels is not { Count: > 0 })
                 scene.Curve(part, Curve);
         }
-        else if (labels is { Count: > 0 })
+        else if (labels is { Count: > 0 }) {
             PixelLabelObstacles.StrokeBezier(scene, Curve, labels, LabelGap(width, pattern), stroke, width, part, out _, out _, pattern, dotted);
+        }
         else {
             scene.StrokeBezier(Curve, stroke, width, dotted, pattern);
             if (part >= 0)
@@ -234,7 +237,7 @@ internal sealed class PixelEdges {
             Vector2 side = new(-back.Y, back.X);
             // diagram-requirement render/markers.ts: the 20 × 20 chevron and its stroke at the theme's relationArrowScale.
             float length = 20 * arrowScale, half = 10 * arrowScale;
-            scene.StrokePolyline([tip + ((back * length + side * half) * scale), tip, tip + ((back * length - side * half) * scale)], stroke, width * arrowScale, false);
+            scene.StrokePolyline([tip + (((back * length) + (side * half)) * scale), tip, tip + (((back * length) - (side * half)) * scale)], stroke, width * arrowScale, false);
         }
 
         // The route leaves a shape straight for a few pixels. A longer marker needs a longer straight, as far as the
@@ -267,41 +270,52 @@ internal sealed class PixelEdges {
             return room;
         }
 
-        static float ErLength(EdgeMarker marker) => marker switch {
-            EdgeMarker.ExactlyOne => 15,
-            EdgeMarker.ZeroOrOne => 27,
-            EdgeMarker.OneOrMore => 24,
-            EdgeMarker.ZeroOrMore => 34,
-            _ => 0,
-        };
+        static float ErLength(EdgeMarker marker) {
+            return marker switch {
+                EdgeMarker.ExactlyOne => 15,
+                EdgeMarker.ZeroOrOne => 27,
+                EdgeMarker.OneOrMore => 24,
+                EdgeMarker.ZeroOrMore => 34,
+                _ => 0,
+            };
+        }
 
         // Mermaid 13's class markers (diagram-class render/markers.ts): every one 12 across, outline included; the diamonds
         // 17 long and 0.25 short of the outline, the dependency arrow 9 long with its notch 4 back, the triangle as long and
         // the composition and dependency tips as far back as the theme's tokens say (ClassMarkerTokens).
-        static float ClassGap(EdgeMarker marker, ClassMarkerTokens m) => marker switch {
-            EdgeMarker.Arrow => m.DependencyGap,
-            EdgeMarker.Triangle => m.ExtensionGap,
-            EdgeMarker.Diamond => m.CompositionGap,
-            _ => 0.25f,
-        };
+        static float ClassGap(EdgeMarker marker, ClassMarkerTokens m) {
+            return marker switch {
+                EdgeMarker.Arrow => m.DependencyGap,
+                EdgeMarker.Triangle => m.ExtensionGap,
+                EdgeMarker.Diamond => m.CompositionGap,
+                _ => 0.25f,
+            };
+        }
 
         // How far the marker reaches along the line from the outline; the line is lengthened and scaled to fit it.
-        static float ClassLength(EdgeMarker marker, ClassMarkerTokens m) => marker switch {
-            EdgeMarker.Arrow => m.DependencyGap + 9,
-            EdgeMarker.Triangle => m.ExtensionGap + m.ExtensionLength,
-            EdgeMarker.Diamond or EdgeMarker.HollowDiamond => ClassGap(marker, m) + 17,
-            // A lollipop: 12 across, 1.5 off the outline (render/markers.ts LOLLIPOP, LOLLIPOP_GAP).
-            EdgeMarker.Circle => 13.5f,
-            _ => Length(marker),
-        };
+        static float ClassLength(EdgeMarker marker, ClassMarkerTokens m) {
+            return marker switch {
+                EdgeMarker.Arrow => m.DependencyGap + 9,
+                EdgeMarker.Triangle => m.ExtensionGap + m.ExtensionLength,
+                EdgeMarker.Diamond or EdgeMarker.HollowDiamond => ClassGap(marker, m) + 17,
+                // A lollipop: 12 across, 1.5 off the outline (render/markers.ts LOLLIPOP, LOLLIPOP_GAP).
+                EdgeMarker.Circle => 13.5f,
+                _ => Length(marker),
+            };
+        }
 
         // Mermaid's `markerTrim`: the line stops at the marker's back, or at the dependency arrow's notch.
-        static float ClassTrim(EdgeMarker marker, float scale, ClassMarkerTokens m) => (marker == EdgeMarker.Arrow ? m.DependencyGap + 4 : ClassLength(marker, m)) * scale;
+        static float ClassTrim(EdgeMarker marker, float scale, ClassMarkerTokens m) {
+            return (marker == EdgeMarker.Arrow ? m.DependencyGap + 4 : ClassLength(marker, m)) * scale;
+        }
 
         // Each outline is the theme's classMarkerStrokeWidth or classFilledMarkerStrokeWidth (diagram-class render/markers.ts).
         static void MarkClass(PixelSceneBuilder scene, EdgeMarker marker, Vector2 tip, Vector2 back, int stroke, float scale, ClassMarkerTokens m, int fill) {
             Vector2 side = new(-back.Y, back.X);
-            Vector2 At(float along, float across) => tip + ((back * along + side * across) * scale);
+            Vector2 At(float along, float across) {
+                return tip + (((back * along) + (side * across)) * scale);
+            }
+
             bool filled = marker is EdgeMarker.Arrow or EdgeMarker.Diamond;
             float outline = filled ? m.FilledWidth : m.HollowWidth, gap = ClassGap(marker, m);
             // The tip sits half the outline back, so the outline's tip is the shape's; across, the outline stays inside 12.
@@ -350,8 +364,14 @@ internal sealed class PixelEdges {
 
         static void MarkEr(PixelSceneBuilder scene, EdgeMarker marker, Vector2 tip, Vector2 back, int stroke, float width, int fill, float scale, float zeroOrMore) {
             Vector2 side = new(-back.Y, back.X);
-            Vector2 At(float along, float across) => tip + ((back * along + side * across) * scale);
-            void Bar(float along) => scene.StrokeLine(At(along, -EntityMarkerHalfWidth), At(along, EntityMarkerHalfWidth), stroke, width);
+            Vector2 At(float along, float across) {
+                return tip + (((back * along) + (side * across)) * scale);
+            }
+
+            void Bar(float along) {
+                scene.StrokeLine(At(along, -EntityMarkerHalfWidth), At(along, EntityMarkerHalfWidth), stroke, width);
+            }
+
             void Circle(float along) {
                 Vector2 center = At(along, 0), radius = new(6 * scale);
                 scene.FillEllipse(center, radius, fill);
@@ -450,8 +470,9 @@ internal sealed class PixelEdges {
                 curve.Add(to + (leave * (after * (1 - Handle))));
                 curve.Add(to + (leave * after));
             }
-            else if (i == legs.Count - 1 || AlongFlow(legs[i + 1] - to, down) is not null || Vector2.Dot(to - legs[i - 1], legs[i + 1] - to) <= 0)
+            else if (i == legs.Count - 1 || AlongFlow(legs[i + 1] - to, down) is not null || Vector2.Dot(to - legs[i - 1], legs[i + 1] - to) <= 0) {
                 Straight(to);
+            }
         }
         if (curve.Count == 1)
             Straight(curve[0], keep: true);
@@ -472,10 +493,12 @@ internal sealed class PixelEdges {
             if (i <= 0 || i >= legs.Count - 1)
                 return false;
             Vector2 into = legs[i] - legs[i - 1], leave = legs[i + 1] - legs[i];
-            return Straightway(into) && Straightway(leave) && MathF.Abs(into.X) < 0.01f != MathF.Abs(leave.X) < 0.01f;
+            return Straightway(into) && Straightway(leave) && (MathF.Abs(into.X) < 0.01f) != (MathF.Abs(leave.X) < 0.01f);
         }
 
-        static bool Straightway(Vector2 leg) => MathF.Abs(leg.X) < 0.01f != MathF.Abs(leg.Y) < 0.01f;
+        static bool Straightway(Vector2 leg) {
+            return (MathF.Abs(leg.X) < 0.01f) != (MathF.Abs(leg.Y) < 0.01f);
+        }
 
         void Straight(Vector2 end, bool keep = false) {
             Vector2 start = curve[^1];
@@ -505,11 +528,13 @@ internal sealed class PixelEdges {
         const int Pieces = 12;
         var points = new Vector2[1 + ((_curve.Count - 1) / 3 * Pieces)];
         points[0] = _curve[0];
-        for (int i = 3, next = 1; i < _curve.Count; i += 3)
+        for (int i = 3, next = 1; i < _curve.Count; i += 3) {
             for (int piece = 1; piece <= Pieces; piece++) {
                 float t = piece / (float)Pieces, u = 1 - t;
                 points[next++] = (_curve[i - 3] * (u * u * u)) + (_curve[i - 2] * (3 * u * u * t)) + (_curve[i - 1] * (3 * u * t * t)) + (_curve[i] * (t * t * t));
             }
+        }
+
         return points;
     }
 
@@ -559,8 +584,10 @@ internal sealed class PixelEdges {
                 if (Between(b.Y, a.Y, d.Y))
                     (route[1], route[2]) = Corner(a.Y, d.Y, startTrim, endTrim) is var y ? (b with { Y = y }, c with { Y = y }) : default;
             }
-            else if (Level(a.Y - b.Y) && Level(b.X - c.X) && Level(c.Y - d.Y) && Between(b.X, a.X, d.X))
+            else if (Level(a.Y - b.Y) && Level(b.X - c.X) && Level(c.Y - d.Y) && Between(b.X, a.X, d.X)) {
                 (route[1], route[2]) = Corner(a.X, d.X, startTrim, endTrim) is var x ? (b with { X = x }, c with { X = x }) : default;
+            }
+
             return;
         }
         for (int i = 1; i < route.Count; i++) {
@@ -573,7 +600,9 @@ internal sealed class PixelEdges {
             i += 2;
         }
 
-        static bool Level(float apart) => MathF.Abs(apart) < 0.01f;
+        static bool Level(float apart) {
+            return MathF.Abs(apart) < 0.01f;
+        }
 
         // The crossing moves only where it lies between the ends and clear of their marks: a route round a box turns back.
         bool Between(float at, float from, float to) {
@@ -705,7 +734,7 @@ internal sealed class PixelEdges {
             if (ordered)
                 CollectionsMarshal.AsSpan(onRun).Sort(static (x, y) => x.Along != y.Along ? x.Along.CompareTo(y.Along) : x.Hop.CompareTo(y.Hop));
             int passed = 0;
-            for (;;) {
+            for (; ; ) {
                 float nearest = float.PositiveInfinity;
                 int next = -1;
                 float from = Vector2.Dot(curve[^1] - start, direction);
@@ -725,8 +754,10 @@ internal sealed class PixelEdges {
                         Vector2 offset = hop.Center - start;
                         float along = Vector2.Dot(offset, direction);
                         if (MathF.Abs((offset.X * direction.Y) - (offset.Y * direction.X)) > 0.5f
-                            || along - hop.HalfWidth < from || along + hop.HalfWidth > length || along >= nearest)
+                            || along - hop.HalfWidth < from || along + hop.HalfWidth > length || along >= nearest) {
                             continue;
+                        }
+
                         (nearest, next) = (along, k);
                     }
                 }
@@ -785,12 +816,16 @@ internal sealed class PixelEdges {
     /// </summary>
     internal static void CutToOutlines(List<Vector2> route, ReadOnlySpan<Vector2> from, ReadOnlySpan<Vector2> to) {
         int first = 0, last = route.Count - 1;
-        for (int i = 1; i < last && !from.IsEmpty; i++)
+        for (int i = 1; i < last && !from.IsEmpty; i++) {
             if (!Outside(from, route[i]))
                 first = i;
-        for (int i = last - 1; i > first && !to.IsEmpty; i--)
+        }
+
+        for (int i = last - 1; i > first && !to.IsEmpty; i--) {
             if (!Outside(to, route[i]))
                 last = i;
+        }
+
         if (last < route.Count - 1)
             route.RemoveRange(last + 1, route.Count - last - 1);
         route.RemoveRange(0, first);
@@ -799,7 +834,7 @@ internal sealed class PixelEdges {
 
         static Vector2 Reach(ReadOnlySpan<Vector2> outline, Vector2 before, Vector2 end) {
             bool upright = MathF.Abs(before.X - end.X) < 0.01f;
-            if (outline.IsEmpty || !upright && MathF.Abs(before.Y - end.Y) >= 0.01f)
+            if (outline.IsEmpty || (!upright && MathF.Abs(before.Y - end.Y) >= 0.01f))
                 return end;
             (Vector2 low, Vector2 high) = (outline[0], outline[0]);
             foreach (Vector2 point in outline)
@@ -892,7 +927,9 @@ internal sealed class PixelEdges {
                 return;
         }
 
-        Vector2 At(float along, float across) => tip + (back * along) + (side * across);
+        Vector2 At(float along, float across) {
+            return tip + (back * along) + (side * across);
+        }
     }
 
     /// <summary>

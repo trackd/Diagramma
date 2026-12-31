@@ -2,7 +2,7 @@ namespace Diagramma.Mermaid.Diagrams.Json;
 
 /// <summary>Strict UTF-16 recursive descent. Ordered rows and decoded-key hashes live in pooled document tables.</summary>
 internal ref struct JsonSyntaxParser {
-    internal const int MaxDepth = Parsing.Configuration.ConfigurationNumbers.JsonMaxDepth;
+    internal const int MaxDepth = ConfigurationNumbers.JsonMaxDepth;
     private readonly MermaidDocument _document;
     private readonly ReadOnlySpan<char> _source;
     private readonly SideTable<JsonMemberData> _members;
@@ -85,8 +85,9 @@ internal ref struct JsonSyntaxParser {
             while (_at < _source.Length && _source[_at] is ' ' or '\t')
                 _at++;
             if (_at < _source.Length && _source[_at] is not ('\r' or '\n')) {
-                if (_source[_at..].StartsWith("%%"))
+                if (_source[_at..].StartsWith("%%")) {
                     _at = LineEnd(_at);
+                }
                 else {
                     Error(_at);
                     return;
@@ -95,7 +96,7 @@ internal ref struct JsonSyntaxParser {
         }
     }
 
-    private int LineEnd(int at) {
+    private readonly int LineEnd(int at) {
         int newline = _source[at..].IndexOfAny('\r', '\n');
         return newline < 0 ? _source.Length : at + newline;
     }
@@ -106,10 +107,18 @@ internal ref struct JsonSyntaxParser {
         ReadOnlySpan<char> keyword = space < 0 ? line : line[..space];
         JsonStatementKind kind;
         switch (keyword) {
-            case "direction": kind = JsonStatementKind.Direction; break;
-            case "classDef": kind = JsonStatementKind.ClassDefinition; break;
-            case "class": kind = JsonStatementKind.ClassAssignment; break;
-            case "style": kind = JsonStatementKind.Style; break;
+            case "direction":
+                kind = JsonStatementKind.Direction;
+                break;
+            case "classDef":
+                kind = JsonStatementKind.ClassDefinition;
+                break;
+            case "class":
+                kind = JsonStatementKind.ClassAssignment;
+                break;
+            case "style":
+                kind = JsonStatementKind.Style;
+                break;
             default:
                 if (line.IsEmpty || !(char.IsAsciiLetter(line[0]) || line[0] is '_' or '$' or '[') || JsonPath.ViewMarker(line) < 0)
                     return false;
@@ -125,13 +134,15 @@ internal ref struct JsonSyntaxParser {
             int marker = JsonPath.ViewMarker(text);
             ReadOnlySpan<char> path = text[..marker].TrimEnd();
             ReadOnlySpan<char> view = text[(marker + 2)..].Trim();
-            if (!JsonPath.Valid(path) || view.IsEmpty || view[^1] != '}')
+            if (!JsonPath.Valid(path) || view.IsEmpty || view[^1] != '}') {
                 Error(args.Start, args.Length);
+            }
             else {
                 view = view[..^1].Trim();
                 int colon = view.IndexOf(':');
-                if (colon < 0 || !view[..colon].Trim().SequenceEqual("view") || view[(colon + 1)..].Trim() is not ("collapsed" or "expanded"))
+                if (colon < 0 || !view[..colon].Trim().SequenceEqual("view") || view[(colon + 1)..].Trim() is not ("collapsed" or "expanded")) {
                     Error(args.Start, args.Length);
+                }
                 else {
                     ref JsonStatementData data = ref _document.Table<JsonStatementData>().Items[payload];
                     data.Path = new(args.Start, path.Length);
@@ -141,8 +152,11 @@ internal ref struct JsonSyntaxParser {
         }
         else if (kind == JsonStatementKind.Direction) {
             DiagramDirection? direction = _document.Text(args) switch {
-                "TB" or "TD" => DiagramDirection.TopToBottom, "BT" => DiagramDirection.BottomToTop,
-                "LR" => DiagramDirection.LeftToRight, "RL" => DiagramDirection.RightToLeft, _ => null,
+                "TB" or "TD" => DiagramDirection.TopToBottom,
+                "BT" => DiagramDirection.BottomToTop,
+                "LR" => DiagramDirection.LeftToRight,
+                "RL" => DiagramDirection.RightToLeft,
+                _ => null,
             };
             if (direction is null)
                 Error(args.Start, args.Length);
@@ -150,8 +164,9 @@ internal ref struct JsonSyntaxParser {
                 _document.Table<JsonDiagramData>().Items[_document.Row(_diagram).Payload].Direction = direction.Value;
         }
         else {
-            if (!JsonStyleSyntax.Parse(_document.Text(args), kind, out int separator))
+            if (!JsonStyleSyntax.Parse(_document.Text(args), kind, out int separator)) {
                 Error(args.Start, args.Length);
+            }
             else {
                 ref JsonStatementData data = ref _document.Table<JsonStatementData>().Items[payload];
                 data.Path = new(args.Start, separator);
@@ -201,8 +216,10 @@ internal ref struct JsonSyntaxParser {
             kind = JsonDatumKind.Null;
             _at += 4;
         }
-        else
+        else {
             return Error(_at);
+        }
+
         int payload = _document.Table<JsonDatumData>().Items.Add(new() { Kind = kind, Boolean = boolean });
         row = _document.AddRow(SyntaxKind.JsonDatum, new(start, _at - start), parent, payload);
         if (kind is not (JsonDatumKind.Object or JsonDatumKind.Array))
@@ -241,8 +258,10 @@ internal ref struct JsonSyntaxParser {
                     return false;
                 _document.Row(member).Span = new(memberStart, _at - memberStart);
             }
-            else if (!Value(row, depth + 1, out _))
+            else if (!Value(row, depth + 1, out _)) {
                 return false;
+            }
+
             Space();
             if (_at < _source.Length && _source[_at] == close) {
                 _at++;
@@ -298,8 +317,9 @@ internal ref struct JsonSyntaxParser {
                     _at++;
                 }
             }
-            else if (escape is not ('"' or '\\' or '/' or 'b' or 'f' or 'n' or 'r' or 't'))
+            else if (escape is not ('"' or '\\' or '/' or 'b' or 'f' or 'n' or 'r' or 't')) {
                 return Error(_at - 1);
+            }
         }
         return Error(start, _source.Length - start);
     }
@@ -309,8 +329,9 @@ internal ref struct JsonSyntaxParser {
             _at++;
         if (_at == _source.Length)
             return Error(_at, 0);
-        if (_source[_at] == '0')
+        if (_source[_at] == '0') {
             _at++;
+        }
         else {
             if (_source[_at] is not (>= '1' and <= '9'))
                 return Error(_at);

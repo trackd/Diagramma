@@ -1,16 +1,6 @@
-using Diagramma.Mermaid;
 using System.Reflection;
 using Diagramma.Mermaid.Diagrams.Agentflow;
-using Diagramma.Mermaid.Diagrams.Architecture;
-using Diagramma.Mermaid.Diagrams.Block;
-using Diagramma.Mermaid.Diagrams.Class;
-using Diagramma.Mermaid.Diagrams.Entity;
-using Diagramma.Mermaid.Diagrams.Flowchart;
-using Diagramma.Mermaid.Diagrams.Git;
 using Diagramma.Mermaid.Diagrams.Json;
-using Diagramma.Mermaid.Diagrams.Sequence;
-using Diagramma.Mermaid.Diagrams.State;
-using Diagramma.Mermaid.Diagrams.Usecase;
 using Diagramma.Mermaid.Diagrams.ZenUml;
 
 namespace Diagramma.Tests.Mermaid;
@@ -21,8 +11,9 @@ public sealed class SyntaxNamesTests {
         var types = new TheoryData<Type>();
         foreach (Type type in typeof(MermaidDocument).Assembly.GetExportedTypes()) {
             if (type is { IsValueType: true, IsGenericType: false, IsEnum: false } && type.Namespace!.StartsWith("Diagramma.Mermaid.", StringComparison.Ordinal)
-                && type.GetProperty("Node")?.PropertyType == typeof(SyntaxNode))
+                && type.GetProperty("Node")?.PropertyType == typeof(SyntaxNode)) {
                 types.Add(type);
+            }
         }
         return types;
     }
@@ -249,7 +240,7 @@ public sealed class SyntaxNamesTests {
         Assert.Throws<ObjectDisposedException>(() => first.HasErrors);
         Assert.True(MermaidDiagram.TryArrange(second, out _));
         second.Dispose();
-        Assert.Throws<ArgumentNullException>(() => MermaidDocument.Parse((string)null!));
+        Assert.Throws<ArgumentNullException>(() => MermaidDocument.Parse(null!));
     }
 
     [Fact]
@@ -264,7 +255,7 @@ public sealed class SyntaxNamesTests {
         context.Dispose();
         Assert.Throws<ObjectDisposedException>(() => document.HasErrors);
         Assert.Throws<ObjectDisposedException>(() => document.Source);
-        Assert.Throws<ObjectDisposedException>(() => document.GetDiagnostics());
+        Assert.Throws<ObjectDisposedException>(document.GetDiagnostics);
         Assert.Throws<ObjectDisposedException>(() => document.Type);
         Assert.Throws<ObjectDisposedException>(() => document.Root);
         Assert.Throws<ObjectDisposedException>(() => document.GetLineColumn(0));

@@ -1,6 +1,5 @@
 using System.Numerics;
 using Diagramma.Layout.Pixels;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Layout.Pixels.Swimlanes;
 
@@ -14,18 +13,21 @@ public sealed class LaneLayoutTests {
 
     // With the work budget of a render.
     private static bool Arrange(LayeredGraph graph, FlowDirection direction) {
-        var saved = LaneWork.Begin(true);
+        (long Left, bool Armed, long Allowance, long Beyond, int Plain, int Links) saved = LaneWork.Begin(true);
         try {
             return GraphEngines.Arrange(graph, direction, Spacing, new LayoutSettings { Engine = GraphEngine.Swimlane });
-        } finally {
+        }
+        finally {
             LaneWork.End(saved);
         }
     }
 
     private static bool Orthogonal(ReadOnlySpan<Vector2> route) {
-        for (int i = 1; i < route.Length; i++)
+        for (int i = 1; i < route.Length; i++) {
             if (MathF.Abs(route[i].X - route[i - 1].X) > 0.01f && MathF.Abs(route[i].Y - route[i - 1].Y) > 0.01f)
                 return false;
+        }
+
         return true;
     }
 
@@ -183,13 +185,15 @@ public sealed class LaneLayoutTests {
             var random = new Random(seed);
             var graph = new LayeredGraph();
             int lanes = random.Next(1, 5);
-            var clusters = new int[lanes];
-            for (int l = 0; l < lanes; l++)
+            int[] clusters = new int[lanes];
+            for (int l = 0; l < lanes; l++) {
                 clusters[l] = l == 0 && random.Next(2) == 0 ? -1
                     : l == 2 && clusters[1] >= 0 && random.Next(2) == 0 ? graph.AddCluster(new Insets(8, 30, 8, 8), parent: clusters[1])
                     : graph.AddCluster(new Insets(8, 30, 8, 8));
+            }
+
             int count = random.Next(4, 40);
-            var nodes = new int[count];
+            int[] nodes = new int[count];
             for (int i = 0; i < count; i++)
                 nodes[i] = graph.AddNode(random.Next(30, 120), random.Next(20, 60), clusters[random.Next(lanes)]);
             int edges = random.Next(count, count * 2);

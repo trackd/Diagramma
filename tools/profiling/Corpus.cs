@@ -12,9 +12,11 @@ internal static partial class Corpus {
         foreach (string directory in directories) {
             var index = new Dictionary<string, (string Id, string Type)>(StringComparer.Ordinal);
             string indexPath = Path.Combine(directory, "index.json");
-            if (File.Exists(indexPath))
+            if (File.Exists(indexPath)) {
                 foreach (var entry in JsonDocument.Parse(File.ReadAllText(indexPath)).RootElement.EnumerateArray())
                     index[entry.GetProperty("file").GetString()!] = (entry.GetProperty("id").GetString()!, entry.TryGetProperty("type", out var t) ? t.GetString()! : "");
+            }
+
             string[] files = Directory.GetFiles(directory, "*.mmd");
             Array.Sort(files, StringComparer.Ordinal);
             foreach (string file in files) {

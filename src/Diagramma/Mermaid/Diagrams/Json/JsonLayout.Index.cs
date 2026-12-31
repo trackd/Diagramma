@@ -66,9 +66,11 @@ internal sealed partial class JsonLayout {
     /// <summary>Whether the line between two points keeps 2 px clear of every box but two.</summary>
     private bool Free(Vector2 a, Vector2 b, int from, int to) {
         if (_placed is not { } placed) {
-            for (int i = 0; i < _boxes.Count; i++)
+            for (int i = 0; i < _boxes.Count; i++) {
                 if (InTheWay(i))
                     return false;
+            }
+
             return true;
         }
         // Few boxes stand across the short side of a line that runs along an axis.
@@ -76,9 +78,11 @@ internal sealed partial class JsonLayout {
         SpanIndex index = upright ? placed.Across : placed.Down;
         (float low, float high) = upright ? (MathF.Min(a.X, b.X), MathF.Max(a.X, b.X)) : (MathF.Min(a.Y, b.Y), MathF.Max(a.Y, b.Y));
         int at = index.First(low);
-        while (index.Next(ref at, low, high) is >= 0 and int box)
+        while (index.Next(ref at, low, high) is >= 0 and int box) {
             if (InTheWay(box))
                 return false;
+        }
+
         return true;
 
         bool InTheWay(int box) {
@@ -100,7 +104,7 @@ internal sealed partial class JsonLayout {
 
         internal RunIndex(List<Vector2[]> routes) {
             _routes = routes;
-            for (int edge = 0; edge < routes.Count; edge++)
+            for (int edge = 0; edge < routes.Count; edge++) {
                 for (int i = 1; i < routes[edge].Length; i++) {
                     Vector2 low = Vector2.Min(routes[edge][i - 1], routes[edge][i]), high = Vector2.Max(routes[edge][i - 1], routes[edge][i]);
                     if (high.X - low.X > high.Y - low.Y)
@@ -109,6 +113,8 @@ internal sealed partial class JsonLayout {
                         _down.Add(low.X, high.X, _runs.Count);
                     _runs.Add((edge, low, high));
                 }
+            }
+
             _across.Sort();
             _down.Sort();
         }
@@ -124,9 +130,10 @@ internal sealed partial class JsonLayout {
                     if (other == edge)
                         continue;
                     Vector2[] route = _routes[other];
-                    for (int j = 1; j < route.Length; j++)
+                    for (int j = 1; j < route.Length; j++) {
                         if (Touch(low, high, Vector2.Min(route[j - 1], route[j]), Vector2.Max(route[j - 1], route[j])))
                             return true;
+                    }
                 }
             }
             return false;
@@ -134,9 +141,11 @@ internal sealed partial class JsonLayout {
 
         private bool Meets(SpanIndex index, float from, float to, Vector2 low, Vector2 high, int edge) {
             int at = index.First(from);
-            while (index.Next(ref at, from, to) is >= 0 and int run)
+            while (index.Next(ref at, from, to) is >= 0 and int run) {
                 if (_runs[run].Edge != edge && Touch(low, high, _runs[run].Low, _runs[run].High) && !_changed.Contains(_runs[run].Edge))
                     return true;
+            }
+
             return false;
         }
 

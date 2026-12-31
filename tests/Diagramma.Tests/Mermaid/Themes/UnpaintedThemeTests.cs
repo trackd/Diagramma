@@ -2,8 +2,6 @@ using System.Collections;
 using System.Numerics;
 using System.Reflection;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Mermaid.Themes;
 
@@ -71,7 +69,10 @@ public sealed class UnpaintedThemeTests {
     public void TextColorThatPaintsNothing_KeepsTheThemes(string section, string name, string value, string source) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused($"---\nconfig: {{\"{section}\": {{\"{name}\": \"{value}\"}}}}\n---\n{source}");
-        string Draw(MermaidDocument parsed) => SvgEncoder.EncodeToString(MermaidDiagram.Arrange(parsed, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions());
+        static string Draw(MermaidDocument parsed) {
+            return SvgEncoder.EncodeToString(MermaidDiagram.Arrange(parsed, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions());
+        }
+
         string svg = Draw(document);
         Assert.Single(document.Diagnostics.ToArray(), static item => item.Severity == DiagnosticSeverity.Warning);
         using var plain = new MermaidParserContext();
@@ -81,9 +82,10 @@ public sealed class UnpaintedThemeTests {
     private static void AssertPlain(DiagramTheme theme) {
         foreach (PropertyInfo property in typeof(DiagramTheme).GetProperties(BindingFlags.Instance | BindingFlags.Public)) {
             object? value = property.GetValue(theme);
-            foreach (object? item in value as IEnumerable ?? new[] { value })
+            foreach (object? item in value as IEnumerable ?? new[] { value }) {
                 if (item is int color)
                     Assert.True(color is >= 0 and <= 0xffffff, $"{property.Name} {color:x}");
+            }
         }
     }
 
@@ -98,7 +100,10 @@ public sealed class UnpaintedThemeTests {
         public readonly void BeginFrame(in GeometryFrame frame) => Assert.True(frame.Background is >= -1 and <= 0xffffff, $"{frame.Background:x}");
         public void FillRectangle(float left, float top, float right, float bottom, RgbaColor ink) => See(ink);
         public void FillPolygon(scoped ReadOnlySpan<Vector2> points, RgbaColor ink) => See(ink);
-        public void FillGradientPolygon(scoped ReadOnlySpan<Vector2> points, in GeometryGradient gradient) { See(gradient.From); See(gradient.To); }
+        public void FillGradientPolygon(scoped ReadOnlySpan<Vector2> points, in GeometryGradient gradient) {
+            See(gradient.From);
+            See(gradient.To);
+        }
         public void FillEllipse(Vector2 center, Vector2 radii, RgbaColor ink) => See(ink);
         public void FillRoundedRectangle(float left, float top, float right, float bottom, float radius, RgbaColor ink) => See(ink);
         public void FillSector(Vector2 center, Vector2 radii, double start, double sweep, RgbaColor ink) => See(ink);

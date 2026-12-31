@@ -1,5 +1,3 @@
-using System.Buffers;
-
 namespace Diagramma.Rendering;
 
 public sealed partial class TextScene {
@@ -109,9 +107,10 @@ public sealed partial class TextScene {
             int left = Math.Max(0, (int)Math.Floor(area.X));
             int right = Math.Min(Width, (int)Math.Ceiling(area.X + area.Width));
             for (int x = left; x < right; x++) {
-                if (area.Contains(x + 0.5, y + 0.5))
+                if (area.Contains(x + 0.5, y + 0.5)) {
                     styles[x] = area.Outlined ? ApplyShapeStyle(styles[x], area.Style, fallback)
                         : styles[x] with { Foreground = SceneStyle.On(styles[x].Foreground, area.Style.Fill, styles[x].Background) };
+                }
             }
         }
         foreach (SceneLabel label in Labels.Span) {

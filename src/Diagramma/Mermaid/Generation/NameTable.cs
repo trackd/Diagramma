@@ -124,7 +124,7 @@ internal sealed class NameTable {
     /// <summary>The added name that <paramref name="name"/> is most likely a misspelling of.</summary>
     internal string? Closest(string name) {
         string? closest = null;
-        int least = 2 + name.Length / 4; // one more than the mistakes allowed
+        int least = 2 + (name.Length / 4); // one more than the mistakes allowed
         foreach (ref readonly NameEntry entry in _entries.AsSpan(0, _count)) {
             if (entry.Id is null || (entry.State & NameState.Declared) == 0 || Math.Abs(entry.Name.Length - name.Length) >= least)
                 continue;
@@ -138,7 +138,7 @@ internal sealed class NameTable {
     /// <summary>The name in <paramref name="known"/> that <paramref name="name"/> is most likely a misspelling of.</summary>
     internal static string? Closest(string name, IEnumerable<string> known) {
         string? closest = null;
-        int least = 2 + name.Length / 4;
+        int least = 2 + (name.Length / 4);
         foreach (string other in known) {
             if (Math.Abs(other.Length - name.Length) < least && Mistakes(name, other) is var mistakes && mistakes < least)
                 (closest, least) = (other, mistakes);
@@ -221,7 +221,7 @@ internal sealed class NameTable {
 
     private void Grow(int least) {
         int size = (int)Math.Max(16, BitOperations.RoundUpToPowerOf2((uint)least));
-        NameEntry[] entries = new NameEntry[size];
+        var entries = new NameEntry[size];
         Array.Copy(_entries, entries, _count);
         int[] buckets = new int[size];
         (_entries, _buckets, _mask) = (entries, buckets, size - 1);

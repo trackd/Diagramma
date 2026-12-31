@@ -12,7 +12,7 @@ internal static class ZenUmlConfiguration {
         if (!HasConfiguration(document))
             return default;
         if (document.Filled<ZenUmlSettings>() is not { } cache) {
-            using var caching = document.CacheConfiguration();
+            using MermaidDocument.ConfigurationCaching caching = document.CacheConfiguration();
             cache = document.Table<ZenUmlSettings>();
             if (!cache.Filled) {
                 cache.Items.Clear();
@@ -20,7 +20,7 @@ internal static class ZenUmlConfiguration {
                 values.Clear();
                 ReadNumbers(document, values);
                 cache.Items.Add(new(Length(document, values, Key.ZenUmlActorMargin, 10000),
-                    ThemeReader.Boolean(document, values[(int)Key.ZenUmlMirrorActors]), ThemeReader.Boolean(document, values[(int)Key.ZenUmlShowNumbers])));
+                    Boolean(document, values[(int)Key.ZenUmlMirrorActors]), Boolean(document, values[(int)Key.ZenUmlShowNumbers])));
                 cache.Filled = true;
             }
         }
@@ -33,7 +33,7 @@ internal static class ZenUmlConfiguration {
         if (!options.ReadsSourceTheme || !HasConfiguration(document))
             return default;
         if (document.Filled<ZenUmlThemeLengthSource>() is not { } cache) {
-            using var caching = document.CacheConfiguration();
+            using MermaidDocument.ConfigurationCaching caching = document.CacheConfiguration();
             cache = document.Table<ZenUmlThemeLengthSource>();
             if (!cache.Filled) {
                 cache.Items.Clear();
@@ -44,7 +44,7 @@ internal static class ZenUmlConfiguration {
                 cache.Filled = true;
             }
         }
-        var source = cache.Items[0];
+        ZenUmlThemeLengthSource source = cache.Items[0];
         return (Length(document, source.Radius, source.RadiusSpan, "zenumlActorRadius", options.ResolvedThemeVariables),
             Length(document, source.GlyphBand, source.GlyphBandSpan, "zenumlGlyphBand", options.ResolvedThemeVariables),
             Length(document, source.StrokeWidth, source.StrokeWidthSpan, "zenumlActorStrokeWidth", options.ResolvedThemeVariables));
@@ -68,7 +68,7 @@ internal static class ZenUmlConfiguration {
         ZenUmlThemeColors colors = default;
         if (!options.ReadsSourceTheme || !HasConfiguration(document))
             return colors;
-        foreach (var setting in RoleSettings(document, ZenUmlThemeColors.Parse)) {
+        foreach (RoleSetting<ZenUmlThemeColors.Role> setting in RoleSettings(document, ZenUmlThemeColors.Parse)) {
             if (setting.Value is not { } value)
                 continue;
             value = Resolved(options, ZenUmlThemeColors.Name(setting.Role), value);

@@ -1,6 +1,4 @@
-using Diagramma.Mermaid;
 using System.Text.RegularExpressions;
-using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Rendering.Cells;
 

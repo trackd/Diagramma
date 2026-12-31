@@ -1,5 +1,3 @@
-using Diagramma.Mermaid;
-
 namespace Diagramma.Tests.Mermaid.Diagrams.Flowchart;
 
 public sealed class FlowchartMetadataConformanceTests {
@@ -46,7 +44,7 @@ public sealed class FlowchartMetadataConformanceTests {
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Contains(scene.Parts, part => part.Id == "one" && part.Text == "My Group");
         Assert.Equal(expanded, scene.Parts.Any(part => part.Id == "A"));
-        var edges = scene.Parts.Where(part => part.Kind == ScenePartKind.Edge).ToArray();
+        ScenePart[] edges = scene.Parts.Where(part => part.Kind == ScenePartKind.Edge).ToArray();
         Assert.Equal(expanded ? 4 : 2, edges.Length);
         Assert.Contains(edges, edge => scene.Parts[edge.From].Id == "Start" && scene.Parts[edge.To].Id == (expanded ? "A" : "one"));
         Assert.Contains(edges, edge => scene.Parts[edge.From].Id == "one" && scene.Parts[edge.To].Id == "End");

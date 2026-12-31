@@ -1,8 +1,4 @@
-using System.Globalization;
 using System.Linq;
-using System.Text;
-using Diagramma.Mermaid.Diagrams.Sequence;
-using Diagramma.Mermaid.Syntax;
 
 namespace Diagramma.Mermaid.Comparison;
 
@@ -57,10 +53,12 @@ internal sealed partial class UnionSource {
             Put(LineStart(TrimmedEnd(_new, _new.Parts[home].Statement)), text + "\n", removed: true);
             return;
         }
-        if (_anchor[old] is >= 0 and var before && _new.Parts[_match.ToNew[before]] is var anchor && anchor.Group == home)
+        if (_anchor[old] is >= 0 and var before && _new.Parts[_match.ToNew[before]] is var anchor && anchor.Group == home) {
             at = LineEnd(TrimmedEnd(_new, anchor.Statement));
-        else if (home >= 0)
+        }
+        else if (home >= 0) {
             at = LineEnd(_new.Parts[home].Statement.Start);
+        }
         else {
             // Before all others of the diagram, but behind its header.
             int first = _first ??= _new.Parts.Select(static other => other.Statement.Start).DefaultIfEmpty(_new.Source.Length).Min();
@@ -72,8 +70,10 @@ internal sealed partial class UnionSource {
         }
         // One that is created or destroyed is so by the very next message.
         while (at < _new.Source.Length && _new.Source.AsSpan(LineStart(at), at - LineStart(at)).TrimStart() is var line
-            && (line.StartsWith("create ", StringComparison.OrdinalIgnoreCase) || line.StartsWith("destroy ", StringComparison.OrdinalIgnoreCase)))
+            && (line.StartsWith("create ", StringComparison.OrdinalIgnoreCase) || line.StartsWith("destroy ", StringComparison.OrdinalIgnoreCase))) {
             at = LineEnd(Math.Min(at + (_new.Source[at] == '\r' ? 2 : 1), _new.Source.Length));
+        }
+
         Put(at, "\n" + text, removed: true);
     }
 

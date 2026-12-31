@@ -1,11 +1,5 @@
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Class;
-using Diagramma.Mermaid.Diagrams.Cynefin;
-using Diagramma.Mermaid.Diagrams.Entity;
 using Diagramma.Mermaid.Diagrams.EventModeling;
-using Diagramma.Mermaid.Diagrams.Radar;
-using Diagramma.Mermaid.Syntax;
-using Diagramma.Rendering;
 
 namespace Diagramma.Editor.CSharp;
 

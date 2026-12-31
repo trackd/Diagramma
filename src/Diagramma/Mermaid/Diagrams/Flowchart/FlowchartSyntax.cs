@@ -39,8 +39,10 @@ internal static class FlowchartLabels {
 
     internal static string Scalar(ReadOnlySpan<char> value, FlowchartLabelFlags flags) {
         if ((flags & (FlowchartLabelFlags.SingleQuoted | FlowchartLabelFlags.AgentflowDoubleQuoted)) != 0 &&
-            AgentflowQuotedScalar.TryDecode(value, (flags & FlowchartLabelFlags.SingleQuoted) != 0, out string decoded))
+            AgentflowQuotedScalar.TryDecode(value, (flags & FlowchartLabelFlags.SingleQuoted) != 0, out string decoded)) {
             return decoded;
+        }
+
         if ((flags & FlowchartLabelFlags.StringFirst) != 0 && value[1..].IndexOf('"') is var close and >= 0)
             return string.Concat(value.Slice(1, close), value[(close + 2)..]);
         return value.ToString();
@@ -158,7 +160,9 @@ internal struct FlowchartPairData {
 /// <summary>The <c>graph</c>/<c>flowchart</c> diagram. Children: nodes, subgraphs, edges and statements in source order.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct FlowchartDiagram : ISyntaxNode<FlowchartDiagram> {
-    internal FlowchartDiagram(SyntaxNode node) => Node = node;
+    internal FlowchartDiagram(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -189,7 +193,9 @@ public readonly struct FlowchartDiagram : ISyntaxNode<FlowchartDiagram> {
 /// </summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct FlowchartNode : ISyntaxNode<FlowchartNode> {
-    internal FlowchartNode(SyntaxNode node) => Node = node;
+    internal FlowchartNode(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -232,7 +238,9 @@ public readonly struct FlowchartNode : ISyntaxNode<FlowchartNode> {
 /// <summary>A subgraph; its span runs from <c>subgraph</c> to <c>end</c>. Children are the statements inside it.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct FlowchartSubgraph : ISyntaxNode<FlowchartSubgraph> {
-    internal FlowchartSubgraph(SyntaxNode node) => Node = node;
+    internal FlowchartSubgraph(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -253,7 +261,9 @@ public readonly struct FlowchartSubgraph : ISyntaxNode<FlowchartSubgraph> {
 /// </summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct FlowchartEdge : ISyntaxNode<FlowchartEdge> {
-    internal FlowchartEdge(SyntaxNode node) => Node = node;
+    internal FlowchartEdge(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -302,7 +312,9 @@ public readonly struct FlowchartEdge : ISyntaxNode<FlowchartEdge> {
 /// <summary>One <c>key: value</c> pair of a node's or edge's <c>@{ … }</c> block. Its parent is the node or edge.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct FlowchartNodeProperty : ISyntaxNode<FlowchartNodeProperty> {
-    internal FlowchartNodeProperty(SyntaxNode node) => Node = node;
+    internal FlowchartNodeProperty(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }

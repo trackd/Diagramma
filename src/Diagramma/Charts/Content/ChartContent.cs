@@ -24,7 +24,7 @@ internal readonly record struct ChartShape(Vector2 Min, Vector2 Max, Vector2[]? 
         bool inside = false;
         Vector2 b = Outline[^1];
         foreach (Vector2 a in Outline) {
-            if (a.Y > point.Y != b.Y > point.Y && point.X < ((b.X - a.X) * (point.Y - a.Y) / (b.Y - a.Y)) + a.X)
+            if ((a.Y > point.Y) != (b.Y > point.Y) && point.X < ((b.X - a.X) * (point.Y - a.Y) / (b.Y - a.Y)) + a.X)
                 inside = !inside;
             b = a;
         }

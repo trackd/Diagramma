@@ -12,7 +12,7 @@ public sealed class ClassLexerLeftoverTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused("classDiagram\n" + statement);
         Assert.Empty(document.Diagnostics.ToArray());
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         Assert.Contains(scene.Parts, part => part.Text == label);
     }
 
@@ -87,7 +87,7 @@ public sealed class ClassLexerLeftoverTests {
         MermaidDocument document = context.ParseReused("classDiagram\nA --> B : x %% c\nclass C {\n+int y %% d\n}");
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal("+int y %% d", Assert.Single(All<ClassMember>(document)).Text.ToString());
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         Assert.Contains(scene.Parts, static part => part.Text == "x %% c");
     }
 
@@ -122,7 +122,7 @@ public sealed class ClassLexerLeftoverTests {
 
     private static List<T> All<T>(MermaidDocument document) where T : struct, ISyntaxNode<T> {
         var result = new List<T>();
-        foreach (var value in document.Descendants<T>())
+        foreach (T value in document.Descendants<T>())
             result.Add(value);
         return result;
     }

@@ -1,4 +1,3 @@
-using System.Buffers;
 using System.Numerics;
 using System.Runtime.InteropServices;
 
@@ -37,20 +36,24 @@ internal sealed partial class LayeredGraph {
             }
             order.Sort(new ByPlace(places));
             int ranks = 1;
-            foreach (int box in order)
+            foreach (int box in order) {
                 for (int e = first[box]; e >= 0; e = next[e]) {
                     int to = edges[e].To;
                     if (place[to] > place[box] + 0.01f && rank[to] <= rank[box])
                         ranks = Math.Max(ranks, (rank[to] = rank[box] + 1) + 1);
                 }
+            }
+
             for (int i = 0; i < count; i++) {
                 float half = Half(i);
                 low[rank[i]] = MathF.Min(low[rank[i]], place[i] - half);
                 high[rank[i]] = MathF.Max(high[rank[i]], place[i] + half);
             }
-            for (int r = 1; r < ranks; r++)
+            for (int r = 1; r < ranks; r++) {
                 if (low[r] < high[r - 1] - 0.01f)
                     return;
+            }
+
             for (int i = 0; i < count; i++) {
                 shift[i] = low[rank[i]] - (place[i] - Half(i));
                 ref Item item = ref At(i);
@@ -80,14 +83,18 @@ internal sealed partial class LayeredGraph {
             ArrayPool<float>.Shared.Return(places);
         }
 
-        float Half(int item) => (vertical ? _items[item].Height : _items[item].Width) / 2;
+        float Half(int item) {
+            return (vertical ? _items[item].Height : _items[item].Width) / 2;
+        }
 
         bool Inside(Vector2 point, int rank, ReadOnlySpan<float> low, ReadOnlySpan<float> high) {
             float at = sign * Along(point, vertical);
             return at >= low[rank] - 0.01f && at <= high[rank] + 0.01f;
         }
 
-        void Move(ref Vector2 point, float by) => point += vertical ? new Vector2(0, sign * by) : new Vector2(sign * by, 0);
+        void Move(ref Vector2 point, float by) {
+            point += vertical ? new Vector2(0, sign * by) : new Vector2(sign * by, 0);
+        }
     }
 
     private readonly struct ByPlace(float[] place) : IComparer<int> {

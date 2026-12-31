@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Components.HtmlRendering.Infrastructure;
 using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.AspNetCore.Components.RenderTree;
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.AspNetCore.Components.Web.HtmlRendering;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
@@ -130,7 +131,7 @@ public sealed partial class DiagramTests {
         await using ServiceProvider services = Services();
         await using var renderer = new CountingRenderer(services, services.GetRequiredService<ILoggerFactory>());
         await renderer.Dispatcher.InvokeAsync(() => {
-            var root = renderer.BeginRenderingComponent(typeof(Page), ParameterView.Empty);
+            HtmlRootComponent root = renderer.BeginRenderingComponent(typeof(Page), ParameterView.Empty);
             Page page = Page.Last!;
             FlowchartBuilder flow = MermaidDiagram.Flowchart().Node("Cart");
             int count = renderer.Diagrams;

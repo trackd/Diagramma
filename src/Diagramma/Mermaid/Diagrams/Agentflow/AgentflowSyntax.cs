@@ -8,7 +8,9 @@ namespace Diagramma.Mermaid.Diagrams.Agentflow;
 /// </summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct AgentflowDiagram : ISyntaxNode<AgentflowDiagram> {
-    internal AgentflowDiagram(SyntaxNode node) => Node = node;
+    internal AgentflowDiagram(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -28,7 +30,7 @@ public enum AgentflowLabelType : byte {
     /// <summary>Plain text from an unquoted label or explicit text metadata.</summary>
     Text,
     /// <summary>A quoted string rendered without interpreting markdown emphasis.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1720:Identifier contains type name", Justification = "Matches Agentflow's authored string label type.")]
+    [SuppressMessage("Naming", "CA1720:Identifier contains type name", Justification = "Matches Agentflow's authored string label type.")]
     String,
     /// <summary>Markdown content; pixel rendering supports inline emphasis, code runs and bullet lists.</summary>
     Markdown,
@@ -37,7 +39,9 @@ public enum AgentflowLabelType : byte {
 /// <summary>A retained Agentflow vertex or flow, including members hidden by a collapsed flow.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct AgentflowNode : ISyntaxNode<AgentflowNode> {
-    internal AgentflowNode(SyntaxNode node) => Node = node;
+    internal AgentflowNode(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -83,7 +87,9 @@ public readonly struct AgentflowNode : ISyntaxNode<AgentflowNode> {
 /// <summary>An Agentflow connection with a resolved identity and ordered classes.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct AgentflowEdge : ISyntaxNode<AgentflowEdge> {
-    internal AgentflowEdge(SyntaxNode node) => Node = node;
+    internal AgentflowEdge(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -112,7 +118,9 @@ public readonly struct AgentflowEdge : ISyntaxNode<AgentflowEdge> {
 /// <summary>A retained <c>global ... end</c> statement; its source range includes the block's contents.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct AgentflowGlobal : ISyntaxNode<AgentflowGlobal> {
-    internal AgentflowGlobal(SyntaxNode node) => Node = node;
+    internal AgentflowGlobal(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }

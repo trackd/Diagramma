@@ -23,7 +23,9 @@ internal struct EmbeddedDiagramData {
 /// </summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct EmbeddedDiagram : ISyntaxNode<EmbeddedDiagram> {
-    internal EmbeddedDiagram(SyntaxNode node) => Node = node;
+    internal EmbeddedDiagram(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }

@@ -1,5 +1,4 @@
 using System.Diagnostics.CodeAnalysis;
-using System.Runtime.CompilerServices;
 
 namespace Diagramma.Imaging.Svg;
 
@@ -113,7 +112,14 @@ internal struct SvgShapePaint : ISvgPaint<SvgShapePaint> {
     internal StrokeCap Cap;
 
     public static SvgShapePaint Root => new() {
-        Fill = Unsaid, FillAlpha = 255, Stroke = None, StrokeAlpha = 255, Width = -1, Join = StrokeJoin.Miter, Cap = StrokeCap.Round, DashOn = Solid,
+        Fill = Unsaid,
+        FillAlpha = 255,
+        Stroke = None,
+        StrokeAlpha = 255,
+        Width = -1,
+        Join = StrokeJoin.Miter,
+        Cap = StrokeCap.Round,
+        DashOn = Solid,
     };
 
     public static int Cost(in SvgShapePaint need, in SvgShapePaint has) {
@@ -153,10 +159,13 @@ internal struct SvgShapePaint : ISvgPaint<SvgShapePaint> {
             (said.Width, said.StrokeAlpha, said.Join) = (has.Width, has.StrokeAlpha, has.Join);
             (said.Cap, said.DashOn, said.DashOff, said.DashOffset) = (has.Cap, has.DashOn, has.DashOff, has.DashOffset);
         }
-        else if (need.DashOn == OwnDashes)
+        else if (need.DashOn == OwnDashes) {
             (said.Cap, said.DashOn, said.DashOff, said.DashOffset) = (has.Cap, has.DashOn, has.DashOff, has.DashOffset);
-        else if (need.DashOn == Solid)
+        }
+        else if (need.DashOn == Solid) {
             said.DashOffset = has.DashOffset;
+        }
+
         return said;
     }
 

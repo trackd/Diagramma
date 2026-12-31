@@ -1,8 +1,6 @@
 using System.Numerics;
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.C4;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.C4;
 
@@ -12,10 +10,13 @@ public sealed class C4FontFamilyTests {
     private static string Init(string settings, string body = Body) => "%%{init:{\"c4\":{" + settings + "}}}%%\n" + body;
     private static (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) Draw(MermaidParserContext context, string source, bool modern,
         ILabelFontResolver? resolver = null, LabelFont? font = null) {
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         string? title = null;
-        var graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
-            FontResolver = resolver, Font = font ?? new LabelFont() }, ref title);
+        PixelGraph? graph = C4Layout.Arrange(document, new PixelLayoutOptions {
+            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
+            FontResolver = resolver,
+            Font = font ?? new LabelFont()
+        }, ref title);
         Assert.NotNull(graph);
         var builder = new PixelSceneBuilder();
         graph.Draw(builder, title);
@@ -25,7 +26,7 @@ public sealed class C4FontFamilyTests {
 
     public static TheoryData<bool, string, string> ElementRoles() {
         var data = new TheoryData<bool, string, string>();
-        foreach (var role in C4FontSizeTests.ElementRoles())
+        foreach (object[]? role in C4FontSizeTests.ElementRoles())
             data.Add((bool)role[0], (string)role[1], ((string)role[2]).Replace("FontSize", "FontFamily", StringComparison.Ordinal));
         return data;
     }
@@ -36,7 +37,7 @@ public sealed class C4FontFamilyTests {
         using var context = new MermaidParserContext();
         string other = macro.StartsWith("Person", StringComparison.Ordinal) ? "System" : "Person";
         string body = $"C4Context\n{macro}(a, \"Target\")\n{other}(b, \"Other\")\nRel(a,b,\"Calls\")";
-        var actual = Draw(context, Init("\"" + key + "\":\"monospace\"", body), modern);
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) actual = Draw(context, Init("\"" + key + "\":\"monospace\"", body), modern);
         Assert.Equal(LabelFont.MonospaceFamily, Text(actual.Builder, "Target").FontFamily);
         Assert.Equal(LabelFont.SansFamily, Text(actual.Builder, "Other").FontFamily);
         Assert.Equal(LabelFont.SansFamily, Text(actual.Builder, "Calls").FontFamily);
@@ -48,7 +49,7 @@ public sealed class C4FontFamilyTests {
     [InlineData(true)]
     public void BoundaryAndMessageFamilies_StayIndependentFromElements(bool modern) {
         using var context = new MermaidParserContext();
-        var actual = Draw(context, Init("\"boundaryFontFamily\":\"monospace\",\"messageFontFamily\":\"monospace\""), modern);
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) actual = Draw(context, Init("\"boundaryFontFamily\":\"monospace\",\"messageFontFamily\":\"monospace\""), modern);
         Assert.Equal(LabelFont.MonospaceFamily, Text(actual.Builder, "Boundary").FontFamily);
         Assert.Equal(LabelFont.MonospaceFamily, Text(actual.Builder, "Calls").FontFamily);
         Assert.Equal(LabelFont.SansFamily, Text(actual.Builder, "Target").FontFamily);
@@ -61,7 +62,7 @@ public sealed class C4FontFamilyTests {
         public string Family => "C4 Wide";
         public float Measure(ReadOnlySpan<char> text, float size, LabelDecoration decoration) => text.Length * size * 2;
         public LabelInkBounds GetInkBounds(in GeometryLabel label) =>
-            new(new(label.Left, label.Y - label.FontSize / 2), new(label.Left + label.Width, label.Y + label.FontSize / 2));
+            new(new(label.Left, label.Y - (label.FontSize / 2)), new(label.Left + label.Width, label.Y + (label.FontSize / 2)));
         public void Rasterize(in GeometryLabel label, Span<byte> coverage, int width, int height) {
             Requests.Add((label.Value, label.FontSize));
             coverage.Fill(255);
@@ -83,22 +84,24 @@ public sealed class C4FontFamilyTests {
         using var context = new MermaidParserContext();
         var resolver = new HostResolver();
         string source = Init("\"systemFontFamily\":\"Wide\",\"messageFontFamily\":\"Wide\",\"systemFontSize\":24,\"messageFontSize\":20");
-        var actual = Draw(context, source, modern, resolver);
-        var target = Text(actual.Builder, "Target");
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) actual = Draw(context, source, modern, resolver);
+        GeometryLabel target = Text(actual.Builder, "Target");
         Assert.Same(resolver.Face, target.FontFace);
         Assert.Equal(24, target.FontSize);
         Assert.Equal(6 * 24 * 2, target.Width, 3);
         Assert.Null(Text(actual.Builder, "Other").FontFace);
-        var edge = Assert.Single(actual.Graph.Graph.Edges.ToArray());
-        Vector2 min = edge.Label - new Vector2(edge.LabelWidth, edge.LabelHeight) / 2;
-        Vector2 max = edge.Label + new Vector2(edge.LabelWidth, edge.LabelHeight) / 2;
-        foreach (var node in actual.Graph.Graph.Items)
+        LayeredGraph.Edge edge = Assert.Single(actual.Graph.Graph.Edges.ToArray());
+        Vector2 min = edge.Label - (new Vector2(edge.LabelWidth, edge.LabelHeight) / 2);
+        Vector2 max = edge.Label + (new Vector2(edge.LabelWidth, edge.LabelHeight) / 2);
+        foreach (LayeredGraph.Item node in actual.Graph.Graph.Items) {
             if (node.Kind == LayeredGraph.ItemKind.Node)
                 Assert.True(max.X <= node.Left || min.X >= node.Right || max.Y <= node.Top || min.Y >= node.Bottom);
-        var scene = OrNull.Arrange(actual.Document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, FontResolver = resolver });
+        }
+
+        PixelScene? scene = OrNull.Arrange(actual.Document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, FontResolver = resolver });
         Assert.NotNull(scene);
         var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
-        var text = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Target");
+        XElement text = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Target");
         Assert.Equal(resolver.Face.Family, (string?)text.Attribute("font-family"));
         Assert.Equal("24", (string?)text.Attribute("font-size"));
         scene.Rasterize(new RgbaRaster(), new RasterOptions { Labels = RasterLabels.Bake });
@@ -111,10 +114,10 @@ public sealed class C4FontFamilyTests {
     public void RepeatedElementsAndRelationships_ResolveEachEffectiveRoleOnce() {
         using var context = new MermaidParserContext();
         var resolver = new HostResolver();
-        var actual = Draw(context, Init("\"systemFontFamily\":\"Wide\",\"messageFontFamily\":\"Wide\"",
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) actual = Draw(context, Init("\"systemFontFamily\":\"Wide\",\"messageFontFamily\":\"Wide\"",
             "C4Context\nSystem(a,\"A\")\nSystem(b,\"B\")\nSystem(c,\"C\")\nRel(a,b,\"Calls\")\nRel(b,c,\"Uses\")"), true, resolver);
         Assert.Single(resolver.Requests);
-        foreach (var label in actual.Builder.Labels.Where(label => label.Value is "A" or "B" or "C" or "Calls" or "Uses"))
+        foreach (GeometryLabel label in actual.Builder.Labels.Where(label => label.Value is "A" or "B" or "C" or "Calls" or "Uses"))
             Assert.Same(resolver.Face, label.FontFace);
         Assert.Empty(actual.Document.Diagnostics.ToArray());
     }
@@ -125,12 +128,12 @@ public sealed class C4FontFamilyTests {
     public void FamilyMerges_NullPreservesAndEmptyResetsOnlyItsRole(string newline) {
         string source = ("---\nconfig:\n  c4:\n    systemFontFamily: monospace\n    boundaryFontFamily: monospace\n---\n" + Init("\"systemFontFamily\":null,\"boundaryFontFamily\":null")).Replace("\n", newline, StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        var actual = Draw(context, source, true);
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) actual = Draw(context, source, true);
         Assert.Equal(LabelFont.MonospaceFamily, Text(actual.Builder, "Target").FontFamily);
         Assert.Equal(LabelFont.MonospaceFamily, Text(actual.Builder, "Boundary").FontFamily);
         Assert.Equal(source, actual.Document.SourceText);
         Assert.Empty(actual.Document.Diagnostics.ToArray());
-        var reset = Draw(context, source.Replace("\"systemFontFamily\":null", "\"systemFontFamily\":\"\"", StringComparison.Ordinal), true);
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) reset = Draw(context, source.Replace("\"systemFontFamily\":null", "\"systemFontFamily\":\"\"", StringComparison.Ordinal), true);
         Assert.Equal(LabelFont.SansFamily, Text(reset.Builder, "Target").FontFamily);
         Assert.Equal(LabelFont.MonospaceFamily, Text(reset.Builder, "Boundary").FontFamily);
         Assert.Empty(reset.Document.Diagnostics.ToArray());
@@ -145,11 +148,11 @@ public sealed class C4FontFamilyTests {
         using var context = new MermaidParserContext();
         string source = Init("\"systemFontFamily\":" + value + ",\"boundaryFontFamily\":" + value + ",\"messageFontFamily\":" + value);
         var face = new HostFace();
-        var actual = Draw(context, source, true, font: new LabelFont { Face = face });
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) actual = Draw(context, source, true, font: new LabelFont { Face = face });
         foreach (string text in new[] { "Target", "Other", "Boundary", "Calls" })
             Assert.Same(face, Text(actual.Builder, text).FontFace);
         Assert.Equal(3, actual.Document.Diagnostics.Length);
-        foreach (var warning in actual.Document.Diagnostics) {
+        foreach (Diagnostic warning in actual.Document.Diagnostics) {
             Assert.Equal(DiagnosticCode.NotRendered, warning.Code);
             Assert.Equal(value, actual.Document.Text(warning.Span).ToString());
         }
@@ -159,7 +162,7 @@ public sealed class C4FontFamilyTests {
     public void EscapedFamilyKeysAndValues_ReachTheResolverDecoded() {
         using var context = new MermaidParserContext();
         var resolver = new HostResolver();
-        var actual = Draw(context, Init("\"system\\u0046ontFamily\":\"Wi\\u0064e\""), true, resolver);
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) actual = Draw(context, Init("\"system\\u0046ontFamily\":\"Wi\\u0064e\""), true, resolver);
         Assert.Equal("Wide", Assert.Single(resolver.Requests));
         Assert.Same(resolver.Face, Text(actual.Builder, "Target").FontFace);
         Assert.Empty(actual.Document.Diagnostics.ToArray());
@@ -171,7 +174,7 @@ public sealed class C4FontFamilyTests {
     public void MissingAndEmptyFamilies_PreserveExistingFacesWhileBuiltinOverridesReplaceThem(bool modern) {
         using var context = new MermaidParserContext();
         var face = new HostFace();
-        var actual = Draw(context, Init("\"systemFontFamily\":\"  \",\"boundaryFontFamily\":\"\",\"messageFontFamily\":\"monospace\""), modern,
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) actual = Draw(context, Init("\"systemFontFamily\":\"  \",\"boundaryFontFamily\":\"\",\"messageFontFamily\":\"monospace\""), modern,
             font: new LabelFont { Face = face });
         foreach (string value in new[] { "Target", "Other", "Boundary" })
             Assert.Same(face, Text(actual.Builder, value).FontFace);
@@ -183,7 +186,7 @@ public sealed class C4FontFamilyTests {
     [Fact]
     public void FamilyBuffer_ClearsPreviousResolvedReferencesOnUnconfiguredReads() {
         using var context = new MermaidParserContext();
-        var configured = context.ParseReused(Init("\"systemFontFamily\":\"monospace\",\"messageFontFamily\":\"Arial\""));
+        MermaidDocument configured = context.ParseReused(Init("\"systemFontFamily\":\"monospace\",\"messageFontFamily\":\"Arial\""));
         C4Configuration.C4FontFamilies families = default;
         C4Configuration.C4Geometry(configured, fontFamilies: families);
         Assert.Equal(LabelFontKind.Monospace, families[(int)C4ElementKind.System]!.Value.Kind);
@@ -199,7 +202,7 @@ public sealed class C4FontFamilyTests {
     public void YamlFamilyLists_DecodeQuotesAndUseAvailableBuiltinFallback(string newline) {
         using var context = new MermaidParserContext();
         string source = ("---\nconfig:\n  c4:\n    systemFontFamily: '''Missing name'', monospace'\n---\n" + Body).Replace("\n", newline, StringComparison.Ordinal);
-        var actual = Draw(context, source, true);
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) actual = Draw(context, source, true);
         Assert.Equal("'Missing name', monospace, " + LabelFont.MonospaceFamily, Text(actual.Builder, "Target").FontFamily);
         Assert.Equal(source, actual.Document.SourceText);
         Assert.Empty(actual.Document.Diagnostics.ToArray());
@@ -208,7 +211,7 @@ public sealed class C4FontFamilyTests {
     [Fact]
     public void BuiltinFamilySlotsAndUnconfiguredBufferReads_DoNotAllocate() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Body);
+        MermaidDocument document = context.ParseReused(Body);
         C4Configuration.C4FontFamilies families = default;
         var settings = new ConfigurationNumbers.Setting[(int)ConfigurationNumbers.Key.Count];
         for (int i = 0; i < 10; i++) {

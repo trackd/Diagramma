@@ -62,7 +62,7 @@ public sealed class OfferTests {
                 faults.Add($"{kind}: {result.Error}\n{source}");
                 return null;
             }
-            if (editor.Read(result.Source).Elements.Count <= before.Elements.Count || !result.Source.StartsWith(source.TrimEnd(), StringComparison.Ordinal) && header != "zenuml")
+            if (editor.Read(result.Source).Elements.Count <= before.Elements.Count || (!result.Source.StartsWith(source.TrimEnd(), StringComparison.Ordinal) && header != "zenuml"))
                 faults.Add($"{kind} is not at the end:\n{result.Source}");
             return result.Source;
         }

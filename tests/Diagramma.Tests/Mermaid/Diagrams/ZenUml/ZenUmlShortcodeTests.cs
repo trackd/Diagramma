@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Net;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -12,9 +11,9 @@ public sealed partial class ZenUmlShortcodeTests {
     public void Normalization_AllocatesOnlyTheRequestedResult() {
         const string source = "zenuml\nloop [clock] \"Read orders\" {Api.[check]read()}";
         using var parser = new MermaidParserContext();
-        var document = parser.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = parser.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
-        foreach (var statement in document.Descendants<ZenUmlStatement>()) {
+        foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>()) {
             string expected = statement.Kind == ZenUmlStatementKind.Fragment ? "[clock] Read orders" : "[check]read";
             string value = string.Empty;
             long baseline = Allocations.Measure(() => value = new string('x', expected.Length), warmup: 256);
@@ -33,7 +32,7 @@ public sealed partial class ZenUmlShortcodeTests {
     public void PresentationBudget_IncludesThePrefix(string body, int length) {
         using var parser = new MermaidParserContext();
         string source = "zenuml\n" + body;
-        var document = parser.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = parser.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = length }));
         document = parser.ParseReused(source, ZenUmlParser.Instance);
@@ -48,7 +47,7 @@ public sealed partial class ZenUmlShortcodeTests {
     [InlineData("group [r\u0001] X {Api}\nApi.x()")]
     public void Presentation_ValidatesPrefixTextBeforeRendering(string body) {
         using var parser = new MermaidParserContext();
-        var document = parser.ParseReused("zenuml\n" + body, ZenUmlParser.Instance);
+        MermaidDocument document = parser.ParseReused("zenuml\n" + body, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         Assert.Null(OrNull.Arrange(document));
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.InvalidLabelText);
@@ -58,10 +57,10 @@ public sealed partial class ZenUmlShortcodeTests {
     public void Prefixes_PreserveIdentityFirstMetadataAndRawSpans() {
         const string source = "zenuml\n[rocket] Api.read()\n[star] Api as \"Public API\"\nApi.[check]read()";
         using var parser = new MermaidParserContext();
-        var document = parser.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = parser.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         int canonical = 0;
-        foreach (var participant in document.Descendants<ZenUmlParticipant>()) {
+        foreach (ZenUmlParticipant participant in document.Descendants<ZenUmlParticipant>()) {
             Assert.Equal("Api", participant.GetNameText());
             Assert.Equal("Public API", participant.GetLabelText());
             Assert.Equal("rocket", participant.Shortcode.ToString());
@@ -71,7 +70,7 @@ public sealed partial class ZenUmlShortcodeTests {
         }
         Assert.Equal(1, canonical);
         int methods = 0;
-        foreach (var statement in document.Descendants<ZenUmlStatement>()) {
+        foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>()) {
             Assert.Equal("read", document.Text(statement.MethodSpan).ToString());
             if (statement.GetMethodText() == "[check]read")
                 methods++;
@@ -91,9 +90,9 @@ public sealed partial class ZenUmlShortcodeTests {
     [InlineData("ref([rocket] Api)\nEnd.read()", true)]
     public void PrefixGrammar_UsesLexicalBoundaries(string body, bool errors) {
         using var parser = new MermaidParserContext();
-        var document = parser.ParseReused("zenuml\r\n" + body, ZenUmlParser.Instance);
+        MermaidDocument document = parser.ParseReused("zenuml\r\n" + body, ZenUmlParser.Instance);
         Assert.Equal(errors, document.HasErrors);
-        foreach (var diagnostic in document.Diagnostics)
+        foreach (Diagnostic diagnostic in document.Diagnostics)
             Assert.InRange(diagnostic.Span.End, diagnostic.Span.Start, document.SourceText.Length);
     }
 
@@ -101,9 +100,9 @@ public sealed partial class ZenUmlShortcodeTests {
     public void QuotedTextAndComments_DoNotBecomeParticipantMetadata() {
         const string source = "zenuml\n// [rocket] Api\n\"[star] Api\"\nApi.read(\"[rocket] value\")";
         using var parser = new MermaidParserContext();
-        var document = parser.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = parser.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
-        foreach (var participant in document.Descendants<ZenUmlParticipant>())
+        foreach (ZenUmlParticipant participant in document.Descendants<ZenUmlParticipant>())
             Assert.True(participant.ShortcodeSpan.IsEmpty);
     }
 
@@ -138,7 +137,7 @@ public sealed partial class ZenUmlShortcodeTests {
     /// <summary>The labels that Mermaid 13's SVG has.</summary>
     [Fact]
     public void Svg_HasMermaidsLabels() {
-        using JsonDocument fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "ZenUml", "shortcode-labels.json")));
+        using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "ZenUml", "shortcode-labels.json")));
         foreach (JsonElement entry in fixture.RootElement.GetProperty("cases").EnumerateArray()) {
             string svg = new ImageRenderer().RenderSvg(MermaidDiagram.Arrange(entry.GetProperty("source").GetString()!));
             // An SVG here has a name after its emoji in one text, and two texts for a label of two lines; the numbers have tests of their own.
@@ -185,7 +184,7 @@ public sealed partial class ZenUmlShortcodeTests {
         public string Family => "Emoji test";
         public bool HasGlyph(ReadOnlySpan<char> text) => emoji && !text.SequenceEqual("🔥");
         public float Measure(ReadOnlySpan<char> text, float size, LabelDecoration decoration) => text.Length * size / 2;
-        public LabelInkBounds GetInkBounds(in GeometryLabel label) => new(new(label.Left, label.Y - label.FontSize / 2), new(label.Left + label.Width, label.Y + label.FontSize / 2));
+        public LabelInkBounds GetInkBounds(in GeometryLabel label) => new(new(label.Left, label.Y - (label.FontSize / 2)), new(label.Left + label.Width, label.Y + (label.FontSize / 2)));
         public void Rasterize(in GeometryLabel label, Span<byte> coverage, int width, int height) => Drawn.Add(label.Value);
     }
 

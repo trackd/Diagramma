@@ -20,7 +20,9 @@ internal struct TimelineTextData {
 /// <summary><c>timeline</c>. Children: titles, periods before the first section, and sections in source order.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct TimelineDiagram : ISyntaxNode<TimelineDiagram> {
-    internal TimelineDiagram(SyntaxNode node) => Node = node;
+    internal TimelineDiagram(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -40,7 +42,9 @@ public readonly struct TimelineDiagram : ISyntaxNode<TimelineDiagram> {
 /// <summary><c>section name</c>. Its span runs to its last period line, and its children are its periods.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct TimelineSection : ISyntaxNode<TimelineSection> {
-    internal TimelineSection(SyntaxNode node) => Node = node;
+    internal TimelineSection(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -63,7 +67,9 @@ public readonly struct TimelineSection : ISyntaxNode<TimelineSection> {
 /// </summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct TimelinePeriod : ISyntaxNode<TimelinePeriod> {
-    internal TimelinePeriod(SyntaxNode node) => Node = node;
+    internal TimelinePeriod(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -83,7 +89,9 @@ public readonly struct TimelinePeriod : ISyntaxNode<TimelinePeriod> {
 /// <summary>One event of a period; its span is the trimmed text between colons.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct TimelineEvent : ISyntaxNode<TimelineEvent> {
-    internal TimelineEvent(SyntaxNode node) => Node = node;
+    internal TimelineEvent(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }

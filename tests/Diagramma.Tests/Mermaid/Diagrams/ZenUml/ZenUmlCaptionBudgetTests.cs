@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.ZenUml;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.ZenUml;
@@ -12,23 +11,23 @@ public sealed class ZenUmlCaptionBudgetTests {
     public void CommentBudget_CountsRetainedTextAndLocatesTheOriginalComment(string comment, string expected, int limit) {
         string source = "zenuml\n" + comment + "\nApi.x()";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         SourceSpan span = default;
-        foreach (var statement in document.Descendants<ZenUmlStatement>()) {
+        foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>()) {
             span = statement.CommentSpan;
             Assert.Equal(expected, statement.GetCommentText());
         }
         Assert.Equal(source.IndexOf("//", StringComparison.Ordinal), span.Start);
-        var scene = OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = limit });
+        PixelScene? scene = OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = limit });
         Assert.NotNull(scene);
-        var note = Assert.Single(scene!.Parts, part => part.Kind == ScenePartKind.Note);
+        ScenePart note = Assert.Single(scene!.Parts, part => part.Kind == ScenePartKind.Note);
         // Mermaid reads a comment as Markdown, which collapses the spaces around a tab.
         Assert.Equal(expected.Contains('\t') ? " Read\nWrite" : expected, note.Text);
         Assert.Equal(span, Assert.IsType<SourceSpan>(note.SourceSpan));
         document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = limit - 1 }));
-        var diagnostic = Assert.Single(document.Diagnostics.ToArray());
+        Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TextTooLong, diagnostic.Code);
         Assert.Equal(span, diagnostic.Span);
         Assert.Contains(comment.TrimEnd(), document.Text(diagnostic.Span).ToString(), StringComparison.Ordinal);
@@ -42,12 +41,12 @@ public sealed class ZenUmlCaptionBudgetTests {
     public void QuotedCaptionBudget_CountsDecodedTextAndKeepsItsRawDiagnostic(string body, string raw, int limit) {
         string source = "zenuml\nApi\n" + body;
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = limit }));
         document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = limit - 1 }));
-        var diagnostic = Assert.Single(document.Diagnostics.ToArray());
+        Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TextTooLong, diagnostic.Code);
         Assert.Equal(raw, document.Text(diagnostic.Span).ToString());
         Assert.Equal(source.IndexOf(raw, StringComparison.Ordinal), diagnostic.Span.Start);

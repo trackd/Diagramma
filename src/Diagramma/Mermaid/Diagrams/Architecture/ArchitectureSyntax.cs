@@ -51,7 +51,9 @@ internal struct ArchitectureEdgeData {
 /// <summary><c>architecture</c> or <c>architecture-beta</c>. Children: top-level groups, services and junctions, and every edge, in source order.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct ArchitectureDiagram : ISyntaxNode<ArchitectureDiagram> {
-    internal ArchitectureDiagram(SyntaxNode node) => Node = node;
+    internal ArchitectureDiagram(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -74,7 +76,9 @@ public readonly struct ArchitectureDiagram : ISyntaxNode<ArchitectureDiagram> {
 /// <summary><c>group id(icon)[title] in parent</c>. Children: the groups, services and junctions declared <c>in</c> it.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct ArchitectureGroup : ISyntaxNode<ArchitectureGroup> {
-    internal ArchitectureGroup(SyntaxNode node) => Node = node;
+    internal ArchitectureGroup(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -109,7 +113,9 @@ public readonly struct ArchitectureGroup : ISyntaxNode<ArchitectureGroup> {
 /// <summary><c>service id(icon)[title] in group</c>.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct ArchitectureService : ISyntaxNode<ArchitectureService> {
-    internal ArchitectureService(SyntaxNode node) => Node = node;
+    internal ArchitectureService(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -148,7 +154,9 @@ public readonly struct ArchitectureService : ISyntaxNode<ArchitectureService> {
 /// <summary><c>junction id in group</c>: a point where edges meet.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct ArchitectureJunction : ISyntaxNode<ArchitectureJunction> {
-    internal ArchitectureJunction(SyntaxNode node) => Node = node;
+    internal ArchitectureJunction(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -172,7 +180,9 @@ public readonly struct ArchitectureJunction : ISyntaxNode<ArchitectureJunction> 
 /// </summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct ArchitectureEdge : ISyntaxNode<ArchitectureEdge> {
-    internal ArchitectureEdge(SyntaxNode node) => Node = node;
+    internal ArchitectureEdge(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }

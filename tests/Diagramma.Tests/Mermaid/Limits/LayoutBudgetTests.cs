@@ -18,11 +18,14 @@ public sealed class LayoutBudgetTests {
 
     public static TheoryData<string, string> Graphs() {
         var data = new TheoryData<string, string>();
-        foreach ((string type, _) in s_graphs)
-            foreach (string engine in new[] { "default", "layered", "grid", "tidy-tree", "swimlane", "compass" })
+        foreach ((string type, _) in s_graphs) {
+            foreach (string engine in new[] { "default", "layered", "grid", "tidy-tree", "swimlane", "compass" }) {
                 // A flowchart in lanes is laid out as the swimlane type is.
                 if ((type, engine) is not ("flowchart", "swimlane"))
                     data.Add(type, engine);
+            }
+        }
+
         data.Add("architecture", "layered");
         data.Add("architecture", "grid");
         data.Add("architecture", "tidy-tree");

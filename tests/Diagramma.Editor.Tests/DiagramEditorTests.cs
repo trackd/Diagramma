@@ -33,7 +33,7 @@ public sealed class DiagramEditorTests {
     public void Read_SaysWhatTheSourceAsksFor() {
         using var editor = new DiagramEditor();
         DiagramModel model = editor.Read("---\nconfig:\n  theme: forest\n  layout: elk\n---\nsequenceDiagram\n  A->>B: hi\n");
-        Assert.Equal(("forest", (string?)null, "elk"), (model.Theme, model.Look, model.LayoutEngine));
+        Assert.Equal(("forest", null, "elk"), (model.Theme, model.Look, model.LayoutEngine));
         Assert.Null(model.Direction);
     }
 
@@ -113,7 +113,9 @@ public sealed class DiagramEditorTests {
         Assert.Equal(1, model.FindLinkAt(At("yes"))!.Index);
         Assert.Null(model.FindLinkAt(-1));
 
-        static int At(string text) => Flow.IndexOf(text, StringComparison.Ordinal);
+        static int At(string text) {
+            return Flow.IndexOf(text, StringComparison.Ordinal);
+        }
     }
 
     [Fact]

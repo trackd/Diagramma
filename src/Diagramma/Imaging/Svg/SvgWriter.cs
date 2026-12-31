@@ -1,7 +1,4 @@
-using System.Buffers;
-using System.Globalization;
 using System.Numerics;
-using System.Runtime.CompilerServices;
 using System.Text.Unicode;
 
 namespace Diagramma.Imaging.Svg;
@@ -33,7 +30,7 @@ internal ref struct SvgWriter : IGeometrySink {
     private readonly bool _interactions, _dataAst;
     private readonly BidiPolicy _bidi;
     private readonly SvgThemeVariables? _variables;
-    private readonly Mermaid.Parsing.Styles.SvgClassNames? _classes;
+    private readonly SvgClassNames? _classes;
     private bool _hasInteractions;
     /// <summary>The label links written so far, for the regions that go over the labels.</summary>
     private List<(Vector2 Min, Vector2 Max, string Href, LabelLink Link)>? _labelLinks;
@@ -57,7 +54,7 @@ internal ref struct SvgWriter : IGeometrySink {
     private SvgRuns<SvgTextPaint> _texts;
     private GeometryGradient _lastGradient;
     private uint _gradientSerial;
-    private Layout.Themes.OutlineGradient? _outlineGradient;
+    private OutlineGradient? _outlineGradient;
     private bool _outlined;
     private Base64BufferWriter? _imageWriter;
     private SvgShadow _shadow;
@@ -88,7 +85,7 @@ internal ref struct SvgWriter : IGeometrySink {
         _dataAst = interactionScene?.ClassNames?.AstIds is not null;
         if (cssScene is not null) {
             _classes = cssScene.ClassNames;
-            _variables = SvgThemeVariables.Of(cssScene.Look, _classes?.Palettes ?? Mermaid.Parsing.Styles.SvgPalettes.None);
+            _variables = SvgThemeVariables.Of(cssScene.Look, _classes?.Palettes ?? SvgPalettes.None);
         }
         if (!string.IsNullOrEmpty(options.IdPrefix)) {
             _rootId = options.IdPrefix;
@@ -97,8 +94,9 @@ internal ref struct SvgWriter : IGeometrySink {
             else
                 _scopeHash = Fnv1a(_rootId);
         }
-        else
+        else {
             _scope = DefaultScope;
+        }
     }
 
     /// <summary>Whether an id can prefix the others as it is (Mermaid 13's <c>styleScope</c>: <c>^[A-Za-z_][\w-]{0,63}$</c>).</summary>
@@ -171,7 +169,7 @@ internal ref struct SvgWriter : IGeometrySink {
     /// <see cref="LinkPolicy.RelativeOnly"/> (Mermaid's <c>stricter</c>), its alt text as <c>aria-label</c> and its title as a
     /// <c>&lt;title&gt;</c>; nothing when the URL is refused. The library never fetches it.
     /// </summary>
-    internal void DrawLabelImage(Layout.Pixels.Drawing.PixelLabelImage image, Vector2 min, Vector2 max) {
+    internal void DrawLabelImage(PixelLabelImage image, Vector2 min, Vector2 max) {
         if (max.X <= min.X || max.Y <= min.Y || SvgLinks.CheckImage(image.Href, _relativeLinksOnly, _hosts) is not { } href || !SecurityInputs.Allows(_references, href))
             return;
         OpenGeometryAfterLabels();
@@ -200,8 +198,10 @@ internal ref struct SvgWriter : IGeometrySink {
             WriteEscaped(title);
             Write("</title></image>"u8);
         }
-        else
+        else {
             Write("\"/>"u8);
+        }
+
         Write(target is null ? "\n"u8 : "</a>\n"u8);
     }
 
@@ -295,7 +295,7 @@ internal ref struct SvgWriter : IGeometrySink {
     /// The element written next is stroked with the theme's outline gradient: one definition, before the first such element, as
     /// Mermaid 13 writes it (core/src/svg/writer.ts), whose id holds its colors, so SVGs in one page never share an id for two gradients.
     /// </summary>
-    internal void OutlineWith(Layout.Themes.OutlineGradient gradient) {
+    internal void OutlineWith(OutlineGradient gradient) {
         if (_outlineGradient is null) {
             _outlineGradient = gradient;
             OpenGeometryAfterLabels();
@@ -618,10 +618,15 @@ internal ref struct SvgWriter : IGeometrySink {
         bool anchored = href is not null && _interactions;
         bool bold = (label.Decoration & LabelDecoration.Bold) != 0;
         SvgTextPaint need = new() {
-            Family = string.IsNullOrEmpty(label.FontFamily) ? _fontFamily : label.FontFamily, Size = label.FontSize, Spacing = label.LetterSpacing,
-            Fill = label.Color.Rgb, Alpha = label.Color.Alpha, Anchor = label.Anchor, Italic = (label.Decoration & LabelDecoration.Italic) != 0,
+            Family = string.IsNullOrEmpty(label.FontFamily) ? _fontFamily : label.FontFamily,
+            Size = label.FontSize,
+            Spacing = label.LetterSpacing,
+            Fill = label.Color.Rgb,
+            Alpha = label.Color.Alpha,
+            Anchor = label.Anchor,
+            Italic = (label.Decoration & LabelDecoration.Italic) != 0,
             // The author's weight names text in the face it is drawn in; a word bold on its own, or a row that is regular, keeps that.
-            Weight = label.Weight != 0 && bold == label.Weight >= 600 ? label.Weight : bold ? SvgTextPaint.Bold : (ushort)0,
+            Weight = label.Weight != 0 && bold == (label.Weight >= 600) ? label.Weight : bold ? SvgTextPaint.Bold : (ushort)0,
         };
         BeginText(need, anchored);
         if (anchored) {
@@ -724,8 +729,12 @@ internal ref struct SvgWriter : IGeometrySink {
         if (text.Cells <= 0 || string.IsNullOrEmpty(text.Value))
             return;
         SvgTextPaint need = new() {
-            Family = _fontFamily, Size = FontSize(text.CellWidth, text.CellHeight), Fill = text.Color, Alpha = 255,
-            Weight = (text.Decoration & LabelDecoration.Bold) != 0 ? SvgTextPaint.Bold : (ushort)0, Italic = (text.Decoration & LabelDecoration.Italic) != 0,
+            Family = _fontFamily,
+            Size = FontSize(text.CellWidth, text.CellHeight),
+            Fill = text.Color,
+            Alpha = 255,
+            Weight = (text.Decoration & LabelDecoration.Bold) != 0 ? SvgTextPaint.Bold : (ushort)0,
+            Italic = (text.Decoration & LabelDecoration.Italic) != 0,
         };
         BeginText(need, false);
         if (text.Fill >= 0) {
@@ -756,7 +765,7 @@ internal ref struct SvgWriter : IGeometrySink {
             CloseGeometry();
         if (_part != Part.Labels) {
             Write("<g dominant-baseline=\"central\""u8);
-            SvgTextPaint first = SvgTextPaint.First(need);
+            var first = SvgTextPaint.First(need);
             Paint(first, SvgTextPaint.Root);
             Write(">\n"u8);
             _part = Part.Labels;
@@ -776,12 +785,14 @@ internal ref struct SvgWriter : IGeometrySink {
     }
 
     private void Paint(in SvgTextPaint need, in SvgTextPaint has) {
-        if (need.Anchor != has.Anchor)
+        if (need.Anchor != has.Anchor) {
             Write(need.Anchor switch {
                 GeometryAnchor.Middle => " text-anchor=\"middle\""u8,
                 GeometryAnchor.End => " text-anchor=\"end\""u8,
                 _ => " text-anchor=\"start\""u8,
             });
+        }
+
         if ((object?)need.Family != has.Family && need.Family != has.Family) {
             Write(" font-family=\""u8);
             WriteEscaped(need.Family);
@@ -813,8 +824,9 @@ internal ref struct SvgWriter : IGeometrySink {
                 Write(need.Weight);
                 Write('"');
             }
-            else
+            else {
                 Write(need.Weight == SvgTextPaint.Bold ? " font-weight=\"bold\""u8 : " font-weight=\"normal\""u8);
+            }
         }
         if (need.Italic != has.Italic)
             Write(need.Italic ? " font-style=\"italic\""u8 : " font-style=\"normal\""u8);
@@ -858,7 +870,7 @@ internal ref struct SvgWriter : IGeometrySink {
         if (_interactions) {
             for (int index = 0; index < scene.Parts.Count; index++) {
                 ScenePart part = scene.Parts[index];
-                if (part.Kind == ScenePartKind.Group || part.Link is null && part.Tooltip is null)
+                if (part.Kind == ScenePartKind.Group || (part.Link is null && part.Tooltip is null))
                     continue;
                 links ??= new string?[scene.Parts.Count];
                 if (part.Link is { } link)
@@ -935,14 +947,17 @@ internal ref struct SvgWriter : IGeometrySink {
                 Rectangle(area.Min.X, area.Min.Y, area.Max.X, area.Max.Y, 0);
             // Neutral regions block underlying interactions, just as retained scene hit testing does. With class names on, the
             // paint is an inline style, which a host's `.node rect { fill: … }` does not override, so the region stays clear.
-            if (classes)
+            if (classes) {
                 Write(area.Line
                     ? " fill=\"none\" style=\"fill:none;stroke:transparent;stroke-width:12px\" pointer-events=\"stroke\"/>"u8
                     : " fill=\"none\" style=\"fill:transparent;stroke:none\" pointer-events=\"all\"/>"u8);
-            else
+            }
+            else {
                 Write(area.Line
                     ? " fill=\"none\" stroke=\"transparent\" stroke-width=\"12\" pointer-events=\"stroke\"/>"u8
                     : anchor ? " fill=\"transparent\" stroke=\"none\" pointer-events=\"all\"/>"u8 : "/>"u8);
+            }
+
             Write(anchor ? "</a>\n"u8 : "</g>\n"u8);
         }
         Write("</g>\n"u8);
@@ -965,8 +980,9 @@ internal ref struct SvgWriter : IGeometrySink {
     /// <summary>Ends the geometry group, and the mask a masked group needs (only the white base if no clears came).</summary>
     private void CloseGeometry() {
         if (_part == Part.Geometry) {
-            if (_masked)
+            if (_masked) {
                 OpenMask();
+            }
             else {
                 if (!_pending) {
                     LeaveShapes();
@@ -1148,8 +1164,14 @@ internal ref struct SvgWriter : IGeometrySink {
     private void BeginShape(in GeometryStroke stroke, int fill = SvgShapePaint.None, byte fillAlpha = 255) {
         _animate = 0;
         SvgShapePaint need = new() {
-            Fill = fill, FillAlpha = fillAlpha, Stroke = _outlined && _outlineGradient is not null ? SvgShapePaint.Outline : stroke.Ink.Rgb,
-            StrokeAlpha = stroke.Ink.Alpha, Width = stroke.Width, Join = stroke.Join, DashOn = SvgShapePaint.Solid, Cap = stroke.Ends ?? StrokeCap.Round,
+            Fill = fill,
+            FillAlpha = fillAlpha,
+            Stroke = _outlined && _outlineGradient is not null ? SvgShapePaint.Outline : stroke.Ink.Rgb,
+            StrokeAlpha = stroke.Ink.Alpha,
+            Width = stroke.Width,
+            Join = stroke.Join,
+            DashOn = SvgShapePaint.Solid,
+            Cap = stroke.Ends ?? StrokeCap.Round,
         };
         if (need.Stroke == SvgShapePaint.Outline)
             _outlined = false;
@@ -1216,12 +1238,14 @@ internal ref struct SvgWriter : IGeometrySink {
             Write(need.StrokeAlpha / 255f);
             Write('"');
         }
-        if (need.Join != has.Join)
+        if (need.Join != has.Join) {
             Write(need.Join switch {
                 StrokeJoin.Round => " stroke-linejoin=\"round\""u8,
                 StrokeJoin.Bevel => " stroke-linejoin=\"bevel\""u8,
                 _ => " stroke-linejoin=\"miter\""u8,
             });
+        }
+
         if (need.DashOn != has.DashOn || need.DashOff != has.DashOff)
             Dashes(need);
         if (need.DashOffset != has.DashOffset && need.DashOn != SvgShapePaint.Solid) {
@@ -1229,18 +1253,20 @@ internal ref struct SvgWriter : IGeometrySink {
             Write(need.DashOffset);
             Write('"');
         }
-        if (need.Cap != has.Cap)
+        if (need.Cap != has.Cap) {
             Write(need.Cap switch {
                 StrokeCap.Butt => " stroke-linecap=\"butt\""u8,
                 StrokeCap.Square => " stroke-linecap=\"square\""u8,
                 _ => " stroke-linecap=\"round\""u8,
             });
+        }
     }
 
     private void Dashes(in SvgShapePaint need) {
         Write(" stroke-dasharray=\""u8);
-        if (need.DashOn == SvgShapePaint.Solid)
+        if (need.DashOn == SvgShapePaint.Solid) {
             Write("none"u8);
+        }
         else if (need.DashOn == SvgShapePaint.OwnDashes && _dashList is { } list) {
             for (int i = 0; i < list.Count; i++) {
                 if (i > 0)
@@ -1257,15 +1283,18 @@ internal ref struct SvgWriter : IGeometrySink {
     }
 
     private void PaintColor(int color, SvgPaint paint) {
-        if (color == SvgShapePaint.None)
+        if (color == SvgShapePaint.None) {
             Write("none"u8);
+        }
         else if (color == SvgShapePaint.Outline) {
             Write("url(#"u8);
             WriteOutlineId(_outlineGradient!);
             Write(')');
         }
-        else
+        else {
             Color(color, paint);
+        }
+
         Write('"');
     }
 
@@ -1347,7 +1376,7 @@ internal ref struct SvgWriter : IGeometrySink {
         _used += 8;
     }
 
-    private void WriteOutlineId(Layout.Themes.OutlineGradient gradient) {
+    private void WriteOutlineId(OutlineGradient gradient) {
         WriteScope();
         Write("-outline-"u8);
         WriteHex(Reserve(8), unchecked((uint)((gradient.From.Rgb << 8) | gradient.From.Alpha)));

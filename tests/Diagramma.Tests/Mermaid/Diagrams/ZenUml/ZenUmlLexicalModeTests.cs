@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.ZenUml;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.ZenUml;
@@ -11,10 +10,10 @@ public sealed class ZenUmlLexicalModeTests {
     public void AdjacentArrowStatement_PreservesFollowingCallAndSeparateSourceOwnership(string body, string first) {
         string source = "zenuml\n" + body;
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
-        var edges = scene.Parts.Where(part => part.Kind == ScenePartKind.Edge).ToArray();
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
+        ScenePart[] edges = scene.Parts.Where(part => part.Kind == ScenePartKind.Edge).ToArray();
         Assert.Equal(2, edges.Length);
         Assert.Equal(string.Empty, edges[0].Text);
         Assert.Equal("run()", edges[1].Text);
@@ -31,16 +30,18 @@ public sealed class ZenUmlLexicalModeTests {
     public void OpaqueRecovery_PreservesTheFollowingCallAtItsOriginalSource(string body) {
         string source = "zenuml\n" + body;
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.True(document.HasErrors);
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Span == new SourceSpan(source.IndexOf(':'), 1));
         int found = 0;
-        foreach (var statement in document.Descendants<ZenUmlStatement>())
+        foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>()) {
             if (statement.GetMethodText() == "x") {
                 found++;
                 Assert.Equal(new SourceSpan(source.IndexOf("End.x()", StringComparison.Ordinal), 7), statement.Node.Span);
                 Assert.Equal("End", statement.To.GetNameText());
             }
+        }
+
         Assert.Equal(1, found);
     }
 }

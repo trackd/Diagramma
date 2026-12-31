@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Numerics;
 using System.Text;
 
@@ -73,9 +72,9 @@ public sealed class C4RelationLabelTests {
     [MemberData(nameof(Drawings))]
     public void Labels_CoverNoElementTitleOrOtherLabel(string name, string source, float? width) {
         PixelGraph graph = Arrange(source, width);
-        var edges = graph.Graph.Edges;
+        ReadOnlySpan<LayeredGraph.Edge> edges = graph.Graph.Edges;
         for (int i = 0; i < edges.Length; i++) {
-            var label = Label(edges[i]);
+            (Vector2 Min, Vector2 Max) label = Label(edges[i]);
             for (int box = 0; box < graph.Boxes.Count; box++)
                 Assert.False(Overlap(label, graph.Boxes[box].IsCluster ? Title(graph, box) : Bounds(graph.Graph.Items[box])), $"{name}: label {i} covers {graph.Boxes[box].Id}");
             for (int other = 0; other < i; other++)
@@ -91,7 +90,7 @@ public sealed class C4RelationLabelTests {
         foreach (string source in new[] { Component, Dynamic }) {
             PixelGraph graph = Arrange(source, width);
             for (int i = 0; i < graph.Graph.Edges.Length; i++) {
-                var edge = graph.Graph.Edges[i];
+                LayeredGraph.Edge edge = graph.Graph.Edges[i];
                 Assert.InRange(Distance(graph.Graph.Route(i), edge.Label), 0, MathF.Max(edge.LabelWidth, edge.LabelHeight));
             }
         }
@@ -102,7 +101,7 @@ public sealed class C4RelationLabelTests {
         PixelGraph graph = Arrange(Component, 800);
         for (int i = 0; i < graph.Graph.Edges.Length; i++) {
             for (int other = 0; other < i; other++) {
-                var route = graph.Graph.Route(i);
+                ReadOnlySpan<Vector2> route = graph.Graph.Route(i);
                 for (int point = 1; point < route.Length; point++)
                     Assert.False(Along(route[point - 1], route[point], graph.Graph.Route(other)), $"{other} and {i} run on one line");
             }
@@ -156,9 +155,9 @@ public sealed class C4RelationLabelTests {
         PixelGraph graph = Arrange(four + "Rel(a, a, \"Retries\", \"HTTPS\")\nBiRel(a, a, \"Reconciles\")\nRel(c, c, \"Thinks\")\nRel_U(d, d, \"Reads\")\nRel(a, b, \"Uses\")", width);
         Assert.Equal(4, graph.Boxes.Count);
         Assert.Equal(graph.Graph.Items[0].Center.Y, graph.Graph.Items[1].Center.Y, 1);
-        var edges = graph.Graph.Edges;
+        ReadOnlySpan<LayeredGraph.Edge> edges = graph.Graph.Edges;
         for (int i = 0; i < edges.Length; i++) {
-            var label = Label(edges[i]);
+            (Vector2 Min, Vector2 Max) label = Label(edges[i]);
             for (int box = 0; box < graph.Boxes.Count; box++)
                 Assert.False(Overlap(label, Bounds(graph.Graph.Items[box])), $"label {i} covers {graph.Boxes[box].Id}");
             for (int other = 0; other < i; other++)
@@ -188,7 +187,7 @@ public sealed class C4RelationLabelTests {
         Assert.Equal(["Opens", "Reports", "Uses"], scene.Parts.Where(part => part.Kind == ScenePartKind.Edge).Select(part => part.Text));
         int width = scene.GetSize().Width;
         for (int i = 0; i < scene.Parts.Count; i++) {
-            var (min, max) = scene.PartBounds(i);
+            (Vector2 min, Vector2 max) = scene.PartBounds(i);
             Assert.True(min.X >= 0 && min.Y >= 0 && max.X <= width, $"{scene.Parts[i].Text}: {min} {max} of {width}");
         }
     }
@@ -199,7 +198,7 @@ public sealed class C4RelationLabelTests {
         for (int i = 0; i < C4Layout.MaxElements; i++)
             source.Append("System(s").Append(i).Append(", \"System ").Append(i).Append("\")\n");
         for (int i = 0; i < C4Layout.MaxRelationships; i++)
-            source.Append("Rel(s").Append(i * 7 % C4Layout.MaxElements).Append(", s").Append((i * 31 + 5) % C4Layout.MaxElements).Append(", \"Relation ").Append(i).Append("\", \"HTTPS\")\n");
+            source.Append("Rel(s").Append(i * 7 % C4Layout.MaxElements).Append(", s").Append(((i * 31) + 5) % C4Layout.MaxElements).Append(", \"Relation ").Append(i).Append("\", \"HTTPS\")\n");
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 800, MaxNodes = 10_000, MaxEdges = 10_000 };
         // The work budget bounds this drawing (about 2 s alone in Release, 3 s in Debug); the clock is only a hang guard,
         // loose enough that a loaded machine running the whole suite in parallel does not fail it.
@@ -220,7 +219,7 @@ public sealed class C4RelationLabelTests {
 
     private static (Vector2 Min, Vector2 Max) Title(PixelGraph graph, int box) {
         Vector2 size = graph.Boxes[box].LabelSize;
-        Vector2 min = new(graph.Graph.Items[box].Center.X - size.X / 2, graph.Graph.Items[box].Top + 8);
+        Vector2 min = new(graph.Graph.Items[box].Center.X - (size.X / 2), graph.Graph.Items[box].Top + 8);
         return (min, min + size);
     }
 
@@ -232,7 +231,7 @@ public sealed class C4RelationLabelTests {
         for (int i = 1; i < route.Length; i++) {
             Vector2 way = route[i] - route[i - 1];
             float at = way == default ? 0 : Math.Clamp(Vector2.Dot(point - route[i - 1], way) / way.LengthSquared(), 0, 1);
-            least = MathF.Min(least, Vector2.Distance(point, route[i - 1] + way * at));
+            least = MathF.Min(least, Vector2.Distance(point, route[i - 1] + (way * at)));
         }
         return least;
     }
@@ -242,18 +241,21 @@ public sealed class C4RelationLabelTests {
         for (int i = 1; i < route.Length; i++) {
             Vector2 a = route[i - 1], b = route[i];
             if (MathF.Abs(from.X - to.X) < 0.5f && MathF.Abs(a.X - b.X) < 0.5f && MathF.Abs(from.X - a.X) < 2
-                && MathF.Min(MathF.Max(from.Y, to.Y), MathF.Max(a.Y, b.Y)) - MathF.Max(MathF.Min(from.Y, to.Y), MathF.Min(a.Y, b.Y)) > 4)
+                && MathF.Min(MathF.Max(from.Y, to.Y), MathF.Max(a.Y, b.Y)) - MathF.Max(MathF.Min(from.Y, to.Y), MathF.Min(a.Y, b.Y)) > 4) {
                 return true;
+            }
+
             if (MathF.Abs(from.Y - to.Y) < 0.5f && MathF.Abs(a.Y - b.Y) < 0.5f && MathF.Abs(from.Y - a.Y) < 2
-                && MathF.Min(MathF.Max(from.X, to.X), MathF.Max(a.X, b.X)) - MathF.Max(MathF.Min(from.X, to.X), MathF.Min(a.X, b.X)) > 4)
+                && MathF.Min(MathF.Max(from.X, to.X), MathF.Max(a.X, b.X)) - MathF.Max(MathF.Min(from.X, to.X), MathF.Min(a.X, b.X)) > 4) {
                 return true;
+            }
         }
         return false;
     }
 
     private static PixelGraph Arrange(string source, float? width) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         string? title = null;
         return Assert.IsType<PixelGraph>(C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width }, ref title));
     }

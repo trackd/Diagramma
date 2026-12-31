@@ -74,8 +74,9 @@ internal sealed class VennSolver {
         }
         return keys;
 
-        static uint? Index(string id) =>
-            id is ['0'] ? 0 : id is [>= '1' and <= '9', ..] && uint.TryParse(id, NumberStyles.None, CultureInfo.InvariantCulture, out uint value) && value < uint.MaxValue ? value : null;
+        static uint? Index(string id) {
+            return id is ['0'] ? 0 : id is [>= '1' and <= '9', ..] && uint.TryParse(id, NumberStyles.None, CultureInfo.InvariantCulture, out uint value) && value < uint.MaxValue ? value : null;
+        }
     }
 
     private Circle[] Fit(List<Region> areas) {
@@ -98,7 +99,7 @@ internal sealed class VennSolver {
         }
 
         double Loss(double[] from) {
-            Layout.WorkWatch.Check();
+            WorkWatch.Check();
             Place(from);
             return this.Loss(circles, all, pairsOnly: false);
         }
@@ -142,7 +143,7 @@ internal sealed class VennSolver {
     }
 
     private Circle[] Greedy(List<Region> areas) {
-        Layout.WorkWatch.Check();
+        WorkWatch.Check();
         int count = _ids.Length;
         double[] sizes = Sizes(areas);
         var circles = new Circle[count];
@@ -175,7 +176,7 @@ internal sealed class VennSolver {
             int set = most[i].Set;
             double radius = circles[set].Radius;
             known.Clear();
-            foreach (var overlap in overlaps[set]) {
+            foreach ((int Set, double Size, double Weight) overlap in overlaps[set]) {
                 if (positioned[overlap.Set])
                     known.Add(overlap);
             }
@@ -190,7 +191,7 @@ internal sealed class VennSolver {
                 points.Add((one.X, one.Y - reach));
                 for (int k = j + 1; k < known.Count; k++) {
                     Circle other = circles[known[k].Set];
-                    if (Cross(one with { Radius = reach }, other with { Radius = DistanceOf(radius, other.Radius, known[k].Size) }, out var first, out var second)) {
+                    if (Cross(one with { Radius = reach }, other with { Radius = DistanceOf(radius, other.Radius, known[k].Size) }, out (double X, double Y) first, out (double X, double Y) second)) {
                         points.Add(first);
                         points.Add(second);
                     }
@@ -212,7 +213,7 @@ internal sealed class VennSolver {
 
     private static void LargestFirst(List<(int Set, double Size, double Weight)> items) {
         for (int i = 1; i < items.Count; i++) {
-            var item = items[i];
+            (int Set, double Size, double Weight) item = items[i];
             int at = i;
             for (; at > 0 && item.Size - items[at - 1].Size > 0; at--)
                 items[at] = items[at - 1];
@@ -281,7 +282,7 @@ internal sealed class VennSolver {
     }
 
     private double Loss(Circle[] circles, List<Region> areas, bool pairsOnly) {
-        Layout.WorkWatch.Check();
+        WorkWatch.Check();
         double loss = 0;
         foreach (Region area in areas) {
             double overlap;
@@ -310,7 +311,7 @@ internal sealed class VennSolver {
         _arcs.Clear();
         for (int i = 0; i < circles.Length; i++) {
             for (int j = i + 1; j < circles.Length; j++) {
-                if (!Cross(circles[i], circles[j], out var first, out var second))
+                if (!Cross(circles[i], circles[j], out (double X, double Y) first, out (double X, double Y) second))
                     continue;
                 if (InAll(first, circles))
                     _inner.Add(new() { X = first.X, Y = first.Y, First = i, Second = j });
@@ -459,7 +460,7 @@ internal sealed class VennSolver {
             }
             for (int i = 0; i < count; i++)
                 centroid[i] /= count;
-            ref var worst = ref simplex[count];
+            ref (double[] At, double Loss) worst = ref simplex[count];
             double bounced = Try(reflected, 2, -1, worst.At);
             if (bounced < simplex[0].Loss) {
                 double expanded = Try(other, 3, -2, worst.At);
@@ -468,8 +469,9 @@ internal sealed class VennSolver {
             else if (bounced >= simplex[count - 1].Loss) {
                 bool outside = bounced > worst.Loss;
                 double contracted = Try(other, outside ? 0.5 : 1.5, outside ? 0.5 : -0.5, worst.At);
-                if (contracted < (outside ? worst.Loss : bounced))
+                if (contracted < (outside ? worst.Loss : bounced)) {
                     Take(ref worst, other, contracted);
+                }
                 else {
                     for (int j = 1; j < simplex.Length; j++) {
                         double[] point = simplex[j].At;
@@ -479,8 +481,9 @@ internal sealed class VennSolver {
                     }
                 }
             }
-            else
+            else {
                 Take(ref worst, reflected, bounced);
+            }
         }
         Sort(simplex);
         return simplex[0].At;
@@ -498,7 +501,7 @@ internal sealed class VennSolver {
 
         static void Sort((double[] At, double Loss)[] simplex) {
             for (int i = 1; i < simplex.Length; i++) {
-                var item = simplex[i];
+                (double[] At, double Loss) item = simplex[i];
                 int at = i;
                 for (; at > 0 && simplex[at - 1].Loss - item.Loss > 0; at--)
                     simplex[at] = simplex[at - 1];
@@ -568,8 +571,9 @@ internal sealed class VennSolver {
         double Zoom(double low, double high, double lowLoss, double fall) {
             for (int iteration = 0; iteration < 16; iteration++) {
                 double a = (low + high) / 2, now = Go(a);
-                if (nextLoss > loss + (1e-6 * a * fall) || nextLoss >= lowLoss)
+                if (nextLoss > loss + (1e-6 * a * fall) || nextLoss >= lowLoss) {
                     high = a;
+                }
                 else {
                     if (Math.Abs(now) <= -0.1 * fall)
                         return a;
@@ -606,7 +610,7 @@ internal sealed class VennSolver {
         var bounds = new Bounds[clusters.Count];
         for (int i = 0; i < clusters.Count; i++) {
             Orient(circles, clusters[i]);
-            Bounds of = Bounds.Of(circles, clusters[i]);
+            var of = Bounds.Of(circles, clusters[i]);
             List<int> cluster = clusters[i];
             int at = i;
             for (; at > 0 && (of.Width * of.Height) - (bounds[at - 1].Width * bounds[at - 1].Height) > 0; at--)
@@ -711,7 +715,7 @@ internal sealed class VennSolver {
         var sets = new List<int>(circles.Length);
         for (int i = 0; i < circles.Length; i++)
             sets.Add(i);
-        Bounds all = Bounds.Of(circles, sets);
+        var all = Bounds.Of(circles, sets);
         if (all.Width == 0 || all.Height == 0)
             return;
         double scale = Math.Min(height / all.Height, width / all.Width);

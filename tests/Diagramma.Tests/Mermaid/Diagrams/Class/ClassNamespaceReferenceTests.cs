@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Text.Json;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Class;
@@ -13,22 +12,22 @@ public sealed class ClassNamespaceReferenceTests {
         JsonElement row = Corpus.RootElement.GetProperty("cases").EnumerateArray().Single(row => row.GetProperty("id").GetString() == id);
         string source = row.GetProperty("source").GetString()!;
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         if (row.GetProperty("rejected").GetBoolean()) {
             Assert.True(document.HasErrors);
             Assert.Null(OrNull.Arrange(document));
             return;
         }
         foreach (bool modern in new[] { false, true }) {
-            var graph = ClassNamespaceIdentityTests.Graph(document, modern, 2000);
+            PixelGraph graph = ClassNamespaceIdentityTests.Graph(document, modern, 2000);
             string Path(int index) {
-                var box = graph.Boxes[index];
+                PixelGraph.Box box = graph.Boxes[index];
                 return (box.Parent < 0 ? "" : Path(box.Parent) + "/") + box.Label;
             }
             string[] groups = Enumerable.Range(0, graph.Boxes.Count).Where(index => graph.Boxes[index].IsCluster).Select(Path).Order(StringComparer.Ordinal).ToArray();
             Assert.Equal(row.GetProperty("groups").EnumerateArray().Select(value => value.GetString()!).Order(StringComparer.Ordinal), groups);
-            var classes = graph.Boxes.Where(box => !box.IsCluster).OrderBy(box => box.Id, StringComparer.Ordinal).ToArray();
-            var expected = row.GetProperty("classes").EnumerateArray().OrderBy(value => value.GetProperty("id").GetString(), StringComparer.Ordinal).ToArray();
+            PixelGraph.Box[] classes = graph.Boxes.Where(box => !box.IsCluster).OrderBy(box => box.Id, StringComparer.Ordinal).ToArray();
+            JsonElement[] expected = row.GetProperty("classes").EnumerateArray().OrderBy(value => value.GetProperty("id").GetString(), StringComparer.Ordinal).ToArray();
             Assert.Equal(expected.Length, classes.Length);
             for (int index = 0; index < classes.Length; index++) {
                 Assert.Equal(expected[index].GetProperty("id").GetString(), classes[index].Id);

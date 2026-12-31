@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using Diagramma.Tests.Mermaid.Parsing.Configuration;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.State;
@@ -19,7 +18,7 @@ public sealed class StateLexerTests {
         Assert.NotNull(graph);
         var drawn = graph.Boxes.Where(box => !box.IsNote).ToDictionary(box => box.Id, box => box);
         foreach (StateNode state in document.Descendants<StateNode>()) {
-            if (state.IsMarker || !drawn.TryGetValue(state.Id.ToString(), out var box))
+            if (state.IsMarker || !drawn.TryGetValue(state.Id.ToString(), out PixelGraph.Box? box))
                 continue;
             string composite = state.TryGetParent(out StateComposite parent) ? parent.State.Id.ToString() + ">" : "";
             string label = state.Kind is StateNodeKind.State ? box.Label.Replace('\n', '|') : state.Kind.ToString();
@@ -30,7 +29,9 @@ public sealed class StateLexerTests {
         parts.AddRange(graph.Boxes.Where(box => box.IsNote).Select(box => "note " + box.Label.Replace('\n', '|')));
         return string.Join(' ', parts);
 
-        static string Name(StateNode state) => state.IsMarker ? "[*]" : state.Id.ToString();
+        static string Name(StateNode state) {
+            return state.IsMarker ? "[*]" : state.Id.ToString();
+        }
     }
 
     private static string Model(string body, params DiagnosticCode[] codes) {
@@ -190,9 +191,7 @@ public sealed class StateLexerTests {
     }
 
     [Fact]
-    public void FloatingNotes_AreReadAndNotDrawn() {
-        Assert.Equal("A", Model("note \"f\" as N1 x\nnote \"two\nlines\" as N2\nA", DiagnosticCode.NotRendered, DiagnosticCode.NotRendered));
-    }
+    public void FloatingNotes_AreReadAndNotDrawn() => Assert.Equal("A", Model("note \"f\" as N1 x\nnote \"two\nlines\" as N2\nA", DiagnosticCode.NotRendered, DiagnosticCode.NotRendered));
 
     [Fact]
     public void Spans_PointIntoTheSource() {

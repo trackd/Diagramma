@@ -1,6 +1,6 @@
-using Diagramma.Mermaid;
 using System.Globalization;
 using System.Text.Json;
+using Diagramma.Mermaid;
 using Diagramma.Mermaid.Syntax;
 
 namespace Diagramma.Editor.Edits;
@@ -43,7 +43,9 @@ internal sealed class ConfigEdit : TextChange {
 
     private readonly MermaidDocument _document;
 
-    public ConfigEdit(MermaidDocument document) : base(document.Source) => _document = document;
+    public ConfigEdit(MermaidDocument document) : base(document.Source) {
+        _document = document;
+    }
 
     /// <summary>A text as JSON writes it. JSON has no way to write half of a surrogate pair, which a text cut at the wrong place has.</summary>
     internal static string Json(string text) {
@@ -136,7 +138,9 @@ internal sealed class ConfigEdit : TextChange {
         }
         Insert(content.End, (content.End > 0 && Source[content.End - 1] != '\n' ? Eol : "") + Line(settings));
 
-        string Line(List<ConfigValue> values) => $"config: {new ConfigValue("", "", values).Json()}{Eol}";
+        string Line(List<ConfigValue> values) {
+            return $"config: {new ConfigValue("", "", values).Json()}{Eol}";
+        }
     }
 
     private static List<ConfigValue> Given(JsonElement map) {
@@ -200,13 +204,16 @@ internal sealed class ConfigEdit : TextChange {
         var tree = new List<ConfigValue>();
         foreach (Entry entry in Entries(map, isFlow)) {
             string key = Whole(entry.Key.Of(Source)), value = Whole(entry.Value.Of(Source));
-            if (value.StartsWith('{'))
+            if (value.StartsWith('{')) {
                 tree.Add(new(key, "", Tree(entry.Value, true)));
-            else if (value.Length > 0 || isFlow)
+            }
+            else if (value.Length > 0 || isFlow) {
                 tree.Add(new(key, value, null));
-            else if (Children(entry) is { IsEmpty: false } below)
+            }
+            else if (Children(entry) is { IsEmpty: false } below) {
                 tree.Add(Source.AsSpan(below.Start, below.Length).TrimStart()[0] == '-'
                     ? new(key, Items(below), null) : new(key, "", Tree(below, false)));
+            }
         }
         return tree;
     }
@@ -312,7 +319,7 @@ internal sealed class ConfigEdit : TextChange {
             if (!IsKey(entry, path[0]))
                 continue;
             bool isMap = !entry.Value.IsEmpty && Source[entry.Value.Start] == '{';
-            if (path.Length > 1 != isMap)
+            if ((path.Length > 1) != isMap)
                 throw new EditException(isMap ? $"“{path[0]}” holds other settings." : $"“{path[0]}” has a value of its own.");
             if (isMap) {
                 SetInFlow(entry.Value, path[1..], value, isJson);
@@ -427,10 +434,12 @@ internal sealed class ConfigEdit : TextChange {
             while (value < end && char.IsWhiteSpace(Source[value]))
                 value++;
             int stop = value;
-            if (value < end && Source[value] is '{' or '[')
+            if (value < end && Source[value] is '{' or '[') {
                 stop = Math.Min(Closed(value, end), end);
-            else if (value < end && Source[value] is '"' or '\'')
+            }
+            else if (value < end && Source[value] is '"' or '\'') {
                 stop = Quoted(value, end);
+            }
             else {
                 while (stop < end && Source[stop] != ',')
                     stop++;
@@ -467,8 +476,9 @@ internal sealed class ConfigEdit : TextChange {
         if (at == end || Source[at] == '#')
             return default;
         int stop;
-        if (Source[at] is '"' or '\'')
+        if (Source[at] is '"' or '\'') {
             stop = Quoted(at, end);
+        }
         else {
             int comment = Source.AsSpan(at, end - at).IndexOf(" #");
             stop = comment < 0 ? end : at + comment;
@@ -491,9 +501,14 @@ internal sealed class ConfigEdit : TextChange {
         int depth = 0;
         for (int i = at; i < end; i++) {
             switch (Source[i]) {
-                case '"' or '\'': i = Quoted(i, end) - 1; break;
-                case '{' or '[': depth++; break;
-                case '}' or ']' when --depth == 0: return i + 1;
+                case '"' or '\'':
+                    i = Quoted(i, end) - 1;
+                    break;
+                case '{' or '[':
+                    depth++;
+                    break;
+                case '}' or ']' when --depth == 0:
+                    return i + 1;
             }
         }
         return end;

@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.ZenUml;
 
@@ -30,7 +29,10 @@ public sealed class ZenUmlCommentTests {
     private static double Y(XElement text) => double.Parse((string)text.Attribute("y")!, CultureInfo.InvariantCulture);
 
     private static bool Covers(XElement rect, double x, double y) {
-        double Read(string name) => double.TryParse((string?)rect.Attribute(name) ?? "0", NumberStyles.Float, CultureInfo.InvariantCulture, out double value) ? value : 1e6;
+        double Read(string name) {
+            return double.TryParse((string?)rect.Attribute(name) ?? "0", NumberStyles.Float, CultureInfo.InvariantCulture, out double value) ? value : 1e6;
+        }
+
         double left = Read("x"), top = Read("y"), width = Read("width"), height = Read("height");
         return width < 300 && x >= left && x <= left + width && y >= top && y <= top + height;
     }

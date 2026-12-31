@@ -1,5 +1,4 @@
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Syntax;
 
 namespace Diagramma.Editor;
 
@@ -25,7 +24,9 @@ public enum CompletionKind {
 
 /// <summary>A suggestion of <see cref="DiagramEditor.Complete"/>.</summary>
 public sealed class Completion {
-    internal Completion(CompletionKind kind, string text, string name = "", string? insert = null) => (Kind, Text, Name, Insert) = (kind, text, name, insert ?? text);
+    internal Completion(CompletionKind kind, string text, string name = "", string? insert = null) {
+        (Kind, Text, Name, Insert) = (kind, text, name, insert ?? text);
+    }
 
     /// <summary>What it is.</summary>
     public CompletionKind Kind { get; }
@@ -44,7 +45,9 @@ public sealed class Completion {
 public sealed class CompletionList {
     internal static CompletionList None { get; } = new(default, [], false);
 
-    internal CompletionList(SourceSpan span, IReadOnlyList<Completion> items, bool isChoice) => (Span, Items, IsChoice) = (span, items, isChoice);
+    internal CompletionList(SourceSpan span, IReadOnlyList<Completion> items, bool isChoice) {
+        (Span, Items, IsChoice) = (span, items, isChoice);
+    }
 
     /// <summary>What a suggestion replaces: the word before the caret, or nothing at the caret.</summary>
     public SourceSpan Span { get; }
@@ -58,7 +61,9 @@ public sealed class CompletionList {
 
 /// <summary>An id in a source with all its uses (<see cref="DiagramEditor.FindId"/>).</summary>
 public sealed class DiagramId {
-    internal DiagramId(string id, SourceSpan span, IReadOnlyList<SourceSpan> uses) => (Id, Span, Uses) = (id, span, uses);
+    internal DiagramId(string id, SourceSpan span, IReadOnlyList<SourceSpan> uses) {
+        (Id, Span, Uses) = (id, span, uses);
+    }
 
     /// <summary>The id.</summary>
     public string Id { get; }

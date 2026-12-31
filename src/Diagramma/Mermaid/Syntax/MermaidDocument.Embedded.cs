@@ -23,9 +23,11 @@ public sealed partial class MermaidDocument {
     internal MermaidDocument? Outside(TypeList types) {
         if (Type is { } type && !types.Has(type))
             return this;
-        for (int i = 0; i < _embeddedCount; i++)
+        for (int i = 0; i < _embeddedCount; i++) {
             if (_embedded![i].Outside(types) is { } outside)
                 return outside;
+        }
+
         return null;
     }
 
@@ -46,12 +48,12 @@ public sealed partial class MermaidDocument {
     private void ResetEmbedded(MermaidDocument host, SourceSpan body) {
         _bodyLines.Clear();
         ReadOnlySpan<char> written = body.Of(host.AuthoredText);
-        int common = Parsing.EmbeddedBlocks.CommonIndent(written);
+        int common = EmbeddedBlocks.CommonIndent(written);
         char[] buffer = ArrayPool<char>.Shared.Rent(Math.Max(1, written.Length));
         int length = 0;
         for (int line = 0; line < written.Length;) {
-            int end = Parsing.EmbeddedBlocks.NextLine(written, line);
-            int cut = Math.Min(common, Parsing.EmbeddedBlocks.Indent(written[line..end]));
+            int end = EmbeddedBlocks.NextLine(written, line);
+            int cut = Math.Min(common, EmbeddedBlocks.Indent(written[line..end]));
             if (common > 0 || _bodyLines.Count == 0)
                 _bodyLines.Add((length, body.Start + line + cut));
             written[(line + cut)..end].CopyTo(buffer.AsSpan(length));

@@ -65,8 +65,9 @@ internal static partial class GraphLayout {
                 for (int before = 0; before < 4; before++) {
                     int key = (from * 4) + before;
                     if (before != ((heading + 2) & 3) && (!straight || before == heading) && Enters(edge, key)
-                        && ((_cells[from] & GoalBit) == 0 || goals.Contains(key)))
+                        && ((_cells[from] & GoalBit) == 0 || goals.Contains(key))) {
                         PushBack(key);
+                    }
                 }
             }
             _budget -= (given - Math.Max(0, looks)) / LooksPerStep;

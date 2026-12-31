@@ -82,7 +82,7 @@ public sealed class GeometryImageTests {
         builder.Image(new GeometryImage(2, 2, pixels), new(1, 1), new(3, 3));
         var svg = XDocument.Parse(SvgEncoder.EncodeToString(builder.Build(4, 4), new RasterOptions { Scale = 2 }));
         XNamespace ns = "http://www.w3.org/2000/svg";
-        var image = Assert.Single(svg.Descendants(ns + "image"));
+        XElement image = Assert.Single(svg.Descendants(ns + "image"));
         Assert.Equal("2", (string?)image.Attribute("x"));
         Assert.Equal("2", (string?)image.Attribute("y"));
         Assert.Equal("4", (string?)image.Attribute("width"));
@@ -100,7 +100,7 @@ public sealed class GeometryImageTests {
     public void ReusedScene_DropsImagesAfterItsBuilderIsCleared() {
         var builder = new PixelSceneBuilder();
         builder.Image(new GeometryImage(1, 1, new byte[] { 255, 0, 0, 255 }), Vector2.Zero, Vector2.One);
-        var scene = builder.Build(1, 1);
+        PixelScene scene = builder.Build(1, 1);
         builder.Clear();
         builder.BuildInto(scene, 1, 1);
         var raster = new RgbaRaster();
@@ -119,7 +119,7 @@ public sealed class GeometryImageTests {
         Assert.Equal(new RgbaColor(0xff0000, 128), sink.Ink);
     }
 
-    private static byte[] Pixel(RgbaRaster raster, int x, int y) => raster.Pixels.Span.Slice((y * raster.Width + x) * 4, 4).ToArray();
+    private static byte[] Pixel(RgbaRaster raster, int x, int y) => raster.Pixels.Span.Slice(((y * raster.Width) + x) * 4, 4).ToArray();
 
     private struct LegacySink : IGeometrySink {
         internal int Calls;
@@ -131,20 +131,20 @@ public sealed class GeometryImageTests {
             Bounds = (left, top, right, bottom);
             Ink = ink;
         }
-        public void BeginFrame(in GeometryFrame frame) { }
-        public void FillPolygon(scoped ReadOnlySpan<Vector2> points, RgbaColor ink) { }
-        public void FillEllipse(Vector2 center, Vector2 radii, RgbaColor ink) { }
-        public void FillRoundedRectangle(float left, float top, float right, float bottom, float radius, RgbaColor ink) { }
-        public void FillSector(Vector2 center, Vector2 radii, double start, double sweep, RgbaColor ink) { }
-        public void StrokeLine(Vector2 start, Vector2 finish, in GeometryStroke stroke) { }
-        public void StrokePolyline(scoped ReadOnlySpan<Vector2> points, bool closed, in GeometryStroke stroke) { }
-        public void StrokeBezier(scoped ReadOnlySpan<Vector2> points, in GeometryStroke stroke) { }
-        public void StrokeEllipse(Vector2 center, Vector2 radii, in GeometryStroke stroke) { }
-        public void StrokeRoundedRectangle(float left, float top, float right, float bottom, float radius, in GeometryStroke stroke) { }
-        public void StrokeArc(Vector2 center, Vector2 radii, double start, double sweep, in GeometryStroke stroke) { }
-        public void ClearRectangle(float left, float top, float right, float bottom, int background) { }
-        public void DrawText(in GeometryText text) { }
-        public void DrawLabel(in GeometryLabel label) { }
-        public void EndFrame() { }
+        public readonly void BeginFrame(in GeometryFrame frame) { }
+        public readonly void FillPolygon(scoped ReadOnlySpan<Vector2> points, RgbaColor ink) { }
+        public readonly void FillEllipse(Vector2 center, Vector2 radii, RgbaColor ink) { }
+        public readonly void FillRoundedRectangle(float left, float top, float right, float bottom, float radius, RgbaColor ink) { }
+        public readonly void FillSector(Vector2 center, Vector2 radii, double start, double sweep, RgbaColor ink) { }
+        public readonly void StrokeLine(Vector2 start, Vector2 finish, in GeometryStroke stroke) { }
+        public readonly void StrokePolyline(scoped ReadOnlySpan<Vector2> points, bool closed, in GeometryStroke stroke) { }
+        public readonly void StrokeBezier(scoped ReadOnlySpan<Vector2> points, in GeometryStroke stroke) { }
+        public readonly void StrokeEllipse(Vector2 center, Vector2 radii, in GeometryStroke stroke) { }
+        public readonly void StrokeRoundedRectangle(float left, float top, float right, float bottom, float radius, in GeometryStroke stroke) { }
+        public readonly void StrokeArc(Vector2 center, Vector2 radii, double start, double sweep, in GeometryStroke stroke) { }
+        public readonly void ClearRectangle(float left, float top, float right, float bottom, int background) { }
+        public readonly void DrawText(in GeometryText text) { }
+        public readonly void DrawLabel(in GeometryLabel label) { }
+        public readonly void EndFrame() { }
     }
 }

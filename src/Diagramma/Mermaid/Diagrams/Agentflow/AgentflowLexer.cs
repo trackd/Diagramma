@@ -1,5 +1,3 @@
-using System.Runtime.CompilerServices;
-
 namespace Diagramma.Mermaid.Diagrams.Agentflow;
 
 /// <summary>
@@ -264,7 +262,7 @@ internal ref struct AgentflowLexer {
     private bool Keyword(char c) {
         switch (c) {
             case 'a':
-                return Accessible() || IsKeyword("agentflow-beta") && Header(14);
+                return Accessible() || (IsKeyword("agentflow-beta") && Header(14));
             case '@' when At(_p + 1) == '{':
                 Push(State.Data);
                 return Emit(AgentflowToken.Data, 2);
@@ -340,7 +338,7 @@ internal ref struct AgentflowLexer {
     }
 
     private bool Blank(char c) {
-        if (Link() || c is ' ' or '\t' && Comment())
+        if (Link() || (c is ' ' or '\t' && Comment()))
             return true;
         int end = _p;
         while (end <= _text.Length && At(end) is '\r' or '\n')
@@ -474,7 +472,7 @@ internal ref struct AgentflowLexer {
         while (end < _text.Length) {
             int run = _text[end..].IndexOfAnyExcept(s_word);
             end = run < 0 ? _text.Length : end + run;
-            if (At(end) == '#' && !IsCode(end) || At(end) == '-' && At(end + 1) is not ('>' or '-' or '.'))
+            if ((At(end) == '#' && !IsCode(end)) || (At(end) == '-' && At(end + 1) is not ('>' or '-' or '.')))
                 end++;
             else
                 break;
@@ -547,25 +545,17 @@ internal ref struct AgentflowLexer {
 
     private bool Text(char c) {
         char next = At(_p + 1);
-        switch (c) {
-            case '(' or '[' or '{':
-                return Opener(c);
-            case ']':
-                return next == ')' ? Close(AgentflowToken.StadiumEnd, 2) : next == ']' ? Close(AgentflowToken.SubroutineEnd, 2) : Close(AgentflowToken.SquareEnd, 1);
-            case ')':
-                return next == ']' ? Close(AgentflowToken.CylinderEnd, 2) :
-                    next == ')' && At(_p + 2) == ')' ? Close(AgentflowToken.DoubleCircleEnd, 3) : Close(AgentflowToken.RoundEnd, 1);
-            case '|':
-                return Close(AgentflowToken.Pipe, 1);
-            case '}':
-                return Close(AgentflowToken.DiamondEnd, 1);
-            case '"':
-                return Quote();
-            case '%' when next == '%':
-                return LabelComment();
-            default:
-                return Run(s_textStop);
-        }
+        return c switch {
+            '(' or '[' or '{' => Opener(c),
+            ']' => next == ')' ? Close(AgentflowToken.StadiumEnd, 2) : next == ']' ? Close(AgentflowToken.SubroutineEnd, 2) : Close(AgentflowToken.SquareEnd, 1),
+            ')' => next == ']' ? Close(AgentflowToken.CylinderEnd, 2) :
+                                next == ')' && At(_p + 2) == ')' ? Close(AgentflowToken.DoubleCircleEnd, 3) : Close(AgentflowToken.RoundEnd, 1),
+            '|' => Close(AgentflowToken.Pipe, 1),
+            '}' => Close(AgentflowToken.DiamondEnd, 1),
+            '"' => Quote(),
+            '%' when next == '%' => LabelComment(),
+            _ => Run(s_textStop),
+        };
     }
 
     /// <summary>Text up to one of <paramref name="stops"/>, of which a <c>%</c> counts only before another one.</summary>
@@ -592,30 +582,22 @@ internal ref struct AgentflowLexer {
         int end = _p;
         do
             end = Find(s_ellipseStop, end + 1);
-        while (end < _text.Length && (_text[end] is '-' or '/' && At(end + 1) != ')' || _text[end] == '%' && !IsComment(end)));
+        while (end < _text.Length && ((_text[end] is '-' or '/' && At(end + 1) != ')') || (_text[end] == '%' && !IsComment(end))));
         return EmitTo(AgentflowToken.Text, Behind(end));
     }
 
     private bool Trapezoid(char c) {
         bool end = At(_p + 1) == ']';
-        switch (c) {
-            case '"':
-                return Quote();
-            case '%' when At(_p + 1) == '%':
-                return LabelComment();
-            case '(' or '\\' or ']' or ')' or '?' or '=' when end:
-                return Close(AgentflowToken.TrapezoidEnd, 2);
-            case '/' when end:
-                return Close(AgentflowToken.InvertedEnd, 2);
-            case '(' or '[' or '{':
-                return Opener(c);
-            case '\\' or '/':
-                return Emit(AgentflowToken.Text, 1);
-            case ']' or ')' or '}':
-                return false;
-            default:
-                return Run(s_trapezoidStop);
-        }
+        return c switch {
+            '"' => Quote(),
+            '%' when At(_p + 1) == '%' => LabelComment(),
+            '(' or '\\' or ']' or ')' or '?' or '=' when end => Close(AgentflowToken.TrapezoidEnd, 2),
+            '/' when end => Close(AgentflowToken.InvertedEnd, 2),
+            '(' or '[' or '{' => Opener(c),
+            '\\' or '/' => Emit(AgentflowToken.Text, 1),
+            ']' or ')' or '}' => false,
+            _ => Run(s_trapezoidStop),
+        };
     }
 
     private bool EdgeText(char c) {
@@ -629,7 +611,7 @@ internal ref struct AgentflowLexer {
         int end = _p + 1;
         for (; end <= _text.Length; end++) {
             char at = At(end);
-            if (at == '"' || at == '-' && At(end + 1) == '-')
+            if (at == '"' || (at == '-' && At(end + 1) == '-'))
                 break;
             if (!IsSpace(at))
                 continue;

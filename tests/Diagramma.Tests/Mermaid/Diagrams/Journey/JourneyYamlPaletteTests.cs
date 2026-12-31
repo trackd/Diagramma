@@ -1,6 +1,4 @@
-using Diagramma.Mermaid;
 using System.Xml.Linq;
-using Diagramma.Mermaid.Diagrams.Journey;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Journey;
 
@@ -8,8 +6,8 @@ namespace Diagramma.Tests.Mermaid.Diagrams.Journey;
 public sealed class JourneyYamlPaletteTests {
     private const string Body = "journey\ntitle Work\nsection Start\nPlan: 5: First, Second\nsection Finish\nRest: 2: Third";
     private static (XElement Svg, MermaidDocument Document) Render(MermaidParserContext context, string source) {
-        var document = context.ParseReused(source);
-        var scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
+        MermaidDocument document = context.ParseReused(source);
+        PixelScene? scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Assert.NotNull(scene);
         return (XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!, document);
     }
@@ -25,7 +23,7 @@ public sealed class JourneyYamlPaletteTests {
         using var context = new MermaidParserContext();
         string prefix = indentless ? "    " : "      ";
         string source = ("---\nconfig:\n  journey:\n    actorColours:\n" + prefix + "- '#123456' # first\n\n" + prefix + "# between\n" + prefix + "- '#abcdef'\n    sectionColours:\n" + prefix + "- red\n" + prefix + "- blue # second\n    width: 220\n---\n" + Body).Replace("\n", newline, StringComparison.Ordinal);
-        var actual = Render(context, source);
+        (XElement Svg, MermaidDocument Document) actual = Render(context, source);
         Assert.Equal(4, Dots(actual.Svg, "#123456"));
         Assert.Equal(2, Dots(actual.Svg, "#abcdef"));
         Assert.Equal("#ff0000", TextColor(actual.Svg, "Start"));
@@ -44,7 +42,7 @@ public sealed class JourneyYamlPaletteTests {
     public void InvalidBlockItems_RetainTheirSlotAndExactSource(string value) {
         using var context = new MermaidParserContext();
         string source = "---\nconfig:\n  journey:\n    actorColours:\n      - '#123456'\n      - " + value + " # invalid\n      - '#abcdef'\n---\n" + Body;
-        var actual = Render(context, source);
+        (XElement Svg, MermaidDocument Document) actual = Render(context, source);
         Assert.Equal(2, Dots(actual.Svg, "#123456"));
         Assert.Equal(2, Dots(actual.Svg, "#abcdef"));
         Assert.Equal(value, actual.Document.Text(Assert.Single(actual.Document.Diagnostics.ToArray()).Span).ToString());
@@ -54,7 +52,7 @@ public sealed class JourneyYamlPaletteTests {
     public void BlockAndFlowLists_UnionDecodedValuesWithoutReorderingActors() {
         using var context = new MermaidParserContext();
         string source = "---\nconfig:\n  journey:\n    actorColours:\n      - '#123456'\n      - '#456789'\n---\n%%{init:{\"journey\":{\"actorColours\":[\"\\u0023123456\",\"#abcdef\"]}}}%%\n" + Body;
-        var actual = Render(context, source);
+        (XElement Svg, MermaidDocument Document) actual = Render(context, source);
         Assert.Equal(2, Dots(actual.Svg, "#123456"));
         Assert.Equal(2, Dots(actual.Svg, "#456789"));
         Assert.Equal(2, Dots(actual.Svg, "#abcdef"));
@@ -70,7 +68,7 @@ public sealed class JourneyYamlPaletteTests {
     public void UnsupportedBlockItems_StayOneSlotAndDoNotConsumeTheFollowingEntry(string entry, string token) {
         using var context = new MermaidParserContext();
         string source = "---\nconfig:\n  journey:\n    actorColours:\n      " + entry + "\n      - '#123456'\n---\n" + Body;
-        var actual = Render(context, source);
+        (XElement Svg, MermaidDocument Document) actual = Render(context, source);
         Assert.Equal(2, Dots(actual.Svg, "#123456"));
         Assert.Equal(token, actual.Document.Text(Assert.Single(actual.Document.Diagnostics.ToArray()).Span).ToString());
     }
@@ -79,7 +77,7 @@ public sealed class JourneyYamlPaletteTests {
     public void DoubleQuotedBlockColors_DecodeEscapesBeforeMerging() {
         using var context = new MermaidParserContext();
         string source = "---\nconfig:\n  journey:\n    actorColours:\n      - \"\\u0023123456\"\n---\n%%{init:{\"journey\":{\"actorColours\":[\"#123456\",\"#abcdef\"]}}}%%\n" + Body;
-        var actual = Render(context, source);
+        (XElement Svg, MermaidDocument Document) actual = Render(context, source);
         Assert.Equal(4, Dots(actual.Svg, "#123456"));
         Assert.Equal(2, Dots(actual.Svg, "#abcdef"));
         Assert.Empty(actual.Document.Diagnostics.ToArray());
@@ -91,7 +89,7 @@ public sealed class JourneyYamlPaletteTests {
     public void BlockListLimits_MatchFlowListLimits(int count) {
         using var context = new MermaidParserContext();
         string source = "---\nconfig:\n  journey:\n    actorColours:\n" + string.Join('\n', Enumerable.Repeat("      - '#123456'", count)) + "\n---\n" + Body;
-        var actual = Render(context, source);
+        (XElement Svg, MermaidDocument Document) actual = Render(context, source);
         Assert.Equal(count == 64 ? 6 : 0, Dots(actual.Svg, "#123456"));
         if (count == 64)
             Assert.Empty(actual.Document.Diagnostics.ToArray());
@@ -103,13 +101,13 @@ public sealed class JourneyYamlPaletteTests {
     public void BlockColors_ReachCpuPixels() {
         using var context = new MermaidParserContext();
         string source = "---\nconfig:\n  journey:\n    actorColours:\n      - '#123456'\n---\n" + Body;
-        var document = context.ParseReused(source);
-        var scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
+        MermaidDocument document = context.ParseReused(source);
+        PixelScene? scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Assert.NotNull(scene);
         var raster = new RgbaRaster();
         scene.Rasterize(raster, new RasterOptions { Labels = RasterLabels.Bake });
         bool found = false;
-        var pixels = raster.Pixels.Span;
+        ReadOnlySpan<byte> pixels = raster.Pixels.Span;
         for (int i = 0; i + 3 < pixels.Length; i += 4)
             found |= pixels[i] == 0x12 && pixels[i + 1] == 0x34 && pixels[i + 2] == 0x56 && pixels[i + 3] == 255;
         Assert.True(found);
@@ -143,7 +141,7 @@ public sealed class JourneyYamlPaletteTests {
     public void PixelMetadataLimits_StillApplyToNonConfigurationEntries() {
         using var context = new MermaidParserContext();
         string source = "---\n" + string.Concat(Enumerable.Range(0, 64).Select(index => $"key{index}: value\n")) + "---\n" + Body;
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.MetadataTooLong);
@@ -156,7 +154,7 @@ public sealed class JourneyYamlPaletteTests {
     public void CommentsAfterAListKey_DoNotHideItsEntries(string comment) {
         using var context = new MermaidParserContext();
         string source = "---\nconfig:\n  journey:\n    actorColours: " + comment + "\n      - '#123456'\n---\n" + Body;
-        var actual = Render(context, source);
+        (XElement Svg, MermaidDocument Document) actual = Render(context, source);
         Assert.Equal(6, Dots(actual.Svg, "#123456"));
         Assert.Empty(actual.Document.Diagnostics.ToArray());
     }

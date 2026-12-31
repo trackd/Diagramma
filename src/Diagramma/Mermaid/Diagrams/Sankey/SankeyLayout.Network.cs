@@ -1,5 +1,3 @@
-using Diagramma.Mermaid.Parsing;
-
 namespace Diagramma.Mermaid.Diagrams.Sankey;
 
 /// <summary>
@@ -128,12 +126,15 @@ internal static partial class SankeyLayout {
                 row.Append(' ', quantity);
                 end += 1 + quantity;
             }
-            else if (node == flow.To)
+            else if (node == flow.To) {
                 row.Append('─', Math.Max(0, gap - 1)).Append('►').Append(net.Last[node] == link ? '┘' : '┤');
-            else if (net.X[flow.From] < x && x < net.X[flow.To])
+            }
+            else if (net.X[flow.From] < x && x < net.X[flow.To]) {
                 row.Append('─', gap).Append('╪');
-            else
+            }
+            else {
                 row.Append(' ', gap).Append('│');
+            }
         }
         return at;
     }

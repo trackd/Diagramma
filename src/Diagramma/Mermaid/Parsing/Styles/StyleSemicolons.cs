@@ -1,5 +1,3 @@
-using System.Buffers;
-
 namespace Diagramma.Mermaid.Parsing.Styles;
 
 /// <summary>
@@ -20,8 +18,9 @@ internal static class StyleSemicolons {
     internal static char[]? View(ReadOnlySpan<char> source) {
         if (source.IndexOf('#') < 0 || source.IndexOf(';') < 0
             || (!source.Contains("style", StringComparison.Ordinal) && !source.Contains("classDef", StringComparison.Ordinal) && !SplitWord(source))
-            || Agentflow(source) || Header(source, "eventmodeling"))
+            || Agentflow(source) || Header(source, "eventmodeling")) {
             return null;
+        }
         // Mermaid removes directives first, wherever they stand; here their text is blanked out of a scan copy.
         ReadOnlySpan<char> text = source.Contains("%%{", StringComparison.Ordinal) ? WithoutDirectives(source) : source;
         bool statements = Header(source, "flowchart") || Header(source, "graph") || Header(source, "swimlane");
@@ -168,8 +167,7 @@ internal static class StyleSemicolons {
     /// Whether <paramref name="keyword"/> starts the header: agentflow reads its source as written, and event
     /// modeling makes Mermaid's whole source view itself (<c>EventModelingPreprocessor</c>), so neither takes this one.
     /// </summary>
-    private static bool Header(ReadOnlySpan<char> source, string keyword) {
+    private static bool Header(ReadOnlySpan<char> source, string keyword) =>
         // The scan for the header is only needed when the word is there.
-        return source.Contains(keyword, StringComparison.Ordinal) && source[Preamble.HeaderStart(source)..].StartsWith(keyword, StringComparison.Ordinal);
-    }
+        source.Contains(keyword, StringComparison.Ordinal) && source[Preamble.HeaderStart(source)..].StartsWith(keyword, StringComparison.Ordinal);
 }

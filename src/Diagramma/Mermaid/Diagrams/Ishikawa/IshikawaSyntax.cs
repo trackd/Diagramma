@@ -15,7 +15,9 @@ internal struct IshikawaNodeData {
 /// <summary><c>ishikawa</c>, a fishbone diagram. Child: the effect, an <see cref="IshikawaNode"/>.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct IshikawaDiagram : ISyntaxNode<IshikawaDiagram> {
-    internal IshikawaDiagram(SyntaxNode node) => Node = node;
+    internal IshikawaDiagram(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -31,7 +33,9 @@ public readonly struct IshikawaDiagram : ISyntaxNode<IshikawaDiagram> {
 /// <summary>The effect (the first line), a cause, or a cause of one. Children: its causes. The span is its own line.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct IshikawaNode : ISyntaxNode<IshikawaNode> {
-    internal IshikawaNode(SyntaxNode node) => Node = node;
+    internal IshikawaNode(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }

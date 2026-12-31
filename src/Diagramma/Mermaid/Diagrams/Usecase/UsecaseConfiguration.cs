@@ -29,7 +29,7 @@ internal static class UsecaseConfiguration {
     /// <c>usecase.actorFontFamily</c> and <c>usecase.usecaseFontFamily</c>: the family of an actor's and of a use case's
     /// label, the theme's <c>fontFamily</c> when unset (diagram-usecase config.ts, layout/prepare.ts fontOf).
     /// </summary>
-    internal static (LabelFont? Actor, LabelFont? UseCase) UsecaseFamilies(MermaidDocument document, in Layout.LayoutSettings options) {
+    internal static (LabelFont? Actor, LabelFont? UseCase) UsecaseFamilies(MermaidDocument document, in LayoutSettings options) {
         if (!HasConfiguration(document))
             return default;
         Span<Setting> values = stackalloc Setting[(int)Key.Count];

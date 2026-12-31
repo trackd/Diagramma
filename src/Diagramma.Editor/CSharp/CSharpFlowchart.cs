@@ -30,13 +30,13 @@ internal class CSharpFlowchart(SourceModel model, CSharpCode code) : CSharpDiagr
                 Code.Lost("Nothing can be called 'connectors' in an agentflow, and Mermaid draws no edge to it.");
                 continue;
             }
-            var edge = link.Node.As<FlowchartEdge>();
+            FlowchartEdge edge = link.Node.As<FlowchartEdge>();
             if (!edge.IdSpan.IsEmpty || (edge.HasLabel && IsMarkup(edge.Label)))
                 raw.Add(link);
             else
                 _edges[link.Node] = count++;
         }
-        var styles = LinkStyles();
+        Dictionary<int, string> styles = LinkStyles();
         Dictionary<string, string> lines = SharedLines(styles);
         var paths = new CSharpPaths(Code, CSharpNames.Edge);
         paths.Begin(Model.Links.FindAll(link => IsPlain(link, styles)).ConvertAll(link => (link.From, link.To)));
@@ -71,7 +71,7 @@ internal class CSharpFlowchart(SourceModel model, CSharpCode code) : CSharpDiagr
     private void Elements(SyntaxNode parent) {
         foreach (SyntaxNode node in parent.Children()) {
             if (node.Kind == SyntaxKind.FlowchartSubgraph) {
-                var group = node.As<FlowchartSubgraph>();
+                FlowchartSubgraph group = node.As<FlowchartSubgraph>();
                 FlowchartNode head = group.AsNode;
                 string id = head.Id.ToString();
                 if (IsKnown(id))
@@ -85,8 +85,9 @@ internal class CSharpFlowchart(SourceModel model, CSharpCode code) : CSharpDiagr
                 if (head.HasLabel && IsMarkup(head.Label))
                     Code.Lost("The title of a subgraph has tags, an icon or a formula, which the builder writes as text.");
             }
-            else if (node.Kind == SyntaxKind.FlowchartNode && node.As<FlowchartNode>() is { IsSubgraph: false } box && !IsKnown(box.Id.ToString()))
+            else if (node.Kind == SyntaxKind.FlowchartNode && node.As<FlowchartNode>() is { IsSubgraph: false } box && !IsKnown(box.Id.ToString())) {
                 Node(box);
+            }
         }
     }
 
@@ -96,11 +97,21 @@ internal class CSharpFlowchart(SourceModel model, CSharpCode code) : CSharpDiagr
         if (!_linked.Contains(box.Node.Line))
             Comments(box.Node);
         switch (box.Shape) {
-            case FlowchartNodeShape.Rectangle when label.Length == 0: Code.Plain(CSharpNames.Node, CSharpNames.Nodes, id); break;
-            case FlowchartNodeShape.Rectangle: Code.Call(CSharpNames.Node, Text(id), label); break;
-            case FlowchartNodeShape.Rhombus: Code.Call(CSharpNames.Decision, Text(id), label); break;
-            case FlowchartNodeShape.Cylinder: Code.Call(CSharpNames.Database, Text(id), label); break;
-            default: Code.Call(CSharpNames.Node, Text(id), label, label.Length == 0 ? $"{CSharpNames.ShapeArgument}: {Of(box.Shape)}" : Of(box.Shape)); break;
+            case FlowchartNodeShape.Rectangle when label.Length == 0:
+                Code.Plain(CSharpNames.Node, CSharpNames.Nodes, id);
+                break;
+            case FlowchartNodeShape.Rectangle:
+                Code.Call(CSharpNames.Node, Text(id), label);
+                break;
+            case FlowchartNodeShape.Rhombus:
+                Code.Call(CSharpNames.Decision, Text(id), label);
+                break;
+            case FlowchartNodeShape.Cylinder:
+                Code.Call(CSharpNames.Database, Text(id), label);
+                break;
+            default:
+                Code.Call(CSharpNames.Node, Text(id), label, label.Length == 0 ? $"{CSharpNames.ShapeArgument}: {Of(box.Shape)}" : Of(box.Shape));
+                break;
         }
     }
 
@@ -111,7 +122,7 @@ internal class CSharpFlowchart(SourceModel model, CSharpCode code) : CSharpDiagr
 
     /// <summary>What only <c>@{…}</c> can say of a node: a label with tags, an image, an icon, a size.</summary>
     protected virtual void Labels(Element box) {
-        var node = box.Node.As<FlowchartNode>();
+        FlowchartNode node = box.Node.As<FlowchartNode>();
         var said = new List<string>();
         foreach (SyntaxNode child in box.Node.Children()) {
             if (child.Kind != SyntaxKind.FlowchartNodeProperty || child.As<FlowchartNodeProperty>() is not { IsOnEdge: false } property || property.GetKeyText() is "shape" or "label")
@@ -135,23 +146,26 @@ internal class CSharpFlowchart(SourceModel model, CSharpCode code) : CSharpDiagr
     private static string Value(FlowchartNodeProperty property) => property.HasQuotedValue ? $"\"{property.Value.Trim('"')}\"" : property.Value.ToString();
 
     protected static string Label(Link link) {
-        var edge = link.Node.As<FlowchartEdge>();
+        FlowchartEdge edge = link.Node.As<FlowchartEdge>();
         return !edge.HasLabel || edge.Label.IsEmpty ? "" : IsMarkdown(edge.LabelForm) ? $"{CSharpNames.Markdown}({Text(Decode(edge.Label))})" : Text(link.Label);
     }
 
     protected virtual void Edge(Link link, string? style) {
-        var edge = link.Node.As<FlowchartEdge>();
+        FlowchartEdge edge = link.Node.As<FlowchartEdge>();
         string label = Label(link);
         string arrow = Arrow(Look(edge), style);
         Code.Call(CSharpNames.Edge, Text(link.From), Text(link.To), label, arrow.Length > 0 && label.Length == 0 ? $"{CSharpNames.ArrowArgument}: {arrow}" : arrow);
     }
 
     private static FlowchartArrow Look(FlowchartEdge edge) => new() {
-        Line = edge.Line, Start = edge.FromEnd, End = edge.Line == FlowchartEdgeStroke.Invisible ? FlowchartArrowHead.None : edge.ToEnd, Length = Math.Max(1, edge.Length),
+        Line = edge.Line,
+        Start = edge.FromEnd,
+        End = edge.Line == FlowchartEdgeStroke.Invisible ? FlowchartArrowHead.None : edge.ToEnd,
+        Length = Math.Max(1, edge.Length),
     };
 
     private void RawEdge(Link link) {
-        var edge = link.Node.As<FlowchartEdge>();
+        FlowchartEdge edge = link.Node.As<FlowchartEdge>();
         // The builder knows how its arrow is written.
         string line = MermaidDiagram.Flowchart().Nodes("a", "b").Edge("a", "b", arrow: Look(edge)).ToMermaid();
         line = line[line.LastIndexOf("a ", StringComparison.Ordinal)..].TrimEnd()[2..^2];
@@ -210,7 +224,7 @@ internal class CSharpFlowchart(SourceModel model, CSharpCode code) : CSharpDiagr
         foreach (SyntaxNode child in link.Children) {
             if (child.Kind != SyntaxKind.LinkStyleTarget)
                 continue;
-            var target = child.As<LinkStyleTarget>();
+            LinkStyleTarget target = child.As<LinkStyleTarget>();
             if (target.IsDefault)
                 targets.Add("default");
             else if (target.Index is { } index && index < Model.Links.Count && !(isKnown && styles.GetValueOrDefault(index) == style))

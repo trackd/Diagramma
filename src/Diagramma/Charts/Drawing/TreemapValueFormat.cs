@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace Diagramma.Charts.Drawing;
 
 /// <summary>
@@ -44,8 +42,10 @@ internal readonly record struct TreemapValueFormat(char Type, byte Precision, us
             align = source[1];
             i = 2;
         }
-        else if (IsAlign(source[0]))
+        else if (IsAlign(source[0])) {
             align = source[i++];
+        }
+
         if (i < source.Length && source[i] is '+' or '-' or '(' or ' ')
             sign = source[i++];
         if (i < source.Length && source[i] is '$' or '#') {
@@ -83,7 +83,7 @@ internal readonly record struct TreemapValueFormat(char Type, byte Precision, us
         int precisionEnd = i;
         if (i < source.Length)
             type = source[i++];
-        if (i != source.Length || type != '%' && !char.IsAsciiLetter(type))
+        if (i != source.Length || (type != '%' && !char.IsAsciiLetter(type)))
             return false;
         if (i == precisionEnd || type is not ('b' or 'c' or 'd' or 'e' or 'f' or 'g' or 'n' or 'o' or 'p' or 'r' or 's' or 'x' or 'X' or '%')) {
             // No type, or one d3 does not know: twelve significant digits, trailing zeros trimmed.
@@ -98,7 +98,7 @@ internal readonly record struct TreemapValueFormat(char Type, byte Precision, us
         }
         bool significant = type is 'g' or 'p' or 'r' or 's';
         precision = precision < 0 ? 6 : Math.Clamp(precision, significant ? 1 : 0, significant ? 21 : 20);
-        if (zero || fill == '0' && align == '=') {
+        if (zero || (fill == '0' && align == '=')) {
             zero = true;
             fill = '0';
             align = '=';
@@ -157,7 +157,7 @@ internal readonly record struct TreemapValueFormat(char Type, byte Precision, us
             digits[0] = '0';
             count = 1;
         }
-        else if (Type == 'c' || Type == 'd' && double.IsFinite(value)) {
+        else if (Type == 'c' || (Type == 'd' && double.IsFinite(value))) {
             if (!JavaScriptNumber(Type == 'd' ? Math.Round(value, MidpointRounding.AwayFromZero) : value, Type == 'd', digits, out count))
                 return false;
         }
@@ -182,9 +182,11 @@ internal readonly record struct TreemapValueFormat(char Type, byte Precision, us
             }
             else {
                 int significantCount = 0;
-                for (int j = 0; j < marker; j++)
+                for (int j = 0; j < marker; j++) {
                     if (scientific[j] != '.')
                         significant[significantCount++] = scientific[j];
+                }
+
                 count = 0;
                 int decimalPosition = exponent + 1;
                 if (decimalPosition <= 0) {
@@ -242,8 +244,9 @@ internal readonly record struct TreemapValueFormat(char Type, byte Precision, us
             prefix[prefixCount++] = Sign == '(' ? '(' : '−';
         else if (Sign is '+' or ' ' && Type != 'c')
             prefix[prefixCount++] = Sign;
-        if (Currency)
+        if (Currency) {
             prefix[prefixCount++] = '$';
+        }
         else if (Alternate && Type is 'b' or 'o' or 'x' or 'X') {
             prefix[prefixCount++] = '0';
             prefix[prefixCount++] = char.ToLowerInvariant(Type);
@@ -273,8 +276,10 @@ internal readonly record struct TreemapValueFormat(char Type, byte Precision, us
                 digits[..count].CopyTo(digits[shift..]);
                 digits[..shift].Fill('0');
             }
-            else
+            else {
                 digits[-shift..count].CopyTo(digits);
+            }
+
             count += shift;
             integerLength = kept;
             separators = kept > 0 ? (kept - 1) / 3 : 0;
@@ -317,8 +322,8 @@ internal readonly record struct TreemapValueFormat(char Type, byte Precision, us
         int length = 1;
         if (precision >= 0) {
             if (precision >= 10)
-                format[length++] = (char)('0' + precision / 10);
-            format[length++] = (char)('0' + precision % 10);
+                format[length++] = (char)('0' + (precision / 10));
+            format[length++] = (char)('0' + (precision % 10));
         }
         return value.TryFormat(destination, out written, format[..length], CultureInfo.InvariantCulture);
     }
@@ -392,13 +397,13 @@ internal readonly record struct TreemapValueFormat(char Type, byte Precision, us
             destination.Slice(position + count, n - count).Fill('0');
             position += n;
         }
-        else if (0 < n && n <= 21) {
+        else if (n is > 0 and <= 21) {
             significant[..n].CopyTo(destination[position..]);
             destination[position + n] = '.';
             significant[n..count].CopyTo(destination[(position + n + 1)..]);
             position += count + 1;
         }
-        else if (-6 < n && n <= 0) {
+        else if (n is > (-6) and <= 0) {
             destination[position++] = '0';
             destination[position++] = '.';
             destination.Slice(position, -n).Fill('0');

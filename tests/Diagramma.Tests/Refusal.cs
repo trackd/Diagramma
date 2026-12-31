@@ -1,6 +1,3 @@
-using Diagramma.Mermaid;
-
-
 namespace Diagramma.Tests;
 
 /// <summary>
@@ -9,7 +6,7 @@ namespace Diagramma.Tests;
 /// </summary>
 internal static class Refusal {
     internal static bool IsOne(Diagnostic found) => found.Severity == DiagnosticSeverity.Error
-        || found.Code == DiagnosticCode.NotInMermaid && found.Message.StartsWith("This is drawn as '", StringComparison.Ordinal);
+        || (found.Code == DiagnosticCode.NotInMermaid && found.Message.StartsWith("This is drawn as '", StringComparison.Ordinal));
 
     /// <summary>Whether the messages say that Mermaid refuses the source.</summary>
     internal static bool In(MermaidDocument document) => document.HasErrors || document.Diagnostics.ToArray().Any(IsOne);

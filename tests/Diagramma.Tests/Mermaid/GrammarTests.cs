@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Numerics;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid;
 
@@ -138,8 +137,8 @@ public sealed class GrammarTests {
     public void SequenceUnknownParticipantType_WarnsAndUsesParticipant() {
         const string source = "sequenceDiagram\nactor A@{ \"type\": \"spaceship\" }\nA->>B: Read";
         using var context = new MermaidParserContext();
-        var document = Parse(context, source);
-        var warning = Assert.Single(document.Diagnostics.ToArray());
+        MermaidDocument document = Parse(context, source);
+        Diagnostic warning = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticSeverity.Warning, warning.Severity);
         Assert.Equal(DiagnosticCode.InvalidSetting, warning.Code);
         Assert.Equal("spaceship", document.Text(warning.Span).ToString());
@@ -252,7 +251,7 @@ public sealed class GrammarTests {
         string? known = GanttFormats.Date(format);
         Assert.Equal(accepted, known is not null);
         if (accepted) {
-            DateTime parsed = DateTime.ParseExact(date, known!, CultureInfo.InvariantCulture);
+            var parsed = DateTime.ParseExact(date, known!, CultureInfo.InvariantCulture);
             Assert.Equal(2026, parsed.Year);
         }
     }

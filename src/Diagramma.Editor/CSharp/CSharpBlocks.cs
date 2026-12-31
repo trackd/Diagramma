@@ -24,7 +24,7 @@ internal sealed class CSharpBlocks(SourceModel model, CSharpCode code) : CSharpD
         // A block has the shape and the label that it is given last, wherever that is.
         foreach (SyntaxNode node in Model.Nodes) {
             if (node.Kind is SyntaxKind.BlockNode or SyntaxKind.BlockMention) {
-                var mention = node.As<BlockMention>();
+                BlockMention mention = node.As<BlockMention>();
                 _taken.Add(mention.Id.ToString());
                 if (mention.HasLabel || mention.Arrow is not null)
                     _shown[mention.Id.ToString()] = mention;
@@ -54,7 +54,7 @@ internal sealed class CSharpBlocks(SourceModel model, CSharpCode code) : CSharpD
                     Code.Call(CSharpNames.Space, columns == 1 ? null : columns.ToString(CultureInfo.InvariantCulture));
                     break;
                 case SyntaxKind.BlockComposite:
-                    var group = node.As<BlockComposite>();
+                    BlockComposite group = node.As<BlockComposite>();
                     if (group.IdSpan.IsEmpty)
                         Group(Free("group"), [group]);
                     else if (!IsKnown(group.Id.ToString()))

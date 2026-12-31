@@ -29,9 +29,9 @@ internal enum ShapeDataResult : byte {
 internal ref struct KanbanShapeData {
     /// <summary>The deepest collections may nest, as in a json diagram. js-yaml has no limit but its stack.</summary>
     internal const int MaxDepth = Json.JsonSyntaxParser.MaxDepth;
-    private static readonly System.Buffers.SearchValues<char> s_hex = System.Buffers.SearchValues.Create("0123456789abcdefABCDEF");
-    /// <summary>Octal digits, as <see cref="System.Buffers.SearchValues{T}"/>: a char range search allocates before tier-up on Windows.</summary>
-    private static readonly System.Buffers.SearchValues<char> s_octal = System.Buffers.SearchValues.Create("01234567");
+    private static readonly SearchValues<char> s_hex = SearchValues.Create("0123456789abcdefABCDEF");
+    /// <summary>Octal digits, as <see cref="SearchValues{T}"/>: a char range search allocates before tier-up on Windows.</summary>
+    private static readonly SearchValues<char> s_octal = SearchValues.Create("01234567");
 
     private readonly ReadOnlySpan<char> _d;
     private readonly ref PooledBuffer<ShapeDataPair> _pairs;
@@ -201,7 +201,7 @@ internal ref struct KanbanShapeData {
 
     /// <summary>A flow node at the cursor: a quoted or plain scalar, or a flow collection; its range.</summary>
     private bool FlowNode(out int start, out int end) {
-        if (_depth > MaxDepth || !System.Runtime.CompilerServices.RuntimeHelpers.TryEnsureSufficientExecutionStack()) {
+        if (_depth > MaxDepth || !RuntimeHelpers.TryEnsureSufficientExecutionStack()) {
             _tooDeep = true;
             start = end = _i;
             return false;
@@ -278,8 +278,10 @@ internal ref struct KanbanShapeData {
                 while (_i < _d.Length) {
                     char p = _d[_i];
                     if (IsFlowIndicator(p) || (p == ':' && (_i + 1 >= _d.Length || IsBlank(_d[_i + 1]) || IsFlowIndicator(_d[_i + 1])))
-                        || (p == '#' && IsBlank(_d[_i - 1])))
+                        || (p == '#' && IsBlank(_d[_i - 1]))) {
                         break;
+                    }
+
                     _i++;
                     if (!IsBlank(p))
                         last = _i;
@@ -356,10 +358,13 @@ internal ref struct KanbanShapeData {
                 if (c == quote)
                     quote = '\0';
             }
-            else if (c is '"' or '\'' && (i == content || _d[i - 1] is ' ' or '\t' or ':' or '[' or '{' or ','))
+            else if (c is '"' or '\'' && (i == content || _d[i - 1] is ' ' or '\t' or ':' or '[' or '{' or ',')) {
                 quote = c;
-            else if (c == '#' && (i == content || _d[i - 1] is ' ' or '\t'))
+            }
+            else if (c == '#' && (i == content || _d[i - 1] is ' ' or '\t')) {
                 break;
+            }
+
             if (!(c is ' ' or '\t') || quote != '\0')
                 end = i + 1;
         }

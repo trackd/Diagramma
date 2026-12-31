@@ -1,7 +1,5 @@
 using System.Buffers.Binary;
-using System.Globalization;
 using System.Numerics;
-using System.Text;
 
 namespace Diagramma.Rendering.Painting;
 
@@ -39,7 +37,7 @@ internal readonly struct OutlineFont {
         List<(uint Pair, char Composed)> pairs = [];
         for (int i = 0; i < Sans.Count; i++) {
             char code = Sans.Code(i);
-            if (code.ToString().Normalize(NormalizationForm.FormD) is [char letter, (>= '̀' and <= 'ͯ') and char mark])
+            if (code.ToString().Normalize(NormalizationForm.FormD) is [char letter, >= '̀' and <= 'ͯ' and char mark])
                 pairs.Add((((uint)letter << 16) | mark, code));
         }
         pairs.Sort();

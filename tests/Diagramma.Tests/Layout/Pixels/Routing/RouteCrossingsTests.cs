@@ -53,7 +53,7 @@ public sealed class RouteCrossingsTests {
         return total;
 
         bool Shared(int x, int y, bool ends, Vector2 at) {
-            Vector2 off = Vector2.Abs(at - graph.Items[x].Center);
+            var off = Vector2.Abs(at - graph.Items[x].Center);
             return x == y && (ends || (off.X < (graph.Items[x].Width / 2) + LayeredGraph.Fan && off.Y < (graph.Items[x].Height / 2) + LayeredGraph.Fan));
         }
 
@@ -77,7 +77,7 @@ public sealed class RouteCrossingsTests {
             float ofC = (ab.X * (c.Y - a.Y)) - (ab.Y * (c.X - a.X)), ofD = (ab.X * (d.Y - a.Y)) - (ab.Y * (d.X - a.X));
             float ofA = (cd.X * (a.Y - c.Y)) - (cd.Y * (a.X - c.X)), ofB = (cd.X * (b.Y - c.Y)) - (cd.Y * (b.X - c.X));
             at = a + (ab * (ofA / (ofA - ofB)));
-            return ofC > 0 != ofD > 0 && ofA > 0 != ofB > 0;
+            return (ofC > 0) != (ofD > 0) && (ofA > 0) != (ofB > 0);
         }
     }
 }

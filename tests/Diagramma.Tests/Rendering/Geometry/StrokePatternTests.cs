@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Numerics;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 using Diagramma.Tests.Imaging;
 using static Diagramma.Mermaid.Parsing.Styles.StyleDirectives;
 
@@ -17,10 +16,10 @@ public sealed class StrokePatternTests {
         SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source), new RasterOptions { Scale = scale });
 
     private static string Lengths(StrokePattern pattern) {
-        var lengths = new float[pattern.Count];
+        float[] lengths = new float[pattern.Count];
         for (int i = 0; i < lengths.Length; i++)
             lengths[i] = pattern[i];
-        return string.Join(' ', lengths.Select(static length => length.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+        return string.Join(' ', lengths.Select(static length => length.ToString(CultureInfo.InvariantCulture)));
     }
 
     // ----- the pattern
@@ -152,7 +151,7 @@ public sealed class StrokePatternTests {
     public void TypesThatReadADashArrayDrawItWhole(string source, string expected) {
         Assert.Contains($"stroke-dasharray=\"{expected}\"", Svg(source));
         PixelScene scene = MermaidDiagram.Arrange(source);
-        string scaled = string.Join(' ', expected.Split(' ').Select(static length => (float.Parse(length, System.Globalization.CultureInfo.InvariantCulture) * 2).ToString(System.Globalization.CultureInfo.InvariantCulture)));
+        string scaled = string.Join(' ', expected.Split(' ').Select(static length => (float.Parse(length, CultureInfo.InvariantCulture) * 2).ToString(CultureInfo.InvariantCulture)));
         Assert.Contains($"stroke-dasharray=\"{scaled}\"", SvgEncoder.EncodeToString(scene, new RasterOptions { Scale = 2 }));
     }
 
@@ -233,7 +232,10 @@ public sealed class StrokePatternTests {
         builder.StrokeLine(new(10, 10), new(110, 10), 0x000000, 2, new StrokePattern([6, 2, 2, 2]));
         var raster = new RgbaRaster();
         builder.Build(120, 20).Rasterize(raster, new RasterOptions { Scale = scale });
-        bool Inked(float along) => Dark(raster, (int)((10 + along) * scale), 10 * scale);
+        bool Inked(float along) {
+            return Dark(raster, (int)((10 + along) * scale), 10 * scale);
+        }
+
         foreach (float dash in new[] { 1f, 3, 5, 9, 13, 15, 21 })
             Assert.True(Inked(dash), $"dash at {dash}");
         foreach (float gap in new[] { 7f, 11, 19, 23 })

@@ -122,8 +122,10 @@ internal sealed partial class LaneRoutes {
             LanePoint from = upright ? new(_nodes[edge.To].X, before.Y) : new(before.X, _nodes[edge.To].Y);
             LanePoint into = upright ? new(from.X, turn.Y - before.Y < 0 ? box.Bottom : box.Top) : new(turn.X - before.X > 0 ? box.Right : box.Left, from.Y);
             if (HitsSolid(from, into, BoxRoom, edge.To) || Hits(_labels, from, into, BoxRoom) || (_nodes[edge.From].HasSize && _nodes[edge.From].Rect.Holds(from, BoxRoom))
-                || CrossesOther(e, from, into))
+                || CrossesOther(e, from, into)) {
                 continue;
+            }
+
             if (HitsSolid(_points[last - 3], from, BoxRoom, edge.From, edge.To) || CrossesOther(e, _points[last - 3], from))
                 continue;
             _points.RemoveRange(last - 2, 3);
@@ -153,20 +155,25 @@ internal sealed partial class LaneRoutes {
                     continue;
                 Runs(_routes[e].Span(), _otherRuns);
                 LaneWork.Spend(1 + _otherRuns.Count);
-                foreach (ref readonly LaneRun other in _otherRuns.Span())
+                foreach (ref readonly LaneRun other in _otherRuns.Span()) {
                     if (Cross(run, other) && !IsOwn(other))
                         return true;
+                }
             }
             return false;
 
             bool IsOwn(in LaneRun other) {
-                for (int i = 1; i < _points.Count; i++)
+                for (int i = 1; i < _points.Count; i++) {
                     if (Same(_points[i - 1], other.A) && Same(_points[i], other.B))
                         return true;
+                }
+
                 return false;
             }
 
-            static bool Same(LanePoint p, LanePoint q) => LaneSort.Fixed(p.X, 1000) == LaneSort.Fixed(q.X, 1000) && LaneSort.Fixed(p.Y, 1000) == LaneSort.Fixed(q.Y, 1000);
+            static bool Same(LanePoint p, LanePoint q) {
+                return LaneSort.Fixed(p.X, 1000) == LaneSort.Fixed(q.X, 1000) && LaneSort.Fixed(p.Y, 1000) == LaneSort.Fixed(q.Y, 1000);
+            }
         }
     }
 
@@ -213,9 +220,11 @@ internal sealed partial class LaneRoutes {
             _routes[e].Add(route[^1]);
 
         static LanePoint? Next(List<LanePoint> route) {
-            for (int i = 1; i < route.Count; i++)
+            for (int i = 1; i < route.Count; i++) {
                 if (!SamePoint(route[i], route[0]))
                     return route[i];
+            }
+
             return route.Count > 1 ? route[1] : null;
         }
 
@@ -225,9 +234,10 @@ internal sealed partial class LaneRoutes {
                 return;
             LanePoint end = route[0];
             if (Near(inner.Y, end.Y)) {
-                if (end.Y >= box.Top - Epsilon && end.Y <= box.Bottom + Epsilon)
+                if (end.Y >= box.Top - Epsilon && end.Y <= box.Bottom + Epsilon) {
                     route[0] = new(fromInner && inner.X < box.Left - Epsilon ? box.Left : fromInner && inner.X > box.Right + Epsilon ? box.Right
                         : Math.Abs(end.X - box.Left) <= Math.Abs(end.X - box.Right) ? box.Left : box.Right, inner.Y);
+                }
             }
             else if (Near(inner.X, end.X) && end.X >= box.Left - Epsilon && end.X <= box.Right + Epsilon) {
                 route[0] = new(inner.X, fromInner && inner.Y < box.Top - Epsilon ? box.Top : fromInner && inner.Y > box.Bottom + Epsilon ? box.Bottom
@@ -269,17 +279,21 @@ internal sealed partial class LaneRoutes {
     private bool FaceIsFree(int node, LaneFace face, int edge, int also = -1) {
         LaneRect box = _nodes[node].Rect;
         LaneWork.Spend(_edgeCount);
-        for (int e = 0; e < _edgeCount; e++)
+        for (int e = 0; e < _edgeCount; e++) {
             if (e != edge && e != also && _routes[e].Count > 0 && ((_edges[e].From == node && Through(_routes[e][0])) || (_edges[e].To == node && Through(_routes[e][^1]))))
                 return false;
+        }
+
         return true;
 
-        bool Through(LanePoint p) => face switch {
-            LaneFace.Top => box.Top - p.Y > -Epsilon,
-            LaneFace.Bottom => p.Y - box.Bottom > -Epsilon,
-            LaneFace.Left => box.Left - p.X > -Epsilon,
-            _ => p.X - box.Right > -Epsilon,
-        } && (IsSideways(face) ? p.Y >= box.Top - Epsilon && p.Y <= box.Bottom + Epsilon : p.X >= box.Left - Epsilon && p.X <= box.Right + Epsilon);
+        bool Through(LanePoint p) {
+            return face switch {
+                LaneFace.Top => box.Top - p.Y > -Epsilon,
+                LaneFace.Bottom => p.Y - box.Bottom > -Epsilon,
+                LaneFace.Left => box.Left - p.X > -Epsilon,
+                _ => p.X - box.Right > -Epsilon,
+            } && (IsSideways(face) ? p.Y >= box.Top - Epsilon && p.Y <= box.Bottom + Epsilon : p.X >= box.Left - Epsilon && p.X <= box.Right + Epsilon);
+        }
     }
 
     /// <summary>Whether a changed route keeps off the boxes, but for its own where it ends, and off the other labels.</summary>
@@ -305,13 +319,17 @@ internal sealed partial class LaneRoutes {
                 continue;
             Runs(_scratch.Span(), _otherRuns);
             LaneWork.Spend(1 + ((_runs.Count + _bestRuns.Count) * _otherRuns.Count));
-            foreach (ref readonly LaneRun a in _runs.Span())
-                foreach (ref readonly LaneRun b in _otherRuns.Span())
+            foreach (ref readonly LaneRun a in _runs.Span()) {
+                foreach (ref readonly LaneRun b in _otherRuns.Span()) {
                     if (OnOneLine(a.A, a.B, b.A, b.B, Epsilon))
                         return false;
+                }
+            }
+
             if (Crossings(_runs.Span(), _otherRuns.Span()) > Crossings(_bestRuns.Span(), _otherRuns.Span())
-                || (TouchAtTurn(moved.Span(), _scratch.Span()) && !TouchAtTurn(now.Span(), _scratch.Span())))
+                || (TouchAtTurn(moved.Span(), _scratch.Span()) && !TouchAtTurn(now.Span(), _scratch.Span()))) {
                 return false;
+            }
         }
         return true;
     }
@@ -361,7 +379,9 @@ internal sealed partial class LaneRoutes {
                 break;
             }
 
-            bool Fits(in LaneRect box) => middle - ArrowSpacing >= (upright ? box.Left : box.Top) && middle + ArrowSpacing <= (upright ? box.Right : box.Bottom);
+            bool Fits(in LaneRect box) {
+                return middle - ArrowSpacing >= (upright ? box.Left : box.Top) && middle + ArrowSpacing <= (upright ? box.Right : box.Bottom);
+            }
 
             void Shift(List<LanePoint> into, double by, bool back) {
                 LanePoint first = upright ? a with { X = a.X + by } : a with { Y = a.Y + by }, last = upright ? b with { X = b.X + by } : b with { Y = b.Y + by };
@@ -429,8 +449,10 @@ internal sealed partial class LaneRoutes {
                 double middle = sideways ? _nodes[node].Y : _nodes[node].X, along = sideways ? end.Y : end.X;
                 (double low, double high) = sideways ? (box.Top, box.Bottom) : (box.Left, box.Right);
                 if (Near(sideways ? next.Y : next.X, sideways ? after.Y : after.X) || Near(along, middle)
-                    || (_nodes[node].Shape != LaneShape.Diamond && Math.Min(along - low, high - along) > CornerRoom + Epsilon) || !FaceIsFree(node, face, e))
+                    || (_nodes[node].Shape != LaneShape.Diamond && Math.Min(along - low, high - along) > CornerRoom + Epsilon) || !FaceIsFree(node, face, e)) {
                     continue;
+                }
+
                 _candidate[0] = sideways ? end with { Y = middle } : end with { X = middle };
                 _candidate[1] = sideways ? next with { Y = middle } : next with { X = middle };
                 Dedupe(_candidate);
@@ -529,14 +551,19 @@ internal sealed partial class LaneRoutes {
         foreach ((int e, _, _) in _cropped)
             FitEnd(e);
         NoteBoxes();
-        foreach ((int e, int start, int count) in _cropped)
+        foreach ((int e, int start, int count) in _cropped) {
             if (AtCorner(_edges[e].From, _routes[e][0]) || AtCorner(_edges[e].To, _routes[e][^1]) || HitsMore(e, _uncropped.Span().Slice(start, count)))
                 Undo(e, start, count);
+        }
+
         PlaceLabels();
-        foreach ((int e, int start, int count) in _cropped)
+        foreach ((int e, int start, int count) in _cropped) {
             if (_edges[e].Label is >= 0 and int label && _nodes[label].HasSize && !RunsThrough(_routes[e].Span(), _nodes[label].Rect)
-                && RunsThrough(_uncropped.Span().Slice(start, count), _nodes[label].Rect))
+                && RunsThrough(_uncropped.Span().Slice(start, count), _nodes[label].Rect)) {
                 Undo(e, start, count);
+            }
+        }
+
         return true;
 
         void Undo(int e, int start, int count) {
@@ -552,19 +579,25 @@ internal sealed partial class LaneRoutes {
 
         bool HitsMore(int e, ReadOnlySpan<LanePoint> old) {
             LaneWork.Spend((_solid.Count + _labels.Count) * (long)old.Length);
-            foreach ((_, LaneRect rect) in _solid)
+            foreach ((_, LaneRect rect) in _solid) {
                 if (RunsThrough(_routes[e].Span(), rect) && !RunsThrough(old, rect))
                     return true;
-            foreach ((int node, LaneRect rect) in _labels)
+            }
+
+            foreach ((int node, LaneRect rect) in _labels) {
                 if (node != _edges[e].Label && RunsThrough(_routes[e].Span(), rect) && !RunsThrough(old, rect))
                     return true;
+            }
+
             return false;
         }
 
         static bool HasLength(List<LanePoint> route) {
-            for (int i = 1; i < route.Count; i++)
+            for (int i = 1; i < route.Count; i++) {
                 if (!SamePoint(route[i], route[i - 1], 1e-6))
                     return true;
+            }
+
             return false;
         }
 
@@ -574,8 +607,10 @@ internal sealed partial class LaneRoutes {
                 LanePoint a = route[i], b = route[i + 1];
                 double dx = b.X - a.X, dy = b.Y - a.Y, from = 0, to = 1;
                 if ((!Near(a.X, b.X, 1e-6) && !Near(a.Y, b.Y, 1e-6)) || !Inside(a.X, dx, box.Left, box.Right, ref from, ref to)
-                    || !Inside(a.Y, dy, box.Top, box.Bottom, ref from, ref to) || (to - from) * Length(dx, dy) < 1)
+                    || !Inside(a.Y, dy, box.Top, box.Bottom, ref from, ref to) || (to - from) * Length(dx, dy) < 1) {
                     continue;
+                }
+
                 route.RemoveRange(i + 1, route.Count - i - 1);
                 route.Add(new(a.X + (from * dx), a.Y + (from * dy)));
                 return true;

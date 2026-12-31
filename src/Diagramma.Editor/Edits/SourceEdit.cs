@@ -1,5 +1,5 @@
-using Diagramma.Mermaid;
 using System.Text;
+using Diagramma.Mermaid;
 using Diagramma.Mermaid.Syntax;
 
 namespace Diagramma.Editor.Edits;
@@ -33,7 +33,9 @@ internal sealed record EditRequest(string Op) {
 /// One change of the elements and links of a diagram. A class for each type knows where they are written.
 /// </summary>
 internal abstract class SourceEdit : TextChange {
-    protected SourceEdit(SourceModel model) : base(model.Document.Source) => Model = model;
+    protected SourceEdit(SourceModel model) : base(model.Document.Source) {
+        Model = model;
+    }
 
     protected SourceModel Model { get; }
 
@@ -59,24 +61,47 @@ internal abstract class SourceEdit : TextChange {
                 Add(id, request.Label, request.Kind, Group(request.Group));
                 _beside = null;
                 if (!string.IsNullOrEmpty(request.From)) {
-                    var added = Selection;
+                    (int Change, int Offset, int Length)? added = Selection;
                     Connect(End(request.From), id, null, null);
                     Selection = added;
                 }
                 break;
             }
-            case "connect": Connect(End(request.From), End(request.To), request.Kind, request.Label); break;
-            case "rename": Rename(Find(request.Id), request.Label ?? ""); break;
-            case "kind": Change(Find(request.Id), request.Kind ?? ""); break;
-            case "linkLabel": Label(FindLink(request), request.Label ?? ""); break;
-            case "linkKind": Change(FindLink(request), KnownLink(request.Kind)); break;
-            case "reverse": Reverse(FindLink(request)); break;
-            case "group": Move(Find(request.Id), Group(request.Group)); break;
-            case "color": Paint(Find(request.Id), request); break;
-            case "delete": Delete(Find(request.Id)); break;
-            case "deleteLink": Delete(FindLink(request)); break;
-            case "direction": Turn(request.Direction is "TB" or "TD" or "LR" or "RL" or "BT" ? request.Direction : throw new EditException("There is no such direction.")); break;
-            default: throw new EditException("There is no such edit.");
+            case "connect":
+                Connect(End(request.From), End(request.To), request.Kind, request.Label);
+                break;
+            case "rename":
+                Rename(Find(request.Id), request.Label ?? "");
+                break;
+            case "kind":
+                Change(Find(request.Id), request.Kind ?? "");
+                break;
+            case "linkLabel":
+                Label(FindLink(request), request.Label ?? "");
+                break;
+            case "linkKind":
+                Change(FindLink(request), KnownLink(request.Kind));
+                break;
+            case "reverse":
+                Reverse(FindLink(request));
+                break;
+            case "group":
+                Move(Find(request.Id), Group(request.Group));
+                break;
+            case "color":
+                Paint(Find(request.Id), request);
+                break;
+            case "delete":
+                Delete(Find(request.Id));
+                break;
+            case "deleteLink":
+                Delete(FindLink(request));
+                break;
+            case "direction":
+                Turn(request.Direction is "TB" or "TD" or "LR" or "RL" or "BT" ? request.Direction : throw new EditException("There is no such direction."));
+                break;
+            default:
+                throw new EditException("There is no such edit.");
         }
     }
 
@@ -202,7 +227,7 @@ internal abstract class SourceEdit : TextChange {
         foreach (SyntaxNode node in line.Node.Children()) {
             if (node.Kind != SyntaxKind.StyleDeclaration)
                 continue;
-            var declaration = node.As<StyleDeclaration>();
+            StyleDeclaration declaration = node.As<StyleDeclaration>();
             string property = declaration.Property.ToString();
             int asked = Array.FindIndex(wanted, item => item.Value is not null && item.Name == property);
             if (asked < 0)

@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Text;
 using Diagramma.Mermaid.Diagrams.ZenUml;
 
@@ -18,7 +17,7 @@ public sealed class ZenUmlMissingBodyTests {
     [InlineData("loop Read\nloop Next { End.read() }", "loop[] loop[End.read]")]
     public void FollowingStatements_StandOutsideTheEmptySection(string body, string expected) {
         using var parser = new MermaidParserContext();
-        var document = parser.ParseReused("zenuml\n" + body, ZenUmlParser.Instance);
+        MermaidDocument document = parser.ParseReused("zenuml\n" + body, ZenUmlParser.Instance);
         Assert.NotEmpty(document.Diagnostics.ToArray());
         Assert.All(document.Diagnostics.ToArray(), item => Assert.Equal(DiagnosticSeverity.Warning, item.Severity));
         Assert.Equal(expected, Outline(document));
@@ -27,9 +26,11 @@ public sealed class ZenUmlMissingBodyTests {
 
     private static string Outline(MermaidDocument document) {
         var found = new StringBuilder();
-        foreach (var statement in document.Descendants<ZenUmlStatement>())
+        foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>()) {
             if (statement.Node.Parent.Kind != SyntaxKind.ZenUmlSection)
                 Append(found.Append(found.Length > 0 ? " " : ""), statement);
+        }
+
         return found.ToString();
 
         static void Append(StringBuilder target, ZenUmlStatement statement) {
@@ -39,11 +40,11 @@ public sealed class ZenUmlMissingBodyTests {
             }
             target.Append(statement.Fragment.ToString().ToLowerInvariant()).Append('[');
             bool first = true;
-            foreach (var section in statement.Sections) {
+            foreach (ZenUmlSection section in statement.Sections) {
                 if (!first)
                     target.Append('|');
                 first = false;
-                foreach (var inner in section.Statements)
+                foreach (ZenUmlStatement inner in section.Statements)
                     Append(target, inner);
             }
             target.Append(']');
@@ -78,7 +79,7 @@ public sealed class ZenUmlMissingBodyTests {
     [InlineData("Api.read(){Store.load(", "Api.read Store.load")]
     public void IncompleteInput_IsDrawnWithWarningsAsMermaidDrawsIt(string body, string expected) {
         using var parser = new MermaidParserContext();
-        var document = parser.ParseReused("zenuml\n" + body, ZenUmlParser.Instance);
+        MermaidDocument document = parser.ParseReused("zenuml\n" + body, ZenUmlParser.Instance);
         Assert.False(document.HasErrors, string.Join("; ", document.Diagnostics.ToArray()));
         Assert.NotEmpty(document.Diagnostics.ToArray());
         Assert.Equal(expected, Outline(document));
@@ -97,8 +98,8 @@ public sealed class ZenUmlMissingBodyTests {
     [InlineData("Api.run() { if(x) End.r() }")]
     public void StatementOnTheHeaderLine_IsRejectedWithAdvice(string body) {
         using var parser = new MermaidParserContext();
-        var document = parser.ParseReused("zenuml\n" + body, ZenUmlParser.Instance);
-        var error = document.Diagnostics.ToArray().First(item => item.Severity == DiagnosticSeverity.Error);
+        MermaidDocument document = parser.ParseReused("zenuml\n" + body, ZenUmlParser.Instance);
+        Diagnostic error = document.Diagnostics.ToArray().First(item => item.Severity == DiagnosticSeverity.Error);
         Assert.Equal(DiagnosticCode.UnbalancedBracket, error.Code);
         Assert.Contains("put it in '{ }'", error.Message, StringComparison.Ordinal);
         Assert.Contains("on its own line", error.Message, StringComparison.Ordinal);
@@ -124,16 +125,17 @@ public sealed class ZenUmlMissingBodyTests {
     [InlineData("group\n{ Api }", false)]
     public void BlockOnTheNextLine_IsRejectedOnlyAfterABareIf(string body, bool rejected) {
         using var parser = new MermaidParserContext();
-        var document = parser.ParseReused("zenuml\n" + body, ZenUmlParser.Instance);
+        MermaidDocument document = parser.ParseReused("zenuml\n" + body, ZenUmlParser.Instance);
         Assert.Equal(rejected, document.HasErrors);
         if (rejected) {
-            var error = Assert.Single(document.Diagnostics.ToArray());
+            Diagnostic error = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.UnbalancedBracket, error.Code);
             Assert.Contains("`if` needs a condition", error.Message, StringComparison.Ordinal);
             Assert.Contains("\n", document.Text(error.Span).ToString(), StringComparison.Ordinal);
         }
-        else
+        else {
             Assert.Empty(document.Diagnostics.ToArray());
+        }
     }
 
     [Fact]

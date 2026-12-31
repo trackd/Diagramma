@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Text;
 using System.Text.Json;
 
@@ -79,11 +78,13 @@ public sealed class UnknownClassTests {
     public void ManyForms_AndManyNames_AreReadOnce() {
         var source = new StringBuilder("flowchart LR\nA --> B\n");
         // Every way to write a name of twelve letters, then as many names that are not alike.
-        for (int i = 0; i < 4096; i++)
+        for (int i = 0; i < 4096; i++) {
             source.Append("classDef ").Append(string.Create(12, i, static (name, bits) => {
                 for (int at = 0; at < name.Length; at++)
-                    name[at] = (bits >> at & 1) == 0 ? 'a' : 'A';
+                    name[at] = ((bits >> at) & 1) == 0 ? 'a' : 'A';
             })).Append(" fill:#f00\nclassDef n").Append(i).Append(" fill:#f00\nclass A N").Append(i).Append('\n');
+        }
+
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused(source.ToString());
         Assert.Contains("Did you mean \"n0\"?", document.Diagnostics[0].Message, StringComparison.Ordinal);
@@ -97,8 +98,9 @@ public sealed class UnknownClassTests {
     public void NoSourceOfMermaids_GetsTheWarning(string file) {
         using var corpus = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Conformance", file)));
         using var context = new MermaidParserContext();
-        foreach (JsonElement entry in corpus.RootElement.GetProperty("cases").EnumerateArray())
+        foreach (JsonElement entry in corpus.RootElement.GetProperty("cases").EnumerateArray()) {
             foreach (Diagnostic said in context.ParseReused(entry.GetProperty("source").GetString()!).Diagnostics)
                 Assert.False(said.Message.StartsWith("No classDef defines", StringComparison.Ordinal), $"{entry.GetProperty("id")}: {said.Message}");
+        }
     }
 }

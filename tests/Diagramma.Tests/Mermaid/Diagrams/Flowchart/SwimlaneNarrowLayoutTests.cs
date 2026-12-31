@@ -1,7 +1,5 @@
 using System.Numerics;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Flowchart;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Flowchart;
 
@@ -33,8 +31,8 @@ public sealed class SwimlaneNarrowLayoutTests {
     [InlineData(true, "RL", "\r\n")]
     public void NarrowHints_WrapPlainLabelsWithoutChangingDirectionMeaningOrFonts(bool modern, string direction, string newline) {
         string source = ("%% 😀\nswimlane-beta " + direction + Body).Replace("\n", newline, StringComparison.Ordinal);
-        var baseline = Render(source, modern, null);
-        var actual = Render(source, modern, 600);
+        (FlowchartPixelLayout Graph, PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size) baseline = Render(source, modern, null);
+        (FlowchartPixelLayout Graph, PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size) actual = Render(source, modern, 600);
         Assert.True(actual.Size.X < baseline.Size.X * 0.9f);
         Assert.Equal(baseline.Scene.Parts, actual.Scene.Parts);
         Assert.Equal(baseline.Builder.Labels.Select(label => label.FontSize).Distinct(), actual.Builder.Labels.Select(label => label.FontSize).Distinct());
@@ -42,11 +40,11 @@ public sealed class SwimlaneNarrowLayoutTests {
             Assert.Equal(baseline.Graph.Boxes[i].Label, actual.Graph.Boxes[i].Label);
             Assert.Equal(baseline.Graph.Boxes[i].Style, actual.Graph.Boxes[i].Style);
         }
-        foreach (var (first, last) in new[] { ("a", "b"), ("c", "d"), ("e", "f") }) {
+        foreach ((string? first, string? last) in new[] { ("a", "b"), ("c", "d"), ("e", "f") }) {
             float delta = Center(actual.Scene, last).X - Center(actual.Scene, first).X;
             Assert.True(direction == "LR" ? delta > 0 : delta < 0);
         }
-        foreach (var (first, last) in new[] { ("b", "c"), ("d", "e") }) {
+        foreach ((string? first, string? last) in new[] { ("b", "c"), ("d", "e") }) {
             float before = Center(baseline.Scene, last).X - Center(baseline.Scene, first).X;
             float after = Center(actual.Scene, last).X - Center(actual.Scene, first).X;
             if (MathF.Abs(before) < 0.1f)
@@ -72,8 +70,8 @@ public sealed class SwimlaneNarrowLayoutTests {
     [InlineData(true, "BT")]
     public void NestedLanes_KeepTheirChildrenContainedAfterWrapping(bool modern, string direction) {
         string source = "swimlane-beta " + direction + "\nsubgraph Client\nsubgraph Browser\na[Choose the products for the order] --> b[Confirm the delivery address]\nend\nc[Review the submitted order]\nend\nsubgraph Delivery\nd[Send the tracking information]\nend\nb --> c --> d";
-        var baseline = Render(source, modern, null);
-        var actual = Render(source, modern, 300);
+        (FlowchartPixelLayout Graph, PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size) baseline = Render(source, modern, null);
+        (FlowchartPixelLayout Graph, PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size) actual = Render(source, modern, 300);
         Assert.Equal(baseline.Scene.Parts, actual.Scene.Parts);
         AssertContained(actual.Scene, "Browser", "a", "b");
         AssertContained(actual.Scene, "Client", "Browser", "c");
@@ -86,7 +84,7 @@ public sealed class SwimlaneNarrowLayoutTests {
     [InlineData(true)]
     public void ParallelNodes_KeepSeparateShapesAfterWrapping(bool modern) {
         string source = "swimlane-beta LR\nsubgraph Team\na[one two three four five six seven eight] --> c[Complete]\nb[one two three four five six seven eight] --> c\nend\nsubgraph Delivery\nd[Send the final tracking information]\nend\nc --> d";
-        var actual = Render(source, modern, 300);
+        (FlowchartPixelLayout Graph, PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size) actual = Render(source, modern, 300);
         AssertNoNodeOverlap(actual.Scene);
         AssertContained(actual.Scene, "Team", "a", "b", "c");
     }
@@ -96,7 +94,7 @@ public sealed class SwimlaneNarrowLayoutTests {
     [InlineData(true)]
     public void TallAuthoredParallelNodes_AlsoRemainSeparateWithoutAHint(bool modern) {
         string source = "swimlane-beta LR\nsubgraph Team\na[\"one<br/>two<br/>three<br/>four<br/>five\"] --> c[Complete]\nb[\"one<br/>two<br/>three<br/>four<br/>five\"] --> c\nend\nsubgraph Delivery\nd[Send]\nend\nc --> d";
-        var actual = Render(source, modern, null);
+        (FlowchartPixelLayout Graph, PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size) actual = Render(source, modern, null);
         AssertNoNodeOverlap(actual.Scene);
         AssertContained(actual.Scene, "Team", "a", "b", "c");
     }
@@ -106,8 +104,8 @@ public sealed class SwimlaneNarrowLayoutTests {
     [InlineData(true)]
     public void AuthoredMinimumWidths_RemainAuthoritative(bool modern) {
         string source = "%%{init:{'flowchart':{'minNodeWidth':240}}}%%\nswimlane-beta LR" + Body;
-        var baseline = Render(source, modern, null);
-        var actual = Render(source, modern, 100);
+        (FlowchartPixelLayout Graph, PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size) baseline = Render(source, modern, null);
+        (FlowchartPixelLayout Graph, PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size) actual = Render(source, modern, 100);
         // The boxes stand closer, and stay as wide.
         Assert.True(actual.Size.X < baseline.Size.X);
         Assert.All(actual.Graph.Graph.Items.ToArray().Where(item => item.Kind == LayeredGraph.ItemKind.Node), node => Assert.True(node.Width >= 240));
@@ -120,8 +118,8 @@ public sealed class SwimlaneNarrowLayoutTests {
     [InlineData(true, "BT")]
     public void VerticalAuthoredConstraints_RemainAuthoritative(bool modern, string direction) {
         string source = "%%{init:{'flowchart':{'minNodeWidth':240,'rankSpacing':108,'nodeSpacing':70}}}%%\nswimlane-beta " + direction + Body;
-        var baseline = Render(source, modern, null);
-        var actual = Render(source, modern, 300);
+        (FlowchartPixelLayout Graph, PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size) baseline = Render(source, modern, null);
+        (FlowchartPixelLayout Graph, PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size) actual = Render(source, modern, 300);
         Assert.Equal(Svg(baseline.Scene), Svg(actual.Scene));
         Assert.All(actual.Graph.Graph.Items.ToArray().Where(item => item.Kind == LayeredGraph.ItemKind.Node), node => Assert.True(node.Width >= 240));
     }
@@ -131,12 +129,14 @@ public sealed class SwimlaneNarrowLayoutTests {
     [InlineData(true)]
     public void AuthoredWrappingAndRankSpacing_RemainUpperAndLowerBounds(bool modern) {
         string source = "%%{init:{'flowchart':{'wrappingWidth':40,'rankSpacing':108}}}%%\nswimlane-beta LR\nsubgraph Team\na[one two three four five] --> b[one two three four five]\nend";
-        var actual = Render(source, modern, 300);
-        foreach (var box in actual.Graph.Boxes)
+        (FlowchartPixelLayout Graph, PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size) actual = Render(source, modern, 300);
+        foreach (FlowchartPixelLayout.Box box in actual.Graph.Boxes) {
             if (!box.IsCluster)
                 Assert.True(box.Text.Size.X <= 40.01f);
-        var a = Bounds(actual.Scene, "a");
-        var b = Bounds(actual.Scene, "b");
+        }
+
+        (Vector2 Min, Vector2 Max) a = Bounds(actual.Scene, "a");
+        (Vector2 Min, Vector2 Max) b = Bounds(actual.Scene, "b");
         Assert.True(b.Min.X - a.Max.X >= 107.99f);
         AssertNoNodeOverlap(actual.Scene);
     }
@@ -146,8 +146,8 @@ public sealed class SwimlaneNarrowLayoutTests {
     [InlineData(true)]
     public void RichLabels_RetainTheirOriginalMeasurementAndDecoration(bool modern) {
         string source = "swimlane-beta LR\nsubgraph Team\na[Choose the products for the order] --> b[\"`A **strong** final review`\"] --> c[Send the tracking information]\nend";
-        var baseline = Render(source, modern, null);
-        var actual = Render(source, modern, 300);
+        (FlowchartPixelLayout Graph, PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size) baseline = Render(source, modern, null);
+        (FlowchartPixelLayout Graph, PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size) actual = Render(source, modern, 300);
         int node = Enumerable.Range(0, actual.Graph.Boxes.Count).Single(i => actual.Graph.Boxes[i].Label.Contains("strong", StringComparison.Ordinal));
         Assert.True(actual.Graph.Boxes[node].Text.IsStyled);
         Assert.Equal(baseline.Graph.Graph.Items[node].Width, actual.Graph.Graph.Items[node].Width);
@@ -165,18 +165,18 @@ public sealed class SwimlaneNarrowLayoutTests {
     [InlineData(true, "BT")]
     public void VerticalDirections_WrapWithinLanesWithoutChangingOrderOrMeaning(bool modern, string direction) {
         string source = "swimlane-beta " + direction + Body;
-        var baseline = Render(source, modern, null);
+        (FlowchartPixelLayout Graph, PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size) baseline = Render(source, modern, null);
         foreach (float width in new[] { 300f, 600f }) {
-            var actual = Render(source, modern, width);
+            (FlowchartPixelLayout Graph, PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size) actual = Render(source, modern, width);
             // The classic family's 16 px labels wrap to wider lines than the redux family's 14 px.
-            Assert.True(actual.Size.X <= baseline.Size.X * (modern ? 0.9f : 0.92f) + 0.01f, $"{direction}, modern={modern}, hint={width}: {actual.Size.X} versus {baseline.Size.X}");
+            Assert.True(actual.Size.X <= (baseline.Size.X * (modern ? 0.9f : 0.92f)) + 0.01f, $"{direction}, modern={modern}, hint={width}: {actual.Size.X} versus {baseline.Size.X}");
             Assert.Equal(baseline.Scene.Parts, actual.Scene.Parts);
             Assert.Equal(baseline.Builder.Labels.Select(label => label.FontSize).Distinct(), actual.Builder.Labels.Select(label => label.FontSize).Distinct());
-            foreach (var (first, last) in new[] { ("a", "b"), ("c", "d"), ("e", "f") }) {
+            foreach ((string? first, string? last) in new[] { ("a", "b"), ("c", "d"), ("e", "f") }) {
                 float delta = Center(actual.Scene, last).Y - Center(actual.Scene, first).Y;
                 Assert.True(direction == "TB" ? delta > 0 : delta < 0);
             }
-            foreach (var (first, last) in new[] { ("b", "c"), ("d", "e") }) {
+            foreach ((string? first, string? last) in new[] { ("b", "c"), ("d", "e") }) {
                 float before = Center(baseline.Scene, last).Y - Center(baseline.Scene, first).Y;
                 float after = Center(actual.Scene, last).Y - Center(actual.Scene, first).Y;
                 if (MathF.Abs(before) < 0.1f)
@@ -215,8 +215,8 @@ public sealed class SwimlaneNarrowLayoutTests {
     [InlineData(true)]
     public void TinyHintsAndUnbreakableWords_KeepAllDataAndAllowOverflow(bool modern) {
         string source = "swimlane-beta LR\nsubgraph Team\na[https://example.test/aVeryLongUnbreakableReference] --> b[Finish]\nend";
-        var baseline = Render(source, modern, null);
-        var actual = Render(source, modern, 0.5f);
+        (FlowchartPixelLayout Graph, PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size) baseline = Render(source, modern, null);
+        (FlowchartPixelLayout Graph, PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size) actual = Render(source, modern, 0.5f);
         Assert.True(actual.Size.X > 0.5f);
         Assert.Equal(baseline.Scene.Parts, actual.Scene.Parts);
         Assert.Contains(actual.Builder.Labels, label => label.Value == "https://example.test/aVeryLongUnbreakableReference");
@@ -226,9 +226,9 @@ public sealed class SwimlaneNarrowLayoutTests {
     [Fact]
     public void GenerousHint_DoesNotAddArrangementAllocations() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("swimlane-beta LR" + Body);
+        MermaidDocument document = context.ParseReused("swimlane-beta LR" + Body);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
-        var hinted = options with { Width = 10000 };
+        PixelLayoutOptions hinted = options with { Width = 10000 };
         PixelScene? last = null;
         long baseline = Allocations.Measure(() => last = OrNull.Arrange(document, options));
         long actual = Allocations.Measure(() => last = OrNull.Arrange(document, hinted));
@@ -244,9 +244,9 @@ public sealed class SwimlaneNarrowLayoutTests {
     [Fact]
     public void Arrangement_AllocatesTheSameWhileTheJitTiersUp() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("swimlane-beta LR" + Body);
+        MermaidDocument document = context.ParseReused("swimlane-beta LR" + Body);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
-        var hinted = options with { Width = 10000 };
+        PixelLayoutOptions hinted = options with { Width = 10000 };
         long first = Allocations.Measure(() => OrNull.Arrange(document, options));
         for (int round = 0; round < 96; round++) {
             Assert.Equal(first, Allocations.Measure(() => OrNull.Arrange(document, options)));
@@ -257,9 +257,9 @@ public sealed class SwimlaneNarrowLayoutTests {
     [Fact]
     public void AuthoredMinimum_DoesNotAllocateSpeculativeWrappedLabels() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("%%{init:{'flowchart':{'minNodeWidth':240}}}%%\nswimlane-beta LR" + Body);
+        MermaidDocument document = context.ParseReused("%%{init:{'flowchart':{'minNodeWidth':240}}}%%\nswimlane-beta LR" + Body);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
-        var hinted = options with { Width = 100 };
+        PixelLayoutOptions hinted = options with { Width = 100 };
         PixelScene? last = null;
         long baseline = Allocations.Measure(() => last = OrNull.Arrange(document, options));
         long actual = Allocations.Measure(() => last = OrNull.Arrange(document, hinted));
@@ -270,10 +270,10 @@ public sealed class SwimlaneNarrowLayoutTests {
 
     private static (FlowchartPixelLayout Graph, PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size) Render(string source, bool modern, float? width) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width });
-        Assert.True(FlowchartPixelLayout.Arrange(document, options, null, true, out var builder, out Vector2 size, out var graph));
-        var scene = builder.Build(size.X, size.Y, theme: options.Theme);
+        MermaidDocument document = context.ParseReused(source);
+        LayoutSettings options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width });
+        Assert.True(FlowchartPixelLayout.Arrange(document, options, null, true, out PixelSceneBuilder? builder, out Vector2 size, out FlowchartPixelLayout? graph));
+        PixelScene scene = builder.Build(size.X, size.Y, theme: options.Theme);
         Assert.Empty(document.Diagnostics.ToArray());
         return (graph, scene, builder, size);
     }
@@ -281,23 +281,23 @@ public sealed class SwimlaneNarrowLayoutTests {
     private static int Index(PixelScene scene, string id) => Enumerable.Range(0, scene.Parts.Count).Single(i => scene.Parts[i].Id == id);
     private static (Vector2 Min, Vector2 Max) Bounds(PixelScene scene, string id) => scene.PartBounds(Index(scene, id));
     private static Vector2 Center(PixelScene scene, string id) {
-        var (min, max) = Bounds(scene, id);
+        (Vector2 min, Vector2 max) = Bounds(scene, id);
         return (min + max) / 2;
     }
     private static void AssertContained(PixelScene scene, string group, params string[] children) {
-        var (min, max) = Bounds(scene, group);
+        (Vector2 min, Vector2 max) = Bounds(scene, group);
         foreach (string child in children) {
-            var (a, b) = Bounds(scene, child);
+            (Vector2 a, Vector2 b) = Bounds(scene, child);
             Assert.True(a.X >= min.X - 0.01f && a.Y >= min.Y - 0.01f && b.X <= max.X + 0.01f && b.Y <= max.Y + 0.01f, child + " protrudes from " + group);
         }
     }
     private static void AssertNoNodeOverlap(PixelScene scene) {
         int[] nodes = Enumerable.Range(0, scene.Parts.Count).Where(i => scene.Parts[i].Kind == ScenePartKind.Node).ToArray();
         for (int i = 0; i < nodes.Length; i++) {
-            var (min, max) = scene.PartBounds(nodes[i]);
+            (Vector2 min, Vector2 max) = scene.PartBounds(nodes[i]);
             Assert.Equal(nodes[i], scene.HitTest((min + max) / 2, 0));
             for (int j = i + 1; j < nodes.Length; j++) {
-                var (a, b) = scene.PartBounds(nodes[j]);
+                (Vector2 a, Vector2 b) = scene.PartBounds(nodes[j]);
                 Assert.True(max.X <= a.X || b.X <= min.X || max.Y <= a.Y || b.Y <= min.Y);
             }
         }

@@ -131,11 +131,11 @@ internal static class PixelShapes {
 
     private static Vector2 C4Cylinder(Vector2 label, float minimumWidth, float minimumHeight, Vector2 padding) {
         float width = MathF.Max(minimumWidth, label.X + padding.X);
-        return new(width, MathF.Max(minimumHeight, label.Y + padding.Y + Cap(Mermaid13Cylinder, width) * 3));
+        return new(width, MathF.Max(minimumHeight, label.Y + padding.Y + (Cap(Mermaid13Cylinder, width) * 3)));
     }
 
     private static Vector2 C4QueueSize(Vector2 label, float minimumWidth, float height, float padding) =>
-        new(MathF.Max(minimumWidth, label.X + padding + 2 * SideCap(height)), height);
+        new(MathF.Max(minimumWidth, label.X + padding + (2 * SideCap(height))), height);
 
     /// <summary>Explicit C4 padding leaves room for its icons and curved outlines, even on tiny requested cards.</summary>
     internal static Vector2 C4Size(ShapeKind kind, Vector2 label, float padding, float minimumWidth, float minimumHeight, Vector2 cylinderPadding) {
@@ -147,7 +147,7 @@ internal static class PixelShapes {
                 C4PersonBodyTop(MathF.Max(PersonRadius * 2, width)) + MathF.Max(71, C4PersonOverlap(MathF.Max(PersonRadius * 2, width)) + content.Y))),
             Mermaid13Cylinder => C4Cylinder(label, minimumWidth, minimumHeight, cylinderPadding),
             // Half the cylinder's padding and its two ends (diagram-c4/src/layout/shapes.ts shapeSize).
-            C4Queue => C4QueueSize(label, minimumWidth, MathF.Max(minimumHeight, label.Y + cylinderPadding.Y / 2), cylinderPadding.X / 2),
+            C4Queue => C4QueueSize(label, minimumWidth, MathF.Max(minimumHeight, label.Y + (cylinderPadding.Y / 2)), cylinderPadding.X / 2),
             _ => new(width, height)
         };
     }
@@ -155,8 +155,8 @@ internal static class PixelShapes {
     /// <summary>The box a shape needs around a label of <paramref name="label"/>, so the label's whole rectangle lies inside the outline.</summary>
     /// <summary>As the size without <paramref name="tokens"/>, for a mindmap's rectangle and circle with the theme's own padding (<c>nodePaddingX</c>, <c>nodePaddingY</c>, <c>circlePadding</c>).</summary>
     internal static Vector2 Size(ShapeKind kind, Vector2 label, float padding, ThemeTokens tokens) => kind switch {
-        MindmapCircle => new(label.Length() + 2 * tokens.CirclePadding.Of(padding, 10)),
-        MindmapRectangle => label + 2 * new Vector2(tokens.NodePaddingX.Of(padding, 10), tokens.NodePaddingY.Of(padding, 10)),
+        MindmapCircle => new(label.Length() + (2 * tokens.CirclePadding.Of(padding, 10))),
+        MindmapRectangle => label + (2 * new Vector2(tokens.NodePaddingX.Of(padding, 10), tokens.NodePaddingY.Of(padding, 10))),
         _ => Size(kind, label, padding),
     };
 
@@ -384,7 +384,7 @@ internal static class PixelShapes {
         // Bulges that meet in creases, or spikes, spaced evenly along an ellipse and standing on it.
         const int Samples = 180;
         float depth = kind == Cloud ? CloudDepth : BangDepth;
-        Vector2 inner = Vector2.Max(half - new Vector2(depth), new Vector2(1));
+        var inner = Vector2.Max(half - new Vector2(depth), new Vector2(1));
         Span<float> lengths = stackalloc float[Samples + 1];
         lengths[0] = 0;
         for (int i = 1; i <= Samples; i++)
@@ -397,7 +397,7 @@ internal static class PixelShapes {
             while (lengths[at + 1] < length)
                 at++;
             (float sin, float cos) = Angle.SinCos(MathF.Tau * (at + ((length - lengths[at]) / (lengths[at + 1] - lengths[at]))) / Samples);
-            Vector2 outward = Vector2.Normalize(new Vector2(cos * inner.Y, sin * inner.X));
+            var outward = Vector2.Normalize(new Vector2(cos * inner.Y, sin * inner.X));
             float rise = kind == Cloud ? Angle.Sin(MathF.PI * (i % steps) / steps) : i % 2;
             points[i] = center + (inner * new Vector2(cos, sin)) + (outward * depth * rise);
         }
@@ -773,10 +773,12 @@ internal static class PixelShapes {
                     float cap = SideCap(size.Y);
                     scene.StrokeArc(new(max.X - cap, center.Y), new(cap, half.Y), MathF.PI / 2, MathF.PI, stroke, width, pattern);
                 }
-                else if (kind == Bucket)
+                else if (kind == Bucket) {
                     scene.StrokeArc(new(center.X, min.Y + BucketRim), new(half.X, BucketRim), 0, MathF.PI, stroke, width, pattern);
-                else if (kind == TaggedDocument)
+                }
+                else if (kind == TaggedDocument) {
                     scene.StrokeLine(new(max.X - Tag, max.Y - 14), new(max.X, max.Y - 14 - Tag), stroke, width, pattern);
+                }
                 else if (kind == LinedDocument) {
                     // The rule runs down to the wave.
                     float u = MathF.Min(1, Rule / half.X);
@@ -967,7 +969,9 @@ internal static class PixelShapes {
         float from = radii.X - Beside + Inset, to = radii.X - Inset;
         scene.StrokeLine(center + new Vector2(from, Edge(from)), center + new Vector2(to, -Edge(to)), stroke, width);
 
-        float Edge(float x) => radii.Y * MathF.Sqrt(MathF.Max(0, 1 - (x / radii.X * (x / radii.X))));
+        float Edge(float x) {
+            return radii.Y * MathF.Sqrt(MathF.Max(0, 1 - (x / radii.X * (x / radii.X))));
+        }
     }
 
     /// <summary>The points of <see cref="TopRounded"/>.</summary>
@@ -985,7 +989,8 @@ internal static class PixelShapes {
             outline[n++] = Quadratic(new(right - radius, min.Y), new(right, min.Y), new(right, min.Y + radius), i / (float)Steps);
         outline[n] = new(right, min.Y + size.Y);
 
-        static Vector2 Quadratic(Vector2 from, Vector2 control, Vector2 to, float t) =>
-            ((1 - t) * (1 - t) * from) + (2 * (1 - t) * t * control) + (t * t * to);
+        static Vector2 Quadratic(Vector2 from, Vector2 control, Vector2 to, float t) {
+            return ((1 - t) * (1 - t) * from) + (2 * (1 - t) * t * control) + (t * t * to);
+        }
     }
 }

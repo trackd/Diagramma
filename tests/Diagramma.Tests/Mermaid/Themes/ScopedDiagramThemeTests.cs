@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Globalization;
 using System.Xml.Linq;
 
@@ -7,9 +6,11 @@ namespace Diagramma.Tests.Mermaid.Themes;
 public sealed class ScopedDiagramThemeTests {
     public static TheoryData<string, bool> Families() {
         var data = new TheoryData<string, bool>();
-        foreach (string family in new[] { "class", "er", "swimlane", "requirement", "usecase" })
+        foreach (string family in new[] { "class", "er", "swimlane", "requirement", "usecase" }) {
             foreach (bool modern in new[] { false, true })
                 data.Add(family, modern);
+        }
+
         return data;
     }
 
@@ -18,13 +19,13 @@ public sealed class ScopedDiagramThemeTests {
     public void ScopedTheme_OverridesTheRootAndHonorsTheHostOptOut(string family, bool modern) {
         string source = "%%{init:{\"theme\":\"forest\",\"" + family + "\":{\"theme\":\"dark\"}}}%%\n" + Body(family);
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        var scene = Arrange(document, modern);
+        MermaidDocument document = context.ParseReused(source);
+        PixelScene scene = Arrange(document, modern);
         Assert.Equal(modern ? DiagramTheme.Dark.Background : DiagramTheme.ClassicDark.Background, scene.Theme!.Background);
         Assert.Equal(source, document.SourceText);
         Assert.Empty(document.Diagnostics.ToArray());
-        var host = modern ? DiagramTheme.Default : DiagramTheme.Classic;
-        var ignored = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { Theme = host }));
+        DiagramTheme host = modern ? DiagramTheme.Default : DiagramTheme.Classic;
+        PixelScene ignored = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { Theme = host }));
         Assert.Equal(host.Background, ignored.Theme!.Background);
         Assert.Equal(scene.Parts.Select(part => (part.Kind, part.Id, part.Text)), ignored.Parts.Select(part => (part.Kind, part.Id, part.Text)));
     }
@@ -41,7 +42,7 @@ public sealed class ScopedDiagramThemeTests {
     [Fact]
     public void NullScopedTheme_PreservesTheEarlierFrontMatterValue() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("---\nconfig:\n  class:\n    theme: dark\n---\n%%{init:{\"theme\":\"forest\",\"class\":{\"theme\":null}}}%%\nclassDiagram\nclass A");
+        MermaidDocument document = context.ParseReused("---\nconfig:\n  class:\n    theme: dark\n---\n%%{init:{\"theme\":\"forest\",\"class\":{\"theme\":null}}}%%\nclassDiagram\nclass A");
         Assert.Equal(DiagramTheme.Dark.Background, Arrange(document, true).Theme!.Background);
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -49,10 +50,10 @@ public sealed class ScopedDiagramThemeTests {
     [Fact]
     public void UnknownScopedTheme_WarnsOnceAtItsValueAndKeepsTheDiagramDrawable() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("%%{init:{\"class\":{\"theme\":\"unknown-theme\"}}}%%\nclassDiagram\nclass A");
+        MermaidDocument document = context.ParseReused("%%{init:{\"class\":{\"theme\":\"unknown-theme\"}}}%%\nclassDiagram\nclass A");
         for (int retry = 0; retry < 2; retry++) {
             Arrange(document, true);
-            var warning = Assert.Single(document.Diagnostics.ToArray());
+            Diagnostic warning = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticSeverity.Warning, warning.Severity);
             Assert.Contains("unknown-theme", document.Text(warning.Span).ToString(), StringComparison.Ordinal);
         }
@@ -61,7 +62,7 @@ public sealed class ScopedDiagramThemeTests {
     [Fact]
     public void DarkUsecaseTheme_UsesDarkSurfacesAndReadableNodeText() {
         using var context = new MermaidParserContext();
-        var scene = Arrange(context.ParseReused("%%{init:{\"usecase\":{\"theme\":\"dark\"}}}%%\n" + Body("usecase")), true);
+        PixelScene scene = Arrange(context.ParseReused("%%{init:{\"usecase\":{\"theme\":\"dark\"}}}%%\n" + Body("usecase")), true);
         var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         string fill = "#" + scene.Theme!.NodeFill.Rgb.ToString("x6", CultureInfo.InvariantCulture);
         string text = "#" + scene.Theme.NodeText.Rgb.ToString("x6", CultureInfo.InvariantCulture);

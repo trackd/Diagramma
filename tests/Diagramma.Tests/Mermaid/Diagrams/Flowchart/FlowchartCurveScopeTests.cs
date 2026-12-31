@@ -1,5 +1,4 @@
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Flowchart;
 
@@ -17,11 +16,11 @@ public sealed class FlowchartCurveScopeTests {
     public void CurveScopes_FollowFamilyPrecedenceAndPreserveExplicitLinkOverrides(string header, string config, string curve) {
         using var context = new MermaidParserContext();
         string body = header + Body + "linkStyle 0 interpolate basis\n";
-        var document = context.ParseReused("%%{init: " + config + "}%%\n" + body);
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
+        MermaidDocument document = context.ParseReused("%%{init: " + config + "}%%\n" + body);
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         // `layout: swimlane` draws the lanes on both sides; only the curve is under test.
         string layout = config.Contains("'layout':'swimlane'", StringComparison.Ordinal) ? "%%{init: {'layout':'swimlane'}}%%\n" : "";
-        var expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(layout + body + "linkStyle default interpolate " + curve));
+        PixelScene expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(layout + body + "linkStyle default interpolate " + curve));
         string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
         Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), svg);
         Assert.DoesNotContain(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);

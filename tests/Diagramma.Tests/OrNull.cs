@@ -1,6 +1,3 @@
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
-
 namespace Diagramma.Tests;
 
 /// <summary>The scene of a parsed document, or null where it cannot be drawn, for a test that then reads the document's diagnostics.</summary>

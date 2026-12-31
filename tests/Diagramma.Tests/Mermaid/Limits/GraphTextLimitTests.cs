@@ -1,10 +1,6 @@
 using System.Globalization;
 using System.Text;
-using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams;
-using Diagramma.Mermaid.Diagrams.Class;
-using Diagramma.Mermaid.Parsing;
-using Diagramma.Rendering;
 using static Diagramma.Layout.Cells.GraphLayout;
 
 namespace Diagramma.Tests.Mermaid.Limits;
@@ -33,20 +29,27 @@ public sealed class GraphTextLimitTests {
 
     private static string Source(string type, string shape, int n) {
         var source = new StringBuilder(type switch {
-            "flowchart" => "flowchart TB\n", "class" => "classDiagram\n", "state" => "stateDiagram-v2\n", "er" => "erDiagram\n",
-            "requirement" => "requirementDiagram\n", "usecase" => "usecase\n", _ => "agentflow-beta TB\n",
+            "flowchart" => "flowchart TB\n",
+            "class" => "classDiagram\n",
+            "state" => "stateDiagram-v2\n",
+            "er" => "erDiagram\n",
+            "requirement" => "requirementDiagram\n",
+            "usecase" => "usecase\n",
+            _ => "agentflow-beta TB\n",
         });
-        if (type is "requirement" or "usecase")
+        if (type is "requirement" or "usecase") {
             for (int i = 0; i < n; i++)
                 source.Append(type == "usecase" ? $"a{i}(a)\n" : $"element a{i}{{\n}}\n");
+        }
+
         if (shape == "back-groups") {
             // Three groups, one in another; a class namespace holds no other.
             (string open, string member, string close) = type switch { "class" => ("namespace g{0} {{\n", "class a{0}\n", "}\n"), "state" => ("state g{0} {{\n", "a{0}\n", "}\n"), "agentflow" => ("flow g{0}\n", "a{0}\n", "end\n"), _ => ("subgraph g{0}\n", "a{0}\n", "end\n") };
             int groups = type == "class" ? 1 : 3, each = n / groups;
             for (int g = 0; g < groups; g++) {
-                source.AppendFormat(System.Globalization.CultureInfo.InvariantCulture, open, g);
+                source.AppendFormat(CultureInfo.InvariantCulture, open, g);
                 for (int i = g * each; i < (g == groups - 1 ? n : (g + 1) * each); i++)
-                    source.AppendFormat(System.Globalization.CultureInfo.InvariantCulture, member, i);
+                    source.AppendFormat(CultureInfo.InvariantCulture, member, i);
             }
             for (int g = 0; g < groups; g++)
                 source.Append(close);
@@ -59,18 +62,22 @@ public sealed class GraphTextLimitTests {
             Link(i, 0);
         for (int i = 0; i + 10 < n && shape == "skip"; i++)
             Link(i, i + 10);
-        for (int i = 0; i < n / 2 && shape == "ladder"; i++)
+        for (int i = 0; i < n / 2 && shape == "ladder"; i++) {
             if (n - 1 - (2 * i) > 1)
                 Link(i, n - 1 - i);
+        }
+
         return source.ToString();
 
-        void Link(int from, int to) => source.Append((type, shape) switch {
-            ("er", _) => $"a{from}||--||a{to}:x\n",
-            ("requirement", _) => $"a{from}-traces->a{to}\n",
-            ("flowchart" or "agentflow", "back-label") => $"a{from}-->|x|a{to}\n",
-            (_, "back-label") => $"a{from}-->a{to}:x\n",
-            _ => $"a{from}-->a{to}\n",
-        });
+        void Link(int from, int to) {
+            source.Append((type, shape) switch {
+                ("er", _) => $"a{from}||--||a{to}:x\n",
+                ("requirement", _) => $"a{from}-traces->a{to}\n",
+                ("flowchart" or "agentflow", "back-label") => $"a{from}-->|x|a{to}\n",
+                (_, "back-label") => $"a{from}-->a{to}:x\n",
+                _ => $"a{from}-->a{to}\n",
+            });
+        }
     }
 
     private static (TextScene? Scene, Diagnostic[] Diagnostics) Draw(string source, int width = 160, SecurityProfile? security = null) {
@@ -155,7 +162,7 @@ public sealed class GraphTextLimitTests {
     public void GroupsWithoutRoomInTheFirstLimit_AreDrawnWider() {
         var source = new StringBuilder("C4Deployment\nDeployment_Node(o, \"Outer\") {\n");
         for (int i = 0; i < 10; i++)
-            source.Append(System.Globalization.CultureInfo.InvariantCulture, $"Deployment_Node(n{i}, \"Node {i}\") {{\nDeployment_Node(m{i}, \"Inner {i}\") {{\nContainer(c{i}, \"Part {i}\", \"kind\", \"Stores information about the registration of each user\")\n}}\n}}\n");
+            source.Append(CultureInfo.InvariantCulture, $"Deployment_Node(n{i}, \"Node {i}\") {{\nDeployment_Node(m{i}, \"Inner {i}\") {{\nContainer(c{i}, \"Part {i}\", \"kind\", \"Stores information about the registration of each user\")\n}}\n}}\n");
         source.Append("}\nUpdateLayoutConfig($c4BoundaryInRow=\"10\")\n");
         (TextScene? scene, _) = Draw(source.ToString(), 300);
         Assert.NotNull(scene);
@@ -180,9 +187,11 @@ public sealed class GraphTextLimitTests {
     [Fact]
     public void CrossingsOfALargeClassDrawing_AreCountedPastTheLimit() {
         var source = new StringBuilder("classDiagram\n");
-        for (int i = 14; i < 126; i++)
+        for (int i = 14; i < 126; i++) {
             for (int j = 0; j < 14; j++)
-                source.Append(System.Globalization.CultureInfo.InvariantCulture, $"a{(((i / 14) - 1) * 14) + j}-->a{i}\n");
+                source.Append(CultureInfo.InvariantCulture, $"a{(((i / 14) - 1) * 14) + j}-->a{i}\n");
+        }
+
         (TextScene? scene, _) = Draw(source.ToString());
         Assert.NotNull(scene);
         string[] rows = scene.ToText().Split('\n');
@@ -247,7 +256,10 @@ public sealed class GraphTextLimitTests {
     [Fact]
     public void WiderThanAsked_IsTurnedAndWrappedFirst() {
         // Twenty boxes in a row are wider than the 79 columns asked for, and fit them one below the other.
-        static string Row(int boxes) => "flowchart LR\n" + string.Concat(Enumerable.Range(1, boxes - 1).Select(static i => $"a{i - 1}[\"box number {i - 1}\"]-->a{i}[\"box number {i}\"]\n"));
+        static string Row(int boxes) {
+            return "flowchart LR\n" + string.Concat(Enumerable.Range(1, boxes - 1).Select(static i => $"a{i - 1}[\"box number {i - 1}\"]-->a{i}[\"box number {i}\"]\n"));
+        }
+
         (TextScene? turned, Diagnostic[] said) = Draw(Row(20), 79);
         Assert.NotNull(turned);
         Assert.InRange(turned.Width, 1, 79);

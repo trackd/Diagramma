@@ -2,15 +2,16 @@ using System.Globalization;
 using System.Numerics;
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Block;
 
 public sealed class BlockMixedArrowTests {
     private static BlockMention Arrow(MermaidDocument document) {
-        foreach (BlockMention mention in document.Descendants<BlockMention>())
+        foreach (BlockMention mention in document.Descendants<BlockMention>()) {
             if (mention.Arrow is not null)
                 return mention;
+        }
+
         throw new InvalidOperationException("Missing block arrow.");
     }
 
@@ -55,7 +56,7 @@ public sealed class BlockMixedArrowTests {
         Assert.Equal(expected, arrow.Arrow);
         Assert.Equal(directions, document.Text(arrow.ArrowDirectionsSpan).ToString());
         foreach (DiagramTheme theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
-            var scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme });
+            PixelScene? scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme });
             Assert.NotNull(scene);
             XNamespace ns = "http://www.w3.org/2000/svg";
             XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
@@ -71,7 +72,7 @@ public sealed class BlockMixedArrowTests {
             });
             if (BlockArrows.IsMixed(expected)) {
                 int part = Assert.Single(scene.Parts.Select((part, index) => (Part: part, Index: index)), item => item.Part.Id == "a").Index;
-                var bounds = scene.PartBounds(part);
+                (Vector2 Min, Vector2 Max) bounds = scene.PartBounds(part);
                 int mask = BlockArrows.Mask(expected);
                 // The part is the outline, whose heads reach `block.padding` (8 px) past the body.
                 bounds.Min -= new Vector2((mask & 4) == 0 ? 8 : 0, (mask & 1) == 0 ? 8 : 0);
@@ -104,7 +105,7 @@ public sealed class BlockMixedArrowTests {
         string source = "block\na<[\"Route\"]>(" + directions + ")\nlater[\"Later\"]";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused(source);
-        var diagnostic = Assert.Single(document.Diagnostics.ToArray());
+        Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.InvalidDirection, diagnostic.Code);
         // Mermaid's lexer stops at the first character no direction rule takes, then reads on to the `)`.
         Assert.Contains(document.Text(diagnostic.Span).ToString(), directions, StringComparison.Ordinal);
@@ -123,12 +124,12 @@ public sealed class BlockMixedArrowTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
-        Assert.True(BlockLayout.Arrange(document, options, null, out var builder, out Vector2 size));
+        Assert.True(BlockLayout.Arrange(document, options, null, out PixelSceneBuilder? builder, out Vector2 size));
         PixelScene scene = builder.Build(size.X, size.Y);
         int node = Assert.Single(scene.Parts.Select((part, index) => (Part: part, Index: index)), item => item.Part.Id == "a").Index;
         int edge = Assert.Single(scene.Parts.Select((part, index) => (Part: part, Index: index)), item => item.Part.Kind == ScenePartKind.Edge).Index;
-        var bounds = scene.PartBounds(node);
-        var route = Assert.Single(scene.PartAreas.ToArray(), area => area.Part == edge && area.Line);
+        (Vector2 Min, Vector2 Max) bounds = scene.PartBounds(node);
+        SceneArea route = Assert.Single(scene.PartAreas.ToArray(), area => area.Part == edge && area.Line);
         Vector2 contact = new(bounds.Max.X, (bounds.Min.Y + bounds.Max.Y + 8) / 2);
         // The arrow's area is its outline, which ends at the body where a side has no head. The straight edge is clipped at the arrow's outline, so the contact is exact to rounding.
         Assert.InRange(route.Distance(contact, 0.1f), 0, 1e-3f);

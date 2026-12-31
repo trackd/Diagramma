@@ -1,5 +1,5 @@
-using Diagramma.Layout;
-using Diagramma.Mermaid;
+using System.Numerics;
+using System.Xml.Linq;
 using Diagramma.Tests.Mermaid.Parsing.Styles;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Treemap;
@@ -40,7 +40,10 @@ public sealed class TreemapTests {
 
     [Fact]
     public void Text_ListsNoRowForAnItemWithNeitherANameNorAValue() {
-        static string List(string source) => string.Join('\n', MermaidDiagram.ArrangeText(source).ToText(CellCharset.Unicode).Split('\n').Where(line => line.Length > 0 && char.IsAsciiDigit(line[0])).Select(line => line.TrimEnd()));
+        static string List(string source) {
+            return string.Join('\n', MermaidDiagram.ArrangeText(source).ToText(CellCharset.Unicode).Split('\n').Where(line => line.Length > 0 && char.IsAsciiDigit(line[0])).Select(line => line.TrimEnd()));
+        }
+
         Assert.Equal("", List("treemap\n\"\": 1\n''"));
         Assert.Equal("1  Named", List("treemap\n\"\": 1\n''\n\"Named\"\n\"Last\": 2"));
         Assert.Equal("1    0", List("treemap\n\"\": 1\n\"\": 0"));
@@ -84,9 +87,9 @@ public sealed class TreemapTests {
         ];
         PixelCommand[] strokes = Commands(scene, PixelCommandKind.StrokeRectangle);
         Assert.Equal(mermaid.Length, strokes.Length);
-        System.Numerics.Vector2 offset = strokes[0].A - new System.Numerics.Vector2(10, 35);
+        Vector2 offset = strokes[0].A - new Vector2(10, 35);
         for (int i = 0; i < mermaid.Length; i++) {
-            System.Numerics.Vector2 at = strokes[i].A - offset, size = strokes[i].B - strokes[i].A;
+            Vector2 at = strokes[i].A - offset, size = strokes[i].B - strokes[i].A;
             Assert.Equal(mermaid[i], (at.X, at.Y, size.X, size.Y));
         }
     }
@@ -128,7 +131,7 @@ public sealed class TreemapTests {
         PixelCommand[] strokes = Commands(forest, PixelCommandKind.StrokeRectangle);
         Assert.Equal(102, strokes[0].Ink.Alpha);
         Assert.Equal([1.6f, 2.4f], strokes.Select(command => MathF.Round(command.Width, 3)));
-        Assert.True(Diagramma.Layout.Pixels.Drawing.PixelChart.Luminance(strokes[0].Ink.Rgb) < Diagramma.Layout.Pixels.Drawing.PixelChart.Luminance(strokes[1].Ink.Rgb));
+        Assert.True(PixelChart.Luminance(strokes[0].Ink.Rgb) < PixelChart.Luminance(strokes[1].Ink.Rgb));
     }
 
     [Theory]
@@ -147,7 +150,7 @@ public sealed class TreemapTests {
     public void PixelTreemap_WideDefaultKeepsFixtureLeavesInOneRow() {
         const string source = "treemap-beta\n\"Budget\"\n  \"Build\": 6\n  \"Test\": 3\n  \"Docs\": 1";
         using MermaidDocument document = SceneParser.Parse(source);
-        Assert.True(TreemapLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic }, null, out PixelSceneBuilder scene, out var size));
+        Assert.True(TreemapLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic }, null, out PixelSceneBuilder scene, out Vector2 size));
         PixelCommand[] leaves = [.. scene.Commands.Where(command => command.Kind == PixelCommandKind.FillRectangle && command.Ink.Rgb == 0x8686ff && command.Ink.Alpha is > 0 and < 128)];
         Assert.Equal(3, leaves.Length);
         Assert.True(size.X > size.Y * 2);
@@ -387,7 +390,10 @@ public sealed class TreemapTests {
 
     [Fact]
     public void Text_WithoutAnAreaIsTheListAlone() {
-        static string Text(string source) => Rows(MermaidDiagram.ArrangeText(source)!);
+        static string Text(string source) {
+            return Rows(MermaidDiagram.ArrangeText(source)!);
+        }
+
         Assert.Equal("1  s\n2  s / a  0\n3  b  0", Text("treemap\n\"s\"\n  \"a\": 0\n\"b\": 0"));
         // One tile is the whole drawing.
         Assert.Equal(16, Text("treemap\n\"a\": 1").Split('\n').Length);
@@ -405,8 +411,11 @@ public sealed class TreemapTests {
     // Past 2^500 the products of the tiling overflow (layout/tiles.ts, D402): the tiles keep their proportions.
     [Fact]
     public void VeryLargeValues_AreTiledAsSmallOnes() {
-        static IEnumerable<(double, double, double, double)> Tiles(string power) => MermaidDiagram.ArrangeText($"treemap\n\"a\": 4{power}\n\"b\": 2{power}\n\"c\": 1{power}")!
+        static IEnumerable<(double, double, double, double)> Tiles(string power) {
+            return MermaidDiagram.ArrangeText($"treemap\n\"a\": 4{power}\n\"b\": 2{power}\n\"c\": 1{power}")!
             .Areas.ToArray().Select(area => (area.X, area.Y, area.Width, area.Height));
+        }
+
         Assert.Equal(Tiles(string.Empty), Tiles(new string('0', 300)));
     }
 
@@ -425,8 +434,8 @@ public sealed class TreemapTests {
     [InlineData("classic", "treemap\n\"x\": 3\n\"y\": 1", 999, 374)]
     [InlineData("default", "treemap\ntitle My budget\n\"A\"\n  \"x\": 10\n  \"y\": 20", 998, 429)]
     public void View_TakesInHalfTheOuterOutline(string theme, string source, float width, float height) {
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange($"---\nconfig:\n  theme: {theme}\n---\n{source}", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
-        string[] view = ((string)System.Xml.Linq.XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!.Attribute("viewBox")!).Split(' ');
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange($"---\nconfig:\n  theme: {theme}\n---\n{source}", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        string[] view = ((string)XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!.Attribute("viewBox")!).Split(' ');
         Assert.Equal(width, float.Parse(view[2], System.Globalization.CultureInfo.InvariantCulture), 1f);
         Assert.Equal(height, float.Parse(view[3], System.Globalization.CultureInfo.InvariantCulture), 1f);
     }
@@ -439,7 +448,7 @@ public sealed class TreemapTests {
     [InlineData("20.5px", "20")]
     [InlineData("55.7px", "55")]
     public void ALeafsAuthoredSize_IsInWholePixels(string size, string drawn) {
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("treemap-beta\n\"A\"\n  \"leaf\": 10:::big\n  \"other\": 20\nclassDef big font-size:" + size,
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("treemap-beta\n\"A\"\n  \"leaf\": 10:::big\n  \"other\": 20\nclassDef big font-size:" + size,
             new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Matches("font-size=\"" + drawn + "\"[^>]*>leaf<", FlatSvg.EncodeToString(scene, new RasterOptions()));
     }
@@ -449,11 +458,14 @@ public sealed class TreemapTests {
     [InlineData("treemap-beta\n\"a\": 1")]
     [InlineData("treemap-beta\n\"Main\"\n  \"A\": 20\n  \"B\": 12")]
     public void NarrowLeaf_KeepsItsValueReadableInside(string source) {
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 }));
-        System.Xml.Linq.XNamespace ns = "http://www.w3.org/2000/svg";
-        var root = System.Xml.Linq.XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
-        static float Value(System.Xml.Linq.XElement element, string name) => float.Parse((string?)element.Attribute(name) ?? "0", System.Globalization.CultureInfo.InvariantCulture);
-        var boxes = root.Descendants(ns + "rect").Where(static rect => ((string?)rect.Attribute("width"))?.EndsWith('%') != true).ToArray();
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 }));
+        XNamespace ns = "http://www.w3.org/2000/svg";
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
+        static float Value(XElement element, string name) {
+            return float.Parse((string?)element.Attribute(name) ?? "0", System.Globalization.CultureInfo.InvariantCulture);
+        }
+
+        XElement[] boxes = root.Descendants(ns + "rect").Where(static rect => ((string?)rect.Attribute("width"))?.EndsWith('%') != true).ToArray();
         Assert.All(root.Descendants(ns + "text"), text => {
             float size = Value(text, "font-size"), y = Value(text, "y"), x = Value(text, "x");
             Assert.True(size >= 8, $"{text.Value} is {size} px");
@@ -472,7 +484,7 @@ public sealed class TreemapTests {
         string source = $"---\nconfig:\n  treemap:\n    showValues: {(values ? "true" : "false")}\n---\ntreemap\n\"{name}\"\n  \"One\": 30\n  \"Two\": 2\n\"Wide section\"\n  \"Three\": 50\n  \"Four\": 1";
         using MermaidDocument document = SceneParser.Parse(source);
         Assert.True(TreemapLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out _));
-        GeometryLabel[] header = [.. scene.Labels.Where(label => label.FontSize == 12 && name.StartsWith(label.Value.Trim().TrimEnd('.').Trim(), StringComparison.Ordinal) || label.Value.EndsWith("...", StringComparison.Ordinal))];
+        GeometryLabel[] header = [.. scene.Labels.Where(label => (label.FontSize == 12 && name.StartsWith(label.Value.Trim().TrimEnd('.').Trim(), StringComparison.Ordinal)) || label.Value.EndsWith("...", StringComparison.Ordinal))];
         Assert.NotEmpty(header);
         if (shown is not null)
             Assert.Equal(shown, Assert.Single(header).Value);
@@ -484,7 +496,7 @@ public sealed class TreemapTests {
     /// <summary>A `nodeWidth` and `nodeHeight` of 0 are 13.0.0's canvas of 960 by 500 (layout/metrics.ts `fallbackWidth`), without the hidden root's room.</summary>
     [Fact]
     public void NoNodeSize_IsTheFallbackCanvas() {
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("---\nconfig:\n  treemap:\n    nodeWidth: 0\n    nodeHeight: 0\n---\ntreemap\n\"Fruit\"\n  \"Apples\": 40\n  \"Pears\": 25"));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("---\nconfig:\n  treemap:\n    nodeWidth: 0\n    nodeHeight: 0\n---\ntreemap\n\"Fruit\"\n  \"Apples\": 40\n  \"Pears\": 25"));
         Assert.Equal((958, 473), scene.GetSize());
     }
 }

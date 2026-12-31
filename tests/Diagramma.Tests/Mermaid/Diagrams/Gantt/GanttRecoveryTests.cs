@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Text;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Gantt;
@@ -12,15 +11,15 @@ public sealed class GanttRecoveryTests {
     [InlineData("accDescr {\nnever closed\n", 28)] // a description never closed: at `accDescr {`
     public void Mermaid13_UnfinishedStatementErrorStartsWhereMermaidPoints(string body, int start) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("gantt\ndateFormat YYYY-MM-DD\n" + body);
+        MermaidDocument document = context.ParseReused("gantt\ndateFormat YYYY-MM-DD\n" + body);
         Assert.Equal(start, document.Diagnostics.ToArray().First(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error).Span.Start);
     }
 
     [Fact]
     public void SharedAndRepeatedDependencies_ResolveOnceWithoutFalseCycles() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("gantt\ntodayMarker off\nA: a, after b c c, 1d\nB: b, after d, 1d\nC: c, after d, 1d\nD: d, 2026-01-01, 2d");
-        var content = Content(Arrange(document, true, new DateTime(2026, 1, 7)));
+        MermaidDocument document = context.ParseReused("gantt\ntodayMarker off\nA: a, after b c c, 1d\nB: b, after d, 1d\nC: c, after d, 1d\nD: d, 2026-01-01, 2d");
+        ScheduleContent content = Content(Arrange(document, true, new DateTime(2026, 1, 7)));
         Assert.Equal(new DateTime(2026, 1, 4), content.Items[0].Start);
         Assert.Equal(new DateTime(2026, 1, 3), content.Items[1].Start);
         Assert.Equal(content.Items[1].Start, content.Items[2].Start);
@@ -40,11 +39,11 @@ public sealed class GanttRecoveryTests {
     [Fact]
     public void EarlierCellFailure_DoesNotPoisonTheRetainedPixelRecovery() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("gantt\ntodayMarker off\nA: a, after missing, 1d");
+        MermaidDocument document = context.ParseReused("gantt\ntodayMarker off\nA: a, after missing, 1d");
         // The text, as Mermaid 13's, starts the task at midnight of now and warns of the unknown id.
         Assert.NotNull(MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Now = new DateTime(2026, 1, 7) }));
         Assert.Equal(DiagnosticCode.GanttUnknownReference, Assert.Single(document.Diagnostics.ToArray()).Code);
-        var scene = Arrange(document, true, new DateTime(2026, 1, 7));
+        PixelScene scene = Arrange(document, true, new DateTime(2026, 1, 7));
         Assert.Equal(new DateTime(2026, 1, 7), Assert.Single(Content(scene).Items).Start);
         Assert.Single(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.GanttUnknownReference);
     }
@@ -53,13 +52,13 @@ public sealed class GanttRecoveryTests {
     public void MissingAfter_UsesTheHostDateAndCanBeRearrangedWithoutRepeatingWarnings() {
         const string source = "gantt\ntodayMarker off\nA: a, after missing, 1d";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         foreach (int day in new[] { 7, 9 }) {
-            var scene = Arrange(document, true, new DateTime(2026, 1, day, 14, 30, 0));
-            var task = Assert.Single(Content(scene).Items);
+            PixelScene scene = Arrange(document, true, new DateTime(2026, 1, day, 14, 30, 0));
+            ScheduleItem task = Assert.Single(Content(scene).Items);
             Assert.Equal(new DateTime(2026, 1, day), task.Start);
             Assert.Equal(new DateTime(2026, 1, day + 1), task.End);
-            var warning = Assert.Single(document.Diagnostics.ToArray());
+            Diagnostic warning = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.GanttUnknownReference, warning.Code);
             Assert.Equal(DiagnosticSeverity.Warning, warning.Severity);
             Assert.Equal("missing", document.Text(warning.Span).ToString());
@@ -72,8 +71,8 @@ public sealed class GanttRecoveryTests {
     public void UnknownReferences_DoNotOverrideKnownAfterOrUntilDates() {
         const string source = "gantt\ntodayMarker off\nA: a, 2026-01-01, 1d\nB: b, after missing a, until unknown c\nC: c, 2026-01-05, 1d";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        var content = Content(Arrange(document, true, new DateTime(2030, 1, 1)));
+        MermaidDocument document = context.ParseReused(source);
+        ScheduleContent content = Content(Arrange(document, true, new DateTime(2030, 1, 1)));
         Assert.Equal(new DateTime(2026, 1, 2), content.Items[1].Start);
         Assert.Equal(new DateTime(2026, 1, 5), content.Items[1].End);
         Assert.Equal(new[] { "missing", "unknown" }, document.Diagnostics.ToArray().Select(diagnostic => document.Text(diagnostic.Span).ToString()));
@@ -88,10 +87,10 @@ public sealed class GanttRecoveryTests {
         if (crlf)
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        var content = Content(Arrange(document, true, new DateTime(2026, 1, 7)));
+        MermaidDocument document = context.ParseReused(source);
+        ScheduleContent content = Content(Arrange(document, true, new DateTime(2026, 1, 7)));
         Assert.Equal(new DateTime(2026, 1, 3), content.Items[0].End);
-        var references = References(document);
+        GanttReference[] references = References(document);
         Assert.Equal(new[] { "c", "b" }, references.Select(reference => reference.Id.ToString()));
         Assert.All(references, reference => Assert.True(reference.IsUntil));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -103,11 +102,11 @@ public sealed class GanttRecoveryTests {
     [InlineData("A: a, 2026-01-01, until b\nB: b, after a, 1d", "a")]
     public void DependencyCycles_IdentifyTheClosingReferenceAndDoNotInventDates(string tasks, string reference) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("gantt\ntodayMarker off\n" + tasks);
+        MermaidDocument document = context.ParseReused("gantt\ntodayMarker off\n" + tasks);
         Assert.False(document.HasErrors);
         for (int retry = 0; retry < 2; retry++) {
             Assert.Null(OrNull.Arrange(document));
-            var error = Assert.Single(document.Diagnostics.ToArray());
+            Diagnostic error = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.GanttDependencyCycle, error.Code);
             Assert.Equal(DiagnosticSeverity.Error, error.Severity);
             Assert.Equal(reference, document.Text(error.Span).ToString());
@@ -117,8 +116,8 @@ public sealed class GanttRecoveryTests {
     [Fact]
     public void UntilReferences_OnlyNeedStartsAndDoNotCreateAFalseEndCycle() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("gantt\ntodayMarker off\nA: a, 2026-01-01, until b\nB: b, 2026-01-01, until a");
-        var content = Content(Arrange(document, true, new DateTime(2026, 1, 7)));
+        MermaidDocument document = context.ParseReused("gantt\ntodayMarker off\nA: a, 2026-01-01, until b\nB: b, 2026-01-01, until a");
+        ScheduleContent content = Content(Arrange(document, true, new DateTime(2026, 1, 7)));
         Assert.Equal(2, content.Items.Count);
         Assert.All(content.Items, task => {
             Assert.Equal(new DateTime(2026, 1, 1), task.Start);
@@ -130,8 +129,8 @@ public sealed class GanttRecoveryTests {
     [Fact]
     public void MilestoneCentering_DoesNotChangeDatesUsedByItsDependants() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("gantt\ntodayMarker off\nMarker: milestone, m, 2026-01-01, 2d\nAfter: a, after m, 1d\nUntil: u, 2025-12-31, until m");
-        var content = Content(Arrange(document, true, new DateTime(2026, 1, 7)));
+        MermaidDocument document = context.ParseReused("gantt\ntodayMarker off\nMarker: milestone, m, 2026-01-01, 2d\nAfter: a, after m, 1d\nUntil: u, 2025-12-31, until m");
+        ScheduleContent content = Content(Arrange(document, true, new DateTime(2026, 1, 7)));
         Assert.Equal(new DateTime(2026, 1, 2), content.Items[0].Start);
         Assert.Equal(content.Items[0].Start, content.Items[0].End);
         Assert.Equal(new DateTime(2026, 1, 3), content.Items[1].Start);
@@ -142,15 +141,15 @@ public sealed class GanttRecoveryTests {
     [Fact]
     public void MissingUntil_EndingBeforeTheStart_IsDrawnWithNoWidthUntilALaterHostDate() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("gantt\ntodayMarker off\nA: a, 2026-01-10, until missing");
+        MermaidDocument document = context.ParseReused("gantt\ntodayMarker off\nA: a, 2026-01-10, until missing");
         var options = new PixelLayoutOptions { Now = new DateTime(2026, 1, 7) };
         for (int retry = 0; retry < 2; retry++) {
-            var early = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
-            var task = Assert.Single(Content(early).Items);
+            PixelScene early = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
+            ScheduleItem task = Assert.Single(Content(early).Items);
             Assert.Equal(task.Start, task.End);
         }
         Assert.Single(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.GanttUnknownReference);
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options with { Now = new DateTime(2026, 1, 12) }));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options with { Now = new DateTime(2026, 1, 12) }));
         Assert.Equal(new DateTime(2026, 1, 12), Assert.Single(Content(scene).Items).End);
     }
 
@@ -162,16 +161,16 @@ public sealed class GanttRecoveryTests {
             source.Append("A:a").Append(i).Append(",after a").Append(i + 1).Append(",1d\n");
         source.Append("A:a999,2026-01-01,1d");
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source.ToString());
+        MermaidDocument document = context.ParseReused(source.ToString());
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = count };
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.Equal(count, Content(scene).Items.Count);
         Assert.Equal(new DateTime(2026, 1, 1).AddDays(count - 1), Content(scene).Items[0].Start);
         Assert.Equal(new DateTime(2026, 1, 2), Content(scene).Items[^1].End);
         // A thousand tasks are over the 16-megapixel raster: the only warning is RasterTooLarge.
         Assert.DoesNotContain(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code != DiagnosticCode.RasterTooLarge);
         Assert.Null(OrNull.Arrange(document, options with { MaxNodes = count - 1 }));
-        var error = Assert.Single(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code != DiagnosticCode.RasterTooLarge);
+        Diagnostic error = Assert.Single(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code != DiagnosticCode.RasterTooLarge);
         Assert.Equal(DiagnosticCode.TooManyNodes, error.Code);
         Assert.Contains("a999", document.Text(error.Span).ToString(), StringComparison.Ordinal);
     }
@@ -181,7 +180,7 @@ public sealed class GanttRecoveryTests {
     private static ScheduleContent Content(PixelScene scene) => Assert.IsType<ScheduleContent>(scene.Chart!.Model.Content);
     private static GanttReference[] References(MermaidDocument document) {
         var references = new List<GanttReference>();
-        foreach (var reference in document.Descendants<GanttReference>())
+        foreach (GanttReference reference in document.Descendants<GanttReference>())
             references.Add(reference);
         return [.. references];
     }
@@ -198,7 +197,7 @@ public sealed class GanttRecoveryTests {
     [InlineData("A: a, 2024-01-05, 1d\nB: 2024-01-08, until a", 2024, 1, 8)]
     public void TaskEnds_FollowMermaidsDurationsAndFallbacks(string tasks, int year, int month, int day) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("gantt\ntodayMarker off\ndateFormat YYYY-MM-DD\n" + tasks);
+        MermaidDocument document = context.ParseReused("gantt\ntodayMarker off\ndateFormat YYYY-MM-DD\n" + tasks);
         Assert.False(document.HasErrors);
         Assert.Equal(new DateTime(year, month, day), Content(Arrange(document, true, new DateTime(2024, 1, 1))).Items[^1].End);
     }
@@ -206,7 +205,7 @@ public sealed class GanttRecoveryTests {
     [Fact]
     public void TagAfterAField_IsTheField() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("gantt\ndateFormat YYYY-MM-DD\na :2024-01-01, crit");
+        MermaidDocument document = context.ParseReused("gantt\ndateFormat YYYY-MM-DD\na :2024-01-01, crit");
         foreach (GanttTask task in document.Descendants<GanttTask>())
             Assert.Equal(GanttTags.None, task.Tags);
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic is { Code: DiagnosticCode.InvalidDate, Severity: DiagnosticSeverity.Warning });

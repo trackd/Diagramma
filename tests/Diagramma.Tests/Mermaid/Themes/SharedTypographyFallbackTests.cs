@@ -1,6 +1,4 @@
-using System.Numerics;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Themes;
 
@@ -22,7 +20,7 @@ public sealed class SharedTypographyFallbackTests {
         }
         public float Measure(ReadOnlySpan<char> text, float size, LabelDecoration decoration) => text.Length * size * 0.75f;
         public LabelInkBounds GetInkBounds(in GeometryLabel label) =>
-            new(new(label.Left, label.Y - label.FontSize / 2), new(label.Left + label.Width, label.Y + label.FontSize / 2));
+            new(new(label.Left, label.Y - (label.FontSize / 2)), new(label.Left + label.Width, label.Y + (label.FontSize / 2)));
         public void Rasterize(in GeometryLabel label, Span<byte> coverage, int width, int height) {
             RasterCalls++;
             coverage.Fill(255);
@@ -38,14 +36,14 @@ public sealed class SharedTypographyFallbackTests {
     public void UnavailableSourceFamily_UsesTheHostFallback_AndWarnsOnlyOfAnUnreadableOne(string body) {
         foreach (bool variable in new[] { false, true }) {
             foreach (string family in new[] { "Source Face", "var(--missing)", "'Missing, monospace, Face'", "'monospace'" }) {
-                foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
+                foreach (DiagramTheme? theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
                     string source = Source(body, family, variable);
                     using var parser = new MermaidParserContext();
-                    var document = parser.ParseReused(source);
+                    MermaidDocument document = parser.ParseReused(source);
                     var face = new HostFont();
                     var options = new PixelLayoutOptions { DefaultTheme = theme, FontResolver = face, Width = 300 };
                     for (int retry = 0; retry < 2; retry++) {
-                        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
+                        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
                         Assert.Contains(face.Family, SvgEncoder.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);
                         scene.Rasterize(new RgbaRaster(), new RasterOptions { Labels = RasterLabels.Bake });
                         Assert.True(face.RasterCalls > 0);
@@ -55,7 +53,7 @@ public sealed class SharedTypographyFallbackTests {
                             Assert.Empty(document.Diagnostics.ToArray());
                             continue;
                         }
-                        var warning = Assert.Single(document.Diagnostics.ToArray());
+                        Diagnostic warning = Assert.Single(document.Diagnostics.ToArray());
                         Assert.Equal(DiagnosticCode.ThemeVariableDropped, warning.Code);
                         Assert.Equal(DiagnosticSeverity.Warning, warning.Severity);
                         Assert.Equal("\"" + family.Replace("'", "\\u0027", StringComparison.Ordinal) + "\"", document.Text(warning.Span).ToString());
@@ -72,9 +70,9 @@ public sealed class SharedTypographyFallbackTests {
     [InlineData("Source Face", true)]
     public void SupportedSourceFamily_SuppressesTheHostFallback(string family, bool available) {
         using var parser = new MermaidParserContext();
-        var document = parser.ParseReused(Source("zenuml\nApi.read()", family, false));
+        MermaidDocument document = parser.ParseReused(Source("zenuml\nApi.read()", family, false));
         var face = new HostFont { SourceAvailable = available };
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { FontResolver = face }));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { FontResolver = face }));
         Assert.Equal(0, face.DefaultRequests);
         Assert.Equal(1, face.SourceRequests);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -84,9 +82,9 @@ public sealed class SharedTypographyFallbackTests {
     [Fact]
     public void ThemeOptOut_RetainsTheHostDefaultAndSkipsSourceWarnings() {
         using var parser = new MermaidParserContext();
-        var document = parser.ParseReused(Source("zenuml\nApi.read()", "var(--missing)", true));
+        MermaidDocument document = parser.ParseReused(Source("zenuml\nApi.read()", "var(--missing)", true));
         var face = new HostFont();
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { FontResolver = face, Theme = DiagramTheme.Default }));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { FontResolver = face, Theme = DiagramTheme.Default }));
         Assert.Contains(face.Family, SvgEncoder.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);
         Assert.Equal(1, face.DefaultRequests);
         Assert.Equal(0, face.SourceRequests);
@@ -96,7 +94,7 @@ public sealed class SharedTypographyFallbackTests {
     [Fact]
     public void SourceAvailability_IsResolvedAgainForEachArrangement() {
         using var parser = new MermaidParserContext();
-        var document = parser.ParseReused(Source("zenuml\nApi.read()", "Source Face", false));
+        MermaidDocument document = parser.ParseReused(Source("zenuml\nApi.read()", "Source Face", false));
         var face = new HostFont();
         var options = new PixelLayoutOptions { FontResolver = face };
         Assert.NotNull(MermaidDiagram.Arrange(document, options));
@@ -111,11 +109,12 @@ public sealed class SharedTypographyFallbackTests {
     [Fact]
     public void SuppliedHostFace_IsRetainedWhenTheSourceFamilyIsUnavailable() {
         using var parser = new MermaidParserContext();
-        var document = parser.ParseReused(Source("zenuml\nApi.read()", "Source Face", false));
+        MermaidDocument document = parser.ParseReused(Source("zenuml\nApi.read()", "Source Face", false));
         var supplied = new HostFont();
         var resolver = new HostFont();
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
-            Font = new LabelFont { Face = supplied }, FontResolver = resolver,
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
+            Font = new LabelFont { Face = supplied },
+            FontResolver = resolver,
         }));
         scene.Rasterize(new RgbaRaster(), new RasterOptions { Labels = RasterLabels.Bake });
         Assert.True(supplied.RasterCalls > 0);

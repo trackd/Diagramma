@@ -124,7 +124,9 @@ internal struct ZenUmlReferenceData {
 /// <summary>A ZenUML document. Its typed statements preserve nesting and original source ownership.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct ZenUmlDiagram : ISyntaxNode<ZenUmlDiagram> {
-    internal ZenUmlDiagram(SyntaxNode node) => Node = node;
+    internal ZenUmlDiagram(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -149,7 +151,9 @@ public readonly struct ZenUmlDiagram : ISyntaxNode<ZenUmlDiagram> {
 /// <summary>A declaration or mention. Canonical identity is the first mention; effective declaration fields are source-backed.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct ZenUmlParticipant : ISyntaxNode<ZenUmlParticipant> {
-    internal ZenUmlParticipant(SyntaxNode node) => Node = node;
+    internal ZenUmlParticipant(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -229,7 +233,9 @@ public readonly struct ZenUmlParticipant : ISyntaxNode<ZenUmlParticipant> {
 /// <summary>A named group of participants.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct ZenUmlGroup : ISyntaxNode<ZenUmlGroup> {
-    internal ZenUmlGroup(SyntaxNode node) => Node = node;
+    internal ZenUmlGroup(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -253,7 +259,9 @@ public readonly struct ZenUmlGroup : ISyntaxNode<ZenUmlGroup> {
 /// <summary>A source-backed call, message, fragment, reference or divider.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct ZenUmlStatement : ISyntaxNode<ZenUmlStatement> {
-    internal ZenUmlStatement(SyntaxNode node) => Node = node;
+    internal ZenUmlStatement(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -327,7 +335,9 @@ public readonly struct ZenUmlStatement : ISyntaxNode<ZenUmlStatement> {
 /// <summary>One source-ordered branch or section of a fragment.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct ZenUmlSection : ISyntaxNode<ZenUmlSection> {
-    internal ZenUmlSection(SyntaxNode node) => Node = node;
+    internal ZenUmlSection(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -352,7 +362,9 @@ public readonly struct ZenUmlSection : ISyntaxNode<ZenUmlSection> {
 /// <summary>One participant named in a reference frame.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct ZenUmlReference : ISyntaxNode<ZenUmlReference> {
-    internal ZenUmlReference(SyntaxNode node) => Node = node;
+    internal ZenUmlReference(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }

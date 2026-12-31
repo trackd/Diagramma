@@ -1,5 +1,3 @@
-using Diagramma.Mermaid.Parsing;
-
 namespace Diagramma.Mermaid.Diagrams.Journey;
 
 /// <summary>Pipeline entry for <c>journey</c>.</summary>

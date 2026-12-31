@@ -1,6 +1,3 @@
-using Diagramma.Mermaid;
-
-
 namespace Diagramma.Tests.Mermaid.Parsing.Styles;
 
 /// <summary>
@@ -49,7 +46,7 @@ public sealed class CallFormTests {
         Assert.Null(bare.Theme);
         Assert.NotEqual(wanted, Svg(bare));
         // The builders follow the same rule.
-        var flow = MermaidDiagram.Flowchart(DiagramDirection.LeftToRight).Node("A").Node("B").Edge("A", "B");
+        FlowchartBuilder flow = MermaidDiagram.Flowchart(DiagramDirection.LeftToRight).Node("A").Node("B").Edge("A", "B");
         Assert.Equal(DiagramTheme.Default, flow.Arrange().Theme);
         Assert.Null(flow.Arrange(layout: new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }).Theme);
         Assert.Equal(DiagramTheme.Forest, flow.Arrange(DiagramTheme.Forest, layout: new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }).Theme);

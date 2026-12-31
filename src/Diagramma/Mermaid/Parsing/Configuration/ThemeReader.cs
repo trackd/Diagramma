@@ -13,12 +13,23 @@ internal static partial class ThemeReader {
     internal const int MaxVariables = 256, MaxDepth = 16;
 
     private static string ThemeName(ReadOnlySpan<char> value) => value switch {
-        "default" => "default", "dark" => "dark", "forest" => "forest", "neutral" => "neutral", "base" => "base",
-        "redux" => "redux", "redux-color" => "redux-color", "redux-dark" => "redux-dark", "redux-dark-color" => "redux-dark-color",
-        "neo" => "neo", "neo-dark" => "neo-dark", "classic" => "classic", "classic-dark" => "classic-dark",
+        "default" => "default",
+        "dark" => "dark",
+        "forest" => "forest",
+        "neutral" => "neutral",
+        "base" => "base",
+        "redux" => "redux",
+        "redux-color" => "redux-color",
+        "redux-dark" => "redux-dark",
+        "redux-dark-color" => "redux-dark-color",
+        "neo" => "neo",
+        "neo-dark" => "neo-dark",
+        "classic" => "classic",
+        "classic-dark" => "classic-dark",
         // Mermaid 13 draws `auto` as its default theme, and as `dark` under a dark colour scheme: Read keeps it as default with
         // Found.Auto, and Apply draws it dark on a dark host theme.
-        "auto" => "auto", _ => value.ToString()
+        "auto" => "auto",
+        _ => value.ToString()
     };
 
     /// <summary>Whether Mermaid 13 ships a theme of this name (core/src/theme/registry.ts THEME_NAMES).</summary>
@@ -43,7 +54,7 @@ internal static partial class ThemeReader {
 
     /// <summary>Explicit responsive SVG sizing for families without their own settings reader.</summary>
     internal static bool? SvgUseMaxWidth(MermaidDocument document) {
-        DiagramProfile profile = DiagramProfile.Of(document);
+        var profile = DiagramProfile.Of(document);
         if (profile.UseMaxWidth is { } useMaxWidth)
             return useMaxWidth(document);
         string? section = profile.SvgSection;
@@ -51,7 +62,7 @@ internal static partial class ThemeReader {
             return null;
         Found found = Read(document);
         // These three take any falsy value for false (diagram-treemap config.ts, `useMaxWidth(…, 'truthy')`).
-        return found.SvgWidths.TryGetValue(section, out var setting)
+        return found.SvgWidths.TryGetValue(section, out (string Value, SourceSpan Span, bool IsString) setting)
             ? Responsive(document, setting.Value, setting.Span, setting.IsString)
                 && !((section is "treemap" or "treeView" or "wardley-beta") && (setting.IsString ? setting.Value.Length == 0 : setting.Value == "0")) : null;
     }
@@ -125,8 +136,10 @@ internal static partial class ThemeReader {
         if (options.Theme?.Tokens.Family == ThemeFamily.Redux && font.Kind == LabelFontKind.Sans)
             font = font with { Kind = LabelFontKind.Recursive };
         // The host's resolver is asked for the default font too: most diagrams name none.
-        if (options.FontResolver is { } resolver)
+        if (options.FontResolver is { } resolver) {
             font = font with { Face = resolver.Resolve(font.Family, font.Kind) };
+            font.Validate();
+        }
         return font == options.Font ? options : options with { Font = font };
     }
 
@@ -149,19 +162,27 @@ internal static partial class ThemeReader {
                     found.Variables[key] = resolved ?? throw new InvalidOperationException("The theme value resolver returned a null value.");
             }
             if (!found.Variables.ContainsKey("fontFamily") && found.FontFamily is { } family &&
-                resolver.TryResolve("fontFamily", family, found.FontFamilySpan, out string? resolvedFamily))
+                resolver.TryResolve("fontFamily", family, found.FontFamilySpan, out string? resolvedFamily)) {
                 found.FontFamily = resolvedFamily ?? throw new InvalidOperationException("The theme value resolver returned a null value.");
+            }
+
             found.DropRefusedVariables();
             resolvedOptions = options with { ResolvedThemeVariables = found.Variables, ResolvedFontFamily = found.FontFamily };
         }
-        if (found.RefusedVariables is { } refused)
-            foreach ((SourceSpan span, string message) in refused)
+        if (found.RefusedVariables is { } refused) {
+            foreach ((SourceSpan span, string message) in refused) {
                 if (!Dropped(document, span))
                     document.Report(DiagnosticSeverity.Warning, span, DiagnosticCode.ThemeVariableDropped, message, default);
-        if (kind == DiagramFamily.Journey)
-            foreach ((string key, string value) in found.Variables)
+            }
+        }
+
+        if (kind == DiagramFamily.Journey) {
+            foreach ((string key, string value) in found.Variables) {
                 if (JourneyThemeColors.IsOption(key) && !ThemeVariables.TryColor(value, (options.Theme?.Background ?? 0xffffff).Rgb, out _))
                     SequenceWarning(document, found.VariableSpans[key]);
+            }
+        }
+
         if (kind == DiagramFamily.Agentflow)
             return Outlines(document, found, EdgeLabels(document, found, ModernTheme(document, found, resolvedOptions)));
         if (kind == DiagramFamily.Json && options.Theme is not { Tokens.Family: not ThemeFamily.Classic } && found.Theme is "redux" or "redux-color" or "redux-dark" or "redux-dark-color" or "neo" or "neo-dark")
@@ -171,12 +192,13 @@ internal static partial class ThemeReader {
         // `auto` follows the host, as Mermaid's follows prefers-color-scheme: dark on a dark host theme, else default.
         string name = found.Auto && options.Theme?.DarkPage == true ? "dark" : found.Theme ?? "default";
         bool mermaid13 = options.Theme is { Tokens.Family: not ThemeFamily.Classic };
-        if (mermaid13 && (name == "dark" || found.Theme is null && options.Theme?.IsDark == true))
+        if (mermaid13 && (name == "dark" || (found.Theme is null && options.Theme?.IsDark == true)))
             return Outlines(document, found, EdgeLabels(document, found, JsonConfigured(document, found, resolvedOptions with { Theme = EntityRows(document, found, ThemeVariables.FollowGantt(ThemeVariables.ModernDark(found.Variables), found.Variables)) })));
         IReadOnlyDictionary<string, string> themeVariables = found.Variables;
         if (kind == DiagramFamily.EventModeling && found.Variables.TryGetValue("background", out string? background)) {
-            if (!CssColor.TryRead(background, out RgbaColor ink))
+            if (!CssColor.TryRead(background, out RgbaColor ink)) {
                 document.Report(DiagnosticSeverity.Warning, found.VariableSpans["background"], DiagnosticCode.NotRendered);
+            }
             else if (!ThemeVariables.TryColorComponents(background, out _, out _)) {
                 // Keep the effective host values and raw syntax intact; normalize only the theme calculation input.
                 themeVariables = new Dictionary<string, string>(found.Variables, StringComparer.Ordinal) {
@@ -202,21 +224,29 @@ internal static partial class ThemeReader {
                 ThemeTokens redux = ThemeTokens.Redux;
                 theme = theme with {
                     Tokens = mermaid13 ? name.StartsWith("neo", StringComparison.Ordinal) ? ThemeTokens.Neo : redux : theme.Tokens with {
-                        ClassMarkers = redux.ClassMarkers, RequirementBorderSize = redux.RequirementBorderSize, RelationArrowScale = redux.RelationArrowScale,
-                        SubroutinePaddingX = redux.SubroutinePaddingX, SubroutinePaddingY = redux.SubroutinePaddingY,
+                        ClassMarkers = redux.ClassMarkers,
+                        RequirementBorderSize = redux.RequirementBorderSize,
+                        RelationArrowScale = redux.RelationArrowScale,
+                        SubroutinePaddingX = redux.SubroutinePaddingX,
+                        SubroutinePaddingY = redux.SubroutinePaddingY,
                     },
                     EntityRows = null,
                 };
             }
         }
-        if (mermaid13 && found.Theme is null or "default")
+        if (mermaid13 && found.Theme is null or "default") {
             theme = ThemeVariables.ReduxGanttDefaults(theme, found.Variables);
+        }
         else if (mermaid13 && (found.Variables.ContainsKey("primaryColor") || found.Variables.ContainsKey("primaryBorderColor"))
-            && (name.StartsWith("neo", StringComparison.Ordinal) || name.StartsWith("redux", StringComparison.Ordinal)))
+            && (name.StartsWith("neo", StringComparison.Ordinal) || name.StartsWith("redux", StringComparison.Ordinal))) {
             theme = ThemeVariables.FollowGantt(theme, found.Variables);
-        if (mermaid13 && (kind is DiagramFamily.Flowchart or DiagramFamily.State || kind == DiagramFamily.Entity && !theme.ReduxColorSlots || found.ThemeSection == "block")
-            && found.Variables.ContainsKey("mainBkg") && !found.Variables.ContainsKey("nodeTextColor"))
+        }
+
+        if (mermaid13 && (kind is DiagramFamily.Flowchart or DiagramFamily.State || (kind == DiagramFamily.Entity && !theme.ReduxColorSlots) || found.ThemeSection == "block")
+            && found.Variables.ContainsKey("mainBkg") && !found.Variables.ContainsKey("nodeTextColor")) {
             theme = NodeInk(theme, name);
+        }
+
         return Outlines(document, found, EdgeLabels(document, found, JsonConfigured(document, found, resolvedOptions with { Theme = EntityRows(document, found, theme) })), mermaid13);
     }
 
@@ -242,7 +272,7 @@ internal static partial class ThemeReader {
             ReadOnlySpan<char> value = text.AsSpan().Trim();
             if (value.EndsWith("px", StringComparison.OrdinalIgnoreCase))
                 value = value[..^2];
-            if (float.TryParse(value, System.Globalization.NumberStyles.AllowDecimalPoint, System.Globalization.CultureInfo.InvariantCulture, out float offset) && offset <= 1000)
+            if (float.TryParse(value, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out float offset) && offset <= 1000)
                 theme = theme with { Tokens = theme.Tokens with { ErZeroOrMoreCircleOffset = offset } };
             else
                 VariableWarning(document, found, "erZeroOrMoreCircleOffset");
@@ -279,7 +309,7 @@ internal static partial class ThemeReader {
 
     /// <summary>A flowchart's or mindmap's shape paddings as the author set them, over the theme's (Mermaid 13's core/src/theme/theme.ts <c>padding</c>).</summary>
     private static LayoutSettings Paddings(MermaidDocument document, Found found, LayoutSettings options) {
-        var variables = options.ResolvedThemeVariables ?? found.Variables;
+        IReadOnlyDictionary<string, string> variables = options.ResolvedThemeVariables ?? found.Variables;
         if (found.Profile.Family is not (DiagramFamily.Flowchart or DiagramFamily.Mindmap) || variables.Count == 0 || options.Theme is not { } theme)
             return options;
         ThemeTokens tokens = theme.Tokens;
@@ -329,7 +359,7 @@ internal static partial class ThemeReader {
         // Agentflow reads the gradient itself (AgentflowConfiguration).
         if (!mermaid13 || options.Theme is not { } theme || found.Profile.Family == DiagramFamily.Agentflow)
             return options;
-        DiagramTheme outlined = ThemeVariables.WithGradient(theme, options.ResolvedThemeVariables ?? found.Variables, out var refused);
+        DiagramTheme outlined = ThemeVariables.WithGradient(theme, options.ResolvedThemeVariables ?? found.Variables, out (bool Use, bool Start, bool Stop) refused);
         if (refused.Use)
             VariableWarning(document, found, "useGradient");
         if (refused.Start)
@@ -346,8 +376,10 @@ internal static partial class ThemeReader {
     /// </summary>
     private static LayoutSettings TextSize(MermaidDocument document, Found found, in LayoutSettings options) {
         if (options.Theme is not { } theme || !(options.ResolvedThemeVariables ?? found.Variables).TryGetValue("fontSize", out string? size)
-            || found.Profile.Family is DiagramFamily.Sequence or DiagramFamily.ZenUml or DiagramFamily.Json or DiagramFamily.Agentflow or DiagramFamily.EventModeling)
+            || found.Profile.Family is DiagramFamily.Sequence or DiagramFamily.ZenUml or DiagramFamily.Json or DiagramFamily.Agentflow or DiagramFamily.EventModeling) {
             return options;
+        }
+
         if (TryFontSize(size, options.Font.Size, out float pixels))
             return options with { Theme = theme with { Tokens = theme.Tokens with { FontSize = pixels * (16 / options.Font.Size) } } };
         SequenceWarning(document, found.VariableSpans["fontSize"]);
@@ -366,9 +398,9 @@ internal static partial class ThemeReader {
             ? options with { Theme = theme with { NoDropShadow = true } } : options;
 
     private static LayoutSettings EdgeLabels(MermaidDocument document, Found found, in LayoutSettings options) {
-        if (found.Profile.EdgeLabels is not ({ } ink, { } background) || options.Theme is not { } theme)
+        if (found.Profile.EdgeLabels is not ( { } ink, { } background) || options.Theme is not { } theme)
             return options;
-        var variables = options.ResolvedThemeVariables ?? found.Variables;
+        IReadOnlyDictionary<string, string> variables = options.ResolvedThemeVariables ?? found.Variables;
         int? text = ReadColor(ink, "edgeLabelColor"), fill = ReadColor(background, "edgeLabelBackground");
         // The ink is contrast(<tag>, textColor, contrast(<tag>, #000000, #ffffff)) in every type's theme table, so an
         // authored tag alone re-inks its text.
@@ -377,9 +409,12 @@ internal static partial class ThemeReader {
         // A tag nobody wrote is the page's colour (edgeLabelBackground: background), so an author's page re-inks it alike.
         else if (!text.HasValue && theme.EdgeLabelBackground is null && variables.ContainsKey("background") && LabelInk(theme, theme.Background.Rgb) is var ink13 && ink13 != theme.Text)
             text = ink13;
-        return text.HasValue || fill.HasValue ? options with { Theme = theme with {
-            EdgeLabelText = text ?? theme.EdgeLabelText, EdgeLabelBackground = fill ?? theme.EdgeLabelBackground,
-        } } : options;
+        return text.HasValue || fill.HasValue ? options with {
+            Theme = theme with {
+                EdgeLabelText = text ?? theme.EdgeLabelText,
+                EdgeLabelBackground = fill ?? theme.EdgeLabelBackground,
+            }
+        } : options;
 
         int? ReadColor(string name, string fallback) {
             string key = variables.ContainsKey(name) ? name : fallback;
@@ -404,11 +439,13 @@ internal static partial class ThemeReader {
     private static LayoutSettings JsonConfigured(MermaidDocument document, Found found, in LayoutSettings options) {
         if (found.Profile.Family != DiagramFamily.Json)
             return options;
-        var result = options with { JsonThemeResolved = true };
+        LayoutSettings result = options with { JsonThemeResolved = true };
         if (found.Variables.Count == 0 && found.FontFamily is null)
             return result;
-        return Shadow(found, result with { JsonAppearance = new(document, result, options.ResolvedThemeVariables ?? found.Variables,
-            found.VariableSpans, options.ThemeValueResolver is null ? found.FontFamily : options.ResolvedFontFamily, found.FontFamilySpan) });
+        return Shadow(found, result with {
+            JsonAppearance = new(document, result, options.ResolvedThemeVariables ?? found.Variables,
+            found.VariableSpans, options.ThemeValueResolver is null ? found.FontFamily : options.ResolvedFontFamily, found.FontFamilySpan)
+        });
     }
 
     private static LayoutSettings ModernTheme(MermaidDocument document, Found found, in LayoutSettings options) {
@@ -445,25 +482,34 @@ internal static partial class ThemeReader {
             variables["clusterBkg"] = dark ? "#201f1f" : "#ffffff";
             variables["clusterBorder"] = dark ? "#cccccc" : "#000000";
         }
-        foreach (var variable in found.Variables)
+        foreach (KeyValuePair<string, string> variable in found.Variables)
             variables[variable.Key] = variable.Value;
         if (name == "base") {
             int primary = 0xfff4dd;
             if (variables.TryGetValue("primaryColor", out string? color) &&
-                CssColor.TryRead(color, out RgbaColor ink))
+                CssColor.TryRead(color, out RgbaColor ink)) {
                 primary = ink.Rgb;
+            }
+
             bool darkMode = variables.TryGetValue("darkMode", out string? mode) && mode == "true";
             variables.TryAdd("primaryBorderColor", $"#{ThemeVariables.Mix(darkMode ? 0xffffff : 0, primary, darkMode ? 0.2 : 0.15):x6}");
-            variables.TryAdd("primaryTextColor", Layout.Pixels.Drawing.PixelChart.Contrast(primary) == 0xffffff ? "#f4f4f4" : "#333333");
+            variables.TryAdd("primaryTextColor", PixelChart.Contrast(primary) == 0xffffff ? "#f4f4f4" : "#333333");
         }
         DiagramTheme theme = ThemeVariables.Calculate(redux || neo ? "default" : name, variables, redux || neo || options.Theme is { Tokens.Family: not ThemeFamily.Classic }, deriveJourney: !redux && !neo)!;
-        if (redux || neo)
+        if (redux || neo) {
             theme = theme with {
                 PrimaryBorder = variables.ContainsKey("primaryBorderColor") ? theme.PrimaryBorder : dark ? 0xcccccc : neo ? 0xb3b3b3 : 0x28253d,
                 PrimaryText = variables.ContainsKey("primaryTextColor") ? theme.PrimaryText : theme.NodeText.Rgb,
             };
-        return options with { Theme = theme with { ReduxColorSlots = name is "redux-color" or "redux-dark-color", IsDark = dark || theme.IsDark == true,
-            Tokens = neo ? ThemeTokens.Neo : redux ? ThemeTokens.Redux : theme.Tokens } };
+        }
+
+        return options with {
+            Theme = theme with {
+                ReduxColorSlots = name is "redux-color" or "redux-dark-color",
+                IsDark = dark || theme.IsDark == true,
+                Tokens = neo ? ThemeTokens.Neo : redux ? ThemeTokens.Redux : theme.Tokens
+            }
+        };
     }
 
     internal enum CurveKind : byte {
@@ -572,7 +618,7 @@ internal static partial class ThemeReader {
         HasConfiguration(document) && Read(document).AsciiCharset == "ascii" ? CellCharset.Ascii : CellCharset.Unicode;
 
     /// <summary><c>ascii.padding</c>: whether the text drawing has blank room in its boxes and wider gaps (<c>roomy</c>). Mermaid 13 draws states without.</summary>
-    internal static bool Roomy(MermaidDocument document) => HasConfiguration(document) && Read(document).AsciiRoomy && document.Parser is not Diagrams.State.StateParser;
+    internal static bool Roomy(MermaidDocument document) => HasConfiguration(document) && Read(document).AsciiRoomy && document.Parser is not StateParser;
 
     internal static LayoutSettings DiagramTypography(MermaidDocument document, in LayoutSettings options) {
         LabelFont font = options.Font;
@@ -597,16 +643,18 @@ internal static partial class ThemeReader {
             string? family = variables.GetValueOrDefault(familyKey)
                 ?? (options.ThemeValueResolver is null ? found.FontFamily : options.ResolvedFontFamily);
             // The options already draw the document's fontFamily, or warned of it (SourceFamily); zenumlFontFamily is read here.
-            if (family is not null && familyKey == "fontFamily" && options.SourceFamilyApplied)
+            if (family is not null && familyKey == "fontFamily" && options.SourceFamilyApplied) {
                 sourceFamily = ConfigurationFontFamily.Valid(family);
+            }
             else if (family is not null) {
                 SourceSpan span = variables.ContainsKey(familyKey) ? found.VariableSpans[familyKey] : found.FontFamilySpan;
                 if (ConfigurationFontFamily.TryResolve(family, font, options.FontResolver, out LabelFont resolved)) {
                     font = resolved;
                     sourceFamily = true;
                 }
-                else
+                else {
                     SequenceWarning(document, span);
+                }
             }
         }
         if (!sourceFamily && font.Face is null && options.FontResolver is { } resolver)
@@ -617,7 +665,7 @@ internal static partial class ThemeReader {
 
     internal static bool TryFontSize(string text, float basis, out float size) {
         size = 0;
-        if (!ConfigurationFontSize.TryParse(text, out var token))
+        if (!ConfigurationFontSize.TryParse(text, out ConfigurationFontSize token))
             return false;
         size = token.Resolve(basis);
         return float.IsFinite(size) && size is >= 1 and <= 256;
@@ -630,7 +678,7 @@ internal static partial class ThemeReader {
         if (!HasConfiguration(document))
             return default;
         if (document.Filled<JsonSettings>() is not { } cache) {
-            using var caching = document.CacheConfiguration();
+            using MermaidDocument.ConfigurationCaching caching = document.CacheConfiguration();
             cache = document.Table<JsonSettings>();
             if (!cache.Filled) {
                 cache.Items.Clear();
@@ -663,7 +711,7 @@ internal static partial class ThemeReader {
         return new(wrap, collapse);
     }
 
-    private static bool? JsonSvgWidth(MermaidDocument document, Found found) => found.SvgWidths.TryGetValue("json", out var setting)
+    private static bool? JsonSvgWidth(MermaidDocument document, Found found) => found.SvgWidths.TryGetValue("json", out (string Value, SourceSpan Span, bool IsString) setting)
         ? Responsive(document, setting.Value, setting.Span, setting.IsString) : null;
 
     internal static CurveSetting StateCurve(MermaidDocument document, Found found) {
@@ -717,13 +765,17 @@ internal static partial class ThemeReader {
         values.Clear();
         ReadNumbers(document, values);
         DiagramFamily family = DiagramProfile.Of(document).Family;
-        if (family == DiagramFamily.Class)
+        if (family == DiagramFamily.Class) {
             return new(Length(document, values, Key.ClassPadding), Length(document, values, Key.ClassDiagramPadding), null,
                 Length(document, values, Key.ClassNodeSpacing), Length(document, values, Key.ClassRankSpacing), null,
                 Boolean(document, values[(int)Key.ClassHideEmpty]));
-        if (family == DiagramFamily.Entity)
+        }
+
+        if (family == DiagramFamily.Entity) {
             return new(Length(document, values, Key.EntityPadding), Length(document, values, Key.EntityDiagramPadding), Length(document, values, Key.EntityMinimumWidth),
                 Length(document, values, Key.EntityNodeSpacing), Length(document, values, Key.EntityRankSpacing), Length(document, values, Key.EntityWrappingWidth), null);
+        }
+
         if (family == DiagramFamily.Mindmap)
             return new(Length(document, values, Key.MindmapPadding), null, null, null, null, MindmapWidth(document, values[(int)Key.MindmapMaximumWidth]), null);
         return default;
@@ -759,8 +811,10 @@ internal static partial class ThemeReader {
     /// </summary>
     internal static float TitleShift(MermaidDocument document) {
         Key key = DiagramProfile.Of(document).Family switch {
-            DiagramFamily.Class => Key.ClassTitleTopMargin, DiagramFamily.State => Key.StateTitleTopMargin,
-            DiagramFamily.Entity => Key.EntityTitleTopMargin, _ => Key.None,
+            DiagramFamily.Class => Key.ClassTitleTopMargin,
+            DiagramFamily.State => Key.StateTitleTopMargin,
+            DiagramFamily.Entity => Key.EntityTitleTopMargin,
+            _ => Key.None,
         };
         return key != Key.None && ConfigLength(document, key) is { } margin ? margin - DefaultTitleTopMargin : 0;
     }
@@ -770,14 +824,14 @@ internal static partial class ThemeReader {
         if (!HasConfiguration(document))
             return false;
         if (document.Filled<MarkdownSetting>() is not { } cache) {
-            using var caching = document.CacheConfiguration();
+            using MermaidDocument.ConfigurationCaching caching = document.CacheConfiguration();
             cache = document.Table<MarkdownSetting>();
             if (!cache.Filled) {
                 cache.Items.Clear();
                 Span<Setting> values = stackalloc Setting[(int)Key.Count];
                 values.Clear();
                 ReadNumbers(document, values);
-                DiagramProfile profile = DiagramProfile.Of(document);
+                var profile = DiagramProfile.Of(document);
                 cache.Items.Add(new(profile.MarkdownScope == Key.None && (profile.MarkdownSection ?? profile.InitSection) is { } section
                     ? MermaidLabelText.MarkdownAlwaysOn(document, section, byDefault: false)
                     : C4MarkdownFlag(values[(int)profile.MarkdownScope]) ?? C4MarkdownFlag(values[(int)Key.RootMarkdownAlwaysOn]) ?? false));
@@ -857,10 +911,12 @@ internal static partial class ThemeReader {
         string? decoded = null;
         if (!token.IsEmpty && token[0] is '\'' or '"') {
             bool yaml = IsYamlValue(document, setting.Span);
-            if (PlainQuoted(token, yaml))
+            if (PlainQuoted(token, yaml)) {
                 value = token[1..^1];
-            else if (Quoted(token, yaml, out decoded))
+            }
+            else if (Quoted(token, yaml, out decoded)) {
                 value = decoded;
+            }
             else {
                 SequenceWarning(document, setting.Span);
                 return null;
@@ -882,7 +938,7 @@ internal static partial class ThemeReader {
                 cache.Face = resolver.Resolve(name, inherited.Kind);
             }
             if (cache.Face is { } face) {
-                var font = inherited with { Face = face, AuthoredFamily = null };
+                LabelFont font = inherited with { Face = face, AuthoredFamily = null };
                 font.Validate();
                 return font;
             }
@@ -941,9 +997,11 @@ internal static partial class ThemeReader {
             return false;
         if (document.TryGetFrontMatter(out FrontMatter matter) && matter.TryGetEntry("config", out _))
             return true;
-        foreach (Directive directive in document.Descendants<Directive>())
+        foreach (Directive directive in document.Descendants<Directive>()) {
             if (directive.Kind is DirectiveKind.Init or DirectiveKind.Wrap && directive.IsApplied)
                 return true;
+        }
+
         return false;
     }
 
@@ -979,11 +1037,19 @@ internal static partial class ThemeReader {
                 else
                     continue;
             }
-            else if (!yaml || !IsString(value) || value[0] is '{' or '[')
+            else if (!yaml || !IsString(value) || value[0] is '{' or '[') {
                 continue;
+            }
+
             hidden |= value switch {
-                "person" => 1, "softwareSystem" => 2, "container" => 4, "component" => 8,
-                "group" => 16, "deploymentNode" => 32, "infrastructureNode" => 64, _ => (byte)0,
+                "person" => 1,
+                "softwareSystem" => 2,
+                "container" => 4,
+                "component" => 8,
+                "group" => 16,
+                "deploymentNode" => 32,
+                "infrastructureNode" => 64,
+                _ => 0,
             };
         }
         return hidden;
@@ -1020,16 +1086,20 @@ internal static partial class ThemeReader {
 
     /// <summary>Whether an earlier draw of the document has said that the variable at <paramref name="span"/> was dropped.</summary>
     private static bool Dropped(MermaidDocument document, SourceSpan span) {
-        foreach (Diagnostic diagnostic in document.Diagnostics)
+        foreach (Diagnostic diagnostic in document.Diagnostics) {
             if (diagnostic.Code == DiagnosticCode.ThemeVariableDropped && diagnostic.Span == span)
                 return true;
+        }
+
         return false;
     }
 
     internal static void SequenceWarning(MermaidDocument document, SourceSpan span, string? message = null, DiagnosticCode code = DiagnosticCode.NotRendered) {
-        foreach (Diagnostic diagnostic in document.Diagnostics)
+        foreach (Diagnostic diagnostic in document.Diagnostics) {
             if ((diagnostic.Code == code || diagnostic.Code is DiagnosticCode.NotRendered or DiagnosticCode.ThemeVariableDropped) && diagnostic.Span == span)
                 return;
+        }
+
         if (message is null)
             document.Report(DiagnosticSeverity.Warning, span, DiagnosticCode.NotRendered);
         else
@@ -1051,7 +1121,7 @@ internal static partial class ThemeReader {
     /// </summary>
     internal static ReadOnlySpan<RoleSetting<TRole>> RoleSettings<TRole>(MermaidDocument document, Func<string, TRole> parse) where TRole : struct, Enum {
         if (document.Filled<RoleSetting<TRole>>() is not { } source) {
-            using var caching = document.CacheConfiguration();
+            using MermaidDocument.ConfigurationCaching caching = document.CacheConfiguration();
             source = document.Table<RoleSetting<TRole>>();
             if (!source.Filled) {
                 source.Items.Clear();

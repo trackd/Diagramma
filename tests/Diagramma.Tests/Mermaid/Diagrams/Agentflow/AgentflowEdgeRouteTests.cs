@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Numerics;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Agentflow;
@@ -64,8 +63,8 @@ public sealed class AgentflowEdgeRouteTests {
     private static FlowchartPixelLayout Arrange(string source, out PixelSceneBuilder scene, DiagramTheme? host = null) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused(source);
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = host ?? DiagramTheme.Terminal });
-        Assert.True(FlowchartPixelLayout.Arrange(document, options, null, true, out scene, out _, out var layout));
+        LayoutSettings options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = host ?? DiagramTheme.Terminal });
+        Assert.True(FlowchartPixelLayout.Arrange(document, options, null, true, out scene, out _, out FlowchartPixelLayout? layout));
         return layout;
     }
 
@@ -83,7 +82,7 @@ public sealed class AgentflowEdgeRouteTests {
     [InlineData(Branches)]
     [InlineData(Research)]
     public void EveryEdge_RunsAtRightAngles(string source) {
-        var layout = Arrange(source, out _);
+        FlowchartPixelLayout layout = Arrange(source, out _);
         Assert.NotEmpty(layout.Drawn);
         foreach ((Vector2[] route, _) in layout.Drawn)
             AssertSquare(route);
@@ -91,7 +90,7 @@ public sealed class AgentflowEdgeRouteTests {
 
     [Fact]
     public void OffsetBoxes_MoveTheirEndsSoTheLineRunsStraight() {
-        var layout = Arrange(Connector, out _);
+        FlowchartPixelLayout layout = Arrange(Connector, out _);
         // read --> label skips the rank GitHub is in, and runs down beside it in one straight line.
         Vector2[] route = layout.Drawn[0].Route;
         Assert.Equal(2, route.Length);
@@ -103,7 +102,7 @@ public sealed class AgentflowEdgeRouteTests {
 
     [Fact]
     public void LoopBack_IsAParallelStraightLine() {
-        var layout = Arrange(Loop, out _);
+        FlowchartPixelLayout layout = Arrange(Loop, out _);
         Vector2[] down = layout.Drawn[0].Route, up = layout.Drawn[1].Route;
         Assert.Equal(2, down.Length);
         Assert.Equal(2, up.Length);
@@ -114,7 +113,7 @@ public sealed class AgentflowEdgeRouteTests {
 
     [Fact]
     public void BranchLabels_SitOnTheirLines() {
-        var layout = Arrange(Branches, out _);
+        FlowchartPixelLayout layout = Arrange(Branches, out _);
         for (int edge = 1; edge <= 2; edge++) {
             Vector2[] route = layout.Drawn[edge].Route;
             Vector2 label = layout.DrawnLabel(edge);
@@ -130,7 +129,7 @@ public sealed class AgentflowEdgeRouteTests {
 
     [Fact]
     public void TurnsThatShareAGap_DoNotCross() {
-        var layout = Arrange(Research, out _);
+        FlowchartPixelLayout layout = Arrange(Research, out _);
         for (int e = 0; e < layout.Drawn.Count; e++) {
             for (int o = e + 1; o < layout.Drawn.Count; o++)
                 Assert.False(Cross(layout.Drawn[e].Route, layout.Drawn[o].Route), $"edges {e} and {o} cross");
@@ -147,7 +146,10 @@ public sealed class AgentflowEdgeRouteTests {
         }
 
         static bool Proper(Vector2 p, Vector2 q, Vector2 r, Vector2 s) {
-            static float Side(Vector2 o, Vector2 a, Vector2 b) => ((a.X - o.X) * (b.Y - o.Y)) - ((a.Y - o.Y) * (b.X - o.X));
+            static float Side(Vector2 o, Vector2 a, Vector2 b) {
+                return ((a.X - o.X) * (b.Y - o.Y)) - ((a.Y - o.Y) * (b.X - o.X));
+            }
+
             float d1 = Side(r, s, p), d2 = Side(r, s, q), d3 = Side(p, q, r), d4 = Side(p, q, s);
             return d1 * d2 < 0 && d3 * d4 < 0;
         }
@@ -172,7 +174,7 @@ public sealed class AgentflowEdgeRouteTests {
     /// </summary>
     [Fact]
     public void FanOverTwoRanks_NestsItsTracksAsMermaid13() {
-        var layout = Arrange("agentflow-beta\n a -- yes --> b\n a -- no --x c\n a -.- d\n a ---> e\n a -..- f\n a -->|ok| g", out _, DiagramTheme.Default);
+        FlowchartPixelLayout layout = Arrange("agentflow-beta\n a -- yes --> b\n a -- no --x c\n a -.- d\n a ---> e\n a -..- f\n a -->|ok| g", out _, DiagramTheme.Default);
         float?[] tracks = [72.1f, 82.1f, null, 92.1f, 82.1f, 72.1f];
         for (int e = 0; e < tracks.Length; e++) {
             Vector2[] route = layout.Drawn[e].Route;
@@ -194,7 +196,7 @@ public sealed class AgentflowEdgeRouteTests {
 
     [Fact]
     public void ConnectorLinks_AreFineSquareDots() {
-        Arrange(Connector, out var scene);
+        Arrange(Connector, out PixelSceneBuilder? scene);
         var dotted = scene.Commands.Where(command => command.Kind == PixelCommandKind.StrokeBezier && command.Dotted).ToList();
         Assert.Equal(2, dotted.Count);
         Assert.All(dotted, command => Assert.Equal((2f, 2f), command.Pattern));
@@ -202,13 +204,13 @@ public sealed class AgentflowEdgeRouteTests {
 
     [Fact]
     public void Frame_HasMermaidsRoundedSoftBorder() {
-        var layout = Arrange(Connector, out _);
-        var frame = Assert.Single(layout.Boxes, box => box.IsCluster);
+        FlowchartPixelLayout layout = Arrange(Connector, out _);
+        FlowchartPixelLayout.Box frame = Assert.Single(layout.Boxes, box => box.IsCluster);
         Assert.Equal(10, frame.CornerRadius);
         Assert.Equal(0.75f * PixelScene.LinePixel, frame.StrokeWidth);
         Assert.True(frame.Outline.Length > 4, "rounded corners");
-        var item = layout.Graph.Items[Enumerable.Range(0, layout.Boxes.Count).First(i => layout.Boxes[i].IsCluster)];
-        var read = layout.Graph.Items[Enumerable.Range(0, layout.Boxes.Count).First(i => layout.Boxes[i].Label == "Read issues")];
+        LayeredGraph.Item item = layout.Graph.Items[Enumerable.Range(0, layout.Boxes.Count).First(i => layout.Boxes[i].IsCluster)];
+        LayeredGraph.Item read = layout.Graph.Items[Enumerable.Range(0, layout.Boxes.Count).First(i => layout.Boxes[i].Label == "Read issues")];
         // groupPad on the side, titlePad below the title.
         Assert.True(read.Left - item.Left >= 20 - 0.01f);
         Assert.Equal(frame.Text.Size.Y + 16, read.Top - item.Top, 0.5f);
@@ -216,7 +218,7 @@ public sealed class AgentflowEdgeRouteTests {
 
     [Fact]
     public void FrameTitle_MovesOffTheLineThatCrossesIt() {
-        var layout = Arrange("""
+        FlowchartPixelLayout layout = Arrange("""
             agentflow TB
               trigger t["Weekdays at 09:00"]
               flow triage["Issue triage"]
@@ -226,7 +228,7 @@ public sealed class AgentflowEdgeRouteTests {
             """, out _, DiagramTheme.Default);
         // In the redux family's 14 px the title leaves this frame room to step aside; the classic family's 16 px title
         // (83 of the frame's 190 px) has none and stays centred, as Mermaid 13 draws it.
-        var frame = Assert.Single(layout.Boxes, box => box.IsCluster);
+        FlowchartPixelLayout.Box frame = Assert.Single(layout.Boxes, box => box.IsCluster);
         Vector2[] route = layout.Drawn[0].Route;
         float half = frame.Text.Size.X / 2;
         Assert.True(MathF.Abs(frame.LabelCenter.X - route[0].X) >= half, "the title stays clear of the line");

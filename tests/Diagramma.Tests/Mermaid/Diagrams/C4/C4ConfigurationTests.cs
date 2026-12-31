@@ -1,7 +1,5 @@
-using Diagramma.Mermaid.Diagrams.C4;
-using Diagramma.Imaging;
-using Diagramma.Mermaid;
 using System.Xml.Linq;
+using Diagramma.Imaging;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.C4;
 
@@ -11,9 +9,9 @@ public sealed class C4ConfigurationTests {
     private const string Groups = "C4Context\nSystem_Boundary(x, \"X\") {\nSystem(a, \"A\")\n}\nSystem_Boundary(y, \"Y\") {\nSystem(b, \"B\")\n}\nSystem_Boundary(z, \"Z\") {\nSystem(c, \"C\")\n}";
     private static string Init(string settings, string body = Body) => "%%{init:{\"c4\":{" + settings + "}}}%%\n" + body;
     private static (PixelGraph Graph, MermaidDocument Document) Arrange(MermaidParserContext context, string source, bool modern) {
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         string? title = null;
-        var graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref title);
+        PixelGraph? graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref title);
         Assert.NotNull(graph);
         return (graph, document);
     }
@@ -23,8 +21,8 @@ public sealed class C4ConfigurationTests {
     [InlineData(true)]
     public void ShapesPerRow_KeepsStatementOrderAndConnectionsAcrossRows(bool modern) {
         using var context = new MermaidParserContext();
-        var actual = Arrange(context, Init("\"c4ShapeInRow\":2"), modern);
-        var items = actual.Graph.Graph.Items;
+        (PixelGraph Graph, MermaidDocument Document) actual = Arrange(context, Init("\"c4ShapeInRow\":2"), modern);
+        ReadOnlySpan<LayeredGraph.Item> items = actual.Graph.Graph.Items;
         Assert.Equal(items[0].Top, items[1].Top, 2);
         Assert.True(items[0].Right < items[1].Left);
         Assert.True(items[2].Top > items[0].Bottom);
@@ -38,8 +36,8 @@ public sealed class C4ConfigurationTests {
     [InlineData(true)]
     public void BoundariesPerRow_PlacesOneGroupPerRowAndKeepsChildrenInside(bool modern) {
         using var context = new MermaidParserContext();
-        var actual = Arrange(context, Init("\"c4BoundaryInRow\":1", Groups), modern);
-        var items = actual.Graph.Graph.Items;
+        (PixelGraph Graph, MermaidDocument Document) actual = Arrange(context, Init("\"c4BoundaryInRow\":1", Groups), modern);
+        ReadOnlySpan<LayeredGraph.Item> items = actual.Graph.Graph.Items;
         Assert.True(items[2].Top > items[0].Bottom);
         Assert.True(items[4].Top > items[2].Bottom);
         foreach (int group in new[] { 0, 2, 4 }) {
@@ -56,8 +54,8 @@ public sealed class C4ConfigurationTests {
     [InlineData(true)]
     public void UpdateLayoutConfig_OverridesConfiguredRowDefaults(bool modern) {
         using var context = new MermaidParserContext();
-        var actual = Arrange(context, Init("\"c4ShapeInRow\":1", Body + "\nUpdateLayoutConfig($c4ShapeInRow=\"2\")"), modern);
-        var items = actual.Graph.Graph.Items;
+        (PixelGraph Graph, MermaidDocument Document) actual = Arrange(context, Init("\"c4ShapeInRow\":1", Body + "\nUpdateLayoutConfig($c4ShapeInRow=\"2\")"), modern);
+        ReadOnlySpan<LayeredGraph.Item> items = actual.Graph.Graph.Items;
         Assert.Equal(items[0].Top, items[1].Top, 2);
         Assert.True(items[2].Top > items[0].Bottom);
         Assert.Empty(actual.Document.Diagnostics.ToArray());
@@ -68,8 +66,8 @@ public sealed class C4ConfigurationTests {
     [InlineData(true)]
     public void BoundaryLayoutMacro_OverridesTheBoundaryDefault(bool modern) {
         using var context = new MermaidParserContext();
-        var actual = Arrange(context, Init("\"c4BoundaryInRow\":2", Groups + "\nUpdateLayoutConfig($c4BoundaryInRow=\"1\")"), modern);
-        var items = actual.Graph.Graph.Items;
+        (PixelGraph Graph, MermaidDocument Document) actual = Arrange(context, Init("\"c4BoundaryInRow\":2", Groups + "\nUpdateLayoutConfig($c4BoundaryInRow=\"1\")"), modern);
+        ReadOnlySpan<LayeredGraph.Item> items = actual.Graph.Graph.Items;
         Assert.True(items[2].Top > items[0].Bottom);
         Assert.True(items[4].Top > items[2].Bottom);
         Assert.Empty(actual.Document.Diagnostics.ToArray());
@@ -80,8 +78,8 @@ public sealed class C4ConfigurationTests {
     [InlineData(true)]
     public void InvalidMacro_KeepsTheAuthoredConfigurationInsteadOfHardcodedDefaults(bool modern) {
         using var context = new MermaidParserContext();
-        var actual = Arrange(context, Init("\"c4ShapeInRow\":1", Body + "\nUpdateLayoutConfig($c4ShapeInRow=\"0\")"), modern);
-        var items = actual.Graph.Graph.Items;
+        (PixelGraph Graph, MermaidDocument Document) actual = Arrange(context, Init("\"c4ShapeInRow\":1", Body + "\nUpdateLayoutConfig($c4ShapeInRow=\"0\")"), modern);
+        ReadOnlySpan<LayeredGraph.Item> items = actual.Graph.Graph.Items;
         Assert.True(items[1].Top > items[0].Bottom);
         Assert.True(items[2].Top > items[1].Bottom);
         Assert.Equal(DiagnosticSeverity.Info, Assert.Single(actual.Document.Diagnostics.ToArray()).Severity);
@@ -90,8 +88,8 @@ public sealed class C4ConfigurationTests {
     [Fact]
     public void SelfRelationships_KeepTheConfiguredRows() {
         using var context = new MermaidParserContext();
-        var actual = Arrange(context, Init("\"c4ShapeInRow\":1,\"c4BoundaryInRow\":2", Body + "\nRel(a, a, \"Self\")"), true);
-        var plain = Arrange(context, Init("\"c4ShapeInRow\":1,\"c4BoundaryInRow\":2", Body), true);
+        (PixelGraph Graph, MermaidDocument Document) actual = Arrange(context, Init("\"c4ShapeInRow\":1,\"c4BoundaryInRow\":2", Body + "\nRel(a, a, \"Self\")"), true);
+        (PixelGraph Graph, MermaidDocument Document) plain = Arrange(context, Init("\"c4ShapeInRow\":1,\"c4BoundaryInRow\":2", Body), true);
         Assert.Equal(3, actual.Graph.Graph.Edges.Length);
         Assert.Empty(actual.Document.Diagnostics.ToArray());
         Assert.Equal(plain.Graph.Graph.Items[0].Center - plain.Graph.Graph.Items[1].Center, actual.Graph.Graph.Items[0].Center - actual.Graph.Graph.Items[1].Center);
@@ -102,8 +100,8 @@ public sealed class C4ConfigurationTests {
     [InlineData(true)]
     public void ExplicitDirection_AndConfiguredRowsAreIndependent(bool modern) {
         using var context = new MermaidParserContext();
-        var actual = Arrange(context, Init("\"c4ShapeInRow\":2", "C4Context\ndirection LR\nSystem(a, \"A\")\nSystem(b, \"B\")\nSystem(c, \"C\")"), modern);
-        var items = actual.Graph.Graph.Items;
+        (PixelGraph Graph, MermaidDocument Document) actual = Arrange(context, Init("\"c4ShapeInRow\":2", "C4Context\ndirection LR\nSystem(a, \"A\")\nSystem(b, \"B\")\nSystem(c, \"C\")"), modern);
+        ReadOnlySpan<LayeredGraph.Item> items = actual.Graph.Graph.Items;
         Assert.Equal(items[0].Left, items[1].Left, 2);
         Assert.True(items[1].Top > items[0].Bottom);
         Assert.True(items[2].Left > items[0].Right);
@@ -115,7 +113,7 @@ public sealed class C4ConfigurationTests {
     [InlineData("\"wide\"")]
     public void InvalidRowCounts_WarnAtBothSourcesAndPreserveDefaults(string value) {
         using var context = new MermaidParserContext();
-        var actual = Arrange(context, Init("\"c4ShapeInRow\":" + value + ",\"c4BoundaryInRow\":" + value), true);
+        (PixelGraph Graph, MermaidDocument Document) actual = Arrange(context, Init("\"c4ShapeInRow\":" + value + ",\"c4BoundaryInRow\":" + value), true);
         Assert.Equal(actual.Graph.Graph.Items[0].Top, actual.Graph.Graph.Items[2].Top, 2);
         Assert.Equal(2, actual.Document.Diagnostics.Length);
         Assert.All(actual.Document.Diagnostics.ToArray(), diagnostic => Assert.Equal(value, actual.Document.Text(diagnostic.Span).ToString()));
@@ -129,7 +127,7 @@ public sealed class C4ConfigurationTests {
     [InlineData("2147483648", int.MaxValue)]
     public void PositiveIntegerRows_AcceptNumericStringsAndLargerThanTheDiagram(string value, int expected) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Init("\"c4ShapeInRow\":" + value));
+        MermaidDocument document = context.ParseReused(Init("\"c4ShapeInRow\":" + value));
         Assert.Equal(expected, C4Configuration.C4Geometry(document).ShapesPerRow);
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -140,8 +138,8 @@ public sealed class C4ConfigurationTests {
     public void RowConfiguration_MergesIndependentlyAndPreservesNullAndSource(string newline) {
         using var context = new MermaidParserContext();
         string source = ("---\nconfig:\n  c4:\n    c4ShapeInRow: 2\n    c4BoundaryInRow: 1\n---\n" + Init("\"c4ShapeInRow\":null,\"c4BoundaryInRow\":\"3\"")).Replace("\n", newline, StringComparison.Ordinal);
-        var document = context.ParseReused(source);
-        var metrics = C4Configuration.C4Geometry(document);
+        MermaidDocument document = context.ParseReused(source);
+        C4Configuration.C4Metrics metrics = C4Configuration.C4Geometry(document);
         Assert.Equal(2, metrics.ShapesPerRow);
         Assert.Equal(3, metrics.BoundariesPerRow);
         Assert.Equal(source, document.SourceText);
@@ -151,7 +149,7 @@ public sealed class C4ConfigurationTests {
     [Fact]
     public void OmittedC4Configuration_AndTypedRowWritesDoNotAllocate() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Body);
+        MermaidDocument document = context.ParseReused(Body);
         var settings = new ConfigurationNumbers.Setting[(int)ConfigurationNumbers.Key.Count];
         for (int i = 0; i < 10; i++) {
             C4Configuration.C4Geometry(document);
@@ -173,8 +171,8 @@ public sealed class C4ConfigurationTests {
     [InlineData(true, true)]
     public void ConfiguredRows_KeepNodeAndRelationshipContentThroughSvgAndCpuRendering(bool modern, bool boundaries) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(boundaries ? Init("\"c4BoundaryInRow\":1", Groups) : Init("\"c4ShapeInRow\":1"));
-        var scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
+        MermaidDocument document = context.ParseReused(boundaries ? Init("\"c4BoundaryInRow\":1", Groups) : Init("\"c4ShapeInRow\":1"));
+        PixelScene? scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.NotNull(scene);
         Assert.Equal(3, scene.Parts.Count(part => part.Kind == ScenePartKind.Node));
         Assert.Equal(boundaries ? 0 : 2, scene.Parts.Count(part => part.Kind == ScenePartKind.Edge));
@@ -185,9 +183,9 @@ public sealed class C4ConfigurationTests {
         var raster = new RgbaRaster();
         scene.Rasterize(raster, new RasterOptions { Labels = RasterLabels.Bake });
         bool found = false;
-        var pixels = raster.Pixels.Span;
+        ReadOnlySpan<byte> pixels = raster.Pixels.Span;
         for (int i = 0; i + 3 < pixels.Length; i += 4)
-            found |= (pixels[i] << 16 | pixels[i + 1] << 8 | pixels[i + 2]) == C4Palette.Fill(modern, "system", false) && pixels[i + 3] == 255;
+            found |= ((pixels[i] << 16) | (pixels[i + 1] << 8) | pixels[i + 2]) == C4Palette.Fill(modern, "system", false) && pixels[i + 3] == 255;
         Assert.True(found);
         Assert.Empty(document.Diagnostics.ToArray());
     }

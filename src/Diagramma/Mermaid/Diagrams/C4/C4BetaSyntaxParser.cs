@@ -22,7 +22,7 @@ internal ref struct C4BetaSyntaxParser {
         && (text.Length == 7 || !(WordCharacter(text[7]) || text[7] == '-'));
 
     internal static bool IsBeta(MermaidDocument document) {
-        foreach (var child in document.Root.Children()) {
+        foreach (SyntaxNode child in document.Root.Children()) {
             if (child.Kind == SyntaxKind.C4BetaDiagram)
                 return true;
             if (child.Kind == SyntaxKind.C4Diagram)
@@ -53,7 +53,7 @@ internal ref struct C4BetaSyntaxParser {
         return false;
     }
 
-    private SourceSpan Here => new(_at, _at < _end ? 1 : 0);
+    private readonly SourceSpan Here => new(_at, _at < _end ? 1 : 0);
 
     private void Run() {
         int next = _document.BodyStart;
@@ -89,9 +89,11 @@ internal ref struct C4BetaSyntaxParser {
             _document.Error(default, DiagnosticCode.ExpectedHeader);
             return;
         }
-        foreach (var frame in _frames.Span)
+        foreach (Frame frame in _frames.Span) {
             if (frame.Owner >= 0)
                 _document.Error(Data<C4BetaElementData>(frame.Owner).Id, DiagnosticCode.UnclosedBlock);
+        }
+
         Validate();
     }
 
@@ -106,10 +108,12 @@ internal ref struct C4BetaSyntaxParser {
                 else if (value == quote)
                     quote = '\0';
             }
-            else if (!title && value is '\'' or '"')
+            else if (!title && value is '\'' or '"') {
                 quote = value;
-            else if (value == '%' && i + 1 < end && _source[i + 1] == '%')
+            }
+            else if (value == '%' && i + 1 < end && _source[i + 1] == '%') {
                 return i;
+            }
         }
         return end;
     }
@@ -121,9 +125,12 @@ internal ref struct C4BetaSyntaxParser {
         Space();
         if (_at < _end && Word(out kindSpan)) {
             kind = _document.Text(kindSpan) switch {
-                "context" => C4DiagramKind.Context, "container" => C4DiagramKind.Container,
-                "component" => C4DiagramKind.Component, "dynamic" => C4DiagramKind.Dynamic,
-                "deployment" => C4DiagramKind.Deployment, _ => (C4DiagramKind)byte.MaxValue,
+                "context" => C4DiagramKind.Context,
+                "container" => C4DiagramKind.Container,
+                "component" => C4DiagramKind.Component,
+                "dynamic" => C4DiagramKind.Dynamic,
+                "deployment" => C4DiagramKind.Deployment,
+                _ => (C4DiagramKind)byte.MaxValue,
             };
             if (kind == (C4DiagramKind)byte.MaxValue) {
                 Fail(kindSpan, DiagnosticCode.InvalidSetting);
@@ -156,7 +163,7 @@ internal ref struct C4BetaSyntaxParser {
             return;
         int afterWord = _at;
         Space();
-        bool relation = Arrow(out _, out _, consume: false) || Digits(_document.Text(first)) && _at < _end && _source[_at] == ':';
+        bool relation = Arrow(out _, out _, consume: false) || (Digits(_document.Text(first)) && _at < _end && _source[_at] == ':');
         C4BetaElementKind? kind = ElementKind(_document.Text(first));
         if (_frames.Count > 0) {
             if (kind.HasValue && !relation)
@@ -212,8 +219,10 @@ internal ref struct C4BetaSyntaxParser {
             if (!Quoted(out data.Instances))
                 return;
         }
-        else
+        else {
             _at = saved;
+        }
+
         Space();
         int tags = _at;
         if (!Tags(-1))
@@ -231,8 +240,9 @@ internal ref struct C4BetaSyntaxParser {
         _end = start + _document.Row(row).Span.Length;
         _at = final;
         int existing = _document.FindId(_document.Text(data.Id));
-        if (existing < 0)
+        if (existing < 0) {
             _document.AddId(data.Id, row);
+        }
         else {
             _document.Report(DiagnosticSeverity.Error, data.Id, DiagnosticCode.DuplicateIdentifier,
                 "This element id is already declared; every C4 beta element needs its own id.".AsSpan(),
@@ -289,8 +299,11 @@ internal ref struct C4BetaSyntaxParser {
         if (!Word(out SourceSpan span))
             return;
         DiagramDirection? value = _document.Text(span) switch {
-            "TB" => DiagramDirection.TopToBottom, "BT" => DiagramDirection.BottomToTop,
-            "LR" => DiagramDirection.LeftToRight, "RL" => DiagramDirection.RightToLeft, _ => null,
+            "TB" => DiagramDirection.TopToBottom,
+            "BT" => DiagramDirection.BottomToTop,
+            "LR" => DiagramDirection.LeftToRight,
+            "RL" => DiagramDirection.RightToLeft,
+            _ => null,
         };
         if (!value.HasValue) {
             Fail(span, DiagnosticCode.InvalidDirection);
@@ -327,9 +340,12 @@ internal ref struct C4BetaSyntaxParser {
                 return;
             }
             C4BetaStylePropertyKind kind = _document.Text(key) switch {
-                "fill" => C4BetaStylePropertyKind.Fill, "stroke" => C4BetaStylePropertyKind.Stroke,
-                "color" => C4BetaStylePropertyKind.Color, "line" => C4BetaStylePropertyKind.Line,
-                "shape" => C4BetaStylePropertyKind.Shape, _ => C4BetaStylePropertyKind.Unknown,
+                "fill" => C4BetaStylePropertyKind.Fill,
+                "stroke" => C4BetaStylePropertyKind.Stroke,
+                "color" => C4BetaStylePropertyKind.Color,
+                "line" => C4BetaStylePropertyKind.Line,
+                "shape" => C4BetaStylePropertyKind.Shape,
+                _ => C4BetaStylePropertyKind.Unknown,
             };
             Add(SyntaxKind.C4BetaStyleEntry, SourceSpan.FromBounds(key.Start, span.End), row, new C4BetaStyleEntryData { Key = key, Value = span, Kind = kind });
             ReadOnlySpan<char> text = _document.Text(span);
@@ -339,9 +355,10 @@ internal ref struct C4BetaSyntaxParser {
                 return;
             }
             if (!readable || kind == C4BetaStylePropertyKind.Unknown
-                || kind == C4BetaStylePropertyKind.Line && text is not ("solid" or "dashed" or "dotted")
-                || kind == C4BetaStylePropertyKind.Shape && text is not "cylinder")
+                || (kind == C4BetaStylePropertyKind.Line && text is not ("solid" or "dashed" or "dotted"))
+                || (kind == C4BetaStylePropertyKind.Shape && text is not "cylinder")) {
                 _document.Report(DiagnosticSeverity.Warning, kind == C4BetaStylePropertyKind.Unknown ? key : span, DiagnosticCode.C4BetaStyleIgnored);
+            }
         } while (Take(','));
         End();
     }
@@ -498,8 +515,9 @@ internal ref struct C4BetaSyntaxParser {
             length = 4;
             kind = C4BetaRelationKind.Bidirectional;
         }
-        else if (rest.StartsWith("-->"))
+        else if (rest.StartsWith("-->")) {
             length = 3;
+        }
         else if (rest.StartsWith("<--")) {
             length = 3;
             kind = C4BetaRelationKind.Backward;
@@ -536,16 +554,22 @@ internal ref struct C4BetaSyntaxParser {
     private static bool WordCharacter(char value) => char.IsAsciiLetterOrDigit(value) || value == '_';
     private static bool Blank(char value) => value is ' ' or '\t';
     private static bool Digits(ReadOnlySpan<char> text) {
-        foreach (char value in text)
+        foreach (char value in text) {
             if (value is < '0' or > '9')
                 return false;
+        }
+
         return !text.IsEmpty;
     }
     private static C4BetaElementKind? ElementKind(ReadOnlySpan<char> word) => word switch {
-        "person" => C4BetaElementKind.Person, "softwareSystem" => C4BetaElementKind.SoftwareSystem,
-        "container" => C4BetaElementKind.Container, "component" => C4BetaElementKind.Component,
-        "group" => C4BetaElementKind.Group, "deploymentNode" => C4BetaElementKind.DeploymentNode,
-        "infrastructureNode" => C4BetaElementKind.InfrastructureNode, _ => null,
+        "person" => C4BetaElementKind.Person,
+        "softwareSystem" => C4BetaElementKind.SoftwareSystem,
+        "container" => C4BetaElementKind.Container,
+        "component" => C4BetaElementKind.Component,
+        "group" => C4BetaElementKind.Group,
+        "deploymentNode" => C4BetaElementKind.DeploymentNode,
+        "infrastructureNode" => C4BetaElementKind.InfrastructureNode,
+        _ => null,
     };
 
 }

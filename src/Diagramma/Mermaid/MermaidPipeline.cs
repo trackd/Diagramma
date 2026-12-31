@@ -33,7 +33,7 @@ internal interface IDiagramParser {
 internal interface ITextLayout {
     /// <summary>
     /// Arranges at <paramref name="width"/> columns, with the dates and numbers a reader sees written in <paramref name="culture"/>;
-    /// null keeps the type's Mermaid 13 forms (<see cref="Text.DisplayCulture.OrInvariant"/>). <paramref name="now"/> is the time
+    /// null keeps the type's Mermaid 13 forms (<see cref="DisplayCulture.OrInvariant"/>). <paramref name="now"/> is the time
     /// the drawing reads as now (a Gantt chart's today marker and the date parts its format leaves out); null reads the local clock.
     /// </summary>
     bool Arrange(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene);
@@ -64,9 +64,13 @@ internal sealed class MermaidPipeline {
     /// </summary>
     private readonly bool _builtIn;
 
-    internal MermaidPipeline(IDiagramParser[] parsers) => _parsers = parsers;
+    internal MermaidPipeline(IDiagramParser[] parsers) {
+        _parsers = parsers;
+    }
 
-    private MermaidPipeline() => (_parsers, _builtIn) = (new IDiagramParser?[BuiltInCount], true);
+    private MermaidPipeline() {
+        (_parsers, _builtIn) = (new IDiagramParser?[BuiltInCount], true);
+    }
 
     /// <summary>The built-in Mermaid parsers, including pixel-only families and JSON/YAML data diagrams.</summary>
     public static MermaidPipeline Default { get; } = new();
@@ -84,15 +88,40 @@ internal sealed class MermaidPipeline {
 
     // A slot written twice by two threads gets the same singleton both times.
     private static IDiagramParser BuiltIn(int index) => index switch {
-        0 => FlowchartParser.Instance, 1 => SequenceParser.Instance, 2 => StateParser.Instance, 3 => ClassParser.Instance,
-        4 => EntityParser.Instance, 5 => JourneyParser.Instance, 6 => TimelineParser.Instance, 7 => PacketParser.Instance,
-        8 => PieParser.Instance, 9 => QuadrantParser.Instance, 10 => SankeyParser.Instance, 11 => TreemapParser.Instance,
-        12 => RadarParser.Instance, 13 => GanttParser.Instance, 14 => CartesianParser.Instance, 15 => RequirementParser.Instance,
-        16 => MindmapParser.Instance, 17 => KanbanParser.Instance, 18 => ArchitectureParser.Instance, 19 => C4Parser.Instance,
-        20 => GitParser.Instance, 21 => BlockParser.Instance, 22 => TreeViewParser.Instance, 23 => IshikawaParser.Instance,
-        24 => VennParser.Instance, 25 => CynefinParser.Instance, 26 => RailroadParser.Instance, 27 => WardleyParser.Instance,
-        28 => UsecaseParser.Instance, 29 => InfoParser.Instance, EventModelingIndex => EventModelingParser.Instance,
-        31 => Diagrams.Agentflow.AgentflowParser.Instance, 32 => JsonParser.Instance, 33 => ZenUmlParser.Instance,
+        0 => FlowchartParser.Instance,
+        1 => SequenceParser.Instance,
+        2 => StateParser.Instance,
+        3 => ClassParser.Instance,
+        4 => EntityParser.Instance,
+        5 => JourneyParser.Instance,
+        6 => TimelineParser.Instance,
+        7 => PacketParser.Instance,
+        8 => PieParser.Instance,
+        9 => QuadrantParser.Instance,
+        10 => SankeyParser.Instance,
+        11 => TreemapParser.Instance,
+        12 => RadarParser.Instance,
+        13 => GanttParser.Instance,
+        14 => CartesianParser.Instance,
+        15 => RequirementParser.Instance,
+        16 => MindmapParser.Instance,
+        17 => KanbanParser.Instance,
+        18 => ArchitectureParser.Instance,
+        19 => C4Parser.Instance,
+        20 => GitParser.Instance,
+        21 => BlockParser.Instance,
+        22 => TreeViewParser.Instance,
+        23 => IshikawaParser.Instance,
+        24 => VennParser.Instance,
+        25 => CynefinParser.Instance,
+        26 => RailroadParser.Instance,
+        27 => WardleyParser.Instance,
+        28 => UsecaseParser.Instance,
+        29 => InfoParser.Instance,
+        EventModelingIndex => EventModelingParser.Instance,
+        31 => Diagrams.Agentflow.AgentflowParser.Instance,
+        32 => JsonParser.Instance,
+        33 => ZenUmlParser.Instance,
         _ => throw new ArgumentOutOfRangeException(nameof(index)),
     };
 
@@ -127,9 +156,10 @@ internal sealed class MermaidPipeline {
         at = HeaderWord(source, HeaderStart(source));
         ReadOnlySpan<char> written = at.Of(source);
         if (!written.IsEmpty) {
-            foreach (string header in MermaidNames.Headers)
+            foreach (string header in MermaidNames.Headers) {
                 if (written.Equals(header, StringComparison.OrdinalIgnoreCase))
                     return written.SequenceEqual(header) ? null : header;
+            }
         }
         return null;
     }
@@ -166,9 +196,10 @@ internal sealed class MermaidPipeline {
             : Prefix(rest, "graph") is var graph and > 0 ? graph : rest.StartsWith("block:", StringComparison.Ordinal) ? 0 : Prefix(rest, "block");
         return length > 0 ? new(start + length, 0) : new(start, 0);
 
-        static int Prefix(ReadOnlySpan<char> text, ReadOnlySpan<char> word) =>
-            text.StartsWith(word, StringComparison.Ordinal) && text.Length > word.Length && !(char.IsAsciiLetterOrDigit(text[word.Length]) || text[word.Length] == '_')
+        static int Prefix(ReadOnlySpan<char> text, ReadOnlySpan<char> word) {
+            return text.StartsWith(word, StringComparison.Ordinal) && text.Length > word.Length && !(char.IsAsciiLetterOrDigit(text[word.Length]) || text[word.Length] == '_')
                 ? word.Length : 0;
+        }
     }
 
     private const string SecondFrontMatter = "Another front matter block stands where the diagram's header is expected. Write its keys into the first block.";
@@ -258,7 +289,9 @@ public sealed class MermaidParserContext : IDisposable {
     public MermaidParserContext() : this(MermaidPipeline.Default) { }
 
     /// <summary>Creates a context that tries the parsers of <paramref name="pipeline"/> only.</summary>
-    internal MermaidParserContext(MermaidPipeline pipeline, bool isShared = true) => (_pipeline, _document) = (pipeline, new() { IsShared = isShared });
+    internal MermaidParserContext(MermaidPipeline pipeline, bool isShared = true) {
+        (_pipeline, _document) = (pipeline, new() { IsShared = isShared });
+    }
 
     /// <summary>Reads a text into the document of this context, over the one that was read before. A text of no known type has the message <see cref="DiagnosticCode.ExpectedHeader"/>.</summary>
     /// <param name="source">The Mermaid text.</param>
@@ -313,7 +346,7 @@ public sealed class MermaidParserContext : IDisposable {
 
     /// <summary>Whether a parser reads one of <paramref name="types"/>: that of flowcharts reads swimlanes too, and only then knows which it is.</summary>
     internal static bool Reads(IDiagramParser parser, TypeList types) =>
-        types.Has(parser.Type) || parser.Type == DiagramType.Flowchart && types.Has(DiagramType.Swimlane);
+        types.Has(parser.Type) || (parser.Type == DiagramType.Flowchart && types.Has(DiagramType.Swimlane));
 
     /// <summary>The diagram, then the diagrams embedded in it.</summary>
     private void RunAll(IDiagramParser parser, TypeList? types = null) {

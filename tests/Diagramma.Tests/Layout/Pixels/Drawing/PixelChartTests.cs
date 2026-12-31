@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Globalization;
 using System.Numerics;
 using System.Xml.Linq;
@@ -119,10 +118,10 @@ public sealed class PixelChartTests {
                 if (a.Rotation != 0) {
                     // A turned label (a Mermaid 13 y-axis label a quarter, a git id or tag 45 degrees) turns about its anchor.
                     float start = a.Anchor switch { GeometryAnchor.Middle => -a.Width / 2, GeometryAnchor.End => -a.Width, _ => 0 };
-                    Matrix3x2 turn = Matrix3x2.CreateRotation(a.Rotation * (MathF.PI / 180), new(a.X, a.Y));
+                    var turn = Matrix3x2.CreateRotation(a.Rotation * (MathF.PI / 180), new(a.X, a.Y));
                     foreach (Vector2 corner in (Vector2[])[new(a.X + start, a.Y - (a.FontSize / 2)), new(a.X + start + a.Width, a.Y - (a.FontSize / 2)),
                         new(a.X + start, a.Y + (a.FontSize / 2)), new(a.X + start + a.Width, a.Y + (a.FontSize / 2))]) {
-                        Vector2 turned = Vector2.Transform(corner, turn);
+                        var turned = Vector2.Transform(corner, turn);
                         Assert.True(turned.X >= -0.1f && turned.X <= size.X + 0.1f && turned.Y >= -0.1f && turned.Y <= size.Y + 0.1f, $"font {font}: '{a.Value}' leaves the drawing");
                     }
                     continue;
@@ -269,8 +268,14 @@ public sealed class PixelChartTests {
         const string body = "packet-beta\ntitle Header\n0-7: \"Version\"";
         const string init = "%%{init: {'theme': 'dark', 'themeVariables': {'packetBlockFillColor': '#112233', 'packetBlockStrokeColor': '#223344', "
             + "'packetLabelColor': '#334455', 'packetStartByteColor': '#445566', 'packetEndByteColor': '#556677', 'packetTitleColor': '#667788'}}}%%\n";
-        var theme = DiagramTheme.Default with { PacketBlockFill = 0x112233, PacketBlockStroke = 0x223344,
-            PacketLabel = 0x334455, PacketStartByte = 0x445566, PacketEndByte = 0x556677, PacketTitle = 0x667788 };
+        DiagramTheme theme = DiagramTheme.Default with {
+            PacketBlockFill = 0x112233,
+            PacketBlockStroke = 0x223344,
+            PacketLabel = 0x334455,
+            PacketStartByte = 0x445566,
+            PacketEndByte = 0x556677,
+            PacketTitle = 0x667788
+        };
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         Check(init + body, options);
         Check(body, options with { Theme = theme });
@@ -312,7 +317,9 @@ public sealed class PixelChartTests {
     public void Titles_ComeFromTheDiagramElseTheFrontMatter() {
         Assert.Contains(">Own</text>", Svg("---\ntitle: Front\n---\npie title Own\n\"a\" : 1"), StringComparison.Ordinal);
         Assert.Contains(">Front</text>", Svg("---\ntitle: Front\n---\npie\n\"a\" : 1"), StringComparison.Ordinal);
-        static string Svg(string source) => FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }), new RasterOptions());
+        static string Svg(string source) {
+            return FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }), new RasterOptions());
+        }
     }
 
     [Fact]
@@ -361,15 +368,21 @@ public sealed class PixelChartTests {
     [Fact]
     public void Architecture_PortsDecideThePlaces() {
         (List<GeometryLabel> labels, _) = Labels("architecture-beta\nservice a[A]\nservice r[R]\nservice b[B]\nservice l[L]\nservice t[T]\na:R --> L:r\na:B --> T:b\na:L --> R:l\na:T --> B:t");
-        GeometryLabel Of(string text) => labels.Single(label => label.Value == text);
+        GeometryLabel Of(string text) {
+            return labels.Single(label => label.Value == text);
+        }
+
         Assert.True(Of("R").X > Of("A").X && Of("L").X < Of("A").X && Of("B").Y > Of("A").Y && Of("T").Y < Of("A").Y);
     }
 
     [Fact]
     public void Architecture_ArrowsFollowTheStatement() {
-        static int Heads(string edge) => XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange("architecture-beta\nservice a[A]\nservice b[B]\n" + edge, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }), new RasterOptions())).Descendants()
+        static int Heads(string edge) {
+            return XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange("architecture-beta\nservice a[A]\nservice b[B]\n" + edge, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }), new RasterOptions())).Descendants()
             // The outline of a service without an icon is a polygon without a fill.
             .Count(static element => element.Name.LocalName == "polygon" && (string?)element.Attribute("fill") != "none");
+        }
+
         Assert.Equal(0, Heads("a:R -- L:b"));
         Assert.Equal(1, Heads("a:R --> L:b"));
         Assert.Equal(2, Heads("a:R <--> L:b"));

@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Text.Json;
 using Diagramma.Mermaid.Diagrams.Agentflow;
 
@@ -65,7 +64,7 @@ public sealed class AgentflowMetadataKeyTests {
             properties.Add(property);
         Assert.Equal(new[] { "label", "a:b" }, properties.Select(property => property.GetKeyText()));
         Assert.Equal(new[] { "\\u006cabel", "a:b" }, properties.Select(property => property.Key.ToString()));
-        var raw = properties.Select(property => (property.KeySpan, property.ValueSpan, Key: property.Key.ToString(), Value: property.Value.ToString())).ToArray();
+        (SourceSpan KeySpan, SourceSpan ValueSpan, string Key, string Value)[] raw = properties.Select(property => (property.KeySpan, property.ValueSpan, Key: property.Key.ToString(), Value: property.Value.ToString())).ToArray();
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal("Changed", Assert.Single(scene.Parts).Text);
         Assert.DoesNotContain(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);

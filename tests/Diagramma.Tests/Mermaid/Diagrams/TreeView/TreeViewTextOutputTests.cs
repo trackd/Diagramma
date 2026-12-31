@@ -1,6 +1,3 @@
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
-
 namespace Diagramma.Tests.Mermaid.Diagrams.TreeView;
 
 /// <summary>
@@ -45,30 +42,24 @@ public sealed class TreeViewTextOutputTests {
     }
 
     [Fact]
-    public void Highlight_MarksItsRowInTheGutter() {
-        Assert.Equal("""
+    public void Highlight_MarksItsRowInTheGutter() => Assert.Equal("""
              src/
             ▶├── App.tsx   main
              └── index.js
              README.md
             """, Draw(Highlighted, CellCharset.Unicode));
-    }
 
     [Fact]
-    public void Highlight_InAscii_IsTheOutlineWithAnAngleMark() {
-        Assert.Equal("""
+    public void Highlight_InAscii_IsTheOutlineWithAnAngleMark() => Assert.Equal("""
              src/
             >|-- App.tsx   main
              `-- index.js
              README.md
             """, Draw(Highlighted, CellCharset.Ascii));
-    }
 
     [Fact]
-    public void NoHighlight_HasNoGutter() {
-        Assert.Equal("""
+    public void NoHighlight_HasNoGutter() => Assert.Equal("""
             src/
             └── index.js
             """, Draw("treeView-beta\nsrc/\n  index.js", CellCharset.Unicode));
-    }
 }

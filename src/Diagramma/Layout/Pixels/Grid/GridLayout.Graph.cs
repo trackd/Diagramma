@@ -170,21 +170,32 @@ internal sealed partial class GridLayout {
                 continue;
             }
             // The cluster's top inset already holds its title; the grid keeps only the title's width.
-            Pixels.Layered.Insets insets = item.Insets;
+            Layered.Insets insets = item.Insets;
             double title = Math.Max(0, item.MinWidth - insets.Left - insets.Right);
             input.Groups[map[i] - nodes] = new GridGroup {
-                PadLeft = insets.Left, PadTop = insets.Top, PadRight = insets.Right, PadBottom = insets.Bottom,
-                TitleWidth = title, HasTitle = title > 0,
+                PadLeft = insets.Left,
+                PadTop = insets.Top,
+                PadRight = insets.Right,
+                PadBottom = insets.Bottom,
+                TitleWidth = title,
+                HasTitle = title > 0,
             };
         }
         for (int e = 0; e < edges.Length; e++) {
             ref readonly LayeredGraph.Edge edge = ref edges[e];
             input.Edges[e] = new GridEdge {
                 Own = graph.GroupAround(edges[e]) >= 0,
-                Source = map[edge.From], Target = map[edge.To],
-                LabelWidth = edge.LabelWidth, LabelHeight = edge.LabelHeight, HasLabel = edge.HasLabel,
-                StartWidth = edge.TailEnd.X, StartHeight = edge.TailEnd.Y, HasStartLabel = edge.TailEnd.X > 0,
-                EndWidth = edge.HeadEnd.X, EndHeight = edge.HeadEnd.Y, HasEndLabel = edge.HeadEnd.X > 0,
+                Source = map[edge.From],
+                Target = map[edge.To],
+                LabelWidth = edge.LabelWidth,
+                LabelHeight = edge.LabelHeight,
+                HasLabel = edge.HasLabel,
+                StartWidth = edge.TailEnd.X,
+                StartHeight = edge.TailEnd.Y,
+                HasStartLabel = edge.TailEnd.X > 0,
+                EndWidth = edge.HeadEnd.X,
+                EndHeight = edge.HeadEnd.Y,
+                HasEndLabel = edge.HeadEnd.X > 0,
             };
         }
 
@@ -201,8 +212,9 @@ internal sealed partial class GridLayout {
             if (run?.Placements is { Count: > 0 } || mine is not null)
                 ResolvePlacements(input, run?.Placements, mine, null, warnings);
             // The grid is a function of its input: a candidate that gives it the same input again takes the same layout.
-            if (run?.Last is { } last && Same(last.Input, input))
+            if (run?.Last is { } last && Same(last.Input, input)) {
                 result = last.Result;
+            }
             else {
                 result = Layout(input);
                 if (within && LacksRoom(graph, result) && MakeOwnRoom(graph, input.Groups, map, nodes, level: true))
@@ -215,9 +227,10 @@ internal sealed partial class GridLayout {
                     run.Report(DiagnosticSeverity.Warning, GridRun.CodeOf(code), message);
                 foreach ((GridDiagnostic code, string message) in result.Warnings)
                     run.Report(DiagnosticSeverity.Warning, GridRun.CodeOf(code), message);
-                if (run.UnknownCurve is { } shown)
+                if (run.UnknownCurve is { } shown) {
                     run.Report(DiagnosticSeverity.Warning, DiagnosticCode.CurveUnknown, string.Concat(
                         "Unknown curve \"", shown, "\" in grid.curve: edges are drawn with the default curve (curve: rounded)"));
+                }
             }
         }
         catch (GridLayoutException error) {
@@ -263,21 +276,25 @@ internal sealed partial class GridLayout {
             || a.Groups.Length != b.Groups.Length || a.Edges.Length != b.Edges.Length
             || !SameIds(a.Ids, b.Ids) || !SameIds(a.EdgeIds, b.EdgeIds)
             || (a.Order is null) != (b.Order is null) || (a.Order is not null && !a.Order.AsSpan().SequenceEqual(b.Order))
-            || (a.Placements is null) != (b.Placements is null))
+            || (a.Placements is null) != (b.Placements is null)) {
             return false;
+        }
+
         for (int g = 0; g < a.Groups.Length; g++) {
             ref readonly GridGroup x = ref a.Groups[g], y = ref b.Groups[g];
             if (!Bits(x.PadLeft, y.PadLeft) || !Bits(x.PadTop, y.PadTop) || !Bits(x.PadRight, y.PadRight) || !Bits(x.PadBottom, y.PadBottom)
                 || !Bits(x.TitleWidth, y.TitleWidth) || !Bits(x.TitleHeight, y.TitleHeight)
-                || x.HasTitle != y.HasTitle || x.TitleBottom != y.TitleBottom || x.TitleSide != y.TitleSide)
+                || x.HasTitle != y.HasTitle || x.TitleBottom != y.TitleBottom || x.TitleSide != y.TitleSide) {
                 return false;
+            }
         }
         for (int e = 0; e < a.Edges.Length; e++) {
             ref readonly GridEdge x = ref a.Edges[e], y = ref b.Edges[e];
             if (x.Source != y.Source || x.Target != y.Target || x.HasLabel != y.HasLabel || x.HasStartLabel != y.HasStartLabel || x.HasEndLabel != y.HasEndLabel
                 || !Bits(x.LabelWidth, y.LabelWidth) || !Bits(x.LabelHeight, y.LabelHeight)
-                || !Bits(x.StartWidth, y.StartWidth) || !Bits(x.StartHeight, y.StartHeight) || !Bits(x.EndWidth, y.EndWidth) || !Bits(x.EndHeight, y.EndHeight))
+                || !Bits(x.StartWidth, y.StartWidth) || !Bits(x.StartHeight, y.StartHeight) || !Bits(x.EndWidth, y.EndWidth) || !Bits(x.EndHeight, y.EndHeight)) {
                 return false;
+            }
         }
         if (a.Placements is { } pa) {
             GridPlacement[] pb = b.Placements!;
@@ -285,19 +302,27 @@ internal sealed partial class GridLayout {
                 return false;
             for (int i = 0; i < pa.Length; i++) {
                 if (pa[i].Row != pb[i].Row || pa[i].Column != pb[i].Column
-                    || pa[i].HorizontalAlign != pb[i].HorizontalAlign || pa[i].VerticalAlign != pb[i].VerticalAlign)
+                    || pa[i].HorizontalAlign != pb[i].HorizontalAlign || pa[i].VerticalAlign != pb[i].VerticalAlign) {
                     return false;
+                }
             }
         }
         return true;
 
-        static bool Bits(double x, double y) => BitConverter.DoubleToInt64Bits(x) == BitConverter.DoubleToInt64Bits(y);
-        static bool SameBits(double[] x, double[] y) =>
-            System.Runtime.InteropServices.MemoryMarshal.AsBytes(x.AsSpan()).SequenceEqual(System.Runtime.InteropServices.MemoryMarshal.AsBytes(y.AsSpan()));
-        static bool SameSettings(in GridSettings x, in GridSettings y) =>
-            x.Columns == y.Columns && Bits(x.RowGap, y.RowGap) && Bits(x.ColumnGap, y.ColumnGap) && Bits(x.CellGap, y.CellGap)
-            && Bits(x.ContainerPadding, y.ContainerPadding) && Bits(x.TitleGap, y.TitleGap)
-            && x.HorizontalAlign == y.HorizontalAlign && x.VerticalAlign == y.VerticalAlign;
+        static bool Bits(double x, double y) {
+            return BitConverter.DoubleToInt64Bits(x) == BitConverter.DoubleToInt64Bits(y);
+        }
+
+        static bool SameBits(double[] x, double[] y) {
+            return System.Runtime.InteropServices.MemoryMarshal.AsBytes(x.AsSpan()).SequenceEqual(System.Runtime.InteropServices.MemoryMarshal.AsBytes(y.AsSpan()));
+        }
+
+        static bool SameSettings(in GridSettings x, in GridSettings y) {
+            return x.Columns == y.Columns && Bits(x.RowGap, y.RowGap) && Bits(x.ColumnGap, y.ColumnGap) && Bits(x.CellGap, y.CellGap)
+                    && Bits(x.ContainerPadding, y.ContainerPadding) && Bits(x.TitleGap, y.TitleGap)
+                    && x.HorizontalAlign == y.HorizontalAlign && x.VerticalAlign == y.VerticalAlign;
+        }
+
         static bool SameIds(ReadOnlyMemory<char>[]? x, ReadOnlyMemory<char>[]? y) {
             if (x is null || y is null)
                 return x is null && y is null;
@@ -322,7 +347,7 @@ internal sealed partial class GridLayout {
             int n = seen.GetValueOrDefault((from, to)) + 1;
             seen[(from, to)] = n;
             string id = string.Concat("e:", ids[from].Span, ">", ids[to].Span);
-            result[e] = (n == 1 ? id : string.Concat(id, "#", n.ToString(System.Globalization.CultureInfo.InvariantCulture))).AsMemory();
+            result[e] = (n == 1 ? id : string.Concat(id, "#", n.ToString(CultureInfo.InvariantCulture))).AsMemory();
         }
         return result;
     }

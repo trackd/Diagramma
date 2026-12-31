@@ -1,8 +1,6 @@
-using Diagramma.Mermaid;
 using System.Globalization;
 using System.Numerics;
 using System.Xml.Linq;
-using Diagramma.Tests.Imaging;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Flowchart;
 
@@ -57,7 +55,10 @@ public sealed class SwimlaneSyntaxRowTests {
         Assert.Contains("#fdf4ff", fills);
         Assert.Equal("#990000", (string?)svg.Descendants(Svg + "text").First(static text => text.Value == "D").Attribute("fill"));
         Assert.Contains(svg.Descendants(), static e => (string?)e.Attribute("stroke") == "#ff3333");
-        ScenePart Node(string id) => scene.Parts.First(part => part.Id == id && part.Kind == ScenePartKind.Node);
+        ScenePart Node(string id) {
+            return scene.Parts.First(part => part.Id == id && part.Kind == ScenePartKind.Node);
+        }
+
         Assert.Equal("https://example.com", Node("A").Link?.Url);
         Assert.Equal("tip", Node("A").Tooltip);
         Assert.Equal(("https://example.org", "_blank"), (Node("B").Link?.Url, Node("B").Link?.Target));

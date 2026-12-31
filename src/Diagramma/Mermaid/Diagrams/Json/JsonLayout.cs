@@ -1,4 +1,3 @@
-using System.Buffers;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Diagramma.Layout.Pixels;
@@ -79,7 +78,7 @@ internal sealed partial class JsonLayout : IDisposable {
         _caption = caption;
         float scale = MathF.Max(0.6f, options.Padding / 10);
         (_padX, _rowPad, _headerPad, _columnGap) = (14 * scale, 8 * scale, 10 * scale, 16 * scale);
-        var settings = ThemeReader.JsonGeometry(document);
+        ThemeReader.JsonSettings settings = ThemeReader.JsonGeometry(document);
         _valueWidth = MathF.Min(options.HasWrapWidth ? options.WrapWidth : float.PositiveInfinity, settings.MaxValueWidth ?? 300);
         _collapseDepth = settings.CollapseDepth ?? int.MaxValue;
         _maxStyleEntries = options.MaxStyleEntries;
@@ -131,13 +130,13 @@ internal sealed partial class JsonLayout : IDisposable {
         }
         if (!MermaidLimits.FitsCellLayout(document, nodes.Count))
             return false;
-        return Diagramma.Layout.Cells.GraphLayout.Arrange(nodes, edges, DiagramDirections.Keyword(direction).AsMemory(), document.SourceMemory, MermaidLimits.TextColumns(width), out scene)
+        return GraphLayout.Arrange(nodes, edges, DiagramDirections.Keyword(direction).AsMemory(), document.SourceMemory, MermaidLimits.TextColumns(width), out scene)
             || document.Fail(renderer._boxes[0].Value.Node.Span, DiagnosticCode.LayoutFailed);
     }
 
     /// <summary>A text for a terminal, which reads U+0080 to U+009F as controls too: escaped as the others are. A picture has them as they are.</summary>
     private static string InCells(string text) {
-        if (!text.AsSpan().ContainsAny(Diagramma.Text.ControlText.Controls))
+        if (!text.AsSpan().ContainsAny(ControlText.Controls))
             return text;
         var escaped = new StringBuilder(text.Length + 8);
         foreach (char unit in text) {
@@ -161,8 +160,9 @@ internal sealed partial class JsonLayout : IDisposable {
             foreach (JsonStatement statement in diagram.Statements) {
                 if (statement.Kind == JsonStatementKind.View) {
                     ref JsonStatementData data = ref statement.Data;
-                    if (!JsonPath.Resolve(root, document.Text(data.Path), out JsonDatum value) || !Nonempty(value) || (data.Collapsed && value.Node == root.Node))
+                    if (!JsonPath.Resolve(root, document.Text(data.Path), out JsonDatum value) || !Nonempty(value) || (data.Collapsed && value.Node == root.Node)) {
                         document.Report(DiagnosticSeverity.Warning, data.Path, DiagnosticCode.InvalidDataPath);
+                    }
                     else if (data.Collapsed) {
                         (renderer._folded ??= []).Add(value.Node.Index);
                         renderer._expanded?.Remove(value.Node.Index);
@@ -173,8 +173,9 @@ internal sealed partial class JsonLayout : IDisposable {
                             (renderer._expanded ??= []).Add(value.Node.Index);
                     }
                 }
-                else if (statement.Kind != JsonStatementKind.Direction)
+                else if (statement.Kind != JsonStatementKind.Direction) {
                     styled = true;
+                }
             }
             if (styled) {
                 renderer._styles = new(document, _maxStyleEntries, renderer._chart.Options);
@@ -322,8 +323,10 @@ internal sealed partial class JsonLayout : IDisposable {
         float? lineHeight = leading?.Resolve(rowFont.Size);
         int swatch = -1;
         if (displayed.Kind == JsonDatumKind.String && displayed.Node.Data<JsonDatumData>().Encoding != DataEncoding.Literal && text.Length is 4 or 7 && text[0] == '#' &&
-            ThemeVariables.TryColor(text, 0xffffff, out int color))
+            ThemeVariables.TryColor(text, 0xffffff, out int color)) {
             swatch = color;
+        }
+
         if (value.Kind == JsonDatumKind.Alias && displayed.Kind == JsonDatumKind.String && displayed.Node.Data<JsonDatumData>().Encoding != DataEncoding.Literal) {
             int end = text.IndexOf(" (*", StringComparison.Ordinal);
             if (end is 4 or 7 && text[0] == '#' && ThemeVariables.TryColor(text.AsSpan(0, end), 0xffffff, out int aliasColor))
@@ -346,7 +349,7 @@ internal sealed partial class JsonLayout : IDisposable {
         return inherited.Merge(own);
     }
 
-    private bool Boxed(Box box, JsonDatum value) => value.Node == box.Value.Node || Nonempty(value) && !Folded(box, value) && !Fan(value);
+    private bool Boxed(Box box, JsonDatum value) => value.Node == box.Value.Node || (Nonempty(value) && !Folded(box, value) && !Fan(value));
 
     private LabelDecoration RowDecoration(Box box, JsonDatum value, LabelDecoration fallback) {
         if (_styles is null)
@@ -373,8 +376,9 @@ internal sealed partial class JsonLayout : IDisposable {
                     break;
             }
         }
-        else
+        else {
             Connect(parent, row, value, path, key, depth);
+        }
     }
 
     // A box's header is the key of the row it leads from; an item of an array is named by its array's box (`name[i]`), and an
@@ -418,9 +422,11 @@ internal sealed partial class JsonLayout : IDisposable {
             return true;
         if (!Fan(value))
             return !Visible(parent, value, value, out _, out _);
-        foreach (JsonDatum item in value.Items)
+        foreach (JsonDatum item in value.Items) {
             if (Visible(parent, value, item, out _, out _))
                 return false;
+        }
+
         return true;
     }
 
@@ -520,9 +526,11 @@ internal sealed partial class JsonLayout : IDisposable {
             return;
         // DFS insertion gives a pure chain consecutive identities. Branches have multiple
         // boxes in a rank and retain the layered layout's collision-free placement.
-        for (int i = 0; i < _edges.Count; i++)
+        for (int i = 0; i < _edges.Count; i++) {
             if (_edges[i].From != i || _edges[i].To != i + 1)
                 return;
+        }
+
         Vector2[]? rented = null;
         Buffer128<Vector2> centerBuffer = default;
         Span<Vector2> centers = count <= 128 ? centerBuffer[..count] : (rented = ArrayPool<Vector2>.Shared.Rent(count)).AsSpan(0, count);
@@ -594,9 +602,11 @@ internal sealed partial class JsonLayout : IDisposable {
             return ways[0];
         // Lines that go to other levels may still meet there: another distance or the other side, where that crosses fewer or keeps clear of a box.
         (Vector2[] best, int fewest) = (ways[0], int.MaxValue);
-        for (int i = 0; i < ways.Count && fewest > 0; i++)
+        for (int i = 0; i < ways.Count && fewest > 0; i++) {
             if (IsClear(ways[i], edge) && Meetings(ways[i], edge, routes, ofBox: true) is var meetings && meetings < fewest)
                 (best, fewest) = (ways[i], meetings);
+        }
+
         return best;
     }
 
@@ -615,25 +625,32 @@ internal sealed partial class JsonLayout : IDisposable {
         bool side = MathF.Abs(first.Y - second.Y) < 0.01f;
         // One that leaves the box at a side and turns, or runs straight at the row's height, only starts higher or lower, where nothing is in its way.
         if (side && (MathF.Abs(first.Y - y) < 0.01f ||
-            (route.Length > 2 && Free(new(first.X, y), new(second.X, y), from, to) && Free(new(second.X, y), second, from, to))))
+            (route.Length > 2 && Free(new(first.X, y), new(second.X, y), from, to) && Free(new(second.X, y), second, from, to)))) {
             ways.Add([new(first.X, y), new(second.X, y), .. route[2..]]);
+        }
+
         int turning = ways.Count;
         bool left = flow == FlowDirection.Left || (flow != FlowDirection.Right && (side ? second.X < first.X : route.Length > 2 && route[2].X < first.X));
         float level = side ? first.Y : route.Length > 2 ? second.Y : (first.Y + second.Y) / 2;
         Vector2[] rest = side ? route[1..] : route.Length > 2 ? route[2..] : [new(second.X, level), second];
         // Of the rows whose lines go down, a lower one turns closer to the box, and the other way round.
         int closer = 0, links = 0;
-        for (int other = 0; other < _edges.Count; other++)
+        for (int other = 0; other < _edges.Count; other++) {
             if (_edges[other].From == from) {
                 links++;
                 if (level > y ? _edges[other].Row > rowIndex : _edges[other].Row < rowIndex)
                     closer++;
             }
+        }
+
         ways.Add(Turning(left, closer));
-        if (links <= MostWeighed)
-            for (int at = 0; at < 2; at++)
+        if (links <= MostWeighed) {
+            for (int at = 0; at < 2; at++) {
                 for (int distance = 0; distance < links; distance++)
                     ways.Add(Turning(left == (at == 0), distance));
+            }
+        }
+
         return (ways, turning);
 
         Vector2[] Turning(bool left, int distance) {
@@ -645,9 +662,11 @@ internal sealed partial class JsonLayout : IDisposable {
     /// <summary>Whether what leads from the row to the lanes engine's route keeps clear of the other boxes.</summary>
     private bool IsClear(Vector2[] way, int edge) {
         (int from, _, int to) = _edges[edge];
-        for (int i = 1; i < Math.Min(way.Length, 4); i++)
+        for (int i = 1; i < Math.Min(way.Length, 4); i++) {
             if (!Free(way[i - 1], way[i], i < 3 ? from : -1, i == way.Length - 1 ? to : -1))
                 return false;
+        }
+
         return true;
     }
 
@@ -676,17 +695,20 @@ internal sealed partial class JsonLayout : IDisposable {
                 continue;
             bool sameRow = _edges[drawn].From == from && _edges[drawn].Row == row;
             Vector2[] other = routes[drawn];
-            for (int i = 1; i < line.Length; i++)
-                for (int j = 1; j < other.Length; j++)
+            for (int i = 1; i < line.Length; i++) {
+                for (int j = 1; j < other.Length; j++) {
                     // Links of one row leave it together.
                     if (!(sameRow && i <= 2 && j <= 2) && Meet(line[i - 1], line[i], other[j - 1], other[j]))
                         count++;
+                }
+            }
         }
         return count;
 
-        static bool Meet(Vector2 a, Vector2 b, Vector2 c, Vector2 d) =>
-            MathF.Max(MathF.Min(a.X, b.X), MathF.Min(c.X, d.X)) <= MathF.Min(MathF.Max(a.X, b.X), MathF.Max(c.X, d.X)) + 0.01f &&
+        static bool Meet(Vector2 a, Vector2 b, Vector2 c, Vector2 d) {
+            return MathF.Max(MathF.Min(a.X, b.X), MathF.Min(c.X, d.X)) <= MathF.Min(MathF.Max(a.X, b.X), MathF.Max(c.X, d.X)) + 0.01f &&
             MathF.Max(MathF.Min(a.Y, b.Y), MathF.Min(c.Y, d.Y)) <= MathF.Min(MathF.Max(a.Y, b.Y), MathF.Max(c.Y, d.Y)) + 0.01f;
+        }
     }
 
     /// <summary>
@@ -709,7 +731,7 @@ internal sealed partial class JsonLayout : IDisposable {
                     return;
                 bool its = GoesBack(way);
                 if ((whole ? RunsClear(way, e) : IsClear(way, e)) && Meetings(way, e, routes, ofBox: false) is var fewer &&
-                    (fewer < meets && (back || !its) || fewer == meets && (back && !its || back == its && way.Length < routes[e].Length))) {
+                    ((fewer < meets && (back || !its)) || (fewer == meets && ((back && !its) || (back == its && way.Length < routes[e].Length))))) {
                     (routes[e], meets, back) = (way, fewer, its);
                     runs.Change(e);
                 }
@@ -721,18 +743,23 @@ internal sealed partial class JsonLayout : IDisposable {
             Row row = _boxes[_edges[edge].From].Rows[_edges[edge].Row];
             float y = box.Top + row.Top + (row.Height / 2);
             Vector2[] route = _graph.Route(edge).ToArray();
-            for (int i = route.Length - 1; i > 1; i--)
+            for (int i = route.Length - 1; i > 1; i--) {
                 if (route[i].X is var x && MathF.Abs(route[i - 1].X - x) < 0.01f && (x <= box.Left - 8 || x >= box.Right + 8))
                     ways.Add([new(x < box.X ? box.Left : box.Right, y), new(x, y), .. route[i..]]);
+            }
         }
 
         // Whether it runs up and down again, or the other way round, with no more between than two lines need.
         bool GoesBack(Vector2[] line) {
-            for (int i = 1; i < line.Length; i++)
-                for (int j = i + 2; j < line.Length; j += 2)
+            for (int i = 1; i < line.Length; i++) {
+                for (int j = i + 2; j < line.Length; j += 2) {
                     if (MathF.Abs(line[i].X - line[i - 1].X) < 0.01f && MathF.Abs(line[j].X - line[j - 1].X) < 0.01f && MathF.Abs(line[i].X - line[j].X) < 2 * LanePitch
-                        && (line[i].Y - line[i - 1].Y) * (line[j].Y - line[j - 1].Y) < 0)
+                        && (line[i].Y - line[i - 1].Y) * (line[j].Y - line[j - 1].Y) < 0) {
                         return true;
+                    }
+                }
+            }
+
             return false;
         }
     }
@@ -752,9 +779,11 @@ internal sealed partial class JsonLayout : IDisposable {
                     continue;
                 for (int to = 0; to < _boxes.Count; to++) {
                     bool match = _boxes[to].Value.Node == target.Node;
-                    if (!match && Fan(target))
+                    if (!match && Fan(target)) {
                         foreach (JsonDatum item in target.Items)
                             match |= item.Node == _boxes[to].Value.Node;
+                    }
+
                     if (!match)
                         continue;
                     if (_edges.Count >= _chart.Options.MaxEdges) {
@@ -841,7 +870,7 @@ internal sealed partial class JsonLayout : IDisposable {
         PixelRouter? router = null;
         if (!held && (names is null || _edges.Count > treeEdges)) {
             router = new() { Work = _boxes.Count <= SmallGrid ? null : new() };
-            foreach (var item in _graph.Items)
+            foreach (LayeredGraph.Item item in _graph.Items)
                 router.AddBox(new(item.Left, item.Top), new(item.Right, item.Bottom));
         }
         float top = _chart.BeginUntitled(_caption, null) - options.Margin;
@@ -867,25 +896,28 @@ internal sealed partial class JsonLayout : IDisposable {
         float radius = _appearance?.Radius ?? tokens.Radius, strokeWidth = _appearance?.StrokeWidth ?? tokens.StrokeWidth;
         foreach (Box box in _boxes) {
             box.Part = scene.Part(ScenePartKind.Node, string.Empty, box.Path, sourceSpan: box.Value.Node.Span, ast: AstNames.On ? new(string.Empty, box.Path) : null);
-            foreach (Row row in box.Rows)
+            foreach (Row row in box.Rows) {
                 row.Part = scene.Part(ScenePartKind.Node, string.Empty, row.Key.Length == 0 ? row.Display : row.Key + ": " + row.Display, box.Part, sourceSpan: row.Value.Node.Span,
                     ast: AstNames.Written(row) is { } name ? new(string.Empty, name, box.Value.Kind == JsonDatumKind.Array ? "[]" : string.Empty) : AstName.None);
+            }
         }
         Vector2 low = Vector2.Zero, high = new(_graph.Width, _graph.Height);
         // Literal wide outlines can exceed the layout margin. Keep their ink inside the published canvas.
         for (int i = 0; i < _boxes.Count; i++) {
-            var item = _graph.Items[i];
+            LayeredGraph.Item item = _graph.Items[i];
             JsonStyles.StrokeStyle outline = _styles?.Stroke(_boxes[i].Value, true) ?? default;
             float width = outline.Width ?? strokeWidth;
             float reach = width <= 0 || outline.Opacity == 0 ? 0 : width + 1;
             low = Vector2.Min(low, new Vector2(item.Left - reach, item.Top - reach));
             high = Vector2.Max(high, new Vector2(item.Right + reach, item.Bottom + reach));
         }
-        if (_appearance?.Shadow is { } shadowBounds)
-            foreach (var item in _graph.Items) {
+        if (_appearance?.Shadow is { } shadowBounds) {
+            foreach (LayeredGraph.Item item in _graph.Items) {
                 low = Vector2.Min(low, new Vector2(item.Left, item.Top) + shadowBounds.Offset - new Vector2(options.Margin));
                 high = Vector2.Max(high, new Vector2(item.Right, item.Bottom) + shadowBounds.Offset + new Vector2(options.Margin));
             }
+        }
+
         Vector2[][]? rowRoutes = held ? RowRoutes(flow) : null;
         int vertices = _boxes.Count;
         var routes = new List<Vector2[]>(_edges.Count);
@@ -911,8 +943,9 @@ internal sealed partial class JsonLayout : IDisposable {
             Row row = _boxes[from].Rows[rowIndex];
             float entry = b.Top + (EntryHeight(_boxes[to]) / 2);
             Vector2[] route;
-            if (rowRoutes is not null)
+            if (rowRoutes is not null) {
                 route = rowRoutes[routes.Count];
+            }
             else if (routes.Count >= treeEdges) {
                 (bool below, bool targetLeft) = Side(routes.Count);
                 Vector2 start = new(targetLeft ? a.Left : a.Right, a.Top + row.Top + (row.Height / 2));
@@ -922,7 +955,7 @@ internal sealed partial class JsonLayout : IDisposable {
                 bool clear = from != to && !PixelRoutes.Crosses(start, end, new(a.Left, a.Top), new(a.Right, a.Bottom)) &&
                     !PixelRoutes.Crosses(start, end, new(b.Left, b.Top), new(b.Right, b.Bottom));
                 // Straight only in line with an axis, as every other line here runs.
-                var direct = clear && (start.X == end.X || start.Y == end.Y) ? router!.Straight(start, end, (new(a.Left, a.Top), new(a.Right, a.Bottom)), (new(b.Left, b.Top), new(b.Right, b.Bottom))) : null;
+                List<Vector2>? direct = clear && (start.X == end.X || start.Y == end.Y) ? router!.Straight(start, end, (new(a.Left, a.Top), new(a.Right, a.Bottom)), (new(b.Left, b.Top), new(b.Right, b.Bottom))) : null;
                 if (direct is null && below && from != to) {
                     // Down the side both boxes share, outside the lanes of the rows' own links.
                     float lane = 8 + ((_boxes[from].Ports + aside) * LanePitch), x = targetLeft ? MathF.Min(a.Left, b.Left) - lane : MathF.Max(a.Right, b.Right) + lane;
@@ -941,8 +974,10 @@ internal sealed partial class JsonLayout : IDisposable {
                 }
                 route = [.. direct];
             }
-            else
+            else {
                 route = gaps is null ? FromRow(routes.Count, flow, routes) : gaps[routes.Count] ?? Searched(routes.Count);
+            }
+
             if (vertices + route.Length > options.MaxVertices) {
                 _failed = !MermaidLimits.FailVertices(_document, row.Value.Node.Span, options.MaxVertices, vertices + route.Length);
                 return false;
@@ -960,11 +995,12 @@ internal sealed partial class JsonLayout : IDisposable {
         }
         if (_plain is not null)
             ReportPlain(_plain);
-        foreach (Vector2[] route in routes)
+        foreach (Vector2[] route in routes) {
             foreach (Vector2 point in route) {
                 low = Vector2.Min(low, point - new Vector2(options.Margin));
                 high = Vector2.Max(high, point + new Vector2(options.Margin));
             }
+        }
         // Routes may go outside the layout's margin. Translate geometry and labels together before publishing.
         shift -= low;
         for (int i = 0; i < routes.Count; i++) {
@@ -989,7 +1025,7 @@ internal sealed partial class JsonLayout : IDisposable {
             float outlineWidth = boxStroke.Width ?? boxStyle.Width ?? strokeWidth;
             int border = boxStyle.Stroke.IsDefault ? _appearance?.Border(box.Depth) ?? DepthBorder(options.Theme, box.Depth, primaryBorder) : boxStyle.Stroke.Paint;
             int page = (options.Theme?.Background ?? 0xffffff).Rgb, body = Body(boxStyle, fill, page);
-            var boxStart = scene.Recorded;
+            (int Commands, int Labels) boxStart = scene.Recorded;
             float boxRadius = MathF.Min(radius, MathF.Min(box.Width, box.Height) / 2);
             if (_appearance?.Shadow is { } shadow)
                 scene.FillRectangle(min + shadow.Offset, max + shadow.Offset, boxRadius, shadow.Ink);
@@ -1020,7 +1056,7 @@ internal sealed partial class JsonLayout : IDisposable {
                 SceneStyle rowStyle = RowStyle(box, row.Value);
                 JsonStyles.StrokeStyle rowStroke = Boxed(box, row.Value) ? default : _styles?.Stroke(row.Value, false) ?? default;
                 int background = rowStyle.Fill.IsDefault ? body : ThemeVariables.Mix(rowStyle.Fill.Over(body), body, (rowStyle.FillOpacity ?? 255) / 255.0);
-                var rowStart = scene.Recorded;
+                (int Commands, int Labels) rowStart = scene.Recorded;
                 if (!rowStyle.Fill.IsDefault || !rowStyle.Stroke.IsDefault) {
                     // The band fills the row from outline to outline, clear of the rules, and is round where the box is (drawBand).
                     bool first = row.Top <= 0, last = row == box.Rows[^1];
@@ -1052,12 +1088,17 @@ internal sealed partial class JsonLayout : IDisposable {
                     bool headerRule = row.Top == box.Rows[0].Top && box.Header is not null;
                     scene.StrokeLine(new(min.X + inset, y), new(max.X - inset, y), headerRule ? border : separator, PixelScene.LinePixel);
                 }
-                var rowWords = scene.Recorded;
+                (int Commands, int Labels) rowWords = scene.Recorded;
                 int keys = Ink(rowStyle.Color, box.Value.Kind == JsonDatumKind.Array ? summaryInk : keyInk, background);
                 row.KeyText.Draw(scene, new(min.X + _padX + (row.KeyText.Size.X / 2), y + (row.Height / 2)), keys, RowDecoration(box, row.Value, LabelDecoration.None), leftAligned: true);
                 JsonDatumKind displayKind = row.Value.TryGetAliasTarget(out JsonDatum target) ? target.Kind : row.Value.Kind;
-                int valueInk = Ink(rowStyle.Color, displayKind switch { JsonDatumKind.Number => numberInk, JsonDatumKind.Boolean => booleanInk,
-                    JsonDatumKind.Null => nullInk, JsonDatumKind.Object or JsonDatumKind.Array => summaryInk, _ => stringInk }, background, inkWritten && displayKind is JsonDatumKind.String);
+                int valueInk = Ink(rowStyle.Color, displayKind switch {
+                    JsonDatumKind.Number => numberInk,
+                    JsonDatumKind.Boolean => booleanInk,
+                    JsonDatumKind.Null => nullInk,
+                    JsonDatumKind.Object or JsonDatumKind.Array => summaryInk,
+                    _ => stringInk
+                }, background, inkWritten && displayKind is JsonDatumKind.String);
                 LabelDecoration decoration = RowDecoration(box, row.Value, displayKind == JsonDatumKind.Null ? LabelDecoration.Italic : LabelDecoration.None);
                 float valueX = min.X + _padX + box.KeyWidth;
                 if (row.Swatch is >= 0 and int swatch) {
@@ -1124,9 +1165,11 @@ internal sealed partial class JsonLayout : IDisposable {
             if (start.Y < b.Top + 12 || start.Y > b.Bottom - 12 || !Free(start, end, from, to))
                 return null;
             List<Row> rows = _boxes[to].Rows;
-            for (int i = 0; i < rows.Count; i++)
+            for (int i = 0; i < rows.Count; i++) {
                 if (MathF.Abs(b.Top + rows[i].Top + (rows[i].Height / 2) - start.Y) < LanePitch && marks.Contains((to, i, way == FlowDirection.Right)))
                     return null;
+            }
+
             return [start, end];
         }
 
@@ -1139,8 +1182,10 @@ internal sealed partial class JsonLayout : IDisposable {
             bool left = way == FlowDirection.Left || (way != FlowDirection.Right && Side(edge).Left);
             float entry = b.Top + (EntryHeight(_boxes[to]) / 2);
             return (new(left ? a.Left : a.Right, a.Top + row.Top + (row.Height / 2)), left, way switch {
-                FlowDirection.Down => new(b.X, b.Top), FlowDirection.Up => new(b.X, b.Bottom),
-                FlowDirection.Left => new(b.Right, entry), _ => new(b.Left, entry),
+                FlowDirection.Down => new(b.X, b.Top),
+                FlowDirection.Up => new(b.X, b.Bottom),
+                FlowDirection.Left => new(b.Right, entry),
+                _ => new(b.Left, entry),
             }, way);
         }
 
@@ -1163,7 +1208,9 @@ internal sealed partial class JsonLayout : IDisposable {
         }
 
         // The colour a style writes stays as written; any other gives way where it does not read.
-        static int Ink(TextColor written, int own, int ground, bool asWritten = false) => !written.IsDefault ? written.Paint : asWritten ? own : PixelChart.ReadableOn(own, ground);
+        static int Ink(TextColor written, int own, int ground, bool asWritten = false) {
+            return !written.IsDefault ? written.Paint : asWritten ? own : PixelChart.ReadableOn(own, ground);
+        }
     }
 
     // jsonBorder<n> and jsonHeaderBkg<n> (diagram-json theme/table.ts): slot n of the theme's borderColorArray and bkgColorArray

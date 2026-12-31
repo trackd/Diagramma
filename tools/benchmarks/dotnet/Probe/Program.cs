@@ -18,16 +18,17 @@ bool png = args.Contains("--png");
 var result = new ProbeResult { File = Path.GetFileNameWithoutExtension(file), StartupMs = startupMs };
 try {
     string source = File.ReadAllText(file);
-    var engine = Engine.All[0];
+    Engine engine = Engine.All[0];
     result.Engine = engine.Name;
     long t0 = Stopwatch.GetTimestamp();
     if (png) {
-        var image = engine.RenderPng(source);
+        PngOutput image = engine.RenderPng(source);
         result.FirstMs = Stopwatch.GetElapsedTime(t0).TotalMilliseconds;
         result.StartToFirstMs = (DateTime.Now - process.StartTime).TotalMilliseconds;
         (result.OutputLength, result.PngBytes, result.Width, result.Height) = (image.Png.Length, image.Png.Length, image.Width, image.Height);
-    } else {
-        var output = engine.Render(source);
+    }
+    else {
+        RenderOutput output = engine.Render(source);
         result.FirstMs = Stopwatch.GetElapsedTime(t0).TotalMilliseconds;
         result.StartToFirstMs = (DateTime.Now - process.StartTime).TotalMilliseconds;
         result.OutputLength = output.Svg?.Length ?? output.Pixels;

@@ -39,9 +39,11 @@ internal sealed partial class LaneLayout {
         Route(nodes, nodeCount, edges, edgeCount, sideways, routes);
         _placer.Turn(routes, direction == FlowDirection.Left);
         // The passes take a loop's label, which stands nowhere yet, to stand at the origin.
-        foreach (ref LaneNode node in nodes.AsSpan(0, nodeCount))
+        foreach (ref LaneNode node in nodes.AsSpan(0, nodeCount)) {
             if (double.IsNaN(node.X))
                 (node.X, node.Y) = (0, 0);
+        }
+
         _passes.Clean(nodes, nodeCount, edges, edgeCount, routes, sideways);
         _finish.Run(nodes, nodeCount, edges, edgeCount, routes, sideways, LaneFinish.LoopSides(sideways, direction is FlowDirection.Left or FlowDirection.Up));
         return accept is null || accept(nodes, true);
@@ -58,8 +60,15 @@ internal sealed partial class LaneLayout {
             ref readonly LaneNode node = ref nodes[i];
             (double width, double height) = sideways ? (node.Height, node.Width) : (node.Width, node.Height);
             _boxes[i] = new() {
-                X = node.X, Y = node.Y * stretch, Width = width, Height = height, DrawnWidth = width, DrawnHeight = height,
-                Lane = node.Lane, Open = node.Group || node.Label, Shape = node.Shape,
+                X = node.X,
+                Y = node.Y * stretch,
+                Width = width,
+                Height = height,
+                DrawnWidth = width,
+                DrawnHeight = height,
+                Lane = node.Lane,
+                Open = node.Group || node.Label,
+                Shape = node.Shape,
             };
         }
         for (int e = 0; e < edgeCount; e++)
@@ -67,8 +76,9 @@ internal sealed partial class LaneLayout {
         _router.Route(_boxes, nodeCount, _links, edgeCount, routes);
         if (!sideways)
             return;
-        for (int e = 0; e < edgeCount; e++)
+        for (int e = 0; e < edgeCount; e++) {
             foreach (ref LanePoint point in LaneGeometry.Span(routes[e]))
                 point = point with { Y = point.Y / stretch };
+        }
     }
 }

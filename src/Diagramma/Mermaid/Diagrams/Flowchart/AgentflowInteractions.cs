@@ -14,8 +14,8 @@ internal static class AgentflowInteractions {
         var callbacks = new Dictionary<int, List<SceneCallback>>();
         var tooltips = new Dictionary<int, (string Text, SourceSpan Span)>();
         foreach (Click click in document.Descendants<Click>()) {
-            foreach (var binding in click.Node.Data<ClickData>().AgentflowTargets ?? []) {
-                if (!visible.TryGetValue(document.Text(binding.Span).ToString(), out var target))
+            foreach ((SourceSpan Span, int Row) binding in click.Node.Data<ClickData>().AgentflowTargets ?? []) {
+                if (!visible.TryGetValue(document.Text(binding.Span).ToString(), out (int Row, int Part) target))
                     continue;
                 if (click.HasTooltip)
                     tooltips[target.Part] = (click.Tooltip.ToString(), click.TooltipSpan);
@@ -38,12 +38,12 @@ internal static class AgentflowInteractions {
                 };
             }
         }
-        foreach (var target in visible.Values) {
+        foreach ((int Row, int Part) target in visible.Values) {
             SceneLink? link = links.GetValueOrDefault(target.Part);
             if (link is not null && !link.TryGetSafeUrl(relativeOnly: false, out _))
                 ReportRefused(document, link);
             callbacks.TryGetValue(target.Part, out List<SceneCallback>? list);
-            bool hasTooltip = tooltips.TryGetValue(target.Part, out var tooltip);
+            bool hasTooltip = tooltips.TryGetValue(target.Part, out (string Text, SourceSpan Span) tooltip);
             if (link is null && list is null && !hasTooltip)
                 continue;
             scene.Interactions(target.Part, link, list is null ? Array.Empty<SceneCallback>() : Array.AsReadOnly(list.ToArray()),
@@ -57,9 +57,11 @@ internal static class AgentflowInteractions {
     /// </summary>
     internal static void ReportRefused(MermaidDocument document, SceneLink link) {
         SourceSpan span = link.SourceSpan ?? default;
-        foreach (Diagnostic diagnostic in document.Diagnostics)
+        foreach (Diagnostic diagnostic in document.Diagnostics) {
             if (diagnostic.Code == DiagnosticCode.UrlRefused && diagnostic.Span == span)
                 return;
+        }
+
         document.Report(DiagnosticSeverity.Warning, span, DiagnosticCode.UrlRefused, LabelImages.RefusedLinkMessage(link.Url), default);
     }
 }

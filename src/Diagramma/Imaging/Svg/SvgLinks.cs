@@ -1,6 +1,3 @@
-using System.Globalization;
-using System.Text;
-
 namespace Diagramma.Imaging.Svg;
 
 /// <summary>Mermaid 13's bounded raw/deep link checks, independent of the retained host URL.</summary>
@@ -78,7 +75,7 @@ internal static class SvgLinks {
         return result?.Append(text, kept, text.Length - kept).ToString() ?? text;
     }
 
-    internal static string? Check(string url, bool relativeOnly, Layout.HostList? hosts = null) {
+    internal static string? Check(string url, bool relativeOnly, HostList? hosts = null) {
         string? kept = Unwrap(url, false), decoded = Unwrap(url, true);
         return !string.IsNullOrEmpty(kept) && decoded is not null && Allowed(kept, relativeOnly) && Allowed(decoded, relativeOnly) && On(hosts, url, kept, decoded) ? EncodeFormats(kept) : null;
     }
@@ -88,7 +85,7 @@ internal static class SvgLinks {
     /// <paramref name="relativeOnly"/>, as at <c>stricter</c>), or be a <c>data:image</c> png, jpeg, gif or webp; never SVG, which
     /// can script. Returns the URL to write, with what could hide a scheme taken off, or null when it is refused.
     /// </summary>
-    internal static string? CheckImage(string url, bool relativeOnly, Layout.HostList? hosts = null) {
+    internal static string? CheckImage(string url, bool relativeOnly, HostList? hosts = null) {
         string? kept = Unwrap(url, false), decoded = Unwrap(url, true);
         if (string.IsNullOrEmpty(kept) || decoded is null)
             return null;
@@ -98,8 +95,8 @@ internal static class SvgLinks {
     }
 
     /// <summary>Whether the list, if there is one, has the host of the URL however it is read: as written, which a host may use, as kept and as decoded.</summary>
-    private static bool On(Layout.HostList? hosts, string url, string kept, string decoded) =>
-        hosts is null || hosts.Allows(url) && hosts.Allows(kept) && hosts.Allows(decoded);
+    private static bool On(HostList? hosts, string url, string kept, string decoded) =>
+        hosts is null || (hosts.Allows(url) && hosts.Allows(kept) && hosts.Allows(decoded));
 
     // `^data:image/(?:png|jpeg|gif|webp)(?:;base64)?,` without `<` or `>` (url-policy.ts, isImageDataUrl).
     private static bool IsImageData(string url) {
@@ -129,14 +126,14 @@ internal static class SvgLinks {
             first++;
         if (first == url.Length)
             return url;
-        var result = new StringBuilder(url.Length + 16).Append(url, 0, first);
+        StringBuilder result = new StringBuilder(url.Length + 16).Append(url, 0, first);
         Span<byte> bytes = stackalloc byte[4];
         for (int index = first; index < url.Length; index++) {
             if (!IsFormat(url, index)) {
                 result.Append(url[index]);
                 continue;
             }
-            Rune rune = Rune.GetRuneAt(url, index);
+            var rune = Rune.GetRuneAt(url, index);
             int count = rune.EncodeToUtf8(bytes);
             for (int b = 0; b < count; b++)
                 result.Append('%').Append(bytes[b].ToString("X2", CultureInfo.InvariantCulture));
@@ -185,7 +182,7 @@ internal static class SvgLinks {
                 result.Append(character).Append(text[++index]);
                 continue;
             }
-            if (character <= '\u001f' || character is >= '\u007f' and <= '\u009f' or >= '\u2000' and <= '\u200d' or '\ufeff' or '\ufffe' or '\uffff' || char.IsSurrogate(character))
+            if (character <= '\u001f' || character is (>= '\u007f' and <= '\u009f') or (>= '\u2000' and <= '\u200d') or '\ufeff' or '\ufffe' or '\uffff' || char.IsSurrogate(character))
                 continue;
             result.Append(character);
         }
@@ -216,7 +213,7 @@ internal static class SvgLinks {
     };
 
     private static bool Allowed(string text, bool relativeOnly, bool mailto = true) {
-        if (text.Length >= 2 && text[0] is '/' or '\\' && text[1] is '/' or '\\' || text.AsSpan().IndexOfAny('<', '>') >= 0)
+        if ((text.Length >= 2 && text[0] is '/' or '\\' && text[1] is '/' or '\\') || text.AsSpan().IndexOfAny('<', '>') >= 0)
             return false;
         int colon = text.IndexOf(':');
         if (colon < 1 || !char.IsAsciiLetter(text[0]))
@@ -227,6 +224,6 @@ internal static class SvgLinks {
         }
         ReadOnlySpan<char> scheme = text.AsSpan(0, colon);
         return !relativeOnly && (scheme.Equals("http", StringComparison.OrdinalIgnoreCase) ||
-            scheme.Equals("https", StringComparison.OrdinalIgnoreCase) || mailto && scheme.Equals("mailto", StringComparison.OrdinalIgnoreCase));
+            scheme.Equals("https", StringComparison.OrdinalIgnoreCase) || (mailto && scheme.Equals("mailto", StringComparison.OrdinalIgnoreCase)));
     }
 }

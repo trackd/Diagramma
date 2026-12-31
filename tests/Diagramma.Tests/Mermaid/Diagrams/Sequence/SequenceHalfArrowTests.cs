@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Globalization;
 using System.Text.RegularExpressions;
 
@@ -18,9 +17,11 @@ public sealed partial class SequenceHalfArrowTests {
         Match head = HeadPattern().Match(svg, line.Index + line.Length);
         Assert.True(line.Success && head.Success);
         float[] numbers = [.. head.Groups[1].Value.Split([' ', ','], StringSplitOptions.RemoveEmptyEntries).Select(n => float.Parse(n, CultureInfo.InvariantCulture))];
-        if (head.Groups[2].Success)
+        if (head.Groups[2].Success) {
             numbers = [float.Parse(head.Groups[2].Value, CultureInfo.InvariantCulture), float.Parse(head.Groups[3].Value, CultureInfo.InvariantCulture),
                 float.Parse(head.Groups[4].Value, CultureInfo.InvariantCulture), float.Parse(head.Groups[5].Value, CultureInfo.InvariantCulture)];
+        }
+
         return (float.Parse(line.Groups[1].Value, CultureInfo.InvariantCulture),
             [.. numbers.Where((_, i) => i % 2 == 1)], [.. numbers.Where((_, i) => i % 2 == 0)]);
     }
@@ -96,7 +97,7 @@ public sealed partial class SequenceHalfArrowTests {
         string svg = FlatSvg.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange("sequenceDiagram\nparticipant A\nparticipant B\n" + message,
             new PixelLayoutOptions { DefaultTheme = classic ? DiagramTheme.Classic : DiagramTheme.Default })), new RasterOptions());
         (_, float[] ys, float[] xs) = Head(svg);
-        float lifeline = LifelinePattern().Matches(svg).Select(match => float.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture)).Max();
+        float lifeline = LifelinePattern().Matches(svg).Max(match => float.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture));
         Assert.Equal(short_, lifeline - xs.Max(), 0.01f);
         if (message.Contains(">>", StringComparison.Ordinal)) {
             Assert.Equal(10, xs.Max() - xs.Min(), 0.01f);
@@ -135,7 +136,7 @@ public sealed partial class SequenceHalfArrowTests {
     [InlineData("A\\\\\\-B: x", 7)]
     public void MalformedCentralAndHalfArrows_FailWhere13Fails_AndTheRestIsRead(string message, int column) {
         const string head = "sequenceDiagram\nparticipant A\nparticipant B\n";
-        using MermaidDocument document = Diagramma.Mermaid.Parsing.SceneParser.Parse(head + message + "\nA->>B: after");
+        using MermaidDocument document = SceneParser.Parse(head + message + "\nA->>B: after");
         Diagnostic error = document.Diagnostics.ToArray().First(static d => d.Severity == DiagnosticSeverity.Error);
         Assert.Equal(head.Length + column - 1, error.Span.Start);
         // Recovery: the next line is still read.

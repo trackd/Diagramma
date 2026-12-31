@@ -1,5 +1,3 @@
-using Diagramma.Mermaid;
-
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Class;
 
@@ -14,8 +12,8 @@ public sealed class ClassComponentLayoutTests {
         for (char from = 'A'; from < 'P'; from += (char)2)
             source.Append("class").Append(from).Append(" --> class").Append((char)(from + 1)).Append(" : Link\n");
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source.ToString());
-        var graph = Assert.IsType<PixelGraph>(ClassLayout.Arrange(document, new PixelLayoutOptions { Width = width }));
+        MermaidDocument document = context.ParseReused(source.ToString());
+        PixelGraph graph = Assert.IsType<PixelGraph>(ClassLayout.Arrange(document, new PixelLayoutOptions { Width = width }));
         for (int i = 0; i < 16; i += 2)
             Assert.True(graph.Graph.Items[i].Bottom < graph.Graph.Items[i + 1].Top, $"pair {i / 2} is not top to bottom");
         Assert.True(graph.Graph.Width > graph.Graph.Height);
@@ -37,8 +35,8 @@ public sealed class ClassComponentLayoutTests {
               class Class10
             """;
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        var graph = Assert.IsType<PixelGraph>(ClassLayout.Arrange(document, new PixelLayoutOptions { Width = 800 }));
+        MermaidDocument document = context.ParseReused(source);
+        PixelGraph graph = Assert.IsType<PixelGraph>(ClassLayout.Arrange(document, new PixelLayoutOptions { Width = 800 }));
         float aspect = graph.Graph.Width / graph.Graph.Height;
         Assert.InRange(aspect, 0.7f, 1.6f);
         // Across the top rank no two neighbouring classes are further apart than 13.0.0 puts them: its widest gap is 139.4 px
@@ -60,8 +58,8 @@ public sealed class ClassComponentLayoutTests {
         // B) and steps down one rank spacing, where it hung from the namespace's middle with a gap of three spacings.
         const string source = "classDiagram\nnamespace N {\n class A\n class B\n}\nA --> B\nC --> D\nclass E\n";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        var graph = Assert.IsType<PixelGraph>(ClassLayout.Arrange(document, new PixelLayoutOptions()));
+        MermaidDocument document = context.ParseReused(source);
+        PixelGraph graph = Assert.IsType<PixelGraph>(ClassLayout.Arrange(document, new PixelLayoutOptions()));
         int Find(string id) {
             for (int index = 0; index < graph.Boxes.Count; index++) {
                 if (graph.Boxes[index].Id == id)
@@ -69,14 +67,14 @@ public sealed class ClassComponentLayoutTests {
             }
             throw new InvalidOperationException(id);
         }
-        var a = graph.Graph.Items[Find("A")];
-        var b = graph.Graph.Items[Find("B")];
-        var c = graph.Graph.Items[Find("C")];
-        var d = graph.Graph.Items[Find("D")];
-        var e = graph.Graph.Items[Find("E")];
+        LayeredGraph.Item a = graph.Graph.Items[Find("A")];
+        LayeredGraph.Item b = graph.Graph.Items[Find("B")];
+        LayeredGraph.Item c = graph.Graph.Items[Find("C")];
+        LayeredGraph.Item d = graph.Graph.Items[Find("D")];
+        LayeredGraph.Item e = graph.Graph.Items[Find("E")];
         Assert.InRange(d.Top - c.Bottom, b.Top - a.Bottom - 1, b.Top - a.Bottom + 1);
         // A and B are placed inside N, so their centres are N's; C, D and E share N's frame.
-        var n = graph.Graph.Items[Enumerable.Range(0, graph.Boxes.Count).Single(index => graph.Boxes[index].IsCluster)];
+        LayeredGraph.Item n = graph.Graph.Items[Enumerable.Range(0, graph.Boxes.Count).Single(index => graph.Boxes[index].IsCluster)];
         Assert.True(c.Top > n.Y, "C sits on the namespace's last inner rank, not its middle.");
         Assert.InRange(c.Bottom, n.Bottom - 20, n.Bottom);
         // No box of the rank receives a relation, so the whole rank stands on one line, E too, as in Mermaid 13.0.0.

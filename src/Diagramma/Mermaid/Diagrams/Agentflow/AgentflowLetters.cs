@@ -31,11 +31,11 @@ internal static class AgentflowLetters {
     }
 
     private static char[] Unpack() {
-        var bounds = new char[Packed.AsSpan().Count(' ') + 1];
+        char[] bounds = new char[Packed.AsSpan().Count(' ') + 1];
         int bound = 0, count = 0, value = 0;
         foreach (char c in Packed) {
             if (c != ' ') {
-                value = value * 36 + (char.IsAsciiDigit(c) ? c - '0' : c - 'a' + 10);
+                value = (value * 36) + (char.IsAsciiDigit(c) ? c - '0' : c - 'a' + 10);
                 continue;
             }
             bounds[count++] = (char)(bound += value);

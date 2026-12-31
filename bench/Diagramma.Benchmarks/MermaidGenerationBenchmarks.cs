@@ -22,7 +22,10 @@ public class FlowchartGenerationBenchmarks {
 
     [GlobalSetup]
     public void Setup() {
-        static string Id(int index) => "node" + index.ToString(CultureInfo.InvariantCulture);
+        static string Id(int index) {
+            return "node" + index.ToString(CultureInfo.InvariantCulture);
+        }
+
         _services = [.. Enumerable.Range(0, Elements).Select(index => new Service(Id(index), "Order service " + index.ToString(CultureInfo.InvariantCulture), index == 0 ? [] : [Id(index / 2)]))];
         _destination = new ArrayBufferWriter<char>(1 << 16);
     }
@@ -32,9 +35,11 @@ public class FlowchartGenerationBenchmarks {
         var text = new StringBuilder("flowchart TB\n");
         foreach (Service service in _services)
             text.Append(service.Id).Append("[\"").Append(service.Name).Append("\"]\n");
-        foreach (Service service in _services)
+        foreach (Service service in _services) {
             foreach (string used in service.Uses)
                 text.Append(service.Id).Append(" -->|\"").Append("uses").Append("\"| ").Append(used).Append('\n');
+        }
+
         return text.ToString();
     }
 

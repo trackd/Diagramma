@@ -1,5 +1,4 @@
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Imaging;
 
@@ -33,7 +32,8 @@ public sealed class ImageRendererTests {
     public void Kitty_DefaultsToSceneCells() {
         TextScene scene = ImagingSamples.Parse(ImagingSamples.Flowchart);
         string command = new ImageRenderer().RenderTerminal(scene, new ImageOptions {
-            Protocol = ImageProtocol.Kitty, Kitty = new KittyOptions { ImageId = 9, ZIndex = -1 },
+            Protocol = ImageProtocol.Kitty,
+            Kitty = new KittyOptions { ImageId = 9, ZIndex = -1 },
         });
         Assert.StartsWith($"\u001b_Ga=T,f=32,s={scene.Width * 10},v={scene.Height * 20},i=9,c={scene.Width},r={scene.Height},z=-1,q=2", command);
     }

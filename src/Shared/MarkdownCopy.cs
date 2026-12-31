@@ -1,5 +1,3 @@
-using System.Text;
-
 namespace Diagramma.Shared;
 
 /// <summary>Writes a Markdown text with pictures in the places of its diagrams.</summary>
@@ -13,9 +11,13 @@ internal static class MarkdownCopy {
         string url = "./" + path.Replace('\\', '/').Replace(" ", "%20", StringComparison.Ordinal).Replace("(", "%28", StringComparison.Ordinal).Replace(")", "%29", StringComparison.Ordinal);
         return $"![{Escaped(alt, "[]\\")}]({url}{(string.IsNullOrEmpty(title) ? "" : $" \"{Escaped(OneLine(title), "\"\\")}\"")})";
 
-        static string OneLine(string text) => string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        static string OneLine(string text) {
+            return string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        }
 
-        static string Escaped(string text, string marks) => string.Concat(text.Select(c => marks.Contains(c, StringComparison.Ordinal) ? $"\\{c}" : $"{c}"));
+        static string Escaped(string text, string marks) {
+            return string.Concat(text.Select(c => marks.Contains(c, StringComparison.Ordinal) ? $"\\{c}" : $"{c}"));
+        }
     }
 
     /// <summary>The text with an image in the place of each block. The rest of it stays as it is, the ends of its lines too.</summary>

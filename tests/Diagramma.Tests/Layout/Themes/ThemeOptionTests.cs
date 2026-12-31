@@ -1,4 +1,4 @@
-using Diagramma.Mermaid;
+using System.Reflection;
 using Diagramma.Tests.Imaging;
 
 namespace Diagramma.Tests.Layout.Themes;
@@ -10,7 +10,7 @@ public sealed class ThemeOptionTests {
     [Theory]
     [MemberData(nameof(BuiltIn))]
     public void Option_DrawsAsTheNameInTheText(MermaidTheme name) {
-        DiagramTheme theme = DiagramTheme.FromMermaid(name);
+        var theme = DiagramTheme.FromMermaid(name);
         Assert.Equal(theme, DiagramTheme.FromMermaid(Written(name)));
         foreach (string source in ThemeTests.OneOfEachType()) {
             if (source.StartsWith("---", StringComparison.Ordinal))
@@ -37,7 +37,7 @@ public sealed class ThemeOptionTests {
     [Fact]
     public void BuiltInThemes_CannotBeSpoiledForOthers() {
         // PowerShell sets init properties as reflection does.
-        var line = typeof(DiagramTheme).GetProperty(nameof(DiagramTheme.Line))!;
+        PropertyInfo line = typeof(DiagramTheme).GetProperty(nameof(DiagramTheme.Line))!;
         const string Source = "flowchart LR\nA --> B";
         string plain = Svg(Source, new());
         foreach (Func<DiagramTheme> read in (Func<DiagramTheme>[])[() => DiagramTheme.Default, () => DiagramTheme.Dark, () => DiagramTheme.Terminal, () => DiagramTheme.Classic,

@@ -62,7 +62,7 @@ internal static class CellText {
     /// Mermaid 13 wraps a label in cells (<c>keepWords</c> off); an empty text is one empty line.
     /// </summary>
     internal static bool Wrap(string text, int width, List<string> lines) {
-        Layout.WorkWatch.Check();
+        WorkWatch.Check();
         text = Clean(text);
         if (text.Length == 0) {
             lines.Add(string.Empty);
@@ -76,10 +76,10 @@ internal static class CellText {
     /// cells in, each item's bullet (<c>• </c>, <c>◦ </c>) before its first line and its further lines under its text, each wrapped at
     /// what is left of <paramref name="width"/>. The cells before a line are written as spaces.
     /// </summary>
-    internal static bool WrapList(List<Layout.Pixels.Drawing.PixelTextLine> lines, int width, List<string> wrapped) {
+    internal static bool WrapList(List<PixelTextLine> lines, int width, List<string> wrapped) {
         var parts = new List<string>();
-        foreach (Layout.Pixels.Drawing.PixelTextLine source in lines) {
-            string text = Layout.Pixels.Drawing.PixelTextLine.Concat(source.Runs);
+        foreach (PixelTextLine source in lines) {
+            string text = PixelTextLine.Concat(source.Runs);
             text = Clean(text);
             // Mermaid's markdown lines leave out blank ones.
             if (text.Length == 0 && source.Bullet < 0)
@@ -110,7 +110,7 @@ internal static class CellText {
             clean = text[i] != '\t' && (text[i] != ' ' || (text[i + 1] is not (' ' or '\n') && text[i - 1] != '\n'));
         if (clean)
             return text;
-        var builder = new System.Text.StringBuilder(text.Length);
+        var builder = new StringBuilder(text.Length);
         foreach (Range range in text.AsSpan().Split('\n')) {
             ReadOnlySpan<char> line = text.AsSpan()[range].Trim(" \t");
             if (builder.Length > 0 || !line.IsEmpty)
@@ -146,7 +146,7 @@ internal static class CellText {
             blank |= text.AsSpan()[range].IsWhiteSpace();
         if (!blank)
             return text;
-        var builder = new System.Text.StringBuilder(text.Length);
+        var builder = new StringBuilder(text.Length);
         foreach (Range range in text.AsSpan().Split('\n')) {
             ReadOnlySpan<char> line = text.AsSpan()[range];
             if (line.IsWhiteSpace())
@@ -204,7 +204,7 @@ internal static class CellText {
             lines.Add(text);
             return;
         }
-        var line = new System.Text.StringBuilder(text.Length);
+        var line = new StringBuilder(text.Length);
         int used = 0;
         bool space = false;
         for (int at = 0; at < text.Length;) {
@@ -244,9 +244,11 @@ internal static class CellText {
     /// </summary>
     internal static void Dropped(MermaidDocument document, SourceSpan span, string what) {
         string message = "Text output has no " + what + "; dropped.";
-        foreach (ref readonly Diagnostic diagnostic in document.Diagnostics)
+        foreach (ref readonly Diagnostic diagnostic in document.Diagnostics) {
             if (diagnostic.Code == DiagnosticCode.AsciiDropped && diagnostic.Message == message)
                 return;
+        }
+
         document.Report(DiagnosticSeverity.Warning, span, DiagnosticCode.AsciiDropped, message.AsSpan(), default);
     }
 

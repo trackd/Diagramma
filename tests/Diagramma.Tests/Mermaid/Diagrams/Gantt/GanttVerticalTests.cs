@@ -1,6 +1,5 @@
 using System.Numerics;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Gantt;
 
@@ -25,17 +24,17 @@ public sealed class GanttVerticalTests {
         Assert.Equal(new DateTime(2026, 1, 1), tasks[0].StartDate);
         Assert.Equal("2026-01-01", document.Text(tasks[0].StartSpan).ToString());
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 600 };
-        Assert.True(GanttLayout.Arrange(document, options, null, out var builder, out Vector2 size));
+        Assert.True(GanttLayout.Arrange(document, options, null, out PixelSceneBuilder? builder, out Vector2 size));
         PixelScene scene = builder.Build(size.X, size.Y);
         Assert.False(document.HasErrors);
         int marker = Assert.Single(scene.Parts.Select((part, index) => (Part: part, Index: index)), item => item.Part.Id == "v1").Index;
         int final = Assert.Single(scene.Parts.Select((part, index) => (Part: part, Index: index)), item => item.Part.Id == "v2").Index;
-        var markerBounds = scene.PartBounds(marker);
-        var finalBounds = scene.PartBounds(final);
+        (Vector2 Min, Vector2 Max) markerBounds = scene.PartBounds(marker);
+        (Vector2 Min, Vector2 Max) finalBounds = scene.PartBounds(final);
         Assert.Equal(markerBounds.Min.Y, finalBounds.Min.Y);
-        var label = Assert.Single(builder.Labels, label => label.Value == "Initial");
+        GeometryLabel label = Assert.Single(builder.Labels, label => label.Value == "Initial");
         Assert.True(label.Y > markerBounds.Min.Y);
-        Assert.Equal<SourceSpan?>(tasks[0].Node.Span, scene.Parts[marker].SourceSpan);
+        Assert.Equal(tasks[0].Node.Span, scene.Parts[marker].SourceSpan);
         string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
         Assert.Contains("Initial", svg);
         Assert.Contains("Task A", svg);

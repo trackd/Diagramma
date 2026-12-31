@@ -7,7 +7,7 @@ internal ref partial struct ZenUmlSyntaxParser {
     private readonly record struct Token(TokenKind Kind, SourceSpan Span, int Start, int End);
 
     /// <summary>The current token as written, with its quotes or <c>@</c>: Mermaid reports an error at it from its first character.</summary>
-    private SourceSpan TokenExtent => SourceSpan.FromBounds(_token.Start, _token.End);
+    private readonly SourceSpan TokenExtent => SourceSpan.FromBounds(_token.Start, _token.End);
 
     private void Next(bool diagnoseStrings = true) {
         if (_lineMode != LineMode.None && ReadLinePayload())
@@ -20,11 +20,11 @@ internal ref partial struct ZenUmlSyntaxParser {
                 _lineStart = false;
                 continue;
             }
-            if (c is ' ' or '\t' or '\uFEFF' || _parentheses > 0 && !_inBalancedText && c is '\r' or '\n') {
+            if (c is ' ' or '\t' or '\uFEFF' || (_parentheses > 0 && !_inBalancedText && c is '\r' or '\n')) {
                 _at++;
                 continue;
             }
-            if (_source[_at..].StartsWith("//", StringComparison.Ordinal) || _source[_at..].StartsWith("%%", StringComparison.Ordinal) && !Preamble.IsNamedDirectiveStart(_source, _at)) {
+            if (_source[_at..].StartsWith("//", StringComparison.Ordinal) || (_source[_at..].StartsWith("%%", StringComparison.Ordinal) && !Preamble.IsNamedDirectiveStart(_source, _at))) {
                 _lineStart = false;
                 int start = _at;
                 while (_at < _source.Length && _source[_at] is not ('\n' or '\r'))
@@ -119,9 +119,9 @@ internal ref partial struct ZenUmlSyntaxParser {
             }
         }
         if (IdentStart(value) || char.IsAsciiDigit(value)) {
-            while (_at < _source.Length && (IdentPart(_source[_at]) || _source[_at] == '-' && _at + 1 < _source.Length && IdentPart(_source[_at + 1])))
+            while (_at < _source.Length && (IdentPart(_source[_at]) || (_source[_at] == '-' && _at + 1 < _source.Length && IdentPart(_source[_at + 1]))))
                 _at++;
-            SourceSpan word = SourceSpan.FromBounds(begin, _at);
+            var word = SourceSpan.FromBounds(begin, _at);
             bool title = _parentheses == 0 && lineStart && _document.Text(word) is "title" && TitleFollows(_at);
             if (title)
                 _lineMode = LineMode.Title;
@@ -213,13 +213,15 @@ internal ref partial struct ZenUmlSyntaxParser {
         while (_at < _source.Length && _source[_at] is ' ' or '\t' or '\uFEFF')
             _at++;
         bool nested = mode == LineMode.Message && _braces > 0;
-        if (_at == _source.Length || _source[_at] is '\r' or '\n' || nested && _source[_at] == '}')
+        if (_at == _source.Length || _source[_at] is '\r' or '\n' || (nested && _source[_at] == '}'))
             return false;
         int start = _at;
         int end = LineEnd(start, nested);
-        if (nested)
+        if (nested) {
             while (end > start && _source[end - 1] is ' ' or '\t')
                 end--;
+        }
+
         _at = end;
         _token = new(TokenKind.Text, SourceSpan.FromBounds(start, end), start, end);
         return true;
@@ -229,7 +231,7 @@ internal ref partial struct ZenUmlSyntaxParser {
     private static bool IdentPart(char value) => IdentStart(value) || char.IsAsciiDigit(value);
     private readonly int AnnotationEnd(int start) {
         int at = start + 1;
-        if (at >= _source.Length || !char.IsAsciiLetter(_source[at]) && _source[at] != '_')
+        if (at >= _source.Length || (!char.IsAsciiLetter(_source[at]) && _source[at] != '_'))
             return -1;
         while (at < _source.Length && (char.IsAsciiLetterOrDigit(_source[at]) || _source[at] is '_' or '-'))
             at++;

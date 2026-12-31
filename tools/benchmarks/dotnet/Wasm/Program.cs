@@ -10,7 +10,7 @@ public static partial class Bench {
 
     [JSExport]
     public static string Render(string source) {
-        var output = Instance.Render(source);
+        RenderOutput output = Instance.Render(source);
         return output.Svg ?? output.Pixels.ToString(System.Globalization.CultureInfo.InvariantCulture);
     }
 

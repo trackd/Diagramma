@@ -4,14 +4,14 @@ using Diagramma;
 using Diagramma.Mermaid;
 
 /// <summary>For refusals.mjs: which of a list of growing sources is the first that is not drawn.</summary>
-static class Refusals {
+internal static class Refusals {
     // Reads [{ "id", "text", "sources": […] }] and writes [{ "id", "refused", "message", "slowest", "slowestAt" }]: the index of the first
     // source with no drawing (text at 160 columns, or arranged for SVG), -1 when all draw, and the slowest drawing's milliseconds.
     public static int Run(string input, string output) {
-        using var stream = File.OpenRead(input);
+        using FileStream stream = File.OpenRead(input);
         using var cases = JsonDocument.Parse(stream);
         using var context = new MermaidParserContext();
-        using var file = File.Create(output);
+        using FileStream file = File.Create(output);
         using var writer = new Utf8JsonWriter(file);
         writer.WriteStartArray();
         foreach (JsonElement entry in cases.RootElement.EnumerateArray()) {
@@ -28,9 +28,11 @@ static class Refusals {
                     (slowest, slowestAt) = (time, index);
                 if (!drawn) {
                     refused = index;
-                    foreach (Diagnostic diagnostic in document.Diagnostics)
+                    foreach (Diagnostic diagnostic in document.Diagnostics) {
                         if (diagnostic.Severity == DiagnosticSeverity.Error)
                             message = $"{diagnostic.Code}: {diagnostic.Message}";
+                    }
+
                     break;
                 }
                 index++;

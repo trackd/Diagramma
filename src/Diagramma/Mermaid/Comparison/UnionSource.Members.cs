@@ -1,6 +1,3 @@
-using System.Text;
-using Diagramma.Mermaid.Syntax;
-
 namespace Diagramma.Mermaid.Comparison;
 
 /// <summary>The members of classes and the fields of entities: the removed ones where they stood, and words behind all that changed.</summary>
@@ -62,6 +59,6 @@ internal sealed partial class UnionSource {
     private string OldText(in VersionMember member) {
         string text = MermaidText.OneSpace(MermaidText.Decode(_old.Text(member.Text)).ReplaceLineEndings(" "));
         // The first may be the visibility of a package.
-        return text.Length < 2 ? text : text[..1] + Parsing.Labels.GenericTypes.Format(text[1..]);
+        return text.Length < 2 ? text : text[..1] + GenericTypes.Format(text[1..]);
     }
 }

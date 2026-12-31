@@ -45,20 +45,20 @@ internal static class C4BetaLayout {
         int page = (options.Theme?.Background ?? 0xffffff).Rgb;
         string direction = "TB";
         bool dynamic = false;
-        foreach (var diagram in document.Descendants<C4BetaDiagram>())
+        foreach (C4BetaDiagram diagram in document.Descendants<C4BetaDiagram>())
             dynamic = diagram.Kind == C4DiagramKind.Dynamic;
-        foreach (var setting in document.Descendants<C4BetaDirection>())
+        foreach (C4BetaDirection setting in document.Descendants<C4BetaDirection>())
             direction = DiagramDirections.Keyword(setting.Direction);
-        foreach (var title in document.Descendants<Title>()) {
+        foreach (Title title in document.Descendants<Title>()) {
             if (!ValidLabel(document, title.Text, title.TextSpan, options.MaxLabelLength))
                 return null;
-            var field = C4BetaLabels.ReadLiteral(document, title.TextSpan, beta.MarkdownAlwaysOn);
+            C4BetaLabels.Field field = C4BetaLabels.ReadLiteral(document, title.TextSpan, beta.MarkdownAlwaysOn);
             if (!ValidLabel(document, field.Text, title.TextSpan, options.MaxLabelLength))
                 return null;
             caption = field.Text;
             titleRuns = field.Runs;
         }
-        foreach (var element in document.Descendants<C4BetaElement>()) {
+        foreach (C4BetaElement element in document.Descendants<C4BetaElement>()) {
             if (nodes.Count >= Math.Min(options.MaxNodes, C4Layout.MaxElements)) {
                 document.FailOnce(element.Node.Span, DiagnosticCode.TooManyNodes, Cap.Nodes(options.MaxNodes, C4Layout.MaxElements, "elements"));
                 return null;
@@ -74,19 +74,24 @@ internal static class C4BetaLayout {
             if (!WithinLabelBudget(document, element.NameSpan, options.MaxLabelLength)
                 || !WithinLabelBudget(document, element.DescriptionSpan, options.MaxLabelLength)
                 || !WithinLabelBudget(document, element.TechnologySpan, options.MaxLabelLength)
-                || !WithinLabelBudget(document, element.InstancesSpan, options.MaxLabelLength))
+                || !WithinLabelBudget(document, element.InstancesSpan, options.MaxLabelLength)) {
                 return null;
-            var name = C4BetaLabels.Read(document, element.NameSpan, Form(element.NameForm, beta.MarkdownAlwaysOn));
-            string type = Type(document, element, beta.Shows(element.Kind), beta.MarkdownAlwaysOn, out var typeRuns);
-            var description = C4BetaLabels.Read(document, element.DescriptionSpan, Form(element.DescriptionForm, beta.MarkdownAlwaysOn));
+            }
+
+            C4BetaLabels.Field name = C4BetaLabels.Read(document, element.NameSpan, Form(element.NameForm, beta.MarkdownAlwaysOn));
+            string type = Type(document, element, beta.Shows(element.Kind), beta.MarkdownAlwaysOn, out List<PixelTextLine>? typeRuns);
+            C4BetaLabels.Field description = C4BetaLabels.Read(document, element.DescriptionSpan, Form(element.DescriptionForm, beta.MarkdownAlwaysOn));
             string label = Join(name.Text, type, description.Text);
             if (!ValidLabel(document, label, element.Node.Span, options.MaxLabelLength)) {
                 return null;
             }
             bool external = HasTag(element.Node, "external");
             int ink = external ? 0x6c6c6c : element.Kind switch {
-                C4BetaElementKind.Person => 0x08427b, C4BetaElementKind.SoftwareSystem => 0x1168bd,
-                C4BetaElementKind.Component => 0x216ec8, C4BetaElementKind.InfrastructureNode => 0x6b6b6b, _ => 0x296eb8,
+                C4BetaElementKind.Person => 0x08427b,
+                C4BetaElementKind.SoftwareSystem => 0x1168bd,
+                C4BetaElementKind.Component => 0x216ec8,
+                C4BetaElementKind.InfrastructureNode => 0x6b6b6b,
+                _ => 0x296eb8,
             };
             // A translucent colour shows what lies under it: an element sits on its boundary's fill, else on the page.
             int backdrop = parent >= 0 && !nodes[parent].Style.Fill.IsDefault ? nodes[parent].Style.Fill.Over(page) : page;
@@ -103,9 +108,13 @@ internal static class C4BetaLayout {
             SceneStyle authored = ResolveStyle(document, keys, false, backdrop, style.Fill.IsDefault ? backdrop : style.Fill.Rgb);
             style = style.Merge(authored);
             // The theme's ink stays where it reads on the author's fill, as in every other type (render/paint.ts, theme.ink).
-            if (authored.Color.IsDefault && PixelChart.Ground(authored.Fill, backdrop, out int ground))
-                style = style with { Color = !style.Color.IsDefault && PixelChart.ContrastRatio(style.Color.Over(ground), ground) >= 4.5 ? TextColor.Of(style.Color.Over(ground))
-                    : TextColor.Of(options.Theme is { } theme ? PixelChart.ReadableOn(theme.NodeText.Rgb, ground) : PixelChart.ReadableContrast(ground)) };
+            if (authored.Color.IsDefault && PixelChart.Ground(authored.Fill, backdrop, out int ground)) {
+                style = style with {
+                    Color = !style.Color.IsDefault && PixelChart.ContrastRatio(style.Color.Over(ground), ground) >= 4.5 ? TextColor.Of(style.Color.Over(ground))
+                    : TextColor.Of(options.Theme is { } theme ? PixelChart.ReadableOn(theme.NodeText.Rgb, ground) : PixelChart.ReadableContrast(ground))
+                };
+            }
+
             rows[element.Node.Index] = nodes.Count;
             float wrapWidth = element.Kind == C4BetaElementKind.Person && !element.IsBoundary && metrics.WrapElements is not false && beta.PersonWrappingWidth is float wrap ? MathF.Max(32, wrap) : 0;
             if (name.Runs is not null || typeRuns is not null || description.Runs is not null || wrapWidth > 0) {
@@ -113,22 +122,29 @@ internal static class C4BetaLayout {
                 labels.Add(new(nodes.Count, name.Runs, description.Runs) { WrapWidth = wrapWidth, C4Type = typeRuns });
             }
             nodes.Add(new Node(element.Id.ToString()) {
-                SourceSpan = element.Node.Span, Ast = AstNames.On ? new("element:", element.Id.ToString()) : null, Parent = parent, Label = label, C4Sections = [name.Text, type, description.Text],
+                SourceSpan = element.Node.Span,
+                Ast = AstNames.On ? new("element:", element.Id.ToString()) : null,
+                Parent = parent,
+                Label = label,
+                C4Sections = [name.Text, type, description.Text],
                 Shape = element.IsBoundary ? ShapeKind.Cluster : keys.Cylinder ? PixelShapes.Mermaid13Cylinder
                     : element.Kind == C4BetaElementKind.Person ? PixelShapes.C4Person : PixelShapes.C4Box,
-                Style = style, MinPixelWidth = element.IsBoundary ? 0 : 160,
+                Style = style,
+                MinPixelWidth = element.IsBoundary ? 0 : 160,
                 PixelFont = C4Fonts.Resolve(element.IsBoundary ? C4Configuration.C4BoundaryFontIndex : FontRole(element.Kind, external), fontSizes, fontFamilies, fontWeights, fonts),
             });
         }
-        foreach (var relation in document.Descendants<C4BetaRelation>()) {
+        foreach (C4BetaRelation relation in document.Descendants<C4BetaRelation>()) {
             if (edges.Count >= Math.Min(options.MaxEdges, C4Layout.MaxRelationships)) {
                 document.FailOnce(relation.Node.Span, DiagnosticCode.TooManyEdges, Cap.Edges(options.MaxEdges, C4Layout.MaxRelationships, "relations"));
                 return null;
             }
             if (!WithinLabelBudget(document, relation.DescriptionSpan, options.MaxLabelLength)
-                || !WithinLabelBudget(document, relation.TechnologySpan, options.MaxLabelLength))
+                || !WithinLabelBudget(document, relation.TechnologySpan, options.MaxLabelLength)) {
                 return null;
-            string label = RelationLabel(document, relation, dynamic, beta.MarkdownAlwaysOn, out var runs);
+            }
+
+            string label = RelationLabel(document, relation, dynamic, beta.MarkdownAlwaysOn, out List<PixelTextLine>? runs);
             if (!ValidLabel(document, label, relation.Node.Span, options.MaxLabelLength)) {
                 return null;
             }
@@ -142,8 +158,10 @@ internal static class C4BetaLayout {
             TextColor labelBackground = colors[C4BetaThemeColors.Role.EdgeBackground];
             SceneStyle relationStyle = ResolveStyle(document, styles.Of(relation.Node, default), true, page, labelBackground.IsDefault ? page : labelBackground.Rgb);
             edges.Add(new Edge(rows[from], rows[to], label, relation.Kind != C4BetaRelationKind.Undirected, false) {
-                SourceSpan = relation.Node.Span, FromArrow = relation.Kind == C4BetaRelationKind.Bidirectional,
-                FromGroup = nodes[rows[from]].Shape == ShapeKind.Cluster, ToGroup = nodes[rows[to]].Shape == ShapeKind.Cluster,
+                SourceSpan = relation.Node.Span,
+                FromArrow = relation.Kind == C4BetaRelationKind.Bidirectional,
+                FromGroup = nodes[rows[from]].Shape == ShapeKind.Cluster,
+                ToGroup = nodes[rows[to]].Shape == ShapeKind.Cluster,
                 Style = new SceneStyle { Stroke = colors[C4BetaThemeColors.Role.Relation], Color = colors[C4BetaThemeColors.Role.EdgeLabel] }
                     .Merge(relationStyle) with { Fill = labelBackground },
                 // A style's stroke paints the arrowheads too; c4RelationColor paints only the line (beta/paint.ts:211-218).
@@ -158,7 +176,13 @@ internal static class C4BetaLayout {
             RankSpacing = options.RankSpacing == 50 ? 60 : options.RankSpacing,
         };
         C4GridSpacing spacing = new(null, null, metrics.ShapeMargin) {
-            NodeWidth = metrics.Width ?? 216, NodePadding = metrics.ShapePadding ?? 20, WrapElements = metrics.WrapElements, WrapOthers = metrics.WrapOthers, WrapTitle = metrics.WrapOthers, TitleRow = C4GridSpacing.Mermaid13TitleRow, BoundaryRelations = true,
+            NodeWidth = metrics.Width ?? 216,
+            NodePadding = metrics.ShapePadding ?? 20,
+            WrapElements = metrics.WrapElements,
+            WrapOthers = metrics.WrapOthers,
+            WrapTitle = metrics.WrapOthers,
+            TitleRow = C4GridSpacing.Mermaid13TitleRow,
+            BoundaryRelations = true,
         };
         PixelGraph? graph = Arranged();
         // A title that a line runs through moves aside; a frame too narrow for that gets the room.
@@ -169,7 +193,7 @@ internal static class C4BetaLayout {
             && metrics.Width is null && metrics.WrapElements is not false) {
             bool changed = false;
             for (int i = 0; i < nodes.Count; i++) {
-                var box = graph.Boxes[i];
+                PixelGraph.Box box = graph.Boxes[i];
                 if (box.IsCluster && metrics.WrapOthers is false)
                     continue;
                 float minimum = box.Text.Font.Size * 4;
@@ -186,15 +210,16 @@ internal static class C4BetaLayout {
             }
             if (changed) {
                 // Too narrow for them, the elements stand as close as in every other type.
-                PixelGraph? fitted = PixelGraph.Arrange(nodes, edges, [], graph.RunsDown ? "TB" : direction, options, responsiveLayout: true,
+                var fitted = PixelGraph.Arrange(nodes, edges, [], graph.RunsDown ? "TB" : direction, options, responsiveLayout: true,
                     c4Spacing: spacing with { NodeWidth = metrics.Width, NodePadding = metrics.ShapePadding, CompactElements = metrics.ShapePadding is null }, richLabels: labels, compoundPadding: metrics.ShapeMargin, routing: EdgeRouting.Stepped);
                 fitted?.Graph.FrameDrawn(options.Margin);
                 if (fitted is not null && fitted.Graph.Width < graph.Graph.Width)
                     graph = fitted;
             }
         }
-        if (graph is null)
+        if (graph is null) {
             MermaidLimits.FailLayout(document, document.Row(1).Span);
+        }
         else {
             graph.AvoidHeaderEdges = true;
             MermaidLimits.ReportSimplified(document, graph.Graph.Simplified);
@@ -203,24 +228,28 @@ internal static class C4BetaLayout {
 
         // c4ShapeMargin inside a frame (beta/prepare.ts pxGraph). On a page too narrow the gaps close up, and a sideways drawing turns
         // down, as in every layered type (core/src/layout/layered/index.ts).
-        PixelGraph? Arranged() => PixelGraph.Arrange(nodes, edges, [], direction, spaced, responsiveLayout: true,
+        PixelGraph? Arranged() {
+            return PixelGraph.Arrange(nodes, edges, [], direction, spaced, responsiveLayout: true,
             c4Spacing: spacing, richLabels: labels, compoundPadding: metrics.ShapeMargin ?? 50, routing: EdgeRouting.Stepped);
+        }
     }
 
     private static int FontRole(C4BetaElementKind kind, bool external) => (int)(kind switch {
-        C4BetaElementKind.Person => C4ElementKind.Person, C4BetaElementKind.SoftwareSystem => C4ElementKind.System,
-        C4BetaElementKind.Component => C4ElementKind.Component, _ => C4ElementKind.Container,
+        C4BetaElementKind.Person => C4ElementKind.Person,
+        C4BetaElementKind.SoftwareSystem => C4ElementKind.System,
+        C4BetaElementKind.Component => C4ElementKind.Component,
+        _ => C4ElementKind.Container,
     }) + (external ? 1 : 0);
 
     internal static bool Arrange(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out Vector2 size) {
         scene = new PixelSceneBuilder(options.DrawnOnce);
         size = default;
-        if (Arrange(document, options, ref caption, out LayoutSettings effective, out var titleRuns, out var colors) is not { } graph)
+        if (Arrange(document, options, ref caption, out LayoutSettings effective, out List<PixelTextLine>? titleRuns, out C4BetaThemeColors colors) is not { } graph)
             return false;
         using LayeredGraph layout = graph.Graph;
         size = graph.Draw(scene, caption, captionRuns: titleRuns, captionColor: colors[C4BetaThemeColors.Role.Title].IsDefault ? null : colors[C4BetaThemeColors.Role.Title].Rgb, useEdgeLabelFill: true, captionWrapWidth: C4Caption.WrapWidth(effective, effective.Margin));
         bool legend = true;
-        foreach (var setting in document.Descendants<C4BetaLegend>())
+        foreach (C4BetaLegend setting in document.Descendants<C4BetaLegend>())
             legend = setting.IsVisible;
         if (legend)
             size = Legend(document, effective, colors, scene, size);
@@ -243,13 +272,13 @@ internal static class C4BetaLayout {
         string? title = null;
         SourceSpan keyword = default;
         bool dynamic = false, groups = false, legend = true;
-        foreach (var diagram in document.Descendants<C4BetaDiagram>())
+        foreach (C4BetaDiagram diagram in document.Descendants<C4BetaDiagram>())
             (dynamic, keyword) = (diagram.Kind == C4DiagramKind.Dynamic, diagram.KeywordSpan);
-        foreach (var setting in document.Descendants<C4BetaDirection>())
+        foreach (C4BetaDirection setting in document.Descendants<C4BetaDirection>())
             direction = DiagramDirections.Keyword(setting.Direction);
-        foreach (var setting in document.Descendants<C4BetaLegend>())
+        foreach (C4BetaLegend setting in document.Descendants<C4BetaLegend>())
             legend = setting.IsVisible;
-        foreach (var statement in document.Descendants<Title>()) {
+        foreach (Title statement in document.Descendants<Title>()) {
             title = C4BetaLabels.ReadLiteral(document, statement.TextSpan, beta.MarkdownAlwaysOn).Text;
             if (!SyntaxReader.ValidDiagramLabel(title, literal: true))
                 return document.FailOnce(statement.TextSpan, DiagnosticCode.InvalidLabelText);
@@ -260,7 +289,7 @@ internal static class C4BetaLayout {
         int[] rows = ArrayPool<int>.Shared.Rent(document.NodeCount);
         try {
             rows.AsSpan(0, document.NodeCount).Fill(-1);
-            foreach (var element in document.Descendants<C4BetaElement>()) {
+            foreach (C4BetaElement element in document.Descendants<C4BetaElement>()) {
                 if (nodes.Count >= C4Layout.MaxElements)
                     return document.FailOnce(element.Node.Span, DiagnosticCode.TooManyNodes, Cap.Nodes(C4Layout.MaxElements, "elements", host: false));
                 int parent = element.Node.Parent.Is<C4BetaElement>() ? rows[element.Node.Parent.Index] : -1;
@@ -278,12 +307,14 @@ internal static class C4BetaLayout {
                 rows[element.Node.Index] = nodes.Count;
                 groups |= element.IsBoundary;
                 nodes.Add(new Node(element.Id.ToString()) {
-                    SourceSpan = element.Node.Span, Parent = parent, Label = label,
+                    SourceSpan = element.Node.Span,
+                    Parent = parent,
+                    Label = label,
                     Shape = element.IsBoundary ? ShapeKind.Cluster : keys.Cylinder ? ShapeKind.Cylinder : ShapeKind.RoundedRectangle,
                     Style = ResolveStyle(document, keys, false, 0xffffff, 0xffffff),
                 });
             }
-            foreach (var relation in document.Descendants<C4BetaRelation>()) {
+            foreach (C4BetaRelation relation in document.Descendants<C4BetaRelation>()) {
                 if (edges.Count >= C4Layout.MaxRelationships)
                     return document.FailOnce(relation.Node.Span, DiagnosticCode.TooManyEdges, Cap.Edges(C4Layout.MaxRelationships, "relations", host: false));
                 string label = RelationLabel(document, relation, dynamic, beta.MarkdownAlwaysOn, out _).Replace('\n', ' ');
@@ -293,7 +324,8 @@ internal static class C4BetaLayout {
                 if (from < 0 || to < 0)
                     return document.FailOnce(relation.Node.Span, DiagnosticCode.InvalidEdge);
                 edges.Add(new Edge(rows[from], rows[to], label, relation.Kind != C4BetaRelationKind.Undirected, false) {
-                    SourceSpan = relation.Node.Span, FromArrow = relation.Kind == C4BetaRelationKind.Bidirectional,
+                    SourceSpan = relation.Node.Span,
+                    FromArrow = relation.Kind == C4BetaRelationKind.Bidirectional,
                     Style = ResolveStyle(document, styles.Of(relation.Node, default), true, 0xffffff, 0xffffff),
                 });
             }
@@ -310,7 +342,7 @@ internal static class C4BetaLayout {
         TextDrops.Accessibility(document);
         bool arranged = (groups
             ? ArrangeCompound(nodes, edges, direction.AsMemory(), document.SourceMemory, MermaidLimits.TextColumns(width), out scene)
-            : Diagramma.Layout.Cells.GraphLayout.Arrange(nodes, edges, direction.AsMemory(), document.SourceMemory, MermaidLimits.TextColumns(width), out scene))
+            : GraphLayout.Arrange(nodes, edges, direction.AsMemory(), document.SourceMemory, MermaidLimits.TextColumns(width), out scene))
             && SceneComposer.Caption(scene!, title, width, out scene);
         return arranged || document.FailOnce(keyword, DiagnosticCode.LayoutFailed);
     }
@@ -322,7 +354,7 @@ internal static class C4BetaLayout {
         int page = (options.Theme?.Background ?? 0xffffff).Rgb;
         int kinds = 0;
         var styles = new C4BetaStyles(document, options.MaxStyleEntries);
-        foreach (var element in document.Descendants<C4BetaElement>()) {
+        foreach (C4BetaElement element in document.Descendants<C4BetaElement>()) {
             if (element.IsBoundary)
                 continue;
             bool external = HasTag(element.Node, "external");
@@ -332,8 +364,11 @@ internal static class C4BetaLayout {
             kinds |= bit;
             SceneStyle style = ResolveStyle(document, styles.Of(document.Text(element.KindSpan)), false, page, page);
             int stroke = external ? 0x6c6c6c : element.Kind switch {
-                C4BetaElementKind.Person => 0x08427b, C4BetaElementKind.SoftwareSystem => 0x1168bd,
-                C4BetaElementKind.Component => 0x216ec8, C4BetaElementKind.InfrastructureNode => 0x6b6b6b, _ => 0x296eb8,
+                C4BetaElementKind.Person => 0x08427b,
+                C4BetaElementKind.SoftwareSystem => 0x1168bd,
+                C4BetaElementKind.Component => 0x216ec8,
+                C4BetaElementKind.InfrastructureNode => 0x6b6b6b,
+                _ => 0x296eb8,
             };
             TextColor border = palette.Border(element.Kind, external);
             style = new SceneStyle { Stroke = border.IsDefault ? TextColor.Of(stroke) : border }.Merge(style);
@@ -341,7 +376,7 @@ internal static class C4BetaLayout {
         }
         var tags = new HashSet<string>(StringComparer.Ordinal);
         HashSet<string>.AlternateLookup<ReadOnlySpan<char>> used = tags.GetAlternateLookup<ReadOnlySpan<char>>();
-        foreach (var tag in document.Descendants<C4BetaTag>())
+        foreach (C4BetaTag tag in document.Descendants<C4BetaTag>())
             used.Add(tag.Name);
         foreach ((string name, C4BetaStyles.Keys keys) in styles.All) {
             if (!tags.Contains(name))
@@ -373,7 +408,7 @@ internal static class C4BetaLayout {
         float width = MathF.Max(size.X, title.Size.X + (margin * 2));
         top += title.Size.Y + gap;
         float wrap = options.Width is float available ? MathF.Max(font.Size * 4, available - (margin * 2) - side - gap) : options.WrapWidth;
-        foreach (var entry in entries) {
+        foreach (LegendEntry entry in entries) {
             var text = new PixelText(entry.Label.AsMemory(), font, wrap, rowBold, breakLongWords: true);
             float height = MathF.Max(side, text.Size.Y);
             Vector2 min = new(margin, top + ((height - side) / 2)), max = min + new Vector2(side);
@@ -432,8 +467,9 @@ internal static class C4BetaLayout {
                         technologyText.AsSpan().CopyTo(target[at..]);
                         at += technologyText.Length;
                     }
-                    else
+                    else {
                         at += C4BetaText.Write(state.element.Technology, target[at..]);
+                    }
                 }
                 target[at++] = ']';
             }
@@ -467,16 +503,20 @@ internal static class C4BetaLayout {
     }
 
     internal static string KindName(C4BetaElementKind kind) => kind switch {
-        C4BetaElementKind.Person => "Person", C4BetaElementKind.SoftwareSystem => "Software System",
-        C4BetaElementKind.Container => "Container", C4BetaElementKind.Component => "Component",
-        C4BetaElementKind.Group => "Group", C4BetaElementKind.DeploymentNode => "Deployment Node", _ => "Infrastructure Node",
+        C4BetaElementKind.Person => "Person",
+        C4BetaElementKind.SoftwareSystem => "Software System",
+        C4BetaElementKind.Container => "Container",
+        C4BetaElementKind.Component => "Component",
+        C4BetaElementKind.Group => "Group",
+        C4BetaElementKind.DeploymentNode => "Deployment Node",
+        _ => "Infrastructure Node",
     };
 
     private static string Join(string name, string type, string description) => string.Concat(name, type.Length > 0 ? "\n" : "", type, description.Length > 0 ? "\n" : "", description);
 
     private static string RelationLabel(MermaidDocument document, C4BetaRelation relation, bool dynamic, bool markdown, out List<PixelTextLine> runs) {
-        var descriptionField = C4BetaLabels.Read(document, relation.DescriptionSpan, Form(relation.DescriptionForm, markdown));
-        var technology = C4BetaLabels.Read(document, relation.TechnologySpan, Form(relation.TechnologyForm, markdown));
+        C4BetaLabels.Field descriptionField = C4BetaLabels.Read(document, relation.DescriptionSpan, Form(relation.DescriptionForm, markdown));
+        C4BetaLabels.Field technology = C4BetaLabels.Read(document, relation.TechnologySpan, Form(relation.TechnologyForm, markdown));
         string description = descriptionField.Text;
         // The description is bold and [technology] italic (diagram-c4 beta/prepare.ts measureEdge).
         runs = [];
@@ -496,9 +536,11 @@ internal static class C4BetaLayout {
     }
 
     private static bool HasTag(SyntaxNode node, ReadOnlySpan<char> name) {
-        foreach (var tag in node.Children<C4BetaTag>())
+        foreach (C4BetaTag tag in node.Children<C4BetaTag>()) {
             if (tag.Name.SequenceEqual(name))
                 return true;
+        }
+
         return false;
     }
 
@@ -538,9 +580,11 @@ internal static class C4BetaLayout {
     }
 
     private static void Report(MermaidDocument document, SourceSpan span, DiagnosticCode code, in Cap cap = default) {
-        foreach (var diagnostic in document.Diagnostics)
+        foreach (Diagnostic diagnostic in document.Diagnostics) {
             if (diagnostic.Code == code && diagnostic.Span == span)
                 return;
+        }
+
         document.Report(code == DiagnosticCode.NotRendered ? DiagnosticSeverity.Info : DiagnosticSeverity.Warning, span, code, cap);
     }
 }

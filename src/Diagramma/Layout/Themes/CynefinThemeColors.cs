@@ -37,9 +37,18 @@ internal readonly record struct CynefinThemeColors {
 
     /// <summary>The table's rules over the canvas colours, before any author variable.</summary>
     internal static CynefinThemeColors FromCanvas(int line, int text, int label, bool dark) => new() {
-        IsSet = true, Canvas = (dark ? 0 : 0xffffff, line, text),
+        IsSet = true,
+        Canvas = (dark ? 0 : 0xffffff, line, text),
         Backgrounds = dark ? [0x1b5e20, 0x0d47a1, 0xf57f17, 0xbf360c, 0x4a148c] : [0xe8f5e9, 0xe3f2fd, 0xfff8e1, 0xfbe9e7, 0xf3e5f5],
-        Boundary = line, Cliff = dark ? 0xff6b6b : 0x8b0000, Arrow = line, Text = text, Label = label,
-        DomainFontSize = 16, ItemFontSize = 12, BoundaryWidth = 2, CliffWidth = 4, ArrowWidth = 2,
+        Boundary = line,
+        Cliff = dark ? 0xff6b6b : 0x8b0000,
+        Arrow = line,
+        Text = text,
+        Label = label,
+        DomainFontSize = 16,
+        ItemFontSize = 12,
+        BoundaryWidth = 2,
+        CliffWidth = 4,
+        ArrowWidth = 2,
     };
 }

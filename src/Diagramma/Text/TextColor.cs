@@ -12,7 +12,7 @@ public readonly record struct TextColor {
     }
 
     /// <summary>
-    /// The color with its opacity, as a <see cref="Rendering.PixelScene"/> takes it: <c>255 - alpha</c> above the 24 bits of
+    /// The color with its opacity, as a <see cref="PixelScene"/> takes it: <c>255 - alpha</c> above the 24 bits of
     /// <see cref="Rgb"/>, so an opaque color is its RGB. A transparent one is always <c>0xff000000</c>, and the default is -1.
     /// </summary>
     internal int Paint => unchecked(_encoded - 1);
@@ -23,10 +23,10 @@ public readonly record struct TextColor {
     internal static TextColor FromInk(RgbaColor ink) =>
         new(ink.Alpha == 0 ? unchecked((int)0xff000000) : ((255 - ink.Alpha) << 24) | ink.Rgb);
     /// <summary>The opaque color seen where this one is drawn over <paramref name="ground"/>, white when that is not known.</summary>
-    internal int Over(int ground) => Alpha == 255 ? Rgb : Layout.Themes.ThemeVariables.Mix(Rgb, ground < 0 ? 0xffffff : ground, Alpha / 255.0);
+    internal int Over(int ground) => Alpha == 255 ? Rgb : ThemeVariables.Mix(Rgb, ground < 0 ? 0xffffff : ground, Alpha / 255.0);
 
-    /// <summary>An outline in the theme's gradient, <see cref="Rendering.PixelScene.GradientOutline"/>: for a pixel layout's strokes only.</summary>
-    internal static TextColor GradientOutline => new(Rendering.PixelScene.GradientOutline);
+    /// <summary>An outline in the theme's gradient, <see cref="PixelScene.GradientOutline"/>: for a pixel layout's strokes only.</summary>
+    internal static TextColor GradientOutline => new(PixelScene.GradientOutline);
 
     /// <summary>The terminal's own colour, which is also the default value.</summary>
     public static TextColor Default => default;

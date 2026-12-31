@@ -210,8 +210,10 @@ internal ref struct WardleySyntaxParser {
     private void Size(Token keyword) {
         var data = new WardleySizeData();
         if (!Expect(keyword, Kind.LBracket) || !Integer(keyword, out data.Width) || !Expect(keyword, Kind.Comma)
-            || !Integer(keyword, out data.Height) || !Expect(keyword, Kind.RBracket) || !LineEnds(keyword))
+            || !Integer(keyword, out data.Height) || !Expect(keyword, Kind.RBracket) || !LineEnds(keyword)) {
             return;
+        }
+
         Add(SyntaxKind.WardleySize, keyword.Start, _last.End, _diagram, data);
     }
 
@@ -315,8 +317,10 @@ internal ref struct WardleySyntaxParser {
     /// <summary><c>"label" "[" "-"? INT "," "-"? INT "]"</c>, after <c>label</c>.</summary>
     private bool LabelOffset(Token keyword, ref WardleyComponentData data) {
         if (!Expect(keyword, Kind.LBracket) || !Signed(keyword, out data.OffsetX) || !Expect(keyword, Kind.Comma)
-            || !Signed(keyword, out data.OffsetY) || !Expect(keyword, Kind.RBracket))
+            || !Signed(keyword, out data.OffsetY) || !Expect(keyword, Kind.RBracket)) {
             return false;
+        }
+
         data.HasOffset = true;
         return true;
     }
@@ -483,8 +487,10 @@ internal ref struct WardleySyntaxParser {
         (int, Token) saved = Save();
         if (Lex().Kind == Kind.Label) {
             if (!Expect(keyword, Kind.LBracket, skip: false) || !Signed(keyword, out data.OffsetX, skip: false) || !Expect(keyword, Kind.Comma, skip: false)
-                || !Signed(keyword, out data.OffsetY, skip: false) || !Expect(keyword, Kind.RBracket, skip: false))
+                || !Signed(keyword, out data.OffsetY, skip: false) || !Expect(keyword, Kind.RBracket, skip: false)) {
                 return false;
+            }
+
             data.HasOffset = true;
         }
         else {
@@ -554,8 +560,10 @@ internal ref struct WardleySyntaxParser {
             case WardleyMarkKind.Annotation:
                 if (!Integer(keyword, out data.Number) || !Expect(keyword, Kind.Comma) || !Expect(keyword, Kind.LBracket)
                     || !Coordinate(keyword, out data.Visibility) || !Expect(keyword, Kind.Comma) || !Coordinate(keyword, out data.Evolution)
-                    || !Expect(keyword, Kind.RBracket) || !Quoted(keyword, out data.Text, out data.Form))
+                    || !Expect(keyword, Kind.RBracket) || !Quoted(keyword, out data.Text, out data.Form)) {
                     return;
+                }
+
                 break;
             default:
                 if (!Name(keyword, out data.Text, out data.Form) || !Coordinates(keyword, out data.Visibility, out data.Evolution))
@@ -644,9 +652,10 @@ internal ref struct WardleySyntaxParser {
         for (int row = first.Pipeline; row >= 0 && row < before; row = document.Row(row).NextSibling) {
             if (document.Row(row).Kind != SyntaxKind.WardleyPipeline)
                 continue;
-            for (int child = document.Row(row).FirstChild; child >= 0; child = document.Row(child).NextSibling)
+            for (int child = document.Row(row).FirstChild; child >= 0; child = document.Row(child).NextSibling) {
                 if (document.Row(child).Kind == SyntaxKind.WardleyComponent && Is(name, row, child))
                     return true;
+            }
         }
         return false;
 
@@ -784,9 +793,11 @@ internal ref struct WardleySyntaxParser {
     }
 
     private readonly WardleyStrategy Strategy(Token token) {
-        foreach ((string word, WardleyStrategy strategy) in s_strategies)
+        foreach ((string word, WardleyStrategy strategy) in s_strategies) {
             if (_source[token.Start..token.End].SequenceEqual(word))
                 return strategy;
+        }
+
         return WardleyStrategy.None;
     }
 
@@ -990,8 +1001,10 @@ internal ref struct WardleySyntaxParser {
     private readonly int NameEnd(int p) {
         ReadOnlySpan<char> rest = _source[p..];
         if (rest.StartsWith("accTitle", StringComparison.Ordinal) || rest.StartsWith("accDescr", StringComparison.Ordinal)
-            || (rest.StartsWith("title", StringComparison.Ordinal) && (rest.Length == 5 || JavaScriptWhitespace.IsSpace(rest[5]))))
+            || (rest.StartsWith("title", StringComparison.Ordinal) && (rest.Length == 5 || JavaScriptWhitespace.IsSpace(rest[5])))) {
             return -1;
+        }
+
         int end = NameChars(p + 1);
         while (true) {
             int next = LangiumTokens.Blanks(_source, end);
@@ -1003,8 +1016,10 @@ internal ref struct WardleySyntaxParser {
 
     private readonly int NameChars(int at) {
         while (at < _source.Length && (_source[at] is (>= 'a' and <= 'z') or (>= 'A' and <= 'Z') or (>= '0' and <= '9') or '_' or '(' or ')' or '&'
-            || (_source[at] == '-' && (at + 1 >= _source.Length || _source[at + 1] != '>'))))
+            || (_source[at] == '-' && (at + 1 >= _source.Length || _source[at + 1] != '>')))) {
             at++;
+        }
+
         return at;
     }
 

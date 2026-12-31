@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Security.Cryptography;
 using System.Xml.Linq;
 
@@ -7,8 +6,8 @@ namespace Diagramma.Tests.Mermaid.Diagrams.State;
 [Collection(SerialImaging.Name)]
 public sealed class StateAuthoredContrastTests {
     private static (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) Draw(MermaidParserContext context, string source, bool modern) {
-        var document = context.ParseReused(source);
-        var graph = StateLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
+        MermaidDocument document = context.ParseReused(source);
+        PixelGraph? graph = StateLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.NotNull(graph);
         var builder = new PixelSceneBuilder();
         graph.Draw(builder, null);
@@ -19,13 +18,15 @@ public sealed class StateAuthoredContrastTests {
 
     public static TheoryData<bool, string, string, int> Fills() {
         var cases = new TheoryData<bool, string, string, int>();
-        foreach (bool modern in new[] { false, true })
+        foreach (bool modern in new[] { false, true }) {
             foreach (string kind in new[] { "ordinary", "described", "composite" }) {
                 cases.Add(modern, kind, "#000020", 0xffffff);
                 // Mermaid 13 keeps the theme's colors where the theme's text reads, in every family: a composite's title color, a state's text.
                 DiagramTheme theme = modern ? DiagramTheme.Default : DiagramTheme.Classic;
                 cases.Add(modern, kind, "#ffffff", (kind == "composite" ? theme.Title : theme.NodeText).Rgb);
             }
+        }
+
         return cases;
     }
 
@@ -39,10 +40,10 @@ public sealed class StateAuthoredContrastTests {
             _ => "stateDiagram-v2\nstate \"Target\" as A\nA --> Other",
         };
         string id = kind == "composite" ? "Group" : "A";
-        var baseline = Draw(context, body, modern);
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) baseline = Draw(context, body, modern);
         int other = Text(baseline.Builder, kind == "composite" ? "Child" : "Other").Color.Rgb;
         string source = body + "\nstyle " + id + " fill:" + fill;
-        var actual = Draw(context, source, modern);
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) actual = Draw(context, source, modern);
         string[] labels = kind switch {
             "composite" => ["Group"],
             "described" => ["Header", "Description"],
@@ -68,7 +69,7 @@ public sealed class StateAuthoredContrastTests {
     public void FinalStyleCascade_PreservesExplicitInkAndUsesTheWinningFill(string styles, int? ink) {
         foreach (bool modern in new[] { false, true }) {
             using var context = new MermaidParserContext();
-            var actual = Draw(context, "stateDiagram-v2\nstate \"Target\" as A\n" + styles, modern);
+            (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) actual = Draw(context, "stateDiagram-v2\nstate \"Target\" as A\n" + styles, modern);
             Assert.Equal(ink ?? (modern ? DiagramTheme.Default : DiagramTheme.Classic).NodeText, Text(actual.Builder, "Target").Color);
             Assert.Empty(actual.Document.Diagnostics.ToArray());
         }
@@ -80,9 +81,9 @@ public sealed class StateAuthoredContrastTests {
     public void BorderOnlyStyles_KeepTheExistingThemeInk(bool modern) {
         using var context = new MermaidParserContext();
         const string body = "stateDiagram-v2\nstate \"Target\" as A";
-        var baseline = Draw(context, body, modern);
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) baseline = Draw(context, body, modern);
         int ink = Text(baseline.Builder, "Target").Color.Rgb;
-        var actual = Draw(context, body + "\nstyle A stroke:red", modern);
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) actual = Draw(context, body + "\nstyle A stroke:red", modern);
         Assert.Equal(ink, Text(actual.Builder, "Target").Color);
         Assert.Equal(0xff0000, actual.Graph.Boxes[0].Stroke);
     }
@@ -95,12 +96,12 @@ public sealed class StateAuthoredContrastTests {
     public void AutomaticInk_MatchesExplicitInkInSvgAndCpu(bool modern, string fill, string ink) {
         const string body = "stateDiagram-v2\nstate \"Target\" as A\nstyle A fill:";
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
-        var automatic = MermaidDiagram.Arrange(body + fill, options);
-        var explicitScene = MermaidDiagram.Arrange(body + fill + ",color:" + ink, options);
+        PixelScene automatic = MermaidDiagram.Arrange(body + fill, options);
+        PixelScene explicitScene = MermaidDiagram.Arrange(body + fill + ",color:" + ink, options);
         Assert.NotNull(automatic);
         Assert.NotNull(explicitScene);
         var svg = XDocument.Parse(FlatSvg.EncodeToString(automatic, new RasterOptions()));
-        var label = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Target");
+        XElement label = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Target");
         Assert.Equal(ink, (string?)label.Attribute("fill"));
         var actualRaster = new RgbaRaster();
         var expectedRaster = new RgbaRaster();
@@ -113,12 +114,12 @@ public sealed class StateAuthoredContrastTests {
     [Fact]
     public void FillOnlyStyles_KeepLegacyCellInk() {
         const string body = "stateDiagram-v2\nA --> B";
-        var baseline = MermaidDiagram.ArrangeText(body, new TextLayoutOptions { Width = 120 });
-        var actual = MermaidDiagram.ArrangeText(body + "\nstyle A fill:#000020", new TextLayoutOptions { Width = 120 });
+        TextScene baseline = MermaidDiagram.ArrangeText(body, new TextLayoutOptions { Width = 120 });
+        TextScene actual = MermaidDiagram.ArrangeText(body + "\nstyle A fill:#000020", new TextLayoutOptions { Width = 120 });
         Assert.NotNull(baseline);
         Assert.NotNull(actual);
-        var original = Assert.Single(baseline.Shapes.ToArray(), shape => shape.Id == "A");
-        var styled = Assert.Single(actual.Shapes.ToArray(), shape => shape.Id == "A");
+        SceneShape original = Assert.Single(baseline.Shapes.ToArray(), shape => shape.Id == "A");
+        SceneShape styled = Assert.Single(actual.Shapes.ToArray(), shape => shape.Id == "A");
         Assert.Equal(original.Style.Color, styled.Style.Color);
         Assert.Equal(0x000020, styled.Style.Fill.Rgb);
     }
@@ -127,11 +128,11 @@ public sealed class StateAuthoredContrastTests {
     public void RepeatedLayout_DoesNotTurnAutomaticInkIntoAnAuthoredOverride() {
         using var context = new MermaidParserContext();
         const string body = "stateDiagram-v2\nA\nstyle A fill:#000020";
-        var first = Draw(context, body, true);
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) first = Draw(context, body, true);
         string expected = FlatSvg.EncodeToString(first.Builder.Build(first.Graph.Graph.Width, first.Graph.Graph.Height), new RasterOptions());
-        var document = first.Document;
+        MermaidDocument document = first.Document;
         for (int i = 0; i < 3; i++) {
-            var graph = StateLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
+            PixelGraph? graph = StateLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
             Assert.NotNull(graph);
             var builder = new PixelSceneBuilder();
             graph.Draw(builder, null);
@@ -139,7 +140,7 @@ public sealed class StateAuthoredContrastTests {
             Assert.Equal(expected, FlatSvg.EncodeToString(builder.Build(graph.Graph.Width, graph.Graph.Height), new RasterOptions()));
             Assert.Empty(document.Diagnostics.ToArray());
         }
-        var changed = Draw(context, body + "\nstyle A fill:white", true);
+        (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) changed = Draw(context, body + "\nstyle A fill:white", true);
         Assert.Equal(DiagramTheme.Default.NodeText, Text(changed.Builder, "A").Color);
     }
 }

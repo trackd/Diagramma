@@ -114,8 +114,9 @@ public sealed partial class ClassDiagramBuilder {
             One(to.GetGenericTypeDefinition());
 
         void One(Type type) {
-            if (_diagram._types!.TryGetValue(type, out string? name))
+            if (_diagram._types!.TryGetValue(type, out string? name)) {
                 Draw(relation, name);
+            }
             else {
                 Dictionary<Type, List<TypeRelation>> awaited = _diagram._awaited ??= [];
                 if (!awaited.TryGetValue(type, out List<TypeRelation>? waiting))

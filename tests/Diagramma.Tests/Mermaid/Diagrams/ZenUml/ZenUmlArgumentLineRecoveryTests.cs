@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.ZenUml;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.ZenUml;
@@ -16,13 +15,13 @@ public sealed class ZenUmlArgumentLineRecoveryTests {
             string source = prefix + header + newline + "// Retained" + newline + "End.read()"
                 + (nested ? "}" + newline + "After.read()" : "");
             using var parser = new MermaidParserContext();
-            var document = parser.ParseReused(source, ZenUmlParser.Instance);
+            MermaidDocument document = parser.ParseReused(source, ZenUmlParser.Instance);
             Assert.True(document.HasErrors);
-            var error = Assert.Single(document.Diagnostics.ToArray());
+            Diagnostic error = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.UnbalancedBracket, error.Code);
             Assert.Equal(new SourceSpan(prefix.Length + header.IndexOf('('), 1), error.Span);
             int calls = 0;
-            foreach (var statement in document.Descendants<ZenUmlStatement>()) {
+            foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>()) {
                 calls++;
                 string target = statement.To.GetNameText();
                 if (target == "End") {
@@ -34,8 +33,9 @@ public sealed class ZenUmlArgumentLineRecoveryTests {
                     else
                         Assert.True(statement.From.Node.IsDefault);
                 }
-                else if (target == "After")
+                else if (target == "After") {
                     Assert.True(statement.From.Node.IsDefault);
+                }
                 else if (target is "Api" or "Entry") {
                     Assert.Equal(header, statement.Node.Text.ToString());
                     Assert.Equal(header[(header.IndexOf('(') + 1)..], statement.Arguments.ToString());
@@ -55,10 +55,10 @@ public sealed class ZenUmlArgumentLineRecoveryTests {
     public void CompleteMultilineArguments_PreserveTheirRawRangesAndBody(string arguments) {
         string source = "zenuml\nApi.read(" + arguments + "){Store.load()}\nEnd.read()";
         using var parser = new MermaidParserContext();
-        var document = parser.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = parser.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         int calls = 0;
-        foreach (var statement in document.Descendants<ZenUmlStatement>()) {
+        foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>()) {
             calls++;
             if (statement.To.GetNameText() == "Api") {
                 Assert.Equal(arguments, document.Text(statement.ArgumentsSpan).ToString());
@@ -74,11 +74,11 @@ public sealed class ZenUmlArgumentLineRecoveryTests {
     public void MissingArgumentCloser_DoesNotLeaveTheFollowingArrowInArgumentMode() {
         const string source = "zenuml\nApi.run(\nClient->Store: Recover the order";
         using var parser = new MermaidParserContext();
-        var document = parser.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = parser.ParseReused(source, ZenUmlParser.Instance);
         Assert.True(document.HasErrors);
         Assert.Single(document.Diagnostics.ToArray());
         int calls = 0;
-        foreach (var statement in document.Descendants<ZenUmlStatement>()) {
+        foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>()) {
             calls++;
             if (statement.Kind != ZenUmlStatementKind.Async)
                 continue;
@@ -95,10 +95,10 @@ public sealed class ZenUmlArgumentLineRecoveryTests {
     public void UnfinishedCommentAfterANewline_DoesNotExposeHiddenCalls() {
         const string source = "zenuml\nApi.read(value\n/* unfinished)\nEnd.read()";
         using var parser = new MermaidParserContext();
-        var document = parser.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = parser.ParseReused(source, ZenUmlParser.Instance);
         Assert.True(document.HasErrors);
         int calls = 0;
-        foreach (var statement in document.Descendants<ZenUmlStatement>()) {
+        foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>()) {
             calls++;
             Assert.Equal("Api", statement.To.GetNameText());
             Assert.Equal(source.Length, statement.ArgumentsSpan.End);
@@ -113,7 +113,7 @@ public sealed class ZenUmlArgumentLineRecoveryTests {
         string source = "zenuml\n" + body;
         using var parser = new MermaidParserContext();
         void Parse() {
-            var document = parser.ParseReused(source, ZenUmlParser.Instance);
+            MermaidDocument document = parser.ParseReused(source, ZenUmlParser.Instance);
             if (!document.HasErrors)
                 throw new InvalidOperationException("Missing argument closer must remain an error.");
         }

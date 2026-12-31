@@ -11,11 +11,11 @@ public sealed class PixelFamilyBudgetTests {
             ? "architecture-beta\ngroup outer[Outer]\ngroup inner[Inner] in outer\nservice s(server)[Service] in inner"
             : "block-beta\nblock\nblock\ns\nend\nend";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         Assert.Null(OrNull.Arrange(document, Options(true) with { MaxDepth = 1 }));
         Assert.Equal(DiagnosticCode.NestingTooDeep, Assert.Single(document.Diagnostics.ToArray()).Code);
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(true) with { MaxDepth = 2 }));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(true) with { MaxDepth = 2 }));
         Assert.Equal(2, scene.Parts.Count(part => part.Kind == ScenePartKind.Group));
         Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Node);
     }
@@ -24,9 +24,11 @@ public sealed class PixelFamilyBudgetTests {
 
     public static TheoryData<string, int> Boundaries() {
         var data = new TheoryData<string, int>();
-        foreach (string family in Families)
+        foreach (string family in Families) {
             foreach (int delta in new[] { -1, 0, 1 })
                 data.Add(family, delta);
+        }
+
         return data;
     }
 
@@ -37,18 +39,18 @@ public sealed class PixelFamilyBudgetTests {
     public void NodeBudget_UsesTheHostBoundaryAndReportsTheFirstOverflow(string family, int delta) {
         string source = Source(family, 3);
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         int cost = Cost(family, 3);
-        var scene = OrNull.Arrange(document, Options(true) with { MaxNodes = cost + delta });
+        PixelScene? scene = OrNull.Arrange(document, Options(true) with { MaxNodes = cost + delta });
         if (delta < 0) {
             Assert.Null(scene);
-            var error = Assert.Single(document.Diagnostics.ToArray());
+            Diagnostic error = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.TooManyNodes, error.Code);
             Assert.Equal(Overflow(family), document.Text(error.Span).Trim().ToString());
         }
         else {
-            var drawn = Assert.IsType<PixelScene>(scene);
+            PixelScene drawn = Assert.IsType<PixelScene>(scene);
             Assert.Equal(Parts(family, 3), drawn.Parts.Count(part => part.Kind is ScenePartKind.Node or ScenePartKind.Group));
             Assert.Empty(document.Diagnostics.ToArray());
         }
@@ -59,8 +61,8 @@ public sealed class PixelFamilyBudgetTests {
     [MemberData(nameof(Appearances))]
     public void MoreThanSixtyFourItems_RenderWhenTheHostBudgetAllowsThem(string family) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Source(family, 65));
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(true)));
+        MermaidDocument document = context.ParseReused(Source(family, 65));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(true)));
         Assert.Equal(Parts(family, 65), scene.Parts.Count(part => part.Kind is ScenePartKind.Node or ScenePartKind.Group));
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -69,13 +71,13 @@ public sealed class PixelFamilyBudgetTests {
     [MemberData(nameof(Appearances))]
     public void RetainedDocument_CanRetryWithALargerBudgetWithoutRepeatingDiagnostics(string family) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Source(family, 3));
+        MermaidDocument document = context.ParseReused(Source(family, 3));
         int cost = Cost(family, 3);
         for (int retry = 0; retry < 2; retry++) {
             Assert.Null(OrNull.Arrange(document, Options(true) with { MaxNodes = cost - 1 }));
             Assert.Equal(DiagnosticCode.TooManyNodes, Assert.Single(document.Diagnostics.ToArray()).Code);
         }
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(true) with { MaxNodes = cost }));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(true) with { MaxNodes = cost }));
         Assert.Equal(Parts(family, 3), scene.Parts.Count(part => part.Kind is ScenePartKind.Node or ScenePartKind.Group));
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -92,9 +94,9 @@ public sealed class PixelFamilyBudgetTests {
             _ => Source(family, 3),
         };
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Null(OrNull.Arrange(document, Options(true) with { MaxEdges = 1 }));
-        var error = Assert.Single(document.Diagnostics.ToArray());
+        Diagnostic error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TooManyEdges, error.Code);
         Assert.Contains("2", document.Text(error.Span).ToString(), StringComparison.Ordinal);
         Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(true) with { MaxEdges = 2 }));
@@ -103,7 +105,7 @@ public sealed class PixelFamilyBudgetTests {
     [Fact]
     public void Timeline_HasNoEdgeBudget_AsMermaid13() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Source("timeline", 3));
+        MermaidDocument document = context.ParseReused(Source("timeline", 3));
         Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(true) with { MaxEdges = 0 }));
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -131,7 +133,7 @@ public sealed class PixelFamilyBudgetTests {
             "git" => "gitGraph\n",
             _ => family + "\n",
         });
-        for (int i = family is "mindmap" or "kanban" ? 1 : 0; i < count; i++)
+        for (int i = family is "mindmap" or "kanban" ? 1 : 0; i < count; i++) {
             source.AppendLine(family switch {
                 "architecture" => $"service n{i}(server)[Node{i}]",
                 "block" => $"n{i}",
@@ -140,6 +142,8 @@ public sealed class PixelFamilyBudgetTests {
                 "journey" => $"Node{i}: 3",
                 _ => $"Period{i}: Event{i}",
             });
+        }
+
         return source.ToString();
     }
 }

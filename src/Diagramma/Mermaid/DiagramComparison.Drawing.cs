@@ -1,10 +1,6 @@
-using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Runtime.InteropServices;
-using Diagramma.Layout;
 using Diagramma.Mermaid.Comparison;
-using Diagramma.Mermaid.Syntax;
-using Diagramma.Rendering;
 
 namespace Diagramma.Mermaid;
 
@@ -20,7 +16,7 @@ public sealed partial class DiagramComparison {
         || (SourceOf(0, signLinks: false, out UnionSource.Written? union) is var source && union is { Complete: true } && IsValid(source));
 
     private bool IsValid(string source) {
-        using ThreadParser parser = ThreadParser.Take();
+        using var parser = ThreadParser.Take();
         return !HasErrors(parser.Parse(source, _security));
     }
 
@@ -98,7 +94,7 @@ public sealed partial class DiagramComparison {
         TextScene? scene = null;
         for (int attempt = 0; attempt < 3; attempt++) {
             string source = SourceOf(attempt, signLinks: true, out UnionSource.Written? union);
-            using ThreadParser parser = ThreadParser.Take();
+            using var parser = ThreadParser.Take();
             MermaidDocument document = parser.Parse(source, security);
             document.MemberNotes = union?.Notes;
             if ((attempt == 2 || !HasErrors(document)) && SceneParser.TryArrange(document, columns, layout.Culture, layout.Now, Unmeasured(security), out scene)) {
@@ -121,7 +117,7 @@ public sealed partial class DiagramComparison {
         options = options with { IncludeSource = false, Security = Unmeasured(security) };
         for (int attempt = 0; ; attempt++) {
             string source = SourceOf(attempt, signLinks: false, out UnionSource.Written? union);
-            using ThreadParser parser = ThreadParser.Take();
+            using var parser = ThreadParser.Take();
             MermaidDocument document = parser.Parse(source, security);
             document.MemberNotes = union?.Notes;
             if (attempt < 2 && HasErrors(document))
@@ -179,8 +175,9 @@ public sealed partial class DiagramComparison {
         int note = 0;
         for (int i = 0; i < changes.Length; i++) {
             ScenePart part = drawn[i];
-            if (part.Kind != ScenePartKind.Edge && part.Id.Length > 0 && ids.TryGetValue(TextHash.Of(part.Id), out int known))
+            if (part.Kind != ScenePartKind.Edge && part.Id.Length > 0 && ids.TryGetValue(TextHash.Of(part.Id), out int known)) {
                 changes[i] = _kinds[known];
+            }
             else if (part.Kind == ScenePartKind.Edge && links is not null) {
                 // These say what they join, not where they are written.
                 if (part.From >= 0 && part.To >= 0)
@@ -207,7 +204,7 @@ public sealed partial class DiagramComparison {
         }
         // The bars of a series are drawn, and not the series.
         if (Type == DiagramType.XyChart) {
-            var seen = new bool[changes.Length];
+            bool[] seen = new bool[changes.Length];
             foreach (ref readonly SceneArea area in scene.PartAreas)
                 seen[area.Part] = true;
             for (int i = 0; i < changes.Length; i++) {

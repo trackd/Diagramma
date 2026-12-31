@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.ZenUml;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.ZenUml;
@@ -10,8 +9,8 @@ public sealed class ZenUmlGroupLabelTests {
     public void HeaderStylesAndQuotes_DoNotConsumeTheDecodedLabelBudget(int limit, bool accepted) {
         const string source = "zenuml\ngroup \"Data\" #f00 services {Api}\nApi.read()";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source, ZenUmlParser.Instance);
-        var scene = OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = limit });
+        MermaidDocument document = context.ParseReused(source, ZenUmlParser.Instance);
+        PixelScene? scene = OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = limit });
         if (accepted) {
             Assert.NotNull(scene);
             Assert.False(document.HasErrors);
@@ -19,7 +18,7 @@ public sealed class ZenUmlGroupLabelTests {
         }
         else {
             Assert.Null(scene);
-            var diagnostic = Assert.Single(document.Diagnostics.ToArray());
+            Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.TextTooLong, diagnostic.Code);
             Assert.Contains("services", document.Text(diagnostic.Span).ToString(), StringComparison.Ordinal);
         }
@@ -36,12 +35,12 @@ public sealed class ZenUmlGroupLabelTests {
     [InlineData("group G #123 #red {A}", "#red", "G", "#123")]
     public void OtherThanHexColors_AreDroppedWithAWarning(string body, string dropped, string label, string color) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("zenuml\n" + body, ZenUmlParser.Instance);
-        var warning = Assert.Single(document.Diagnostics.ToArray());
+        MermaidDocument document = context.ParseReused("zenuml\n" + body, ZenUmlParser.Instance);
+        Diagnostic warning = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal((DiagnosticSeverity.Warning, DiagnosticCode.InvalidStyle), (warning.Severity, warning.Code));
         Assert.Equal(dropped, document.Text(warning.Span).ToString());
         int groups = 0;
-        foreach (var group in document.Descendants<ZenUmlGroup>()) {
+        foreach (ZenUmlGroup group in document.Descendants<ZenUmlGroup>()) {
             groups++;
             Assert.Equal(label, group.GetLabelText());
             Assert.Equal(color, document.Text(group.ColorSpan).ToString());
@@ -88,20 +87,20 @@ public sealed class ZenUmlGroupLabelTests {
     public void CompoundHeader_PreservesTokenAndValueSpansWithIndependentDecodedParts() {
         const string source = "zenuml\ngroup \"Data\\nlayer\" #f00 and \"read\"\"write\" {Api}";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         int groups = 0;
-        foreach (var group in document.Descendants<ZenUmlGroup>()) {
+        foreach (ZenUmlGroup group in document.Descendants<ZenUmlGroup>()) {
             groups++;
             Assert.Equal("Data\nlayer and read\"write", group.GetLabelText());
             Assert.Equal("#f00", document.Text(group.ColorSpan).ToString());
-            var parts = group.LabelParts;
+            ZenUmlGroupLabelParts parts = group.LabelParts;
             Assert.Equal(3, parts.Count);
             string[] tokens = ["\"Data\\nlayer\"", "and", "\"read\"\"write\""];
             string[] raw = ["Data\\nlayer", "and", "read\"\"write"];
             string[] decoded = ["Data\nlayer", "and", "read\"write"];
             int index = 0;
-            foreach (var part in parts) {
+            foreach (ZenUmlGroupLabelPart part in parts) {
                 Assert.Equal(tokens[index], document.Text(part.Span).ToString());
                 Assert.Equal(raw[index], part.Text.ToString());
                 Assert.Equal(decoded[index], part.GetText());
@@ -122,10 +121,10 @@ public sealed class ZenUmlGroupLabelTests {
     public void EmptyAndAbsentHeaderLabels_RemainDistinctSourceStates(bool authoredEmpty) {
         string source = authoredEmpty ? "zenuml\ngroup \"\" {Api}" : "zenuml\ngroup {Api}";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         int groups = 0;
-        foreach (var group in document.Descendants<ZenUmlGroup>()) {
+        foreach (ZenUmlGroup group in document.Descendants<ZenUmlGroup>()) {
             groups++;
             Assert.Equal(string.Empty, group.GetLabelText());
             Assert.Equal(authoredEmpty ? 1 : 0, group.LabelParts.Count);
@@ -134,8 +133,9 @@ public sealed class ZenUmlGroupLabelTests {
                 Assert.Equal("\"\"", document.Text(group.LabelParts[0].Span).ToString());
                 Assert.Equal(string.Empty, group.LabelParts[0].Text.ToString());
             }
-            else
+            else {
                 Assert.False(group.LabelParts.GetEnumerator().MoveNext());
+            }
         }
         Assert.Equal(1, groups);
     }
@@ -144,10 +144,10 @@ public sealed class ZenUmlGroupLabelTests {
     public void ContextReuse_ResetsTheGroupPartRangeAndValues() {
         using var context = new MermaidParserContext();
         context.ParseReused("zenuml\ngroup Old header words {Api}", ZenUmlParser.Instance);
-        var document = context.ParseReused("zenuml\ngroup \"New label\" {Store}", ZenUmlParser.Instance);
+        MermaidDocument document = context.ParseReused("zenuml\ngroup \"New label\" {Store}", ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         int groups = 0;
-        foreach (var group in document.Descendants<ZenUmlGroup>()) {
+        foreach (ZenUmlGroup group in document.Descendants<ZenUmlGroup>()) {
             groups++;
             Assert.Equal(1, group.LabelParts.Count);
             Assert.Equal("New label", group.LabelParts[0].GetText());

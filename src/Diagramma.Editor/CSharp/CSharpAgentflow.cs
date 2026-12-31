@@ -31,7 +31,7 @@ internal sealed class CSharpAgentflow(SourceModel model, CSharpCode code) : CSha
     // A step belongs to the flow that mentions it first, wherever its label stands.
     private void Elements(string flow) {
         foreach (SyntaxNode node in _steps) {
-            var step = node.As<AgentflowNode>();
+            AgentflowNode step = node.As<AgentflowNode>();
             string id = step.Id.ToString();
             if (IsKnown(id) || (SourceModel.FlowOf(step) ?? "") != flow)
                 continue;
@@ -138,7 +138,7 @@ internal sealed class CSharpAgentflow(SourceModel model, CSharpCode code) : CSha
 
     /// <summary>The metadata, which no drawing shows, and whether a flow is collapsed.</summary>
     private void Labels(SyntaxNode node, string id) {
-        var step = node.As<AgentflowNode>();
+        AgentflowNode step = node.As<AgentflowNode>();
         var values = new List<string?> { Text(id) };
         var raw = new List<string>();
         foreach (FlowchartNodeProperty property in Metadata(node)) {
@@ -149,10 +149,12 @@ internal sealed class CSharpAgentflow(SourceModel model, CSharpCode code) : CSha
                 if (step.IsFlow || Argument(Call(step).One, key) is null)
                     values.Add($"({Text(key)}, {Text(text)})");
             }
-            else if (value is ['[' or '{', ..] && !value.Contains('\n', StringComparison.Ordinal))
+            else if (value is ['[' or '{', ..] && !value.Contains('\n', StringComparison.Ordinal)) {
                 raw.Add($"{property.Key}: {value}");
-            else
+            }
+            else {
                 Code.Lost($"The metadata '{key}' has several lines, which the program leaves out.");
+            }
         }
         if (step.IsCollapsed)
             Code.Call(CSharpNames.Collapse, Text(id));
@@ -165,7 +167,7 @@ internal sealed class CSharpAgentflow(SourceModel model, CSharpCode code) : CSha
     }
 
     protected override void Edge(Link link, string? style) {
-        var edge = link.Node.As<FlowchartEdge>();
+        FlowchartEdge edge = link.Node.As<FlowchartEdge>();
         string label = Label(link), name = edge.Line == FlowchartEdgeStroke.Dotted ? CSharpNames.Consults : edge.ToEnd == FlowchartArrowHead.Cross ? CSharpNames.Failure : CSharpNames.Edge;
         Code.Call(name, Text(link.From), Text(link.To), label, edge.Length > 1 ? $"length: {edge.Length}" : null, style is null ? null : $"style: {style}");
     }

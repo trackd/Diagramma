@@ -2,7 +2,6 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.EventModeling;
 
@@ -79,9 +78,14 @@ public sealed class EventModelingConformanceTests {
         var sources = new JsonArray();
         foreach (EventModelingSource source in frame.Sources)
             sources.Add(source.GetIdText());
-        var result = new JsonObject { ["id"] = frame.GetIdText(), ["reset"] = frame.IsReset,
-            ["kind"] = Kind(frame.Kind), ["keyword"] = frame.GetKindKeywordText(),
-            ["name"] = frame.GetNameText(), ["sources"] = sources };
+        var result = new JsonObject {
+            ["id"] = frame.GetIdText(),
+            ["reset"] = frame.IsReset,
+            ["kind"] = Kind(frame.Kind),
+            ["keyword"] = frame.GetKindKeywordText(),
+            ["name"] = frame.GetNameText(),
+            ["sources"] = sources
+        };
         if (frame.HasDataReference)
             result["dataRef"] = frame.GetDataReferenceText();
         if (Data(frame.InlineData) is JsonObject data)
@@ -120,8 +124,10 @@ public sealed class EventModelingConformanceTests {
             ["dataBlocks"] = Array(All<EventModelingDataBlock>(document).Select(block => new JsonObject { ["name"] = block.GetNameText(), ["data"] = Data(block.Data) })),
             ["notes"] = Array(All<EventModelingNote>(document).Select(note => new JsonObject { ["frame"] = note.GetFrameText(), ["data"] = Data(note.Data) })),
             ["gwts"] = Array(All<EventModelingScenario>(document).Select(scenario => new JsonObject {
-                ["frame"] = scenario.GetFrameText(), ["given"] = Steps(scenario, EventModelingPhase.Given),
-                ["when"] = Steps(scenario, EventModelingPhase.When), ["then"] = Steps(scenario, EventModelingPhase.Then),
+                ["frame"] = scenario.GetFrameText(),
+                ["given"] = Steps(scenario, EventModelingPhase.Given),
+                ["when"] = Steps(scenario, EventModelingPhase.When),
+                ["then"] = Steps(scenario, EventModelingPhase.Then),
             })),
             ["accTitle"] = All<AccessibleTitle>(document).Select(title => title.NormalizedText.ToString()).LastOrDefault() ?? "",
             ["accDescr"] = All<AccessibleDescription>(document).Select(description => description.NormalizedText.ToString()).LastOrDefault() ?? "",

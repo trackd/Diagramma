@@ -16,6 +16,8 @@ internal sealed record OutlineGradient(RgbaColor From, RgbaColor To, int Plain) 
         return new((Channel(from.Rgb >> 16, to.Rgb >> 16) << 16) | (Channel(from.Rgb >> 8, to.Rgb >> 8) << 8) | Channel(from.Rgb, to.Rgb),
             (byte)Channel(from.Alpha, to.Alpha));
 
-        int Channel(int a, int b) => (int)MathF.Round(((a & 255) * (1 - t)) + ((b & 255) * t));
+        int Channel(int a, int b) {
+            return (int)MathF.Round(((a & 255) * (1 - t)) + ((b & 255) * t));
+        }
     }
 }

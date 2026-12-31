@@ -71,18 +71,23 @@ internal sealed partial class PixelRouter {
 
     /// <summary>A clear direct connector between shapes whose outlines have already been clipped.</summary>
     internal List<Vector2>? Straight(Vector2 start, Vector2 end, (Vector2 Min, Vector2 Max) from, (Vector2 Min, Vector2 Max) to) {
-        foreach (var box in _boxes)
+        foreach ((Vector2 Min, Vector2 Max) box in _boxes) {
             if (box != from && box != to && PixelRoutes.Crosses(start, end, box.Min, box.Max))
                 return null;
-        foreach (var area in _areas)
+        }
+
+        foreach ((Vector2 Min, Vector2 Max) area in _areas) {
             if (!Holds(area, start) && !Holds(area, end) && PixelRoutes.Crosses(start, end, area.Min, area.Max))
                 return null;
+        }
         // The grid's sharing costs describe horizontal/vertical runs only.
         if (MathF.Abs(start.X - end.X) < 0.01f || MathF.Abs(start.Y - end.Y) < 0.01f)
             _used.Add((start, end));
         return [start, end];
 
-        static bool Holds((Vector2 Min, Vector2 Max) box, Vector2 point) => point.X >= box.Min.X && point.X <= box.Max.X && point.Y >= box.Min.Y && point.Y <= box.Max.Y;
+        static bool Holds((Vector2 Min, Vector2 Max) box, Vector2 point) {
+            return point.X >= box.Min.X && point.X <= box.Max.X && point.Y >= box.Min.Y && point.Y <= box.Max.Y;
+        }
     }
 
     /// <summary>
@@ -99,7 +104,7 @@ internal sealed partial class PixelRouter {
         WorkWatch.Check();
         Vector2 delta = end - start;
         if (leave == -arrive && Vector2.Dot(delta, leave) > 0 && delta.LengthSquared() < clearance * clearance * 4
-            && MathF.Abs(delta.X * leave.Y - delta.Y * leave.X) < 0.01f
+            && MathF.Abs((delta.X * leave.Y) - (delta.Y * leave.X)) < 0.01f
             && ClearShort(start, end, bounds)) {
             _used.Add((start, end));
             result = [start, end];
@@ -126,7 +131,9 @@ internal sealed partial class PixelRouter {
         long first = State(Array.IndexOf(xs, from.X, 0, columns), Array.IndexOf(ys, from.Y, 0, rows), Direction(leave));
         long goal = State(Array.IndexOf(xs, to.X, 0, columns), Array.IndexOf(ys, to.Y, 0, rows), 0) / 4, found = -1;
         int enter = Direction(-arrive);
-        long State(int x, int y, int direction) => (((y * (long)columns) + x) * 4) + direction;
+        long State(int x, int y, int direction) {
+            return (((y * (long)columns) + x) * 4) + direction;
+        }
 
         // The cost of every state reached, and what every step right and every step down costs beyond its length, infinite where
         // a box is in the way: worked out as the search takes each step, until that has cost as much as marking the whole grid would.
@@ -154,8 +161,10 @@ internal sealed partial class PixelRouter {
                     y = (int)cell / columns;
                     x = (int)cell - (y * columns);
                 }
-                else
+                else {
                     (x, y) = ((int)(cell % columns), (int)(cell / columns));
+                }
+
                 var here = new Vector2(xs[x], ys[y]);
                 float reached = table.Cost(state);
                 if (cell == goal) {
@@ -202,8 +211,7 @@ internal sealed partial class PixelRouter {
                     open.Enqueue(next, value + Distance(at, to));
                 }
             }
-            if (Work is not null)
-                Work.Left = left;
+            Work?.Left = left;
             // The same on a grid of arrays: read there, once it is worked out or the whole grid is marked.
             float Marked(ref StateTable table, int sx, int sy, bool down) {
                 int step = (down ? cells : 0) + (sy * columns) + sx;
@@ -261,9 +269,11 @@ internal sealed partial class PixelRouter {
 
         static int Within(float[] lines, int count, float min, float max) {
             int kept = 0;
-            for (int i = 0; i < count; i++)
+            for (int i = 0; i < count; i++) {
                 if (lines[i] >= min && lines[i] <= max)
                     lines[kept++] = lines[i];
+            }
+
             return kept;
         }
     }
@@ -278,13 +288,18 @@ internal sealed partial class PixelRouter {
     private bool ClearShort(Vector2 start, Vector2 end, (Vector2 Min, Vector2 Max)? bounds) {
         if (bounds is { } limit && (Vector2.Clamp(start, limit.Min, limit.Max) != start || Vector2.Clamp(end, limit.Min, limit.Max) != end))
             return false;
-        foreach (var box in _boxes)
+        foreach ((Vector2 Min, Vector2 Max) box in _boxes) {
             if (PixelRoutes.Crosses(start, end, box.Min, box.Max))
                 return false;
-        foreach (var area in _areas)
+        }
+
+        foreach ((Vector2 Min, Vector2 Max) area in _areas) {
             if (Vector2.Clamp(start, area.Min, area.Max) != start && Vector2.Clamp(end, area.Min, area.Max) != end
-                && PixelRoutes.Crosses(start, end, area.Min, area.Max))
+                && PixelRoutes.Crosses(start, end, area.Min, area.Max)) {
                 return false;
+            }
+        }
+
         return true;
     }
 
@@ -338,22 +353,26 @@ internal sealed partial class PixelRouter {
             PixelEdges.Step(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(route), stepped);
             points = [.. stepped];
         }
-        else
+        else {
             points = [.. route];
+        }
+
         (Vector2 tail, Vector2 tip) = (points[0], points[^1]);
         points[0] = Marker(start, points[0], points[1]);
         points[^1] = Marker(end, points[^1], points[^2]);
         (bool leads, bool arrives) = (points[0] != tail, points[^1] != tip);
-        var curve = drawn ?? [];
+        List<Vector2> curve = drawn ?? [];
         // A straight line that hops keeps its runs straight: corners of no radius, the runs drawn with their hops.
         if (hops is not null && interpolation == EdgeCurve.Linear)
             (interpolation, cornerRadius) = (null, 0);
         if (hops is not null && interpolation is EdgeCurve.Step or EdgeCurve.Basis)
             hops = null;
-        if (interpolation is EdgeCurve.Linear or EdgeCurve.Step)
+        if (interpolation is EdgeCurve.Linear or EdgeCurve.Step) {
             PixelEdges.Linear(points, curve);
-        else if (interpolation == EdgeCurve.Basis)
+        }
+        else if (interpolation == EdgeCurve.Basis) {
             PixelEdges.Basis(points, curve);
+        }
         else {
             curve.Clear();
             curve.Add(points[0]);
@@ -381,8 +400,9 @@ internal sealed partial class PixelRouter {
             scene.StrokeBezier(all[from..], color, width, dotted, pattern);
             hops.Breaks.Clear();
         }
-        else
+        else {
             scene.StrokeBezier(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(curve), color, width, dotted, pattern);
+        }
 
         static float Room(float leg, bool ends, bool marked) {
             const float Lead = 6;
@@ -446,6 +466,8 @@ internal sealed partial class PixelRouter {
             return tip + (back * Head * 0.8f);
         }
 
-        static Vector2 Unit(Vector2 vector) => vector == Vector2.Zero ? vector : Vector2.Normalize(vector);
+        static Vector2 Unit(Vector2 vector) {
+            return vector == Vector2.Zero ? vector : Vector2.Normalize(vector);
+        }
     }
 }

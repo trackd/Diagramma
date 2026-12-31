@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Numerics;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Architecture;
@@ -27,8 +26,8 @@ public sealed class ArchitectureMixedRoutingTests {
             + ":b\nj:B -[Archive]-> T:c\nb:R -[Reply]-> L:a";
         using var parser = new MermaidParserContext();
         MermaidDocument document = parser.ParseReused(source);
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
-            Assert.True(ArchitectureLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out var builder, out var size));
+        foreach (DiagramTheme? theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
+            Assert.True(ArchitectureLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out PixelSceneBuilder? builder, out Vector2 size));
             PixelScene scene = builder.Build(size.X, size.Y);
             SceneArea[] routes = scene.PartAreas.ToArray().Where(area => area.Line).ToArray();
             Assert.Equal(4, routes.Length);
@@ -44,13 +43,15 @@ public sealed class ArchitectureMixedRoutingTests {
                 for (int j = i + 1; j < builder.Labels.Count; j++) {
                     GeometryLabel b = builder.Labels[j];
                     Assert.False(MathF.Min(a.Left + a.Width, b.Left + b.Width) - MathF.Max(a.Left, b.Left) > 1
-                        && MathF.Min(a.Y + a.FontSize / 2, b.Y + b.FontSize / 2) - MathF.Max(a.Y - a.FontSize / 2, b.Y - b.FontSize / 2) > 1,
+                        && MathF.Min(a.Y + (a.FontSize / 2), b.Y + (b.FontSize / 2)) - MathF.Max(a.Y - (a.FontSize / 2), b.Y - (b.FontSize / 2)) > 1,
                         a.Value + " overlaps " + b.Value);
                 }
             }
         }
         Assert.Empty(document.Diagnostics.ToArray());
 
-        static Vector2 Way(char port) => port switch { 'L' => new(-1, 0), 'R' => new(1, 0), 'T' => new(0, -1), _ => new(0, 1) };
+        static Vector2 Way(char port) {
+            return port switch { 'L' => new(-1, 0), 'R' => new(1, 0), 'T' => new(0, -1), _ => new(0, 1) };
+        }
     }
 }

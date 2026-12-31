@@ -46,8 +46,10 @@ internal sealed partial class JsonLayout {
         LayeredSpacing tight = spacing with { Node = spacing.Node * 0.5f, Rank = spacing.Rank * 0.75f };
         Narrow(flow, tight);
         if (flow is FlowDirection.Left or FlowDirection.Right && available < 640 && _graph.Width > available
-            && (Narrow(FlowDirection.Down, spacing) | (_graph.Width > available && Narrow(FlowDirection.Down, tight))))
+            && (Narrow(FlowDirection.Down, spacing) | (_graph.Width > available && Narrow(FlowDirection.Down, tight)))) {
             flow = FlowDirection.Down;
+        }
+
         return true;
 
         bool Narrow(FlowDirection direction, in LayeredSpacing candidate) {
@@ -78,23 +80,29 @@ internal sealed partial class JsonLayout {
             int? wrong = null;
             // Down or up the page the sides show before a line is routed.
             _graph = new LayeredGraph { Stepped = true, Leaves = down && again < SideTries ? Leaves : null };
-            bool Leaves() => (wrong = ChangeSides(flow, left)) > 0 && kept is null && _graph.Vertices <= many;
+            bool Leaves() {
+                return (wrong = ChangeSides(flow, left)) > 0 && kept is null && _graph.Vertices <= many;
+            }
+
             foreach (Box box in _boxes)
                 _graph.AddNode(box.Width, box.Height);
             if (!down) {
-                for (int e = 0; e < left.Length; e++)
+                for (int e = 0; e < left.Length; e++) {
                     if (left[e]) {
                         Box box = _boxes[_edges[e].From];
                         _graph.SetSize(_edges[e].From, new(box.Width, box.Height + (RowCorner * 4)));
                     }
+                }
             }
-            else
+            else {
                 for (int start = 0, end; start < _edges.Count; start = end) {
                     end = EndOfBox(start);
                     float room = HoldAside(start, end, flow == FlowDirection.Down, first: again == 0, left, aside);
                     Box box = _boxes[_edges[start].From];
                     _graph.SetSize(_edges[start].From, new(box.Width + (room * 2), box.Height));
                 }
+            }
+
             for (int e = 0; e < _edges.Count; e++) {
                 (int from, int rowIndex, int to) = _edges[e];
                 _graph.AddEdge(from, to);
@@ -182,11 +190,13 @@ internal sealed partial class JsonLayout {
         // How many rows have links, on one side where it is given.
         int Rows(bool? side) {
             int count = 0;
-            for (int e = start, row = -1; e < end; e++)
+            for (int e = start, row = -1; e < end; e++) {
                 if (_edges[e].To != from && _edges[e].Row != row && (side is null || left[e] == side)) {
                     row = _edges[e].Row;
                     count++;
                 }
+            }
+
             return count;
         }
     }
@@ -198,7 +208,7 @@ internal sealed partial class JsonLayout {
             end = EndOfBox(start);
             bool one = flow is FlowDirection.Down or FlowDirection.Up && OneTarget(start, end);
             for (int e = start, next; e < end; e = next) {
-                bool wrong = false, side = MiddleOfRow(e, out next) < _graph.Items[_edges[e].From].X != (flow == FlowDirection.Left) && !one;
+                bool wrong = false, side = (MiddleOfRow(e, out next) < _graph.Items[_edges[e].From].X) != (flow == FlowDirection.Left) && !one;
                 for (int link = e; link < next; link++) {
                     if (_edges[link].To == _edges[link].From)
                         continue;
@@ -233,12 +243,18 @@ internal sealed partial class JsonLayout {
         if (!references)
             return routes;
         var facing = new (Vector2 Start, Vector2 Leave)[routes.Length];
-        for (int e = 0; e < routes.Length; e++)
+        for (int e = 0; e < routes.Length; e++) {
             if (IsReference(_edges[e]))
                 facing[e] = Facing(e, flow);
+        }
+
         float[] entries = Entries(routes, facing, flow);
-        Vector2 arrive = flow switch { FlowDirection.Down => -Vector2.UnitY, FlowDirection.Up => Vector2.UnitY,
-            FlowDirection.Left => Vector2.UnitX, _ => -Vector2.UnitX };
+        Vector2 arrive = flow switch {
+            FlowDirection.Down => -Vector2.UnitY,
+            FlowDirection.Up => Vector2.UnitY,
+            FlowDirection.Left => Vector2.UnitX,
+            _ => -Vector2.UnitX
+        };
         var runs = new RouteRuns(routes, route => IsReference(_edges[route]));
         bool[] again = new bool[routes.Length], moved = new bool[routes.Length];
         for (int e = 0; e < routes.Length; e++) {
@@ -297,9 +313,11 @@ internal sealed partial class JsonLayout {
                 boxes[box] = new(item.Left, item.Top, item.Right, item.Bottom);
             }
             var grid = new ReferenceGrid(boxes);
-            for (int e = 0; e < routes.Length; e++)
+            for (int e = 0; e < routes.Length; e++) {
                 if (!moved[e])
                     grid.Add(routes[e], IsReference(_edges[e]));
+            }
+
             Vector2[][] all = [.. routes];
             int[] entered = new int[_boxes.Count];
             for (int e = 0; e < all.Length; e++) {
@@ -315,9 +333,10 @@ internal sealed partial class JsonLayout {
         }
 
         void AddKept() {
-            for (int other = 0; other < routes.Length; other++)
+            for (int other = 0; other < routes.Length; other++) {
                 if (!again[other])
                     router.AddRoute(routes[other]);
+            }
         }
 
         // Which lane beside its box a reference turns on (`laneOrder`): of those that go up the highest is the nearest, then those that go down from the lowest on.
@@ -343,10 +362,12 @@ internal sealed partial class JsonLayout {
             for (int other = 0; other < routes.Length; other++) {
                 if (other == e || again[other])
                     continue;
-                for (int i = 1; i < line.Length; i++)
-                    for (int j = 1; j < routes[other].Length; j++)
+                for (int i = 1; i < line.Length; i++) {
+                    for (int j = 1; j < routes[other].Length; j++) {
                         cost += Along(line[i - 1], line[i], routes[other][j - 1], routes[other][j]) ? Beside
                             : Cross(line[i - 1], line[i], routes[other][j - 1], routes[other][j]) ? 3 : 0;
+                    }
+                }
             }
             return cost;
         }
@@ -363,8 +384,12 @@ internal sealed partial class JsonLayout {
         (Vector2 Start, Vector2 Leave, Vector2 End) Ends(int e) {
             LayeredGraph.Item b = _graph.Items[_edges[e].To];
             (Vector2 start, Vector2 leave) = facing[e];
-            return (start, leave, flow switch { FlowDirection.Down => new(b.Left + entries[e], b.Top), FlowDirection.Up => new(b.Left + entries[e], b.Bottom),
-                FlowDirection.Left => new(b.Right, b.Top + entries[e]), _ => new(b.Left, b.Top + entries[e]) });
+            return (start, leave, flow switch {
+                FlowDirection.Down => new(b.Left + entries[e], b.Top),
+                FlowDirection.Up => new(b.Left + entries[e], b.Bottom),
+                FlowDirection.Left => new(b.Right, b.Top + entries[e]),
+                _ => new(b.Left, b.Top + entries[e])
+            });
         }
         // Clear of every box, and beside no line that is drawn already.
         bool Clear(int e) {
@@ -378,10 +403,11 @@ internal sealed partial class JsonLayout {
                     if (PixelRoutes.Crosses(route[i - 1], route[i], new Vector2(item.Left, item.Top) - room, new Vector2(item.Right, item.Bottom) + room))
                         return false;
                 }
-                foreach (RouteRuns.Run run in runs.Beside(route[i - 1], route[i]))
+                foreach (RouteRuns.Run run in runs.Beside(route[i - 1], route[i])) {
                     // References are looked at in order, so a later one does not count yet, nor one that is led anew.
                     if (run.Route != e && !(run.Reference && (run.Route > e || again[run.Route])) && Along(route[i - 1], route[i], run.From, run.To))
                         return false;
+                }
             }
             return true;
         }
@@ -435,7 +461,7 @@ internal sealed partial class JsonLayout {
     /// <summary>Whether two straight pieces run beside each other nearer than <see cref="ReferenceClear"/>.</summary>
     private static bool Along(Vector2 a, Vector2 b, Vector2 c, Vector2 d) {
         bool flat = MathF.Abs(a.Y - b.Y) < 0.01f;
-        if (flat != MathF.Abs(c.Y - d.Y) < 0.01f)
+        if (flat != (MathF.Abs(c.Y - d.Y) < 0.01f))
             return false;
         if (!flat)
             (a, b, c, d) = (new(a.Y, a.X), new(b.Y, b.X), new(c.Y, c.X), new(d.Y, d.X));
@@ -505,8 +531,9 @@ internal sealed partial class JsonLayout {
             for (int e = 0; e < routes.Length; e++) {
                 if (_edges[e].To != to)
                     continue;
-                if (IsReference(_edges[e]))
+                if (IsReference(_edges[e])) {
                     group.Add((Across(facing[e].Start), e));
+                }
                 else {
                     if (taken.Count == 0)
                         pivot = Across(routes[e][0]);
@@ -574,6 +601,8 @@ internal sealed partial class JsonLayout {
         }
         return entries;
 
-        float Across(Vector2 point) => down ? point.X : point.Y;
+        float Across(Vector2 point) {
+            return down ? point.X : point.Y;
+        }
     }
 }

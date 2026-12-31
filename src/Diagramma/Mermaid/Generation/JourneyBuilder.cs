@@ -19,7 +19,9 @@ public sealed class JourneyBuilder : MermaidBuilder {
     private readonly JourneyBuilder _journey;
     private List<JourneyBuilder?>? _sections;
 
-    internal JourneyBuilder() : base("journey\n", s_syntax) => _journey = this;
+    internal JourneyBuilder() : base("journey\n", s_syntax) {
+        _journey = this;
+    }
 
     private JourneyBuilder(JourneyBuilder journey, int container) : base(journey.Source) {
         _journey = journey;
@@ -32,7 +34,7 @@ public sealed class JourneyBuilder : MermaidBuilder {
     /// <param name="people">Who takes part. Each gets a colour and a place in the legend.</param>
     public JourneyBuilder Task(MermaidLabel text, double score, params ReadOnlySpan<string> people) {
         ArgumentNullException.ThrowIfNull(text.Text, nameof(text));
-        if (!(score is >= 0 and <= MaxScore))
+        if (score is not (>= 0 and <= MaxScore))
             throw new ArgumentOutOfRangeException(nameof(score), score, "Mermaid draws a score from 0 to 5.");
         foreach (string person in people)
             ArgumentNullException.ThrowIfNull(person, nameof(people));

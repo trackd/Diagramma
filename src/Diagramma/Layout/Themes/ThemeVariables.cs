@@ -1,8 +1,6 @@
-using System.Buffers;
 using System.Collections;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
-using static Diagramma.Mermaid.Parsing.Styles.StyleDirectives;
 
 namespace Diagramma.Layout.Themes;
 
@@ -84,8 +82,10 @@ internal sealed partial class ThemeVariables {
         if (hollow is null && filled is null && length is null && extension is null && composition is null && dependency is null)
             return tokens;
         ClassMarkerTokens m = tokens.ClassMarkers;
-        return tokens with { ClassMarkers = new(MathF.Min(4, hollow ?? m.HollowWidth), MathF.Min(4, filled ?? m.FilledWidth), MathF.Min(24, length ?? m.ExtensionLength),
-            extension ?? m.ExtensionGap, composition ?? m.CompositionGap, dependency ?? m.DependencyGap) };
+        return tokens with {
+            ClassMarkers = new(MathF.Min(4, hollow ?? m.HollowWidth), MathF.Min(4, filled ?? m.FilledWidth), MathF.Min(24, length ?? m.ExtensionLength),
+            extension ?? m.ExtensionGap, composition ?? m.CompositionGap, dependency ?? m.DependencyGap)
+        };
     }
 
     /// <summary>Whether the author sets <c>darkMode: true</c>.</summary>
@@ -100,7 +100,7 @@ internal sealed partial class ThemeVariables {
         theme.Tokens.Family != ThemeFamily.Neo && theme.TimelineClassicLabels is { } labels ? labels[index % labels.Count].Rgb
             : theme.TimelineSlots?[36 + (index % 12)] is int authored ? authored
             : theme.IsDark != true ? theme.SlotInk
-            : theme.ReduxColorSlots ? Adjust(fill, 0, 0, -75) : Pixels.Drawing.PixelChart.ReadableOn(theme.SlotInk, fill, theme.ScaleLabelInk is null ? 4.5 : 3);
+            : theme.ReduxColorSlots ? Adjust(fill, 0, 0, -75) : PixelChart.ReadableOn(theme.SlotInk, fill, theme.ScaleLabelInk is null ? 4.5 : 3);
 
     /// <summary>
     /// Mermaid 13's <c>cScaleLabel</c> (core/src/theme/specs): classic pins white in slots 0 and 3 and black elsewhere; neutral
@@ -112,9 +112,11 @@ internal sealed partial class ThemeVariables {
     private int[] TimelineLabels(int[] scale) {
         int[] colors = new int[12];
         bool darkMode = DarkMode;
-        for (int i = 0; i < colors.Length; i++)
+        for (int i = 0; i < colors.Length; i++) {
             colors[i] = V($"cScaleLabel{i}", _darkPie ? V("scaleLabelColor", darkMode ? 0x000000 : 0xd3d3d3) : _defaultTimeline ? i is 0 or 3 ? 0xffffff : 0x000000
                 : _neutralTimeline && i is 0 or 2 ? scale[1] : V("scaleLabelColor", darkMode && _neutralTimeline ? 0x000000 : _scaleLabel));
+        }
+
         return colors;
     }
 
@@ -139,18 +141,17 @@ internal sealed partial class ThemeVariables {
         return colors;
     }
 
-    private int[] Quadrants() {
-        return QuadrantSteps(V("canvasItemBkg", _quadrantBase));
-    }
+    private int[] Quadrants() => QuadrantSteps(V("canvasItemBkg", _quadrantBase));
 
     /// <summary>The four fills, each a step lighter than <paramref name="from"/> and not than the author's first (diagram-quadrant theme/table.ts <c>fills</c>).</summary>
     private int[] QuadrantSteps(int from) {
         return [V("quadrant1Fill", from), V("quadrant2Fill", Lighter(from, 5)), V("quadrant3Fill", Lighter(from, 10)), V("quadrant4Fill", Lighter(from, 15))];
 
-        static int Lighter(int color, int amount) =>
-            (Math.Min(255, ((color >> 16) & 255) + amount) << 16) |
+        static int Lighter(int color, int amount) {
+            return (Math.Min(255, ((color >> 16) & 255) + amount) << 16) |
             (Math.Min(255, ((color >> 8) & 255) + amount) << 8) |
             Math.Min(255, (color & 255) + amount);
+        }
     }
 
     private int? QuadrantText(string name, int adjustment = 0) {
@@ -193,9 +194,11 @@ internal sealed partial class ThemeVariables {
         if (!on)
             return theme.Gradient is null ? theme : theme with { Gradient = null };
         bool classic = theme.Tokens.Family == ThemeFamily.Classic;
-        return theme with { Gradient = new(
+        return theme with {
+            Gradient = new(
             Stop("gradientStart", (classic ? theme.PrimaryBorder ?? theme.NodeStroke : 0x0042eb).Rgb, out refused.Start),
-            Stop("gradientStop", (classic ? theme.SecondaryBorder ?? theme.ClusterStroke : 0xeb0042).Rgb, out refused.Stop), theme.NodeStroke.Rgb) };
+            Stop("gradientStop", (classic ? theme.SecondaryBorder ?? theme.ClusterStroke : 0xeb0042).Rgb, out refused.Stop), theme.NodeStroke.Rgb)
+        };
 
         RgbaColor Stop(string key, int own, out bool isRefused) {
             isRefused = false;
@@ -267,8 +270,12 @@ internal sealed partial class ThemeVariables {
         if (theme is null)
             return null;
         int primaryText = palette == "base" ? mermaid13 ? variables._primaryText : theme.NodeText.Rgb : variables.V("primaryTextColor", palette switch {
-            "forest" => 0x321b67, "neutral" => 0x111111, "dark" => 0xe0dfdf, _ => 0x131300 });
-        (int? secondaryBorder, int? secondaryText) = modern ? palette == "dark" ? (null, 0xb9b7b7) : (0xadadad, (int?)null) : variables.SecondaryColors(palette, primaryText);
+            "forest" => 0x321b67,
+            "neutral" => 0x111111,
+            "dark" => 0xe0dfdf,
+            _ => 0x131300
+        });
+        (int? secondaryBorder, int? secondaryText) = modern ? palette == "dark" ? (null, 0xb9b7b7) : (0xadadad, null) : variables.SecondaryColors(palette, primaryText);
         theme = theme with {
             IsDark = palette == "dark",
             DarkRules = variables.DarkMode,
@@ -276,7 +283,7 @@ internal sealed partial class ThemeVariables {
             // Mermaid 13 borders an architecture group in `inline(calloutBorder, primaryBorderColor)` (diagram-architecture
             // theme/table.ts): the author's primaryBorderColor, else the classic theme's callout border (core/src/theme/specs
             // classic.ts, and scales.ts `gitLabelRules` in forest.ts, neutral.ts and classic-dark.ts); base's is its border.
-            ArchitectureGroupBorder = theme.ArchitectureGroupBorder ?? (modern || palette is "base" && !variables.HasColor("primaryBorderColor") ? null
+            ArchitectureGroupBorder = theme.ArchitectureGroupBorder ?? (modern || (palette is "base" && !variables.HasColor("primaryBorderColor")) ? null
                 : variables.V("primaryBorderColor", palette switch { "forest" => 0xabb594, "neutral" => 0xd4d4d4, "dark" => 0xcccccc, _ => 0xc7c7f1 })),
             // Mermaid 13's primaryBorderColor and primaryTextColor (specs/classic.ts, forest.ts, neutral.ts, classic-dark.ts, base.ts).
             PrimaryBorder = palette == "base" ? variables._primaryBorder
@@ -286,8 +293,11 @@ internal sealed partial class ThemeVariables {
             // text on the primary colour, pinned in classic.
             GitTagLabel = modern || !mermaid13 || variables.HasColor("gitTagLabelColor") ? theme.GitTagLabel : palette == "default" ? 0x131300 : primaryText,
             GitTagLabelBackground = modern ? null : palette switch {
-                "default" => 0xececff, "forest" => variables.V("primaryColor", 0xcde498), "neutral" => variables.V("primaryColor", 0xeeeeee),
-                "dark" => variables.V("primaryColor", 0x1f2020), _ => variables.V("primaryColor", 0xfff4dd)
+                "default" => 0xececff,
+                "forest" => variables.V("primaryColor", 0xcde498),
+                "neutral" => variables.V("primaryColor", 0xeeeeee),
+                "dark" => variables.V("primaryColor", 0x1f2020),
+                _ => variables.V("primaryColor", 0xfff4dd)
             },
             // Mermaid 13 fills a colourless sequence `rect` in rectBkgColor (diagram-sequence theme/table.ts): canvasItemBkg3, which
             // classic pins at #f9ffec (specs/classic.ts) and the other classic themes and dark take from tertiaryColor; the light
@@ -315,11 +325,19 @@ internal sealed partial class ThemeVariables {
             TertiaryBorder = tertiaryBorder,
             // v12 theme-*.js nestedBkg: classic and forest #f0f0f0, neutral #f4f4f4, base tertiaryColor, classic-dark #555555.
             StateNestedFill = modern ? null : variables.V("nestedBkg", palette switch {
-                "neutral" => 0xf4f4f4, "base" => tertiary, "dark" => 0x555555, _ => 0xf0f0f0 }),
+                "neutral" => 0xf4f4f4,
+                "base" => tertiary,
+                "dark" => 0x555555,
+                _ => 0xf0f0f0
+            }),
             SecondaryBorder = secondaryBorder,
             SecondaryText = secondaryText,
             Railroad = variables.RailroadColors(!mermaid13 || modern ? null : palette switch {
-                "forest" => 0xcdffb2, "neutral" => 0xfcfcfc, "dark" => Adjust(theme.NodeFill.Rgb, 0, 0, 16), _ => 0xffffde }),
+                "forest" => 0xcdffb2,
+                "neutral" => 0xfcfcfc,
+                "dark" => Adjust(theme.NodeFill.Rgb, 0, 0, 16),
+                _ => 0xffffde
+            }),
             Usecase = variables.UsecaseColors(),
             State = variables.StateColors(),
             Wardley = variables.WardleyColors(palette, modern, theme, primaryText),
@@ -378,11 +396,13 @@ internal sealed partial class ThemeVariables {
                 "forest" => (V("secondaryColor", 0xcdffb2), V("secondaryTextColor", 0x32004d)),
                 "neutral" => (V("secondaryColor", 0xfcfcfc), V("secondaryTextColor", 0x030303)),
                 "dark" => (V("secondaryColor", Adjust(0x1f2020, 0, 0, 16)), V("secondaryTextColor", Invert(Adjust(0x1f2020, 0, 0, 16)))),
-                "default" => (0xffffde, 0x000021), _ => null },
+                "default" => (0xffffde, 0x000021),
+                _ => null
+            },
             GanttTaskText = task,
-            GanttTaskTextDark = V("taskTextDarkColor", dark ? Pixels.Drawing.PixelChart.ReadableOn(text, active) : text),
+            GanttTaskTextDark = V("taskTextDarkColor", dark ? PixelChart.ReadableOn(text, active) : text),
             GanttTaskTextOutside = V("taskTextOutsideColor", text),
-            GanttCriticalText = V("critTextColor", Pixels.Drawing.PixelChart.ReadableOn(task, critical)),
+            GanttCriticalText = V("critTextColor", PixelChart.ReadableOn(task, critical)),
             SequenceSignal = V("signalColor", link),
             SequenceSignalText = V("signalTextColor", link),
             SequenceFragmentBorder = palette == "forest" ? V("labelBoxBorderColor", 0x326932) : theme.SequenceFragmentBorder,
@@ -400,7 +420,7 @@ internal sealed partial class ThemeVariables {
     /// </summary>
     private (int Fill, int Border) TertiaryColors(string palette, bool modern) {
         bool dark = palette == "dark";
-        (int fill, int? border) = modern ? dark ? (0x201f1f, 0x060606) : (0xffffff, (int?)null) : palette switch {
+        (int fill, int? border) = modern ? dark ? (0x201f1f, 0x060606) : (0xffffff, null) : palette switch {
             "default" => (0xf9ffec, 0xe3f1c7),
             "forest" => (0xe1efc0, 0xc3cab2),
             "neutral" => (0xeeeeee, 0xd4d4d4),
@@ -413,7 +433,7 @@ internal sealed partial class ThemeVariables {
             if (palette == "base" || !_mermaid13)
                 border = null;
         }
-        bool darkRules = dark || palette == "base" && _darkKanban;
+        bool darkRules = dark || (palette == "base" && _darkKanban);
         int derived = darkRules ? Mix(0xffffff, fill, 0.2) : Mix(0, fill, 0.15);
         return (fill, V("tertiaryBorderColor", border ?? derived));
     }
@@ -424,16 +444,19 @@ internal sealed partial class ThemeVariables {
     /// border mixed from <c>secondaryColor</c>, the text <c>contrast(secondaryColor, primaryTextColor, background)</c>.
     /// </summary>
     private (int? Border, int? Text) SecondaryColors(string palette, int primaryText) {
-        bool darkRules = palette == "dark" || palette == "base" && _darkKanban;
+        bool darkRules = palette == "dark" || (palette == "base" && _darkKanban);
         int secondary = palette switch {
-            "default" => V("secondaryColor", 0xffffde), "forest" => V("secondaryColor", 0xcdffb2),
-            "neutral" => V("secondaryColor", 0xfcfcfc), "dark" => V("secondaryColor", 0x474949), _ => _baseSecondary ?? 0xffffde,
+            "default" => V("secondaryColor", 0xffffde),
+            "forest" => V("secondaryColor", 0xcdffb2),
+            "neutral" => V("secondaryColor", 0xfcfcfc),
+            "dark" => V("secondaryColor", 0x474949),
+            _ => _baseSecondary ?? 0xffffde,
         };
         (int? border, int? text) = palette switch {
             "default" => (0xeeeebc, 0x000021),
             "forest" => (0xb4e599, 0x32004d),
             "neutral" => (0xe3e3e3, 0x030303),
-            "dark" => (0x2f2f2f, (int?)null),
+            "dark" => (0x2f2f2f, null),
             _ => ((int?)null, (int?)null),
         };
         int derivedBorder = darkRules ? Mix(0xffffff, secondary, 0.2) : Mix(0, secondary, 0.15);
@@ -444,18 +467,22 @@ internal sealed partial class ThemeVariables {
     private int Readable(int fill, int ink) => Contrast(fill, ink, _backdrop);
 
     private static int Contrast(int fill, int ink, int other) {
-        double ratio = Pixels.Drawing.PixelChart.ContrastRatio(ink, fill);
-        return ratio >= 4.5 || ratio >= Pixels.Drawing.PixelChart.ContrastRatio(other, fill) ? ink : other;
+        double ratio = PixelChart.ContrastRatio(ink, fill);
+        return ratio >= 4.5 || ratio >= PixelChart.ContrastRatio(other, fill) ? ink : other;
     }
 
     /// <summary>The state role variables the author wrote (diagram-state theme/generated/variables.ts).</summary>
     private StateThemeColors StateColors() => _set is null ? default : new() {
-        StateFill = OptionalColor("stateBkg"), StateText = OptionalColor("stateLabelColor"),
-        CompositeFill = OptionalColor("compositeBackground") ?? OptionalColor("canvasBkg"), CompositeTitleFill = OptionalColor("compositeTitleBackground") ?? OptionalColor("canvasNodeBkg")
+        StateFill = OptionalColor("stateBkg"),
+        StateText = OptionalColor("stateLabelColor"),
+        CompositeFill = OptionalColor("compositeBackground") ?? OptionalColor("canvasBkg"),
+        CompositeTitleFill = OptionalColor("compositeTitleBackground") ?? OptionalColor("canvasNodeBkg")
             // The classic theme keeps its own lavender there, whatever the author makes of the boxes (theme/specs/classic.ts).
             ?? (_defaultTimeline && HasColor("mainBkg") ? 0xececff : null),
-        AltFill = OptionalColor("altBackground"), CompositeTitleText = OptionalColor("compositeTitleColor"),
-        TransitionLine = OptionalColor("transitionColor"), TransitionText = OptionalColor("transitionLabelColor"),
+        AltFill = OptionalColor("altBackground"),
+        CompositeTitleText = OptionalColor("compositeTitleColor"),
+        TransitionLine = OptionalColor("transitionColor"),
+        TransitionText = OptionalColor("transitionLabelColor"),
         ChoiceRadius = Length("stateChoiceRadius") is >= 0 and var radius ? radius : null,
         CompositePalette = _set.TryGetValue("stateCompositePalette", out string? palette) ? palette.Trim() switch { "true" => true, "false" => false, _ => null } : null,
         EmbedFrameFill = OptionalColor("stateEmbedFrameBkg"),
@@ -472,7 +499,7 @@ internal sealed partial class ThemeVariables {
         bool dark = palette == "dark", classicLight = !modern && palette == "default";
         int line = V("canvasLineColor", (classicLight ? 0x333333 : dark && !modern ? 0xd3d3d3 : theme.Line).Rgb);
         int label = V("canvasTextColor", classicLight ? 0x131300 : primaryText);
-        CynefinThemeColors rules = CynefinThemeColors.FromCanvas(line, theme.Text.Rgb, label, dark);
+        var rules = CynefinThemeColors.FromCanvas(line, theme.Text.Rgb, label, dark);
         IReadOnlyList<int> fills = rules.Backgrounds;
         return rules with {
             Canvas = (theme.Background.Rgb, theme.Line.Rgb, theme.Text.Rgb),
@@ -491,9 +518,13 @@ internal sealed partial class ThemeVariables {
             ArrowWidth = L("cynefinArrowWidth", "arrowWidth", rules.ArrowWidth, 0),
         };
 
-        int C(string flat, string nested, int otherwise) => V(flat, V("cynefin." + nested, otherwise));
-        float L(string flat, string nested, float otherwise, float least) =>
-            Length(flat) is { } value && value >= least ? value : Length("cynefin." + nested) is { } inner && inner >= least ? inner : otherwise;
+        int C(string flat, string nested, int otherwise) {
+            return V(flat, V("cynefin." + nested, otherwise));
+        }
+
+        float L(string flat, string nested, float otherwise, float least) {
+            return Length(flat) is { } value && value >= least ? value : Length("cynefin." + nested) is { } inner && inner >= least ? inner : otherwise;
+        }
     }
 
     /// <summary>
@@ -507,7 +538,7 @@ internal sealed partial class ThemeVariables {
         int background = V("canvasBkg", (classicLight ? 0xffffff : theme.Background).Rgb);
         int line = V("canvasLineColor", (classicLight ? 0x333333 : dark && !modern ? 0xd3d3d3 : theme.Line).Rgb);
         int text = V("canvasTextColor", classicLight ? 0x131300 : primaryText);
-        WardleyThemeColors rules = WardleyThemeColors.FromCanvas(background, line, text, theme.NodeFill.Rgb, dark);
+        var rules = WardleyThemeColors.FromCanvas(background, line, text, theme.NodeFill.Rgb, dark);
         int evolution = V("wardleyEvolutionColor", rules.Evolution);
         return rules with {
             Background = W("wardleyBackgroundColor", "backgroundColor", rules.Background),
@@ -524,7 +555,9 @@ internal sealed partial class ThemeVariables {
             AnnotationFill = W("wardleyAnnotationFill", "annotationFill", rules.AnnotationFill),
         };
 
-        int W(string flat, string nested, int otherwise) => V(flat, V("wardley." + nested, otherwise));
+        int W(string flat, string nested, int otherwise) {
+            return V(flat, V("wardley." + nested, otherwise));
+        }
     }
 
     /// <summary>
@@ -547,21 +580,31 @@ internal sealed partial class ThemeVariables {
             ? _baseTertiaryBorder ?? theme.ClusterStroke : theme.ClusterStroke).Rgb;
         int frame = palette == "forest" ? 0x326932 : modern && dark ? 0xbdbccc : border;
         return new() {
-            FrameFill = Z("zenumlFrameBkg", theme.Background.Rgb), FrameBorder = Z("zenumlFrameBorder", frame, theme.ActorStroke.Rgb),
-            ActorFill = Z("zenumlActorBkg", theme.ActorFill.Rgb), ActorBorder = Z("zenumlActorBorder", border, theme.ActorStroke.Rgb),
-            ActorText = Z("zenumlActorTextColor", theme.ActorText.Rgb), Lifeline = Z("zenumlLifelineColor", border, theme.ActorStroke.Rgb),
-            Starter = Z("zenumlStarterColor", theme.Line.Rgb), Message = Z("zenumlMessageColor", ink, theme.Text.Rgb),
+            FrameFill = Z("zenumlFrameBkg", theme.Background.Rgb),
+            FrameBorder = Z("zenumlFrameBorder", frame, theme.ActorStroke.Rgb),
+            ActorFill = Z("zenumlActorBkg", theme.ActorFill.Rgb),
+            ActorBorder = Z("zenumlActorBorder", border, theme.ActorStroke.Rgb),
+            ActorText = Z("zenumlActorTextColor", theme.ActorText.Rgb),
+            Lifeline = Z("zenumlLifelineColor", border, theme.ActorStroke.Rgb),
+            Starter = Z("zenumlStarterColor", theme.Line.Rgb),
+            Message = Z("zenumlMessageColor", ink, theme.Text.Rgb),
             MessageText = Z("zenumlMessageTextColor", ink, theme.Text.Rgb),
             ActivationFill = Z("zenumlActivationBkg", activation, theme.ActivationFill.Rgb),
             ActivationBorder = Z("zenumlActivationBorder", activationBorder, theme.ActivationStroke.Rgb),
-            Sequence = Z("zenumlSequenceColor", ink, theme.Text.Rgb), FragmentFill = Z("zenumlFragmentBkg", theme.ActorFill.Rgb),
-            FragmentBorder = Z("zenumlFragmentBorder", frame, theme.ActorStroke.Rgb), FragmentText = OptionalColor("zenumlFragmentTextColor"),
-            DividerFill = Z("zenumlDividerBkg", theme.ClusterFill.Rgb), DividerBorder = Z("zenumlDividerBorder", divider, theme.ClusterStroke.Rgb),
-            DividerText = Z("zenumlDividerTextColor", theme.ActorText.Rgb), Comment = Z("zenumlCommentColor", ink, theme.Text.Rgb),
+            Sequence = Z("zenumlSequenceColor", ink, theme.Text.Rgb),
+            FragmentFill = Z("zenumlFragmentBkg", theme.ActorFill.Rgb),
+            FragmentBorder = Z("zenumlFragmentBorder", frame, theme.ActorStroke.Rgb),
+            FragmentText = OptionalColor("zenumlFragmentTextColor"),
+            DividerFill = Z("zenumlDividerBkg", theme.ClusterFill.Rgb),
+            DividerBorder = Z("zenumlDividerBorder", divider, theme.ClusterStroke.Rgb),
+            DividerText = Z("zenumlDividerTextColor", theme.ActorText.Rgb),
+            Comment = Z("zenumlCommentColor", ink, theme.Text.Rgb),
         };
 
         // The variable, else the rule, where either differs from the theme's own colour for the role.
-        int? Z(string name, int rule, int? own = null) => V(name, rule) is var color && color != (own ?? rule) ? color : null;
+        int? Z(string name, int rule, int? own = null) {
+            return V(name, rule) is var color && color != (own ?? rule) ? color : null;
+        }
     }
 
     /// <summary>Mermaid 13's default theme's ZenUML rules where they differ from <see cref="DiagramTheme.Default"/>'s own colours.</summary>
@@ -668,9 +711,11 @@ internal sealed partial class ThemeVariables {
         // Unset, a slot's label takes an authored scaleLabelColor, which Mermaid 13 derives the labels from in its classic family only.
         if (OptionalColor("scaleLabelColor") is int label)
             (slots = new int?[48]).AsSpan(36).Fill(label);
-        for (int i = 0; i < 48; i++)
+        for (int i = 0; i < 48; i++) {
             if (OptionalColor(i < 12 ? $"timelineSlotFill{i}" : i < 24 ? $"timelineSlotBorder{i - 12}" : i < 36 ? $"cScale{i - 24}" : $"cScaleLabel{i - 36}") is int color)
                 (slots ??= new int?[48])[i] = color;
+        }
+
         return slots;
     }
 
@@ -701,11 +746,13 @@ internal sealed partial class ThemeVariables {
             TintedBoxes = ThemeFlag("timelineTintedBoxes"),
         };
 
-        bool? ThemeFlag(string name) => _set.TryGetValue(name, out string? value) ? value.AsSpan().Trim() switch {
-            var flag when flag.Equals("true", StringComparison.OrdinalIgnoreCase) => true,
-            var flag when flag.Equals("false", StringComparison.OrdinalIgnoreCase) => false,
-            _ => null,
-        } : null;
+        bool? ThemeFlag(string name) {
+            return _set.TryGetValue(name, out string? value) ? value.AsSpan().Trim() switch {
+                var flag when flag.Equals("true", StringComparison.OrdinalIgnoreCase) => true,
+                var flag when flag.Equals("false", StringComparison.OrdinalIgnoreCase) => false,
+                _ => null,
+            } : null;
+        }
     }
 
     /// <summary>Mermaid 13's theme length (core theme.ts <c>RE_SIZE</c>): 1 to 6 digits, an optional fraction of 1 to 6, an optional <c>px</c>.</summary>
@@ -716,27 +763,38 @@ internal sealed partial class ThemeVariables {
         int dot = value.IndexOf('.');
         ReadOnlySpan<char> whole = dot < 0 ? value : value[..dot], fraction = dot < 0 ? default : value[(dot + 1)..];
         if (whole.Length is < 1 or > 6 || whole.ContainsAnyExcept(s_digits)
-            || dot >= 0 && (fraction.Length is < 1 or > 6 || fraction.ContainsAnyExcept(s_digits)))
+            || (dot >= 0 && (fraction.Length is < 1 or > 6 || fraction.ContainsAnyExcept(s_digits)))) {
             return null;
+        }
+
         return float.Parse(value, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture);
     }
 
     /// <summary>The use case role variables the author wrote (diagram-usecase theme/generated/variables.ts).</summary>
     private UsecaseThemeColors UsecaseColors() => _set is null ? default : new() {
-        ActorFill = OptionalColor("usecaseActorBkg"), ActorStroke = OptionalColor("usecaseActorBorder"),
-        UseCaseFill = OptionalColor("usecaseBkg"), UseCaseStroke = OptionalColor("usecaseBorder"),
-        BoundaryFill = OptionalColor("usecaseBoundaryBkg"), BoundaryStroke = OptionalColor("usecaseBoundaryBorder"),
-        IncludeLine = OptionalColor("usecaseIncludeLine"), ExtendLine = OptionalColor("usecaseExtendLine"),
+        ActorFill = OptionalColor("usecaseActorBkg"),
+        ActorStroke = OptionalColor("usecaseActorBorder"),
+        UseCaseFill = OptionalColor("usecaseBkg"),
+        UseCaseStroke = OptionalColor("usecaseBorder"),
+        BoundaryFill = OptionalColor("usecaseBoundaryBkg"),
+        BoundaryStroke = OptionalColor("usecaseBoundaryBorder"),
+        IncludeLine = OptionalColor("usecaseIncludeLine"),
+        ExtendLine = OptionalColor("usecaseExtendLine"),
     };
 
     /// <summary>The railroad theme variables the author wrote (diagram-railroad theme/generated/variables.ts).</summary>
     private RailroadThemeColors RailroadColors(int? terminal) => _set is null && terminal is null ? default : new() {
         // `inline(clusterBkg, #ffffde)` reads the classic family's own cluster fill, never the author's.
-        TerminalFill = OptionalColor("railroadTerminalFill") ?? terminal, TerminalStroke = OptionalColor("railroadTerminalStroke"),
-        TerminalText = OptionalColor("railroadTerminalTextColor"), NonTerminalFill = OptionalColor("railroadNonTerminalFill"),
-        NonTerminalStroke = OptionalColor("railroadNonTerminalStroke"), NonTerminalText = OptionalColor("railroadNonTerminalTextColor"),
-        Line = OptionalColor("railroadLineColor"), MarkerFill = OptionalColor("railroadMarkerFill"),
-        SpecialFill = OptionalColor("railroadSpecialFill"), SpecialStroke = OptionalColor("railroadSpecialStroke"),
+        TerminalFill = OptionalColor("railroadTerminalFill") ?? terminal,
+        TerminalStroke = OptionalColor("railroadTerminalStroke"),
+        TerminalText = OptionalColor("railroadTerminalTextColor"),
+        NonTerminalFill = OptionalColor("railroadNonTerminalFill"),
+        NonTerminalStroke = OptionalColor("railroadNonTerminalStroke"),
+        NonTerminalText = OptionalColor("railroadNonTerminalTextColor"),
+        Line = OptionalColor("railroadLineColor"),
+        MarkerFill = OptionalColor("railroadMarkerFill"),
+        SpecialFill = OptionalColor("railroadSpecialFill"),
+        SpecialStroke = OptionalColor("railroadSpecialStroke"),
         RuleName = OptionalColor("railroadRuleNameColor"),
     };
 
@@ -844,14 +902,14 @@ internal sealed partial class ThemeVariables {
         if (spec.BorderFollows && !authored.ContainsKey("nodeBorder") && authored.TryGetValue("primaryBorderColor", out string? border))
             all = new Dictionary<string, string>(authored, StringComparer.Ordinal) { ["nodeBorder"] = border };
         foreach ((string name, string from) in s_namedFollows) {
-            if (spec.Tokens is null && name == "actorLineColor" || from == "nodeBorder" && spec.Name == "neo" || !(all ?? authored).TryGetValue(from, out string? value) || (all ?? authored).ContainsKey(name))
+            if ((spec.Tokens is null && name == "actorLineColor") || (from == "nodeBorder" && spec.Name == "neo") || !(all ?? authored).TryGetValue(from, out string? value) || (all ?? authored).ContainsKey(name))
                 continue;
             all ??= new Dictionary<string, string>(authored, StringComparer.Ordinal);
             all[name] = value;
         }
         foreach ((string name, string from, bool light) in s_follows) {
             // Neo's title stays black (specs/neo.ts), its messages follow; redux-dark-color writes the ink of its slices.
-            if (light && dark && !(name == "signalColor" && spec.Name == "neo-dark") || name == "titleColor" && spec.Name == "neo" || name == "pieSectionTextColor" && spec.Name == "redux-dark-color" || !(all ?? authored).TryGetValue(from, out string? value) || (all ?? authored).ContainsKey(name))
+            if ((light && dark && !(name == "signalColor" && spec.Name == "neo-dark")) || (name == "titleColor" && spec.Name == "neo") || (name == "pieSectionTextColor" && spec.Name == "redux-dark-color") || !(all ?? authored).TryGetValue(from, out string? value) || (all ?? authored).ContainsKey(name))
                 continue;
             all ??= new Dictionary<string, string>(authored, StringComparer.Ordinal);
             all[name] = value;
@@ -878,22 +936,26 @@ internal sealed partial class ThemeVariables {
                 scale = new int[12];
                 scale.AsSpan().Fill(Adjust(main ?? 0xffffff, 0, 0, step));
             }
-            else if (dark && (primary ?? secondary ?? tertiary) is not null || darkMode) {
+            else if ((dark && (primary ?? secondary ?? tertiary) is not null) || darkMode) {
                 scale = dark ? new ThemeVariables(null, true).Scale(primary ?? 0x1f2020, secondary ?? Adjust(0x1f2020, 0, 0, 16), tertiary ?? Adjust(0x1f2020, -160), 150, step)
                     : new ThemeVariables(null, true).Scale(0xececfe, 0xe9e9f1, Adjust(0xececfe, 180, 0, 5), 150, step);
             }
             // What the author leaves alone keeps the theme's own slots, which 13.0.0 works out before it rounds.
-            if (dark && !darkMode && scale is not null)
-                for (int i = 0; i < scale.Length; i++)
+            if (dark && !darkMode && scale is not null) {
+                for (int i = 0; i < scale.Length; i++) {
                     if ((i switch { 1 => secondary, 2 => tertiary, _ => primary }) is null)
                         scale[i] = spec.Scale![i].Rgb;
+                }
+            }
+
             if (dark) {
                 ReadOnlySpan<int?> slices = [primary, secondary, tertiary];
-                for (int i = 0; i < slices.Length; i++)
+                for (int i = 0; i < slices.Length; i++) {
                     if (slices[i] is int slice) {
                         Put($"pie{i + 1}", slice);
                         Put($"pie{i + 4}", Adjust(slice, 0, 0, -10));
                     }
+                }
             }
         }
         if (named && (Color("cScale0") ?? scale?[0]) is int band)
@@ -919,7 +981,10 @@ internal sealed partial class ThemeVariables {
         all = set;
         return scale;
 
-        int? Color(string name) => (set ?? authored).TryGetValue(name, out string? text) && TryColor(text, page, out int color) ? color : null;
+        int? Color(string name) {
+            return (set ?? authored).TryGetValue(name, out string? text) && TryColor(text, page, out int color) ? color : null;
+        }
+
         void Put(string name, int color) {
             if ((set ?? authored).ContainsKey(name))
                 return;
@@ -936,27 +1001,37 @@ internal sealed partial class ThemeVariables {
         var values = new Dictionary<string, string>(seeds.Length + (authored?.Count ?? 0), StringComparer.Ordinal);
         foreach ((string key, string value) in seeds)
             values[key] = value;
-        if (authored is not null)
-            foreach (var pair in authored)
+        if (authored is not null) {
+            foreach (KeyValuePair<string, string> pair in authored)
                 values[pair.Key] = pair.Value;
+        }
+
         if (!dark && authored?.TryGetValue("primaryTextColor", out string? primaryText) == true && !authored.ContainsKey("nodeTextColor"))
             values["nodeTextColor"] = primaryText;
         DiagramTheme theme = Derive(dark ? "dark" : "default", values, mermaid13: true, deriveJourney: dark)!;
         var variables = new ThemeVariables(values, mermaid13: true) { _backdrop = theme.Background.Rgb };
         DiagramTheme modern = DiagramTheme.SharedDefault;
-        bool Has(string key) => authored?.ContainsKey(key) == true || spec.Pins(key);
+        bool Has(string key) {
+            return authored?.ContainsKey(key) == true || spec.Pins(key);
+        }
+
         bool HasPrefix(string prefix) {
-            if (authored is not null)
-                foreach (string key in authored.Keys)
+            if (authored is not null) {
+                foreach (string key in authored.Keys) {
                     if (key.StartsWith(prefix, StringComparison.Ordinal))
                         return true;
+                }
+            }
+
             return false;
         }
         IReadOnlyList<RgbaColor> Palette(IReadOnlyList<RgbaColor> fallback, string prefix, int first) {
             RgbaColor[]? colors = null;
-            for (int i = 0; i < fallback.Count; i++)
+            for (int i = 0; i < fallback.Count; i++) {
                 if (authored?.TryGetValue(string.Concat(prefix, (i + first).ToString(CultureInfo.InvariantCulture)), out string? value) == true && TryColor(value, theme.Background.Rgb, out int color))
                     (colors ??= [.. fallback])[i] = color;
+            }
+
             return colors ?? fallback;
         }
         // A git graph takes a theme's border palette before the git palette (diagram-gitgraph render/paint.ts laneOf): there an
@@ -970,16 +1045,18 @@ internal sealed partial class ThemeVariables {
         // its #333333 page (deliberate-differences.json, a venn in a dark theme without a palette).
         IReadOnlyList<RgbaColor> VennSlots() {
             IReadOnlyList<RgbaColor> slots = Palette(spec.ColorSlots || dark ? modern.Venn! : [-1, -1, -1, -1, -1, -1, -1, -1], "venn", 1);
-            if (spec.ColorSlots || dark && !Has("primaryColor") || dark && HasPrefix("venn"))
+            if (spec.ColorSlots || (dark && !Has("primaryColor")) || (dark && HasPrefix("venn")))
                 return slots;
             RgbaColor[] written = [.. slots.Where(static color => color.Rgb >= 0)];
             return written.Length > 0 && !dark ? written
                 : [authored?.TryGetValue("primaryColor", out string? value) == true && TryColor(value, theme.Background.Rgb, out int primary) ? primary : 0xcccccc];
         }
         // An empty list, or one with an entry that is no colour, leaves the theme's own palette (core/src/theme/theme.ts checkValue).
-        var series = new ThemeVariables(values, mermaid13: true) is var plots && (plots.TrySeries("xyChartPlotColorPalette", out _) || plots.TrySeries("xyChart.plotColorPalette", out _) || plots.TrySeries("plotColorArray", out _));
+        bool series = new ThemeVariables(values, mermaid13: true) is var plots && (plots.TrySeries("xyChartPlotColorPalette", out _) || plots.TrySeries("xyChart.plotColorPalette", out _) || plots.TrySeries("plotColorArray", out _));
         theme = theme with {
-            ReduxColorSlots = spec.ColorSlots, IsDark = dark, SlotsOverAuthored = authored is { Count: > 0 } || spec.Tokens is not null,
+            ReduxColorSlots = spec.ColorSlots,
+            IsDark = dark,
+            SlotsOverAuthored = authored is { Count: > 0 } || spec.Tokens is not null,
             PrimaryBorder = Has("primaryBorderColor") ? theme.PrimaryBorder : spec.PrimaryBorder,
             // redux and redux-color draw an architecture group in their callout border.
             ArchitectureGroupBorder = spec is { PrimaryBorder: 0x28253d } && !Has("archGroupBorderColor") && !Has("primaryBorderColor")
@@ -1013,7 +1090,9 @@ internal sealed partial class ThemeVariables {
             BaseInk = Has("textColor") || Has("primaryTextColor") ? theme.PrimaryText : null,
             // Mermaid 13's dark theme leaves actorBkg to mainBkg for ZenUML (diagram-zenuml theme/table.ts), not the sequence actors' #232341.
             ZenUml = dark && !Has("actorBkg") && !Has("zenumlActorBkg") ? theme.ZenUml with {
-                ActorFill = theme.NodeFill.Rgb, FragmentFill = Has("zenumlFragmentBkg") ? theme.ZenUml.FragmentFill : theme.NodeFill.Rgb } : theme.ZenUml,
+                ActorFill = theme.NodeFill.Rgb,
+                FragmentFill = Has("zenumlFragmentBkg") ? theme.ZenUml.FragmentFill : theme.NodeFill.Rgb
+            } : theme.ZenUml,
             EntityMarkerFill = Has("erMarkerFill") ? theme.EntityMarkerFill : null,
             PacketBlockFill = Has("packetBlockFillColor") || Has("packet.blockFillColor") ? theme.PacketBlockFill : null,
             PacketBlockStroke = Has("packetBlockStrokeColor") || Has("packet.blockStrokeColor") ? theme.PacketBlockStroke : null,
@@ -1030,7 +1109,7 @@ internal sealed partial class ThemeVariables {
             SecondaryText = Has("secondaryTextColor") ? theme.SecondaryText : dark ? 0xb9b7b7
                 : Has("secondaryColor") ? Contrast(variables.V("secondaryColor", 0xcccccc), (theme.PrimaryText ?? theme.NodeText).Rgb, theme.Background.Rgb) : null,
             // A border is mixed from its fill where the theme writes none (core/src/theme/spec.ts LIGHT_RULES, DARK_RULES).
-            SecondaryBorder = variables.OptionalColor("secondaryBorderColor") ?? (!Has("secondaryColor") || dark && !neoDark || spec.Name == "neo" ? theme.SecondaryBorder
+            SecondaryBorder = variables.OptionalColor("secondaryBorderColor") ?? (!Has("secondaryColor") || (dark && !neoDark) || spec.Name == "neo" ? theme.SecondaryBorder
                 : Mix(neoDark ? 0xffffff : 0, variables.V("secondaryColor", 0), neoDark ? 0.2 : 0.15)),
             TertiaryBorder = variables.OptionalColor("tertiaryBorderColor") ?? (neoDark ? Mix(0xffffff, theme.Tertiary ?? 0x201f1f, 0.2)
                 : dark ? 0x060606 : spec.Name == "neo" ? 0xe6e6e6 : theme.TertiaryBorder),
@@ -1039,8 +1118,10 @@ internal sealed partial class ThemeVariables {
             QuadrantFills = new ThemeVariables(values, mermaid13: true) is var quadrants ? Colors(quadrants.QuadrantSteps(dark ? quadrants.V("primaryColor", 0x1f2020) : 0xececfe)) : null,
             // An edge's label takes the author's text colour where it reads on its tag, else black or white (each type's <type>EdgeLabelColor).
             EdgeLabelText = theme.EdgeLabelText ?? (Has("textColor") ? Pixels.Drawing.PixelChart.ReadableOn(theme.Text.Rgb, (theme.EdgeLabelBackground ?? theme.Background).Rgb) : null),
-            Usecase = spec.Tokens is null ? theme.Usecase : theme.Usecase with { Text = theme.PrimaryText,
-                ActorStroke = theme.Usecase.ActorStroke ?? (spec.ColorSlots ? null : theme.ActorStroke.Rgb) },
+            Usecase = spec.Tokens is null ? theme.Usecase : theme.Usecase with {
+                Text = theme.PrimaryText,
+                ActorStroke = theme.Usecase.ActorStroke ?? (spec.ColorSlots ? null : theme.ActorStroke.Rgb)
+            },
             Pie = Palette(spec.Pie ?? modern.Pie, "pie", 1),
             PieStroke = Has("pieStrokeColor") ? theme.PieStroke : null,
             PieOuterStroke = Has("pieOuterStrokeColor") ? theme.PieOuterStroke : null,
@@ -1065,11 +1146,16 @@ internal sealed partial class ThemeVariables {
                 theme = theme with { NoteStroke = Mix(0xffffff, theme.NoteFill.Rgb, 0.3) };
         }
         // neo-dark has no frame border of its own (specs/neo-dark.ts), so ZenUML's follows actorBorder; its muted border is #2e3030.
-        if (dark && spec.Name is "neo-dark")
-            theme = theme with { ZenUml = theme.ZenUml with {
-                FrameBorder = Has("zenumlFrameBorder") ? theme.ZenUml.FrameBorder : null,
-                FragmentBorder = Has("zenumlFragmentBorder") ? theme.ZenUml.FragmentBorder : null,
-                ActivationBorder = Has("zenumlActivationBorder") ? theme.ZenUml.ActivationBorder : 0x2e3030 } };
+        if (dark && spec.Name is "neo-dark") {
+            theme = theme with {
+                ZenUml = theme.ZenUml with {
+                    FrameBorder = Has("zenumlFrameBorder") ? theme.ZenUml.FrameBorder : null,
+                    FragmentBorder = Has("zenumlFragmentBorder") ? theme.ZenUml.FragmentBorder : null,
+                    ActivationBorder = Has("zenumlActivationBorder") ? theme.ZenUml.ActivationBorder : 0x2e3030
+                }
+            };
+        }
+
         if (spec.Tokens is { } tokens) {
             // The redux and neo themes draw packet as v12 does: #efefef fields in black, or the page in the primary text colour
             // in a dark one (diagram-packet theme/table.ts).
@@ -1124,16 +1210,28 @@ internal sealed partial class ThemeVariables {
 
     private JourneyThemeColors DerivedJourney(string name, JourneyThemeColors colors) {
         int primary = V("primaryColor", name switch {
-            "dark" => 0x1f2020, "forest" => 0xcde498, "neutral" => 0xeeeeee, "base" => 0xfff4dd, _ => 0xececff
+            "dark" => 0x1f2020,
+            "forest" => 0xcde498,
+            "neutral" => 0xeeeeee,
+            "base" => 0xfff4dd,
+            _ => 0xececff
         });
         int secondary = V("secondaryColor", name switch {
-            "dark" => 0x474949, "forest" => 0xcdffb2, "neutral" => 0xfcfcfc, "base" => Adjust(primary, -120), _ => 0xffffde
+            "dark" => 0x474949,
+            "forest" => 0xcdffb2,
+            "neutral" => 0xfcfcfc,
+            "base" => Adjust(primary, -120),
+            _ => 0xffffde
         });
         return colors with {
-            Fill0 = colors.Fill0 ?? primary, Fill1 = colors.Fill1 ?? secondary,
-            Fill2 = colors.Fill2 ?? Adjust(primary, 64), Fill3 = colors.Fill3 ?? Adjust(secondary, 64),
-            Fill4 = colors.Fill4 ?? Adjust(primary, -64), Fill5 = colors.Fill5 ?? Adjust(secondary, -64),
-            Fill6 = colors.Fill6 ?? Adjust(primary, 128), Fill7 = colors.Fill7 ?? Adjust(secondary, 128)
+            Fill0 = colors.Fill0 ?? primary,
+            Fill1 = colors.Fill1 ?? secondary,
+            Fill2 = colors.Fill2 ?? Adjust(primary, 64),
+            Fill3 = colors.Fill3 ?? Adjust(secondary, 64),
+            Fill4 = colors.Fill4 ?? Adjust(primary, -64),
+            Fill5 = colors.Fill5 ?? Adjust(secondary, -64),
+            Fill6 = colors.Fill6 ?? Adjust(primary, 128),
+            Fill7 = colors.Fill7 ?? Adjust(secondary, 128)
         };
     }
 
@@ -1154,7 +1252,8 @@ internal sealed partial class ThemeVariables {
         if (variables.HasColor("primaryColor")) {
             int primary = variables.V("primaryColor", 0xcccccc);
             theme = theme with {
-                Task = variables.V("taskBkgColor", primary), TaskActive = variables.V("activeTaskBkgColor", Adjust(primary, 0, 0, 23)),
+                Task = variables.V("taskBkgColor", primary),
+                TaskActive = variables.V("activeTaskBkgColor", Adjust(primary, 0, 0, 23)),
                 GanttActiveBorder = variables.V("activeTaskBorderColor", primary),
             };
         }
@@ -1255,9 +1354,9 @@ internal sealed partial class ThemeVariables {
             Scale(primary, secondary, tertiary, 0, -10), Series([0xcde498, 0xff6b6b, 0xa0d2db, 0xd7bde2, 0xf0f0f0, 0xffc3a0, 0x7fd8be, 0xff9a8b, 0xfaf3e0, 0xfff176]),
             venn: Venn(primary, secondary, tertiary, -30, tertiaryDerived: HasColor("tertiaryColor") ? null : (0xcde498, 0, 10)))
             with {
-                ClassText = _mermaid13 ? V("classText", V("primaryTextColor", 0x321b67)) : HasColor("classText") ? V("classText", text) : null,
-                GitTagLabel = _mermaid13 ? V("gitTagLabelColor", V("primaryTextColor", 0x321b67)) : HasColor("gitTagLabelColor") ? V("gitTagLabelColor", text) : null,
-            };
+            ClassText = _mermaid13 ? V("classText", V("primaryTextColor", 0x321b67)) : HasColor("classText") ? V("classText", text) : null,
+            GitTagLabel = _mermaid13 ? V("gitTagLabelColor", V("primaryTextColor", 0x321b67)) : HasColor("gitTagLabelColor") ? V("gitTagLabelColor", text) : null,
+        };
     }
 
     private DiagramTheme Neutral() {
@@ -1342,10 +1441,11 @@ internal sealed partial class ThemeVariables {
             // diagram-sequence theme/table.ts: messages in `inline(linkInkColor)`, which is textColor.
             SequenceSignal = V("signalColor", V("linkInkColor", text)),
             SequenceSignalText = V("signalTextColor", V("linkInkColor", text)),
-            GanttSection = section, GanttSection2 = V("sectionBkgColor2", section),
+            GanttSection = section,
+            GanttSection2 = V("sectionBkgColor2", section),
             // A message's number is in lineTextColor, the inverse of lineColor, where that reads on its disc.
-            SequenceNumber = V("sequenceNumberColor", Pixels.Drawing.PixelChart.ContrastRatio(number, V("signalColor", V("linkInkColor", text))) >= 3 ? number
-                : Pixels.Drawing.PixelChart.Contrast(V("signalColor", V("linkInkColor", text)))),
+            SequenceNumber = V("sequenceNumberColor", PixelChart.ContrastRatio(number, V("signalColor", V("linkInkColor", text))) >= 3 ? number
+                : PixelChart.Contrast(V("signalColor", V("linkInkColor", text)))),
         };
     }
 
@@ -1355,13 +1455,22 @@ internal sealed partial class ThemeVariables {
         int actorStroke, int actorText, int activation, int activationStroke, int task, int done, int active, int critical, int[] pie, int[] git, int[] scale, int[] series, int excluded = 0xeeeeee, int today = 0xff0000, int[]? venn = null) => new() {
             Background = background,
             Journey = new() {
-                Fill0 = OptionalColor("fillType0"), Fill1 = OptionalColor("fillType1"),
-                Fill2 = OptionalColor("fillType2"), Fill3 = OptionalColor("fillType3"),
-                Fill4 = OptionalColor("fillType4"), Fill5 = OptionalColor("fillType5"),
-                Fill6 = OptionalColor("fillType6"), Fill7 = OptionalColor("fillType7"),
-                Actor0 = OptionalColor("actor0"), Actor1 = OptionalColor("actor1"),
-                Actor2 = OptionalColor("actor2"), Actor3 = OptionalColor("actor3"),
-                Actor4 = OptionalColor("actor4"), Actor5 = OptionalColor("actor5"), Face = OptionalColor("faceColor"), Text = OptionalColor("textColor")
+                Fill0 = OptionalColor("fillType0"),
+                Fill1 = OptionalColor("fillType1"),
+                Fill2 = OptionalColor("fillType2"),
+                Fill3 = OptionalColor("fillType3"),
+                Fill4 = OptionalColor("fillType4"),
+                Fill5 = OptionalColor("fillType5"),
+                Fill6 = OptionalColor("fillType6"),
+                Fill7 = OptionalColor("fillType7"),
+                Actor0 = OptionalColor("actor0"),
+                Actor1 = OptionalColor("actor1"),
+                Actor2 = OptionalColor("actor2"),
+                Actor3 = OptionalColor("actor3"),
+                Actor4 = OptionalColor("actor4"),
+                Actor5 = OptionalColor("actor5"),
+                Face = OptionalColor("faceColor"),
+                Text = OptionalColor("textColor")
             },
             Text = text,
             Line = line,
@@ -1390,13 +1499,13 @@ internal sealed partial class ThemeVariables {
             PacketStartByte = PacketColor("packetStartByteColor", "packet.startByteColor", _darkPie ? V("primaryTextColor", 0xe0dfdf) : 0),
             PacketEndByte = PacketColor("packetEndByteColor", "packet.endByteColor", _darkPie ? V("primaryTextColor", 0xe0dfdf) : 0),
             PacketTitle = PacketColor("packetTitleColor", "packet.titleColor", _darkPie ? V("primaryTextColor", 0xe0dfdf) : 0),
-            SequenceSignal = HasColor("signalColor") || _mermaid13 && _darkPie ? V("signalColor", 0xd3d3d3) : null,
+            SequenceSignal = HasColor("signalColor") || (_mermaid13 && _darkPie) ? V("signalColor", 0xd3d3d3) : null,
             TimelineClassicLabels = Colors(TimelineLabels(scale)),
             ScaleLabelInk = _darkPie ? V("scaleLabelColor", 0xd3d3d3) : _defaultTimeline ? V("scaleLabelColor", 0x000000) : V("scaleLabelColor", _scaleLabel),
             TimelineClassicRules = Colors(TimelineRules(scale)),
             GitRootLabel = GitRootLabel(),
             // Mermaid 13 reads the sequence colours in every family (diagram-sequence theme/table.ts): an authored one wins.
-            SequenceSignalText = HasColor("signalTextColor") || _mermaid13 && _darkPie ? V("signalTextColor", 0xd3d3d3) : null,
+            SequenceSignalText = HasColor("signalTextColor") || (_mermaid13 && _darkPie) ? V("signalTextColor", 0xd3d3d3) : null,
             SequenceNumber = HasColor("sequenceNumberColor") ? V("sequenceNumberColor", text) : null,
             SequenceActorLine = HasColor("actorLineColor") ? V("actorLineColor", actorStroke) : null,
             SequenceFragmentBorder = HasColor("labelBoxBorderColor") ? V("labelBoxBorderColor", actorStroke) : null,
@@ -1491,7 +1600,9 @@ internal sealed partial class ThemeVariables {
         return (Channel(r) << 16) | (Channel(g) << 8) | Channel(b);
 
         // To ten decimals first, as khroma writes a channel, so that one on .5 rounds as Mermaid's does.
-        static int Channel(double part) => (int)Math.Round(255 - Math.Round(part * 255, 10), MidpointRounding.AwayFromZero);
+        static int Channel(double part) {
+            return (int)Math.Round(255 - Math.Round(part * 255, 10), MidpointRounding.AwayFromZero);
+        }
     }
 
     private static int VennAdjust(int color, int hue, int firstLightness, int lightness) {
@@ -1543,12 +1654,13 @@ internal sealed partial class ThemeVariables {
             ReadOnlySpan<char> value = entries[start..i].Trim();
             if (value.Length >= 2 && value[0] is '\'' or '"' && value[^1] == value[0]) {
                 if (value[0] == '"' && value.Contains('\\')) {
-                    if (!Mermaid.Parsing.Configuration.ThemeReader.Quoted(value, false, out string decoded))
+                    if (!ThemeReader.Quoted(value, false, out string decoded))
                         return false;
                     value = decoded;
                 }
-                else
+                else {
                     value = value[1..^1];
+                }
             }
             if (set.Count == 64 || !TryColor(value, backdrop, out int color))
                 return false;
@@ -1610,7 +1722,7 @@ internal sealed partial class ThemeVariables {
                 "base" => label,
                 _ => i is 0 or 3 ? Invert(label) : label,
             };
-            labels[i] = V($"gitBranchLabel{i}", Pixels.Drawing.PixelChart.ReadableOn(ink, git[i].Rgb, 3));
+            labels[i] = V($"gitBranchLabel{i}", PixelChart.ReadableOn(ink, git[i].Rgb, 3));
         }
         return labels;
     }

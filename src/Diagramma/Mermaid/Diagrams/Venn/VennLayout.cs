@@ -68,16 +68,20 @@ internal static class VennLayout {
         }
 
         static int Find(List<Area> areas, int first, int second) {
-            for (int i = 0; i < areas.Count; i++)
+            for (int i = 0; i < areas.Count; i++) {
                 if (areas[i].Sets is [var x, var y] && x == first && y == second)
                     return i;
+            }
+
             return -1;
         }
 
         static double SetSize(List<Area> areas, int written, int set) {
-            for (int i = 0; i < written; i++)
+            for (int i = 0; i < written; i++) {
                 if (areas[i].Sets is [var only] && only == set)
                     return areas[i].Size;
+            }
+
             return 0;
         }
     }
@@ -184,7 +188,7 @@ internal static class VennLayout {
             ids[index] = id;
         AddImpliedPairs(areas, ids);
 
-        Area[] circles = new Area[sets.Count];
+        var circles = new Area[sets.Count];
         foreach (Area area in areas) {
             if (area.IsSet)
                 circles[area.Sets[0]] = area;
@@ -196,9 +200,11 @@ internal static class VennLayout {
             for (int i = 0; i < visible.Length; i++)
                 indices[visible[i]] = i;
             areas.RemoveAll(area => area.Sets.Any(index => indices[index] < 0));
-            foreach (Area area in areas)
+            foreach (Area area in areas) {
                 for (int i = 0; i < area.Sets.Length; i++)
                     area.Sets[i] = indices[area.Sets[i]];
+            }
+
             circles = [.. visible.Select(index => circles[index])];
             ids = [.. visible.Select(index => ids[index])];
         }
@@ -209,7 +215,7 @@ internal static class VennLayout {
             (width, height) = (MathF.Max(width, chart.Em(8)), MathF.Max(height, chart.Em(8)));
             if (!string.IsNullOrEmpty(blankHeading)) {
                 Vector2 extent = chart.Wrap(blankHeading, font, float.PositiveInfinity, false).Size;
-                width = MathF.Max(width, extent.X + chart.Margin * 2);
+                width = MathF.Max(width, extent.X + (chart.Margin * 2));
                 // The title stands as it does over sets, and what is above the canvas is added to it.
                 float above = MathF.Max(0, (extent.Y / 2) - middle);
                 (middle, height) = (middle + above, height + above);
@@ -365,14 +371,21 @@ internal static class VennLayout {
             return false;
         }
 
-        void Hold(Vector2 min, Vector2 max) => (low, high) = (Vector2.Min(low, min), Vector2.Max(high, max));
+        void Hold(Vector2 min, Vector2 max) {
+            (low, high) = (Vector2.Min(low, min), Vector2.Max(high, max));
+        }
 
-        void Put(in Placed text) =>
+        void Put(in Placed text) {
             chart.Block(text.Text, text.X + shift.X + (text.Text.Size.X / 2), text.Y + shift.Y, GeometryAnchor.Middle, text.Color.Rgb, lineHeight: text.Text.Font.LineHeight, alpha: text.Color.IsOpaque ? null : text.Color.Alpha);
+        }
 
-        float StrokeOf(int set) => circles[set].Width ?? 2.5f * typeScale;
+        float StrokeOf(int set) {
+            return circles[set].Width ?? (2.5f * typeScale);
+        }
 
-        static RgbaColor Faded(RgbaColor ink, float opacity) => ink with { Alpha = (byte)MathF.Round(ink.Alpha * opacity) };
+        static RgbaColor Faded(RgbaColor ink, float opacity) {
+            return ink with { Alpha = (byte)MathF.Round(ink.Alpha * opacity) };
+        }
 
         RgbaColor OnFill(RgbaColor fill) {
             // khroma's isDark (diagram-venn render/colour.ts): a relative luminance below one half.
@@ -405,7 +418,9 @@ internal static class VennLayout {
             }
             return best;
 
-            int Lines(PixelText of) => (int)MathF.Round(of.Size.Y / labelFont.LineHeight);
+            int Lines(PixelText of) {
+                return (int)MathF.Round(of.Size.Y / labelFont.LineHeight);
+            }
         }
 
         static Placed Clear(Placed label, List<Placed> taken) {
@@ -439,8 +454,9 @@ internal static class VennLayout {
             float cellWidth, cellHeight;
             Cells();
             float below = float.NegativeInfinity;
-            if (own[index] >= 0)
+            if (own[index] >= 0) {
                 below = labels[own[index]].Bottom;
+            }
             else {
                 for (int node = 0; node < count; node++) {
                     Placed text = Node(node);
@@ -482,7 +498,9 @@ internal static class VennLayout {
                 texts.Add(Node(node));
             }
 
-            void Cells() => (cellWidth, cellHeight) = (gridWidth / columns, gridHeight / rows);
+            void Cells() {
+                (cellWidth, cellHeight) = (gridWidth / columns, gridHeight / rows);
+            }
 
             Placed Node(int node) {
                 Text of = area.Texts[node];
@@ -577,7 +595,7 @@ internal static class VennLayout {
 
         // Words that paint nothing would be lost: they keep their ink.
         static bool Color(ReadOnlySpan<char> text, ref RgbaColor? color, bool words = false) {
-            if (!StyleDirectives.StyleRegistry.Color(text, out TextColor read) || read.IsDefault || words && read.Alpha == 0)
+            if (!StyleDirectives.StyleRegistry.Color(text, out TextColor read) || read.IsDefault || (words && read.Alpha == 0))
                 return false;
             color = new(read.Rgb, read.Alpha);
             return true;
@@ -605,7 +623,9 @@ internal static class VennLayout {
             return true;
         }
 
-        static string Told(Area area) => string.Join('\n', area.Texts.Select(static text => text.Label).Prepend(area.Label.Length > 0 ? area.Label : area.Id.Replace(",", " ∩ ", StringComparison.Ordinal)));
+        static string Told(Area area) {
+            return string.Join('\n', area.Texts.Select(static text => text.Label).Prepend(area.Label.Length > 0 ? area.Label : area.Id.Replace(",", " ∩ ", StringComparison.Ordinal)));
+        }
     }
 
     private static Vector2[] Circle(Vector2 center, float radius) {
@@ -626,7 +646,7 @@ internal static class VennLayout {
             Vector2 previous = outline[^1];
             foreach (Vector2 point in outline) {
                 float a = Side(previous), b = Side(point);
-                if (a >= 0 != b >= 0)
+                if ((a >= 0) != (b >= 0))
                     kept.Add(Between.Lerp(previous, point, a / (a - b)));
                 if (b >= 0)
                     kept.Add(point);
@@ -634,7 +654,9 @@ internal static class VennLayout {
             }
             outline = kept;
 
-            float Side(Vector2 point) => (along.X * (point.Y - from.Y)) - (along.Y * (point.X - from.X));
+            float Side(Vector2 point) {
+                return (along.X * (point.Y - from.Y)) - (along.Y * (point.X - from.X));
+            }
         }
         return outline;
     }

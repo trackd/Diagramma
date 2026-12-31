@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Numerics;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -58,7 +57,7 @@ public sealed partial class SvgArcTests {
     [InlineData(Math.Tau - 0.00001)]
     public void AWholeTurnsOutline_IsTwoHalfTurns(double sweep) {
         var stroke = new GeometryStroke(new RgbaColor(0xff0000), 2, false);
-        XElement path = Assert.Single(Vector((ref SvgWriter sink) => sink.StrokeArc(new(225, 225), new(185, 185), -Math.PI / 2, sweep, stroke)).Descendants(Svg + "path"));
+        XElement path = Assert.Single(Vector((ref sink) => sink.StrokeArc(new(225, 225), new(185, 185), -Math.PI / 2, sweep, stroke)).Descendants(Svg + "path"));
         string d = path.Attribute("d")!.Value, way = sweep > 0 ? "1" : "0";
         Assert.Matches($"^M225,40 A185,185 0 0 {way} 225,410 A185,185 0 0 {way} {Point}$", d);
         AssertDrawable(d);
@@ -70,14 +69,14 @@ public sealed partial class SvgArcTests {
     [Fact]
     public void APartOfATurnsOutline_IsOneArc() {
         var stroke = new GeometryStroke(new RgbaColor(0xff0000), 2, false);
-        string d = Assert.Single(Paths(Vector((ref SvgWriter sink) => sink.StrokeArc(new(225, 225), new(185, 100), 0, Math.PI * 1.5, stroke))));
+        string d = Assert.Single(Paths(Vector((ref sink) => sink.StrokeArc(new(225, 225), new(185, 100), 0, Math.PI * 1.5, stroke))));
         Assert.Matches($"^M410,225 A185,100 0 1 1 225,125$", d);
     }
 
     [Fact]
     public void ANearlyWholeSector_IsTheEllipse() {
         // Its two ends would be written as one point, and the arc between them left out.
-        XElement root = Vector((ref SvgWriter sink) => sink.FillSector(new(100, 100), new(80, 80), 0, Math.Tau - 0.00001, new RgbaColor(0x336699)));
+        XElement root = Vector((ref sink) => sink.FillSector(new(100, 100), new(80, 80), 0, Math.Tau - 0.00001, new RgbaColor(0x336699)));
         Assert.Empty(root.Descendants(Svg + "path"));
         Assert.Single(root.Descendants(Svg + "circle"));
     }

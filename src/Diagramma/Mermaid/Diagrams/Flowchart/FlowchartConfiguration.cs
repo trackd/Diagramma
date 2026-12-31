@@ -12,7 +12,7 @@ internal static class FlowchartConfiguration {
         if (FlowchartDialect.IsAgentflow(document))
             return found.Curve.Kind is CurveKind.Absent or CurveKind.Null && found.RootCurve.Present ? found.RootCurve : found.Curve;
         CurveSetting specific = default;
-        foreach (var diagram in document.Descendants<FlowchartDiagram>()) {
+        foreach (FlowchartDiagram diagram in document.Descendants<FlowchartDiagram>()) {
             if (FlowchartParser.IsSwimlane(diagram.Keyword))
                 specific = found.SwimlaneCurve;
             break;
@@ -35,14 +35,14 @@ internal static class FlowchartConfiguration {
 
     /// <summary>Whether <c>flowchart.stepNumbers</c> is on: edges with a <c>step</c> show their number (render.ts prepareSteps).</summary>
     internal static bool StepNumbers(MermaidDocument document) =>
-        Read(document).FlowchartSizes.TryGetValue("stepNumbers", out var setting) && !setting.IsString && setting.Value == "true";
+        Read(document).FlowchartSizes.TryGetValue("stepNumbers", out (string Value, SourceSpan Span, bool IsString) setting) && !setting.IsString && setting.Value == "true";
 
     /// <summary>
     /// <c>flowchart.inheritDir</c> (Mermaid 13 shared/src/parser/flow-model.ts:199, flow-parser-base.ts:166; off by default): a
     /// subgraph, or an agentflow flow (diagram-agentflow/src/plugin.ts:44), with no <c>direction</c> of its own takes the diagram's.
     /// </summary>
     internal static bool InheritDirection(MermaidDocument document) =>
-        Read(document).FlowchartSizes.TryGetValue("inheritDir", out var setting) && !setting.IsString && setting.Value == "true";
+        Read(document).FlowchartSizes.TryGetValue("inheritDir", out (string Value, SourceSpan Span, bool IsString) setting) && !setting.IsString && setting.Value == "true";
 
     /// <summary>
     /// <c>flowchart.subGraphTitleMargin</c> in px. A flowchart reads only its <c>top</c> (diagram-flowchart/src/render/prepare.ts:143-162,
@@ -51,17 +51,19 @@ internal static class FlowchartConfiguration {
     internal static (float Top, float Bottom) SubgraphTitleMargin(MermaidDocument document, bool agentflow) {
         Found found = Read(document);
         // A bare number says no side; Mermaid 13 names it and leaves the margin 0.
-        if (found.FlowchartSizes.TryGetValue("subGraphTitleMargin", out var whole) && whole.Value.Length > 0)
+        if (found.FlowchartSizes.TryGetValue("subGraphTitleMargin", out (string Value, SourceSpan Span, bool IsString) whole) && whole.Value.Length > 0)
             WarnOnce(document, whole.Span);
         return (Side(Found.SubGraphTitleMarginTop), agentflow ? Side(Found.SubGraphTitleMarginBottom) : 0);
 
         float Side(string key) {
-            if (!found.FlowchartSizes.TryGetValue(key, out var setting))
+            if (!found.FlowchartSizes.TryGetValue(key, out (string Value, SourceSpan Span, bool IsString) setting))
                 return 0;
             // A number written as text is one too, blanks round it or not (JavaScript's Number).
             if (float.TryParse(setting.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out float value)
-                && float.IsFinite(value) && value is >= 0 and <= 10000)
+                && float.IsFinite(value) && value is >= 0 and <= 10000) {
                 return value;
+            }
+
             WarnOnce(document, setting.Span);
             return 0;
         }
@@ -74,9 +76,9 @@ internal static class FlowchartConfiguration {
     /// </summary>
     internal static GroupTitlePlace GroupTitlePosition(MermaidDocument document, bool agentflow) {
         Found found = Read(document);
-        bool own = agentflow ? found.AgentflowOptions.TryGetValue("groupTitlePosition", out var typed) : found.FlowchartSizes.TryGetValue("groupTitlePosition", out typed);
+        bool own = agentflow ? found.AgentflowOptions.TryGetValue("groupTitlePosition", out (string Value, SourceSpan Span, bool IsString) typed) : found.FlowchartSizes.TryGetValue("groupTitlePosition", out typed);
         GroupTitlePlace place = own ? Place(typed, agentflow) : GroupTitlePlace.Unset;
-        if (place == GroupTitlePlace.Unset && found.FlowchartSizes.TryGetValue(Found.RootGroupTitlePosition, out var root))
+        if (place == GroupTitlePlace.Unset && found.FlowchartSizes.TryGetValue(Found.RootGroupTitlePosition, out (string Value, SourceSpan Span, bool IsString) root))
             place = Place(root, agentflow);
         return place;
 
@@ -96,8 +98,8 @@ internal static class FlowchartConfiguration {
     /// </summary>
     internal static GroupTitlePlace GroupTitlePosition(MermaidDocument document, string key, bool topOnly) {
         Found found = Read(document);
-        GroupTitlePlace place = found.FlowchartSizes.TryGetValue(key, out var typed) ? Place(typed) : GroupTitlePlace.Unset;
-        if (place == GroupTitlePlace.Unset && found.FlowchartSizes.TryGetValue(Found.RootGroupTitlePosition, out var root))
+        GroupTitlePlace place = found.FlowchartSizes.TryGetValue(key, out (string Value, SourceSpan Span, bool IsString) typed) ? Place(typed) : GroupTitlePlace.Unset;
+        if (place == GroupTitlePlace.Unset && found.FlowchartSizes.TryGetValue(Found.RootGroupTitlePosition, out (string Value, SourceSpan Span, bool IsString) root))
             place = Place(root);
         return place;
 
@@ -122,9 +124,11 @@ internal static class FlowchartConfiguration {
     };
 
     internal static void WarnOnce(MermaidDocument document, SourceSpan span) {
-        foreach (Diagnostic diagnostic in document.Diagnostics)
+        foreach (Diagnostic diagnostic in document.Diagnostics) {
             if (diagnostic.Code == DiagnosticCode.NotRendered && diagnostic.Span == span)
                 return;
+        }
+
         document.Report(DiagnosticSeverity.Warning, span, DiagnosticCode.NotRendered);
     }
 
@@ -141,17 +145,21 @@ internal static class FlowchartConfiguration {
             Length("nodeSpacing", 0), Length("rankSpacing", 0), Length("diagramPadding", 0), Length("titleTopMargin", 0), useMaxWidth);
 
         float? Length(string key, float minimum) {
-            if (!found.FlowchartSizes.TryGetValue(key, out var setting))
+            if (!found.FlowchartSizes.TryGetValue(key, out (string Value, SourceSpan Span, bool IsString) setting))
                 return null;
             // A number written as text is one too, blanks round it or not (JavaScript's Number).
             if (float.TryParse(setting.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out float value)
-                && float.IsFinite(value) && value >= minimum && value <= 10000)
+                && float.IsFinite(value) && value >= minimum && value <= 10000) {
                 return value;
+            }
+
             Warn(setting.Span);
             return null;
         }
 
-        void Warn(SourceSpan span) => WarnOnce(document, span);
+        void Warn(SourceSpan span) {
+            WarnOnce(document, span);
+        }
     }
 }
 

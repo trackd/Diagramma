@@ -1,7 +1,6 @@
-using Diagramma.Mermaid;
-using Diagramma.Tests.Mermaid.Parsing.Styles;
-using System.Xml.Linq;
 using System.Numerics;
+using System.Xml.Linq;
+using Diagramma.Tests.Mermaid.Parsing.Styles;
 namespace Diagramma.Tests.Mermaid.Diagrams.Git;
 
 public sealed class GitTests {
@@ -10,7 +9,10 @@ public sealed class GitTests {
     [InlineData("TB")]
     public void Mermaid13_BranchesAndTagsCastTheThemesShadow(string direction) {
         string source = $"gitGraph {direction}:\ncommit id: \"a\" tag: \"v1\"";
-        string Render(DiagramTheme theme) => FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme }), new RasterOptions());
+        string Render(DiagramTheme theme) {
+            return FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme }), new RasterOptions());
+        }
+
         XNamespace svg = "http://www.w3.org/2000/svg";
         XElement root = XDocument.Parse(Render(DiagramTheme.Default)).Root!;
         // 13.0.0 (gitneo probe; render/paint.ts boxFilter, tag.filter): the branch label box and the tag carry the theme's
@@ -20,11 +22,17 @@ public sealed class GitTests {
         Assert.Single(root.Descendants(svg + "polygon"), element => (string?)element.Attribute("filter") == filter);
         // PNG draws the same shadow from the scene: 4 px right of the box, the white page a little darker.
         XElement box = root.Descendants(svg + "rect").Single(element => (string?)element.Attribute("filter") == filter);
-        float Number(string name) => float.Parse((string)box.Attribute(name)!, System.Globalization.CultureInfo.InvariantCulture);
+        float Number(string name) {
+            return float.Parse((string)box.Attribute(name)!, System.Globalization.CultureInfo.InvariantCulture);
+        }
+
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         var raster = new RgbaRaster();
         scene.Rasterize(raster, new RasterOptions { Labels = RasterLabels.Bake });
-        int Red(float x, float y) => raster.Pixels.Span[((((int)y * raster.Width) + (int)x) * 4)];
+        int Red(float x, float y) {
+            return raster.Pixels.Span[(((int)y * raster.Width) + (int)x) * 4];
+        }
+
         float right = Number("x") + Number("width"), middle = Number("y") + (Number("height") / 2);
         Assert.InRange(Red(right + 2.5f, middle), 230, 245);
         Assert.Equal(255, Red(right + 6.5f, middle));
@@ -226,7 +234,10 @@ public sealed class GitTests {
     [InlineData("BT")]
     public void Mermaid13_HidesSyntheticMergeAndCherryPickLabelsButKeepsExplicitLabelsAndTags(string direction) {
         string source = $"gitGraph {direction}:\ncommit id: \"root\"\nbranch feature\ncommit id: \"work\"\ncheckout main\ncherry-pick id: \"work\" tag: \"picked\"\nmerge feature id: \"named\"\nbranch other\ncommit id: \"another\"\ncheckout main\nmerge other";
-        string Render(DiagramTheme theme) => FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme }), new RasterOptions());
+        string Render(DiagramTheme theme) {
+            return FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme }), new RasterOptions());
+        }
+
         string modern = Render(DiagramTheme.Default);
         Assert.Contains(">root</text>", modern);
         Assert.Contains(">named</text>", modern);
@@ -247,7 +258,10 @@ public sealed class GitTests {
     [InlineData("BT")]
     public void Mermaid13_DrawsHighlightCherryPickAndTagGlyphs(string direction) {
         string source = $"gitGraph {direction}:\ncommit id: \"root\"\nbranch feature\ncommit id: \"work\" type: HIGHLIGHT\ncheckout main\ncherry-pick id: \"work\" tag: \"picked\"";
-        string Render(string input, DiagramTheme theme) => FlatSvg.EncodeToString(MermaidDiagram.Arrange(input, new PixelLayoutOptions { DefaultTheme = theme }), new RasterOptions());
+        static string Render(string input, DiagramTheme theme) {
+            return FlatSvg.EncodeToString(MermaidDiagram.Arrange(input, new PixelLayoutOptions { DefaultTheme = theme }), new RasterOptions());
+        }
+
         XNamespace svg = "http://www.w3.org/2000/svg";
         PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
@@ -310,7 +324,10 @@ public sealed class GitTests {
     [Fact]
     public void Mermaid13_UsesNeutralMainBranchAndCyclesColoredBranches() {
         string source = "gitGraph\ncommit\n" + string.Concat(Enumerable.Range(1, 8).Select(i => $"branch b{i}\ncommit\n"));
-        string Render(DiagramTheme theme) => FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme }), new RasterOptions());
+        string Render(DiagramTheme theme) {
+            return FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme }), new RasterOptions());
+        }
+
         XNamespace svg = "http://www.w3.org/2000/svg";
         string[] fills = XDocument.Parse(Render(DiagramTheme.Default)).Descendants(svg + "circle")
             .Select(circle => (string)circle.Attribute("fill")!).ToArray();
@@ -551,9 +568,12 @@ public sealed class GitTests {
     [InlineData("default", "#cccccc", "#333333", "#171717")]
     [InlineData("dark", "#1f2020", "#b8b6b6", "#cccccc")]
     public void Mermaid13_NodeColorsOff_DrawsTheClassicPaintOnTheDefaultThemes(string theme, string primary, string labelInk, string tagBorder) {
-        XElement root = XElement.Parse(ThemeProbeSvg(theme, "LR", "\"gitNodeColors\": false"));
-        XElement plain = XElement.Parse(ThemeProbeSvg(theme, "LR", null));
-        static IEnumerable<XElement> Named(XElement root, string name) => root.Descendants().Where(element => element.Name.LocalName == name);
+        var root = XElement.Parse(ThemeProbeSvg(theme, "LR", "\"gitNodeColors\": false"));
+        var plain = XElement.Parse(ThemeProbeSvg(theme, "LR", null));
+        static IEnumerable<XElement> Named(XElement root, string name) {
+            return root.Descendants().Where(element => element.Name.LocalName == name);
+        }
+
         Assert.Contains(Named(root, "polygon"), element => (string?)element.Attribute("fill-opacity") == "0.5");
         Assert.DoesNotContain(Named(plain, "polygon"), element => (string?)element.Attribute("fill-opacity") == "0.5");
         Assert.Contains(Named(root, "text"), element => element.Value == "a" && (string?)element.Attribute("fill") == labelInk);
@@ -585,7 +605,7 @@ public sealed class GitTests {
     // 13.0.0 sets neo's names in its fontSize 14, regular (env.ts fonts.branch): main's box is 48.34 px; it was 52.67 at 16 px.
     [InlineData("neo", 14, false, 18)]
     public void Mermaid13_BranchLabelBox_IsTheNamePlusBoxExtraAndPadding(string theme, float size, bool bold, float extra) {
-        XElement root = XElement.Parse(ThemeProbeSvg(theme, "LR", null));
+        var root = XElement.Parse(ThemeProbeSvg(theme, "LR", null));
         XElement box = root.Descendants().First(static element => element.Name.LocalName == "rect" && (string?)element.Attribute("width") != "100%");
         // 13.0.0: 66.68 across on the default theme, "main" in Arimo bold at 14 px (32.676) and 34.
         float measured = new LabelFont { Size = size }.Measure("main", bold);
@@ -628,13 +648,15 @@ public sealed class GitTests {
     public void Mermaid13_CherryPickBodiesAndHighlightSquares_TakeTheirPaint() {
         const string body = "gitGraph\ncommit id: \"a\" type: HIGHLIGHT\nbranch dev\ncommit id: \"b\" type: HIGHLIGHT\ncheckout main\ncommit id: \"c\"\ncheckout dev\ncherry-pick id: \"c\"\n";
         XElement indigo = Render(body), forest = Render("%%{init: {\"theme\": \"forest\"}}%%\n" + body);
-        static IEnumerable<XElement> Named(XElement root, string name) => root.Descendants().Where(element => element.Name.LocalName == name);
+        static IEnumerable<XElement> Named(XElement root, string name) {
+            return root.Descendants().Where(element => element.Name.LocalName == name);
+        }
         // Default: the first branch's highlight is the node fill outlined in the line ink; the cherry-pick on dev is the line ink.
         Assert.Contains(Named(indigo, "rect"), static element => (string?)element.Attribute("fill") == "#f0f1fe" && (string?)element.Attribute("width") == "14");
         Assert.Contains(Named(indigo, "circle"), static element => (string?)element.Attribute("r") == "7" && (string?)element.Attribute("fill") == "#1f2240");
         // Forest: the cherry-pick is in the text colour and each highlight square in 13's gitInv, inverted before it is rounded.
         Assert.Contains(Named(forest, "circle"), static element => (string?)element.Attribute("r") == "10" && (string?)element.Attribute("fill") == "#000000");
-        var squares = Named(forest, "rect").Where(static element => (string?)element.Attribute("width") == "20" && (string?)element.Attribute("fill") != "none").Select(static element => (string)element.Attribute("fill")!).Order();
+        IOrderedEnumerable<string> squares = Named(forest, "rect").Where(static element => (string?)element.Attribute("width") == "20" && (string?)element.Attribute("fill") != "none").Select(static element => (string)element.Attribute("fill")!).Order();
         Assert.Equal(["#6437cb", "#8500cd"], squares);
     }
 
@@ -678,8 +700,10 @@ public sealed class GitTests {
     [InlineData("gitGraph TB:\n", "checkout", "", false)]
     [InlineData("gitGraph BT:\n", "checkout", "", false)]
     public void Mermaid13_HeaderAndKeywordAliases_DrawTheSameGraph(string header, string checkout, string option, bool same) {
-        static string Svg(string header, string checkout, string option) =>
-            Render(header + "commit id: \"a\"\nbranch dev\ncommit id: \"b\"\n" + checkout + " main\ncommit id: \"c\"" + option).ToString(SaveOptions.DisableFormatting);
+        static string Svg(string header, string checkout, string option) {
+            return Render(header + "commit id: \"a\"\nbranch dev\ncommit id: \"b\"\n" + checkout + " main\ncommit id: \"c\"" + option).ToString(SaveOptions.DisableFormatting);
+        }
+
         Assert.Equal(same, Svg("gitGraph\n", "checkout", "") == Svg(header, checkout, option));
     }
 
@@ -755,7 +779,7 @@ public sealed class GitTests {
     private static (float Left, float Right) Extent(XElement root, string text, float size) {
         XElement found = Assert.Single(root.Descendants(), element => element.Name.LocalName == "text" && element.Value == text);
         float x = (float)found.Attribute("x")!, width = new LabelFont { Size = size }.Measure(text);
-        return ((string?)found.Attribute("text-anchor")) switch { "middle" => (x - (width / 2), x + (width / 2)), "end" => (x - width, x), _ => (x, x + width) };
+        return (string?)found.Attribute("text-anchor") switch { "middle" => (x - (width / 2), x + (width / 2)), "end" => (x - width, x), _ => (x, x + width) };
     }
 
     // 13.0.0 steps commits 50 apart whatever they carry (layout/place.ts), so a wide tag alone changes nothing (docs example 15:
@@ -802,8 +826,14 @@ public sealed class GitTests {
         Vector2[] points = LinkPoints(source, "3", "6");
         Assert.Equal(4, points.Length);
         bool vertical = direction != "LR";
-        float Across(Vector2 point) => vertical ? point.X : point.Y;
-        float Along(Vector2 point) => vertical ? point.Y : point.X;
+        float Across(Vector2 point) {
+            return vertical ? point.X : point.Y;
+        }
+
+        float Along(Vector2 point) {
+            return vertical ? point.Y : point.X;
+        }
+
         Assert.Equal(0, Along(points[1]), 0.01f);
         Assert.Equal(Along(points[3]), Along(points[2]), 0.01f);
         Assert.Equal(Across(points[3]) / 2, Across(points[1]), 0.01f);
@@ -862,7 +892,10 @@ public sealed class GitTests {
     [Fact]
     public void Mermaid13_AuthoredGitPalette_IsNotReadBesideABorderPalette() {
         const string body = "gitGraph\ncommit id:\"Z\"\nbranch develop\ncommit id:\"A\"\n";
-        string[] Bullets(string source) => [.. Render(source).Descendants().Where(static element => element.Name.LocalName == "circle").Select(static circle => (string)circle.Attribute("fill")!)];
+        static string[] Bullets(string source) {
+            return [.. Render(source).Descendants().Where(static element => element.Name.LocalName == "circle").Select(static circle => (string)circle.Attribute("fill")!)];
+        }
+
         Assert.Equal(Bullets("%%{init: {\"theme\":\"default\"}}%%\n" + body),
             Bullets("%%{init: {\"theme\":\"default\", \"themeVariables\": {\"git0\": \"#ff0000\", \"git1\": \"#00ff00\"}}}%%\n" + body));
     }
@@ -925,7 +958,10 @@ public sealed class GitTests {
         Assert.Equal(2, boxes.Length);
         Assert.Contains(root.Descendants(), static e => e.Name.LocalName == "stop" && (string?)e.Attribute("stop-color") == "#0042eb");
         XElement box = boxes[0];
-        float Number(string name) => float.Parse((string)box.Attribute(name)!, System.Globalization.CultureInfo.InvariantCulture);
+        float Number(string name) {
+            return float.Parse((string)box.Attribute(name)!, System.Globalization.CultureInfo.InvariantCulture);
+        }
+
         var raster = new RgbaRaster();
         scene.Rasterize(raster, new RasterOptions { Labels = RasterLabels.Bake, Scale = 4 });
         (int R, int G, int B) At(float x, float y) {
@@ -955,7 +991,10 @@ public sealed class GitTests {
     [InlineData("neutral", "gitBranchLabel3: \"#707070\"", "#333333 #ffffff #333333 #707070 #333333 #333333 #333333 #333333")]
     public void Mermaid13_Classic_BranchNamesAreMermaidsInkWhereItReads(string theme, string? variable, string inks) {
         XElement root = Render($"---\nconfig:\n  theme: {theme}{(variable is null ? "" : "\n  themeVariables:\n    " + variable)}\n---\n" + EightBranches);
-        string Ink(string name) => (string)root.Descendants().Single(element => element.Name.LocalName == "text" && element.Value == name).Attribute("fill")!;
+        string Ink(string name) {
+            return (string)root.Descendants().Single(element => element.Name.LocalName == "text" && element.Value == name).Attribute("fill")!;
+        }
+
         Assert.Equal(inks, string.Join(' ', new[] { "main", "b1", "b2", "b3", "b4", "b5", "b6", "b7" }.Select(Ink)));
     }
 
@@ -1004,7 +1043,10 @@ public sealed class GitTests {
     public void Mermaid13_StrokeWidth_IsTheLinesAndTheBoxes(string theme, string? stroke, double line, double cross) {
         string variables = stroke is null ? "" : $"\n  themeVariables:\n    strokeWidth: {stroke}";
         XElement root = Render($"---\nconfig:\n  theme: {theme}{variables}\n---\ngitGraph\n  commit id: \"a\"\n  branch develop\n  commit id: \"b\" type: REVERSE\n");
-        double Width(XElement element) => double.Parse((string)element.Attribute("stroke-width")!, System.Globalization.CultureInfo.InvariantCulture);
+        static double Width(XElement element) {
+            return double.Parse((string)element.Attribute("stroke-width")!, System.Globalization.CultureInfo.InvariantCulture);
+        }
+
         List<XElement> branches = [.. root.Descendants().Where(static element => (string?)element.Attribute("stroke-dasharray") is "2 2" or "4 2")];
         Assert.Equal(2, branches.Count);
         Assert.All(branches, branch => Assert.Equal(line, Width(branch), 2));
@@ -1038,7 +1080,10 @@ public sealed class GitTests {
     [InlineData("neo-dark", "#cccccc", "#cccccc", "#b72682", "#e0dfdf", "#2a2020")]
     public void Mermaid13_Neo_PaintsTheBranchesInItsOwnColours(string theme, string line, string main, string develop, string name, string box) {
         XElement root = Render(LrProbe(theme));
-        static IEnumerable<XElement> Named(XElement root, string name) => root.Descendants().Where(element => element.Name.LocalName == name);
+        static IEnumerable<XElement> Named(XElement root, string name) {
+            return root.Descendants().Where(element => element.Name.LocalName == name);
+        }
+
         Assert.All(Named(root, "path").Where(static path => (string?)path.Attribute("stroke-dasharray") == "4 2"), path => Assert.Equal(line, (string?)path.Attribute("stroke")));
         Assert.Equal([main, develop], Named(root, "circle").Select(static circle => (string)circle.Attribute("fill")!));
         Assert.Equal(develop, (string?)Named(root, "path").Single(static path => (string?)path.Attribute("stroke-width") == "8").Attribute("stroke"));

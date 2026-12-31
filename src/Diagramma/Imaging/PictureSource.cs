@@ -1,7 +1,6 @@
 using System.Buffers.Binary;
 using System.Buffers.Text;
 using System.IO.Compression;
-using System.Text;
 using System.Text.Unicode;
 
 namespace Diagramma.Imaging;
@@ -212,7 +211,9 @@ internal static class PictureSource {
         }
         return null;
 
-        static int After(ReadOnlySpan<byte> file, int from, ReadOnlySpan<byte> end) => file[from..].IndexOf(end) is var at and >= 0 ? from + at + end.Length : -1;
+        static int After(ReadOnlySpan<byte> file, int from, ReadOnlySpan<byte> end) {
+            return file[from..].IndexOf(end) is var at and >= 0 ? from + at + end.Length : -1;
+        }
     }
 
     /// <summary>The length of a tag; a <c>&gt;</c> in a value doesn't end it. -1 when nothing does.</summary>
@@ -247,8 +248,9 @@ internal static class PictureSource {
                 return false;
             ReadOnlySpan<byte> value = rest.Slice(1, close);
             rest = rest[(close + 2)..];
-            if (name.SequenceEqual("encoding"u8))
+            if (name.SequenceEqual("encoding"u8)) {
                 isBase64 = value.SequenceEqual("base64"u8);
+            }
             else if (value.SequenceEqual(Namespace) && name.StartsWith("xmlns"u8)) {
                 if (name.Length == 5)
                     isOurs = true;

@@ -31,7 +31,7 @@ internal sealed partial class TidyTree {
             for (int k = 0; k < g; k++)
                 InnerFirst[k] = k;
             // Deepest first, then in source order (a stable sort by depth).
-            var keys = new long[g];
+            long[] keys = new long[g];
             for (int k = 0; k < g; k++)
                 keys[k] = ((long)(int.MaxValue - _count[n + k]) << 32) | (uint)k;
             Array.Sort(keys, InnerFirst);
@@ -87,7 +87,7 @@ internal sealed partial class TidyTree {
             Array.Fill(modes, direction == TreeDirection.LR ? WidenMode.Right : WidenMode.Left);
             return modes;
         }
-        var mask = new byte[g];
+        byte[] mask = new byte[g];
         for (int i = 0; i < _graph.NodeCount; i++) {
             byte bit = side![i] switch { 1 => 1, -1 => 2, _ => 4 };
             foreach (int group in _hierarchy.Of(i))
@@ -148,10 +148,12 @@ internal sealed partial class TidyTree {
             double x0 = content.X0 - group.PadLeft, x1 = content.X1 + group.PadRight;
             double deficit = group.TitleWidth + group.PadLeft + group.PadRight - (x1 - x0);
             if (deficit > 0) {
-                if (mode == WidenMode.Right)
+                if (mode == WidenMode.Right) {
                     x1 += deficit;
-                else if (mode == WidenMode.Left)
+                }
+                else if (mode == WidenMode.Left) {
                     x0 -= deficit;
+                }
                 else {
                     x0 -= deficit / 2;
                     x1 += deficit / 2;
@@ -161,8 +163,9 @@ internal sealed partial class TidyTree {
         }
 
         private void MergeContent(int g, in TreeRect rect) {
-            if (_hasContent[g])
+            if (_hasContent[g]) {
                 _content[g].Merge(rect);
+            }
             else {
                 _content[g] = rect;
                 _hasContent[g] = true;
@@ -306,7 +309,7 @@ internal sealed partial class TidyTree {
         }
 
         private ulong[] GroupSet(List<int> members, ulong[]? excluded) {
-            var set = new ulong[_words];
+            ulong[] set = new ulong[_words];
             foreach (int i in members) {
                 foreach (int g in _hierarchy.Of(i)) {
                     if (excluded is null || (excluded[g >> 6] & (1UL << g)) == 0)
@@ -317,14 +320,14 @@ internal sealed partial class TidyTree {
         }
 
         private ulong[] AncestorSet(int item) {
-            var set = new ulong[_words];
+            ulong[] set = new ulong[_words];
             foreach (int g in _hierarchy.Of(item))
                 set[g >> 6] |= 1UL << g;
             return set;
         }
 
         private static ulong[] Except(ulong[] a, ulong[] b) {
-            var result = new ulong[a.Length];
+            ulong[] result = new ulong[a.Length];
             for (int w = 0; w < a.Length; w++)
                 result[w] = a[w] & ~b[w];
             return result;
@@ -391,9 +394,9 @@ internal sealed partial class TidyTree {
             }
             if (!any)
                 return 0;
-            var a = Span(left.Members, _onlyLeft);
-            var b = Span(right.Members, _onlyRight);
-            _work += left.Members.Count + right.Members.Count + 2 * _words;
+            (double AcrossStart, double AcrossEnd, double DepthStart, double DepthEnd) a = Span(left.Members, _onlyLeft);
+            (double AcrossStart, double AcrossEnd, double DepthStart, double DepthEnd) b = Span(right.Members, _onlyRight);
+            _work += left.Members.Count + right.Members.Count + (2 * _words);
             if (a.DepthEnd <= b.DepthStart || b.DepthEnd <= a.DepthStart)
                 return 0;
             double spacing = _graph.NodeSpacing;
@@ -411,7 +414,7 @@ internal sealed partial class TidyTree {
                 infos[s] = (members, GroupSet(members, excluded));
             }
             bool shifted = false;
-            var blocking = new ulong[_words];
+            ulong[] blocking = new ulong[_words];
             for (int j = 1; j < siblings.Length && _work < WorkBudget; j++) {
                 double required = 0;
                 Array.Clear(blocking);
@@ -620,8 +623,9 @@ internal sealed partial class TidyTree {
             int top = HighestDisjoint(mover, other);
             List<int> members = top >= 0 ? Members(top) : SameScopeSubtree(mover, exclude);
             double start;
-            if (top >= 0)
+            if (top >= 0) {
                 start = Across(_boxes[_n + top]).Start;
+            }
             else {
                 start = double.PositiveInfinity;
                 foreach (int i in members)

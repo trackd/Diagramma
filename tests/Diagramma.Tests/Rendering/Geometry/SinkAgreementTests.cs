@@ -1,6 +1,5 @@
 using System.Numerics;
 using System.Text;
-using Diagramma.Tests.Imaging;
 
 namespace Diagramma.Tests.Rendering.Geometry;
 
@@ -29,9 +28,9 @@ public sealed class SinkAgreementTests {
     private static GeometryLabel Label(string value, string family) =>
         new() { X = 10, Y = 50, Width = 60, FontSize = 14, LineHeight = 21, FontFamily = family, Value = value, Color = 0 };
 
-    private static RgbaRaster LabelPixels(string value, string family) => Pixels((ref PixelSink sink) => sink.DrawLabel(Label(value, family)));
+    private static RgbaRaster LabelPixels(string value, string family) => Pixels((ref sink) => sink.DrawLabel(Label(value, family)));
 
-    private static RgbaRaster TextPixels(string value) => Pixels((ref PixelSink sink) =>
+    private static RgbaRaster TextPixels(string value) => Pixels((ref sink) =>
         sink.DrawText(new GeometryText { Left = 8, Top = 16, CellWidth = 8, CellHeight = 16, Cells = TerminalCells.Measure(value), Value = value, Fill = -1, Color = 0xffffff }));
 
     private delegate void SvgDraw(ref SvgWriter sink);
@@ -49,13 +48,13 @@ public sealed class SinkAgreementTests {
     [Fact]
     public void OutlineWithoutASize_DrawsNothing() {
         var stroke = new GeometryStroke(new RgbaColor(0xff0000), 2, false);
-        Assert.Equal(0, Ink(Pixels((ref PixelSink sink) => sink.StrokeRoundedRectangle(50, 50, 50, 50, 0, stroke))));
-        Assert.Equal(0, Ink(Pixels((ref PixelSink sink) => sink.StrokeRoundedRectangle(20, 50, 80, 50, 3, stroke))));
-        Assert.Equal(0, Ink(Pixels((ref PixelSink sink) => sink.StrokeRoundedRectangle(50, 20, 50, 80, 0, stroke with { Dotted = true }))));
-        Assert.Equal(0, Ink(Pixels((ref PixelSink sink) => sink.StrokeEllipse(new(50, 50), new(0, 0), stroke))));
-        Assert.Equal(0, Ink(Pixels((ref PixelSink sink) => sink.StrokeEllipse(new(50, 50), new(20, 0), stroke))));
-        Assert.True(Ink(Pixels((ref PixelSink sink) => sink.StrokeRoundedRectangle(20, 50, 80, 51, 0, stroke))) > 0);
-        Assert.True(Ink(Pixels((ref PixelSink sink) => sink.StrokeEllipse(new(50, 50), new(20, 1), stroke))) > 0);
+        Assert.Equal(0, Ink(Pixels((ref sink) => sink.StrokeRoundedRectangle(50, 50, 50, 50, 0, stroke))));
+        Assert.Equal(0, Ink(Pixels((ref sink) => sink.StrokeRoundedRectangle(20, 50, 80, 50, 3, stroke))));
+        Assert.Equal(0, Ink(Pixels((ref sink) => sink.StrokeRoundedRectangle(50, 20, 50, 80, 0, stroke with { Dotted = true }))));
+        Assert.Equal(0, Ink(Pixels((ref sink) => sink.StrokeEllipse(new(50, 50), new(0, 0), stroke))));
+        Assert.Equal(0, Ink(Pixels((ref sink) => sink.StrokeEllipse(new(50, 50), new(20, 0), stroke))));
+        Assert.True(Ink(Pixels((ref sink) => sink.StrokeRoundedRectangle(20, 50, 80, 51, 0, stroke))) > 0);
+        Assert.True(Ink(Pixels((ref sink) => sink.StrokeEllipse(new(50, 50), new(20, 1), stroke))) > 0);
     }
 
     /// <summary>A tab is white space to an SVG text element: a space, and where white space collapses, part of one.</summary>
@@ -70,7 +69,7 @@ public sealed class SinkAgreementTests {
         AssertSame(LabelPixels(shown, LabelFont.SansFamily), LabelPixels(value, LabelFont.SansFamily));
         Assert.True(Ink(LabelPixels(value, LabelFont.SansFamily)) > 0);
         // The writer keeps white space exactly where the painter takes it to.
-        string svg = Vector((ref SvgWriter sink) => sink.DrawLabel(Label(value, LabelFont.SansFamily)));
+        string svg = Vector((ref sink) => sink.DrawLabel(Label(value, LabelFont.SansFamily)));
         Assert.Equal(shown.Contains("  ", StringComparison.Ordinal) || shown.StartsWith(' ') || shown.EndsWith(' '), svg.Contains("xml:space=\"preserve\"", StringComparison.Ordinal));
     }
 
@@ -78,7 +77,7 @@ public sealed class SinkAgreementTests {
     public void TabInCellText_IsASpaceAsInALabel() {
         AssertSame(TextPixels("a b"), TextPixels("a\tb"));
         AssertSame(LabelPixels("a b", LabelFont.MonospaceFamily), LabelPixels("a\tb", LabelFont.MonospaceFamily));
-        Assert.Contains("xml:space=\"preserve\"", Vector((ref SvgWriter sink) => sink.DrawText(new GeometryText { CellWidth = 8, CellHeight = 16, Cells = 3, Value = "a\tb", Fill = -1 })), StringComparison.Ordinal);
+        Assert.Contains("xml:space=\"preserve\"", Vector((ref sink) => sink.DrawText(new GeometryText { CellWidth = 8, CellHeight = 16, Cells = 3, Value = "a\tb", Fill = -1 })), StringComparison.Ordinal);
     }
 
     /// <summary>The writer and the painter take the same arcs for a whole turn: an ellipse in both.</summary>
@@ -93,10 +92,10 @@ public sealed class SinkAgreementTests {
         var ink = new RgbaColor(0xff0000);
         Assert.Equal(whole, ArcSweep.IsWholeTurn(radii, Math.Tau - less));
         Assert.Equal(whole, ArcSweep.IsWholeTurn(radii, less - Math.Tau));
-        string svg = Vector((ref SvgWriter sink) => sink.FillSector(center, radii, 0.3, Math.Tau - less, ink));
+        string svg = Vector((ref sink) => sink.FillSector(center, radii, 0.3, Math.Tau - less, ink));
         Assert.Equal(whole, svg.Contains("<circle", StringComparison.Ordinal));
-        RgbaRaster sector = Pixels((ref PixelSink sink) => sink.FillSector(center, radii, 0.3, Math.Tau - less, ink));
-        RgbaRaster turn = Pixels((ref PixelSink sink) => sink.FillSector(center, radii, 0.3, Math.Tau, ink));
+        RgbaRaster sector = Pixels((ref sink) => sink.FillSector(center, radii, 0.3, Math.Tau - less, ink));
+        RgbaRaster turn = Pixels((ref sink) => sink.FillSector(center, radii, 0.3, Math.Tau, ink));
         Assert.Equal(whole, sector.Pixels.Span.SequenceEqual(turn.Pixels.Span));
     }
 }

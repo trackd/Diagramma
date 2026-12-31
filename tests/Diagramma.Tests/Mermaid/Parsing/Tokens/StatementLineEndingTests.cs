@@ -1,5 +1,4 @@
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Parsing.Tokens;
 
@@ -31,12 +30,12 @@ public sealed class StatementLineEndingTests {
         using var parser = new MermaidParserContext();
         foreach (string ending in new[] { "\n", "\r\n", "\r" }) {
             string input = source.Replace("\n", ending, StringComparison.Ordinal);
-            var document = parser.ParseReused(input);
+            MermaidDocument document = parser.ParseReused(input);
             Assert.False(document.HasErrors);
-            foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
+            foreach (DiagramTheme? theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
                 var options = new PixelLayoutOptions { DefaultTheme = theme, Width = 300 };
-                var actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
-                var expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, options));
+                PixelScene actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
+                PixelScene expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, options));
                 Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
                 Assert.Equal(expected.Parts.Select(part => (part.Kind, part.Id, part.Text, part.From, part.To)),
                     actual.Parts.Select(part => (part.Kind, part.Id, part.Text, part.From, part.To)));
@@ -55,9 +54,9 @@ public sealed class StatementLineEndingTests {
     public void Json_StillRejectsSameLineSuffixesAndRawStringLineBreaks(string source) {
         using var parser = new MermaidParserContext();
         foreach (string ending in new[] { "\n", "\r\n", "\r" }) {
-            var document = parser.ParseReused(source.Replace("\n", ending, StringComparison.Ordinal));
+            MermaidDocument document = parser.ParseReused(source.Replace("\n", ending, StringComparison.Ordinal));
             Assert.True(document.HasErrors);
-            var diagnostic = Assert.Single(document.Diagnostics.ToArray());
+            Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.InvalidJson, diagnostic.Code);
             Assert.True(diagnostic.Span.Start >= source.IndexOf('{'));
         }
@@ -70,8 +69,8 @@ public sealed class StatementLineEndingTests {
         using var parser = new MermaidParserContext();
         foreach (string ending in new[] { "\n", "\r\n", "\r" }) {
             string source = header + ending + "bad = @" + ending + "good = " + definition + ";";
-            var document = parser.ParseReused(source);
-            var diagnostic = Assert.Single(document.Diagnostics.ToArray());
+            MermaidDocument document = parser.ParseReused(source);
+            Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal("@", document.Text(diagnostic.Span).ToString());
             Assert.Equal((2, 7), document.GetLineColumn(diagnostic.Span.Start));
             Assert.Equal(0, Allocations.Measure(() => parser.ParseReused(source), warmup: 256));
@@ -90,13 +89,15 @@ public sealed class StatementLineEndingTests {
         using var parser = new MermaidParserContext();
         foreach (string ending in new[] { "\n", "\r\n", "\r" }) {
             string input = source.Replace("\n", ending, StringComparison.Ordinal);
-            var document = parser.ParseReused(input);
-            var diagnostic = Assert.Single(document.Diagnostics.ToArray());
+            MermaidDocument document = parser.ParseReused(input);
+            Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(invalid, document.Text(diagnostic.Span).ToString());
             bool recovered = false;
-            foreach (var node in document.Descendants<SyntaxNode>())
+            foreach (SyntaxNode node in document.Descendants<SyntaxNode>()) {
                 if (node.Kind is SyntaxKind.SequenceMessage or SyntaxKind.StateTransition or SyntaxKind.ClassRelation or SyntaxKind.EntityRelationship)
                     recovered |= node.Text.Contains("After", StringComparison.Ordinal);
+            }
+
             Assert.True(recovered);
             Assert.Equal(0, Allocations.Measure(() => parser.ParseReused(input), warmup: 256));
         }

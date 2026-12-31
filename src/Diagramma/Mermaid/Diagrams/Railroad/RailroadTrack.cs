@@ -83,7 +83,7 @@ internal static class RailroadTrack {
         return sketch.Arrange(document, ascii, out scene);
 
         Laid? Choice(SyntaxChildren<RailroadAlternative> alternatives) {
-            Layout.WorkWatch.Check();
+            WorkWatch.Check();
             var items = new List<Laid>();
             foreach (RailroadAlternative alternative in alternatives) {
                 var elements = new List<Laid>();
@@ -136,7 +136,7 @@ internal static class RailroadTrack {
 
     private static void Warnings(MermaidDocument document) {
         // Mermaid names each px length set to other than its default (padding 10, separations 8 and 10, arc radius 10, marker 5, stroke 2).
-        var geometry = RailroadConfiguration.RailroadGeometry(document);
+        RailroadConfiguration.RailroadMetrics geometry = RailroadConfiguration.RailroadGeometry(document);
         var named = new List<string>();
         if (geometry.Padding is { } padding && padding != 10)
             named.Add("railroad.padding");
@@ -161,7 +161,7 @@ internal static class RailroadTrack {
 
     /// <summary>A terminal, nonterminal or special: its text a cell wider, padded on every side.</summary>
     private static Laid Leaf(Kind kind, string text) {
-        Layout.WorkWatch.Check();
+        WorkWatch.Check();
         string drawn = CellText(text);
         double width = TerminalCells.Measure(drawn) + TextRoom + (2 * Padding);
         return new Laid { Kind = kind, Text = drawn, Width = width, Up = Padding, Down = Padding };
@@ -171,7 +171,7 @@ internal static class RailroadTrack {
     private static string CellText(string text) {
         if (!text.AsSpan().ContainsAny(s_controls))
             return text;
-        var chars = text.ToCharArray();
+        char[] chars = text.ToCharArray();
         chars.AsSpan().ReplaceAny(s_controls, ' ');
         return new string(chars);
     }
@@ -209,8 +209,8 @@ internal static class RailroadTrack {
             total += item.Up + item.Down;
         }
         double width = widest + (4 * Radius), centre = total / 2;
-        var tops = new double[items.Count];
-        var side = new int[items.Count];
+        double[] tops = new double[items.Count];
+        int[] side = new int[items.Count];
         double y = 0;
         for (int i = 0; i < items.Count; i++) {
             tops[i] = y;
@@ -360,7 +360,7 @@ internal static class RailroadTrack {
             // Of (px, qy) and (qx, py), the corner is the one p turns around to q in the sweep's direction (y down: clockwise is a
             // positive cross product).
             double cross = -(py - qy) * (qx - px);
-            (double cx, double cy) = cross > 0 == sweep ? (qx, py) : (px, qy);
+            (double cx, double cy) = (cross > 0) == sweep ? (qx, py) : (px, qy);
             (int ax, int ay) = Cell(px, py);
             (int bx, int by) = Cell(qx, qy);
             (int tx, int ty) = Cell(cx, cy);
@@ -370,7 +370,7 @@ internal static class RailroadTrack {
         }
 
         internal void Path(TrackPath path, double ox, double oy) {
-            Layout.WorkWatch.Check();
+            WorkWatch.Check();
             double fx = path.X + ox, fy = path.Y + oy;
             foreach (Segment segment in path.Segments) {
                 double tx = segment.X + ox, ty = segment.Y + oy;
@@ -435,7 +435,7 @@ internal static class RailroadTrack {
         return sketch;
 
         void Walk(Laid laid, double ox, double oy) {
-            Layout.WorkWatch.Check();
+            WorkWatch.Check();
             if (painter.TooLarge)
                 return;
             if (laid.Text is not null)
@@ -449,7 +449,7 @@ internal static class RailroadTrack {
         }
 
         void Leaf(Laid laid, double ox, double oy) {
-            Layout.WorkWatch.Check();
+            WorkWatch.Check();
             (int x0, int y0) = painter.Cell(ox, oy);
             (int x1, int y1) = painter.Cell(ox + laid.Width, oy + laid.Up + laid.Down);
             int width = x1 - x0 + 1, height = y1 - y0 + 1;

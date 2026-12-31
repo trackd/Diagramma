@@ -1,5 +1,4 @@
 using System.Numerics;
-using System.Runtime.CompilerServices;
 using static Diagramma.Text.Fonts.OpenTypeFont;
 
 namespace Diagramma.Text.Fonts;
@@ -55,8 +54,9 @@ internal sealed class CompactOutlines {
             for (int i = 0; i < _own.Length; i++)
                 _own[i] = Subroutines(file, table.Start, dictionaries[file, i, _end]);
         }
-        else
+        else {
             _own = [Subroutines(file, table.Start, top)];
+        }
     }
 
     // The private dictionary says where its subroutines are, from its own start.
@@ -132,8 +132,9 @@ internal sealed class CompactOutlines {
 
     private Index Part(ReadOnlySpan<byte> file, int glyph) {
         int part = 0;
-        if (_parts != 0 && U8(file, _parts) == 0)
+        if (_parts != 0 && U8(file, _parts) == 0) {
             part = U8(file, _parts + 1 + glyph);
+        }
         else if (_parts != 0) {
             int low = 0, high = U16(file, _parts + 1) - 1;
             while (low < high) {
@@ -223,7 +224,7 @@ internal sealed class CompactOutlines {
                     break;
                 case 6 or 7:
                     for (int i = 0; i < v.Length; i++)
-                        Line(ref run, ref pen, ((i & 1) == 0) == (b == 6) ? new(v[i], 0) : new(0, v[i]));
+                        Line(ref run, ref pen, (i & 1) == 0 == (b == 6) ? new(v[i], 0) : new(0, v[i]));
                     break;
                 case 8:
                     Curves(ref run, ref pen, v);

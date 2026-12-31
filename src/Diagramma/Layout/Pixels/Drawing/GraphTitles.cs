@@ -1,5 +1,4 @@
 using System.Numerics;
-using Diagramma.Mermaid.Diagrams.Flowchart;
 
 namespace Diagramma.Layout.Pixels.Drawing;
 
@@ -65,7 +64,7 @@ internal sealed class GraphTitles(ITitledDrawing drawing) {
     /// <summary>A frame's title, in the graph's coordinates, moved clear of the lines that run through it (<see cref="TitleSpans"/>).</summary>
     internal Vector2 Clear(int group, Vector2 title, float padding) {
         Vector2 size = drawing.TitleSize(group);
-        TitleSpans spans = TitleSpans.Start(title, size);
+        var spans = TitleSpans.Start(title, size);
         ref readonly LayeredGraph.Item frame = ref drawing.Graph.Items[group];
         (Vector2 min, Vector2 max) = TitleSpans.Reach(title, size, frame.X, frame.Width, padding);
         RouteIndex.Found near = Near(min, max);

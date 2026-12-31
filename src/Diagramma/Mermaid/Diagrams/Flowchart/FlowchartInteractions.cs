@@ -44,9 +44,11 @@ internal static class FlowchartInteractions {
     }
 
     private static bool Targets(MermaidDocument document, Click click, ReadOnlySpan<char> id) {
-        foreach (SourceSpan target in click.Targets)
+        foreach (SourceSpan target in click.Targets) {
             if (document.Text(target).SequenceEqual(id))
                 return true;
+        }
+
         return false;
     }
 
@@ -64,9 +66,11 @@ internal static class FlowchartInteractions {
             return Array.Empty<SceneCallback>();
         var callbacks = new SceneCallback[count];
         int next = 0;
-        foreach (Click click in document.Descendants<Click>())
+        foreach (Click click in document.Descendants<Click>()) {
             if (click.Action == ClickAction.Callback && Targets(document, click, id))
                 callbacks[next++] = new(click.Value.ToString(), click.HasArguments ? click.Arguments.ToString() : null) { SourceSpan = click.Node.Span };
+        }
+
         return Array.AsReadOnly(callbacks); // public: not castable back to a mutable array
     }
 

@@ -135,7 +135,10 @@ internal sealed class FlowContent : ChartContent {
             layers = Math.Max(layers, ranks[flow.To] + 1);
         }
         Align(ranks, layers, connections, Look?.Alignment ?? (HasLook ? "justify" : "left"));
-        double Total(int i) => Math.Max(incoming[i], outgoing[i]);
+        double Total(int i) {
+            return Math.Max(incoming[i], outgoing[i]);
+        }
+
         double maximum = 0;
         for (int i = 0; i < count; i++)
             maximum = Math.Max(maximum, Total(i));
@@ -158,9 +161,9 @@ internal sealed class FlowContent : ChartContent {
             maximum = 1;
         bool named = true;
         var texts = new PixelText[count];
-        var totals = new double[layers];
-        var counts = new int[layers];
-        var widths = new float[layers];
+        double[] totals = new double[layers];
+        int[] counts = new int[layers];
+        float[] widths = new float[layers];
         bool showValues = Look?.ShowValues ?? true;
         bool sourceLabels = HasLook;
         // A place's name and its value share a line where the columns have room for that.
@@ -187,8 +190,10 @@ internal sealed class FlowContent : ChartContent {
                     lines[^1].Runs.Add(new(label[Places[i].Length..]));
                 texts[i] = new PixelText(lines, chart.Font with { Size = chart.Font.Size * (14f / 16) }, float.PositiveInfinity, false);
             }
-            else
+            else {
                 texts[i] = HasLook ? new PixelText(label.AsMemory(), chart.Font with { Size = chart.Font.Size * (14f / 16) }, float.PositiveInfinity, false) : chart.Wrap(label, wrap);
+            }
+
             totals[ranks[i]] += Total(i) / maximum;
             counts[ranks[i]]++;
             widths[ranks[i]] = MathF.Max(widths[ranks[i]], texts[i].Size.X);
@@ -228,7 +233,7 @@ internal sealed class FlowContent : ChartContent {
         bool outlined = Look is { OutlinedLabels: true } && HasLook && named && layers > 1;
         // Mermaid keeps its 400 px plot however many nodes share a column, writing their labels over each other; the plot grows instead
         // so each label keeps its own line, and the view box follows (below).
-        float plot = HasLook && named ? MathF.Max(room.Y, Folds.Max(counts) * chart.Font.Size * (14f / 16)) : room.Y, between = HasLook && layers > 1 ? MathF.Max(0, (room.X - bar) / (layers - 1) - bar)
+        float plot = HasLook && named ? MathF.Max(room.Y, Folds.Max(counts) * chart.Font.Size * (14f / 16)) : room.Y, between = HasLook && layers > 1 ? MathF.Max(0, ((room.X - bar) / (layers - 1)) - bar)
             : canvas.HasWidth && layers > 1 ? MathF.Max(1, (room.X - (bar * layers) - Folds.Sum(widths) - (named ? ((layers * 2) - 1) * gap : 0)) / (layers - 1)) : chart.Em(7);
         if (chosen is not null)
             pad = MathF.Min(pad, plot / (Folds.Max(counts) * 4));
@@ -246,7 +251,7 @@ internal sealed class FlowContent : ChartContent {
             if (totals[i] > 0)
                 scale = Math.Min(scale, Math.Max(canvas.HasHeight ? 1 : chart.Em(4), plot - ((HasLook ? stackGap : pad) * (counts[i] - 1))) / totals[i]);
         }
-        var columns = new float[layers];
+        float[] columns = new float[layers];
         for (int i = 1; i < layers; i++)
             columns[i] = columns[i - 1] + bar + (HasLook ? 0 : widths[i - 1] + (named ? gap * 2 : 0)) + between;
         float lead = 0, trail = 0;
@@ -278,7 +283,7 @@ internal sealed class FlowContent : ChartContent {
             height = plot;
         }
         else {
-            var used = new float[layers];
+            float[] used = new float[layers];
             for (int i = 0; i < count; i++)
                 used[ranks[i]] += Slot(i) + (used[ranks[i]] > 0 ? stackGap : 0);
             // Labels that push a column past the height asked for make the flows thinner.
@@ -289,7 +294,7 @@ internal sealed class FlowContent : ChartContent {
                     used[ranks[i]] += Slot(i) + (used[ranks[i]] > 0 ? stackGap : 0);
             }
             height = Folds.Max(used);
-            var next = new float[layers];
+            float[] next = new float[layers];
             for (int i = 0; i < layers; i++)
                 next[i] = top + ((height - used[i]) / 2) + (canvas.HasHeight ? MathF.Max(0, (plot - height) / 2) : 0);
             for (int i = 0; i < count; i++) {
@@ -373,7 +378,7 @@ internal sealed class FlowContent : ChartContent {
         // two part, and those next to them make room, as long as each stays nearer to its own node than to the next of its column.
         void Part(float[] ys, int[] order) {
             const float Least = 0.92f, Farthest = 1.5f;
-            var byTop = new int[count];
+            int[] byTop = new int[count];
             float[] keys = new float[count], own = new float[count], before = new float[count], up = new float[count], down = new float[count], high = new float[count], from = new float[count], to = new float[count];
             for (int k = 0; k < count; k++) {
                 int node = order[k];
@@ -389,7 +394,7 @@ internal sealed class FlowContent : ChartContent {
             int moves = 0;
             float most = 0;
             for (int i = 0; i < count; i++) {
-                high[i] = ((texts[i].Lines.Count - 1) + Least) * labelFont.LineHeight;
+                high[i] = (texts[i].Lines.Count - 1 + Least) * labelFont.LineHeight;
                 from[i] = TextX(i);
                 to[i] = from[i] + texts[i].Size.X;
                 most = MathF.Max(most, high[i]);
@@ -397,7 +402,7 @@ internal sealed class FlowContent : ChartContent {
             // Labels whose own places are farther apart than this cannot meet, however they move.
             float window = most + (2 * Farthest * labelFont.LineHeight);
             long last = labelSteps + MaxPartSteps;
-            for (int k = 1; k < count; k++)
+            for (int k = 1; k < count; k++) {
                 for (int at = k - 1; at >= 0 && keys[k] - keys[at] <= window && labelSteps < last; at--) {
                     labelSteps++;
                     (int upper, int lower) = (byTop[at], byTop[k]);
@@ -406,8 +411,11 @@ internal sealed class FlowContent : ChartContent {
                         continue;
                     _ = Keep(Move(k, need / 2) && Move(at, -need / 2)) || Keep(Move(k, need)) || Keep(Move(at, -need));
                 }
+            }
 
-            bool Beside(int first, int second) => from[first] < to[second] && from[second] < to[first];
+            bool Beside(int first, int second) {
+                return from[first] < to[second] && from[second] < to[first];
+            }
 
             // Ends a try: the places it gave stay, or are taken back.
             bool Keep(bool fits) {
@@ -459,16 +467,20 @@ internal sealed class FlowContent : ChartContent {
                 if (point.Y - (top + height) is > 0 and < 0.01f)
                     point.Y = top + height;
             }
-            if (Look is { LinkColor: SankeyLinkColor.Gradient })
+            if (Look is { LinkColor: SankeyLinkColor.Gradient }) {
                 chart.Scene.FillGradientPolygon(points, new GeometryGradient(new(left, 0), new(right, 0), new(Color(flow.From), alpha), new(Color(flow.To), alpha)), multiply);
-            else if (HasLook)
+            }
+            else if (HasLook) {
                 chart.Scene.FillPolygon(points, new RgbaColor(Look?.LinkColor switch {
                     SankeyLinkColor.Source => Color(flow.From),
                     SankeyLinkColor.Target => Color(flow.To),
                     _ => Look?.FixedLinkColor ?? 0,
                 }, alpha), multiply);
-            else
+            }
+            else {
                 chart.Scene.FillGradientPolygon(points, new GeometryGradient(new(left, 0), new(right, 0), Tint(flow.From), Tint(flow.To)), multiply);
+            }
+
             canvas.Add(points, f, flow.Value);
             if (!HasLook) {
                 outputs[flow.From] += size;
@@ -510,7 +522,7 @@ internal sealed class FlowContent : ChartContent {
             }
         }
         void Choose() {
-            var largestFirst = new int[count];
+            int[] largestFirst = new int[count];
             for (int i = 0; i < count; i++)
                 largestFirst[i] = i;
             Array.Sort(largestFirst, (a, b) => ranks[a] != ranks[b] ? ranks[a] - ranks[b] : Total(b) != Total(a) ? Total(b).CompareTo(Total(a)) : a - b);
@@ -527,8 +539,9 @@ internal sealed class FlowContent : ChartContent {
                     chosen![i] = true;
                     taken.Add(middle);
                 }
-                else if (Places[i].Length > 0)
+                else if (Places[i].Length > 0) {
                     canvas.OmittedNames++;
+                }
             }
         }
 
@@ -578,7 +591,9 @@ internal sealed class FlowContent : ChartContent {
         }
 
         // d3 can put an empty node on the plot's foot; its hairline stays inside the plot.
-        float NodeTop(int i, float size) => HasLook ? MathF.Min((float)ys[i], top + height - size) : (float)ys[i];
+        float NodeTop(int i, float size) {
+            return HasLook ? MathF.Min((float)ys[i], top + height - size) : (float)ys[i];
+        }
 
         float Slot(int i) {
             float size = (float)(Total(i) / maximum * scale);
@@ -591,9 +606,14 @@ internal sealed class FlowContent : ChartContent {
             return Math.Clamp((float)(ys[i] + (Total(i) / maximum * scale / 2)), top + half, MathF.Max(top + half, top + height - half));
         }
         // Faint enough for a name on it.
-        RgbaColor Tint(int place) => new(Color(place), MarkStyle.ReadableAlpha(Color(place), chart.Options.Theme, 100));
-        int Color(int i) => colors is not null ? colors[i]
-            : HasLook ? SankeyColors[i % SankeyColors.Length] : chart.Mark(Palette.ChartColors[i % Palette.ChartColors.Length]).Ink;
+        RgbaColor Tint(int place) {
+            return new(Color(place), MarkStyle.ReadableAlpha(Color(place), chart.Options.Theme, 100));
+        }
+
+        int Color(int i) {
+            return colors is not null ? colors[i]
+                    : HasLook ? SankeyColors[i % SankeyColors.Length] : chart.Mark(Palette.ChartColors[i % Palette.ChartColors.Length]).Ink;
+        }
     }
 
     /// <summary>

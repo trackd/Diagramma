@@ -2,7 +2,6 @@ using System.Globalization;
 using System.Numerics;
 using System.Text;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Railroad;
 
@@ -331,7 +330,7 @@ public sealed class RailroadWardleyTests {
     [Fact]
     public void Mermaid13_RailroadTracksAndMarkersUseThemeLineColor() {
         using MermaidDocument document = Parse("railroad-ebnf-beta\nexpr = term, { '+' } ;");
-        var theme = DiagramTheme.Default with { Line = 0x123456 };
+        DiagramTheme theme = DiagramTheme.Default with { Line = 0x123456 };
         Assert.True(RailroadLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out PixelSceneBuilder scene, out _));
         PixelCommand[] tracks = scene.Commands.Where(command => command.Kind == PixelCommandKind.StrokeBezier).ToArray();
         PixelCommand[] markers = scene.Commands.Where(command => command.Kind == PixelCommandKind.FillEllipse).ToArray();
@@ -377,8 +376,9 @@ public sealed class RailroadWardleyTests {
         Assert.Equal("My T", MermaidDiagram.Arrange("railroad-ebnf-beta\ntitle 'My T'\na = b ;").Heading);
         Assert.DoesNotContain("My T", Labels("railroad-ebnf-beta\ntitle 'My T'\na = b ;"));
 
-        static List<string> Labels(string source) =>
-            [.. System.Xml.Linq.XDocument.Parse(Diagramma.Imaging.SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source), new RasterOptions())).Descendants().Where(static e => e.Name.LocalName == "text").Select(static e => e.Value)];
+        static List<string> Labels(string source) {
+            return [.. System.Xml.Linq.XDocument.Parse(SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source), new RasterOptions())).Descendants().Where(static e => e.Name.LocalName == "text").Select(static e => e.Value)];
+        }
     }
 
     // ----- maps

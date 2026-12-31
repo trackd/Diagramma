@@ -1,7 +1,5 @@
-using Diagramma.Mermaid;
 using System.Globalization;
 using System.Xml.Linq;
-using Diagramma.Mermaid.Diagrams.Journey;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Journey;
 
@@ -10,7 +8,7 @@ public sealed class JourneyConfigurationTests {
     private const string Body = "journey\nsection Work\nPlan: 5: User\nBuild: 2: Other";
     private static string Init(string settings, string body = Body) => "%%{init:{\"journey\":{" + settings + "}}}%%\n" + body;
     private static (PixelScene Scene, XElement Svg) Render(string source, bool modern) {
-        var scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
+        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.NotNull(scene);
         return (scene, XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!);
     }
@@ -22,11 +20,11 @@ public sealed class JourneyConfigurationTests {
     [InlineData(false)]
     [InlineData(true)]
     public void TaskDimensionsAndSpacing_ControlCardsAndSectionSpan(bool modern) {
-        var actual = Render(Init("\"width\":220,\"height\":80,\"taskMargin\":30"), modern);
-        var boxes = Boxes(actual.Svg);
+        (PixelScene Scene, XElement Svg) actual = Render(Init("\"width\":220,\"height\":80,\"taskMargin\":30"), modern);
+        XElement[] boxes = Boxes(actual.Svg);
         Assert.Equal(3, boxes.Length);
         Near(470, Number(boxes[0], "width"));
-        foreach (var task in boxes.Skip(1)) {
+        foreach (XElement? task in boxes.Skip(1)) {
             Near(220, Number(task, "width"));
             Near(80, Number(task, "height"));
         }
@@ -38,10 +36,10 @@ public sealed class JourneyConfigurationTests {
     [InlineData(false)]
     [InlineData(true)]
     public void OuterMargins_ExpandCanvasAndShiftContentWithoutChangingCardWidth(bool modern) {
-        var small = Render(Init("\"diagramMarginX\":20,\"diagramMarginY\":15"), modern);
-        var large = Render(Init("\"diagramMarginX\":40,\"diagramMarginY\":35"), modern);
-        var before = Boxes(small.Svg)[0];
-        var after = Boxes(large.Svg)[0];
+        (PixelScene Scene, XElement Svg) small = Render(Init("\"diagramMarginX\":20,\"diagramMarginY\":15"), modern);
+        (PixelScene Scene, XElement Svg) large = Render(Init("\"diagramMarginX\":40,\"diagramMarginY\":35"), modern);
+        XElement before = Boxes(small.Svg)[0];
+        XElement after = Boxes(large.Svg)[0];
         Near(20, Number(after, "x") - Number(before, "x"));
         Assert.True(Number(after, "y") > Number(before, "y"));
         Near(40, Number(large.Svg, "width") - Number(small.Svg, "width"));
@@ -57,9 +55,9 @@ public sealed class JourneyConfigurationTests {
         foreach (string key in new[] { "width", "height", "taskMargin", "diagramMarginX", "diagramMarginY", "leftMargin", "maxLabelWidth", "boxTextMargin" }) {
             using var context = new MermaidParserContext();
             string source = Init("\"" + key + "\":" + value);
-            var document = context.ParseReused(source);
+            MermaidDocument document = context.ParseReused(source);
             Assert.Equal(default, JourneyConfiguration.JourneyGeometry(document));
-            var warning = Assert.Single(document.Diagnostics.ToArray());
+            Diagnostic warning = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.NotRendered, warning.Code);
             Assert.Equal(value, source[warning.Span.Start..warning.Span.End]);
         }
@@ -72,7 +70,7 @@ public sealed class JourneyConfigurationTests {
     public void NumericBoundaries_AreAcceptedForEveryLength(float value) {
         using var context = new MermaidParserContext();
         string number = value.ToString(CultureInfo.InvariantCulture);
-        var document = context.ParseReused(Init(string.Join(',', new[] { "width", "height", "taskMargin", "diagramMarginX", "diagramMarginY", "leftMargin", "maxLabelWidth", "boxTextMargin" }.Select(key => "\"" + key + "\":" + number))));
+        MermaidDocument document = context.ParseReused(Init(string.Join(',', new[] { "width", "height", "taskMargin", "diagramMarginX", "diagramMarginY", "leftMargin", "maxLabelWidth", "boxTextMargin" }.Select(key => "\"" + key + "\":" + number))));
         Assert.Equal(new JourneyConfiguration.JourneyMetrics(value, value, value, value, value, value, value, value), JourneyConfiguration.JourneyGeometry(document));
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -108,7 +106,7 @@ public sealed class JourneyConfigurationTests {
         string source = ("---\nconfig:\n  journey:\n    width: 220\n    height: 70\n---\n"
             + Init("\"width\":null,\"taskMargin\":25,\"diagramMarginX\":30,\"diagramMarginY\":15")).Replace("\n", newline, StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(new JourneyConfiguration.JourneyMetrics(220, 70, 25, 30, 15), JourneyConfiguration.JourneyGeometry(document));
         Assert.Equal(source, document.SourceText);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -119,8 +117,8 @@ public sealed class JourneyConfigurationTests {
     [InlineData(true)]
     public void TinyCards_KeepLabelsActorsScoresAndCpuRendering(bool modern) {
         string actors = string.Join(", ", Enumerable.Range(1, 12).Select(i => "Actor" + i));
-        var actual = Render(Init("\"width\":0,\"height\":0,\"taskMargin\":0", "journey\nsection Work\nA long task label requiring wrapping: 5: " + actors + "\nRest: 0: Actor1"), modern);
-        var boxes = Boxes(actual.Svg);
+        (PixelScene Scene, XElement Svg) actual = Render(Init("\"width\":0,\"height\":0,\"taskMargin\":0", "journey\nsection Work\nA long task label requiring wrapping: 5: " + actors + "\nRest: 0: Actor1"), modern);
+        XElement[] boxes = Boxes(actual.Svg);
         Assert.All(boxes, box => Assert.True(Number(box, "width") > 0 && Number(box, "height") > 0));
         Assert.True(Number(boxes[2], "x") >= Number(boxes[1], "x") + Number(boxes[1], "width") - 0.02f);
         Assert.Contains(actual.Scene.Parts, part => part.Text == "Rest: 0 (Actor1)");
@@ -132,9 +130,9 @@ public sealed class JourneyConfigurationTests {
 
     [Fact]
     public void TallCards_KeepNativeScoreLevelsAcrossTheActivityLine() {
-        var actual = Render(Init("\"height\":80"), true);
-        var axis = Assert.Single(actual.Svg.Descendants(), element => element.Name.LocalName == "line" && (string?)element.Attribute("stroke-width") == "4");
-        var faces = actual.Svg.Descendants().Where(element => element.Name.LocalName == "circle" && (string?)element.Attribute("fill") == "#fff8dc").ToArray();
+        (PixelScene Scene, XElement Svg) actual = Render(Init("\"height\":80"), true);
+        XElement axis = Assert.Single(actual.Svg.Descendants(), element => element.Name.LocalName == "line" && (string?)element.Attribute("stroke-width") == "4");
+        XElement[] faces = actual.Svg.Descendants().Where(element => element.Name.LocalName == "circle" && (string?)element.Attribute("fill") == "#fff8dc").ToArray();
         Assert.Equal(2, faces.Length);
         Near(-20, Number(faces[0], "cy") - Number(axis, "y1"));
         Near(70, Number(faces[1], "cy") - Number(axis, "y1"));
@@ -144,8 +142,8 @@ public sealed class JourneyConfigurationTests {
     [InlineData(false)]
     [InlineData(true)]
     public void LeftMargin_ShiftsTasksWithoutChangingActorAssociations(bool modern) {
-        var small = Render(Init("\"leftMargin\":200"), modern);
-        var large = Render(Init("\"leftMargin\":300"), modern);
+        (PixelScene Scene, XElement Svg) small = Render(Init("\"leftMargin\":200"), modern);
+        (PixelScene Scene, XElement Svg) large = Render(Init("\"leftMargin\":300"), modern);
         Near(100, Number(Boxes(large.Svg)[1], "x") - Number(Boxes(small.Svg)[1], "x"));
         Assert.Equal(small.Scene.Parts, large.Scene.Parts);
     }
@@ -155,9 +153,12 @@ public sealed class JourneyConfigurationTests {
     [InlineData(true)]
     public void LegendTextMargin_MovesActorLabelsAndKeepsTaskSizes(bool modern) {
         const string body = "journey\nsection Work\nPlan: 5: User\nBuild: 2: User";
-        var small = Render(Init("\"boxTextMargin\":2", body), modern);
-        var large = Render(Init("\"boxTextMargin\":12", body), modern);
-        XElement Label(XElement svg) => Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "User");
+        (PixelScene Scene, XElement Svg) small = Render(Init("\"boxTextMargin\":2", body), modern);
+        (PixelScene Scene, XElement Svg) large = Render(Init("\"boxTextMargin\":12", body), modern);
+        static XElement Label(XElement svg) {
+            return Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "User");
+        }
+
         Near(20, Number(Label(large.Svg), "x") - Number(Label(small.Svg), "x"));
         Near(Number(Boxes(small.Svg)[1], "width"), Number(Boxes(large.Svg)[1], "width"));
     }
@@ -167,20 +168,20 @@ public sealed class JourneyConfigurationTests {
     [InlineData(true)]
     public void WrappedActorNames_StayReadableAndDoNotOverlapFollowingRows(bool modern) {
         const string body = "journey\nsection Work\nPlan: 5: Customer success representative, Quality assurance reviewer\nBuild: 2";
-        var wide = Render(Init("\"maxLabelWidth\":400", body), modern);
-        var narrow = Render(Init("\"maxLabelWidth\":60", body), modern);
-        var labels = narrow.Svg.Descendants().Where(element => element.Name.LocalName == "text").ToArray();
+        (PixelScene Scene, XElement Svg) wide = Render(Init("\"maxLabelWidth\":400", body), modern);
+        (PixelScene Scene, XElement Svg) narrow = Render(Init("\"maxLabelWidth\":60", body), modern);
+        XElement[] labels = narrow.Svg.Descendants().Where(element => element.Name.LocalName == "text").ToArray();
         Assert.Contains(labels, label => label.Value == "Customer");
         Assert.Contains(labels, label => label.Value == "representative");
         Assert.Contains(labels, label => label.Value == "reviewer");
         Assert.Equal(wide.Scene.Parts.Select(part => part with { SourceSpan = null }),
             narrow.Scene.Parts.Select(part => part with { SourceSpan = null }));
         if (modern) {
-            var last = Assert.Single(labels, label => label.Value == "representative");
-            var next = Assert.Single(labels, label => label.Value == "Quality");
+            XElement last = Assert.Single(labels, label => label.Value == "representative");
+            XElement next = Assert.Single(labels, label => label.Value == "Quality");
             Assert.True(Number(next, "y") - Number(last, "y") >= Number(last, "font-size"));
         }
-        foreach (var label in labels) {
+        foreach (XElement? label in labels) {
             float half = Number(label, "font-size") / 2;
             Assert.True(Number(label, "y") - half >= 0);
             Assert.True(Number(label, "y") + half <= Number(narrow.Svg, "height"));
@@ -193,23 +194,23 @@ public sealed class JourneyConfigurationTests {
     [InlineData(true, false)]
     [InlineData(true, true)]
     public void ZeroLegendMetrics_KeepTasksReadableWithAndWithoutActors(bool modern, bool actors) {
-        var actual = Render(Init("\"leftMargin\":0,\"maxLabelWidth\":0,\"boxTextMargin\":0",
+        (PixelScene Scene, XElement Svg) actual = Render(Init("\"leftMargin\":0,\"maxLabelWidth\":0,\"boxTextMargin\":0",
             "journey\nsection Work\nPlan: 5" + (actors ? ": Customer success representative" : "")), modern);
         Assert.Equal(2, Boxes(actual.Svg).Length);
         Assert.Contains(actual.Svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Plan");
         Assert.Equal(actors ? "Plan: 5 (Customer success representative)" : "Plan: 5", Assert.Single(actual.Scene.Parts, part => part.Kind == ScenePartKind.Node).Text);
         Assert.True(Number(actual.Svg, "width") > 0 && Number(actual.Svg, "height") > 0);
         if (modern && actors) {
-            var label = Assert.Single(actual.Svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "representative");
+            XElement label = Assert.Single(actual.Svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "representative");
             var font = new LabelFont { Size = Number(label, "font-size") };
             float right = Number(label, "x") + font.Measure(label.Value);
-            Assert.True(Number(Boxes(actual.Svg)[1], "x") - right >= font.Size / 2 - 0.02f);
+            Assert.True(Number(Boxes(actual.Svg)[1], "x") - right >= (font.Size / 2) - 0.02f);
         }
         var raster = new RgbaRaster();
         actual.Scene.Rasterize(raster, new RasterOptions { Labels = RasterLabels.Bake });
         Assert.True(raster.Width > 0 && raster.Height > 0);
         bool ink = false;
-        var pixels = raster.Pixels.Span;
+        ReadOnlySpan<byte> pixels = raster.Pixels.Span;
         for (int i = 4; i < pixels.Length && !ink; i += 4)
             ink = !pixels.Slice(i, 4).SequenceEqual(pixels[..4]);
         Assert.True(ink);
@@ -222,7 +223,7 @@ public sealed class JourneyConfigurationTests {
         string source = ("---\nconfig:\n  journey:\n    leftMargin: 300\n    maxLabelWidth: 80\n    boxTextMargin: 10\n---\n"
             + Init("\"leftMargin\":null,\"maxLabelWidth\":60,\"boxTextMargin\":null")).Replace("\n", newline, StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(new JourneyConfiguration.JourneyMetrics(null, null, null, null, null, 300, 60, 10), JourneyConfiguration.JourneyGeometry(document));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(source, document.SourceText);
@@ -231,14 +232,14 @@ public sealed class JourneyConfigurationTests {
     [Fact]
     public void WrappedLegend_LargeHostFontKeepsRowsSeparateAndInsideCanvas() {
         string source = Init("\"maxLabelWidth\":80", "journey\nsection Work\nPlan: 5: Customer success representative, Quality assurance reviewer");
-        var scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Font = new LabelFont { Size = 32 } });
+        PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Font = new LabelFont { Size = 32 } });
         Assert.NotNull(scene);
         XElement svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
-        var labels = svg.Descendants().Where(element => element.Name.LocalName == "text").ToArray();
-        var last = Assert.Single(labels, label => label.Value == "representative");
-        var next = Assert.Single(labels, label => label.Value == "Quality");
+        XElement[] labels = svg.Descendants().Where(element => element.Name.LocalName == "text").ToArray();
+        XElement last = Assert.Single(labels, label => label.Value == "representative");
+        XElement next = Assert.Single(labels, label => label.Value == "Quality");
         Assert.True(Number(next, "y") - Number(last, "y") >= Number(last, "font-size"));
-        Assert.All(labels, label => Assert.True(Number(label, "y") - Number(label, "font-size") / 2 >= 0));
+        Assert.All(labels, label => Assert.True(Number(label, "y") - (Number(label, "font-size") / 2) >= 0));
     }
 
     /// <summary>The lines as wide as 13.0.0's: a dot, a card, a task line and a level mouth 1 px, a smile (its band and outline) 1.68, a face 2, the axis 4 (layout/metrics.ts).</summary>

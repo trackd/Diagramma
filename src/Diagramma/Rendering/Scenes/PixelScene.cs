@@ -20,19 +20,19 @@ public sealed partial class PixelScene {
     /// </summary>
     internal const float LinePixel = 0.8f;
     /// <summary>
-    /// The stroke colors of a theme with an <see cref="Layout.Themes.OutlineGradient"/>: the gradient, across the stroke's own box, and the plain
+    /// The stroke colors of a theme with an <see cref="OutlineGradient"/>: the gradient, across the stroke's own box, and the plain
     /// color beside it. A fill in either takes the plain color. No author's color is one of these (<see cref="TextColor.Paint"/>).
     /// </summary>
     internal const int GradientOutline = -3, PlainOutline = -4;
     /// <summary>The points <see cref="Draw{TSink}"/> keeps on the stack: a <see cref="PointBuffer"/>.</summary>
-    private const int StackPoints = Layout.Pixels.Drawing.PixelShapes.MaxPoints;
+    private const int StackPoints = PixelShapes.MaxPoints;
     private PixelCommand[] _commands;
     private Vector2[] _points;
     private GeometryLabel[] _labels;
     private GeometryImage[]? _images;
     private int _imageCount;
     // The images labels show (ImageLabels): an SVG sink writes their URLs, any other draws the host's pixels for them.
-    private Layout.Pixels.Drawing.PixelLabelImage[]? _labelImages;
+    private PixelLabelImage[]? _labelImages;
     private int _count, _labelCount;
     private float _width, _height;
     private bool _hasBackdrop;
@@ -47,7 +47,9 @@ public sealed partial class PixelScene {
     private float[] _dashes = [], _markDashes = [];
     private int _markCount, _marksAt;
 
-    internal PixelScene(TextScene cells) : this([], [], [], 0, 0) => Cells = cells;
+    internal PixelScene(TextScene cells) : this([], [], [], 0, 0) {
+        Cells = cells;
+    }
 
     internal PixelScene(PixelCommand[] commands, Vector2[] points, GeometryLabel[] labels, float width, float height) {
         _commands = commands;
@@ -110,7 +112,7 @@ public sealed partial class PixelScene {
         _imageCount = count;
     }
 
-    internal void SetLabelImages(List<Layout.Pixels.Drawing.PixelLabelImage>? images) =>
+    internal void SetLabelImages(List<PixelLabelImage>? images) =>
         _labelImages = images is { Count: > 0 } ? [.. images] : null;
 
     private static void Copy<T>(RecordBuffer<T> from, ref T[] to) {
@@ -169,9 +171,15 @@ public sealed partial class PixelScene {
     public DiagramTheme? Theme => _hostTheme ??= Look is { } look ? look.Painted() with { } : null;
     private DiagramTheme? _hostTheme;
     /// <summary><see cref="Theme"/> with its colors that paint nothing.</summary>
-    internal DiagramTheme? Look { get; set { field = value; _hostTheme = null; } }
+    internal DiagramTheme? Look {
+        get;
+        set {
+            field = value;
+            _hostTheme = null;
+        }
+    }
     /// <summary>Mermaid 13's class names for the diagram's type, which <see cref="SvgOptions.CssVariables"/> writes.</summary>
-    internal Mermaid.Parsing.Styles.SvgClassNames? ClassNames { get; set; }
+    internal SvgClassNames? ClassNames { get; set; }
 
     /// <summary>Whether the theme's page is left out, so that what is behind the image shows.</summary>
     internal bool IsPageless { get; set; }
@@ -267,7 +275,7 @@ public sealed partial class PixelScene {
             bool group = command.Kind == PixelCommandKind.GroupStart;
             float wide = group ? 0 : command.Width * line;
             Vector2 reach = new(wide > 0 ? (wide / 2) + 1 : 0);
-            Vector2 box = Vector2.Max(Vector2.Min((max * scale) + reach, size) - Vector2.Max((min * scale) - reach, Vector2.Zero), Vector2.Zero);
+            var box = Vector2.Max(Vector2.Min((max * scale) + reach, size) - Vector2.Max((min * scale) - reach, Vector2.Zero), Vector2.Zero);
             double area = (double)box.X * box.Y;
             // A narrow line paints far less than its box.
             if (wide > 0)
@@ -295,7 +303,9 @@ public sealed partial class PixelScene {
         }
         return twice / 2;
 
-        static double Twice(Vector2 a, Vector2 b, Vector2 c) => Math.Abs((((double)b.X - a.X) * ((double)c.Y - a.Y)) - (((double)c.X - a.X) * ((double)b.Y - a.Y)));
+        static double Twice(Vector2 a, Vector2 b, Vector2 c) {
+            return Math.Abs((((double)b.X - a.X) * ((double)c.Y - a.Y)) - (((double)c.X - a.X) * ((double)b.Y - a.Y)));
+        }
     }
 
     /// <summary>How long a stroke or an outline is at most, at scale 1: a curve is no longer than the lines between its control points.</summary>
@@ -349,13 +359,13 @@ public sealed partial class PixelScene {
         PointBuffer stackBuffer = default;
         Span<Vector2> stack = stackBuffer;
         // An SVG sink writes a shadow as Mermaid 13's filter on the shape after it, one element where its fill and outline agree.
-        bool svg = typeof(TSink) == typeof(Imaging.Svg.SvgWriter), shadowed = false, unwritten = false;
+        bool svg = typeof(TSink) == typeof(SvgWriter), shadowed = false, unwritten = false;
         Vector2 across = default;
         bool covered = false;
         // What a group keeps of its shapes, for a sink that cannot fade them as one.
         byte kept = 255;
         for (int n = 0; n < _count + _markCount; n++) {
-            Layout.WorkWatch.Check();
+            WorkWatch.Check();
             bool mark = n >= _marksAt && n < _marksAt + _markCount;
             ref readonly PixelCommand command = ref mark ? ref _marks[n - _marksAt] : ref _commands[n < _marksAt ? n : n - _markCount];
             Vector2[] source = mark ? _markPoints : _points;
@@ -370,9 +380,9 @@ public sealed partial class PixelScene {
             if (backdrop < 0 && IsBackdrop(command))
                 continue;
             if (svg && command.Shadow && !mark && ShadowTarget(n)) {
-                Unsafe.As<TSink, Imaging.Svg.SvgWriter>(ref sink).Shadow(Look?.Tokens.Family == Layout.Themes.ThemeFamily.Neo
-                    ? Look.IsDark == true ? Imaging.Svg.SvgShadow.NeoDark : Imaging.Svg.SvgShadow.Neo
-                    : command.Ink.Rgb == 0xffffff ? Imaging.Svg.SvgShadow.White : Imaging.Svg.SvgShadow.Black);
+                Unsafe.As<TSink, SvgWriter>(ref sink).Shadow(Look?.Tokens.Family == ThemeFamily.Neo
+                    ? Look.IsDark == true ? SvgShadow.NeoDark : SvgShadow.Neo
+                    : command.Ink.Rgb == 0xffffff ? SvgShadow.White : SvgShadow.Black);
                 shadowed = true;
                 continue;
             }
@@ -380,12 +390,14 @@ public sealed partial class PixelScene {
             if (!svg && command.Shadow && !mark && command.Kind is not (PixelCommandKind.StrokePolygon or PixelCommandKind.StrokeRectangle) && ShadowTarget(n) && Unpainted(n + 1))
                 continue;
             Vector2 a = command.A * scale, b = command.B * scale;
-            var ink = Ink(command.Ink, plain);
+            RgbaColor ink = Ink(command.Ink, plain);
             // A shadow would show through its faded shape, so it is thinned twice.
             if (kept < 255)
                 ink = ink with { Alpha = PixelSceneBuilder.Thin(command.Shadow ? PixelSceneBuilder.Thin(ink.Alpha, kept) : ink.Alpha, kept) };
             var stroke = new GeometryStroke(ink, command.Width * line, command.Dotted) {
-                Pattern = command.PatternIn(mark ? _markDashes : _dashes, scale), Join = Joined(command), Ends = command.IsOpenLine ? command.Ends : null,
+                Pattern = command.PatternIn(mark ? _markDashes : _dashes, scale),
+                Join = Joined(command),
+                Ends = command.IsOpenLine ? command.Ends : null,
             };
             if (command.Ink.Rgb == GradientOutline && command.Width > 0)
                 Grade(command, source, scale, ref across, ref stroke, ref sink);
@@ -396,15 +408,18 @@ public sealed partial class PixelScene {
                     unwritten = false;
                     ref readonly PixelCommand next = ref _commands[outline];
                     var edge = new GeometryStroke(Ink(next.Ink, plain), next.Width * line, next.Dotted) {
-                        Pattern = next.PatternIn(_dashes, scale), Join = Joined(next),
+                        Pattern = next.PatternIn(_dashes, scale),
+                        Join = Joined(next),
                     };
                     if (next.Ink.Rgb == GradientOutline && next.Width > 0)
                         Grade(next, _points, scale, ref across, ref edge, ref sink);
-                    ref Imaging.Svg.SvgWriter writer = ref Unsafe.As<TSink, Imaging.Svg.SvgWriter>(ref sink);
-                    if (command.Kind == PixelCommandKind.FillRectangle)
+                    ref SvgWriter writer = ref Unsafe.As<TSink, SvgWriter>(ref sink);
+                    if (command.Kind == PixelCommandKind.FillRectangle) {
                         writer.FillAndStrokeRectangle(a.X, a.Y, b.X, b.Y, command.Radius * scale, ink, edge);
-                    else if (command.Kind == PixelCommandKind.FillEllipse)
+                    }
+                    else if (command.Kind == PixelCommandKind.FillEllipse) {
                         writer.FillAndStrokeEllipse(a, b, ink, edge);
+                    }
                     else {
                         Vector2[]? lent = command.Count > StackPoints ? ArrayPool<Vector2>.Shared.Rent(command.Count) : null;
                         Span<Vector2> corners = lent is null ? stack[..command.Count] : lent.AsSpan(0, command.Count);
@@ -426,23 +441,28 @@ public sealed partial class PixelScene {
             }
             // SVG's filter shadows the outline with the fill: a raster shadow takes in half the outline drawn on its shape.
             if (!svg && command.Shadow && !mark && OutlineAfter(n + 1) is int edgeAfter && _commands[edgeAfter].Width * line / 2 is var grow && grow > 0
-                && GrownShadow(command, source, scale, grow, ink, stack, ref sink))
+                && GrownShadow(command, source, scale, grow, ink, stack, ref sink)) {
                 continue;
+            }
+
             switch (command.Kind) {
                 case PixelCommandKind.GroupStart:
-                    if (svg)
-                        Unsafe.As<TSink, Imaging.Svg.SvgWriter>(ref sink).OpenGroup(command.Ink.Alpha);
+                    if (svg) {
+                        Unsafe.As<TSink, SvgWriter>(ref sink).OpenGroup(command.Ink.Alpha);
+                    }
                     else if (typeof(TSink) == typeof(PixelSink)) {
                         // A mitered corner reaches up to four half widths out.
                         Vector2 reach = new((command.Width * line * 2) + 2);
                         Unsafe.As<TSink, PixelSink>(ref sink).OpenGroup(a - reach, b + reach, command.Ink.Alpha);
                     }
-                    else
+                    else {
                         kept = command.Ink.Alpha;
+                    }
+
                     break;
                 case PixelCommandKind.GroupEnd:
                     if (svg)
-                        Unsafe.As<TSink, Imaging.Svg.SvgWriter>(ref sink).CloseGroup();
+                        Unsafe.As<TSink, SvgWriter>(ref sink).CloseGroup();
                     else if (typeof(TSink) == typeof(PixelSink))
                         Unsafe.As<TSink, PixelSink>(ref sink).CloseGroup();
                     kept = 255;
@@ -487,7 +507,7 @@ public sealed partial class PixelScene {
                 case PixelCommandKind.FillRing: {
                     (double from, double to) = RingOutline.Kept(source.AsSpan(command.First, RingOutline.TurnPoints));
                     if (svg) {
-                        Unsafe.As<TSink, Imaging.Svg.SvgWriter>(ref sink).FillRing(command.A, command.B.X, command.B.Y, from, to, scale, ink);
+                        Unsafe.As<TSink, SvgWriter>(ref sink).FillRing(command.A, command.B.X, command.B.Y, from, to, scale, ink);
                         break;
                     }
                     int count = RingOutline.PointCount(command.B.Y, from, to);
@@ -505,8 +525,12 @@ public sealed partial class PixelScene {
                     GeometryLabel label = _labels[command.First];
                     RgbaColor letters = Ink(label.Color, foreground);
                     sink.DrawLabel(label with {
-                        X = label.X * scale, Y = label.Y * scale, Width = label.Width * scale, FontSize = label.FontSize * scale,
-                        LineHeight = label.LineHeight * scale, Color = letters,
+                        X = label.X * scale,
+                        Y = label.Y * scale,
+                        Width = label.Width * scale,
+                        FontSize = label.FontSize * scale,
+                        LineHeight = label.LineHeight * scale,
+                        Color = letters,
                         // Only the SVG writer knows whether it keeps the link; every other sink draws a link underlined.
                         Decoration = svg || label.Link is null ? label.Decoration : label.Decoration | LabelDecoration.Underline,
                     });
@@ -518,7 +542,7 @@ public sealed partial class PixelScene {
                         points[i] = source[command.First + i] * scale;
                     // The arcs a polygon was flattened from, which only an SVG sink writes.
                     if (svg && command.A.X > 0 && command.Kind is PixelCommandKind.FillPolygon or PixelCommandKind.StrokePolygon)
-                        Unsafe.As<TSink, Imaging.Svg.SvgWriter>(ref sink).Arcs(new(a, (int)command.B.X, (int)command.B.Y));
+                        Unsafe.As<TSink, SvgWriter>(ref sink).Arcs(new(a, (int)command.B.X, (int)command.B.Y));
                     if (command.Kind == PixelCommandKind.FillPolygon) {
                         if (command.Multiply && (supportsMultiplyBlend ??= sink.SupportsMultiplyBlend))
                             sink.FillMultiplyPolygon(points, ink);
@@ -536,12 +560,16 @@ public sealed partial class PixelScene {
                         else
                             sink.FillPolygon(points, gradient.MidpointInk);
                     }
-                    else if (command.Kind == PixelCommandKind.StrokePolygon)
+                    else if (command.Kind == PixelCommandKind.StrokePolygon) {
                         sink.StrokePolyline(points, true, stroke);
-                    else if (command.Kind == PixelCommandKind.StrokePolyline)
+                    }
+                    else if (command.Kind == PixelCommandKind.StrokePolyline) {
                         sink.StrokePolyline(points, false, stroke);
-                    else
+                    }
+                    else {
                         sink.StrokeBezier(points, stroke);
+                    }
+
                     if (rented is not null)
                         ArrayPool<Vector2>.Shared.Return(rented);
                     break;
@@ -549,23 +577,27 @@ public sealed partial class PixelScene {
             // A shape too small to write leaves its shadow pending; it must not fall on the next one.
             if (unwritten) {
                 unwritten = false;
-                Unsafe.As<TSink, Imaging.Svg.SvgWriter>(ref sink).NoShadow();
+                Unsafe.As<TSink, SvgWriter>(ref sink).NoShadow();
             }
         }
         if (erase)
             Erase(scale, ref sink);
         sink.EndFrame();
 
-        static StrokeJoin Joined(in PixelCommand command) => command.Kind == PixelCommandKind.FillGradientPolygon ? default : command.Join;
+        static StrokeJoin Joined(in PixelCommand command) {
+            return command.Kind == PixelCommandKind.FillGradientPolygon ? default : command.Join;
+        }
 
         // An author's color holds its transparency above its RGB (TextColor.Paint).
-        RgbaColor Ink(RgbaColor ink, int own) => ink.Rgb switch {
-            Foreground => (ink with { Rgb = own }).Resolved,
-            Backdrop => ink with { Rgb = backdrop },
-            GradientOutline or PlainOutline => (ink with { Rgb = Look?.Gradient?.Plain ?? own }).Resolved,
-            >= 0 and <= 0xffffff => ink,
-            int paint => new(paint & 0xffffff, (byte)(((255 - (paint >>> 24)) * ink.Alpha + 127) / 255)),
-        };
+        RgbaColor Ink(RgbaColor ink, int own) {
+            return ink.Rgb switch {
+                Foreground => (ink with { Rgb = own }).Resolved,
+                Backdrop => ink with { Rgb = backdrop },
+                GradientOutline or PlainOutline => (ink with { Rgb = Look?.Gradient?.Plain ?? own }).Resolved,
+                >= 0 and <= 0xffffff => ink,
+                int paint => new(paint & 0xffffff, (byte)((((255 - (paint >>> 24)) * ink.Alpha) + 127) / 255)),
+            };
+        }
     }
 
     /// <summary>
@@ -585,15 +617,20 @@ public sealed partial class PixelScene {
             stroke = stroke with { Ink = Faded(gradient.At(at), stroke.Ink.Alpha) };
             return;
         }
-        if (typeof(TSink) == typeof(Imaging.Svg.SvgWriter))
-            Unsafe.As<TSink, Imaging.Svg.SvgWriter>(ref sink).OutlineWith(gradient);
-        else if (typeof(TSink) == typeof(PixelSink))
+        if (typeof(TSink) == typeof(SvgWriter)) {
+            Unsafe.As<TSink, SvgWriter>(ref sink).OutlineWith(gradient);
+        }
+        else if (typeof(TSink) == typeof(PixelSink)) {
             Unsafe.As<TSink, PixelSink>(ref sink).OutlineWith(new(new(span.X, 0), new(span.Y, 0),
                 Faded(gradient.From, stroke.Ink.Alpha), Faded(gradient.To, stroke.Ink.Alpha)));
-        else
+        }
+        else {
             stroke = stroke with { Ink = Faded(gradient.At(0.5f), stroke.Ink.Alpha) };
+        }
 
-        static RgbaColor Faded(RgbaColor ink, byte alpha) => ink with { Alpha = (byte)(((ink.Alpha * alpha) + 127) / 255) };
+        static RgbaColor Faded(RgbaColor ink, byte alpha) {
+            return ink with { Alpha = (byte)(((ink.Alpha * alpha) + 127) / 255) };
+        }
     }
 
     /// <summary>
@@ -666,8 +703,7 @@ public sealed partial class PixelScene {
         int next = n + 1;
         if (next >= _count + _markCount || (next >= _marksAt && next < _marksAt + _markCount))
             return false;
-        return _commands[next < _marksAt ? next : next - _markCount] is
-            { Shadow: false, Kind: not (PixelCommandKind.Label or PixelCommandKind.Image or PixelCommandKind.LabelImage or PixelCommandKind.GroupStart or PixelCommandKind.GroupEnd) };
+        return _commands[next < _marksAt ? next : next - _markCount] is { Shadow: false, Kind: not (PixelCommandKind.Label or PixelCommandKind.Image or PixelCommandKind.LabelImage or PixelCommandKind.GroupStart or PixelCommandKind.GroupEnd) };
     }
 
     /// <summary>
@@ -679,8 +715,9 @@ public sealed partial class PixelScene {
         if (fill.Multiply || (background < 0 && IsBackdrop(fill)))
             return null;
         float left, top, right, bottom;
-        if (fill.Kind == PixelCommandKind.FillRectangle)
+        if (fill.Kind == PixelCommandKind.FillRectangle) {
             (left, top, right, bottom) = (fill.A.X, fill.A.Y + fill.Radius, fill.B.X, fill.B.Y - fill.Radius);
+        }
         else if (fill.Kind == PixelCommandKind.FillPolygon && fill.Count > 3) {
             ReadOnlySpan<Vector2> points = _points.AsSpan(fill.First, fill.Count);
             (left, right) = (float.PositiveInfinity, float.NegativeInfinity);
@@ -707,21 +744,22 @@ public sealed partial class PixelScene {
             foreach (Vector2 point in points) {
                 if (point.Y > top && point.Y < bottom)
                     return null;
-                crossings += point.Y <= top != before.Y <= top ? 1 : 0;
+                crossings += (point.Y <= top) != (before.Y <= top) ? 1 : 0;
                 before = point;
             }
             if (crossings != 2)
                 return null;
         }
-        else
+        else {
             return null;
+        }
+
         (int Left, int Top, int Right, int Bottom) box = ((int)MathF.Ceiling(left * scale) + 1, (int)MathF.Ceiling(top * scale) + 1, (int)MathF.Floor(right * scale) - 1, (int)MathF.Floor(bottom * scale) - 1);
         return box.Left < box.Right && box.Top < box.Bottom ? box : null;
     }
 
     /// <summary>Whether the shape drawn at <paramref name="n"/> has no fill, or one that paints nothing.</summary>
-    private bool Unpainted(int n) => _commands[n < _marksAt ? n : n - _markCount] is
-        { Kind: PixelCommandKind.FillPolygon or PixelCommandKind.FillRectangle or PixelCommandKind.FillEllipse, Ink: { Alpha: 0 } or { Rgb: unchecked((int)0xff000000) } }
+    private bool Unpainted(int n) => _commands[n < _marksAt ? n : n - _markCount] is { Kind: PixelCommandKind.FillPolygon or PixelCommandKind.FillRectangle or PixelCommandKind.FillEllipse, Ink: { Alpha: 0 } or { Rgb: unchecked((int)0xff000000) } }
             or { Kind: PixelCommandKind.StrokePolygon or PixelCommandKind.StrokeRectangle or PixelCommandKind.StrokeEllipse };
 
     /// <summary>
@@ -782,10 +820,10 @@ public sealed partial class PixelScene {
     /// An image a label shows: an SVG sink writes its checked URL as Mermaid 13 does; any other sink draws the host's pixels for
     /// it, fitted in its box keeping their aspect (<c>xMidYMid meet</c>), and nothing when the host had none.
     /// </summary>
-    private static void DrawLabelImage<TSink>(Layout.Pixels.Drawing.PixelLabelImage image, Vector2 min, Vector2 max, ref TSink sink, ref bool? supportsImages)
+    private static void DrawLabelImage<TSink>(PixelLabelImage image, Vector2 min, Vector2 max, ref TSink sink, ref bool? supportsImages)
         where TSink : IGeometrySink, allows ref struct {
-        if (typeof(TSink) == typeof(Imaging.Svg.SvgWriter)) {
-            Unsafe.As<TSink, Imaging.Svg.SvgWriter>(ref sink).DrawLabelImage(image, min, max);
+        if (typeof(TSink) == typeof(SvgWriter)) {
+            Unsafe.As<TSink, SvgWriter>(ref sink).DrawLabelImage(image, min, max);
             return;
         }
         GeometryImage pixels = image.Pixels;
@@ -804,11 +842,11 @@ public sealed partial class PixelScene {
 
     /// <summary>
     /// A <see cref="PixelCommandKind.FillShadowShape"/>'s points, written to <paramref name="points"/> (room for
-    /// <see cref="Layout.Pixels.Drawing.PixelShapes.MaxPoints"/>) as <see cref="PixelSceneBuilder.FillShadow"/> would have recorded
+    /// <see cref="PixelShapes.MaxPoints"/>) as <see cref="PixelSceneBuilder.FillShadow"/> would have recorded
     /// them; returns their count.
     /// </summary>
     internal static int ShadowOutline(in PixelCommand command, Span<Vector2> points) {
-        int count = Layout.Pixels.Drawing.PixelShapes.Outline((ShapeKind)command.First, command.A, command.B, points, float.IsNaN(command.Radius) ? null : command.Radius);
+        int count = PixelShapes.Outline((ShapeKind)command.First, command.A, command.B, points, float.IsNaN(command.Radius) ? null : command.Radius);
         Vector2 offset = command.Offset;
         for (int i = 0; i < count; i++)
             points[i] = points[i] + offset;
@@ -819,7 +857,7 @@ public sealed partial class PixelScene {
 internal enum PixelCommandKind : byte {
     FillRectangle, StrokeRectangle, FillEllipse, StrokeEllipse, FillPolygon, StrokePolygon, StrokeLine, StrokeBezier, StrokeArc, FillSector, StrokePolyline, Label, FillGradientPolygon, Image, LabelImage,
     /// <summary>
-    /// A drop shadow filled as a shape's outline (<see cref="Layout.Pixels.Drawing.PixelShapes.Outline"/>) moved by an offset, its
+    /// A drop shadow filled as a shape's outline (<see cref="PixelShapes.Outline"/>) moved by an offset, its
     /// points worked out where a sink needs them (<see cref="PixelScene.ShadowOutline"/>): <see cref="PixelCommand.A"/> is the
     /// center, <see cref="PixelCommand.B"/> the size, <see cref="PixelCommand.First"/> the <see cref="ShapeKind"/>,
     /// <see cref="PixelCommand.Radius"/> the corner radius or NaN, and <see cref="PixelCommand.Offset"/> the offset. An SVG sink writes it as a filter and never needs them.
@@ -983,7 +1021,8 @@ internal readonly record struct PixelCommand {
     internal StrokePattern? PatternIn(float[] dashes, float scale) => Pattern is { } pair
         ? new StrokePattern(pair.Dash * scale, pair.Gap * scale) { Cap = Cap }
         : DashList is { } list ? new StrokePattern(dashes, list.First + 1, list.Count, scale, dashes[list.First] * scale) {
-            Cap = Cap, AnimationSeconds = Animated ? (byte)dashes[list.First + 1 + list.Count] : (byte)0,
+            Cap = Cap,
+            AnimationSeconds = Animated ? (byte)dashes[list.First + 1 + list.Count] : (byte)0,
         } : null;
 
     /// <summary>Whether <see cref="First"/> and <see cref="Count"/> are where this command's points are.</summary>
@@ -1007,7 +1046,7 @@ internal sealed partial class PixelSceneBuilder(bool once = false) {
     // The patterns a dash and a gap cannot hold, each its offset and then its lengths (PixelCommand.DashList).
     private readonly RecordBuffer<float> _dashes = new();
     private List<GeometryImage>? _images;
-    private List<Layout.Pixels.Drawing.PixelLabelImage>? _labelImages;
+    private List<PixelLabelImage>? _labelImages;
 
     internal RecordBuffer<GeometryLabel> Labels => _labels;
     /// <summary>Where a chart's marks come, or -1 for before the text.</summary>
@@ -1062,8 +1101,9 @@ internal sealed partial class PixelSceneBuilder(bool once = false) {
                 else if (!line)
                     command = command with { Cap = cap };
             }
-            if (corners && command.Shadow && frame.B == default)
+            if (corners && command.Shadow && frame.B == default) {
                 shadow = ref recorded;
+            }
             else if (corners && command.Kind is PixelCommandKind.FillRectangle or PixelCommandKind.StrokeRectangle) {
                 // The box is the first rectangle, and its fill and outline are one size; a rule or a row inside it keeps its corners.
                 bool first = frame.B == default;
@@ -1120,7 +1160,11 @@ internal sealed partial class PixelSceneBuilder(bool once = false) {
         int first = _points.Count;
         _points.AddRange(points);
         return rectangle with {
-            Kind = rectangle.Kind == PixelCommandKind.FillRectangle ? PixelCommandKind.FillPolygon : PixelCommandKind.StrokePolygon, A = default, B = default, First = first, Count = points.Length,
+            Kind = rectangle.Kind == PixelCommandKind.FillRectangle ? PixelCommandKind.FillPolygon : PixelCommandKind.StrokePolygon,
+            A = default,
+            B = default,
+            First = first,
+            Count = points.Length,
         };
     }
 
@@ -1196,7 +1240,7 @@ internal sealed partial class PixelSceneBuilder(bool once = false) {
     }
 
     /// <summary>Shows a label's image in the box from <paramref name="min"/> to <paramref name="max"/>.</summary>
-    internal void LabelImage(Layout.Pixels.Drawing.PixelLabelImage image, Vector2 min, Vector2 max) {
+    internal void LabelImage(PixelLabelImage image, Vector2 min, Vector2 max) {
         (_labelImages ??= []).Add(image);
         _commands.Add(new(PixelCommandKind.LabelImage, min, max, default) { First = _labelImages.Count - 1 });
     }
@@ -1246,7 +1290,10 @@ internal sealed partial class PixelSceneBuilder(bool once = false) {
     /// <summary>Outlines a polygon whose points are arcs flattened, as <see cref="FillPolygon(ReadOnlySpan{Vector2}, in ArcRuns, RgbaColor)"/> fills one.</summary>
     internal void StrokePolygon(ReadOnlySpan<Vector2> points, in ArcRuns arcs, RgbaColor ink, float width, StrokePattern? pattern = null) {
         Add(new(PixelCommandKind.StrokePolygon, arcs.Radii, new(arcs.First, arcs.Second), ink) {
-            First = _points.Count, Count = points.Length, Width = width, Dotted = pattern is { IsSolid: false },
+            First = _points.Count,
+            Count = points.Length,
+            Width = width,
+            Dotted = pattern is { IsSolid: false },
         }, pattern);
         _points.AddRange(points);
     }
@@ -1290,7 +1337,10 @@ internal sealed partial class PixelSceneBuilder(bool once = false) {
     /// </summary>
     internal void FillShadowShape(ShapeKind kind, Vector2 center, Vector2 size, float? cornerRadius, Vector2 offset, RgbaColor ink) =>
         _commands.Add(new(PixelCommandKind.FillShadowShape, center, size, ink) {
-            First = (int)kind, Radius = cornerRadius ?? float.NaN, Offset = offset, Shadow = true,
+            First = (int)kind,
+            Radius = cornerRadius ?? float.NaN,
+            Offset = offset,
+            Shadow = true,
         });
 
     /// <summary>A drop shadow under the shape drawn next, filled as an offset rectangle (see <see cref="PixelCommand.Shadow"/>).</summary>
@@ -1364,7 +1414,7 @@ internal sealed partial class PixelSceneBuilder(bool once = false) {
     /// (its offset, then its lengths).
     /// </summary>
     private void Add(in PixelCommand command, StrokePattern? pattern) {
-        Layout.WorkWatch.Check();
+        WorkWatch.Check();
         if (pattern is not { IsSolid: false } given) {
             _commands.Add(command);
             return;
@@ -1390,7 +1440,7 @@ internal sealed partial class PixelSceneBuilder(bool once = false) {
         _dashes.AddRange(inner._dashes.Span);
         foreach (GeometryLabel label in inner._labels)
             _labels.Add(label with { X = label.X + offset.X, Y = label.Y + offset.Y });
-        Span<Vector2> outline = stackalloc Vector2[Layout.Pixels.Drawing.PixelShapes.MaxPoints];
+        Span<Vector2> outline = stackalloc Vector2[PixelShapes.MaxPoints];
         foreach (PixelCommand recorded in inner._commands) {
             PixelCommand command = recorded.DashList is { } list ? recorded with { DashList = (list.First + dashes, list.Count) } : recorded;
             switch (command.Kind) {

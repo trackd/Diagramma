@@ -1,5 +1,4 @@
 using Diagramma.Mermaid;
-using System.Text.Json;
 using Diagramma.Mermaid.Diagrams.EventModeling;
 using Diagramma.Mermaid.Diagrams.Flowchart;
 using Diagramma.Mermaid.Diagrams.Packet;
@@ -24,7 +23,9 @@ internal sealed partial class ItemEdit : TextChange {
 
     private readonly SourceModel _model;
 
-    private ItemEdit(SourceModel model) : base(model.Document.Source) => _model = model;
+    private ItemEdit(SourceModel model) : base(model.Document.Source) {
+        _model = model;
+    }
 
     /// <param name="model">The source; the reader's next text ends it.</param>
     /// <param name="request">The edit.</param>
@@ -141,7 +142,7 @@ internal sealed partial class ItemEdit : TextChange {
             return false;
         for (int i = 0; i < after.Count; i++) {
             // Whatever says the same name goes with it.
-            bool follows = i == at || before[at].Item.IsName && before[i].Label == before[at].Label;
+            bool follows = i == at || (before[at].Item.IsName && before[i].Label == before[at].Label);
             if (after[i].Kind != before[i].Kind || (after[i].Label != before[i].Label && !follows))
                 return false;
         }
@@ -251,7 +252,7 @@ internal sealed partial class ItemEdit : TextChange {
             // Links know it by the id it has without one.
             foreach (string form in forms) {
                 var change = new ItemEdit(model);
-                change.Insert(element.Span.Start + 4, $" {element.Node.As<Mermaid.Diagrams.Flowchart.FlowchartSubgraph>().AsNode.Id}[\"{form}\"]");
+                change.Insert(element.Span.Start + 4, $" {element.Node.As<FlowchartSubgraph>().AsNode.Id}[\"{form}\"]");
                 ways.Add(change.Done());
             }
             return ways;
@@ -432,7 +433,9 @@ internal sealed partial class ItemEdit : TextChange {
         }
         return ways;
 
-        bool Says(SourceSpan span) => !span.IsEmpty && names.Contains(SourceModel.Bare(change.Source, span).Of(change.Source).ToString());
+        bool Says(SourceSpan span) {
+            return !span.IsEmpty && names.Contains(SourceModel.Bare(change.Source, span).Of(change.Source).ToString());
+        }
     }
 
     private static bool IsPart(ZenUmlStatement message, SyntaxNode participant) {
@@ -517,8 +520,10 @@ internal sealed partial class ItemEdit : TextChange {
                     throw new EditException("Another branch starts from this one: delete that one first.");
                 current = Name(i);
             }
-            else if (element.Kind == "checkout")
+            else if (element.Kind == "checkout") {
                 current = Name(i);
+            }
+
             if (current == name || (element.Kind == "merge" && Name(i) == name)) {
                 gone.Add(i);
                 change.TakeOut(element.Span, element);
@@ -526,13 +531,15 @@ internal sealed partial class ItemEdit : TextChange {
         }
         return change.Done() with { Kept = Names(model.Elements, gone) };
 
-        string Name(int i) => (model.Elements[i].LabelSpan.IsEmpty ? SourceModel.Bare(change.Source, model.Elements[i].Item.Id) : model.Elements[i].LabelSpan).Of(change.Source).ToString();
+        string Name(int i) {
+            return (model.Elements[i].LabelSpan.IsEmpty ? SourceModel.Bare(change.Source, model.Elements[i].Item.Id) : model.Elements[i].LabelSpan).Of(change.Source).ToString();
+        }
     }
 
     /// <summary>Moves the bits of the fields from <paramref name="from"/> on that are written as places.</summary>
     private void Shift(int from, int bits) {
         for (int i = from; i < _model.Elements.Count; i++) {
-            var field = _model.Elements[i].Node.As<PacketField>();
+            PacketField field = _model.Elements[i].Node.As<PacketField>();
             if (field.IsRelative)
                 continue;
             int start = field.Start + bits, end = start + field.Bits - 1;
@@ -561,8 +568,9 @@ internal sealed partial class ItemEdit : TextChange {
         bool block = element is { } data && IsBlock(data.Node);
         if (block) {
             ReadOnlySpan<char> margin = Source.AsSpan(LineStart(start), start - LineStart(start));
-            if (kind == "value" && margin.TrimEnd() is [.., '-'])
+            if (kind == "value" && margin.TrimEnd() is [.., '-']) {
                 start = LineStart(start) + margin.LastIndexOf('-');
+            }
             else if (!margin.IsWhiteSpace() && _model.Elements.FindIndex(other => other.Group == element!.Value.Group && other.Span.Start > span.Start) is >= 0 and var next) {
                 // `- a: 1` with `b: 2` below it: the next key takes the place behind the dash.
                 Replace(start, _model.Elements[next].Span.Start, "");
@@ -575,8 +583,9 @@ internal sealed partial class ItemEdit : TextChange {
             after++;
         if (lists && after < Source.Length && Source[after] == ',') {
             end = after + 1;
-            if (Source.AsSpan(LineStart(start), start - LineStart(start)).IsWhiteSpace() && Source.IndexOf('\n', end) is > 0 and var line && Source.AsSpan(end, line - end).IsWhiteSpace())
+            if (Source.AsSpan(LineStart(start), start - LineStart(start)).IsWhiteSpace() && Source.IndexOf('\n', end) is > 0 and var line && Source.AsSpan(end, line - end).IsWhiteSpace()) {
                 Remove(new(start, end - start));
+            }
             else {
                 while (end < Source.Length && Source[end] is ' ' or '\t')
                     end++;
@@ -585,7 +594,7 @@ internal sealed partial class ItemEdit : TextChange {
             return;
         }
         int before = Source.AsSpan(0, start).TrimEnd().Length - 1;
-        if (before >= 0 && (lists && Source[before] == ',' || kind == "event" && Source[before] == ':')) {
+        if (before >= 0 && ((lists && Source[before] == ',') || (kind == "event" && Source[before] == ':'))) {
             start = before;
             if (kind == "event") {
                 // An event alone on its line takes the line with it.
@@ -712,23 +721,31 @@ internal sealed partial class ItemEdit : TextChange {
             _ => [text, quoted],
         };
 
-        static string Same(SourceModel model) => model.Document.Source.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
+        static string Same(SourceModel model) {
+            return model.Document.Source.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
+        }
+
         static string Indent(string source, int at) {
             int start = at == 0 ? 0 : source.LastIndexOf('\n', at - 1) + 1;
             return source.AsSpan(start, at - start).IsWhiteSpace() ? source[start..at] : "";
         }
-        static string Csv(string source, SourceSpan name) => name.Start > 0 && source[name.Start - 1] == '"' ? $"\"{name.Of(source)}\"" : name.Of(source).ToString();
+        static string Csv(string source, SourceSpan name) {
+            return name.Start > 0 && source[name.Start - 1] == '"' ? $"\"{name.Of(source)}\"" : name.Of(source).ToString();
+        }
+
         static string Value(string source, Element part) {
             string rest = source[part.LabelSpan.End..part.Span.End].TrimStart('"', '\'', ' ', '\t', ':');
             return rest.IndexOf(':', StringComparison.Ordinal) is >= 0 and var styled ? rest[..styled].Trim() : rest.Trim();
         }
-        static string Tail(string text, char mark) => text[(text.LastIndexOf(mark) + 1)..].Trim() is { Length: > 0 } value ? value : "1";
+        static string Tail(string text, char mark) {
+            return text[(text.LastIndexOf(mark) + 1)..].Trim() is { Length: > 0 } value ? value : "1";
+        }
     }
 
     private static string NextFrame(SourceModel model) {
         int last = 0;
         foreach (SyntaxNode node in model.Nodes) {
-            if (node.Kind == SyntaxKind.EventModelingFrame && int.TryParse(node.As<Mermaid.Diagrams.EventModeling.EventModelingFrame>().IdSpan.Of(model.Document.Source), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int number))
+            if (node.Kind == SyntaxKind.EventModelingFrame && int.TryParse(node.As<EventModelingFrame>().IdSpan.Of(model.Document.Source), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int number))
                 last = Math.Max(last, number);
         }
         return (last + 1).ToString("00", System.Globalization.CultureInfo.InvariantCulture);
@@ -774,18 +791,25 @@ internal sealed partial class ItemEdit : TextChange {
             stop = stop < 0 ? Source.Length : stop > 0 && Source[stop - 1] == '\r' ? stop - 1 : stop;
             Insert(stop, Eol + indent + line);
         }
-        else if (_model.Type == "json")
+        else if (_model.Type == "json") {
             Insert(end, starts ? "," + Eol + indent + line : ", " + line);
-        else if (anchor.Kind == "event")
+        }
+        else if (anchor.Kind == "event") {
             Insert(end, starts ? Eol + indent + line : " " + line);
-        else if (rest == Source.Length || Source[rest] is '\r' or '\n')
+        }
+        else if (rest == Source.Length || Source[rest] is '\r' or '\n') {
             Insert(end, Eol + indent + line);
-        else if (Source[rest] == ',')
+        }
+        else if (Source[rest] == ',') {
             Insert(end, ", " + (line.StartsWith("actor ", StringComparison.Ordinal) ? line[6..] : line));
-        else if (Source[rest] is ';' or '%')
+        }
+        else if (Source[rest] is ';' or '%') {
             Insert(Source.IndexOf('\n', rest) is > 0 and var stop && Source[rest] == '%' ? stop - (Source[stop - 1] == '\r' ? 1 : 0) : rest, Eol + indent + line);
-        else
+        }
+        else {
             Replace(end, rest, Eol + indent + line + Eol + indent);
+        }
+
         SelectLast(line.StartsWith("actor ", StringComparison.Ordinal) ? line[6..] : line);
     }
 

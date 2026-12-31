@@ -1,5 +1,3 @@
-using System.Buffers;
-
 namespace Diagramma.Text;
 
 /// <summary>A reusable, single-owner text writer. Borrowed spans are invalidated by writing, clearing or disposal.</summary>

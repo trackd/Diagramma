@@ -1,7 +1,7 @@
 using System.Globalization;
+using System.Numerics;
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Parsing.Configuration;
 
@@ -22,8 +22,8 @@ public sealed class TrackGeometryConfigurationTests {
     [InlineData("treeView", "lineThickness", Tree)]
     public void ZeroMetrics_KeepFiniteDrawings(string family, string key, string body) {
         foreach (bool modern in new[] { false, true }) {
-            var scene = Render(family, key, "0", body, modern);
-            var size = scene.GetSize();
+            PixelScene scene = Render(family, key, "0", body, modern);
+            (int Width, int Height) size = scene.GetSize();
             Assert.True(size.Width > 0 && size.Height > 0);
             string svg = Xml(scene).ToString();
             Assert.DoesNotContain("NaN", svg, StringComparison.Ordinal);
@@ -42,10 +42,10 @@ public sealed class TrackGeometryConfigurationTests {
     [InlineData("arcRadius", false)]
     [InlineData("arcRadius", true)]
     public void RailroadMetrics_ExpandTheirTrackDimension(string key, bool modern) {
-        var small = Render("railroad", key, "4", Railroad, modern);
-        var large = Render("railroad", key, "35", Railroad, modern);
-        var before = small.GetSize();
-        var after = large.GetSize();
+        PixelScene small = Render("railroad", key, "4", Railroad, modern);
+        PixelScene large = Render("railroad", key, "35", Railroad, modern);
+        (int Width, int Height) before = small.GetSize();
+        (int Width, int Height) after = large.GetSize();
         if (key == "verticalSeparation")
             Assert.True(after.Height > before.Height);
         else
@@ -57,8 +57,8 @@ public sealed class TrackGeometryConfigurationTests {
     [InlineData(false)]
     [InlineData(true)]
     public void RailroadMarkerRadius_ReachesBothEndpointsOfEveryRule(bool modern) {
-        var svg = Xml(Render("railroad", "markerRadius", "12", Railroad, modern));
-        var markers = svg.Descendants().Where(element => element.Name.LocalName == "circle").ToArray();
+        XDocument svg = Xml(Render("railroad", "markerRadius", "12", Railroad, modern));
+        XElement[] markers = svg.Descendants().Where(element => element.Name.LocalName == "circle").ToArray();
         Assert.Equal(4, markers.Length);
         Assert.All(markers, marker => {
             Assert.Equal(12, Number(marker, "r"));
@@ -71,8 +71,8 @@ public sealed class TrackGeometryConfigurationTests {
     [InlineData("treeView", "lineThickness", Tree, false)]
     [InlineData("treeView", "lineThickness", Tree, true)]
     public void StrokeMetrics_ReachTheVisibleConnectors(string family, string key, string body, bool modern) {
-        var svg = Xml(Render(family, key, "7", body, modern));
-        var tracks = svg.Descendants().Where(element => element.Attribute("stroke-width") is not null).ToArray();
+        XDocument svg = Xml(Render(family, key, "7", body, modern));
+        XElement[] tracks = svg.Descendants().Where(element => element.Attribute("stroke-width") is not null).ToArray();
         Assert.NotEmpty(tracks);
         // Both widths are in px, as Mermaid draws them: 0.8 of it in scene units, which an SVG at line width 1 writes.
         Assert.All(tracks, track => Assert.Equal(7 * 0.8f, Number(track, "stroke-width"), 3));
@@ -86,12 +86,12 @@ public sealed class TrackGeometryConfigurationTests {
     [InlineData("paddingY", false)]
     [InlineData("paddingY", true)]
     public void TreeMetrics_SeparateDepthsAndRows(string key, bool modern) {
-        var small = Render("treeView", key, "10", Tree, modern);
-        var large = Render("treeView", key, "35", Tree, modern);
-        var beforeParent = small.PartBounds(1);
-        var afterParent = large.PartBounds(1);
-        var beforeChild = small.PartBounds(2);
-        var afterChild = large.PartBounds(2);
+        PixelScene small = Render("treeView", key, "10", Tree, modern);
+        PixelScene large = Render("treeView", key, "35", Tree, modern);
+        (Vector2 Min, Vector2 Max) beforeParent = small.PartBounds(1);
+        (Vector2 Min, Vector2 Max) afterParent = large.PartBounds(1);
+        (Vector2 Min, Vector2 Max) beforeChild = small.PartBounds(2);
+        (Vector2 Min, Vector2 Max) afterChild = large.PartBounds(2);
         if (key == "paddingY")
             Assert.True(afterChild.Min.Y - afterParent.Min.Y > beforeChild.Min.Y - beforeParent.Min.Y);
         else
@@ -104,9 +104,11 @@ public sealed class TrackGeometryConfigurationTests {
     [InlineData(true)]
     public void TreeAutomaticIcons_RespectExplicitNoneAndExplicitOverrides(bool modern) {
         const string body = "treeView-beta\nplain.txt\nhidden.txt icon(none)\nexplicit.txt icon(file)";
-        var enabled = Xml(Render("treeView", "showIcons", "true", body, modern));
-        var disabled = Xml(Render("treeView", "showIcons", "false", body, modern));
-        int Count(XDocument svg) => svg.Descendants().Count(element => element.Name.LocalName == "polygon");
+        XDocument enabled = Xml(Render("treeView", "showIcons", "true", body, modern));
+        XDocument disabled = Xml(Render("treeView", "showIcons", "false", body, modern));
+        static int Count(XDocument svg) {
+            return svg.Descendants().Count(element => element.Name.LocalName == "polygon");
+        }
         // One polygon for the folder and one for each file, its folded corner cut out.
         Assert.Equal(3, Count(enabled));
         Assert.Equal(1, Count(disabled));
@@ -116,8 +118,8 @@ public sealed class TrackGeometryConfigurationTests {
 
     private static PixelScene Render(string family, string key, string value, string body, bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("%%{init:{\"" + family + "\":{\"" + key + "\":" + value + "}}}%%\n" + body);
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
+        MermaidDocument document = context.ParseReused("%%{init:{\"" + family + "\":{\"" + key + "\":" + value + "}}}%%\n" + body);
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
         }));
         Assert.Empty(document.Diagnostics.ToArray());

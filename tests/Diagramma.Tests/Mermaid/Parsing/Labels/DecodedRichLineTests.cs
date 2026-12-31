@@ -1,5 +1,4 @@
-using Diagramma.Mermaid;
-
+using System.Xml.Linq;
 
 namespace Diagramma.Tests.Mermaid.Parsing.Labels;
 
@@ -11,7 +10,7 @@ public sealed class DecodedRichLineTests {
     [InlineData("<b>A#10;B</b>", "A\nB")]
     [InlineData("<b>A&#xA;B</b>", "A\nB")]
     public void DecodedBreaks_PreserveBlankLinesTextAndStyle(string source, string expected) {
-        Assert.True(RichLabel.TryRead(source, false, out var lines, out string plain));
+        Assert.True(RichLabel.TryRead(source, false, out List<PixelTextLine>? lines, out string plain));
         Assert.Equal(expected, plain);
         Assert.Equal(expected.Split('\n'), lines.Select(line => string.Concat(line.Runs.Select(run => run.Text))));
         Assert.All(lines.SelectMany(line => line.Runs), run => {
@@ -52,11 +51,11 @@ public sealed class DecodedRichLineTests {
     [InlineData("c4-beta container\nlegend off\ncontainer app \"<b>Basic&#10;Shapes</b>\"")]
     public void SharedConsumers_PaintSeparateStyledPhysicalLines(string source) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
-            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
-            var svg = System.Xml.Linq.XDocument.Parse(Diagramma.Imaging.SvgEncoder.EncodeToString(scene, new RasterOptions()));
-            var text = svg.Descendants().Where(element => element.Name.LocalName == "text" && element.Value is "Basic" or "Shapes").ToArray();
+        MermaidDocument document = context.ParseReused(source);
+        foreach (DiagramTheme? theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
+            PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
+            var svg = XDocument.Parse(Diagramma.Imaging.SvgEncoder.EncodeToString(scene, new RasterOptions()));
+            XElement[] text = svg.Descendants().Where(element => element.Name.LocalName == "text" && element.Value is "Basic" or "Shapes").ToArray();
             Assert.Equal(new[] { "Basic", "Shapes" }, text.Select(element => element.Value));
             Assert.All(text, element => Assert.Equal("bold", (string?)element.Attribute("font-weight")));
             Assert.NotEqual((string?)text[0].Attribute("y"), (string?)text[1].Attribute("y"));
@@ -80,14 +79,14 @@ public sealed class DecodedRichLineTests {
         const string authored = "\"<b>Basic&#10;Shapes</b>\"";
         string source = namespaced ? "classDiagram\nnamespace N[" + authored + "] {\nclass A\n}" : "classDiagram\nclass A[" + authored + "]";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         for (int retry = 0; retry < 2; retry++) {
             Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 11 }));
-            var error = Assert.Single(document.Diagnostics.ToArray());
+            Diagnostic error = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.TextTooLong, error.Code);
             Assert.Equal(authored, document.Text(error.Span).ToString());
         }
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 12 }));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 12 }));
         Assert.Contains(scene.Parts, part => part.Text == "Basic\nShapes");
         Assert.Equal(source, document.SourceText);
         Assert.Empty(document.Diagnostics.ToArray());

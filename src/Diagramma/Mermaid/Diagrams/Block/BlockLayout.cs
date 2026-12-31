@@ -149,9 +149,13 @@ internal static partial class BlockLayout {
                         break;
                     }
                     ids.Add(id, nodes.Count);
-                    var node = new Node(id) { Shape = ShapeKind.Cluster, Label = label, SourceSpan = current.Span,
+                    var node = new Node(id) {
+                        Shape = ShapeKind.Cluster,
+                        Label = label,
+                        SourceSpan = current.Span,
                         // Mermaid 13 numbers the blocks without a name and the spaces together (diagram-block parser/builder.ts nextId).
-                        Ast = data.Id.IsEmpty && AstNames.On ? new("block:id-", Number: unnamed) : null };
+                        Ast = data.Id.IsEmpty && AstNames.On ? new("block:id-", Number: unnamed) : null
+                    };
                     nodes.Add(node);
                     compositeSlots.Add(node, compositeSlots.Count);
                     var item = new Item(node, span) { Children = new() };
@@ -160,11 +164,10 @@ internal static partial class BlockLayout {
                     groups[row] = item.Children;
                     break;
                 }
-                case SyntaxKind.BlockSpace:
+                case SyntaxKind.BlockSpace: {
                     unnamed++;
                     if (++spaces > (maximumNodes - nodes.Count))
                         return document.FailOnce(current.Span, DiagnosticCode.TooManyNodes, Cap.Nodes(maximumNodes, "blocks", maximumNodes < MaxNodes));
-                {
                     ref BlockSpaceData space = ref document.Data<BlockSpaceData>(row);
                     int cells = space.Columns;
                     if (cells > MaxColumns) {
@@ -343,8 +346,11 @@ internal static partial class BlockLayout {
         SceneStyle cluster = theme.Style(ShapeKind.Cluster);
         SceneStyle paint = theme.ReduxColorSlots ? cluster.Merge(theme.SlotStyle(slot) with { StrokeWidth = null })
             : theme.BlockCompositeClusterPaint switch {
-                true => cluster.Merge(new SceneStyle { Stroke = TextColor.Of(ThemeVariables.Mix(theme.ClusterStroke.Rgb, theme.Background.Rgb, 0.2)),
-                    Fill = TextColor.Of(theme.ClusterFill), FillOpacity = 128 }),
+                true => cluster.Merge(new SceneStyle {
+                    Stroke = TextColor.Of(ThemeVariables.Mix(theme.ClusterStroke.Rgb, theme.Background.Rgb, 0.2)),
+                    Fill = TextColor.Of(theme.ClusterFill),
+                    FillOpacity = 128
+                }),
                 false => cluster.Merge(theme.Style(ShapeKind.Rectangle) with { Color = default, Decoration = null }),
                 null => cluster,
             };
@@ -587,7 +593,9 @@ internal static partial class BlockLayout {
         return true;
 
         // Held at a width no text drawing has: each level can double it, and past int's range it came back as a small or negative one.
-        int Wide(Group children, int cell) => (int)Math.Min(((long)children.Drawn * cell) + ((children.Drawn - 1L) * gap) + Frame, WidestNeed);
+        int Wide(Group children, int cell) {
+            return (int)Math.Min(((long)children.Drawn * cell) + ((children.Drawn - 1L) * gap) + Frame, WidestNeed);
+        }
     }
 
     /// <summary>A composite's frame and the blank cells inside it, on both sides, as in Mermaid 13's text.</summary>

@@ -1,5 +1,5 @@
 using System.Text;
-using Diagramma.Text;
+using System.Text.Json;
 
 namespace Diagramma.Tests.Mermaid.Families;
 
@@ -41,12 +41,16 @@ internal static class GridFacts {
 
     private static Dictionary<char, int> BuildPacked() {
         var packed = new Dictionary<char, int>();
-        for (int code = 1; code < 256; code++)
+        for (int code = 1; code < 256; code++) {
             if (Box[code] != ' ')
                 packed[Box[code]] = code;
-        foreach ((string glyphs, int code) in new[] { ("╭", 0x14), ("╮", 0x05), ("╰", 0x50), ("╯", 0x41), ("┄┈╌", 0x11), ("┅┉╍", 0x22), ("┆┊╎", 0x44), ("┇┋╏", 0x88) })
+        }
+
+        foreach ((string glyphs, int code) in new[] { ("╭", 0x14), ("╮", 0x05), ("╰", 0x50), ("╯", 0x41), ("┄┈╌", 0x11), ("┅┉╍", 0x22), ("┆┊╎", 0x44), ("┇┋╏", 0x88) }) {
             foreach (char glyph in glyphs)
                 packed[glyph] = code;
+        }
+
         return packed;
     }
 
@@ -59,15 +63,23 @@ internal static class GridFacts {
             return (0, Weight.None);
         char c = cell[0];
         switch (c) {
-            case '-': return (Left | Right, Weight.Solid);
-            case '|': return (Up | Down, Weight.Solid);
-            case '.': return (Left | Right, Weight.Dotted);
-            case ':': return (Up | Down, Weight.Dotted);
-            case '=': return (Left | Right, Weight.Thick);
-            case 'I': return (Up | Down, Weight.Thick);
-            case '+': return (All, Weight.None);
+            case '-':
+                return (Left | Right, Weight.Solid);
+            case '|':
+                return (Up | Down, Weight.Solid);
+            case '.':
+                return (Left | Right, Weight.Dotted);
+            case ':':
+                return (Up | Down, Weight.Dotted);
+            case '=':
+                return (Left | Right, Weight.Thick);
+            case 'I':
+                return (Up | Down, Weight.Thick);
+            case '+':
+                return (All, Weight.None);
             // Mermaid 13's class diagram draws a crossing of two relationships so.
-            case '×': return (All, Weight.None);
+            case '×':
+                return (All, Weight.None);
         }
         if (c is '┄' or '┈' or '╌' or '┅' or '┉' or '╍')
             return (Left | Right, Weight.Dotted);
@@ -75,12 +87,16 @@ internal static class GridFacts {
             return (Up | Down, Weight.Dotted);
         if (Packed.TryGetValue(c, out int code)) {
             int arms = 0, heavy = 0;
-            if ((code >> 6 & 3) != 0) arms |= Up;
-            if ((code >> 4 & 3) != 0) arms |= Right;
-            if ((code >> 2 & 3) != 0) arms |= Down;
-            if ((code & 3) != 0) arms |= Left;
+            if (((code >> 6) & 3) != 0)
+                arms |= Up;
+            if (((code >> 4) & 3) != 0)
+                arms |= Right;
+            if (((code >> 2) & 3) != 0)
+                arms |= Down;
+            if ((code & 3) != 0)
+                arms |= Left;
             for (int shift = 0; shift < 8; shift += 2)
-                heavy |= (code >> shift & 3) >= 2 ? 1 : 0;
+                heavy |= ((code >> shift) & 3) >= 2 ? 1 : 0;
             return (arms, heavy != 0 ? Weight.Thick : Weight.Solid);
         }
         return Head(cell) switch {
@@ -123,15 +139,17 @@ internal static class GridFacts {
 
     internal static string Squash(string text) {
         var builder = new StringBuilder(text.Length);
-        foreach (char c in text)
+        foreach (char c in text) {
             if (!char.IsWhiteSpace(c))
                 builder.Append(c);
+        }
+
         return builder.ToString();
     }
 
     /// <summary>An edge as a fact; <paramref name="start"/> and <paramref name="end"/> are <c>&lt; &gt; o x</c> or <c>\0</c>.</summary>
     internal static string Edge(string from, string to, char start, char end, char stroke, string? label) {
-        if (start != '\0' && end == '\0' || start == end && string.CompareOrdinal(from, to) > 0) {
+        if ((start != '\0' && end == '\0') || (start == end && string.CompareOrdinal(from, to) > 0)) {
             (from, to) = (to, from);
             (start, end) = (end, start);
         }
@@ -234,8 +252,13 @@ internal static class GridFacts {
             rows.Add([.. row]);
         }
         int height = rows.Count, width = rows.Count == 0 ? 0 : rows.Max(row => row.Length);
-        string At(int x, int y) => y >= 0 && y < height && x >= 0 && x < rows[y].Length ? rows[y][x] : " ";
-        bool Blank(int x, int y) => At(x, y) is " " or "";
+        string At(int x, int y) {
+            return y >= 0 && y < height && x >= 0 && x < rows[y].Length ? rows[y][x] : " ";
+        }
+
+        bool Blank(int x, int y) {
+            return At(x, y) is " " or "";
+        }
 
         // ASCII letters and punctuation that double as line glyphs are text when a word touches them.
         bool LineGlyph(int x, int y) {
@@ -253,14 +276,29 @@ internal static class GridFacts {
         // Boxes: four corners joined by borders. A side or bottom is never blank; the top may hold a title with single
         // spaces round its words.
         // An ER mark: a mark glyph with no text beside it (a ring beside a crow's foot, o{, is two marks, not a word).
-        bool Mark(int x, int y) => MarkKind(At(x, y)) != '\0' && !Text(At(x - 1, y)) && !Text(At(x + 1, y));
-        static bool Text(string cell) => IsWord(cell) && MarkKind(cell) == '\0';
-        bool BorderCell(int x, int y) => At(x, y) != " " || At(x - 1, y) != " " && At(x + 1, y) != " ";
-        bool Side(int x, int y) => !Blank(x, y) && (LineGlyph(x, y) || At(x, y) is "*" or "◇" or "<" or ">" or "╱" or "╲");
-        bool Bottom(int x, int y) => !Blank(x, y) && (LineGlyph(x, y) || At(x, y) is "*" or "◇");
+        bool Mark(int x, int y) {
+            return MarkKind(At(x, y)) != '\0' && !Text(At(x - 1, y)) && !Text(At(x + 1, y));
+        }
+
+        static bool Text(string cell) {
+            return IsWord(cell) && MarkKind(cell) == '\0';
+        }
+
+        bool BorderCell(int x, int y) {
+            return At(x, y) != " " || (At(x - 1, y) != " " && At(x + 1, y) != " ");
+        }
+
+        bool Side(int x, int y) {
+            return !Blank(x, y) && (LineGlyph(x, y) || At(x, y) is "*" or "◇" or "<" or ">" or "╱" or "╲");
+        }
+
+        bool Bottom(int x, int y) {
+            return !Blank(x, y) && (LineGlyph(x, y) || At(x, y) is "*" or "◇");
+        }
+
         var boxes = new List<Rect>();
         var titled = new HashSet<Rect>();
-        for (int y = 0; y < height; y++)
+        for (int y = 0; y < height; y++) {
             for (int x = 0; x < rows[y].Length; x++) {
                 if (!TopLeft(At(x, y)))
                     continue;
@@ -283,21 +321,26 @@ internal static class GridFacts {
                         if (closed) {
                             var box = new Rect(x, y, x2, y2);
                             boxes.Add(box);
-                            for (int i = x + 1; i < x2; i++)
+                            for (int i = x + 1; i < x2; i++) {
                                 if (IsWord(At(i, y)))
                                     titled.Add(box);
+                            }
+
                             found = true;
                         }
                     }
                 }
             }
+        }
         // An entity table drawn in ASCII reads as a box over the rule and one under it (and a box per column): one box.
         bool RuleRow(Rect box, int y) {
             if (y <= box.Y || y >= box.Y2 || At(box.X, y) is not ("├" or "+") || At(box.X2, y) is not ("┤" or "+"))
                 return false;
-            for (int x = box.X + 1; x < box.X2; x++)
+            for (int x = box.X + 1; x < box.X2; x++) {
                 if (At(x, y) is not ("─" or "┬" or "-" or "+"))
                     return false;
+            }
+
             return true;
         }
         if (er) {
@@ -336,63 +379,78 @@ internal static class GridFacts {
         }
         // Lines that cross a frame close a box with its lower part: keep the frame. A box of lines alone holds nothing.
         boxes.RemoveAll(box => boxes.Any(other => other.X == box.X && other.X2 == box.X2 && other.Y2 == box.Y2 && other.Y < box.Y)
-            || !titled.Contains(box) && !Enumerable.Range(box.Y + 1, box.Y2 - box.Y - 1).Any(y => Enumerable.Range(box.X + 1, box.X2 - box.X - 1).Any(x => !Blank(x, y))));
+            || (!titled.Contains(box) && !Enumerable.Range(box.Y + 1, box.Y2 - box.Y - 1).Any(y => Enumerable.Range(box.X + 1, box.X2 - box.X - 1).Any(x => !Blank(x, y)))));
         // A box with text on its top border is a group, even an empty one.
         var frames = boxes.Where(box => titled.Contains(box) || boxes.Any(box.Contains)).ToList();
         var nodes = boxes.Where(box => !frames.Contains(box)).ToList();
 
         var kind = new Kind[width, height];
-        var owner = new int[width, height];
-        for (int y = 0; y < height; y++)
+        int[,] owner = new int[width, height];
+        for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
                 owner[x, y] = -1;
                 kind[x, y] = Blank(x, y) ? Kind.Space : LineGlyph(x, y) ? Kind.Line : Kind.Label;
             }
+        }
+
         var facts = new List<string>();
         Rect? Parent(Rect box) {
             Rect? best = null;
-            foreach (Rect frame in frames)
+            foreach (Rect frame in frames) {
                 if (frame.Contains(box) && (best is not { } b || b.Contains(frame)))
                     best = frame;
+            }
+
             return best;
         }
-        bool InChild(Rect box, int x, int y) => boxes.Any(other => box.Contains(other) && other.Holds(x, y));
+        bool InChild(Rect box, int x, int y) {
+            return boxes.Any(other => box.Contains(other) && other.Holds(x, y));
+        }
         // Frame titles: the text on the top border (Mermaid 13), or else on the first row inside (Diagramma).
         var titles = new Dictionary<Rect, string>();
         foreach (Rect frame in frames) {
             var title = new StringBuilder();
-            for (int x = frame.X + 1; x < frame.X2; x++)
+            for (int x = frame.X + 1; x < frame.X2; x++) {
                 if (kind[x, frame.Y] == Kind.Label)
                     title.Append(At(x, frame.Y));
+            }
+
             if (title.Length == 0) {
-                for (int x = frame.X + 1; x < frame.X2; x++)
+                for (int x = frame.X + 1; x < frame.X2; x++) {
                     if (kind[x, frame.Y + 1] == Kind.Label && !InChild(frame, x, frame.Y + 1)) {
                         title.Append(At(x, frame.Y + 1));
                         kind[x, frame.Y + 1] = Kind.Frame;
                     }
+                }
             }
             titles[frame] = Squash(title.ToString());
-            for (int y = frame.Y; y <= frame.Y2; y++)
-                for (int x = frame.X; x <= frame.X2; x++)
+            for (int y = frame.Y; y <= frame.Y2; y++) {
+                for (int x = frame.X; x <= frame.X2; x++) {
                     if (frame.OnBorder(x, y))
                         kind[x, y] = Kind.Frame;
+                }
+            }
         }
-        var labels = new string[nodes.Count];
+        string[] labels = new string[nodes.Count];
         for (int i = 0; i < nodes.Count; i++) {
             Rect node = nodes[i];
             // An entity table's name is above its rule; its rows are below it.
             int rule = node.Y2;
-            for (int y = node.Y + 1; (er || cls) && y < node.Y2 && rule == node.Y2; y++)
+            for (int y = node.Y + 1; (er || cls) && y < node.Y2 && rule == node.Y2; y++) {
                 if (RuleRow(node, y))
                     rule = y;
+            }
+
             var label = new StringBuilder();
-            for (int y = node.Y; y <= node.Y2; y++)
+            for (int y = node.Y; y <= node.Y2; y++) {
                 for (int x = node.X; x <= node.X2; x++) {
                     owner[x, y] = i;
                     if (!node.OnBorder(x, y) && !Blank(x, y) && y < rule)
                         label.Append(At(x, y));
                     kind[x, y] = Kind.Node;
                 }
+            }
+
             labels[i] = Squash(label.ToString());
             // A class annotation, `«x»` in Unicode and `<<x>>` in ASCII.
             if (cls)
@@ -424,29 +482,32 @@ internal static class GridFacts {
         }
         foreach (Rect frame in frames)
             facts.Add("group " + titles[frame]);
-        for (int i = 0; i < nodes.Count; i++)
+        for (int i = 0; i < nodes.Count; i++) {
             if (Parent(nodes[i]) is { } parent)
                 facts.Add($"in {titles[parent]}: {labels[i]}");
-        foreach (Rect frame in frames)
+        }
+
+        foreach (Rect frame in frames) {
             if (Parent(frame) is { } parent)
                 facts.Add($"in {titles[parent]}: {titles[frame]}");
+        }
 
         // A class relationship's end marks: a mark glyph between the end of a line and a box's border, or for a lollipop between the
         // line and a blank, past which its interface's name is written. Each joins the line only; a lollipop's interface is found later.
         var classMarks = new Dictionary<(int X, int Y), (char Mark, int Arms, int Into)>();
-        for (int y = 0; cls && y < height; y++)
+        for (int y = 0; cls && y < height; y++) {
             for (int x = 0; x < width; x++) {
                 char letter = ClassMark(At(x, y));
                 if (letter == '\0' || kind[x, y] is Kind.Node or Kind.Frame)
                     continue;
-                foreach (var d in Directions) {
+                foreach ((int Dx, int Dy, int Arm, int Back) d in Directions) {
                     // d leads into the box (or the interface); the line comes from the other way.
                     int lx = x - d.Dx, ly = y - d.Dy, nx = x + d.Dx, ny = y + d.Dy;
                     if (lx < 0 || ly < 0 || lx >= width || ly >= height || nx < 0 || ny < 0 || nx >= width || ny >= height)
                         continue;
                     bool line = kind[lx, ly] == Kind.Line && (Glyph(At(lx, ly)).Arms & d.Arm) != 0;
                     bool box = kind[nx, ny] == Kind.Node
-                        || letter == 'o' && Blank(nx, ny) && nx + d.Dx >= 0 && ny + d.Dy >= 0 && nx + d.Dx < width && ny + d.Dy < height && kind[nx + d.Dx, ny + d.Dy] == Kind.Label;
+                        || (letter == 'o' && Blank(nx, ny) && nx + d.Dx >= 0 && ny + d.Dy >= 0 && nx + d.Dx < width && ny + d.Dy < height && kind[nx + d.Dx, ny + d.Dy] == Kind.Label);
                     if (!line || !box)
                         continue;
                     classMarks[(x, y)] = (letter, kind[nx, ny] == Kind.Node ? d.Arm | d.Back : d.Back, d.Arm);
@@ -454,34 +515,45 @@ internal static class GridFacts {
                     break;
                 }
             }
+        }
         // A multiplicity's dots and star run on from its text (0..*, 1..*).
-        for (int y = 0; cls && y < height; y++)
-            for (int x = 1; x < width; x++)
+        for (int y = 0; cls && y < height; y++) {
+            for (int x = 1; x < width; x++) {
                 if (kind[x - 1, y] == Kind.Label && kind[x, y] == Kind.Line && At(x, y) is "." or "*" && !classMarks.ContainsKey((x, y)))
                     kind[x, y] = Kind.Label;
+            }
+        }
         // A wide character's second cell, and a space between two words, belong to the label.
-        for (int y = 0; y < height; y++)
-            for (int x = 1; x < width; x++)
-                if (kind[x, y] == Kind.Space && kind[x - 1, y] == Kind.Label && (At(x, y).Length == 0 || x + 1 < width && kind[x + 1, y] == Kind.Label))
+        for (int y = 0; y < height; y++) {
+            for (int x = 1; x < width; x++) {
+                if (kind[x, y] == Kind.Space && kind[x - 1, y] == Kind.Label && (At(x, y).Length == 0 || (x + 1 < width && kind[x + 1, y] == Kind.Label)))
                     kind[x, y] = Kind.Label;
+            }
+        }
 
         // Arms. An ASCII '+' turns or crosses toward the lines beside it; four arms cross, so the two ways stay apart.
-        var arms = new int[width, height];
-        for (int y = 0; y < height; y++)
-            for (int x = 0; x < width; x++)
+        int[,] arms = new int[width, height];
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
                 if (kind[x, y] == Kind.Line)
                     arms[x, y] = Glyph(At(x, y)).Arms;
+            }
+        }
+
         foreach (((int x, int y), (_, int markArms, _)) in classMarks)
             arms[x, y] = markArms;
         // ER marks sit on the line: each takes the arms of the lines, marks and tees beside it. A '|' is a bar only across a
         // line, and an '=' only along a vertical one; otherwise they are lines.
-        var mark = new bool[width, height];
+        bool[,] mark = new bool[width, height];
         if (er) {
             // A mark drawn over a frame's border is a mark too; a frame's own '|' or '=' is not.
-            bool Candidate(int x, int y) => x >= 0 && y >= 0 && x < width && y < height && Mark(x, y)
-                && (kind[x, y] is Kind.Line or Kind.Label || kind[x, y] == Kind.Frame && At(x, y) is not ("|" or "=" or "╪"));
+            bool Candidate(int x, int y) {
+                return x >= 0 && y >= 0 && x < width && y < height && Mark(x, y)
+                && (kind[x, y] is Kind.Line or Kind.Label || (kind[x, y] == Kind.Frame && At(x, y) is not ("|" or "=" or "╪")));
+            }
+
             var found = new List<(int X, int Y, int Arms)>();
-            for (int y = 0; y < height; y++)
+            for (int y = 0; y < height; y++) {
                 for (int x = 0; x < width; x++) {
                     if (!Candidate(x, y))
                         continue;
@@ -492,27 +564,31 @@ internal static class GridFacts {
                         "|" or "}" or "{" => Left | Right,
                         _ => 0,
                     };
-                    foreach (var d in Directions) {
+                    foreach ((int Dx, int Dy, int Arm, int Back) d in Directions) {
                         int nx = x + d.Dx, ny = y + d.Dy;
                         if (nx < 0 || ny < 0 || nx >= width || ny >= height)
                             continue;
                         bool beside = Candidate(nx, ny);
                         // A frame joins a mark at a tee only (where a relationship ends on its group), never along its side.
                         bool tee = kind[nx, ny] != Kind.Frame || Count(Glyph(At(nx, ny)).Arms) >= 3;
-                        if (beside || kind[nx, ny] is Kind.Line or Kind.Node or Kind.Frame && tee && (Glyph(At(nx, ny)).Arms & d.Back) != 0)
+                        if (beside || (kind[nx, ny] is Kind.Line or Kind.Node or Kind.Frame && tee && (Glyph(At(nx, ny)).Arms & d.Back) != 0))
                             through |= d.Arm;
                         if (axis != 0 && (d.Arm & axis) == 0 && (beside || At(nx, ny) == "+"))
                             continue;
-                        if (beside || kind[nx, ny] is Kind.Line or Kind.Node or Kind.Frame && tee && (Glyph(At(nx, ny)).Arms & d.Back) != 0)
+                        if (beside || (kind[nx, ny] is Kind.Line or Kind.Node or Kind.Frame && tee && (Glyph(At(nx, ny)).Arms & d.Back) != 0))
                             joined |= d.Arm;
                     }
                     string cell = At(x, y);
                     // A line running through a '|' (or an ASCII '=' across) is that line.
-                    if (joined == 0 || cell == "|" && ((joined & (Left | Right)) == 0 || (through & (Up | Down)) == (Up | Down))
-                        || cell == "=" && ((joined & (Up | Down)) == 0 || (through & (Left | Right)) == (Left | Right)))
+                    if (joined == 0 || (cell == "|" && ((joined & (Left | Right)) == 0 || (through & (Up | Down)) == (Up | Down)))
+                        || (cell == "=" && ((joined & (Up | Down)) == 0 || (through & (Left | Right)) == (Left | Right)))) {
                         continue;
+                    }
+
                     found.Add((x, y, joined));
                 }
+            }
+
             foreach ((int x, int y, int joined) in found) {
                 kind[x, y] = Kind.Line;
                 arms[x, y] = joined;
@@ -527,19 +603,25 @@ internal static class GridFacts {
             }
             return nx < 0 || ny < 0 || nx >= width || ny >= height ? null : (nx, ny);
         }
-        for (int y = 0; y < height; y++)
+        for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
                 if (kind[x, y] != Kind.Line || At(x, y) != "+")
                     continue;
                 int resolved = 0;
-                foreach (var d in Directions)
+                foreach ((int Dx, int Dy, int Arm, int Back) d in Directions) {
                     if (Step(x, y, d) is { } n && kind[n.X, n.Y] == Kind.Line && ((mark[n.X, n.Y] ? arms[n.X, n.Y] : Glyph(At(n.X, n.Y)).Arms) & d.Back) != 0)
                         resolved |= d.Arm;
+                }
+
                 arms[x, y] = resolved;
             }
+        }
         // Two turning '+' side by side, each with three arms, are two corners of two lines: no line has a T.
-        static int Count(int arms) => System.Numerics.BitOperations.PopCount((uint)arms);
-        for (int y = 0; y < height; y++)
+        static int Count(int arms) {
+            return System.Numerics.BitOperations.PopCount((uint)arms);
+        }
+
+        for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
                 if (kind[x, y] != Kind.Line || At(x, y) != "+" || Count(arms[x, y]) != 3)
                     continue;
@@ -552,10 +634,11 @@ internal static class GridFacts {
                     arms[x, y + 1] &= ~Up;
                 }
             }
+        }
 
         // Union-find over lanes: a crossing cell has a horizontal and a vertical lane, any other line cell one, and each
         // label run one.
-        var lane = new int[width, height, 2];
+        int[,,] lane = new int[width, height, 2];
         var sets = new List<int>();
         int NewSet() {
             sets.Add(sets.Count);
@@ -566,19 +649,30 @@ internal static class GridFacts {
                 a = sets[a] = sets[sets[a]];
             return a;
         }
-        void Union(int a, int b) => sets[Find(a)] = Find(b);
-        bool Crossing(int x, int y) => arms[x, y] == All && (Head(At(x, y)) != All || cls && At(x, y) == "x") && !mark[x, y];
-        int LaneOf(int x, int y, int arm) => Crossing(x, y) && arm is Up or Down ? lane[x, y, 1] : lane[x, y, 0];
-        for (int y = 0; y < height; y++)
-            for (int x = 0; x < width; x++)
+        void Union(int a, int b) {
+            sets[Find(a)] = Find(b);
+        }
+
+        bool Crossing(int x, int y) {
+            return arms[x, y] == All && (Head(At(x, y)) != All || (cls && At(x, y) == "x")) && !mark[x, y];
+        }
+
+        int LaneOf(int x, int y, int arm) {
+            return Crossing(x, y) && arm is Up or Down ? lane[x, y, 1] : lane[x, y, 0];
+        }
+
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
                 if (kind[x, y] == Kind.Line) {
                     lane[x, y, 0] = NewSet();
                     lane[x, y, 1] = Crossing(x, y) ? NewSet() : lane[x, y, 0];
                 }
+            }
+        }
         // Label runs: label cells side by side on a row.
         var runs = new List<(int Y, int X1, int X2, int Set)>();
-        var runOf = new int[width, height];
-        for (int y = 0; y < height; y++)
+        int[,] runOf = new int[width, height];
+        for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
                 runOf[x, y] = -1;
                 if (kind[x, y] != Kind.Label)
@@ -591,11 +685,13 @@ internal static class GridFacts {
                 runOf[x, y] = runs.Count;
                 runs.Add((y, x, x, NewSet()));
             }
-        for (int y = 0; y < height; y++)
+        }
+
+        for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
                 if (kind[x, y] != Kind.Line)
                     continue;
-                foreach (var d in Directions) {
+                foreach ((int Dx, int Dy, int Arm, int Back) d in Directions) {
                     if ((arms[x, y] & d.Arm) == 0 || Step(x, y, d) is not { } n)
                         continue;
                     if (kind[n.X, n.Y] == Kind.Line && (arms[n.X, n.Y] & d.Back) != 0)
@@ -607,12 +703,13 @@ internal static class GridFacts {
                 }
                 // An ER label one or two blanks beside a line down (Mermaid 13 writes a self-loop's so) is that line's, when no
                 // other line is as near it.
-                foreach (var d in Directions) {
+                foreach ((int Dx, int Dy, int Arm, int Back) d in Directions) {
                     if (!er || d.Dy != 0 || arms[x, y] != (Up | Down) || Beside(x, y, d.Dx) is not { } run || Beside(d.Dx > 0 ? runs[run].X2 : runs[run].X1, y, d.Dx, run) is not null)
                         continue;
                     Union(LaneOf(x, y, Up), runs[run].Set);
                 }
             }
+        }
         // The label run one or two blanks from (x, y) toward dx; from a run (except), the line one or two blanks from its end.
         int? Beside(int x, int y, int dx, int except = -1) {
             for (int blanks = 1; blanks <= 2; blanks++) {
@@ -629,19 +726,26 @@ internal static class GridFacts {
         // A label no line runs into: none on the cells above, below or at its ends.
         bool Alone(int run) {
             (int y, int x1, int x2, _) = runs[run];
-            bool Line(int x, int row) => x >= 0 && row >= 0 && x < width && row < height && kind[x, row] == Kind.Line;
-            for (int x = x1; x <= x2; x++)
+            bool Line(int x, int row) {
+                return x >= 0 && row >= 0 && x < width && row < height && kind[x, row] == Kind.Line;
+            }
+
+            for (int x = x1; x <= x2; x++) {
                 if (Line(x, y - 1) || Line(x, y + 1))
                     return false;
+            }
+
             return !Line(x1 - 1, y) && !Line(x2 + 1, y);
         }
         // A run right above or below another, overlapping it, is the next line of the same label.
-        foreach (var run in runs)
-            for (int x = run.X1; x <= run.X2; x++)
+        foreach ((int Y, int X1, int X2, int Set) run in runs) {
+            for (int x = run.X1; x <= run.X2; x++) {
                 if (run.Y + 1 < height && runOf[x, run.Y + 1] is >= 0 and var below) {
                     Union(run.Set, runs[below].Set);
                     break;
                 }
+            }
+        }
 
         // Ends: a lane that runs into a node's border.
         var ends = new Dictionary<int, List<(string Node, char Mark)>>();
@@ -649,7 +753,7 @@ internal static class GridFacts {
         var weights = new Dictionary<int, int[]>();
         // A class relationship's ends: its mark, the end cell and the way into the box.
         var classEnds = new Dictionary<int, List<(char Mark, int X, int Y, int Dx, int Dy)>>();
-        for (int y = 0; y < height; y++)
+        for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
                 if (kind[x, y] != Kind.Line)
                     continue;
@@ -660,7 +764,7 @@ internal static class GridFacts {
                         weights[set] = counts = new int[4];
                     counts[(int)weight]++;
                 }
-                foreach (var d in Directions) {
+                foreach ((int Dx, int Dy, int Arm, int Back) d in Directions) {
                     if ((arms[x, y] & d.Arm) == 0 || Step(x, y, d) is not { } n)
                         continue;
                     // An ER relationship can end on a group: a tee on its border with no line going on inside.
@@ -675,19 +779,19 @@ internal static class GridFacts {
                     int head = Head(At(x, y));
                     char end = !er && (head == d.Arm || head == All) ? EndMark(At(x, y), false) : '\0';
                     int key = Find(LaneOf(x, y, d.Arm));
-                    if (!ends.TryGetValue(key, out var list))
+                    if (!ends.TryGetValue(key, out List<(string Node, char Mark)>? list))
                         ends[key] = list = [];
                     list.Add((group ?? labels[owner[n.X, n.Y]], end));
                     if (cls) {
-                        if (!classEnds.TryGetValue(key, out var found))
+                        if (!classEnds.TryGetValue(key, out List<(char Mark, int X, int Y, int Dx, int Dy)>? found))
                             classEnds[key] = found = [];
-                        found.Add((classMarks.TryGetValue((x, y), out var classMark) ? classMark.Mark : '\0', x, y, d.Dx, d.Dy));
+                        found.Add((classMarks.TryGetValue((x, y), out (char Mark, int Arms, int Into) classMark) ? classMark.Mark : '\0', x, y, d.Dx, d.Dy));
                     }
                     if (er) {
                         // The end cell, then the one before it along the line.
                         char first = mark[x, y] ? MarkKind(At(x, y)) : '\0';
                         char second = first != '\0' && x - d.Dx >= 0 && y - d.Dy >= 0 && mark[x - d.Dx, y - d.Dy] ? MarkKind(At(x - d.Dx, y - d.Dy)) : '\0';
-                        if (!marks.TryGetValue(key, out var found))
+                        if (!marks.TryGetValue(key, out List<string>? found))
                             marks[key] = found = [];
                         found.Add((first, second) switch {
                             ('m', 'r') => "}o",
@@ -700,10 +804,12 @@ internal static class GridFacts {
                     }
                 }
             }
+        }
+
         var labelText = new Dictionary<int, List<string>>();
-        foreach (var run in runs.OrderBy(run => run.Y).ThenBy(run => run.X1)) {
+        foreach ((int Y, int X1, int X2, int Set) run in runs.OrderBy(run => run.Y).ThenBy(run => run.X1)) {
             int key = Find(run.Set);
-            if (!labelText.TryGetValue(key, out var texts))
+            if (!labelText.TryGetValue(key, out List<string>? texts))
                 labelText[key] = texts = [];
             var text = new StringBuilder();
             for (int x = run.X1; x <= run.X2; x++)
@@ -715,13 +821,13 @@ internal static class GridFacts {
         foreach (((int x, int y), (char letter, int markArms, int into)) in classMarks) {
             if ((markArms & into) != 0)
                 continue;
-            var d = Directions.First(direction => direction.Arm == into);
+            (int Dx, int Dy, int Arm, int Back) d = Directions.First(direction => direction.Arm == into);
             int run = runOf[x + (2 * d.Dx), y + (2 * d.Dy)], key = Find(LaneOf(x, y, d.Back)), set = Find(runs[run].Set);
             string name = Squash(string.Concat(labelText[set]));
-            if (!ends.TryGetValue(key, out var list))
+            if (!ends.TryGetValue(key, out List<(string Node, char Mark)>? list))
                 ends[key] = list = [];
             list.Add((name, '\0'));
-            if (!classEnds.TryGetValue(key, out var found))
+            if (!classEnds.TryGetValue(key, out List<(char Mark, int X, int Y, int Dx, int Dy)>? found))
                 classEnds[key] = found = [];
             found.Add((letter, x, y, d.Dx, d.Dy));
             interfaces.Add(set);
@@ -730,12 +836,12 @@ internal static class GridFacts {
         // Each class end's multiplicity: a label that no line runs into, one blank beside the line, as near the end as there is one.
         var multiplicities = new Dictionary<(int Key, int End), string>();
         var taken = new HashSet<int>();
-        foreach (var (key, end, x, y, dx, dy) in classEnds.SelectMany(pair => pair.Value.Select((end, index) => (pair.Key, index, end.X, end.Y, end.Dx, end.Dy))).OrderBy(end => end.Y).ThenBy(end => end.X).ToList()) {
+        foreach ((int key, int end, int x, int y, int dx, int dy) in classEnds.SelectMany(pair => pair.Value.Select((end, index) => (pair.Key, index, end.X, end.Y, end.Dx, end.Dy))).OrderBy(end => end.Y).ThenBy(end => end.X).ToList()) {
             for (int k = 0; k <= 8 && !multiplicities.ContainsKey((key, end)); k++) {
                 foreach ((int cx, int cy, bool fromLeft) in dx == 0
                     ? new[] { (x + 2, y - (dy * k), true), (x - 2, y - (dy * k), false) }
                     : [(x - (dx * k), y + 2, dx < 0), (x - (dx * k), y - 2, dx < 0)]) {
-                    if (cx < 0 || cy < 0 || cx >= width || cy >= height || runOf[cx, cy] is var run && (run < 0 || !taken.Add(run)))
+                    if (cx < 0 || cy < 0 || cx >= width || cy >= height || (runOf[cx, cy] is var run && (run < 0 || !taken.Add(run))))
                         continue;
                     int set = Find(runs[run].Set);
                     if ((fromLeft ? runs[run].X1 : runs[run].X2) != cx || ends.ContainsKey(set) || interfaces.Contains(set)) {
@@ -751,12 +857,14 @@ internal static class GridFacts {
             }
         }
         facts.AddRange(keyFacts);
-        foreach (var (key, list) in ends) {
+        foreach ((int key, List<(string Node, char Mark)>? list) in ends) {
             char stroke = '-';
-            if (weights.TryGetValue(key, out int[]? counts))
+            if (weights.TryGetValue(key, out int[]? counts)) {
                 stroke = counts[(int)Weight.Thick] > Math.Max(counts[(int)Weight.Solid], counts[(int)Weight.Dotted]) ? '='
                     : counts[(int)Weight.Dotted] > counts[(int)Weight.Solid] ? '.' : '-';
-            string label = labelText.TryGetValue(key, out var texts) ? Squash(string.Concat(texts)) : "";
+            }
+
+            string label = labelText.TryGetValue(key, out List<string>? texts) ? Squash(string.Concat(texts)) : "";
             // An ER relationship's turns are solid even when the line is dashed.
             if (er && counts is not null && counts[(int)Weight.Dotted] > 0)
                 stroke = '.';
@@ -765,7 +873,7 @@ internal static class GridFacts {
                 continue;
             }
             if (cls && list.Count == 2) {
-                var at = classEnds[key];
+                List<(char Mark, int X, int Y, int Dx, int Dy)> at = classEnds[key];
                 facts.Add(ClassRelationship(list[0].Node, list[1].Node, ClassEnd(at[0].Mark, multiplicities.GetValueOrDefault((key, 0))),
                     ClassEnd(at[1].Mark, multiplicities.GetValueOrDefault((key, 1))), stroke == '.' ? '.' : '-', label));
                 continue;
@@ -782,14 +890,16 @@ internal static class GridFacts {
             var plain = list.Where(end => end.Mark == '\0').ToList();
             var marked = list.Where(end => end.Mark != '\0').ToList();
             if (plain.Count == 0 || marked.Count == 0) {
-                for (int i = 0; i < list.Count; i++)
+                for (int i = 0; i < list.Count; i++) {
                     for (int j = i + 1; j < list.Count; j++)
                         facts.Add(Edge(list[i].Node, list[j].Node, MarkAtStart(list[i].Mark), list[j].Mark, stroke, null));
+                }
             }
             else {
-                foreach (var from in plain)
-                    foreach (var to in marked)
+                foreach ((string Node, char Mark) from in plain) {
+                    foreach ((string Node, char Mark) to in marked)
                         facts.Add(Edge(from.Node, to.Node, '\0', to.Mark, stroke, null));
+                }
             }
             if (label.Length > 0)
                 facts.Add($"label {label}");
@@ -797,57 +907,80 @@ internal static class GridFacts {
         facts.Sort(StringComparer.Ordinal);
         return facts;
 
-        static char MarkAtStart(char mark) => mark == '>' ? '<' : mark;
+        static char MarkAtStart(char mark) {
+            return mark == '>' ? '<' : mark;
+        }
     }
 
     /// <summary>The same facts from Mermaid's model of the diagram, as recorded in the goldens fixture.</summary>
-    internal static List<string> FromModel(System.Text.Json.JsonElement model) {
+    internal static List<string> FromModel(JsonElement model) {
         var facts = new List<string>();
-        foreach (var node in model.GetProperty("nodes").EnumerateArray()) {
+        foreach (JsonElement node in model.GetProperty("nodes").EnumerateArray()) {
             string label = Squash(node.GetProperty("label").GetString()!);
             facts.Add("node " + label);
-            if (node.TryGetProperty("rows", out var rows))
-                foreach (var row in rows.EnumerateArray())
+            if (node.TryGetProperty("rows", out JsonElement rows)) {
+                foreach (JsonElement row in rows.EnumerateArray())
                     facts.Add($"row {label}: {string.Join('|', row.EnumerateArray().Select(cell => Squash(cell.GetString()!)))}");
-            if (node.TryGetProperty("parent", out var parent))
+            }
+
+            if (node.TryGetProperty("parent", out JsonElement parent))
                 facts.Add($"in {Squash(parent.GetString()!)}: {label}");
         }
-        foreach (var group in model.GetProperty("groups").EnumerateArray()) {
+        foreach (JsonElement group in model.GetProperty("groups").EnumerateArray()) {
             string label = Squash(group.GetProperty("label").GetString()!);
             facts.Add("group " + label);
-            if (group.TryGetProperty("parent", out var parent))
+            if (group.TryGetProperty("parent", out JsonElement parent))
                 facts.Add($"in {Squash(parent.GetString()!)}: {label}");
         }
-        foreach (var edge in model.GetProperty("edges").EnumerateArray()) {
+        foreach (JsonElement edge in model.GetProperty("edges").EnumerateArray()) {
             string stroke = edge.GetProperty("stroke").GetString()!;
             if (stroke == "invisible")
                 continue;
-            static char Mark(string end, bool start) => end switch {
-                "arrow_point" => start ? '<' : '>',
-                "arrow_circle" => 'o',
-                "arrow_cross" => 'x',
-                _ => '\0',
-            };
+            static char Mark(string end, bool start) {
+                return end switch {
+                    "arrow_point" => start ? '<' : '>',
+                    "arrow_circle" => 'o',
+                    "arrow_cross" => 'x',
+                    _ => '\0',
+                };
+            }
+
             facts.Add(Edge(Squash(edge.GetProperty("from").GetString()!), Squash(edge.GetProperty("to").GetString()!),
                 Mark(edge.GetProperty("start").GetString()!, true), Mark(edge.GetProperty("end").GetString()!, false),
                 stroke switch { "dotted" => '.', "thick" => '=', _ => '-' }, Squash(edge.GetProperty("label").GetString()!)));
         }
         // A class diagram: its classes' members, its lollipops' interfaces, its relations and the key of the markers they draw.
-        foreach (var node in model.GetProperty("nodes").EnumerateArray())
-            if (node.TryGetProperty("members", out var members))
-                foreach (var member in members.EnumerateArray())
+        foreach (JsonElement node in model.GetProperty("nodes").EnumerateArray()) {
+            if (node.TryGetProperty("members", out JsonElement members)) {
+                foreach (JsonElement member in members.EnumerateArray())
                     facts.Add($"member {Squash(node.GetProperty("label").GetString()!)}: {Squash(member.GetString()!)}");
-        if (model.TryGetProperty("interfaces", out var interfaces))
-            foreach (var name in interfaces.EnumerateArray())
+            }
+        }
+
+        if (model.TryGetProperty("interfaces", out JsonElement interfaces)) {
+            foreach (JsonElement name in interfaces.EnumerateArray())
                 facts.Add("interface " + Squash(name.GetString()!));
-        if (model.TryGetProperty("relations", out var relations)) {
+        }
+
+        if (model.TryGetProperty("relations", out JsonElement relations)) {
             var key = new List<string>();
-            foreach (var relation in relations.EnumerateArray()) {
+            foreach (JsonElement relation in relations.EnumerateArray()) {
                 bool dashed = relation.GetProperty("line").GetString() == "dashed";
-                static char Mark(string marker) => marker switch {
-                    "aggregation" => 'O', "composition" => '*', "extension" => 'T', "dependency" => '>', "lollipop" => 'o', _ => '\0',
-                };
-                string? Text(string name) => relation.TryGetProperty(name, out var text) ? text.GetString() : null;
+                static char Mark(string marker) {
+                    return marker switch {
+                        "aggregation" => 'O',
+                        "composition" => '*',
+                        "extension" => 'T',
+                        "dependency" => '>',
+                        "lollipop" => 'o',
+                        _ => '\0',
+                    };
+                }
+
+                string? Text(string name) {
+                    return relation.TryGetProperty(name, out JsonElement text) ? text.GetString() : null;
+                }
+
                 string start = relation.GetProperty("start").GetString()!, end = relation.GetProperty("end").GetString()!;
                 facts.Add(ClassRelationship(Squash(Text("from")!), Squash(Text("to")!), ClassEnd(Mark(start), Text("startLabel")), ClassEnd(Mark(end), Text("endLabel")),
                     dashed ? '.' : '-', Squash(Text("label") ?? "")));
@@ -867,11 +1000,14 @@ internal static class GridFacts {
             }
             facts.AddRange(key);
         }
-        if (model.TryGetProperty("relationships", out var relationships))
-            foreach (var relationship in relationships.EnumerateArray())
+        if (model.TryGetProperty("relationships", out JsonElement relationships)) {
+            foreach (JsonElement relationship in relationships.EnumerateArray()) {
                 facts.Add(Relationship(Squash(relationship.GetProperty("from").GetString()!), Squash(relationship.GetProperty("to").GetString()!),
                     Cardinality(relationship.GetProperty("fromCardinality").GetString()!), Cardinality(relationship.GetProperty("toCardinality").GetString()!),
                     relationship.GetProperty("identifying").GetBoolean() ? '-' : '.', Squash(relationship.GetProperty("label").GetString()!)));
+            }
+        }
+
         facts.Sort(StringComparer.Ordinal);
         return facts;
     }
@@ -880,9 +1016,11 @@ internal static class GridFacts {
     internal static string[] Compare(IEnumerable<string> expected, IEnumerable<string> actual) {
         var left = expected.ToList();
         var findings = new List<string>();
-        foreach (string item in actual)
+        foreach (string item in actual) {
             if (!left.Remove(item))
                 findings.Add("+" + item);
+        }
+
         findings.AddRange(left.Select(item => "-" + item));
         findings.Sort(StringComparer.Ordinal);
         return [.. findings];

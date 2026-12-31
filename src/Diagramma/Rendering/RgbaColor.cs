@@ -1,5 +1,3 @@
-using Diagramma.Styling;
-
 namespace Diagramma;
 
 /// <summary>
@@ -14,7 +12,9 @@ public readonly record struct RgbaColor(int Rgb, byte Alpha = 255) {
 
     /// <summary>An opaque color from its number, as <c>0xE8F5E9</c>. What takes the color refuses a number that is none.</summary>
     /// <param name="rgb">RGB, 0x000000–0xffffff.</param>
-    public static implicit operator RgbaColor(int rgb) => new(rgb);
+    public static implicit operator RgbaColor(int rgb) {
+        return new(rgb);
+    }
 
     /// <summary>An opaque color from its red, green and blue.</summary>
     /// <param name="red">Red, 0 to 255.</param>

@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace Diagramma.Mermaid.Diagrams;
 
 /// <summary>
@@ -15,12 +13,16 @@ internal readonly record struct Cap {
     /// <param name="what">What is counted, in the plural.</param>
     /// <param name="option">The option that raises it, or null where it is fixed.</param>
     /// <param name="count">How many the diagram has, or 0 where counting stopped at the limit.</param>
-    internal Cap(long most, string what, string? option = null, long count = 0) => (_most, _what, _option, _count) = (most, what, option, count);
+    internal Cap(long most, string what, string? option = null, long count = 0) {
+        (_most, _what, _option, _count) = (most, what, option, count);
+    }
 
-    private Cap(long most, string what, string? option, long count, string unit) : this(most, what, option, count) => _unit = unit;
+    private Cap(long most, string what, string? option, long count, string unit) : this(most, what, option, count) {
+        _unit = unit;
+    }
 
-    internal static Cap Nodes(long most, string what, bool host, long count = 0) => new(most, what, host ? nameof(Layout.LayoutSettings.MaxNodes) : null, count);
-    internal static Cap Edges(long most, string what, bool host, long count = 0) => new(most, what, host ? nameof(Layout.LayoutSettings.MaxEdges) : null, count);
+    internal static Cap Nodes(long most, string what, bool host, long count = 0) => new(most, what, host ? nameof(LayoutSettings.MaxNodes) : null, count);
+    internal static Cap Edges(long most, string what, bool host, long count = 0) => new(most, what, host ? nameof(LayoutSettings.MaxEdges) : null, count);
 
     /// <summary>The lower of the host's limit, which it can raise, and the type's own, which it can't pass.</summary>
     internal static Cap Nodes(int host, int type, string what) => Nodes(Math.Min(host, type), what, host < type);
@@ -29,14 +31,14 @@ internal readonly record struct Cap {
     internal static Cap Edges(int host, int type, string what) => Edges(Math.Min(host, type), what, host < type);
 
     /// <summary>How many styles, or boxes with one; <paramref name="host"/> where the option counts them.</summary>
-    internal static Cap Styles(long most, string what, bool host) => new(most, what, host ? nameof(Layout.LayoutSettings.MaxStyleEntries) : null);
+    internal static Cap Styles(long most, string what, bool host) => new(most, what, host ? nameof(LayoutSettings.MaxStyleEntries) : null);
 
     /// <summary>How deep <paramref name="what"/> (plural) may nest.</summary>
-    internal static Cap Depth(long most, string what, bool host) => new(most, what, host ? nameof(Layout.LayoutSettings.MaxDepth) : null, 0, "levels");
+    internal static Cap Depth(long most, string what, bool host) => new(most, what, host ? nameof(LayoutSettings.MaxDepth) : null, 0, "levels");
 
     /// <summary>How long <paramref name="what"/> (with its article) may be.</summary>
     internal static Cap Length(long most, string what, bool host, long count = 0, string unit = "characters") =>
-        new(most, what, host ? nameof(Layout.LayoutSettings.MaxLabelLength) : null, count, unit);
+        new(most, what, host ? nameof(LayoutSettings.MaxLabelLength) : null, count, unit);
 
     /// <summary>As <see cref="Length(long, string, bool, long, string)"/>, for a limit that another option sets.</summary>
     internal static Cap Length(long most, string what, string option, long count) => new(most, what, option, count, "characters");

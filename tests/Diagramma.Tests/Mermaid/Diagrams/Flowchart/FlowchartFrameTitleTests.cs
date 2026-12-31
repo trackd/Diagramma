@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Flowchart;
 
@@ -26,6 +25,8 @@ public sealed class FlowchartFrameTitleTests {
         Assert.Equal(x, Number("x"), 0.1f);
         Assert.Equal(y, Number("y"), 0.1f);
 
-        float Number(string name) => float.Parse((string)title.Attribute(name)!, CultureInfo.InvariantCulture);
+        float Number(string name) {
+            return float.Parse((string)title.Attribute(name)!, CultureInfo.InvariantCulture);
+        }
     }
 }

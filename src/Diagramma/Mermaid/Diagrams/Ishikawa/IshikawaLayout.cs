@@ -62,9 +62,9 @@ internal sealed class IshikawaLayout {
             (Cause? owner, int depth) = causes.TryGetValue(document.Row(row).Parent, out (Cause Cause, int Depth) above) ? (above.Cause, above.Depth + 1) : (null, 0);
             if (depth > options.MaxDepth)
                 return document.Fail(document.Row(row).Span, DiagnosticCode.NestingTooDeep, Cap.Depth(options.MaxDepth, "Causes", host: true));
-            var font = depth == 0 ? chart.Font with { Size = 14 } : chart.Font;
+            LabelFont font = depth == 0 ? chart.Font with { Size = 14 } : chart.Font;
             float wrap = depth == 0 ? 110f * font.Size / 16 : depth == 1 ? float.PositiveInfinity : 144f * font.Size / 16;
-            var label = chart.Wrap(text, font, wrap, depth == 0);
+            PixelText label = chart.Wrap(text, font, wrap, depth == 0);
             // Mermaid 13 names a cause by its place among its siblings and theirs (diagram-ishikawa parser/ast.ts).
             AstName? place = !AstNames.On ? null : owner is null ? new("effect")
                 : chart.Scene.SceneParts[owner.Part].Ast is { Number: > 0 } outer ? new("cause:", outer.Name + outer.Number.ToString(CultureInfo.InvariantCulture) + ".", Number: owner.Causes.Count + 1)
@@ -188,16 +188,21 @@ internal sealed class IshikawaLayout {
             int upper = 0, lower = 0, max = 0;
             for (int i = 0; i < effect.Causes.Count; i++) {
                 int count = effect.Causes[i].Below;
-                if (i % 2 == 0) upper += count; else lower += count;
-                if (i % 2 == side) max = Math.Max(max, count);
+                if (i % 2 == 0)
+                    upper += count;
+                else
+                    lower += count;
+                if (i % 2 == side)
+                    max = Math.Max(max, count);
             }
             int total = upper + lower;
             float share = total == 0 ? 250 : MathF.Max(75, 500f * (side == 0 ? upper : lower) / total);
             return MathF.Max(share, max * 2 * _chart.Font.Size);
         }
 
-        static float Reach(Cause cause, float length) =>
-            MathF.Max(cause.Causes.Count > 0 ? length : length * 0.2f, ((cause.Text.Size.Y / 2) + 2 - 11) / s_slant.Y);
+        static float Reach(Cause cause, float length) {
+            return MathF.Max(cause.Causes.Count > 0 ? length : length * 0.2f, ((cause.Text.Size.Y / 2) + 2 - 11) / s_slant.Y);
+        }
     }
 
     private void Branch(Cause cause, float x, int way, float length) {
@@ -249,7 +254,9 @@ internal sealed class IshikawaLayout {
         }
 
         // From the top down on both sides.
-        IEnumerable<Cause> Ordered(Cause of) => way < 0 ? Enumerable.Reverse(of.Causes) : of.Causes;
+        IEnumerable<Cause> Ordered(Cause of) {
+            return way < 0 ? Enumerable.Reverse(of.Causes) : of.Causes;
+        }
     }
 
     private void Put(Cause cause, Vector2 corner, bool boxed) {

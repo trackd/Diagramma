@@ -1,5 +1,3 @@
-using Diagramma.Mermaid.Parsing;
-
 namespace Diagramma.Mermaid.Diagrams.Entity;
 
 /// <summary>Pipeline entry for <c>erDiagram</c>.</summary>
@@ -22,7 +20,7 @@ internal sealed class EntityParser : IDiagramParser, IConfiguredDiagram, ITextLa
 
     string[] IDiagramParser.Headers => ["erDiagram"];
     string[] IDiagramParser.Keywords => ["direction", "subgraph", "end", "style", "classDef", "class"];
-    (string Word, string[] Values)[] IDiagramParser.Values => [("direction", [..FixFinder.Directions])];
+    (string Word, string[] Values)[] IDiagramParser.Values => [("direction", [.. FixFinder.Directions])];
 
     /// <summary>
     /// Mermaid 13 detects any text that starts with <c>erDiagram</c> (diagram-er parser/detect.ts); its lexer then reads

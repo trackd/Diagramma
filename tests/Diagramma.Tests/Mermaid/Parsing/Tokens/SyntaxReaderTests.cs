@@ -1,6 +1,3 @@
-using Diagramma.Mermaid;
-
-
 namespace Diagramma.Tests.Mermaid.Parsing.Tokens;
 
 public sealed class SyntaxReaderTests {

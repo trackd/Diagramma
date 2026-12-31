@@ -1,7 +1,5 @@
-using Diagramma.Mermaid;
 using System.Globalization;
 using System.Xml.Linq;
-using Diagramma.Tests.Imaging;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.ZenUml;
 
@@ -32,7 +30,7 @@ public sealed class ZenUmlThemeVariableTests {
     [InlineData("forest", "#ffffff #326932 #cde498 #a6cf47 #000000 #a6cf47 #000000 #333333 #f4f4f4 #666666 #333333 #cde498 #326932 #000000 #cdffb2 #6eaa49 #000000 #333333")]
     [InlineData("neutral", "#ffffff #d4d4d4 #eeeeee #d4d4d4 #333333 #d4d4d4 #666666 #333333 #f4f4f4 #666666 #333333 #eeeeee #d4d4d4 #333333 #fcfcfc #707070 #333333 #333333")]
     public void Unset_FollowsEachThemesRule(string theme, string expected) {
-        ZenUmlThemeRoles roles = ZenUmlThemeRoles.Resolve(Theme(theme));
+        var roles = ZenUmlThemeRoles.Resolve(Theme(theme));
         int?[] actual = [roles.FrameFill, roles.FrameBorder, roles.ActorFill, roles.ActorBorder, roles.ActorText, roles.Lifeline, roles.Starter,
             roles.Message, roles.ActivationFill, roles.ActivationBorder, roles.Sequence, roles.FragmentFill, roles.FragmentBorder,
             roles.FragmentText, roles.DividerFill, roles.DividerBorder, roles.DividerText, roles.Comment];
@@ -82,7 +80,10 @@ public sealed class ZenUmlThemeVariableTests {
     public void Variables_TakeTheirMermaid13Roles(string variable, bool classic) {
         XElement svg = Draw("%%{init: {\"themeVariables\": {\"" + variable + "\": \"" + Ink + "\"}}}%%\n" + Body, classic);
         XElement[] texts = [.. svg.Descendants(Svg + "text")];
-        string? Text(string value) => (string?)texts.First(text => text.Value.Trim() == value).Attribute("fill");
+        string? Text(string value) {
+            return (string?)texts.First(text => text.Value.Trim() == value).Attribute("fill");
+        }
+
         string[] fills = [.. svg.Descendants().Where(static e => (string?)e.Attribute("fill") == Ink && e.Name.LocalName != "text").Select(static e => e.Name.LocalName)];
         string[] strokes = [.. svg.Descendants().Where(static e => (string?)e.Attribute("stroke") == Ink).Select(static e => e.Name.LocalName)];
         string[] inked = [.. texts.Where(static e => (string?)e.Attribute("fill") == Ink).Select(static e => e.Value.Trim())];
@@ -177,8 +178,11 @@ public sealed class ZenUmlThemeVariableTests {
     /// <summary>A shared variable reaches the roles that follow it, and the ZenUML variable wins over it.</summary>
     [Fact]
     public void ZenUmlVariable_WinsOverTheSharedOne() {
-        string[] Fills(string variables) => [.. Draw("%%{init: {\"themeVariables\": {" + variables + "}}}%%\nzenuml\nAlice->Bob: hi", true)
+        static string[] Fills(string variables) {
+            return [.. Draw("%%{init: {\"themeVariables\": {" + variables + "}}}%%\nzenuml\nAlice->Bob: hi", true)
             .Descendants(Svg + "rect").Select(static e => (string?)e.Attribute("fill")).OfType<string>().Distinct()];
+        }
+
         Assert.Contains("#ff0000", Fills("\"actorBkg\": \"#ff0000\""));
         foreach (string both in (string[])["\"actorBkg\": \"#ff0000\", \"zenumlActorBkg\": \"" + Ink + "\"", "\"zenumlActorBkg\": \"" + Ink + "\", \"actorBkg\": \"#ff0000\""]) {
             Assert.Contains(Ink, Fills(both));

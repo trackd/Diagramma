@@ -17,8 +17,10 @@ internal static class JsonTypography {
             text = text[..^1];
         }
         if (!float.TryParse(text, NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out float value) ||
-            !float.IsFinite(value) || value < 0 || value > (kind == JsonLineHeightKind.Factor ? 16 : 4096))
+            !float.IsFinite(value) || value < 0 || value > (kind == JsonLineHeightKind.Factor ? 16 : 4096)) {
             return false;
+        }
+
         height = new(kind, value);
         return true;
     }
@@ -34,19 +36,23 @@ internal static class JsonTypography {
         }
         string? family = variables.GetValueOrDefault("fontFamily") ?? rootFamily;
         if (family is not null) {
-            if (Family(family, font, options.FontResolver, out LabelFont resolved))
+            if (Family(family, font, options.FontResolver, out LabelFont resolved)) {
                 font = resolved;
+            }
             // A list with no table is named in the SVG and measured with the host face, as every type draws it.
-            else if (ConfigurationFontFamily.Valid(family))
+            else if (ConfigurationFontFamily.Valid(family)) {
                 font = ConfigurationFontFamily.Authored(family, font.Face is null && options.FontResolver is { } host
                     ? font with { Face = host.Resolve(LabelFont.KindFamily(font.Kind), font.Kind) } : font);
+            }
             else {
                 JsonAppearance.Warn(document, variables.ContainsKey("fontFamily") ? spans["fontFamily"] : rootSpan);
                 font = ThemeReader.ThemeFont(options with { Font = font }).Font;
             }
         }
-        else if ((font = ThemeReader.ThemeFont(options with { Font = font }).Font).Face is null && options.FontResolver is { } resolver)
+        else if ((font = ThemeReader.ThemeFont(options with { Font = font }).Font).Face is null && options.FontResolver is { } resolver) {
             font = font with { Face = resolver.Resolve(font.Family, font.Kind) };
+        }
+
         font.Validate();
         return font;
     }
@@ -70,10 +76,12 @@ internal static class JsonTypography {
                     else if (c == quote)
                         quote = '\0';
                 }
-                else if (c is '\'' or '"')
+                else if (c is '\'' or '"') {
                     quote = c;
-                else if (c == ',' || c == '\\' && end + 1 < families.Length && families[end + 1] == ',')
+                }
+                else if (c == ',' || (c == '\\' && end + 1 < families.Length && families[end + 1] == ',')) {
                     break;
+                }
             }
             if (quote != '\0' || end > families.Length)
                 return false;
@@ -83,8 +91,12 @@ internal static class JsonTypography {
             // The first family with a built-in table, as Mermaid 13 measures; a quoted generic name counts here too.
             if (!name.IsEmpty && ConfigurationFontFamily.TryName(name, quoted: false, out LabelFontKind kind)) {
                 // A list of more than that family is named in the SVG ahead of the stack that measures it.
-                font = fallback with { Face = null, Kind = kind, AuthoredFamily = ConfigurationFontFamily.TrySingle(whole, out _) || !ConfigurationFontFamily.Valid(whole)
-                    ? null : whole.Trim().ToString() + ", " + LabelFont.KindFamily(kind) };
+                font = fallback with {
+                    Face = null,
+                    Kind = kind,
+                    AuthoredFamily = ConfigurationFontFamily.TrySingle(whole, out _) || !ConfigurationFontFamily.Valid(whole)
+                    ? null : whole.Trim().ToString() + ", " + LabelFont.KindFamily(kind)
+                };
                 return true;
             }
             int separator = end < families.Length && families[end] == '\\' ? 2 : 1;

@@ -2,7 +2,6 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Diagramma.Charts;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Limits;
 
@@ -61,11 +60,11 @@ public sealed class DeepNestingTests {
         Kanban(Nested("[", "1", "]", 20_000)),
         "block\n" + Nested("block\n", "a\n", "end\n", 1_000),
         "block\n" + Numbered(1_000, static i => $"block:g{i}[\"G\"]\ncolumns 1\n") + "a\nb\n" + Nested("", "", "end\n", 1_000) + "a-->b\na-->g0\n",
-        .. ((string[])["", "tidy-tree", "compass", "grid"]).SelectMany(static engine => s_data.Select(data => (engine.Length == 0 ? "" : $"---\nconfig:\n  layout: {engine}\n---\n") + data)),
+        .. ((string[])["", "tidy-tree", "compass", "grid"]).SelectMany(static engine => Data.Select(data => (engine.Length == 0 ? "" : $"---\nconfig:\n  layout: {engine}\n---\n") + data)),
     ];
 
     /// <summary>Data as deep as its parsers take it: 256 levels.</summary>
-    private static string[] s_data => [
+    private static string[] Data => [
         "json\n" + Nested("[", "1", "]", 250),
         "json\n" + Nested("{\"a\":", "1", "}", 250),
         "yaml\n" + Nested("- ", "x", "", 250),
@@ -205,11 +204,16 @@ public sealed class DeepNestingTests {
         }
         if (!image.TryRenderPng(scene, out _))
             return false; // over the raster limit, which the terminal's images throw for
-        if (entry == "frame")
+        if (entry == "frame") {
             new FrameRenderer().Render(scene, 1, 1, text);
-        else
-            image.WriteTerminal(scene, text, new ImageOptions { Protocol = entry == "sixel" ? ImageProtocol.Sixel : entry == "kitty" ? ImageProtocol.Kitty
-                : entry == "iterm2" ? ImageProtocol.ITerm2 : throw new ArgumentException($"No way in is called {entry}.") });
+        }
+        else {
+            image.WriteTerminal(scene, text, new ImageOptions {
+                Protocol = entry == "sixel" ? ImageProtocol.Sixel : entry == "kitty" ? ImageProtocol.Kitty
+                : entry == "iterm2" ? ImageProtocol.ITerm2 : throw new ArgumentException($"No way in is called {entry}.")
+            });
+        }
+
         return text.WrittenCount > 0;
     }
 

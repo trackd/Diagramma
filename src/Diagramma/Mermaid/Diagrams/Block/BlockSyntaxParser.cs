@@ -1,6 +1,3 @@
-using System.Buffers;
-using Diagramma.Text;
-
 namespace Diagramma.Mermaid.Diagrams.Block;
 
 /// <summary>
@@ -84,7 +81,7 @@ internal ref struct BlockSyntaxParser {
     }
 
     internal static void Parse(MermaidDocument document) {
-        JisonText jison = JisonText.Build(document, v12Directives: false);
+        var jison = JisonText.Build(document, v12Directives: false);
         var parser = new BlockSyntaxParser(document, jison);
         try {
             parser.Run();
@@ -368,7 +365,9 @@ internal ref struct BlockSyntaxParser {
             return -1;
         return IsTip(At(dots + 1), '>') ? dots + 2 : dots + 1;
 
-        static bool IsTip(char c, char mark) => c == mark || c is 'x' or 'o' or '>';
+        static bool IsTip(char c, char mark) {
+            return c == mark || c is 'x' or 'o' or '>';
+        }
     }
 
     /// <summary>
@@ -558,8 +557,10 @@ internal ref struct BlockSyntaxParser {
         int lineEnd = _text[Math.Min(from, _n)..].IndexOfAny('\n', '\u2028', '\u2029') is var at and >= 0 ? from + at : _n;
         while (_token.Kind != Kind.EndOfInput) {
             if (_token.Kind == Kind.Eof || (_token.Start > lineEnd && _token.Kind is Kind.NodeId or Kind.Columns or Kind.SpaceBlock or Kind.IdBlock
-                    or Kind.Block or Kind.ClassDef or Kind.Class or Kind.Style or Kind.End))
+                    or Kind.Block or Kind.ClassDef or Kind.Class or Kind.Style or Kind.End)) {
                 return;
+            }
+
             Advance();
         }
     }
@@ -653,8 +654,9 @@ internal ref struct BlockSyntaxParser {
             Token close = _token;
             if (_token.Kind == Kind.StartLink) {
                 Advance();
-                if (_token.Kind == Kind.MdStr)
+                if (_token.Kind == Kind.MdStr) {
                     edge.Label = Quoted(_token, markdown: true);
+                }
                 else if (_token.Kind == Kind.LinkLabel) {
                     Advance();
                     if (_token.Kind != Kind.Str) {
@@ -716,13 +718,15 @@ internal ref struct BlockSyntaxParser {
         edge.Line = text.Contains("==", StringComparison.Ordinal) ? FlowchartEdgeStroke.Thick
             : text.Contains(".-", StringComparison.Ordinal) ? FlowchartEdgeStroke.Dotted : FlowchartEdgeStroke.Normal;
 
-        static FlowchartArrowHead End(char c, bool start) => c switch {
-            '>' when !start => FlowchartArrowHead.Arrow,
-            '<' when start => FlowchartArrowHead.Arrow,
-            'x' => FlowchartArrowHead.Cross,
-            'o' => FlowchartArrowHead.Circle,
-            _ => FlowchartArrowHead.None,
-        };
+        static FlowchartArrowHead End(char c, bool start) {
+            return c switch {
+                '>' when !start => FlowchartArrowHead.Arrow,
+                '<' when start => FlowchartArrowHead.Arrow,
+                'x' => FlowchartArrowHead.Cross,
+                'o' => FlowchartArrowHead.Circle,
+                _ => FlowchartArrowHead.None,
+            };
+        }
     }
 
     /// <summary>A <c>node</c> mention at the current id: its row (a <see cref="SyntaxKind.BlockNode"/> at the first mention), then its shape.</summary>
@@ -832,9 +836,11 @@ internal ref struct BlockSyntaxParser {
     /// its <c>BLOCK_TRUNCATED</c> once.
     /// </summary>
     private readonly void Truncated(SourceSpan at) {
-        foreach (ref readonly Diagnostic diagnostic in _document.Diagnostics)
+        foreach (ref readonly Diagnostic diagnostic in _document.Diagnostics) {
             if (diagnostic.Code == DiagnosticCode.BlockTruncated)
                 return;
+        }
+
         _document.Report(DiagnosticSeverity.Warning, at, DiagnosticCode.BlockTruncated);
     }
 

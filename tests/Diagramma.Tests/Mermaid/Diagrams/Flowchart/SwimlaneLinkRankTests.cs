@@ -1,7 +1,5 @@
 using System.Numerics;
 using System.Text;
-using Diagramma.Mermaid;
-using Xunit;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Flowchart;
 

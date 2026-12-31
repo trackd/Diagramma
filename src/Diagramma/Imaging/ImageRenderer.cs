@@ -163,7 +163,7 @@ public sealed class ImageRenderer {
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
     /// <returns>The text to write to the terminal as it is.</returns>
     public string RenderTerminal(TextScene scene, ImageOptions? options = null, CancellationToken cancellationToken = default) {
-        TextBufferWriter output = TextBufferWriter.Rent();
+        var output = TextBufferWriter.Rent();
         try {
             WriteTerminal(scene, output, options, cancellationToken);
             return output.ToString();
@@ -314,7 +314,7 @@ public sealed class ImageRenderer {
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
     /// <returns>The text to write to the terminal as it is.</returns>
     public string RenderTerminal(PixelScene scene, ImageOptions? options = null, CancellationToken cancellationToken = default) {
-        TextBufferWriter output = TextBufferWriter.Rent();
+        var output = TextBufferWriter.Rent();
         try {
             WriteTerminal(scene, output, options, cancellationToken);
             return output.ToString();
@@ -354,7 +354,7 @@ public sealed class ImageRenderer {
         using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
         ArgumentNullException.ThrowIfNull(scene);
         options ??= ImageOptions.Default;
-        if (scene.Cells is { } cells && (cells.Width == 0 || cells.Height == 0) || !scene.CanRasterize(out int width, out int height, options.Raster) || (long)width * height > SecurityProfile.RasterCap(scene.Security, options.Security)) {
+        if ((scene.Cells is { } cells && (cells.Width == 0 || cells.Height == 0)) || !scene.CanRasterize(out int width, out int height, options.Raster) || (long)width * height > SecurityProfile.RasterCap(scene.Security, options.Security)) {
             png = null;
             return false;
         }
@@ -371,9 +371,7 @@ public sealed class ImageRenderer {
     /// The SVG is longer than <see cref="ImageOptions.Security"/>'s <see cref="SecurityProfile.MaxOutputLength"/>; <see cref="TryRenderSvg"/>
     /// returns false instead.
     /// </exception>
-    public string RenderSvg(PixelScene scene, ImageOptions? options = null, CancellationToken cancellationToken = default) {
-        return TryRenderSvg(scene, out string? svg, options, cancellationToken) ? svg : throw MermaidException.TooLarge(SecurityProfile.SvgTooLong);
-    }
+    public string RenderSvg(PixelScene scene, ImageOptions? options = null, CancellationToken cancellationToken = default) => TryRenderSvg(scene, out string? svg, options, cancellationToken) ? svg : throw MermaidException.TooLarge(SecurityProfile.SvgTooLong);
 
     /// <summary>
     /// Renders an arranged diagram as an SVG document, or returns false with none when it is longer, in UTF-8 bytes, than
@@ -430,7 +428,7 @@ public sealed class ImageRenderer {
     private static void ThrowIfOverProfileCap(TextScene scene, ImageOptions options, in RasterSettings raster) {
         if (options.Security is not { } security || security.MaxRasterPixels >= PixelScene.MaxRasterPixels)
             return;
-        if ((long)scene.Width * raster.PixelCellWidth * ((long)scene.Height * raster.PixelCellHeight) > security.MaxRasterPixels)
+        if ((long)scene.Width * raster.PixelCellWidth * scene.Height * raster.PixelCellHeight > security.MaxRasterPixels)
             throw MermaidException.TooLarge("Diagram raster exceeds the security profile's pixel cap.");
     }
 

@@ -83,7 +83,9 @@ internal static partial class GraphLayout {
         foreach (ref int cell in labelAt)
             cell = cell == int.MinValue ? cell : cell - lowest;
 
-        int Size(int index, ReadOnlySpan<int> boxes) => boxes[(2 * index) + (horizontal ? 1 : 0)];
+        int Size(int index, ReadOnlySpan<int> boxes) {
+            return boxes[(2 * index) + (horizontal ? 1 : 0)];
+        }
 
         // Where a run of boxes, side by side, starts so that they are off their places by as much either way.
         int Start(int first, int end, ReadOnlySpan<int> boxes, ReadOnlySpan<int> sum, ReadOnlySpan<int> order) {

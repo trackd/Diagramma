@@ -1,6 +1,5 @@
 using System.Numerics;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Agentflow;
 
@@ -15,7 +14,7 @@ public sealed class AgentflowContainerRoutingTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused(source);
         Assert.True(FlowchartPixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, true,
-            out var builder, out var size, out var layout));
+            out PixelSceneBuilder? builder, out Vector2 size, out FlowchartPixelLayout? layout));
         PixelScene scene = builder.Build(size.X, size.Y);
         Assert.Equal(3, scene.Parts.Count(part => part.Kind == ScenePartKind.Edge));
         Assert.Equal(new[] { "Start", "Retry" }, scene.Parts.Where(part => part.Kind == ScenePartKind.Edge && part.Text.Length > 0).Select(part => part.Text));
@@ -65,7 +64,7 @@ public sealed class AgentflowContainerRoutingTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused(Source);
         Assert.True(FlowchartPixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, true,
-            out _, out _, out var layout));
+            out _, out _, out FlowchartPixelLayout? layout));
         Assert.Equal(7, layout.Drawn.Count);
         foreach ((Vector2[] route, _) in layout.Drawn) {
             for (int i = 1; i < route.Length; i++) {
@@ -103,7 +102,7 @@ public sealed class AgentflowContainerRoutingTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused(source);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
-        Assert.True(FlowchartPixelLayout.Arrange(document, options, null, true, out var builder, out var size, out var layout));
+        Assert.True(FlowchartPixelLayout.Arrange(document, options, null, true, out PixelSceneBuilder? builder, out Vector2 size, out FlowchartPixelLayout? layout));
         PixelScene scene = builder.Build(size.X, size.Y);
         ScenePart edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge && part.Text == (reverse ? "Return" : "Start"));
         Assert.Equal(reverse ? "A" : "work", scene.Parts[edge.From].Id);
@@ -114,14 +113,14 @@ public sealed class AgentflowContainerRoutingTests {
         Vector2[] route = layout.Drawn[^1].Route;
         // The link runs along the ranks, between the member and the frame's first side.
         Assert.Equal(2, route.Length);
-        var container = layout.Graph.Items[layout.Boxes.ToList().FindIndex(box => document.Text(document.Row(box.Row).Span).StartsWith("flow work"))];
+        LayeredGraph.Item container = layout.Graph.Items[layout.Boxes.ToList().FindIndex(box => document.Text(document.Row(box.Row).Span).StartsWith("flow work"))];
         Vector2 port = reverse ? route[^1] : route[0];
         bool upright = direction is "TB" or "BT";
         float side = direction switch { "TB" => container.Top, "BT" => container.Bottom, "LR" => container.Left, _ => container.Right };
         // At the top the link starts under the title.
         Assert.InRange(MathF.Abs((upright ? port.Y : port.X) - side), 0, direction == "TB" ? 33 : 0.1f);
         Assert.InRange(upright ? port.X : port.Y, upright ? container.Left : container.Top, upright ? container.Right : container.Bottom);
-        var bounds = scene.PartBounds(scene.Parts.ToList().IndexOf(edge));
+        (Vector2 Min, Vector2 Max) bounds = scene.PartBounds(scene.Parts.ToList().IndexOf(edge));
         Assert.True(bounds.Max.X > bounds.Min.X);
         Vector2[] curve = layout.Drawn[^1].Curve;
         var hits = new List<int>();
@@ -143,7 +142,7 @@ public sealed class AgentflowContainerRoutingTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused(source);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 240 };
-        Assert.True(FlowchartPixelLayout.Arrange(document, options, null, true, out var builder, out var size, out var layout));
+        Assert.True(FlowchartPixelLayout.Arrange(document, options, null, true, out PixelSceneBuilder? builder, out Vector2 size, out FlowchartPixelLayout? layout));
         PixelScene scene = builder.Build(size.X, size.Y);
         ScenePart edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge && part.Text.Length > 0);
         Assert.Equal(statement.StartsWith("outer", StringComparison.Ordinal) ? "outer" : statement.StartsWith("inner", StringComparison.Ordinal) ? "inner" : "A", scene.Parts[edge.From].Id);
@@ -152,7 +151,7 @@ public sealed class AgentflowContainerRoutingTests {
         Assert.DoesNotContain(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
         Vector2[] route = layout.Drawn[^1].Route;
         Assert.True(route.Length >= 2);
-        var frame = layout.Graph.Items[layout.Boxes.ToList().FindIndex(box => box.Label == "Outer")];
+        LayeredGraph.Item frame = layout.Graph.Items[layout.Boxes.ToList().FindIndex(box => box.Label == "Outer")];
         Assert.All(route, point => {
             Assert.InRange(point.X, frame.Left - 0.1f, frame.Right + 0.1f);
             Assert.InRange(point.Y, frame.Top - 0.1f, frame.Bottom + 0.1f);
@@ -160,10 +159,10 @@ public sealed class AgentflowContainerRoutingTests {
         for (int item = 0; item < layout.Boxes.Count; item++) {
             if (layout.Boxes[item].IsCluster || item == edge.From || item == edge.To)
                 continue;
-            var box = layout.Graph.Items[item];
+            LayeredGraph.Item box = layout.Graph.Items[item];
             for (int index = 1; index < route.Length; index++) {
-                Vector2 min = Vector2.Min(route[index - 1], route[index]);
-                Vector2 max = Vector2.Max(route[index - 1], route[index]);
+                var min = Vector2.Min(route[index - 1], route[index]);
+                var max = Vector2.Max(route[index - 1], route[index]);
                 Assert.False(min.X < box.Right - 0.1f && max.X > box.Left + 0.1f && min.Y < box.Bottom - 0.1f && max.Y > box.Top + 0.1f);
             }
         }

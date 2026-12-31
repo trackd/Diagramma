@@ -5,10 +5,13 @@ namespace Diagramma.Tests.Imaging.Buffers;
 public sealed class Utf8ChunksTests {
     public static TheoryData<int, int, bool> Writes() {
         var rows = new TheoryData<int, int, bool>();
-        foreach (int length in new[] { 0, 1, 5, 65535, 65536, 65537, 200_003 })
-            foreach (int piece in new[] { 1, 3, 7, 4096, 70_000 })
+        foreach (int length in new[] { 0, 1, 5, 65535, 65536, 65537, 200_003 }) {
+            foreach (int piece in new[] { 1, 3, 7, 4096, 70_000 }) {
                 foreach (bool invalid in new[] { false, true })
                     rows.Add(length, piece, invalid);
+            }
+        }
+
         return rows;
     }
 

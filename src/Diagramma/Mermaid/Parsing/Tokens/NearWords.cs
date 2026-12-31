@@ -21,9 +21,11 @@ internal static class NearWords {
             if (distance < least)
                 (best, least) = (word, distance);
         }
-        for (int i = 0; i < known.Length && best is null; i++)
+        for (int i = 0; i < known.Length && best is null; i++) {
             if (IsStart(written, known[i]))
                 best = known[i];
+        }
+
         return best;
     }
 
@@ -59,6 +61,8 @@ internal static class NearWords {
         }
         return Math.Min((int)last[word.Length], 9);
 
-        static bool Same(char a, char b) => char.ToLowerInvariant(a) == char.ToLowerInvariant(b);
+        static bool Same(char a, char b) {
+            return char.ToLowerInvariant(a) == char.ToLowerInvariant(b);
+        }
     }
 }

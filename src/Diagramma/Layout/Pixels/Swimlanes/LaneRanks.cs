@@ -19,8 +19,8 @@ internal static class LaneRanks {
     internal static int[] Compute(LayeredGraph graph, int count, int edges, out bool[] back, bool parentFirst = false, bool crossLanes = false, bool generations = false, Comparison<int>? names = null) {
         ReadOnlySpan<LayeredGraph.Item> items = graph.Items;
         ReadOnlySpan<LayeredGraph.Edge> links = graph.Edges;
-        var closing = new bool[edges];
-        var state = new byte[count];
+        bool[] closing = new bool[edges];
+        byte[] state = new byte[count];
         var leaving = new List<int>[count];
         for (int i = 0; i < count; i++)
             leaving[i] = [];
@@ -34,7 +34,7 @@ internal static class LaneRanks {
         int[] place = Places(count, names);
         // The search goes on along a node's edges in the order of where they lead, and begins where nothing leads to, then at the
         // nodes left, each in source order (phase1.cycles.ts).
-        var entered = new bool[count];
+        bool[] entered = new bool[count];
         for (int i = 0; i < count; i++) {
             foreach (int e in leaving[i])
                 entered[Ends(links[e], parentFirst).To] = true;
@@ -56,8 +56,9 @@ internal static class LaneRanks {
                 }
                 stack.Push((here.Node, here.Next + 1));
                 int e = leaving[here.Node][here.Next], to = Ends(links[e], parentFirst).To;
-                if (state[to] == 1)
+                if (state[to] == 1) {
                     closing[e] = true;
+                }
                 else if (state[to] == 0) {
                     state[to] = 1;
                     stack.Push((to, 0));
@@ -66,16 +67,20 @@ internal static class LaneRanks {
         }
         int[] ranks = crossLanes ? Gravity(graph, count, edges, closing, place, parentFirst, names is not null) : Compact(graph, count, edges, closing, place, parentFirst, generations, names is not null);
         // Extra length is for looks: ranks with nothing on them would only be space, so they close up.
-        var order = new int[count];
+        int[] order = new int[count];
         int distinct = 0;
-        for (int i = 0; i < count; i++)
+        for (int i = 0; i < count; i++) {
             if (!IsCluster(graph.Items, i))
                 order[distinct++] = ranks[i];
+        }
+
         Array.Sort(order, 0, distinct);
         int kept = 0;
-        for (int i = 0; i < distinct; i++)
+        for (int i = 0; i < distinct; i++) {
             if (kept == 0 || order[kept - 1] != order[i])
                 order[kept++] = order[i];
+        }
+
         for (int i = 0; i < count; i++)
             ranks[i] = Math.Max(0, Array.BinarySearch(order, 0, kept, ranks[i]));
         for (int e = 0; e < edges; e++)
@@ -91,7 +96,7 @@ internal static class LaneRanks {
     private static int[] Seeds(ReadOnlySpan<LayeredGraph.Item> items, int count, bool clusters) {
         var seeds = new List<int>(count);
         if (clusters) {
-            var depths = new int[count];
+            int[] depths = new int[count];
             for (int i = 0; i < count; i++) {
                 if (!IsCluster(items, i))
                     continue;
@@ -101,39 +106,39 @@ internal static class LaneRanks {
             }
             LaneGeometry.Span(seeds).Sort((a, b) => depths[a] != depths[b] ? depths[b].CompareTo(depths[a]) : b.CompareTo(a));
         }
-        for (int i = 0; i < count; i++)
+        for (int i = 0; i < count; i++) {
             if (!IsCluster(items, i))
                 seeds.Add(i);
+        }
+
         return [.. seeds];
     }
 
     /// <summary>Each item's place among all of them by name.</summary>
     private static int[] Places(int count, Comparison<int>? names) {
-        var place = new int[count];
+        int[] place = new int[count];
         for (int i = 0; i < count; i++)
             place[i] = i;
         if (names is null)
             return place;
-        var sorted = (int[])place.Clone();
+        int[] sorted = (int[])place.Clone();
         sorted.AsSpan().Sort((a, b) => names(a, b) is var order && order != 0 ? order : a.CompareTo(b));
         for (int i = 0; i < count; i++)
             place[sorted[i]] = i;
         return place;
     }
 
-    private static void SortByEnd(LayeredGraph graph, List<int> edges, int[] place, bool parentFirst) {
-        LaneGeometry.Span(edges).Sort((a, b) => place[Ends(graph.Edges[a], parentFirst).To] is var x && place[Ends(graph.Edges[b], parentFirst).To] is var y && x != y ? x.CompareTo(y) : a.CompareTo(b));
-    }
+    private static void SortByEnd(LayeredGraph graph, List<int> edges, int[] place, bool parentFirst) => LaneGeometry.Span(edges).Sort((a, b) => place[Ends(graph.Edges[a], parentFirst).To] is var x && place[Ends(graph.Edges[b], parentFirst).To] is var y && x != y ? x.CompareTo(y) : a.CompareTo(b));
 
     /// <summary>One node of a lane a rank, by <paramref name="place"/>; an edge between lanes only keeps its target from an earlier rank.</summary>
     private static int[] Compact(LayeredGraph graph, int count, int edges, bool[] closing, int[] place, bool parentFirst, bool generations, bool clusters) {
         ReadOnlySpan<LayeredGraph.Item> items = graph.Items;
         (int[] enteringStart, _) = Adjacent(graph, count, edges, closing, parentFirst, leaving: false, clusters);
         (int[] start, int[] leading) = Adjacent(graph, count, edges, closing, parentFirst, leaving: true, clusters);
-        var ranks = new int[count];
+        int[] ranks = new int[count];
         // By lane, the first for the nodes in none.
-        var nextFree = new int[items.Length + 1];
-        var entering = new int[count];
+        int[] nextFree = new int[items.Length + 1];
+        int[] entering = new int[count];
         // The nodes that are free, by name; those without any edge take their own places among them in source order.
         var ready = new List<int>();
         var single = new List<int>();
@@ -147,16 +152,18 @@ internal static class LaneRanks {
                 single.Add(i);
         }
         LaneGeometry.Span(ready).Sort((a, b) => place[a].CompareTo(place[b]));
-        for (int i = 0, next = 0; i < ready.Count; i++)
+        for (int i = 0, next = 0; i < ready.Count; i++) {
             if (start[ready[i] + 1] == start[ready[i]])
                 ready[i] = single[next++];
+        }
         // A node that becomes free goes before the first with a later name; to the right, after all that were free already.
         var freed = new List<int>();
         for (int head = 0; head < ready.Count; head++) {
             int node = ready[head], lane = LaneOf(graph.Items, node);
             // A cluster stands on no rank and takes none.
-            if (IsCluster(graph.Items, node))
+            if (IsCluster(graph.Items, node)) {
                 ranks[node] = 0;
+            }
             else {
                 ranks[node] = Math.Max(ranks[node], nextFree[lane + 1]);
                 nextFree[lane + 1] = ranks[node] + 1;
@@ -194,9 +201,9 @@ internal static class LaneRanks {
         const int Rounds = 8;
         (int[] beforeStart, int[] before) = Adjacent(graph, count, edges, closing, parentFirst, leaving: false, clusters);
         (int[] afterStart, int[] after) = Adjacent(graph, count, edges, closing, parentFirst, leaving: true, clusters);
-        var lanes = new int[count];
-        var waiting = new int[count];
-        var ranks = new int[count];
+        int[] lanes = new int[count];
+        int[] waiting = new int[count];
+        int[] ranks = new int[count];
         var order = new List<int>(count);
         var ready = new PriorityQueue<int, int>(count);
         for (int i = 0; i < count; i++) {
@@ -210,9 +217,10 @@ internal static class LaneRanks {
             order.Add(node);
             ReadOnlySpan<int> sources = before.AsSpan(beforeStart[node]..beforeStart[node + 1]);
             ranks[node] = sources is [int only] && lanes[only] != lanes[node] ? ranks[only] : Lowest(sources);
-            foreach (int next in after.AsSpan(afterStart[node]..afterStart[node + 1]))
+            foreach (int next in after.AsSpan(afterStart[node]..afterStart[node + 1])) {
                 if (--waiting[next] == 0)
                     ready.Enqueue(next, place[next]);
+            }
         }
         for (int round = 0; round < Rounds; round++) {
             bool changed = false;
@@ -266,16 +274,20 @@ internal static class LaneRanks {
 
     /// <summary>The nodes each node's edges lead to, or come from, each node's in one run; an edge that closes a circle is turned round.</summary>
     private static (int[] Start, int[] Nodes) Adjacent(LayeredGraph graph, int count, int edges, bool[] closing, bool parentFirst, bool leaving, bool clusters) {
-        var start = new int[count + 2];
-        for (int e = 0; e < edges; e++)
+        int[] start = new int[count + 2];
+        for (int e = 0; e < edges; e++) {
             if (Kept(e, out int node, out _))
                 start[node + 2]++;
+        }
+
         for (int i = 2; i < start.Length; i++)
             start[i] += start[i - 1];
-        var nodes = new int[start[^1]];
-        for (int e = 0; e < edges; e++)
+        int[] nodes = new int[start[^1]];
+        for (int e = 0; e < edges; e++) {
             if (Kept(e, out int node, out int other))
                 nodes[start[node + 1]++] = other;
+        }
+
         return (start, nodes);
 
         bool Kept(int e, out int node, out int other) {

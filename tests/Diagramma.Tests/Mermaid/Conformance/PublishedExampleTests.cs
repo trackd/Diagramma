@@ -1,6 +1,3 @@
-using Diagramma.Mermaid;
-
-
 namespace Diagramma.Tests.Mermaid.Conformance;
 
 /// <summary>
@@ -29,7 +26,7 @@ public sealed class PublishedExampleTests {
     public void EveryFamily_ParsesWithLabelsAndEncodesAsSixel() {
         List<string> blocks = Blocks();
         var scenes = blocks.Select(block => MermaidDiagram.ArrangeText(block)).ToList();
-        Assert.All(scenes, scene => Assert.NotNull(scene));
+        Assert.All(scenes, Assert.NotNull);
         Assert.Equal(Families, scenes.Select(scene => scene!.Source.Split('\n')[0]).ToArray());
         foreach (TextScene scene in scenes!) {
             Assert.NotEmpty(scene.Labels.ToArray());

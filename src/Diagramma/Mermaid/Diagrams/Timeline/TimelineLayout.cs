@@ -1,7 +1,6 @@
 using System.Numerics;
 using static Diagramma.Layout.Cells.GraphLayout;
 using static Diagramma.Mermaid.Parsing.Tokens.SyntaxReader;
-using static Diagramma.Rendering.Scenes.SceneComposer;
 
 namespace Diagramma.Mermaid.Diagrams.Timeline;
 
@@ -146,7 +145,7 @@ internal static partial class TimelineLayout {
     private static int Bands(List<CellText.Item> items, List<(int Node, int Group, string Label, List<string> Events)> periods, int first, int end, int top, int width, (int X, int Y, int Width, int Height)[] shapes) {
         int y = top, x = 0, bottom = top;
         for (int index = first; index < end; index++) {
-            var period = periods[index];
+            (int Node, int Group, string Label, List<string> Events) period = periods[index];
             int column = Math.Max(1, CellText.Widest(period.Label));
             foreach (string label in period.Events)
                 column = Math.Max(column, CellText.Widest(label) + 3);
@@ -177,7 +176,7 @@ internal static partial class TimelineLayout {
         bool stacked = name + 4 + events > width;
         int y = top;
         for (int index = first; index < end; index++) {
-            var period = periods[index];
+            (int Node, int Group, string Label, List<string> Events) period = periods[index];
             int below = CellText.Lines(items, period.Label, 0, y);
             int x = stacked ? 0 : name + 1;
             int after = Events(items, period.Events, x, stacked ? below : y);

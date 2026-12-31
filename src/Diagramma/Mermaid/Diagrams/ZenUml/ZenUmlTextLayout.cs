@@ -283,8 +283,13 @@ internal static class ZenUmlTextLayout {
             if (!Room(row))
                 return false;
             string keyword = statement.Fragment switch {
-                ZenUmlFragmentKind.Alt => "alt", ZenUmlFragmentKind.Loop => "loop", ZenUmlFragmentKind.Opt => "opt",
-                ZenUmlFragmentKind.Par => "par", ZenUmlFragmentKind.Try => "try", ZenUmlFragmentKind.Critical => "critical", _ => "section",
+                ZenUmlFragmentKind.Alt => "alt",
+                ZenUmlFragmentKind.Loop => "loop",
+                ZenUmlFragmentKind.Opt => "opt",
+                ZenUmlFragmentKind.Par => "par",
+                ZenUmlFragmentKind.Try => "try",
+                ZenUmlFragmentKind.Critical => "critical",
+                _ => "section",
             };
             string title = Guard(ZenUmlText.GuardLabel(document, keyword, statement.Label));
             if (!ValidDiagramLabel(title))
@@ -318,8 +323,11 @@ internal static class ZenUmlTextLayout {
                 return false;
             ref ZenUmlSectionData data = ref document.Table<ZenUmlSectionData>().Items[Row(section).Payload];
             string kind = data.Kind switch {
-                ZenUmlSectionKind.ElseIf => "else if", ZenUmlSectionKind.Else => "else",
-                ZenUmlSectionKind.Catch => "catch", ZenUmlSectionKind.Finally => "finally", _ => document.Text(data.Keyword).ToString(),
+                ZenUmlSectionKind.ElseIf => "else if",
+                ZenUmlSectionKind.Else => "else",
+                ZenUmlSectionKind.Catch => "catch",
+                ZenUmlSectionKind.Finally => "finally",
+                _ => document.Text(data.Keyword).ToString(),
             };
             string text = data.Label.IsEmpty ? string.Concat("[", kind, "]") : ZenUmlText.GuardLabel(document, string.Empty, data.Label, kind)[1..];
             text = Guard(text);
@@ -356,8 +364,9 @@ internal static class ZenUmlTextLayout {
                     ? ZenUmlText.ChainInvocation(document, statement.ChainStart, statement.ChainCount, statement.Arguments, (int)length)
                     : ZenUmlText.Invocation(document, statement.Method, statement.Arguments, creation: false, (int)length);
             }
-            else
+            else {
                 label = kind == ZenUmlStatementKind.Return ? ZenUmlText.DecoratedLabel(document, statement.Label) : document.Text(statement.Label).ToString();
+            }
             // A call to the same participant has no return to show its result, so it reads `a = read()`.
             bool assigned = !statement.Assignee.IsEmpty;
             if (assigned && from == to) {

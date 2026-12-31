@@ -1,5 +1,4 @@
 using System.Text;
-using Diagramma.Mermaid;
 using static Diagramma.Layout.Cells.GraphLayout;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Architecture;
@@ -15,7 +14,10 @@ public class ArchitectureRouteBudgetTests {
             source.Append(System.Globalization.CultureInfo.InvariantCulture, $"service s{i}(server)[S]\n");
         uint seed = 1;
         // The high bits: the low ones of this generator repeat every few numbers.
-        int Next(int n) => (int)((seed = (seed * 1103515245) + 12345) >> 16) % n;
+        int Next(int n) {
+            return (int)((seed = (seed * 1103515245) + 12345) >> 16) % n;
+        }
+
         for (int i = 0; i < edges; i++) {
             int a = Next(services), b = Next(services);
             source.Append(System.Globalization.CultureInfo.InvariantCulture, $"s{a}:{"LRTB"[Next(4)]} -{label}- {"LRTB"[Next(4)]}:s{(a == b ? (b + 1) % services : b)}\n");

@@ -1,7 +1,5 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
 
 #pragma warning disable SYSLIB1045 // one pattern a test
 
@@ -20,7 +18,7 @@ public sealed class SectionSettingsTests {
     private static (string Svg, List<Diagnostic> Warnings) Draw(string body, string config = "{}") {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused($"---\nconfig: {config}\n---\n{body}");
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         return (FlatSvg.EncodeToString(scene, new RasterOptions()), [.. document.Diagnostics]);
     }
 
@@ -153,7 +151,10 @@ public sealed class SectionSettingsTests {
     [Fact]
     public void RailroadPadding_IsTheMargin() {
         const string Body = "railroad-beta\nrule = terminal(\"a\");\n";
-        float Width(string config) => Numbers(Draw(Body, config).Svg, "viewBox=\"0 0 ")[0];
+        static float Width(string config) {
+            return Numbers(Draw(Body, config).Svg, "viewBox=\"0 0 ")[0];
+        }
+
         float plain = Width("""{"railroad":{"padding":10}}""");
         Assert.Equal(plain + 80, Width("""{"railroad":{"padding":30}}"""), 1f);
         Assert.Equal(plain, Width("""{"railroad":{"strokeWidth":6}}"""));

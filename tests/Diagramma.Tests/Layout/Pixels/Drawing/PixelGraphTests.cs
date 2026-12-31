@@ -1,9 +1,8 @@
-using Diagramma.Tests.Layout.Pixels.Layered;
 using System.Numerics;
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 using Diagramma.Tests.Imaging;
+using Diagramma.Tests.Layout.Pixels.Layered;
 
 namespace Diagramma.Tests.Layout.Pixels.Drawing;
 
@@ -13,16 +12,16 @@ public sealed class PixelGraphTests {
     [Fact]
     public void StraightClassMultiplicities_StayWithTheirOwnEndpoints() {
         const string source = "classDiagram\ndirection BT\nCustomer \"1\" --> \"*\" Order : places\nOrder *-- LineItem\nOrder o-- Coupon\nOrder ..> Clock\nnote for Order \"Validated on save\"";
-        var graph = Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
+        PixelGraph graph = Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         var builder = new PixelSceneBuilder();
         Vector2 size = graph.Draw(builder, null, keep: true);
-        var scene = builder.Build(size.X, size.Y);
+        PixelScene scene = builder.Build(size.X, size.Y);
         int customer = Enumerable.Range(0, scene.Parts.Count).Single(index => scene.Parts[index].Id == "Customer");
         int order = Enumerable.Range(0, scene.Parts.Count).Single(index => scene.Parts[index].Id == "Order");
-        var one = Assert.Single(builder.Labels.Where(label => label.Value == "1"));
-        var many = Assert.Single(builder.Labels.Where(label => label.Value == "*"));
+        GeometryLabel one = Assert.Single(builder.Labels.Where(label => label.Value == "1"));
+        GeometryLabel many = Assert.Single(builder.Labels.Where(label => label.Value == "*"));
         float Distance(Vector2 point, int part) {
-            var bounds = scene.PartBounds(part);
+            (Vector2 Min, Vector2 Max) bounds = scene.PartBounds(part);
             return Vector2.Distance(point, Vector2.Clamp(point, bounds.Min, bounds.Max));
         }
         Assert.True(Distance(new(one.X, one.Y), customer) < Distance(new(one.X, one.Y), order), "The source multiplicity moved toward the target");
@@ -98,8 +97,9 @@ public sealed class PixelGraphTests {
         foreach (Vector2[] curve in curves)
             Assert.Equal(Runs(curve, met), Runs(curve, [.. others, .. met]));
 
-        static GeometryLabel Label(float x, float y, float rotation) =>
-            new() { Color = 0, X = x, Y = y, Anchor = GeometryAnchor.Middle, Width = 40, FontSize = 10, LineHeight = 10, Rotation = rotation, Value = "label" };
+        static GeometryLabel Label(float x, float y, float rotation) {
+            return new() { Color = 0, X = x, Y = y, Anchor = GeometryAnchor.Middle, Width = 40, FontSize = 10, LineHeight = 10, Rotation = rotation, Value = "label" };
+        }
 
         static List<Vector2> Runs(Vector2[] curve, GeometryLabel[] labels) {
             var scene = new PixelSceneBuilder();
@@ -134,8 +134,9 @@ public sealed class PixelGraphTests {
             Assert.Equal(Runs(curve, [Label(600, 0, 20, 0), Label(600, 0, 50, 0.3f)]), Runs(curve, turned));
         }
 
-        static GeometryLabel Label(float x, float y, float width, float rotation) =>
-            new() { Color = 0, X = x, Y = y, Anchor = GeometryAnchor.Middle, Width = width, FontSize = 10, LineHeight = 10, Rotation = rotation, Value = "label" };
+        static GeometryLabel Label(float x, float y, float width, float rotation) {
+            return new() { Color = 0, X = x, Y = y, Anchor = GeometryAnchor.Middle, Width = width, FontSize = 10, LineHeight = 10, Rotation = rotation, Value = "label" };
+        }
 
         static List<Vector2> Runs(Vector2[] curve, GeometryLabel[] labels) {
             var scene = new PixelSceneBuilder();
@@ -201,7 +202,7 @@ public sealed class PixelGraphTests {
         Assert.Equal(DiagramTheme.Classic.NodeFill.Rgb, legacy.Boxes[0].Fill);
         Assert.Equal(0x123456, legacy.Boxes[1].Fill);
 
-        var hostTheme = DiagramTheme.Default with { NodeFill = 0xabcdef, NodeStroke = 0xfedcba };
+        DiagramTheme hostTheme = DiagramTheme.Default with { NodeFill = 0xabcdef, NodeStroke = 0xfedcba };
         PixelGraph custom = Arrange(source, new PixelLayoutOptions { DefaultTheme = hostTheme });
         Assert.Equal(0xabcdef, custom.Boxes[0].Fill);
         Assert.Equal(0xfedcba, custom.Boxes[0].Stroke);
@@ -230,16 +231,22 @@ public sealed class PixelGraphTests {
     [Fact]
     public void Class_Mermaid13SizesReduxAndClassicCompartments() {
         const string body = "classDiagram\nclass Animal {\n+int age\n+speak() string\n}\nclass Dog\nclass Methods {\n+run()\n}";
-        string Render(string source, PixelLayoutOptions options) => FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, options), new RasterOptions());
+        string Render(string source, PixelLayoutOptions options) {
+            return FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, options), new RasterOptions());
+        }
+
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
-        XDocument modern = XDocument.Parse(Render(body, options));
-        float Height(XElement element) => float.Parse(element.Attribute("height")!.Value, System.Globalization.CultureInfo.InvariantCulture);
+        var modern = XDocument.Parse(Render(body, options));
+        float Height(XElement element) {
+            return float.Parse(element.Attribute("height")!.Value, System.Globalization.CultureInfo.InvariantCulture);
+        }
+
         XElement[] boxes = modern.Descendants(Svg + "rect").Where(rect => (string?)rect.Attribute("fill") is "#fdf4ff" or "#f0fdfa" or "#fff7ed").ToArray();
         Assert.Equal(3, boxes.Length);
         // Two filled compartments over one over none: Animal, then Methods, then the empty Dog.
         Geometry.Increasing([Height(boxes[1]), Height(boxes[2]), Height(boxes[0])]);
         Assert.All(modern.Descendants(Svg + "text"), text => Assert.Equal("14", (string?)text.Attribute("font-size")));
-        XDocument classic = XDocument.Parse(Render("%%{init: {'theme': 'forest'}}%%\n" + body, options));
+        var classic = XDocument.Parse(Render("%%{init: {'theme': 'forest'}}%%\n" + body, options));
         Assert.All(classic.Descendants(Svg + "text"), text => Assert.Equal("16", (string?)text.Attribute("font-size")));
         XElement[] classicBoxes = classic.Descendants(Svg + "rect").Where(rect => (string?)rect.Attribute("fill") == "#cde498").ToArray();
         Geometry.Increasing([Height(classicBoxes[1]), Height(classicBoxes[2]), Height(classicBoxes[0])]);
@@ -253,18 +260,24 @@ public sealed class PixelGraphTests {
         const string body = "classDiagram\nA --> B : relates";
         const string forest = "%%{init: {'theme': 'forest'}}%%\n";
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
-        string Render(string source, PixelLayoutOptions layout) => FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, layout), new RasterOptions());
-        XDocument parsed = XDocument.Parse(Render(forest + body, options));
+        static string Render(string source, PixelLayoutOptions layout) {
+            return FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, layout), new RasterOptions());
+        }
+
+        var parsed = XDocument.Parse(Render(forest + body, options));
         // A relation label is inked in classEdgeLabelColor, forest's textColor (#000000) on its tag, not classText (diagram-class theme/table.ts).
-        static string? Fill(XDocument svg, bool label) => (string?)svg.Descendants(Svg + "text").First(text => (text.Value == "relates") == label).Attribute("fill");
+        static string? Fill(XDocument svg, bool label) {
+            return (string?)svg.Descendants(Svg + "text").First(text => text.Value == "relates" == label).Attribute("fill");
+        }
+
         Assert.Equal("#321b67", Fill(parsed, false));
         Assert.Equal("#000000", Fill(parsed, true));
         Assert.Contains(parsed.Descendants(Svg + "rect"), rect => (string?)rect.Attribute("rx") == "6" && rect.Attribute("stroke") is not null);
         const string custom = "%%{init: {'theme': 'forest', 'themeVariables': {'classText': '#123456'}}}%%\n";
-        XDocument authored = XDocument.Parse(Render(custom + body, options));
+        var authored = XDocument.Parse(Render(custom + body, options));
         Assert.Equal("#123456", Fill(authored, false));
         Assert.Equal("#000000", Fill(authored, true));
-        var host = options with { Theme = DiagramTheme.Default with { ClassText = 0xabcdef } };
+        PixelLayoutOptions host = options with { Theme = DiagramTheme.Default with { ClassText = 0xabcdef } };
         Assert.Equal("#abcdef", Fill(XDocument.Parse(Render(custom + body, host)), false));
     }
 
@@ -273,7 +286,10 @@ public sealed class PixelGraphTests {
     [InlineData(true)]
     public void Class_Mermaid13RoutesRoundedOrthogonalEdges(bool vertical) {
         Vector2 start = new(20, 20), end = new(100, 80);
-        Vector2[] Rectangle(Vector2 center) => [center + new Vector2(-10, -10), center + new Vector2(10, -10), center + new Vector2(10, 10), center + new Vector2(-10, 10)];
+        static Vector2[] Rectangle(Vector2 center) {
+            return [center + new Vector2(-10, -10), center + new Vector2(10, -10), center + new Vector2(10, 10), center + new Vector2(-10, 10)];
+        }
+
         var edges = new PixelEdges();
         edges.Draw(new PixelSceneBuilder(), [start, end], Rectangle(start), Rectangle(end), 0, 1, false,
             EdgeMarker.None, EdgeMarker.None, vertical ? EdgeCurve.RoundedStepVertical : EdgeCurve.RoundedStep, class13: true);
@@ -316,9 +332,10 @@ public sealed class PixelGraphTests {
             Assert.True(route.Length >= 2);
             Assert.All(route.Concat(curve), point => Assert.True(float.IsFinite(point.X) && float.IsFinite(point.Y)));
             // The self-edge's loop keeps its own rounded shape; Mermaid 13's square selfLoop is not ported yet.
-            if (route.Length > 2 && route != graph.Drawn[^1].Route)
+            if (route.Length > 2 && route != graph.Drawn[^1].Route) {
                 for (int i = 1; i < route.Length; i++)
                     Assert.True(MathF.Abs(route[i].X - route[i - 1].X) < 0.01f || MathF.Abs(route[i].Y - route[i - 1].Y) < 0.01f);
+            }
         }
     }
 
@@ -343,7 +360,10 @@ public sealed class PixelGraphTests {
         EdgeMarker marker = Enum.Parse<EdgeMarker>(name);
         Vector2 axis = vertical ? Vector2.UnitY : Vector2.UnitX;
         Vector2 origin = new(20, 20), target = origin + (axis * 120);
-        Vector2[] Rectangle(Vector2 center) => [center + new Vector2(-10, -10), center + new Vector2(10, -10), center + new Vector2(10, 10), center + new Vector2(-10, 10)];
+        static Vector2[] Rectangle(Vector2 center) {
+            return [center + new Vector2(-10, -10), center + new Vector2(10, -10), center + new Vector2(10, 10), center + new Vector2(-10, 10)];
+        }
+
         var drawing = new PixelSceneBuilder();
         // diagram-class render/markers.ts with theme/table.ts's NEO tokens (the redux family) or CLASSIC ones (the classic
         // family): v12 classic's 17 px triangle, quarter-pixel gaps and 1 px outlines on filled markers too.
@@ -387,7 +407,7 @@ public sealed class PixelGraphTests {
         const string source = "classDiagram\ndirection LR\nA --> B";
         PixelScene modern = MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         PixelScene classic = MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic });
-        int Count(PixelScene scene) {
+        static int Count(PixelScene scene) {
             XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
             // The classic family outlines its filled dependency arrow too (one polygon filled, one stroked, on the same points).
             return ((string)root.Descendants(Svg + "polygon").First(polygon => polygon.Attribute("fill-opacity") is null).Attribute("points")!).Split(' ').Length;
@@ -447,7 +467,7 @@ public sealed class PixelGraphTests {
         Assert.Equal(0xfdf4ff, entity.Fill);
         Assert.Equal(0xf0fdfa, graph.Boxes[1].Fill);
 
-        XDocument svg = XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, options), new RasterOptions()));
+        var svg = XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, options), new RasterOptions()));
         XElement header = Assert.Single(svg.Descendants(Svg + "text"), text => text.Value == "VERY_LONG_ENTITY_NAME");
         Assert.Null(header.Attribute("font-weight"));
         XElement first = Assert.Single(svg.Descendants(Svg + "text"), text => text.Value == "int");
@@ -459,10 +479,13 @@ public sealed class PixelGraphTests {
 
     public static TheoryData<string, bool, bool> EntityMarkers() {
         var data = new TheoryData<string, bool, bool>();
-        foreach (string marker in new[] { "ExactlyOne", "ZeroOrOne", "OneOrMore", "ZeroOrMore" })
-            foreach (bool vertical in new[] { false, true })
+        foreach (string marker in new[] { "ExactlyOne", "ZeroOrOne", "OneOrMore", "ZeroOrMore" }) {
+            foreach (bool vertical in new[] { false, true }) {
                 foreach (bool atStart in new[] { false, true })
                     data.Add(marker, vertical, atStart);
+            }
+        }
+
         return data;
     }
 
@@ -472,7 +495,10 @@ public sealed class PixelGraphTests {
         EdgeMarker marker = Enum.Parse<EdgeMarker>(name);
         Vector2 axis = vertical ? Vector2.UnitY : Vector2.UnitX;
         Vector2 origin = new(20, 20), target = origin + (axis * 120);
-        Vector2[] Rectangle(Vector2 center) => [center + new Vector2(-10, -10), center + new Vector2(10, -10), center + new Vector2(10, 10), center + new Vector2(-10, 10)];
+        static Vector2[] Rectangle(Vector2 center) {
+            return [center + new Vector2(-10, -10), center + new Vector2(10, -10), center + new Vector2(10, 10), center + new Vector2(-10, 10)];
+        }
+
         var drawing = new PixelSceneBuilder();
         var edges = new PixelEdges();
         edges.Draw(drawing, [origin, origin + (axis * 40), origin + (axis * 80), target], Rectangle(origin), Rectangle(target),
@@ -500,8 +526,9 @@ public sealed class PixelGraphTests {
             Assert.Equal(center.X, (float)circles[0].Attribute("cx")!, 2);
             Assert.Equal(center.Y, (float)circles[0].Attribute("cy")!, 2);
         }
-        else
+        else {
             Assert.Empty(circles);
+        }
     }
 
     [Fact]
@@ -537,7 +564,7 @@ public sealed class PixelGraphTests {
         (Vector2 min, Vector2 max) = scene.PartBounds(edge);
         Assert.Equal(edge, scene.HitTest((min + max) / 2, 1));
 
-        var host = options with { Theme = DiagramTheme.Default with { EntityMarkerFill = 0x123456 } };
+        PixelLayoutOptions host = options with { Theme = DiagramTheme.Default with { EntityMarkerFill = 0x123456 } };
         Assert.Contains("fill=\"#123456\"", FlatSvg.EncodeToString(MermaidDiagram.Arrange(body, host), new RasterOptions()));
     }
 
@@ -553,7 +580,10 @@ public sealed class PixelGraphTests {
         const string body = "erDiagram\nA {\nint a\nint b\nint c\n}\nB {\nint d\n}\nA ||--|| B : r";
         DiagramTheme theme = name == "mermaid13" ? DiagramTheme.Default : ThemeVariables.Calculate(name)!;
         string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(body, new PixelLayoutOptions { DefaultTheme = theme }), new RasterOptions());
-        int Count(string fill) => svg.Split($"<rect ").Count(rect => rect.Contains($"fill=\"{fill}\"", StringComparison.Ordinal));
+        int Count(string fill) {
+            return svg.Split($"<rect ").Count(rect => rect.Contains($"fill=\"{fill}\"", StringComparison.Ordinal));
+        }
+
         if (odd is null) {
             Assert.Null(theme.EntityRows);
             return;
@@ -574,7 +604,7 @@ public sealed class PixelGraphTests {
         string forest = FlatSvg.EncodeToString(MermaidDiagram.Arrange("%%{init: {'theme': 'forest'}}%%\n" + body, options), new RasterOptions());
         Assert.Contains("fill=\"#cde498\"", forest);
         Assert.DoesNotContain("fill=\"#fdf4ff\"", forest);
-        var custom = options with { DefaultTheme = DiagramTheme.Default with { NodeFill = 0xabcdef, NodeStroke = 0x123456 } };
+        PixelLayoutOptions custom = options with { DefaultTheme = DiagramTheme.Default with { NodeFill = 0xabcdef, NodeStroke = 0x123456 } };
         PixelGraph graph = Arrange(body, custom);
         Assert.All(graph.Boxes, box => Assert.Equal(0xabcdef, box.Fill));
         Assert.All(graph.Boxes, box => Assert.Equal(0x123456, box.Stroke));
@@ -605,13 +635,16 @@ public sealed class PixelGraphTests {
             // the line, its requirement line stops at the circled plus (20 px) but runs to an arrow's tip, and its class line
             // stops at the back of the neo marker (diagram-class theme/table.ts).
             PixelGraph.Line line = graph.Lines[e];
-            float Trim(EdgeMarker marker) => name switch {
-                "entity" => 0,
-                "requirement" => marker == EdgeMarker.Diamond ? 20 : 0,
-                // The classic family's markers (no theme here): every one 17 long and 0.25 short of the outline.
-                "class" => marker is EdgeMarker.Triangle or EdgeMarker.Diamond or EdgeMarker.HollowDiamond ? 17.25f : PixelEdges.Length(marker),
-                _ => PixelEdges.Length(marker),
-            };
+            float Trim(EdgeMarker marker) {
+                return name switch {
+                    "entity" => 0,
+                    "requirement" => marker == EdgeMarker.Diamond ? 20 : 0,
+                    // The classic family's markers (no theme here): every one 17 long and 0.25 short of the outline.
+                    "class" => marker is EdgeMarker.Triangle or EdgeMarker.Diamond or EdgeMarker.HollowDiamond ? 17.25f : PixelEdges.Length(marker),
+                    _ => PixelEdges.Length(marker),
+                };
+            }
+
             if (line.Start > EdgeMarker.Arrow)
                 Assert.Equal(Trim(line.Start), Vector2.Distance(curve[0], route[0]), 1);
             if (line.End > EdgeMarker.Arrow)
@@ -900,8 +933,14 @@ public sealed class PixelGraphTests {
         // diagram-requirement theme/table.ts: classic boxes outlined at 1.3 and a 20 × 20 chevron at 1; the redux family's
         // chevron at 0.8 (16 × 16) with its stroke scaled too.
         const string source = "requirementDiagram\nrequirement a {\nid: 1\n}\nelement b {\ntype: t\n}\nb - satisfies -> a";
-        XElement Draw(DiagramTheme theme) => XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme }), new RasterOptions())).Root!;
-        float Number(XElement element, string name) => float.Parse((string)element.Attribute(name)!, System.Globalization.CultureInfo.InvariantCulture);
+        XElement Draw(DiagramTheme theme) {
+            return XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme }), new RasterOptions())).Root!;
+        }
+
+        float Number(XElement element, string name) {
+            return float.Parse((string)element.Attribute(name)!, System.Globalization.CultureInfo.InvariantCulture);
+        }
+
         foreach ((DiagramTheme theme, float scale) in new[] { (DiagramTheme.Classic, 1f), (DiagramTheme.Forest, 1f), (DiagramTheme.Default, 0.8f) }) {
             XElement root = Draw(theme);
             XElement chevron = Assert.Single(root.Descendants(Svg + "polyline"));
@@ -919,16 +958,22 @@ public sealed class PixelGraphTests {
     public void Diamond_TipsAreRoundedOnlyInTheIndigoFamily(string source) {
         // diamondRadius 4 and stateChoiceRadius 2 in Mermaid 13's default and dark (specs/default.ts, diagram-state
         // theme/table.ts), each tip a curve drawn in four pieces (shared/src/shapes/kit.ts roundedPolygon); 0 elsewhere.
-        int[] Corners(DiagramTheme theme) => [.. XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme }), new RasterOptions())).Root!
+        int[] Corners(DiagramTheme theme) {
+            return [.. XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme }), new RasterOptions())).Root!
             .Descendants(Svg + "polygon").Select(polygon => ((string)polygon.Attribute("points")!).Split(' ').Length)];
+        }
+
         Assert.Contains(20, Corners(DiagramTheme.Default));
         Assert.Contains(4, Corners(DiagramTheme.Classic));
         Assert.DoesNotContain(20, Corners(DiagramTheme.Classic));
         // A redux or neo theme under the Mermaid 13 host keeps them sharp.
         foreach (string name in new[] { "redux", "redux-dark", "neo" }) {
-            int[] Named(DiagramTheme theme) => [.. XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(
+            int[] Named(DiagramTheme theme) {
+                return [.. XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(
                 "%%{init: {\"theme\": \"" + name + "\"}}%%\n" + source, new PixelLayoutOptions { DefaultTheme = theme }), new RasterOptions())).Root!
                 .Descendants(Svg + "polygon").Select(polygon => ((string)polygon.Attribute("points")!).Split(' ').Length)];
+            }
+
             Assert.DoesNotContain(20, Named(DiagramTheme.Default));
         }
     }

@@ -191,8 +191,9 @@ internal sealed partial class LayeredGraph {
                     order.Keyed = true;
                     Restore(first);
                 }
-                else
+                else {
                     crossings = own;
+                }
             }
         }
         return order.Keyed == flat ? RefinePortOrder(order, crossings) : crossings;
@@ -328,7 +329,10 @@ internal sealed partial class LayeredGraph {
         for (int b = 0; b < leaves; b++) {
             Item item = _items[boxes[b]];
             work.Vertices[work.Count++] = new Vertex {
-                Item = boxes[b], Rank = ranks[b], Breadth = vertical ? item.Width : item.Height, Depth = vertical ? item.Height : item.Width,
+                Item = boxes[b],
+                Rank = ranks[b],
+                Breadth = vertical ? item.Width : item.Height,
+                Depth = vertical ? item.Height : item.Width,
                 Gap = _spacing.Node,
             };
             groups[b] = item.Parent;
@@ -351,8 +355,12 @@ internal sealed partial class LayeredGraph {
                 bool label = rank == labelAt;
                 groups[work.Count] = group;
                 work.Vertices[work.Count] = new Vertex {
-                    Item = -1, Rank = rank, Label = label, Gap = _spacing.Edge,
-                    Breadth = !label ? 0 : vertical ? edge.LabelWidth : edge.LabelHeight, Depth = !label ? 0 : vertical ? edge.LabelHeight : edge.LabelWidth,
+                    Item = -1,
+                    Rank = rank,
+                    Label = label,
+                    Gap = _spacing.Edge,
+                    Breadth = !label ? 0 : vertical ? edge.LabelWidth : edge.LabelHeight,
+                    Depth = !label ? 0 : vertical ? edge.LabelHeight : edge.LabelWidth,
                 };
                 work.Links[links++] = new Link(previous, work.Count, 0, 0);
                 previous = work.Count++;
@@ -450,7 +458,7 @@ internal sealed partial class LayeredGraph {
         Span<int> ranks = order.Ranks.AsSpan(0, boxes);
         ranks.Clear();
         int size = (3 * edges) + BalanceScratch(boxes, edges);
-        int[] block = System.Buffers.ArrayPool<int>.Shared.Rent(Math.Max(1, size));
+        int[] block = ArrayPool<int>.Shared.Rent(Math.Max(1, size));
         try {
             Span<int> all = block.AsSpan(0, size);
             Span<int> from = all[..edges], to = all.Slice(edges, edges), length = all.Slice(2 * edges, edges);
@@ -461,7 +469,7 @@ internal sealed partial class LayeredGraph {
             Balance(boxes, from, to, length, ranks, all[(3 * edges)..]);
         }
         finally {
-            System.Buffers.ArrayPool<int>.Shared.Return(block);
+            ArrayPool<int>.Shared.Return(block);
         }
         int highest = boxes == 0 ? 0 : int.MaxValue;
         foreach (int rank in ranks)
@@ -702,7 +710,9 @@ internal sealed partial class LayeredGraph {
             return float.NaN;
         return Across(route[next]) - (vertical ? box.Left : box.Top);
 
-        float Across(Vector2 point) => vertical ? point.X : point.Y;
+        float Across(Vector2 point) {
+            return vertical ? point.X : point.Y;
+        }
     }
 
     /// <summary>How far apart places may lie and still count as on one line (Mermaid 13's <c>IN_LINE</c>, crossings.ts).</summary>
@@ -785,22 +795,24 @@ internal sealed partial class LayeredGraph {
             return (to - (run * along)).LengthSquared() < SameLine * SameLine;
         }
 
-        static bool InLine(Vector2 a, Vector2 b, Vector2 c) =>
-            (MathF.Abs(a.X - b.X) < SameLine && MathF.Abs(a.X - c.X) < SameLine) || (MathF.Abs(a.Y - b.Y) < SameLine && MathF.Abs(a.Y - c.Y) < SameLine);
+        static bool InLine(Vector2 a, Vector2 b, Vector2 c) {
+            return (MathF.Abs(a.X - b.X) < SameLine && MathF.Abs(a.X - c.X) < SameLine) || (MathF.Abs(a.Y - b.Y) < SameLine && MathF.Abs(a.Y - c.Y) < SameLine);
+        }
 
         // 1 for an edge's first piece, 2 for its last, 3 for its only one.
-        static int Ends(in Edge edge, int point) =>
-            (point == edge.RouteStart + 1 ? 1 : 0) | (point == edge.RouteStart + edge.RouteCount - 1 ? 2 : 0);
+        static int Ends(in Edge edge, int point) {
+            return (point == edge.RouteStart + 1 ? 1 : 0) | (point == edge.RouteStart + edge.RouteCount - 1 ? 2 : 0);
+        }
 
         // Points on the other's line count to one side, so a crossing at a joint counts once.
         static bool Crosses(Vector2 p0, Vector2 p1, Vector2 q0, Vector2 q1, out Vector2 at) {
             at = default;
             Vector2 d = p1 - p0, e = q1 - q0;
             float d1 = (d.X * (q0.Y - p0.Y)) - (d.Y * (q0.X - p0.X)), d2 = (d.X * (q1.Y - p0.Y)) - (d.Y * (q1.X - p0.X));
-            if (d1 > 0 == d2 > 0)
+            if ((d1 > 0) == (d2 > 0))
                 return false;
             float d3 = (e.X * (p0.Y - q0.Y)) - (e.Y * (p0.X - q0.X)), d4 = (e.X * (p1.Y - q0.Y)) - (e.Y * (p1.X - q0.X));
-            if (d3 > 0 == d4 > 0)
+            if ((d3 > 0) == (d4 > 0))
                 return false;
             at = p0 + (d * (d3 / (d3 - d4)));
             return true;

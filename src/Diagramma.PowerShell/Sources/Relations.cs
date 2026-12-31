@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Globalization;
 
 namespace Diagramma.PowerShell.Sources;
 
@@ -39,8 +38,9 @@ internal sealed record Relations(string Said, Func<PSObject, string?>? Key, Func
                 continue;
             return new($"The lines are from {parent} to {id}.", item => Text(item, id), Above, null);
 
-            string? Above(PSObject item) =>
-                Text(item, parent) is { } above && known.TryGetValue(above, out PSObject? other) && !above.Equals(Text(item, id), StringComparison.OrdinalIgnoreCase) && !IsYounger(other, item) ? Text(other, id) : null;
+            string? Above(PSObject item) {
+                return Text(item, parent) is { } above && known.TryGetValue(above, out PSObject? other) && !above.Equals(Text(item, id), StringComparison.OrdinalIgnoreCase) && !IsYounger(other, item) ? Text(other, id) : null;
+            }
         }
         return null;
     }

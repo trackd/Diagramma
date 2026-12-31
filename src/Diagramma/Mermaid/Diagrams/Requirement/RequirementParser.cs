@@ -1,5 +1,3 @@
-using Diagramma.Mermaid.Parsing;
-
 namespace Diagramma.Mermaid.Diagrams.Requirement;
 
 /// <summary>Pipeline entry for <c>requirementDiagram</c>.</summary>

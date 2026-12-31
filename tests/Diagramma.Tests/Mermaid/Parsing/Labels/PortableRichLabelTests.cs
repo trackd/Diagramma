@@ -1,6 +1,5 @@
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Parsing.Labels;
 
@@ -8,11 +7,11 @@ public sealed class PortableRichLabelTests {
     [Fact]
     public void LiteralMathFallback_RetainsTextAndReportsItsOriginalLabelOnce() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("flowchart LR\nA[\"$$x^2$$\"] --> B[End]");
+        MermaidDocument document = context.ParseReused("flowchart LR\nA[\"$$x^2$$\"] --> B[End]");
         for (int retry = 0; retry < 2; retry++) {
-            var scene = Scene(document, true);
+            PixelScene scene = Scene(document, true);
             Assert.Contains(scene.Parts, part => part.Kind == ScenePartKind.Node && part.Text == "$$x^2$$");
-            var warning = Assert.Single(document.Diagnostics.ToArray());
+            Diagnostic warning = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.MathNotRendered, warning.Code);
             Assert.Contains("$$x^2$$", document.Text(warning.Span).ToString(), StringComparison.Ordinal);
         }
@@ -33,8 +32,8 @@ public sealed class PortableRichLabelTests {
             : family == "c4" ? "C4Context\nPerson(a,\"**Important** and *italic*\")"
             : "stateDiagram-v2\nstate \"**Important** and *italic*\" as A\nA --> B";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("%%{init: {\"markdownAlwaysOn\":true}}%%\n" + body);
-        var scene = Scene(document, modern);
+        MermaidDocument document = context.ParseReused("%%{init: {\"markdownAlwaysOn\":true}}%%\n" + body);
+        PixelScene scene = Scene(document, modern);
         AssertStyled(scene);
         Assert.Contains(scene.Parts, part => part.Kind == ScenePartKind.Node && (family == "c4"
             ? part.Text.StartsWith("Important and italic\n", StringComparison.Ordinal) : part.Text == "Important and italic"));
@@ -47,8 +46,8 @@ public sealed class PortableRichLabelTests {
     [InlineData(true)]
     public void ExplicitFlowchartMarkdown_WorksWithoutAnAlwaysOnSetting(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("flowchart LR\nA[\"`**Important** and *italic*`\"] -->|\"`**Important** and *italic*`\"| B[End]");
-        var scene = Scene(document, modern);
+        MermaidDocument document = context.ParseReused("flowchart LR\nA[\"`**Important** and *italic*`\"] -->|\"`**Important** and *italic*`\"| B[End]");
+        PixelScene scene = Scene(document, modern);
         AssertStyled(scene);
         Assert.Contains(scene.Parts, part => part.Kind == ScenePartKind.Edge && part.Text == "Important and italic");
     }
@@ -63,8 +62,8 @@ public sealed class PortableRichLabelTests {
             ? "classDiagram\nclass A[\"`**Important** and *italic*`\"]\nA --> B : \"`**Important** and *italic*`\""
             : "erDiagram\nA[\"`**Important** and *italic*`\"] ||--o{ B : \"`**Important** and *italic*`\"";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        var scene = Scene(document, modern);
+        MermaidDocument document = context.ParseReused(source);
+        PixelScene scene = Scene(document, modern);
         AssertStyled(scene);
         Assert.Contains(scene.Parts, part => part.Kind == ScenePartKind.Node && part.Text == "Important and italic");
         Assert.Contains(scene.Parts, part => part.Kind == ScenePartKind.Edge && part.Text == "Important and italic");
@@ -81,8 +80,8 @@ public sealed class PortableRichLabelTests {
         string body = family == "flowchart" ? "flowchart LR\nA[\"**Literal**\"] --> B[\"`**Important** and *italic*`\"]"
             : "stateDiagram-v2\nstate \"**Literal**\" as A\nstate \"`**Important** and *italic*`\" as B\nA --> B";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(config + body);
-        var scene = Scene(document, modern);
+        MermaidDocument document = context.ParseReused(config + body);
+        PixelScene scene = Scene(document, modern);
         Assert.Contains(scene.Parts, part => part.Kind == ScenePartKind.Node && part.Text == "**Literal**");
         AssertStyled(scene);
     }
@@ -148,7 +147,9 @@ public sealed class PortableRichLabelTests {
         (float x, float y) = (Number(strong, "x") - Number(plain, "x"), Number(strong, "y") - Number(plain, "y"));
         Assert.True(plain.Attribute("transform") is null ? x > 0 && y == 0 : x == 0 && y < 0, $"{x}, {y}");
 
-        static float Number(XElement text, string name) => float.Parse((string)text.Attribute(name)!, System.Globalization.CultureInfo.InvariantCulture);
+        static float Number(XElement text, string name) {
+            return float.Parse((string)text.Attribute(name)!, System.Globalization.CultureInfo.InvariantCulture);
+        }
     }
 
     [Fact]
@@ -196,8 +197,11 @@ public sealed class PortableRichLabelTests {
     [Fact]
     public void Mermaid13_LabelLinks_ObeyTheSecurityProfileAndTheRelativeOnlyWriter() {
         const string source = "flowchart TD\nA[\"`[a](https://x.org) [r](/rel)`\"]\n";
-        PixelScene Arranged(LinkPolicy links) => Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source,
+        static PixelScene Arranged(LinkPolicy links) {
+            return Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source,
             new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Security = SecurityProfile.Standard with { Links = links, KeepUncheckedLinks = false } }));
+        }
+
         Assert.Equal(["a", "r"], Anchors(Arranged(SecurityProfile.Standard.Links)).Select(link => link.Value));
         Assert.Equal(["r"], Anchors(Arranged(LinkPolicy.RelativeOnly)).Select(link => link.Value));
         Assert.Empty(Anchors(Arranged(LinkPolicy.None)));
@@ -219,8 +223,10 @@ public sealed class PortableRichLabelTests {
         Assert.Equal("ASCII_DROPPED", warning.MermaidCode);
         Assert.Equal("Text output has no links (<a>): shown as plain text.", warning.Message);
 
-        static byte[] Raster(string label) => new ImageRenderer().RenderPng(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(
+        static byte[] Raster(string label) {
+            return new ImageRenderer().RenderPng(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(
             "flowchart TD\nA[\"`" + label + "`\"]\n", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })));
+        }
     }
 
     private static XElement[] Anchors(PixelScene scene) => [.. XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()))
@@ -228,7 +234,7 @@ public sealed class PortableRichLabelTests {
 
     private static void AssertStyled(PixelScene scene) {
         var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
-        var text = svg.Descendants().Where(element => element.Name.LocalName == "text").ToArray();
+        XElement[] text = svg.Descendants().Where(element => element.Name.LocalName == "text").ToArray();
         Assert.Contains(text, element => element.Value == "Important" && (string?)element.Attribute("font-weight") == "bold");
         Assert.Contains(text, element => element.Value == "italic" && (string?)element.Attribute("font-style") == "italic");
     }

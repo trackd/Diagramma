@@ -3,10 +3,10 @@ using System.Text.RegularExpressions;
 namespace Comparison;
 
 /// <summary>A diagram: where it is from, its type and its text.</summary>
-sealed record Example(string Name, string Type, string Source);
+internal sealed record Example(string Name, string Type, string Source);
 
 /// <summary>The examples of Mermaid's own documentation, so that no library's own tests are measured.</summary>
-static partial class Examples {
+internal static partial class Examples {
     [GeneratedRegex(@"^```mermaid(?:-example)?[ \t]*\r?\n(.*?)^```", RegexOptions.Multiline | RegexOptions.Singleline)]
     private static partial Regex Block { get; }
 
@@ -47,8 +47,9 @@ static partial class Examples {
         bool isFrontMatter = false;
         foreach (string text in source.Split('\n')) {
             string line = text.Trim();
-            if (line == "---")
+            if (line == "---") {
                 isFrontMatter = !isFrontMatter;
+            }
             else if (!isFrontMatter && line.Length > 0 && !line.StartsWith("%%", StringComparison.Ordinal)) {
                 string word = line.Split(' ', ';', ':', '\t')[0];
                 return word switch {

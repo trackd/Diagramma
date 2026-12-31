@@ -38,14 +38,14 @@ public sealed class LinkTests {
         Assert.EndsWith("link a \"mailto:x@y.test\"\n", MermaidDiagram.ClassDiagram().Class("a").Link("a", "mailto:x@y.test").ToMermaid(), StringComparison.Ordinal);
         // Mermaid needs a tooltip on a state's link, so the URL stands in for it.
         Assert.EndsWith("click a \"/a\" \"/a\"\n", MermaidDiagram.StateDiagram().State("a").Link("a", "/a").ToMermaid(), StringComparison.Ordinal);
-        foreach (var (target, written) in new[] { (MermaidLinkTarget.Self, " _self"), (MermaidLinkTarget.Parent, " _parent"), (MermaidLinkTarget.Default, "") })
+        foreach ((MermaidLinkTarget target, string? written) in new[] { (MermaidLinkTarget.Self, " _self"), (MermaidLinkTarget.Parent, " _parent"), (MermaidLinkTarget.Default, "") })
             Assert.EndsWith("\"/a\"" + written + "\n", MermaidDiagram.Flowchart().Node("a").Link("a", "/a", target: target).ToMermaid(), StringComparison.Ordinal);
     }
 
     [Theory]
     [MemberData(nameof(Unsafe))]
     public void UnsafeUrl_IsWrittenAsAboutBlank(string url) {
-        foreach (var (type, builder) in Links(url)) {
+        foreach ((string? type, MermaidBuilder? builder) in Links(url)) {
             string source = builder.ToMermaid();
             Assert.Contains(type == "sequence" ? "@ about:blank\n" : "\"about:blank\"", source, StringComparison.Ordinal);
             Assert.DoesNotContain("script", source, StringComparison.OrdinalIgnoreCase);
@@ -63,7 +63,7 @@ public sealed class LinkTests {
     [InlineData("https://x.test/\u2028x\u0085", "https://x.test/%E2%80%A8x", null)]
     [InlineData("https://x.test/é?a=1;b=2#top", "https://x.test/é?a=1;b=2#top", "https://x.test/é?a=1%3Bb=2%23top")]
     public void SafeUrl_CannotEndTheStatement(string url, string written, string? unquoted) {
-        foreach (var (type, builder) in Links(url, "tip")) {
+        foreach ((string? type, MermaidBuilder? builder) in Links(url, "tip")) {
             string source = builder.ToMermaid();
             Assert.Contains(type == "sequence" ? unquoted ?? written : written, source, StringComparison.Ordinal);
             Assert.Equal(Links("https://x.test", "tip").First(link => link.Type == type).Builder.ToMermaid().Count(value => value == '\n'), source.Count(value => value == '\n'));
@@ -72,9 +72,7 @@ public sealed class LinkTests {
     }
 
     [Fact]
-    public void SafeLink_ReachesTheSvg() {
-        Assert.Contains("href=\"https://x.test/a?b=1&amp;c=2\"", MermaidDiagram.Flowchart().Node("a").Link("a", "https://x.test/a?b=1&c=2").ToSvg(), StringComparison.Ordinal);
-    }
+    public void SafeLink_ReachesTheSvg() => Assert.Contains("href=\"https://x.test/a?b=1&amp;c=2\"", MermaidDiagram.Flowchart().Node("a").Link("a", "https://x.test/a?b=1&c=2").ToSvg(), StringComparison.Ordinal);
 
     [Theory]
     [MemberData(nameof(LiteralTextTests.Texts), MemberType = typeof(LiteralTextTests))]
@@ -92,7 +90,7 @@ public sealed class LinkTests {
 
     [Fact]
     public void Misuse_IsReported() {
-        var flow = MermaidDiagram.Flowchart().Node("a");
+        FlowchartBuilder flow = MermaidDiagram.Flowchart().Node("a");
         Assert.Throws<ArgumentNullException>(() => flow.Link("a", null!));
         Assert.Throws<ArgumentOutOfRangeException>(() => flow.Link("a", "/a", target: (MermaidLinkTarget)9));
         Assert.Contains("did you mean 'a'", Assert.Throws<InvalidOperationException>(() => flow.Link("A", "/a").ToMermaid()).Message, StringComparison.Ordinal);

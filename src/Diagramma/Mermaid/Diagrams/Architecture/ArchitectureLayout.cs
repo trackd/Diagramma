@@ -1,6 +1,5 @@
 using System.Numerics;
 using Diagramma.Layout.Pixels;
-using Diagramma.Mermaid.Parsing;
 using static Diagramma.Layout.Cells.GraphLayout;
 using static Diagramma.Mermaid.Parsing.Tokens.SyntaxReader;
 
@@ -81,7 +80,7 @@ internal static partial class ArchitectureLayout {
                     int parent = -1;
 
                     ReadOnlySpan<char> icon = data.IconText ? default : document.Text(data.Icon);
-                    var cellItem = cellItems is null ? null : new CellItem { Id = key, Title = data.HasTitle ? label : null, Span = current.Span };
+                    CellItem? cellItem = cellItems is null ? null : new CellItem { Id = key, Title = data.HasTitle ? label : null, Span = current.Span };
                     if (data.IconText) {
                         (string text, List<PixelTextLine>? iconRuns) = ReadLabel(document, data.Icon, data.IconForm, chart is not null, markdown, textIcon: true);
                         if (!ValidDiagramLabel(text))
@@ -94,8 +93,7 @@ internal static partial class ArchitectureLayout {
                                 (richLabels ??= [])[IconTextKey + nodes.Count] = fitted;
                         }
                         label = data.HasTitle ? text + "\n" + label : text;
-                        if (cellItem is not null)
-                            cellItem.IconText = text;
+                        cellItem?.IconText = text;
                     }
 
                     IconKind iconKind = icon switch {
@@ -110,8 +108,10 @@ internal static partial class ArchitectureLayout {
                     bool junction = current.Kind == SyntaxKind.ArchitectureJunction;
                     DiagramIcon hostIcon = default;
                     if (chart is not null && !junction && !data.IconText && !data.Icon.IsEmpty
-                        && PixelIcons.Resolve(document, data.Icon, chart.Options.IconResolver, out hostIcon))
+                        && PixelIcons.Resolve(document, data.Icon, chart.Options.IconResolver, out hostIcon)) {
                         iconKind = IconKind.Host;
+                    }
+
                     if (iconKind == IconKind.Unknown && chart is not null) {
                         // An icon of a pack a host would have to supply: a question mark, as in Mermaid.
                         HostClassStyles.Unresolved(document, data.Icon);
@@ -138,22 +138,29 @@ internal static partial class ArchitectureLayout {
                     nodeOfRow[row] = nodes.Count;
                     if (titleRuns is not null)
                         (richLabels ??= [])[nodes.Count] = new(titleRuns, chart!.Font, NodeLabelWidth(shape == ShapeKind.Cluster, geometry.IconSize ?? 80), false);
-                    nodes.Add(new(key) { Label = label, Shape = shape, Parent = parent, SourceSpan = current.Span,
-                        IconGlyph = iconKind == IconKind.Host ? hostIcon.Glyph : null, IconFace = iconKind == IconKind.Host ? hostIcon.Face : null });
+                    nodes.Add(new(key) {
+                        Label = label,
+                        Shape = shape,
+                        Parent = parent,
+                        SourceSpan = current.Span,
+                        IconGlyph = iconKind == IconKind.Host ? hostIcon.Glyph : null,
+                        IconFace = iconKind == IconKind.Host ? hostIcon.Face : null
+                    });
                     break;
                 }
             }
         }
 
-        foreach (var item in nodeOfRow) {
+        foreach (KeyValuePair<int, int> item in nodeOfRow) {
             int parent = document.Row(item.Key).Parent;
             nodes[item.Value].Parent = nodeOfRow.TryGetValue(parent, out int owner) ? owner : -1;
         }
-        foreach (var item in nodeOfRow) {
+        foreach (KeyValuePair<int, int> item in nodeOfRow) {
             int depth = chart is not null && nodes[item.Value].Shape == ShapeKind.Cluster ? 1 : 0;
-            for (int ancestor = nodes[item.Value].Parent; ancestor >= 0; ancestor = nodes[ancestor].Parent)
+            for (int ancestor = nodes[item.Value].Parent; ancestor >= 0; ancestor = nodes[ancestor].Parent) {
                 if (++depth > (chart?.Options.MaxDepth ?? MermaidLimits.MaxDepth))
                     return Fail(document, document.Row(item.Key).Span, DiagnosticCode.NestingTooDeep, Cap.Depth(chart?.Options.MaxDepth ?? MermaidLimits.MaxDepth, "Groups", chart is not null));
+            }
         }
 
         for (int row = 1; row < document.NodeCount; row++) {
@@ -234,9 +241,9 @@ internal static partial class ArchitectureLayout {
         bool quoted = (form & (TextForm.Quoted | TextForm.SingleQuoted)) != 0;
         if (!textIcon)
             LabelWarnings.Check(document, span, text, markdown || (form & TextForm.Markdown) != 0);
-        if (text.IndexOf('\r') >= 0 || quoted && text.IndexOf('\\') >= 0
-            || pixels && text.Contains('\t')) {
-            TextBufferWriter value = TextBufferWriter.Rent();
+        if (text.IndexOf('\r') >= 0 || (quoted && text.IndexOf('\\') >= 0)
+            || (pixels && text.Contains('\t'))) {
+            var value = TextBufferWriter.Rent();
             try {
                 for (int i = 0; i < text.Length; i++) {
                     char character = text[i];
@@ -247,10 +254,18 @@ internal static partial class ArchitectureLayout {
                     }
                     else if (quoted && character == '\\' && i + 1 < text.Length && (textIcon || text[i + 1] is '"' or '\'')) {
                         character = text[++i];
-                        if (textIcon)
+                        if (textIcon) {
                             character = character switch {
-                                'b' => '\b', 'f' => '\f', 'n' => '\n', 'r' => '\r', 't' => '\t', 'v' => '\v', '0' => '\0', _ => character,
+                                'b' => '\b',
+                                'f' => '\f',
+                                'n' => '\n',
+                                'r' => '\r',
+                                't' => '\t',
+                                'v' => '\v',
+                                '0' => '\0',
+                                _ => character,
                             };
+                        }
                     }
                     value.Write(pixels && character == '\t' ? ' ' : character);
                 }
@@ -267,7 +282,7 @@ internal static partial class ArchitectureLayout {
         if ((form & TextForm.Markdown) != 0) {
             if (pixels) {
                 string raw = text.ToString();
-                if (!RichLabel.TryRead(raw, true, out var runs, out string plain))
+                if (!RichLabel.TryRead(raw, true, out List<PixelTextLine>? runs, out string plain))
                     return (plain, null);
                 MermaidLabelText.SpaceTabs(runs);
                 return (plain, runs);
@@ -276,14 +291,14 @@ internal static partial class ArchitectureLayout {
         }
         // Every label is markdown by default. One with math is not read so: markdown would take TeX's escapes for its own.
         if (markdown && MermaidLabelText.NeedsMarkup(text, true) && !MermaidLabelText.HasMath(text)) {
-            if (!RichLabel.TryRead(text.ToString(), true, out var runs, out string plain))
+            if (!RichLabel.TryRead(text.ToString(), true, out List<PixelTextLine>? runs, out string plain))
                 return (pixels ? plain.Replace('\t', ' ') : plain, null);
             if (!pixels)
                 return (plain, null);
             MermaidLabelText.SpaceTabs(runs);
             return (plain, runs);
         }
-        if (pixels && RichLabel.TryReadTags(text, sequence: false, out var tagged, out string drawn))
+        if (pixels && RichLabel.TryReadTags(text, sequence: false, out List<PixelTextLine>? tagged, out string drawn))
             return (drawn, tagged);
         // Without markdown, bare backticks are literal; only double-quoted backticks mark Markdown.
         string decoded = text.Length >= 2 && text[0] == '`' && text[^1] == '`' ? MermaidText.Decode(text) : Decode(text, unquote: false);

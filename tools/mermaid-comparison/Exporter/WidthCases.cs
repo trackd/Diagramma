@@ -10,7 +10,7 @@ using Diagramma.Rendering;
 /// <c>{ "n", "theme", "width", "crash" }</c>. A case that does not arrange writes nothing. The word
 /// <c>places</c> among the widths adds the place of every part (<c>data-part</c>), which look.mjs reads.
 /// </summary>
-static class WidthCases {
+internal static class WidthCases {
     public static int Run(string input, string output, string widthList, int threads) {
         List<float> widths = [];
         bool places = false;
@@ -25,7 +25,7 @@ static class WidthCases {
             }
             widths.Add(width);
         }
-        using var stream = File.OpenRead(input);
+        using FileStream stream = File.OpenRead(input);
         using var cases = JsonDocument.Parse(stream);
         string[] sources = [.. cases.RootElement.EnumerateArray().Select(entry => entry.GetProperty("source").GetString() ?? string.Empty)];
         string[] lines = new string[sources.Length];
@@ -44,24 +44,27 @@ static class WidthCases {
 
     private static string Draw(int n, string source, List<float> widths, bool places, MermaidParserContext context, ImageRenderer renderer) {
         var result = new System.Text.StringBuilder();
-        foreach (var (name, theme) in ((string, DiagramTheme)[])[("light", DiagramTheme.Default), ("dark", DiagramTheme.Dark)]) {
+        foreach ((string? name, DiagramTheme? theme) in ((string, DiagramTheme)[])[("light", DiagramTheme.Default), ("dark", DiagramTheme.Dark)]) {
             List<(string Svg, List<float> Widths)> drawn = [];
             foreach (float width in widths) {
                 try {
                     MermaidDocument document = context.ParseReused(source);
                     if (!MermaidDiagram.TryArrange(document, out PixelScene? scene, Clock.Layout with { DefaultTheme = theme, Width = width > 0 ? width : null, DataAst = places })
-                        || scene.Cells is not null)
+                        || scene.Cells is not null) {
                         continue;
+                    }
+
                     string svg = renderer.RenderSvg(scene);
                     if (drawn.Find(entry => entry.Svg == svg).Widths is { } same)
                         same.Add(width);
                     else
                         drawn.Add((svg, [width]));
-                } catch (Exception exception) {
+                }
+                catch (Exception exception) {
                     result.Append(JsonSerializer.Serialize(new { n, theme = name, width, crash = exception.GetType().Name + ": " + exception.Message })).Append('\n');
                 }
             }
-            foreach (var (svg, at) in drawn)
+            foreach ((string? svg, List<float>? at) in drawn)
                 result.Append(JsonSerializer.Serialize(new { n, theme = name, widths = at, svg })).Append('\n');
         }
         return result.ToString();

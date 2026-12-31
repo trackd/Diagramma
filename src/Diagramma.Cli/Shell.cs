@@ -1,5 +1,3 @@
-using System.Text;
-
 namespace Diagramma.Cli;
 
 /// <summary>What a run reads from and writes to besides files.</summary>

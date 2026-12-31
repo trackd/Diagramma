@@ -1,7 +1,6 @@
-using Diagramma.Tests.Mermaid.Limits;
 using System.Numerics;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
+using Diagramma.Tests.Mermaid.Limits;
 
 namespace Diagramma.Tests.Mermaid.Parsing;
 

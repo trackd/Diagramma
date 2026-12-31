@@ -24,9 +24,10 @@ internal sealed partial class LayeredGraph {
             moved = 0;
             for (int e = 0; e < _edges.Count; e++) {
                 if (OneJog(e, out bool vertical, out float tail, out float head)
-                    && (FitsStraight(e, vertical, tail, atHead: true) && TakeLine(e, vertical, tail)
-                        || FitsStraight(e, vertical, head, atHead: false) && TakeLine(e, vertical, head)))
+                    && ((FitsStraight(e, vertical, tail, atHead: true) && TakeLine(e, vertical, tail))
+                        || (FitsStraight(e, vertical, head, atHead: false) && TakeLine(e, vertical, head)))) {
                     moved++;
+                }
             }
         }
     }
@@ -65,7 +66,7 @@ internal sealed partial class LayeredGraph {
                     continue;
                 float start = Along(box, vertical), stop = Along(atHead ? route[^count] : route[count - 1], vertical);
                 (float low, float high) = start < stop ? (start, stop) : (stop, start);
-                if (edge.HasLabel && Along(edge.Label, vertical) > low && Along(edge.Label, vertical) < high || !LiesOnAnother(e, atHead ? edge.To : edge.From, vertical, line, low, high))
+                if ((edge.HasLabel && Along(edge.Label, vertical) > low && Along(edge.Label, vertical) < high) || !LiesOnAnother(e, atHead ? edge.To : edge.From, vertical, line, low, high))
                     continue;
                 if (!Slide(OrthogonalRoutes.TrackPitch))
                     Slide(-OrthogonalRoutes.TrackPitch);
@@ -184,8 +185,9 @@ internal sealed partial class LayeredGraph {
                 if (MathF.Abs(along) > 0.01f || ++turns > 1)
                     return false;
             }
-            else if (along * way < 0)
+            else if (along * way < 0) {
                 return false;
+            }
         }
         return turns == 1 && MathF.Abs(tail - head) > 0.01f;
     }
@@ -222,13 +224,14 @@ internal sealed partial class LayeredGraph {
         }
         for (int i = 0; i < items.Length; i++) {
             ref readonly Item item = ref items[i];
-            if (item.Kind == ItemKind.Port || i == edge.From || i == edge.To || item.Kind == ItemKind.Cluster && (Contains(i, edge.From) || Contains(i, edge.To)))
+            if (item.Kind == ItemKind.Port || i == edge.From || i == edge.To || (item.Kind == ItemKind.Cluster && (Contains(i, edge.From) || Contains(i, edge.To))))
                 continue;
             float reach = Across(new(item.Width, item.Height), vertical) / 2, off = MathF.Abs(Across(item.Center, vertical) - line);
             float start = Along(item.Center, vertical) - (Along(new(item.Width, item.Height), vertical) / 2), stop = Along(item.Center, vertical) + (Along(new(item.Width, item.Height), vertical) / 2);
-            if (start < high && stop > low && off < reach + StraightBoxClear
-                || edge.HasLabel && start < labelAt + labelHalf && stop > labelAt - labelHalf && off < reach + labelWide + StraightBoxClear)
+            if ((start < high && stop > low && off < reach + StraightBoxClear)
+                || (edge.HasLabel && start < labelAt + labelHalf && stop > labelAt - labelHalf && off < reach + labelWide + StraightBoxClear)) {
                 return false;
+            }
         }
         int before = 0, after = 0;
         for (int o = 0; o < edges.Length; o++) {
@@ -238,12 +241,13 @@ internal sealed partial class LayeredGraph {
             if (other.HasLabel) {
                 Vector2 half = new Vector2(other.LabelWidth, other.LabelHeight) / 2;
                 float at = Along(other.Label, vertical), tall = Along(half, vertical), off = MathF.Abs(Across(other.Label, vertical) - line), wide = Across(half, vertical);
-                if (at - tall < high && at + tall > low && off < wide + StraightLineClear
-                    || edge.HasLabel && MathF.Abs(at - labelAt) < tall + labelHalf && off < wide + labelWide + StraightLineClear)
+                if ((at - tall < high && at + tall > low && off < wide + StraightLineClear)
+                    || (edge.HasLabel && MathF.Abs(at - labelAt) < tall + labelHalf && off < wide + labelWide + StraightLineClear)) {
                     return false;
+                }
             }
             ReadOnlySpan<Vector2> beside = Route(o);
-            if (!other.IsLoop && (other.From == box && Passes(beside[0], beside[1]) || other.To == box && Passes(beside[^1], beside[^2])))
+            if (!other.IsLoop && ((other.From == box && Passes(beside[0], beside[1])) || (other.To == box && Passes(beside[^1], beside[^2]))))
                 return false;
             for (int k = 1; k < beside.Length; k++) {
                 Vector2 a = beside[k - 1], b = beside[k];
@@ -255,8 +259,10 @@ internal sealed partial class LayeredGraph {
                     continue;
                 // A run along the line, or one that ends beside it, may not be near; one that runs across it is a crossing.
                 if (far - near < 0.01f ? MathF.Abs(near - line) < StraightLineClear
-                    : near - StraightLineClear < line && far + StraightLineClear > line && !(near < line - StraightLineClear && far > line + StraightLineClear))
+                    : near - StraightLineClear < line && far + StraightLineClear > line && !(near < line - StraightLineClear && far > line + StraightLineClear)) {
                     return false;
+                }
+
                 if (edge.HasLabel && from < labelAt + labelHalf && to > labelAt - labelHalf && near < line + labelWide + StraightLineClear && far > line - labelWide - StraightLineClear)
                     return false;
             }
@@ -274,7 +280,9 @@ internal sealed partial class LayeredGraph {
         // The side an end is on. A route starts in the middle of its box, or on its border: which side it leaves by shows in where it goes.
         // For a whole line the ends in the middle count as one side: told apart, some 240 bends more go from 400 generated graphs, and
         // 41 of the 205 that stand exactly as in Mermaid 13.0.0 no longer do.
-        int Side(Vector2 point, Vector2 next) => MathF.Sign(whole ? Along(point, vertical) - Along(_items[box].Center, vertical) : Along(next, vertical) - Along(point, vertical));
+        int Side(Vector2 point, Vector2 next) {
+            return MathF.Sign(whole ? Along(point, vertical) - Along(_items[box].Center, vertical) : Along(next, vertical) - Along(point, vertical));
+        }
     }
 
     /// <summary>How many runs of a right-angled route one other run crosses.</summary>
@@ -313,9 +321,10 @@ internal sealed partial class LayeredGraph {
         }
 
         // On one line, and on the way: a route that turns back keeps its turn.
-        static bool Between(Vector2 a, Vector2 b, Vector2 c) =>
-            MathF.Abs(a.X - b.X) < 0.01f && MathF.Abs(b.X - c.X) < 0.01f && (b.Y - a.Y) * (c.Y - b.Y) >= 0
-            || MathF.Abs(a.Y - b.Y) < 0.01f && MathF.Abs(b.Y - c.Y) < 0.01f && (b.X - a.X) * (c.X - b.X) >= 0;
+        static bool Between(Vector2 a, Vector2 b, Vector2 c) {
+            return (MathF.Abs(a.X - b.X) < 0.01f && MathF.Abs(b.X - c.X) < 0.01f && (b.Y - a.Y) * (c.Y - b.Y) >= 0)
+            || (MathF.Abs(a.Y - b.Y) < 0.01f && MathF.Abs(b.Y - c.Y) < 0.01f && (b.X - a.X) * (c.X - b.X) >= 0);
+        }
     }
 
     private bool TakeLine(int e, bool vertical, float line) {

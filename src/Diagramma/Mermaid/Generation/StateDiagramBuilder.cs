@@ -238,8 +238,10 @@ public sealed class StateDiagramBuilder : MermaidBuilder {
             SourceLinks.Write(output, url);
             output.Write('"');
         }
-        else
+        else {
             SourceWriter.Quoted(output, tooltip, isMarkdown: false, TextPlace.State);
+        }
+
         output.Write('\n');
         return this;
     }

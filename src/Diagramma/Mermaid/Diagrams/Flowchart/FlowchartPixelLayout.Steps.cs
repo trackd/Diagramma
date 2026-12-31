@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Numerics;
 
 namespace Diagramma.Mermaid.Diagrams.Flowchart;
@@ -27,9 +26,10 @@ internal sealed partial class FlowchartPixelLayout {
             if (_document.Row(child).Kind != SyntaxKind.FlowchartNodeProperty)
                 continue;
             ref FlowchartPairData pair = ref Data<FlowchartPairData>(child);
-            if (pair.Name(_document) is "step")
+            if (pair.Name(_document) is "step") {
                 step = !pair.QuotedValue && long.TryParse(pair.ValueText(_document).Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out long value)
                     && value is > 0 and <= 9007199254740991 ? (int)Math.Min(value, int.MaxValue) : 0;
+            }
         }
         return step;
     }
@@ -40,9 +40,11 @@ internal sealed partial class FlowchartPixelLayout {
     private StepLayer? StartSteps() {
         if (!_stepNumbers)
             return null;
-        for (int e = 0; e < _lines.Count; e++)
+        for (int e = 0; e < _lines.Count; e++) {
             if (!Graph.Edges[e].Skipped && EdgeStep(EdgeRow(e)) > 0)
                 return new StepLayer();
+        }
+
         return null;
     }
 
@@ -50,7 +52,7 @@ internal sealed partial class FlowchartPixelLayout {
     /// <remarks><paramref name="label"/> is where the edge's label is drawn, when the layout put it elsewhere than the engine has it.</remarks>
     private void AddStepEdge(StepLayer steps, int e, ReadOnlySpan<Vector2> route, Vector2 shift, Vector2? label = null) {
         if (_lines[e].Text is { } text)
-            steps.Obstacles.Add(new(label ?? Graph.Edges[e].Label + shift, (text.Size + new Vector2(16, 8)) / 2));
+            steps.Obstacles.Add(new(label ?? (Graph.Edges[e].Label + shift), (text.Size + new Vector2(16, 8)) / 2));
         if (route.Length < 2)
             return;
         if (_lines[e].Start != EdgeMarker.None)

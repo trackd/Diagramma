@@ -61,8 +61,10 @@ public sealed class GetDiagramElementCommand : DiagramCommand {
                     _ = MermaidDiagram.Arrange(diagram.Source); // throws it
             }
             model = diagram.Model;
-        }))
+        })) {
             return;
+        }
+
         if (!model!.IsEditable) {
             Fail("NoElements", ErrorCategory.NotImplemented, $"The parts of a diagram of the type {diagram.Type?.ToString() ?? "that this text names"} cannot be listed.", diagram);
             return;
@@ -80,8 +82,9 @@ public sealed class GetDiagramElementCommand : DiagramCommand {
         WildcardPattern? group = Group is { Length: > 0 } ? Pattern(Group) : null;
         foreach (DiagramElement element in model.Elements.Concat(model.Groups)) {
             if (Array.Exists(ids, id => id.IsMatch(element.Id)) && kind.IsMatch(element.Kind)
-                && (Group is null || (group is null ? string.IsNullOrEmpty(element.Group) : element.Group is { Length: > 0 } own && group.IsMatch(own))))
+                && (Group is null || (group is null ? string.IsNullOrEmpty(element.Group) : element.Group is { Length: > 0 } own && group.IsMatch(own)))) {
                 WriteObject(element);
+            }
         }
     }
 

@@ -1,13 +1,10 @@
-using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Venn;
-
 namespace Diagramma.Tests.Mermaid.Generation;
 
 /// <summary>A Venn diagram: sets by name, unions by their sets in any order, and texts in both.</summary>
 public sealed class VennBuilderTests {
     [Fact]
     public void Texts_StandInTheirPart() {
-        var venn = MermaidDiagram.Venn()
+        VennBuilder venn = MermaidDiagram.Venn()
             .Set("Dev team", dev => dev.Text("Features").Text("Tests", 0xff0000))
             .Set("ops", "Operations", size: 12.5, style: new() { Fill = 0x112233, Text = 0xffffff, Stroke = 1, StrokeWidth = 2 })
             .Union(["ops", "Dev team"], "Both", both => both.Texts("Releases"), 3, new() { Fill = 0xffcc00 });
@@ -40,7 +37,7 @@ public sealed class VennBuilderTests {
 
     [Fact]
     public void WhatMermaidCannotDraw_IsRefused() {
-        var venn = MermaidDiagram.Venn().Sets("design", "code").Union(["design", "code"], "both");
+        VennBuilder venn = MermaidDiagram.Venn().Sets("design", "code").Union(["design", "code"], "both");
         Assert.Contains("did you mean 'design'", Assert.Throws<ArgumentException>(() => venn.InUnion(["desing", "code"])).Message, StringComparison.Ordinal);
         Assert.Throws<ArgumentException>(() => venn.InUnion(["code"]));
         Assert.Throws<ArgumentException>(() => venn.InUnion(["code", "code"]));

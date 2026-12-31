@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Text.Json;
 using Diagramma.Mermaid.Diagrams.Agentflow;
 
@@ -9,7 +8,7 @@ public sealed class AgentflowSequenceKeyTests {
         Path.Combine(AppContext.BaseDirectory, "Fixtures", "Agentflow", "sequence-keys.json")));
     public static TheoryData<string, bool> Cases() {
         var result = new TheoryData<string, bool>();
-        foreach (var entry in Corpus.RootElement.GetProperty("cases").EnumerateArray()) {
+        foreach (JsonElement entry in Corpus.RootElement.GetProperty("cases").EnumerateArray()) {
             result.Add(entry.GetProperty("id").GetString()!, false);
             result.Add(entry.GetProperty("id").GetString()!, true);
         }
@@ -19,7 +18,7 @@ public sealed class AgentflowSequenceKeyTests {
     [Theory]
     [MemberData(nameof(Cases))]
     public void SequenceKeys_MatchPinnedLookupDuplicatesAndRecovery(string id, bool crlf) {
-        var entry = Corpus.RootElement.GetProperty("cases").EnumerateArray().Single(item => item.GetProperty("id").GetString() == id);
+        JsonElement entry = Corpus.RootElement.GetProperty("cases").EnumerateArray().Single(item => item.GetProperty("id").GetString() == id);
         JsonElement expectedResult = entry;
         string source = entry.GetProperty("source").GetString()!;
         if (crlf)
@@ -30,8 +29,8 @@ public sealed class AgentflowSequenceKeyTests {
         var nodes = new List<AgentflowNode>();
         foreach (AgentflowNode node in document.Descendants<AgentflowNode>())
             nodes.Add(node);
-        foreach (var expected in expectedResult.GetProperty("nodes").EnumerateArray()) {
-            var actual = Assert.Single(nodes, node => node.Id.SequenceEqual(expected.GetProperty("id").GetString()));
+        foreach (JsonElement expected in expectedResult.GetProperty("nodes").EnumerateArray()) {
+            AgentflowNode actual = Assert.Single(nodes, node => node.Id.SequenceEqual(expected.GetProperty("id").GetString()));
             Assert.Equal(expected.GetProperty("label").GetString(), actual.GetLabelText());
             Assert.Equal(expected.GetProperty("type").GetString(), actual.LabelType.ToString().ToLowerInvariant());
             Assert.Equal(expected.GetProperty("shape").GetString() == "fr-rect", new FlowchartNode(actual.Node).Shape == FlowchartNodeShape.Subroutine);
@@ -41,7 +40,7 @@ public sealed class AgentflowSequenceKeyTests {
             if (!document.HasErrors)
                 Assert.Equal(expected.GetProperty("keys").EnumerateArray().Select(key => key.GetString()), keys);
         }
-        foreach (var expected in expectedResult.GetProperty("flows").EnumerateArray())
+        foreach (JsonElement expected in expectedResult.GetProperty("flows").EnumerateArray())
             Assert.Equal(expected.GetProperty("collapsed").GetBoolean(), Assert.Single(nodes, node => node.Id.SequenceEqual(expected.GetProperty("id").GetString())).IsCollapsed);
         Assert.All(document.Diagnostics.ToArray(), diagnostic => Assert.InRange(diagnostic.Span.End, diagnostic.Span.Start, source.Length));
         if (!document.HasErrors) {
@@ -63,7 +62,7 @@ public sealed class AgentflowSequenceKeyTests {
             properties.Add(property);
         Assert.Equal(new[] { "label", "a:b," }, properties.Select(property => property.GetKeyText()));
         Assert.Equal(new[] { "[\"\\u006cabel\"]", "[\"a:b\", null]" }, properties.Select(property => property.Key.ToString()));
-        var raw = properties.Select(property => (property.KeySpan, property.ValueSpan, Key: property.Key.ToString(), Value: property.Value.ToString())).ToArray();
+        (SourceSpan KeySpan, SourceSpan ValueSpan, string Key, string Value)[] raw = properties.Select(property => (property.KeySpan, property.ValueSpan, Key: property.Key.ToString(), Value: property.Value.ToString())).ToArray();
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal("Work", Assert.Single(scene.Parts).Text);
         Assert.Equal(raw, properties.Select(property => (property.KeySpan, property.ValueSpan, Key: property.Key.ToString(), Value: property.Value.ToString())).ToArray());
@@ -77,7 +76,7 @@ public sealed class AgentflowSequenceKeyTests {
         var properties = new List<FlowchartNodeProperty>();
         foreach (FlowchartNodeProperty property in document.Descendants<FlowchartNodeProperty>())
             properties.Add(property);
-        var actualProperty = Assert.Single(properties);
+        FlowchartNodeProperty actualProperty = Assert.Single(properties);
         Assert.Equal("label", actualProperty.GetKeyText());
         Assert.Equal("[la}@{bel]", actualProperty.Key.ToString());
         Assert.Equal("Work", actualProperty.Value.ToString());

@@ -1,5 +1,3 @@
-using Diagramma.Text;
-
 namespace Diagramma.Mermaid.Parsing.Tokens;
 
 /// <summary>
@@ -259,8 +257,9 @@ internal struct JisonText {
             i = Next(text, '<', gt + 1);
         }
 
-        static int Next(ReadOnlySpan<char> text, char c, int from) =>
-            from < text.Length && text[from..].IndexOf(c) is var at and >= 0 ? from + at : -1;
+        static int Next(ReadOnlySpan<char> text, char c, int from) {
+            return from < text.Length && text[from..].IndexOf(c) is var at and >= 0 ? from + at : -1;
+        }
     }
 
     /// <summary>
@@ -276,10 +275,12 @@ internal struct JisonText {
                 empty = false;
                 i++;
             }
-            else if (!cut && source[i] == '%' && Preamble.InlineDirectiveEnd(source, i, ref document.ViewCloses) is var end and > 0)
+            else if (!cut && source[i] == '%' && Preamble.InlineDirectiveEnd(source, i, ref document.ViewCloses) is var end and > 0) {
                 i = v12Directives ? Directive(source, i) : end;
-            else
+            }
+            else {
                 return source[i] == ';' && !empty ? i + 1 : -1;
+            }
         }
         return -1;
     }
@@ -292,8 +293,9 @@ internal struct JisonText {
         int colon = Spaces(source, nameEnd);
         int i = Spaces(source, colon < source.Length && source[colon] == ':' ? colon + 1 : nameEnd);
         int word = Words(source, i);
-        if (word > i)
+        if (word > i) {
             i = word;
+        }
         else {
             while (i < source.Length && source[i] is not ('\u2028' or '\u2029') && !source[i..].StartsWith("}%%"))
                 i++;

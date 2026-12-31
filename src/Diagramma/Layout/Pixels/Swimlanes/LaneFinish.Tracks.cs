@@ -53,7 +53,9 @@ internal sealed partial class LaneFinish {
                 return;
         }
 
-        static (int, int) Ends(in LaneEdge edge) => (Math.Min(edge.From, edge.To), Math.Max(edge.From, edge.To));
+        static (int, int) Ends(in LaneEdge edge) {
+            return (Math.Min(edge.From, edge.To), Math.Max(edge.From, edge.To));
+        }
     }
 
     /// <summary>The most links between two boxes that the drawing opens for.</summary>
@@ -63,7 +65,7 @@ internal sealed partial class LaneFinish {
     private const int TrackWork = 16;
 
     private bool OpenTrack() {
-        for (int one = 0; one < _tracks.Count; one++)
+        for (int one = 0; one < _tracks.Count; one++) {
             for (int two = one + 1; two < _tracks.Count; two++) {
                 ((LaneRun run, int edge), (LaneRun its, int other)) = (_tracks[one], _tracks[two]);
                 if (its.Level != run.Level || its.At > run.At + OneTrack)
@@ -72,6 +74,8 @@ internal sealed partial class LaneFinish {
                 if (edge != other && Shared(run, its, OneTrack) > ShortTrack && !LeaveOrArriveTogether(edge, run.Index, other, its.Index) && Open(edge, run, other, its))
                     return true;
             }
+        }
+
         return false;
     }
 
@@ -81,9 +85,11 @@ internal sealed partial class LaneFinish {
 
     private bool Open(int one, in LaneRun run, int two, in LaneRun its) {
         double at = Math.Max(run.At, its.At) + OneTrack + PastEdge;
-        for (int i = 0; i < _nodeCount; i++)
+        for (int i = 0; i < _nodeCount; i++) {
             if (!_nodes[i].Group && !_nodes[i].Label && Reach(_nodes[i], !run.Level) is var (low, high) && low < at && high > at)
                 return false;
+        }
+
         LaneWork.Spend(_nodeCount);
         int first = Moves(one, run) ? CrossingsMoved(one, run, at) : int.MaxValue, second = Moves(two, its) ? CrossingsMoved(two, its, at) : int.MaxValue;
         if (first == int.MaxValue && second == int.MaxValue)
@@ -122,7 +128,12 @@ internal sealed partial class LaneFinish {
         }
         return count;
 
-        LanePoint Placed(int i, in LaneRun run) => i != run.Index && i != run.Index + 1 ? route[i] : run.Level ? route[i] with { Y = at } : route[i] with { X = at };
-        static bool Between(double value, double a, double b) => value > Math.Min(a, b) && value < Math.Max(a, b);
+        LanePoint Placed(int i, in LaneRun run) {
+            return i != run.Index && i != run.Index + 1 ? route[i] : run.Level ? route[i] with { Y = at } : route[i] with { X = at };
+        }
+
+        static bool Between(double value, double a, double b) {
+            return value > Math.Min(a, b) && value < Math.Max(a, b);
+        }
     }
 }

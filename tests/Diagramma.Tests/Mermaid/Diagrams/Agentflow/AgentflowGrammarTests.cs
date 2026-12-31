@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Text.Json;
 using Diagramma.Mermaid.Diagrams.Agentflow;
 
@@ -96,7 +95,7 @@ public sealed class AgentflowGrammarTests {
         foreach (AgentflowNode node in document.Descendants<AgentflowNode>())
             nodes.Add(node);
         Assert.Equal("f", Assert.Single(nodes, node => node.IsFlow).Id.ToString());
-        Assert.Equal("f", (Assert.Single(nodes, node => node.Id.SequenceEqual("foo")).TryGetParent(out AgentflowNode parent) ? parent.Id.ToString() : null));
+        Assert.Equal("f", Assert.Single(nodes, node => node.Id.SequenceEqual("foo")).TryGetParent(out AgentflowNode parent) ? parent.Id.ToString() : null);
     }
 
     [Fact]

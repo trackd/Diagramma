@@ -47,7 +47,7 @@ internal sealed class CSharpEventModel(SourceModel model, CSharpCode code) : CSh
 
     /// <summary>The names for steps that a later one comes from when another step of the same name stands between them.</summary>
     private static string?[] Names(List<EventModelingFrame> frames) {
-        var names = new string?[frames.Count];
+        string?[] names = new string?[frames.Count];
         for (int i = 0; i < frames.Count; i++) {
             foreach (EventModelingSource source in frames[i].Sources) {
                 int at = Find(frames, source.GetIdText(), i);
@@ -90,7 +90,7 @@ internal sealed class CSharpRailroad(SourceModel model, CSharpCode code) : CShar
                 TryShared(node);
                 continue;
             }
-            var rule = node.As<RailroadRule>();
+            RailroadRule rule = node.As<RailroadRule>();
             Comments(node.Span.Start);
             Code.Open(CSharpNames.Rule, "rule", Text(Name(rule.Name.ToString())));
             Parts(rule.Alternatives);
@@ -227,7 +227,7 @@ internal sealed class CSharpJson(SourceModel model, CSharpCode code) : CSharpDia
                 TryShared(node);
                 continue;
             }
-            var statement = node.As<JsonStatement>();
+            JsonStatement statement = node.As<JsonStatement>();
             string arguments = statement.Arguments.ToString();
             Comments(node.Span.Start);
             switch (statement.Kind) {

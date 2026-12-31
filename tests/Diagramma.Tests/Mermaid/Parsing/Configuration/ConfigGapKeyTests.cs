@@ -1,6 +1,3 @@
-using Diagramma.Mermaid;
-
-
 namespace Diagramma.Tests.Mermaid.Parsing.Configuration;
 
 /// <summary>
@@ -17,8 +14,8 @@ public sealed class ConfigGapKeyTests {
     [InlineData("gitGraph", "gitGraph\ncommit")]
     public void TitleTopMargin_RaisesTheTitleAndGrowsTheDrawingByTheDifferenceFromTwentyFive(string section, string body) {
         string titled = "---\ntitle: Hello\n---\n" + body;
-        var plain = Arrange(titled);
-        var raised = Arrange("%%{init:{\"" + section + "\":{\"titleTopMargin\":60}}}%%\n" + titled);
+        (float Width, float Height) plain = Arrange(titled);
+        (float Width, float Height) raised = Arrange("%%{init:{\"" + section + "\":{\"titleTopMargin\":60}}}%%\n" + titled);
         Assert.Equal(plain.Width, raised.Width, 0.5f);
         Assert.Equal(35, raised.Height - plain.Height, 0.5f);
     }
@@ -27,8 +24,8 @@ public sealed class ConfigGapKeyTests {
     public void ClassSpacing_SeparatesSiblingsAcrossAndRanksAlongTheFlow() {
         // Mermaid: 135 x 219 -> 205 x 259 with nodeSpacing 120 and rankSpacing 90 (defaults 50).
         const string body = "classDiagram\nA <|-- B\nA <|-- C";
-        var plain = Arrange(body);
-        var spaced = Arrange("%%{init:{\"class\":{\"nodeSpacing\":120,\"rankSpacing\":90}}}%%\n" + body);
+        (float Width, float Height) plain = Arrange(body);
+        (float Width, float Height) spaced = Arrange("%%{init:{\"class\":{\"nodeSpacing\":120,\"rankSpacing\":90}}}%%\n" + body);
         Assert.Equal(70, spaced.Width - plain.Width, 0.5f);
         Assert.Equal(40, spaced.Height - plain.Height, 0.5f);
     }
@@ -36,7 +33,7 @@ public sealed class ConfigGapKeyTests {
     [Fact]
     public void EntityWrappingWidth_WrapsTheNameOfAnEntityWithoutAttributes() {
         // Mermaid draws this entity 143 x 183 at er.wrappingWidth 60: seven lines, one or two words each.
-        var wrapped = Arrange("%%{init:{\"er\":{\"wrappingWidth\":60}}}%%\nerDiagram\nA[\"a fairly long entity name that wraps somewhere\"]");
+        (float Width, float Height) wrapped = Arrange("%%{init:{\"er\":{\"wrappingWidth\":60}}}%%\nerDiagram\nA[\"a fairly long entity name that wraps somewhere\"]");
         Assert.Equal(143, wrapped.Width, 1f);
         Assert.Equal(183, wrapped.Height, 1f);
         // An entity with attributes keeps its name on one line.
@@ -48,8 +45,8 @@ public sealed class ConfigGapKeyTests {
     public void UsecaseNodeSpacing_SeparatesTheActorsAcrossTheFlow() {
         // Mermaid: 323 -> 423 high with nodeSpacing 150 (default 50).
         const string body = "usecase\nactor User\nusecase(Sign in to the very long named system)\nUser --> usecase\nactor Other\nOther --> usecase";
-        var plain = Arrange(body);
-        var spaced = Arrange("%%{init:{\"usecase\":{\"nodeSpacing\":150}}}%%\n" + body);
+        (float Width, float Height) plain = Arrange(body);
+        (float Width, float Height) spaced = Arrange("%%{init:{\"usecase\":{\"nodeSpacing\":150}}}%%\n" + body);
         Assert.Equal(100, spaced.Height - plain.Height, 0.5f);
     }
 
@@ -75,9 +72,9 @@ public sealed class ConfigGapKeyTests {
     public void TimelineLeftMarginAndPadding_MoveTheFirstColumnAndTheRoomAround() {
         // Mermaid: 990 x 465; leftMargin 60 (default 150) 810 wide; padding 10 (default 50) 910 x 385.
         const string body = "timeline\n2020 : a : b\n2021 : c\n2022 : d";
-        var plain = Arrange(body);
-        var left = Arrange("%%{init:{\"timeline\":{\"leftMargin\":60}}}%%\n" + body);
-        var padded = Arrange("%%{init:{\"timeline\":{\"padding\":10}}}%%\n" + body);
+        (float Width, float Height) plain = Arrange(body);
+        (float Width, float Height) left = Arrange("%%{init:{\"timeline\":{\"leftMargin\":60}}}%%\n" + body);
+        (float Width, float Height) padded = Arrange("%%{init:{\"timeline\":{\"padding\":10}}}%%\n" + body);
         Assert.Equal(-180, left.Width - plain.Width, 0.5f);
         Assert.Equal(plain.Height, left.Height, 0.5f);
         Assert.Equal(-80, padded.Width - plain.Width, 0.5f);
@@ -98,8 +95,8 @@ public sealed class ConfigGapKeyTests {
     public void GitDiagramPadding_GrowsTheRoomOnEverySide() {
         // Mermaid: 203 x 91 -> 267 x 155 with diagramPadding 40 (default 8).
         const string body = "gitGraph\ncommit\ncommit";
-        var plain = Arrange(body);
-        var padded = Arrange("%%{init:{\"gitGraph\":{\"diagramPadding\":40}}}%%\n" + body);
+        (float Width, float Height) plain = Arrange(body);
+        (float Width, float Height) padded = Arrange("%%{init:{\"gitGraph\":{\"diagramPadding\":40}}}%%\n" + body);
         Assert.Equal(64, padded.Width - plain.Width, 0.5f);
         Assert.Equal(64, padded.Height - plain.Height, 0.5f);
     }
@@ -111,9 +108,9 @@ public sealed class ConfigGapKeyTests {
     [InlineData("usecase", "actorFontFamily", "7", "usecase\nactor User")]
     public void UnreadableValues_WarnAtTheValueAndKeepTheDefault(string section, string key, string value, string body) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("%%{init:{\"" + section + "\":{\"" + key + "\":" + value + "}}}%%\n" + body);
+        MermaidDocument document = context.ParseReused("%%{init:{\"" + section + "\":{\"" + key + "\":" + value + "}}}%%\n" + body);
         Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
-        var diagnostic = Assert.Single(document.Diagnostics.ToArray());
+        Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticSeverity.Warning, diagnostic.Severity);
         Assert.Equal(value, document.Text(diagnostic.Span).ToString());
     }
@@ -161,10 +158,10 @@ public sealed class ConfigGapKeyTests {
     public void EventModelingCurve_DrawsAnUnknownNameRoundedAndWarns() {
         // Mermaid: CURVE_UNKNOWN, and the paths of curve rounded.
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("%%{init:{\"eventmodeling\":{\"curve\":\"wobbly\"}}}%%\n" + Frames);
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        MermaidDocument document = context.ParseReused("%%{init:{\"eventmodeling\":{\"curve\":\"wobbly\"}}}%%\n" + Frames);
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         using var other = new MermaidParserContext();
-        var known = other.ParseReused("%%{init:{\"eventmodeling\":{\"curve\":\"rounded\"}}}%%\n" + Frames);
+        MermaidDocument known = other.ParseReused("%%{init:{\"eventmodeling\":{\"curve\":\"rounded\"}}}%%\n" + Frames);
         Assert.NotNull(MermaidDiagram.Arrange(known, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Equal(known.Diagnostics.ToArray().Length + 1, document.Diagnostics.ToArray().Length);
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Severity == DiagnosticSeverity.Warning && document.Text(diagnostic.Span).Contains("wobbly", StringComparison.Ordinal));
@@ -179,8 +176,8 @@ public sealed class ConfigGapKeyTests {
     [InlineData("\"fontSize\":\"24px\"", 47.5f, 11.5f)]
     [InlineData("\"fontFamily\":\"Courier New\"", 34.3f, 0)]
     public void RailroadFont_IsTheSectionsSizeAndFamilyOverTheThemes(string setting, float wider, float taller) {
-        var plain = Arrange(Rule);
-        var set = Arrange("%%{init:{\"railroad\":{" + setting + "}}}%%\n" + Rule);
+        (float Width, float Height) plain = Arrange(Rule);
+        (float Width, float Height) set = Arrange("%%{init:{\"railroad\":{" + setting + "}}}%%\n" + Rule);
         Assert.Equal(wider, set.Width - plain.Width, 1f);
         Assert.Equal(taller, set.Height - plain.Height, 1f);
     }
@@ -189,8 +186,8 @@ public sealed class ConfigGapKeyTests {
     public void RailroadFont_KeepsTheThemesWhereTheSectionsIsUnusable() {
         // Mermaid: RAILROAD_CONFIG_INVALID names both keys, and the drawing is the default's.
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("%%{init:{\"railroad\":{\"fontSize\":-3,\"fontFamily\":\"a;b{\"}}}%%\n" + Rule);
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        MermaidDocument document = context.ParseReused("%%{init:{\"railroad\":{\"fontSize\":-3,\"fontFamily\":\"a;b{\"}}}%%\n" + Rule);
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Equal(2, document.Diagnostics.ToArray().Length);
         Assert.Equal(Svg(Rule), FlatSvg.Of(new ImageRenderer().RenderSvg(scene)));
     }
@@ -199,8 +196,8 @@ public sealed class ConfigGapKeyTests {
     public void MarkdownAutoWrap_OffBreaksAFlowchartsMarkdownLabelOnlyWhereItsSourceDoes() {
         // Mermaid: 370 x 121 -> 665 x 105; the markdown label is one line, the plain one still wraps at 200 px.
         const string body = "flowchart TD\nA[\"`this is a fairly long markdown label that would normally be wrapped`\"]\nB[\"this is a fairly long plain label that would normally be wrapped too\"]";
-        var plain = Arrange(body);
-        var unwrapped = Arrange("%%{init:{\"markdownAutoWrap\":false}}%%\n" + body);
+        (float Width, float Height) plain = Arrange(body);
+        (float Width, float Height) unwrapped = Arrange("%%{init:{\"markdownAutoWrap\":false}}%%\n" + body);
         Assert.Equal(370, plain.Width, 1f);
         Assert.Equal(665, unwrapped.Width, 1f);
         Assert.Equal(-16, unwrapped.Height - plain.Height, 1f);
@@ -255,7 +252,7 @@ public sealed class ConfigGapKeyTests {
     /// <summary>The SVG of a source whose warnings are not this test's matter.</summary>
     private static string Drawn(string source) {
         using var context = new MermaidParserContext();
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(context.ParseReused(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(context.ParseReused(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         return FlatSvg.Of(new ImageRenderer().RenderSvg(scene));
     }
 
@@ -267,8 +264,8 @@ public sealed class ConfigGapKeyTests {
 
     private static string Svg(string source) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        MermaidDocument document = context.ParseReused(source);
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Empty(document.Diagnostics.ToArray());
         return FlatSvg.Of(new ImageRenderer().RenderSvg(scene));
     }
@@ -276,9 +273,11 @@ public sealed class ConfigGapKeyTests {
     /// <summary>How many lines of text the drawing sets for a label's words.</summary>
     private static int Lines(string svg, string label) {
         int lines = 0;
-        foreach (string word in label.Split(' '))
+        foreach (string word in label.Split(' ')) {
             if (svg.Contains(">" + word, StringComparison.Ordinal))
                 lines++;
+        }
+
         return lines;
     }
 

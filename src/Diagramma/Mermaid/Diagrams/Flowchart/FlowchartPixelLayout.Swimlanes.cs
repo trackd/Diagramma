@@ -29,8 +29,9 @@ internal sealed partial class FlowchartPixelLayout {
                 box.SharedStyle = new(_options.Theme!.ClusterSlot(PaletteSlot(box.Row), _options.Theme.Style(ShapeKind.Cluster), out _).Merge(PixelClusters.TitleInk(box.SourceStyle, _options.Theme)));
             }
             // A lane without a slot is outlined in clusterBorder, never in the theme's gradient (diagram-flowchart render/render.ts laneStroke).
-            else if (_boxes[i] is { Stroke: PixelScene.GradientOutline } plain)
+            else if (_boxes[i] is { Stroke: PixelScene.GradientOutline } plain) {
                 plain.SharedStyle = new(plain.Style with { Stroke = TextColor.Of(_options.Theme!.ClusterStroke) });
+            }
         }
         LaneDrawing lanes = ArrangeLanes(tuning);
         for (int e = 0; e < _lines.Count; e++)
@@ -39,7 +40,7 @@ internal sealed partial class FlowchartPixelLayout {
         // The title is the flowchart's: 18 px, not bold (diagram-flowchart render/render.ts renderFlowchart placeTitle).
         bool modernTitle = _agentflowSettings is null;
         LabelFont titleFont = modernTitle ? _options.Font with { Size = _options.Font.Size * 18 / 16 } : _options.Font;
-        PixelText? title = PixelText.Title(caption, _options, titleFont, float.PositiveInfinity, !modernTitle);
+        var title = PixelText.Title(caption, _options, titleFont, float.PositiveInfinity, !modernTitle);
         float width = MathF.Max(lanes.Size.X, title?.Size.X ?? 0) + (_options.Margin * 2);
         float under = title is null ? _options.Margin : modernTitle ? _options.Margin + TitledTop(title) : _options.Margin + title.Size.Y + (_titleMargin ?? _options.Margin);
         Vector2 shift = new((width - lanes.Size.X) / 2, under), high = new(width, under + lanes.Size.Y + _options.Margin);
@@ -91,7 +92,7 @@ internal sealed partial class FlowchartPixelLayout {
             Box box = _boxes[i];
             (Vector2 min, Vector2 max) = Bounds(i);
             // A lane casts no shadow; a subgraph in one does (13.0.0's cluster rect carries var(--_ds)).
-            var start = scene.Recorded;
+            (int Commands, int Labels) start = scene.Recorded;
             if (_options.Theme?.CastsShadow == true && box.Fill is not null)
                 scene.FillShadowShape(ShapeKind.Cluster, at[i], max - min, null, GraphDrawing.ShadowOffset(_options.Theme), GraphDrawing.ShadowInk(_options.Theme));
             PixelShapes.Draw(scene, ShapeKind.Cluster, at[i], max - min, box.Fill, box.Stroke, box.Style.LineWidth(1), box.Style.StrokeDash);
@@ -111,16 +112,18 @@ internal sealed partial class FlowchartPixelLayout {
                 : TryAsset(_boxes[i].Row, out _) ? AssetLabelCenter(_boxes[i], at[i])
                 : at[i] + LabelOffset(_boxes[i], size);
         }
-        foreach (Box box in _boxes)
+        foreach (Box box in _boxes) {
             foreach (Vector2 point in box.Outline)
                 high = Vector2.Max(high, point + new Vector2(_options.Margin));
+        }
+
         StepLayer? steps = StartSteps();
         List<(int Part, PixelText Text, Vector2 At, int Edge)> labels = DrawLinks(scene, lanes, shift, steps, ref high);
 
         for (int i = 0; i < count; i++) {
             if (_boxes[i].IsCluster)
                 continue;
-            var start = scene.Recorded;
+            (int Commands, int Labels) start = scene.Recorded;
             if (!DrawEmbedded(scene, _boxes[i], at[i]) && !DrawAsset(scene, _boxes[i], at[i])) {
                 DrawNodeShadow(scene, _boxes[i], at[i], new(Graph.Items[i].Width, Graph.Items[i].Height));
                 DrawBody(scene, _boxes[i], at[i], new(Graph.Items[i].Width, Graph.Items[i].Height), _boxes[i].StrokeWidth);
@@ -143,15 +146,17 @@ internal sealed partial class FlowchartPixelLayout {
                 int stroke = (_linkStyles[edge].Style.Stroke.IsDefault ? labelTheme.Line : _linkStyles[edge].Style.Stroke.Paint).Rgb;
                 GraphDrawing.LabelFrame(scene, place, text.Size, scale, (labelTheme.EdgeLabelBackground ?? labelTheme.Background).Rgb, stroke, scale);
             }
-            else
+            else {
                 PixelClusters.Behind(scene, place, text.Size, EdgeLabelPadding, Under(place));
+            }
         }
         title?.Draw(scene, new(width / 2, _options.Margin + (title.Size.Y / 2)), (_options.Theme?.Heading ?? _options.Theme?.Title ?? PixelScene.Foreground).Rgb, modernTitle ? LabelDecoration.None : LabelDecoration.Bold);
         for (int i = 0; i < _boxes.Count; i++) {
             Box box = _boxes[i];
-            var start = scene.Recorded;
-            if (across && IsLane(i) && box.Text.IsStyled)
+            (int Commands, int Labels) start = scene.Recorded;
+            if (across && IsLane(i) && box.Text.IsStyled) {
                 box.Text.DrawTurned(scene, box.LabelCenter, box.Color, box.Style.Decoration ?? LabelDecoration.None, -90);
+            }
             else if (across && IsLane(i)) {
                 LabelFont font = box.Text.Font;
                 float lineHeight = font.LineHeight;
@@ -159,20 +164,33 @@ internal sealed partial class FlowchartPixelLayout {
                 foreach ((string text, float textWidth) in box.Text.Lines) {
                     if (text.Length > 0) {
                         scene.Label(new GeometryLabel {
-                            X = x, Y = box.LabelCenter.Y, Anchor = GeometryAnchor.Middle, Width = textWidth,
-                            FontSize = font.Size, LineHeight = lineHeight, FontFamily = font.Family, FontFace = font.Face, Weight = font.Weight, LetterSpacing = font.LetterSpacing,
-                            Value = text, Color = box.Color, Decoration = box.Style.Decoration ?? LabelDecoration.None, Rotation = -90,
+                            X = x,
+                            Y = box.LabelCenter.Y,
+                            Anchor = GeometryAnchor.Middle,
+                            Width = textWidth,
+                            FontSize = font.Size,
+                            LineHeight = lineHeight,
+                            FontFamily = font.Family,
+                            FontFace = font.Face,
+                            Weight = font.Weight,
+                            LetterSpacing = font.LetterSpacing,
+                            Value = text,
+                            Color = box.Color,
+                            Decoration = box.Style.Decoration ?? LabelDecoration.None,
+                            Rotation = -90,
                         });
                     }
                     x += lineHeight;
                 }
             }
-            else
+            else {
                 box.Text.Draw(scene, box.LabelCenter, box.Shape == ShapeKind.Text || PixelShapes.IsBrace(box.Shape) ? LabelInk(box, Under(box.LabelCenter)) : box.Color, box.Style.Decoration ?? LabelDecoration.None);
+            }
+
             scene.Fade(start, box.Style);
         }
         foreach ((_, PixelText text, Vector2 place, int edge) in labels) {
-            var start = scene.Recorded;
+            (int Commands, int Labels) start = scene.Recorded;
             text.Draw(scene, place, (_linkStyles[edge].Style.Color.IsDefault ? _options.Theme?.EdgeLabelText ?? PixelScene.Foreground : _linkStyles[edge].Style.Color.Paint).Rgb, _linkStyles[edge].Style.Decoration ?? LabelDecoration.None);
             scene.Fade(start, _linkStyles[edge].Style, line: true);
         }
@@ -182,19 +200,23 @@ internal sealed partial class FlowchartPixelLayout {
             DrawSteps(scene, steps, Vector2.Zero, at);
         return high;
 
-        (Vector2 Min, Vector2 Max) Bounds(int box) => (at[box] - (lanes.Sizes[box] / 2), at[box] + (lanes.Sizes[box] / 2));
+        (Vector2 Min, Vector2 Max) Bounds(int box) {
+            return (at[box] - (lanes.Sizes[box] / 2), at[box] + (lanes.Sizes[box] / 2));
+        }
 
         void DrawLane(Vector2 min, Vector2 max, Vector2 titleEnd, int? fill, int stroke, SceneStyle style) {
-            var start = scene.Recorded;
+            (int Commands, int Labels) start = scene.Recorded;
             PixelShapes.Draw(scene, ShapeKind.Cluster, (min + max) / 2, max - min, fill, stroke, style.LineWidth(1), style.StrokeDash);
             scene.StrokeLine(across ? new(titleEnd.X, min.Y) : new(min.X, titleEnd.Y), across ? new(titleEnd.X, max.Y) : new(max.X, titleEnd.Y), stroke, style.LineWidth(1));
             scene.Fade(start, style);
         }
 
         int Under(Vector2 point) {
-            for (int i = 0; i < count; i++)
+            for (int i = 0; i < count; i++) {
                 if (IsLane(i) && Bounds(i) is var (min, max) && Vector2.Clamp(point, min, max) == point)
                     return _boxes[i].Fill ?? PixelScene.Backdrop;
+            }
+
             return lanes.Loose is { } around && Vector2.Clamp(point, around.Min + shift, around.Max + shift) == point ? looseFill ?? PixelScene.Backdrop : PixelScene.Backdrop;
         }
     }
@@ -220,9 +242,11 @@ internal sealed partial class FlowchartPixelLayout {
         int beside = Math.Max(1, lanes.Lanes.Length);
         if (across) {
             var places = new HashSet<float>();
-            for (int i = 0; i < _boxes.Count; i++)
+            for (int i = 0; i < _boxes.Count; i++) {
                 if (!_boxes[i].IsCluster)
                     places.Add(lanes.At[i].X);
+            }
+
             beside = Math.Max(1, places.Count);
         }
         // Spacing the diagram or the host asks for stays.
@@ -232,9 +256,11 @@ internal sealed partial class FlowchartPixelLayout {
             lanes = close;
         for (int round = 0; round < 4 && LaneWork.Affords(2 * steps) && lanes.Size.X + (2 * _options.Margin) is var wide && wide > available; round++) {
             float widest = 0;
-            for (int i = 0; i < _boxes.Count; i++)
+            for (int i = 0; i < _boxes.Count; i++) {
                 if (!_boxes[i].IsCluster)
                     widest = MathF.Max(widest, _boxes[i].Text.Size.X);
+            }
+
             float wrap = widest - ((wide - available) / beside);
             bool narrower = false;
             for (int i = 0; i < _boxes.Count; i++)
@@ -288,7 +314,9 @@ internal sealed partial class FlowchartPixelLayout {
             return LaneLayout.Arrange(Graph, items, _direction, nodeGap, rankGap, tuning, lane => Name(lane).ToString(), (a, b) => Name(a).SequenceCompareTo(Name(b)), tight: tight, labelSizes: labelSizes);
         }
 
-        ReadOnlySpan<char> Name(int box) => _document.Text(Data<FlowchartNodeData>(_boxes[box].Row).Id);
+        ReadOnlySpan<char> Name(int box) {
+            return _document.Text(Data<FlowchartNodeData>(_boxes[box].Row).Id);
+        }
     }
 
     /// <summary>Whether no label of a drawing would cover another, a node or a title.</summary>
@@ -318,16 +346,18 @@ internal sealed partial class FlowchartPixelLayout {
         ReadOnlySpan<LayeredGraph.Edge> edges = Graph.Edges;
         if (lanes is null && !(edges.Length >= ManyLabels && FindMany(edges, Graph.Items)))
             return null;
-        for (int e = 0; e < edges.Length && lanes is not null; e++)
+        for (int e = 0; e < edges.Length && lanes is not null; e++) {
             if (edges[e].HasLabel && lanes.Routes[e].Count > 1 && !Touches(lanes.Routes[e], lanes.Labels[e], new Vector2(edges[e].LabelWidth, edges[e].LabelHeight)))
                 (pairs ??= [])[Pair(edges[e])] = (0, e, default);
+        }
+
         if (pairs is null)
             return null;
-        var bare = new bool[edges.Length];
+        bool[] bare = new bool[edges.Length];
         sizes = new Vector2[edges.Length];
         for (int e = 0; e < bare.Length; e++) {
             sizes[e] = new(edges[e].LabelWidth, edges[e].LabelHeight);
-            if (!edges[e].HasLabel || !pairs.TryGetValue(Pair(edges[e]), out var pair))
+            if (!edges[e].HasLabel || !pairs.TryGetValue(Pair(edges[e]), out (int Count, int First, Vector2 Size) pair))
                 continue;
             bare[e] = true;
             pairs[Pair(edges[e])] = (pair.Count + 1, Math.Min(pair.First, e), Vector2.Max(pair.Size, sizes[e]));
@@ -358,18 +388,24 @@ internal sealed partial class FlowchartPixelLayout {
         bool FindMany(ReadOnlySpan<LayeredGraph.Edge> edges, ReadOnlySpan<LayeredGraph.Item> items) {
             bool sideways = _direction is FlowDirection.Left or FlowDirection.Right;
             Dictionary<(int, int), (int Count, float Breadth)>? all = null;
-            for (int e = 0; e < edges.Length; e++)
+            for (int e = 0; e < edges.Length; e++) {
                 if (edges[e].HasLabel && edges[e].From != edges[e].To && !_boxes[edges[e].From].IsCluster && !_boxes[edges[e].To].IsCluster) {
                     (int count, float breadth) = (all ??= []).GetValueOrDefault(Pair(edges[e]));
                     all[Pair(edges[e])] = (count + 1, breadth + (sideways ? edges[e].LabelHeight : edges[e].LabelWidth));
                 }
-            foreach (((int from, int to), (int count, float breadth)) in all ?? [])
+            }
+
+            foreach (((int from, int to), (int count, float breadth)) in all ?? []) {
                 if (count >= ManyLabels && breadth > ManyBreadths * (sideways ? MathF.Max(items[from].Height, items[to].Height) : MathF.Max(items[from].Width, items[to].Width)))
                     (pairs ??= [])[(from, to)] = (0, int.MaxValue, default);
+            }
+
             return pairs is not null;
         }
 
-        static (int, int) Pair(in LayeredGraph.Edge edge) => (Math.Min(edge.From, edge.To), Math.Max(edge.From, edge.To));
+        static (int, int) Pair(in LayeredGraph.Edge edge) {
+            return (Math.Min(edge.From, edge.To), Math.Max(edge.From, edge.To));
+        }
 
         static bool Touches(List<Vector2> route, Vector2 at, Vector2 size) {
             Vector2 min = at - (size / 2), max = at + (size / 2);
@@ -398,9 +434,11 @@ internal sealed partial class FlowchartPixelLayout {
         long most = LaneWork.Spent + (LaneWork.Granted(_boxes.Count, sizes.Length) / 4);
         var own = new Vector2[sizes.Length];
         var taken = new List<(float From, float Until)>();
-        for (int e = 0; e < sizes.Length; e++)
+        for (int e = 0; e < sizes.Length; e++) {
             if (_bareLabels![e])
                 (own[e], sizes[e]) = (sizes[e], default);
+        }
+
         for (int e = 0; e < sizes.Length; e++) {
             if (own[e] == Vector2.Zero)
                 continue;
@@ -421,9 +459,11 @@ internal sealed partial class FlowchartPixelLayout {
                     // The next longest run.
                     int run = 0;
                     float length = -1;
-                    for (int i = 1; i < route.Count; i++)
+                    for (int i = 1; i < route.Count; i++) {
                         if (Vector2.Distance(route[i - 1], route[i]) is var one && one > length && one < shorter)
                             (run, length) = (i, one);
+                    }
+
                     if (run == 0)
                         return false;
                     shorter = length;
@@ -444,9 +484,11 @@ internal sealed partial class FlowchartPixelLayout {
             // The free place nearest to a point along a run, in whole steps. What lies in the way is passed in one go, not step by step.
             bool Nearest(Vector2 at, Vector2 way, float room) {
                 taken.Clear();
-                for (int other = 0; other < places.Length; other++)
+                for (int other = 0; other < places.Length; other++) {
                     if (other != e && sizes[other] != Vector2.Zero)
                         Take(places[other], sizes[other]);
+                }
+
                 foreach ((Vector2 min, Vector2 max) in boxes)
                     Take((min + max) / 2, max - min);
                 LaneWork.Spend(places.Length + boxes.Count);
@@ -583,9 +625,11 @@ internal sealed partial class FlowchartPixelLayout {
         }
         Vector2[] places = LabelPlaces(lanes, shift);
         // An invisible link has its label, but no line.
-        for (int e = 0; e < routes.Count; e++)
+        for (int e = 0; e < routes.Count; e++) {
             if (_lines[e].Stroke == FlowchartEdgeStroke.Invisible && routes[e].Count > 1)
                 routes[e].Clear();
+        }
+
         string? hopStyle = ThemeReader.SwimlaneLineHops(_document);
         Hops? hops = hopStyle is null ? null : new Hops(LineHops.Find(routes), hopStyle == "gap");
         var labels = new List<(int, PixelText, Vector2, int)>();
@@ -597,12 +641,11 @@ internal sealed partial class FlowchartPixelLayout {
                     labels.Add((scene.Part(ScenePartKind.Edge, _lines[e].Id, _lines[e].Label, from, to, false, _document.Row(EdgeRow(e)).Span), alone, places[e], e));
                 continue;
             }
-            if (hops is not null)
-                hops.Edge = e;
+            hops?.Edge = e;
             SceneStyle style = _linkStyles[e].Style;
             StrokePattern? pattern = EdgePattern(e);
             int part = scene.Part(ScenePartKind.Edge, _lines[e].Id, _lines[e].Label, from, to, _lines[e].Start != _lines[e].End, _document.Row(EdgeRow(e)).Span);
-            var start = scene.Recorded;
+            (int Commands, int Labels) start = scene.Recorded;
             PixelRouter.Draw(scene, routes[e], _lines[e].Start, _lines[e].End, style.Stroke.IsDefault ? PixelScene.Foreground : style.Stroke.Paint,
                 LineWidth(e), pattern is not null, from == to ? EdgeCurve.RoundedOrthogonal : _linkStyles[e].Curve, curve, pattern, PixelEdges.DefaultCornerRadius, hops, _options.Theme, roomyCorners: true, headFill: HeadFill(e));
             scene.Fade(start, style, line: true);
@@ -649,9 +692,11 @@ internal sealed partial class FlowchartPixelLayout {
     /// <summary>The size of each link's label with its frame, zero for none.</summary>
     private Vector2[] LabelSizes(LaneDrawing lanes) {
         var sizes = new Vector2[lanes.Routes.Count];
-        for (int e = 0; e < sizes.Length; e++)
+        for (int e = 0; e < sizes.Length; e++) {
             if (_lines[e].Text is { } text && lanes.Routes[e].Count > 1)
                 sizes[e] = text.Size + (_options.Theme is null ? new Vector2(EdgeLabelPadding * 2) : GraphDrawing.LabelFramePadding(_options.Font.Size / 16));
+        }
+
         return sizes;
     }
 

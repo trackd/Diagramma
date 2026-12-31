@@ -1,6 +1,5 @@
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Agentflow;
 
@@ -16,12 +15,12 @@ public sealed class AgentflowQuotedAttributeTests {
     [InlineData("<b title=\"a &quot; > b\">Bold</b>", "Bold", LabelDecoration.Bold)]
     [InlineData("<STRONG title='a > b' data-value=\"c < d\">Bold</STRONG>", "Bold", LabelDecoration.Bold)]
     public void QuotedAngleAttributes_KeepStyledTextWithoutLeakingAttributeValues(string raw, string expected, LabelDecoration decoration) {
-        Assert.True(RichLabel.TryRead(raw, false, out var portable, out string portableText));
+        Assert.True(RichLabel.TryRead(raw, false, out List<PixelTextLine>? portable, out string portableText));
         Assert.Equal(expected, portableText);
-        var portableRun = Assert.Single(Assert.Single(portable).Runs);
+        PixelTextRun portableRun = Assert.Single(Assert.Single(portable).Runs);
         Assert.Equal(expected, portableRun.Text);
         Assert.Equal(decoration, portableRun.Decoration);
-        Assert.True(RichLabel.TryReadSequence(raw.AsMemory(), out var sequence, out string sequenceText));
+        Assert.True(RichLabel.TryReadSequence(raw.AsMemory(), out List<PixelTextLine>? sequence, out string sequenceText));
         Assert.Equal(expected, sequenceText);
         Assert.Equal(portableRun, Assert.Single(Assert.Single(sequence).Runs));
     }
@@ -30,7 +29,7 @@ public sealed class AgentflowQuotedAttributeTests {
     public void QuotedAttributes_ShowTagsMermaidDoesNotDrawAsWritten() {
         // Mermaid 13 draws only its formatting tags; any other tag is shown as written, in every profile.
         const string raw = "<span title=\"a > b\">Text</span>";
-        Assert.True(RichLabel.TryRead(raw, false, out var portable, out string plain));
+        Assert.True(RichLabel.TryRead(raw, false, out List<PixelTextLine>? portable, out string plain));
         Assert.Equal(raw, plain);
         Assert.Equal(LabelDecoration.None, Assert.Single(Assert.Single(portable).Runs).Decoration);
         Assert.True(RichLabel.TryReadSequence(raw.AsMemory(), out _, out string literal));
@@ -48,7 +47,7 @@ public sealed class AgentflowQuotedAttributeTests {
     [InlineData("<br title=\"a > b\">")]
     [InlineData("<br title='a < b'>")]
     public void QuotedBreakAttributes_CreateOnlyTheIntendedLogicalLines(string tag) {
-        Assert.True(RichLabel.TryReadSequence(("First" + tag + "Second").AsMemory(), out var lines, out string plain));
+        Assert.True(RichLabel.TryReadSequence(("First" + tag + "Second").AsMemory(), out List<PixelTextLine>? lines, out string plain));
         Assert.Equal("First\nSecond", plain);
         Assert.Equal(2, lines.Count);
         Assert.Equal("First", Assert.Single(lines[0].Runs).Text);
@@ -66,7 +65,7 @@ public sealed class AgentflowQuotedAttributeTests {
             _ => "<b title=a < b>"
         };
         string raw = opening + "\nFollowing</b>";
-        Assert.True(RichLabel.TryReadSequence(raw.AsMemory(), out var lines, out string plain));
+        Assert.True(RichLabel.TryReadSequence(raw.AsMemory(), out List<PixelTextLine>? lines, out string plain));
         Assert.Equal(opening + "\nFollowing", plain);
         Assert.All(lines, line => Assert.All(line.Runs, run => Assert.Equal(LabelDecoration.None, run.Decoration)));
     }
@@ -88,9 +87,9 @@ public sealed class AgentflowQuotedAttributeTests {
             _ => "zenuml\ntitle <b title='a > b'>Overview</b>\nApi.read()"
         };
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
             Width = 600
         }));
@@ -99,11 +98,11 @@ public sealed class AgentflowQuotedAttributeTests {
         Assert.DoesNotContain(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value.Contains("title=", StringComparison.Ordinal));
         Assert.All(scene.Parts, part => Assert.InRange(part.SourceSpan!.Value.End, 0, source.Length));
         if (consumer == "sequence") {
-            var part = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Note);
+            ScenePart part = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Note);
             Assert.Equal("Note over A: <b title='a > b'>Overview</b>", document.Text(part.SourceSpan!.Value).ToString());
         }
         if (consumer == "zen-title") {
-            Assert.True(document.TryGetTitle(out var span));
+            Assert.True(document.TryGetTitle(out SourceSpan span));
             Assert.Equal("<b title='a > b'>Overview</b>", document.Text(span).ToString());
         }
         Assert.Empty(document.Diagnostics.ToArray());

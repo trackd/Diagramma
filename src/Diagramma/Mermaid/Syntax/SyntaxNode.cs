@@ -89,9 +89,15 @@ public readonly struct SyntaxNode : ISyntaxNode<SyntaxNode>, IEquatable<SyntaxNo
     /// <summary>A hash of the document and row.</summary>
     public override int GetHashCode() => HashCode.Combine(_document, _index, _version);
     /// <summary>True when both handles view the same row.</summary>
-    public static bool operator ==(SyntaxNode left, SyntaxNode right) => left.Equals(right);
+    public static bool operator ==(SyntaxNode left, SyntaxNode right) {
+        return left.Equals(right);
+    }
+
     /// <summary>True when the handles view different rows.</summary>
-    public static bool operator !=(SyntaxNode left, SyntaxNode right) => !left.Equals(right);
+    public static bool operator !=(SyntaxNode left, SyntaxNode right) {
+        return !left.Equals(right);
+    }
+
     /// <summary>A one-line description for logs.</summary>
     public override string ToString() => IsDefault ? "(default)" : $"{Kind} {Span}";
 }

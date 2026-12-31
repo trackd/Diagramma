@@ -9,7 +9,7 @@ internal static class CompareCommand {
     private static readonly Option[] s_options = [.. DrawCommand.Drawing.Where(static option => option != DrawCommand.NoSource), ExitCode, Option.Help];
 
     internal static int Run(ReadOnlySpan<string> words, Shell shell) {
-        Arguments given = Arguments.Read(words, s_options);
+        var given = Arguments.Read(words, s_options);
         if (given.Has(Option.Help)) {
             shell.Write(HelpText.Compare);
             return Tool.Good;

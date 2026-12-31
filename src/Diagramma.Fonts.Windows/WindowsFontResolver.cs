@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Numerics;
 using System.Text;
 using System.Windows;
 using System.Windows.Media;
@@ -54,10 +53,13 @@ public sealed class WindowsFontResolver : ILabelFontResolver {
                     if (!Escape(text, ref i, name))
                         return [];
                 }
-                else if (i == text.Length || c is '\r' or '\n' or '\f')
+                else if (i == text.Length || c is '\r' or '\n' or '\f') {
                     return [];
-                else
+                }
+                else {
                     name.Append(c);
+                }
+
                 continue;
             }
             if (c == ',') {
@@ -89,8 +91,9 @@ public sealed class WindowsFontResolver : ILabelFontResolver {
                     if (!Escape(text, ref i, name))
                         return [];
                 }
-                else
+                else {
                     name.Append(c);
+                }
             }
         }
         return result;
@@ -160,17 +163,20 @@ public sealed class WindowsFontResolver : ILabelFontResolver {
                 decorations.Add(TextDecorations.Strikethrough);
             if (decorations.Count > 0)
                 formatted.SetTextDecorations(decorations);
-            Geometry geometry = formatted.BuildGeometry(new Point(label.Left / scale, (label.Y / scale) - formatted.Height / 2));
+            Geometry geometry = formatted.BuildGeometry(new Point(label.Left / scale, (label.Y / scale) - (formatted.Height / 2)));
             if (scale != 1 && label.Rotation != 0) {
                 var transforms = new TransformGroup();
                 transforms.Children.Add(new ScaleTransform(scale, scale));
                 transforms.Children.Add(new RotateTransform(label.Rotation, label.X, label.Y));
                 geometry.Transform = transforms;
             }
-            else if (scale != 1)
+            else if (scale != 1) {
                 geometry.Transform = new ScaleTransform(scale, scale);
-            else if (label.Rotation != 0)
+            }
+            else if (label.Rotation != 0) {
                 geometry.Transform = new RotateTransform(label.Rotation, label.X, label.Y);
+            }
+
             return geometry;
         }
 

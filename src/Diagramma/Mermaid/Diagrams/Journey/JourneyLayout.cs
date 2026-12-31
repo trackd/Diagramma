@@ -1,8 +1,6 @@
 using System.Numerics;
 using static Diagramma.Layout.Cells.GraphLayout;
 using static Diagramma.Mermaid.Parsing.Tokens.SyntaxReader;
-using static Diagramma.Rendering.Palette;
-using static Diagramma.Rendering.Scenes.SceneComposer;
 
 namespace Diagramma.Mermaid.Diagrams.Journey;
 
@@ -107,13 +105,13 @@ internal static partial class JourneyLayout {
         int y = string.IsNullOrEmpty(title) ? 0 : CellText.Lines(items, title, 0, 0);
         // The score column: past the widest task name and two blanks.
         int column = 0;
-        foreach (var task in tasks)
+        foreach ((int Node, int Section, string Name, double Score, string Actors, string? Band) task in tasks)
             column = Math.Max(column, CellText.Widest(task.Name));
         column += 2;
         // Mermaid keys a task's band by its section's name: a section named again goes on without a header.
         string? band = null;
         var shapes = new (int X, int Y, int Width, int Height)[nodes.Count];
-        foreach (var task in tasks) {
+        foreach ((int Node, int Section, string Name, double Score, string Actors, string? Band) task in tasks) {
             if (task.Section >= 0 && task.Band != band) {
                 // A section's name, a blank row above it unless it is the first row.
                 band = task.Band;
@@ -179,7 +177,7 @@ internal static partial class JourneyLayout {
         ReadOnlySpan<char> written = MermaidText.WithoutComments(document.Text(span));
         if (!markdown && written.IndexOfAny('`', '<', '"') < 0)
             return decoded;
-        var actors = new System.Text.StringBuilder(written.Length);
+        var actors = new StringBuilder(written.Length);
         foreach (Range range in written.Split(',')) {
             if (range.Start.Value > 0)
                 actors.Append(',');

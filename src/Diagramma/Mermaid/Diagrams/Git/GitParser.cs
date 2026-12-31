@@ -1,5 +1,3 @@
-using Diagramma.Mermaid.Parsing;
-
 namespace Diagramma.Mermaid.Diagrams.Git;
 
 /// <summary>Pipeline entry for <c>gitGraph</c>.</summary>

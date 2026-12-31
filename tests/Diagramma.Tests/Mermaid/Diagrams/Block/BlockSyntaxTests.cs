@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Text;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Block;
@@ -109,8 +108,10 @@ public sealed class BlockSyntaxTests {
     // jison's style state reads the ids over a line break, as Mermaid 13 does: both blocks are styled.
     [InlineData("block-beta\na b\nstyle a,\nb fill:#f00", "block-beta\na b\nstyle a,b fill:#f00")]
     public void OpenDecisions_FollowMermaid13(string source, string same) {
-        static string Svg(string text) =>
-            SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(text, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })), new RasterOptions());
+        static string Svg(string text) {
+            return SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(text, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })), new RasterOptions());
+        }
+
         Assert.Equal(Svg(same), Svg(source));
     }
 
@@ -143,8 +144,9 @@ public sealed class BlockSyntaxTests {
         using MermaidDocument document = new MermaidParserContext().ParseReused(source, BlockParser.Instance);
         Assert.False(document.HasErrors);
         Diagnostic[] diagnostics = document.Diagnostics.ToArray();
-        if (at is null)
+        if (at is null) {
             Assert.Empty(diagnostics);
+        }
         else {
             Diagnostic warning = Assert.Single(diagnostics);
             Assert.Equal((DiagnosticCode.BlockTruncated, DiagnosticSeverity.Warning, at), (warning.Code, warning.Severity, document.Text(warning.Span).ToString()));

@@ -12,7 +12,7 @@ public sealed class PngEncoderTests {
         Raster raster = ImagingSamples.Parse(ImagingSamples.Pie).Rasterize(4, 8);
         Assert.False(raster.Palette.IsEmpty);
         byte[] png = PngEncoder.Encode(raster, new PngOptions { Compression = compression, Foreground = 0x112233 });
-        PngReader reader = PngReader.Read(png);
+        var reader = PngReader.Read(png);
         Assert.Equal("IHDR", reader.ChunkOrder[0]);
         Assert.Equal("PLTE", reader.ChunkOrder[1]);
         Assert.Equal("tRNS", reader.ChunkOrder[2]);
@@ -33,7 +33,7 @@ public sealed class PngEncoderTests {
     public void Indexed_MaskRaster_HasTwoEntryPalette() {
         Raster raster = ImagingSamples.Parse(ImagingSamples.Flowchart).Rasterize(4, 8);
         Assert.True(raster.Palette.IsEmpty);
-        PngReader reader = PngReader.Read(PngEncoder.Encode(raster));
+        var reader = PngReader.Read(PngEncoder.Encode(raster));
         Assert.Equal([0, 0, 0, 0xd4, 0xd4, 0xd4], reader.Palette);
         Assert.True(raster.Pixels.Span.SequenceEqual(reader.Pixels));
     }
@@ -41,7 +41,7 @@ public sealed class PngEncoderTests {
     [Fact]
     public void Indexed_Background_ReplacesTransparency() {
         Raster raster = ImagingSamples.Parse(ImagingSamples.Flowchart).Rasterize(4, 8);
-        PngReader reader = PngReader.Read(PngEncoder.Encode(raster, new PngOptions { Background = 0x102030 }));
+        var reader = PngReader.Read(PngEncoder.Encode(raster, new PngOptions { Background = 0x102030 }));
         Assert.Null(reader.Transparency);
         Assert.DoesNotContain("tRNS", reader.ChunkOrder);
         Assert.Equal([0x10, 0x20, 0x30], reader.Palette[..3]);
@@ -54,7 +54,7 @@ public sealed class PngEncoderTests {
             var raster = new RgbaRaster();
             ImagingSamples.Parse(ImagingSamples.Pie).Rasterize(raster, new RasterOptions { CellWidth = 6, CellHeight = 12, Background = opaque ? new RgbaColor(0xffffff) : null });
             Assert.Equal(opaque, raster.IsOpaque);
-            PngReader reader = PngReader.Read(PngEncoder.Encode(raster, new PngOptions { Compression = compression }));
+            var reader = PngReader.Read(PngEncoder.Encode(raster, new PngOptions { Compression = compression }));
             // Opaque pixels are written without their alpha, but for stored data.
             Assert.Equal((raster.Width, raster.Height, 8, opaque && compression != PngCompression.Stored ? 2 : 6), (reader.Width, reader.Height, reader.BitDepth, reader.ColorType));
             Assert.DoesNotContain("PLTE", reader.ChunkOrder);
@@ -76,7 +76,7 @@ public sealed class PngEncoderTests {
         }
         var output = new ByteBuffer();
         PngEncoder.EncodeRgba(output, rgba, 64, 64);
-        PngReader reader = PngReader.Read(output.Span);
+        var reader = PngReader.Read(output.Span);
         Assert.Equal(rgba, reader.Pixels);
         Assert.True(reader.Filters.Distinct().Count() >= 2, string.Join(",", reader.Filters.Distinct()));
         Assert.All(reader.Filters, filter => Assert.InRange(filter, 0, 2));
@@ -86,7 +86,7 @@ public sealed class PngEncoderTests {
     public void Filters_AreSkippedForFlatRowsUnfilteredIndexedAndStored() {
         var raster = new RgbaRaster();
         ImagingSamples.Parse(ImagingSamples.Pie).Rasterize(raster, new RasterOptions { CellWidth = 6, CellHeight = 12 });
-        PngReader adaptive = PngReader.Read(PngEncoder.Encode(raster));
+        var adaptive = PngReader.Read(PngEncoder.Encode(raster));
         // Up only where a row is the one above again.
         int stride = raster.Width * 4;
         for (int y = 1; y < raster.Height; y++)
@@ -103,7 +103,7 @@ public sealed class PngEncoderTests {
         ImagingSamples.Parse(ImagingSamples.LargeFlowchart(40)).Rasterize(raster);
         Assert.True(raster.Pixels.Length > 3 * 65535);
         byte[] png = PngEncoder.Encode(raster, new PngOptions { Compression = PngCompression.Stored });
-        PngReader reader = PngReader.Read(png);
+        var reader = PngReader.Read(png);
         Assert.Equal(1, reader.IdatChunks);
         int idat = png.AsSpan().IndexOf("IDAT"u8);
         Assert.Equal(0x78, png[idat + 4]);
@@ -116,7 +116,7 @@ public sealed class PngEncoderTests {
         byte[] rgba = [1, 2, 3, 4, 5, 6, 7, 8];
         var output = new ByteBuffer();
         PngEncoder.EncodeRgba(output, rgba, 2, 1, new PngOptions { Compression = PngCompression.Stored });
-        PngReader reader = PngReader.Read(output.Span);
+        var reader = PngReader.Read(output.Span);
         Assert.Equal(rgba, reader.Pixels);
         int idat = output.Span.IndexOf("IDAT"u8);
         Assert.Equal(1, output.Span[idat + 6]); // BFINAL, stored
@@ -127,7 +127,7 @@ public sealed class PngEncoderTests {
         TextScene scene = ImagingSamples.Parse(ImagingSamples.Pie);
         var renderer = new ImageRenderer();
         byte[] png = renderer.RenderPng(scene, new ImageOptions { IndexedPng = true, Raster = new RasterOptions { Background = 0x101010 } });
-        PngReader reader = PngReader.Read(png);
+        var reader = PngReader.Read(png);
         Assert.Equal(3, reader.ColorType);
         Assert.True(reader.Palette.Length <= 256 * 3);
         // Every decoded index resolves to a palette color close to the RGBA source.

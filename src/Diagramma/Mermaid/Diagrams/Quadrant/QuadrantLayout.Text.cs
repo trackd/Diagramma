@@ -120,7 +120,7 @@ internal static partial class QuadrantLayout {
                 KeyCell cell = cells[key];
                 (key + 1).TryFormat(number, out int length, default, CultureInfo.InvariantCulture);
                 // The number takes its first point's colour, in the frame and in the key: its style's, else the chart's.
-                TextColor color = TextColor.Of(styles[cell.First].Color ?? ChartColors[cell.First % ChartColors.Length]);
+                var color = TextColor.Of(styles[cell.First].Color ?? ChartColors[cell.First % ChartColors.Length]);
                 for (int i = 0; i < length; i++) {
                     sketch.Mark(cell.X + i, cell.Y, number[i], color);
                     sketch.Mark(i, y, number[i], color);
@@ -133,8 +133,10 @@ internal static partial class QuadrantLayout {
                         y++;
                         x = length + 2;
                     }
-                    else if (point != cell.First)
+                    else if (point != cell.First) {
                         x = sketch.Text(x, y, " / ");
+                    }
+
                     x = sketch.Text(x, y, OneLine(points[point].Label));
                     x = sketch.Text(x, y, " (");
                     x = sketch.Text(x, y, written[point * 2]);
@@ -146,8 +148,10 @@ internal static partial class QuadrantLayout {
             return sketch;
         }
 
-        int Entry(int point) => TerminalCells.Measure(OneLine(points[point].Label)) + TerminalCells.Measure(written[point * 2])
+        int Entry(int point) {
+            return TerminalCells.Measure(OneLine(points[point].Label)) + TerminalCells.Measure(written[point * 2])
             + TerminalCells.Measure(written[(point * 2) + 1]) + 5;
+        }
     }
 
     /// <summary>

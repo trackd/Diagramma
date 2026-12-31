@@ -7,7 +7,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 
-static partial class Exec {
+internal static partial class Exec {
     public static int Run(string[] args) {
         int runs = 5, discard = 1;
         double timeout = 120;
@@ -15,13 +15,21 @@ static partial class Exec {
         int i = 0;
         for (; i < args.Length && args[i] != "--"; i++) {
             switch (args[i]) {
-                case "--runs": runs = int.Parse(args[++i], System.Globalization.CultureInfo.InvariantCulture); break;
-                case "--discard": discard = int.Parse(args[++i], System.Globalization.CultureInfo.InvariantCulture); break;
-                case "--timeout": timeout = double.Parse(args[++i], System.Globalization.CultureInfo.InvariantCulture); break;
-                case "--stdin": stdin = args[++i]; break;
+                case "--runs":
+                    runs = int.Parse(args[++i], System.Globalization.CultureInfo.InvariantCulture);
+                    break;
+                case "--discard":
+                    discard = int.Parse(args[++i], System.Globalization.CultureInfo.InvariantCulture);
+                    break;
+                case "--timeout":
+                    timeout = double.Parse(args[++i], System.Globalization.CultureInfo.InvariantCulture);
+                    break;
+                case "--stdin":
+                    stdin = args[++i];
+                    break;
             }
         }
-        var command = args[(i + 1)..];
+        string[] command = args[(i + 1)..];
         var wall = new List<double>();
         var peak = new List<long>();
         var commit = new List<long>();
@@ -29,12 +37,16 @@ static partial class Exec {
         string stdout = "", stderr = "";
         for (int run = 0; run < discard + runs; run++) {
             var info = new ProcessStartInfo(Path.GetFullPath(command[0])) { RedirectStandardOutput = true, RedirectStandardError = true, RedirectStandardInput = stdin is not null, UseShellExecute = false };
-            foreach (var a in command[1..]) info.ArgumentList.Add(a);
+            foreach (string a in command[1..])
+                info.ArgumentList.Add(a);
             long t0 = Stopwatch.GetTimestamp();
             using var process = Process.Start(info)!;
             var outTask = process.StandardOutput.ReadToEndAsync();
             var errTask = process.StandardError.ReadToEndAsync();
-            if (stdin is not null) { process.StandardInput.Write(File.ReadAllText(stdin)); process.StandardInput.Close(); }
+            if (stdin is not null) {
+                process.StandardInput.Write(File.ReadAllText(stdin));
+                process.StandardInput.Close();
+            }
             if (!process.WaitForExit(TimeSpan.FromSeconds(timeout))) {
                 process.Kill(true);
                 Console.WriteLine(JsonSerializer.Serialize(new { ok = false, error = $"timeout after {timeout} s", command = string.Join(' ', command) }));
@@ -45,15 +57,22 @@ static partial class Exec {
             stderr = errTask.Result;
             var counters = new ProcessMemoryCounters { Size = (uint)Marshal.SizeOf<ProcessMemoryCounters>() };
             GetProcessMemoryInfo(process.Handle, out counters, counters.Size);
-            if (run < discard) continue;
+            if (run < discard)
+                continue;
             wall.Add(ms);
             peak.Add((long)counters.PeakWorkingSetSize);
             commit.Add((long)counters.PeakPagefileUsage);
             codes.Add(process.ExitCode);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {
-            ok = codes.All(c => c == 0), wallMs = wall, peakWorkingSet = peak, peakCommit = commit, exitCodes = codes,
-            stdoutLength = stdout.Length, stdoutTail = stdout.Length > 400 ? stdout[^400..] : stdout, stderr = stderr.Length > 400 ? stderr[..400] : stderr,
+            ok = codes.All(c => c == 0),
+            wallMs = wall,
+            peakWorkingSet = peak,
+            peakCommit = commit,
+            exitCodes = codes,
+            stdoutLength = stdout.Length,
+            stdoutTail = stdout.Length > 400 ? stdout[^400..] : stdout,
+            stderr = stderr.Length > 400 ? stderr[..400] : stderr,
         }));
         return 0;
     }

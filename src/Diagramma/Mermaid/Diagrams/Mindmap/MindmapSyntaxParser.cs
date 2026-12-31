@@ -1,6 +1,3 @@
-using System.Text;
-using Diagramma.Text;
-
 namespace Diagramma.Mermaid.Diagrams.Mindmap;
 
 /// <summary>
@@ -68,7 +65,7 @@ internal ref struct MindmapSyntaxParser {
     }
 
     internal static void Parse(MermaidDocument document) {
-        JisonText jison = JisonText.Build(document, v12Directives: false);
+        var jison = JisonText.Build(document, v12Directives: false);
         try {
             var parser = new MindmapSyntaxParser(document, jison);
             parser.Run();
@@ -188,7 +185,7 @@ internal ref struct MindmapSyntaxParser {
     private Token Accessibility() {
         ReadOnlySpan<char> rest = _text[_p.._n];
         bool title = rest.StartsWith("accTitle");
-        if (!title && !rest.StartsWith("accDescr") || !_text[(_text[.._p].LastIndexOf('\n') + 1).._p].IsWhiteSpace())
+        if ((!title && !rest.StartsWith("accDescr")) || !_text[(_text[.._p].LastIndexOf('\n') + 1).._p].IsWhiteSpace())
             return new(Kind.None, _p, _p);
         int at = _p + 8;
         while (At(at) is ' ' or '\t')
@@ -283,7 +280,7 @@ internal ref struct MindmapSyntaxParser {
     /// </summary>
     private bool HeaderBlanks() {
         // This lexer reads a run of bare line breaks as one NEWLINE; Mermaid's reads two or more as a SPACELINE.
-        if (!(_token.Kind == Kind.SpaceLine || _token.Kind == Kind.Newline && _token.End - _token.Start > 1))
+        if (!(_token.Kind == Kind.SpaceLine || (_token.Kind == Kind.Newline && _token.End - _token.Start > 1)))
             return false;
         Advance();
         if (_token.Kind is Kind.Newline or Kind.SpaceLine or Kind.Eof or Kind.End)

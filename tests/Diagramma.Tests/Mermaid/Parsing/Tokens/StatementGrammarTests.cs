@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Numerics;
 
 namespace Diagramma.Tests.Mermaid.Parsing.Tokens;
@@ -277,7 +276,7 @@ public sealed class StatementGrammarTests {
     // ----- drawing
 
     private static Vector2 Place(string source, string label) {
-        var found = Scene(source).Labels.Single(item => item.Value == label);
+        GeometryLabel found = Scene(source).Labels.Single(item => item.Value == label);
         return new(found.X, found.Y);
     }
 

@@ -19,7 +19,7 @@ public static class KittyEncoder {
 
     /// <summary>Encodes a transmit-and-display command to a new string.</summary>
     internal static string Encode(RgbaRaster raster, in KittyOptions options = default) {
-        TextBufferWriter output = TextBufferWriter.Rent();
+        var output = TextBufferWriter.Rent();
         try {
             Write(output, raster, options);
             return output.ToString();
@@ -74,7 +74,7 @@ public static class KittyEncoder {
 
     /// <summary>Returns the placement command as a string.</summary>
     public static string Place(in KittyOptions options) {
-        TextBufferWriter output = TextBufferWriter.Rent();
+        var output = TextBufferWriter.Rent();
         try {
             Place(output, options);
             return output.ToString();
@@ -164,7 +164,7 @@ public static class KittyEncoder {
 
     /// <summary>Returns the delete command as a string.</summary>
     public static string Delete(uint imageId, uint placementId = 0, KittyDeleteOptions options = KittyDeleteOptions.FreeData | KittyDeleteOptions.Quiet) {
-        TextBufferWriter output = TextBufferWriter.Rent();
+        var output = TextBufferWriter.Rent();
         try {
             Delete(output, imageId, placementId, options);
             return output.ToString();
@@ -188,7 +188,7 @@ public static class KittyEncoder {
         private readonly KittyOptions _options;
         private readonly int _width;
         private readonly int _height;
-        private Span<byte> _pending;
+        private readonly Span<byte> _pending;
         private int _count;
         private bool _started;
         private readonly bool _transmitOnly;

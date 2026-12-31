@@ -1,5 +1,3 @@
-using Diagramma.Mermaid.Diagrams.C4;
-
 namespace Diagramma.Tests.Mermaid.Diagrams.C4;
 
 [Collection(SerialAllocations.Name)]
@@ -8,12 +6,12 @@ public sealed class C4SharedFontTests {
     public void SharedRoles_ReuseOverridesWithoutMixingFieldsOrRoles() {
         C4Fonts.Cache cache = default;
         float?[] sizes = new float?[C4Configuration.C4FontCount];
-        LabelFont?[] families = new LabelFont?[C4Configuration.C4FontCount];
+        var families = new LabelFont?[C4Configuration.C4FontCount];
         int?[] weights = new int?[C4Configuration.C4FontCount];
         for (int role = 0; role < sizes.Length; role++) {
             sizes[role] = 12 + role;
             weights[role] = role % 2 == 0 ? 700 : 400;
-            var actual = Assert.IsType<PixelFontOverride>(C4Fonts.Resolve(role, sizes, families, weights, cache));
+            PixelFontOverride actual = Assert.IsType<PixelFontOverride>(C4Fonts.Resolve(role, sizes, families, weights, cache));
             Assert.Equal(sizes[role], actual.Size);
             Assert.Equal(weights[role] == 700, actual.Bold);
             Assert.Same(actual, C4Fonts.Resolve(role, sizes, families, weights, cache));

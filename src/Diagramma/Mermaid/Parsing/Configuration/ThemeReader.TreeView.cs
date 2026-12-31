@@ -1,5 +1,3 @@
-using static Diagramma.Mermaid.Parsing.Configuration.ConfigurationNumbers;
-
 namespace Diagramma.Mermaid.Parsing.Configuration;
 
 /// <summary>Tree view icon mappings, which the configuration scan collects; the readers are in <c>TreeViewConfiguration</c>.</summary>

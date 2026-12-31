@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Globalization;
 using System.Text;
 
@@ -512,9 +511,11 @@ public sealed class SequenceSyntaxTests {
             int total = 0;
             foreach (SequenceMessage message in document.Descendants<SequenceMessage>())
                 total += message.From.Id.Length + message.Text.Length + (int)message.Head;
-            foreach (SequenceBlock block in document.Descendants<SequenceBlock>())
+            foreach (SequenceBlock block in document.Descendants<SequenceBlock>()) {
                 foreach (SyntaxNode child in block.Node.Children())
                     total += (int)child.Kind;
+            }
+
             foreach (SequenceNote note in document.Descendants<SequenceNote>())
                 total += note.Second.Label.Length;
             return total;

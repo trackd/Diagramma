@@ -110,8 +110,9 @@ internal abstract partial class CSharpDiagram(SourceModel model, CSharpCode code
                     _ => plain.Append(text[i]),
                 };
             }
-            else if (i < text.Length)
+            else if (i < text.Length) {
                 _ = !readsTags && text[i] == '<' ? plain.Append("&lt;") : plain.Append(!readsTags && text[i] is '\n' or '\r' ? ' ' : text[i]);
+            }
         }
         return Decode(plain.ToString());
     }
@@ -321,14 +322,14 @@ internal abstract partial class CSharpDiagram(SourceModel model, CSharpCode code
                     RawStatement($"classDef {defined} {node.As<StyleClassDefinition>().Value}", _rawNote);
                 return true;
             case SyntaxKind.StyleClassAssignment: {
-                var assignment = node.As<StyleClassAssignment>();
+                StyleClassAssignment assignment = node.As<StyleClassAssignment>();
                 if (RawClasses(assignment.Classes) is { Length: > 0 } classes)
                     RawStatement(assignment.IsCssClass ? $"cssClass \"{Ids(assignment.Targets)}\" {classes}" : $"class {Ids(assignment.Targets)} {classes}", _rawNote);
                 return true;
             }
             case SyntaxKind.StyleStatement: {
                 SharedStyles();
-                var style = node.As<StyleStatement>();
+                StyleStatement style = node.As<StyleStatement>();
                 bool hasStyle = Model.Type is "flowchart" or "swimlane" or "block" or "requirement" or "usecase" or "agentflow" or "class" or "state";
                 if (!hasStyle || !TryStyle(style.Declarations, out string? given) || !AllKnown(style.Targets)) {
                     RawStatement($"style {Ids(style.Targets)} {style.Value}", hasStyle
@@ -362,7 +363,7 @@ internal abstract partial class CSharpDiagram(SourceModel model, CSharpCode code
     }
 
     private void WriteClick(SyntaxNode node) {
-        var click = node.As<Click>();
+        Click click = node.As<Click>();
         string source = Model.Document.Source;
         string? tooltip = click.HasTooltip ? Text(Decode(click.Tooltip)) : null;
         bool isPlain = click.Action == ClickAction.Link && click.Window != LinkTarget.Unknown && AllKnown(click.Targets) && !(click.HasTooltip && IsMarkup(click.Tooltip));
@@ -409,7 +410,7 @@ internal abstract partial class CSharpDiagram(SourceModel model, CSharpCode code
         foreach (SyntaxNode node in declarations) {
             if (node.Kind != SyntaxKind.StyleDeclaration)
                 continue;
-            var declaration = node.As<StyleDeclaration>();
+            StyleDeclaration declaration = node.As<StyleDeclaration>();
             ReadOnlySpan<char> value = declaration.Value.Trim();
             if (declaration.IsImportant && !partly)
                 return false;
@@ -445,7 +446,9 @@ internal abstract partial class CSharpDiagram(SourceModel model, CSharpCode code
         string parts = Part(CSharpNames.Fill, fill) + Part(CSharpNames.Stroke, stroke) + Part(CSharpNames.TextColor, text) + Part(CSharpNames.StrokeWidth, width) + marks;
         return parts.Length == 0 ? "" : $"new {CSharpNames.StyleType} {{ {parts[2..]} }}";
 
-        static string Part(string name, string value) => value.Length == 0 ? "" : $", {name} = {value}";
+        static string Part(string name, string value) {
+            return value.Length == 0 ? "" : $", {name} = {value}";
+        }
     }
 
     /// <summary>A colour as the builders take it: its number, with the opacity where it lets something through.</summary>
@@ -463,7 +466,7 @@ internal abstract partial class CSharpDiagram(SourceModel model, CSharpCode code
                     alpha *= 17;
                 text = text[..digits];
             }
-            bool isHex = Diagramma.TextColor.TryParse(text, out Diagramma.TextColor hex);
+            bool isHex = TextColor.TryParse(text, out TextColor hex);
             rgb = hex.Rgb;
             return isHex;
         }
@@ -476,7 +479,7 @@ internal abstract partial class CSharpDiagram(SourceModel model, CSharpCode code
             foreach (Range part in parts[..3]) {
                 if (!byte.TryParse(inner[part], NumberStyles.None, CultureInfo.InvariantCulture, out byte channel))
                     return false;
-                rgb = rgb << 8 | channel;
+                rgb = (rgb << 8) | channel;
             }
             if (count == 3)
                 return true;
@@ -567,8 +570,10 @@ internal abstract partial class CSharpDiagram(SourceModel model, CSharpCode code
             lines.Add("},");
             Code.Call(CSharpNames.Settings, $"new {CSharpNames.SettingsType} {{{Code.Block(lines, "}")}");
         }
-        else if (given.Count > 0)
+        else if (given.Count > 0) {
             Code.Call(CSharpNames.Settings, $"new {CSharpNames.SettingsType} {{ {string.Join(", ", given)} }}");
+        }
+
         if (Model.Document.TryGetFrontMatter(out FrontMatter front) && front.HasTitle)
             Code.Call(CSharpNames.Title, Text(Decode(new ConfigValue("", front.Title.ToString(), null).Text)));
         else if (Title() is { Length: > 0 } title)

@@ -25,7 +25,9 @@ public sealed class BlockBuilder : MermaidBuilder {
         Start();
     }
 
-    private BlockBuilder(BlockBuilder diagram, int container) : base(diagram.Source) => (_diagram, Container) = (diagram, container);
+    private BlockBuilder(BlockBuilder diagram, int container) : base(diagram.Source) {
+        (_diagram, Container) = (diagram, container);
+    }
 
     /// <summary>Adds a block.</summary>
     /// <param name="name">The name that edges use.</param>

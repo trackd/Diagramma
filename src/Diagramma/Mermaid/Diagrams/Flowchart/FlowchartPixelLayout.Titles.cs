@@ -20,8 +20,9 @@ internal sealed partial class FlowchartPixelLayout {
             GroupTitlePlace own = GroupTitlePlace.Unset;
             for (int child = _document.Row(row).FirstChild; child >= 0; child = _document.Row(child).NextSibling) {
                 if (_document.Row(child).Kind == SyntaxKind.FlowchartNodeProperty && Data<FlowchartPairData>(child).Name(_document) is "titlePosition"
-                    && FlowchartConfiguration.ReadPlace(Data<FlowchartPairData>(child).ValueText(_document), topOnly: false) is not GroupTitlePlace.Unset and var place)
+                    && FlowchartConfiguration.ReadPlace(Data<FlowchartPairData>(child).ValueText(_document), topOnly: false) is not GroupTitlePlace.Unset and var place) {
                     own = place;
+                }
             }
             if (own != GroupTitlePlace.Unset)
                 return own;

@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.ZenUml;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.ZenUml;
@@ -15,10 +14,10 @@ public sealed class ZenUmlQuotedKeywordTests {
     public void QuotedKeywordIdentity_RetainsAliasesEndpointsAndExactOriginalRanges(string keyword) {
         string source = "zenuml\n\"" + keyword + "\" as \"Readable keyword\"\nClient->\"" + keyword + "\": Read\n\"" + keyword + "\".fetch(){\"" + keyword + "\"->Worker: Nested}\nEnd.read()";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         int identities = 0;
-        foreach (var participant in document.Descendants<ZenUmlParticipant>()) {
+        foreach (ZenUmlParticipant participant in document.Descendants<ZenUmlParticipant>()) {
             if (!participant.IsCanonical || !participant.Name.SequenceEqual(keyword))
                 continue;
             identities++;
@@ -31,7 +30,7 @@ public sealed class ZenUmlQuotedKeywordTests {
         }
         Assert.Equal(1, identities);
         int nested = 0;
-        foreach (var statement in document.Descendants<ZenUmlStatement>()) {
+        foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>()) {
             Assert.NotEqual(ZenUmlStatementKind.Create, statement.Kind);
             Assert.NotEqual(ZenUmlStatementKind.Fragment, statement.Kind);
             if (statement.Kind == ZenUmlStatementKind.Async && document.Text(statement.LabelSpan).SequenceEqual("Nested")) {
@@ -43,7 +42,7 @@ public sealed class ZenUmlQuotedKeywordTests {
             }
         }
         Assert.Equal(1, nested);
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Contains(scene.Parts, part => part.Id == keyword && part.Text == "Readable keyword");
         Assert.Contains(scene.Parts, part => part.Kind == ScenePartKind.Edge && part.Text.Contains("Nested", StringComparison.Ordinal)
             && scene.Parts[part.From].Id == keyword && scene.Parts[part.To].Id == "Worker");
@@ -53,15 +52,15 @@ public sealed class ZenUmlQuotedKeywordTests {
     public void QuotedBranchNames_DoNotBecomeSectionsOfThePreviousFrame() {
         const string source = "zenuml\nif(ready){Api.read()}\n\"else\".read()\ntry{Store.load()}\n\"catch\".read()\n\"finally\".read()";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         var roots = new List<string>();
-        foreach (var diagram in document.Root.Children<ZenUmlDiagram>())
-            foreach (var statement in diagram.Statements) {
+        foreach (ZenUmlDiagram diagram in document.Root.Children<ZenUmlDiagram>()) {
+            foreach (ZenUmlStatement statement in diagram.Statements) {
                 if (statement.Kind == ZenUmlStatementKind.Fragment) {
                     roots.Add(statement.Fragment.ToString());
                     int sections = 0;
-                    foreach (var section in statement.Sections)
+                    foreach (ZenUmlSection section in statement.Sections)
                         sections++;
                     Assert.Equal(1, sections);
                 }
@@ -70,6 +69,8 @@ public sealed class ZenUmlQuotedKeywordTests {
                     Assert.Equal("\"" + statement.To.GetNameText() + "\".read()", document.Text(statement.Node.Span).ToString());
                 }
             }
+        }
+
         Assert.Equal(["Alt", "else", "Try", "catch", "finally"], roots);
     }
 }
@@ -82,13 +83,15 @@ public sealed class ZenUmlQuotedKeywordAllocationTests {
         using var context = new MermaidParserContext();
         int checksum = 0;
         void Parse() {
-            var document = context.ParseReused(source, ZenUmlParser.Instance);
+            MermaidDocument document = context.ParseReused(source, ZenUmlParser.Instance);
             if (document.HasErrors)
                 throw new InvalidOperationException("Quoted keywords must remain identifiers.");
-            foreach (var participant in document.Descendants<ZenUmlParticipant>())
+            foreach (ZenUmlParticipant participant in document.Descendants<ZenUmlParticipant>()) {
                 if (participant.IsCanonical)
                     checksum += participant.NameSpan.Length;
-            foreach (var statement in document.Descendants<ZenUmlStatement>())
+            }
+
+            foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>())
                 checksum += statement.Node.Span.Length;
         }
         Assert.Equal(0, Allocations.Measure(Parse, warmup: 256));

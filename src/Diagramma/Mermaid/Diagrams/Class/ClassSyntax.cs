@@ -134,7 +134,9 @@ internal struct ClassReferenceStatementData {
 /// <summary>A bare class name statement at diagram scope, consumed without declaring or updating a class.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct ClassReferenceStatement : ISyntaxNode<ClassReferenceStatement> {
-    internal ClassReferenceStatement(SyntaxNode node) => Node = node;
+    internal ClassReferenceStatement(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -156,7 +158,9 @@ public readonly struct ClassReferenceStatement : ISyntaxNode<ClassReferenceState
 /// <summary><c>classDiagram</c> or <c>classDiagram-v2</c>. Children: classes (at first mention), namespaces and statements in source order.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct ClassDiagram : ISyntaxNode<ClassDiagram> {
-    internal ClassDiagram(SyntaxNode node) => Node = node;
+    internal ClassDiagram(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -183,7 +187,9 @@ public readonly struct ClassDiagram : ISyntaxNode<ClassDiagram> {
 /// </summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct ClassNode : ISyntaxNode<ClassNode> {
-    internal ClassNode(SyntaxNode node) => Node = node;
+    internal ClassNode(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -210,7 +216,9 @@ public readonly struct ClassNode : ISyntaxNode<ClassNode> {
 /// </summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct ClassDeclaration : ISyntaxNode<ClassDeclaration> {
-    internal ClassDeclaration(SyntaxNode node) => Node = node;
+    internal ClassDeclaration(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -252,7 +260,9 @@ public readonly struct ClassDeclaration : ISyntaxNode<ClassDeclaration> {
 /// </summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct ClassMember : ISyntaxNode<ClassMember> {
-    internal ClassMember(SyntaxNode node) => Node = node;
+    internal ClassMember(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -291,7 +301,9 @@ public readonly struct ClassMember : ISyntaxNode<ClassMember> {
 /// The standalone form requires an existing class and is only allowed at diagram scope.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct ClassAnnotation : ISyntaxNode<ClassAnnotation> {
-    internal ClassAnnotation(SyntaxNode node) => Node = node;
+    internal ClassAnnotation(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -312,7 +324,9 @@ public readonly struct ClassAnnotation : ISyntaxNode<ClassAnnotation> {
 /// </summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct ClassRelation : ISyntaxNode<ClassRelation> {
-    internal ClassRelation(SyntaxNode node) => Node = node;
+    internal ClassRelation(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -363,7 +377,9 @@ public readonly struct ClassRelation : ISyntaxNode<ClassRelation> {
 /// <summary><c>note for Class "text"</c> (the text may run over several lines) or a floating <c>note "text"</c>.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct ClassNote : ISyntaxNode<ClassNote> {
-    internal ClassNote(SyntaxNode node) => Node = node;
+    internal ClassNote(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -394,7 +410,9 @@ public readonly struct ClassNote : ISyntaxNode<ClassNote> {
 /// Dotted names and reopened declarations share logical pixel containers; each declaration retains its own source span.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct ClassNamespace : ISyntaxNode<ClassNamespace> {
-    internal ClassNamespace(SyntaxNode node) => Node = node;
+    internal ClassNamespace(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -420,7 +438,9 @@ public readonly struct ClassNamespace : ISyntaxNode<ClassNamespace> {
 /// <summary><c>direction TB|BT|LR|RL</c> in a class diagram. The last one wins.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct ClassDirection : ISyntaxNode<ClassDirection> {
-    internal ClassDirection(SyntaxNode node) => Node = node;
+    internal ClassDirection(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }

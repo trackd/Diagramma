@@ -54,8 +54,10 @@ internal sealed partial class LayeredGraph {
         Span<Passing> all = CollectionsMarshal.AsSpan(passing);
         for (int i = 0, end; i < all.Length; i = end) {
             for (end = i + 1; end < all.Length && vertices[all[end].Vertex].Rank == vertices[all[i].Vertex].Rank
-                && MathF.Abs(all[end].From - all[i].From) < Twin && MathF.Abs(all[end].To - all[i].To) < Twin;)
+                && MathF.Abs(all[end].From - all[i].From) < Twin && MathF.Abs(all[end].To - all[i].To) < Twin;) {
                 end++;
+            }
+
             Span<Passing> twins = all[i..end];
             // Twins keep their order in the rank, so no two change sides on the way.
             SortTotal(twins, new ByOrder(vertices));

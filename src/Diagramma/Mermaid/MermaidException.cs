@@ -30,7 +30,8 @@ public enum MermaidErrorKind : byte {
 /// <example><code>
 /// try {
 ///     MermaidDiagram.ToSvg("flowchart LR\nA[Start --&gt; B");
-/// } catch (MermaidException error) {
+/// }
+/// catch (MermaidException error) {
 ///     Console.WriteLine($"Line {error.Line}, column {error.Column}: {error.ShortMessage}");
 /// }
 /// </code></example>
@@ -123,9 +124,10 @@ public sealed class MermaidException : Exception {
         int next = 0;
         if (limit >= 0)
             errors[next++] = diagnostics[limit];
-        for (int i = 0; i < diagnostics.Length; i++)
+        for (int i = 0; i < diagnostics.Length; i++) {
             if (diagnostics[i].Severity == DiagnosticSeverity.Error && i != limit)
                 errors[next++] = diagnostics[i];
+        }
 
         Diagnostic primary = errors[0];
         SourceSpan span = DiagnosticFormatter.ClampEnd(source, primary.Span);

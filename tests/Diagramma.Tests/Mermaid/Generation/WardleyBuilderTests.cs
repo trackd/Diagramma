@@ -1,13 +1,10 @@
-using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Wardley;
-
 namespace Diagramma.Tests.Mermaid.Generation;
 
 /// <summary>A Wardley map: visibility stands before evolution, and a place always has a decimal point, as Mermaid wants.</summary>
 public sealed class WardleyBuilderTests {
     [Fact]
     public void Places_AreVisibilityThenEvolution() {
-        var map = MermaidDiagram.Wardley()
+        WardleyBuilder map = MermaidDiagram.Wardley()
             .Size(800, 500)
             .Stages(["New", "Known", "Common"], [0.2, 0.5, 1])
             .Anchor("Guest", visibility: 1, evolution: 0.6)
@@ -51,7 +48,7 @@ public sealed class WardleyBuilderTests {
     [Fact]
     public void Lists_AddComponentsAndWhatTheyNeed() {
         (string Name, decimal Up, decimal Right, string[] Needs)[] parts = [("Shop", 0.8m, 0.5m, ["Stock"]), ("Stock", 0.4m, 0.7m, [])];
-        var map = MermaidDiagram.Wardley().Components(parts, part => part.Name, part => part.Up, part => part.Right, _ => WardleyStrategy.Build).Dependencies(parts, part => part.Name, part => part.Needs);
+        WardleyBuilder map = MermaidDiagram.Wardley().Components(parts, part => part.Name, part => part.Up, part => part.Right, _ => WardleyStrategy.Build).Dependencies(parts, part => part.Name, part => part.Needs);
         map.InPipeline("Stock").Components(parts, part => part.Name + " 1", part => part.Right);
         Assert.Equal("wardley\ncomponent \"Shop\" [0.8, 0.5] (build)\ncomponent \"Stock\" [0.4, 0.7] (build)\npipeline \"Stock\" {\n  component \"Shop 1\" [0.5]\n  component \"Stock 1\" [0.7]\n}\n\"Shop\" -> \"Stock\"\n", map.ToMermaid());
         GeneratedDiagram.Parse(map);
@@ -59,7 +56,7 @@ public sealed class WardleyBuilderTests {
 
     [Fact]
     public void WhatMermaidCannotDraw_IsRefused() {
-        var map = MermaidDiagram.Wardley().Component("Kettle", 0.5, 0.5);
+        WardleyBuilder map = MermaidDiagram.Wardley().Component("Kettle", 0.5, 0.5);
         Assert.Equal("visibility", Assert.Throws<ArgumentOutOfRangeException>(() => map.Component("a", 2, 0.5)).ParamName);
         Assert.Equal("evolution", Assert.Throws<ArgumentOutOfRangeException>(() => map.Evolve("Kettle", -0.1)).ParamName);
         Assert.Throws<ArgumentException>(() => map.Anchor("Kettle", 0.5, 0.5));

@@ -1,6 +1,6 @@
-using Diagramma.Mermaid;
 using System.Globalization;
 using System.Text;
+using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Cartesian;
 using Diagramma.Mermaid.Diagrams.Gantt;
 using Diagramma.Mermaid.Diagrams.Git;
@@ -107,9 +107,10 @@ internal static class Values {
         if (value.Kind == DiagramValueKind.Number) {
             if (!double.TryParse(given, NumberStyles.Float, CultureInfo.InvariantCulture, out double number) || !double.IsFinite(number))
                 throw new EditException("This needs a number.");
-            if (number < value.Minimum || number > value.Maximum)
+            if (number < value.Minimum || number > value.Maximum) {
                 throw new EditException(value.Maximum == double.PositiveInfinity
                     ? string.Create(CultureInfo.InvariantCulture, $"This needs a number from {value.Minimum} up.") : string.Create(CultureInfo.InvariantCulture, $"This needs a number from {value.Minimum} to {value.Maximum}."));
+            }
             // A Wardley map reads no number without a point.
             if (value.Name is Evolution or Visibility && !given.Contains('.', StringComparison.Ordinal))
                 given += ".0";

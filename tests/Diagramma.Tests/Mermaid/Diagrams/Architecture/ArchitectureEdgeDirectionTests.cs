@@ -12,16 +12,16 @@ public sealed class ArchitectureEdgeDirectionTests {
         string source = "architecture-beta\nservice a(server)[Alpha]\nservice b(database)[Beta]\n" + edgeSource;
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused(source);
-        foreach (var edge in document.Descendants<ArchitectureEdge>()) {
+        foreach (ArchitectureEdge edge in document.Descendants<ArchitectureEdge>()) {
             Assert.Equal("a", edge.From.ToString());
             Assert.Equal("b", edge.To.ToString());
             Assert.Equal(fromArrow, edge.FromEnd == FlowchartArrowHead.Arrow);
             Assert.Equal(toArrow, edge.ToEnd == FlowchartArrowHead.Arrow);
             Assert.Equal(edgeSource, edge.Node.Text.ToString());
         }
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
+        foreach (DiagramTheme? theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
-            var item = Assert.Single(scene.Parts.Select((part, index) => (Part: part, Index: index)), item => item.Part.Kind == ScenePartKind.Edge);
+            (ScenePart Part, int Index) item = Assert.Single(scene.Parts.Select((part, index) => (Part: part, Index: index)), item => item.Part.Kind == ScenePartKind.Edge);
             Assert.Equal(from, scene.Parts[item.Part.From].Id);
             Assert.Equal(to, scene.Parts[item.Part.To].Id);
             Assert.Equal(fromArrow != toArrow, item.Part.Directed);

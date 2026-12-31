@@ -6,7 +6,11 @@ internal static partial class KanbanLayout {
     /// sets one (the indigo family's softer #60a5fa, which reads on the dark page too, or the author's).
     /// </summary>
     private static int? PriorityColor(string? priority, int? low) => priority switch {
-        "Very High" => 0xff0000, "High" => 0xffa500, "Low" => low ?? 0x0000ff, "Very Low" => 0xadd8e6, _ => null
+        "Very High" => 0xff0000,
+        "High" => 0xffa500,
+        "Low" => low ?? 0x0000ff,
+        "Very Low" => 0xadd8e6,
+        _ => null
     };
 
     private static void Border(PixelChart chart, SceneStyle style, float left, float top, float width, float height, int fallback, float radius, float defaultWidth = 1) =>
@@ -20,7 +24,7 @@ internal static partial class KanbanLayout {
     /// </summary>
     private static void PaintIcon(PixelChart chart, GraphLayout.Node node, LabelFont font, float left, float top, float size, int color) {
         if (node.IconGlyph is { } glyph) {
-            PixelIcons.Draw(chart.Scene, glyph, node.IconFace, font with { Size = size / 1.5f }, new(left + size / 2, top + size / 2), color);
+            PixelIcons.Draw(chart.Scene, glyph, node.IconFace, font with { Size = size / 1.5f }, new(left + (size / 2), top + (size / 2)), color);
             return;
         }
         if (!node.IconFallback)
@@ -37,16 +41,17 @@ internal static partial class KanbanLayout {
         bool underlined = !string.IsNullOrEmpty(ticketUrl) && new SceneLink(ticketUrl).TryGetSafeUrl(relativeOnly: false, out _);
         DiagramTheme theme = chart.Options.Theme ?? DiagramTheme.Mermaid12;
         Buffer16<int> tintBuffer = default, outlineBuffer = default;
-        Span<int> tints = tintBuffer[..Charts.Drawing.TreemapPaint.Slots], outlines = outlineBuffer[..Charts.Drawing.TreemapPaint.Slots];
+        Span<int> tints = tintBuffer[..TreemapPaint.Slots], outlines = outlineBuffer[..TreemapPaint.Slots];
         bool tinted = KanbanConfiguration.KanbanTints(document, chart.Options, tints, outlines);
         if (!tinted) {
             // Every other family fills a column with `kanbanColumn<n>` (v12's cScale lightened by 10) and strokes it in its fill.
-            for (int slot = 0; slot < tints.Length; slot++)
+            for (int slot = 0; slot < tints.Length; slot++) {
                 outlines[slot] = tints[slot] = theme.KanbanColumns is { } colors ? colors[slot % colors.Count].Rgb
                     : ThemeVariables.Adjust(theme.Scale[slot % theme.Scale.Count].Rgb, 0, 0, 10);
+            }
         }
         Buffer16<int> labelsBuffer = default;
-        Span<int> labels = labelsBuffer[..Charts.Drawing.TreemapPaint.Slots];
+        Span<int> labels = labelsBuffer[..TreemapPaint.Slots];
         KanbanConfiguration.KanbanOutline outline = KanbanConfiguration.KanbanColumns(document, chart.Options, theme, tinted, tints, outlines, labels);
         LabelFont font = theme.Tokens.Font(chart.Font);
         float line = font.LineHeight;
@@ -59,15 +64,29 @@ internal static partial class KanbanLayout {
             // A word wider than its box stays whole and the columns widen for it, where Mermaid 13 splits it between characters.
             return runs is null ? new(text.AsMemory(), font, available, bold) : new(runs, font, available, bold, line);
         }
-        float Lines(PixelText text) => text.IsStyled ? text.Size.Y : text.Lines.Count * line;
+        float Lines(PixelText text) {
+            return text.IsStyled ? text.Size.Y : text.Lines.Count * line;
+        }
         // Mermaid 13 sets an item's icon beside its title, `iconGap` apart, where the room holds the square and one character of
         // title, else above it (layout/layout.ts `measureHeader`, metrics.ts `iconGap` 6).
         float iconSize = line, iconGap = chart.Em(0.375f);
-        bool HasIcon(GraphLayout.Node node) => node.IconGlyph is not null || node.IconFallback;
-        bool Beside(GraphLayout.Node node, float room) => HasIcon(node) && room >= iconSize + iconGap + font.Measure("x");
-        float TitleRoom(GraphLayout.Node node, float room) => Beside(node, room) ? room - iconSize - iconGap : room;
-        float HeaderHeight(GraphLayout.Node node, float room, PixelText title) => !HasIcon(node) ? Lines(title)
-            : Beside(node, room) ? MathF.Max(Lines(title), iconSize) : MathF.Min(iconSize, room) + iconGap + Lines(title);
+        bool HasIcon(GraphLayout.Node node) {
+            return node.IconGlyph is not null || node.IconFallback;
+        }
+
+        bool Beside(GraphLayout.Node node, float room) {
+            return HasIcon(node) && room >= iconSize + iconGap + font.Measure("x");
+        }
+
+        float TitleRoom(GraphLayout.Node node, float room) {
+            return Beside(node, room) ? room - iconSize - iconGap : room;
+        }
+
+        float HeaderHeight(GraphLayout.Node node, float room, PixelText title) {
+            return !HasIcon(node) ? Lines(title)
+                    : Beside(node, room) ? MathF.Max(Lines(title), iconSize) : MathF.Min(iconSize, room) + iconGap + Lines(title);
+        }
+
         void Block(PixelText text, float x, float y, GeometryAnchor anchor = GeometryAnchor.Start, SceneStyle style = default) {
             if (text.IsStyled) {
                 chart.Block(text, x, y, anchor, (style.Color.IsDefault ? theme.Text : style.Color.Paint).Rgb, style.Decoration ?? LabelDecoration.None, leftAligned: anchor != GeometryAnchor.Middle);
@@ -125,21 +144,24 @@ internal static partial class KanbanLayout {
             chart.Scene.Area(chart.Scene.Part(ScenePartKind.Group, columns[i].Header.Id, columns[i].Header.Label, sourceSpan: columns[i].Header.SourceSpan, ast: AstOf(columns[i].Header)), new(x, top), new(x + width, columnBottom));
             SceneStyle columnStyle = columns[i].Header.Style;
             chart.Fill(x, top, width, columnBottom - top, columnStyle.Fill.IsDefault ? color : columnStyle.Fill.Paint, radius: 5);
-            if (!columnStyle.Stroke.IsDefault || columnStyle.StrokeWidth.HasValue || columnStyle.StrokeDash.HasValue)
+            if (!columnStyle.Stroke.IsDefault || columnStyle.StrokeWidth.HasValue || columnStyle.StrokeDash.HasValue) {
                 Border(chart, columnStyle, x, top, width, columnBottom - top, theme.NodeStroke.Rgb, 5);
-            else if (outline.StrokeWidth > 0)
+            }
+            else if (outline.StrokeWidth > 0) {
                 // `kanbanColumnOutlined`: the column's `kanbanColumnStroke<n>`, `kanbanColumnStrokeWidth` (1.5 px in the indigo
                 // family) wide, else its fill (render/paint.ts `strokes`).
                 chart.Scene.StrokeRectangle(new(x, top), new(x + width, columnBottom), 5,
                     outline.Outlined ? outlines[index] : columnStyle.Fill.IsDefault ? color : columnStyle.Fill.Paint, outline.StrokeWidth * PixelScene.LinePixel, null);
+            }
             // The title and icon take `kanbanColumnLabel<n>`, the ink that reads on the column's fill.
             int ink = columnStyle.Color.IsDefault ? labels[index] : columnStyle.Color.Paint;
             // A column centres its icon and title together.
             GraphLayout.Node head = columns[i].Header;
             float headRoom = width - (textPad * 2);
             PixelText headTitle = Wrap(head.Label, columns[i].Runs, TitleRoom(head, headRoom), columnStyle);
-            if (!HasIcon(head))
+            if (!HasIcon(head)) {
                 Block(headTitle, x + (width / 2), top, GeometryAnchor.Middle, columnStyle with { Color = TextColor.Of(ink) });
+            }
             else if (Beside(head, headRoom)) {
                 float start = x + (width / 2) - ((iconSize + iconGap + headTitle.Size.X) / 2);
                 PaintIcon(chart, head, font, start, top, iconSize, ink);

@@ -113,7 +113,8 @@ public sealed partial class GuideExamples : IDisposable {
         // example: CatchAnError
         try {
             MermaidDiagram.ToSvg("flowchart LR\nA[Start --> B");
-        } catch (MermaidException error) {
+        }
+        catch (MermaidException error) {
             Console.WriteLine($"Line {error.Line}, column {error.Column}: {error.ShortMessage}");
         }
         // end

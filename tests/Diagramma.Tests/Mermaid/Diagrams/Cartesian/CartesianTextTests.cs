@@ -1,6 +1,3 @@
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
-
 namespace Diagramma.Tests.Mermaid.Diagrams.Cartesian;
 
 /// <summary>The XY chart as text: Mermaid 13's drawing (diagram-xychart's ascii.ts), pinned in both charsets.</summary>
@@ -9,8 +6,7 @@ public sealed class CartesianTextTests {
     private const string Crossing = "xychart-beta horizontal\nx-axis \"Step\" 1 --> 3\ny-axis \"Load\" -1 --> 1\nline \"a\" [-1 \"low\", 0.5, 1 \"high\"]\nline \"a\" [1, 0.5, -1]\nbar [0.5, -0.5, 1]\n";
 
     [Fact]
-    public void Text_WritesTicksMarksLegendAndOverlapNotes_Unicode() {
-        Assert.Equal("""
+    public void Text_WritesTicksMarksLegendAndOverlapNotes_Unicode() => Assert.Equal("""
             Sales
             Revenue
             100 │
@@ -32,11 +28,9 @@ public sealed class CartesianTextTests {
             × [31,5]  bar 1 (feb, 60) / Target (feb, 60)
             × [60,3]  bar 1 (mar, 90) / Target (mar, 80)
             """.ReplaceLineEndings("\n"), MermaidDiagram.ArrangeText(Sales).ToText(CellCharset.Unicode));
-    }
 
     [Fact]
-    public void Text_WritesTicksMarksLegendAndOverlapNotes_Ascii() {
-        Assert.Equal("""
+    public void Text_WritesTicksMarksLegendAndOverlapNotes_Ascii() => Assert.Equal("""
             Sales
             Revenue
             100 |
@@ -58,7 +52,6 @@ public sealed class CartesianTextTests {
             X [31,5]  bar 1 (feb, 60) / Target (feb, 60)
             X [60,3]  bar 1 (mar, 90) / Target (mar, 80)
             """.ReplaceLineEndings("\n"), MermaidDiagram.ArrangeText(Sales).ToText(CellCharset.Ascii));
-    }
 
     [Fact]
     public void Text_Horizontal_NumbersRepeatedNamesAndListsPointLabels() {

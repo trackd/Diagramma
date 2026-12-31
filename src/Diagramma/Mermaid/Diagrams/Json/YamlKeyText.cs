@@ -25,7 +25,10 @@ internal static class YamlKeyText {
 
     internal static int Write(ReadOnlySpan<char> raw, DataEncoding encoding, Span<char> target) {
         ReadOnlySpan<char> fixedText = encoding switch {
-            DataEncoding.KeyNull => "null", DataEncoding.KeyTrue => "true", DataEncoding.KeyFalse => "false", _ => default,
+            DataEncoding.KeyNull => "null",
+            DataEncoding.KeyTrue => "true",
+            DataEncoding.KeyFalse => "false",
+            _ => default,
         };
         if (!fixedText.IsEmpty) {
             fixedText.CopyTo(target);

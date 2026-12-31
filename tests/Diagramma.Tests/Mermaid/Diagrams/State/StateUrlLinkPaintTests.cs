@@ -1,6 +1,3 @@
-using Diagramma.Mermaid;
-
-
 namespace Diagramma.Tests.Mermaid.Diagrams.State;
 
 [Collection(SerialImaging.Name)]
@@ -11,8 +8,8 @@ public sealed class StateUrlLinkPaintTests {
     public void StateUrlLinks_AddInteractiveMetadataWithoutChangingCpuInkOrGeometry(bool modern) {
         const string body = "stateDiagram-v2\nA --> B";
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
-        var plain = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(body, options));
-        var linked = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(body + "\nclick A \"https://example.test/a\" \"Details\"", options));
+        PixelScene plain = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(body, options));
+        PixelScene linked = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(body + "\nclick A \"https://example.test/a\" \"Details\"", options));
         Assert.Equal(plain.GetSize(), linked.GetSize());
         Assert.Equal(plain.Parts.Count, linked.Parts.Count);
         for (int i = 0; i < plain.Parts.Count; i++)

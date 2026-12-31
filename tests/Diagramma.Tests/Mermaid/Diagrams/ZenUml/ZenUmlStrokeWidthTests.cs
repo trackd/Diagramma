@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Xml.Linq;
 using Diagramma.Mermaid.Diagrams.ZenUml;
 
@@ -9,7 +8,7 @@ public sealed class ZenUmlStrokeWidthTests {
     [Fact]
     public void WarmedGeometryReads_AllocateNothing() {
         using var parser = new MermaidParserContext();
-        var document = parser.ParseReused("%%{init:{\"themeVariables\":{\"zenumlActorStrokeWidth\":\"2.5px\"}}}%%\nzenuml\nApi");
+        MermaidDocument document = parser.ParseReused("%%{init:{\"themeVariables\":{\"zenumlActorStrokeWidth\":\"2.5px\"}}}%%\nzenuml\nApi");
         var options = new PixelLayoutOptions();
         void Read() {
             if (ZenUmlConfiguration.ZenUmlThemeGeometry(document, options).StrokeWidth != 2.5f)
@@ -25,7 +24,7 @@ public sealed class ZenUmlStrokeWidthTests {
     [InlineData("Control")]
     [InlineData("Entity")]
     public void ClassicFigureGlyph_RemainsVisibleWithoutACardBorder(string kind) {
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(
             "%%{init:{\"themeVariables\":{\"zenumlActorStrokeWidth\":0}}}%%\nzenuml\n@" + kind + " Client"));
         var root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         Assert.Contains(root.Descendants(), element => element.Name.LocalName is "circle" or "ellipse"
@@ -40,13 +39,13 @@ public sealed class ZenUmlStrokeWidthTests {
     public void ActorOutline_UsesTheAuthoredWidthIncludingZero(string value, float expected) {
         string source = "%%{init:{\"themeVariables\":{\"zenumlActorStrokeWidth\":" + value + "}}}%%\nzenuml\nApi";
         using var parser = new MermaidParserContext();
-        var document = parser.ParseReused(source);
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
+        MermaidDocument document = parser.ParseReused(source);
+        foreach (DiagramTheme? theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             for (int retry = 0; retry < 2; retry++) {
-                var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
+                PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
                 var root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
                 // The first outline is the frame around the drawing.
-                var border = Assert.Single(root.Descendants().Where(element => element.Name.LocalName == "rect" && element.Attribute("stroke") is not null).Skip(1));
+                XElement border = Assert.Single(root.Descendants().Where(element => element.Name.LocalName == "rect" && element.Attribute("stroke") is not null).Skip(1));
                 Assert.Equal(expected, (float)border.Attribute("stroke-width")!);
                 Assert.Empty(document.Diagnostics.ToArray());
                 Assert.True(document.SourceText.SequenceEqual(source));
@@ -61,11 +60,11 @@ public sealed class ZenUmlStrokeWidthTests {
     [InlineData("\"var(--line)\"")]
     public void InvalidWidth_WarnsAtTheOriginalScalarAndKeepsDefaults(string value) {
         using var parser = new MermaidParserContext();
-        var document = parser.ParseReused("%%{init:{\"themeVariables\":{\"zenumlActorStrokeWidth\":" + value + "}}}%%\nzenuml\nApi");
+        MermaidDocument document = parser.ParseReused("%%{init:{\"themeVariables\":{\"zenumlActorStrokeWidth\":" + value + "}}}%%\nzenuml\nApi");
         for (int retry = 0; retry < 2; retry++) {
-            var geometry = ZenUmlConfiguration.ZenUmlThemeGeometry(document, new PixelLayoutOptions());
+            (float? Radius, float? GlyphBand, float? StrokeWidth) geometry = ZenUmlConfiguration.ZenUmlThemeGeometry(document, new PixelLayoutOptions());
             Assert.Null(geometry.StrokeWidth);
-            var warning = Assert.Single(document.Diagnostics.ToArray());
+            Diagnostic warning = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticSeverity.Warning, warning.Severity);
             Assert.Equal(value, document.Text(warning.Span).ToString());
         }
@@ -77,8 +76,8 @@ public sealed class ZenUmlStrokeWidthTests {
     [InlineData("zenumlActorStrokeWidth")]
     public void NullGeometry_PreservesTheEarlierValue(string role) {
         using var parser = new MermaidParserContext();
-        var document = parser.ParseReused("---\nconfig:\n  themeVariables:\n    " + role + ": 3\n---\n%%{init:{\"themeVariables\":{\"" + role + "\":null}}}%%\nzenuml\nApi");
-        var geometry = ZenUmlConfiguration.ZenUmlThemeGeometry(document, new PixelLayoutOptions());
+        MermaidDocument document = parser.ParseReused("---\nconfig:\n  themeVariables:\n    " + role + ": 3\n---\n%%{init:{\"themeVariables\":{\"" + role + "\":null}}}%%\nzenuml\nApi");
+        (float? Radius, float? GlyphBand, float? StrokeWidth) geometry = ZenUmlConfiguration.ZenUmlThemeGeometry(document, new PixelLayoutOptions());
         Assert.Equal(3, role switch {
             "zenumlActorRadius" => geometry.Radius,
             "zenumlGlyphBand" => geometry.GlyphBand,
@@ -90,11 +89,13 @@ public sealed class ZenUmlStrokeWidthTests {
     [Fact]
     public void CurrentHostContextAndSourceOptOut_ArePreserved() {
         using var parser = new MermaidParserContext();
-        var document = parser.ParseReused("%%{init:{\"themeVariables\":{\"zenumlActorStrokeWidth\":\"var(--line)\"}}}%%\nzenuml\nApi");
+        MermaidDocument document = parser.ParseReused("%%{init:{\"themeVariables\":{\"zenumlActorStrokeWidth\":\"var(--line)\"}}}%%\nzenuml\nApi");
         foreach (float width in new[] { 0, 2.5f }) {
-            var options = new LayoutSettings { ResolvedThemeVariables = new Dictionary<string, string> {
-                ["zenumlActorStrokeWidth"] = width == 0 ? "0" : "2.5px",
-            } };
+            var options = new LayoutSettings {
+                ResolvedThemeVariables = new Dictionary<string, string> {
+                    ["zenumlActorStrokeWidth"] = width == 0 ? "0" : "2.5px",
+                }
+            };
             Assert.Equal(width, ZenUmlConfiguration.ZenUmlThemeGeometry(document, options).StrokeWidth);
         }
         Assert.Null(ZenUmlConfiguration.ZenUmlThemeGeometry(document, new PixelLayoutOptions { Theme = DiagramTheme.Default }).StrokeWidth);
@@ -103,11 +104,11 @@ public sealed class ZenUmlStrokeWidthTests {
 
     [Fact]
     public void ModernGlyphs_KeepTheirOwnStrokesWhenTheCardBorderChanges() {
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(
             "%%{init:{\"themeVariables\":{\"zenumlActorStrokeWidth\":4}}}%%\nzenuml\n@Actor Client",
             new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         var root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
-        var strokes = root.Descendants().Where(element => element.Attribute("stroke-width") is not null).ToArray();
+        XElement[] strokes = root.Descendants().Where(element => element.Attribute("stroke-width") is not null).ToArray();
         Assert.Contains(strokes, element => element.Name.LocalName == "rect" && (float)element.Attribute("stroke-width")! == 4);
         Assert.Contains(strokes, element => element.Name.LocalName != "rect" && (float)element.Attribute("stroke-width")! == 1);
     }

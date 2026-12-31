@@ -37,7 +37,7 @@ internal sealed class C4SpatialGrid {
 
     /// <summary>Empties the grid and lays its cells over <paramref name="min"/> to <paramref name="max"/>, cells of about <paramref name="size"/>.</summary>
     internal void Reset(Vector2 min, Vector2 max, float size, int items) {
-        Vector2 extent = Vector2.Max(max - min, Vector2.One);
+        var extent = Vector2.Max(max - min, Vector2.One);
         size = MathF.Max(size, MathF.Sqrt(extent.X * extent.Y / MaxCells) + 1);
         if (!float.IsFinite(size) || !float.IsFinite(min.X) || !float.IsFinite(min.Y)) {
             (min, size) = (Vector2.Zero, float.MaxValue);
@@ -78,9 +78,10 @@ internal sealed class C4SpatialGrid {
         Grow(item + 1);
         (int left, int right) = Span(min.X, max.X, _origin.X, _columns);
         (int top, int bottom) = Span(min.Y, max.Y, _origin.Y, _rows);
-        for (int i = left; i <= right; i++)
+        for (int i = left; i <= right; i++) {
             for (int j = top; j <= bottom; j++)
-                Add(i * _rows + j, item);
+                Add((i * _rows) + j, item);
+        }
     }
 
     /// <summary>Puts item <paramref name="item"/> in the cells the stretch from <paramref name="from"/> to <paramref name="to"/> passes.</summary>
@@ -101,16 +102,16 @@ internal sealed class C4SpatialGrid {
             // Where the stretch is within this column; a steep or upright one, wherever it runs.
             if (MathF.Abs(delta.X) > 1e-3f && left < right) {
                 // The outer columns also hold everything past the grid's bounds.
-                float x0 = i == 0 ? float.NegativeInfinity : _origin.X + i * _size - Slack;
-                float x1 = i == _columns - 1 ? float.PositiveInfinity : _origin.X + (i + 1) * _size + Slack;
+                float x0 = i == 0 ? float.NegativeInfinity : _origin.X + (i * _size) - Slack;
+                float x1 = i == _columns - 1 ? float.PositiveInfinity : _origin.X + ((i + 1) * _size) + Slack;
                 float t0 = Math.Clamp((x0 - from.X) / delta.X, 0, 1), t1 = Math.Clamp((x1 - from.X) / delta.X, 0, 1);
-                float y0 = from.Y + delta.Y * t0, y1 = from.Y + delta.Y * t1;
+                float y0 = from.Y + (delta.Y * t0), y1 = from.Y + (delta.Y * t1);
                 (low, high) = (MathF.Max(low, MathF.Min(y0, y1)), MathF.Min(high, MathF.Max(y0, y1)));
             }
             (int top, int bottom) = Span(low, high, _origin.Y, _rows);
             cells += bottom - top + 1;
             for (int j = top; add && j <= bottom; j++)
-                Add(i * _rows + j, item);
+                Add((i * _rows) + j, item);
         }
         return cells;
     }
@@ -203,7 +204,7 @@ internal sealed class C4SpatialGrid {
                             Rows();
                             continue;
                         }
-                        int cell = _column * grid._rows + _row;
+                        int cell = (_column * grid._rows) + _row;
                         (_entry, _end) = (grid._start[cell], grid._start[cell + 1]);
                     }
                     int item = packed[_entry++];
@@ -226,7 +227,7 @@ internal sealed class C4SpatialGrid {
                         Rows();
                         continue;
                     }
-                    _entry = grid._heads[_column * grid._rows + _row];
+                    _entry = grid._heads[(_column * grid._rows) + _row];
                 }
                 ref int seen = ref grid._seen[grid._items[_entry]];
                 if (seen != _query) {
@@ -243,10 +244,10 @@ internal sealed class C4SpatialGrid {
             Vector2 from = _from, to = _to, delta = to - from;
             float low = MathF.Min(from.Y, to.Y), high = MathF.Max(from.Y, to.Y);
             if (_stretch && MathF.Abs(delta.X) > 1e-3f) {
-                float x0 = _column == 0 ? float.NegativeInfinity : grid._origin.X + _column * grid._size - Slack - _room;
-                float x1 = _column == grid._columns - 1 ? float.PositiveInfinity : grid._origin.X + (_column + 1) * grid._size + Slack + _room;
+                float x0 = _column == 0 ? float.NegativeInfinity : grid._origin.X + (_column * grid._size) - Slack - _room;
+                float x1 = _column == grid._columns - 1 ? float.PositiveInfinity : grid._origin.X + ((_column + 1) * grid._size) + Slack + _room;
                 float t0 = Math.Clamp((x0 - from.X) / delta.X, 0, 1), t1 = Math.Clamp((x1 - from.X) / delta.X, 0, 1);
-                float y0 = from.Y + delta.Y * t0, y1 = from.Y + delta.Y * t1;
+                float y0 = from.Y + (delta.Y * t0), y1 = from.Y + (delta.Y * t1);
                 (low, high) = (MathF.Max(low, MathF.Min(y0, y1)), MathF.Min(high, MathF.Max(y0, y1)));
             }
             (int top, _bottom) = grid.Span(low - _room, high + _room, grid._origin.Y, grid._rows);

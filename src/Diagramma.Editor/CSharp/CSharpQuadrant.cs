@@ -22,21 +22,23 @@ internal sealed class CSharpQuadrant(SourceModel model, CSharpCode code) : CShar
         string?[] quarters = new string?[4];
         var used = new HashSet<string>(StringComparer.Ordinal);
         foreach (SyntaxNode node in Model.Diagram.Children()) {
-            if (node.Kind == SyntaxKind.QuadrantLabel && node.As<QuadrantLabel>() is { Index: >= 1 and <= 4 } quarter)
+            if (node.Kind == SyntaxKind.QuadrantLabel && node.As<QuadrantLabel>() is { Index: >= 1 and <= 4 } quarter) {
                 quarters[quarter.Index - 1] = Text(Words(quarter.Text));
+            }
             else if (node.Kind == SyntaxKind.StyleClassDefinition) {
                 foreach (SourceSpan name in node.As<StyleClassDefinition>().Names)
                     _classes[name.Of(Model.Document.Source).ToString()] = node;
             }
-            else if (node.Kind == SyntaxKind.QuadrantPoint)
+            else if (node.Kind == SyntaxKind.QuadrantPoint) {
                 used.Add(node.As<QuadrantPoint>().Class.ToString());
+            }
         }
         bool hasQuarters = false;
         foreach (SyntaxNode node in Model.Diagram.Children()) {
             Comments(node.Span.Start);
             switch (node.Kind) {
                 case SyntaxKind.QuadrantAxis:
-                    var axis = node.As<QuadrantAxis>();
+                    QuadrantAxis axis = node.As<QuadrantAxis>();
                     Code.Call(axis.Axis == QuadrantAxisKind.X ? CSharpNames.QuadrantXAxis : CSharpNames.QuadrantYAxis, Text(Words(axis.Low)), axis.HasHigh ? Text(Words(axis.High)) : null);
                     break;
                 case SyntaxKind.QuadrantLabel when !hasQuarters:
@@ -74,7 +76,7 @@ internal sealed class CSharpQuadrant(SourceModel model, CSharpCode code) : CShar
         foreach (SyntaxNode child in owner.Children()) {
             if (child.Kind != SyntaxKind.StyleDeclaration)
                 continue;
-            var declaration = child.As<StyleDeclaration>();
+            StyleDeclaration declaration = child.As<StyleDeclaration>();
             ReadOnlySpan<char> value = declaration.Value.Trim();
             bool isNumber = int.TryParse(value.EndsWith("px") ? value[..^2] : value, NumberStyles.None, CultureInfo.InvariantCulture, out int number);
             switch (declaration.Property) {

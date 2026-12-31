@@ -31,11 +31,11 @@ internal static class C4Configuration {
     }
 
     internal static C4BetaThemeColors C4BetaPaint(MermaidDocument document, in LayoutSettings options) {
-        C4BetaThemeColors colors = C4BetaThemeColors.Defaults(options.Theme);
+        var colors = C4BetaThemeColors.Defaults(options.Theme);
         if (!options.ReadsSourceTheme || !HasConfiguration(document))
             return colors;
         ReadOnlySpan<RoleSetting<C4BetaThemeColors.Role>> source = RoleSettings(document, C4BetaThemeColors.Parse);
-        foreach (var setting in source) {
+        foreach (RoleSetting<C4BetaThemeColors.Role> setting in source) {
             if (setting.Value is not { } value)
                 continue;
             value = Resolved(options, C4BetaThemeColors.Name(setting.Role), value);
@@ -50,7 +50,7 @@ internal static class C4Configuration {
         return colors;
 
         static bool Authored(ReadOnlySpan<RoleSetting<C4BetaThemeColors.Role>> settings, C4BetaThemeColors.Role role) {
-            foreach (var setting in settings) {
+            foreach (RoleSetting<C4BetaThemeColors.Role> setting in settings) {
                 if (setting.Role == role && setting.Value is not null)
                     return true;
             }
@@ -63,7 +63,7 @@ internal static class C4Configuration {
             return new(null, null, 0, true, null);
         // These settings depend only on source; host font and color resolution stays per render.
         if (document.Filled<C4BetaMetrics>() is not { } cache) {
-            using var caching = document.CacheConfiguration();
+            using MermaidDocument.ConfigurationCaching caching = document.CacheConfiguration();
             cache = document.Table<C4BetaMetrics>();
             if (!cache.Filled) {
                 cache.Items.Clear();
@@ -113,8 +113,8 @@ internal static class C4Configuration {
         values.Clear();
         ReadNumbers(document, values);
         FamilyCache cache = default;
-        bool? rootWrap = ThemeReader.Boolean(document, values[(int)Key.RootWrap]);
-        bool? scopedWrap = ThemeReader.Boolean(document, values[(int)Key.C4Wrap]);
+        bool? rootWrap = Boolean(document, values[(int)Key.RootWrap]);
+        bool? scopedWrap = Boolean(document, values[(int)Key.C4Wrap]);
         for (int i = 0; i < C4FontCount; i++) {
             float? size = FontSize(document, values[(int)Key.C4PersonFontSize + i], i == C4MessageFontIndex ? 12 : 14);
             if (i < fontSizes.Length)
@@ -125,18 +125,27 @@ internal static class C4Configuration {
             int? weight = C4Weight(document, values[(int)Key.C4PersonFontWeight + i]);
             if (i < fontWeights.Length)
                 fontWeights[i] = weight;
-            if (i < colors.Length && fontOptions.ReadsSourceTheme)
-                colors[i] = new() { Stroke = C4Color(document, values[(int)Key.C4PersonBorder + i]),
-                    Fill = C4Color(document, values[(int)Key.C4PersonBackground + i]) };
+            if (i < colors.Length && fontOptions.ReadsSourceTheme) {
+                colors[i] = new() {
+                    Stroke = C4Color(document, values[(int)Key.C4PersonBorder + i]),
+                    Fill = C4Color(document, values[(int)Key.C4PersonBackground + i])
+                };
+            }
         }
         return new(C4RowCount(document, values[(int)Key.C4ShapesPerRow]), C4RowCount(document, values[(int)Key.C4BoundariesPerRow]),
             values[(int)Key.C4ShapesPerRow].Span, values[(int)Key.C4BoundariesPerRow].Span) {
-            MarginX = Length(document, values, Key.C4MarginX), MarginY = Length(document, values, Key.C4MarginY),
-            ShapeMargin = Length(document, values, Key.C4ShapeMargin), MarginXSpan = values[(int)Key.C4MarginX].Span,
-            MarginYSpan = values[(int)Key.C4MarginY].Span, ShapeMarginSpan = values[(int)Key.C4ShapeMargin].Span,
-            Width = Length(document, values, Key.C4Width), ShapePadding = Length(document, values, Key.C4ShapePadding),
-            NextLinePadding = C4Indent(document, values[(int)Key.C4NextLinePadding]), NextLinePaddingSpan = values[(int)Key.C4NextLinePadding].Span,
-            WrapElements = rootWrap ?? scopedWrap, WrapOthers = rootWrap ?? (scopedWrap.HasValue ? false : null)
+            MarginX = Length(document, values, Key.C4MarginX),
+            MarginY = Length(document, values, Key.C4MarginY),
+            ShapeMargin = Length(document, values, Key.C4ShapeMargin),
+            MarginXSpan = values[(int)Key.C4MarginX].Span,
+            MarginYSpan = values[(int)Key.C4MarginY].Span,
+            ShapeMarginSpan = values[(int)Key.C4ShapeMargin].Span,
+            Width = Length(document, values, Key.C4Width),
+            ShapePadding = Length(document, values, Key.C4ShapePadding),
+            NextLinePadding = C4Indent(document, values[(int)Key.C4NextLinePadding]),
+            NextLinePaddingSpan = values[(int)Key.C4NextLinePadding].Span,
+            WrapElements = rootWrap ?? scopedWrap,
+            WrapOthers = rootWrap ?? (scopedWrap.HasValue ? false : null)
         };
     }
 

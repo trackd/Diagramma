@@ -1,10 +1,10 @@
 using System.Reflection;
 using System.Text.Json;
+using Diagramma.Shared.Output;
+// By name, so that this one wins over what a program calls the same.
+using Drawer = Diagramma.Shared.Output.Drawer;
 
 namespace Diagramma.Shared.Mcp;
-
-// In here, so that these win over what a program calls the same.
-using Diagramma.Shared.Output;
 
 /// <summary>What a tool answers.</summary>
 internal sealed record ToolResult(string? Text, bool IsError = false) {

@@ -27,12 +27,15 @@ internal sealed class FlowchartEdit : SourceEdit {
     // How often the group a node belongs to names it: without a mention there it would leave the group.
     private readonly Dictionary<string, int> _mentions = new(StringComparer.Ordinal);
 
-    public FlowchartEdit(SourceModel model) : base(model) => ReadChains();
+    public FlowchartEdit(SourceModel model) : base(model) {
+        ReadChains();
+    }
 
     protected override void Add(string id, string? label, string? kind, Element? group) {
         string written = LabelText.Inside(string.IsNullOrEmpty(label) ? id : label);
-        if (kind == "group")
+        if (kind == "group") {
             InsertLine($"subgraph {id} [\"{written}\"]{Eol}end", group);
+        }
         else {
             Shape shape = ShapeOf(KnownKind(kind, "rect"));
             InsertLine(shape.Open.Length > 0
@@ -54,7 +57,7 @@ internal sealed class FlowchartEdit : SourceEdit {
             SelectLast(written);
             return;
         }
-        var node = element.Node.As<FlowchartNode>();
+        FlowchartNode node = element.Node.As<FlowchartNode>();
         if (element.Kind == "group")
             Insert(element.Node.As<FlowchartSubgraph>().AsNode.IdSpan.End, $" [{LabelText.Quoted(label)}]");
         else if (LastProperty(node.Node) is { } property)
@@ -68,7 +71,7 @@ internal sealed class FlowchartEdit : SourceEdit {
         if (element.Kind == "group")
             throw new EditException("A group has no other shape.");
         Shape shape = ShapeOf(KnownKind(kind, "rect"));
-        var node = element.Node.As<FlowchartNode>();
+        FlowchartNode node = element.Node.As<FlowchartNode>();
         foreach (SyntaxNode child in node.Node.Children()) {
             if (child.Kind == SyntaxKind.FlowchartNodeProperty && child.As<FlowchartNodeProperty>() is var written && written.GetKeyText() == "shape") {
                 Replace(written.ValueSpan, shape.Id);
@@ -219,7 +222,7 @@ internal sealed class FlowchartEdit : SourceEdit {
     }
 
     protected override void Turn(string direction) {
-        var diagram = Model.Diagram.As<FlowchartDiagram>();
+        FlowchartDiagram diagram = Model.Diagram.As<FlowchartDiagram>();
         if (diagram.DirectionSpan.IsEmpty)
             Insert(diagram.KeywordSpan.End, $" {direction}");
         else
@@ -329,7 +332,7 @@ internal sealed class FlowchartEdit : SourceEdit {
         foreach (SyntaxNode node in Model.Nodes) {
             if (node.Kind != SyntaxKind.LinkStyle)
                 continue;
-            var style = node.As<LinkStyle>();
+            LinkStyle style = node.As<LinkStyle>();
             if (style.Targets.Trim().SequenceEqual("default"))
                 continue;
             var kept = new StringBuilder();
@@ -426,7 +429,7 @@ internal sealed class FlowchartEdit : SourceEdit {
     }
 
     private void ReadChains() {
-        var diagram = Model.Diagram.As<FlowchartDiagram>();
+        FlowchartDiagram diagram = Model.Diagram.As<FlowchartDiagram>();
         int at = Math.Max(diagram.KeywordSpan.End, diagram.DirectionSpan.End);
         var operators = new List<SourceSpan>();
         foreach (Link link in Model.Links) {
@@ -489,15 +492,17 @@ internal sealed class FlowchartEdit : SourceEdit {
             while (after < Source.Length && char.IsWhiteSpace(Source[after]))
                 after++;
             if (next < operators.Count && operators[next].Start >= at && Source.AsSpan(at, operators[next].Start - at) is var between
-                && (between.IsWhiteSpace() || (new FlowchartEdgeId(between).IsId))) {
+                && (between.IsWhiteSpace() || new FlowchartEdgeId(between).IsId)) {
                 chain.Operators.Add(operators[next]);
                 chain.Groups.Add([]);
                 at = SkipBlanks(PipeEnd(operators[next++].End));
             }
-            else if (after < Source.Length && Source[after] == '&' && !Source.AsSpan(at, after - at).Contains('\n'))
+            else if (after < Source.Length && Source[after] == '&' && !Source.AsSpan(at, after - at).Contains('\n')) {
                 at = SkipBlanks(after + 1);
-            else
+            }
+            else {
                 break;
+            }
         }
         if (chain.Groups[^1].Count > 0)
             _chains.Add(chain);
@@ -517,22 +522,26 @@ internal sealed class FlowchartEdit : SourceEdit {
     private Mention ReadMention(ref int at) {
         int start = at;
         while (at < Source.Length && !char.IsWhiteSpace(Source[at]) && Source[at] is not ('[' or '(' or '{' or '>' or '&' or ';' or '|' or '"')
-            && !Source.AsSpan(at).StartsWith(":::") && !Source.AsSpan(at).StartsWith("@{") && !IsOperator(at))
+            && !Source.AsSpan(at).StartsWith(":::") && !Source.AsSpan(at).StartsWith("@{") && !IsOperator(at)) {
             at++;
+        }
+
         int idEnd = at;
         if (at < Source.Length && at > start && Source[at] is '[' or '(' or '{' or '>')
             at = Closed(at);
         int shapeEnd = at;
         while (at < Source.Length && at > start) {
-            if (Source.AsSpan(at).StartsWith("@{"))
+            if (Source.AsSpan(at).StartsWith("@{")) {
                 at = Closed(at + 1);
+            }
             else if (Source.AsSpan(at).StartsWith(":::")) {
                 at += 3;
                 while (at < Source.Length && (char.IsLetterOrDigit(Source[at]) || Source[at] is '_' or '-' or ','))
                     at++;
             }
-            else
+            else {
                 break;
+            }
         }
         return new(Source[start..idEnd], start, idEnd, shapeEnd, at);
     }

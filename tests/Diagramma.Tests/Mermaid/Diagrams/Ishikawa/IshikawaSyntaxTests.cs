@@ -127,10 +127,10 @@ public sealed class IshikawaSyntaxTests {
     [InlineData("---\nconfig:\n  theme: dark\n---\n", 0xe8e9f7)]
     public void Head_IsOutlinedInTheLineColour(string front, int line) {
         string svg = Diagramma.Imaging.SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(front + "ishikawa-beta\n  Effect\n",
-            new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })), new Diagramma.RasterOptions());
+            new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })), new RasterOptions());
         Assert.Contains("fill=\"none\" stroke=\"#" + line.ToString("x6", System.Globalization.CultureInfo.InvariantCulture) + "\"", svg, StringComparison.Ordinal);
         string classic = Diagramma.Imaging.SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange("ishikawa-beta\n  Effect\n",
-            new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic })), new Diagramma.RasterOptions());
+            new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic })), new RasterOptions());
         Assert.Contains("fill=\"none\" stroke=\"#333333\"", classic, StringComparison.Ordinal);
     }
 }

@@ -15,7 +15,7 @@ internal static class RadarConfiguration {
         return (Factor("axisScaleFactor", 10, true), Factor("axisLabelFactor", 10, true), Factor("curveTension", 1, false));
 
         float? Factor(string key, float maximum, bool held) {
-            if (!found.RadarFactors.TryGetValue(key, out var setting))
+            if (!found.RadarFactors.TryGetValue(key, out (string Value, SourceSpan Span, bool IsString) setting))
                 return null;
             if (TryNonNegativeNumber(setting.Value, out float value) && (value <= maximum || held)) {
                 if (value <= maximum)
@@ -27,7 +27,7 @@ internal static class RadarConfiguration {
             return null;
         }
     }
-    internal static Layout.Pixels.Drawing.RadarCanvas? RadarCanvas(MermaidDocument document) {
+    internal static RadarCanvas? RadarCanvas(MermaidDocument document) {
         Found found = Read(document);
         bool configured = false;
         float width = Length("width", 600, 1), height = Length("height", 600, 1);
@@ -36,7 +36,7 @@ internal static class RadarConfiguration {
         return configured ? new(width, height, top, right, bottom, left) : null;
 
         float Length(string key, float fallback, float minimum) {
-            if (!found.RadarFactors.TryGetValue(key, out var setting))
+            if (!found.RadarFactors.TryGetValue(key, out (string Value, SourceSpan Span, bool IsString) setting))
                 return fallback;
             if (TryNonNegativeNumber(setting.Value, out float value) && value >= minimum) {
                 configured = true;
@@ -54,8 +54,8 @@ internal static class RadarConfiguration {
     /// The radar tokens with the author's <c>radar*</c> theme variables over Mermaid 13's defaults; an
     /// unreadable value (not a number, a negative size, an opacity past 1) warns and keeps the default.
     /// </summary>
-    internal static Charts.Drawing.RadarPaint RadarPaint(MermaidDocument document, in LayoutSettings options) {
-        Charts.Drawing.RadarPaint paint = Charts.Drawing.RadarPaint.Default;
+    internal static RadarPaint RadarPaint(MermaidDocument document, in LayoutSettings options) {
+        RadarPaint paint = Charts.Drawing.RadarPaint.Default;
         if (!options.ReadsSourceTheme || !HasConfiguration(document))
             return paint;
         Found found = Read(document);
@@ -81,8 +81,10 @@ internal static class RadarConfiguration {
             bool percent = !size && text.EndsWith('%');
             text = percent ? text[..^1] : size && text.EndsWith("px") ? text[..^2] : text;
             if (float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out float number) && float.IsFinite(number)
-                && number >= 0 && number <= (size ? 1000 : percent ? 100 : 1))
+                && number >= 0 && number <= (size ? 1000 : percent ? 100 : 1)) {
                 return percent ? number / 100 : number;
+            }
+
             VariableWarning(document, found, name);
             return fallback;
         }

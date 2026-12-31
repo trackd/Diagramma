@@ -1,8 +1,7 @@
-using Diagramma.Mermaid;
-using Diagramma.Tests.Mermaid.Diagrams.Railroad;
-using System.Numerics;
 using System.Globalization;
+using System.Numerics;
 using System.Xml.Linq;
+using Diagramma.Tests.Mermaid.Diagrams.Railroad;
 
 namespace Diagramma.Tests.Mermaid.Families;
 
@@ -88,7 +87,7 @@ public sealed class NewTypeTests {
         int depth = 0;
         for (SyntaxNode up = node.Node.Parent; up.Kind == SyntaxKind.TreeViewNode; up = up.Parent)
             depth++;
-        return depth.ToString(System.Globalization.CultureInfo.InvariantCulture) + node.Name.ToString() + (node.IsFolder ? "/" : string.Empty);
+        return depth.ToString(CultureInfo.InvariantCulture) + node.Name.ToString() + (node.IsFolder ? "/" : string.Empty);
     }));
 
     [Theory]
@@ -258,7 +257,7 @@ public sealed class NewTypeTests {
     [InlineData("venn-beta\ntitle only")]
     public void EmptyInput_UsesEachFormatsOwnResult(string source) {
         using MermaidDocument document = Parse(source);
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         string svg = FlatSvg.EncodeToString(scene, new RasterOptions());
         string[] expected = source == "treeView-beta" ? ["/"] : source.EndsWith("title only", StringComparison.Ordinal) ? ["only"] : [];
         Assert.Equal(expected, XDocument.Parse(svg).Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value));
@@ -405,7 +404,7 @@ public sealed class NewTypeTests {
 
     [Fact]
     public void Mermaid13_TreeViewDrawsNoTitleAndUsesDarkThemeInk() {
-        var theme = DiagramTheme.Default with { Background = 0x111111, Text = 0xeeeeee, Line = 0xaaaaaa };
+        DiagramTheme theme = DiagramTheme.Default with { Background = 0x111111, Text = 0xeeeeee, Line = 0xaaaaaa };
         using MermaidDocument titled = Parse("treeView-beta\ntitle Project\nsrc");
         using MermaidDocument untitled = Parse("treeView-beta\nsrc");
         Assert.True(TreeViewLayout.Arrange(titled, new PixelLayoutOptions { DefaultTheme = theme }, null, out PixelSceneBuilder scene, out Vector2 size));
@@ -511,7 +510,7 @@ public sealed class NewTypeTests {
     public void Venns_CycleTheVennPaletteAndFallBackToScale() {
         string source = "venn-beta\n" + string.Join('\n', Enumerable.Range(0, 9).Select(i => $"set S{i}"));
         using MermaidDocument document = Parse(source);
-        var theme = DiagramTheme.Classic with { Venn = [0x123456, 0xabcdef], Scale = [0x556677] };
+        DiagramTheme theme = DiagramTheme.Classic with { Venn = [0x123456, 0xabcdef], Scale = [0x556677] };
         Assert.True(VennLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out PixelSceneBuilder scene, out _));
         PixelCommand[] fills = [.. scene.Commands.Where(command => command.Kind == PixelCommandKind.FillPolygon)];
         Assert.Equal(9, fills.Length);
@@ -660,7 +659,7 @@ public sealed class NewTypeTests {
 
     [Fact]
     public void Mermaid13_CynefinDarkThemeUsesDarkDomainPalette() {
-        var theme = DiagramTheme.Default with { Background = 0x111111, Text = 0xeeeeee, Line = 0xaaaaaa };
+        DiagramTheme theme = DiagramTheme.Default with { Background = 0x111111, Text = 0xeeeeee, Line = 0xaaaaaa };
         PixelScene scene = MermaidDiagram.Arrange("cynefin-beta\ncomplex\n \"one\"", new PixelLayoutOptions { DefaultTheme = theme });
         string svg = FlatSvg.EncodeToString(scene, new RasterOptions());
         Assert.Contains("#1b5e20", svg, StringComparison.OrdinalIgnoreCase);
@@ -730,7 +729,7 @@ public sealed class NewTypeTests {
                     Vector2 point = (u * u * u * points[i]) + (3 * u * u * t * points[i + 1])
                         + (3 * u * t * t * points[i + 2]) + (t * t * t * points[i + 3]);
                     Assert.All(labels, label => Assert.True(point.X < label.Left || point.X > label.Left + label.Width
-                        || point.Y < label.Y - label.LineHeight / 2 || point.Y > label.Y + label.LineHeight / 2,
+                        || point.Y < label.Y - (label.LineHeight / 2) || point.Y > label.Y + (label.LineHeight / 2),
                         $"A curve intersects {label.Value}."));
                 }
             }

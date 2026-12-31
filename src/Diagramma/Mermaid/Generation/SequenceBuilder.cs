@@ -1,5 +1,3 @@
-using Diagramma.Rendering;
-
 namespace Diagramma.Mermaid;
 
 /// <summary>Builds a sequence diagram: participants, and what they say to each other. Start with <see cref="MermaidDiagram.Sequence"/>.</summary>
@@ -22,9 +20,13 @@ public partial class SequenceBuilder : MermaidBuilder {
     internal SequenceBuilder() : base("sequenceDiagram\n", s_syntax) { }
 
     /// <summary>The builder of a box.</summary>
-    private SequenceBuilder(MermaidSource source, int box) : base(source) => Container = box;
+    private SequenceBuilder(MermaidSource source, int box) : base(source) {
+        Container = box;
+    }
 
-    private protected SequenceBuilder(SequenceBuilder diagram) : base(diagram.Source) => _diagram = diagram;
+    private protected SequenceBuilder(SequenceBuilder diagram) : base(diagram.Source) {
+        _diagram = diagram;
+    }
 
     /// <summary>This builder without the method more that it has straight after a block.</summary>
     private protected SequenceBuilder Diagram => _diagram ?? this;
@@ -92,7 +94,7 @@ public partial class SequenceBuilder : MermaidBuilder {
         int trait = 0;
         if (fill is { } given) {
             RgbaColor.ThrowIfNone(given, nameof(fill));
-            trait = (given.Rgb << 8 | given.Alpha) ^ int.MinValue;
+            trait = ((given.Rgb << 8) | given.Alpha) ^ int.MinValue;
         }
         SourceContainers boxes = Source.Containers;
         for (int index = 1; title.Length > 0 && index < boxes.Count; index++) {

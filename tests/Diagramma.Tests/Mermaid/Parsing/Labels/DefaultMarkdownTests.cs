@@ -1,6 +1,3 @@
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
-
 namespace Diagramma.Tests.Mermaid.Parsing.Labels;
 
 /// <summary>Types whose <c>markdownAlwaysOn</c> Mermaid 13.0.0 sets by default read every label as markdown, with no backticks.</summary>
@@ -97,9 +94,7 @@ public sealed class DefaultMarkdownTests {
     [InlineData("kanban\n  a\n    b[**xy** z]")]
     [InlineData("kanban\n  a\n    b[c]@{ ticket: \"**xy** z\" }")]
     [InlineData("mindmap\n  a[**xy** z]")]
-    public void Marks_StyleTheirText(string source) {
-        Assert.Contains(Labels(source), static label => label.Value.Trim() == "xy" && (label.Decoration & LabelDecoration.Bold) != 0);
-    }
+    public void Marks_StyleTheirText(string source) => Assert.Contains(Labels(source), static label => label.Value.Trim() == "xy" && (label.Decoration & LabelDecoration.Bold) != 0);
 
     [Theory]
     [InlineData("stateDiagram-v2\nA : **xy** z\nA --> B : **xy** z\nnote left of B : **xy** z")]
@@ -123,7 +118,7 @@ public sealed class DefaultMarkdownTests {
     public void KanbanCards_GrowWithStyledText() {
         const string source = "kanban\n  a\n    b[**one two three four five six seven eight nine ten eleven**]\n    c[plain]";
         GeometryLabel[] labels = Labels(source);
-        var bold = labels.Where(static label => (label.Decoration & LabelDecoration.Bold) != 0).ToArray();
+        GeometryLabel[] bold = labels.Where(static label => (label.Decoration & LabelDecoration.Bold) != 0).ToArray();
         float plain = labels.Single(static label => label.Value == "plain").Y;
         Assert.True(bold.Select(static label => label.Y).Distinct().Count() > 1);
         Assert.All(bold, label => Assert.True(label.Y + label.LineHeight < plain));

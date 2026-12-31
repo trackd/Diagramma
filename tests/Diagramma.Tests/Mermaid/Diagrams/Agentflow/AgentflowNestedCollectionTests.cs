@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Text.Json;
 using Diagramma.Mermaid.Diagrams.Agentflow;
 
@@ -93,7 +92,7 @@ public sealed class AgentflowNestedCollectionTests {
         Assert.Contains("[three,\n      four]", properties[0].Value.ToString());
         Assert.DoesNotContain("payload", properties[0].Value.ToString());
         Assert.Contains("\"name\": value", properties[1].Value.ToString());
-        var before = properties.Select(property => (property.Node.Span, property.KeySpan, property.ValueSpan, Raw: property.Value.ToString())).ToArray();
+        (SourceSpan Span, SourceSpan KeySpan, SourceSpan ValueSpan, string Raw)[] before = properties.Select(property => (property.Node.Span, property.KeySpan, property.ValueSpan, Raw: property.Value.ToString())).ToArray();
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal("one,two,three,four", Assert.Single(scene.Parts).Text);
         Assert.Single(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.AgentflowNodeDataCoerced);

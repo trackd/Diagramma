@@ -1,4 +1,3 @@
-using System.Text;
 using static Diagramma.Mermaid.Parsing.Tokens.SyntaxReader;
 using static Diagramma.Rendering.Palette;
 using Node = Diagramma.Layout.Cells.GraphLayout.Node;
@@ -17,13 +16,13 @@ internal static partial class TreemapLayout {
     private static bool Draw(MermaidDocument document, string? title, List<Node> nodes, List<Entry> entries, int firstRoot, int width, CultureInfo culture, out TextScene? scene) {
         scene = null;
         int count = nodes.Count;
-        var geometry = TreemapConfiguration.TreemapGeometry(document);
+        TreemapConfiguration.TreemapMetrics geometry = TreemapConfiguration.TreemapGeometry(document);
         bool showValues = geometry.ShowValues ?? true;
         TreemapValueFormat format = geometry.ValueFormat ?? TreemapValueFormat.Default;
         double inner = (geometry.Padding ?? 10) / 2d;
-        var first = new int[count];
-        var next = new int[count];
-        var totals = new double[count];
+        int[] first = new int[count];
+        int[] next = new int[count];
+        double[] totals = new double[count];
         var areas = new Area[count];
         var cells = new TreemapTiling.Cell[count];
         int root = -1;
@@ -79,7 +78,7 @@ internal static partial class TreemapLayout {
             canvas.Label(0, rows + i, text[..number], style);
             canvas.Label(number, rows + i, text[number..]);
         }
-        return canvas.TryBuild(out string built) && Rendering.Scenes.SceneComposer.Caption(canvas.Scene(document.SourceMemory, built), title, width, out scene);
+        return canvas.TryBuild(out string built) && SceneComposer.Caption(canvas.Scene(document.SourceMemory, built), title, width, out scene);
 
         // Tiles a run of siblings in pixels, then puts what they cover together in these cells.
         bool Group(int from, int written, TreemapTiling.Cell room, int x, int y, int wide, int high) {
@@ -108,14 +107,21 @@ internal static partial class TreemapLayout {
                 int before = path.Length;
                 path.Append(name).Append(" / ");
                 if (!Group(first[item], entries[item].First, cell.Inset(SectionPad - inner, HeaderPad - inner, SectionPad - inner, SectionPad - inner),
-                    left + 1, top + 2, Math.Max(0, tileWidth - 2), Math.Max(0, tileHeight - 3)))
+                    left + 1, top + 2, Math.Max(0, tileWidth - 2), Math.Max(0, tileHeight - 3))) {
                     return false;
+                }
+
                 path.Length = before;
             }
             return true;
 
-            int Across(double value) => x + (int)Round((Round(value) - x0) / spanX * wide);
-            int Down(double value) => y + (int)Round((Round(value) - y0) / spanY * high);
+            int Across(double value) {
+                return x + (int)Round((Round(value) - x0) / spanX * wide);
+            }
+
+            int Down(double value) {
+                return y + (int)Round((Round(value) - y0) / spanY * high);
+            }
         }
 
         // Writes an item's name and value in its tile, or its number there and all of it in the list.
@@ -127,8 +133,11 @@ internal static partial class TreemapLayout {
                 return true;
             SceneStyle own = nodes[item].Style;
             TextColor behind = Behind(nodes, entries, item);
-            var style = new SceneStyle { Fill = behind, Color = !own.Color.IsDefault ? own.Color : behind.IsDefault ? default : TextColor.Of(PixelChart.Contrast(behind.Rgb)),
-                Decoration = own.Decorate(first[item] >= 0 ? LabelDecoration.Bold : LabelDecoration.None) };
+            var style = new SceneStyle {
+                Fill = behind,
+                Color = !own.Color.IsDefault ? own.Color : behind.IsDefault ? default : TextColor.Of(PixelChart.Contrast(behind.Rgb)),
+                Decoration = own.Decorate(first[item] >= 0 ? LabelDecoration.Bold : LabelDecoration.None)
+            };
             if (tileWidth >= 2 && tileHeight >= 3 && TerminalCells.Measure(text) <= tileWidth - 2) {
                 labels.Add(new(x + 1, y + 1, text, style));
                 return true;
@@ -148,7 +157,9 @@ internal static partial class TreemapLayout {
         }
 
         // JavaScript's `Math.round`.
-        static double Round(double value) => Math.Floor(value + 0.5);
+        static double Round(double value) {
+            return Math.Floor(value + 0.5);
+        }
     }
 
     /// <summary>The fill a tile stands on: its own, or that of the nearest section around it with one, or none. One less than half opaque doesn't count.</summary>

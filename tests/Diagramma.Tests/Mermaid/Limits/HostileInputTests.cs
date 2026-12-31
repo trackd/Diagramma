@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using Diagramma.Tests.Mermaid.Families;
 
 namespace Diagramma.Tests.Mermaid.Limits;
@@ -166,7 +165,7 @@ public sealed class HostileInputTests {
                 // Not drawn only for a limit of its own: the size limit or a count limit, never the width.
                 if (scene is null)
                     Assert.Contains(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error && (int)diagnostic.Code >= 300);
-                Assert.InRange(Diagramma.Layout.Cells.GraphLayout.Router.Spent, 0, steps);
+                Assert.InRange(GraphLayout.Router.Spent, 0, steps);
             }, steps > 0 ? TimeSpan.FromMinutes(1) : Deadline);
         }
     }
@@ -184,9 +183,11 @@ public sealed class HostileInputTests {
     [InlineData("LR", 30, 12_000_000)]
     public void RoutesDenseCrossingEdgesWithinTheSteps(string direction, int count, long most) {
         var source = new System.Text.StringBuilder("flowchart " + direction + "\n");
-        for (int a = 0; a < count; a++)
+        for (int a = 0; a < count; a++) {
             for (int b = 0; b < count; b++)
                 source.Append(System.Globalization.CultureInfo.InvariantCulture, $"a{a} -->|l{a}x{b}| b{b}\n");
+        }
+
         string text = source.ToString();
         WithinSteps(() => {
             using var context = new MermaidParserContext();
@@ -195,7 +196,7 @@ public sealed class HostileInputTests {
                 TextScene? scene = OrNull.ArrangeText(document, new TextLayoutOptions { Width = width });
                 // Up to twelve by twelve draws; thirty is refused for its size (DGM330).
                 Assert.True(scene is not null || count > 12, string.Join('\n', document.Diagnostics.ToArray()));
-                Assert.InRange(Diagramma.Layout.Cells.GraphLayout.Router.Spent, 0, most);
+                Assert.InRange(GraphLayout.Router.Spent, 0, most);
             }
         });
     }
@@ -220,7 +221,7 @@ public sealed class HostileInputTests {
         WithinSteps(() => {
             using var context = new MermaidParserContext();
             Assert.NotNull(MermaidDiagram.ArrangeText(context.ParseReused(source), new TextLayoutOptions { Width = width }));
-            Assert.InRange(Diagramma.Layout.Cells.GraphLayout.Router.Spent, 1, Diagramma.Layout.Cells.GraphLayout.Router.RenderSteps);
+            Assert.InRange(GraphLayout.Router.Spent, 1, GraphLayout.Router.RenderSteps);
         });
     }
 
@@ -231,13 +232,13 @@ public sealed class HostileInputTests {
         const string source = "flowchart LR\nA --> B\nA --> C\nB --> C\nC --> A\nB --> D\nD --> A\nA --> D\n";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused(source);
-        Diagramma.Layout.Cells.GraphLayout.Router.t_budget = 1;
+        GraphLayout.Router.t_budget = 1;
         TextScene? scene;
         try {
             scene = OrNull.ArrangeText(document);
         }
         finally {
-            Diagramma.Layout.Cells.GraphLayout.Router.t_budget = 0;
+            GraphLayout.Router.t_budget = 0;
         }
         Assert.NotNull(scene);
         Assert.Contains(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.StraightRoutes && diagnostic.Severity == DiagnosticSeverity.Warning);
@@ -320,7 +321,7 @@ public sealed class HostileInput {
         _ = OrNull.ArrangeText(document)?.ToText();
         Diagnostic[] text = document.Diagnostics.ToArray();
         if (OrNull.Arrange(document) is { } scene) {
-            var (renderer, options) = (new ImageRenderer(), new ImageOptions());
+            (ImageRenderer? renderer, ImageOptions? options) = (new ImageRenderer(), new ImageOptions());
             _ = renderer.RenderSvg(scene, options);
             (int width, int height) = scene.GetSize(options.Raster);
             if ((long)width * height <= 16_777_216)

@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.ZenUml;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.ZenUml;
@@ -9,16 +8,18 @@ public sealed class ZenUmlMixedRecoveryTests {
     public void MultipleLexerErrors_ReplayOnceAfterAnUnclosedConstructor() {
         const string source = "zenuml\nnew Entry(value\n\"first\n\"second\nEnd.read()";
         using var parser = new MermaidParserContext();
-        var document = parser.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = parser.ParseReused(source, ZenUmlParser.Instance);
         Assert.True(document.HasErrors);
-        var strings = document.Diagnostics.ToArray().Where(diagnostic => diagnostic.Code == DiagnosticCode.UnterminatedString).ToArray();
+        Diagnostic[] strings = document.Diagnostics.ToArray().Where(diagnostic => diagnostic.Code == DiagnosticCode.UnterminatedString).ToArray();
         Assert.Equal(2, strings.Length);
         Assert.Equal(new SourceSpan(source.IndexOf("\"first", StringComparison.Ordinal), 6), strings[0].Span);
         Assert.Equal(new SourceSpan(source.IndexOf("\"second", StringComparison.Ordinal), 7), strings[1].Span);
         int recovered = 0;
-        foreach (var statement in document.Descendants<ZenUmlStatement>())
+        foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>()) {
             if (statement.To.GetNameText() == "End")
                 recovered++;
+        }
+
         Assert.Equal(1, recovered);
     }
 
@@ -32,16 +33,16 @@ public sealed class ZenUmlMixedRecoveryTests {
                 + "Api.read(" + (firstLine ? "\"broken" : "value" + newline + "\"broken")
                 + newline + "// Retained" + newline + "End.read()" + (nested ? "}" + newline + "After.read()" : "");
             using var parser = new MermaidParserContext();
-            var document = parser.ParseReused(source, ZenUmlParser.Instance);
+            MermaidDocument document = parser.ParseReused(source, ZenUmlParser.Instance);
             Assert.True(document.HasErrors);
-            var diagnostics = document.Diagnostics.ToArray();
+            Diagnostic[] diagnostics = document.Diagnostics.ToArray();
             Assert.Equal(2, diagnostics.Length);
-            var quoted = Assert.Single(diagnostics, diagnostic => diagnostic.Code == DiagnosticCode.UnterminatedString);
+            Diagnostic quoted = Assert.Single(diagnostics, diagnostic => diagnostic.Code == DiagnosticCode.UnterminatedString);
             Assert.Equal(new SourceSpan(source.IndexOf('"'), 7), quoted.Span);
-            var arguments = Assert.Single(diagnostics, diagnostic => diagnostic.Code == DiagnosticCode.UnbalancedBracket);
+            Diagnostic arguments = Assert.Single(diagnostics, diagnostic => diagnostic.Code == DiagnosticCode.UnbalancedBracket);
             Assert.Equal(new SourceSpan(source.IndexOf("Api.read(", StringComparison.Ordinal) + 8, 1), arguments.Span);
             int end = 0, after = 0;
-            foreach (var statement in document.Descendants<ZenUmlStatement>()) {
+            foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>()) {
                 if (statement.To.GetNameText() == "End") {
                     end++;
                     Assert.Equal("End.read()", statement.Node.Text.ToString());
@@ -66,12 +67,12 @@ public sealed class ZenUmlMixedRecoveryTests {
     public void ReplayedDiagnostics_DoNotRemoveAnEarlierError() {
         const string source = "zenuml\n)\nApi.read(value\n\"broken\nEnd.read()";
         using var parser = new MermaidParserContext();
-        var document = parser.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = parser.ParseReused(source, ZenUmlParser.Instance);
         Assert.True(document.HasErrors);
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Span.Start == 7 && diagnostic.Severity == DiagnosticSeverity.Error);
         Assert.Single(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.UnterminatedString);
         bool found = false;
-        foreach (var statement in document.Descendants<ZenUmlStatement>())
+        foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>())
             found |= statement.To.GetNameText() == "End";
         Assert.True(found);
     }
@@ -81,7 +82,7 @@ public sealed class ZenUmlMixedRecoveryTests {
         const string source = "zenuml\nOwner.run(){Api.read(value\r\n\"broken\r\nEnd.read()}\r\nAfter.read()";
         using var parser = new MermaidParserContext();
         void Parse() {
-            var document = parser.ParseReused(source, ZenUmlParser.Instance);
+            MermaidDocument document = parser.ParseReused(source, ZenUmlParser.Instance);
             if (!document.HasErrors || document.Diagnostics.Length != 2)
                 throw new InvalidOperationException("Mixed recovery changed its diagnostics.");
         }

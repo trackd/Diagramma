@@ -8,11 +8,12 @@ internal static class StateInteractions {
             bool supported = NativeForm(document, click);
             if (supported) {
                 supported = false;
-                for (int part = 0; part < graph.Boxes.Count; part++)
+                for (int part = 0; part < graph.Boxes.Count; part++) {
                     if (RootState(graph.Boxes[part]) && graph.Boxes[part].Id.AsSpan().SequenceEqual(click.Target)) {
                         supported = true;
                         break;
                     }
+                }
             }
             if (supported)
                 any = true;
@@ -22,13 +23,15 @@ internal static class StateInteractions {
         if (!any)
             return;
         for (int part = 0; part < graph.Boxes.Count; part++) {
-            var box = graph.Boxes[part];
+            PixelGraph.Box box = graph.Boxes[part];
             if (!RootState(box))
                 continue;
             int last = -1;
-            foreach (Click click in document.Descendants<Click>())
+            foreach (Click click in document.Descendants<Click>()) {
                 if (NativeForm(document, click) && box.Id.AsSpan().SequenceEqual(click.Target))
                     last = click.Node.Index;
+            }
+
             if (last < 0)
                 continue;
             var active = new Click(new SyntaxNode(document, last));
@@ -54,9 +57,11 @@ internal static class StateInteractions {
     }
 
     private static void Omitted(MermaidDocument document, SourceSpan span) {
-        foreach (Diagnostic diagnostic in document.Diagnostics)
+        foreach (Diagnostic diagnostic in document.Diagnostics) {
             if (diagnostic.Code == DiagnosticCode.NotRendered && diagnostic.Severity == DiagnosticSeverity.Info && diagnostic.Span == span)
                 return;
+        }
+
         document.Report(DiagnosticSeverity.Info, span, DiagnosticCode.NotRendered);
     }
 }

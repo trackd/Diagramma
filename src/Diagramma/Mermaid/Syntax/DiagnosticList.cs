@@ -34,15 +34,19 @@ internal sealed class DiagnosticList {
         ReadOnlySpan<Diagnostic> diagnostics = Items.Span;
         if (diagnostics.Length > 32) {
             _warned ??= [];
-            foreach (Diagnostic diagnostic in diagnostics[_warnedCount..])
+            foreach (Diagnostic diagnostic in diagnostics[_warnedCount..]) {
                 if (diagnostic.Severity == DiagnosticSeverity.Warning)
                     _warned.Add((diagnostic.Span, diagnostic.Code));
+            }
+
             _warnedCount = diagnostics.Length;
             return _warned.Contains((span, code));
         }
-        foreach (Diagnostic diagnostic in diagnostics)
+        foreach (Diagnostic diagnostic in diagnostics) {
             if (diagnostic.Severity == DiagnosticSeverity.Warning && diagnostic.Span == span && diagnostic.Code == code)
                 return true;
+        }
+
         return false;
     }
 

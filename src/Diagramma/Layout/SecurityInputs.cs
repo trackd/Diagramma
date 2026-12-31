@@ -1,7 +1,3 @@
-using System.Buffers;
-using System.Text;
-using Diagramma.Rendering;
-
 namespace Diagramma.Layout;
 
 /// <summary>What a <see cref="SecurityProfile"/> does to arrange: the resolvers it narrows and the parts it rewrites.</summary>
@@ -27,12 +23,12 @@ internal static class SecurityInputs {
         bool relativeOnly = security.Links == LinkPolicy.RelativeOnly;
         // Label links were checked as they were read, so only a narrower policy drops more of them.
         if (!security.KeepUncheckedLinks && security.Links is LinkPolicy.None or LinkPolicy.RelativeOnly)
-            scene.MapLabelLinks(security.Links, static (_, links, label) => links == LinkPolicy.None || Imaging.Svg.SvgLinks.Check(label.Link!.Url, relativeOnly: true) is null ? null : label.Link);
+            scene.MapLabelLinks(security.Links, static (_, links, label) => links == LinkPolicy.None || SvgLinks.Check(label.Link!.Url, relativeOnly: true) is null ? null : label.Link);
         if (security.Hosts is { } allowed)
-            scene.MapLabelLinks(allowed, static (_, hosts, label) => Imaging.Svg.SvgLinks.Check(label.Link!.Url, relativeOnly: false, hosts) is null ? null : label.Link);
+            scene.MapLabelLinks(allowed, static (_, hosts, label) => SvgLinks.Check(label.Link!.Url, relativeOnly: false, hosts) is null ? null : label.Link);
         scene.MapParts(part => {
             ScenePart kept = part;
-            if (security.Hosts is { } hosts && part.Link is { } named && Imaging.Svg.SvgLinks.Check(named.Url, relativeOnly: false, hosts) is null)
+            if (security.Hosts is { } hosts && part.Link is { } named && SvgLinks.Check(named.Url, relativeOnly: false, hosts) is null)
                 kept = kept with { Link = null };
             if (!security.KeepUncheckedLinks && part.Link is { } link && (security.Links == LinkPolicy.None || !link.TryGetSafeUrl(relativeOnly, out _)))
                 kept = kept with { Link = null };
@@ -67,7 +63,7 @@ internal static class SecurityInputs {
         public bool TryResolve(ReadOnlySpan<char> reference, SourceSpan span, out GeometryImage image) {
             image = default;
             string url = reference.ToString();
-            return SvgLinks.CheckImage(url, relativeOnly, hosts) is { } kept && (!plain || kept == url && Allows(ReferencePolicy.Checked, url)) && inner.TryResolve(reference, span, out image);
+            return SvgLinks.CheckImage(url, relativeOnly, hosts) is { } kept && (!plain || (kept == url && Allows(ReferencePolicy.Checked, url))) && inner.TryResolve(reference, span, out image);
         }
 
         internal static bool Plain(string url) {
@@ -77,9 +73,11 @@ internal static class SecurityInputs {
             int query = path.IndexOfAny('?', '#');
             if (query >= 0)
                 path = path[..query];
-            foreach (Range segment in path.SplitAny('/', '\\'))
+            foreach (Range segment in path.SplitAny('/', '\\')) {
                 if (path[segment] is "..")
                     return false;
+            }
+
             int scheme = url.IndexOf("://", StringComparison.Ordinal);
             // "http:host" and "http:/host" name a host too for some URL readers.
             if (scheme < 0)
@@ -105,11 +103,12 @@ internal static class SecurityInputs {
             ReadOnlySpan<char> last = host[(host.LastIndexOf('.') + 1)..];
             if (last.IsEmpty || !last.ContainsAnyExcept(s_digits) || last.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
                 return false;
-            if (!System.Text.Ascii.IsValid(last)) {
+            if (!Ascii.IsValid(last)) {
                 // A URL reader folds the digits of other scripts to ASCII; no top-level domain in another script holds a digit.
-                foreach (System.Text.Rune rune in last.EnumerateRunes())
-                    if (System.Text.Rune.GetNumericValue(rune) >= 0)
+                foreach (Rune rune in last.EnumerateRunes()) {
+                    if (Rune.GetNumericValue(rune) >= 0)
                         return false;
+                }
             }
             return true;
         }
@@ -282,8 +281,9 @@ internal static class BidiText {
             }
             if (policy == BidiPolicy.Strip)
                 continue;
-            if (c is '\u2066' or '\u2067' or '\u2068')
+            if (c is '\u2066' or '\u2067' or '\u2068') {
                 open++;
+            }
             else if (c == '\u2069') {
                 if (open == 0)
                     continue;

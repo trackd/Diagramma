@@ -3,9 +3,11 @@ namespace Diagramma.Mermaid.Diagrams.ZenUml;
 internal static class ZenUmlShortcodes {
     internal static int End(ReadOnlySpan<char> source, int start) {
         int at = start + 1;
-        for (; at < source.Length && source[at] != ']'; at++)
+        for (; at < source.Length && source[at] != ']'; at++) {
             if (source[at] is '[' or '\r' or '\n')
                 return -1;
+        }
+
         if (at == source.Length || at == start + 1)
             return -1;
         int end = ++at;
@@ -39,7 +41,7 @@ internal static class ZenUmlShortcodes {
         int open = text.IndexOf('[');
         if (open < 0)
             return text;
-        System.Text.StringBuilder? built = null;
+        StringBuilder? built = null;
         int copied = 0;
         ReadOnlySpan<char> all = text;
         while (open >= 0) {
@@ -57,7 +59,7 @@ internal static class ZenUmlShortcodes {
                     if (glyph is null)
                         continue;
                     if (!any) {
-                        (built ??= new System.Text.StringBuilder(text.Length)).Append(all[copied..open]);
+                        (built ??= new StringBuilder(text.Length)).Append(all[copied..open]);
                         any = true;
                     }
                     built!.Append(glyph);
@@ -70,8 +72,10 @@ internal static class ZenUmlShortcodes {
                 if (any)
                     copied = close + 1;
             }
-            else
+            else {
                 close = open;
+            }
+
             int next = all[(close + 1)..].IndexOf('[');
             open = next < 0 ? -1 : close + 1 + next;
         }
@@ -89,7 +93,7 @@ internal static class ZenUmlShortcodes {
     }
 
     private static bool Draws(in LabelFont font, string glyph) =>
-        font.Face is { } face ? face.HasGlyph(glyph) : Rendering.Painting.OutlineFont.Sans.FindCluster(glyph) >= 0;
+        font.Face is { } face ? face.HasGlyph(glyph) : OutlineFont.Sans.FindCluster(glyph) >= 0;
 
     /// <summary>ZenUML's built-in shortcode table (<c>@zenuml/core</c> 4.17.0, as Mermaid 13 ships it in emoji.ts).</summary>
     private static string? Glyph(ReadOnlySpan<char> name) => name switch {

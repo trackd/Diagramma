@@ -1,6 +1,5 @@
-using Diagramma.Mermaid;
-using Diagramma.Tests.Mermaid.Parsing.Styles;
 using System.Numerics;
+using Diagramma.Tests.Mermaid.Parsing.Styles;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Block;
 
@@ -75,7 +74,7 @@ public sealed class BlockTests {
     [InlineData("a\nblock:g[\"Mail\"]\na\nend", 106, 51)]
     public void CompositeWithNothingInIt_IsItsTitlesBand(string blocks, float width, float height) {
         PixelScene scene = MermaidDiagram.Arrange("block\n" + blocks, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
-        var size = scene.GetSize();
+        (int Width, int Height) size = scene.GetSize();
         Assert.InRange(size.Width, width - 2, width + 2);
         Assert.InRange(size.Height, height - 1, height + 1);
     }
@@ -94,15 +93,21 @@ public sealed class BlockTests {
         PixelScene scene = MermaidDiagram.Arrange($"block\n{block}\nblock:g\ncolumns 1\nb\nc\nd\ne\nf\ng1\nh\ni\nj\nk\nend", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Vector2[] points = scene.PartAreas.ToArray().First(area => scene.Parts[area.Part].Id == "a").Points!;
         float left = points.Min(static point => point.X), right = points.Max(static point => point.X);
-        var neighbour = scene.PartAreas.ToArray().First(area => scene.Parts[area.Part].Id == "g");
+        SceneArea neighbour = scene.PartAreas.ToArray().First(area => scene.Parts[area.Part].Id == "g");
         Assert.True(left >= 4.9f && right <= Math.Min(neighbour.Min.X, neighbour.Max.X), $"{left} to {right}, beside {neighbour.Min.X}");
         // No side crosses another: seen from above, the outline is one polygon with all of its area on one side.
-        for (int i = 0; i < points.Length; i++)
+        for (int i = 0; i < points.Length; i++) {
             for (int j = i + 2; j < points.Length; j++)
                 Assert.False((i, j) != (0, points.Length - 1) && Cross(points[i], points[i + 1], points[j], points[(j + 1) % points.Length]), $"Sides {i} and {j} cross.");
+        }
 
-        static bool Cross(Vector2 a, Vector2 b, Vector2 c, Vector2 d) => Side(a, b, c) * Side(a, b, d) < -1 && Side(c, d, a) * Side(c, d, b) < -1;
-        static float Side(Vector2 a, Vector2 b, Vector2 point) => ((b.X - a.X) * (point.Y - a.Y)) - ((b.Y - a.Y) * (point.X - a.X));
+        static bool Cross(Vector2 a, Vector2 b, Vector2 c, Vector2 d) {
+            return Side(a, b, c) * Side(a, b, d) < -1 && Side(c, d, a) * Side(c, d, b) < -1;
+        }
+
+        static float Side(Vector2 a, Vector2 b, Vector2 point) {
+            return ((b.X - a.X) * (point.Y - a.Y)) - ((b.Y - a.Y) * (point.X - a.X));
+        }
     }
 
     /// <summary>A block written again takes the new shape and label, also after an arrow, and keeps the columns of its first mention, as in 13.0.0.</summary>

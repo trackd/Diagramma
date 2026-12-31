@@ -24,7 +24,7 @@ internal static partial class CssColor {
                 value.Contains("none", StringComparison.OrdinalIgnoreCase)) ||
             ((value.StartsWith("hsl(", StringComparison.OrdinalIgnoreCase) || value.StartsWith("hsla(", StringComparison.OrdinalIgnoreCase)) &&
                 (!value.Contains(',') || value.Contains("none", StringComparison.OrdinalIgnoreCase)))) {
-            if (TryCssColor(value, 0, out var color)) {
+            if (TryCssColor(value, 0, out (double R, double G, double B, double A, bool MissingAlpha, int MissingChannels) color)) {
                 ink = new RgbaColor((Channel(color.R) << 16) | (Channel(color.G) << 8) | Channel(color.B),
                     color.MissingAlpha ? (byte)0 : (byte)Math.Round(color.A * 255, MidpointRounding.AwayFromZero));
                 return true;
@@ -76,7 +76,7 @@ internal static partial class CssColor {
 
     /// <summary>The functions CSS has added to rgb and hsl, <c>hwb()</c> to <c>color-mix()</c>, which a style takes too (<see cref="TryRead"/>).</summary>
     private static bool TryModernComponents(ReadOnlySpan<char> text, out int rgb, out double alpha, out (double R, double G, double B) precise) {
-        if (!TryCssColor(TrimCss(text), 0, out var color)) {
+        if (!TryCssColor(TrimCss(text), 0, out (double R, double G, double B, double A, bool MissingAlpha, int MissingChannels) color)) {
             (rgb, alpha, precise) = (0, 1, default);
             return false;
         }
@@ -111,8 +111,10 @@ internal static partial class CssColor {
         rgb = 0;
         alpha = 255;
         if (value.Length is not (4 or 5 or 7 or 9) || value[0] != '#' ||
-            !uint.TryParse(value[1..], NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out uint hex))
+            !uint.TryParse(value[1..], NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out uint hex)) {
             return false;
+        }
+
         (rgb, alpha) = value.Length switch {
             4 => (ShortHex(hex >> 8, hex >> 4, hex), (byte)255),
             5 => (ShortHex(hex >> 12, hex >> 8, hex >> 4), (byte)((hex & 15) * 17)),
@@ -129,7 +131,7 @@ internal static partial class CssColor {
         name.Equals("rgb", StringComparison.OrdinalIgnoreCase) || name.Equals("rgba", StringComparison.OrdinalIgnoreCase) ||
         name.Equals("hsl", StringComparison.OrdinalIgnoreCase) || name.Equals("hsla", StringComparison.OrdinalIgnoreCase);
 
-    private static (double R, double G, double B) Unit(int rgb) => ((rgb >> 16 & 255) / 255.0, (rgb >> 8 & 255) / 255.0, (rgb & 255) / 255.0);
+    private static (double R, double G, double B) Unit(int rgb) => (((rgb >> 16) & 255) / 255.0, ((rgb >> 8) & 255) / 255.0, (rgb & 255) / 255.0);
 
     /// <summary>The components of <c>rgb()</c>, <c>rgba()</c>, <c>hsl()</c> or <c>hsla()</c>, any separators, as khroma reads them.</summary>
     private static bool TryLegacyComponents(ReadOnlySpan<char> text, int open, out int rgb, out double alpha, out (double R, double G, double B) precise) {
@@ -163,8 +165,9 @@ internal static partial class CssColor {
                     huePeriod = 2 * Math.PI;
                     part = part[..^3];
                 }
-                else if (part.EndsWith("deg", StringComparison.OrdinalIgnoreCase))
+                else if (part.EndsWith("deg", StringComparison.OrdinalIgnoreCase)) {
                     part = part[..^3];
+                }
             }
             if (percent)
                 part = part[..^1];
@@ -191,7 +194,9 @@ internal static partial class CssColor {
         alpha = Math.Clamp(parts[3], 0, 1);
         return true;
 
-        static int Byte(double value) => (int)Math.Round(Math.Clamp(value, 0, 255), MidpointRounding.AwayFromZero);
+        static int Byte(double value) {
+            return (int)Math.Round(Math.Clamp(value, 0, 255), MidpointRounding.AwayFromZero);
+        }
     }
 
     private static int Channel(double component) =>
@@ -205,14 +210,18 @@ internal static partial class CssColor {
         if (value.StartsWith("lab(", StringComparison.OrdinalIgnoreCase) ||
             value.StartsWith("lch(", StringComparison.OrdinalIgnoreCase) ||
             value.StartsWith("oklab(", StringComparison.OrdinalIgnoreCase) ||
-            value.StartsWith("oklch(", StringComparison.OrdinalIgnoreCase))
+            value.StartsWith("oklch(", StringComparison.OrdinalIgnoreCase)) {
             return TryLabColor(value, out color);
+        }
+
         if (value.StartsWith("hwb(", StringComparison.OrdinalIgnoreCase))
             return TryHslOrHwb(value, hwb: true, standalone: depth == 0, out color);
         if ((value.StartsWith("hsl(", StringComparison.OrdinalIgnoreCase) ||
              value.StartsWith("hsla(", StringComparison.OrdinalIgnoreCase)) &&
-            (!value.Contains(',') || value.Contains("none", StringComparison.OrdinalIgnoreCase)))
+            (!value.Contains(',') || value.Contains("none", StringComparison.OrdinalIgnoreCase))) {
             return TryHslOrHwb(value, hwb: false, standalone: depth == 0, out color);
+        }
+
         if ((value.StartsWith("rgb(", StringComparison.OrdinalIgnoreCase) ||
              value.StartsWith("rgba(", StringComparison.OrdinalIgnoreCase)) &&
             value.Contains("none", StringComparison.OrdinalIgnoreCase)) {
@@ -230,9 +239,11 @@ internal static partial class CssColor {
             ReadOnlySpan<char> rest = args[(first + 1)..];
             int second = TopLevelComma(rest);
             if (second < 0 || TopLevelComma(rest[(second + 1)..]) >= 0 ||
-                !TryMixPart(rest[..second], depth + 1, out var left, out double? leftWeight) ||
-                !TryMixPart(rest[(second + 1)..], depth + 1, out var right, out double? rightWeight))
+                !TryMixPart(rest[..second], depth + 1, out (double R, double G, double B, double A, bool MissingAlpha, int MissingChannels) left, out double? leftWeight) ||
+                !TryMixPart(rest[(second + 1)..], depth + 1, out (double R, double G, double B, double A, bool MissingAlpha, int MissingChannels) right, out double? rightWeight)) {
                 return false;
+            }
+
             double a = leftWeight ?? (rightWeight is null ? 0.5 : 1 - rightWeight.Value);
             double b = rightWeight ?? (leftWeight is null ? 0.5 : 1 - leftWeight.Value);
             double total = a + b;
@@ -254,9 +265,12 @@ internal static partial class CssColor {
             double rightR = (right.MissingChannels & 1) != 0 ? left.R : right.R;
             double rightG = (right.MissingChannels & 2) != 0 ? left.G : right.G;
             double rightB = (right.MissingChannels & 4) != 0 ? left.B : right.B;
-            if ((missingChannels & 1) != 0) leftR = rightR = 0;
-            if ((missingChannels & 2) != 0) leftG = rightG = 0;
-            if ((missingChannels & 4) != 0) leftB = rightB = 0;
+            if ((missingChannels & 1) != 0)
+                leftR = rightR = 0;
+            if ((missingChannels & 2) != 0)
+                leftG = rightG = 0;
+            if ((missingChannels & 4) != 0)
+                leftB = rightB = 0;
             double alpha = (leftAlpha * a) + (rightAlpha * b);
             if (alpha == 0) {
                 color = (0, 0, 0, 0, false, missingChannels);
@@ -273,7 +287,7 @@ internal static partial class CssColor {
                 return false;
             ReadOnlySpan<char> args = TrimCss(value[6..^1]);
             int space = args.IndexOfAny(" \t\r\n\f");
-            if (space < 0 || !TrySrgbComponents(args[space..], rgbUnits: false, out var components))
+            if (space < 0 || !TrySrgbComponents(args[space..], rgbUnits: false, out (double R, double G, double B, double A, bool MissingAlpha, int MissingChannels) components))
                 return false;
             return TryPredefinedColor(args[..space], components, out color);
         }
@@ -283,10 +297,11 @@ internal static partial class CssColor {
         }
         if (char.IsWhiteSpace(value[0]) || char.IsWhiteSpace(value[^1]) || !TryRead(value, out RgbaColor ink))
             return false;
-        if (TryReadComponents(value, out _, out double opacity, out var precise))
+        if (TryReadComponents(value, out _, out double opacity, out (double R, double G, double B) precise)) {
             color = (precise.R, precise.G, precise.B, opacity, false, 0);
+        }
         else {
-            var unit = Unit(ink.Rgb);
+            (double R, double G, double B) unit = Unit(ink.Rgb);
             color = (unit.R, unit.G, unit.B, ink.Alpha / 255.0, false, 0);
         }
         return true;
@@ -345,24 +360,24 @@ internal static partial class CssColor {
                 r = SrgbInverse(r);
                 g = SrgbInverse(g);
                 b = SrgbInverse(b);
-                x = 0.4865709486 * r + 0.2656676932 * g + 0.1982172852 * b;
-                y = 0.2289745641 * r + 0.6917385218 * g + 0.0792869141 * b;
-                z = 0.0451133819 * g + 1.0439443689 * b;
+                x = (0.4865709486 * r) + (0.2656676932 * g) + (0.1982172852 * b);
+                y = (0.2289745641 * r) + (0.6917385218 * g) + (0.0792869141 * b);
+                z = (0.0451133819 * g) + (1.0439443689 * b);
             }
             else if (space.Equals("a98-rgb", StringComparison.OrdinalIgnoreCase)) {
                 r = SignedPow(r, 563.0 / 256);
                 g = SignedPow(g, 563.0 / 256);
                 b = SignedPow(b, 563.0 / 256);
-                x = 0.5767309 * r + 0.1855540 * g + 0.1881852 * b;
-                y = 0.2973769 * r + 0.6273491 * g + 0.0752741 * b;
-                z = 0.0270343 * r + 0.0706872 * g + 0.9911085 * b;
+                x = (0.5767309 * r) + (0.1855540 * g) + (0.1881852 * b);
+                y = (0.2973769 * r) + (0.6273491 * g) + (0.0752741 * b);
+                z = (0.0270343 * r) + (0.0706872 * g) + (0.9911085 * b);
             }
             else if (space.Equals("prophoto-rgb", StringComparison.OrdinalIgnoreCase)) {
                 r = ProphotoInverse(r);
                 g = ProphotoInverse(g);
                 b = ProphotoInverse(b);
-                x = 0.7977666449 * r + 0.1351812974 * g + 0.0313477341 * b;
-                y = 0.2880748288 * r + 0.7118352342 * g + 0.0000899369 * b;
+                x = (0.7977666449 * r) + (0.1351812974 * g) + (0.0313477341 * b);
+                y = (0.2880748288 * r) + (0.7118352342 * g) + (0.0000899369 * b);
                 z = 0.8251046025 * b;
                 d50 = true;
             }
@@ -370,9 +385,9 @@ internal static partial class CssColor {
                 r = Rec2020Inverse(r);
                 g = Rec2020Inverse(g);
                 b = Rec2020Inverse(b);
-                x = 0.6369580483 * r + 0.1446169036 * g + 0.1688809752 * b;
-                y = 0.2627002120 * r + 0.6779980715 * g + 0.0593017165 * b;
-                z = 0.0280726930 * g + 1.0609850577 * b;
+                x = (0.6369580483 * r) + (0.1446169036 * g) + (0.1688809752 * b);
+                y = (0.2627002120 * r) + (0.6779980715 * g) + (0.0593017165 * b);
+                z = (0.0280726930 * g) + (1.0609850577 * b);
             }
             else if (space.Equals("xyz", StringComparison.OrdinalIgnoreCase) ||
                      space.Equals("xyz-d65", StringComparison.OrdinalIgnoreCase)) {
@@ -382,8 +397,10 @@ internal static partial class CssColor {
                 (x, y, z) = (r, g, b);
                 d50 = true;
             }
-            else
+            else {
                 return false;
+            }
+
             if (d50)
                 (x, y, z) = AdaptD50(x, y, z);
             (r, g, b) = LinearSrgb(x, y, z);
@@ -414,14 +431,14 @@ internal static partial class CssColor {
     }
 
     private static (double X, double Y, double Z) AdaptD50(double x, double y, double z) =>
-        (0.9555766 * x - 0.0230393 * y + 0.0631636 * z,
-         -0.0282895 * x + 1.0099416 * y + 0.0210077 * z,
-         0.0122982 * x - 0.0204830 * y + 1.3299098 * z);
+        ((0.9555766 * x) - (0.0230393 * y) + (0.0631636 * z),
+         (-0.0282895 * x) + (1.0099416 * y) + (0.0210077 * z),
+         (0.0122982 * x) - (0.0204830 * y) + (1.3299098 * z));
 
     private static (double R, double G, double B) LinearSrgb(double x, double y, double z) =>
-        (3.2409699419 * x - 1.5373831776 * y - 0.4986107603 * z,
-         -0.9692436363 * x + 1.8759675015 * y + 0.0415550574 * z,
-         0.0556300797 * x - 0.2039769589 * y + 1.0569715142 * z);
+        ((3.2409699419 * x) - (1.5373831776 * y) - (0.4986107603 * z),
+         (-0.9692436363 * x) + (1.8759675015 * y) + (0.0415550574 * z),
+         (0.0556300797 * x) - (0.2039769589 * y) + (1.0569715142 * z));
 
     private static bool TryLabColor(ReadOnlySpan<char> value, out (double R, double G, double B, double A, bool MissingAlpha, int MissingChannels) color) {
         color = default;
@@ -480,22 +497,22 @@ internal static partial class CssColor {
         }
         double r, g, blue;
         if (ok) {
-            double l = lightness + 0.3963377774 * a + 0.2158037573 * b;
-            double m = lightness - 0.1055613458 * a - 0.0638541728 * b;
-            double s = lightness - 0.0894841775 * a - 1.2914855480 * b;
+            double l = lightness + (0.3963377774 * a) + (0.2158037573 * b);
+            double m = lightness - (0.1055613458 * a) - (0.0638541728 * b);
+            double s = lightness - (0.0894841775 * a) - (1.2914855480 * b);
             l = l * l * l;
             m = m * m * m;
             s = s * s * s;
-            r = 4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s;
-            g = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s;
-            blue = -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s;
+            r = (4.0767416621 * l) - (3.3077115913 * m) + (0.2309699292 * s);
+            g = (-1.2684380046 * l) + (2.6097574011 * m) - (0.3413193965 * s);
+            blue = (-0.0041960863 * l) - (0.7034186147 * m) + (1.7076147010 * s);
         }
         else {
             // CSS Color 4 converts Lab's D50 reference white to D65 before sRGB.
             double fy = (lightness + 16) / 116;
-            double x = 0.96422 * LabInverse(fy + a / 500);
+            double x = 0.96422 * LabInverse(fy + (a / 500));
             double y = LabInverse(fy);
-            double z = 0.82521 * LabInverse(fy - b / 200);
+            double z = 0.82521 * LabInverse(fy - (b / 200));
             (x, y, z) = AdaptD50(x, y, z);
             (r, g, blue) = LinearSrgb(x, y, z);
         }
@@ -510,12 +527,12 @@ internal static partial class CssColor {
 
     private static double LabInverse(double component) {
         const double delta = 6.0 / 29;
-        return component > delta ? component * component * component : 3 * delta * delta * (component - 4.0 / 29);
+        return component > delta ? component * component * component : 3 * delta * delta * (component - (4.0 / 29));
     }
 
     private static double SrgbTransfer(double component) =>
         Math.Abs(component) <= 0.0031308 ? 12.92 * component :
-            Math.CopySign(1.055 * Math.Pow(Math.Abs(component), 1 / 2.4) - 0.055, component);
+            Math.CopySign((1.055 * Math.Pow(Math.Abs(component), 1 / 2.4)) - 0.055, component);
 
     private static bool TryCssHue(ReadOnlySpan<char> part, out double degrees) {
         double period = 360;
@@ -531,13 +548,15 @@ internal static partial class CssColor {
             period = 2 * Math.PI;
             part = part[..^3];
         }
-        else if (part.EndsWith("deg", StringComparison.OrdinalIgnoreCase))
+        else if (part.EndsWith("deg", StringComparison.OrdinalIgnoreCase)) {
             part = part[..^3];
+        }
+
         if (!CssNumber(part, out double hue)) {
             degrees = 0;
             return false;
         }
-        degrees = (((hue % period) + period) % period) * (360 / period);
+        degrees = ((hue % period) + period) % period * (360 / period);
         return true;
     }
 
@@ -590,7 +609,7 @@ internal static partial class CssColor {
                 parts[1] = Math.Min(parts[1], 100);
                 parts[2] = Math.Min(parts[2], 100);
             }
-            var rgb = HslComponents(parts[0], parts[1], parts[2]);
+            (double R, double G, double B) rgb = HslComponents(parts[0], parts[1], parts[2]);
             color = (rgb.R, rgb.G, rgb.B, alpha, missingAlpha, missingChannels);
             return true;
         }
@@ -600,9 +619,9 @@ internal static partial class CssColor {
             color = (gray, gray, gray, alpha, missingAlpha, missingChannels);
             return true;
         }
-        var hueColor = HslComponents(parts[0], 100, 50);
+        (double R, double G, double B) hueColor = HslComponents(parts[0], 100, 50);
         double factor = 1 - total;
-        color = (hueColor.R * factor + white, hueColor.G * factor + white, hueColor.B * factor + white, alpha, missingAlpha, missingChannels);
+        color = ((hueColor.R * factor) + white, (hueColor.G * factor) + white, (hueColor.B * factor) + white, alpha, missingAlpha, missingChannels);
         return true;
     }
 
@@ -742,8 +761,9 @@ internal static partial class CssColor {
             }
             if (hsl && ((count is 1 or 2 && !percent) || (count == 0 && percent)))
                 return false;
-            if (percent)
+            if (percent) {
                 part = part[..^1];
+            }
             else if (hsl && count == 0) {
                 if (part.EndsWith("grad", StringComparison.OrdinalIgnoreCase) || part.EndsWith("turn", StringComparison.OrdinalIgnoreCase))
                     part = part[..^4];
@@ -755,8 +775,10 @@ internal static partial class CssColor {
             count++;
         }
         if (count is < 3 or > 4 || (slash >= 0 && (beforeSlash != 3 || count != 4)) ||
-            (!comma && slash < 0 && count != 3))
+            (!comma && slash < 0 && count != 3)) {
             return false;
+        }
+
         if (!TryLegacyComponents(value, open, out int rgb, out double alpha, out _))
             return false;
         ink = new RgbaColor(rgb, (byte)Math.Round(alpha * 255, MidpointRounding.AwayFromZero));

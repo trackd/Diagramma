@@ -105,8 +105,10 @@ internal ref struct AgentflowYaml {
             return Fail(_start + nul);
         int from = Skip(_start, _end);
         if (from < _end && _s[from..].StartsWith("---", StringComparison.Ordinal) && (from == _start || _s[from - 1] is '\n' or '\r') &&
-            TrimEnd(from, LineEnd(from)) == from + 3)
+            TrimEnd(from, LineEnd(from)) == from + 3) {
             from = Skip(from + 3, _end);
+        }
+
         if (from < _end && _s[from] is '{' or '[') {
             if (!Flow(from, _end, Stops.None, 0, out _, out int end))
                 return false;
@@ -235,8 +237,9 @@ internal ref struct AgentflowYaml {
     private readonly int QuotedEnd(int at, int limit) {
         char quote = _s[at];
         for (int i = at + 1; i < limit; i++) {
-            if (quote == '"' && _s[i] == '\\')
+            if (quote == '"' && _s[i] == '\\') {
                 i++;
+            }
             else if (_s[i] == quote) {
                 if (quote == '"' || i + 1 >= _s.Length || _s[i + 1] != quote)
                     return i + 1;
@@ -257,10 +260,12 @@ internal ref struct AgentflowYaml {
                 else if (c == quote)
                     quote = '\0';
             }
-            else if (c is '"' or '\'')
+            else if (c is '"' or '\'') {
                 quote = c;
-            else if (c == '#' && (i == start || Blank(_s[i - 1])) && Hash(i))
+            }
+            else if (c == '#' && (i == start || Blank(_s[i - 1])) && Hash(i)) {
                 return i;
+            }
         }
         return end;
     }
@@ -301,14 +306,16 @@ internal ref struct AgentflowYaml {
     /// <summary>Skips blanks, line breaks and comments.</summary>
     private readonly int Skip(int at, int limit) {
         while (at < limit) {
-            if (Blank(_s[at]))
+            if (Blank(_s[at])) {
                 at++;
+            }
             else if (Hash(at) && (at == _start || Blank(_s[at - 1]))) {
                 int next = _s[at..limit].IndexOfAny(s_breaks);
                 at = next < 0 ? limit : at + next;
             }
-            else
+            else {
                 break;
+            }
         }
         return at;
     }
@@ -378,8 +385,9 @@ internal ref struct AgentflowYaml {
             int breaks = 0;
             while (read < text.Length && text[read] is '\n' or ' ' or '\t')
                 breaks += text[read++] == '\n' ? 1 : 0;
-            if (breaks == 1)
+            if (breaks == 1) {
                 text[write++] = ' ';
+            }
             else {
                 text.Slice(write, breaks - 1).Fill('\n');
                 write += breaks - 1;
@@ -405,7 +413,7 @@ internal ref struct AgentflowYaml {
         value.Quoted = true;
         for (int i = start; i < stop; i++) {
             char c = _s[i];
-            if (c < ' ' && c is not ('\t' or '\n' or '\r'))
+            if (c is < ' ' and not ('\t' or '\n' or '\r'))
                 return Fail(i);
             plain &= c is not ('\n' or '\r') && c != (twice ? '\\' : '\'');
         }
@@ -454,7 +462,7 @@ internal ref struct AgentflowYaml {
                 continue;
             }
             // It is written no longer than it was read.
-            if (!Parsing.Tokens.YamlQuoted.TryEscape(_buffer.AsSpan(read + 1, _length - read - 1), out char first, out char second, out int length))
+            if (!YamlQuoted.TryEscape(_buffer.AsSpan(read + 1, _length - read - 1), out char first, out char second, out int length))
                 return Fail(at);
             _buffer[write++] = first;
             if (second != '\0')
@@ -507,7 +515,7 @@ internal ref struct AgentflowYaml {
                 int digit = char.IsAsciiDigit(c) ? c - '0' : char.IsAsciiHexDigit(c) ? (c | ' ') - 'a' + 10 : radix;
                 if (digit >= radix)
                     return false;
-                number = number * radix + digit;
+                number = (number * radix) + digit;
             }
             number = negative ? -number : number;
             return true;
@@ -518,8 +526,10 @@ internal ref struct AgentflowYaml {
             if (whole == 0 && at == 1)
                 return false;
         }
-        else if (whole == 0)
+        else if (whole == 0) {
             return false;
+        }
+
         if (at < digits.Length && digits[at] is 'e' or 'E') {
             int exponent = at + 1 < digits.Length && digits[at + 1] is '-' or '+' ? at + 2 : at + 1;
             at = Digits(digits, exponent);
@@ -643,14 +653,16 @@ internal ref struct AgentflowYaml {
         }
         bool inside = stops != Stops.None;
         if (inside && (first is '>' or '|' or '%' ||
-            first is '-' or '?' && (at + 1 >= limit || Indicator(_s[at + 1]) || first == '-' && Blank(_s[at + 1]))))
+            (first is '-' or '?' && (at + 1 >= limit || Indicator(_s[at + 1]) || (first == '-' && Blank(_s[at + 1])))))) {
             return Fail(at);
+        }
+
         int end = at;
         bool broken = false;
         next = -1;
         for (; end < limit; end++) {
             char c = _s[end];
-            if (inside && (Indicator(c) || c == ':' && stops != Stops.Item && (end + 1 >= limit || Blank(_s[end + 1]) || Indicator(_s[end + 1]))))
+            if (inside && (Indicator(c) || (c == ':' && stops != Stops.Item && (end + 1 >= limit || Blank(_s[end + 1]) || Indicator(_s[end + 1])))))
                 break;
             if (c == '#' && end > at && Blank(_s[end - 1]) && Hash(end)) {
                 int line = _s[end..limit].IndexOfAny(s_breaks);
@@ -791,9 +803,11 @@ internal ref struct AgentflowYaml {
         int body = Comment(at, end), stop = TrimEnd(at, body);
         if (!Printable(at, stop))
             return false;
-        if (first is '&' or '#' && IsAnchorOfMapping(at, stop, indent) || first is '|' or '>' or ']' or '{' or '}' or ',' or '%' ||
-            first is '-' or '?' && (stop - at > 1 ? Blank(_s[at + 1]) : first == '-' || afterKey))
+        if ((first is '&' or '#' && IsAnchorOfMapping(at, stop, indent)) || first is '|' or '>' or ']' or '{' or '}' or ',' or '%' ||
+            (first is '-' or '?' && (stop - at > 1 ? Blank(_s[at + 1]) : first == '-' || afterKey))) {
             return Fail(at);
+        }
+
         if (EntryMark(at, stop) is var entry and >= 0)
             return Fail(entry);
         bool commented = body < end, joined = false, tabs = indent < 0 && _s[line] != ' ';
@@ -812,7 +826,7 @@ internal ref struct AgentflowYaml {
                 _line = After(_line);
                 continue;
             }
-            if (commented || !tabs && _s[_line] == '\t')
+            if (commented || (!tabs && _s[_line] == '\t'))
                 return Fail(lead);
             int lineBody = Comment(lead, lineEnd), more = TrimEnd(lead, lineBody);
             commented = lineBody < lineEnd;
@@ -944,12 +958,14 @@ internal ref struct AgentflowYaml {
                     if (!Indent(out int next))
                         return false;
                     bool item = IsItem(_line + next, LineEnd(_line));
-                    if ((next > indent || item && next == indent) && !Block(item ? indent : indent + 1, depth + 1, out read))
+                    if ((next > indent || (item && next == indent)) && !Block(item ? indent : indent + 1, depth + 1, out read))
                         return false;
                 }
             }
-            else if (!Inline(line, rest, TrimEnd(rest, end), indent, depth + 1, afterKey: true, out read))
+            else if (!Inline(line, rest, TrimEnd(rest, end), indent, depth + 1, afterKey: true, out read)) {
                 return false;
+            }
+
             AddValue(keys, key, read, valueMark, dropped);
         }
         Close(keys);

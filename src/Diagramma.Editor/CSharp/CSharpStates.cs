@@ -70,7 +70,7 @@ internal sealed class CSharpStates(SourceModel model, CSharpCode code) : CSharpD
         foreach (SyntaxNode node in Model.Nodes) {
             if (node.Kind != SyntaxKind.StateTransition)
                 continue;
-            var transition = node.As<StateTransition>();
+            StateTransition transition = node.As<StateTransition>();
             if (IsPlain(node))
                 plain.Add((transition.From.Id.ToString(), transition.To.Id.ToString()));
             else if (transition.From.IsMarker)
@@ -86,7 +86,7 @@ internal sealed class CSharpStates(SourceModel model, CSharpCode code) : CSharpD
         foreach (SyntaxNode node in parent.Children()) {
             if (node.Kind != SyntaxKind.StateTransition)
                 continue;
-            var transition = node.As<StateTransition>();
+            StateTransition transition = node.As<StateTransition>();
             if (transition.From.IsMarker == transition.To.IsMarker || IsMarkup(transition.Label))
                 continue;
             _written.Add(node);
@@ -108,9 +108,15 @@ internal sealed class CSharpStates(SourceModel model, CSharpCode code) : CSharpD
         if (!_linked.Contains(state.Node.Line))
             Comments(state.Node);
         switch (state.Kind) {
-            case StateNodeKind.Choice: Code.Call(CSharpNames.Choice, Text(id)); return;
-            case StateNodeKind.Fork: Code.Call(CSharpNames.Fork, Text(id)); return;
-            case StateNodeKind.Join: Code.Call(CSharpNames.Join, Text(id)); return;
+            case StateNodeKind.Choice:
+                Code.Call(CSharpNames.Choice, Text(id));
+                return;
+            case StateNodeKind.Fork:
+                Code.Call(CSharpNames.Fork, Text(id));
+                return;
+            case StateNodeKind.Join:
+                Code.Call(CSharpNames.Join, Text(id));
+                return;
         }
         if (label == id || label.Length == 0)
             Code.Plain(CSharpNames.State, CSharpNames.States, id);
@@ -155,7 +161,7 @@ internal sealed class CSharpStates(SourceModel model, CSharpCode code) : CSharpD
     private void Statement(SyntaxNode node) {
         switch (node.Kind) {
             case SyntaxKind.StateTransition: {
-                var transition = node.As<StateTransition>();
+                StateTransition transition = node.As<StateTransition>();
                 Classes(node, transition);
                 if (_written.Contains(node))
                     break;
@@ -174,7 +180,7 @@ internal sealed class CSharpStates(SourceModel model, CSharpCode code) : CSharpD
                 break;
             }
             case SyntaxKind.StateNote: {
-                var note = node.As<StateNote>();
+                StateNote note = node.As<StateNote>();
                 if (!note.IsFloating && IsKnown(note.Target.ToString()) && !IsMarkup(note.Text))
                     Code.Call(note.IsLeft ? CSharpNames.NoteLeft : CSharpNames.NoteRight, Text(note.Target.ToString()), Text(Decode(note.Text)));
                 else
@@ -201,7 +207,7 @@ internal sealed class CSharpStates(SourceModel model, CSharpCode code) : CSharpD
         foreach (SyntaxNode child in node.Children()) {
             if (child.Kind != SyntaxKind.StyleClassReference)
                 continue;
-            var reference = child.As<StyleClassReference>();
+            StyleClassReference reference = child.As<StyleClassReference>();
             StateNode state = reference.NameSpan.Start < transition.OperatorSpan.Start ? transition.From : transition.To;
             if (!state.IsMarker && IsRaw(reference.Name))
                 Raw($"class {Id(state.Id.ToString())} {reference.Name}", RawNote);

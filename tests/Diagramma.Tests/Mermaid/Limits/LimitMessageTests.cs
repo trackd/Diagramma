@@ -1,4 +1,4 @@
-using Diagramma.Mermaid;
+using System.Globalization;
 using Diagramma.Mermaid.Diagrams;
 
 namespace Diagramma.Tests.Mermaid.Limits;
@@ -88,13 +88,13 @@ public sealed class LimitMessageTests {
 
     [Fact]
     public void Numbers_AreWrittenTheSameInEveryCulture() {
-        var before = System.Globalization.CultureInfo.CurrentCulture;
+        CultureInfo before = CultureInfo.CurrentCulture;
         try {
-            System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.GetCultureInfo("de-DE");
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");
             Assert.Equal("At most 1,000 entities are drawn (MaxNodes); this diagram has 1,204.", Cap.Nodes(1000, "entities", host: true, 1204).Message(DiagnosticCode.TooManyNodes));
         }
         finally {
-            System.Globalization.CultureInfo.CurrentCulture = before;
+            CultureInfo.CurrentCulture = before;
         }
     }
 }

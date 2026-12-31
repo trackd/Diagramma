@@ -1,6 +1,3 @@
-using System.Buffers;
-using Diagramma.Text;
-
 namespace Diagramma.Mermaid.Diagrams.Railroad;
 
 /// <summary>
@@ -70,7 +67,7 @@ internal ref struct RailroadSyntaxParser {
     internal static void Parse(MermaidDocument document) {
         // Mermaid 13's lexers read the source view, every directive and comment line cut: `r%%{…}%%ule` is the name `rule`.
         bool cut = CutText.Cut(document);
-        JisonText view = JisonText.Build(document, v12Directives: false);
+        var view = JisonText.Build(document, v12Directives: false);
         try {
             var parser = new RailroadSyntaxParser(document, view);
             parser.Run();
@@ -212,9 +209,11 @@ internal ref struct RailroadSyntaxParser {
         if (_failed)
             return false;
         _failed = true;
-        if (_token.Kind == Kind.Error && code != DiagnosticCode.NestingTooDeep)
+        if (_token.Kind == Kind.Error && code != DiagnosticCode.NestingTooDeep) {
             code = _text[_token.Start] is '"' || (_text[_token.Start] is '\'' && _notation != RailroadNotation.Abnf) ? DiagnosticCode.UnterminatedString
                 : code == DiagnosticCode.InvalidIdentifier ? code : DiagnosticCode.UnexpectedToken;
+        }
+
         if (_token.Kind == Kind.End || (!atToken && StartsRule && _end > 0)) {
             // Something is missing after the last token.
             int at = Span(Math.Max(0, _end - 1), _end).End;
@@ -280,8 +279,10 @@ internal ref struct RailroadSyntaxParser {
             (minimum, maximum) = Times(_text[start.._token.End]);
             Advance();
         }
-        else if (lookahead != RailroadLookahead.None)
+        else if (lookahead != RailroadLookahead.None) {
             Advance();
+        }
+
         if (!Primary(parent, depth, start, out int row))
             return false;
         Data(row).Lookahead = lookahead;
@@ -318,15 +319,16 @@ internal ref struct RailroadSyntaxParser {
                 _levels = Math.Max(levels, _levels);
                 Data(row).Exception = true;
             }
-            else
+            else {
                 return true;
+            }
         }
         while (_notation == RailroadNotation.Ebnf);
         return true;
     }
 
     /// <summary>Makes the element at <paramref name="first"/> and those after it a group, which takes its place.</summary>
-    private void Enclose(int first, int start) {
+    private readonly void Enclose(int first, int start) {
         SourceSpan span = Span(start, _end);
         int element = _document.AddRow(SyntaxKind.RailroadElement, _document.Row(first).Span, -1, _document.Row(first).Payload);
         int alternative = _document.AddRow(SyntaxKind.RailroadAlternative, span, -1);
@@ -450,8 +452,9 @@ internal ref struct RailroadSyntaxParser {
             return (Integer(text), Integer(text));
         return (Integer(text[..star]), star + 1 < text.Length ? Integer(text[(star + 1)..]) : -1);
 
-        static int Integer(ReadOnlySpan<char> digits) =>
-            digits.IsEmpty ? 0 : int.TryParse(digits, NumberStyles.None, CultureInfo.InvariantCulture, out int value) ? value : int.MaxValue;
+        static int Integer(ReadOnlySpan<char> digits) {
+            return digits.IsEmpty ? 0 : int.TryParse(digits, NumberStyles.None, CultureInfo.InvariantCulture, out int value) ? value : int.MaxValue;
+        }
     }
 
     // ----- tokens
@@ -486,7 +489,9 @@ internal ref struct RailroadSyntaxParser {
             _at += length;
         }
 
-        static int Closed(ReadOnlySpan<char> rest, ReadOnlySpan<char> close) => rest[2..].IndexOf(close) is var at and >= 0 ? at + 4 : 0;
+        static int Closed(ReadOnlySpan<char> rest, ReadOnlySpan<char> close) {
+            return rest[2..].IndexOf(close) is var at and >= 0 ? at + 4 : 0;
+        }
     }
 
     private (Kind, int) Word(int start) {

@@ -1,5 +1,3 @@
-using Diagramma.Mermaid.Parsing;
-
 namespace Diagramma.Mermaid.Diagrams.Sequence;
 
 /// <summary>Pipeline entry for <c>sequenceDiagram</c>.</summary>

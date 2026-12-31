@@ -51,40 +51,42 @@ internal sealed partial class PixelGraph {
     /// <summary>The members' groups, flows and sizes, and the room labels need between two members.</summary>
     private void C4Members(ref C4GridState state) {
         int count = state.Count;
-        var children = state.Children = new List<int>[count + 1];
+        List<int>[] children = state.Children = new List<int>[count + 1];
         for (int i = 0; i < children.Length; i++)
             children[i] = [];
         for (int i = 0; i < count; i++)
             children[_boxes[i].Parent < 0 ? count : _boxes[i].Parent].Add(i);
         state.Positions = new Vector2[count];
-        var sizes = state.Sizes = new Vector2[count];
-        var directions = state.Directions = new FlowDirection[count + 1];
+        Vector2[] sizes = state.Sizes = new Vector2[count];
+        FlowDirection[] directions = state.Directions = new FlowDirection[count + 1];
         directions[count] = _direction;
         for (int i = 0; i < count; i++) {
             int parent = _boxes[i].Parent < 0 ? count : _boxes[i].Parent;
             directions[i] = Graph.Items[i].Direction ?? directions[parent];
             sizes[i] = _boxes[i].Size;
         }
-        foreach (ref readonly LayeredGraph.Edge edge in Graph.Edges)
+        foreach (ref readonly LayeredGraph.Edge edge in Graph.Edges) {
             if (edge.IsLoop) {
                 // A loop and its label stand at its box's right side.
                 ref float room = ref CollectionsMarshal.GetValueRefOrAddDefault(state.LabelGaps ??= [], (edge.From, edge.From), out _);
                 room = MathF.Max(room, edge.LabelWidth + C4LoopRoom);
             }
+        }
         // The relationships between the same two boxes run side by side.
-        var pairs = state.Pairs = new Dictionary<(int, int), C4Between>(Graph.Edges.Length);
+        Dictionary<(int, int), C4Between> pairs = state.Pairs = new Dictionary<(int, int), C4Between>(Graph.Edges.Length);
         for (int i = 0; i < Graph.Edges.Length; i++) {
             ref readonly LayeredGraph.Edge edge = ref Graph.Edges[i];
-            ref var pair = ref CollectionsMarshal.GetValueRefOrAddDefault(pairs, C4Pair(i), out _);
+            ref C4Between pair = ref CollectionsMarshal.GetValueRefOrAddDefault(pairs, C4Pair(i), out _);
             if (pair.Count == 0)
                 pair.From = edge.From; // The first statement's side comes first.
             pair.Label = Vector2.Max(pair.Label, new(edge.LabelWidth, edge.LabelHeight));
             ref float widest = ref (pair.Count++ & 1) == 0 ? ref pair.Even : ref pair.Odd;
             widest = MathF.Max(widest, edge.LabelWidth);
         }
-        foreach (((int first, int second), C4Between pair) in pairs)
+        foreach (((int first, int second), C4Between pair) in pairs) {
             if (first != second && pair.Label != default)
                 C4AddLabelGap(ref state, first, second, C4Across(in state, first, second, pair) + C4LabelRoom);
+        }
     }
 
     /// <summary>Sizes and places the groups.</summary>
@@ -100,9 +102,9 @@ internal sealed partial class PixelGraph {
     /// <summary>The placed boxes and boundary titles the routes go around, and the router over them.</summary>
     private void C4Routers(ref C4GridState state) {
         int count = state.Count;
-        var boxes = state.Boxes = new C4Router.Box[count];
-        var clusters = state.Clusters = new bool[count];
-        var titles = state.Titles = [];
+        C4Router.Box[] boxes = state.Boxes = new C4Router.Box[count];
+        bool[] clusters = state.Clusters = new bool[count];
+        List<C4Router.Box> titles = state.Titles = [];
         PointBuffer outlineBuffer = default;
         Span<Vector2> outline = outlineBuffer;
         for (int i = 0; i < count; i++) {
@@ -114,7 +116,7 @@ internal sealed partial class PixelGraph {
                     outline[..PixelShapes.Outline(_boxes[i].Shape, item.Center, size, outline)].ToArray());
             Vector2 title = _boxes[i].LabelSize;
             if (clusters[i] && title.X > 0 && title.Y > 0) {
-                min = new(item.Center.X - title.X / 2, item.Top + 8);
+                min = new(item.Center.X - (title.X / 2), item.Top + 8);
                 titles.Add(new(i, min, min + title, min.Y));
             }
         }
@@ -134,21 +136,23 @@ internal sealed partial class PixelGraph {
         int vertices = state.Count;
         for (int i = 0; i < paths.Length; i++) {
             LayeredGraph.Edge edge = Graph.Edges[i];
-            ref var pair = ref CollectionsMarshal.GetValueRefOrNullRef(state.Pairs, C4Pair(i));
+            ref C4Between pair = ref CollectionsMarshal.GetValueRefOrNullRef(state.Pairs, C4Pair(i));
             int place = pair.Placed++;
             float shift = 0;
-            if (edge.IsLoop)
+            if (edge.IsLoop) {
                 paths[i] = router.Loop(edge.From, place, pair.Count);
+            }
             else if (pair.Count > 1) {
                 // Lines side by side keep a label's room from each other where the two boxes have it. Lines one box above the
                 // other keep 13.0.0's 14 px, and their labels stand beside them (diagram-c4 layout/pairs.ts placeIn).
                 bool across = pair.Label != default && router.Across(edge.From, edge.To);
                 float wanted = across ? pair.Label.Y + C4LineGap : 0;
                 float step = router.Step(Math.Min(edge.From, edge.To), Math.Max(edge.From, edge.To), pair.Count, wanted);
-                shift = ((pair.Count - 1) / 2f - place) * step * (edge.From == pair.From ? 1 : -1);
-                if (across)
+                shift = (((pair.Count - 1) / 2f) - place) * step * (edge.From == pair.From ? 1 : -1);
+                if (across) {
                     state.Places[i] = (step >= wanted / 2, step >= wanted - 0.01f || step < wanted / 2 ? C4RelationLabels.Stagger.None
                         : (place & 1) == 0 == (edge.From == pair.From) ? C4RelationLabels.Stagger.Start : C4RelationLabels.Stagger.End);
+                }
             }
             if (!edge.IsLoop)
                 paths[i] = router.Route(edge.From, edge.To, shift);
@@ -167,15 +171,17 @@ internal sealed partial class PixelGraph {
         C4Router.Path[] paths = state.Paths;
         var placer = new C4RelationLabels();
         for (int i = 0; i < boxes.Length; i++) {
-            if (state.Clusters[i])
+            if (state.Clusters[i]) {
                 placer.Border(boxes[i].Min, boxes[i].Max);
+            }
             else if (boxes[i].PortTop > boxes[i].Min.Y) {
                 // A label may sit beside a person's head.
                 placer.Block(boxes[i].Min with { X = boxes[i].Center.X - PixelShapes.C4PersonHead(boxes[i].Max.X - boxes[i].Min.X) }, new(boxes[i].Center.X + PixelShapes.C4PersonHead(boxes[i].Max.X - boxes[i].Min.X), boxes[i].PortTop));
                 placer.Block(boxes[i].Min with { Y = boxes[i].PortTop }, boxes[i].Max);
             }
-            else
+            else {
                 placer.Block(boxes[i].Min, boxes[i].Max);
+            }
         }
         foreach (C4Router.Box title in state.Titles)
             placer.Title(title.Min, title.Max);
@@ -185,11 +191,13 @@ internal sealed partial class PixelGraph {
         var offsets = new Vector2[paths.Length];
         foreach ((int edge, Vector2 offset) in _c4Spacing.LabelOffsets ?? [])
             offsets[edge] = offset;
-        var places = state.Places;
-        for (int i = 0; i < paths.Length; i++)
+        (bool Spaced, C4RelationLabels.Stagger Stagger)[] places = state.Places;
+        for (int i = 0; i < paths.Length; i++) {
             labels[i] = Graph.Edges[i].HasLabel ? placer.Place(i, paths[i], new(Graph.Edges[i].LabelWidth, Graph.Edges[i].LabelHeight), offsets[i], places[i].Spaced, places[i].Stagger,
                     _lines[i].Start != EdgeMarker.None, _lines[i].End != EdgeMarker.None)
                 : PixelRouter.Middle(paths[i].Points);
+        }
+
         placer.Release();
         return labels;
     }
@@ -205,8 +213,9 @@ internal sealed partial class PixelGraph {
         float span = (pair.Count - 1) * (pair.Label.Y + C4LineGap);
         return span > room && span / 2 <= room ? pair.Even + pair.Odd + C4RelationLabels.Clear : pair.Label.X;
 
-        float Side(Vector2 size, int item) =>
-            size.Y - (_boxes[item].Shape == PixelShapes.C4Person ? PixelShapes.LabelOffset(PixelShapes.C4Person, size).Y * 2 : 0);
+        float Side(Vector2 size, int item) {
+            return size.Y - (_boxes[item].Shape == PixelShapes.C4Person ? PixelShapes.LabelOffset(PixelShapes.C4Person, size).Y * 2 : 0);
+        }
     }
 
     private (int, int) C4Pair(int edge) => (Math.Min(Graph.Edges[edge].From, Graph.Edges[edge].To), Math.Max(Graph.Edges[edge].From, Graph.Edges[edge].To));
@@ -222,8 +231,9 @@ internal sealed partial class PixelGraph {
                 Graph.SetSize(child, sizes[child]);
                 clusters.Add(child);
             }
-            else
+            else {
                 nodes.Add(child);
+            }
         }
         FlowDirection flow = state.Directions[group];
         bool columns = flow is FlowDirection.Left or FlowDirection.Right;
@@ -248,7 +258,7 @@ internal sealed partial class PixelGraph {
             return content;
         float header = 8 + _boxes[group].LabelSize.Y;
         float padding = MathF.Max(8, margin);
-        return new(MathF.Max(content.X + padding * 2, _boxes[group].LabelSize.X + 32), header + content.Y + padding * 2);
+        return new(MathF.Max(content.X + (padding * 2), _boxes[group].LabelSize.X + 32), header + content.Y + (padding * 2));
     }
 
     private Vector2 C4Rows(in C4GridState state, List<int> members, int perLine, Vector2 gap, bool columns, bool reverse, float indent = 0) {
@@ -281,23 +291,29 @@ internal sealed partial class PixelGraph {
                 float middle = columns ? 0 : Anchor(first);
                 float top = middle > 0 ? positions[members[first]].Y - middle + Middle(members[first]) : 0;
                 float height = 0;
-                if (middle > 0)
+                if (middle > 0) {
                     for (int i = first; i < end; i++)
                         height = MathF.Max(height, sizes[members[i]].Y + middle - Middle(members[i]));
+                }
+
                 for (int i = first; i < end; i++) {
                     int child = members[i];
-                    if (columns)
+                    if (columns) {
                         positions[child].X = extent.X - positions[child].X - sizes[child].X;
-                    else
+                    }
+                    else {
                         positions[child].Y = middle > 0 ? extent.Y - top - height + middle - Middle(child)
                             : extent.Y - positions[child].Y - sizes[child].Y;
+                    }
                 }
             }
         }
         return extent;
 
-        float Middle(int child) => sizes[child].Y / 2 + (_boxes[child].Shape == PixelShapes.C4Person
+        float Middle(int child) {
+            return (sizes[child].Y / 2) + (_boxes[child].Shape == PixelShapes.C4Person
             ? PixelShapes.LabelOffset(PixelShapes.C4Person, sizes[child]).Y : 0);
+        }
 
         float Anchor(int first) {
             float middle = 0;

@@ -1,7 +1,5 @@
 using System.Numerics;
 using Diagramma.Charts;
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Charts;
 
@@ -217,7 +215,7 @@ public class PublicChartTests {
 
     [Fact]
     public void EmptyTexts_AreNone() {
-        ChartModel Chart(string? text) {
+        static ChartModel Chart(string? text) {
             var chart = new ChartModel { Title = text };
             (chart.XAxis.Title, chart.YAxis.Title, chart.YAxis.Unit, chart.YAxis.Format) = (text, text, text, text);
             chart.Add(ChartKind.Line, text, [1, 2]).Name = text;
@@ -272,7 +270,7 @@ public class PublicChartTests {
         Says<ArgumentException>("2 for 1", () => ChartModel.Pie(["a", "b"], [1]));
         Says<ArgumentException>("-1", () => ChartModel.Pie(["a", "b"], [1, -1]));
         Says<ArgumentException>("NaN", () => ChartModel.Pie(["a"], [double.NaN]));
-        ChartModel pie = ChartModel.Pie(["a", "b"], [1, 2]);
+        var pie = ChartModel.Pie(["a", "b"], [1, 2]);
         Says<ArgumentException>("one series", () => pie.Add(ChartKind.Line, null, [1]));
         Says<ArgumentException>("2 for 3", () => pie.Series[0].SetValues([1, 2, 3]));
         Says<ArgumentException>("coordinates", () => pie.Series[0].SetValues([1.0, 2], [1, 2]));

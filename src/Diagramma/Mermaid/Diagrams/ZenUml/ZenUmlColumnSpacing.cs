@@ -34,9 +34,11 @@ internal static class ZenUmlColumnSpacing {
     internal static void Solve<TState>(int count, Span<Constraint> constraints, TState state, Action<TState, int, float> place) {
         constraints.Sort();
         int kept = 0;
-        for (int i = 0; i < constraints.Length; i++) // the widest of each pair comes first
+        for (int i = 0; i < constraints.Length; i++) { // the widest of each pair comes first
             if (kept == 0 || constraints[i].To != constraints[kept - 1].To || constraints[i].From != constraints[kept - 1].From)
                 constraints[kept++] = constraints[i];
+        }
+
         ReadOnlySpan<Constraint> distances = constraints[..kept];
         Place[] rented = ArrayPool<Place>.Shared.Rent(count);
         try {
@@ -73,7 +75,7 @@ internal static class ZenUmlColumnSpacing {
             for (; end < distances.Length && distances[end].To == i; end++) {
                 ref readonly Place from = ref places[distances[end].From];
                 double other = from.At + distances[end].Distance;
-                if (other > at + Close || other > at - Close && from.Speed > speed)
+                if (other > at + Close || (other > at - Close && from.Speed > speed))
                     (at, speed, before) = (other, from.Speed, distances[end].From);
             }
             (place.At, place.Speed, place.Before) = (at, speed, before);

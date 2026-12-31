@@ -23,8 +23,9 @@ internal static class IdEdit {
             string bare = known.Trim('"', '\'');
             if ((id is null || bare.Length > id.Length) && bare.Length > 0
                 && source.AsSpan(Math.Max(0, start - bare.Length), Math.Min(source.Length, end + bare.Length) - Math.Max(0, start - bare.Length)).Contains(bare, StringComparison.Ordinal)
-                && Holding(source, bare, start, at) >= 0)
+                && Holding(source, bare, start, at) >= 0) {
                 id = bare;
+            }
         }
         if (id is null)
             return null;
@@ -85,9 +86,13 @@ internal static class IdEdit {
                 text.Append('\n').Append(Place(link.From)).Append(' ').Append(link.Kind).Append(' ').Append(Place(link.To)).Append(' ').Append(link.Label);
             return new(text.ToString());
 
-            int Place(string? name) => name is not null && at.TryGetValue(name, out int place) ? place : -1;
-            void Add(in Element element) =>
+            int Place(string? name) {
+                return name is not null && at.TryGetValue(name, out int place) ? place : -1;
+            }
+
+            void Add(in Element element) {
                 text.Append('\n').Append(element.Kind).Append(' ').Append(Place(element.Group)).Append(' ').Append(element.Label == old ? id : element.Label);
+            }
         }
     }
 
@@ -106,7 +111,7 @@ internal static class IdEdit {
         foreach (Link link in model.Links)
             AddText(link.LabelSpan, null);
         texts.Sort(static (a, b) => a.Start - b.Start);
-        IReadOnlyList<string> keywords = model.Document.Type is { } own ? Mermaid.MermaidNames.GetKeywords(own) : [];
+        IReadOnlyList<string> keywords = model.Document.Type is { } own ? MermaidNames.GetKeywords(own) : [];
         bool isBody = false;
         int nextText = 0;
         for (int line = Completer.BodyStart(source); line < source.Length;) {
@@ -138,7 +143,9 @@ internal static class IdEdit {
         }
 
         // A label that is the same word as the id stays: A[A].
-        bool IsShape(SourceSpan span) => span.Start > 0 && source[span.Start - 1] is '[' or '(' or '{' or '/' or '\\' or '>' && model.HasLinks;
+        bool IsShape(SourceSpan span) {
+            return span.Start > 0 && source[span.Start - 1] is '[' or '(' or '{' or '/' or '\\' or '>' && model.HasLinks;
+        }
 
         // The first word is the id itself, or a keyword before one; the text of any other keyword is not looked at.
         bool IsTextLine(ReadOnlySpan<char> first) {
@@ -169,13 +176,13 @@ internal static class IdEdit {
 
     private static bool StandsAlone(ReadOnlySpan<char> line, int at, int length, bool isSequence) {
         ReadOnlySpan<char> before = line[..at], after = line[(at + length)..];
-        if (after is [var next, ..] && (char.IsLetterOrDigit(next) || next == '_') || !isSequence && after is ['-', var letter, ..] && char.IsLetterOrDigit(letter))
+        if ((after is [var next, ..] && (char.IsLetterOrDigit(next) || next == '_')) || (!isSequence && after is ['-', var letter, ..] && char.IsLetterOrDigit(letter)))
             return false;
         if (before is not [.., var last])
             return true;
         if (isSequence && last == 'x' && before is [.., '-', 'x'])
             return true;
-        return !(char.IsLetterOrDigit(last) || last == '_' || !isSequence && last == '-' && before is [.., var letterBefore, '-'] && char.IsLetterOrDigit(letterBefore));
+        return !(char.IsLetterOrDigit(last) || last == '_' || (!isSequence && last == '-' && before is [.., var letterBefore, '-'] && char.IsLetterOrDigit(letterBefore)));
     }
 
     /// <summary>In quotes it is a text, unless it is all there is in them: <c>"My id"</c>.</summary>

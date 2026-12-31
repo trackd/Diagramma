@@ -59,7 +59,7 @@ internal sealed class TreeContent : ChartContent {
     private const byte ParentAlpha = 26;
 
     private double[] Totals() {
-        var totals = new double[Items.Count];
+        double[] totals = new double[Items.Count];
         for (int i = 0; i < Items.Count; i++) {
             TreeItem item = Items[i];
             if (item is null || item.Parent < -1 || item.Parent >= i)
@@ -90,17 +90,18 @@ internal sealed class TreeContent : ChartContent {
                 throw new InvalidOperationException("A hierarchy nests too deeply to be drawn as a treemap.");
             }
         }
-        else
+        else {
             Flame(canvas, totals);
+        }
     }
 
     // ----- treemap
 
     private void Treemap(ContentCanvas canvas, double[] totals) {
         PixelChart chart = canvas.Chart;
-        var first = new int[Items.Count];
-        var last = new int[Items.Count];
-        var next = new int[Items.Count];
+        int[] first = new int[Items.Count];
+        int[] last = new int[Items.Count];
+        int[] next = new int[Items.Count];
         Array.Fill(first, -1);
         Array.Fill(next, -1);
         int root = -1, lastRoot = -1;
@@ -126,7 +127,7 @@ internal sealed class TreeContent : ChartContent {
         if (HasLook)
             root = TreemapTiling.Sort(root, first, next, totals);
         var inherited = new SceneStyle[Items.Count];
-        var section = new int[Items.Count];
+        int[] section = new int[Items.Count];
         for (int i = 0, count = 0; i < Items.Count; i++) {
             int parent = Items[i].Parent;
             inherited[i] = !HasLook && parent >= 0 ? inherited[parent].Merge(Items[i].Style) : Items[i].Style;
@@ -140,9 +141,9 @@ internal sealed class TreeContent : ChartContent {
         float wantedWidth = Look?.NodeWidth is > 0 ? Look.NodeWidth.Value * 10 : HasLook ? chart.Em(62.5f) : chart.Em(70);
         bool fitting = HasLook && !canvas.HasWidth && Look?.NodeWidth is not > 0 &&
             chart.Options.Width is { } available && float.IsFinite(available) && available > 0 &&
-            available < wantedWidth + chart.Margin * 2;
+            available < wantedWidth + (chart.Margin * 2);
         if (fitting)
-            wantedWidth = MathF.Max(chart.Em(10), chart.Options.Width!.Value - chart.Margin * 2);
+            wantedWidth = MathF.Max(chart.Em(10), chart.Options.Width!.Value - (chart.Margin * 2));
         // Mermaid's view takes in half the outline of the outer cells, by the theme's widths (diagram-treemap layout/layout.ts computeBounds).
         float edge = 0;
         for (int i = root; painted && i >= 0; i = next[i])
@@ -235,15 +236,18 @@ internal sealed class TreeContent : ChartContent {
                 float headingHeight = header;
                 byte alpha = painted ? style.FillOpacity ?? paint.SectionFillAlpha : HasLook ? style.FillOpacity ?? 153 : ParentAlpha;
                 // What is left of the style: its opacity over the fill's own is the fill's alpha above, and an authored stroke-opacity is in place of the theme's.
-                var sectionStart = chart.Scene.Recorded;
+                (int Commands, int Labels) sectionStart = chart.Scene.Recorded;
                 SceneStyle look = style with { FillOpacity = null };
                 chart.Fill(x, y, w, h, fill, alpha);
                 // An authored stroke keeps the theme's opacity too (diagram-treemap render.ts).
-                if (painted)
+                if (painted) {
                     chart.Scene.StrokeRectangle(new(x, y), new(x + w, y + h), 0, new RgbaColor(style.Stroke.IsDefault ? paint.SectionStroke[slot] : style.Stroke.Paint, style.More?.StrokeOpacity is null ? paint.SectionStrokeAlpha : (byte)255),
                         style.LineWidth(paint.SectionStrokeWidth), style.StrokeDash);
-                else
+                }
+                else {
                     chart.Outline(x, y, w, h, style.Stroke.IsDefault ? HasLook ? fill : mark.Ink : style.Stroke.Paint, style.LineWidth(HasLook ? 1 : mark.Outline), pattern: style.StrokeDash);
+                }
+
                 chart.Scene.Fade(sectionStart, look);
                 if (named) {
                     int color = !style.Color.IsDefault ? style.Color.Paint : painted ? paint.SectionLabel[slot] : HasLook ? chart.Options.Theme?.Text.Rgb ?? PixelScene.Foreground : chart.TextOn(new(fill, ParentAlpha));
@@ -280,15 +284,17 @@ internal sealed class TreeContent : ChartContent {
                             chart.Text(label, x + pad, y + (header / 2), color: color, bold: true);
                     }
                     else if (fitting) {
-                        PixelText caption = chart.WrapBounded(label, nameFont, MathF.Max(1, w - pad * 2), true);
+                        PixelText caption = chart.WrapBounded(label, nameFont, MathF.Max(1, w - (pad * 2)), true);
                         if (caption.Size.Y + pad < h) {
                             headingHeight = MathF.Max(header, caption.Size.Y + pad);
-                            chart.Block(caption, x + pad, y + pad / 2, color: color, decoration: nameLook,
+                            chart.Block(caption, x + pad, y + (pad / 2), color: color, decoration: nameLook,
                                 lineHeight: nameFont.LineHeight);
                         }
                     }
-                    else if (HasLook && Shorten(label, nameFont, bold, nameRoom) is { } shown && nameFont.Measure(shown, bold) is var cut && cut + nameInset <= w)
+                    else if (HasLook && Shorten(label, nameFont, bold, nameRoom) is { } shown && nameFont.Measure(shown, bold) is var cut && cut + nameInset <= w) {
                         chart.Put(shown, nameFont, x + nameInset, y + (header / 2), cut, color, nameLook);
+                    }
+
                     if (!HasLook) {
                         bool beside = showValues && one && name + value + (pad * 4) <= w;
                         if (!one || name > nameRoom)
@@ -325,7 +331,7 @@ internal sealed class TreeContent : ChartContent {
             // Mermaid's cells are already inset by half the padding.
             float space = HasLook ? 0 : MathF.Min(Look?.Padding ?? 1, MathF.Min(w, h) / 8);
             byte leafAlpha = painted ? style.FillOpacity ?? paint.LeafFillAlpha : HasLook ? style.FillOpacity ?? 77 : (byte)255;
-            var leafStart = chart.Scene.Recorded;
+            (int Commands, int Labels) leafStart = chart.Scene.Recorded;
             if (!HasLook && style.Stroke.IsDefault)
                 chart.Mark(new(x + space, y + space), new(x + w - space, y + h - space), mark);
             else if (!onPage || !style.Fill.IsDefault)
@@ -359,7 +365,7 @@ internal sealed class TreeContent : ChartContent {
                 float byHeight = MathF.Max(least, MathF.Min((room - gap) / 1.6f, room - gap - least));
                 float size = MathF.Min(chart.Em(2.375f), MathF.Min(chart.Font.Size * (w - (space * 2) - (pad * 2)) / MathF.Max(1, measured), byHeight));
                 if (size >= least && size <= room) {
-                    LabelFont font = (style.More?.Apply(chart.Font with { Size = size }) ?? chart.Font with { Size = size }), numberFont = font with { Size = MathF.Max(least, size * 0.6f) };
+                    LabelFont font = style.More?.Apply(chart.Font with { Size = size }) ?? chart.Font with { Size = size }, numberFont = font with { Size = MathF.Max(least, size * 0.6f) };
                     float labelWidth = font.Measure(label), totalWidth = numberFont.Measure(total);
                     // A number narrower than its leaf keeps its 8 px, if with less room beside it than the name has.
                     float beside = numberFont.Size <= least ? MathF.Min(pad, chart.Em(0.0625f)) : pad;
@@ -387,7 +393,7 @@ internal sealed class TreeContent : ChartContent {
                     return;
                 }
             }
-            PixelText text = fitting ? chart.WrapBounded(label, chart.Font, MathF.Max(1, w - pad * 2), (decoration & LabelDecoration.Bold) != 0)
+            PixelText text = fitting ? chart.WrapBounded(label, chart.Font, MathF.Max(1, w - (pad * 2)), (decoration & LabelDecoration.Bold) != 0)
                 : chart.Wrap(label, w - (pad * 2), (decoration & LabelDecoration.Bold) != 0);
             if (!HasLook && (text.Size.X + (pad * 2) > w || text.Size.Y > h - 2) && w - (pad * 2) >= chart.Em(3) && h - 2 >= chart.Line)
                 text = chart.Fit(label, chart.Font, w - (pad * 2), (int)((h - 2) / chart.Line), (decoration & LabelDecoration.Bold) != 0);
@@ -421,8 +427,14 @@ internal sealed class TreeContent : ChartContent {
             }
             if (availableWidth < minBox || availableHeight < minBox || (complex && availableHeight < least))
                 return;
-            float ValueSize(float size) => MathF.Max(leastValue, MathF.Min(mostValue, MathF.Round(size / px * 0.6f) * px));
-            LabelFont Face(float size) => more?.Apply(chart.Font with { Size = size }) ?? chart.Font with { Size = size };
+            float ValueSize(float size) {
+                return MathF.Max(leastValue, MathF.Min(mostValue, MathF.Round(size / px * 0.6f) * px));
+            }
+
+            LabelFont Face(float size) {
+                return more?.Apply(chart.Font with { Size = size }) ?? chart.Font with { Size = size };
+            }
+
             float size = MathF.Max(least, MathF.Min(start, MathF.Floor((availableHeight - gap - leastValue) / px) * px));
             while (size > least && size + gap + ValueSize(size) > availableHeight)
                 size -= px;
@@ -544,9 +556,15 @@ internal sealed class TreeContent : ChartContent {
             }
             if (availableWidth < minBox || availableHeight < minBox)
                 return;
-            PixelText Block(float size) => runs is not null ? new PixelText(runs, chart.Font with { Size = size }, float.PositiveInfinity, false)
+            PixelText Block(float size) {
+                return runs is not null ? new PixelText(runs, chart.Font with { Size = size }, float.PositiveInfinity, false)
                 : new PixelText(label.AsMemory(), chart.Font with { Size = size }, float.PositiveInfinity, false);
-            float ValueSize(float size) => MathF.Max(leastValue, MathF.Min(mostValue, MathF.Round(size / px * 0.6f) * px));
+            }
+
+            float ValueSize(float size) {
+                return MathF.Max(leastValue, MathF.Min(mostValue, MathF.Round(size / px * 0.6f) * px));
+            }
+
             PixelText measured = Block(start);
             Vector2 unit = measured.Size / start;
             float widest = unit.X > 0 ? MathF.Min(start, MathF.Floor(availableWidth / unit.X / px) * px) : start;
@@ -610,9 +628,13 @@ internal sealed class TreeContent : ChartContent {
             }
         }
 
-        double Across(double value) => HasLook ? margin + ((value - margin) * narrowing) : value;
+        double Across(double value) {
+            return HasLook ? margin + ((value - margin) * narrowing) : value;
+        }
 
-        float Snap(double value, float origin) => HasLook ? (float)(Math.Floor(value - origin + 0.5) + origin) : (float)value;
+        float Snap(double value, float origin) {
+            return HasLook ? (float)(Math.Floor(value - origin + 0.5) + origin) : (float)value;
+        }
 
         // Mermaid's cells come without d3's `paddingInner`, half the padding off every side.
         void Squarify(int from, double x0, double y0, double x1, double y1) {
@@ -675,7 +697,7 @@ internal sealed class TreeContent : ChartContent {
     private void Flame(ContentCanvas canvas, double[] totals) {
         PixelChart chart = canvas.Chart;
         // Items of one name in one place are one frame.
-        var frameOf = new int[Items.Count];
+        int[] frameOf = new int[Items.Count];
         var frames = new List<(int Item, int Parent, int Depth, List<int> Children)>();
         var weights = new List<double>();
         var places = new Dictionary<(int, string), int>();
@@ -697,8 +719,9 @@ internal sealed class TreeContent : ChartContent {
         foreach ((_, _, _, List<int> children) in frames)
             children.Sort((a, b) => string.CompareOrdinal(Items[frames[a].Item].Name, Items[frames[b].Item].Name));
         List<int> roots = [];
-        if (focus >= 0)
+        if (focus >= 0) {
             roots.Add(focus);
+        }
         else {
             for (int i = 0; i < frames.Count; i++) {
                 if (frames[i].Parent < 0)
@@ -714,7 +737,7 @@ internal sealed class TreeContent : ChartContent {
         for (int i = 0; i < frames.Count; i++)
             depth = Math.Max(depth, frames[i].Depth - first + 1);
         // The frames that are to be seen, and how many of them have their name.
-        var seen = new bool[frames.Count];
+        bool[] seen = new bool[frames.Count];
         for (int i = 0; i < frames.Count; i++) {
             seen[i] = focus < 0 || i == focus || (frames[i].Parent >= 0 && seen[frames[i].Parent]);
             canvas.OmittedNames += seen[i] && Items[frames[i].Item].Name.Length > 0 ? 1 : 0;

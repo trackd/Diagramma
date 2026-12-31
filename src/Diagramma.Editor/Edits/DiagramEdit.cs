@@ -7,7 +7,9 @@ namespace Diagramma.Editor;
 /// syntax are written so that they show, and a line feed becomes a <c>&lt;br/></c>.
 /// </summary>
 public sealed class DiagramEdit {
-    private DiagramEdit(EditRequest request) => Request = request;
+    private DiagramEdit(EditRequest request) {
+        Request = request;
+    }
 
     internal EditRequest Request { get; }
 

@@ -1,6 +1,5 @@
 using System.Text.Json;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Agentflow;
 
@@ -22,7 +21,8 @@ public sealed class AgentflowLabelDiagnosticTests {
         Diagnostic[] warnings = document.Diagnostics.ToArray().Where(IsLabelWarning).ToArray();
         string[] expected = entry.GetProperty("warnings").EnumerateArray().Select(item => item.GetProperty("code").GetString()!).Order().ToArray();
         Assert.Equal(expected, warnings.Select(item => item.Code switch {
-            DiagnosticCode.MathNotRendered => "MATH_NOT_RENDERED", _ => "ICON_NOT_RENDERED",
+            DiagnosticCode.MathNotRendered => "MATH_NOT_RENDERED",
+            _ => "ICON_NOT_RENDERED",
         }).Order());
         foreach (Diagnostic warning in warnings) {
             Assert.Equal(DiagnosticSeverity.Warning, warning.Severity);

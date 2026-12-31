@@ -39,7 +39,7 @@ internal sealed partial class CSharpGit(SourceModel model, CSharpCode code) : CS
             string source = Model.Document.Source;
             switch (node.Kind) {
                 case SyntaxKind.GitCommit: {
-                    var commit = node.As<GitCommit>();
+                    GitCommit commit = node.As<GitCommit>();
                     string id = Value(commit.IdSpan);
                     if (id.Length > 0 && !_commits.Add(id)) {
                         Code.Lost($"The id of a second commit {id}, of which Mermaid draws only the last one.");
@@ -52,7 +52,7 @@ internal sealed partial class CSharpGit(SourceModel model, CSharpCode code) : CS
                     break;
                 }
                 case SyntaxKind.GitBranch: {
-                    var branch = node.As<GitBranch>();
+                    GitBranch branch = node.As<GitBranch>();
                     Open(Name(branch.NameSpan), branch.Order);
                     break;
                 }
@@ -66,7 +66,7 @@ internal sealed partial class CSharpGit(SourceModel model, CSharpCode code) : CS
                     break;
                 }
                 case SyntaxKind.GitMerge: {
-                    var merge = node.As<GitMerge>();
+                    GitMerge merge = node.As<GitMerge>();
                     string id = Value(merge.IdSpan), tags = Tags(node, merge.TagSpan, !merge.TagSpan.IsEmpty);
                     _commits.Add(id);
                     Code.Call(CSharpNames.Merge, Text(Name(merge.NameSpan)), id.Length > 0 ? Text(id) : tags.StartsWith('[') ? "null" : null, tags,
@@ -74,7 +74,7 @@ internal sealed partial class CSharpGit(SourceModel model, CSharpCode code) : CS
                     break;
                 }
                 case SyntaxKind.GitCherryPick: {
-                    var pick = node.As<GitCherryPick>();
+                    GitCherryPick pick = node.As<GitCherryPick>();
                     Code.Call(CSharpNames.CherryPick, Text(Value(pick.IdSpan)), Tags(node, pick.TagSpan, pick.HasTag), pick.ParentSpan.IsEmpty ? null : Named(CSharpNames.ParentArgument, Text(Value(pick.ParentSpan))));
                     break;
                 }
@@ -96,7 +96,9 @@ internal sealed partial class CSharpGit(SourceModel model, CSharpCode code) : CS
                 };
             }
 
-            string Name(SourceSpan span) => span.Start > 0 && source[span.Start - 1] is '"' or '\'' ? Value(span) : span.Of(source).ToString();
+            string Name(SourceSpan span) {
+                return span.Start > 0 && source[span.Start - 1] is '"' or '\'' ? Value(span) : span.Of(source).ToString();
+            }
         }
         while (_open.Count > 1)
             Close();

@@ -5,8 +5,6 @@ using System.IO.Compression;
 using System.Text;
 using System.Xml;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Imaging;
 
@@ -203,15 +201,23 @@ public sealed class PictureSourceTests {
             for (int edits = random.Next(1, 5); edits > 0 && file.Count > 0; edits--) {
                 int at = random.Next(Math.Min(reach, file.Count));
                 switch (random.Next(4)) {
-                    case 0: file[at] = (byte)random.Next(256); break;
-                    case 1: file.InsertRange(at, Bytes(parts[random.Next(parts.Length)])); break;
-                    case 2: file.RemoveRange(at, random.Next(1, Math.Min(40, file.Count - at) + 1)); break;
-                    default: file.RemoveRange(at, file.Count - at); break;
+                    case 0:
+                        file[at] = (byte)random.Next(256);
+                        break;
+                    case 1:
+                        file.InsertRange(at, Bytes(parts[random.Next(parts.Length)]));
+                        break;
+                    case 2:
+                        file.RemoveRange(at, random.Next(1, Math.Min(40, file.Count - at) + 1));
+                        break;
+                    default:
+                        file.RemoveRange(at, file.Count - at);
+                        break;
                 }
             }
             byte[] bytes = [.. file];
             // With its checksum mended, damage reaches what is behind it.
-            if (random.Next(2) == 0 && bytes.AsSpan().StartsWith(_png.AsSpan(0, 8)) && Chunk(bytes, "iTXt") is (> 0, var length) chunk)
+            if (random.Next(2) == 0 && bytes.AsSpan().StartsWith(_png.AsSpan(0, 8)) && Chunk(bytes, "iTXt") is ( > 0, var length) chunk)
                 BinaryPrimitives.WriteUInt32BigEndian(bytes.AsSpan(chunk.At + length - 4), Checksums.Crc32(bytes.AsSpan(chunk.At + 4, length - 8)));
             Exception? thrown = Record.Exception(() => Read(bytes));
             Assert.True(thrown is null, $"case {i}: {thrown}\n{Convert.ToBase64String(bytes.AsSpan(0, Math.Min(bytes.Length, 1500)))}");

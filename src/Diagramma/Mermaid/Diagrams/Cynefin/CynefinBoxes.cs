@@ -91,7 +91,7 @@ internal static class CynefinBoxes {
 
     /// <summary>A label's lines as Mermaid lays them out in cells, each wrapped between words at <paramref name="target"/>; a longer word stays whole.</summary>
     private static void Wrap(string text, int target, List<string> lines) {
-        Layout.WorkWatch.Check();
+        WorkWatch.Check();
         var line = new StringBuilder();
         foreach (string written in TextDrops.Lines(text)) {
             int used = 0;
@@ -141,7 +141,7 @@ internal static class CynefinBoxes {
         var sketch = new CellSketch(ascii);
         var domains = new Domain[5];
         for (int i = 0; i < domains.Length; i++) {
-            var domain = domains[i] = new Domain();
+            Domain domain = domains[i] = new Domain();
             domain.Labels.Add([s_titles[i]]);
             if (descriptions) {
                 if (s_models[i].Length > 0)
@@ -191,7 +191,7 @@ internal static class CynefinBoxes {
     }
 
     private static void Box(CellSketch sketch, Domain domain, int x, int top, int width, int height) {
-        Layout.WorkWatch.Check();
+        WorkWatch.Check();
         sketch.BoxFrame(x, top, width, height);
         int y = top + 1;
         foreach (List<string> label in domain.Labels) {

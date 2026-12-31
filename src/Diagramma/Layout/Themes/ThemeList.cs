@@ -11,7 +11,9 @@ namespace Diagramma.Layout.Themes;
 internal sealed class ThemeList<T> : IReadOnlyList<T> {
     private readonly T[] _items;
 
-    private ThemeList(T[] items) => _items = items;
+    private ThemeList(T[] items) {
+        _items = items;
+    }
 
     public int Count => _items.Length;
 

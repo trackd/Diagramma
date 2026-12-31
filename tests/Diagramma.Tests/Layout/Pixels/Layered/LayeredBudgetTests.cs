@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Numerics;
 using System.Text;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Layout.Pixels.Layered;
 
@@ -100,7 +99,7 @@ public sealed class LayeredBudgetTests {
         Draw(boxes: 10_000, straight: false);
 
         void Draw(int boxes, bool straight) {
-            var source = new StringBuilder(header).Append('\n');
+            StringBuilder source = new StringBuilder(header).Append('\n');
             if (header[0] == 'r') {
                 for (int i = 0; i < boxes; i++)
                     source.Append("requirement n").Append(i).Append(" {\n}\n");
@@ -123,7 +122,7 @@ public sealed class LayeredBudgetTests {
     [InlineData("c4-beta container", "container n{0} \"N{0}\"", "n{0} --> n{1}")]
     [InlineData("---\nconfig:\n  layout: layered\n---\narchitecture-beta", "service n{0}(server)[N{0}]", "n{0}:B --> T:n{1}")]
     public void LongestLinksStraight_IsSaidOnce(string header, string box, string link) {
-        var source = new StringBuilder(header).Append('\n');
+        StringBuilder source = new StringBuilder(header).Append('\n');
         for (int i = 0; i < 9; i++)
             source.AppendFormat(CultureInfo.InvariantCulture, box, i).Append('\n');
         for (int i = 1; i < 9; i++)

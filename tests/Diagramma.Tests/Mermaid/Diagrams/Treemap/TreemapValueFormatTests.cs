@@ -1,7 +1,5 @@
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Treemap;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Treemap;
 
@@ -34,7 +32,7 @@ public sealed class TreemapValueFormatTests {
     [InlineData("c", 1234.56789, "1234.56789")]
     [InlineData(".0g", 1.25, "1")]
     public void NumericFormats_ProduceReadableLabels(string source, double value, string expected) {
-        Assert.True(TreemapValueFormat.TryParse(source, out var format));
+        Assert.True(TreemapValueFormat.TryParse(source, out TreemapValueFormat format));
         Span<char> buffer = stackalloc char[1024];
         Assert.True(format.TryFormat(value, buffer, out int written));
         Assert.Equal(expected, buffer[..written].ToString());
@@ -48,17 +46,20 @@ public sealed class TreemapValueFormatTests {
     public void AuthoredFormat_ChangesLabelsWithoutChangingWeightsOrSource(bool modern) {
         using var context = new MermaidParserContext();
         const string body = "treemap\n\"Group\"\n  \"Alpha\": 1234.567\n  \"Beta\": 765.433";
-        var plain = Arrange(context.ParseReused(body), modern);
+        PixelScene plain = Arrange(context.ParseReused(body), modern);
         string source = "%%{init:{\"treemap\":{\"valueFormat\":\",.2f\"}}}%%\n" + body;
-        var document = context.ParseReused(source);
-        var formatted = Arrange(document, modern);
-        var texts = Xml(formatted).Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value).ToArray();
+        MermaidDocument document = context.ParseReused(source);
+        PixelScene formatted = Arrange(document, modern);
+        string[] texts = Xml(formatted).Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value).ToArray();
         Assert.Contains("1,234.57", texts);
         Assert.Contains("765.43", texts);
         Assert.Contains("2,000.00", texts);
         Assert.Equal(plain.Parts.Select(part => (part.Kind, part.Id, part.Text)), formatted.Parts.Select(part => (part.Kind, part.Id, part.Text)));
-        static IEnumerable<string> Tiles(PixelScene scene) => Xml(scene).Descendants().Where(element => element.Name.LocalName == "rect")
+        static IEnumerable<string> Tiles(PixelScene scene) {
+            return Xml(scene).Descendants().Where(element => element.Name.LocalName == "rect")
             .Select(element => string.Join("/", new[] { "x", "y", "width", "height" }.Select(name => (string?)element.Attribute(name))));
+        }
+
         Assert.Equal(Tiles(plain), Tiles(formatted));
         Assert.Equal(source, document.Source.ToString());
         Assert.Empty(document.Diagnostics.ToArray());
@@ -70,10 +71,10 @@ public sealed class TreemapValueFormatTests {
     [InlineData("2")]
     public void InvalidFormat_WarnsOnceAtItsValueAndKeepsTheTreemapReadable(string value) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("%%{init:{\"treemap\":{\"valueFormat\":" + value + "}}}%%\ntreemap\n\"Alpha\": 1234.5");
+        MermaidDocument document = context.ParseReused("%%{init:{\"treemap\":{\"valueFormat\":" + value + "}}}%%\ntreemap\n\"Alpha\": 1234.5");
         for (int retry = 0; retry < 2; retry++) {
             Assert.Contains(Xml(Arrange(document, true)).Descendants(), element => element.Name.LocalName == "text" && element.Value == "1,234.5");
-            var warning = Assert.Single(document.Diagnostics.ToArray());
+            Diagnostic warning = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(value, document.Text(warning.Span).ToString());
         }
     }
@@ -81,15 +82,15 @@ public sealed class TreemapValueFormatTests {
     [Fact]
     public void WarmedFormatParsingAndFormatting_DoNotAllocateTemporaryStrings() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("---\nconfig:\n  treemap:\n    valueFormat: ',.2f'\n---\n%%{init:{\"treemap\":{\"valueFormat\":null}}}%%\ntreemap\n\"Alpha\": 1234.567");
-        var buffer = new char[1024];
+        MermaidDocument document = context.ParseReused("---\nconfig:\n  treemap:\n    valueFormat: ',.2f'\n---\n%%{init:{\"treemap\":{\"valueFormat\":null}}}%%\ntreemap\n\"Alpha\": 1234.567");
+        char[] buffer = new char[1024];
         for (int i = 0; i < 100; i++)
             TreemapConfiguration.TreemapGeometry(document).ValueFormat!.Value.TryFormat(1234.567, buffer, out _);
         int total = 0;
         long allocated = Allocations.Measure(() => {
             total = 0;
             for (int i = 0; i < 1000; i++) {
-                var format = TreemapConfiguration.TreemapGeometry(document).ValueFormat!.Value;
+                TreemapValueFormat format = TreemapConfiguration.TreemapGeometry(document).ValueFormat!.Value;
                 format.TryFormat(1234.567, buffer, out int written);
                 total += written;
             }

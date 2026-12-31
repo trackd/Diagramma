@@ -1,5 +1,3 @@
-using Diagramma.Mermaid;
-
 
 namespace Diagramma.Tests.Mermaid.Limits;
 
@@ -206,16 +204,16 @@ public sealed class HostileTypeTests {
     [InlineData("RL", 200)]
     [InlineData("BT", 40)]
     public void CellLayout_ArrangesAGraphWithNoNode(string direction, int width) {
-        Assert.True(GraphLayout.Arrange([], [], direction.AsMemory(), ReadOnlyMemory<char>.Empty, width, out var scene));
+        Assert.True(GraphLayout.Arrange([], [], direction.AsMemory(), ReadOnlyMemory<char>.Empty, width, out TextScene? scene));
         Assert.Equal((1, 1), (scene!.Width, scene.Height));
     }
 
     [Fact]
     public void EmptyGridPlacement_DrawsTheMarginsAlone() {
-        using var context = new Diagramma.Mermaid.MermaidParserContext();
-        var document = context.ParseReused("---\nconfig:\n  layout: grid\n---\nusecase");
-        var scene = Assert.IsType<Diagramma.Rendering.PixelScene>(OrNull.Arrange(document));
-        (int width, int height) = scene.GetSize(new Diagramma.RasterOptions());
+        using var context = new MermaidParserContext();
+        MermaidDocument document = context.ParseReused("---\nconfig:\n  layout: grid\n---\nusecase");
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
+        (int width, int height) = scene.GetSize(new RasterOptions());
         Assert.True(width > 0 && height > 0);
     }
 
@@ -235,10 +233,10 @@ public sealed class HostileTypeTests {
     public void OpenTags_AreSearchedOnce(string header) {
         foreach (int length in (ReadOnlySpan<int>)[6_000, 60_000]) {
             string source = header + HostileInputTests.Repeat("<a b=\"", length);
-            using var context = new Diagramma.Mermaid.MermaidParserContext();
-            Diagramma.Mermaid.Parsing.Tokens.LangiumTokens.TagEnd.t_searched = 0;
+            using var context = new MermaidParserContext();
+            LangiumTokens.TagEnd.t_searched = 0;
             Assert.NotEmpty(context.ParseReused(source).Diagnostics.ToArray());
-            Assert.InRange(Diagramma.Mermaid.Parsing.Tokens.LangiumTokens.TagEnd.t_searched, 1, 2 * source.Length);
+            Assert.InRange(LangiumTokens.TagEnd.t_searched, 1, 2 * source.Length);
         }
     }
 
@@ -250,7 +248,7 @@ public sealed class HostileTypeTests {
     public void ArchitectureEdges_AreNotKeptOnTheStack() {
         string source = "architecture-beta\nservice a[A]\nservice b[B]\n" + HostileInputTests.Repeat("a:R -- L:b\n", 20_000 * "a:R -- L:b\n".Length);
         bool drawn = false;
-        var worker = new Thread(() => drawn = Diagramma.Mermaid.MermaidDiagram.TryArrange(source, out _, new PixelLayoutOptions { MaxEdges = 30_000 }), 256 * 1024) { IsBackground = true };
+        var worker = new Thread(() => drawn = MermaidDiagram.TryArrange(source, out _, new PixelLayoutOptions { MaxEdges = 30_000 }), 256 * 1024) { IsBackground = true };
         worker.Start();
         Assert.True(worker.Join(TimeSpan.FromSeconds(60)));
         Assert.True(drawn);

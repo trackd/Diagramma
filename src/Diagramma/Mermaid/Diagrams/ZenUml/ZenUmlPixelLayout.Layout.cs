@@ -1,4 +1,3 @@
-using System.Numerics;
 
 namespace Diagramma.Mermaid.Diagrams.ZenUml;
 
@@ -31,10 +30,12 @@ internal sealed partial class ZenUmlPixelLayout {
     /// <summary>Places the columns, from 0 at the left end of the first one's room.</summary>
     private void PlaceColumns() {
         int capacity = _columns.Count;
-        foreach (var item in _items)
+        foreach (Item item in _items) {
             if (item.Kind == ItemKind.Message && item.From != item.To)
                 capacity++;
-        var rented = ArrayPool<ZenUmlColumnSpacing.Constraint>.Shared.Rent(capacity);
+        }
+
+        ZenUmlColumnSpacing.Constraint[] rented = ArrayPool<ZenUmlColumnSpacing.Constraint>.Shared.Rent(capacity);
         try {
             float width = Solve(rented, 1);
             if (_options.Width is float host && width > Room(host)) {
@@ -48,14 +49,14 @@ internal sealed partial class ZenUmlPixelLayout {
         finally {
             ArrayPool<ZenUmlColumnSpacing.Constraint>.Shared.Return(rented);
         }
-        _rightEdge = MathF.Max(FrameMinimum, _columns[^1].X + _columns[^1].Slot / 2);
+        _rightEdge = MathF.Max(FrameMinimum, _columns[^1].X + (_columns[^1].Slot / 2));
     }
 
     /// <summary>Whether the host asked for a distance between the headers, which the texts of messages then keep to; a document's own is the least.</summary>
     private bool Exact => _options.NodeSpacing != 50 && !_settings.ActorMargin.HasValue;
 
     /// <summary>What a host leaves for the columns beside the frames.</summary>
-    private float Room(float host) => host - (ContentLeft + _outerMargin + _frameLevels * FrameStep) * 2;
+    private float Room(float host) => host - ((ContentLeft + _outerMargin + (_frameLevels * FrameStep)) * 2);
 
     /// <summary>Whether the texts of messages wrap to fit the host.</summary>
     private bool _narrow;
@@ -65,22 +66,22 @@ internal sealed partial class ZenUmlPixelLayout {
         int count = 0;
         for (int i = 1; i < _columns.Count; i++)
             constraints[count++] = new(i - 1, i, (_columns[i - 1].Slot + _columns[i].Slot) / 2);
-        foreach (var item in _items) {
+        foreach (Item item in _items) {
             if (item.Kind != ItemKind.Message || item.From == item.To || Exact)
                 continue;
             float wanted = MathF.Round(item.Text!.Size.X, MidpointRounding.AwayFromZero);
             if (share < 1) {
                 float least = MathF.Min(wanted, MathF.Ceiling(MathF.Max(_messageFont.Size * 5, WordWidth(item.Label, (item as StyledMessage)?.Runs, _messageFont))));
-                wanted = least + (wanted - least) * share;
+                wanted = least + ((wanted - least) * share);
             }
             constraints[count++] = new(Math.Min(item.From, item.To), Math.Max(item.From, item.To),
                 wanted + LabelRoom + (Creates(item) ? _columns[item.To].Slot / 2 : 0));
         }
         ZenUmlColumnSpacing.Solve(_columns.Count, constraints.AsSpan(0, count), this, static (renderer, column, x) => renderer._columns[column].X = x);
         float start = _columns[0].Slot / 2;
-        foreach (var column in _columns)
+        foreach (Column column in _columns)
             column.X += start;
-        return _columns[^1].X + _columns[^1].Slot / 2;
+        return _columns[^1].X + (_columns[^1].Slot / 2);
     }
 
     /// <summary>Whether a message draws the box of the participant it creates.</summary>
@@ -100,9 +101,14 @@ internal sealed partial class ZenUmlPixelLayout {
 
     /// <summary>Gives each item its row, from the top down, and each frame the columns it spans.</summary>
     private void LayoutItems() {
-        var rows = new Rows { Y = _headerBottom - 12, Frame = -1, Container = -1, Fresh = true };
-        rows.Lowest = _headerBottom;
-        foreach (var column in _columns)
+        var rows = new Rows {
+            Y = _headerBottom - 12,
+            Frame = -1,
+            Container = -1,
+            Fresh = true,
+            Lowest = _headerBottom
+        };
+        foreach (Column column in _columns)
             column.Active = 0;
         for (int index = 0; index < _items.Count; index++) {
             Item item = _items[index];
@@ -161,15 +167,18 @@ internal sealed partial class ZenUmlPixelLayout {
         }
         // 13.0.0 rules off every row of a par but the first.
         if (rows.Container >= 0 && rows.Container == rows.Frame && _items[rows.Frame] is FrameItem { Fragment: ZenUmlFragmentKind.Par } frame) {
-            if (rows.Fresh)
+            if (rows.Fresh) {
                 rows.Y += RowGap;
+            }
             else {
                 (frame.Rules ??= []).Add(rows.Y + 0.5f);
                 rows.Y += 1;
             }
         }
-        else if (rows.Fresh)
+        else if (rows.Fresh) {
             rows.Y += RowGap;
+        }
+
         rows.Fresh = false;
     }
 
@@ -181,7 +190,7 @@ internal sealed partial class ZenUmlPixelLayout {
 
     /// <summary>What a text needs above its line beyond the one line of the usual size that a row has room for.</summary>
     private static float ExtraLines(PixelText text) =>
-        MathF.Max(0, text.Lines.Count - 1) * text.Font.LineHeight + MathF.Max(0, text.Font.Ascent - 24);
+        (MathF.Max(0, text.Lines.Count - 1) * text.Font.LineHeight) + MathF.Max(0, text.Font.Ascent - 24);
 
     private void MessageRow(int index, Item item, ref Rows rows) {
         Column source = _columns[item.From], target = _columns[item.To];
@@ -201,7 +210,7 @@ internal sealed partial class ZenUmlPixelLayout {
         if (item.MessageKind == ZenUmlStatementKind.Create) {
             if (Creates(item)) {
                 target.Top = rows.Y;
-                item.Line = rows.Y + target.Height / 2;
+                item.Line = rows.Y + (target.Height / 2);
                 rows.Y += target.Height;
                 item.Top = rows.Y - 2;
             }
@@ -221,8 +230,9 @@ internal sealed partial class ZenUmlPixelLayout {
             item.Top = rows.Y + 29;
             rows.Y += calls ? 31 : 44;
         }
-        else if (isReturn && rows.Calls > 0 && IsLast(index))
+        else if (isReturn && rows.Calls > 0 && IsLast(index)) {
             item.Line = rows.Y + LineOffset + 1;
+        }
         else {
             item.Line = rows.Y + LineOffset;
             item.Top = item.Line - 1.5f;
@@ -236,15 +246,16 @@ internal sealed partial class ZenUmlPixelLayout {
             item.Debt = rows.Debt;
             rows.Fresh = true;
         }
-        else
+        else {
             EndRow(self ? item.Line + 13 : item.Line, ref rows);
+        }
     }
 
     /// <summary>Wraps a message's text to the room that a narrow host leaves it.</summary>
     private void NarrowText(Item item, bool self) {
         float room = self ? MathF.Max(80, Room(_options.Width ?? _rightEdge) - _columns[item.From].X - 16)
             : MathF.Abs(_columns[item.To].X - _columns[item.From].X) - LabelRoom - (Creates(item) ? _columns[item.To].Slot / 2 : 0);
-        var runs = (item as StyledMessage)?.Runs;
+        List<PixelTextLine>? runs = (item as StyledMessage)?.Runs;
         room = MathF.Max(room, MathF.Max(_messageFont.Size * 5, MathF.Min(WordWidth(item.Label, runs, _messageFont) + 1, _wrapCap)));
         if (item.Text!.Size.X > room + 0.5f)
             item.Text = Wrapped(item.Label, runs, _messageFont, room);
@@ -298,7 +309,7 @@ internal sealed partial class ZenUmlPixelLayout {
 
     private void CommentRow(Item item, ref Rows rows) {
         bool fragment = item.Match >= 0;
-        var runs = ReadMarkdown(ref item.Label, Statement(item.Row).CommentSource);
+        List<PixelTextLine>? runs = ReadMarkdown(ref item.Label, Statement(item.Row).CommentSource);
         item.Text = runs is null ? _chart.Wrap(item.Label, _options.Font, float.PositiveInfinity) : new PixelText(runs, _options.Font, float.PositiveInfinity, false);
         item.FromDepth = item.Sender >= 0 ? _columns[item.Sender].Active : 0;
         item.Outer = rows.Frame;
@@ -310,16 +321,16 @@ internal sealed partial class ZenUmlPixelLayout {
     private static float CommentHeight(Item item) => CommentLineHeight * Math.Max(1, item.Text!.Lines.Count);
 
     private void ReferenceRow(Item item, ref Rows rows) {
-        var (left, right) = ReferenceBounds(item);
+        (float left, float right) = ReferenceBounds(item);
         item.Outer = rows.Frame;
         item.NumberText = Measured(item.Number);
         item.Heading = _chart.Wrap("REF", _tabFont, float.PositiveInfinity);
-        var runs = ReadMarkup(ref item.Label, _document.Row(item.Row).Span);
+        List<PixelTextLine>? runs = ReadMarkup(ref item.Label, _document.Row(item.Row).Span);
         item.Text = Wrapped(item.Label, runs, _options.Font, right - left - 20);
         item.Y = rows.Y;
         rows.Y += MathF.Max(ReferenceHeight, 54 + item.Text.Size.Y);
         item.Bottom = rows.Y;
-        foreach (var reference in new ZenUmlStatement(new(_document, item.Row)).References) {
+        foreach (ZenUmlReference reference in new ZenUmlStatement(new(_document, item.Row)).References) {
             if (!reference.TryGetParticipant(out ZenUmlParticipant named))
                 continue;
             int column = ColumnOf(named.Canonical.Node.Index);
@@ -332,12 +343,12 @@ internal sealed partial class ZenUmlPixelLayout {
 
     private void DividerRow(Item item, ref Rows rows) {
         item.Label = Emoji(item.Label);
-        var runs = ReadMarkup(ref item.Label, _document.Row(item.Row).Span);
+        List<PixelTextLine>? runs = ReadMarkup(ref item.Label, _document.Row(item.Row).Span);
         item.Text = Wrapped(item.Label, runs, _options.Font, _narrow ? MathF.Max(HeaderWidth, _rightEdge - 40) : _wrapCap);
         float more = Overflow(item.Text);
         item.Y = rows.Y;
-        item.Line = rows.Y + (DividerHeight + more) / 2;
-        item.Bottom = item.Line + (DividerBox + more) / 2;
+        item.Line = rows.Y + ((DividerHeight + more) / 2);
+        item.Bottom = item.Line + ((DividerBox + more) / 2);
         rows.Y += DividerHeight + more;
         EndRow(item.Bottom, ref rows);
     }
@@ -358,8 +369,10 @@ internal sealed partial class ZenUmlPixelLayout {
             item.ToDepth = _columns[item.To].Active;
             TouchOne(item, item.To);
         }
-        else if (_columns[0].Row == -1)
+        else if (_columns[0].Row == -1) {
             TouchOne(item, 0);
+        }
+
         ReadCaption(item, _document.Row(item.Row).Span);
         item.TabWidth = TabWidth(item);
         item.TabHeight = FragmentTab + Overflow(item.Heading);
@@ -422,27 +435,42 @@ internal sealed partial class ZenUmlPixelLayout {
             condition = !label.IsEmpty;
             titled = condition && frame.Fragment == ZenUmlFragmentKind.Section;
             (keyword, word) = frame.Fragment switch {
-                ZenUmlFragmentKind.Alt => ("alt", "ALT"), ZenUmlFragmentKind.Loop => ("loop", "LOOP"), ZenUmlFragmentKind.Opt => ("opt", "OPT"),
-                ZenUmlFragmentKind.Par => ("par", "PAR"), ZenUmlFragmentKind.Try => ("try", "TRY"), ZenUmlFragmentKind.Critical => ("critical", "CRITICAL"), _ => ("section", "SECTION"),
+                ZenUmlFragmentKind.Alt => ("alt", "ALT"),
+                ZenUmlFragmentKind.Loop => ("loop", "LOOP"),
+                ZenUmlFragmentKind.Opt => ("opt", "OPT"),
+                ZenUmlFragmentKind.Par => ("par", "PAR"),
+                ZenUmlFragmentKind.Try => ("try", "TRY"),
+                ZenUmlFragmentKind.Critical => ("critical", "CRITICAL"),
+                _ => ("section", "SECTION"),
             };
             // Mermaid 13 heads an alt or opt condition with "if" (layout/fragment-labels.ts fragmentGuardText).
-            if (frame.Fragment is ZenUmlFragmentKind.Alt or ZenUmlFragmentKind.Opt)
+            if (frame.Fragment is ZenUmlFragmentKind.Alt or ZenUmlFragmentKind.Opt) {
                 (written, guard) = ("if", condition || frame.Fragment == ZenUmlFragmentKind.Alt ? "IF" : string.Empty);
-            else if (frame.Fragment == ZenUmlFragmentKind.Loop)
+            }
+            else if (frame.Fragment == ZenUmlFragmentKind.Loop) {
                 (written, guard) = LoopKeyword(item.Row) switch {
-                    "while" => ("while", "WHILE"), "for" => ("for", "FOR"), "forEach" => ("forEach", "FOREACH"), "foreach" => ("foreach", "FOREACH"), _ => (string.Empty, "LOOP"),
+                    "while" => ("while", "WHILE"),
+                    "for" => ("for", "FOR"),
+                    "forEach" => ("forEach", "FOREACH"),
+                    "foreach" => ("foreach", "FOREACH"),
+                    _ => (string.Empty, "LOOP"),
                 };
+            }
+
             if (frame.Fragment == ZenUmlFragmentKind.Loop && !condition)
                 guard = string.Empty;
             item.Label = ZenUmlText.GuardLabel(_document, keyword, label, written);
         }
         else {
-            ref var data = ref _document.Table<ZenUmlSectionData>().Items[_document.Row(item.Row).Payload];
+            ref ZenUmlSectionData data = ref _document.Table<ZenUmlSectionData>().Items[_document.Row(item.Row).Payload];
             condition = !data.Label.IsEmpty;
             item.Section = _items[item.Match] is not FrameItem { Fragment: ZenUmlFragmentKind.Alt };
             (keyword, guard) = data.Kind switch {
-                ZenUmlSectionKind.ElseIf => ("else if", "ELSE IF"), ZenUmlSectionKind.Else => ("else", "ELSE"),
-                ZenUmlSectionKind.Catch => ("catch", "CATCH"), ZenUmlSectionKind.Finally => ("finally", "FINALLY"), _ => (Source(data.Keyword), Source(data.Keyword)),
+                ZenUmlSectionKind.ElseIf => ("else if", "ELSE IF"),
+                ZenUmlSectionKind.Else => ("else", "ELSE"),
+                ZenUmlSectionKind.Catch => ("catch", "CATCH"),
+                ZenUmlSectionKind.Finally => ("finally", "FINALLY"),
+                _ => (Source(data.Keyword), Source(data.Keyword)),
             };
         }
         if (word.Length > 0)
@@ -455,15 +483,15 @@ internal sealed partial class ZenUmlPixelLayout {
             item.Label = string.Concat(item.Label.AsSpan(0, start), drawn, "]");
         string whole = item.Label;
         // A condition is an expression, whose `*` and `_` are no marks (diagram-zenuml/src/layout/rows.ts).
-        var runs = ReadMarkup(ref item.Label, span, plain: true);
+        List<PixelTextLine>? runs = ReadMarkup(ref item.Label, span, plain: true);
         if (!condition)
             return;
         string plain = whole[start..^1];
         runs = ReadMarkup(ref plain, span, plain: true);
         float room = _wrapCap;
         if (_narrow) {
-            var outer = item as FrameItem ?? (FrameItem)_items[item.Match];
-            float left = outer.LeftColumn < _columns.Count ? _columns[outer.LeftColumn].X - _columns[outer.LeftColumn].Slot / 2 : 0;
+            FrameItem outer = item as FrameItem ?? (FrameItem)_items[item.Match];
+            float left = outer.LeftColumn < _columns.Count ? _columns[outer.LeftColumn].X - (_columns[outer.LeftColumn].Slot / 2) : 0;
             room = MathF.Min(room, MathF.Max(MathF.Max(_options.Font.Size * 5, WordWidth(plain, runs, _options.Font) + 1),
                 Room(_options.Width ?? 0) - left - 30 - (titled ? NumberInset(item) + 40 : item.Guard?.Size.X ?? 0)));
         }
@@ -501,7 +529,7 @@ internal sealed partial class ZenUmlPixelLayout {
     /// <summary>Gives the frames their sides and the drawing its width, and moves all of it right of the left border.</summary>
     private void LayoutEdges() {
         float slots = _rightEdge, least = 0;
-        foreach (var item in _items) {
+        foreach (Item item in _items) {
             if (item.Kind != ItemKind.Message)
                 continue;
             float width = MathF.Round(item.Text!.Size.X, MidpointRounding.AwayFromZero);
@@ -514,32 +542,32 @@ internal sealed partial class ZenUmlPixelLayout {
             else {
                 MessageEnds(item, out float from, out float to);
                 float middle = LabelMiddle(item, from, to);
-                _rightEdge = MathF.Max(_rightEdge, middle + width / 2 + 10);
-                least = MathF.Min(least, middle - width / 2);
+                _rightEdge = MathF.Max(_rightEdge, middle + (width / 2) + 10);
+                least = MathF.Min(least, middle - (width / 2));
             }
             if (item.NumberText is { } number)
                 least = MathF.Min(least, NumberRight(item) - number.Size.X - 8);
         }
         _slotsRight = MathF.Max(200, slots);
         float target = _rightEdge + _borderRight;
-        foreach (var item in _items) {
+        foreach (Item item in _items) {
             if (item is not FrameItem frame)
                 continue;
             if (frame.LeftColumn < 0) {
                 frame.Left = -FrameStep * frame.LeftDepth;
-                frame.Right = MathF.Max(200, slots) - FrameStep * frame.LeftDepth;
+                frame.Right = MathF.Max(200, slots) - (FrameStep * frame.LeftDepth);
             }
             else {
                 Column first = _columns[frame.LeftColumn], end = _columns[frame.RightColumn];
-                float slot = first.X - first.Slot / 2;
-                frame.Left = slot - FrameStep * frame.LeftDepth;
-                frame.Right = MathF.Max(end.X + end.Slot / 2, slot + FrameMinimum) + FrameStep * frame.RightDepth;
+                float slot = first.X - (first.Slot / 2);
+                frame.Left = slot - (FrameStep * frame.LeftDepth);
+                frame.Right = MathF.Max(end.X + (end.Slot / 2), slot + FrameMinimum) + (FrameStep * frame.RightDepth);
             }
-            float reach = target - FrameStep * frame.Nesting;
+            float reach = target - (FrameStep * frame.Nesting);
             if (frame.Right >= reach - 20 && frame.Right < reach)
                 frame.Right = reach;
         }
-        foreach (var item in _items) {
+        foreach (Item item in _items) {
             if (item.Kind == ItemKind.Comment && item.Text is { } comment) {
                 float right = CommentLeft(item) + comment.Size.X;
                 least = MathF.Min(least, CommentLeft(item));
@@ -580,17 +608,18 @@ internal sealed partial class ZenUmlPixelLayout {
         float border = ContentLeft + _borderLeft;
         _left = _outerMargin + border + MathF.Max(0, FrameStep - border - least);
         _width = MathF.Max(_rightEdge, _contentRight - _borderRight) + _left + ContentLeft + _borderRight + _outerMargin;
-        foreach (var column in _columns)
+        foreach (Column column in _columns)
             column.X += _left;
-        foreach (var item in _items)
+        foreach (Item item in _items) {
             if (item is FrameItem frame) {
                 frame.Left += _left;
                 frame.Right += _left;
             }
+        }
     }
 
     /// <summary>Where a message leaves or meets a column to the right of it, <paramref name="depth"/> occurrences deep: the outermost one's edge.</summary>
-    private float End(int column, int depth) => _columns[column].X + 1 + depth * OccurrenceHalf;
+    private float End(int column, int depth) => _columns[column].X + 1 + (depth * OccurrenceHalf);
 
     /// <summary>
     /// The ends of a message's line (diagram-zenuml/src/layout/message-rows.ts): the edge of the occurrence that faces the other
@@ -602,9 +631,9 @@ internal sealed partial class ZenUmlPixelLayout {
         int leaving = item.FromDepth, meeting = item.ToDepth;
         from = right ? End(item.From, leaving) : source.X + (leaving == 0 ? 0 : (leaving - 2) * OccurrenceHalf);
         if (Creates(item))
-            to = target.X + (right ? -target.Width : target.Width) / 2;
+            to = target.X + ((right ? -target.Width : target.Width) / 2);
         else if (item.MessageKind is ZenUmlStatementKind.Sync or ZenUmlStatementKind.Create)
-            to = right ? target.X + (meeting - 1) * OccurrenceHalf : End(item.To, meeting + 1);
+            to = right ? target.X + ((meeting - 1) * OccurrenceHalf) : End(item.To, meeting + 1);
         else
             to = right ? target.X + (meeting == 0 ? 0 : (meeting - 2) * OccurrenceHalf) : End(item.To, meeting);
         if (item.Result) {
@@ -615,14 +644,14 @@ internal sealed partial class ZenUmlPixelLayout {
 
     /// <summary>The middle of a message's text, half a head's length away from the head.</summary>
     private static float LabelMiddle(Item item, float from, float to) =>
-        (from + to) / 2 + MathF.Sign(from - to) * (item.MessageKind == ZenUmlStatementKind.Create ? 3 : 3.5f);
+        ((from + to) / 2) + (MathF.Sign(from - to) * (item.MessageKind == ZenUmlStatementKind.Create ? 3 : 3.5f));
 
     /// <summary>The right end of a message's number, left of the message and of its text.</summary>
     private float NumberRight(Item item) {
         if (item.From == item.To)
             return End(item.From, item.FromDepth) - 4;
         MessageEnds(item, out float from, out float to);
-        return MathF.Min(MathF.Min(from, to) - 4, LabelMiddle(item, from, to) - item.Text!.Size.X / 2 - 2);
+        return MathF.Min(MathF.Min(from, to) - 4, LabelMiddle(item, from, to) - (item.Text!.Size.X / 2) - 2);
     }
 
     private static float DividerWidth(Item item) => item.Text!.Size.X + 18;
@@ -630,12 +659,12 @@ internal sealed partial class ZenUmlPixelLayout {
     /// <summary>The sides of a reference: a frame around the columns it names, or all of them without any.</summary>
     private (float Left, float Right) ReferenceBounds(Item item) {
         float left = float.PositiveInfinity, right = 0;
-        foreach (var reference in new ZenUmlStatement(new(_document, item.Row)).References) {
+        foreach (ZenUmlReference reference in new ZenUmlStatement(new(_document, item.Row)).References) {
             if (!reference.TryGetParticipant(out ZenUmlParticipant named))
                 continue;
             Column column = _columns[ColumnOf(named.Canonical.Node.Index)];
-            left = MathF.Min(left, column.X - column.Slot / 2);
-            right = MathF.Max(right, column.X + column.Slot / 2);
+            left = MathF.Min(left, column.X - (column.Slot / 2));
+            right = MathF.Max(right, column.X + (column.Slot / 2));
         }
         if (!float.IsFinite(left))
             return (_left, _left + MathF.Max(_slotsRight, _rightEdge));

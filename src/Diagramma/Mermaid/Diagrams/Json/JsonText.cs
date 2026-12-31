@@ -26,9 +26,11 @@ internal static class JsonText {
 
     internal static bool Equal(ReadOnlySpan<char> left, ReadOnlySpan<char> right) {
         int a = 1, b = 1;
-        while (a < left.Length - 1 && b < right.Length - 1)
+        while (a < left.Length - 1 && b < right.Length - 1) {
             if (Unit(left, ref a) != Unit(right, ref b))
                 return false;
+        }
+
         return a == left.Length - 1 && b == right.Length - 1;
     }
 
@@ -50,11 +52,12 @@ internal static class JsonText {
 
     internal static string Quote(string text) {
         // Paths follow JSON.stringify spelling, including readable non-ASCII and escaped lone surrogates.
-        var result = new StringBuilder(text.Length + 2).Append('"');
+        StringBuilder result = new StringBuilder(text.Length + 2).Append('"');
         for (int i = 0; i < text.Length; i++) {
             char unit = text[i];
-            if (unit is '"' or '\\')
+            if (unit is '"' or '\\') {
                 result.Append('\\').Append(unit);
+            }
             else if (unit < ' ' || char.IsSurrogate(unit)) {
                 if (char.IsHighSurrogate(unit) && i + 1 < text.Length && char.IsLowSurrogate(text[i + 1])) {
                     result.Append(unit).Append(text[++i]);
@@ -62,8 +65,9 @@ internal static class JsonText {
                 }
                 result.Append(unit switch { '\n' => "\\n", '\r' => "\\r", '\t' => "\\t", '\b' => "\\b", '\f' => "\\f", _ => "\\u" + ((int)unit).ToString("x4", CultureInfo.InvariantCulture) });
             }
-            else
+            else {
                 result.Append(unit);
+            }
         }
         return result.Append('"').ToString();
     }

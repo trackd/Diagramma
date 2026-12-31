@@ -1,7 +1,7 @@
-using Diagramma.Mermaid;
 using System.Buffers;
 using System.Buffers.Text;
 using System.Text;
+using Diagramma.Mermaid;
 
 namespace Diagramma.Editor.Web;
 
@@ -163,8 +163,9 @@ internal sealed class JsonOutput : IBufferWriter<byte> {
                 room[at++] = (byte)'\\';
                 room[at++] = (byte)c;
             }
-            else if (c is >= ' ' and < '\u0080')
+            else if (c is >= ' ' and < '\u0080') {
                 room[at++] = (byte)c;
+            }
             else if (c >= '\u0080' && Rune.DecodeFromUtf16(value[i..], out Rune rune, out int letters) == OperationStatus.Done) {
                 at += rune.EncodeToUtf8(room[at..]);
                 i += letters - 1;
@@ -178,7 +179,9 @@ internal sealed class JsonOutput : IBufferWriter<byte> {
         room[at++] = (byte)'"';
         _length += at;
 
-        static byte Hex(int digit) => "0123456789abcdef"u8[digit & 15];
+        static byte Hex(int digit) {
+            return "0123456789abcdef"u8[digit & 15];
+        }
     }
 
     private void Digits(long value) {

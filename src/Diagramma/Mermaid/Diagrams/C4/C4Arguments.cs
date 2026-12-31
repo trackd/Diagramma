@@ -1,5 +1,3 @@
-using static Diagramma.Mermaid.Parsing.Tokens.SyntaxReader;
-
 namespace Diagramma.Mermaid.Diagrams.C4;
 
 /// <summary>Source-backed argument roles; named arguments do not shift later positional slots.</summary>
@@ -51,9 +49,11 @@ internal static class C4Arguments {
             if (!ReadCall(document, declaration, inherited, out bool priorExtra, out _))
                 return false;
             extra |= priorExtra;
-            for (int role = 0; role < (int)Role.Count; role++)
+            for (int role = 0; role < (int)Role.Count; role++) {
                 if (role != (int)Role.Label && fields[role].Start == 0)
                     fields[role] = inherited[role];
+            }
+
             previous = document.Table<C4CallData>().Items[document.Row(declaration).Payload].PreviousDefinition;
         }
         return true;
@@ -69,7 +69,7 @@ internal static class C4Arguments {
         for (int row = 1; row < document.NodeCount; row++) {
             if (document.Row(row).Kind != SyntaxKind.C4Style)
                 continue;
-            C4StyleKind kind = (C4StyleKind)document.Table<C4CallData>().Items[document.Row(row).Payload].Kind;
+            var kind = (C4StyleKind)document.Table<C4CallData>().Items[document.Row(row).Payload].Kind;
             elements |= kind == C4StyleKind.UpdateElementStyle;
             relationships |= kind == C4StyleKind.UpdateRelStyle;
             if (kind is C4StyleKind.UpdateElementStyle or C4StyleKind.UpdateRelStyle && updates++ == maximum)
@@ -94,8 +94,10 @@ internal static class C4Arguments {
             ref C4ArgumentData two = ref document.Table<C4ArgumentData>().Items[document.Row(second).Payload];
             if (!one.Name.IsEmpty || !two.Name.IsEmpty
                 || !RawValue(document, one.Value).SequenceEqual(RawValue(document, fields[(int)Role.From]))
-                || !RawValue(document, two.Value).SequenceEqual(RawValue(document, fields[(int)Role.To])))
+                || !RawValue(document, two.Value).SequenceEqual(RawValue(document, fields[(int)Role.To]))) {
                 continue;
+            }
+
             if (!ReadCall(document, current, assigned, out bool omitted, out _))
                 return false;
             if (omitted)
@@ -107,9 +109,10 @@ internal static class C4Arguments {
                 fields[(int)Role.From] = assigned[(int)Role.From];
             if (assigned[(int)Role.To] != two.Value)
                 fields[(int)Role.To] = assigned[(int)Role.To];
-            for (int role = (int)Role.Label; role < (int)Role.Count; role++)
+            for (int role = (int)Role.Label; role < (int)Role.Count; role++) {
                 if (assigned[role].Start > 0)
                     fields[role] = assigned[role];
+            }
         }
         return true;
     }
@@ -150,8 +153,10 @@ internal static class C4Arguments {
                 if (current == row)
                     argumentCount = count;
             }
-            else if (omitted)
+            else if (omitted) {
                 ReportOmitted(document, current);
+            }
+
             if (assigned[(int)Role.Type].Start > 0)
                 fields[(int)Role.BoundaryDefaultType] = default;
             for (int role = definition ? 0 : 1; role < (int)Role.Count; role++) {
@@ -186,17 +191,21 @@ internal static class C4Arguments {
     }
 
     private static void ReportOmitted(MermaidDocument document, int row) {
-        foreach (Diagnostic diagnostic in document.Diagnostics)
+        foreach (Diagnostic diagnostic in document.Diagnostics) {
             if (diagnostic.Code == DiagnosticCode.NotRendered && diagnostic.Span == document.Row(row).Span)
                 return;
+        }
+
         document.Report(DiagnosticSeverity.Info, document.Row(row).Span, DiagnosticCode.NotRendered);
     }
 
     private static void ReportInvalidValue(MermaidDocument document, SourceSpan value) {
         SourceSpan span = InnerValue(document, value);
-        foreach (Diagnostic diagnostic in document.Diagnostics)
+        foreach (Diagnostic diagnostic in document.Diagnostics) {
             if (diagnostic.Code == DiagnosticCode.NotRendered && diagnostic.Span == span && diagnostic.Severity == DiagnosticSeverity.Warning)
                 return;
+        }
+
         document.Report(DiagnosticSeverity.Warning, span, DiagnosticCode.NotRendered);
     }
 
@@ -224,12 +233,13 @@ internal static class C4Arguments {
             if (!Consumed(document.Row(row).Kind, call.Kind, position))
                 continue;
             Role role = argument.Name.IsEmpty ? Positional(document.Row(row).Kind, call.Kind, position) : Named(Key(document, argument.Name));
-            bool relationship = document.Row(row).Kind == SyntaxKind.C4Relationship || document.Row(row).Kind == SyntaxKind.C4Style && (C4StyleKind)call.Kind == C4StyleKind.UpdateRelStyle;
+            bool relationship = document.Row(row).Kind == SyntaxKind.C4Relationship || (document.Row(row).Kind == SyntaxKind.C4Style && (C4StyleKind)call.Kind == C4StyleKind.UpdateRelStyle);
             if (relationship ? role is Role.BackgroundColor or Role.FontColor or Role.BorderColor or Role.Shape or Role.ElementKind or Role.RenamedAlias or Role.ParentBoundary or Role.NodeKind : role is Role.From or Role.To or Role.TextColor or Role.LineColor or Role.OffsetX or Role.OffsetY)
                 role = Role.Count;
             if (role == Role.NodeKind) {
-                if (document.Row(row).Kind == SyntaxKind.C4Element)
+                if (document.Row(row).Kind == SyntaxKind.C4Element) {
                     role = Role.Count;
+                }
                 else if (document.Row(row).Kind == SyntaxKind.C4Boundary) {
                     if (IsDeployment((C4BoundaryKind)call.Kind))
                         continue; // Deployment macros assign their own node kind last.
@@ -239,9 +249,11 @@ internal static class C4Arguments {
                     }
                 }
             }
-            if (document.Row(row).Kind is SyntaxKind.C4Element or SyntaxKind.C4Boundary && role == Role.ParentBoundary
-                || document.Row(row).Kind == SyntaxKind.C4Element && role == Role.ElementKind)
+            if ((document.Row(row).Kind is SyntaxKind.C4Element or SyntaxKind.C4Boundary && role == Role.ParentBoundary)
+                || (document.Row(row).Kind == SyntaxKind.C4Element && role == Role.ElementKind)) {
                 continue; // Declarations restore their lexical parent and authored element kind after arguments.
+            }
+
             if (role == Role.Count) {
                 extra |= !RawValue(document, argument.Value).IsEmpty;
                 continue;
@@ -279,9 +291,9 @@ internal static class C4Arguments {
         SyntaxKind.C4Boundary => (C4BoundaryKind)kind switch {
             C4BoundaryKind.EnterpriseBoundary or C4BoundaryKind.SystemBoundary or C4BoundaryKind.ContainerBoundary => ordinal < 4,
             C4BoundaryKind.Boundary => ordinal < 5,
-            _ => ordinal < 7 && ordinal != 4,
+            _ => ordinal is < 7 and not 4,
         },
-        SyntaxKind.C4Relationship => ordinal < ((C4RelationKind)kind == C4Arguments.IndexedRelation ? 9 : 8),
+        SyntaxKind.C4Relationship => ordinal < ((C4RelationKind)kind == IndexedRelation ? 9 : 8),
         SyntaxKind.C4Style => ordinal < ((C4StyleKind)kind == C4StyleKind.UpdateRelStyle ? 6 : 10),
         _ => false,
     };
@@ -355,7 +367,7 @@ internal static class C4Arguments {
             if (digit < 0 || digit >= radix)
                 break;
             digits++;
-            value = Math.Min(2000, value * radix + digit);
+            value = Math.Min(2000, (value * radix) + digit);
         }
         if (digits > 0)
             return sign * value;
@@ -406,7 +418,7 @@ internal static class C4Arguments {
     /// <summary>The written values of a relationship's two ends. False for one without its label, which Mermaid drops.</summary>
     internal static bool Ends(MermaidDocument document, int row, out SourceSpan from, out SourceSpan to) {
         int child = document.Row(row).FirstChild;
-        if (child >= 0 && (C4RelationKind)document.Table<C4CallData>().Items[document.Row(row).Payload].Kind == C4Arguments.IndexedRelation)
+        if (child >= 0 && (C4RelationKind)document.Table<C4CallData>().Items[document.Row(row).Payload].Kind == IndexedRelation)
             child = document.Row(child).NextSibling;
         from = Next(document, ref child);
         to = Next(document, ref child);
@@ -485,7 +497,7 @@ internal static class C4Arguments {
     };
 
     private static Role Positional(SyntaxKind syntax, byte kind, int ordinal) {
-        if (syntax == SyntaxKind.C4Style)
+        if (syntax == SyntaxKind.C4Style) {
             return (C4StyleKind)kind == C4StyleKind.UpdateRelStyle ? ordinal switch {
                 0 => Role.From,
                 1 => Role.To,
@@ -504,8 +516,10 @@ internal static class C4Arguments {
                 7 => Role.Technology,
                 _ => Role.Count,
             };
+        }
+
         if (syntax == SyntaxKind.C4Relationship) {
-            if ((C4RelationKind)kind == C4Arguments.IndexedRelation) {
+            if ((C4RelationKind)kind == IndexedRelation) {
                 if (ordinal == 0)
                     return Role.Index;
                 ordinal--;
@@ -540,7 +554,7 @@ internal static class C4Arguments {
                 _ => Role.Count,
             };
         }
-        C4BoundaryKind boundary = (C4BoundaryKind)kind;
+        var boundary = (C4BoundaryKind)kind;
         if (boundary is C4BoundaryKind.EnterpriseBoundary or C4BoundaryKind.SystemBoundary or C4BoundaryKind.ContainerBoundary)
             return ordinal switch { 2 => Role.Tags, 3 => Role.Link, _ => Role.Count };
         if (boundary == C4BoundaryKind.Boundary)

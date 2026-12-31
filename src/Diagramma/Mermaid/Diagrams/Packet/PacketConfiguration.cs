@@ -11,7 +11,7 @@ internal static class PacketConfiguration {
         Found found = Read(document);
         float? bits = Length("bitsPerRow", 1, 4096);
         bool? show = null, descending = null;
-        if (found.PacketOptions.TryGetValue("showBits", out var flag)) {
+        if (found.PacketOptions.TryGetValue("showBits", out (string Value, SourceSpan Span, bool IsString) flag)) {
             if (flag.IsString)
                 show = flag.Value.Length > 0;
             else if (flag.Value is "false" or "null" || flag.Value.Length == 0)
@@ -21,13 +21,13 @@ internal static class PacketConfiguration {
             else
                 show = true;
         }
-        if (found.PacketOptions.TryGetValue("bitOrder", out var order))
+        if (found.PacketOptions.TryGetValue("bitOrder", out (string Value, SourceSpan Span, bool IsString) order))
             descending = order.Value == "descending";
         return new(Length("rowHeight", 1), Length("bitWidth", 1), bits is { } count ? (int)count : null,
             Length("paddingX", 0), Length("paddingY", 0), show, descending);
 
         float? Length(string key, float minimum, float maximum = 10000) {
-            if (!found.PacketOptions.TryGetValue(key, out var setting))
+            if (!found.PacketOptions.TryGetValue(key, out (string Value, SourceSpan Span, bool IsString) setting))
                 return null;
             if (TryNonNegativeNumber(setting.Value, out float value) && value >= minimum && value <= maximum) {
                 ReadOnlySpan<char> numeric = JavaScriptWhitespace.TrimEnd(JavaScriptWhitespace.TrimStart(setting.Value.AsSpan()));

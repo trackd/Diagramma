@@ -1,5 +1,3 @@
-using System.Text;
-
 namespace Diagramma.Mermaid.Diagrams.C4;
 
 /// <summary>Visible field text and optional measured runs; the syntax keeps the original quoted spans.</summary>
@@ -23,7 +21,7 @@ internal static class C4BetaLabels {
         text = MermaidText.OneSpace(MermaidText.ReadBreaks(Lines(text)));
         if (!NeedsMarkup(text, form))
             return new(text, null);
-        bool styled = RichLabel.TryRead(text, (form & TextForm.Markdown) != 0, out var runs, out string plain);
+        bool styled = RichLabel.TryRead(text, (form & TextForm.Markdown) != 0, out List<PixelTextLine>? runs, out string plain);
         if (styled)
             MermaidLabelText.SpaceTabs(runs);
         return new(plain, styled ? runs : null);

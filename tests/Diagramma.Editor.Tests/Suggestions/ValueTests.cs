@@ -91,19 +91,25 @@ public class ValueTests {
         foreach (JsonElement pull in grip.GetProperty("values").EnumerateArray()) {
             JsonElement value = item.GetProperty("values").EnumerateArray().Single(value => value.Text("name") == pull.Text("name"));
             double more = Math.Round(((x * Number(pull, "x")) + (y * Number(pull, "y"))) / step) * step, now = Number(value, "number") + more;
-            if (more != 0)
+            if (more != 0) {
                 values.Add((pull.Text("name"), value.Text("kind") switch {
                     "date" => DateTime.UnixEpoch.AddSeconds(now).ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture),
                     "duration" => now.ToString(CultureInfo.InvariantCulture) + "s",
                     _ => Math.Round(now, 6).ToString(CultureInfo.InvariantCulture),
                 }));
+            }
         }
         (string text, string error) = Edit(source, item.Text("id"), [.. values]);
         Assert.Equal("", error);
         JsonElement after = Part(text, Items(text).First(other => other.Text("id").StartsWith(item.Text("id").Split('@')[0], StringComparison.Ordinal) && Start(other) == Start(item)));
-        double Edge(JsonElement of, string side) => side switch {
-            "left" => Get(of, "x"), "right" => Get(of, "x") + Get(of, "w"), "top" => Get(of, "y"), _ => Get(of, "y") + Get(of, "h"),
-        };
+        static double Edge(JsonElement of, string side) {
+            return side switch {
+                "left" => Get(of, "x"),
+                "right" => Get(of, "x") + Get(of, "w"),
+                "top" => Get(of, "y"),
+                _ => Get(of, "y") + Get(of, "h"),
+            };
+        }
         // A step can be several pixels.
         const double Near = 20;
         if (x != 0)

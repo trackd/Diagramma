@@ -1,3 +1,4 @@
+
 namespace Diagramma.Tests.Mermaid.Diagrams.Class;
 
 public sealed class ClassHostBudgetTests {
@@ -8,14 +9,14 @@ public sealed class ClassHostBudgetTests {
     public void NodeBudget_PreservesTheTreeAndReportsTheFirstExcessClass(int count) {
         string source = "classDiagram\n" + string.Join('\n', Enumerable.Range(0, count).Select(i => "class C" + i));
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         int rows = document.NodeCount;
         PixelScene? scene = null;
         for (int retry = 0; retry < 2; retry++) {
             scene = OrNull.Arrange(document, Options(true) with { MaxNodes = 3 });
             if (count > 3) {
                 Assert.Null(scene);
-                var error = Assert.Single(document.Diagnostics.ToArray());
+                Diagnostic error = Assert.Single(document.Diagnostics.ToArray());
                 Assert.Equal(DiagnosticCode.TooManyNodes, error.Code);
                 Assert.Equal("C3", document.Text(error.Span).ToString());
             }
@@ -35,13 +36,13 @@ public sealed class ClassHostBudgetTests {
         const string note = "note for A \"One\"\nnote for A \"Two\"";
         string source = "classDiagram\nclass A\n" + (noteFirst ? note + "\nclass B" : "class B\n" + note);
         using var context = new MermaidParserContext();
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(context.ParseReused(source), Options(true) with { MaxNodes = 2 }));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(context.ParseReused(source), Options(true) with { MaxNodes = 2 }));
         Assert.Equal(2, scene.Parts.Count(part => part.Kind == ScenePartKind.Node));
         Assert.Equal(2, scene.Parts.Count(part => part.Kind == ScenePartKind.Note));
         foreach (string excess in (string[])["class C", "note for A \"Three\""]) {
-            var document = context.ParseReused(source + "\n" + excess);
+            MermaidDocument document = context.ParseReused(source + "\n" + excess);
             Assert.Null(OrNull.Arrange(document, Options(true) with { MaxNodes = 2 }));
-            var error = Assert.Single(document.Diagnostics.ToArray());
+            Diagnostic error = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.TooManyNodes, error.Code);
             Assert.EndsWith(document.Text(error.Span).ToString(), excess, StringComparison.Ordinal);
         }
@@ -53,14 +54,14 @@ public sealed class ClassHostBudgetTests {
     [InlineData("--()")]
     public void EdgeBudget_CountsAllMarkerFormsAndSupportsRetries(string op) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("classDiagram\nA " + op + " B");
+        MermaidDocument document = context.ParseReused("classDiagram\nA " + op + " B");
         for (int retry = 0; retry < 2; retry++) {
             Assert.Null(OrNull.Arrange(document, Options(true) with { MaxEdges = 0 }));
-            var error = Assert.Single(document.Diagnostics.ToArray());
+            Diagnostic error = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.TooManyEdges, error.Code);
             Assert.Equal(op, document.Text(error.Span).ToString());
         }
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(true) with { MaxEdges = 1 }));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(true) with { MaxEdges = 1 }));
         Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
     }
 
@@ -71,8 +72,8 @@ public sealed class ClassHostBudgetTests {
     public void Notes_TakeNoEdgeBudget(bool noteFirst) {
         const string note = "note for A \"Important\"";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("classDiagram\nclass A\nclass B\n" + (noteFirst ? note + "\nA --> B" : "A --> B\n" + note));
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(true) with { MaxEdges = 1 }));
+        MermaidDocument document = context.ParseReused("classDiagram\nclass A\nclass B\n" + (noteFirst ? note + "\nA --> B" : "A --> B\n" + note));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(true) with { MaxEdges = 1 }));
         Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Note);
         Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -82,28 +83,28 @@ public sealed class ClassHostBudgetTests {
     public void NamespaceDepth_AllowsLeavesAtTheLastLevelAndReportsTheExcessGroup() {
         const string source = "classDiagram\nnamespace Outer {\nnamespace Inner {\nclass A\n}\n}";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         for (int retry = 0; retry < 2; retry++) {
             Assert.Null(OrNull.Arrange(document, Options(true) with { MaxDepth = 1 }));
-            var error = Assert.Single(document.Diagnostics.ToArray());
+            Diagnostic error = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.NestingTooDeep, error.Code);
             Assert.Equal("namespace Inner {\nclass A\n}", document.Text(error.Span).ToString());
         }
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(true) with { MaxDepth = 2, MaxNodes = 3 }));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(true) with { MaxDepth = 2, MaxNodes = 3 }));
         Assert.Contains(scene.Parts, part => part.Id == "A");
     }
 
     [Fact]
     public void MemberLists_UseTheHostBudgetAndPreserveRowsOnRetry() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("classDiagram\nclass A {\n+one\n+two\n+three()\n}");
+        MermaidDocument document = context.ParseReused("classDiagram\nclass A {\n+one\n+two\n+three()\n}");
         for (int retry = 0; retry < 2; retry++) {
             Assert.Null(OrNull.Arrange(document, Options(true) with { MaxNodes = 2 }));
-            var error = Assert.Single(document.Diagnostics.ToArray());
+            Diagnostic error = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.TooManyStatements, error.Code);
             Assert.Equal("+three()", document.Text(error.Span).ToString());
         }
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(true) with { MaxNodes = 3 }));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(true) with { MaxNodes = 3 }));
         Assert.Equal("A\n+one\n+two\n+three()", Assert.Single(scene.Parts).Text);
     }
 
@@ -115,10 +116,10 @@ public sealed class ClassHostBudgetTests {
     [InlineData("class A:::one\nclass A:::two", "two")]
     public void StyleBudgets_ReportTheExcessEntryAndAllowRetainedDocumentRetry(string styles, string offending) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("classDiagram\nclass A\nclass B\n" + styles);
+        MermaidDocument document = context.ParseReused("classDiagram\nclass A\nclass B\n" + styles);
         for (int retry = 0; retry < 2; retry++) {
             Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxStyleEntries = 1 }));
-            var error = Assert.Single(document.Diagnostics.ToArray());
+            Diagnostic error = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.StyleLimitExceeded, error.Code);
             Assert.Equal(offending, document.Text(error.Span).ToString());
         }
@@ -128,7 +129,7 @@ public sealed class ClassHostBudgetTests {
     [Fact]
     public void StyleUpdates_DoNotConsumeAnotherTableEntry() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("classDiagram\nclass A:::one\nclassDef one fill:#ddeeff\nclassDef one stroke:#123456\nstyle A color:#654321\nstyle A stroke-width:2");
+        MermaidDocument document = context.ParseReused("classDiagram\nclass A:::one\nclassDef one fill:#ddeeff\nclassDef one stroke:#123456\nstyle A color:#654321\nstyle A stroke-width:2");
         Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxStyleEntries = 1 }));
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -152,8 +153,8 @@ public sealed class ClassHostBudgetTests {
             _ => "class A {\n" + string.Join('\n', Enumerable.Range(0, 90).Select(i => "+field" + i + " " + new string('a', 360))) + "\n}",
         };
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("classDiagram\n" + body);
-        var graph = ClassLayout.Arrange(document, new PixelLayoutOptions());
+        MermaidDocument document = context.ParseReused("classDiagram\n" + body);
+        PixelGraph? graph = ClassLayout.Arrange(document, new PixelLayoutOptions());
         Assert.NotNull(graph);
         Assert.Empty(document.Diagnostics.ToArray());
         // Styles have one limit in cells and pixels.

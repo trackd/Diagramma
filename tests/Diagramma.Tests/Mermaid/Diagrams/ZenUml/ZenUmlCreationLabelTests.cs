@@ -1,6 +1,6 @@
+using System.Numerics;
 using System.Text.RegularExpressions;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.ZenUml;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.ZenUml;
@@ -35,13 +35,13 @@ public sealed class ZenUmlCreationLabelTests {
     [Fact]
     public void ExternalCaller_IsDrawnAsAnUnnamedActor() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("zenuml\nnew A1()", ZenUmlParser.Instance);
-        Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions(), null, out var drawing, out var size));
+        MermaidDocument document = context.ParseReused("zenuml\nnew A1()", ZenUmlParser.Instance);
+        Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions(), null, out PixelSceneBuilder? drawing, out Vector2 size));
         Assert.Equal(["1", "A1", "«create»"], drawing.Labels.Select(label => label.Value).Order(StringComparer.Ordinal));
-        var scene = drawing.Build(size.X, size.Y);
+        PixelScene scene = drawing.Build(size.X, size.Y);
         int caller = Enumerable.Range(0, scene.Parts.Count).Single(index => scene.Parts[index].Text == "External caller");
         Assert.Equal(caller, Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge).From);
-        var (min, max) = scene.PartBounds(caller);
+        (Vector2 min, Vector2 max) = scene.PartBounds(caller);
         string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
         Assert.Contains("<circle", svg, StringComparison.Ordinal); // the head
         Assert.DoesNotMatch("<circle[^>]*fill=\"#", svg); // not a filled dot

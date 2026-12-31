@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Numerics;
 using System.Text;
 
@@ -30,19 +29,19 @@ public sealed class ArchitectureEgressTests {
     private static void Verify(string source, int count, char from, char to, bool self) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused(source);
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
-            Assert.True(ArchitectureLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out var builder, out var size));
+        foreach (DiagramTheme? theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
+            Assert.True(ArchitectureLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out PixelSceneBuilder? builder, out Vector2 size));
             PixelScene scene = builder.Build(size.X, size.Y);
             SceneArea[] routes = scene.PartAreas.ToArray().Where(area => area.Line).ToArray();
             Assert.Equal(count, routes.Length);
-            foreach (var route in routes) {
+            foreach (SceneArea route in routes) {
                 Vector2[] points = route.Points!;
                 if (self)
                     Assert.True(points.Distinct().Count() >= 4);
                 Assert.InRange(Vector2.DistanceSquared(Way(from), Vector2.Normalize(points[1] - points[0])), 0, 0.0001f);
                 Assert.InRange(Vector2.DistanceSquared(Way(to), Vector2.Normalize(points[^2] - points[^1])), 0, 0.0001f);
-                foreach (var label in builder.Labels.Where(label => label.Value is "Root" or "Left" or "Right")) {
-                    Vector2 min = new(label.Left, label.Y - label.FontSize / 2), max = new(label.Left + label.Width, label.Y + label.FontSize / 2);
+                foreach (GeometryLabel label in builder.Labels.Where(label => label.Value is "Root" or "Left" or "Right")) {
+                    Vector2 min = new(label.Left, label.Y - (label.FontSize / 2)), max = new(label.Left + label.Width, label.Y + (label.FontSize / 2));
                     for (int i = 1; i < points.Length; i++)
                         Assert.False(PixelRoutes.Crosses(points[i - 1], points[i], min, max));
                 }
@@ -50,6 +49,8 @@ public sealed class ArchitectureEgressTests {
         }
         Assert.Empty(document.Diagnostics.ToArray());
 
-        static Vector2 Way(char port) => port switch { 'L' => new(-1, 0), 'R' => new(1, 0), 'T' => new(0, -1), _ => new(0, 1) };
+        static Vector2 Way(char port) {
+            return port switch { 'L' => new(-1, 0), 'R' => new(1, 0), 'T' => new(0, -1), _ => new(0, 1) };
+        }
     }
 }

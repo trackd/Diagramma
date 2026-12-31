@@ -1,5 +1,3 @@
-using System.Numerics;
-using Diagramma.Text;
 using static Diagramma.Layout.Cells.GraphLayout;
 
 namespace Diagramma.Mermaid.Diagrams.Architecture;
@@ -36,7 +34,7 @@ internal static partial class ArchitectureLayout {
     }
 
     private static bool DrawText(MermaidDocument document, int mostColumns, List<Node> nodes, List<Edge> edges, List<CellItem> items, List<(bool Row, List<int> Nodes)> aligned, out TextScene? scene) {
-        Layout.WorkWatch.Check();
+        WorkWatch.Check();
         scene = null;
         TextDrops.Accessibility(document);
         foreach (CellItem item in items) {
@@ -47,7 +45,7 @@ internal static partial class ArchitectureLayout {
         }
         if (nodes.Count == 0) {
             // Mermaid 13 writes nothing for a diagram with no services, groups or junctions, whatever its title.
-            var empty = new Rendering.Cells.CellCanvas(0, 0);
+            var empty = new CellCanvas(0, 0);
             empty.TryBuild(out string text);
             scene = empty.Scene(document.SourceMemory, text, outlineGlyphs: false).WithAscii(text);
             return true;
@@ -67,8 +65,8 @@ internal static partial class ArchitectureLayout {
         }
 
         // Each node's cell and each group's cells (columns and rows), on the grid the pixels place by.
-        var column = new int[count];
-        var row = new int[count];
+        int[] column = new int[count];
+        int[] row = new int[count];
         var span = new (int Columns, int Rows)[count];
         CompassPlacer grid = Grid(nodes, edges, aligned, out List<int> order, out int leaves);
         for (int i = 0; i < count; i++) {
@@ -78,7 +76,7 @@ internal static partial class ArchitectureLayout {
 
         // Cell pitch: the widest and tallest box, with room for every frame round it and its title (Mermaid's geometry).
         int maxDepth = 0, titleHeight = 0, width = 1, height = 1;
-        var depth = new int[count];
+        int[] depth = new int[count];
         for (int i = 0; i < count; i++) {
             if (nodes[i].Shape != ShapeKind.Cluster)
                 continue;
@@ -93,7 +91,7 @@ internal static partial class ArchitectureLayout {
             height = Math.Max(height, Math.Max(lines.Length + 2, Ports(i, 'L', 'R')));
         }
         // Mermaid's gap between cells under a width limit, which the text always has; `ascii.padding: roomy` has 9 where they fit.
-        int gap = GraphLayout.t_roomy ? 9 : 3;
+        int gap = t_roomy ? 9 : 3;
         int pitchX = width + (4 * maxDepth) + gap, pitchY = height + (2 * (titleHeight + 2) * maxDepth) + gap;
         var xs = new SortedSet<int>();
         var ys = new SortedSet<int>();
@@ -151,7 +149,7 @@ internal static partial class ArchitectureLayout {
         Repair(new RouteField(pageWidth, pageHeight, nodes, boxes), routeEdges, routes, unresolved);
         if (unresolved.Count > 0) {
             // Mermaid's ASCII_ROUTE, naming the edges by their numbers in the list below the drawing.
-            var names = new System.Text.StringBuilder();
+            var names = new StringBuilder();
             foreach (int edge in unresolved)
                 names.Append(names.Length == 0 ? "[" : ", [").Append((edge + 1).ToString(CultureInfo.InvariantCulture)).Append(']');
             document.Report(DiagnosticSeverity.Warning, edges[unresolved.Min].SourceSpan ?? default, DiagnosticCode.StraightRoutes,
@@ -177,10 +175,14 @@ internal static partial class ArchitectureLayout {
             return new(box, side, seen++, box != node);
         }
 
-        int Half(int line) => halves is null ? Ceiling(width) : halves[line];
+        int Half(int line) {
+            return halves is null ? Ceiling(width) : halves[line];
+        }
 
         // The columns from the left of the first to the right of the last, with their frames.
-        int AcrossAll() => rankX[xs.Max] + Half(xs.Max) - rankX[xs.Min] + Half(xs.Min) + (4 * maxDepth) + 1;
+        int AcrossAll() {
+            return rankX[xs.Max] + Half(xs.Max) - rankX[xs.Min] + Half(xs.Min) + (4 * maxDepth) + 1;
+        }
 
         // Places each column by its own boxes, that many cells between them, and gives half the room each takes.
         Dictionary<int, int> Columns(int lanes) {
@@ -210,8 +212,9 @@ internal static partial class ArchitectureLayout {
             return half;
         }
 
-        int Ports(int box, char a, char b) =>
-            (2 * Math.Max(counts.GetValueOrDefault((box, a)), counts.GetValueOrDefault((box, b)))) + 1;
+        int Ports(int box, char a, char b) {
+            return (2 * Math.Max(counts.GetValueOrDefault((box, a)), counts.GetValueOrDefault((box, b)))) + 1;
+        }
 
         // Mermaid's position: the cell outside an end's side, ends on one side two cells apart round its middle (a group's
         // middle two cells lower on its left and right, clear of its title).
@@ -246,8 +249,10 @@ internal static partial class ArchitectureLayout {
                 Snap(corners, (p.X, y));
                 Snap(corners, (q.X, y));
             }
-            else
+            else {
                 Snap(corners, Dx(u) != 0 ? (q.X, p.Y) : (p.X, q.Y));
+            }
+
             Snap(corners, q);
             Snap(corners, t);
             return corners;
@@ -326,7 +331,9 @@ internal static partial class ArchitectureLayout {
             }
         }
 
-        string EndName(CellEnd end) => string.Concat(end.Border ? "group " : string.Empty, items[end.Box].Id, ".", end.Side.ToString());
+        string EndName(CellEnd end) {
+            return string.Concat(end.Border ? "group " : string.Empty, items[end.Box].Id, ".", end.Side.ToString());
+        }
 
         // Each group's title inside its frame's top-left, moved right past what is drawn there; with no room, listed below.
         void Titles(CellSketch sketch, List<string> legend) {
@@ -413,7 +420,7 @@ internal static partial class ArchitectureLayout {
     private static void Snap(List<(int X, int Y)> corners, (int X, int Y) point) {
         while (corners.Count >= 2) {
             (int X, int Y) last = corners[^1], before = corners[^2];
-            if ((before.X == last.X) != (last.X == point.X) || (before.Y == last.Y) != (last.Y == point.Y))
+            if (before.X == last.X != (last.X == point.X) || before.Y == last.Y != (last.Y == point.Y))
                 break;
             corners.RemoveAt(corners.Count - 1);
         }
@@ -472,8 +479,9 @@ internal static partial class ArchitectureLayout {
                 continue;
             (int x, int y) = path[at];
             int start;
-            if (marker.Length == 1 && sketch.At(x, y) == vertical)
+            if (marker.Length == 1 && sketch.At(x, y) == vertical) {
                 start = x;
+            }
             else {
                 int dx = path[at + 1].X < x ? -1 : 1;
                 bool straight = true;

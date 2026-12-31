@@ -139,7 +139,9 @@ public readonly struct NameList {
 /// </summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct StyleClassDefinition : ISyntaxNode<StyleClassDefinition> {
-    internal StyleClassDefinition(SyntaxNode node) => Node = node;
+    internal StyleClassDefinition(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -176,7 +178,9 @@ public readonly struct StyleClassDefinition : ISyntaxNode<StyleClassDefinition> 
 /// <summary><c>class targets classNames</c> or <c>cssClass "targets" classNames</c>. Targets are ids; the type resolves them.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct StyleClassAssignment : ISyntaxNode<StyleClassAssignment> {
-    internal StyleClassAssignment(SyntaxNode node) => Node = node;
+    internal StyleClassAssignment(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -201,7 +205,9 @@ public readonly struct StyleClassAssignment : ISyntaxNode<StyleClassAssignment> 
 /// <summary><c>style targets declarations</c>: styles named nodes directly. The children are its <see cref="StyleDeclaration"/>s.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct StyleStatement : ISyntaxNode<StyleStatement> {
-    internal StyleStatement(SyntaxNode node) => Node = node;
+    internal StyleStatement(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -228,7 +234,9 @@ public readonly struct StyleStatement : ISyntaxNode<StyleStatement> {
 /// </summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct StyleClassReference : ISyntaxNode<StyleClassReference> {
-    internal StyleClassReference(SyntaxNode node) => Node = node;
+    internal StyleClassReference(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -250,7 +258,9 @@ public readonly struct StyleClassReference : ISyntaxNode<StyleClassReference> {
 /// <summary>One <c>property: value</c> of a style list, with a trailing <c>!important</c> excluded from the value.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct StyleDeclaration : ISyntaxNode<StyleDeclaration> {
-    internal StyleDeclaration(SyntaxNode node) => Node = node;
+    internal StyleDeclaration(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -277,7 +287,9 @@ public readonly struct StyleDeclaration : ISyntaxNode<StyleDeclaration> {
 /// </summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct LinkStyle : ISyntaxNode<LinkStyle> {
-    internal LinkStyle(SyntaxNode node) => Node = node;
+    internal LinkStyle(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -310,7 +322,9 @@ public readonly struct LinkStyle : ISyntaxNode<LinkStyle> {
 /// <summary>One target of a <see cref="LinkStyle"/>: <c>default</c> or a zero-based edge index.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct LinkStyleTarget : ISyntaxNode<LinkStyleTarget> {
-    internal LinkStyleTarget(SyntaxNode node) => Node = node;
+    internal LinkStyleTarget(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -332,7 +346,9 @@ public readonly struct LinkStyleTarget : ISyntaxNode<LinkStyleTarget> {
 /// </summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct Click : ISyntaxNode<Click> {
-    internal Click(SyntaxNode node) => Node = node;
+    internal Click(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }

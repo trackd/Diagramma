@@ -20,7 +20,9 @@ internal sealed class AxisScale {
     // The culture of the labels being written: the host's, or null for the invariant one.
     private CultureInfo? _culture;
 
-    internal AxisScale(ChartAxis axis, int categories = 0) => (_axis, _categories, _scale) = (axis, categories, axis.Scale ?? ChartScale.Linear);
+    internal AxisScale(ChartAxis axis, int categories = 0) {
+        (_axis, _categories, _scale) = (axis, categories, axis.Scale ?? ChartScale.Linear);
+    }
 
     /// <summary>Becomes that of an axis as it is now, on <paramref name="scale"/> when the axis leaves that open.</summary>
     internal void Reset(ChartAxis axis, int categories = 0, ChartScale scale = ChartScale.Linear) =>

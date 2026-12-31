@@ -1,5 +1,3 @@
-using System.Buffers;
-
 namespace Diagramma.Mermaid.Parsing.Labels;
 
 /// <summary>Visible text and measured runs for the portable Markdown/HTML label subset.</summary>
@@ -12,8 +10,10 @@ internal readonly record struct MermaidLabelText(string Text, List<PixelTextLine
     internal static bool NeedsMarkup(ReadOnlySpan<char> text, bool markdown) {
         if (text.IndexOfAny('<', '&', '\t') >= 0
             || HasMath(text)
-            || markdown && (text.IndexOfAny("*_`\\") >= 0 || text.Contains("- ", StringComparison.Ordinal) || text.Contains("](", StringComparison.Ordinal)))
+            || (markdown && (text.IndexOfAny("*_`\\") >= 0 || text.Contains("- ", StringComparison.Ordinal) || text.Contains("](", StringComparison.Ordinal)))) {
             return true;
+        }
+
         int at = 0;
         while (at < text.Length) {
             int next = text[at..].IndexOf('#');
@@ -70,7 +70,7 @@ internal readonly record struct MermaidLabelText(string Text, List<PixelTextLine
     /// parser-kit/source-view.ts).
     /// </summary>
     internal static MermaidLabelText Read(MermaidDocument document, SourceSpan span, bool markdown, bool warn = true) {
-        Layout.WorkWatch.Check();
+        WorkWatch.Check();
         ReadOnlySpan<char> text = LineFeeds(MermaidText.WithoutComments(document.Text(span)).Trim(), dropBlankLines: true);
         if (TakeMarkdownString(ref text, unquote: true, IsQuoted(document, span)))
             markdown = true;
@@ -98,9 +98,10 @@ internal readonly record struct MermaidLabelText(string Text, List<PixelTextLine
         bool? inherited = root;
         if (document.TryGetFrontMatter(out FrontMatter matter))
             ReadMarkdownSetting(matter.Config, section, ref own, ref root);
-        foreach (Directive directive in document.Descendants<Directive>())
+        foreach (Directive directive in document.Descendants<Directive>()) {
             if (directive.Kind == DirectiveKind.Init && directive.IsApplied)
                 ReadMarkdownSetting(directive.Arguments, section, ref own, ref root);
+        }
         // An embedded diagram sets only diagram sections.
         if (document.Host is not null)
             root = inherited;
@@ -178,7 +179,7 @@ internal readonly record struct MermaidLabelText(string Text, List<PixelTextLine
     internal static MermaidLabelText ReadMarkdown(MermaidDocument document, SourceSpan span, string prefix = "") {
         ReadOnlySpan<char> written = MermaidText.WithoutComments(document.Text(span)).Trim(), text = SyntaxReader.Unquote(written);
         if (!TakeMarkdownString(ref text, unquote: false, quoted: text.Length != written.Length || IsQuoted(document, span)) && HasMath(text)) {
-            var plain = Read(document, span, false);
+            MermaidLabelText plain = Read(document, span, false);
             return prefix.Length == 0 ? plain : new(prefix + plain.Text, null);
         }
         LabelWarnings.Check(document, span, text, true);
@@ -196,7 +197,7 @@ internal readonly record struct MermaidLabelText(string Text, List<PixelTextLine
         int first = text.IndexOfAny('\r', '\n');
         if (first < 0 || (text[first..].IndexOf('\r') < 0 && !(dropBlankLines && text[(first + 1)..].Contains('\n'))))
             return text;
-        TextBufferWriter builder = TextBufferWriter.Rent();
+        var builder = TextBufferWriter.Rent();
         try {
             builder.Write(text[..first]);
             for (int at = first; at < text.Length;) {
@@ -219,7 +220,9 @@ internal readonly record struct MermaidLabelText(string Text, List<PixelTextLine
             TextBufferWriter.Return(builder);
         }
 
-        static int Break(ReadOnlySpan<char> text, int at) => text[at] == '\r' && at + 1 < text.Length && text[at + 1] == '\n' ? at + 2 : at + 1;
+        static int Break(ReadOnlySpan<char> text, int at) {
+            return text[at] == '\r' && at + 1 < text.Length && text[at + 1] == '\n' ? at + 2 : at + 1;
+        }
     }
 
     /// <summary>
@@ -229,9 +232,9 @@ internal readonly record struct MermaidLabelText(string Text, List<PixelTextLine
     /// and quotes are drawn unless <paramref name="unquote"/> says that they belong to the syntax.
     /// </summary>
     internal static MermaidLabelText ReadText(MermaidDocument document, SourceSpan span, ReadOnlySpan<char> text, bool markdown, bool unquote = false, bool markdownString = false, bool icons = true) {
-        Layout.WorkWatch.Check();
+        WorkWatch.Check();
         markdownString |= TakeMarkdownString(ref text, unquote);
-        markdown = markdownString || markdown && !HasMath(text);
+        markdown = markdownString || (markdown && !HasMath(text));
         LabelWarnings.Check(document, span, text, markdown, icons);
         if (!NeedsMarkup(text, markdown))
             return new(SyntaxReader.Decode(text, unquote: false, markdown: false), null);
@@ -305,23 +308,26 @@ internal readonly record struct MermaidLabelText(string Text, List<PixelTextLine
         }
         return copy;
 
-        static int Next(ReadOnlySpan<char> text, char value, int from) =>
-            from < text.Length && text[from..].IndexOf(value) is var at and >= 0 ? from + at : -1;
+        static int Next(ReadOnlySpan<char> text, char value, int from) {
+            return from < text.Length && text[from..].IndexOf(value) is var at and >= 0 ? from + at : -1;
+        }
     }
 
     /// <summary>Whether text without delimiters is one name, such as <c>__init__</c> or <c>src/_a_.cs</c>, whose marks are not markdown.</summary>
     internal static bool IsName(ReadOnlySpan<char> text) {
-        foreach (char character in text)
+        foreach (char character in text) {
             if (!char.IsLetterOrDigit(character) && character is not ('_' or '-' or '.' or '/'))
                 return false;
+        }
+
         return !text.IsEmpty;
     }
 
     internal static MermaidLabelText ReadDecoded(MermaidDocument document, SourceSpan span, string text, bool markdown) {
-        Layout.WorkWatch.Check();
+        WorkWatch.Check();
         text = SyntaxReader.Folded(MermaidText.ReadBreaks(text));
         if (!NeedsMarkup(text, markdown))
-            return new(markdown ? Diagrams.Flowchart.AgentflowLabelLines.WithoutBlankLines(text) : text, null);
+            return new(markdown ? AgentflowLabelLines.WithoutBlankLines(text) : text, null);
         if (HasMath(text)) {
             bool reported = false;
             foreach (Diagnostic diagnostic in document.Diagnostics)
@@ -329,18 +335,18 @@ internal readonly record struct MermaidLabelText(string Text, List<PixelTextLine
             if (!reported)
                 document.Report(DiagnosticSeverity.Warning, span, DiagnosticCode.MathNotRendered);
         }
-        bool styled = RichLabel.TryRead(text, markdown, out var runs, out string plain);
+        bool styled = RichLabel.TryRead(text, markdown, out List<PixelTextLine>? runs, out string plain);
         if (styled)
             SpaceTabs(runs);
         return new(plain, styled ? runs : null);
     }
 
     internal static void SpaceTabs(List<PixelTextLine> lines) {
-        foreach (var line in lines) {
+        foreach (PixelTextLine line in lines) {
             // A blank after a run that ends in one, or at the line's start, is part of the same run of blanks.
             bool blank = true;
             for (int i = 0; i < line.Runs.Count; i++) {
-                var run = line.Runs[i];
+                PixelTextRun run = line.Runs[i];
                 if (run.Image is not null) {
                     blank = false;
                     continue;

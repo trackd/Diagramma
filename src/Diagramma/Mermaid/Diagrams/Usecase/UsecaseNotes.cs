@@ -47,12 +47,15 @@ internal static class UsecaseNotes {
             if (i == note || i == target || item.Kind != LayeredGraph.ItemKind.Node)
                 continue;
             (float first, float last) = Span(item, across);
-            if (low < high && first >= low - Slack && last <= high + Slack
-                || PixelRoutes.Crosses(start, end, new(item.Left + Slack, item.Top + Slack), new(item.Right - Slack, item.Bottom - Slack)))
+            if ((low < high && first >= low - Slack && last <= high + Slack)
+                || PixelRoutes.Crosses(start, end, new(item.Left + Slack, item.Top + Slack), new(item.Right - Slack, item.Bottom - Slack))) {
                 return true;
+            }
         }
         return false;
 
-        static (float Low, float High) Span(in LayeredGraph.Item item, bool across) => across ? (item.Left, item.Right) : (item.Top, item.Bottom);
+        static (float Low, float High) Span(in LayeredGraph.Item item, bool across) {
+            return across ? (item.Left, item.Right) : (item.Top, item.Bottom);
+        }
     }
 }

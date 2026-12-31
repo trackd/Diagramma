@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace Diagramma.Layout.Pixels.Grid;
 
 internal sealed partial class GridLayout {
@@ -57,7 +55,7 @@ internal sealed partial class GridLayout {
 
     private static bool Upright((double X, double Y) a, (double X, double Y) b) => Math.Abs(a.X - b.X) < 0.01;
 
-    private static (double X, double Y) Along((double X, double Y) a, (double X, double Y) b, double t) => (a.X + (b.X - a.X) * t, a.Y + (b.Y - a.Y) * t);
+    private static (double X, double Y) Along((double X, double Y) a, (double X, double Y) b, double t) => (a.X + ((b.X - a.X) * t), a.Y + ((b.Y - a.Y) * t));
 
     private static double Length((double X, double Y) a, (double X, double Y) b) => Math.Abs(a.X - b.X) + Math.Abs(a.Y - b.Y);
 
@@ -68,8 +66,8 @@ internal sealed partial class GridLayout {
         int runs = points.Length - 1;
         if (runs <= 0)
             return null;
-        var order = new int[runs];
-        var lengths = new double[runs];
+        int[] order = new int[runs];
+        double[] lengths = new double[runs];
         for (int k = 0; k < runs; k++) {
             order[k] = k;
             lengths[k] = Length(points[k], points[k + 1]);
@@ -78,11 +76,11 @@ internal sealed partial class GridLayout {
         foreach (int k in order) {
             (double X, double Y) a = points[k], b = points[k + 1];
             bool up = Upright(a, b);
-            double off = (up ? width : height) / 2 + LabelClear;
+            double off = ((up ? width : height) / 2) + LabelClear;
             foreach (double t in Fractions) {
                 (double X, double Y) c = Along(a, b, t);
                 foreach (int side in (ReadOnlySpan<int>)[0, 1, -1]) {
-                    (double X, double Y) spot = up ? (c.X + side * off, c.Y) : (c.X, c.Y + side * off);
+                    (double X, double Y) spot = up ? (c.X + (side * off), c.Y) : (c.X, c.Y + (side * off));
                     if (Hit(walls, count, spot, width, height) < 0)
                         return spot;
                 }
@@ -104,9 +102,9 @@ internal sealed partial class GridLayout {
         for (int w = first; w >= 0; w = Hit(walls, count, p, width, height)) {
             GridRect r = walls[w];
             if (up)
-                p.X = forward ? r.X1 + width / 2 + LabelClear : r.X0 - width / 2 - LabelClear;
+                p.X = forward ? r.X1 + (width / 2) + LabelClear : r.X0 - (width / 2) - LabelClear;
             else
-                p.Y = forward ? r.Y1 + height / 2 + LabelClear : r.Y0 - height / 2 - LabelClear;
+                p.Y = forward ? r.Y1 + (height / 2) + LabelClear : r.Y0 - (height / 2) - LabelClear;
         }
         return p;
     }
@@ -141,12 +139,12 @@ internal sealed partial class GridLayout {
             double need = (Upright(a, b) ? height : width) + CarryRoom;
             if (run > 0 && hi - lo >= need) {
                 double mid = (lo + hi) / 2;
-                spots.Add((Along(a, b, mid / run), Math.Abs(before + mid - total / 2), k));
+                spots.Add((Along(a, b, mid / run), Math.Abs(before + mid - (total / 2)), k));
             }
             before += run;
         }
         spots.Sort((x, y) => x.Off != y.Off ? x.Off.CompareTo(y.Off) : x.K.CompareTo(y.K));
-        foreach ((var at, _, _) in spots) {
+        foreach (((double X, double Y) at, _, _) in spots) {
             if (Hit(walls, walls.Count, at, width, height) < 0)
                 return at;
         }
@@ -164,7 +162,7 @@ internal sealed partial class GridLayout {
                     return at;
             }
         }
-        foreach ((var at, _, _) in spots) {
+        foreach (((double X, double Y) at, _, _) in spots) {
             if (Hit(walls, nodes, at, width, height) < 0)
                 return at;
         }
@@ -191,8 +189,8 @@ internal sealed partial class GridLayout {
                 break;
             }
         }
-        double across = -lean * (EndAcross + wide / 2), reach = room + deep / 2;
-        return dx != 0 ? (p.X + dx * reach, p.Y + across) : (p.X + across, p.Y + dy * reach);
+        double across = -lean * (EndAcross + (wide / 2)), reach = room + (deep / 2);
+        return dx != 0 ? (p.X + (dx * reach), p.Y + across) : (p.X + across, p.Y + (dy * reach));
     }
 
     /// <summary>labels.ts <c>placeLabels</c>: every edge's labels, on the routes as they are.</summary>
@@ -366,8 +364,8 @@ internal sealed partial class GridLayout {
         else {
             dx = pad - x0;
             dy = pad - y0;
-            _out.Width = x1 - x0 + 2 * pad;
-            _out.Height = y1 - y0 + 2 * pad;
+            _out.Width = x1 - x0 + (2 * pad);
+            _out.Height = y1 - y0 + (2 * pad);
         }
         int items = _in.Items;
         _out.X = new double[items];
@@ -388,7 +386,10 @@ internal sealed partial class GridLayout {
         _out.Labels = new (double, double)?[edges];
         _out.StartLabels = new (double, double)?[edges];
         _out.EndLabels = new (double, double)?[edges];
-        static (double X, double Y)? Move((double X, double Y)? p, double dx, double dy) => p is { } q ? (q.X + dx, q.Y + dy) : null;
+        static (double X, double Y)? Move((double X, double Y)? p, double dx, double dy) {
+            return p is { } q ? (q.X + dx, q.Y + dy) : null;
+        }
+
         for (int e = 0; e < edges; e++) {
             EdgeRoute route = _routes[e]!;
             _out.RouteStart[e] = _out.Points.Count;
@@ -470,7 +471,7 @@ internal sealed partial class GridLayout {
             return EdgeCurve.RoundedStep;
         if (name is "rounded")
             return EdgeCurve.RoundedStep;
-        if (Diagramma.Mermaid.Parsing.Configuration.ThemeReader.ParseCurve(name) is { } curve)
+        if (ThemeReader.ParseCurve(name) is { } curve)
             // A route may pass boxes of other rows: its crossing stays in the gap it was given.
             return PixelEdges.IsStep(curve) ? EdgeCurve.Step : curve;
         unknown = true;

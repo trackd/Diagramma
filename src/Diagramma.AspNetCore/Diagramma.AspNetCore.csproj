@@ -5,7 +5,6 @@
     <RootNamespace>Diagramma.AspNetCore</RootNamespace>
     <PackageId>Diagramma.AspNetCore</PackageId>
     <IsPackable>false</IsPackable>
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>icon.png</PackageIcon>
     <Description>Answers a request with a Mermaid diagram as SVG or PNG, from minimal APIs and controllers of ASP.NET Core, with limits for text from outside, an ETag and safe headers.</Description>

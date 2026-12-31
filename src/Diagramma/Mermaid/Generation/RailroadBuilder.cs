@@ -16,7 +16,9 @@ public sealed class RailroadBuilder : MermaidBuilder {
     private static readonly FrozenSet<string> s_words = FrozenSet.ToFrozenSet(["nonterminal", "zeroOrMore", "oneOrMore", "sequence", "optional", "terminal", "special", "choice"], StringComparer.Ordinal);
     private readonly RailroadPartBuilder _parts;
 
-    internal RailroadBuilder() : base("railroad\n", s_syntax) => _parts = new RailroadPartBuilder(Source);
+    internal RailroadBuilder() : base("railroad\n", s_syntax) {
+        _parts = new RailroadPartBuilder(Source);
+    }
 
     /// <summary>Adds a rule.</summary>
     /// <param name="name">What it is called.</param>
@@ -47,7 +49,9 @@ public sealed class RailroadPartBuilder {
     private int _depth;
     private bool _hasPart; // the innermost list has a part already
 
-    internal RailroadPartBuilder(MermaidSource source) => _source = source;
+    internal RailroadPartBuilder(MermaidSource source) {
+        _source = source;
+    }
 
     internal bool IsOpen => _depth > 0;
 

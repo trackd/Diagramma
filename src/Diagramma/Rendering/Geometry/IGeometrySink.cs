@@ -332,8 +332,10 @@ public readonly record struct GeometryLabel {
             LabelInkBounds ink = face.GetInkBounds(this);
             (Vector2 faceMin, Vector2 faceMax) = (ink.Min, ink.Max);
             if (!float.IsFinite(faceMin.X) || !float.IsFinite(faceMin.Y) || !float.IsFinite(faceMax.X) || !float.IsFinite(faceMax.Y)
-                || faceMin.X > faceMax.X || faceMin.Y > faceMax.Y)
+                || faceMin.X > faceMax.X || faceMin.Y > faceMax.Y) {
                 throw new InvalidOperationException("The font face returned invalid ink bounds.");
+            }
+
             return (faceMin, faceMax);
         }
         return BoxBounds(MathF.Max(FontSize, LineHeight));

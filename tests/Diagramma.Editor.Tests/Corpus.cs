@@ -6,12 +6,12 @@ namespace Diagramma.Editor.Tests;
 internal static class Corpus {
     public static readonly (string Name, string Type, string Source)[] All = Read();
 
-    public static MermaidDocument Parse(string source) {
+    public static MermaidDocument Parse(string source) =>
         // The document lives in the memory of its reader, so nothing disposes of that one.
 #pragma warning disable CA2000
-        return new MermaidParserContext().ParseReused(source);
+        new MermaidParserContext().ParseReused(source);
 #pragma warning restore CA2000
-    }
+
 
     public static IEnumerable<(string Name, string Source)> Of(string type) {
         foreach ((string name, string its, string source) in All) {
@@ -34,6 +34,8 @@ internal static class Corpus {
         }
         return [.. found];
 
-        void Add(string name, string source) => found.Add((name, DiagramTypes.Name(DiagramTypes.Diagram(Parse(source))), source));
+        void Add(string name, string source) {
+            found.Add((name, DiagramTypes.Name(DiagramTypes.Diagram(Parse(source))), source));
+        }
     }
 }

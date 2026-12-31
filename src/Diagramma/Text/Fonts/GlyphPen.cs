@@ -1,4 +1,3 @@
-using System.Buffers;
 using System.Numerics;
 
 namespace Diagramma.Text.Fonts;
@@ -18,7 +17,7 @@ internal readonly record struct Placement(Vector2 Right, Vector2 Up, Vector2 Ori
 
 /// <summary>
 /// Takes a glyph's outline in font units and keeps it as straight edges (x1, y1, x2, y2) in pixels, for
-/// <see cref="Rendering.Painting.PixelPainter.FillEdges"/>. Its memory is rented, and grows for a glyph that needs more.
+/// <see cref="PixelPainter.FillEdges"/>. Its memory is rented, and grows for a glyph that needs more.
 /// </summary>
 internal struct GlyphPen() : IDisposable {
     /// <summary>More edges than any real glyph has: what comes after them in a broken font is left out.</summary>

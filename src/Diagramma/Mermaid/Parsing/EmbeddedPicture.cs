@@ -104,7 +104,7 @@ internal sealed class EmbeddedPicture {
     /// <param name="width">The host's width in cells.</param>
     /// <param name="culture">The culture the host's cells write dates and numbers in.</param>
     /// <param name="now">The time the host's cells read as now; null reads the local clock.</param>
-    internal static bool Cells(MermaidDocument document, Layout.Cells.GraphLayout.Node node, in EmbeddedDiagramData block, string title, int width, CultureInfo? culture, DateTime? now) {
+    internal static bool Cells(MermaidDocument document, GraphLayout.Node node, in EmbeddedDiagramData block, string title, int width, CultureInfo? culture, DateTime? now) {
         if (block.Title.IsEmpty)
             title = string.Empty;
         if (block.Folded) {
@@ -123,7 +123,7 @@ internal sealed class EmbeddedPicture {
         document.Adopt(inner);
         if (!arranged)
             return false;
-        node.Content = Rendering.Cells.CellCanvas.Cropped(content!);
+        node.Content = CellCanvas.Cropped(content!);
         return true;
     }
 

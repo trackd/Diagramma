@@ -26,10 +26,10 @@ internal static class DiagramDirections {
     };
 
     /// <summary>The way a layered layout flows for the direction.</summary>
-    internal static Layout.Pixels.Layered.FlowDirection Flow(DiagramDirection direction) => direction switch {
-        DiagramDirection.BottomToTop => Layout.Pixels.Layered.FlowDirection.Up,
-        DiagramDirection.LeftToRight => Layout.Pixels.Layered.FlowDirection.Right,
-        DiagramDirection.RightToLeft => Layout.Pixels.Layered.FlowDirection.Left,
-        _ => Layout.Pixels.Layered.FlowDirection.Down,
+    internal static FlowDirection Flow(DiagramDirection direction) => direction switch {
+        DiagramDirection.BottomToTop => FlowDirection.Up,
+        DiagramDirection.LeftToRight => FlowDirection.Right,
+        DiagramDirection.RightToLeft => FlowDirection.Left,
+        _ => FlowDirection.Down,
     };
 }

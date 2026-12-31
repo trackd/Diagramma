@@ -20,11 +20,24 @@ internal readonly record struct JourneyThemeColors {
     internal int? Text { get; init; }
 
     internal int? Fill(int slot) => (slot % 8) switch {
-        0 => Fill0, 1 => Fill1, 2 => Fill2, 3 => Fill3, 4 => Fill4, 5 => Fill5, 6 => Fill6, _ => Fill7
+        0 => Fill0,
+        1 => Fill1,
+        2 => Fill2,
+        3 => Fill3,
+        4 => Fill4,
+        5 => Fill5,
+        6 => Fill6,
+        _ => Fill7
     };
 
     internal int? Actor(int slot) => slot switch {
-        0 => Actor0, 1 => Actor1, 2 => Actor2, 3 => Actor3, 4 => Actor4, 5 => Actor5, _ => null
+        0 => Actor0,
+        1 => Actor1,
+        2 => Actor2,
+        3 => Actor3,
+        4 => Actor4,
+        5 => Actor5,
+        _ => null
     };
 
     internal static bool IsOption(string key) => key is

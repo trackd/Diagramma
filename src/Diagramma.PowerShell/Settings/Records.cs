@@ -11,9 +11,11 @@ internal static class Records {
     internal static object Unwrap(object value) => value is PSObject { BaseObject: not PSCustomObject } wrapped ? wrapped.BaseObject : value;
 
     internal static PropertyInfo? Find(Type type, string name) {
-        foreach (PropertyInfo property in type.GetProperties(Public))
+        foreach (PropertyInfo property in type.GetProperties(Public)) {
             if (property.SetMethod is { IsPublic: true } && property.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
                 return property;
+        }
+
         return null;
     }
 
@@ -23,7 +25,7 @@ internal static class Records {
 
     // A struct in an object is a copy by itself once it is unboxed and boxed again.
     private static object CopyObject(object record) =>
-        record.GetType().GetMethod("<Clone>$", Public) is { } clone ? clone.Invoke(record, null)! : ((Array)Box(record)).GetValue(0)!;
+        record.GetType().GetMethod("<Clone>$", Public) is { } clone ? clone.Invoke(record, null)! : Box(record).GetValue(0)!;
 
     private static Array Box(object record) {
         var one = Array.CreateInstance(record.GetType(), 1);
@@ -51,7 +53,7 @@ internal static class Records {
                 null when !property.PropertyType.IsValueType || type != property.PropertyType => null,
                 IDictionary table when type == typeof(IReadOnlyDictionary<string, string>) => Texts(table),
                 IDictionary table when property.GetValue(record) is { } inner => With(inner, table, parameter),
-                string color when type == typeof(Diagramma.RgbaColor) => Color(color, parameter),
+                string color when type == typeof(RgbaColor) => Color(color, parameter),
                 string culture when type == typeof(CultureInfo) => CultureInfo.GetCultureInfo(culture, predefinedOnly: true),
                 string zone when type == typeof(TimeZoneInfo) => TimeZoneInfo.FindSystemTimeZoneById(zone),
                 _ => LanguagePrimitives.ConvertTo(value, type, CultureInfo.InvariantCulture),
@@ -81,7 +83,7 @@ internal static class Records {
     };
 
     /// <summary>A colour from <c>#rgb</c>, <c>#rrggbb</c> or one of CSS's names.</summary>
-    internal static Diagramma.RgbaColor Color(string text, string parameter) =>
-        Diagramma.RgbaColor.TryParse(text, out Diagramma.RgbaColor color) && (color.IsOpaque || color == Diagramma.RgbaColor.Transparent) ? color
+    internal static RgbaColor Color(string text, string parameter) =>
+        RgbaColor.TryParse(text, out RgbaColor color) && (color.IsOpaque || color == RgbaColor.Transparent) ? color
             : throw new SettingException($"Invalid{parameter}Color", $"-{parameter}: '{Names.Clean(text)}' is not a colour. Write it as '#ff8800', '#f80', 'transparent' or a CSS name such as 'orange'.", text);
 }

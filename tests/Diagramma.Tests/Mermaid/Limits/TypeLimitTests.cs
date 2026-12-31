@@ -1,10 +1,6 @@
 using System.Diagnostics;
 using Diagramma.Layout.Pixels;
-using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams;
-using Diagramma.Mermaid.Diagrams.Architecture;
-using Diagramma.Mermaid.Diagrams.Entity;
-using Diagramma.Mermaid.Diagrams.Requirement;
 
 namespace Diagramma.Tests.Mermaid.Limits;
 
@@ -105,21 +101,21 @@ public sealed class TypeLimitTests {
     [Fact]
     public void FlowchartAtMermaidsNodeLimit_DrawsWithDefaultOptions() {
         Assert.NotNull(Arrange(Lines("flowchart TD", 10_000, i => $"n{i}"), new PixelLayoutOptions()).Scene);
-        var (scene, errors) = Arrange(Lines("flowchart TD", 10_001, i => $"n{i}"), new PixelLayoutOptions());
+        (PixelScene? scene, DiagnosticCode[]? errors) = Arrange(Lines("flowchart TD", 10_001, i => $"n{i}"), new PixelLayoutOptions());
         Assert.Null(scene);
         Assert.Contains(DiagnosticCode.TooManyNodes, errors);
     }
 
     [Fact]
     public void HostBudget_AppliesToARaisedType() {
-        var (scene, errors) = Arrange(Lines("flowchart TD", 2_001, i => $"n{i}"), new PixelLayoutOptions { MaxNodes = 2000 });
+        (PixelScene? scene, DiagnosticCode[]? errors) = Arrange(Lines("flowchart TD", 2_001, i => $"n{i}"), new PixelLayoutOptions { MaxNodes = 2000 });
         Assert.Null(scene);
         Assert.Contains(DiagnosticCode.TooManyNodes, errors);
     }
 
     [Fact]
     public void TypesThatDoNotFit_KeepTheSharedDefaults() {
-        var (scene, errors) = Arrange(Lines("C4Context", 2_001, i => $"Person(p{i},\"P\")"), new PixelLayoutOptions());
+        (PixelScene? scene, DiagnosticCode[]? errors) = Arrange(Lines("C4Context", 2_001, i => $"Person(p{i},\"P\")"), new PixelLayoutOptions());
         Assert.Null(scene);
         Assert.Contains(DiagnosticCode.TooManyNodes, errors);
         (scene, errors) = Arrange(Front("grid", Lines("flowchart TD", 2_001, i => $"n{i}")), new PixelLayoutOptions());
@@ -129,9 +125,12 @@ public sealed class TypeLimitTests {
 
     [Fact]
     public void ErAtItsLayeredCap_DrawsWithDefaultOptions_AndOneMoreRelationshipIsRefused() {
-        string Er(int relationships, string layout = "") => Front(layout, Lines("erDiagram", 10_000, i => $"E{i}") + string.Concat(Enumerable.Range(0, relationships).Select(i => $"E{i} ||--o{{ E{(i * 7 + 1) % 10_000} : r\n")));
+        static string Er(int relationships, string layout = "") {
+            return Front(layout, Lines("erDiagram", 10_000, i => $"E{i}") + string.Concat(Enumerable.Range(0, relationships).Select(i => $"E{i} ||--o{{ E{((i * 7) + 1) % 10_000} : r\n")));
+        }
+
         Assert.NotNull(Arrange(Er(4_000), new PixelLayoutOptions()).Scene);
-        var (scene, errors) = Arrange(Er(4_001), new PixelLayoutOptions { MaxEdges = 5_000 });
+        (PixelScene? scene, DiagnosticCode[]? errors) = Arrange(Er(4_001), new PixelLayoutOptions { MaxEdges = 5_000 });
         Assert.Null(scene);
         Assert.Contains(DiagnosticCode.TooManyEdges, errors);
         // Grid keeps 2,000 entities whatever the host asks.
@@ -142,17 +141,23 @@ public sealed class TypeLimitTests {
 
     [Fact]
     public void RequirementPastItsOldCap_DrawsUnderLayered_AndNotUnderSwimlane() {
-        string Requirements(string layout) => Front(layout, Lines("requirementDiagram", 2_001, i => $"requirement r{i} {{\n}}"));
+        static string Requirements(string layout) {
+            return Front(layout, Lines("requirementDiagram", 2_001, i => $"requirement r{i} {{\n}}"));
+        }
+
         Assert.NotNull(Arrange(Requirements(""), new PixelLayoutOptions()).Scene);
-        var (scene, errors) = Arrange(Requirements("swimlane"), new PixelLayoutOptions { MaxNodes = 10_000 });
+        (PixelScene? scene, DiagnosticCode[]? errors) = Arrange(Requirements("swimlane"), new PixelLayoutOptions { MaxNodes = 10_000 });
         Assert.Null(scene);
         Assert.Contains(DiagnosticCode.TooManyNodes, errors);
     }
 
     [Fact]
     public void ArchitectureUnderCompass_KeepsItsCap() {
-        string Services(string layout, int count) => Front(layout, Lines("architecture-beta", count, i => $"service s{i}(server)[S]"));
-        var (scene, errors) = Arrange(Services("", 2_001), new PixelLayoutOptions { MaxNodes = 10_000 });
+        static string Services(string layout, int count) {
+            return Front(layout, Lines("architecture-beta", count, i => $"service s{i}(server)[S]"));
+        }
+
+        (PixelScene? scene, DiagnosticCode[]? errors) = Arrange(Services("", 2_001), new PixelLayoutOptions { MaxNodes = 10_000 });
         Assert.Null(scene);
         Assert.Contains(DiagnosticCode.TooManyNodes, errors);
         Assert.NotNull(Arrange(Services("layered", 2_001), new PixelLayoutOptions()).Scene);
@@ -164,7 +169,7 @@ public sealed class TypeLimitTests {
     [InlineData("---\nconfig:\n  layout: swimlane\n---\nflowchart TB")]
     public void DeepGroupsUnderSwimlane_AreDrawnInTime(string header) {
         string source = Lines(header, 5_000, static i => $"subgraph g{i}") + "a --> b\n" + string.Concat(Enumerable.Repeat("end\n", 5_000));
-        var (scene, errors) = Arrange(source, new PixelLayoutOptions { MaxNodes = 100_000, MaxDepth = 100_000 });
+        (PixelScene? scene, DiagnosticCode[]? errors) = Arrange(source, new PixelLayoutOptions { MaxNodes = 100_000, MaxDepth = 100_000 });
         Assert.NotNull(scene);
         Assert.Empty(errors);
     }
@@ -173,20 +178,20 @@ public sealed class TypeLimitTests {
     public void SwimlaneLayoutPastItsWorkBudget_IsRefusedAsALimit_NotAHang() {
         // A host may raise the edge budget past what lanes can lay out: the work budget stops it, reported as a limit.
         var wide = new PixelLayoutOptions { MaxNodes = 100_000, MaxEdges = 100_000 };
-        string lanes = Lines("swimlane LR\nsubgraph A\na0\nend\nsubgraph B\nb0\nend", 40_000, i => $"n{i % 2000}-->n{(i * 7 + 1) % 2000}");
-        var (scene, errors) = Arrange(lanes, wide);
+        string lanes = Lines("swimlane LR\nsubgraph A\na0\nend\nsubgraph B\nb0\nend", 40_000, i => $"n{i % 2000}-->n{((i * 7) + 1) % 2000}");
+        (PixelScene? scene, DiagnosticCode[]? errors) = Arrange(lanes, wide);
         Assert.Null(scene);
         Assert.Equal([DiagnosticCode.TooManyEdges], errors);
         Assert.True(errors[0].IsLimit());
         // What every link takes at least is known: it stops as soon as that is more than is left, not when all is spent.
         Assert.InRange(LaneWork.Spent, 1, LaneWork.Budget * 3 / 5);
-        string classes = Front("swimlane", Lines("classDiagram", 40_000, i => $"C{i % 2000} --> C{(i * 7 + 1) % 2000}"));
+        string classes = Front("swimlane", Lines("classDiagram", 40_000, i => $"C{i % 2000} --> C{((i * 7) + 1) % 2000}"));
         (scene, errors) = Arrange(classes, wide);
         Assert.Null(scene);
         Assert.Equal([DiagnosticCode.TooManyEdges], errors);
         Assert.InRange(LaneWork.Spent, 1, LaneWork.Budget * 3 / 5);
         // The swimlane type's largest generated source and a graph type under the engine at Mermaid's limits still draw.
-        Assert.NotNull(Arrange(Lines("swimlane LR\nsubgraph A\na0\nend\nsubgraph B\nb0\nend", 4_000, i => $"n{i % 1000}-->n{(i * 7 + 1) % 1000}"), new PixelLayoutOptions()).Scene);
-        Assert.NotNull(Arrange(Front("swimlane", Lines("classDiagram", 4_000, i => $"C{i % 2000} --> C{(i * 7 + 1) % 2000}")), new PixelLayoutOptions()).Scene);
+        Assert.NotNull(Arrange(Lines("swimlane LR\nsubgraph A\na0\nend\nsubgraph B\nb0\nend", 4_000, i => $"n{i % 1000}-->n{((i * 7) + 1) % 1000}"), new PixelLayoutOptions()).Scene);
+        Assert.NotNull(Arrange(Front("swimlane", Lines("classDiagram", 4_000, i => $"C{i % 2000} --> C{((i * 7) + 1) % 2000}")), new PixelLayoutOptions()).Scene);
     }
 }

@@ -80,7 +80,7 @@ internal static class TerminalCells {
         int length = NextClusterLength(text);
         if (length <= 1)
             return length;
-        int control = text[..length].IndexOfAny(Layout.BidiText.Controls);
+        int control = text[..length].IndexOfAny(BidiText.Controls);
         return control < 0 ? length : Math.Max(1, control);
     }
 

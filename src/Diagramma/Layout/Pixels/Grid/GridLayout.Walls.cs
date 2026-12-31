@@ -153,8 +153,9 @@ internal sealed partial class GridLayout {
                 output.Add(at);
                 i = Beyond(at);
             }
-            else
+            else {
                 i += step;
+            }
         }
 
         // The first place in edges past every one at the height given, in the direction looked.

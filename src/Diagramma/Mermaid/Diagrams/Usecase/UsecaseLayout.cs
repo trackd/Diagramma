@@ -35,7 +35,9 @@ internal sealed class UsecaseLayout {
     /// <summary>The styled labels of the boxes and then of the relations, each in order (<see cref="PixelRichLabel"/>).</summary>
     private List<PixelRichLabel>? _rich;
 
-    private UsecaseLayout(MermaidDocument document) => _document = document;
+    private UsecaseLayout(MermaidDocument document) {
+        _document = document;
+    }
 
     internal static bool Arrange(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out Vector2 size) {
         scene = new PixelSceneBuilder(options.DrawnOnce);
@@ -99,8 +101,12 @@ internal sealed class UsecaseLayout {
             Edge edge = edges[index];
             edges[index] = edge with {
                 // A circle, a cross or a generalization's hollow triangle is an end drawn in the arrowhead's cell, as on a flowchart's edge.
-                Arrow = edge.ToMarker is not (null or EdgeMarker.None), FromArrow = edge.FromMarker is not (null or EdgeMarker.None),
-                ToMark = CellMark(edge.ToMarker), FromMark = CellMark(edge.FromMarker), FromMarker = null, ToMarker = null,
+                Arrow = edge.ToMarker is not (null or EdgeMarker.None),
+                FromArrow = edge.FromMarker is not (null or EdgeMarker.None),
+                ToMark = CellMark(edge.ToMarker),
+                FromMark = CellMark(edge.FromMarker),
+                FromMarker = null,
+                ToMarker = null,
             };
         }
         foreach (Note note in notes) {
@@ -115,7 +121,7 @@ internal sealed class UsecaseLayout {
             return false;
         return (groups
             ? ArrangeCompound(nodes, edges, direction.AsMemory(), document.SourceMemory, MermaidLimits.TextColumns(width), out scene)
-            : Diagramma.Layout.Cells.GraphLayout.Arrange(nodes, edges, direction.AsMemory(), document.SourceMemory, MermaidLimits.TextColumns(width), out scene)) || layout.Fail(keyword, DiagnosticCode.LayoutFailed);
+            : GraphLayout.Arrange(nodes, edges, direction.AsMemory(), document.SourceMemory, MermaidLimits.TextColumns(width), out scene)) || layout.Fail(keyword, DiagnosticCode.LayoutFailed);
     }
 
     private bool Fail(SourceSpan span, DiagnosticCode code, in Cap cap = default) {
@@ -124,7 +130,7 @@ internal sealed class UsecaseLayout {
     }
 
     private PixelGraph? Arrange(in LayoutSettings options) {
-        var geometry = UsecaseConfiguration.UsecaseGeometry(_document);
+        UsecaseConfiguration.UsecaseMetrics geometry = UsecaseConfiguration.UsecaseGeometry(_document);
         (LabelFont? actorFamily, LabelFont? usecaseFamily) = UsecaseConfiguration.UsecaseFamilies(_document, options);
         PixelFontOverride? actorFont = geometry.ActorFontSize.HasValue || geometry.ActorWeight.HasValue || actorFamily.HasValue
             ? new(geometry.ActorFontSize, actorFamily, geometry.ActorWeight) : null;
@@ -215,8 +221,11 @@ internal sealed class UsecaseLayout {
             Margin = options.Margin == hostDefaults.Margin ? 20 : options.Margin,
         };
         // `usecase.nodeSpacing` runs across the flow, `rankSpacing` along it (diagram-usecase layout/prepare.ts layered spacing).
-        layout = layout with { RankSpacing = geometry.RankSpacing ?? layout.RankSpacing, NodeSpacing = geometry.NodeSpacing ?? layout.NodeSpacing,
-            Margin = geometry.Margin ?? layout.Margin };
+        layout = layout with {
+            RankSpacing = geometry.RankSpacing ?? layout.RankSpacing,
+            NodeSpacing = geometry.NodeSpacing ?? layout.NodeSpacing,
+            Margin = geometry.Margin ?? layout.Margin
+        };
         // `classDef default` styles a note too, which no class reaches (diagram-usecase layout/prepare.ts noteView).
         if (styles.Resolve(string.Empty) is var common && common != default) {
             for (int n = 0; n < notes.Count; n++)
@@ -235,19 +244,22 @@ internal sealed class UsecaseLayout {
             return null;
         }
         if (notes.Count > 0) {
-            var targets = new int[notes.Count];
+            int[] targets = new int[notes.Count];
             for (int n = 0; n < targets.Length; n++)
                 targets[n] = _symbols[notes[n].Target].Index;
             if (UsecaseNotes.Away(graph, notes, targets) is { } away && Place(UsecaseNotes.Turned(notes, away)) is { } again
-                && (UsecaseNotes.Away(again, notes, targets)?.Count ?? 0) < away.Count)
+                && (UsecaseNotes.Away(again, notes, targets)?.Count ?? 0) < away.Count) {
                 graph = again;
+            }
         }
         MermaidLimits.ReportSimplified(_document, graph.Graph.Simplified);
         graph.Curve = curve;
         return graph;
 
-        PixelGraph? Place(List<Note> placed) => PixelGraph.Arrange(nodes, edges, placed, direction, layout, responsiveLayout: true, usecaseDiagram: true, richLabels: _rich, noteParents: noteParents, routing: routing,
+        PixelGraph? Place(List<Note> placed) {
+            return PixelGraph.Arrange(nodes, edges, placed, direction, layout, responsiveLayout: true, usecaseDiagram: true, richLabels: _rich, noteParents: noteParents, routing: routing,
             notePadding: 10, noteMinWidth: geometry.MinimumWidth ?? 120, noteWrapWidth: MathF.Max(1, geometry.WrapWidth ?? 120));
+        }
     }
 
     /// <summary>Declarations first, as they decide what the ends of relations are wherever they are written; then metadata.</summary>
@@ -420,7 +432,7 @@ internal sealed class UsecaseLayout {
             written = string.Join('\n', MermaidText.WithoutComments(written).ToString().Split('\n', StringSplitOptions.TrimEntries));
         written = Shown(written);
         _markdown ??= MermaidLabelText.MarkdownAlwaysOn(_document, "usecase", byDefault: false);
-        (text, var styled) = MermaidLabelText.ReadText(_document, span, written, _markdown.Value && !name, markdownString: markdown);
+        (text, List<PixelTextLine>? styled) = MermaidLabelText.ReadText(_document, span, written, _markdown.Value && !name, markdownString: markdown);
         if (_pixels)
             runs = styled;
         return ValidDiagramLabel(text, literal: true) || Fail(span, DiagnosticCode.InvalidLabelText);
@@ -436,25 +448,27 @@ internal sealed class UsecaseLayout {
             return written;
         string source = written.ToString().Replace("#lt;", "#amp;lt;", StringComparison.Ordinal).Replace("#gt;", "#amp;gt;", StringComparison.Ordinal)
             .Replace("#60;", "#amp;lt;", StringComparison.Ordinal).Replace("#62;", "#amp;gt;", StringComparison.Ordinal);
-        string shown = EventModeling.EventModelingData.DecodeEntities(source);
+        string shown = EventModelingData.DecodeEntities(source);
         return shown.Contains('#') ? shown.Replace("#", "#35;", StringComparison.Ordinal).Replace("&#35;", "&#", StringComparison.Ordinal) : shown;
     }
 
     /// <summary>An unquoted label without the directives the parser cut from it.</summary>
     private static string WithoutDirectives(ReadOnlySpan<char> label) {
-        char[] rented = System.Buffers.ArrayPool<char>.Shared.Rent(label.Length);
+        char[] rented = ArrayPool<char>.Shared.Rent(label.Length);
         try {
             return new string(rented.AsSpan(0, UsecaseSyntaxParser.WithoutDirectives(label, rented)).Trim());
         }
         finally {
-            System.Buffers.ArrayPool<char>.Shared.Return(rented);
+            ArrayPool<char>.Shared.Return(rented);
         }
     }
 
     private bool Classes(StyleRegistry styles, SyntaxNode node, Symbol symbol) {
-        foreach (StyleClassReference name in node.Children<StyleClassReference>())
+        foreach (StyleClassReference name in node.Children<StyleClassReference>()) {
             if (!styles.AddClass(symbol.Id, name.Name))
                 return Fail(name.Node.Span, DiagnosticCode.StyleLimitExceeded, styles.Over);
+        }
+
         return true;
     }
 
@@ -482,7 +496,7 @@ internal sealed class UsecaseLayout {
             symbol.Blank = label is { Length: 0 } && element.Label.Length > 0;
         }
         if (element.HasStereotype) {
-            symbol.Stereotype = EventModeling.EventModelingData.DecodeEntities(element.Stereotype); // drawn as written but for its entity codes
+            symbol.Stereotype = EventModelingData.DecodeEntities(element.Stereotype); // drawn as written but for its entity codes
             if (!ValidDiagramLabel(symbol.Stereotype, literal: true))
                 return Fail(element.StereotypeSpan, DiagnosticCode.InvalidLabelText);
         }
@@ -585,12 +599,15 @@ internal sealed class UsecaseLayout {
 
         // An include and an extend line are dashed 3, an author's pattern wins, and an animated line's 9 5 over both; caps are
         // butt, round on an animated line, or the author's (diagram-usecase render/edges.ts drawEdge). Null for a solid line.
-        static StrokePattern? Pattern(Symbol? relation, in SceneStyle style, bool dotted) =>
-            relation is { } named && (named.Animate || named.Seconds != 0)
+        static StrokePattern? Pattern(Symbol? relation, in SceneStyle style, bool dotted) {
+            return relation is { } named && (named.Animate || named.Seconds != 0)
                 ? StrokePattern.Animated(named.Seconds != 0 ? named.Seconds : StrokePattern.FastSeconds, style.LineCap)
                 : style.Dashes(dotted ? (3, 3) : null, StrokeCap.Butt);
+        }
 
-        static EdgeMarker Marker(FlowchartArrowHead mark) => mark switch { FlowchartArrowHead.Arrow => EdgeMarker.Arrow, FlowchartArrowHead.Circle => EdgeMarker.Circle, FlowchartArrowHead.Cross => EdgeMarker.Cross, _ => EdgeMarker.None };
+        static EdgeMarker Marker(FlowchartArrowHead mark) {
+            return mark switch { FlowchartArrowHead.Arrow => EdgeMarker.Arrow, FlowchartArrowHead.Circle => EdgeMarker.Circle, FlowchartArrowHead.Cross => EdgeMarker.Cross, _ => EdgeMarker.None };
+        }
     }
 
     // ----- JSON
@@ -655,6 +672,8 @@ internal sealed class UsecaseLayout {
         }
 
         // A cell is a line.
-        static string Scalar(JsonElement value) => value.ValueKind == JsonValueKind.String ? value.GetString()!.ReplaceLineEndings(" ") : value.GetRawText();
+        static string Scalar(JsonElement value) {
+            return value.ValueKind == JsonValueKind.String ? value.GetString()!.ReplaceLineEndings(" ") : value.GetRawText();
+        }
     }
 }

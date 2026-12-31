@@ -45,7 +45,7 @@ public sealed class StrictColorReaderTests {
             Assert.True(color.IsDefault);
         else if (expected is int rgb)
             Assert.Equal(rgb, color.Rgb);
-        Assert.Equal(css, CssColor.TryRead(value, out RgbaColor ink) && ink.Alpha > 0 || value == "transparent" ? ink.Rgb : null);
+        Assert.Equal(css, (CssColor.TryRead(value, out RgbaColor ink) && ink.Alpha > 0) || value == "transparent" ? ink.Rgb : null);
     }
 
     [Theory]

@@ -35,8 +35,9 @@ internal sealed class McpServer(Stream input, Stream output) : IDisposable {
     internal void Run() {
         var calls = new List<Task>();
         foreach (ReadOnlyMemory<byte>? line in Lines()) {
-            if (line is null)
+            if (line is null) {
                 Fail(null, InvalidRequest, $"A message has at most {MaxMessage} bytes.");
+            }
             else if (Handle(line.Value) is { } call) {
                 calls.RemoveAll(static done => done.IsCompleted);
                 calls.Add(call);
@@ -83,15 +84,17 @@ internal sealed class McpServer(Stream input, Stream output) : IDisposable {
             JsonElement root = json.RootElement;
             if (root.ValueKind != JsonValueKind.Object || Text(root, "method") is not { } method) {
                 // An answer: the server asks nothing, so it is of no use.
-                if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("result", out _) && !root.TryGetProperty("error", out _))
+                if (root.ValueKind != JsonValueKind.Object || (!root.TryGetProperty("result", out _) && !root.TryGetProperty("error", out _)))
                     Fail(null, InvalidRequest, "Not a JSON-RPC request.");
                 return null;
             }
             JsonElement parameters = root.TryGetProperty("params", out JsonElement given) && given.ValueKind == JsonValueKind.Object ? given.Clone() : default;
             if (!root.TryGetProperty("id", out JsonElement own)) {
                 if (method == "notifications/cancelled" && parameters.ValueKind == JsonValueKind.Object && parameters.TryGetProperty("requestId", out JsonElement cancelled)
-                    && _running.TryGetValue(cancelled.GetRawText(), out CancellationTokenSource? call))
+                    && _running.TryGetValue(cancelled.GetRawText(), out CancellationTokenSource? call)) {
                     Cancel(call);
+                }
+
                 return null;
             }
             if (own.ValueKind is not (JsonValueKind.String or JsonValueKind.Number)) {

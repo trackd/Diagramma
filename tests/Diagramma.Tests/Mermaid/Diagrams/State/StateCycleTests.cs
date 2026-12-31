@@ -1,6 +1,3 @@
-using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.State;
-
 namespace Diagramma.Tests.Mermaid.Diagrams.State;
 
 /// <summary>
@@ -20,9 +17,11 @@ public sealed class StateCycleTests {
               check --> Done : valid
             """;
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         PixelGraph graph = Assert.IsType<PixelGraph>(StateLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
-        float Y(string id) => graph.Graph.Items[IndexOf(graph, id)].Center.Y;
+        float Y(string id) {
+            return graph.Graph.Items[IndexOf(graph, id)].Center.Y;
+        }
         // Mermaid 13: [*], then Idle, then the choice, then Done; the transition back to Idle runs against the ranks.
         Assert.True(Y("Idle") < Y("check"));
         Assert.True(Y("check") < Y("Done"));

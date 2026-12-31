@@ -1,6 +1,3 @@
-using System.Globalization;
-using System.Numerics;
-
 namespace Diagramma.Mermaid.Diagrams.Flowchart;
 
 internal sealed partial class FlowchartPixelLayout {
@@ -14,8 +11,10 @@ internal sealed partial class FlowchartPixelLayout {
         for (int child = _document.Row(row).FirstChild; child >= 0; child = _document.Row(child).NextSibling) {
             ref SyntaxRow property = ref _document.Row(child);
             if (property.Kind != SyntaxKind.FlowchartNodeProperty || property.Span.Start >= before ||
-                found >= 0 && property.Span.Start <= _document.Row(found).Span.Start)
+                (found >= 0 && property.Span.Start <= _document.Row(found).Span.Start)) {
                 continue;
+            }
+
             ref FlowchartPairData pair = ref Data<FlowchartPairData>(child);
             if (!pair.Name(_document).SequenceEqual(name))
                 continue;
@@ -25,10 +24,12 @@ internal sealed partial class FlowchartPixelLayout {
                 value = value[1..^1];
                 quoted = true;
             }
-            if (value.IsEmpty || !quoted && (value is "~" || value.Equals("null", StringComparison.OrdinalIgnoreCase) ||
+            if (value.IsEmpty || (!quoted && (value is "~" || value.Equals("null", StringComparison.OrdinalIgnoreCase) ||
                 value.Equals("false", StringComparison.OrdinalIgnoreCase) ||
-                double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out double number) && number == 0))
+                (double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out double number) && number == 0)))) {
                 continue;
+            }
+
             found = child;
         }
         return found;
@@ -43,9 +44,8 @@ internal sealed partial class FlowchartPixelLayout {
         if (property < 0)
             return false;
         ReadOnlySpan<char> reference = IconValue(property, out SourceSpan referenceSpan, out _);
-        GeometryImage image = default;
         if (reference.IsEmpty || _options.ImageResolver is null ||
-            !_options.ImageResolver.TryResolve(reference, referenceSpan, out image) || !image.Available) {
+            !_options.ImageResolver.TryResolve(reference, referenceSpan, out GeometryImage image) || !image.Available) {
             image = default;
             IconWarning(referenceSpan, DiagnosticCode.NotRendered);
         }
@@ -65,8 +65,9 @@ internal sealed partial class FlowchartPixelLayout {
                     (width, height) = (naturalWidth, naturalHeight);
                 }
             }
-            else if (value is not "off")
+            else if (value is not "off") {
                 IconWarning(span, DiagnosticCode.InvalidValue);
+            }
         }
         bool above = false;
         int position = ImageProperty(row, "pos");
@@ -88,7 +89,7 @@ internal sealed partial class FlowchartPixelLayout {
                 return null;
             ReadOnlySpan<char> value = IconValue(property, out SourceSpan span, out _);
             if (float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out float number) && float.IsFinite(number)) {
-                if (number > 0 && number <= 4000)
+                if (number is > 0 and <= 4000)
                     return number;
                 IconWarning(span, DiagnosticCode.InvalidValue);
                 return null;

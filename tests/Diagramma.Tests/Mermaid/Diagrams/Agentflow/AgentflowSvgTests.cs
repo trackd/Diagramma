@@ -1,7 +1,6 @@
 using System.Text.Json;
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Agentflow;
 
@@ -94,7 +93,7 @@ public sealed class AgentflowSvgTests {
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         SceneLink? original = scene.Parts.FirstOrDefault(part => part.Link is not null)?.Link;
         string? rawUrl = original?.Url;
-        var options = new SvgOptions { Links = entry.TryGetProperty("hostStrict", out var strict) && strict.GetBoolean() ? LinkPolicy.RelativeOnly : LinkPolicy.Default };
+        var options = new SvgOptions { Links = entry.TryGetProperty("hostStrict", out JsonElement strict) && strict.GetBoolean() ? LinkPolicy.RelativeOnly : LinkPolicy.Default };
         XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions(), options)).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         XElement[] links = root.Descendants(svg + "a").ToArray();

@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Numerics;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Usecase;
@@ -53,7 +52,10 @@ public sealed class UsecaseMarkerTests {
     [Fact]
     public void MarkdownLabels_KeepBoldAndItalic() {
         PixelSceneBuilder scene = Draw("actor A(\"`**man** x`\")\nB(\"`*slanted* y`\") <<Role>>\nA -- \"`**said** z`\" --> B\nnote for B \"`**noted** w`\"\n");
-        GeometryLabel Word(string word) => Assert.Single(scene.Labels, label => label.Value.Contains(word, StringComparison.Ordinal));
+        GeometryLabel Word(string word) {
+            return Assert.Single(scene.Labels, label => label.Value.Contains(word, StringComparison.Ordinal));
+        }
+
         Assert.Equal(LabelDecoration.Bold, Word("man").Decoration);
         Assert.Equal(LabelDecoration.Italic, Word("slanted").Decoration);
         Assert.Equal(LabelDecoration.Bold, Word("said").Decoration);

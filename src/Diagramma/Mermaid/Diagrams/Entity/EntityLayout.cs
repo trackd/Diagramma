@@ -1,8 +1,7 @@
-using System.Runtime.InteropServices;
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
+using System.Runtime.InteropServices;
 using Diagramma.Layout.Pixels;
-using Diagramma.Text;
 using static Diagramma.Layout.Cells.GraphLayout;
 using static Diagramma.Mermaid.Parsing.Styles.StyleDirectives;
 using static Diagramma.Mermaid.Parsing.Tokens.SyntaxReader;
@@ -63,9 +62,11 @@ internal static class EntityLayout {
         int[] graphIndex = ArrayPool<int>.Shared.Rent(document.NodeCount);
         try {
             layout = new Arranger(document, graphIndex, pixels, Caps(pixels, engine), maxStyles);
-            for (int row = 1; row < document.NodeCount; row++)
+            for (int row = 1; row < document.NodeCount; row++) {
                 if (document.Row(row).Kind == SyntaxKind.EntitySubgraph && !layout.Subgraph(row))
                     return false;
+            }
+
             layout.GroupParents();
             for (int row = 1; row < document.NodeCount; row++) {
                 bool ok = document.Row(row).Kind switch {
@@ -132,7 +133,7 @@ internal static class EntityLayout {
             if (_nodes.Count - _subgraphs >= caps.Nodes)
                 return document.FailOnce(span, DiagnosticCode.TooManyNodes, Cap.Nodes(caps.Nodes, "entities", host: false));
             // The name as a key; the label it draws is read below.
-            var parsed = pixels ? MermaidLabelText.Read(document, span, false, warn: !_markdown) : default;
+            MermaidLabelText parsed = pixels ? MermaidLabelText.Read(document, span, false, warn: !_markdown) : default;
             string name = pixels ? parsed.Text : Decode(document.Text(span));
             if (_groups.TryGetValue(name, out int group)) {
                 graphIndex[row] = group;
@@ -149,8 +150,13 @@ internal static class EntityLayout {
             }
             graphIndex[row] = _nodes.Count;
             int parent = Row(row).Parent;
-            _nodes.Add(new Node(name) { Label = label, Shape = ShapeKind.Entity, SourceSpan = Row(row).Span, Ast = AstNames.On ? Written(document.Text(span), name) : null,
-                Parent = Row(parent).Kind == SyntaxKind.EntitySubgraph ? graphIndex[parent] : -1 });
+            _nodes.Add(new Node(name) {
+                Label = label,
+                Shape = ShapeKind.Entity,
+                SourceSpan = Row(row).Span,
+                Ast = AstNames.On ? Written(document.Text(span), name) : null,
+                Parent = Row(parent).Kind == SyntaxKind.EntitySubgraph ? graphIndex[parent] : -1
+            });
             if (parsed.Runs is { } runs)
                 (_richLabels ??= [])[graphIndex[row]] = runs;
             return true;
@@ -159,7 +165,7 @@ internal static class EntityLayout {
         private bool Alias(in EntityReference reference) {
             if (!reference.HasAlias)
                 return true;
-            var parsed = Label(reference.Alias);
+            MermaidLabelText parsed = Label(reference.Alias);
             string alias = parsed.Text;
             if (alias.Length == 0 || !_aliased.Add(graphIndex[reference.Row]))
                 return true;
@@ -178,7 +184,7 @@ internal static class EntityLayout {
         internal bool Subgraph(int row) {
             if (_subgraphs++ >= caps.Nodes)
                 return document.FailOnce(Row(row).Span, DiagnosticCode.TooManyNodes, Cap.Nodes(caps.Nodes, "subgraphs", host: false));
-            var data = Data<EntitySubgraphData>(row);
+            EntitySubgraphData data = Data<EntitySubgraphData>(row);
             string name = document.Text(data.Name).ToString();
             MermaidLabelText parsed;
             if (data.TitleNames > 1) {
@@ -186,8 +192,10 @@ internal static class EntityLayout {
                 string joined = document.Text(data.Title).ToString().Replace("\"", "", StringComparison.Ordinal);
                 parsed = _markdown ? MermaidLabelText.ReadDecoded(document, data.Title, joined, true) : new(Decode(joined), null);
             }
-            else
+            else {
                 parsed = data.Title == data.Name && !_markdown ? new(Decode(document.Text(data.Title)), null) : Label(data.Title);
+            }
+
             string title = parsed.Text;
             if (!ValidDiagramLabel(title))
                 return document.Fail(data.Title, DiagnosticCode.InvalidLabelText);
@@ -239,7 +247,7 @@ internal static class EntityLayout {
                 _attributes[entity] = values = [];
             if (values.Count == MaxAttributes)
                 return document.Fail(Row(row).Span, DiagnosticCode.TooManyStatements, Cap.Nodes(MaxAttributes, "attributes of an entity", host: false));
-            if (!_tables.TryGetValue(entity, out var table))
+            if (!_tables.TryGetValue(entity, out List<string[]>? table))
                 _tables[entity] = table = [];
             string[] shown = [type, field.Name.IsEmpty ? string.Empty : CellText(field.Name), Keys(field.Keys), comment.IsEmpty ? string.Empty : CommentCell(comment)];
             table.Add(shown);
@@ -249,7 +257,7 @@ internal static class EntityLayout {
                     cells = Noted(cells, shown, note);
                 if (cells is not null) {
                     _cellRuns ??= [];
-                    if (!_cellRuns.TryGetValue(entity, out var rows))
+                    if (!_cellRuns.TryGetValue(entity, out List<List<PixelTextRun>?[]?>? rows))
                         _cellRuns[entity] = rows = [];
                     while (rows.Count < values.Count)
                         rows.Add(null);
@@ -354,7 +362,7 @@ internal static class EntityLayout {
         /// Whether a cell is read for its marks: every one under <c>markdownAlwaysOn</c>, and else, in pixels, one with a tag, whose style
         /// Mermaid 13 draws either way, or a comment written as a markdown string (<c>"`…`"</c>).
         /// </summary>
-        private bool Marks(SourceSpan span) => _markdown || pixels && (document.Text(span).Contains('<') || document.Text(span) is ['`', _, .., '`']);
+        private bool Marks(SourceSpan span) => _markdown || (pixels && (document.Text(span).Contains('<') || document.Text(span) is ['`', _, .., '`']));
 
         /// <summary>Whether a type or name cell has text that markdown reads differently from its letters.</summary>
         private bool Marked(SourceSpan span) => MermaidLabelText.NeedsMarkup(document.Text(span), true);
@@ -402,7 +410,7 @@ internal static class EntityLayout {
                 return false;
             if (_edges.Count == caps.Edges)
                 return document.FailOnce(data.Operator, DiagnosticCode.TooManyEdges, Cap.Edges(caps.Edges, "relationships", host: false));
-            var parsed = Label(data.Label);
+            MermaidLabelText parsed = Label(data.Label);
             string label = parsed.Text;
             if (!ValidDiagramLabel(label))
                 return document.Fail(data.Label, DiagnosticCode.InvalidLabelText);
@@ -484,7 +492,7 @@ internal static class EntityLayout {
             if (!MermaidLimits.FitsCellLayout(document, _nodes.Count))
                 return false;
             return (_groups.Count > 0
-                ? GraphLayout.ArrangeCompound(_nodes, _edges, _direction.AsMemory(), document.SourceMemory, MermaidLimits.TextColumns(width), out scene)
+                ? ArrangeCompound(_nodes, _edges, _direction.AsMemory(), document.SourceMemory, MermaidLimits.TextColumns(width), out scene)
                 : GraphLayout.Arrange(_nodes, _edges, _direction.AsMemory(), document.SourceMemory, MermaidLimits.TextColumns(width), out scene)) || document.Fail(_keyword, DiagnosticCode.LayoutFailed);
         }
 
@@ -501,7 +509,7 @@ internal static class EntityLayout {
         private void ReserveMarkerRoom(float? minimumWidth, Span<float> markerRoom, Span<int> attachments) {
             attachments.Clear();
             markerRoom.Fill(2);
-            foreach (var edge in _edges) {
+            foreach (Edge edge in _edges) {
                 attachments[edge.From]++;
                 markerRoom[edge.From] = MathF.Max(markerRoom[edge.From], edge.Style.StrokeWidth ?? 2);
                 if (edge.To != edge.From) {
@@ -511,7 +519,7 @@ internal static class EntityLayout {
             }
             for (int i = 0; i < _nodes.Count; i++) {
                 // The shared layout spreads attachments across 65 percent of the node breadth.
-                markerRoom[i] = MathF.Max(0, attachments[i] - 1) * (PixelEdges.EntityMarkerHalfWidth * 2 + markerRoom[i] + 2) / LayeredGraph.AttachmentFraction;
+                markerRoom[i] = MathF.Max(0, attachments[i] - 1) * ((PixelEdges.EntityMarkerHalfWidth * 2) + markerRoom[i] + 2) / LayeredGraph.AttachmentFraction;
                 if (_nodes[i].Shape == ShapeKind.Entity) {
                     if (_direction is "TD" or "TB" or "BT")
                         _nodes[i].MinPixelWidth = MathF.Max(minimumWidth ?? (_nodes[i].Table is null ? 100 : 0), markerRoom[i]);
@@ -550,27 +558,33 @@ internal static class EntityLayout {
                 Margin = options.Margin == defaults.Margin ? 20 : options.Margin,
             };
             List<PixelRichLabel>? rich = null;
-            var geometry = ThemeReader.GraphMetrics(document);
+            ThemeReader.GraphGeometry geometry = ThemeReader.GraphMetrics(document);
             layout = layout with {
-                Padding = geometry.Padding ?? layout.Padding, Margin = geometry.Margin ?? layout.Margin,
-                NodeSpacing = geometry.NodeSpacing ?? layout.NodeSpacing, RankSpacing = geometry.RankSpacing ?? layout.RankSpacing,
-                GroupTitlePlace = Flowchart.FlowchartConfiguration.GroupTitlePosition(document, Parsing.Configuration.ThemeReader.Found.ErGroupTitlePosition, topOnly: false),
+                Padding = geometry.Padding ?? layout.Padding,
+                Margin = geometry.Margin ?? layout.Margin,
+                NodeSpacing = geometry.NodeSpacing ?? layout.NodeSpacing,
+                RankSpacing = geometry.RankSpacing ?? layout.RankSpacing,
+                GroupTitlePlace = FlowchartConfiguration.GroupTitlePosition(document, ThemeReader.Found.ErGroupTitlePosition, topOnly: false),
                 TitleShift = ThemeReader.TitleShift(document),
                 RootTitlePad = 8,
             };
             // `er.wrappingWidth`: where the name of an entity without attributes wraps; one with attributes keeps its name on one
             // line (diagram-er layout/name-wrap.ts, prepare.ts entityView). Unset it is Mermaid 13's 120, or what the host sets.
             float nameWrap = MathF.Max(1, geometry.WrapWidth ?? (options.HasWrapWidth ? options.WrapWidth : NameWrap));
-            foreach (Node node in _nodes)
+            foreach (Node node in _nodes) {
                 if (node.Shape == ShapeKind.Entity && node.Table is null) {
                     node.PixelWrapWidth = nameWrap;
                     // Each line of it is its name; none is an attribute.
                     node.HeaderLines = 1 + node.Label.AsSpan().Count('\n');
                 }
-            if (geometry.MinimumWidth is float minimumWidth)
-                foreach (Node node in _nodes)
+            }
+
+            if (geometry.MinimumWidth is float minimumWidth) {
+                foreach (Node node in _nodes) {
                     if (node.Shape == ShapeKind.Entity)
                         node.MinPixelWidth = MathF.Max(1, minimumWidth); // 0 stands for no width of its own
+                }
+            }
             // Grid and swimlane bring many ends to one side of a box; under the others Mermaid 13's boxes hold as many marks apart as larger ones.
             if (layout.Engine is GraphEngine.Grid or GraphEngine.Swimlane)
                 ReserveMarkerRoom(geometry.MinimumWidth);
@@ -582,16 +596,19 @@ internal static class EntityLayout {
                     if (_richLabels?.TryGetValue(i, out runs) == true | _cellRuns?.TryGetValue(i, out cells) == true)
                         rich.Add(new(i, runs, null) { TableCells = cells });
                 }
-                if (_richLabels is { } labels)
-                    for (int i = 0; i < _edges.Count; i++)
-                        if (labels.TryGetValue(~i, out var runs))
+                if (_richLabels is { } labels) {
+                    for (int i = 0; i < _edges.Count; i++) {
+                        if (labels.TryGetValue(~i, out List<PixelTextLine>? runs))
                             rich.Add(new(~i, runs, null));
+                    }
+                }
             }
             if (!MermaidLimits.FitsPixelGraph(document, _keyword, Math.Max(_nodes.Count - _subgraphs, _subgraphs), _edges.Count, layout))
                 return null;
-            PixelGraph? graph = PixelGraph.Arrange(_nodes, _edges, [], _direction, layout, responsiveLayout: true, richLabels: rich, routing: EdgeRouting.Stepped, entityDiagram: true);
-            if (graph is null)
+            var graph = PixelGraph.Arrange(_nodes, _edges, [], _direction, layout, responsiveLayout: true, richLabels: rich, routing: EdgeRouting.Stepped, entityDiagram: true);
+            if (graph is null) {
                 MermaidLimits.FailLayout(document, _keyword);
+            }
             else {
                 MermaidLimits.ReportSimplified(document, graph.Graph.Simplified);
                 graph.HopStyle = ThemeReader.GraphLineHops(document);

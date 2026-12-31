@@ -1,5 +1,4 @@
 using System.Numerics;
-using Diagramma.Rendering;
 using static Diagramma.Mermaid.Parsing.Tokens.SyntaxReader;
 
 namespace Diagramma.Mermaid.Diagrams.Timeline;
@@ -75,7 +74,7 @@ internal static partial class TimelineLayout {
                         return document.FailOnce(span, text.Length > chart.Options.MaxLabelLength ? DiagnosticCode.TextTooLong : DiagnosticCode.InvalidLabelText, Cap.Length(chart.Options.MaxLabelLength, "A label", host: true, text.Length));
                     if (sections.Count + periods.Count + eventCount >= chart.Options.MaxNodes)
                         return document.FailOnce(current.Span, DiagnosticCode.TooManyNodes, Cap.Nodes(chart.Options.MaxNodes, "sections, periods and events", host: true));
-                    MermaidLabelText label = MermaidLabelText.ReadDrawn(document, span, markdown, text);
+                    var label = MermaidLabelText.ReadDrawn(document, span, markdown, text);
                     sections.Add(new(label.Text, periods.Count, current.Span) { Runs = label.Runs });
                     break;
                 }
@@ -86,7 +85,7 @@ internal static partial class TimelineLayout {
                         return document.FailOnce(span, text.Length > chart.Options.MaxLabelLength ? DiagnosticCode.TextTooLong : DiagnosticCode.InvalidLabelText, Cap.Length(chart.Options.MaxLabelLength, "A label", host: true, text.Length));
                     if (sections.Count + periods.Count + eventCount >= chart.Options.MaxNodes)
                         return document.FailOnce(current.Span, DiagnosticCode.TooManyNodes, Cap.Nodes(chart.Options.MaxNodes, "sections, periods and events", host: true));
-                    MermaidLabelText label = MermaidLabelText.ReadDrawn(document, span, markdown, text);
+                    var label = MermaidLabelText.ReadDrawn(document, span, markdown, text);
                     periods.Add(new(label.Text, sections.Count - 1, [], current.Span) { Runs = label.Runs });
                     if (AstNames.On)
                         AstNames.Tell(current.Span, periods.Count);
@@ -102,7 +101,7 @@ internal static partial class TimelineLayout {
                         return document.FailOnce(current.Span, text.Length > chart.Options.MaxLabelLength ? DiagnosticCode.TextTooLong : DiagnosticCode.InvalidLabelText, Cap.Length(chart.Options.MaxLabelLength, "A label", host: true, text.Length));
                     if (text.Length == 0 || periods.Count == 0)
                         return document.FailOnce(current.Span, DiagnosticCode.InvalidEvent);
-                    MermaidLabelText label = MermaidLabelText.ReadDrawn(document, current.Span, markdown, text);
+                    var label = MermaidLabelText.ReadDrawn(document, current.Span, markdown, text);
                     periods[^1].Events.Add(new(label.Text, current.Span) { Runs = label.Runs });
                     eventCount++;
                     break;
@@ -173,7 +172,7 @@ internal static partial class TimelineLayout {
         // The theme gives only colours; without one the drawing takes the default theme's palette.
         DiagramTheme theme = chart.Options.Theme ?? DiagramTheme.Mermaid12;
         // The neo themes draw the classic family's geometry (diagram-timeline theme/table.ts).
-        bool slots = theme.ReduxColorSlots || theme.Tokens.Family == ThemeFamily.Redux || theme.TimelineClassicLabels is null && theme.Tokens.Family != ThemeFamily.Neo;
+        bool slots = theme.ReduxColorSlots || theme.Tokens.Family == ThemeFamily.Redux || (theme.TimelineClassicLabels is null && theme.Tokens.Family != ThemeFamily.Neo);
         LabelFont font = theme.Tokens.Font(chart.Font);
         float lineHeight = font.LineHeight;
         // The timeline theme variables, else the family's (diagram-timeline theme/table.ts): the modern family's boxes are square,
@@ -182,7 +181,7 @@ internal static partial class TimelineLayout {
         // where the theme has a border palette (the modern family), or the plain mainBkg and nodeBorder (render/paint.ts).
         TimelineThemeVariables variables = theme.Timeline;
         float radius = variables.Radius ?? (slots ? 0 : 5);
-        BoxPaint paint = variables.ScaleColors ?? !slots ? BoxPaint.Scale : slots && theme.ReduxColorSlots && (variables.TintedBoxes ?? theme.Tokens.Family != ThemeFamily.Redux) ? BoxPaint.Tinted : BoxPaint.Plain;
+        BoxPaint paint = variables.ScaleColors ?? !slots ? BoxPaint.Scale : slots && theme.ReduxColorSlots && (variables.TintedBoxes ?? (theme.Tokens.Family != ThemeFamily.Redux)) ? BoxPaint.Tinted : BoxPaint.Plain;
         float labelOffset = variables.LabelOffsetFor(pad) ?? (slots ? pad : pad / 2);
         float eventOffset = (pad / 2) + (variables.EventLabelShift ?? (slots ? 3 : 0));
         // The axis and connectors: 4 and 2 px under the cScale palettes, the theme's stroke width otherwise (layout/env.ts).
@@ -192,10 +191,15 @@ internal static partial class TimelineLayout {
         Vector2[]? corners = null;
         // As in Mermaid 13, a word wider than its column stays whole and widens the column (D558); fitting to a narrow
         // width breaks it, as nothing else would fit it.
-        PixelText Wrap(string value, List<PixelTextLine>? runs, float wrap) => runs is not null
+        PixelText Wrap(string value, List<PixelTextLine>? runs, float wrap) {
+            return runs is not null
             ? new(runs, font, MathF.Max(1, wrap), slots, lineHeight, breakLongWords: fitting)
             : new(value.AsMemory(), font, MathF.Max(1, wrap), slots, lineHeight, breakLongWords: fitting);
-        float VirtualHeight(PixelText text) => text.Size.Y + (chart.Font.Size * 0.55f) + pad;
+        }
+
+        float VirtualHeight(PixelText text) {
+            return text.Size.Y + (chart.Font.Size * 0.55f) + pad;
+        }
         // Mermaid 13 gives the lines the last slot's label colour under the cScale palettes (v12 repeats `.lineWrapper line` per slot),
         // the line colour in tinted boxes and nodeBorder in plain ones (render/paint.ts). The modern dark theme's labels are its cScale
         // darkened 75%, made to read on those pale fills; Mermaid 13 draws the lines on the dark canvas in that near-black too, so they
@@ -207,8 +211,8 @@ internal static partial class TimelineLayout {
         };
         if (down)
             return Down();
-        var left = new float[periods.Count];
-        var widths = new float[periods.Count];
+        float[] left = new float[periods.Count];
+        float[] widths = new float[periods.Count];
         // The first column starts at v12's masterX, 50 + leftMargin (diagram-timeline layout/lr.ts, metrics.ts).
         float x = 50 + leftMargin, periodHeight = 0, stackHeight = 0;
         for (int i = 0; i < periods.Count; i++) {
@@ -245,23 +249,23 @@ internal static partial class TimelineLayout {
         float titleShift = titleText is null ? 0 : MathF.Max(0, titleText.Size.Y - titleFont.Ascent - (32 * 0.245f));
         float top = 50 + shiftY + titleShift;
         float naturalRight = MathF.Max(axisEnd, titleText is null ? axisEnd : titleX + titleText.Size.X) + shiftX + margin;
-        fitting = chart.Options.Width is { } available && float.IsFinite(available) && available > 0 && available + margin * 2 < naturalRight;
+        fitting = chart.Options.Width is { } available && float.IsFinite(available) && available > 0 && available + (margin * 2) < naturalRight;
         if (fitting) {
             margin = chart.Margin;
             (gap, pad) = (chart.Em(0.4f), chart.Em(0.4f));
-            width = MathF.Max(chart.Em(3), (chart.Options.Width!.Value - margin * 2 - gap * (periods.Count - 1) - chart.Em(0.8f)) / periods.Count);
-            wrap = MathF.Max(1, width - pad * 2);
+            width = MathF.Max(chart.Em(3), (chart.Options.Width!.Value - (margin * 2) - (gap * (periods.Count - 1)) - chart.Em(0.8f)) / periods.Count);
+            wrap = MathF.Max(1, width - (pad * 2));
             (x, periodHeight, stackHeight, shiftX) = (margin, 0, 0, 0);
             for (int i = 0; i < periods.Count; i++) {
                 PixelText text = periods[i].Wrapped is { } old && old.Size.X <= wrap ? old : Wrap(periods[i].Text, periods[i].Runs, wrap);
                 periods[i] = periods[i] with { Wrapped = text };
-                widths[i] = MathF.Max(width, text.Size.X + pad * 2);
+                widths[i] = MathF.Max(width, text.Size.X + (pad * 2));
                 float stack = 0;
                 for (int j = 0; j < periods[i].Events.Count; j++) {
                     Event item = periods[i].Events[j];
                     PixelText block = item.Wrapped is { } previous && previous.Size.X <= wrap ? previous : Wrap(item.Text, item.Runs, wrap);
                     periods[i].Events[j] = item with { Wrapped = block };
-                    widths[i] = MathF.Max(widths[i], block.Size.X + pad * 2);
+                    widths[i] = MathF.Max(widths[i], block.Size.X + (pad * 2));
                     stack += MathF.Max(50, VirtualHeight(block)) + gap;
                 }
                 if (periods[i].Events.Count > 0)
@@ -272,7 +276,7 @@ internal static partial class TimelineLayout {
             }
             axisEnd = x - gap + chart.Em(0.8f);
             top = chart.Begin(title, titleFont, center: (axisEnd + margin) / 2,
-                wrapWidth: MathF.Max(1, chart.Options.Width!.Value - margin * 2), runs: titleRuns);
+                wrapWidth: MathF.Max(1, chart.Options.Width!.Value - (margin * 2)), runs: titleRuns);
         }
         else {
             chart.Begin(title, titleFont, center: titleX + shiftX + ((titleText?.Size.X ?? 0) / 2),
@@ -286,7 +290,7 @@ internal static partial class TimelineLayout {
             if (next <= first)
                 continue;
             float span = left[next - 1] + widths[next - 1] - left[first];
-            sectionHeight = MathF.Max(sectionHeight, VirtualHeight(Wrap(sections[s].Text, sections[s].Runs, fitting ? span - pad * 2 : 150)) + 20);
+            sectionHeight = MathF.Max(sectionHeight, VirtualHeight(Wrap(sections[s].Text, sections[s].Runs, fitting ? span - (pad * 2) : 150)) + 20);
         }
         for (int s = 0; s < sections.Count; s++) {
             int first = sections[s].First, next = s + 1 < sections.Count ? sections[s + 1].First : periods.Count;
@@ -316,7 +320,7 @@ internal static partial class TimelineLayout {
             Box(left[i], periodTop, widths[i], periodHeight, index, false);
             Text(text, center, LabelTop(periodTop, periodHeight, text, labelOffset), TextColor(index, false));
             int shown = 0;
-            foreach (var item in periods[i].Events) {
+            foreach (Event item in periods[i].Events) {
                 PixelText block = item.Wrapped!;
                 float height = MathF.Max(50, VirtualHeight(block));
                 Put(chart, ScenePartKind.Node, item.Text, left[i], at, widths[i], height, item.Span, AstNames.On ? new("ev:", Number: Number(periods[i]), Sub: ++shown) : null);
@@ -450,20 +454,35 @@ internal static partial class TimelineLayout {
 
         // Mermaid 13 sets a label's first line `offset` and 1 em below its box's top, less half a line (render/render.ts drawNode);
         // fitted to a narrow width, the boxes are Diagramma's own and the label is centred.
-        float LabelTop(float boxTop, float boxHeight, PixelText text, float offset) =>
-            fitting ? boxTop + ((boxHeight - text.Size.Y) / 2) : boxTop + offset + font.Size - (lineHeight / 2);
-        int ScaleFill(int index) => (slots ? scale[index % scale.Count] : chart.Color(index)).Rgb;
+        float LabelTop(float boxTop, float boxHeight, PixelText text, float offset) {
+            return fitting ? boxTop + ((boxHeight - text.Size.Y) / 2) : boxTop + offset + font.Size - (lineHeight / 2);
+        }
+
+        int ScaleFill(int index) {
+            return (slots ? scale[index % scale.Count] : chart.Color(index)).Rgb;
+        }
         // cScaleLabel: the classic theme's, an author's, else the modern family's: scaleLabelColor in light, the slot's fill
         // darkened 75% in dark (core theme/specs redux-color.ts, redux-dark-color.ts).
-        int ScaleLabel(int index) => ThemeVariables.ScaleLabel(theme, index, ScaleFill(index));
-        int TextColor(int index, bool eventBox) => paint switch {
-            BoxPaint.Tinted => AuthoredLabel(index) ?? theme.SlotInk,
-            BoxPaint.Scale => eventBox ? Lighten(ScaleLabel(index)) : ScaleLabel(index),
-            _ => (eventBox ? Lighten((AuthoredLabel(index) ?? theme.NodeStroke).Rgb) : AuthoredLabel(index) ?? theme.NodeStroke).Rgb,
-        };
+        int ScaleLabel(int index) {
+            return ThemeVariables.ScaleLabel(theme, index, ScaleFill(index));
+        }
+
+        int TextColor(int index, bool eventBox) {
+            return paint switch {
+                BoxPaint.Tinted => AuthoredLabel(index) ?? theme.SlotInk,
+                BoxPaint.Scale => eventBox ? Lighten(ScaleLabel(index)) : ScaleLabel(index),
+                _ => (eventBox ? Lighten((AuthoredLabel(index) ?? theme.NodeStroke).Rgb) : AuthoredLabel(index) ?? theme.NodeStroke).Rgb,
+            };
+        }
         // The colours an author's cScale<n> and cScaleLabel<n> give a slot outside the cScale palettes (render/paint.ts overrides).
-        int? AuthoredScale(int index) => theme.TimelineSlots?[24 + (index % 12)];
-        int? AuthoredLabel(int index) => theme.TimelineSlots?[36 + (index % 12)];
+        int? AuthoredScale(int index) {
+            return theme.TimelineSlots?[24 + (index % 12)];
+        }
+
+        int? AuthoredLabel(int index) {
+            return theme.TimelineSlots?[36 + (index % 12)];
+        }
+
         void Text(PixelText text, float center, float y, int color) {
             if (text.IsStyled) {
                 chart.Block(text, center, y, GeometryAnchor.Middle, color, slots ? LabelDecoration.Bold : LabelDecoration.None, lineHeight);
@@ -533,9 +552,9 @@ internal static partial class TimelineLayout {
             return corners;
         }
         static int Lighten(int rgb) {
-            int r = Math.Min(255, (((rgb >> 16) & 255) * 6 + 2) / 5);
-            int g = Math.Min(255, (((rgb >> 8) & 255) * 6 + 2) / 5);
-            int b = Math.Min(255, ((rgb & 255) * 6 + 2) / 5);
+            int r = Math.Min(255, ((((rgb >> 16) & 255) * 6) + 2) / 5);
+            int g = Math.Min(255, ((((rgb >> 8) & 255) * 6) + 2) / 5);
+            int b = Math.Min(255, (((rgb & 255) * 6) + 2) / 5);
             return (r << 16) | (g << 8) | b;
         }
     }
@@ -549,7 +568,7 @@ internal static partial class TimelineLayout {
         float y = chart.Begin(title, color: chart.Options.Theme?.Text.Rgb, runs: titleRuns), gap = chart.Em(0.6f), pad = chart.Em(0.4f), margin = chart.Margin, wrap = chart.Em(9), boxes = chart.Em(7), events = chart.Em(7);
         foreach (Period period in periods) {
             boxes = MathF.Max(boxes, Label(period.Text, period.Runs, wrap, true).Size.X + (pad * 2));
-            foreach (var item in period.Events)
+            foreach (Event item in period.Events)
                 events = MathF.Max(events, Label(item.Text, item.Runs, wrap * 1.6f).Size.X + (pad * 2));
         }
         float line = margin + boxes + gap, at = line + gap, right = at + events, start = y;
@@ -579,7 +598,7 @@ internal static partial class TimelineLayout {
             chart.Block(text, margin + (boxes / 2), y + pad, GeometryAnchor.Middle, PixelChart.Contrast(color), LabelDecoration.Bold);
             chart.Scene.FillEllipse(new(line, y + (height / 2)), new(chart.Em(0.25f)), PixelScene.Foreground);
             int shown = 0;
-            foreach (var item in items) {
+            foreach (Event item in items) {
                 PixelText block = Label(item.Text, item.Runs, wrap * 1.6f);
                 float tall = MathF.Max(height, block.Size.Y + (pad * 2));
                 chart.Rule(line, stack + (height / 2), at, stack + (height / 2));
@@ -595,7 +614,8 @@ internal static partial class TimelineLayout {
         return chart.Finish(right + margin, y + 9 + margin);
 
         // A word wider than the wrap stays whole, as in Mermaid 13, and widens its box.
-        PixelText Label(string text, List<PixelTextLine>? runs, float width, bool bold = false) =>
-            runs is not null ? new(runs, chart.Font, width, bold) : chart.Wrap(text, width, bold);
+        PixelText Label(string text, List<PixelTextLine>? runs, float width, bool bold = false) {
+            return runs is not null ? new(runs, chart.Font, width, bold) : chart.Wrap(text, width, bold);
+        }
     }
 }

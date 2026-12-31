@@ -1,4 +1,3 @@
-using Diagramma.Mermaid.Diagrams.Radar;
 using static Diagramma.Mermaid.Parsing.Tokens.SyntaxReader;
 using static Diagramma.Rendering.Palette;
 
@@ -276,7 +275,7 @@ internal static partial class CartesianLayout {
 
     private static bool Draw(MermaidDocument document, List<TextPlot> plots, MermaidAxis xAxis, MermaidAxis yAxis, bool horizontal, string? title, int width, CultureInfo culture, out TextScene? scene) {
         TextDrops.Accessibility(document);
-        var visibility = CartesianConfiguration.CartesianVisibility(document);
+        ThemeReader.CartesianVisibilityValues visibility = CartesianConfiguration.CartesianVisibility(document);
         if (visibility.ShowTitle == false)
             title = null;
         title = Flat(title);
@@ -373,14 +372,19 @@ internal static partial class CartesianLayout {
         }
 
         // Mermaid's descriptions: "name (x, value)" for a point or a bar, "name (x, value) to (x, value)" for a line's stroke.
-        string Describe(int plot, int datum, bool stroke) => stroke
+        string Describe(int plot, int datum, bool stroke) {
+            return stroke
             ? string.Concat(names[plot], " ", Coordinate(plots[plot], datum - 1), " to ", Coordinate(plots[plot], datum))
             : string.Concat(names[plot], " ", Coordinate(plots[plot], datum));
+        }
 
-        string Coordinate(TextPlot plot, int datum) =>
-            string.Concat("(", Position(plot, datum), ", ", RadarLayout.Number(Finite(plot.Values[datum]), culture), ")");
+        string Coordinate(TextPlot plot, int datum) {
+            return string.Concat("(", Position(plot, datum), ", ", RadarLayout.Number(Finite(plot.Values[datum]), culture), ")");
+        }
 
-        string Position(TextPlot plot, int datum) => plot.Categories is { } categories ? Flat(xAxis.CategoryLabels![categories[datum]]) : RadarLayout.Number(plot.Positions![datum], culture);
+        string Position(TextPlot plot, int datum) {
+            return plot.Categories is { } categories ? Flat(xAxis.CategoryLabels![categories[datum]]) : RadarLayout.Number(plot.Positions![datum], culture);
+        }
 
         CellSketch Sketch(bool plain) {
             var sketch = new CellSketch(plain);

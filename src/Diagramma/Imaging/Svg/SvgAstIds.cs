@@ -1,9 +1,4 @@
-using System.Buffers;
-using System.Globalization;
 using System.Runtime.InteropServices;
-using System.Text;
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
 
 namespace Diagramma.Imaging.Svg;
 
@@ -30,7 +25,7 @@ internal static partial class SvgAstIds {
         scheme ??= new();
         if (scheme.Path == '.')
             return Values(parts);
-        var ids = new string?[parts.Count];
+        string?[] ids = new string?[parts.Count];
         string?[]? paths = scheme.Path == '\0' ? null : new string?[parts.Count];
         var seen = new Dictionary<string, int>(StringComparer.Ordinal);
         int notes = 0;
@@ -69,8 +64,10 @@ internal static partial class SvgAstIds {
             }
             else {
                 if ((part.Kind == ScenePartKind.Node ? scheme.Node : scheme.Group) is not { } prefix
-                    || (paths is null ? Name(i) : Path(i, part.Text)) is not { } name)
+                    || (paths is null ? Name(i) : Path(i, part.Text)) is not { } name) {
                     continue;
+                }
+
                 text.Append(prefix).Append(name);
             }
             string id = text.ToString();
@@ -100,12 +97,14 @@ internal static partial class SvgAstIds {
     /// row of the same key has <c>@2</c>, which the box it leads to and the values in that go through.
     /// </summary>
     private static string?[] Values(IReadOnlyList<ScenePart> parts) {
-        var ids = new string?[parts.Count];
-        var written = new string?[parts.Count];
+        string?[] ids = new string?[parts.Count];
+        string?[] written = new string?[parts.Count];
         var row = new Dictionary<int, int>();
-        foreach (ScenePart part in parts)
+        foreach (ScenePart part in parts) {
             if (part.Kind == ScenePartKind.Edge)
                 row.TryAdd(part.To, part.From);
+        }
+
         var seen = new Dictionary<string, int>(StringComparer.Ordinal);
         for (int i = 0; i < ids.Length; i++) {
             ScenePart part = parts[i];

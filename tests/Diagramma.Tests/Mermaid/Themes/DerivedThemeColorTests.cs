@@ -1,6 +1,3 @@
-using Diagramma.Mermaid;
-
-
 namespace Diagramma.Tests.Mermaid.Themes;
 
 /// <summary>What Mermaid 13.0.0 derives per theme and what follows from an author's own style: the colours it draws, read off its drawings.</summary>

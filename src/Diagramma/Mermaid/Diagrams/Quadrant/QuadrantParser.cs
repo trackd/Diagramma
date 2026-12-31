@@ -1,5 +1,3 @@
-using Diagramma.Mermaid.Parsing;
-
 namespace Diagramma.Mermaid.Diagrams.Quadrant;
 
 /// <summary>Pipeline entry for <c>quadrantChart</c>.</summary>

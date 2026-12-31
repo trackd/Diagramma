@@ -57,13 +57,19 @@ internal static class BuilderScript {
     internal static (MermaidBuilder? Builder, IReadOnlyList<ErrorRecord> Errors, ErrorRecord? Fatal) Run(
         SessionState session, MermaidBuilder? builder, ScriptBlock? begin, ScriptBlock process, ScriptBlock? end, IReadOnlyList<PSObject?> items) {
         var errors = new ArrayList();
-        var state = new Hashtable { ["Begin"] = begin, ["Process"] = process, ["End"] = end, ["Items"] = items.ToArray(), ["Errors"] = errors,
+        var state = new Hashtable {
+            ["Begin"] = begin,
+            ["Process"] = process,
+            ["End"] = end,
+            ["Items"] = items.ToArray(),
+            ["Errors"] = errors,
             // Written outside of all modules and given to a function of one: it cannot see this script's variables, so it is handed them.
-            ["Handed"] = process.Module is null && session.Module is not null };
+            ["Handed"] = process.Module is null && session.Module is not null
+        };
         // In a scope of its own, below the caller's; a block runs with the variables of where it was written, wherever it was passed on.
-        ScriptBlock script = ScriptBlock.Create(Text);
+        var script = ScriptBlock.Create(Text);
         session.InvokeCommand.InvokeScript(useLocalScope: true, process.Module?.NewBoundScriptBlock(script) ?? script, input: null, state, builder);
-        return (state["Diagram"] is { } made ? Records.Unwrap(made) as MermaidBuilder : null, [.. errors.Cast<object>().Select(error => Own(error))],
+        return (state["Diagram"] is { } made ? Records.Unwrap(made) as MermaidBuilder : null, [.. errors.Cast<object>().Select(Own)],
             state["Fatal"] is { } fatal ? Own(fatal) : null);
     }
 

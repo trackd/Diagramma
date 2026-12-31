@@ -29,7 +29,7 @@ internal static class SequenceTextLayout {
         bool wrap = SequenceConfiguration.SequenceWrap(document).Value == true;
         bool mirrorActors = SequenceConfiguration.SequenceMirrorActors(document) ?? true;
         bool showNumbers = SequenceConfiguration.SequenceShowNumbers(document) ?? false;
-        var (width, height, margin, padding, span) = SequenceConfiguration.SequenceGeometry(document);
+        (float? width, float? height, float? margin, float? padding, SourceSpan span) = SequenceConfiguration.SequenceGeometry(document);
         if (width is not null || height is not null || margin is not null || padding is not null)
             document.Report(DiagnosticSeverity.Warning, span, DiagnosticCode.NotRendered);
         // Mermaid 13 wraps at `width`, in cells of 8 px, and at 19 cells at least (diagram-sequence layout/metrics.ts), less two on each side.
@@ -167,7 +167,7 @@ internal static class SequenceTextLayout {
                 if (!ValidDiagramLabel(node.Label))
                     return Fail(data.Alias, DiagnosticCode.InvalidLabelText);
             }
-            else if (_markdown && !MermaidLabelText.IsUnderscoredName(document.Text(data.Id)) || document.Text(data.Id) is ['"', '`', ..]) {
+            else if ((_markdown && !MermaidLabelText.IsUnderscoredName(document.Text(data.Id))) || document.Text(data.Id) is ['"', '`', ..]) {
                 node.Label = SequenceLabelText.Read(document, data.Id, TextForm.Plain, _markdown);
                 if (!ValidDiagramLabel(node.Label))
                     return Fail(data.Id, DiagnosticCode.InvalidLabelText);
@@ -361,8 +361,12 @@ internal static class SequenceTextLayout {
         /// </summary>
         private string Header(in SequenceBlockData data, bool branch = false) {
             string keyword = branch ? string.Empty : data.Block switch {
-                SequenceBlockKind.Loop => "loop", SequenceBlockKind.Alt => "alt", SequenceBlockKind.Opt => "opt",
-                SequenceBlockKind.Par => "par", SequenceBlockKind.Critical => "critical", SequenceBlockKind.Break => "break",
+                SequenceBlockKind.Loop => "loop",
+                SequenceBlockKind.Alt => "alt",
+                SequenceBlockKind.Opt => "opt",
+                SequenceBlockKind.Par => "par",
+                SequenceBlockKind.Critical => "critical",
+                SequenceBlockKind.Break => "break",
                 _ => SequenceLabelText.Decode(document, data.Label.IsEmpty ? data.Header : SourceSpan.FromBounds(data.Header.Start, data.Label.Start), TextForm.Plain),
             };
             return data.Label.IsEmpty ? keyword
@@ -472,7 +476,7 @@ internal static class SequenceTextLayout {
     internal static bool Arrange(string source, int availableWidth, List<Node> participants, List<Event> events, List<Frame> frames, List<Bar>? activations, int notes, int maxDepth, bool mirrorActors, out TextScene? scene, List<Band>? groups = null, bool namesLow = true, int wrapWidth = 15) {
         // The headers are all as wide as the widest while the drawing fits the width asked for; where it does not, each is as wide as its own
         // name, as Mermaid 13 has them always, so that short names do not push the drawing past the width.
-        bool wider = GraphLayout.t_requestedWidth is > 0 and int columns && columns < availableWidth, own = wider;
+        bool wider = t_requestedWidth is > 0 and int columns && columns < availableWidth, own = wider;
         if (ArrangeOnce(source, availableWidth, participants, events, frames, activations, notes, maxDepth, mirrorActors, out scene, groups, namesLow, wrapWidth, over: false, out bool noRoom, ownWidths: own))
             return true;
         if (!wider && participants.Count > 1) {
@@ -486,7 +490,7 @@ internal static class SequenceTextLayout {
             return false;
         // At the width asked for first, where the drawing has fewer cells, then at the most there is; and with the words of the outer notes
         // broken only where neither draws.
-        int asked = GraphLayout.t_requestedWidth;
+        int asked = t_requestedWidth;
         for (int attempt = asked > 0 && asked < availableWidth ? 0 : 1; attempt < 4; attempt++) {
             Forget(events, groups);
             if (ArrangeOnce(source, (attempt & 1) == 0 && asked > 0 ? Math.Min(asked, availableWidth) : availableWidth, participants, events, frames, activations, notes, maxDepth, mirrorActors, out scene, groups, namesLow, wrapWidth, over: true, out _, whole: attempt < 2, ownWidths: own))
@@ -618,8 +622,9 @@ internal static class SequenceTextLayout {
                     around += item.Note == 2 ? Side(next) : LeftSide(next);
                 Part(lane, Widest(item) + around, Math.Min(LongestWord(item), Widest(item)) + around);
             }
-            else if (item.Note == 0 && Math.Abs(item.From - item.To) <= 1)
+            else if (item.Note == 0 && Math.Abs(item.From - item.To) <= 1) {
                 Label(index, item, Math.Min(item.From, item.To));
+            }
         }
         // The label of a message past others stands between two neighbours too, not over the lifelines on its way: where there is most
         // room, or of equal places in the middle, or nearer the sender.
@@ -859,7 +864,10 @@ internal static class SequenceTextLayout {
 
         int footer = cursor + 1;
         // A destroyed participant's footer stands where it was destroyed, its lifeline ending above it (0: at the foot).
-        int End(int index) => ends is not null && ends[index] > 0 ? ends[index] : footer;
+        int End(int index) {
+            return ends is not null && ends[index] > 0 ? ends[index] : footer;
+        }
+
         int canvasHeight = footer + (mirrorActors ? boxHeight : 0) + (groups is { Count: > 0 } ? 1 : 0);
         if (canvasHeight > MermaidLimits.MaxLongTextRows) {
             noRoom = true;
@@ -1091,12 +1099,25 @@ internal static class SequenceTextLayout {
         }
 
         // A participant's box, and how much of it stands left and right of its lifeline.
-        int Box(int index) => boxes is null ? boxWidth : boxes[index];
-        int Left(int index) => Box(index) / 2;
-        int Right(int index) => Box(index) - (Box(index) / 2);
+        int Box(int index) {
+            return boxes is null ? boxWidth : boxes[index];
+        }
+
+        int Left(int index) {
+            return Box(index) / 2;
+        }
+
+        int Right(int index) {
+            return Box(index) - (Box(index) / 2);
+        }
         // What the boxes of a column and the next take of the room between their lifelines.
-        int Boxes(int lane) => Right(lane) + Left(lane + 1);
-        int Center(int index) => firstColumn + columns[index] + Left(index);
+        int Boxes(int lane) {
+            return Right(lane) + Left(lane + 1);
+        }
+
+        int Center(int index) {
+            return firstColumn + columns[index] + Left(index);
+        }
 
         void PlaceColumns() {
             for (int i = 1; i < columns.Length; i++)
@@ -1106,17 +1127,35 @@ internal static class SequenceTextLayout {
         }
 
         // How far right of its lifeline a participant's room starts at an event, and how far left of it its room ends: past the bar there.
-        int Past(int participant, int at) => Active(participant, at) is >= 0 and int depth ? depth + 2 : 1;
-        int Before(int participant, int at) => Active(participant, at) >= 0 ? 2 : 1;
+        int Past(int participant, int at) {
+            return Active(participant, at) is >= 0 and int depth ? depth + 2 : 1;
+        }
+
+        int Before(int participant, int at) {
+            return Active(participant, at) >= 0 ? 2 : 1;
+        }
 
         // The deepest bar on a participant's lifeline beside an event's text, or -1: one its own message ends, not one it starts.
-        int Active(int participant, int at) => barDepths?.At(participant, at) ?? -1;
+        int Active(int participant, int at) {
+            return barDepths?.At(participant, at) ?? -1;
+        }
 
         // The group whose last member a participant is, how far right of its lifeline its side stands, and the group whose first member another is, and how far left of its lifeline.
-        Band? EndingAt(int participant) => ending?[participant];
-        int Side(Band group) => Right(group.Last) + 1 + group.Grown;
-        Band? StartingAt(int participant) => starting?[participant];
-        int LeftSide(Band group) => Left(group.First) + 2 + group.GrownLeft;
+        Band? EndingAt(int participant) {
+            return ending?[participant];
+        }
+
+        int Side(Band group) {
+            return Right(group.Last) + 1 + group.Grown;
+        }
+
+        Band? StartingAt(int participant) {
+            return starting?[participant];
+        }
+
+        int LeftSide(Band group) {
+            return Left(group.First) + 2 + group.GrownLeft;
+        }
 
         // Parts a column from the next by what they need, and by the least.
         void Part(int column, int wanted, int atLeast) {
@@ -1142,10 +1181,14 @@ internal static class SequenceTextLayout {
 
         // Whether a note stands between its participant's lifeline and the next one. A ZenUML comment crosses the lifelines on its way, as
         // Mermaid 13 draws it: it belongs to the statement under it, not to a participant.
-        bool Between(Event item) => (item.Note == 2 && item.From > 0) || (item.Note == 3 && namesLow && item.From < participants.Count - 1);
+        bool Between(Event item) {
+            return (item.Note == 2 && item.From > 0) || (item.Note == 3 && namesLow && item.From < participants.Count - 1);
+        }
 
         // The cells a ZenUML comment's lines take: at most the 40 of Mermaid 13's text, or its longest word.
-        int CommentWidth(Event item) => Math.Min(Widest(item), Math.Max(40, LongestWord(item)));
+        int CommentWidth(Event item) {
+            return Math.Min(Widest(item), Math.Max(40, LongestWord(item)));
+        }
 
         int LongestWord(Event item) {
             int longest = 0;
@@ -1173,7 +1216,9 @@ internal static class SequenceTextLayout {
             return widest;
         }
 
-        int FrameDepth(Event item) => item.FrameKind == 4 ? item.Depth : frames[item.Frame].Depth;
+        int FrameDepth(Event item) {
+            return item.FrameKind == 4 ? item.Depth : frames[item.Frame].Depth;
+        }
 
         bool NoteOverBar(Bar bar, int y) {
             if (notes == 0)
@@ -1209,7 +1254,9 @@ internal static class SequenceTextLayout {
         }
 
         // Where a bar starts or ends: the message's arrow, or the row under the header a creation draws.
-        int EventPoint(Event item) => item.Activation != 0 ? item.Y : item.Y + item.Lines.Count + (item.From == item.To ? 2 : item.Creates || item.Destroys >= 0 ? boxHeight : 0);
+        int EventPoint(Event item) {
+            return item.Activation != 0 ? item.Y : item.Y + item.Lines.Count + (item.From == item.To ? 2 : item.Creates || item.Destroys >= 0 ? boxHeight : 0);
+        }
 
         int Endpoint(int participant, int side, int y) {
             int x = Center(participant);

@@ -6,7 +6,7 @@ namespace Diagramma.Tests.Mermaid.Generation;
 public sealed class ContainerTests {
     [Fact]
     public void AnyOuterBuilder_AddsToItsOwnSubgraph() {
-        var flow = MermaidDiagram.Flowchart().Subgraph("one", one => {
+        FlowchartBuilder flow = MermaidDiagram.Flowchart().Subgraph("one", one => {
             one.Node("a1");
             one.Subgraph("two", two => {
                 two.Node("a2").Subgraph("three", three => {
@@ -44,7 +44,7 @@ public sealed class ContainerTests {
 
     [Fact]
     public void TheFlowchart_AddsToTheTopLevelFromEveryDepth() {
-        var flow = MermaidDiagram.Flowchart();
+        FlowchartBuilder flow = MermaidDiagram.Flowchart();
         flow.Subgraph("Team", team => {
             team.Node("Api");
             flow.Node("Bank");
@@ -58,7 +58,7 @@ public sealed class ContainerTests {
 
     [Fact]
     public void ASubgraph_GoesOnAtEveryLevel() {
-        var flow = MermaidDiagram.Flowchart();
+        FlowchartBuilder flow = MermaidDiagram.Flowchart();
         for (int index = 0; index < 3; index++) {
             string node = index.ToString(CultureInfo.InvariantCulture);
             flow.Subgraph("one", "One", one => one
@@ -97,7 +97,7 @@ public sealed class ContainerTests {
 
     [Fact]
     public void GoingOn_NeedsTheSamePlaceTitleAndDirection() {
-        var flow = MermaidDiagram.Flowchart().Node("node")
+        FlowchartBuilder flow = MermaidDiagram.Flowchart().Node("node")
             .Subgraph("one", "Title", one => one.Subgraph("two", _ => { }), DiagramDirection.LeftToRight)
             .Subgraph("one", "Title", _ => { }, DiagramDirection.LeftToRight).Subgraph("one", _ => { });
         string before = flow.ToMermaid();
@@ -112,7 +112,7 @@ public sealed class ContainerTests {
 
     [Fact]
     public void AnException_LeavesWhatWasAddedInItsPlace() {
-        var flow = MermaidDiagram.Flowchart();
+        FlowchartBuilder flow = MermaidDiagram.Flowchart();
         Assert.Throws<InvalidCastException>(() => flow.Subgraph("one", one => one.Subgraph("two", two => {
             two.Node("a").Subgraph("three", three => {
                 flow.Node("top");
@@ -127,9 +127,9 @@ public sealed class ContainerTests {
 
     [Fact]
     public async Task ASubgraphInAVariable_IsUsedAtAnyTime() {
-        var flow = MermaidDiagram.Flowchart();
-        var shop = flow.InSubgraph("shop", "Shop");
-        var data = shop.InSubgraph("data", direction: DiagramDirection.LeftToRight);
+        FlowchartBuilder flow = MermaidDiagram.Flowchart();
+        FlowchartBuilder shop = flow.InSubgraph("shop", "Shop");
+        FlowchartBuilder data = shop.InSubgraph("data", direction: DiagramDirection.LeftToRight);
         foreach (string name in new[] { "web", "orders db", "mail" }) {
             await Task.Yield();
             if (name.EndsWith("db", StringComparison.Ordinal))
@@ -147,14 +147,14 @@ public sealed class ContainerTests {
 
     [Fact]
     public void EdgesAndStyles_BelongToTheFlowchartFromAnywhere() {
-        var flow = MermaidDiagram.Flowchart().Subgraph("g", g => g.Nodes("a", "b").Edge("a", "b").Edge("b", "a", arrow: new() { Style = new() { Stroke = 1 } })).Edge("g", "c").Node("c");
+        FlowchartBuilder flow = MermaidDiagram.Flowchart().Subgraph("g", g => g.Nodes("a", "b").Edge("a", "b").Edge("b", "a", arrow: new() { Style = new() { Stroke = 1 } })).Edge("g", "c").Node("c");
         Assert.EndsWith("end\nc\na --> b\nb --> a\ng --> c\nlinkStyle 1 stroke:#000001\n", flow.ToMermaid(), StringComparison.Ordinal);
     }
 
     [Fact]
     public void Clear_EndsThePartsOfADiagram() {
-        var flow = MermaidDiagram.Flowchart();
-        var part = flow.InSubgraph("g").InSubgraph("h");
+        FlowchartBuilder flow = MermaidDiagram.Flowchart();
+        FlowchartBuilder part = flow.InSubgraph("g").InSubgraph("h");
         Assert.Throws<InvalidOperationException>(part.Clear);
         flow.Clear();
         Assert.Throws<InvalidOperationException>(() => part.Node("a"));
@@ -164,7 +164,7 @@ public sealed class ContainerTests {
 
     [Fact]
     public void SequenceBoxes_TakeParticipantsByVariable() {
-        var sequence = MermaidDiagram.Sequence();
+        SequenceBuilder sequence = MermaidDiagram.Sequence();
         sequence.Box("Shop", shop => {
             shop.Actor("a");
             sequence.Participant("outside");
@@ -196,7 +196,7 @@ public sealed class ContainerTests {
 
     [Fact]
     public void SequenceSteps_StandWhereTheScriptIs() {
-        var sequence = MermaidDiagram.Sequence().Participant("a");
+        SequenceBuilder sequence = MermaidDiagram.Sequence().Participant("a");
         sequence.Loop("l", loop => {
             loop.NoteOver("a", "1");
             sequence.NoteOver("a", "2");

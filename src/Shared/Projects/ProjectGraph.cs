@@ -33,7 +33,9 @@ internal sealed record ProjectFile(string Path, string Name, string Folder, bool
 /// conditions, properties and imported files are not looked at.
 /// </summary>
 internal sealed class ProjectGraph {
-    internal ProjectGraph(string root, IReadOnlyList<ProjectFile> projects, IReadOnlyList<ProjectProblem> problems) => (Root, Projects, Problems) = (root, projects, problems);
+    internal ProjectGraph(string root, IReadOnlyList<ProjectFile> projects, IReadOnlyList<ProjectProblem> problems) {
+        (Root, Projects, Problems) = (root, projects, problems);
+    }
 
     /// <summary>The folder that the solution is in, or the folder that was read.</summary>
     internal string Root { get; }
@@ -95,9 +97,11 @@ internal sealed class ProjectGraph {
         }
 
         // The folders right in one, with a project in them or below them.
-        IEnumerable<string> Below(string folder) => Projects.Where(static project => project.IsListed && project.Folder.Length > 0).Select(static project => project.Folder)
+        IEnumerable<string> Below(string folder) {
+            return Projects.Where(static project => project.IsListed && project.Folder.Length > 0).Select(static project => project.Folder)
             .Where(known => known.Length > Math.Max(1, folder.Length) && known.StartsWith(folder.Length == 0 ? "/" : folder, StringComparison.OrdinalIgnoreCase))
             .Select(known => known[..(known.IndexOf('/', Math.Max(1, folder.Length)) + 1)]).Distinct(StringComparer.OrdinalIgnoreCase);
+        }
     }
 
     /// <summary>A path from <see cref="Root"/>, with <c>/</c> on every system.</summary>

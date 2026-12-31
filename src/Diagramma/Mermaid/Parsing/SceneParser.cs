@@ -1,3 +1,4 @@
+
 namespace Diagramma.Mermaid.Parsing;
 
 /// <summary>
@@ -16,7 +17,7 @@ internal static partial class SceneParser {
         scene = null;
         if (Refused(source.Length, security) is not null || width < 8)
             return false;
-        using ThreadParser parser = ThreadParser.Take();
+        using var parser = ThreadParser.Take();
         return TryArrange(parser.Parse(source, security), width, culture, now, security, out scene);
     }
 
@@ -108,17 +109,23 @@ internal static partial class SceneParser {
             return false;
         // An embedded one is reported in its host, at the line that opens the outermost block around it.
         SourceSpan span = default;
-        if (ReferenceEquals(outside, document))
+        if (ReferenceEquals(outside, document)) {
             span = new SourceSpan(MermaidPipeline.HeaderStart(document.SourceText), 0);
-        else
-            foreach (EmbeddedDiagramData block in document.Table<EmbeddedDiagramData>().Items.Span)
+        }
+        else {
+            foreach (EmbeddedDiagramData block in document.Table<EmbeddedDiagramData>().Items.Span) {
                 if (document.Embedded(block.Inner)?.Outside(types) is not null) {
                     span = block.Opener;
                     break;
                 }
-        foreach (Diagnostic said in document.Diagnostics)
+            }
+        }
+
+        foreach (Diagnostic said in document.Diagnostics) {
             if (said.Code == DiagnosticCode.DiagramTypeNotAllowed && said.Span == span)
                 return true;
+        }
+
         document.Report(DiagnosticSeverity.Error, span, DiagnosticCode.DiagramTypeNotAllowed,
             $"The security profile does not allow diagrams of the type {outside.Type} ({nameof(SecurityProfile)}.{nameof(SecurityProfile.AllowedTypes)}).", default);
         return true;
@@ -136,7 +143,7 @@ internal static partial class SceneParser {
         private readonly long _start = System.Diagnostics.Stopwatch.GetTimestamp();
         private readonly TimeSpan? _deadline;
         private readonly bool _ignored = ThemeReader.t_ignoreConfiguration;
-        private readonly long _steps = Layout.Cells.GraphLayout.Router.t_renderSteps;
+        private readonly long _steps = GraphLayout.Router.t_renderSteps;
         private readonly BidiPolicy _bidi = BidiText.t_cells;
         private readonly WorkWatch.Scope _watch;
         private readonly ReferencePolicy _references = LabelImages.t_references;
@@ -146,7 +153,7 @@ internal static partial class SceneParser {
             _watch = WorkWatch.Begin(security.Deadline);
             ThemeReader.t_ignoreConfiguration = _ignored || !security.UseSourceConfig;
             if (security.Deadline is not null)
-                Layout.Cells.GraphLayout.Router.t_renderSteps = Layout.Cells.GraphLayout.Router.StrictRenderSteps;
+                GraphLayout.Router.t_renderSteps = GraphLayout.Router.StrictRenderSteps;
             BidiText.t_cells = security.Bidi;
             LabelImages.t_references = security.References;
         }
@@ -155,7 +162,7 @@ internal static partial class SceneParser {
 
         public void Dispose() {
             ThemeReader.t_ignoreConfiguration = _ignored;
-            Layout.Cells.GraphLayout.Router.t_renderSteps = _steps;
+            GraphLayout.Router.t_renderSteps = _steps;
             BidiText.t_cells = _bidi;
             _watch.Dispose();
             LabelImages.t_references = _references;
@@ -164,17 +171,17 @@ internal static partial class SceneParser {
 
     /// <summary>Arranges a document to cells, adding the caption and the accessibility metadata: for text, or for a pixel scene drawn from cells.</summary>
     private static bool TryArrangeCells(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) {
-        if (!LabelWarnings.t_text || Layout.Cells.GraphLayout.t_roomy || !ThemeReader.Roomy(document))
+        if (!LabelWarnings.t_text || GraphLayout.t_roomy || !ThemeReader.Roomy(document))
             return TryArrangeOnce(document, width, culture, now, out scene);
         // Room is only looks: a drawing that is refused with it, or does not fit the columns, is drawn without.
         int checkpoint = document.Diagnostics.Length;
-        Layout.Cells.GraphLayout.t_roomy = true;
+        GraphLayout.t_roomy = true;
         try {
             if (TryArrangeOnce(document, width, culture, now, out scene) && scene!.Width <= ThemeReader.TextWidth(document, width))
                 return true;
         }
         finally {
-            Layout.Cells.GraphLayout.t_roomy = false;
+            GraphLayout.t_roomy = false;
         }
         document.RewindDiagnostics(checkpoint);
         return TryArrangeOnce(document, width, culture, now, out scene);
@@ -182,32 +189,30 @@ internal static partial class SceneParser {
 
     private static bool TryArrangeOnce(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) {
         int checkpoint = document.Diagnostics.Length;
-        Layout.Cells.GraphLayout.Router.StartRender();
+        GraphLayout.Router.StartRender();
         try {
             bool drawn = ArrangeCells(document, width, culture, now, out scene);
-            if (!drawn && Layout.Cells.GraphLayout.Router.OutOfScopes)
-                Reword(document, checkpoint, string.Create(CultureInfo.InvariantCulture, $"The subgraphs are nested in too many ways: laying them out in the widths they leave each other takes more than {Layout.Cells.GraphLayout.Router.ScopeLimit:N0} cells, the most one render takes."));
+            if (!drawn && GraphLayout.Router.OutOfScopes)
+                Reword(document, checkpoint, string.Create(CultureInfo.InvariantCulture, $"The subgraphs are nested in too many ways: laying them out in the widths they leave each other takes more than {GraphLayout.Router.ScopeLimit:N0} cells, the most one render takes."));
             // A size it was refused for with plain links too is the reason, not the steps before.
-            else if (!drawn && Layout.Cells.GraphLayout.Router.Spent >= Layout.Cells.GraphLayout.Router.StepLimit && Diagrams.MermaidLimits.t_refusedText.Columns == 0)
+            else if (!drawn && GraphLayout.Router.Spent >= GraphLayout.Router.StepLimit && Diagrams.MermaidLimits.t_refusedText.Columns == 0)
                 NameStepLimit(document, checkpoint);
             return drawn;
         }
         catch (InsufficientExecutionStackException) {
             document.NestsTooDeeply();
-            Layout.Cells.GraphLayout.t_straightRoutes = 0;
-            Diagrams.Class.ClassKey.t_drawn = null;
+            GraphLayout.t_straightRoutes = 0;
+            ClassKey.t_drawn = null;
             scene = null;
             return false;
         }
         finally {
-            Layout.Cells.GraphLayout.Router.EndRender();
+            GraphLayout.Router.EndRender();
         }
     }
 
     /// <summary>Says in the <see cref="DiagnosticCode.DrawingTooLarge"/> of a render that used up its search steps that it did, and how many they are.</summary>
-    private static void NameStepLimit(MermaidDocument document, int checkpoint) {
-        Reword(document, checkpoint, string.Create(CultureInfo.InvariantCulture, $"No layout of the drawing was found within {Layout.Cells.GraphLayout.Router.RenderLimit:N0} search steps, the most one render takes."));
-    }
+    private static void NameStepLimit(MermaidDocument document, int checkpoint) => Reword(document, checkpoint, string.Create(CultureInfo.InvariantCulture, $"No layout of the drawing was found within {GraphLayout.Router.RenderLimit:N0} search steps, the most one render takes."));
 
     /// <summary>Gives each <see cref="DiagnosticCode.DrawingTooLarge"/> since <paramref name="checkpoint"/> the message <paramref name="reason"/>, and <paramref name="code"/>.</summary>
     private static void Reword(MermaidDocument document, int checkpoint, string reason, DiagnosticCode code = DiagnosticCode.DrawingTooLarge) {
@@ -237,17 +242,19 @@ internal static partial class SceneParser {
         LayoutEngines.WarnText(document);
         int checkpoint = document.Diagnostics.Length;
         // A render inside another keeps the limits and the refused size of that one.
-        bool outermost = Layout.Cells.GraphLayout.Router.Outermost;
+        bool outermost = GraphLayout.Router.Outermost;
         if (outermost)
             (Diagrams.MermaidLimits.t_refusedSize, Diagrams.MermaidLimits.t_refusedText, Diagrams.MermaidLimits.t_unrouted) = (false, default, false);
         bool result = ArrangeWithWords(document, layout, width, checkpoint, caption, culture, now, out scene);
         if (!result && outermost && Diagrams.MermaidLimits.t_refusedSize && TooLarge(document, checkpoint)
-            && Layout.Cells.GraphLayout.Router.Spent < Layout.Cells.GraphLayout.Router.StepLimit)
+            && GraphLayout.Router.Spent < GraphLayout.Router.StepLimit) {
             result = ArrangeLarge(document, layout, width, checkpoint, caption, culture, now, out scene);
-        if (!result && outermost && (Diagrams.MermaidLimits.t_unrouted || Layout.Cells.GraphLayout.Router.Spent >= Layout.Cells.GraphLayout.Router.StepLimit) && TooLarge(document, checkpoint))
+        }
+
+        if (!result && outermost && (Diagrams.MermaidLimits.t_unrouted || GraphLayout.Router.Spent >= GraphLayout.Router.StepLimit) && TooLarge(document, checkpoint))
             result = ArrangePlain(document, layout, width, checkpoint, caption, culture, now, out scene);
         // No layout was past a size: a link had no way in any of them. A render out of search steps says that instead.
-        if (!result && outermost && Layout.Cells.GraphLayout.Router.Spent < Layout.Cells.GraphLayout.Router.StepLimit && Diagrams.MermaidLimits.t_unrouted && Diagrams.MermaidLimits.t_refusedText.Columns == 0 && TooLarge(document, checkpoint))
+        if (!result && outermost && GraphLayout.Router.Spent < GraphLayout.Router.StepLimit && Diagrams.MermaidLimits.t_unrouted && Diagrams.MermaidLimits.t_refusedText.Columns == 0 && TooLarge(document, checkpoint))
             Reword(document, checkpoint, "A link between subgraphs finds no way past the boxes and the other links in any text layout tried, so nothing is drawn.", DiagnosticCode.LayoutFailed);
         // Mermaid 13's text writes the front matter title of a diagram with nothing in it, and nothing else.
         if (!result && caption is not null && TitledWhenEmpty(document.Parser) && document.Diagnostics[checkpoint..] is [{ Code: DiagnosticCode.EmptyDiagram } empty] && LabelWarnings.t_text) {
@@ -255,21 +262,25 @@ internal static partial class SceneParser {
             result = SceneComposer.TitleAlone(document, caption, empty.Span, Math.Min(width, MaxCellColumns), out scene);
             caption = null;
         }
-        if (result && Layout.Cells.GraphLayout.t_straightRoutes > 0)
-            Diagrams.MermaidLimits.ReportPlainLinks(document, Layout.Cells.GraphLayout.t_straightRoutes,
-                Layout.Cells.GraphLayout.Router.t_cutShort || Layout.Cells.GraphLayout.Router.Spent >= Layout.Cells.GraphLayout.Router.StepLimit ? Layout.Cells.GraphLayout.Router.RenderLimit : 0);
-        Layout.Cells.GraphLayout.t_straightRoutes = 0;
+        if (result && GraphLayout.t_straightRoutes > 0) {
+            Diagrams.MermaidLimits.ReportPlainLinks(document, GraphLayout.t_straightRoutes,
+                GraphLayout.Router.t_cutShort || GraphLayout.Router.Spent >= GraphLayout.Router.StepLimit ? GraphLayout.Router.RenderLimit : 0);
+        }
+
+        GraphLayout.t_straightRoutes = 0;
         if (result)
             StyleValues.WarnLargeFontSizes(document, null);
         TextScene? drawn = scene;
-        Diagrams.Class.ClassKey? key = Diagrams.Class.ClassKey.t_drawn;
-        Diagrams.Class.ClassKey.t_drawn = null;
+        ClassKey? key = ClassKey.t_drawn;
+        ClassKey.t_drawn = null;
         // A title in the diagram stands for the front matter's, as in Mermaid 13.
-        if (result && caption is not null && layout is not ICaptionedTextLayout && !scene!.Titled)
+        if (result && caption is not null && layout is not ICaptionedTextLayout && !scene!.Titled) {
             result = SceneComposer.Caption(scene!, caption, Math.Max(width, scene!.Width), out scene,
-                longText: document.Parser is Diagrams.Sequence.SequenceParser or Diagrams.ZenUml.ZenUmlParser);
+                longText: document.Parser is SequenceParser or ZenUmlParser);
+        }
+
         if (result && key is not null)
-            scene = Diagrams.Class.ClassKey.Append(drawn!, key, scene!);
+            scene = ClassKey.Append(drawn!, key, scene!);
         title ??= caption;
         if (result && (title is not null || description is not null || preamble))
             scene = scene!.WithMetadata(document.SourceMemory, title is null ? null : BidiText.ForCells(title), description is null ? null : BidiText.ForCells(description));
@@ -282,10 +293,10 @@ internal static partial class SceneParser {
     /// The types whose front matter title Mermaid 13's text writes over an empty diagram; the others write nothing (kanban, tree view,
     /// railroad, architecture, <c>c4-beta</c>) or do not accept an empty one.
     /// </summary>
-    private static bool TitledWhenEmpty(IDiagramParser parser) => parser is Diagrams.Agentflow.AgentflowParser or Diagrams.Entity.EntityParser
-        or Diagrams.EventModeling.EventModelingParser or Diagrams.Flowchart.FlowchartParser or Diagrams.Packet.PacketParser or Diagrams.Pie.PieParser
-        or Diagrams.Radar.RadarParser or Diagrams.Requirement.RequirementParser or Diagrams.Sequence.SequenceParser or Diagrams.State.StateParser
-        or Diagrams.Treemap.TreemapParser or Diagrams.Usecase.UsecaseParser or Diagrams.ZenUml.ZenUmlParser;
+    private static bool TitledWhenEmpty(IDiagramParser parser) => parser is Diagrams.Agentflow.AgentflowParser or EntityParser
+        or EventModelingParser or FlowchartParser or PacketParser or PieParser
+        or RadarParser or RequirementParser or SequenceParser or StateParser
+        or TreemapParser or UsecaseParser or ZenUmlParser;
 
     /// <summary>Arranges at <paramref name="width"/>; a layout that draws the front matter title itself gets <paramref name="caption"/>.</summary>
     private static bool Arrange(ITextLayout layout, MermaidDocument document, int width, string? caption, CultureInfo? culture, DateTime? now, out TextScene? scene) =>
@@ -293,20 +304,20 @@ internal static partial class SceneParser {
 
     /// <summary>Arranges at <paramref name="width"/>, breaking words only when the drawing fits no other way.</summary>
     private static bool ArrangeWithWords(MermaidDocument document, ITextLayout layout, int width, int checkpoint, string? caption, CultureInfo? culture, DateTime? now, out TextScene? scene) {
-        Layout.Cells.GraphLayout.t_wordsWidened = false;
-        Diagrams.Class.ClassKey.t_drawn = null;
+        GraphLayout.t_wordsWidened = false;
+        ClassKey.t_drawn = null;
         if (ArrangeAtWidth(document, layout, width, checkpoint, caption, culture, now, out scene))
             return true;
-        if (!Layout.Cells.GraphLayout.t_wordsWidened)
+        if (!GraphLayout.t_wordsWidened)
             return false;
         // Boxes as wide as their longest words fit no width: the labels wrap inside words, as a last resort.
         document.RewindDiagnostics(checkpoint);
-        Layout.Cells.GraphLayout.t_breakWords = true;
+        GraphLayout.t_breakWords = true;
         try {
             return ArrangeAtWidth(document, layout, width, checkpoint, caption, culture, now, out scene);
         }
         finally {
-            Layout.Cells.GraphLayout.t_breakWords = false;
+            GraphLayout.t_breakWords = false;
         }
     }
 
@@ -353,36 +364,36 @@ internal static partial class SceneParser {
 
     /// <summary>
     /// Lays a graph out once more whose links found no way, or had no search steps left: one without a way takes a plain route
-    /// (<see cref="Layout.Cells.GraphLayout.Router.TryPlain"/>), which a <see cref="DiagnosticCode.StraightRoutes"/> warning tells of. A drawing
+    /// (<see cref="GraphLayout.Router.TryPlain"/>), which a <see cref="DiagnosticCode.StraightRoutes"/> warning tells of. A drawing
     /// is refused for its size alone.
     /// </summary>
     private static bool ArrangePlain(MermaidDocument document, ITextLayout layout, int width, int checkpoint, string? caption, CultureInfo? culture, DateTime? now, out TextScene? scene) {
         document.RewindDiagnostics(checkpoint);
         Diagrams.MermaidLimits.t_refusedText = default;
-        Layout.Cells.GraphLayout.Router.StartPlain();
+        GraphLayout.Router.StartPlain();
         try {
             return ArrangeWithWords(document, layout, width, checkpoint, caption, culture, now, out scene)
                 || (TooLarge(document, checkpoint) && ArrangeLarge(document, layout, width, checkpoint, caption, culture, now, out scene));
         }
         finally {
-            Layout.Cells.GraphLayout.Router.t_plain = false;
+            GraphLayout.Router.t_plain = false;
         }
     }
 
     /// <summary>Arranges at <paramref name="width"/>, and wider when the drawing fails only for its width (<see cref="DrawWider"/>).</summary>
     private static bool ArrangeAtWidth(MermaidDocument document, ITextLayout layout, int width, int checkpoint, string? caption, CultureInfo? culture, DateTime? now, out TextScene? scene) {
-        Layout.Cells.GraphLayout.t_straightRoutes = 0;
+        GraphLayout.t_straightRoutes = 0;
         // Only the outermost render's own widths: a diagram inside another takes its steps from that one's.
-        bool narrow = width < Diagrams.MermaidLimits.TextLimits.Columns && Layout.Cells.GraphLayout.Router.Outermost;
+        bool narrow = width < Diagrams.MermaidLimits.TextLimits.Columns && GraphLayout.Router.Outermost;
         if (narrow)
-            Layout.Cells.GraphLayout.Router.StartNarrow();
+            GraphLayout.Router.StartNarrow();
         bool result;
         try {
             result = Arrange(layout, document, width, caption, culture, now, out scene);
         }
         finally {
             if (narrow)
-                Layout.Cells.GraphLayout.Router.EndNarrow();
+                GraphLayout.Router.EndNarrow();
         }
         if (result && layout is ICaptionedTextLayout && scene!.Width > width) {
             // A text-only drawing (an outline, rows, columns) is drawn as Mermaid 13 writes it, wider than asked when a label or a column
@@ -396,7 +407,7 @@ internal static partial class SceneParser {
                 string.Create(CultureInfo.InvariantCulture, $"The drawing is {scene.Width} columns wide; the width asked for is {width}."), default);
         }
         if (!result && FailedOnWidth(document, checkpoint, out SourceSpan span)) {
-            Layout.Cells.GraphLayout.t_straightRoutes = 0;
+            GraphLayout.t_straightRoutes = 0;
             result = DrawWider(document, layout, width, checkpoint, span, caption, culture, now, out scene);
         }
         return result;
@@ -431,9 +442,11 @@ internal static partial class SceneParser {
     private static bool DrawWider(MermaidDocument document, ITextLayout layout, int width, int checkpoint, SourceSpan span, string? caption, CultureInfo? culture, DateTime? now, out TextScene? scene) {
         // What the first attempt said stays when the wider one fails too, with the size limit for the width failure.
         Diagnostic[] first = document.Diagnostics[checkpoint..].ToArray();
-        for (int i = 0; i < first.Length; i++)
+        for (int i = 0; i < first.Length; i++) {
             if (first[i].Code == DiagnosticCode.LayoutFailed)
                 first[i] = new Diagnostic(DiagnosticSeverity.Error, first[i].Span, DiagnosticCode.DrawingTooLarge);
+        }
+
         document.RewindDiagnostics(checkpoint);
         scene = null;
         int most = Diagrams.MermaidLimits.TextLimits.Columns;
@@ -441,14 +454,14 @@ internal static partial class SceneParser {
             document.Restore(first);
             return false;
         }
-        int previous = Layout.Cells.GraphLayout.t_requestedWidth;
-        Layout.Cells.GraphLayout.t_requestedWidth = width;
+        int previous = GraphLayout.t_requestedWidth;
+        GraphLayout.t_requestedWidth = width;
         bool drawn;
         try {
             drawn = Arrange(layout, document, most, caption, culture, now, out scene);
         }
         finally {
-            Layout.Cells.GraphLayout.t_requestedWidth = previous;
+            GraphLayout.t_requestedWidth = previous;
         }
         if (!drawn) {
             document.RewindDiagnostics(checkpoint);
@@ -458,9 +471,11 @@ internal static partial class SceneParser {
         // The wider attempt may find a layout that fits the width asked for after all.
         if (scene!.Width <= width)
             return true;
-        foreach (Diagnostic diagnostic in document.Diagnostics)
+        foreach (Diagnostic diagnostic in document.Diagnostics) {
             if (diagnostic.Code == DiagnosticCode.CellsTooWide && diagnostic.Span == span)
                 return true;
+        }
+
         document.Report(DiagnosticSeverity.Warning, span, DiagnosticCode.CellsTooWide,
             string.Create(CultureInfo.InvariantCulture, $"The drawing is {scene.Width} columns wide; the width asked for is {width}."), default);
         return true;
@@ -470,7 +485,7 @@ internal static partial class SceneParser {
         // No document comes back, so a source that is too long need not be read.
         if (RefusedForPixels(source.Length, options.Security))
             return null;
-        using ThreadParser parser = ThreadParser.Take();
+        using var parser = ThreadParser.Take();
         return Arrange(parser.Parse(source, options.Security), options);
     }
 
@@ -519,7 +534,7 @@ internal static partial class SceneParser {
         LabelWarnings.t_imageLabels = options.ImageLabels;
         LabelImages.t_cells = options.Mode == LayoutMode.Cells;
         LabelImages.t_resolver = options.ImageLabels ? options.ImageResolver : null;
-        AstNames? names = AstNames.Begin(options.DataAst);
+        var names = AstNames.Begin(options.DataAst);
         try {
             return ArrangeWithOptions(document, options);
         }
@@ -581,26 +596,26 @@ internal static partial class SceneParser {
         LayoutSettings themed = Diagrams.MermaidLimits.TypeDefaults(document, LayoutEngines.Choose(document, ThemeReader.Apply(document, options))) with { Caption = heading };
         if (document.HasEmbeddedDiagrams && options.Embedding is null)
             themed = themed with { Embedding = new EmbeddingContext(options) };
-        StyleValues.WarnLargeFontSizes(document, themed.Theme?.Tokens ?? Layout.Themes.ThemeTokens.Classic);
+        StyleValues.WarnLargeFontSizes(document, themed.Theme?.Tokens ?? ThemeTokens.Classic);
         // A layout in lanes has a work budget besides its size budgets: reported as too many edges when it runs out.
-        var saved = Layout.Pixels.Swimlanes.LaneWork.Begin(themed.Engine == Layout.Pixels.GraphEngine.Swimlane || Diagrams.MermaidLimits.IsSwimlaneType(document));
-        var compass = Layout.Pixels.Compass.CompassWork.Begin();
+        (long Left, bool Armed, long Allowance, long Beyond, int Plain, int Links) saved = LaneWork.Begin(themed.Engine == Layout.Pixels.GraphEngine.Swimlane || Diagrams.MermaidLimits.IsSwimlaneType(document));
+        (PixelRouter.SearchWork? Work, int Straight) compass = CompassWork.Begin();
         PixelSceneBuilder builder;
         System.Numerics.Vector2 size;
         try {
             if (!layout.Arrange(document, themed, caption, out builder, out size))
                 return null;
-            Diagrams.MermaidLimits.WarnPlainLanes(document, Layout.Pixels.Swimlanes.LaneWork.Left);
-            if (Layout.Pixels.Compass.CompassWork.t_straight > 0)
-                Diagrams.MermaidLimits.ReportStraightRoutes(document, Layout.Pixels.Compass.CompassWork.t_straight);
+            Diagrams.MermaidLimits.WarnPlainLanes(document, LaneWork.Left);
+            if (CompassWork.t_straight > 0)
+                Diagrams.MermaidLimits.ReportStraightRoutes(document, CompassWork.t_straight);
         }
-        catch (Layout.Pixels.Swimlanes.LaneWork.Exhausted) {
+        catch (LaneWork.Exhausted) {
             Diagrams.MermaidLimits.OverLaneWork(document);
             return null;
         }
         finally {
-            Layout.Pixels.Swimlanes.LaneWork.End(saved);
-            Layout.Pixels.Compass.CompassWork.End(compass);
+            LaneWork.End(saved);
+            CompassWork.End(compass);
         }
         // A size no raster or SVG can hold (an empty usecase under layout: grid measured −∞) fails here, once for every type,
         // rather than throwing from GetSize or writing a NaN viewBox later.
@@ -616,7 +631,7 @@ internal static partial class SceneParser {
             document.WarnOnce(default, DiagnosticCode.RasterTooLarge);
         scene.ClassNames = SvgClassNames.Of(document.Parser);
         if (AstNames.On && scene.ClassNames is { } classes)
-            scene.ClassNames = classes.With(Imaging.Svg.SvgAstIds.Of(scene.Parts, classes.Ast));
+            scene.ClassNames = classes.With(SvgAstIds.Of(scene.Parts, classes.Ast));
         scene.FlattenNestedLinks(document);
         scene.Chart?.Attach(scene);
         return scene;
@@ -720,8 +735,9 @@ internal static partial class SceneParser {
             return document.FailOnce(span, DiagnosticCode.InvalidLabelText);
         foreach (char c in value) {
             if (char.IsControl(c) && c is not ('\r' or '\n' or '\t') &&
-                !(eventModeling && c is >= '\u007f' and <= '\u009f'))
+                !(eventModeling && c is >= '\u007f' and <= '\u009f')) {
                 return document.FailOnce(span, DiagnosticCode.InvalidLabelText);
+            }
         }
 
         return true;

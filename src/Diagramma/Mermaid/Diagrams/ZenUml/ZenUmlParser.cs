@@ -1,5 +1,3 @@
-using Diagramma.Mermaid.Parsing;
-
 namespace Diagramma.Mermaid.Diagrams.ZenUml;
 
 /// <summary>Parser for ZenUML's source-spanned invocation language.</summary>
@@ -22,7 +20,7 @@ internal sealed class ZenUmlParser : IDiagramParser, IConfiguredDiagram, ITextLa
     string[] IDiagramParser.Keywords => ["title", "if", "while", "for", "loop", "try", "catch", "finally", "return", "new", "par", "opt", "critical", "section", "group"];
 
     public bool CanParse(ReadOnlySpan<char> header) => header.StartsWith("zenuml", StringComparison.Ordinal)
-        && (header.Length == 6 || !char.IsLetterOrDigit(header[6]) && header[6] is not ('_' or '-'));
+        && (header.Length == 6 || (!char.IsLetterOrDigit(header[6]) && header[6] is not ('_' or '-')));
     void IDiagramParser.Parse(MermaidDocument document) => ZenUmlSyntaxParser.Parse(document);
     bool ITextLayout.Arrange(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => ZenUmlTextLayout.Arrange(document, width, out scene);
 

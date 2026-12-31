@@ -60,9 +60,11 @@ internal sealed partial class LaneRoutes {
                     // An exchange mends two edges at most.
                     if (_asItIs.Fails > 2)
                         continue;
-                    for (int a = 0; a < _railSet.Count; a++)
+                    for (int a = 0; a < _railSet.Count; a++) {
                         for (int b = a + 1; b < _railSet.Count; b++)
                             Try([], a, b);
+                    }
+
                     continue;
                 }
                 _coords.Clear();
@@ -113,22 +115,29 @@ internal sealed partial class LaneRoutes {
                 if (crossings >= _totalCrossings || crossings > best.crossings)
                     return;
                 double moved = 0;
-                if (one >= 0)
+                if (one >= 0) {
                     moved = Math.Abs(_railSet[two].At - _railSet[one].At) + Math.Abs(_railSet[one].At - _railSet[two].At);
-                else
+                }
+                else {
                     for (int i = 0; i < to.Length; i++)
                         moved += Math.Abs(to[i] - _railSet[i].At);
+                }
+
                 if (crossings == best.crossings && (bends > best.bends || (bends == best.bends && moved >= best.moved)))
                     return;
-                foreach (ref readonly Member member in _drafts.Span())
+                foreach (ref readonly Member member in _drafts.Span()) {
                     if (HitsAny(member.Edge, DraftRuns(member)))
                         return;
+                }
+
                 (best, found) = ((crossings, bends, moved), true);
                 _cropped.Clear();
                 _uncropped.Clear();
-                foreach (ref readonly Member member in _members.Span())
+                foreach (ref readonly Member member in _members.Span()) {
                     if (!IsDrafted(member.Place))
                         Take(member.Edge, KeptRuns(member));
+                }
+
                 foreach (ref readonly Member member in _drafts.Span())
                     Take(member.Edge, DraftRuns(member));
 
@@ -186,9 +195,11 @@ internal sealed partial class LaneRoutes {
     /// the drawing with all of them so: a try then looks only at the routes it moves.
     /// </summary>
     private void NoteMembers() {
-        foreach (ref readonly Member member in _members.Span())
+        foreach (ref readonly Member member in _members.Span()) {
             if (member.Edge < _inSet.Count)
                 _inSet[member.Edge] = false;
+        }
+
         while (_inSet.Count < _edgeCount)
             _inSet.Add(false);
         _members.Clear();
@@ -212,7 +223,7 @@ internal sealed partial class LaneRoutes {
             _members.Add(kept);
             _inSet[rail.Edge] = true;
         }
-        LaneWork.Spend((_railSet.Count * (long)_members.Count) / 16);
+        LaneWork.Spend(_railSet.Count * (long)_members.Count / 16);
         Span<Member> members = _members.Span();
         _asItIs = (_totalCrossings, _totalBends, 0, 0);
         foreach (ref Member member in members) {
@@ -246,9 +257,11 @@ internal sealed partial class LaneRoutes {
     /// <summary>How often the runs of an edge of the set cross the routes, but for those of the set's.</summary>
     private int OwnCrossings(in Member member, ReadOnlySpan<LaneRun> runs) {
         int count = CrossingsWithOthers(runs, member.Edge);
-        foreach (ref readonly Member other in _members.Span())
+        foreach (ref readonly Member other in _members.Span()) {
             if (other.Edge != member.Edge)
                 count -= Crossings(runs, RunsOf(other.Edge));
+        }
+
         LaneWork.Spend(_members.Count);
         return count;
     }
@@ -287,9 +300,10 @@ internal sealed partial class LaneRoutes {
             return false;
         for (int d = 0; d < drafts.Length && shares > 0; d++) {
             shares -= drafts[d].Shares;
-            for (int other = d + 1; other < drafts.Length; other++)
+            for (int other = d + 1; other < drafts.Length; other++) {
                 if (OnOneTrack(KeptRuns(drafts[d]), KeptRuns(drafts[other])))
                     shares++;
+            }
         }
         if (shares > 0)
             return false;
@@ -325,16 +339,20 @@ internal sealed partial class LaneRoutes {
     private ReadOnlySpan<LaneRun> DraftRuns(in Member member) => _draftRuns.Span().Slice(member.FirstRun, member.RunCount);
 
     private bool IsDrafted(int place) {
-        foreach (ref readonly Member draft in _drafts.Span())
+        foreach (ref readonly Member draft in _drafts.Span()) {
             if (draft.Place == place)
                 return true;
+        }
+
         return false;
     }
 
     private bool HitsAny(int edge, ReadOnlySpan<LaneRun> runs) {
-        foreach (ref readonly LaneRun run in runs)
+        foreach (ref readonly LaneRun run in runs) {
             if (HitsSolid(run.A, run.B, BoxRoom, _edges[edge].From, _edges[edge].To) || Hits(_labels, run.A, run.B, BoxRoom))
                 return true;
+        }
+
         return false;
     }
 
@@ -343,9 +361,11 @@ internal sealed partial class LaneRoutes {
         foreach (ref readonly LaneRun run in runs) {
             ReadOnlySpan<IndexedRun> along = (run.Level ? _levels : _uprights).Span();
             int first = FirstAt(along, run.At - 1), i = first;
-            for (; i < along.Length && along[i].At <= run.At + 1; i++)
+            for (; i < along.Length && along[i].At <= run.At + 1; i++) {
                 if (!_inSet[along[i].Edge] && Shared(run, along[i].Run, 0.5) >= LeastShared)
                     return true;
+            }
+
             LaneWork.Spend(1 + i - first);
         }
         return false;
@@ -359,12 +379,15 @@ internal sealed partial class LaneRoutes {
             if (SharesOutside(runs))
                 return false;
             LaneWork.Spend(_members.Count);
-            foreach (ref readonly Member other in _members.Span())
+            foreach (ref readonly Member other in _members.Span()) {
                 if (!IsDrafted(other.Place) && OnOneTrack(runs, KeptRuns(other)))
                     return false;
-            for (int other = d + 1; other < drafts.Length; other++)
+            }
+
+            for (int other = d + 1; other < drafts.Length; other++) {
                 if (OnOneTrack(runs, DraftRuns(drafts[other])))
                     return false;
+            }
         }
         return true;
     }
@@ -378,9 +401,11 @@ internal sealed partial class LaneRoutes {
             crossings += OwnCrossings(drafts[d], runs) - drafts[d].Own - drafts[d].Crossings;
             bends += drafts[d].Bends - _members[drafts[d].Place].Bends;
             LaneWork.Spend(_members.Count);
-            foreach (ref readonly Member other in _members.Span())
+            foreach (ref readonly Member other in _members.Span()) {
                 if (!IsDrafted(other.Place))
                     crossings += Crossings(runs, KeptRuns(other));
+            }
+
             for (int other = d + 1; other < drafts.Length; other++)
                 crossings += Crossings(runs, DraftRuns(drafts[other])) + Crossings(KeptRuns(drafts[d]), KeptRuns(drafts[other]));
         }

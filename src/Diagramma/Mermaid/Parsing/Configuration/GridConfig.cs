@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace Diagramma.Mermaid.Parsing.Configuration;
 
 /// <summary>
@@ -48,16 +46,25 @@ internal sealed class GridConfig {
         }
         bool entry = path.Count == 4 && path[3].Length > 0;
         bool listed = path.Count == 5 && path[3].Length == 0;
-        if (!entry && !listed || Find(path[2]) is not int at || _placements[at].Entries.Count == 0 || _placements[at].IsList != listed)
+        if ((!entry && !listed) || Find(path[2]) is not int at || _placements[at].Entries.Count == 0 || _placements[at].IsList != listed)
             return;
         List<GridRawPlacement> entries = _placements[at].Entries;
         GridRawPlacement placement = entries[^1];
         switch (path[^1]) {
-            case "row": placement.Row = Coordinate(value, isString); break;
-            case "column": placement.Column = Coordinate(value, isString); break;
-            case "horizontalAlign": placement.HorizontalAlign = isString ? Align(value, horizontal: true) : GridAlign.Unset; break;
-            case "verticalAlign": placement.VerticalAlign = isString ? Align(value, horizontal: false) : GridAlign.Unset; break;
-            default: return;
+            case "row":
+                placement.Row = Coordinate(value, isString);
+                break;
+            case "column":
+                placement.Column = Coordinate(value, isString);
+                break;
+            case "horizontalAlign":
+                placement.HorizontalAlign = isString ? Align(value, horizontal: true) : GridAlign.Unset;
+                break;
+            case "verticalAlign":
+                placement.VerticalAlign = isString ? Align(value, horizontal: false) : GridAlign.Unset;
+                break;
+            default:
+                return;
         }
         entries[^1] = placement;
     }
@@ -89,7 +96,13 @@ internal sealed class GridConfig {
         foreach ((string key, List<GridRawPlacement> entries, bool isList) in _placements)
             (placements ??= []).Add(new GridPlacementEntry(key, [.. entries], isList));
         return new GridRun {
-            Document = document, Span = span, Settings = settings, Placements = placements, Curve = curve, UnknownCurve = unknown, CurveSpan = _curve,
+            Document = document,
+            Span = span,
+            Settings = settings,
+            Placements = placements,
+            Curve = curve,
+            UnknownCurve = unknown,
+            CurveSpan = _curve,
             CornerRadius = (float)GridLayout.CornerRadiusOf(Number("edgeCornerRadius")),
         };
     }

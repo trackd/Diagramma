@@ -1,4 +1,3 @@
-using System.Buffers;
 using System.Runtime.InteropServices;
 
 namespace Diagramma.Layout.Pixels.Swimlanes;
@@ -140,9 +139,11 @@ internal sealed partial class LaneRouter {
     private int Line(bool upright, double coord) {
         List<(double Coord, int Line)> lines = upright ? _uprights : _levels;
         int at = FirstAtLeast(lines, coord), found = -1;
-        for (int i = Math.Max(0, at - 1); i <= at && i < lines.Count; i++)
+        for (int i = Math.Max(0, at - 1); i <= at && i < lines.Count; i++) {
             if (Math.Abs(lines[i].Coord - coord) < 1 && (found < 0 || lines[i].Line < found))
                 found = lines[i].Line;
+        }
+
         if (found >= 0)
             return found;
         lines.Insert(at, (coord, _lines.Count));
@@ -305,10 +306,13 @@ internal sealed partial class LaneRouter {
     private int StepCost(bool level, LanePoint from, LanePoint to, LaneLink link) {
         double low = level ? Math.Min(from.X, to.X) : Math.Min(from.Y, to.Y), high = level ? Math.Max(from.X, to.X) : Math.Max(from.Y, to.Y), through = level ? from.Y : from.X;
         LaneWork.Spend(_walls.Count);
-        foreach (ref readonly (double Left, double Top, double Right, double Bottom, int Box) wall in CollectionsMarshal.AsSpan(_walls))
+        foreach (ref readonly (double Left, double Top, double Right, double Bottom, int Box) wall in CollectionsMarshal.AsSpan(_walls)) {
             if ((level ? wall.Right > low && wall.Left < high && wall.Top < through && wall.Bottom > through : wall.Bottom > low && wall.Top < high && wall.Left < through && wall.Right > through)
-                && wall.Box != link.From && wall.Box != link.To)
+                && wall.Box != link.From && wall.Box != link.To) {
                 return Gaps.Blocked;
+            }
+        }
+
         return (level ? _routedUpright : _routedLevel).Count(low - Epsilon, high + Epsilon, through);
     }
 
@@ -484,9 +488,11 @@ internal sealed partial class LaneRouter {
             // cheaper ones in the order they stood, then the new ones.
             for (int done = 0; done < cheaperCount; done++) {
                 int least = done;
-                for (int i = done + 1; i < cheaperCount; i++)
+                for (int i = done + 1; i < cheaperCount; i++) {
                     if (Before(_open[_states[cheaper[i].State].Heap], _open[_states[cheaper[least].State].Heap]))
                         least = i;
+                }
+
                 (cheaper[done], cheaper[least]) = (cheaper[least], cheaper[done]);
             }
             foreach ((int state, double total) in cheaper[..cheaperCount]) {
@@ -530,9 +536,11 @@ internal sealed partial class LaneRouter {
         if (column >= 0 && row >= 0)
             return StateAt((column * levels.Length) + row);
         LaneWork.Spend(_beside.Count);
-        for (int i = 0; i < _beside.Count; i++)
+        for (int i = 0; i < _beside.Count; i++) {
             if (_beside[i].X == x && _beside[i].Y == y)
                 return _crossings + i;
+        }
+
         _beside.Add((x, y, point));
         int state = _crossings + _beside.Count - 1;
         if (state == _states.Length)
@@ -541,9 +549,11 @@ internal sealed partial class LaneRouter {
 
         static int Tenth(ReadOnlySpan<(double Coord, int Line)> lines, double at, long key) {
             int near = Near(lines, at);
-            for (int i = near; near >= 0 && i < lines.Length && i <= near + 1; i++)
+            for (int i = near; near >= 0 && i < lines.Length && i <= near + 1; i++) {
                 if (LaneSort.Fixed(lines[i].Coord, 10) == key)
                     return i;
+            }
+
             return -1;
         }
     }

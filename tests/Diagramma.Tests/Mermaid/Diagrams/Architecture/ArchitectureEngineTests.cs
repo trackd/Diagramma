@@ -1,6 +1,5 @@
 using System.Numerics;
 using Diagramma.Layout.Pixels;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Architecture;
 
@@ -109,7 +108,7 @@ public sealed class ArchitectureEngineTests {
 
     private static string Svg(string source) {
         using MermaidDocument document = Arranged(source, out PixelScene? scene);
-        return new Diagramma.ImageRenderer().RenderSvg(scene!, new Diagramma.ImageOptions());
+        return new ImageRenderer().RenderSvg(scene!, new ImageOptions());
     }
 
     // The docs' sample with groups, a junction and a label, under each engine.
@@ -134,9 +133,10 @@ public sealed class ArchitectureEngineTests {
             Assert.True(min.X >= api.Min.X && min.Y >= api.Min.Y && max.X <= api.Max.X && max.Y <= api.Max.Y, id);
         }
         // The lines stay in the drawing.
-        foreach (Vector2[] line in Lines(scene!))
+        foreach (Vector2[] line in Lines(scene!)) {
             foreach (Vector2 point in line)
                 Assert.True(point.X >= 0 && point.Y >= 0 && float.IsFinite(point.X) && float.IsFinite(point.Y));
+        }
     }
 
     [Theory]
@@ -221,9 +221,11 @@ public sealed class ArchitectureEngineTests {
         Assert.Equal(g.Max.X, h.Min.X, 0.1f);
         int link = Enumerable.Range(0, scene!.Parts.Count).Single(i => scene.Parts[i].Kind == ScenePartKind.Edge);
         SceneArea label = default;
-        foreach (SceneArea area in scene.PartAreas)
+        foreach (SceneArea area in scene.PartAreas) {
             if (area.Part == link && !area.Line)
                 label = area;
+        }
+
         Assert.True(label.Max.X > label.Min.X);
         Assert.True(label.Max.X < g.Max.X - 2 || label.Min.X > g.Max.X + 2, $"{label.Min} {label.Max} at {g.Max.X}");
     }
@@ -272,7 +274,7 @@ public sealed class ArchitectureEngineTests {
         using MermaidDocument document = Arranged(WithLayout("tidy-tree", source.ToString()), out PixelScene? scene);
         Assert.False(document.HasErrors, string.Join(", ", document.Diagnostics.ToArray().Select(d => d.Code)));
         Assert.NotNull(scene);
-        (int width, int height) = scene.GetSize(new Diagramma.RasterOptions());
+        (int width, int height) = scene.GetSize(new RasterOptions());
         Assert.True(width > 0 && height > 0 && width < 1_000_000, $"{width} x {height}");
     }
 

@@ -67,11 +67,12 @@ internal sealed class CSharpClasses(SourceModel model, CSharpCode code) : CSharp
                 Class(node.As<ClassNode>().Id.ToString());
             }
             else if (node.Kind == SyntaxKind.ClassNamespace) {
-                var space = node.As<ClassNamespace>();
+                ClassNamespace space = node.As<ClassNamespace>();
                 // The builder has one level, and Mermaid reads a dot in a name as another: Raw puts the classes in their places.
                 bool isNested = space.Name.Contains('.') || HasInner(node);
-                if (isNested)
+                if (isNested) {
                     ClassesUnder(node);
+                }
                 else {
                     Comments(node);
                     Code.Open(CSharpNames.Namespace, "space", Text(Decode(space.HasLabel ? space.Label : space.Name)));
@@ -100,7 +101,7 @@ internal sealed class CSharpClasses(SourceModel model, CSharpCode code) : CSharp
     }
 
     private void RawNamespace(SyntaxNode node, string indent) {
-        var space = node.As<ClassNamespace>();
+        ClassNamespace space = node.As<ClassNamespace>();
         Raw($"{indent}namespace {space.Name}{(space.HasLabel ? $"[\"{space.Label}\"]" : "")} {{", "The builder has no namespaces in others, and a dot in a name stands for that: Raw has them.");
         foreach (SyntaxNode child in node.Children()) {
             if (child.Kind == SyntaxKind.ClassNode)
@@ -162,7 +163,7 @@ internal sealed class CSharpClasses(SourceModel model, CSharpCode code) : CSharp
             if (written[i] != '~')
                 continue;
             // A ~ with a letter behind it opens, any other closes what is open.
-            bool opens = i + 1 < written.Length && char.IsLetter(written[i + 1]) && (open == 0 || i > 0 && char.IsLetterOrDigit(written[i - 1]) && decoded.AsSpan(i + 1).Count('~') > open);
+            bool opens = i + 1 < written.Length && char.IsLetter(written[i + 1]) && (open == 0 || (i > 0 && char.IsLetterOrDigit(written[i - 1]) && decoded.AsSpan(i + 1).Count('~') > open));
             if (!opens && open == 0)
                 continue;
             written[i] = opens ? '<' : '>';
@@ -204,7 +205,7 @@ internal sealed class CSharpClasses(SourceModel model, CSharpCode code) : CSharp
                 RawNamespace(node, "");
                 break;
             case SyntaxKind.ClassNote: {
-                var note = node.As<ClassNote>();
+                ClassNote note = node.As<ClassNote>();
                 if (note.HasTarget && IsKnown(note.Target.ToString()) && !IsMarkup(note.Text))
                     Code.Call(CSharpNames.ClassNote, Text(note.Target.ToString()), Text(Decode(note.Text)));
                 else
@@ -256,6 +257,8 @@ internal sealed class CSharpClasses(SourceModel model, CSharpCode code) : CSharp
         string? argument = known.Kind == ClassRelationKind.Association ? null : text is null ? Named(CSharpNames.KindArgument, Of(known.Kind)) : Of(known.Kind);
         Code.Call(CSharpNames.Relation, Text(from), Text(to), text, argument, first, last);
 
-        static string Count(ReadOnlySpan<char> written) => written.IsEmpty ? "" : Text(Decode(written.Trim('"')));
+        static string Count(ReadOnlySpan<char> written) {
+            return written.IsEmpty ? "" : Text(Decode(written.Trim('"')));
+        }
     }
 }

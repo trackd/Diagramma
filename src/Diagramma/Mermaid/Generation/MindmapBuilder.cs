@@ -1,5 +1,3 @@
-using System.Buffers;
-
 namespace Diagramma.Mermaid;
 
 /// <summary>Builds a mindmap: topics around one in the middle. Start with <see cref="MermaidDiagram.Mindmap"/>.</summary>

@@ -37,8 +37,8 @@ internal static partial class ArchitectureLayout {
     private static bool DrawByEngine(PixelChart chart, float top, float margin, Unit root, List<Node> nodes, List<Edge> edges, Unit[] units, Dictionary<int, PixelText>? richLabels, EdgePlacement[] routes, out int simplified) {
         LayoutSettings options = chart.Options;
         int count = nodes.Count;
-        var item = new int[count];
-        var order = new int[count];
+        int[] item = new int[count];
+        int[] order = new int[count];
         int leaves = 0;
         for (int kind = 0, next = 0; kind < 3; kind++) {
             for (int i = 0; i < count; i++) {
@@ -65,8 +65,10 @@ internal static partial class ArchitectureLayout {
                 if (facts.Length > 0)
                     facts[item[i]] = new(new(pad, pad, pad, pad), title, LaneShape.Flat, false);
             }
-            else
+            else {
                 graph.AddNode(unit.Size.X, unit.Size.Y);
+            }
+
             ids[item[i]] = node.Id.AsMemory();
         }
         for (int i = 0; i < count; i++) {
@@ -117,15 +119,17 @@ internal static partial class ArchitectureLayout {
             if (!float.IsFinite(labels[e].X) || !float.IsFinite(labels[e].Y))
                 labels[e] = line.Count > 1 ? (line[0] + line[^1]) / 2 : default;
         }
-        if (!GraphEngines.ReadsSides(options.Engine))
+        if (!GraphEngines.ReadsSides(options.Engine)) {
             Honour(nodes, edges, units, routes, item, leaves, titles, lines, labels);
-        else if (options.Engine == GraphEngine.Swimlane)
+        }
+        else if (options.Engine == GraphEngine.Swimlane) {
             for (int e = 0; e < edges.Count; e++) {
                 RunOn(lines[e], nodes[edges[e].To], units[edges[e].To]);
                 lines[e].Reverse();
                 RunOn(lines[e], nodes[edges[e].From], units[edges[e].From]);
                 lines[e].Reverse();
             }
+        }
 
         Vector2 low = new(float.PositiveInfinity), high = new(float.NegativeInfinity);
         foreach (Unit unit in units)
@@ -172,7 +176,7 @@ internal static partial class ArchitectureLayout {
     // The lines out of the sides they name, on a flow engine's places.
     private static void Honour(List<Node> nodes, List<Edge> edges, Unit[] units, EdgePlacement[] routes, int[] item, int leaves, Vector2[] titles, List<Vector2>[] lines, Vector2[] labels) {
         var boxes = new (Vector2 Min, Vector2 Max)[leaves];
-        var anchors = new float[leaves];
+        float[] anchors = new float[leaves];
         int groups = 0;
         for (int i = 0; i < nodes.Count; i++) {
             Unit unit = units[i];
@@ -230,9 +234,11 @@ internal static partial class ArchitectureLayout {
     private static bool Finish(PixelChart chart, Unit root, List<Node> nodes, List<Edge> edges, EdgePlacement[] routes, Vector2 shift, Vector2 high, float margin, bool alongRoute) {
         Move(root, shift);
         // A node's part has its index.
-        foreach (Node node in nodes)
+        foreach (Node node in nodes) {
             chart.Scene.Part(node.Shape == ShapeKind.Cluster ? ScenePartKind.Group : ScenePartKind.Node, node.Id, node.Label, sourceSpan: node.SourceSpan,
                 ast: AstNames.On && node.Shape == ShapeKind.InitialState ? new("junction:", node.Id) : null);
+        }
+
         Paint(chart, root, nodes, true);
         for (int i = 0; i < edges.Count; i++) {
             List<Vector2> route = routes[i].Points!;

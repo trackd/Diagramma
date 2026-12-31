@@ -69,6 +69,6 @@ public readonly record struct TextStyle {
     /// <summary>The same style with another decoration, which replaces the one it had.</summary>
     /// <param name="decoration">The new decoration, or several joined with <c>|</c>.</param>
     public TextStyle WithDecoration(LabelDecoration decoration) => this with { Decoration = decoration };
-    /// <summary>An OSC 8 hyperlink. Control characters are refused; the scheme is not checked, so a URL from diagram text goes through <see cref="Rendering.SceneLink.TryGetSafeUrl"/> first.</summary>
+    /// <summary>An OSC 8 hyperlink. Control characters are refused; the scheme is not checked, so a URL from diagram text goes through <see cref="SceneLink.TryGetSafeUrl"/> first.</summary>
     public TextStyle WithHyperlink(string? uri) => this with { Hyperlink = uri };
 }

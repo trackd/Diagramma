@@ -138,9 +138,11 @@ internal static class StateLayout {
 
         private bool GroupDepth(int row, int maximum) {
             int depth = 0;
-            for (int parent = row; parent > 0; parent = Row(parent).Parent)
+            for (int parent = row; parent > 0; parent = Row(parent).Parent) {
                 if (Row(parent).Kind == SyntaxKind.StateComposite || (pixels && Row(parent).Kind == SyntaxKind.StateRegion))
                     depth++;
+            }
+
             return depth <= maximum || document.FailOnce(Row(row).Span, DiagnosticCode.SubgraphTooDeep, Cap.Depth(maximum, "Composite states", pixels));
         }
 
@@ -169,12 +171,16 @@ internal static class StateLayout {
                     if (!PixelLabel(data, maxLabelLength, out label, out headerLines, out rich))
                         return false;
                 }
-                else if (data.FirstLabel > 0 && document.Table<StateLabelData>().Items[data.FirstLabel - 1].Next != 0)
+                else if (data.FirstLabel > 0 && document.Table<StateLabelData>().Items[data.FirstLabel - 1].Next != 0) {
                     label = CellDescriptions(data.FirstLabel, out headerLines);
-                else if (data.HasLabel)
+                }
+                else if (data.HasLabel) {
                     label = data.LastLabel > 0 ? Entry(document.Table<StateLabelData>().Items[data.LastLabel - 1]).Text : Decode(Text(data.Label));
-                else if (data.BlankTitle)
+                }
+                else if (data.BlankTitle) {
                     label = string.Empty;
+                }
+
                 if (pixels && data.FirstLabel == 0 && !PixelLabelValid(label, data.Id, maxLabelLength))
                     return false;
                 // In cells Mermaid 13 draws a choice, fork or join as a box saying so (diagram-state prepare.ts `measureState`).
@@ -206,8 +212,9 @@ internal static class StateLayout {
                     node.Label = title;
                     node.Embedded = new(document, block, FillsFrames);
                 }
-                else if (!EmbeddedPicture.Cells(document, node, block, title, Width, Culture, Now))
+                else if (!EmbeddedPicture.Cells(document, node, block, title, Width, Culture, Now)) {
                     return false;
+                }
             }
 
             if (Row(row).Kind == SyntaxKind.StateComposite) {
@@ -239,12 +246,12 @@ internal static class StateLayout {
             : new("n:", scope.Ast?.Name ?? scope.Id, data.Kind == StateNodeKind.Final ? "/[*]end" : "/[*]start");
 
         private bool PixelLabel(in StateNodeData state, int maximum, out string label, out int headerLines, out PixelRichLabel? rich) {
-            var labels = document.Table<StateLabelData>();
+            SideTable<StateLabelData> labels = document.Table<StateLabelData>();
             StateLabelData first = labels.Items[state.FirstLabel - 1];
             headerLines = 0;
             rich = null;
             if (first.Next == 0) {
-                (label, var runs) = Entry(first);
+                (label, List<PixelTextLine>? runs) = Entry(first);
                 if (runs is not null)
                     rich = new(_nodes.Count, runs, null);
                 // A label of invisible characters alone, as `#nbsp;`, is read as empty but keeps its line; one of an empty markdown string has none.
@@ -278,12 +285,15 @@ internal static class StateLayout {
                 }
                 if (current == state.FirstLabel) {
                     headerLines = 1;
-                    foreach (char character in value)
+                    foreach (char character in value) {
                         if (character == '\n')
                             headerLines++;
+                    }
                 }
-                else
+                else {
                     joined.Append('\n');
+                }
+
                 joined.Append(value);
             }
             label = joined.ToString();
@@ -295,7 +305,7 @@ internal static class StateLayout {
         /// below the rule, one per line.
         /// </summary>
         private string CellDescriptions(int first, out int headerLines) {
-            var labels = document.Table<StateLabelData>();
+            SideTable<StateLabelData> labels = document.Table<StateLabelData>();
             var joined = new StringBuilder();
             headerLines = 0;
             for (int current = first; current > 0; current = labels.Items[current - 1].Next) {
@@ -312,15 +322,15 @@ internal static class StateLayout {
         /// <summary>A state's name or description, without its blank lines, as Mermaid 13 reads one.</summary>
         private MermaidLabelText Entry(in StateLabelData entry) {
             ReadOnlySpan<char> text = Text(entry.Text);
-            return WithoutBlankLines(MermaidLabelText.ReadText(document, entry.Text, Flowchart.AgentflowLabelLines.Read(entry.Markdown ? text.Trim()[1..^1] : text), _markdown, markdownString: entry.Markdown));
+            return WithoutBlankLines(MermaidLabelText.ReadText(document, entry.Text, AgentflowLabelLines.Read(entry.Markdown ? text.Trim()[1..^1] : text), _markdown, markdownString: entry.Markdown));
         }
 
         /// <summary>A label whose escaped line breaks are breaks only now that it is read.</summary>
         private static MermaidLabelText WithoutBlankLines(in MermaidLabelText read) =>
-            read.Runs is null && read.Text.Contains('\n') ? read with { Text = Flowchart.AgentflowLabelLines.ReadDecoded(read.Text, default) } : read;
+            read.Runs is null && read.Text.Contains('\n') ? read with { Text = AgentflowLabelLines.ReadDecoded(read.Text, default) } : read;
 
         private bool RichPixelLabel(int first, int maximum, int capacity, out string label, out int headerLines, out PixelRichLabel? rich) {
-            var labels = document.Table<StateLabelData>();
+            SideTable<StateLabelData> labels = document.Table<StateLabelData>();
             var joined = new StringBuilder(Math.Min(capacity, maximum));
             List<PixelTextLine>? header = null, body = null;
             headerLines = 0;
@@ -485,8 +495,9 @@ internal static class StateLayout {
                 return document.FailOnce(_keyword, DiagnosticCode.EmptyDiagram);
             for (int row = 1; row < document.NodeCount; row++) {
                 // Only here: a direction before the first `--` is that region's, whose row comes after it.
-                if (Row(row).Kind == SyntaxKind.StateDirection)
+                if (Row(row).Kind == SyntaxKind.StateDirection) {
                     Direction(row);
+                }
                 else if (Row(row).Kind == SyntaxKind.StateRegion ? !Data<StateRegionData>(row).Joined
                     : Row(row).Kind is SyntaxKind.StateNode or SyntaxKind.StateComposite && !Data<StateNodeData>(row).Undrawn) {
                     int parent = Row(row).Parent;
@@ -550,7 +561,10 @@ internal static class StateLayout {
                         return document.FailOnce(_keyword, DiagnosticCode.LayoutFailed);
                     int index = _nodes.Count;
                     _nodes.Add(new Node(NoteLayout.NotePrefix + i.ToString(CultureInfo.InvariantCulture)) {
-                        Label = note.Text, Parent = _nodes[target].Parent, WrapWidth = NoteWrap, SourceSpan = note.SourceSpan,
+                        Label = note.Text,
+                        Parent = _nodes[target].Parent,
+                        WrapWidth = NoteWrap,
+                        SourceSpan = note.SourceSpan,
                         Style = new() { Stroke = TextColor.Of(0xb9a557), Fill = TextColor.Of(0x443a26), Color = TextColor.Of(0xffffe0) }
                     });
                     _edges.Add(note.Left ? new(index, target, string.Empty, false, true) : new(target, index, string.Empty, false, true));
@@ -567,67 +581,78 @@ internal static class StateLayout {
         }
 
         internal PixelGraph? Arrange(in LayoutSettings options) {
-            var geometry = StateConfiguration.StateGeometry(document);
+            (float? WrappingWidth, float? MinNodeWidth, float? NodeSpacing, float? RankSpacing, ThemeReader.CurveSetting Curve) geometry = StateConfiguration.StateGeometry(document);
             if (geometry.MinNodeWidth is float minimum) {
                 float padding = options.Font.Size;
-                foreach (Node node in _nodes)
+                foreach (Node node in _nodes) {
                     if (node.Shape == ShapeKind.RoundedRectangle)
                         node.MinPixelWidth = minimum + padding;
+                }
             }
             // Mermaid 13's state ink is one rule table for every family (diagram-state theme/table.ts).
             if (options.Theme is null && _styles is not null) {
-                foreach (Node node in _nodes)
+                foreach (Node node in _nodes) {
                     if (_styles.Resolve(node.Id) is { Color.IsDefault: true } plain && PixelChart.Ground(plain.Fill, 0xffffff, out int ground))
                         node.Style = node.Style with { Color = TextColor.Of(PixelChart.ReadableContrast(ground)) };
+                }
             }
             if (options.Theme is { } modern) {
                 if (_styles is not null) {
                     // The theme's text stays on an author's fill it reads on (diagram-state render/paint.ts, theme.ink).
-                    foreach (Node node in _nodes)
+                    foreach (Node node in _nodes) {
                         if (_styles.Resolve(node.Id) is { Color.IsDefault: true, Fill.IsDefault: false } filled)
                             node.Style = node.Style with { Color = PixelClusters.Ink(filled, modern).Color };
+                    }
                 }
-                foreach (Node node in _nodes)
+                foreach (Node node in _nodes) {
                     if (node.Shape == ShapeKind.Cluster && !node.Region && (_styles?.Resolve(node.Id) ?? default) is { Color.IsDefault: true } authored)
                         node.Style = node.Style with { Color = PixelClusters.TitleInk(authored, modern).Color };
+                }
             }
             // The indigo family draws a composite in the box colours, not a palette's (diagram-state theme/table.ts indigo,
             // stateCompositePalette false); the classic and redux ones keep theirs. Its body is the canvas, and #f9f9fb in a
             // composite nested in an odd number of others (altBackground); the dark theme draws every body #16141f (the redux
             // family's values beneath indigo).
             // A redux or neo theme without an item palette draws them alike: the body is the canvas, the outline the box border.
-            if (options.Theme is { ReduxColorSlots: true } or { MonochromeSlots: true } && options.Theme is { } theme) {
+            if (options.Theme is ({ ReduxColorSlots: true } or { MonochromeSlots: true }) and { } theme) {
                 bool dark = theme.IsDark == true;
-                foreach (Node node in _nodes)
+                foreach (Node node in _nodes) {
                     if (node.Shape == ShapeKind.Cluster && !node.Region) {
                         int depth = 0;
-                        for (int parent = node.Parent; parent >= 0; parent = _nodes[parent].Parent)
+                        for (int parent = node.Parent; parent >= 0; parent = _nodes[parent].Parent) {
                             if (_nodes[parent].Shape == ShapeKind.Cluster && !_nodes[parent].Region)
                                 depth++;
+                        }
                         // The neo family's own values: the canvas, #f0f0f0 or #404040 nested (D189).
                         int body = theme.Tokens.Family == ThemeFamily.Neo ? depth % 2 == 0 ? theme.Background.Rgb : dark ? StateThemeColors.NeoDarkAltComposite : StateThemeColors.NeoAltComposite
                             : theme.ClusterFill != theme.ModernDefaults.ClusterFill ? theme.ClusterFill.Rgb
                             : dark ? StateThemeColors.ModernDarkComposite : depth % 2 == 1 ? StateThemeColors.ModernAltComposite : theme.Background.Rgb;
                         // redux-color's composites take a palette slot (Palette below), which wins over a gradient.
                         int border = (theme.ClusterStroke == theme.ModernDefaults.ClusterStroke ? theme.NodeStroke : theme.ClusterStroke).Rgb;
-                        SceneStyle defaults = new() { Stroke = theme.ReduxColorSlots && theme.Tokens.Family == ThemeFamily.Redux ? TextColor.Of(border) : theme.OutlineColor(border),
-                            Fill = TextColor.Of(body) };
+                        SceneStyle defaults = new() {
+                            Stroke = theme.ReduxColorSlots && theme.Tokens.Family == ThemeFamily.Redux ? TextColor.Of(border) : theme.OutlineColor(border),
+                            Fill = TextColor.Of(body)
+                        };
                         node.Style = defaults.Merge(node.Style);
                     }
+                }
             }
             // The classic family draws a composite's body in the canvas (compositeBackground: canvasBkg), nestedBkg when nested in an
             // odd number of others, and its outline in nodeBorder (diagram-state theme/table.ts, render/render.ts drawComposite),
             // not in the flowchart's cluster colours.
             else if (options.Theme is { StateNestedFill: int nested, Tokens.Family: ThemeFamily.Classic } classic) {
-                foreach (Node node in _nodes)
+                foreach (Node node in _nodes) {
                     if (node.Shape == ShapeKind.Cluster && !node.Region) {
                         int depth = 0;
-                        for (int parent = node.Parent; parent >= 0; parent = _nodes[parent].Parent)
+                        for (int parent = node.Parent; parent >= 0; parent = _nodes[parent].Parent) {
                             if (_nodes[parent].Shape == ShapeKind.Cluster && !_nodes[parent].Region)
                                 depth++;
+                        }
+
                         SceneStyle defaults = new() { Stroke = classic.OutlineColor(classic.NodeStroke.Rgb), Fill = TextColor.Of(depth % 2 == 1 ? nested : classic.Background) };
                         node.Style = defaults.Merge(node.Style);
                     }
+                }
             }
             LayoutSettings themed = options.Theme is { State: var roles } roleTheme ? Roles(roles, roleTheme, options) : options;
             if (themed.Theme is { } paletteTheme) {
@@ -635,20 +660,21 @@ internal static class StateLayout {
                 themed = Palette(paletteTheme, themed);
                 themed = Bands(themed.Theme!, themed);
             }
-            var resolvedOptions = themed with {
+            LayoutSettings resolvedOptions = themed with {
                 NodeSpacing = geometry.NodeSpacing ?? options.NodeSpacing,
                 RankSpacing = geometry.RankSpacing ?? options.RankSpacing,
-                GroupTitlePlace = Flowchart.FlowchartConfiguration.GroupTitlePosition(document, Parsing.Configuration.ThemeReader.Found.StateGroupTitlePosition, topOnly: true),
-                TitleShift = Parsing.Configuration.ThemeReader.TitleShift(document),
+                GroupTitlePlace = FlowchartConfiguration.GroupTitlePosition(document, ThemeReader.Found.StateGroupTitlePosition, topOnly: true),
+                TitleShift = ThemeReader.TitleShift(document),
                 RootTitlePad = 8,
             };
             // The graph takes the labels of the nodes and then those of the edges.
             if (_richEdges is not null)
                 (_richLabels ??= []).AddRange(_richEdges);
-            PixelGraph? graph = PixelGraph.Arrange(_nodes, _edges, _notes, DirectionText(_direction), resolvedOptions, responsiveLayout: true, stateDiagram: true, stateWrappingWidth: geometry.WrappingWidth ?? (resolvedOptions.HasWrapWidth ? null : DefaultWrappingWidth), richLabels: _richLabels,
+            var graph = PixelGraph.Arrange(_nodes, _edges, _notes, DirectionText(_direction), resolvedOptions, responsiveLayout: true, stateDiagram: true, stateWrappingWidth: geometry.WrappingWidth ?? (resolvedOptions.HasWrapWidth ? null : DefaultWrappingWidth), richLabels: _richLabels,
                 routing: geometry.Curve.Curve is { } curve ? Parsing.Configuration.ThemeReader.Routing(curve) : EdgeRouting.Stepped);
-            if (graph is null)
+            if (graph is null) {
                 MermaidLimits.FailLayout(document, _keyword);
+            }
             else {
                 MermaidLimits.ReportSimplified(document, graph.Graph.Simplified);
                 graph.Curve = geometry.Curve.Curve;
@@ -684,7 +710,7 @@ internal static class StateLayout {
         /// author's <c>true</c> matters under the default and dark themes alone. An author's <c>borderColorArray</c> is not read for state.
         /// </summary>
         private LayoutSettings Palette(DiagramTheme theme, in LayoutSettings options) {
-            if (!theme.ReduxColorSlots || !(theme.State.CompositePalette ?? theme.Tokens.Family == ThemeFamily.Redux))
+            if (!theme.ReduxColorSlots || !(theme.State.CompositePalette ?? (theme.Tokens.Family == ThemeFamily.Redux)))
                 return options;
             bool dark = theme.IsDark == true;
             Dictionary<string, (int? Band, int Stroke)> slots = new(StringComparer.Ordinal);
@@ -747,9 +773,11 @@ internal static class StateLayout {
             if (label != (theme.EdgeLabelText ?? theme.Text))
                 theme = theme with { EdgeLabelText = label };
             // An arrowhead is arrowheadColor, on a line of any colour (render/render.ts markers).
-            if (theme.Arrowhead is int head)
+            if (theme.Arrowhead is int head) {
                 for (int i = 0; i < _edges.Count; i++)
                     _edges[i] = _edges[i] with { HeadColor = TextColor.Of(head) };
+            }
+
             if (roles == default && stateText is null && !(classic && theme.PrimaryText is not null))
                 return options with { Theme = theme };
             int? titleText = roles.CompositeTitleText ?? (!classic ? null : roles.StateText ?? (theme.PrimaryText is int title ? PixelChart.ReadableOn(title, (roles.CompositeTitleFill ?? theme.NodeFill).Rgb) : null));
@@ -762,13 +790,17 @@ internal static class StateLayout {
                     if (node.Region)
                         continue;
                     int depth = 0;
-                    for (int parent = node.Parent; parent >= 0; parent = _nodes[parent].Parent)
+                    for (int parent = node.Parent; parent >= 0; parent = _nodes[parent].Parent) {
                         if (_nodes[parent].Shape == ShapeKind.Cluster && !_nodes[parent].Region)
                             depth++;
+                    }
+
                     role = new() { Fill = Ink(depth % 2 == 1 ? roles.AltFill : roles.CompositeFill), Color = Ink(themed ? titleText : roles.CompositeTitleText ?? (classic ? roles.StateText : null)) };
                 }
-                else if (node.Shape is ShapeKind.RoundedRectangle or ShapeKind.Decision or ShapeKind.FinalState)
+                else if (node.Shape is ShapeKind.RoundedRectangle or ShapeKind.Decision or ShapeKind.FinalState) {
                     role = new() { Fill = Ink(roles.StateFill), Color = Ink(themed ? stateText : roles.StateText) };
+                }
+
                 if (role == default)
                     continue;
                 node.Style = node.Style.Merge(role).Merge(authored);
@@ -784,7 +816,9 @@ internal static class StateLayout {
                 theme = theme with { Tokens = theme.Tokens with { StateChoiceRadius = radius } };
             return options with { Theme = theme };
 
-            static TextColor Ink(int? rgb) => rgb is int value ? TextColor.Of(value) : default;
+            static TextColor Ink(int? rgb) {
+                return rgb is int value ? TextColor.Of(value) : default;
+            }
         }
     }
 }

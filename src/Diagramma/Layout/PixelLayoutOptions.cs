@@ -87,15 +87,15 @@ public sealed record PixelLayoutOptions {
     /// </summary>
     /// <remarks>
     /// <para>Every part then has <c>data-ast</c> with the id that Mermaid 13 gives it, <c>data-part</c> with its place in
-    /// <see cref="Rendering.PixelScene.Parts"/> of this drawing, and <c>data-id</c> with its name in the source, if it has one.</para>
+    /// <see cref="PixelScene.Parts"/> of this drawing, and <c>data-id</c> with its name in the source, if it has one.</para>
     /// Each type of diagram has its own ids. A flowchart's node <c>A</c> is <c>n:A</c>, its group <c>one</c> is <c>s:one</c>, and its edges are
     /// <c>e:A&gt;B</c> and <c>e:A&gt;B#2</c>. A sequence diagram's participant is <c>p:A</c> and its message <c>m:A&gt;B</c>. A pie's slice is
-    /// <c>slice:Dogs</c>. What is not in <see cref="Rendering.PixelScene.Parts"/>, such as a title or an axis, has none.
+    /// <c>slice:Dogs</c>. What is not in <see cref="PixelScene.Parts"/>, such as a title or an axis, has none.
     /// </remarks>
     public bool DataAst { get; init; }
     /// <summary>
     /// Writes the Mermaid source into the SVG or PNG of the diagram, so that the picture can be opened and changed again:
-    /// <see cref="Mermaid.MermaidDiagram.TryReadSource"/> reads it back. On by default. All of the source travels with the picture, its comments
+    /// <see cref="MermaidDiagram.TryReadSource"/> reads it back. On by default. All of the source travels with the picture, its comments
     /// too, and no <see cref="SecurityProfile"/> turns that off: set this to false for a picture that is only the drawing. Terminal pictures and
     /// charts never have it, and neither does a source of more than 8 MB.
     /// </summary>

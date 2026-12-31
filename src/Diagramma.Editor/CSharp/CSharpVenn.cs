@@ -25,14 +25,14 @@ internal sealed class CSharpVenn(SourceModel model, CSharpCode code) : CSharpDia
     protected override void Write() {
         foreach (SyntaxNode node in Model.Diagram.Children()) {
             if (node.Kind == SyntaxKind.VennText) {
-                var text = node.As<VennText>();
+                VennText text = node.As<VennText>();
                 string area = Key(text.TryGetArea(out VennArea owner) ? owner.Members : text.Members);
                 if (!_texts.TryGetValue(area, out List<VennText>? texts))
                     _texts.Add(area, texts = []);
                 texts.Add(text);
             }
             else if (node.Kind == SyntaxKind.VennStyle) {
-                var style = node.As<VennStyle>();
+                VennStyle style = node.As<VennStyle>();
                 string area = Key(style.Members);
                 if (!_styles.TryGetValue(area, out List<StyleDeclaration>? styles))
                     _styles.Add(area, styles = []);

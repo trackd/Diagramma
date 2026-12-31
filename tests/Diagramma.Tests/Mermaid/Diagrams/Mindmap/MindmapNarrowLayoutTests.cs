@@ -1,7 +1,5 @@
 using System.Numerics;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Mindmap;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Mindmap;
 
@@ -19,9 +17,9 @@ public sealed class MindmapNarrowLayoutTests {
     [InlineData("deep", true)]
     public void NarrowBudget_ReducesWidthWithoutShrinkingFontsOrChangingMeaning(string id, bool modern) {
         string source = id switch { "nested" => Nested, "circle" => Circle, _ => Deep };
-        var baseline = Render(source, modern, null);
+        (PixelGraph Graph, PixelScene Scene, Vector2 Size) baseline = Render(source, modern, null);
         foreach (int width in new[] { 300, 600, 1200 }) {
-            var actual = Render(source, modern, width);
+            (PixelGraph Graph, PixelScene Scene, Vector2 Size) actual = Render(source, modern, width);
             Assert.Equal(baseline.Scene.Parts, actual.Scene.Parts);
             Assert.All(actual.Graph.Boxes, box => Assert.Equal(modern ? 14 : 16, box.Text.Font.Size));
             for (int i = 1; i < actual.Graph.Boxes.Count; i++) {
@@ -42,8 +40,8 @@ public sealed class MindmapNarrowLayoutTests {
     [InlineData(true)]
     public void GenerousBudget_KeepsTheOriginalDrawing(bool modern) {
         const string source = "mindmap\n  root[Project]\n    a[Plan]\n    b[Ship]";
-        var baseline = Render(source, modern, null);
-        var actual = Render(source, modern, 1200);
+        (PixelGraph Graph, PixelScene Scene, Vector2 Size) baseline = Render(source, modern, null);
+        (PixelGraph Graph, PixelScene Scene, Vector2 Size) actual = Render(source, modern, 1200);
         Assert.Equal(SvgEncoder.EncodeToString(baseline.Scene, new RasterOptions()), SvgEncoder.EncodeToString(actual.Scene, new RasterOptions()));
     }
 
@@ -52,9 +50,9 @@ public sealed class MindmapNarrowLayoutTests {
     [InlineData(true)]
     public void UnbreakableTokens_RemainCompleteAndCanOverflowTheHint(bool modern) {
         const string token = "https://example.test/aDeliberatelyLongUnbreakableResourceNameThatMustNotDisappear";
-        var actual = Render("mindmap\nroot[Root]\n  a[" + token + "]\n  b[Other content]", modern, 100);
+        (PixelGraph Graph, PixelScene Scene, Vector2 Size) actual = Render("mindmap\nroot[Root]\n  a[" + token + "]\n  b[Other content]", modern, 100);
         Assert.True(actual.Size.X > 100);
-        var node = Assert.Single(actual.Graph.Boxes, box => box.Id == "a");
+        PixelGraph.Box node = Assert.Single(actual.Graph.Boxes, box => box.Id == "a");
         Assert.Equal(token, node.Label);
         Assert.Equal(token, Assert.Single(node.Text.Lines.ToArray()).Text);
         Assert.Equal(modern ? 14 : 16, node.Text.Font.Size);
@@ -64,7 +62,7 @@ public sealed class MindmapNarrowLayoutTests {
     [Fact]
     public void HyphenatedTokens_WrapAtTheirHyphensAndStayComplete() {
         const string token = "https://example.test/a-deliberately-long-unbreakable-resource-name-that-must-not-disappear";
-        var node = Assert.Single(Render("mindmap\nroot[Root]\n  a[" + token + "]\n  b[Other content]", true, 100).Graph.Boxes, box => box.Id == "a");
+        PixelGraph.Box node = Assert.Single(Render("mindmap\nroot[Root]\n  a[" + token + "]\n  b[Other content]", true, 100).Graph.Boxes, box => box.Id == "a");
         Assert.Equal(token, node.Label);
         Assert.True(node.Text.Lines.Count > 1);
         Assert.Equal(token, string.Concat(node.Text.Lines.ToArray().Select(static line => line.Text)));
@@ -74,11 +72,11 @@ public sealed class MindmapNarrowLayoutTests {
     [InlineData(false)]
     [InlineData(true)]
     public void ExplicitRankSpacing_RemainsAuthoritativeDuringWrapping(bool modern) {
-        var actual = Render(Deep, modern, 300, rankSpacing: 85);
+        (PixelGraph Graph, PixelScene Scene, Vector2 Size) actual = Render(Deep, modern, 300, rankSpacing: 85);
         for (int i = 1; i < actual.Graph.Graph.Items.Length; i++) {
-            var previous = actual.Graph.Graph.Items[i - 1];
-            var current = actual.Graph.Graph.Items[i];
-            float gap = MathF.Abs(current.X - previous.X) - (previous.Width + current.Width) / 2;
+            LayeredGraph.Item previous = actual.Graph.Graph.Items[i - 1];
+            LayeredGraph.Item current = actual.Graph.Graph.Items[i];
+            float gap = MathF.Abs(current.X - previous.X) - ((previous.Width + current.Width) / 2);
             Assert.InRange(gap, 84.9f, 85.1f);
         }
         Assert.All(actual.Graph.Boxes, box => Assert.Equal(modern ? 14 : 16, box.Text.Font.Size));
@@ -89,7 +87,7 @@ public sealed class MindmapNarrowLayoutTests {
     [InlineData(true)]
     public void AuthoredMaximumWidth_RemainsAnUpperBoundAndPartsKeepRawSpans(bool modern) {
         string source = "%%{init:{'mindmap':{'maxNodeWidth':120}}}%%\r\n" + Nested.Replace("\n", "\r\n", StringComparison.Ordinal);
-        var actual = Render(source, modern, 300);
+        (PixelGraph Graph, PixelScene Scene, Vector2 Size) actual = Render(source, modern, 300);
         Assert.All(actual.Graph.Boxes, box => {
             // A word wider than the cap is retained, as in ordinary text wrapping.
             Assert.All(box.Text.Lines.ToArray(), line => Assert.True(line.Width <= 120 || !line.Text.Contains(' ', StringComparison.Ordinal)));
@@ -104,8 +102,8 @@ public sealed class MindmapNarrowLayoutTests {
     public void HostClassesAndIcons_KeepTheirMeasuredTypographyUnderTheHint(bool modern) {
         string source = Nested.Replace("plan[Plan the work with the team]", "plan[Plan the work with the team]\n    :::emphasis\n    ::icon(host logo)", StringComparison.Ordinal);
         var host = new HostAssets();
-        var actual = Render(source, modern, 300, assets: host);
-        var plan = Assert.Single(actual.Graph.Boxes, box => box.Id == "plan");
+        (PixelGraph Graph, PixelScene Scene, Vector2 Size) actual = Render(source, modern, 300, assets: host);
+        PixelGraph.Box plan = Assert.Single(actual.Graph.Boxes, box => box.Id == "plan");
         Assert.Equal("Plan the work with the team", plan.Label);
         Assert.Equal("+", plan.IconGlyph);
         Assert.Same(host.Face, plan.IconFace);
@@ -120,7 +118,7 @@ public sealed class MindmapNarrowLayoutTests {
     [InlineData(1f)]
     [InlineData(40f)]
     public void TinyHints_RetainAllNodesAndFiniteGeometry(float width) {
-        var actual = Render(Nested, true, width);
+        (PixelGraph Graph, PixelScene Scene, Vector2 Size) actual = Render(Nested, true, width);
         Assert.Equal(7, actual.Graph.Boxes.Count);
         Assert.True(float.IsFinite(actual.Size.X) && actual.Size.X > 0);
         Assert.True(float.IsFinite(actual.Size.Y) && actual.Size.Y > 0);
@@ -131,10 +129,10 @@ public sealed class MindmapNarrowLayoutTests {
     [Fact]
     public void GenerousHint_DoesNotAddArrangementAllocations() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("mindmap\nroot[Project]\n  a[Plan]\n  b[Ship]");
+        MermaidDocument document = context.ParseReused("mindmap\nroot[Project]\n  a[Plan]\n  b[Ship]");
         var original = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
-        var hinted = original with { Width = 1200 };
-        var last = OrNull.Arrange(document, original);
+        PixelLayoutOptions hinted = original with { Width = 1200 };
+        PixelScene? last = OrNull.Arrange(document, original);
         long baseline = Allocations.Measure(() => last = OrNull.Arrange(document, original));
         long actual = Allocations.Measure(() => last = OrNull.Arrange(document, hinted));
         Assert.Equal(baseline, actual);
@@ -143,16 +141,19 @@ public sealed class MindmapNarrowLayoutTests {
 
     private static (PixelGraph Graph, PixelScene Scene, Vector2 Size) Render(string source, bool modern, float? width, float rankSpacing = 50, HostAssets? assets = null) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions {
-            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width, RankSpacing = rankSpacing,
-            ClassResolver = assets, IconResolver = assets,
+        MermaidDocument document = context.ParseReused(source);
+        LayoutSettings options = ThemeReader.Apply(document, new PixelLayoutOptions {
+            DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
+            Width = width,
+            RankSpacing = rankSpacing,
+            ClassResolver = assets,
+            IconResolver = assets,
         });
         string? caption = null;
-        var graph = Assert.IsType<PixelGraph>(MindmapLayout.Arrange(document, options, ref caption));
+        PixelGraph graph = Assert.IsType<PixelGraph>(MindmapLayout.Arrange(document, options, ref caption));
         var builder = new PixelSceneBuilder();
         Vector2 size = graph.Draw(builder, caption, keep: true);
-        var scene = builder.Build(size.X, size.Y, theme: options.Theme);
+        PixelScene scene = builder.Build(size.X, size.Y, theme: options.Theme);
         Assert.Empty(document.Diagnostics.ToArray());
         return (graph, scene, size);
     }
@@ -160,10 +161,10 @@ public sealed class MindmapNarrowLayoutTests {
     private static void AssertNoNodeOverlap(PixelScene scene) {
         int[] nodes = Enumerable.Range(0, scene.Parts.Count).Where(i => scene.Parts[i].Kind == ScenePartKind.Node).ToArray();
         for (int i = 0; i < nodes.Length; i++) {
-            var (min, max) = scene.PartBounds(nodes[i]);
+            (Vector2 min, Vector2 max) = scene.PartBounds(nodes[i]);
             Assert.Equal(nodes[i], scene.HitTest((min + max) / 2, 0));
             for (int j = i + 1; j < nodes.Length; j++) {
-                var (otherMin, otherMax) = scene.PartBounds(nodes[j]);
+                (Vector2 otherMin, Vector2 otherMax) = scene.PartBounds(nodes[j]);
                 Assert.True(max.X <= otherMin.X || otherMax.X <= min.X || max.Y <= otherMin.Y || otherMax.Y <= min.Y);
             }
         }
@@ -185,7 +186,7 @@ public sealed class MindmapNarrowLayoutTests {
         public string Family => "Narrow test icon";
         public float Measure(ReadOnlySpan<char> text, float size, LabelDecoration decoration) => size;
         public LabelInkBounds GetInkBounds(in GeometryLabel label) =>
-            new(new(label.Left, label.Y - label.FontSize / 2), new(label.Left + label.Width, label.Y + label.FontSize / 2));
+            new(new(label.Left, label.Y - (label.FontSize / 2)), new(label.Left + label.Width, label.Y + (label.FontSize / 2)));
         public void Rasterize(in GeometryLabel label, Span<byte> coverage, int width, int height) => coverage.Fill(255);
     }
 }

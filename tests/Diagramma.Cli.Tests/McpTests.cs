@@ -15,7 +15,7 @@ public sealed class McpTests {
 
     /// <summary>A call with a ping behind it: the end of the input stops what still runs.</summary>
     private static JsonElement Call(string name, object arguments) {
-        var tool = McpTools.Call(name, JsonSerializer.SerializeToElement(arguments), CancellationToken.None);
+        ToolResult tool = McpTools.Call(name, JsonSerializer.SerializeToElement(arguments), CancellationToken.None);
         using var bytes = new MemoryStream();
         using (var json = new Utf8JsonWriter(bytes)) {
             json.WriteStartObject();
@@ -29,7 +29,7 @@ public sealed class McpTests {
 
     [Fact]
     public void TheNewestVersion_NeedsNoStart() {
-        var answers = Talk(
+        Dictionary<string, JsonElement> answers = Talk(
             $$$"""{"jsonrpc":"2.0","id":"d","method":"server/discover","params":{ {{{Meta}}} }}""",
             $$$"""{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{ {{{Meta}}} }}""",
             """{"jsonrpc":"2.0","id":3,"method":"tools/list"}""",
@@ -53,7 +53,7 @@ public sealed class McpTests {
     [InlineData("2025-06-18", "2025-06-18")]
     [InlineData("2099-01-01", "2025-11-25")]
     public void AnOlderClient_StartsWithInitialize(string asked, string given) {
-        var answers = Talk(
+        Dictionary<string, JsonElement> answers = Talk(
             $$$"""{"jsonrpc":"2.0","id":0,"method":"initialize","params":{"protocolVersion":"{{{asked}}}","capabilities":{},"clientInfo":{"name":"t","version":"1"} } }""",
             """{"jsonrpc":"2.0","method":"notifications/initialized"}""",
             """{"jsonrpc":"2.0","id":1,"method":"ping"}""",
@@ -83,7 +83,7 @@ public sealed class McpTests {
         using var output = new System.IO.Pipes.AnonymousPipeServerStream(System.IO.Pipes.PipeDirection.In);
         using var fromServer = new System.IO.Pipes.AnonymousPipeClientStream(System.IO.Pipes.PipeDirection.Out, output.ClientSafePipeHandle);
         using var server = new McpServer(toServer, fromServer);
-        Task run = Task.Run(server.Run);
+        var run = Task.Run(server.Run);
         await input.WriteAsync(System.Text.Encoding.UTF8.GetBytes($$$"""{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"check_diagram","arguments":{"source":"pie\n\"a\" : 1"}, {{{Meta}}} }}""" + "\n"));
         using var reader = new StreamReader(output);
         string answer = (await reader.ReadLineAsync().WaitAsync(TimeSpan.FromSeconds(30)))!;

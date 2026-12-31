@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Globalization;
 using System.Text;
 using System.Xml.Linq;
@@ -9,7 +8,10 @@ public sealed class TimelineSyntaxTests {
     [Fact]
     public void Mermaid13_HorizontalTimelineUsesPastelBoxesAndDashedArrows() {
         const string source = "timeline\n2025 : Design\n2026 : Build : Ship";
-        string Render(DiagramTheme theme) => FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme }), new RasterOptions());
+        static string Render(DiagramTheme theme) {
+            return FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = theme }), new RasterOptions());
+        }
+
         string svg = Render(DiagramTheme.Default);
         foreach (string fill in new[] { "#fdf4ff", "#f0fdfa" })
             Assert.Contains($"fill=\"{fill}\"", svg);
@@ -121,11 +123,17 @@ public sealed class TimelineSyntaxTests {
     public void Mermaid13_TimelineRespectsCustomHostMargins() {
         // Mermaid 13's timeline pads 50; a margin the host sets wins, 8 included (it is no longer read as "not set").
         const string source = "timeline\n2025 : Design";
-        string Render(float? margin) => FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, margin is float set
+        string Render(float? margin) {
+            return FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, margin is float set
             ? new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Margin = set } : new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions());
+        }
+
         XNamespace ns = "http://www.w3.org/2000/svg";
         XElement standard = XDocument.Parse(Render(null)).Root!;
-        float Position(XElement root) => float.Parse(root.Descendants(ns + "rect").First(rect => (string?)rect.Attribute("width") == "190").Attribute("y")!.Value, CultureInfo.InvariantCulture);
+        float Position(XElement root) {
+            return float.Parse(root.Descendants(ns + "rect").First(rect => (string?)rect.Attribute("width") == "190").Attribute("y")!.Value, CultureInfo.InvariantCulture);
+        }
+
         Assert.Equal(30, Position(XDocument.Parse(Render(80)).Root!) - Position(standard), 2);
         Assert.Equal(-42, Position(XDocument.Parse(Render(8)).Root!) - Position(standard), 2);
         Assert.Equal(0, Position(XDocument.Parse(Render(50)).Root!) - Position(standard), 2);
@@ -209,7 +217,7 @@ public sealed class TimelineSyntaxTests {
         Assert.Equal((745, 413), scene.GetSize());
         Assert.Equal(["One 105 105 590 30", "Two 105 255 590 30", "a 105 155 210 30", "b 385 155 310 30", "c 385 195 310 30", "d 105 305 210 30", "e 385 305 310 30"],
             Enumerable.Range(0, scene.Parts.Count).Select(part => {
-                var (min, max) = scene.PartBounds(part);
+                (System.Numerics.Vector2 min, System.Numerics.Vector2 max) = scene.PartBounds(part);
                 return FormattableString.Invariant($"{scene.Parts[part].Text} {min.X:0} {min.Y:0} {max.X - min.X:0} {max.Y - min.Y:0}");
             }).Order(StringComparer.Ordinal));
         Assert.Equal((745, 428), Assert.IsType<PixelScene>(MermaidDiagram.Arrange("---\nconfig:\n  theme: classic\n---\n" + source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })).GetSize());

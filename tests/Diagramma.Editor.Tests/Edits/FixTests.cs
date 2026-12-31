@@ -1,7 +1,5 @@
 using System.Text.Json;
-using Diagramma.Editor.Web;
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Syntax;
 using Xunit;
 
 namespace Diagramma.Editor.Tests.Edits;

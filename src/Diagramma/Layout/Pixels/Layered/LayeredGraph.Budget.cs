@@ -1,4 +1,3 @@
-using System.Buffers;
 using System.Runtime.InteropServices;
 
 namespace Diagramma.Layout.Pixels.Layered;
@@ -29,8 +28,9 @@ internal sealed partial class LayeredGraph {
         long most = Math.Min(MostPorts, (_spacing.MaxVertices - _items.Count) / 2), used = 0;
         foreach (ref Edge edge in edges) {
             (int from, int to, int crossed) = Shared(edge, depth);
-            if (used + crossed <= most)
+            if (used + crossed <= most) {
                 used += crossed;
+            }
             else if (from != edge.From || to != edge.To) {
                 (edge.From, edge.To) = (from, to);
                 edge.Simplified = true;

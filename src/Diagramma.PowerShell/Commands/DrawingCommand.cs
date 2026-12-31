@@ -1,4 +1,3 @@
-using System.Globalization;
 using Diagramma.Charts;
 using Diagramma.Editor;
 

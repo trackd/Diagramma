@@ -60,8 +60,10 @@ internal sealed partial class PixelChart {
         foreach (ref GeometryLabel label in labels) {
             Vector2 from = new Vector2(label.X + (label.Width / 2), label.Y) - about;
             label = label with {
-                X = about.X + (from.X * cos) - (from.Y * sin), Y = about.Y + (from.X * sin) + (from.Y * cos),
-                Anchor = GeometryAnchor.Middle, Rotation = degrees,
+                X = about.X + (from.X * cos) - (from.Y * sin),
+                Y = about.Y + (from.X * sin) + (from.Y * cos),
+                Anchor = GeometryAnchor.Middle,
+                Rotation = degrees,
             };
         }
     }

@@ -1,12 +1,13 @@
 using System.Globalization;
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Syntax;
 
 namespace Diagramma.Editor;
 
 /// <summary>A setting of a diagram, with what the source says of it (<see cref="DiagramEditor.GetSettings"/>).</summary>
 public sealed class DiagramSetting {
-    internal DiagramSetting(MermaidSetting setting, string value) => (Setting, Value) = (setting, value);
+    internal DiagramSetting(MermaidSetting setting, string value) {
+        (Setting, Value) = (setting, value);
+    }
 
     /// <summary>What it is: its name, its kind, and the values it takes.</summary>
     public MermaidSetting Setting { get; }

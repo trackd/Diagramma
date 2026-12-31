@@ -9,8 +9,9 @@ namespace Diagramma.Mermaid.Parsing.Styles;
 /// </summary>
 internal sealed class SvgClassNames {
     private SvgClassNames(string root, string? node = null, string? group = null, string? edge = null, string? note = null,
-        SvgPalettes palettes = SvgPalettes.None, SvgAstScheme? ast = null) =>
+        SvgPalettes palettes = SvgPalettes.None, SvgAstScheme? ast = null) {
         (Root, Node, Group, Edge, Note, Palettes, Ast) = (root, node, group, edge, note, palettes, ast ?? s_ast);
+    }
 
     /// <summary>The root <c>&lt;svg&gt;</c>'s classes.</summary>
     internal string Root { get; }
@@ -35,10 +36,10 @@ internal sealed class SvgClassNames {
     internal bool HasParts => Node is not null || Group is not null || Edge is not null || Note is not null;
 
     /// <summary>The class of a part of <paramref name="kind"/>, or null.</summary>
-    internal string? Of(Rendering.ScenePartKind kind) => kind switch {
-        Rendering.ScenePartKind.Node => Node,
-        Rendering.ScenePartKind.Group => Group,
-        Rendering.ScenePartKind.Edge => Edge,
+    internal string? Of(ScenePartKind kind) => kind switch {
+        ScenePartKind.Node => Node,
+        ScenePartKind.Group => Group,
+        ScenePartKind.Edge => Edge,
         _ => Note,
     };
 
@@ -85,40 +86,40 @@ internal sealed class SvgClassNames {
 
     /// <summary>The class names of the diagram type <paramref name="parser"/> reads, or null for one this table does not know.</summary>
     internal static SvgClassNames? Of(IDiagramParser? parser) => parser switch {
-        D.Flowchart.FlowchartParser => s_flowchart,
-        D.State.StateParser => s_state,
-        D.Class.ClassParser => s_class,
-        D.Entity.EntityParser => s_entity,
-        D.Sequence.SequenceParser => s_sequence,
-        D.Mindmap.MindmapParser => s_mindmap,
+        FlowchartParser => s_flowchart,
+        StateParser => s_state,
+        ClassParser => s_class,
+        EntityParser => s_entity,
+        SequenceParser => s_sequence,
+        MindmapParser => s_mindmap,
         D.Agentflow.AgentflowParser => s_agentflow,
-        D.Architecture.ArchitectureParser => s_architecture,
-        D.Block.BlockParser => s_block,
-        D.C4.C4Parser => s_c4,
-        D.Cynefin.CynefinParser => s_cynefin,
-        D.EventModeling.EventModelingParser => s_eventModeling,
-        D.Gantt.GanttParser => s_gantt,
-        D.Git.GitParser => s_git,
-        D.Info.InfoParser => s_info,
-        D.Ishikawa.IshikawaParser => s_ishikawa,
-        D.Journey.JourneyParser => s_journey,
+        ArchitectureParser => s_architecture,
+        BlockParser => s_block,
+        C4Parser => s_c4,
+        CynefinParser => s_cynefin,
+        EventModelingParser => s_eventModeling,
+        GanttParser => s_gantt,
+        GitParser => s_git,
+        InfoParser => s_info,
+        IshikawaParser => s_ishikawa,
+        JourneyParser => s_journey,
         D.Json.JsonParser => s_json,
-        D.Kanban.KanbanParser => s_kanban,
-        D.Packet.PacketParser => s_packet,
-        D.Pie.PieParser => s_pie,
-        D.Quadrant.QuadrantParser => s_quadrant,
-        D.Radar.RadarParser => s_radar,
-        D.Railroad.RailroadParser => s_railroad,
-        D.Requirement.RequirementParser => s_requirement,
-        D.Sankey.SankeyParser => s_sankey,
-        D.Timeline.TimelineParser => s_timeline,
-        D.TreeView.TreeViewParser => s_treeView,
-        D.Treemap.TreemapParser => s_treemap,
-        D.Usecase.UsecaseParser => s_usecase,
-        D.Venn.VennParser => s_venn,
-        D.Wardley.WardleyParser => s_wardley,
-        D.Cartesian.CartesianParser => s_xychart,
-        D.ZenUml.ZenUmlParser => s_zenUml,
+        KanbanParser => s_kanban,
+        PacketParser => s_packet,
+        PieParser => s_pie,
+        QuadrantParser => s_quadrant,
+        RadarParser => s_radar,
+        RailroadParser => s_railroad,
+        RequirementParser => s_requirement,
+        SankeyParser => s_sankey,
+        TimelineParser => s_timeline,
+        TreeViewParser => s_treeView,
+        TreemapParser => s_treemap,
+        UsecaseParser => s_usecase,
+        VennParser => s_venn,
+        WardleyParser => s_wardley,
+        CartesianParser => s_xychart,
+        ZenUmlParser => s_zenUml,
         _ => null,
     };
 }

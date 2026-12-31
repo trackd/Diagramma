@@ -117,12 +117,15 @@ internal sealed partial class ProjectReader(CancellationToken cancellationToken)
                 else
                     found.Add((id, project.Groups["path"].Value, line));
             }
-            else if (text.Contains("GlobalSection(NestedProjects)", StringComparison.Ordinal))
+            else if (text.Contains("GlobalSection(NestedProjects)", StringComparison.Ordinal)) {
                 isNesting = true;
-            else if (text.Contains("EndGlobalSection", StringComparison.Ordinal))
+            }
+            else if (text.Contains("EndGlobalSection", StringComparison.Ordinal)) {
                 isNesting = false;
-            else if (isNesting && Nesting.Match(text) is { Success: true } nesting)
+            }
+            else if (isNesting && Nesting.Match(text) is { Success: true } nesting) {
                 parents[nesting.Groups["child"].Value] = nesting.Groups["parent"].Value;
+            }
         }
         var projects = new List<ProjectFile>();
         foreach ((string id, string file, int line) in found) {

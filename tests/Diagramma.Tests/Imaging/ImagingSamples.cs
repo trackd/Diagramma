@@ -1,6 +1,5 @@
-using Diagramma.Mermaid;
-using System.Text;
 using System.Globalization;
+using System.Text;
 
 namespace Diagramma.Tests.Imaging;
 

@@ -2,8 +2,6 @@ using System.Numerics;
 using System.Text.Json;
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Kanban;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Kanban;
 
@@ -15,17 +13,17 @@ public sealed class KanbanConfigurationTests {
     private static JsonDocument Corpus() => JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Completion", "kanban-geometry.json")));
     private static (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size) Arrange(string source, DiagramTheme theme) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
-        var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = theme });
-        Assert.True(KanbanLayout.Arrange(document, options, null, out var builder, out var size));
+        MermaidDocument document = context.ParseReused(source);
+        LayoutSettings options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = theme });
+        Assert.True(KanbanLayout.Arrange(document, options, null, out PixelSceneBuilder? builder, out Vector2 size));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
         return (builder.Build(size.X, size.Y), builder, size);
     }
     public static TheoryData<string, bool> ReferenceCases {
         get {
             var result = new TheoryData<string, bool>();
-            using var corpus = Corpus();
-            foreach (var entry in corpus.RootElement.GetProperty("cases").EnumerateArray()) {
+            using JsonDocument corpus = Corpus();
+            foreach (JsonElement entry in corpus.RootElement.GetProperty("cases").EnumerateArray()) {
                 string id = entry.GetProperty("id").GetString()!;
                 foreach (bool crlf in new[] { false, true })
                     result.Add(id, crlf);
@@ -36,19 +34,19 @@ public sealed class KanbanConfigurationTests {
     [Theory]
     [MemberData(nameof(ReferenceCases))]
     public void SourceGeometry_MatchesNativeValuesAndPreservesSyntax(string id, bool crlf) {
-        using var corpus = Corpus();
-        var entry = corpus.RootElement.GetProperty("cases").EnumerateArray().Single(item => item.GetProperty("id").GetString() == id);
+        using JsonDocument corpus = Corpus();
+        JsonElement entry = corpus.RootElement.GetProperty("cases").EnumerateArray().Single(item => item.GetProperty("id").GetString() == id);
         string source = entry.GetProperty("source").GetString()!;
         if (crlf)
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
-        foreach (var theme in Themes) {
+        foreach (DiagramTheme theme in Themes) {
             using var context = new MermaidParserContext();
-            var document = context.ParseReused(source);
-            var before = Snapshot(document);
-            var settings = KanbanConfiguration.KanbanGeometry(document);
-            var expected = entry.GetProperty("expected");
-            Assert.Equal(expected.TryGetProperty("padding", out var padding) ? padding.GetSingle() : (float?)null, settings.Padding);
-            Assert.Equal(expected.TryGetProperty("sectionWidth", out var width) ? width.GetSingle() : (float?)null, settings.SectionWidth);
+            MermaidDocument document = context.ParseReused(source);
+            object[] before = Snapshot(document);
+            (float? Padding, float? SectionWidth) settings = KanbanConfiguration.KanbanGeometry(document);
+            JsonElement expected = entry.GetProperty("expected");
+            Assert.Equal(expected.TryGetProperty("padding", out JsonElement padding) ? padding.GetSingle() : null, settings.Padding);
+            Assert.Equal(expected.TryGetProperty("sectionWidth", out JsonElement width) ? width.GetSingle() : null, settings.SectionWidth);
             Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             Assert.Equal(before, Snapshot(document));
             Assert.Equal(id is "width-25" or "width-26" ? 1 : 0, document.Diagnostics.ToArray().Length);
@@ -56,33 +54,33 @@ public sealed class KanbanConfigurationTests {
     }
     private static object[] Snapshot(MermaidDocument document) {
         var rows = new List<object>();
-        foreach (var node in document.Descendants<SyntaxNode>())
+        foreach (SyntaxNode node in document.Descendants<SyntaxNode>())
             rows.Add((node.Kind, node.Span, Parent: node.Parent.Index, Text: node.Text.ToString()));
         return rows.ToArray();
     }
     [Fact]
     public void SectionWidth_ChangesActualColumnsAndCardsInBothAppearances() {
-        foreach (var theme in Themes) {
-            var small = Arrange(Init("\"sectionWidth\":120"), theme);
-            var large = Arrange(Init("\"sectionWidth\":320"), theme);
-            var a = small.Builder.Commands.Where(command => command.Kind == PixelCommandKind.FillRectangle).ToArray();
-            var b = large.Builder.Commands.Where(command => command.Kind == PixelCommandKind.FillRectangle).ToArray();
+        foreach (DiagramTheme theme in Themes) {
+            (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size) small = Arrange(Init("\"sectionWidth\":120"), theme);
+            (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size) large = Arrange(Init("\"sectionWidth\":320"), theme);
+            PixelCommand[] a = small.Builder.Commands.Where(command => command.Kind == PixelCommandKind.FillRectangle).ToArray();
+            PixelCommand[] b = large.Builder.Commands.Where(command => command.Kind == PixelCommandKind.FillRectangle).ToArray();
             Assert.Equal(a.Length, b.Length);
             Assert.InRange(MathF.Abs(large.Size.X - small.Size.X - 400), 0, 0.002f);
             for (int i = 0; i < a.Length; i++)
-                Assert.InRange(MathF.Abs((b[i].B.X - b[i].A.X) - (a[i].B.X - a[i].A.X) - 200), 0, 0.002f);
+                Assert.InRange(MathF.Abs(b[i].B.X - b[i].A.X - (a[i].B.X - a[i].A.X) - 200), 0, 0.002f);
         }
     }
     [Fact]
     public void OuterPadding_TranslatesContentWithoutChangingColumnOrCardSizes() {
-        foreach (var theme in Themes) {
-            var a = Arrange(Init("\"padding\":0"), theme);
-            var b = Arrange(Init("\"padding\":32"), theme);
+        foreach (DiagramTheme theme in Themes) {
+            (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size) a = Arrange(Init("\"padding\":0"), theme);
+            (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size) b = Arrange(Init("\"padding\":32"), theme);
             Assert.InRange(Vector2.Distance(b.Size - a.Size, new Vector2(64)), 0, 0.002f);
             Assert.Equal(a.Builder.Commands.Count, b.Builder.Commands.Count);
             for (int i = 0; i < a.Builder.Commands.Count; i++) {
-                var first = a.Builder.Commands[i];
-                var second = b.Builder.Commands[i];
+                PixelCommand first = a.Builder.Commands[i];
+                PixelCommand second = b.Builder.Commands[i];
                 Assert.Equal(first.Kind, second.Kind);
                 if (first.Kind == PixelCommandKind.Label)
                     continue;
@@ -91,8 +89,8 @@ public sealed class KanbanConfigurationTests {
             }
             Assert.Equal(a.Builder.Labels.Count, b.Builder.Labels.Count);
             for (int i = 0; i < a.Builder.Labels.Count; i++) {
-                var first = a.Builder.Labels[i];
-                var second = b.Builder.Labels[i];
+                GeometryLabel first = a.Builder.Labels[i];
+                GeometryLabel second = b.Builder.Labels[i];
                 Assert.Equal(first.Value, second.Value);
                 Assert.Equal(first.Width, second.Width);
                 Assert.InRange(MathF.Abs(second.Left - first.Left - 32), 0, 0.002f);
@@ -111,15 +109,15 @@ public sealed class KanbanConfigurationTests {
     [InlineData("[]")]
     [InlineData("{}")]
     public void InvalidMetrics_WarnOncePerSettingAndRetainTheAppearanceDefault(string value) {
-        foreach (var theme in Themes) {
+        foreach (DiagramTheme theme in Themes) {
             using var context = new MermaidParserContext();
-            var document = context.ParseReused(Init("\"padding\":" + value + ",\"sectionWidth\":" + value));
+            MermaidDocument document = context.ParseReused(Init("\"padding\":" + value + ",\"sectionWidth\":" + value));
             var options = new PixelLayoutOptions { DefaultTheme = theme };
             string baseline = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(Body, options), new RasterOptions());
             for (int repeat = 0; repeat < 2; repeat++) {
-                var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
+                PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
                 Assert.Equal(baseline, SvgEncoder.EncodeToString(scene, new RasterOptions()));
-                var warnings = document.Diagnostics.ToArray();
+                Diagnostic[] warnings = document.Diagnostics.ToArray();
                 Assert.Equal(2, warnings.Length);
                 Assert.All(warnings, warning => {
                     Assert.Equal(DiagnosticCode.NotRendered, warning.Code);
@@ -131,9 +129,9 @@ public sealed class KanbanConfigurationTests {
     [Fact]
     public void NarrowColumns_ExpandForReadableTitlesAndStackMetadata() {
         const string board = "kanban\n  todo[Todo]\n    card[Card]@{assigned: 'VeryLongAssigneeName', ticket: VERYLONGTICKETNUMBER}";
-        var actual = Arrange(Init("\"sectionWidth\":26,\"padding\":0", board), DiagramTheme.Default);
-        var ticket = Assert.Single(actual.Builder.Labels, label => label.Value == "VERYLONGTICKETNUMBER");
-        var assigned = Assert.Single(actual.Builder.Labels, label => label.Value == "VeryLongAssigneeName");
+        (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size) actual = Arrange(Init("\"sectionWidth\":26,\"padding\":0", board), DiagramTheme.Default);
+        GeometryLabel ticket = Assert.Single(actual.Builder.Labels, label => label.Value == "VERYLONGTICKETNUMBER");
+        GeometryLabel assigned = Assert.Single(actual.Builder.Labels, label => label.Value == "VeryLongAssigneeName");
         // The column widens for the longest word, and the two that one row does not hold are stacked (Mermaid 13 D647).
         Assert.True(ticket.Y + (ticket.LineHeight / 2) <= assigned.Y - (assigned.LineHeight / 2) + 0.01f);
         Assert.All(actual.Builder.Labels, label => {
@@ -144,16 +142,16 @@ public sealed class KanbanConfigurationTests {
     [Fact]
     public void MaximumMetrics_AreAcceptedWithoutAllocatingTheLargeRaster() {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(Init("\"sectionWidth\":10000,\"padding\":10000"));
-        var settings = KanbanConfiguration.KanbanGeometry(document);
+        MermaidDocument document = context.ParseReused(Init("\"sectionWidth\":10000,\"padding\":10000"));
+        (float? Padding, float? SectionWidth) settings = KanbanConfiguration.KanbanGeometry(document);
         Assert.Equal(10000, settings.Padding);
         Assert.Equal(10000, settings.SectionWidth);
         Assert.Empty(document.Diagnostics.ToArray());
     }
     [Fact]
     public void ConfiguredExports_KeepCardsSourcePartsAndCpuInk() {
-        foreach (var theme in Themes) {
-            var actual = Arrange(Init("\"sectionWidth\":320,\"padding\":24"), theme);
+        foreach (DiagramTheme theme in Themes) {
+            (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size) actual = Arrange(Init("\"sectionWidth\":320,\"padding\":24"), theme);
             string svg = SvgEncoder.EncodeToString(actual.Scene, new RasterOptions());
             _ = XDocument.Parse(svg);
             foreach (string word in new[] { "Design", "Build", "Ship", "Done" })
@@ -165,7 +163,7 @@ public sealed class KanbanConfigurationTests {
             actual.Scene.Rasterize(raster, new RasterOptions { Labels = RasterLabels.Bake });
             Assert.InRange(raster.Width, 1, 8192);
             Assert.InRange(raster.Height, 1, 8192);
-            var pixels = raster.Pixels.Span;
+            ReadOnlySpan<byte> pixels = raster.Pixels.Span;
             bool ink = false;
             for (int i = 4; i < pixels.Length && !ink; i += 4)
                 ink = !pixels.Slice(i, 4).SequenceEqual(pixels[..4]);
@@ -176,7 +174,7 @@ public sealed class KanbanConfigurationTests {
     [Fact]
     public void ColumnWithoutCards_IsFiftyPixelsTall() {
         // Mermaid 13.0.0 diagram-kanban layout/metrics.ts stackMin, its 1.5 px outline and 8 px of padding round it.
-        var actual = Arrange("kanban\n  todo[To do]", DiagramTheme.Default);
+        (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size) actual = Arrange("kanban\n  todo[To do]", DiagramTheme.Default);
         Assert.Equal(50 + 17.5f, actual.Size.Y, 0.01f);
     }
 
@@ -186,9 +184,8 @@ public sealed class KanbanConfigurationTests {
     [InlineData("kanban\n  a\n    b@{ ticket: \"MC-1 a long one with\", assigned: \"somebody else here\" }", 121)]
     [InlineData("kanban\n  a\n    b@{ label: \"x\n\n \n y\" }", 105)]
     [InlineData("kanban\r  a\r    b(c\rd)", 105)]
-    public void Boards_HaveTheReferenceHeight(string source, int height) {
+    public void Boards_HaveTheReferenceHeight(string source, int height) =>
         // Measured from 13.0.0: a title keeps the room under its lines, a ticket and a person add half their row or, stacked, all of
         // it, a blank line in a label goes and a lone CR breaks a line.
         Assert.Equal(height, MathF.Ceiling(Arrange(source, DiagramTheme.Default).Size.Y));
-    }
 }

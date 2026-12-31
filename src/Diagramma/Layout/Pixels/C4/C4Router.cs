@@ -1,6 +1,4 @@
-using System.Buffers;
 using System.Numerics;
-using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace Diagramma.Layout.Pixels.C4;
@@ -149,23 +147,25 @@ internal sealed class C4Router {
         _level.RemoveRange(level, _level.Count - level);
         near.Upright.Truncate(uprightEntries);
         near.Level.Truncate(levelEntries);
-        for (int claim = _claims.Count - 1; claim >= claims; claim--)
+        for (int claim = _claims.Count - 1; claim >= claims; claim--) {
             if (_claims[claim].Item >= 0)
                 near.Claims[_claims[claim].Item] = near.Next[claim];
+        }
+
         _claims.RemoveRange(claims, _claims.Count - claims);
     }
 
     /// <summary>Makes room for the lanes and ports of <paramref name="routes"/> routes of a few stretches each, at once.</summary>
     internal void Reserve(int routes) {
-        _upright.EnsureCapacity(_upright.Count + 2 * routes);
-        _level.EnsureCapacity(_level.Count + 2 * routes);
-        _claims.EnsureCapacity(_claims.Count + 2 * routes);
+        _upright.EnsureCapacity(_upright.Count + (2 * routes));
+        _level.EnsureCapacity(_level.Count + (2 * routes));
+        _claims.EnsureCapacity(_claims.Count + (2 * routes));
         Scratch near = Grids;
         if (near.Next.Length < _claims.Capacity)
             Array.Resize(ref near.Next, _claims.Capacity);
         // A stretch falls in a few cells.
-        near.Upright.Reserve(near.Upright.Entries + 8 * routes, _frames + _upright.Capacity);
-        near.Level.Reserve(near.Level.Entries + 8 * routes, _frames + _level.Capacity);
+        near.Upright.Reserve(near.Upright.Entries + (8 * routes), _frames + _upright.Capacity);
+        near.Level.Reserve(near.Level.Entries + (8 * routes), _frames + _level.Capacity);
     }
 
     internal bool Spent => _work >= WorkBudget;
@@ -178,7 +178,7 @@ internal sealed class C4Router {
 
     /// <summary>Whether lines between the two run more across than up and down, so that labels on them stack by their height.</summary>
     internal bool Across(int from, int to) {
-        Vector2 delta = Vector2.Abs(_boxes[to].Center - _boxes[from].Center);
+        var delta = Vector2.Abs(_boxes[to].Center - _boxes[from].Center);
         return delta.X > delta.Y && !Holds(_boxes[from], _boxes[to]) && !Holds(_boxes[to], _boxes[from]);
     }
 
@@ -213,20 +213,22 @@ internal sealed class C4Router {
     /// <summary>The loop of a relation from a box to itself, at its right side: the <paramref name="place"/>th from the top of <paramref name="count"/>.</summary>
     internal Path Loop(int item, int place, int count) {
         Box box = _boxes[item];
-        float half = MathF.Max(0, (box.Max.Y - box.PortTop) / 2 - LoopInset), spread = MathF.Min(half / (2 * count - 1), LoopSpread);
-        float y = box.PortCenter.Y + (4 * place - 2 * (count - 1)) * spread, far = box.Max.X + LoopReach;
-        var points = new List<Vector2>(4) { End(y - spread), new(far, y - 2 * spread), new(far, y + 2 * spread), End(y + spread) };
+        float half = MathF.Max(0, ((box.Max.Y - box.PortTop) / 2) - LoopInset), spread = MathF.Min(half / ((2 * count) - 1), LoopSpread);
+        float y = box.PortCenter.Y + (((4 * place) - (2 * (count - 1))) * spread), far = box.Max.X + LoopReach;
+        var points = new List<Vector2>(4) { End(y - spread), new(far, y - (2 * spread)), new(far, y + (2 * spread)), End(y + spread) };
         Take(points);
         // Its two ends hold their places on the side, as any other route's ports do.
         Claim(item, (int)Sides.Right, y - spread);
         Claim(item, (int)Sides.Right, y + spread);
         return new(points, 1, new(1, 0), Gap: LoopLabelGap);
 
-        Vector2 End(float at) => On(box, new(far, at), new(box.Center.X, at));
+        Vector2 End(float at) {
+            return On(box, new(far, at), new(box.Center.X, at));
+        }
     }
 
     private Path Along(in Box a, in Box b, float shift) {
-        var line = Connect(a, b, shift);
+        (Vector2 From, Vector2 To) line = Connect(a, b, shift);
         if (!Blocked(line, out bool byElement))
             return Straight(line, shift);
         if (!Spent && shift == 0 && !byElement && PastTitles(a, b) is { } past)
@@ -275,7 +277,7 @@ internal sealed class C4Router {
     }
 
     private static (Vector2 From, Vector2 To) Connect(in Box a, in Box b, float shift) {
-        var (from, to) = Base(a, b);
+        (Vector2 from, Vector2 to) = Base(a, b);
         Vector2 apart = Normal(from, to) * shift;
         from += apart;
         to += apart;
@@ -289,7 +291,7 @@ internal sealed class C4Router {
             Box outer = down ? a : b, inner = down ? b : a;
             return MathF.Max(0, Reach(inner, inner.Center, Normal(NearestSide(outer, inner), inner.Center)) - PortInset);
         }
-        var (from, to) = Base(a, b);
+        (Vector2 from, Vector2 to) = Base(a, b);
         Vector2 normal = Normal(from, to);
         return MathF.Max(0, MathF.Min(Reach(a, from, normal), Reach(b, to, normal)) - PortInset);
 
@@ -328,7 +330,7 @@ internal sealed class C4Router {
         Buffer4<Vector2> pointBuffer = default;
         Span<Vector2> points = pointBuffer[..2];
         for (int k = 1; !Spent && (k + 1) / 2 * LaneStep <= room; k++) {
-            var line = Connect(a, b, Alternate(k) * LaneStep);
+            (Vector2 From, Vector2 To) line = Connect(a, b, Alternate(k) * LaneStep);
             (points[0], points[1]) = (line.From, line.To);
             if (ClearOf(points, 0, _blocks, Near) && FreePath(points))
                 return line;
@@ -447,19 +449,21 @@ internal sealed class C4Router {
         want = MathF.Min(high, MathF.Max(low, want));
         int count = 0;
         for (int k = 0; k < PortTries && count < PortCandidates; k++) {
-            float at = want + Alternate(k) * PortStep;
+            float at = want + (Alternate(k) * PortStep);
             if (at < low || at > high)
                 continue;
             Charge(_claims.Count);
             bool clear = true;
             Scratch near = Grids;
             if (box.Item < 0) {
-                foreach (ref readonly var claim in CollectionsMarshal.AsSpan(_claims))
+                foreach (ref readonly (int Item, int Side, float At) claim in CollectionsMarshal.AsSpan(_claims))
                     clear &= claim.Item != box.Item || claim.Side != (int)side || MathF.Abs(claim.At - at) >= PortStep;
             }
-            else if (box.Item < near.Claims.Length)
+            else if (box.Item < near.Claims.Length) {
                 for (int claim = near.Claims[box.Item]; claim >= 0 && clear; claim = near.Next[claim])
                     clear &= _claims[claim].Side != (int)side || MathF.Abs(_claims[claim].At - at) >= PortStep;
+            }
+
             if (clear)
                 into[count++] = at;
         }
@@ -500,7 +504,7 @@ internal sealed class C4Router {
         if (!choice.Found)
             return null;
         var points = new List<Vector2>(4);
-        points.AddRange((ReadOnlySpan<Vector2>)choice.Points);
+        points.AddRange(choice.Points);
         Take(points);
         Claim(a.Item, choice.From.Side, choice.From.At);
         Claim(b.Item, choice.To.Side, choice.To.At);
@@ -516,13 +520,13 @@ internal sealed class C4Router {
         Sides last = upright ? forward ? Sides.Left : Sides.Right : forward ? Sides.Top : Sides.Bottom;
         Buffer4<float> startBuffer = default, endBuffer = default;
         Span<float> starts = startBuffer[..PortCandidates], ends = endBuffer[..PortCandidates];
-        starts = starts[..Ports(a, first, Axis(!upright, middleA) + towards * Axis(!upright, a.Max - a.Min) / 4, starts)];
-        ends = ends[..Ports(b, last, Axis(!upright, middleB) - towards * Axis(!upright, b.Max - b.Min) / 4, ends)];
+        starts = starts[..Ports(a, first, Axis(!upright, middleA) + (towards * Axis(!upright, a.Max - a.Min) / 4), starts)];
+        ends = ends[..Ports(b, last, Axis(!upright, middleB) - (towards * Axis(!upright, b.Max - b.Min) / 4), ends)];
         float low = Axis(upright, forward ? a.Max : b.Max), high = Axis(upright, forward ? b.Min : a.Min);
         float step = MathF.Max(LaneStep, (high - low) / 4);
         int lanes = 0;
         for (int k = 0; k < AcrossTries; k++) {
-            float at = (low + high) / 2 + Alternate(k) * step;
+            float at = ((low + high) / 2) + (Alternate(k) * step);
             if (at >= low + Near && at <= high - Near)
                 _lanes[lanes++] = at;
         }
@@ -537,7 +541,7 @@ internal sealed class C4Router {
                     points[3] = On(b, out1, At(upright, Axis(upright, middleB), p1));
                     if (!ClearOf(points, 0, _blocks, apart ? Near : 0) || !FreePath(points))
                         continue;
-                    float cost = Crossings(points) * ElbowCrossing + Length(points);
+                    float cost = (Crossings(points) * ElbowCrossing) + Length(points);
                     if (cost >= choice.Least)
                         continue;
                     points.CopyTo(choice.Points);
@@ -568,7 +572,7 @@ internal sealed class C4Router {
 
     private Path Claim(in Way way, in Box a, in Box b, bool upright) {
         var points = new List<Vector2>(4);
-        points.AddRange((ReadOnlySpan<Vector2>)way.Points);
+        points.AddRange(way.Points);
         Take(points);
         Claim(a.Item, (int)SideOf(upright, way.Forward), way.Start);
         Claim(b.Item, (int)SideOf(upright, way.Forward), way.End);
@@ -585,12 +589,13 @@ internal sealed class C4Router {
         // The outside of the drawing when only one side is outside; else the side that crosses fewer lines, then the nearer one.
         bool natural = upright ? line.To.Y > line.From.Y : line.To.X < line.From.X;
         bool outside = Outside(natural), back = Outside(!natural);
-        var way = Around(back && !outside ? !natural : natural);
+        Way way = Around(back && !outside ? !natural : natural);
         if (back == outside) {
-            var other = Around(!natural);
-            if (other.Clear && !way.Clear
-                || other.Clear == way.Clear && Crossings(other.Points) * DetourCrossing + other.Step < Crossings(way.Points) * DetourCrossing + way.Step)
+            Way other = Around(!natural);
+            if ((other.Clear && !way.Clear)
+                || (other.Clear == way.Clear && (Crossings(other.Points) * DetourCrossing) + other.Step < (Crossings(way.Points) * DetourCrossing) + way.Step)) {
                 way = other;
+            }
         }
         return way;
 
@@ -621,8 +626,9 @@ internal sealed class C4Router {
                     continue;
                 ref readonly Box box = ref obstacles[i];
                 if (!Ends(box) && Axis(!upright, box.Min) < high && Axis(!upright, box.Max) > low
-                    && (forward ? Axis(upright, box.Max) > lane : Axis(upright, box.Min) < lane))
+                    && (forward ? Axis(upright, box.Max) > lane : Axis(upright, box.Min) < lane)) {
                     return false;
+                }
             }
             return true;
         }
@@ -630,15 +636,15 @@ internal sealed class C4Router {
         Way Around(bool forward) {
             Buffer4<float> portBuffer = default;
             Span<float> ports = portBuffer[..PortCandidates];
-            Ports(a, SideOf(upright, forward), Axis(!upright, middleA) + towards * Axis(!upright, a.Max - a.Min) / 4, ports);
+            Ports(a, SideOf(upright, forward), Axis(!upright, middleA) + (towards * Axis(!upright, a.Max - a.Min) / 4), ports);
             float start = ports[0];
-            Ports(b, SideOf(upright, forward), Axis(!upright, middleB) - towards * Axis(!upright, b.Max - b.Min) / 4, ports);
+            Ports(b, SideOf(upright, forward), Axis(!upright, middleB) - (towards * Axis(!upright, b.Max - b.Min) / 4), ports);
             float end = ports[0], lane = LaneOn(forward);
             int sign = forward ? 1 : -1;
             var way = new Way { Start = start, End = end, Step = LaneTries + 1, Forward = forward };
             Corners tried = default;
             for (int k = 0; k <= LaneTries; k++) {
-                float at = lane + sign * (Lane + k * LaneStep);
+                float at = lane + (sign * (Lane + (k * LaneStep)));
                 PointsAt(at, tried);
                 if (!ClearOf(tried, 0, _blocks))
                     continue;
@@ -649,7 +655,7 @@ internal sealed class C4Router {
                 }
             }
             if (!way.Clear)
-                PointsAt(lane + sign * Lane, way.Points);
+                PointsAt(lane + (sign * Lane), way.Points);
             return way;
 
             void PointsAt(float at, Span<Vector2> into) {
@@ -677,17 +683,19 @@ internal sealed class C4Router {
         Span<float> gaps = gapBuffer;
         for (int i = 0; i < 4; i++)
             gaps[i] = Gap(outer, inner, (Sides)order[i]);
-        for (int i = 1; i < 4; i++)
+        for (int i = 1; i < 4; i++) {
             for (int j = i; j > 0 && gaps[j] < gaps[j - 1]; j--) {
                 (gaps[j], gaps[j - 1]) = (gaps[j - 1], gaps[j]);
                 (order[j], order[j - 1]) = (order[j - 1], order[j]);
             }
+        }
+
         Buffer4<Vector2> pointBuffer = default;
         Span<Vector2> points = pointBuffer[..2];
         // The sides are cheap to try: they are tried once the budget is spent too.
         for (int pass = 0; pass < 2; pass++) {
             foreach (int side in order) {
-                var line = Inward(outer, inner, (Sides)side, move);
+                (Vector2 From, Vector2 To) line = Inward(outer, inner, (Sides)side, move);
                 (points[0], points[1]) = (line.From, line.To);
                 if (ClearOf(points, 0, _blocks, pass == 0 ? Near : 0))
                     return Straight(down ? line : (line.To, line.From), shift);
@@ -695,15 +703,17 @@ internal sealed class C4Router {
         }
         if (!Spent && Channel(a, b) is { } way)
             return way;
-        var nearest = Inward(outer, inner, (Sides)order[0], move);
+        (Vector2 From, Vector2 To) nearest = Inward(outer, inner, (Sides)order[0], move);
         return Straight(down ? nearest : (nearest.To, nearest.From), shift);
 
-        static float Gap(in Box outer, in Box inner, Sides side) => side switch {
-            Sides.Left => inner.Min.X - outer.Min.X,
-            Sides.Right => outer.Max.X - inner.Max.X,
-            Sides.Top => inner.Min.Y - outer.Min.Y,
-            _ => outer.Max.Y - inner.Max.Y,
-        };
+        static float Gap(in Box outer, in Box inner, Sides side) {
+            return side switch {
+                Sides.Left => inner.Min.X - outer.Min.X,
+                Sides.Right => outer.Max.X - inner.Max.X,
+                Sides.Top => inner.Min.Y - outer.Min.Y,
+                _ => outer.Max.Y - inner.Max.Y,
+            };
+        }
     }
 
     /// <summary>The line from a side of a box to a box it holds, square to that side and moved <paramref name="move"/> along it.</summary>
@@ -723,7 +733,7 @@ internal sealed class C4Router {
     /// one is clear; else the clear one of the lanes round them, upright or level; else the lane along its longer way.
     /// </summary>
     private Path Fallback(in Box a, in Box b, (Vector2 From, Vector2 To) line) {
-        Vector2 delta = Vector2.Abs(line.To - line.From);
+        var delta = Vector2.Abs(line.To - line.From);
         bool wide = delta.X >= delta.Y;
         Buffer4<Vector2> triedBuffer = default;
         Span<Vector2> tried = triedBuffer[..3];
@@ -766,7 +776,7 @@ internal sealed class C4Router {
         bool across = side is Sides.Left or Sides.Right;
         Buffer4<float> portBuffer = default;
         Span<float> ports = portBuffer[..PortCandidates];
-        Ports(box, side, Axis(!across, box.Center) + MathF.Sign(Axis(!across, to.Center - box.Center)) * Axis(!across, box.Max - box.Min) / 4, ports);
+        Ports(box, side, Axis(!across, box.Center) + (MathF.Sign(Axis(!across, to.Center - box.Center)) * Axis(!across, box.Max - box.Min) / 4), ports);
         float at = ports[0];
         return side switch {
             Sides.Left => new((int)side, at, new(box.Min.X, at), new(-1, 0)),
@@ -795,7 +805,7 @@ internal sealed class C4Router {
         Path? Search(in Box a, in Box b, ReadOnlySpan<Port> starts, ReadOnlySpan<Port> ends) {
             int cells = columns * rows;
             // The fills of the five tables, then a step per element.
-            Charge(4 * cells + _blocks);
+            Charge((4 * cells) + _blocks);
             if (Spent)
                 return null;
             bool[] blocked = ArrayPool<bool>.Shared.Rent(cells);
@@ -810,24 +820,26 @@ internal sealed class C4Router {
                 best.AsSpan(0, cells * 4).Fill(float.PositiveInfinity);
                 before.AsSpan(0, cells * 4).Fill(-1);
                 int marked = 0;
-                foreach (ref readonly Box box in CollectionsMarshal.AsSpan(_obstacles)[.._blocks])
-                    for (int i = First(xs, columns, box.Min.X); i < columns && xs[i] <= box.Max.X; i++)
+                foreach (ref readonly Box box in CollectionsMarshal.AsSpan(_obstacles)[.._blocks]) {
+                    for (int i = First(xs, columns, box.Min.X); i < columns && xs[i] <= box.Max.X; i++) {
                         for (int j = First(ys, rows, box.Min.Y); j < rows && ys[j] <= box.Max.Y; j++, marked++)
-                            blocked[i * rows + j] = true;
+                            blocked[(i * rows) + j] = true;
+                    }
+                }
                 // How many routes each step down and each step across would cut.
                 foreach (ref readonly Stretch stretch in CollectionsMarshal.AsSpan(_level)) {
                     int j = First(ys, rows, stretch.At) - 1;
                     for (int i = First(xs, columns, stretch.Low); (uint)j < (uint)(rows - 1) && i < columns && xs[i] < stretch.High; i++, marked++)
-                        down[i * rows + j]++;
+                        down[(i * rows) + j]++;
                 }
                 foreach (ref readonly Stretch stretch in CollectionsMarshal.AsSpan(_upright)) {
                     int i = First(xs, columns, stretch.At) - 1;
                     for (int j = First(ys, rows, stretch.Low); (uint)i < (uint)(columns - 1) && j < rows && ys[j] < stretch.High; j++, marked++)
-                        across[i * rows + j]++;
+                        across[(i * rows) + j]++;
                 }
                 // Each binary search and each cell marked or tallied.
-                Charge(marked + 2 * (_blocks + _level.Count + _upright.Count) * BitOperations.Log2((uint)Math.Max(columns, rows) + 1));
-                var open = _open;
+                Charge(marked + (2 * (_blocks + _level.Count + _upright.Count) * BitOperations.Log2((uint)Math.Max(columns, rows) + 1)));
+                PriorityQueue<int, (float Cost, int Order)> open = _open;
                 open.Clear();
                 int order = 0;
                 // The ways are right, left, down and up, so that a way and its reverse differ in their last bit.
@@ -836,12 +848,12 @@ internal sealed class C4Router {
                 for (int side = 0; side < 4; side++) {
                     int cell = Cell(starts[side].Point), goal = Cell(ends[side].Point);
                     blocked[cell] = blocked[goal] = false;
-                    int state = cell * 4 + Way(starts[side].Out);
+                    int state = (cell * 4) + Way(starts[side].Out);
                     best[state] = 0;
                     open.Enqueue(state, (0, order++));
-                    goals[side] = goal * 4 + Way(-ends[side].Out);
+                    goals[side] = (goal * 4) + Way(-ends[side].Out);
                 }
-                while (open.TryDequeue(out int state, out var priority)) {
+                while (open.TryDequeue(out int state, out (float Cost, int Order) priority)) {
                     // The dequeue and the four ways from the state.
                     Charge(5 + BitOperations.Log2((uint)open.Count + 1));
                     if (Spent)
@@ -854,11 +866,11 @@ internal sealed class C4Router {
                     int cell = state >> 2, way = state & 3, i = cell / rows, j = cell % rows;
                     for (int next = 0; next < 4; next++) {
                         int ni = i + (next == 0 ? 1 : next == 1 ? -1 : 0), nj = j + (next == 2 ? 1 : next == 3 ? -1 : 0);
-                        if (next == (way ^ 1) || ni < 0 || nj < 0 || ni >= columns || nj >= rows || blocked[ni * rows + nj])
+                        if (next == (way ^ 1) || ni < 0 || nj < 0 || ni >= columns || nj >= rows || blocked[(ni * rows) + nj])
                             continue;
-                        int cut = next < 2 ? across[Math.Min(i, ni) * rows + j] : down[i * rows + Math.Min(j, nj)];
-                        float total = priority.Cost + MathF.Abs(xs[ni] - xs[i]) + MathF.Abs(ys[nj] - ys[j]) + (next == way ? 0 : ChannelBend) + cut * ChannelCrossing;
-                        int target = (ni * rows + nj) * 4 + next;
+                        int cut = next < 2 ? across[(Math.Min(i, ni) * rows) + j] : down[(i * rows) + Math.Min(j, nj)];
+                        float total = priority.Cost + MathF.Abs(xs[ni] - xs[i]) + MathF.Abs(ys[nj] - ys[j]) + (next == way ? 0 : ChannelBend) + (cut * ChannelCrossing);
+                        int target = (((ni * rows) + nj) * 4) + next;
                         if (total >= best[target])
                             continue;
                         best[target] = total;
@@ -877,11 +889,17 @@ internal sealed class C4Router {
         }
 
         // Where a path from inside reaches the side of the box that holds it, square to that side.
-        static Vector2 Square(in Port port, Vector2 next) => port.Out.X != 0 ? new(port.Point.X, next.Y) : new(next.X, port.Point.Y);
+        static Vector2 Square(in Port port, Vector2 next) {
+            return port.Out.X != 0 ? new(port.Point.X, next.Y) : new(next.X, port.Point.Y);
+        }
 
-        int Cell(Vector2 point) => First(xs, columns, point.X) * rows + First(ys, rows, point.Y);
+        int Cell(Vector2 point) {
+            return (First(xs, columns, point.X) * rows) + First(ys, rows, point.Y);
+        }
 
-        static int Way(Vector2 way) => way.X > 0 ? 0 : way.X < 0 ? 1 : way.Y > 0 ? 2 : 3;
+        static int Way(Vector2 way) {
+            return way.X > 0 ? 0 : way.X < 0 ? 1 : way.Y > 0 ? 2 : 3;
+        }
 
         static int First(float[] list, int count, float value) {
             int at = list.AsSpan(0, count).BinarySearch(value);
@@ -899,7 +917,7 @@ internal sealed class C4Router {
             for (int at = state; at >= 0; at = before[at]) {
                 first = at >> 2;
                 Vector2 point = new(xs[first / rows], ys[first % rows]);
-                if (count > 1 && (corners[count - 1].X == point.X && corners[count - 2].X == point.X || corners[count - 1].Y == point.Y && corners[count - 2].Y == point.Y))
+                if (count > 1 && ((corners[count - 1].X == point.X && corners[count - 2].X == point.X) || (corners[count - 1].Y == point.Y && corners[count - 2].Y == point.Y)))
                     corners[count - 1] = point;
                 else
                     corners[count++] = point;
@@ -916,9 +934,11 @@ internal sealed class C4Router {
             if (points.Count < 2)
                 return null;
             Port start = starts[0];
-            foreach (Port port in starts)
+            foreach (Port port in starts) {
                 if (Cell(port.Point) == first)
                     start = port;
+            }
+
             Settle(points, a, b, holding, held);
             points[0] = holding ? Square(start, points[1]) : On(a, points[1], start.Out.X != 0 ? new(a.Center.X, points[1].Y) : new(points[1].X, a.Center.Y));
             points[^1] = held ? Square(end, points[^2]) : On(b, points[^2], end.Out.X != 0 ? new(b.Center.X, points[^2].Y) : new(points[^2].X, b.Center.Y));
@@ -929,9 +949,11 @@ internal sealed class C4Router {
             Claim(b.Item, end.Side, end.At);
             // The label's stretch: the longest between two bends, or the longest of all on a path of two.
             int low = points.Count > 3 ? 1 : 0, along = low;
-            for (int i = low; i + low + 1 < points.Count; i++)
+            for (int i = low; i + low + 1 < points.Count; i++) {
                 if (Vector2.Distance(points[i], points[i + 1]) > Vector2.Distance(points[along], points[along + 1]))
                     along = i;
+            }
+
             return new(points, along, default);
         }
     }
@@ -941,7 +963,7 @@ internal sealed class C4Router {
     /// end, and the ports' own lines.
     /// </summary>
     private int LanesOf(bool x, ReadOnlySpan<Port> starts, ReadOnlySpan<Port> ends, ref float[] lanes) {
-        int count = 2 * _blocks + starts.Length + ends.Length;
+        int count = (2 * _blocks) + starts.Length + ends.Length;
         Charge(2 * count * (BitOperations.Log2((uint)count) + 1));
         if (_edges.Length < count)
             _edges = new float[count];
@@ -976,9 +998,11 @@ internal sealed class C4Router {
 
         static int Distinct(Span<float> sorted) {
             int n = 0;
-            foreach (float value in sorted)
+            foreach (float value in sorted) {
                 if (n == 0 || value != sorted[n - 1])
                     sorted[n++] = value;
+            }
+
             return n;
         }
     }
@@ -996,7 +1020,7 @@ internal sealed class C4Router {
                 continue;
             bool moved = false;
             for (int k = 1; k <= 2 * LaneTries && !moved; k++) {
-                float lane = at + Alternate(k) * LaneStep;
+                float lane = at + (Alternate(k) * LaneStep);
                 points[i] = At(upright, lane, first);
                 points[i + 1] = At(upright, lane, last);
                 moved = ClearOf(points, 0, _blocks) && Free(upright, lane, first, last) && Apart(points, i, a, b, holding, held) && Apart(points, i + 1, a, b, holding, held);

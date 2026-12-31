@@ -58,7 +58,7 @@ internal static class FlowchartShapes {
 
     /// <summary>Whether cells draw another shape than pixels do.</summary>
     internal static bool IsApproximateInCells(FlowchartNodeShape shape) => shape is FlowchartNodeShape.Document or FlowchartNodeShape.Triangle
-        or FlowchartNodeShape.InvertedTriangle or FlowchartNodeShape.Delay || (shape >= FlowchartNodeShape.Cloud && shape != FlowchartNodeShape.SmallCircle);
+        or FlowchartNodeShape.InvertedTriangle or FlowchartNodeShape.Delay or (>= FlowchartNodeShape.Cloud and not FlowchartNodeShape.SmallCircle);
 
     /// <summary>What cells write in a symbol nobody labeled: which symbol the picture shows there. Null for shapes that show their label.</summary>
     internal static string? SymbolName(FlowchartNodeShape shape) => shape switch {

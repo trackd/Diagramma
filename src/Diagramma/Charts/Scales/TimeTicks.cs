@@ -45,7 +45,13 @@ internal static class TimeTicks {
         if (every > 0) {
             double span = Milliseconds(stop.Ticks - start.Ticks);
             double length = unit switch {
-                Unit.Millisecond => 1, Unit.Second => Second, Unit.Minute => Minute, Unit.Hour => Hour, Unit.Day => Day, Unit.Week => Week, _ => 2.628e9,
+                Unit.Millisecond => 1,
+                Unit.Second => Second,
+                Unit.Minute => Minute,
+                Unit.Hour => Hour,
+                Unit.Day => Day,
+                Unit.Week => Week,
+                _ => 2.628e9,
             };
             if (Math.Ceiling(span / (length * every)) <= MaxTicks && Interval(ticks, start, stop, every, unit, weekStart))
                 return;
@@ -86,8 +92,14 @@ internal static class TimeTicks {
     internal static bool Interval(List<DateTime> ticks, DateTime start, DateTime stop, int step, Unit unit, DayOfWeek weekStart) {
         var calendar = new Calendar(unit, Math.Max(1, step), weekStart);
         (int cycle, double length) = unit switch {
-            Unit.Second => (60, Second), Unit.Minute => (60, Minute), Unit.Hour => (24, Hour), Unit.Day => (31, Day), Unit.Month => (12, MonthEstimate),
-            Unit.Week => (int.MaxValue, Week), Unit.Year => (int.MaxValue, Year), _ => (int.MaxValue, 1),
+            Unit.Second => (60, Second),
+            Unit.Minute => (60, Minute),
+            Unit.Hour => (24, Hour),
+            Unit.Day => (31, Day),
+            Unit.Month => (12, MonthEstimate),
+            Unit.Week => (int.MaxValue, Week),
+            Unit.Year => (int.MaxValue, Year),
+            _ => (int.MaxValue, 1),
         };
         if (Milliseconds(stop.Ticks - start.Ticks) / (Math.Min(calendar.Step, cycle) * length) > MaxTicks)
             return false;
@@ -159,8 +171,12 @@ internal static class TimeTicks {
             return true;
         }
         long size = unit switch {
-            Unit.Millisecond => Ms, Unit.Second => TimeSpan.TicksPerSecond, Unit.Minute => TimeSpan.TicksPerMinute, Unit.Hour => TimeSpan.TicksPerHour,
-            Unit.Day => TimeSpan.TicksPerDay, _ => 7 * TimeSpan.TicksPerDay,
+            Unit.Millisecond => Ms,
+            Unit.Second => TimeSpan.TicksPerSecond,
+            Unit.Minute => TimeSpan.TicksPerMinute,
+            Unit.Hour => TimeSpan.TicksPerHour,
+            Unit.Day => TimeSpan.TicksPerDay,
+            _ => 7 * TimeSpan.TicksPerDay,
         };
         if (n > (DateTime.MaxValue.Ticks - d.Ticks) / size || (n < 0 && -n > d.Ticks / size))
             return false;
@@ -170,7 +186,11 @@ internal static class TimeTicks {
 
     /// <summary>The value d3 tests against a step: a tick falls where it is a multiple of the step.</summary>
     private static int Field(Unit unit, DateTime d) => unit switch {
-        Unit.Second => d.Second, Unit.Minute => d.Minute, Unit.Hour => d.Hour, Unit.Day => d.Day - 1, _ => d.Month - 1,
+        Unit.Second => d.Second,
+        Unit.Minute => d.Minute,
+        Unit.Hour => d.Hour,
+        Unit.Day => d.Day - 1,
+        _ => d.Month - 1,
     };
 
     private static DateTime Floor(Calendar calendar, DateTime d) {

@@ -1,6 +1,6 @@
+using System.Numerics;
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Architecture;
 
@@ -14,16 +14,16 @@ public sealed class ArchitectureQuotedTextTests {
         MermaidDocument document = context.ParseReused(source);
         Assert.True(ArchitectureLayout.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
-        }, null, out var builder, out var size));
+        }, null, out PixelSceneBuilder? builder, out Vector2 size));
         PixelScene scene = builder.Build(size.X, size.Y);
         int index = Assert.Single(scene.Parts.Select((part, index) => (Part: part, Index: index)), item => item.Part.Id == "a").Index;
-        var bounds = scene.PartBounds(index);
+        (Vector2 Min, Vector2 Max) bounds = scene.PartBounds(index);
         string[] lines = ["one", "two", "three", "four"];
-        var painted = builder.Labels.Where(label => lines.Contains(label.Value)).ToArray();
+        GeometryLabel[] painted = builder.Labels.Where(label => lines.Contains(label.Value)).ToArray();
         Assert.Equal(4, painted.Length);
-        foreach (var label in painted) {
-            Assert.InRange(label.Y - label.LineHeight / 2, bounds.Min.Y, bounds.Max.Y);
-            Assert.InRange(label.Y + label.LineHeight / 2, bounds.Min.Y, bounds.Max.Y + 0.001f);
+        foreach (GeometryLabel label in painted) {
+            Assert.InRange(label.Y - (label.LineHeight / 2), bounds.Min.Y, bounds.Max.Y);
+            Assert.InRange(label.Y + (label.LineHeight / 2), bounds.Min.Y, bounds.Max.Y + 0.001f);
         }
         Assert.Empty(document.Diagnostics.ToArray().Where(static diagnostic => diagnostic.Code != DiagnosticCode.MultilineString));
     }
@@ -37,14 +37,14 @@ public sealed class ArchitectureQuotedTextTests {
         MermaidDocument document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray());
         int count = 0;
-        foreach (var service in document.Descendants<ArchitectureService>()) {
+        foreach (ArchitectureService service in document.Descendants<ArchitectureService>()) {
             Assert.Equal(raw, service.Title.ToString());
             Assert.Equal(raw, document.Text(service.TitleSpan).ToString());
             Assert.Equal(body, service.Node.Text.ToString());
             count++;
         }
         Assert.Equal(1, count);
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
+        foreach (DiagramTheme? theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             Assert.Equal(visible, Assert.Single(scene.Parts, part => part.Id == "a").Text);
             Assert.Empty(document.Diagnostics.ToArray());
@@ -77,12 +77,12 @@ public sealed class ArchitectureQuotedTextTests {
     [InlineData("\n")]
     [InlineData("\r\n")]
     public void MultilineQuotedTokens_KeepParentsEndpointsAndAuthoredRanges(string newline) {
-        string source = ("architecture-beta\ngroup g(cloud)[\"Group\nname\"]\nservice a \"API\nicon\"[\"Receive\nrequests\"] in g\nservice b(database)[Store] in g\na:R -[\"Read\nrecord\"]-> L:b").Replace("\n", newline, StringComparison.Ordinal);
+        string source = "architecture-beta\ngroup g(cloud)[\"Group\nname\"]\nservice a \"API\nicon\"[\"Receive\nrequests\"] in g\nservice b(database)[Store] in g\na:R -[\"Read\nrecord\"]-> L:b".Replace("\n", newline, StringComparison.Ordinal);
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray().Where(static diagnostic => diagnostic.Code != DiagnosticCode.MultilineString));
         int services = 0;
-        foreach (var service in document.Descendants<ArchitectureService>()) {
+        foreach (ArchitectureService service in document.Descendants<ArchitectureService>()) {
             Assert.Equal("g", document.Text(service.ParentSpan).ToString());
             if (service.Id.SequenceEqual("a")) {
                 Assert.Equal("Receive" + newline + "requests", service.Title.ToString());
@@ -93,7 +93,7 @@ public sealed class ArchitectureQuotedTextTests {
         }
         Assert.Equal(2, services);
         int edges = 0;
-        foreach (var edge in document.Descendants<ArchitectureEdge>()) {
+        foreach (ArchitectureEdge edge in document.Descendants<ArchitectureEdge>()) {
             Assert.Equal("a", edge.From.ToString());
             Assert.Equal("b", edge.To.ToString());
             Assert.Equal("Read" + newline + "record", edge.Title.ToString());
@@ -113,7 +113,7 @@ public sealed class ArchitectureQuotedTextTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray());
-        foreach (var edge in document.Descendants<ArchitectureEdge>()) {
+        foreach (ArchitectureEdge edge in document.Descendants<ArchitectureEdge>()) {
             Assert.Equal("literal ]- caption", edge.Title.ToString());
             Assert.Equal("a", edge.From.ToString());
             Assert.Equal("b", edge.To.ToString());
@@ -144,7 +144,7 @@ public sealed class ArchitectureQuotedTextTests {
         MermaidDocument document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray().Where(static diagnostic => diagnostic.Code != DiagnosticCode.MultilineString));
         int count = 0;
-        foreach (var service in document.Descendants<ArchitectureService>()) {
+        foreach (ArchitectureService service in document.Descendants<ArchitectureService>()) {
             if (service.Id.SequenceEqual("a")) {
                 Assert.Equal("first\naccTitle: still text\nlast", service.Title.ToString());
                 Assert.DoesNotContain("%%", service.Node.Text.ToString(), StringComparison.Ordinal);
@@ -152,7 +152,7 @@ public sealed class ArchitectureQuotedTextTests {
             count++;
         }
         Assert.Equal(2, count);
-        foreach (var statement in document.Descendants<AccessibleTitle>())
+        foreach (AccessibleTitle statement in document.Descendants<AccessibleTitle>())
             Assert.Fail("Quoted label content must not become accessibility metadata.");
     }
 
@@ -182,20 +182,20 @@ public sealed class ArchitectureQuotedTextTests {
                 string prefix = source[..length];
                 MermaidDocument document = reused.ParseReused(prefix);
                 bool errors = document.HasErrors;
-                foreach (var diagnostic in document.Diagnostics) {
+                foreach (Diagnostic diagnostic in document.Diagnostics) {
                     Assert.InRange(diagnostic.Span.Start, 0, prefix.Length);
                     Assert.InRange(diagnostic.Span.End, diagnostic.Span.Start, prefix.Length);
                 }
-                foreach (var node in document.Descendants<SyntaxNode>()) {
+                foreach (SyntaxNode node in document.Descendants<SyntaxNode>()) {
                     Assert.InRange(node.Span.Start, 0, prefix.Length);
                     Assert.InRange(node.Span.End, node.Span.Start, prefix.Length);
                 }
-                foreach (var service in document.Descendants<ArchitectureService>()) {
+                foreach (ArchitectureService service in document.Descendants<ArchitectureService>()) {
                     _ = document.Text(service.TitleSpan);
                     _ = document.Text(service.IconSpan);
                     _ = document.Text(service.ParentSpan);
                 }
-                foreach (var edge in document.Descendants<ArchitectureEdge>()) {
+                foreach (ArchitectureEdge edge in document.Descendants<ArchitectureEdge>()) {
                     _ = document.Text(edge.TitleSpan);
                     _ = document.Text(edge.OperatorSpan);
                     _ = document.Text(edge.FromSpan);

@@ -1,4 +1,3 @@
-using System.Buffers;
 using System.Numerics;
 
 namespace Diagramma.Layout.Pixels.Routing;
@@ -73,8 +72,10 @@ internal static class LineHops {
             for (int second = first + 1; second < routes.Count; second++) {
                 Bounds aBounds = bounds[first], bBounds = bounds[second];
                 if (aBounds.Max.X < bBounds.Min.X || bBounds.Max.X < aBounds.Min.X ||
-                    aBounds.Max.Y < bBounds.Min.Y || bBounds.Max.Y < aBounds.Min.Y)
+                    aBounds.Max.Y < bBounds.Min.Y || bBounds.Max.Y < aBounds.Min.Y) {
                     continue;
+                }
+
                 List<Vector2> a = routes[first], b = routes[second];
                 LaneWork.Spend(a.Count);
                 for (int i = 1; i < a.Count; i++) {
@@ -147,10 +148,13 @@ internal static class LineHops {
     internal const int IndexedRuns = 1024;
 
     private static bool AreSquare(IReadOnlyList<List<Vector2>> routes) {
-        foreach (List<Vector2> route in routes)
-            for (int i = 1; i < route.Count; i++)
+        foreach (List<Vector2> route in routes) {
+            for (int i = 1; i < route.Count; i++) {
                 if (route[i].X != route[i - 1].X && route[i].Y != route[i - 1].Y)
                     return false;
+            }
+        }
+
         return true;
     }
 
@@ -163,10 +167,13 @@ internal static class LineHops {
         float[] at = AtLeast(ref scratch.At, runs), low = AtLeast(ref scratch.Low, runs), high = AtLeast(ref scratch.High, runs);
         (int Route, int Point)[] uprights = AtLeast(ref scratch.Uprights, runs);
         int count = 0, groups = 0, found = 0;
-        for (int r = 0; r < routes.Count; r++)
-            for (int i = 1; i < routes[r].Count; i++)
+        for (int r = 0; r < routes.Count; r++) {
+            for (int i = 1; i < routes[r].Count; i++) {
                 if (routes[r][i].X == routes[r][i - 1].X && routes[r][i].Y != routes[r][i - 1].Y)
                     (at[count], uprights[count++]) = (routes[r][i].X, (r, i));
+            }
+        }
+
         at.AsSpan(0, count).Sort(uprights.AsSpan(0, count));
         for (int u = 0; u < count; u++) {
             List<Vector2> route = routes[uprights[u].Route];
@@ -209,12 +216,14 @@ internal static class LineHops {
     // The steps FindSquare takes over the level runs: each looks at the upright ones from its left end to its right one.
     private static long StepsOver(IReadOnlyList<List<Vector2>> routes, ReadOnlySpan<float> uprights) {
         long steps = 0;
-        for (int r = 0; r < routes.Count; r++)
+        for (int r = 0; r < routes.Count; r++) {
             for (int i = 1; i < routes[r].Count; i++) {
                 (float a, float b) = (routes[r][i - 1].X, routes[r][i].X);
                 if (a != b)
                     steps += 1 + Before(uprights, MathF.Max(a, b), orAt: true) - Before(uprights, MathF.Min(a, b), orAt: false);
             }
+        }
+
         return steps;
 
         static int Before(ReadOnlySpan<float> sorted, float value, bool orAt) {
@@ -334,11 +343,11 @@ internal static class LineHops {
         // drawing places millions of them.
         int[] counts = ArrayPool<int>.Shared.Rent(routes.Count);
         counts.AsSpan(0, routes.Count).Clear();
-        foreach (var ((edge, segment), hops) in found) {
+        foreach (((int edge, int segment), List<Hop>? hops) in found) {
             if (routes[edge][segment + 1] != routes[edge][segment])
                 counts[edge] += hops.Count;
         }
-        foreach (var ((edge, segment), hops) in found) {
+        foreach (((int edge, int segment), List<Hop>? hops) in found) {
             Vector2 origin = routes[edge][segment], run = routes[edge][segment + 1] - origin;
             if (run == Vector2.Zero)
                 continue;

@@ -15,9 +15,10 @@ internal static class FileNames {
             name = name[..(char.IsHighSurrogate(name[MaxLength - 1]) ? MaxLength - 1 : MaxLength)];
         // Windows' rules on every system, so that the files can be copied anywhere.
         string clean = string.Create(name.Length, name, static (span, source) => {
-            for (int i = 0; i < span.Length; i++)
+            for (int i = 0; i < span.Length; i++) {
                 span[i] = source[i] < ' ' || source[i] is '<' or '>' or ':' or '"' or '/' or '\\' or '|' or '?' or '*' or '\u007f'
                     || char.IsControl(source[i]) || char.GetUnicodeCategory(source[i]) == System.Globalization.UnicodeCategory.Format ? '_' : source[i];
+            }
         }).TrimStart(' ').TrimEnd(' ', '.');
         if (clean.Length == 0 || clean.Trim('.', ' ').Length == 0)
             return otherwise;

@@ -1,4 +1,3 @@
-using Diagramma.Mermaid.Diagrams.Flowchart;
 using System.Numerics;
 using static Diagramma.Mermaid.Parsing.Tokens.SyntaxReader;
 using static Diagramma.Rendering.Scenes.SceneComposer;
@@ -66,7 +65,7 @@ internal static partial class PacketLayout {
             return false;
         string? title = null;
         var fields = new List<(int Start, int End, string Label)>();
-        var fieldSpans = chart is null ? null : new List<SourceSpan>();
+        List<SourceSpan>? fieldSpans = chart is null ? null : new List<SourceSpan>();
         SourceSpan keyword = default;
         bool truncated = false;
         // Every field counts against the limit, drawn or past the bit cap: the host node limit in pixels (Mermaid 13
@@ -102,7 +101,7 @@ internal static partial class PacketLayout {
                         end = MaxBit;
                     }
                     LabelWarnings.CheckWritten(document, data.Label);
-                    var written = MermaidText.UnescapeLangium(MermaidText.WithoutComments(document.Text(data.Label)[1..^1]), labelBuffer, lineFeeds: true, writtenBreaks: true);
+                    ReadOnlySpan<char> written = MermaidText.UnescapeLangium(MermaidText.WithoutComments(document.Text(data.Label)[1..^1]), labelBuffer, lineFeeds: true, writtenBreaks: true);
                     // Pixels leave out blank lines, and a carriage return ends a line (core/src/text/label-source.ts labelSource).
                     string label = LabelMarkup.Decode(document, chart, chart is null ? written : AgentflowLabelLines.Read(written), unquote: false, quoted: true);
                     if (!ValidDiagramLabel(label))
@@ -117,10 +116,12 @@ internal static partial class PacketLayout {
         if (fields.Count == 0 && chart is not null)
             return chart.Empty(title);
         if (fields.Count == 0)
-            return SceneComposer.TitleAlone(document, title, keyword, width, out scene);
-        if (chart is not null)
+            return TitleAlone(document, title, keyword, width, out scene);
+        if (chart is not null) {
             return Draw(chart, fields, fieldSpans!, title, PacketConfiguration.PacketGeometry(document),
                 PacketConfiguration.PacketPaint(document, chart.Options));
+        }
+
         return (width >= MinWidth && Draw(document, fields, title, width, out scene)) || document.Fail(keyword, DiagnosticCode.LayoutFailed);
     }
 
@@ -137,8 +138,10 @@ internal static partial class PacketLayout {
             while ((columns - 1) / bitsPerRow < 3 && bitsPerRow > 4)
                 bitsPerRow /= 2;
         }
-        else
+        else {
             columns = Math.Max(columns, (2 * bitsPerRow) + 1);
+        }
+
         int rows = (previous / bitsPerRow) + 1;
         var pieces = new List<(Node Node, int Width)>();
         var legends = new List<string>();
@@ -175,8 +178,9 @@ internal static partial class PacketLayout {
             string listed = legend ? label.Replace('\n', ' ') : label;
             if (legend && !Wrap(!showBits ? string.Create(CultureInfo.InvariantCulture, $"{Reference(i)}: {listed}")
                     : descending ? string.Create(CultureInfo.InvariantCulture, $"{Reference(i)}: {end}-{start} {listed}")
-                    : string.Create(CultureInfo.InvariantCulture, $"{Reference(i)}: {start}-{end} {listed}"), columns, legends))
+                    : string.Create(CultureInfo.InvariantCulture, $"{Reference(i)}: {start}-{end} {listed}"), columns, legends)) {
                 return false;
+            }
         }
 
         int height = (rows * 5) + (legends.Count == 0 ? 0 : legends.Count + 1);
@@ -187,8 +191,8 @@ internal static partial class PacketLayout {
             canvas.Node(node, cellWidth, 5);
         // The side two neighbours of a row share joins both their tops and bottoms.
         for (int i = 1; i < pieces.Count; i++) {
-            Node left = pieces[i - 1].Item1, right = pieces[i].Item1;
-            if (left.Y != right.Y || left.X + pieces[i - 1].Item2 - 1 != right.X)
+            Node left = pieces[i - 1].Node, right = pieces[i].Node;
+            if (left.Y != right.Y || left.X + pieces[i - 1].Width - 1 != right.X)
                 continue;
             canvas.Put(right.X, right.Y, '┬');
             canvas.Put(right.X, right.Y + 4, '┴');

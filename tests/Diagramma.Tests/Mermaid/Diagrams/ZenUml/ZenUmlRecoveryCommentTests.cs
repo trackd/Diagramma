@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.ZenUml;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.ZenUml;
@@ -8,10 +7,10 @@ public sealed class ZenUmlRecoveryCommentTests {
     public void RejectedStatement_DiscardsItsCommentAndPreservesTheFollowingCommentProvider() {
         const string source = "zenuml\n)// discarded\n// retained\nApi.x()";
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.True(document.HasErrors);
         int calls = 0;
-        foreach (var statement in document.Descendants<ZenUmlStatement>()) {
+        foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>()) {
             calls++;
             Assert.Equal("retained", statement.GetCommentText());
             Assert.Equal(new SourceSpan(source.IndexOf("// retained", StringComparison.Ordinal), 11), statement.CommentSpan);
@@ -25,10 +24,10 @@ public sealed class ZenUmlRecoveryCommentTests {
     public void ReplyAnnotationSeparators_PreserveReturnKindAndOriginalStatementRange(string body) {
         string source = "zenuml\n" + body;
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         int count = 0;
-        foreach (var statement in document.Descendants<ZenUmlStatement>()) {
+        foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>()) {
             count++;
             Assert.Equal(ZenUmlStatementKind.Return, statement.Kind);
             Assert.True(statement.HasExplicitArrow);

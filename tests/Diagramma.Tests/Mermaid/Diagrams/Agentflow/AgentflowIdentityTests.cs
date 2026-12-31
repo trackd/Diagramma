@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Text.Json;
 using Diagramma.Mermaid.Diagrams.Agentflow;
 
@@ -76,12 +75,12 @@ public sealed class AgentflowIdentityTests {
         }
         foreach (JsonElement reference in referenceNodes.Where(node => node.GetProperty("hidden").ValueKind != JsonValueKind.Null))
             Assert.DoesNotContain(scene.Parts, part => part.Kind is ScenePartKind.Node or ScenePartKind.Group && part.Id == reference.GetProperty("id").GetString());
-        var projection = referenceNodes.ToDictionary(node => node.GetProperty("id").GetString()!, node =>
+        Dictionary<string, string> projection = referenceNodes.ToDictionary(node => node.GetProperty("id").GetString()!, node =>
             node.GetProperty("hidden").GetString() ?? node.GetProperty("id").GetString()!);
         var visibleEdges = new List<(string From, string To)>();
         int[] undrawn = entry.GetProperty("renderingExceptions").EnumerateArray().Select(item => item.GetProperty("edge").GetInt32()).ToArray();
         for (int index = 0; index < edges.Count; index++) {
-            var edge = edges[index];
+            (string From, string To) edge = edges[index];
             if (undrawn.Contains(index))
                 continue;
             if (!projection.TryGetValue(edge.From, out string? from) || !projection.TryGetValue(edge.To, out string? to))

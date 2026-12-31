@@ -1,5 +1,3 @@
-using Diagramma.Mermaid.Diagrams.Flowchart;
-
 namespace Diagramma.Mermaid.Diagrams;
 
 /// <summary>

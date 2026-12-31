@@ -1,5 +1,3 @@
-using Diagramma.Mermaid.Parsing;
-
 namespace Diagramma.Mermaid.Diagrams.Mindmap;
 
 /// <summary>Pipeline entry for <c>mindmap</c>.</summary>

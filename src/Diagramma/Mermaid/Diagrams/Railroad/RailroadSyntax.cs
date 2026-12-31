@@ -64,7 +64,9 @@ internal struct RailroadElementData {
 /// <summary>A railroad diagram. Children: an optional <see cref="Title"/>, then its rules.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct RailroadDiagram : ISyntaxNode<RailroadDiagram> {
-    internal RailroadDiagram(SyntaxNode node) => Node = node;
+    internal RailroadDiagram(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -84,7 +86,9 @@ public readonly struct RailroadDiagram : ISyntaxNode<RailroadDiagram> {
 /// <summary>A rule, to its semicolon. Children: its alternatives.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct RailroadRule : ISyntaxNode<RailroadRule> {
-    internal RailroadRule(SyntaxNode node) => Node = node;
+    internal RailroadRule(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -102,7 +106,9 @@ public readonly struct RailroadRule : ISyntaxNode<RailroadRule> {
 /// <summary>One of the things a rule or group can be. Children: its elements, one after the other.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct RailroadAlternative : ISyntaxNode<RailroadAlternative> {
-    internal RailroadAlternative(SyntaxNode node) => Node = node;
+    internal RailroadAlternative(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -119,7 +125,9 @@ public readonly struct RailroadAlternative : ISyntaxNode<RailroadAlternative> {
 /// </summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct RailroadElement : ISyntaxNode<RailroadElement> {
-    internal RailroadElement(SyntaxNode node) => Node = node;
+    internal RailroadElement(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }

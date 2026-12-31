@@ -127,7 +127,9 @@ internal struct GanttTaskData {
 /// <summary><c>gantt</c>. Children: titles, settings, tasks before the first section, and sections in source order.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct GanttDiagram : ISyntaxNode<GanttDiagram> {
-    internal GanttDiagram(SyntaxNode node) => Node = node;
+    internal GanttDiagram(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -150,7 +152,9 @@ public readonly struct GanttDiagram : ISyntaxNode<GanttDiagram> {
 /// <summary><c>section name</c>. Its span runs to its last task, and its children are its tasks.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct GanttSection : ISyntaxNode<GanttSection> {
-    internal GanttSection(SyntaxNode node) => Node = node;
+    internal GanttSection(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -172,7 +176,9 @@ public readonly struct GanttSection : ISyntaxNode<GanttSection> {
 /// </summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct GanttSetting : ISyntaxNode<GanttSetting> {
-    internal GanttSetting(SyntaxNode node) => Node = node;
+    internal GanttSetting(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -190,7 +196,9 @@ public readonly struct GanttSetting : ISyntaxNode<GanttSetting> {
 /// <summary>One entry of <c>excludes</c>: <c>weekends</c>, a day name, or a <c>yyyy-MM-dd</c> date.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct GanttExclusion : ISyntaxNode<GanttExclusion> {
-    internal GanttExclusion(SyntaxNode node) => Node = node;
+    internal GanttExclusion(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -212,7 +220,9 @@ public readonly struct GanttExclusion : ISyntaxNode<GanttExclusion> {
 /// </summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct GanttTask : ISyntaxNode<GanttTask> {
-    internal GanttTask(SyntaxNode node) => Node = node;
+    internal GanttTask(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -235,7 +245,7 @@ public readonly struct GanttTask : ISyntaxNode<GanttTask> {
     public SourceSpan StartSpan => Data.Start;
     /// <summary>The text of <see cref="StartSpan"/>, undecoded.</summary>
     public ReadOnlySpan<char> Start => Node.Document.Text(StartSpan);
-    /// <summary>The start date (unspecified kind) when <see cref="StartKind"/> is <see cref="GanttStartKind.Date"/>. A year, month or day the <c>dateFormat</c> does not have reads as 2000-01-01's; the chart takes them from <see cref="Diagramma.PixelLayoutOptions.Now"/>, as Mermaid takes them from now.</summary>
+    /// <summary>The start date (unspecified kind) when <see cref="StartKind"/> is <see cref="GanttStartKind.Date"/>. A year, month or day the <c>dateFormat</c> does not have reads as 2000-01-01's; the chart takes them from <see cref="PixelLayoutOptions.Now"/>, as Mermaid takes them from now.</summary>
     public DateTime StartDate => Data.StartDate;
     /// <summary>How the end is given: a date, a duration or <c>until id</c>.</summary>
     public GanttEndKind EndKind => Data.EndKind;
@@ -257,7 +267,9 @@ public readonly struct GanttTask : ISyntaxNode<GanttTask> {
 /// <summary>A task id named by <c>after</c> (a start dependency) or <c>until</c> (the end); its span is the id.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct GanttReference : ISyntaxNode<GanttReference> {
-    internal GanttReference(SyntaxNode node) => Node = node;
+    internal GanttReference(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }

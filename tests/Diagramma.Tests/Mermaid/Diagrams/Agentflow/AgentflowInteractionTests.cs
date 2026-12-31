@@ -1,6 +1,6 @@
+using System.Numerics;
 using System.Text.Json;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Agentflow;
 
@@ -19,8 +19,8 @@ public sealed class AgentflowInteractionTests {
         using var context = new MermaidParserContext();
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(context.ParseReused(source)));
         ScenePart part = Assert.Single(scene.Parts);
-        var bounds = scene.PartBounds(0);
-        var point = (bounds.Min + bounds.Max) / 2;
+        (Vector2 Min, Vector2 Max) bounds = scene.PartBounds(0);
+        Vector2 point = (bounds.Min + bounds.Max) / 2;
         Assert.Equal("Inspect order", scene.DescribeAt(point));
         Assert.Equal("Order", scene.Describe(0));
         Assert.Equal("A", source[part.SourceSpan!.Value.Start..part.SourceSpan.Value.End]);
@@ -28,7 +28,7 @@ public sealed class AgentflowInteractionTests {
         SceneCallback callback = Assert.Single(part.Callbacks);
         Assert.Equal(callbackStatement, source[callback.SourceSpan!.Value.Start..callback.SourceSpan.Value.End]);
         Assert.Equal("Inspect order", source[part.TooltipSourceSpan!.Value.Start..part.TooltipSourceSpan.Value.End]);
-        var callbacks = Assert.IsAssignableFrom<IList<SceneCallback>>(part.Callbacks);
+        IList<SceneCallback> callbacks = Assert.IsAssignableFrom<IList<SceneCallback>>(part.Callbacks);
         Assert.True(callbacks.IsReadOnly);
         Assert.Throws<NotSupportedException>(() => callbacks.Add(new("other")));
         context.ParseReused("agentflow-beta\nA[Different]\nclick A href \"/different\" \"Different\"");
@@ -51,12 +51,13 @@ public sealed class AgentflowInteractionTests {
         ScenePart part = scene.Parts[group];
         Assert.Null(part.Link);
         Assert.Empty(part.Callbacks);
-        var bounds = scene.PartBounds(group);
-        var point = new System.Numerics.Vector2((bounds.Min.X + bounds.Max.X) / 2, bounds.Min.Y + 5);
+        (Vector2 Min, Vector2 Max) bounds = scene.PartBounds(group);
+        var point = new Vector2((bounds.Min.X + bounds.Max.X) / 2, bounds.Min.Y + 5);
         Assert.Equal(group, scene.HitTest(point));
         Assert.Equal("Flow information", scene.DescribeAt(point));
-        if (collapsed)
+        if (collapsed) {
             Assert.DoesNotContain(scene.Parts, part => part.Id == "A");
+        }
         else {
             ScenePart member = Assert.Single(scene.Parts, part => part.Id == "A");
             Assert.Equal("/member", member.Link!.Url);

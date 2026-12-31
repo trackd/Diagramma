@@ -1,5 +1,5 @@
-using Diagramma.Mermaid;
 using System.Text;
+using Diagramma.Mermaid;
 
 namespace Diagramma.Editor.Edits;
 
@@ -74,8 +74,9 @@ internal abstract class TextChange {
         while (end < Source.Length && Source[end] is ' ' or '\t' or ';' or '\r')
             end++;
         bool first = start == 0 || Source[start - 1] == '\n';
-        if (first && end < Source.Length && Source[end] == '\n')
+        if (first && end < Source.Length && Source[end] == '\n') {
             end++;
+        }
         else if (first && end == Source.Length) {
             // The last line, without an end of its own: the one before it goes.
             if (start > 0)

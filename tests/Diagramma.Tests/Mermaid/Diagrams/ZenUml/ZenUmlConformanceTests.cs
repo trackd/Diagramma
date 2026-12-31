@@ -1,6 +1,5 @@
-using Diagramma.Mermaid;
-using System.Text.Json.Nodes;
 using System.Globalization;
+using System.Text.Json.Nodes;
 using Diagramma.Mermaid.Diagrams.ZenUml;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.ZenUml;
@@ -30,50 +29,50 @@ public sealed class ZenUmlConformanceTests {
 
     [Fact]
     public void ReviewedArgumentRecovery_KeepsExactHistoricalInputsAndUniqueCaseIds() {
-        var historical = Corpus(applyGrammarReviews: false);
+        JsonArray historical = Corpus(applyGrammarReviews: false);
         Assert.Equal(s_argumentRecovery.Count, s_argumentRecovery.Select(entry => entry!["id"]!.GetValue<string>()).Distinct(StringComparer.Ordinal).Count());
-        foreach (var reviewed in s_argumentRecovery) {
-            var original = Assert.Single(historical, entry => entry!["id"]!.GetValue<string>() == reviewed!["id"]!.GetValue<string>());
+        foreach (JsonNode? reviewed in s_argumentRecovery) {
+            JsonNode? original = Assert.Single(historical, entry => entry!["id"]!.GetValue<string>() == reviewed!["id"]!.GetValue<string>());
             Assert.Equal(original!["source"]!.GetValue<string>(), reviewed!["source"]!.GetValue<string>());
         }
     }
 
     [Fact]
     public void ReviewedUnclosedBlocks_KeepExactHistoricalInputsAndUniqueCaseIds() {
-        var historical = Corpus(applyGrammarReviews: false);
+        JsonArray historical = Corpus(applyGrammarReviews: false);
         Assert.Equal(s_unclosedBlocks.Count, s_unclosedBlocks.Select(entry => entry!["id"]!.GetValue<string>()).Distinct(StringComparer.Ordinal).Count());
-        foreach (var reviewed in s_unclosedBlocks) {
-            var original = Assert.Single(historical, entry => entry!["id"]!.GetValue<string>() == reviewed!["id"]!.GetValue<string>());
+        foreach (JsonNode? reviewed in s_unclosedBlocks) {
+            JsonNode? original = Assert.Single(historical, entry => entry!["id"]!.GetValue<string>() == reviewed!["id"]!.GetValue<string>());
             Assert.Equal(original!["source"]!.GetValue<string>(), reviewed!["source"]!.GetValue<string>());
         }
     }
 
     [Fact]
     public void ReviewedAnonymousSections_KeepExactHistoricalInputsAndUniqueCaseIds() {
-        var historical = Corpus(applyGrammarReviews: false);
+        JsonArray historical = Corpus(applyGrammarReviews: false);
         Assert.Equal(s_anonymousSections.Count, s_anonymousSections.Select(entry => entry!["id"]!.GetValue<string>()).Distinct(StringComparer.Ordinal).Count());
-        foreach (var reviewed in s_anonymousSections) {
-            var original = Assert.Single(historical, entry => entry!["id"]!.GetValue<string>() == reviewed!["id"]!.GetValue<string>());
+        foreach (JsonNode? reviewed in s_anonymousSections) {
+            JsonNode? original = Assert.Single(historical, entry => entry!["id"]!.GetValue<string>() == reviewed!["id"]!.GetValue<string>());
             Assert.Equal(original!["source"]!.GetValue<string>(), reviewed!["source"]!.GetValue<string>());
         }
     }
 
     [Fact]
     public void ReviewedBraceRecovery_KeepsExactHistoricalInputsAndUniqueCaseIds() {
-        var historical = Corpus();
+        JsonArray historical = Corpus();
         Assert.Equal(s_braceRecovery.Count, s_braceRecovery.Select(entry => entry!["id"]!.GetValue<string>()).Distinct(StringComparer.Ordinal).Count());
-        foreach (var reviewed in s_braceRecovery) {
-            var original = Assert.Single(historical, entry => entry!["id"]!.GetValue<string>() == reviewed!["id"]!.GetValue<string>());
+        foreach (JsonNode? reviewed in s_braceRecovery) {
+            JsonNode? original = Assert.Single(historical, entry => entry!["id"]!.GetValue<string>() == reviewed!["id"]!.GetValue<string>());
             Assert.Equal(original!["source"]!.GetValue<string>(), reviewed!["source"]!.GetValue<string>());
         }
     }
 
     internal static JsonArray Corpus(bool applyGrammarReviews = true) {
         var result = new JsonArray();
-        foreach (string file in new[] { "reference.json", "extended.json", "edge.json", "more.json", "lexical.json", "intersections.json", "ownership.json", "declarations.json", "methods.json", "fragment-recovery.json", "headers.json", "separators.json", "quoted-keywords.json", "argument-comments.json", "argument-delimiters.json", "typed-assignment-trivia.json", "argument-string-lines.json", "argument-percent-comments.json", "stereotype-lines.json", "line-text.json", "divider-text.json", "text-expressions.json", "assignment-line-boundaries.json", "explicit-reply-recovery.json", "reference-participant-recovery.json", "reference-participant-comments.json", "recovery-parentheses.json", "incomplete-strings.json", "lexical-modes.json", "recovery-comment-discard.json", "reply-comments.json", "comment-boundaries.json", "note-trivia-and-recovery.json", "empty-dividers.json", "directive-candidates.json", "shortcode-prefix.json", "shortcode-positions.json", "assigned-creations.json", "reference-title-first.json", "reference-ambiguity.json", "implied-async.json" })
-            foreach (var entry in JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "ZenUml", file)))!["cases"]!.AsArray()) {
-                var copy = entry!.DeepClone();
-                if (applyGrammarReviews && (s_referenceRecovery.TryGetValue(entry["id"]!.GetValue<string>(), out var reviewed)
+        foreach (string file in new[] { "reference.json", "extended.json", "edge.json", "more.json", "lexical.json", "intersections.json", "ownership.json", "declarations.json", "methods.json", "fragment-recovery.json", "headers.json", "separators.json", "quoted-keywords.json", "argument-comments.json", "argument-delimiters.json", "typed-assignment-trivia.json", "argument-string-lines.json", "argument-percent-comments.json", "stereotype-lines.json", "line-text.json", "divider-text.json", "text-expressions.json", "assignment-line-boundaries.json", "explicit-reply-recovery.json", "reference-participant-recovery.json", "reference-participant-comments.json", "recovery-parentheses.json", "incomplete-strings.json", "lexical-modes.json", "recovery-comment-discard.json", "reply-comments.json", "comment-boundaries.json", "note-trivia-and-recovery.json", "empty-dividers.json", "directive-candidates.json", "shortcode-prefix.json", "shortcode-positions.json", "assigned-creations.json", "reference-title-first.json", "reference-ambiguity.json", "implied-async.json" }) {
+            foreach (JsonNode? entry in JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "ZenUml", file)))!["cases"]!.AsArray()) {
+                JsonNode copy = entry!.DeepClone();
+                if (applyGrammarReviews && (s_referenceRecovery.TryGetValue(entry["id"]!.GetValue<string>(), out JsonNode? reviewed)
                     || s_grammarById.TryGetValue(entry["id"]!.GetValue<string>(), out reviewed))) {
                     if (entry["source"]!.GetValue<string>() != reviewed["source"]!.GetValue<string>())
                         throw new InvalidOperationException("Reviewed grammar source differs from its historical input.");
@@ -84,6 +83,8 @@ public sealed class ZenUmlConformanceTests {
                 }
                 result.Add(copy);
             }
+        }
+
         return result;
     }
 
@@ -92,16 +93,18 @@ public sealed class ZenUmlConformanceTests {
 
     public static TheoryData<string> Cases() {
         var result = new TheoryData<string>();
-        foreach (var entry in Corpus())
+        foreach (JsonNode? entry in Corpus())
             result.Add(entry!["id"]!.GetValue<string>());
         return result;
     }
 
     public static TheoryData<string> MalformedCases() {
         var result = new TheoryData<string>();
-        foreach (var entry in Corpus())
+        foreach (JsonNode? entry in Corpus()) {
             if (HasExpectedErrors(entry!))
                 result.Add(entry!["id"]!.GetValue<string>());
+        }
+
         return result;
     }
 
@@ -110,7 +113,7 @@ public sealed class ZenUmlConformanceTests {
     public void NativeMalformedCases_PreserveRecoveryModel(string id) {
         JsonNode entry = Corpus().Single(entry => entry!["id"]!.GetValue<string>() == id)!;
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(entry["source"]!.GetValue<string>(), ZenUmlParser.Instance);
+        MermaidDocument document = context.ParseReused(entry["source"]!.GetValue<string>(), ZenUmlParser.Instance);
         Assert.True(document.HasErrors);
         // Current native parsing retains the following call. Keep our strict missing-brace
         // diagnostic and discarded incomplete frame, with source-matched reviewed models.
@@ -130,7 +133,7 @@ public sealed class ZenUmlConformanceTests {
         JsonNode entry = Corpus().Single(entry => entry!["id"]!.GetValue<string>() == id)!;
         string source = entry["source"]!.GetValue<string>();
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source, ZenUmlParser.Instance);
+        MermaidDocument document = context.ParseReused(source, ZenUmlParser.Instance);
         bool expectedErrors = HasExpectedErrors(entry);
         Assert.Equal(expectedErrors, document.HasErrors);
         for (int row = 0; row < document.NodeCount; row++) {
@@ -139,9 +142,9 @@ public sealed class ZenUmlConformanceTests {
             Assert.InRange(span.End, span.Start, source.Length);
             Assert.True(document.Text(span).SequenceEqual(source.AsSpan(span.Start, span.Length)));
         }
-        foreach (var statement in document.Descendants<ZenUmlStatement>())
+        foreach (ZenUmlStatement statement in document.Descendants<ZenUmlStatement>()) {
             if (statement.Kind is ZenUmlStatementKind.Sync or ZenUmlStatementKind.Create or ZenUmlStatementKind.Async or ZenUmlStatementKind.Return) {
-                ref var data = ref statement.Node.Data<ZenUmlStatementData>();
+                ref ZenUmlStatementData data = ref statement.Node.Data<ZenUmlStatementData>();
                 Assert.InRange(data.From, -1, document.NodeCount - 1);
                 Assert.InRange(data.To, -1, document.NodeCount - 1);
                 if (data.From >= 0)
@@ -149,6 +152,8 @@ public sealed class ZenUmlConformanceTests {
                 if (data.To >= 0)
                     Assert.Equal(SyntaxKind.ZenUmlParticipant, document.Row(data.To).Kind);
             }
+        }
+
         Assert.All(document.Diagnostics.ToArray(), diagnostic => {
             Assert.InRange(diagnostic.Span.Start, 0, source.Length);
             Assert.InRange(diagnostic.Span.End, diagnostic.Span.Start, source.Length);
@@ -166,31 +171,42 @@ public sealed class ZenUmlConformanceTests {
             obj.Remove("warnings");
             if (obj.ContainsKey("createdBy"))
                 obj["createdBy"] = true;
-            foreach (var child in obj.ToArray())
+            foreach (KeyValuePair<string, JsonNode?> child in obj.ToArray()) {
                 if (child.Value is not null)
                     CleanExpected(child.Value);
+            }
         }
-        else if (node is JsonArray array)
-            foreach (JsonNode? item in array)
+        else if (node is JsonArray array) {
+            foreach (JsonNode? item in array) {
                 if (item is not null)
                     CleanExpected(item);
+            }
+        }
     }
 
     internal static JsonObject Model(MermaidDocument document) {
         ZenUmlDiagram diagram = default;
-        foreach (var item in document.Root.Children<ZenUmlDiagram>())
+        foreach (ZenUmlDiagram item in document.Root.Children<ZenUmlDiagram>())
             diagram = item;
         var participantList = new List<ZenUmlParticipant>();
-        foreach (var participant in document.Descendants<ZenUmlParticipant>())
+        foreach (ZenUmlParticipant participant in document.Descendants<ZenUmlParticipant>()) {
             if (participant.IsCanonical)
                 participantList.Add(participant);
-        var participants = participantList.ToArray();
+        }
+
+        ZenUmlParticipant[] participants = participantList.ToArray();
         var groupList = new List<ZenUmlGroup>();
-        foreach (var group in diagram.Groups)
+        foreach (ZenUmlGroup group in diagram.Groups)
             groupList.Add(group);
-        var groups = groupList.ToArray();
-        string Name(ZenUmlParticipant participant) => participant.Node.IsDefault ? "_STARTER_" : participant.GetNameText();
-        string GroupId(int row) => "g:" + (Array.FindIndex(groups, group => group.Node.Index == row) + 1).ToString(CultureInfo.InvariantCulture);
+        ZenUmlGroup[] groups = groupList.ToArray();
+        string Name(ZenUmlParticipant participant) {
+            return participant.Node.IsDefault ? "_STARTER_" : participant.GetNameText();
+        }
+
+        string GroupId(int row) {
+            return "g:" + (Array.FindIndex(groups, group => group.Node.Index == row) + 1).ToString(CultureInfo.InvariantCulture);
+        }
+
         JsonObject Member(ZenUmlParticipant participant) {
             var result = new JsonObject { ["id"] = Name(participant), ["label"] = participant.GetLabelText(), ["kind"] = participant.Kind.ToString().ToLowerInvariant(), ["explicit"] = participant.IsExplicit };
             if (!participant.ShortcodeSpan.IsEmpty)
@@ -214,7 +230,7 @@ public sealed class ZenUmlConformanceTests {
         }
         JsonArray Statements(SyntaxChildren<ZenUmlStatement> statements) {
             var result = new JsonArray();
-            foreach (var statement in statements) {
+            foreach (ZenUmlStatement statement in statements) {
                 string kind = statement.Kind == ZenUmlStatementKind.Reference ? "ref" : statement.Kind.ToString().ToLowerInvariant();
                 var item = new JsonObject { ["kind"] = kind };
                 if (statement.Kind is ZenUmlStatementKind.Sync or ZenUmlStatementKind.Async or ZenUmlStatementKind.Create or ZenUmlStatementKind.Return) {
@@ -246,7 +262,7 @@ public sealed class ZenUmlConformanceTests {
                 if (statement.Kind == ZenUmlStatementKind.Fragment) {
                     item["fragment"] = statement.Fragment.ToString().ToLowerInvariant();
                     var sections = new JsonArray();
-                    foreach (var section in statement.Sections) {
+                    foreach (ZenUmlSection section in statement.Sections) {
                         string sectionKind = section.KeywordSpan.IsEmpty ? "section"
                             : section.Kind == ZenUmlSectionKind.ElseIf ? "else if" : document.Text(section.KeywordSpan).ToString();
                         var branch = new JsonObject { ["kind"] = sectionKind, ["statements"] = Statements(section.Statements) };
@@ -260,7 +276,7 @@ public sealed class ZenUmlConformanceTests {
                 if (statement.Kind == ZenUmlStatementKind.Reference) {
                     item["label"] = statement.GetLabelText();
                     var names = new JsonArray();
-                    foreach (var reference in statement.References)
+                    foreach (ZenUmlReference reference in statement.References)
                         names.Add(Name(reference.Participant));
                     item["participants"] = names;
                 }
@@ -274,15 +290,17 @@ public sealed class ZenUmlConformanceTests {
         if (document.TryGetTitle(out SourceSpan title))
             model["title"] = document.Text(title).ToString();
         var members = new JsonArray();
-        foreach (var participant in participants)
+        foreach (ZenUmlParticipant participant in participants)
             members.Add(Member(participant));
         model["participants"] = members;
         var containers = new JsonArray();
-        foreach (var group in groups) {
+        foreach (ZenUmlGroup group in groups) {
             var names = new JsonArray();
-            foreach (var participant in group.Node.Children<ZenUmlParticipant>())
+            foreach (ZenUmlParticipant participant in group.Node.Children<ZenUmlParticipant>()) {
                 if (participant.IsDeclaration)
                     names.Add(Name(participant));
+            }
+
             var item = new JsonObject { ["id"] = GroupId(group.Node.Index), ["participants"] = names };
             Put(item, "label", group.LabelSpan);
             if (group.LabelSpan.Start > 0)
@@ -292,9 +310,9 @@ public sealed class ZenUmlConformanceTests {
         }
         model["groups"] = containers;
         model["statements"] = Statements(diagram.Statements);
-        foreach (var node in document.Descendants<SyntaxNode>()) {
+        foreach (SyntaxNode node in document.Descendants<SyntaxNode>()) {
             if (node.Kind is SyntaxKind.AccessibleTitle or SyntaxKind.AccessibleDescription) {
-                ref var data = ref node.Data<PreambleData>();
+                ref PreambleData data = ref node.Data<PreambleData>();
                 model[node.Kind == SyntaxKind.AccessibleTitle ? "accTitle" : "accDescr"] = document.Text(data.Value).ToString().Trim();
             }
         }

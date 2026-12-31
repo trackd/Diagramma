@@ -1,5 +1,3 @@
-using Diagramma.Mermaid.Parsing;
-
 namespace Diagramma.Mermaid.Diagrams.Class;
 
 /// <summary>Pipeline entry for <c>classDiagram</c> and <c>classDiagram-v2</c>.</summary>
@@ -23,7 +21,7 @@ internal sealed class ClassParser : IDiagramParser, IConfiguredDiagram, ITextLay
 
     string[] IDiagramParser.Headers => ["classDiagram", "classDiagram-v2"];
     string[] IDiagramParser.Keywords => ["class", "namespace", "direction", "note", "classDef", "style", "click", "link", "callback", "cssClass"];
-    (string Word, string[] Values)[] IDiagramParser.Values => [("direction", [..FixFinder.Directions])];
+    (string Word, string[] Values)[] IDiagramParser.Values => [("direction", [.. FixFinder.Directions])];
 
     /// <summary>
     /// Mermaid 13 detects any text that starts with <c>classDiagram</c> (diagram-class parser/detect.ts), so

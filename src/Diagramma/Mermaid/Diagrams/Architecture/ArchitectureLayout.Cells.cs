@@ -63,9 +63,13 @@ internal static partial class ArchitectureLayout {
         }
 
         // A junction takes an icon's square, though it is drawn as a point.
-        Vector2 CellSize(Unit unit) => nodes[unit.Node].Shape == ShapeKind.InitialState ? Vector2.Max(new(unit.IconSize), unit.Size) : unit.Size;
+        Vector2 CellSize(Unit unit) {
+            return nodes[unit.Node].Shape == ShapeKind.InitialState ? Vector2.Max(new(unit.IconSize), unit.Size) : unit.Size;
+        }
 
-        float Middle(Unit unit, float height) => nodes[unit.Node].Shape == ShapeKind.InitialState ? height / 2 : unit.BodySize.Y / 2;
+        float Middle(Unit unit, float height) {
+            return nodes[unit.Node].Shape == ShapeKind.InitialState ? height / 2 : unit.BodySize.Y / 2;
+        }
 
         // An edge's label widens the gap its edge crosses, or its column when it runs up or down in one. That of a straight level line
         // widens nothing: it is wrapped to the line and hangs under it (diagram-architecture layout/layout.ts laidOut). With other captions
@@ -76,12 +80,13 @@ internal static partial class ArchitectureLayout {
                 if (routes[i].Text is not { Size.X: > CellGap } || !StraightAcross(edges[i]))
                     continue;
                 ends ??= [];
-                foreach ((int, char) end in (ReadOnlySpan<(int, char)>)[(End(edges[i].From, edges[i].FromGroup).Node, edges[i].FromPort), (End(edges[i].To, edges[i].ToGroup).Node, edges[i].ToPort)])
+                foreach ((int, char) end in (ReadOnlySpan<(int, char)>)[(End(edges[i].From, edges[i].FromGroup).Node, edges[i].FromPort), (End(edges[i].To, edges[i].ToGroup).Node, edges[i].ToPort)]) {
                     if (!ends.Add(end))
                         (shared ??= []).Add(end);
+                }
             }
             for (int i = 0; i < edges.Count; i++) {
-                if (routes[i].Text is not { Size: { X: > 0 } size } )
+                if (routes[i].Text is not { Size: { X: > 0 } size })
                     continue;
                 Unit a = End(edges[i].From, edges[i].FromGroup), b = End(edges[i].To, edges[i].ToGroup);
                 if (StraightAcross(edges[i]) && (shared is null || !(shared.Contains((a.Node, edges[i].FromPort)) || shared.Contains((b.Node, edges[i].ToPort)))))
@@ -100,7 +105,9 @@ internal static partial class ArchitectureLayout {
             }
         }
 
-        Unit End(int node, bool group) => units[group && nodes[node].Parent >= 0 ? nodes[node].Parent : node];
+        Unit End(int node, bool group) {
+            return units[group && nodes[node].Parent >= 0 ? nodes[node].Parent : node];
+        }
 
         // Between a right side and a left one after it, at one height: services and junctions of one row have the middles of their icons
         // in line, and the end on a group's side is in line with the other. Which row a service is in does not depend on any label.
@@ -110,7 +117,7 @@ internal static partial class ArchitectureLayout {
             Unit from = End(edge.From, edge.FromGroup), to = End(edge.To, edge.ToGroup);
             if (edge.FromPort == 'R' ? from.LastColumn >= to.Column : to.LastColumn >= from.Column)
                 return false;
-            return from.Row >= to.Row && from.LastRow <= to.LastRow || to.Row >= from.Row && to.LastRow <= from.LastRow && to.Children.Count == 0;
+            return (from.Row >= to.Row && from.LastRow <= to.LastRow) || (to.Row >= from.Row && to.LastRow <= from.LastRow && to.Children.Count == 0);
         }
 
         // The room round each group, kept on the rows and columns at its edges. A group that shares an edge with one inside it
@@ -126,9 +133,11 @@ internal static partial class ArchitectureLayout {
                 Vector2 title = TitleSize(unit), low = unit.Min + new Vector2(pad) + (unit.Extra / 2), high = unit.Size + new Vector2(pad) + (unit.Extra / 2);
                 if (title.Y > 0) {
                     float band = MathF.Max(pad, title.Y + 12), clearance = 0;
-                    foreach (Unit child in unit.Children)
+                    foreach (Unit child in unit.Children) {
                         if (child.Row == unit.Row && nodes[child.Node].Shape != ShapeKind.InitialState)
                             clearance = MathF.Max(clearance, UpperPortClearance(child.Node, nodes, edges, routes));
+                    }
+
                     if (clearance > 0)
                         band = MathF.Max(band, unit.TitleOffset.Y + title.Y + (clearance * 1.5f) + 2);
                     low.Y += band - pad;
@@ -191,7 +200,7 @@ internal static partial class ArchitectureLayout {
                     bias = Vector2.Max(bias, Bias(unit, edge.From, edge.FromPort, edge.FromGroup));
                     bias = Vector2.Max(bias, Bias(unit, edge.To, edge.ToPort, edge.ToGroup));
                 }
-                Vector2 grow = Vector2.Max(Vector2.Zero, required + bias - unit.Size);
+                var grow = Vector2.Max(Vector2.Zero, required + bias - unit.Size);
                 if (grow.X < 0.5f && grow.Y < 0.5f)
                     continue;
                 unit.Extra += grow;
@@ -214,29 +223,37 @@ internal static partial class ArchitectureLayout {
     /// its items: the services in the order written and the junctions, <paramref name="leaves"/> of them, then every group after the one it is in.
     /// </summary>
     private static CompassPlacer Grid(List<Node> nodes, List<Edge> edges, List<(bool Row, List<int> Nodes)> aligned, out List<int> order, out int leaves) {
-        var item = new int[nodes.Count];
+        int[] item = new int[nodes.Count];
         item.AsSpan().Fill(-1);
-        var items = order = new List<int>(nodes.Count);
-        for (int i = 0; i < nodes.Count; i++)
+        List<int> items = order = new List<int>(nodes.Count);
+        for (int i = 0; i < nodes.Count; i++) {
             if (nodes[i].Shape is not (ShapeKind.Cluster or ShapeKind.InitialState))
                 Add(i);
-        for (int i = 0; i < nodes.Count; i++)
+        }
+
+        for (int i = 0; i < nodes.Count; i++) {
             if (nodes[i].Shape == ShapeKind.InitialState)
                 Add(i);
+        }
+
         leaves = items.Count;
-        for (int i = 0; i < nodes.Count; i++)
+        for (int i = 0; i < nodes.Count; i++) {
             if (nodes[i].Shape == ShapeKind.Cluster)
                 AddGroup(i);
-        var parents = new int[items.Count];
+        }
+
+        int[] parents = new int[items.Count];
         for (int i = 0; i < parents.Length; i++)
             parents[i] = nodes[items[i]].Parent is >= 0 and var parent ? item[parent] - leaves : -1;
         var links = new (int, int, int, int)[edges.Count];
         for (int i = 0; i < links.Length; i++)
             links[i] = (item[edges[i].From], item[edges[i].To], Side(edges[i].FromPort), Side(edges[i].ToPort));
         var placer = new CompassPlacer(parents.AsSpan(0, leaves), parents.AsSpan(leaves), links.Length);
-        foreach ((bool inRow, List<int> line) in aligned)
+        foreach ((bool inRow, List<int> line) in aligned) {
             for (int i = 1; i < line.Count; i++)
                 placer.Align(item[line[i - 1]], item[line[i]], inRow);
+        }
+
         placer.Place(links);
         return placer;
 
@@ -253,20 +270,26 @@ internal static partial class ArchitectureLayout {
             Add(node);
         }
 
-        static int Side(char port) => port switch { 'L' => CompassPlacer.Left, 'R' => CompassPlacer.Right, 'T' => CompassPlacer.Top, _ => CompassPlacer.Bottom };
+        static int Side(char port) {
+            return port switch { 'L' => CompassPlacer.Left, 'R' => CompassPlacer.Right, 'T' => CompassPlacer.Top, _ => CompassPlacer.Bottom };
+        }
     }
 
     /// <summary>The rows or columns that hold a service, a junction or an empty group, in order.</summary>
     private static int[] Lines(List<Unit> order, int leaves, bool rows) {
-        var lines = new int[order.Count];
+        int[] lines = new int[order.Count];
         int count = 0, distinct = 0;
-        for (int i = 0; i < order.Count; i++)
+        for (int i = 0; i < order.Count; i++) {
             if (i < leaves || order[i].Children.Count == 0)
                 lines[count++] = rows ? order[i].Row : order[i].Column;
+        }
+
         lines.AsSpan(0, count).Sort();
-        for (int i = 0; i < count; i++)
+        for (int i = 0; i < count; i++) {
             if (distinct == 0 || lines[distinct - 1] != lines[i])
                 lines[distinct++] = lines[i];
+        }
+
         return lines[..distinct];
     }
 
@@ -291,8 +314,9 @@ internal static partial class ArchitectureLayout {
             unit.BodySize = Vector2.Max(unit.BodySize, new(MathF.Max(unit.IconSize, unit.Text?.Size.X ?? 0) + 12, unit.IconSize + unit.CaptionHeight + 12));
             unit.Size = unit.BodySize;
         }
-        else
+        else {
             unit.Size = new(MathF.Max(unit.BodySize.X, unit.Text?.Size.X ?? 0), unit.BodySize.Y + unit.CaptionHeight);
+        }
     }
 
     /// <summary>

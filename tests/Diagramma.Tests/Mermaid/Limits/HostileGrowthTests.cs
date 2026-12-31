@@ -1,7 +1,6 @@
-using System.Numerics;
 using System.Globalization;
+using System.Numerics;
 using System.Text;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Limits;
 
@@ -11,7 +10,7 @@ namespace Diagramma.Tests.Mermaid.Limits;
 /// </summary>
 public class HostileGrowthTests {
     private static string Lines(string header, int count, Func<int, string> line) {
-        var source = new StringBuilder(header).Append('\n');
+        StringBuilder source = new StringBuilder(header).Append('\n');
         for (int i = 0; i < count; i++)
             source.Append(line(i)).Append('\n');
         return source.ToString();
@@ -127,7 +126,7 @@ public class HostileGrowthTests {
         List<(Vector2 Min, Vector2 Max)> placed = [];
         for (int i = 0; i < Count; i++) {
             Vector2 min = default;
-            int looks = Diagramma.Charts.Content.ScheduleContent.PlaceMarkerLabel(placed, ref min, new(40, 15), 6);
+            int looks = ScheduleContent.PlaceMarkerLabel(placed, ref min, new(40, 15), 6);
             Assert.InRange(looks, 0, i);
             Assert.Equal(i * 21, min.Y);
         }
@@ -141,23 +140,23 @@ public class HostileGrowthTests {
     [Fact]
     public void PolygonFill_CostsWhatItCovers() {
         const int Size = 2000;
-        var pixels = new byte[Size * Size * 4];
-        var coverage = new float[Size + 2];
-        var painter = new Diagramma.Rendering.Painting.PixelPainter(pixels, Size, Size, coverage);
-        Diagramma.Rendering.Painting.PixelPainter.t_fillWork = 0;
+        byte[] pixels = new byte[Size * Size * 4];
+        float[] coverage = new float[Size + 2];
+        var painter = new PixelPainter(pixels, Size, Size, coverage);
+        PixelPainter.t_fillWork = 0;
         painter.FillPolygon([new(0, 0), new(6, 0), new(Size, Size - 6), new(Size, Size)]);
         // Two sides and about eight pixels in a row; the reach of the band is 2,000.
-        Assert.InRange(Diagramma.Rendering.Painting.PixelPainter.t_fillWork, 1, Size * 24);
+        Assert.InRange(PixelPainter.t_fillWork, 1, Size * 24);
 
-        var circle = new System.Numerics.Vector2[4000];
+        var circle = new Vector2[4000];
         for (int i = 0; i < circle.Length; i++) {
             (double sin, double cos) = Math.SinCos(i * 2 * Math.PI / circle.Length);
             circle[i] = new(1000 + (900 * (float)cos), 1000 + (900 * (float)sin));
         }
-        Diagramma.Rendering.Painting.PixelPainter.t_fillWork = 0;
+        PixelPainter.t_fillWork = 0;
         painter.FillPolygon(circle);
         // The parts of the outline in a row, of 4,000 / 128 sides each, and not all of it.
-        Assert.InRange(Diagramma.Rendering.Painting.PixelPainter.t_fillWork, 1, 1801 * 400);
+        Assert.InRange(PixelPainter.t_fillWork, 1, 1801 * 400);
     }
 
     /// <summary>
@@ -169,25 +168,25 @@ public class HostileGrowthTests {
     [InlineData(1000)]
     public void ThickCurve_CostsWhatItCovers(int width) {
         const int Size = 600;
-        var pixels = new byte[Size * Size * 4];
-        var painter = new Diagramma.Rendering.Painting.PixelPainter(pixels, Size, Size, new float[Size + 2]);
-        painter.SetInk(new Diagramma.RgbaColor(0));
-        var curve = new System.Numerics.Vector2[500];
+        byte[] pixels = new byte[Size * Size * 4];
+        var painter = new PixelPainter(pixels, Size, Size, new float[Size + 2]);
+        painter.SetInk(new RgbaColor(0));
+        var curve = new Vector2[500];
         for (int i = 0; i < curve.Length; i++) {
             (double sin, double cos) = Math.SinCos(i * Math.PI / 2 / curve.Length);
             curve[i] = new(500 * (float)cos, 500 * (float)sin);
         }
-        Diagramma.Rendering.Painting.PixelPainter.t_strokeWork = 0;
+        PixelPainter.t_strokeWork = 0;
         painter.StrokePolyline(curve, false, width, false, null);
         // A few looks at a pixel, not one for each of the hundreds of runs that reach it.
-        Assert.InRange(Diagramma.Rendering.Painting.PixelPainter.t_strokeWork, 1, Size * Size * 8);
+        Assert.InRange(PixelPainter.t_strokeWork, 1, Size * Size * 8);
 
         for (int y = 0; y < Size; y += 7) {
             for (int x = 0; x < Size; x += 7) {
                 float nearest = float.PositiveInfinity;
                 for (int i = 0; i + 1 < curve.Length; i++) {
-                    System.Numerics.Vector2 at = new(x + 0.5f, y + 0.5f), run = curve[i + 1] - curve[i];
-                    float t = Math.Clamp(System.Numerics.Vector2.Dot(at - curve[i], run) / run.LengthSquared(), 0, 1);
+                    Vector2 at = new(x + 0.5f, y + 0.5f), run = curve[i + 1] - curve[i];
+                    float t = Math.Clamp(Vector2.Dot(at - curve[i], run) / run.LengthSquared(), 0, 1);
                     nearest = Math.Min(nearest, (at - curve[i] - (run * t)).Length());
                 }
                 float expected = Math.Clamp((width / 2f) + 0.5f - nearest, 0, 1) * 255;
@@ -203,24 +202,24 @@ public class HostileGrowthTests {
     [Fact]
     public void ThickDashedCurve_KeepsItsGaps_AndAnOutlineCostsWhatItCovers() {
         const int Size = 600;
-        var pixels = new byte[Size * Size * 4];
-        var painter = new Diagramma.Rendering.Painting.PixelPainter(pixels, Size, Size, new float[Size + 2]);
-        painter.SetInk(new Diagramma.RgbaColor(0));
-        var curve = new System.Numerics.Vector2[400];
+        byte[] pixels = new byte[Size * Size * 4];
+        var painter = new PixelPainter(pixels, Size, Size, new float[Size + 2]);
+        painter.SetInk(new RgbaColor(0));
+        var curve = new Vector2[400];
         for (int i = 0; i < curve.Length; i++) {
             (double sin, double cos) = Math.SinCos(i * Math.PI / 2 / (curve.Length - 1));
             curve[i] = new(400 * (float)cos, 400 * (float)sin);
         }
-        painter.StrokePolyline(curve, false, 200, true, new Diagramma.Rendering.StrokePattern(40, 40));
+        painter.StrokePolyline(curve, false, 200, true, new StrokePattern(40, 40));
         foreach (int radius in new[] { 320, 400, 480 }) {
             for (int dash = 1; dash < 6; dash++) {
                 Assert.Equal(255, Alpha(radius, (dash * 80) + 20));
                 Assert.Equal(0, Alpha(radius, (dash * 80) + 60));
             }
         }
-        Diagramma.Rendering.Painting.PixelPainter.t_strokeWork = 0;
-        painter.StrokePolyline(curve, true, 200, true, new Diagramma.Rendering.StrokePattern(40, 40));
-        Assert.InRange(Diagramma.Rendering.Painting.PixelPainter.t_strokeWork, 1, Size * Size * 8);
+        PixelPainter.t_strokeWork = 0;
+        painter.StrokePolyline(curve, true, 200, true, new StrokePattern(40, 40));
+        Assert.InRange(PixelPainter.t_strokeWork, 1, Size * Size * 8);
 
         // The pixel at a distance along the line, on a circle beside it.
         byte Alpha(int radius, float along) {

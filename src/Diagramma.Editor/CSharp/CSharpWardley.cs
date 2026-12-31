@@ -40,7 +40,7 @@ internal sealed class CSharpWardley(SourceModel model, CSharpCode code) : CSharp
                     break;
                 }
                 case SyntaxKind.WardleyPipeline: {
-                    var pipeline = node.As<WardleyPipeline>();
+                    WardleyPipeline pipeline = node.As<WardleyPipeline>();
                     string name = Name(pipeline.Name);
                     if (pipelines.ContainsValue(node) && written.Contains(name))
                         Pipeline(pipeline, name);
@@ -52,7 +52,7 @@ internal sealed class CSharpWardley(SourceModel model, CSharpCode code) : CSharp
                     Link(node.As<WardleyLink>());
                     break;
                 case SyntaxKind.WardleyEvolve: {
-                    var evolve = node.As<WardleyEvolve>();
+                    WardleyEvolve evolve = node.As<WardleyEvolve>();
                     string name = Name(evolve.Name);
                     if (IsKnown(name))
                         Code.Call(CSharpNames.Evolve, Text(name), Share(evolve.Target));
@@ -67,7 +67,7 @@ internal sealed class CSharpWardley(SourceModel model, CSharpCode code) : CSharp
                     Stages(node.As<WardleyEvolution>());
                     break;
                 case SyntaxKind.WardleySize:
-                    var size = node.As<WardleySize>();
+                    WardleySize size = node.As<WardleySize>();
                     if (size is { Width: > 0, Height: > 0 })
                         Code.Call(CSharpNames.Size, CSharpText.Number(size.Width), CSharpText.Number(size.Height));
                     else
@@ -95,8 +95,9 @@ internal sealed class CSharpWardley(SourceModel model, CSharpCode code) : CSharp
 
     private void Component(WardleyComponent component, string name) {
         (string? up, string? right) = Place(component.Visibility, component.Evolution);
-        if (component.Kind == WardleyComponentKind.Anchor)
+        if (component.Kind == WardleyComponentKind.Anchor) {
             Code.Call(CSharpNames.Anchor, Text(name), up, right);
+        }
         else {
             Code.Call(CSharpNames.Component, Text(name), up, right, component.Strategy == WardleyStrategy.None ? null : Of(component.Strategy),
                 component.HasInertia ? Named(CSharpNames.InertiaArgument, "true") : null, Offset(component));

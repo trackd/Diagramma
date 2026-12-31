@@ -64,7 +64,7 @@ internal static class SourceLinks {
             char value = safe[at];
             bool encode = value switch {
                 <= ' ' or '"' or '<' or '>' or '\\' or '^' or '`' or '{' or '|' or '}' or '\u007F' => true,
-                >= '\u0080' and <= '\u009F' or '\u2028' or '\u2029' => true,
+                (>= '\u0080' and <= '\u009F') or '\u2028' or '\u2029' => true,
                 '%' => at + 1 < safe.Length && safe[at + 1] == '%', // a Mermaid comment or directive
                 '#' => unquoted,
                 ';' => unquoted || EndsCode(safe.AsSpan(0, at)), // `#quot;` and the like are entity codes to Mermaid

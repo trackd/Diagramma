@@ -21,7 +21,7 @@ internal static class AgentflowQuotedScalar {
             value = text;
             return true;
         }
-        var decoded = new System.Text.StringBuilder(text.Length);
+        var decoded = new StringBuilder(text.Length);
         value = string.Empty;
         for (int index = 0; index < text.Length; index++) {
             if (text[index] == '"')
@@ -30,7 +30,7 @@ internal static class AgentflowQuotedScalar {
                 decoded.Append(text[index]);
                 continue;
             }
-            if (!Parsing.Tokens.YamlQuoted.TryEscape(text.AsSpan(index + 1), out char first, out char second, out int read))
+            if (!YamlQuoted.TryEscape(text.AsSpan(index + 1), out char first, out char second, out int read))
                 return false;
             decoded.Append(first);
             if (second != '\0')
@@ -45,7 +45,7 @@ internal static class AgentflowQuotedScalar {
         text = text.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n');
         if (!text.Contains('\n'))
             return text;
-        var folded = new System.Text.StringBuilder(text.Length);
+        var folded = new StringBuilder(text.Length);
         ReadOnlySpan<char> rest = text;
         while (rest.IndexOf('\n') is >= 0 and var at) {
             folded.Append(rest[..at].TrimEnd(" \t"));
@@ -63,7 +63,7 @@ internal static class AgentflowQuotedScalar {
     private static string JoinLines(string text) {
         if (!text.Contains('\n'))
             return text;
-        var joined = new System.Text.StringBuilder(text.Length + 8);
+        var joined = new StringBuilder(text.Length + 8);
         ReadOnlySpan<char> rest = text;
         while (rest.IndexOf('\n') is >= 0 and var at) {
             joined.Append(rest[..at]).Append("<br/>");

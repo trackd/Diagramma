@@ -1,7 +1,5 @@
 using System.Globalization;
 using System.Xml.Linq;
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Layout.Pixels.Layered;
 
@@ -56,8 +54,10 @@ public sealed class LayeredPlacementTests {
         Assert.True(heads > 0);
         Assert.Equal(heads, Heads(Svg("---\nconfig:\n  class:\n    curve: basis\n---\n" + body)));
 
-        static int Heads(XElement svg) => svg.Descendants().Count(static e => e.Name.LocalName is "polygon" or "polyline"
-            || e.Name.LocalName == "path" && (string?)e.Attribute("fill") is not (null or "none"));
+        static int Heads(XElement svg) {
+            return svg.Descendants().Count(static e => e.Name.LocalName is "polygon" or "polyline"
+            || (e.Name.LocalName == "path" && (string?)e.Attribute("fill") is not (null or "none")));
+        }
     }
 
     /// <summary>

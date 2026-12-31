@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.ObjectModel;
 using System.Globalization;
 
 namespace Diagramma.PowerShell.Sources;
@@ -8,7 +9,9 @@ internal sealed class Selector {
     private readonly ScriptBlock? _script;
     private readonly string[] _names;
 
-    private Selector(string parameter, ScriptBlock? script, string[] names, bool isGiven) => (Parameter, _script, _names, IsGiven) = (parameter, script, names, isGiven);
+    private Selector(string parameter, ScriptBlock? script, string[] names, bool isGiven) {
+        (Parameter, _script, _names, IsGiven) = (parameter, script, names, isGiven);
+    }
 
     internal string Parameter { get; }
 
@@ -61,13 +64,15 @@ internal sealed class Selector {
             _ => throw new SettingException("InvalidProperty", $"-{parameter}: a calculated property needs an Expression, which is a script block or a property's name.", table),
         };
 
-        static bool Means(string key, string whole) => key.Length > 0 && whole.StartsWith(key, StringComparison.OrdinalIgnoreCase);
+        static bool Means(string key, string whole) {
+            return key.Length > 0 && whole.StartsWith(key, StringComparison.OrdinalIgnoreCase);
+        }
     }
 
     internal object? Of(PSObject item) {
         _isRead = true;
         if (_script is not null) {
-            var found = _script.InvokeWithContext(null, [new PSVariable("_", item)]);
+            Collection<PSObject> found = _script.InvokeWithContext(null, [new PSVariable("_", item)]);
             object? value = found.Count switch { 0 => null, 1 => found[0], _ => found };
             IsFound |= value is not null;
             return value is null ? null : Records.Unwrap(value);

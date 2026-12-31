@@ -1,4 +1,3 @@
-using Diagramma;
 using Diagramma.Markdig;
 
 namespace Markdig;

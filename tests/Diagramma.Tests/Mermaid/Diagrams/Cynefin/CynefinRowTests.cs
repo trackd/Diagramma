@@ -1,7 +1,5 @@
 using System.Text.RegularExpressions;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
-using Diagramma.Tests.Imaging;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Cynefin;
 

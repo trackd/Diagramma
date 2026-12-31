@@ -86,9 +86,9 @@ internal static class HonourSides {
             ends.Add(t);
             int at = ends.Count - 2;
             if (edge.FromSide != '\0')
-                named.Add((edge.From * 4 + SideIndex(s.Side), at, at + 1));
+                named.Add(((edge.From * 4) + SideIndex(s.Side), at, at + 1));
             if (edge.ToSide != '\0')
-                named.Add((edge.To * 4 + SideIndex(t.Side), at + 1, at));
+                named.Add(((edge.To * 4) + SideIndex(t.Side), at + 1, at));
         }
         if (todo.Count == 0)
             return budget;
@@ -104,7 +104,7 @@ internal static class HonourSides {
         var sequences = new List<Vector2>?[edges.Length];
         for (int k = 0; k < todo.Count; k++) {
             int e = todo[k];
-            End s = ends[k * 2], t = ends[k * 2 + 1];
+            End s = ends[k * 2], t = ends[(k * 2) + 1];
             List<Vector2> was = routes[e];
             List<Vector2> seq = Route(s, t, walls, near, lanes, corner, ref budget);
             List<Vector2> redrawn = Clean(seq);
@@ -200,8 +200,8 @@ internal static class HonourSides {
         int count = named.Count;
         if (count < 2)
             return;
-        var way = new double[count];
-        var order = new int[count];
+        double[] way = new double[count];
+        int[] order = new int[count];
         for (int i = 0; i < count; i++) {
             End end = ends[named[i].End];
             Vector2 o = ends[named[i].Far].P, b = end.Centre;
@@ -340,8 +340,10 @@ internal static class HonourSides {
                         near.Add(w);
                 }
             }
-            else
+            else {
                 lanes.Clear();
+            }
+
             for (int axis = 0; axis < 2; axis++) {
                 bool x = axis == 0;
                 Try(Get(to, x), x, ref low, ref spent, path, best);
@@ -419,7 +421,9 @@ internal static class HonourSides {
             return With(end.P, x, Get(end.P, x) + (sign * (corner + end.Extra)));
         }
 
-        static Wall Box(in End end) => new() { X0 = end.Min.X, Y0 = end.Min.Y, X1 = end.Max.X, Y1 = end.Max.Y };
+        static Wall Box(in End end) {
+            return new() { X0 = end.Min.X, Y0 = end.Min.Y, X1 = end.Max.X, Y1 = end.Max.Y };
+        }
     }
 
     // Repeats go, and so does a point the route runs straight on through.
@@ -471,7 +475,7 @@ internal static class HonourSides {
                     float by = side * 0.5f * ((offY ? size.Y : size.X) + (2 * gap));
                     Vector2 at = offY ? c with { Y = c.Y + by } : c with { X = c.X + by };
                     Wall box = RectOf(at, size);
-                    double d = Math.Sqrt(((double)at.X - w.X) * (at.X - w.X) + (((double)at.Y - w.Y) * (at.Y - w.Y)));
+                    double d = Math.Sqrt((((double)at.X - w.X) * (at.X - w.X)) + (((double)at.Y - w.Y) * (at.Y - w.Y)));
                     foreach (int k in near) {
                         if (Hits(box, walls[k]))
                             d += 1e6;

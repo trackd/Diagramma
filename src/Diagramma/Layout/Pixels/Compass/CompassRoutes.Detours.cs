@@ -1,5 +1,4 @@
 using System.Numerics;
-using Diagramma.Rendering;
 
 namespace Diagramma.Layout.Pixels.Compass;
 
@@ -49,9 +48,11 @@ internal static partial class CompassRoutes {
         Buffer16<Vector2> buffer = default, joined = default;
         Span<Vector2> p = buffer;
         int length = Elbows(route[..count], p);
-        for (int k = 1; k <= length - 3; k++)
+        for (int k = 1; k <= length - 3; k++) {
             if (blocker.Hit(p[k], p[k + 1], out Box box) && Slid(p[..length], k, in box, in blocker, partial ? Passes.WithNeighbours : Passes.Both))
                 moved = true;
+        }
+
         if (!moved)
             return count;
         length = Points(joined, p[..length]);
@@ -87,7 +88,9 @@ internal static partial class CompassRoutes {
             return length <= Stub ? null : port + (new Vector2(Sign(run.X), Sign(run.Y)) * Stub);
         }
 
-        static float Sign(float value) => MathF.Abs(value) < 0.01f ? 0 : MathF.Sign(value);
+        static float Sign(float value) {
+            return MathF.Abs(value) < 0.01f ? 0 : MathF.Sign(value);
+        }
     }
 
     /// <summary>Which passes over the slides a run gets: on its own, with its neighbours slid off a box in turn, or the one and then the other.</summary>
@@ -144,15 +147,20 @@ internal static partial class CompassRoutes {
         if (!Kept(p, q, k - 1) || !Kept(p, q, k + 1))
             return false;
         if (neighbours) {
-            for (int j = k - 1; j <= k + 1; j += 2)
+            for (int j = k - 1; j <= k + 1; j += 2) {
                 if (j > 0 && j < q.Length - 2 && blocker.Hit(q[j], q[j + 1], out box))
                     Slid(q, j, in box, in blocker, Passes.Alone);
+            }
         }
         return blocker.Clear(q.Slice(k - 1, 4));
 
-        static bool Kept(ReadOnlySpan<Vector2> p, ReadOnlySpan<Vector2> q, int j) => Going(p[j], p[j + 1]) is var way && (way == 0 || Going(q[j], q[j + 1]) == way);
+        static bool Kept(ReadOnlySpan<Vector2> p, ReadOnlySpan<Vector2> q, int j) {
+            return Going(p[j], p[j + 1]) is var way && (way == 0 || Going(q[j], q[j + 1]) == way);
+        }
 
-        static int Going(Vector2 a, Vector2 b) => MathF.Sign(b.X - a.X + b.Y - a.Y);
+        static int Going(Vector2 a, Vector2 b) {
+            return MathF.Sign(b.X - a.X + b.Y - a.Y);
+        }
     }
 
     /// <summary>
@@ -190,8 +198,9 @@ internal static partial class CompassRoutes {
         for (int i = 0; i < 4; i++) {
             float to = box.Past(i switch { 0 => Room, 1 => -Room, 2 => Stub, _ => -Stub }, flat);
             if (to > low && to < high && MathF.Abs(to - at) < MathF.Abs(best - at)
-                && !blocker.Hit(flat ? new(route[0].X, to) : new(to, route[0].Y), flat ? new(route[1].X, to) : new(to, route[1].Y), out _))
+                && !blocker.Hit(flat ? new(route[0].X, to) : new(to, route[0].Y), flat ? new(route[1].X, to) : new(to, route[1].Y), out _)) {
                 best = to;
+            }
         }
         if (!float.IsFinite(best))
             return false;
@@ -233,9 +242,11 @@ internal static partial class CompassRoutes {
         internal Space Space => space;
 
         internal bool Clear(ReadOnlySpan<Vector2> route) {
-            for (int i = 1; i < route.Length; i++)
+            for (int i = 1; i < route.Length; i++) {
                 if (Hit(route[i - 1], route[i], out _))
                     return false;
+            }
+
             return true;
         }
 
@@ -262,8 +273,9 @@ internal static partial class CompassRoutes {
         private readonly List<(Vector2 Start, Vector2 End, bool Caption)> _lines = [];
 
         /// <summary>The boxes with the node each is of.</summary>
-        internal Space(List<(Vector2 Min, Vector2 Max)> boxes, List<int> nodes, PixelRouter.SearchWork work) =>
+        internal Space(List<(Vector2 Min, Vector2 Max)> boxes, List<int> nodes, PixelRouter.SearchWork work) {
             (_boxes, _nodes, _work) = (new(boxes), nodes, work);
+        }
 
         internal bool Spent => _work.Spent;
 

@@ -1,7 +1,5 @@
 using System.Numerics;
-using static Diagramma.Layout.Cells.GraphLayout;
 using static Diagramma.Mermaid.Parsing.Tokens.SyntaxReader;
-using static Diagramma.Rendering.Palette;
 
 namespace Diagramma.Mermaid.Diagrams.Git;
 
@@ -102,7 +100,7 @@ internal static partial class GitLayout {
                 title = new Title(new SyntaxNode(document, row)).TextSpan is { Length: > 0 } text ? TextDrops.OneLine(Decode(document.Text(text))) : null;
                 continue;
             }
-            if (statement.Kind < SyntaxKind.FlowchartDiagram || statement.Kind == SyntaxKind.GitTag)
+            if (statement.Kind is < SyntaxKind.FlowchartDiagram or SyntaxKind.GitTag)
                 continue; // shared preamble and accessibility rows
             ref GitStatementData data = ref document.Table<GitStatementData>().Items[statement.Payload];
             if (data.Rejected)
@@ -169,8 +167,9 @@ internal static partial class GitLayout {
                 second = branches[other].Head;
                 ast = AstNames.On ? new("m:", name!, "#", AstName.Counted) : null;
             }
-            else if (id is null)
+            else if (id is null) {
                 ast = s_unnamed;
+            }
 
             if (statement.Kind == SyntaxKind.GitCherryPick) {
                 if (!commitIds.TryGetValue(id!, out cherry))
@@ -270,9 +269,11 @@ internal static partial class GitLayout {
     private static void KeepLatestCommits(List<Commit> commits, Dictionary<string, int> ids) {
         int[] positions = new int[commits.Count];
         int count = 0;
-        for (int i = 0; i < commits.Count; i++)
+        for (int i = 0; i < commits.Count; i++) {
             if (ids[commits[i].Id] == i)
                 positions[i] = count++;
+        }
+
         var survivors = new List<Commit>(count);
         for (int i = 0; i < commits.Count; i++) {
             Commit commit = commits[i];
@@ -284,7 +285,9 @@ internal static partial class GitLayout {
         commits.Clear();
         commits.AddRange(survivors);
 
-        int Parent(int index) => index < 0 ? -1 : positions[ids[commits[index].Id]];
+        int Parent(int index) {
+            return index < 0 ? -1 : positions[ids[commits[index].Id]];
+        }
     }
 
     /// <summary>

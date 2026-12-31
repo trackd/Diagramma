@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using System.Numerics;
 using System.Text;
 
@@ -6,7 +5,7 @@ namespace Diagramma.Tests.Mermaid.Diagrams.C4;
 
 /// <summary>C4 relation routes keep off the elements and titles they do not join, within the router's work budget.</summary>
 /// <remarks>Runs alone with the other wall-clock tests: the big grid's time limit failed under the parallel suite.</remarks>
-[Collection(Diagramma.Tests.Mermaid.Limits.HostileInput.Name)]
+[Collection(Limits.HostileInput.Name)]
 public sealed class C4RouterTests {
     [Theory]
     [InlineData("Rel(b, s6, \"uses\")")]
@@ -24,9 +23,11 @@ public sealed class C4RouterTests {
     public static TheoryData<int, int> Crowded {
         get {
             var data = new TheoryData<int, int>();
-            foreach (int margin in new[] { 10, 16 })
+            foreach (int margin in new[] { 10, 16 }) {
                 for (int seed = 0; seed < 40; seed++)
                     data.Add(margin, seed);
+            }
+
             return data;
         }
     }
@@ -35,10 +36,10 @@ public sealed class C4RouterTests {
     [MemberData(nameof(Crowded))]
     public void CrowdedGrid_RoutesLeaveAndReachTheirEndsFromOutside(int margin, int seed) {
         var random = new Random(seed);
-        var source = new StringBuilder("%%{init:{'c4':{'c4ShapeMargin':").Append(margin).Append("}}}%%\nC4Context\n");
+        StringBuilder source = new StringBuilder("%%{init:{'c4':{'c4ShapeMargin':").Append(margin).Append("}}}%%\nC4Context\n");
         for (int i = 0; i < 9; i++)
             source.Append("System(s").Append(i).Append(", \"S").Append(i).Append("\")\n");
-        for (int i = 0; i < 8 + seed % 3 * 4; i++) {
+        for (int i = 0; i < 8 + (seed % 3 * 4); i++) {
             int from = random.Next(9), to = random.Next(9);
             if (from != to)
                 source.Append("Rel(s").Append(from).Append(", s").Append(to).Append(", \"r").Append(i).Append("\")\n");
@@ -73,16 +74,19 @@ public sealed class C4RouterTests {
             router.Take([new(x, -100), new(x, 300)]);
         foreach (float y in (ReadOnlySpan<float>)[60, 67, 53])
             router.Take([new(-100, y), new(300, y)]);
-        var points = router.Route(0, 1, 0).Points;
+        List<Vector2> points = router.Route(0, 1, 0).Points;
         Assert.True(points.Count > 2);
-        foreach (C4Router.Box end in (ReadOnlySpan<C4Router.Box>)[a, b])
+        foreach (C4Router.Box end in (ReadOnlySpan<C4Router.Box>)[a, b]) {
             for (int p = 1; p + 1 < points.Count; p++)
                 Assert.False(points[p].X > end.Min.X && points[p].X < end.Max.X && points[p].Y > end.Min.Y && points[p].Y < end.Max.Y, $"corner {p} {points[p]} inside {end.Item}");
+        }
+
         Assert.True(OnBorder(a, points[0]) && OnBorder(b, points[^1]), $"{points[0]} {points[^1]}");
 
-        static bool OnBorder(in C4Router.Box box, Vector2 point) =>
-            (MathF.Abs(point.X - box.Min.X) < 0.5f || MathF.Abs(point.X - box.Max.X) < 0.5f) && point.Y >= box.Min.Y - 0.5f && point.Y <= box.Max.Y + 0.5f
-            || (MathF.Abs(point.Y - box.Min.Y) < 0.5f || MathF.Abs(point.Y - box.Max.Y) < 0.5f) && point.X >= box.Min.X - 0.5f && point.X <= box.Max.X + 0.5f;
+        static bool OnBorder(in C4Router.Box box, Vector2 point) {
+            return ((MathF.Abs(point.X - box.Min.X) < 0.5f || MathF.Abs(point.X - box.Max.X) < 0.5f) && point.Y >= box.Min.Y - 0.5f && point.Y <= box.Max.Y + 0.5f)
+            || ((MathF.Abs(point.Y - box.Min.Y) < 0.5f || MathF.Abs(point.Y - box.Max.Y) < 0.5f) && point.X >= box.Min.X - 0.5f && point.X <= box.Max.X + 0.5f);
+        }
     }
 
     [Theory]
@@ -94,13 +98,13 @@ public sealed class C4RouterTests {
         for (int i = 0; i < 100; i++)
             source.Append("System(s").Append(i).Append(", \"System ").Append(i).Append("\")\n");
         for (int i = 0; i < relations; i++)
-            source.Append("Rel(s").Append(i < 50 ? i : i < 60 ? (i - 50) * 10 : i * 13 % 100).Append(", s").Append(i < 50 ? 99 - i * 7 % 100 : i < 60 ? (i - 50) * 10 + 9 : (i * 13 + 47) % 100).Append(", \"Relation ").Append(i).Append("\")\n");
+            source.Append("Rel(s").Append(i < 50 ? i : i < 60 ? (i - 50) * 10 : i * 13 % 100).Append(", s").Append(i < 50 ? 99 - (i * 7 % 100) : i < 60 ? ((i - 50) * 10) + 9 : ((i * 13) + 47) % 100).Append(", \"Relation ").Append(i).Append("\")\n");
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source.ToString());
+        MermaidDocument document = context.ParseReused(source.ToString());
         string? title = null;
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = 10_000, MaxEdges = 10_000 };
         var watch = System.Diagnostics.Stopwatch.StartNew();
-        var graph = Assert.IsType<PixelGraph>(C4Layout.Arrange(document, options, ref title));
+        PixelGraph graph = Assert.IsType<PixelGraph>(C4Layout.Arrange(document, options, ref title));
         TimeSpan elapsed = watch.Elapsed;
         AssertRoutesClear(graph);
         AssertLabelsApart(graph);
@@ -123,7 +127,7 @@ public sealed class C4RouterTests {
         var router = new C4Router([a, b, c], [false, false, false], []);
         router.Charge(int.MaxValue);
         Assert.True(router.Spent);
-        var points = router.Route(0, 1, 0).Points;
+        List<Vector2> points = router.Route(0, 1, 0).Points;
         for (int p = 1; p < points.Count; p++)
             Assert.False(PixelRoutes.Crosses(points[p - 1], points[p], c.Min, c.Max), string.Join(" ", points));
         // Upright and level lines take the lane round as well.
@@ -140,16 +144,16 @@ public sealed class C4RouterTests {
         // A box with a loop on its right side, and an elbow from that side round a bar in the way of the straight line.
         C4Router.Box a = new(0, new(0, 0), new(100, 80), 0), b = new(1, new(200, 120), new(300, 200), 120), bar = new(2, new(110, 85), new(150, 115), 85);
         var router = new C4Router([a, b, bar], [false, false, false], []);
-        var loop = router.Loop(0, 0, 1).Points;
-        var points = router.Route(0, 1, 0).Points;
+        List<Vector2> loop = router.Loop(0, 0, 1).Points;
+        List<Vector2> points = router.Route(0, 1, 0).Points;
         Assert.Equal(a.Max.X, points[0].X, 2);
         Assert.True(MathF.Abs(points[0].Y - loop[0].Y) >= 12 && MathF.Abs(points[0].Y - loop[^1].Y) >= 12, $"{points[0]} beside the loop's {loop[0]} and {loop[^1]}");
     }
 
     internal static void AssertLabelsApart(PixelGraph graph) {
-        var edges = graph.Graph.Edges;
+        ReadOnlySpan<LayeredGraph.Edge> edges = graph.Graph.Edges;
         for (int i = 0; i < edges.Length; i++) {
-            var label = Label(edges[i]);
+            (Vector2 Min, Vector2 Max) label = Label(edges[i]);
             for (int box = 0; box < graph.Boxes.Count; box++)
                 Assert.False(Overlap(label, graph.Boxes[box].IsCluster ? Title(graph, box) : Bounds(graph.Graph.Items[box])), $"label {i} covers {graph.Boxes[box].Id}");
             for (int other = 0; other < i; other++)
@@ -167,22 +171,24 @@ public sealed class C4RouterTests {
 
     internal static void AssertRoutesClear(PixelGraph graph) {
         for (int edge = 0; edge < graph.Graph.Edges.Length; edge++) {
-            var route = graph.Graph.Route(edge);
+            ReadOnlySpan<Vector2> route = graph.Graph.Route(edge);
             int from = graph.Graph.Edges[edge].From, to = graph.Graph.Edges[edge].To;
             // A route leaves its own elements at once: no corner of it lies inside either.
             foreach (int end in (ReadOnlySpan<int>)[from, to]) {
-                var (low, high) = Bounds(graph.Graph.Items[end]);
-                for (int p = 1; p + 1 < route.Length && !graph.Boxes[end].IsCluster && from != to; p++)
+                (Vector2 low, Vector2 high) = Bounds(graph.Graph.Items[end]);
+                for (int p = 1; p + 1 < route.Length && !graph.Boxes[end].IsCluster && from != to; p++) {
                     Assert.False(route[p].X > low.X + 1 && route[p].X < high.X - 1 && route[p].Y > low.Y + 1 && route[p].Y < high.Y - 1,
                         $"relation {edge} has corner {p} {route[p]} inside {graph.Boxes[end].Id}");
+                }
             }
             for (int box = 0; box < graph.Boxes.Count; box++) {
-                var (min, max) = graph.Boxes[box].IsCluster ? Title(graph, box) : Bounds(graph.Graph.Items[box]);
+                (Vector2 min, Vector2 max) = graph.Boxes[box].IsCluster ? Title(graph, box) : Bounds(graph.Graph.Items[box]);
                 if (!graph.Boxes[box].IsCluster && (box == from || box == to))
                     continue;
-                for (int p = 1; p < route.Length; p++)
+                for (int p = 1; p < route.Length; p++) {
                     Assert.False(PixelRoutes.Crosses(route[p - 1], route[p], min + new Vector2(1), max - new Vector2(1)),
                         $"relation {edge} ({graph.Boxes[from].Id} to {graph.Boxes[to].Id}) crosses {graph.Boxes[box].Id}{(graph.Boxes[box].IsCluster ? "'s title" : "")} at {route[p - 1]} {route[p]}");
+                }
             }
         }
     }
@@ -191,13 +197,13 @@ public sealed class C4RouterTests {
 
     internal static (Vector2 Min, Vector2 Max) Title(PixelGraph graph, int box) {
         Vector2 size = graph.Boxes[box].LabelSize;
-        Vector2 min = new(graph.Graph.Items[box].Center.X - size.X / 2, graph.Graph.Items[box].Top + 8);
+        Vector2 min = new(graph.Graph.Items[box].Center.X - (size.X / 2), graph.Graph.Items[box].Top + 8);
         return (min, min + size);
     }
 
     internal static PixelGraph Arrange(string source, float? width = null) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         string? title = null;
         return Assert.IsType<PixelGraph>(C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width }, ref title));
     }

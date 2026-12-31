@@ -5,7 +5,8 @@
 // is an engine of its own here (canvasnet-svg, in Compare only). An engine with a PNG path also overrides RenderPng (source to PNG file bytes, at the engine's
 // default scale): Diagramma, ChartForgeX.Mermaid and CanvasNet.Mermaid. Mermaider and Meziantou.Framework.Mermaid have
 // no raster output.
-using System.Diagnostics.CodeAnalysis;
+using Diagramma.Mermaid;
+using Diagramma.Rendering;
 
 namespace Diagramma.Benchmarks;
 
@@ -78,43 +79,49 @@ public abstract class Engine {
 #if ENGINE_DIAGRAMMA
 public sealed class DiagrammaEngine : Engine {
     // A reused parser context, as an integrator rendering many diagrams would hold one; it reparses every call.
-    private readonly Diagramma.Mermaid.MermaidParserContext _context = new();
-    private readonly Diagramma.ImageRenderer _renderer = new();
-    private static readonly Diagramma.PixelLayoutOptions Options = new() {
-        DefaultTheme = Diagramma.DiagramTheme.Default, Width = 800, Now = new DateTime(2026, 1, 7), IncludeSource = false, // as no other engine writes it
+    private readonly MermaidParserContext _context = new();
+    private readonly ImageRenderer _renderer = new();
+    private static readonly PixelLayoutOptions Options = new() {
+        DefaultTheme = DiagramTheme.Default,
+        Width = 800,
+        Now = new DateTime(2026, 1, 7),
+        IncludeSource = false, // as no other engine writes it
     };
     public override string Name => "diagramma";
     public override string Package => "Diagramma (project reference)";
     public override RenderOutput Render(string source) {
-        using var document = _context.ParseReused(source);
-        if (!Diagramma.Mermaid.MermaidDiagram.TryArrange(document, out var scene, Options) || document.HasErrors) throw Fail(document);
+        using MermaidDocument document = _context.ParseReused(source);
+        if (!MermaidDiagram.TryArrange(document, out PixelScene? scene, Options) || document.HasErrors)
+            throw Fail(document);
         return new RenderOutput(_renderer.RenderSvg(scene), 0, null, []);
     }
     public override string? RenderMarked(string source) => _renderer.RenderSvg(Arrange(source, Options with { DataAst = true }));
     public override bool HasPng => true;
     public override PngOutput RenderPng(string source) => EncodePng(Arrange(source));
     /// <summary>Source to the arranged scene: parse and layout, shared by the SVG and the PNG.</summary>
-    public Diagramma.Rendering.PixelScene Arrange(string source, Diagramma.PixelLayoutOptions? options = null) {
-        using var document = _context.ParseReused(source);
-        if (!Diagramma.Mermaid.MermaidDiagram.TryArrange(document, out var scene, options ?? Options) || document.HasErrors) throw Fail(document);
+    public PixelScene Arrange(string source, PixelLayoutOptions? options = null) {
+        using MermaidDocument document = _context.ParseReused(source);
+        if (!MermaidDiagram.TryArrange(document, out PixelScene? scene, options ?? Options) || document.HasErrors)
+            throw Fail(document);
         return scene;
     }
     /// <summary>Scene to PNG: rasterise at scale 1 with baked labels, then encode with the default compression.</summary>
-    public PngOutput EncodePng(Diagramma.Rendering.PixelScene scene) {
-        var options = new Diagramma.ImageOptions();
+    public PngOutput EncodePng(PixelScene scene) {
+        var options = new ImageOptions();
         byte[] png = _renderer.RenderPng(scene, options);
         (int width, int height) = scene.GetSize(options.Raster);
         return new PngOutput(png, width, height);
     }
     /// <summary>Scene to RGBA pixels only, so the encoder's share of <see cref="EncodePng"/> can be read off.</summary>
-    public long Rasterize(Diagramma.Rendering.PixelScene scene) {
+    public long Rasterize(PixelScene scene) {
         scene.Rasterize(_raster);
         return (long)_raster.Width * _raster.Height;
     }
-    private readonly Diagramma.Rendering.RgbaRaster _raster = new();
-    private static EngineException Fail(Diagramma.Mermaid.MermaidDocument document) {
-        var text = string.Join("; ", document.Diagnostics.ToArray().Where(d => d.Severity == Diagramma.Mermaid.DiagnosticSeverity.Error).Select(d => d.ToString()));
-        if (text.Length == 0) text = "arrange returned no scene";
+    private readonly RgbaRaster _raster = new();
+    private static EngineException Fail(MermaidDocument document) {
+        string text = string.Join("; ", document.Diagnostics.ToArray().Where(d => d.Severity == DiagnosticSeverity.Error).Select(d => d.ToString()));
+        if (text.Length == 0)
+            text = "arrange returned no scene";
         return new EngineException(text, text.Contains("DGM200", StringComparison.Ordinal) || LooksUnsupported(text));
     }
 }
@@ -125,7 +132,7 @@ public sealed class MermaiderEngine : Engine {
     public override string Name => "mermaider";
     public override string Package => "Mermaider";
     public override RenderOutput Render(string source) {
-        try { return new RenderOutput(global::Mermaider.MermaidRenderer.RenderSvg(source), 0, null, []); }
+        try { return new RenderOutput(Mermaider.MermaidRenderer.RenderSvg(source), 0, null, []); }
         catch (Exception ex) when (ex is not OutOfMemoryException) { throw new EngineException(ex.GetType().Name + ": " + ex.Message, LooksUnsupported(ex.Message)); }
     }
 }
@@ -139,17 +146,17 @@ public sealed class ChartForgeXEngine : Engine {
     public override RenderOutput Render(string source) {
         var parsed = _parser.Parse(source);
         if (parsed.HasErrors || parsed.Document is null) {
-            var text = string.Join("; ", parsed.Diagnostics.Select(d => d.Code + ": " + d.Message));
+            string text = string.Join("; ", parsed.Diagnostics.Select(d => d.Code + ": " + d.Message));
             throw new EngineException(text, LooksUnsupported(text));
         }
-        var warnings = parsed.Diagnostics.Select(d => d.Code + ": " + d.Message).ToArray();
+        string[] warnings = parsed.Diagnostics.Select(d => d.Code + ": " + d.Message).ToArray();
         return new RenderOutput(ChartForgeX.Mermaid.MermaidRenderer.ToSvg(parsed.Document), 0, parsed.Document.GetType().Name, warnings);
     }
     public override bool HasPng => true;
     public override PngOutput RenderPng(string source) {
         var parsed = _parser.Parse(source);
         if (parsed.HasErrors || parsed.Document is null) {
-            var text = string.Join("; ", parsed.Diagnostics.Select(d => d.Code + ": " + d.Message));
+            string text = string.Join("; ", parsed.Diagnostics.Select(d => d.Code + ": " + d.Message));
             throw new EngineException(text, LooksUnsupported(text));
         }
         try { return PngOutput.Of(ChartForgeX.Mermaid.MermaidRenderer.ToPng(parsed.Document)); }
@@ -165,7 +172,7 @@ public sealed class MeziantouEngine : Engine {
     public override string Package => "Meziantou.Framework.Mermaid";
     public override RenderOutput Render(string source) {
         if (!Meziantou.Framework.Mermaid.MermaidDocument.TryParse(source, Meziantou.Framework.Mermaid.MermaidParseOptions.Default, out var document, out var error) || document is null) {
-            var text = error.ToString() ?? "parse failed";
+            string text = error.ToString() ?? "parse failed";
             throw new EngineException(text, LooksUnsupported(text));
         }
         string svg = document.Content switch {
@@ -188,7 +195,8 @@ public sealed class CanvasNetEngine : Engine {
         DemaConsulting.CanvasNet.Mermaid.MermaidDocument document;
         try { document = DemaConsulting.CanvasNet.Mermaid.MermaidDocument.Parse(source, new DemaConsulting.CanvasNet.Mermaid.MermaidOpenOptions()); }
         catch (Exception ex) when (ex is not OutOfMemoryException) { throw new EngineException(ex.GetType().Name + ": " + ex.Message, LooksUnsupported(ex.Message)); }
-        if (!document.IsSupported) throw new EngineException("IsSupported is false for " + document.DiagramType, true, document.DiagramType);
+        if (!document.IsSupported)
+            throw new EngineException("IsSupported is false for " + document.DiagramType, true, document.DiagramType);
         try {
             var surface = document.Render(new DemaConsulting.CanvasNet.Mermaid.MermaidRenderOptions(), CancellationToken.None);
             long pixels = (long)surface.Width * surface.Height;
@@ -201,7 +209,8 @@ public sealed class CanvasNetEngine : Engine {
     public override PngOutput RenderPng(string source) {
         try {
             var document = DemaConsulting.CanvasNet.Mermaid.MermaidDocument.Parse(source, new DemaConsulting.CanvasNet.Mermaid.MermaidOpenOptions());
-            if (!document.IsSupported) throw new EngineException("IsSupported is false for " + document.DiagramType, true, document.DiagramType);
+            if (!document.IsSupported)
+                throw new EngineException("IsSupported is false for " + document.DiagramType, true, document.DiagramType);
             var surface = document.Render(new DemaConsulting.CanvasNet.Mermaid.MermaidRenderOptions(), CancellationToken.None);
             using var stream = new MemoryStream();
             DemaConsulting.CanvasNet.Codecs.PngCodec.Save(surface, stream, DemaConsulting.CanvasNet.Codecs.PngColorType.Rgba);
@@ -224,7 +233,8 @@ public sealed class CanvasNetViewerEngine : Engine {
             using var picture = DemaConsulting.CanvasNet.Viewer.CanvasNetViewer.RenderPicture(stream, DemaConsulting.FileScope.ContentLocation.Parse("diagram.mmd"), new DemaConsulting.CanvasNet.Viewer.ViewerRenderOptions());
             // A type it does not draw comes back as an empty picture with this diagnostic.
             foreach (var diagnostic in picture.Diagnostics)
-                if (diagnostic.Code == "mermaid-diagram-unsupported") throw new EngineException(diagnostic.Message, true);
+                if (diagnostic.Code == "mermaid-diagram-unsupported")
+                    throw new EngineException(diagnostic.Message, true);
             return new RenderOutput(picture.Svg ?? throw new EngineException("no SVG", false), 0, null, picture.Diagnostics.Select(d => d.Code + ": " + d.Message).ToArray());
         }
         catch (Exception ex) when (ex is not OutOfMemoryException and not EngineException) { throw new EngineException(ex.GetType().Name + ": " + ex.Message, LooksUnsupported(ex.Message)); }

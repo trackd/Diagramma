@@ -1,6 +1,4 @@
-using Diagramma.Mermaid;
 using System.Xml.Linq;
-using Diagramma.Tests.Imaging;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Sequence;
 
@@ -48,8 +46,12 @@ public sealed class SequenceThemeVariableTests {
     [MemberData(nameof(RectFills))]
     public void ColourlessAndRefusedRects_FillInRectBkgColor(string theme, string fill) {
         DiagramTheme drawn = theme switch {
-            "classic" => DiagramTheme.Classic, "forest" => DiagramTheme.Forest, "neutral" => DiagramTheme.Neutral,
-            "classic-dark" => DiagramTheme.ClassicDark, "mermaid13" => DiagramTheme.Default, _ => DiagramTheme.Dark,
+            "classic" => DiagramTheme.Classic,
+            "forest" => DiagramTheme.Forest,
+            "neutral" => DiagramTheme.Neutral,
+            "classic-dark" => DiagramTheme.ClassicDark,
+            "mermaid13" => DiagramTheme.Default,
+            _ => DiagramTheme.Dark,
         };
         XElement svg = Draw("sequenceDiagram\n  A->>B: hi\n  rect\n    A->>B: plain\n  end\n  rect notacolour\n    A->>B: refused\n  end\n", drawn);
         XElement none = Draw("sequenceDiagram\n  A->>B: hi\n  A->>B: plain\n  A->>B: refused\n", drawn);

@@ -1,7 +1,5 @@
 using System.Globalization;
 using System.Text;
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
 using Router = Diagramma.Layout.Cells.GraphLayout.Router;
 
 namespace Diagramma.Tests.Mermaid.Parsing.Labels;
@@ -29,8 +27,9 @@ public sealed class PlainLinkTextTests {
         }
         return source.ToString();
 
-        void Link(int from, int to) =>
+        void Link(int from, int to) {
             source.Append(CultureInfo.InvariantCulture, $"n{from} -->{(labels ? $"|go {link}.|" : "")} n{to}\n").Append(link++ < 0 ? " " : "");
+        }
     }
 
     [Theory]

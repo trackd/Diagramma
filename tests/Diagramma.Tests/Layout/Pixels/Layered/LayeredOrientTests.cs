@@ -1,8 +1,6 @@
 using System.Globalization;
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Layout.Pixels.Layered;
 
@@ -19,8 +17,11 @@ public sealed class LayeredOrientTests {
     [InlineData("stateDiagram-v2\n  C --> A\n  A --> B\n  B --> C\n  X --> B\n")]
     public void Mermaid13_Cycles_AreBrokenFromTheSources(string source) {
         XElement svg = Svg(source);
-        float Y(string name) => float.Parse((string)svg.Descendants().First(e => e.Name.LocalName == "text" && e.Value == name).Attribute("y")!,
+        float Y(string name) {
+            return float.Parse((string)svg.Descendants().First(e => e.Name.LocalName == "text" && e.Value == name).Attribute("y")!,
             CultureInfo.InvariantCulture);
+        }
+
         Assert.True(Y("X") < Y("B") - 40);
         Assert.True(Y("B") < Y("C") - 40);
         Assert.True(Y("C") < Y("A") - 40);

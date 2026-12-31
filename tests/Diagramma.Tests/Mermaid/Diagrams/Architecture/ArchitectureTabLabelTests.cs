@@ -1,5 +1,4 @@
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Architecture;
 
@@ -22,14 +21,14 @@ public sealed class ArchitectureTabLabelTests {
         string normalized = source.Replace('\t', ' ').Replace("\\t", " ", StringComparison.Ordinal)
             .Replace("&#9;", " ", StringComparison.Ordinal).Replace("#9;", " ", StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        var document = context.ParseReused(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
-        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default, DiagramTheme.Dark }) {
+        foreach (DiagramTheme? theme in new[] { DiagramTheme.Classic, DiagramTheme.Default, DiagramTheme.Dark }) {
             var options = new PixelLayoutOptions { DefaultTheme = theme, Width = 300 };
-            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
-            var ordinary = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(normalized, options));
+            PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
+            PixelScene ordinary = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(normalized, options));
             Assert.Equal(SvgEncoder.EncodeToString(ordinary, new RasterOptions()), SvgEncoder.EncodeToString(scene, new RasterOptions()));
-            var part = Assert.Single(scene.Parts, part => part.Text.Replace('\n', ' ').Contains(expected, StringComparison.Ordinal));
+            ScenePart part = Assert.Single(scene.Parts, part => part.Text.Replace('\n', ' ').Contains(expected, StringComparison.Ordinal));
             Assert.Equal(body[(body.LastIndexOf('\n') + 1)..], document.Text(part.SourceSpan!.Value).ToString());
             Assert.Empty(document.Diagnostics.ToArray());
         }
@@ -39,7 +38,7 @@ public sealed class ArchitectureTabLabelTests {
     [InlineData("service a(server)[\"Gro\\tup\"]")]
     [InlineData("service a(server)[A]\nservice b(server)[B]\na:R -[\"Read\\tdata\"]-> L:b")]
     public void QuotedTitleEscapes_RemainLiteral(string body) {
-        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("architecture-beta\n" + body));
+        PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("architecture-beta\n" + body));
         Assert.Contains(scene.Parts, part => part.Text.Contains("\\t", StringComparison.Ordinal));
     }
 
@@ -51,8 +50,8 @@ public sealed class ArchitectureTabLabelTests {
     public void PlainTabNormalization_AddsNoArrangementAllocations(string body, string ordinary) {
         using var context = new MermaidParserContext();
         using var control = new MermaidParserContext();
-        var document = context.ParseReused("architecture-beta\n" + body);
-        var baseline = control.ParseReused("architecture-beta\n" + ordinary);
+        MermaidDocument document = context.ParseReused("architecture-beta\n" + body);
+        MermaidDocument baseline = control.ParseReused("architecture-beta\n" + ordinary);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         PixelScene? last = null;
         long expected = Allocations.Measure(() => last = OrNull.Arrange(baseline, options), warmup: 256);
@@ -66,7 +65,7 @@ public sealed class ArchitectureTabLabelTests {
     [InlineData("service a \"Bad\\blabel\"[API]")]
     public void OtherControlCharacters_AreDroppedAsMermaidDrawsThem(string body) {
         using var context = new MermaidParserContext();
-        var document = context.ParseReused("architecture-beta\n" + body);
+        MermaidDocument document = context.ParseReused("architecture-beta\n" + body);
         Assert.False(document.HasErrors);
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.InvalidLabelText);

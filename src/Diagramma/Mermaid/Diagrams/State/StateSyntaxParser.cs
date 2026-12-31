@@ -1,6 +1,4 @@
 using System.Linq;
-using System.Text;
-using Diagramma.Text;
 
 namespace Diagramma.Mermaid.Diagrams.State;
 
@@ -87,7 +85,7 @@ internal ref partial struct StateSyntaxParser {
     }
 
     internal static void Parse(MermaidDocument document) {
-        JisonText jison = JisonText.Build(document, v12Directives: false);
+        var jison = JisonText.Build(document, v12Directives: false);
         try {
             var parser = new StateSyntaxParser(document, jison);
             parser.Run();
@@ -214,8 +212,10 @@ internal ref partial struct StateSyntaxParser {
         // Mermaid's rule is `.*direction…`: it also drops the statement before a direction on its line, which is kept here.
         // `TD` is no direction there, but two states.
         if (lower == 'd' && Keyword("direction") is var value and >= 0
-            && (Literal("tb", value) || Literal("bt", value) || Literal("rl", value) || Literal("lr", value) || Word("td", value)))
+            && (Literal("tb", value) || Literal("bt", value) || Literal("rl", value) || Literal("lr", value) || Word("td", value))) {
             return Emit(Kind.Direction, p, value + 2, LineEnd(value)) with { Target = value, TargetEnd = value + 2 };
+        }
+
         if (lower == 'a' && Accessible() is { Kind: not Kind.None } accessible)
             return accessible;
         if ((lower == 'c' && (Keyword("classDef") >= 0 || Keyword("class") >= 0)) || (lower == 's' && Keyword("style") >= 0))
@@ -366,7 +366,11 @@ internal ref partial struct StateSyntaxParser {
         }
         int close = EndNote(end);
         return (close < 0 ? Emit(Kind.NoteOpen, p, _n) : Emit(Kind.NoteBlock, p, close + 8)) with {
-            Target = target, TargetEnd = end, Text = end, TextEnd = close < 0 ? _n : close, First = left,
+            Target = target,
+            TargetEnd = end,
+            Text = end,
+            TextEnd = close < 0 ? _n : close,
+            First = left,
         };
     }
 
@@ -500,10 +504,12 @@ internal ref partial struct StateSyntaxParser {
             Fail(DiagnosticCode.ExpectedHeader, _token.Start);
 
         while (_token.Kind != Kind.End) {
-            if (_token.Kind == Kind.Newline)
+            if (_token.Kind == Kind.Newline) {
                 Advance();
-            else if (_token.Kind == Kind.Close)
+            }
+            else if (_token.Kind == Kind.Close) {
                 Close();
+            }
             else {
                 (int start, int end, Kind kind) = (_token.Start, _token.End, _token.Kind);
                 Statement();
@@ -701,9 +707,11 @@ internal ref partial struct StateSyntaxParser {
 
     /// <summary>Whether the open scope is <paramref name="state"/> or inside it.</summary>
     private readonly bool Holds(int state) {
-        for (int row = _container; row > 0; row = _document.Row(row).Parent)
+        for (int row = _container; row > 0; row = _document.Row(row).Parent) {
             if (row == state)
                 return true;
+        }
+
         return false;
     }
 
@@ -754,8 +762,10 @@ internal ref partial struct StateSyntaxParser {
             Advance();
             AttachLabel(state, text);
         }
-        else if (Word("direction", from.Start) && from.End == from.Start + 9)
+        else if (Word("direction", from.Start) && from.End == from.Start + 9) {
             _document.Report(DiagnosticSeverity.Warning, id, DiagnosticCode.InvalidDirection);
+        }
+
         int row = Add(next.Kind == Kind.Descr ? SyntaxKind.StateDescription : SyntaxKind.StateDeclaration, SourceSpan.FromBounds(id.Start, _previousEnd), _container,
             new StateDeclarationData { State = state, Id = id, Label = text });
         ClassRef(row, state, className);
@@ -904,7 +914,7 @@ internal ref partial struct StateSyntaxParser {
         ref StateNodeData state = ref StateData(row);
         if (state.Embedded > 0)
             EmbeddedBlocks.Duplicate(_document, text, _document.Text(state.Id), "no state with a description can have it");
-        var labels = _document.Table<StateLabelData>();
+        SideTable<StateLabelData> labels = _document.Table<StateLabelData>();
         ReadOnlySpan<char> value = _document.Text(text);
         bool markdown = quoted && value.Length >= 2 && value[0] == '`' && value[^1] == '`' && !value[1..^1].Contains('`');
         int label = labels.Items.Add(new StateLabelData { Text = text, Markdown = markdown }) + 1;
@@ -994,8 +1004,9 @@ internal ref partial struct StateSyntaxParser {
                 Move(child, scope.Row);
                 if (_document.Row(child).Kind == SyntaxKind.StateNode && StateData(child).Id.IsEmpty) {
                     ref int kept = ref StateData(child).Kind == StateNodeKind.Final ? ref end : ref start;
-                    if (kept >= 0)
+                    if (kept >= 0) {
                         Replace(child, kept);
+                    }
                     else {
                         kept = child;
                         StateData(child).Scope = scope.Row;

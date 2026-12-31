@@ -10,13 +10,15 @@ internal static partial class TreemapLayout {
             Look = new() {
                 Padding = geometry.Padding, // 0 is 13.0.0's canvas of 960 by 500 (layout/metrics.ts `fallbackWidth`).
                 NodeWidth = geometry.NodeWidth is 0 ? 96 : geometry.NodeWidth,
-                NodeHeight = geometry.NodeHeight is 0 ? 50 : geometry.NodeHeight, ShowValues = geometry.ShowValues,
-                ValueFormat = geometry.ValueFormat ?? TreemapValueFormat.Default, Paint = paint,
+                NodeHeight = geometry.NodeHeight is 0 ? 50 : geometry.NodeHeight,
+                ShowValues = geometry.ShowValues,
+                ValueFormat = geometry.ValueFormat ?? TreemapValueFormat.Default,
+                Paint = paint,
             },
         };
         for (int i = 0; i < nodes.Count; i++)
             content.Items.Add(new TreeItem(nodes[i].Label, entries[i].Parent, entries[i].Value ?? 0) { Style = nodes[i].Style, Runs = labelRuns[i].Runs, Key = labelRuns[i].Key });
-        ChartView view = ChartView.Draw(new ChartModel { Title = title, TitleRuns = titleRuns, Content = content }, chart);
+        var view = ChartView.Draw(new ChartModel { Title = title, TitleRuns = titleRuns, Content = content }, chart);
         int firstPart = -1;
         for (int i = 0; i < nodes.Count; i++) {
             Node node = nodes[i];
@@ -26,7 +28,7 @@ internal static partial class TreemapLayout {
             if (firstPart < 0)
                 firstPart = part;
         }
-        foreach (var shape in view.ContentShapes)
+        foreach (ChartShape shape in view.ContentShapes)
             chart.Scene.Area(firstPart + shape.Index, shape.Min, shape.Max);
         return true;
     }

@@ -47,7 +47,9 @@ internal struct KanbanMetadataData {
 /// <summary><c>kanban</c>. Children: its columns in source order.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct KanbanDiagram : ISyntaxNode<KanbanDiagram> {
-    internal KanbanDiagram(SyntaxNode node) => Node = node;
+    internal KanbanDiagram(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -70,7 +72,9 @@ public readonly struct KanbanDiagram : ISyntaxNode<KanbanDiagram> {
 /// <summary>An item at the first item's indentation. Children: any metadata (not rendered on a column), then its cards. The span runs to its last card.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct KanbanColumn : ISyntaxNode<KanbanColumn> {
-    internal KanbanColumn(SyntaxNode node) => Node = node;
+    internal KanbanColumn(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -97,7 +101,9 @@ public readonly struct KanbanColumn : ISyntaxNode<KanbanColumn> {
 /// <summary><c>id[label]</c>, <c>[label]</c> or bare text, more indented than its column, then optional <c>@{ … }</c>. Children: its metadata.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct KanbanCard : ISyntaxNode<KanbanCard> {
-    internal KanbanCard(SyntaxNode node) => Node = node;
+    internal KanbanCard(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }
@@ -124,7 +130,9 @@ public readonly struct KanbanCard : ISyntaxNode<KanbanCard> {
 /// <summary>One <c>key: value</c> entry of an <c>@{ … }</c> block.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct KanbanMetadata : ISyntaxNode<KanbanMetadata> {
-    internal KanbanMetadata(SyntaxNode node) => Node = node;
+    internal KanbanMetadata(SyntaxNode node) {
+        Node = node;
+    }
 
     /// <inheritdoc/>
     public SyntaxNode Node { get; }

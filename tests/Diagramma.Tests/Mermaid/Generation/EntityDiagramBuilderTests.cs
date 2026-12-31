@@ -3,7 +3,7 @@ namespace Diagramma.Tests.Mermaid.Generation;
 public sealed class EntityDiagramBuilderTests {
     [Fact]
     public void Schema_IsWrittenWithFieldsAndRelationships() {
-        var model = MermaidDiagram.EntityDiagram()
+        EntityDiagramBuilder model = MermaidDiagram.EntityDiagram()
             .Entity("Customer", customer => customer.PrimaryKey("id", "int").Field("email", "varchar(200)", EntityKeys.Unique, "lower case"))
             .Entity("Order", order => order.PrimaryKey("id", "int").ForeignKey("customer_id", "int").Field("total price", "decimal(10, 2)"))
             .Entity("Product")
@@ -31,19 +31,21 @@ public sealed class EntityDiagramBuilderTests {
 
     [Fact]
     public void Cardinalities_RoundTripInEveryCombination() {
-        var cardinalities = Enum.GetValues<EntityCardinality>().Where(value => value != EntityCardinality.Parent).ToArray();
-        foreach (var from in cardinalities)
-            foreach (var to in cardinalities) {
-                var parsed = Assert.Single(GeneratedDiagram.All<EntityRelationship>(MermaidDiagram.EntityDiagram().Entity("a").Entity("b").Relation("a", from, "b", to, "x")));
+        EntityCardinality[] cardinalities = Enum.GetValues<EntityCardinality>().Where(value => value != EntityCardinality.Parent).ToArray();
+        foreach (EntityCardinality from in cardinalities) {
+            foreach (EntityCardinality to in cardinalities) {
+                EntityRelationship parsed = Assert.Single(GeneratedDiagram.All<EntityRelationship>(MermaidDiagram.EntityDiagram().Entity("a").Entity("b").Relation("a", from, "b", to, "x")));
                 Assert.Equal((from, to), (parsed.FromCardinality, parsed.ToCardinality));
             }
+        }
+
         Assert.Equal(["||--||", "||--o{", "}o--||", "}o--o{"], MermaidDiagram.EntityDiagram().Entity("a").OneToOne("a", "a", "").OneToMany("a", "a", "").ManyToOne("a", "a", "").ManyToMany("a", "a", "")
             .ToMermaid().Split('\n')[2..^1].Select(line => line.Split(' ')[1]));
     }
 
     [Fact]
     public void Misuse_IsReported() {
-        var model = MermaidDiagram.EntityDiagram().Entity("a", a => a.Field("x", "int", EntityKeys.Primary | EntityKeys.Foreign)).Entity("b");
+        EntityDiagramBuilder model = MermaidDiagram.EntityDiagram().Entity("a", a => a.Field("x", "int", EntityKeys.Primary | EntityKeys.Foreign)).Entity("b");
         Assert.Equal("erDiagram\n\"a\" {\n  int x PK,FK\n}\n\"b\"\n", model.ToMermaid());
         Assert.Throws<ArgumentException>(() => model.Entity("a"));
         Assert.Throws<ArgumentException>(() => model.Entity(" "));
@@ -70,7 +72,7 @@ public sealed class EntityDiagramBuilderTests {
             ("customers", [("id", "int", true)]),
         ];
         (string Table, string Column, string Target)[] keys = [("orders", "customer", "customers")];
-        var model = MermaidDiagram.EntityDiagram()
+        EntityDiagramBuilder model = MermaidDiagram.EntityDiagram()
             .Entities(tables, table => table.Name, static (entity, table) => entity.Fields(
                 table.Columns, column => column.Name, column => column.Type, column => column.Key ? EntityKeys.Primary : EntityKeys.None))
             .OneToMany(keys, key => key.Target, key => key.Table, key => key.Column);

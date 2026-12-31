@@ -2,7 +2,6 @@ using System.Numerics;
 using System.Xml.Linq;
 using Diagramma.Charts;
 using Diagramma.Imaging;
-using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Charts;
 
@@ -74,7 +73,10 @@ public sealed class GraphContentTests {
             graph.Edges.Add(new GraphEdge(0, 0, label));
         ChartView view = Arrange(graph);
         List<XElement> texts = [.. XDocument.Parse(Svg(view)).Descendants().Where(static e => e.Name.LocalName == "text")];
-        static float X(XElement e) => float.Parse(e.Attribute("x")!.Value, System.Globalization.CultureInfo.InvariantCulture);
+        static float X(XElement e) {
+            return float.Parse(e.Attribute("x")!.Value, System.Globalization.CultureInfo.InvariantCulture);
+        }
+
         float node = X(texts.Single(static e => e.Value == "node 0"));
         List<float> places = [.. texts.Where(static e => e.Value != "node 0").Select(X)];
         Assert.Equal(3, places.Count);
@@ -188,8 +190,9 @@ public sealed class GraphContentTests {
             Graph(GraphStyle.Layered, 2, (0, 2)), Graph(GraphStyle.Network, 2, (-1, 0)), Graph((GraphStyle)9, 1),
             Graph(GraphStyle.Network, GraphContent.MaxNetworkNodes + 1), Graph(GraphStyle.Layered, 2001),
             Graph(GraphStyle.Layered, 1, new (int, int)[8001]), new GraphContent { Direction = (DiagramDirection)99 }, nameless, missing,
-        })
+        }) {
             Assert.Throws<InvalidOperationException>(() => Arrange(graph));
+        }
     }
 
     /// <summary>However tangled.</summary>
