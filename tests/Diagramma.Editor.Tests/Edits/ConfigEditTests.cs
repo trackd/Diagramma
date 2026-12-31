@@ -83,21 +83,21 @@ public sealed class ConfigEditTests {
         "securityLevel nonsense title themeCSS flowchart.htmlLabels __proto__.theme constructor \"a.b\" secure")]
     [InlineData("pie", """{"fontFamily":"<img src=x onerror=alert(1)>","themeVariables":{"primaryColor":"red\n  theme: dark"}}""", "pie", "fontFamily themeVariables.primaryColor")]
     [InlineData("pie", "[1]", "pie", "")]
-    public void AddSettings_TakesWhatMermaidReadsAndNamesTheRest(string source, string settings, string expected, string leftOut) {
-        Assert.Equal((expected, leftOut), AddSettings(source, settings));
+    public void MergeSettings_TakesWhatMermaidReadsAndNamesTheRest(string source, string settings, string expected, string leftOut) {
+        Assert.Equal((expected, leftOut), MergeSettings(source, settings));
     }
 
     [Fact]
-    public void AddSettings_AreBounded() {
-        (string source, string leftOut) = AddSettings("pie", "{" + string.Join(',', Enumerable.Range(0, 20_000).Select(i => $"\"{new string('k', 500)}{i}\":{i}")) + "}");
+    public void MergeSettings_AreBounded() {
+        (string source, string leftOut) = MergeSettings("pie", "{" + string.Join(',', Enumerable.Range(0, 20_000).Select(i => $"\"{new string('k', 500)}{i}\":{i}")) + "}");
         Assert.Equal("pie", source);
         Assert.InRange(leftOut.Length, 1, 20_000);
         string full = "pie\n" + new string('%', 49_990);
-        Assert.Equal((full, "theme"), AddSettings(full, """{"theme":"dark"}"""));
+        Assert.Equal((full, "theme"), MergeSettings(full, """{"theme":"dark"}"""));
         Assert.StartsWith("error: ", Page.Edit("pie", """{"op":"settings","settings":""" + string.Concat(Enumerable.Repeat("""{"a":""", 5000)) + "1" + new string('}', 5001)), StringComparison.Ordinal);
     }
 
-    private static (string Source, string LeftOut) AddSettings(string source, string settings) {
+    private static (string Source, string LeftOut) MergeSettings(string source, string settings) {
         using var engine = new EditorEngine();
         using var answer = JsonDocument.Parse(engine.Edit(source, $$"""{"op":"settings","settings":{{settings}}}"""));
         JsonElement root = answer.RootElement;

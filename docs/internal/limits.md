@@ -271,7 +271,7 @@ names; null is `Standard`, which draws exactly what no profile draws.
 | Route steps of a swimlane (input), set by `Deadline` | up to 130,000,000 | up to 40,000,000 | up to 40,000,000 |
 
 - A profile only narrows. `MaxRasterPixels` lowers `PixelScene.MaxRasterPixels` and never raises it; the options' own `Max*`
-  budgets still apply. `SvgOptions.RelativeLinksOnly` and `DisableInteractions` stay shortcuts that apply on top of `Links`.
+  budgets still apply.
 - `KeepUncheckedLinks = false` drops a `ScenePart.Link` that `SceneLink.TryGetSafeUrl` refuses under the profile's `Links`;
   `KeepCallbacks = false` empties `ScenePart.Callbacks`. The SVG writer checks every link whatever the profile.
 - `Bidi` applies to SVG text and attributes, and to `ScenePart.Text` and `Tooltip`: `Isolate` wraps a text that holds a control

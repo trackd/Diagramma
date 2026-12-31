@@ -31,7 +31,7 @@ public sealed class XmlDocExampleTests {
         ],
         ["Diagramma.Editor"] = [
             "T:Diagramma.Editor.DiagramEditor", "M:Diagramma.Editor.DiagramEditor.Read(", "M:Diagramma.Editor.DiagramEditor.Apply(",
-            "M:Diagramma.Editor.DiagramEditor.GetFixes(", "M:Diagramma.Editor.DiagramEditor.Complete(", "M:Diagramma.Editor.DiagramEditor.AddSettings(",
+            "M:Diagramma.Editor.DiagramEditor.GetFixes(", "M:Diagramma.Editor.DiagramEditor.Complete(", "M:Diagramma.Editor.DiagramEditor.MergeSettings(",
             "M:Diagramma.Editor.DiagramEditor.WriteCSharp(",
         ],
         ["Diagramma.Markdig"] = ["M:Markdig.DiagrammaMarkdigExtensions.UseDiagramma(", "T:Diagramma.Markdig.DiagrammaMarkdownOptions"],

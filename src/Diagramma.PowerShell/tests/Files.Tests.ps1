@@ -340,6 +340,20 @@ Describe 'Test-Diagram' {
         $flow | Test-Diagram | Should -BeOfType ([bool])
     }
 
+    It 'says so when the text is the name of a file' {
+        Set-Content -LiteralPath (Join-Path $TestDrive 'named.mmd') -Value $flow
+        Push-Location -LiteralPath $TestDrive
+        try {
+            Test-Diagram named.mmd -WarningAction SilentlyContinue -WarningVariable said | Should -BeFalse
+            $said | Should -BeLike "*'named.mmd' is the name of a file*-Path*"
+            Test-Diagram -Path named.mmd -WarningVariable said | Should -BeTrue
+            $said | Should -BeNullOrEmpty
+        }
+        finally {
+            Pop-Location
+        }
+    }
+
     It 'says what is wrong and where with -Detailed, and nothing for a good one' {
         $flow | Test-Diagram -Detailed | Should -BeNullOrEmpty
         $found = "flowchart LR`nA --> [" | Test-Diagram -Detailed

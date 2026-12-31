@@ -288,8 +288,8 @@ using Diagramma.Charts;
 
 var chart = new ChartModel { Title = "Orders per quarter" };
 chart.XAxis.Categories = ["Q1", "Q2", "Q3", "Q4"];
-chart.Add(ChartKind.Bars, "web", [320, 410, 380, 560]);
-chart.Add(ChartKind.Bars, "phone app", [140, 220, 310, 470]);
+chart.Add(ChartKind.Bar, "web", [320, 410, 380, 560]);
+chart.Add(ChartKind.Bar, "phone app", [140, 220, 310, 470]);
 ```
 
 ### Stacked bars
@@ -305,9 +305,9 @@ using Diagramma.Charts;
 
 var chart = new ChartModel { Title = "Tests per build", Stacking = ChartStacking.Stacked };
 chart.XAxis.Categories = ["101", "102", "103", "104", "105", "106"];
-chart.Add(ChartKind.Bars, "passed", [410, 425, 398, 440, 452, 460]);
-chart.Add(ChartKind.Bars, "skipped", [30, 28, 28, 20, 14, 12]);
-chart.Add(ChartKind.Bars, "failed", [12, 4, 41, 9, 3, 0]);
+chart.Add(ChartKind.Bar, "passed", [410, 425, 398, 440, 452, 460]);
+chart.Add(ChartKind.Bar, "skipped", [30, 28, 28, 20, 14, 12]);
+chart.Add(ChartKind.Bar, "failed", [12, 4, 41, 9, 3, 0]);
 ```
 
 ### Horizontal bars
@@ -324,7 +324,7 @@ using Diagramma.Charts;
 var chart = new ChartModel { Title = "Time to build", Horizontal = true };
 chart.XAxis.Categories = ["Library", "Command line", "Editor", "Tests"];
 chart.YAxis.Unit = "s";
-chart.Add(ChartKind.Bars, null, [14, 6, 22, 31]);
+chart.Add(ChartKind.Bar, null, [14, 6, 22, 31]);
 ```
 
 ### Step chart
@@ -409,7 +409,7 @@ using Diagramma.Charts;
 var chart = new ChartModel { Title = "Rain, and the average" };
 chart.XAxis.Categories = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 chart.YAxis.Unit = "mm";
-chart.Add(ChartKind.Bars, "rain", [4, 0, 11, 7, 2, 0, 9]);
+chart.Add(ChartKind.Bar, "rain", [4, 0, 11, 7, 2, 0, 9]);
 chart.Add(ChartKind.Line, "average", [5, 5, 5, 5, 5, 5, 5]);
 ```
 

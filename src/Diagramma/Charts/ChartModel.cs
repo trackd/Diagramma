@@ -7,7 +7,7 @@ public enum ChartKind : byte {
     /// <summary>A line and the area between it and zero.</summary>
     Area,
     /// <summary>A bar from zero to each value.</summary>
-    Bars,
+    Bar,
     /// <summary>Points joined by level lines that jump at the next point.</summary>
     Step,
     /// <summary>Points alone.</summary>
@@ -337,7 +337,7 @@ public sealed class ChartModel {
     internal static PlotKind Engine(ChartKind kind, string parameter) => kind switch {
         ChartKind.Line => PlotKind.Line,
         ChartKind.Area => PlotKind.Area,
-        ChartKind.Bars => PlotKind.Bars,
+        ChartKind.Bar => PlotKind.Bars,
         ChartKind.Step => PlotKind.Step,
         ChartKind.Scatter => PlotKind.Scatter,
         ChartKind.Histogram => PlotKind.Histogram,
@@ -348,7 +348,7 @@ public sealed class ChartModel {
     internal static ChartKind? Public(PlotKind plot) => plot switch {
         PlotKind.Line => ChartKind.Line,
         PlotKind.Area => ChartKind.Area,
-        PlotKind.Bars => ChartKind.Bars,
+        PlotKind.Bars => ChartKind.Bar,
         PlotKind.Step => ChartKind.Step,
         PlotKind.Scatter => ChartKind.Scatter,
         PlotKind.Histogram => ChartKind.Histogram,
@@ -389,7 +389,7 @@ public sealed class ChartModel {
     /// <example><code>
     /// var chart = new ChartModel();
     /// chart.XAxis.Categories = ["Mon", "Tue"];
-    /// chart.Add(ChartKind.Bars, "orders", [12, 30]);
+    /// chart.Add(ChartKind.Bar, "orders", [12, 30]);
     /// ChartView view = chart.Arrange(new ChartOptions { Width = 400, Height = 300 });
     ///
     /// if (view.HitTest(new Vector2(300, 200)) is { } hit) {
@@ -415,7 +415,7 @@ public sealed class ChartModel {
     /// <exception cref="InvalidOperationException">The settings of the chart do not fit each other or the data; the message says how.</exception>
     /// <example><code>
     /// var chart = new ChartModel { Title = "Orders" };
-    /// chart.Add(ChartKind.Bars, null, [31, 42, 55]);
+    /// chart.Add(ChartKind.Bar, null, [31, 42, 55]);
     /// File.WriteAllText("orders.svg", chart.ToSvg(DiagramTheme.Dark, width: 480, height: 240));
     /// </code></example>
     public string ToSvg(DiagramTheme? theme = null, int? width = null, int? height = null, ChartOptions? options = null) =>

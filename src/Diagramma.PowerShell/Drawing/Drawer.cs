@@ -53,7 +53,7 @@ internal sealed class Drawer : IDisposable {
             throw new SettingException("ConfigNotAllowed", "-Config changes nothing with this -Security, which takes no settings.");
         if (config is not null || _theme is { Name: not null, Variables.Count: > 0 } && mayConfigure)
             _editor = new();
-        if (config is not null && _editor!.Apply("flowchart LR", DiagramEdit.AddConfig(config)).Error is { } error)
+        if (config is not null && _editor!.Apply("flowchart LR", DiagramEdit.MergeSettings(config)).Error is { } error)
             throw new SettingException("InvalidConfig", $"-Config: {Names.Clean(error)}");
     }
 
@@ -141,7 +141,7 @@ internal sealed class Drawer : IDisposable {
     }
 
     /// <summary>The text with <c>-Config</c> in it; null without one.</summary>
-    private string? Configured(string source) => _config is not null && _editor!.Apply(source, DiagramEdit.AddConfig(_config)) is { IsApplied: true } result ? result.Source : null;
+    private string? Configured(string source) => _config is not null && _editor!.Apply(source, DiagramEdit.MergeSettings(_config)) is { IsApplied: true } result ? result.Source : null;
 
     /// <summary>Draws the text with the settings. A mistake is told of the text as it was given, with its own lines, where that has it too.</summary>
     private static T Try<T>(string source, string? configured, Func<string, T> draw) {
@@ -169,7 +169,7 @@ internal sealed class Drawer : IDisposable {
         }
         return themed;
 
-        string? Set(string text, string key, string? value) => _editor.Apply(text, DiagramEdit.SetConfig(key, value)) is { IsApplied: true } result ? result.Source : null;
+        string? Set(string text, string key, string? value) => _editor.Apply(text, DiagramEdit.SetSettingUnchecked(key, value)) is { IsApplied: true } result ? result.Source : null;
     }
 
     public void Dispose() => _editor?.Dispose();

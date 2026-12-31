@@ -97,7 +97,7 @@ public sealed class ControlCharacterTests {
             Clean($"{name} {diagnostic.Code}", diagnostic.Message, message: true);
             Clean($"{name} {diagnostic.Code} ToString", diagnostic.ToString(), message: true);
             Clean($"{name} {diagnostic.Code} frame", DiagnosticFormatter.Format(source, diagnostic), message: true);
-            foreach (DiagnosticRelatedInformation related in diagnostic.Related.Span)
+            foreach (DiagnosticRelatedInformation related in diagnostic.Related)
                 Clean($"{name} {diagnostic.Code} related", related.Message, message: true);
         }
     }

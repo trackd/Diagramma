@@ -59,7 +59,7 @@ public sealed class LabelImageTests {
         XElement image = Assert.Single(SvgOf(scene).Descendants(Svg + "image"));
         Assert.Equal("a", image.Parent!.Name.LocalName);
         Assert.Equal("/r", (string?)image.Parent.Attribute("href"));
-        Assert.DoesNotContain("href=\"/r\"", SvgEncoder.EncodeToString(scene, new RasterOptions(), new SvgOptions { DisableInteractions = true }), StringComparison.Ordinal);
+        Assert.DoesNotContain("href=\"/r\"", SvgEncoder.EncodeToString(scene, new RasterOptions(), new SvgOptions { Links = LinkPolicy.None }), StringComparison.Ordinal);
         (_, scene) = Arrange(source, On with { Security = SecurityProfile.Standard with { Links = LinkPolicy.None, KeepUncheckedLinks = false } });
         Assert.Equal("g", Assert.Single(SvgOf(scene).Descendants(Svg + "image")).Parent!.Name.LocalName);
     }
@@ -123,7 +123,7 @@ public sealed class LabelImageTests {
     [Fact]
     public void RelativeLinksOnly_KeepsOnlyRelativeAndDataImages_AsStricterDoes() {
         (_, PixelScene scene) = Arrange("flowchart LR\nA[\"<img src='https://example.com/a.png'> <img src='b.png'> <img src='data:image/gif,AAAA'>\"]", On);
-        string[] hrefs = SvgOf(scene, new SvgOptions { RelativeLinksOnly = true }).Descendants(Svg + "image").Select(image => image.Attribute("href")!.Value).ToArray();
+        string[] hrefs = SvgOf(scene, new SvgOptions { Links = LinkPolicy.RelativeOnly }).Descendants(Svg + "image").Select(image => image.Attribute("href")!.Value).ToArray();
         Assert.Equal(["b.png", "data:image/gif,AAAA"], hrefs);
     }
 

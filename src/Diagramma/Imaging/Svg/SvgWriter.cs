@@ -81,7 +81,7 @@ internal ref struct SvgWriter : IGeometrySink {
         _relativeLinksOnly = relativeLinksOnly;
         _interactionScale = interactionScale;
         _span = default;
-        _interactions = !options.DisableInteractions;
+        _interactions = options.Links != LinkPolicy.None;
         _bidi = options.Bidi;
         _hosts = options.Hosts;
         _references = options.References;
@@ -168,7 +168,7 @@ internal ref struct SvgWriter : IGeometrySink {
 
     /// <summary>
     /// An image a label shows (Mermaid 13's <c>imageLabels</c>): <c>&lt;image href&gt;</c> with its URL checked again under
-    /// <see cref="SvgOptions.RelativeLinksOnly"/> (Mermaid's <c>stricter</c>), its alt text as <c>aria-label</c> and its title as a
+    /// <see cref="LinkPolicy.RelativeOnly"/> (Mermaid's <c>stricter</c>), its alt text as <c>aria-label</c> and its title as a
     /// <c>&lt;title&gt;</c>; nothing when the URL is refused. The library never fetches it.
     /// </summary>
     internal void DrawLabelImage(Layout.Pixels.Drawing.PixelLabelImage image, Vector2 min, Vector2 max) {
@@ -880,9 +880,14 @@ internal ref struct SvgWriter : IGeometrySink {
             string? href = links?[area.Part];
             string? tooltip = part.Kind == ScenePartKind.Group || !_hasInteractions ? null : part.Tooltip;
             bool anchor = href is not null;
-            Write(anchor ? "<a data-id=\""u8 : "<g data-id=\""u8);
-            WriteEscaped(part.Id);
-            Write("\" data-part=\""u8);
+            Write(anchor ? "<a"u8 : "<g"u8);
+            // A line has no id, and [data-id] is to find what has one.
+            if (part.Id.Length > 0) {
+                Write(" data-id=\""u8);
+                WriteEscaped(part.Id);
+                Write('"');
+            }
+            Write(" data-part=\""u8);
             Write(area.Part);
             Write('"');
             if (ids?[area.Part] is { } ast) {

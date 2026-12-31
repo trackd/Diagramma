@@ -229,7 +229,7 @@ public sealed partial class GuideExamples : IDisposable {
         DiagramTheme shop = DiagramTheme.Default with {
             NodeFill = 0xFFF3E0,
             NodeStroke = 0xE65100,
-            Line = 0x5D4037,
+            Line = RgbaColor.Parse("#5D4037"),
         };
         var layout = new PixelLayoutOptions { Theme = shop };
         // end
@@ -247,6 +247,15 @@ public sealed partial class GuideExamples : IDisposable {
         Console.WriteLine(flow.ToMermaid());
         // end
         OnPage("themes.md");
+    }
+
+    [Fact]
+    public void FindAPartWithAScript() {
+        // example: FindAPartWithAScript
+        string svg = MermaidDiagram.ToSvg("flowchart LR\ncart --> paid", layout: new PixelLayoutOptions { DataAst = true });
+        // end
+        OnPage("output-formats.md");
+        Assert.Contains("data-id=\"cart\"", svg, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -642,7 +651,7 @@ public sealed partial class GuideExamples : IDisposable {
                 .Service("db", "Orders", "database"))
             .Edge("web", "db", arrows: ArchitectureArrows.End);
 
-        var needs = MermaidDiagram.Requirements()
+        var needs = MermaidDiagram.Requirement()
             .Requirement("Keep orders", "No order is lost", id: "1.1", risk: RequirementRisk.High, verify: RequirementMethod.Test)
             .Element("Orders", "database")
             .Relation("Orders", "Keep orders", RequirementRelationKind.Satisfies);
@@ -872,7 +881,7 @@ public sealed partial class GuideExamples : IDisposable {
         var sizes = new ChartModel { Title = "Largest files", Horizontal = true };
         sizes.XAxis.Categories = [.. files.Select(file => file.Name)];
         sizes.YAxis.Unit = "MB";
-        sizes.Add(ChartKind.Bars, null, [.. files.Select(file => file.Size / 1e6)]);
+        sizes.Add(ChartKind.Bar, null, [.. files.Select(file => file.Size / 1e6)]);
 
         File.WriteAllText("sizes.svg", sizes.ToSvg());
         // end
@@ -948,7 +957,7 @@ public sealed partial class GuideExamples : IDisposable {
         }
         // end
         OnPage("charts.md");
-        series.Kind = ChartKind.Bars;
+        series.Kind = ChartKind.Bar;
         Assert.Equal(new DateTimeOffset(2026, 3, 1, 12, 10, 0, TimeSpan.Zero), TimeSeries.ToTime(recent.XAxis.Minimum!.Value));
         recent.Arrange();
     }
@@ -971,7 +980,7 @@ public sealed partial class GuideExamples : IDisposable {
         // example: PointAtAChart
         var chart = new ChartModel();
         chart.XAxis.Categories = ["Mon", "Tue"];
-        chart.Add(ChartKind.Bars, "orders", [12, 30]);
+        chart.Add(ChartKind.Bar, "orders", [12, 30]);
         ChartView view = chart.Arrange(new ChartOptions { Width = 400, Height = 300 });
 
         if (view.HitTest(new Vector2(300, 200)) is { } hit) {

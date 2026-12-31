@@ -4,7 +4,7 @@
 // has the rules). A fault Mermaid 13.0.0 has too, drawn without a width by the same rules, is told apart.
 // Known faults are pinned with a reason in render-faults-baseline.json; a new one exits with 1.
 //   node render-faults.mjs [--type a,b] [--kind outside,over-text] [--list 20] [--json faults.json] [--cases cases.json] [--write]
-// Needs CHROME_PATH (or google-chrome), which measures the text; DIAGRAMMA_EXPORTER names a built Exporter.dll, else it is built.
+// Needs CHROME_PATH (or google-chrome), which measures the text; DIAGRAMMA_EXPORTER names a built Diagramma.Exporter.dll, else it is built.
 import { execFileSync } from 'node:child_process';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -237,7 +237,7 @@ export async function draw(cases, at = widths) {
     let exporter = process.env.DIAGRAMMA_EXPORTER ?? process.env.DIAGRAMMA_SVG_EXPORTER;
     if (!exporter) {
       execFileSync('dotnet', ['build', path.join(here, 'Exporter/Exporter.csproj'), '--verbosity', 'quiet'], { stdio: 'inherit' });
-      exporter = path.join(here, 'Exporter/bin/Debug/net10.0/Exporter.dll');
+      exporter = path.join(here, 'Exporter/bin/Debug/net10.0/Diagramma.Exporter.dll');
     }
     execFileSync('dotnet', [exporter, '--width-cases', input, output, at.join(), '3'], { stdio: 'inherit' });
     return (await readFile(output, 'utf8')).split('\n').filter(Boolean).map(line => JSON.parse(line));

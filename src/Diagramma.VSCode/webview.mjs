@@ -110,7 +110,7 @@ const does = {
         if (isWaiting || changes.length) return;
         version = message.version;
         if (!isPreview) {
-            editor.name = name;
+            editor.fileName = name;
             editor.readOnly = readOnly;
         }
         // Another diagram starts anew; a change in this one keeps the place and the zoom.
@@ -128,7 +128,7 @@ const does = {
 if (isPreview) {
     editor.panels = '';
     editor.readOnly = true;
-    editor.addEventListener('elementselect', ({ detail }) => { if (detail?.length) vscode.postMessage({ kind: 'select', start: detail.start, length: detail.length }); });
+    editor.addEventListener('elementselect', ({ detail }) => { if (detail.length) vscode.postMessage({ kind: 'select', start: detail.start, length: detail.length }); });
 } else {
     // The undo list is the document's.
     editor.noUndo = true;
@@ -136,8 +136,8 @@ if (isPreview) {
     editor.panels = 'code csharp designer templates export';
     // Mermaid or C#, as this panel had it: VS Code makes the page anew when the panel comes back.
     editor.codeView = vscode.getState()?.codeView ?? 'mermaid';
-    editor.addEventListener('codeview', ({ detail }) => vscode.setState({ ...vscode.getState(), codeView: detail }));
-    editor.addEventListener('arrange', ({ detail }) => vscode.postMessage({ kind: 'arrange', arrangement: detail }));
+    editor.addEventListener('codeview', ({ detail }) => vscode.setState({ ...vscode.getState(), codeView: detail.codeView }));
+    editor.addEventListener('arrange', ({ detail }) => vscode.postMessage({ kind: 'arrange', arrangement: detail.arrangement }));
     editor.addEventListener('change', ({ detail }) => {
         const { from, to, text } = detail;
         // A new line, and a paste or a tool that writes for the person, is a step of its own.

@@ -9,7 +9,7 @@
 //   node meaning-corpus.mjs --agreement [--write]  checks (or records) the row status from agreement (agreement.mjs)
 //   node meaning-corpus.mjs --record-docs --source-root DIR   re-reads the docs examples from a mermaid checkout at the
 //                                      inventory tag; follow it with --write
-// Set DIAGRAMMA_EXPORTER to a built Exporter.dll to skip the build.
+// Set DIAGRAMMA_EXPORTER to a built Diagramma.Exporter.dll to skip the build.
 import { readFile, writeFile, mkdtemp, rm } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
@@ -37,7 +37,7 @@ export async function diagramma(cases) {
     let exporter = process.env.DIAGRAMMA_EXPORTER;
     if (!exporter) {
       execFileSync('dotnet', ['build', path.join(here, 'Exporter/Exporter.csproj'), '-m:4', '--verbosity', 'quiet'], { stdio: 'inherit' });
-      exporter = path.join(here, 'Exporter/bin/Debug/net10.0/Exporter.dll');
+      exporter = path.join(here, 'Exporter/bin/Debug/net10.0/Diagramma.Exporter.dll');
     }
     execFileSync('dotnet', [exporter, '--project', input, output], { stdio: 'inherit' });
     return new Map(JSON.parse(await readFile(output, 'utf8')).map(entry => [entry.id, entry]));

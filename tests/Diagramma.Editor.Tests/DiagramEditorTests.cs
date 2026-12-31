@@ -33,7 +33,7 @@ public sealed class DiagramEditorTests {
     public void Read_SaysWhatTheSourceAsksFor() {
         using var editor = new DiagramEditor();
         DiagramModel model = editor.Read("---\nconfig:\n  theme: forest\n  layout: elk\n---\nsequenceDiagram\n  A->>B: hi\n");
-        Assert.Equal(("forest", "", "elk"), (model.Theme, model.Look, model.LayoutEngine));
+        Assert.Equal(("forest", (string?)null, "elk"), (model.Theme, model.Look, model.LayoutEngine));
         Assert.Null(model.Direction);
     }
 
@@ -88,7 +88,7 @@ public sealed class DiagramEditorTests {
             DiagramEdit.ChangeKind("D", "circle"), DiagramEdit.MoveToGroup("D", null), DiagramEdit.MoveToGroup("D", null, "Fresh"),
             DiagramEdit.SetColors("D", fill: "#ff0000", text: "white"), DiagramEdit.RenameLink(0, "go"), DiagramEdit.ChangeLinkKind(0, "==>"),
             DiagramEdit.ReverseLink(0), DiagramEdit.DeleteLink(0), DiagramEdit.Delete("A"), DiagramEdit.SetDirection(DiagramDirection.TopToBottom),
-            DiagramEdit.SetConfig("theme", "dark")]) {
+            DiagramEdit.SetSettingUnchecked("theme", "dark")]) {
             EditResult result = editor.Apply(source, edit);
             Assert.True(result.IsApplied, result.Error);
             Assert.NotEqual(source, result.Source);
@@ -157,5 +157,42 @@ public sealed class DiagramEditorTests {
         using var editor = new DiagramEditor();
         CSharpProgram program = editor.WriteCSharp(Flow);
         Assert.Contains("Flowchart", program.Code, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Editor_AfterDispose_Throws() {
+        var editor = new DiagramEditor();
+        editor.Dispose();
+        Assert.Throws<ObjectDisposedException>(() => editor.Read(Flow));
+        Assert.Throws<ObjectDisposedException>(() => editor.Apply(Flow, DiagramEdit.Delete("A")));
+        Assert.Throws<ObjectDisposedException>(() => editor.GetFixes(Flow));
+        Assert.Throws<ObjectDisposedException>(() => editor.Complete(Flow, 0));
+        Assert.Throws<ObjectDisposedException>(() => editor.FindId(Flow, 0));
+        Assert.Throws<ObjectDisposedException>(() => editor.GetSettings(Flow));
+        Assert.Throws<ObjectDisposedException>(() => editor.WriteCSharp(Flow));
+        Assert.Throws<ObjectDisposedException>(() => editor.MergeSettings(Flow, []));
+    }
+
+    [Fact]
+    public void Limit_IsThatOfTheProfile() {
+        string source = Flow + "\n%% " + new string('x', SecurityProfile.Strict.MaxSourceLength);
+        using var strict = new DiagramEditor();
+        DiagramModel refused = strict.Read(source);
+        Assert.Empty(refused.Elements);
+        Assert.Equal("The source is longer than the 50000 characters that this editor takes.", refused.Error);
+        using var standard = new DiagramEditor(SecurityProfile.Standard);
+        DiagramModel read = standard.Read(source);
+        Assert.Null(read.Error);
+        Assert.NotEmpty(read.Elements);
+        Assert.True(standard.Apply(source, DiagramEdit.Delete("A")).IsApplied);
+    }
+
+    [Fact]
+    public void Edit_ChecksItsArguments() {
+        Assert.Equal("label", Assert.Throws<ArgumentNullException>(() => DiagramEdit.Rename("A", null!)).ParamName);
+        Assert.Equal("values", Assert.Throws<ArgumentNullException>(() => DiagramEdit.SetValues("A", null!)).ParamName);
+        Assert.Equal("direction", Assert.Throws<ArgumentOutOfRangeException>(() => DiagramEdit.SetDirection((DiagramDirection)99)).ParamName);
+        using var editor = new DiagramEditor();
+        Assert.Equal("The settings are not JSON: see line 2.", editor.Apply(Flow, DiagramEdit.MergeSettings("{\n{{")).Error);
     }
 }

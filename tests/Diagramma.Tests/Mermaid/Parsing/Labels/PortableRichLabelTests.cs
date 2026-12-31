@@ -118,7 +118,7 @@ public sealed class PortableRichLabelTests {
             Assert.Equal("underline", (string?)Assert.Single(link.Elements()).Attribute("text-decoration"));
         }
         // A host that turns interactions off gets the text without its anchors.
-        Assert.DoesNotContain("href=", SvgEncoder.EncodeToString(scene, new RasterOptions(), new SvgOptions { DisableInteractions = true }), StringComparison.Ordinal);
+        Assert.DoesNotContain("href=", SvgEncoder.EncodeToString(scene, new RasterOptions(), new SvgOptions { Links = LinkPolicy.None }), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -201,7 +201,7 @@ public sealed class PortableRichLabelTests {
         Assert.Equal(["a", "r"], Anchors(Arranged(SecurityProfile.Standard.Links)).Select(link => link.Value));
         Assert.Equal(["r"], Anchors(Arranged(LinkPolicy.RelativeOnly)).Select(link => link.Value));
         Assert.Empty(Anchors(Arranged(LinkPolicy.None)));
-        string svg = SvgEncoder.EncodeToString(Arranged(SecurityProfile.Standard.Links), new RasterOptions(), new SvgOptions { RelativeLinksOnly = true });
+        string svg = SvgEncoder.EncodeToString(Arranged(SecurityProfile.Standard.Links), new RasterOptions(), new SvgOptions { Links = LinkPolicy.RelativeOnly });
         Assert.DoesNotContain("https://x.org", svg, StringComparison.Ordinal);
         Assert.Contains("href=\"/rel\"", svg, StringComparison.Ordinal);
     }

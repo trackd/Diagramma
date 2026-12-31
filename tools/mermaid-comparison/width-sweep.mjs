@@ -34,7 +34,7 @@ try {
   await writeRunManifest(output, fixtures, { command: 'width-sweep', widths, browserPath, referenceVersions: references.versions, referenceCheckedAt: references.checkedAt });
   if (!process.env.DIAGRAMMA_SVG_EXPORTER)
     execFileSync('dotnet', ['build', path.join(here, 'Exporter', 'Exporter.csproj'), '-m:4', '--verbosity', 'quiet'], { stdio: 'inherit' });
-  const exporter = process.env.DIAGRAMMA_SVG_EXPORTER ?? path.join(here, 'Exporter', 'bin', 'Debug', 'net10.0', 'Exporter.dll');
+  const exporter = process.env.DIAGRAMMA_SVG_EXPORTER ?? path.join(here, 'Exporter', 'bin', 'Debug', 'net10.0', 'Diagramma.Exporter.dll');
   execFileSync('dotnet', [exporter, fixtures, output], { stdio: 'inherit' });
   for (const width of widths)
     execFileSync('dotnet', [exporter, fixtures, path.join(output, `width-${width}`), '--available-width', String(width)], { stdio: 'inherit' });

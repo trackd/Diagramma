@@ -30,7 +30,7 @@ public sealed class AgentflowLabelDiagnosticTests {
             Assert.InRange(warning.Span.End, warning.Span.Start, source.Length);
             if (id == "repeated") {
                 Assert.Single(warning.Related.ToArray());
-                Assert.True(warning.Related.Span[0].Span.Start > warning.Span.Start);
+                Assert.True(warning.Related[0].Span.Start > warning.Span.Start);
             }
         }
         int count = document.Diagnostics.Length;

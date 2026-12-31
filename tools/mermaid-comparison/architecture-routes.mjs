@@ -2,7 +2,7 @@
  * How the lines of the architecture drawings run, in Mermaid 13 and in one or more builds of the Exporter, over every architecture
  * source of the conformance corpus and the fixtures, and 150 sources made from a fixed seed (3 to 15 services, 0 to 4 groups, some
  * nested, sides chosen freely, labels on some):
- *   CHROME_PATH=… node architecture-routes.mjs --out <folder> [--json <file>] now=<Exporter.dll> [before=<Exporter.dll>]
+ *   CHROME_PATH=… node architecture-routes.mjs --out <folder> [--json <file>] now=<Diagramma.Exporter.dll> [before=<Diagramma.Exporter.dll>]
  *   crossings   places where one line gets from one side of another to the other side;
  *   bends       corners;
  *   through     lines through the box of a service or a junction's point, their own ends' included;
@@ -103,7 +103,7 @@ async function main() {
   const out = option('--out'), json = option('--json');
   const builds = args.map(arg => { const at = arg.indexOf('='); return { name: arg.slice(0, at), exporter: arg.slice(at + 1) }; });
   if (!out || !process.env.CHROME_PATH || !builds.length || builds.some(build => !build.name || !existsSync(build.exporter)))
-    throw new Error('Usage: CHROME_PATH=… node architecture-routes.mjs --out <folder> [--json <file>] <name>=<Exporter.dll>…');
+    throw new Error('Usage: CHROME_PATH=… node architecture-routes.mjs --out <folder> [--json <file>] <name>=<Diagramma.Exporter.dll>…');
   const { default: mermaid } = await import('mermaid13');
   mermaid.initialize({ startOnLoad: false });
   const cases = path.join(out, 'cases'), drawn = [];

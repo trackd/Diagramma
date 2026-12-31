@@ -3,7 +3,7 @@
 // their columns and rows in all, how many of ours are more than 10 % larger in either, how many more than 1.5 times, the sources only
 // one side draws, and the worst drawings.
 //   node text-size.mjs [--type a,b] [--worst <count>] [--json <file>]
-// The JSON holds both drawings of every source. Set DIAGRAMMA_EXPORTER to a built Exporter.dll to skip the build.
+// The JSON holds both drawings of every source. Set DIAGRAMMA_EXPORTER to a built Diagramma.Exporter.dll to skip the build.
 import { execFileSync } from 'node:child_process';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -101,7 +101,7 @@ async function run(modules, worst, json) {
     let exporter = process.env.DIAGRAMMA_EXPORTER;
     if (!exporter) {
       execFileSync('dotnet', ['build', path.join(here, 'Exporter/Exporter.csproj'), '-m:4', '--verbosity', 'quiet'], { stdio: 'inherit' });
-      exporter = path.join(here, 'Exporter/bin/Debug/net10.0/Exporter.dll');
+      exporter = path.join(here, 'Exporter/bin/Debug/net10.0/Diagramma.Exporter.dll');
     }
     execFileSync('dotnet', [exporter, '--text-cases', input, output], { stdio: 'inherit' });
     ours = new Map(JSON.parse(await readFile(output, 'utf8'), withoutIsolates).map(entry => [entry.id, entry.text]));

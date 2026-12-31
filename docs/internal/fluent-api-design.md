@@ -388,7 +388,6 @@ an edge for each part:
 ## Limits
 
 - A misspelled name is found when the diagram is written, not by the compiler. Use constants for names that are used a lot.
-- `DiagramDirection` and `FlowchartNodeShape` are in namespaces of their own (`.Syntax`, `.Diagrams.Flowchart`).
 - Mermaid has no nested or empty class namespaces. The builder throws with an explanation.
 - A Gantt chart's own tasks stand above its sections, because Mermaid has no end of a section.
 - Mermaid keeps one `excludes` line, so `Exclude` can be called once.

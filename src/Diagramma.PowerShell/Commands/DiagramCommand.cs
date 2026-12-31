@@ -62,9 +62,9 @@ public abstract class DiagramCommand : PSCmdlet, IDisposable {
 
     /// <summary>A diagram's mistake, with the library's code as its id (<c>DGM102</c>) and the place in the file it came from.</summary>
     private static ErrorRecord Mistake(MermaidException exception, object? target) {
-        DiagnosticCode? code = exception.Diagnostics.IsEmpty ? null : exception.Diagnostics.Span[0].Code;
+        DiagnosticCode? code = exception.Diagnostics is [var first, ..] ? first.Code : null;
         ErrorCategory category = code is { } known && known.IsLimit() ? ErrorCategory.LimitsExceeded
-            : exception.Code is "UNSUPPORTED_FORMAT" ? ErrorCategory.NotImplemented : ErrorCategory.ParserError;
+            : exception.Kind is Mermaid.MermaidErrorKind.UnsupportedFormat ? ErrorCategory.NotImplemented : ErrorCategory.ParserError;
         var record = new ErrorRecord(exception, code is { } number ? CodeOf(number) : exception.Code, category, target);
         string where = target is Diagram { Path: { } path } diagram ? string.Create(CultureInfo.InvariantCulture, $"{Names.Clean(path)}:{diagram.Line + exception.Line - 1}: ") : "";
         string hint = target is Diagram { Path: null } text && !text.Source.Contains('\n', StringComparison.Ordinal) && exception.Line == 1

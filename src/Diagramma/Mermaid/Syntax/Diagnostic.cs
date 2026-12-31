@@ -521,7 +521,7 @@ public readonly record struct Diagnostic {
     /// <summary>The message when it is not the code's own, as written: what it quotes from the source is untrusted text (<see cref="Message"/>).</summary>
     internal string? SpecificMessage { get; init; }
     /// <summary>Other source locations and descriptions associated with this diagnostic.</summary>
-    public ReadOnlyMemory<DiagnosticRelatedInformation> Related { get; internal init; }
+    public IReadOnlyList<DiagnosticRelatedInformation> Related { get => field ?? []; internal init => field = value.Count == 0 ? null! : value; }
     /// <summary>
     /// An English description of the problem. A name or value it quotes comes from the source; control characters, line breaks and BiDi
     /// controls in it are written as visible characters, so that a terminal or a log can print it.

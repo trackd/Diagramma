@@ -8,7 +8,7 @@ public sealed class SettingTests {
     private static readonly DiagramEditor s_editor = new();
 
     private static string Set(string source, string key, string? value) {
-        EditResult result = s_editor.Apply(source, DiagramEdit.ChangeSetting(key, value));
+        EditResult result = s_editor.Apply(source, DiagramEdit.SetSetting(key, value));
         Assert.Equal("", result.Error ?? "");
         return result.Source;
     }
@@ -34,7 +34,7 @@ public sealed class SettingTests {
                 MermaidSettingType.Number => (double.IsFinite(setting.Minimum) ? setting.Minimum : 10).ToString(CultureInfo.InvariantCulture),
                 _ => setting.Key.EndsWith("Weight", StringComparison.Ordinal) ? "700" : setting.Key.EndsWith("Size", StringComparison.Ordinal) ? "20" : "red",
             };
-            EditResult result = s_editor.Apply(source, DiagramEdit.ChangeSetting(setting.Key, value));
+            EditResult result = s_editor.Apply(source, DiagramEdit.SetSetting(setting.Key, value));
             if (result.Error is not null && setting.Type is MermaidSettingType.Text or MermaidSettingType.Any)
                 continue; // a form of its own, such as that of a date
             Assert.True(result.Error is null, $"{setting.Key}: {value}: {result.Error}");
@@ -55,7 +55,7 @@ public sealed class SettingTests {
     [InlineData("flowchart.nodeSpacing", "1\n2", "")]
     public void AWrongValue_ChangesNothingAndSaysWhatIsRight(string key, string value, string message) {
         const string source = "flowchart LR\nA --> B";
-        EditResult result = s_editor.Apply(source, DiagramEdit.ChangeSetting(key, value));
+        EditResult result = s_editor.Apply(source, DiagramEdit.SetSetting(key, value));
         Assert.Contains(message, result.Error, StringComparison.Ordinal);
         Assert.Equal(source, result.Source);
     }

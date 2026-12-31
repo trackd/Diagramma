@@ -233,7 +233,7 @@ it('tells what is selected and what is wrong, and shows a place of the source', 
 });
 
 it('exports by a call, and a page can take the files', async () => {
-    const at = await site.embed(one.replace('id="one"', 'id="one" name="My plan"')), { page } = at;
+    const at = await site.embed(one.replace('id="one"', 'id="one" file-name="My plan"')), { page } = at;
     const got = await page.evaluate(async () => {
         const editor = document.getElementById('one'), png = await editor.export('png', { scale: 1 });
         const wrong = [];
@@ -335,7 +335,7 @@ it('C# beside the drawing follows the text and the drawing, and is made only whi
 
     await page.getByRole('button', { name: 'C#', exact: true }).click();
     await has('Gamma');
-    assert.deepEqual([await page.locator('#source').isVisible(), await page.locator('#csharp-notes').isVisible(), await events(page, 'codeview')], [false, false, ['csharp']]);
+    assert.deepEqual([await page.locator('#source').isVisible(), await page.locator('#csharp-notes').isVisible(), await events(page, 'codeview')], [false, false, [{ codeView: 'csharp' }]]);
     // A name changed in the drawing.
     await page.evaluate(() => { const editor = document.getElementById('one'); editor.showPosition(editor.value.indexOf('Gamma')); });
     await page.locator('#details textarea').fill('Delta');

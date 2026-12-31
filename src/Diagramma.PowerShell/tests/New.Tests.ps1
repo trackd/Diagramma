@@ -542,7 +542,7 @@ Describe 'New-Diagram -Process' {
 Describe 'New-DiagramChart' {
     It 'draws bars for names and lines for numbers and times' {
         $named = [pscustomobject] @{ Name = 'a'; Value = 1 }, [pscustomobject] @{ Name = 'b'; Value = 2 } | New-DiagramChart
-        $named.Series[0].Kind | Should -Be 'Bars'
+        $named.Series[0].Kind | Should -Be 'Bar'
         $named.XAxis.Categories | Should -Be @('a', 'b')
         (3, 1, 2 | New-DiagramChart).Series[0].Kind | Should -Be 'Line'
         $timed = 0..3 | ForEach-Object { [pscustomobject] @{ T = ([datetime] '2026-01-01').AddDays($_); V = $_ } } | New-DiagramChart -X T -Y V
@@ -566,7 +566,7 @@ Describe 'New-DiagramChart' {
     }
 
     It 'sets the axes, the title and the stacking' {
-        $chart = 1, 10, 100 | New-DiagramChart Bars -Title 'T' -Scale Logarithmic -Unit 'ms' -Horizontal
+        $chart = 1, 10, 100 | New-DiagramChart Bar -Title 'T' -Scale Logarithmic -Unit 'ms' -Horizontal
         $chart.Title | Should -Be 'T'
         $chart.YAxis.Scale | Should -Be 'Logarithmic'
         $chart.YAxis.Unit | Should -Be 'ms'
@@ -574,7 +574,7 @@ Describe 'New-DiagramChart' {
         (1, 2 | New-DiagramChart Area -Stacking Stacked).Stacking | Should -Be 'Stacked'
     }
 
-    It 'draws <_>' -ForEach 'Line', 'Area', 'Bars', 'Step', 'Scatter', 'Histogram', 'Pie' {
+    It 'draws <_>' -ForEach 'Line', 'Area', 'Bar', 'Step', 'Scatter', 'Histogram', 'Pie' {
         $svg = 1..9 | New-DiagramChart $_ | Convert-Diagram Svg -Theme Dark -Width 400
         $svg | Should -BeLike '<svg*width="400"*'
     }

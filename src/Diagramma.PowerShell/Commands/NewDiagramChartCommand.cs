@@ -12,7 +12,7 @@ public enum DiagramChartKind {
     /// <summary>A line with the area below it filled.</summary>
     Area,
     /// <summary>Bars.</summary>
-    Bars,
+    Bar,
     /// <summary>A line that goes in steps.</summary>
     Step,
     /// <summary>Points.</summary>
@@ -198,7 +198,7 @@ public sealed class NewDiagramChartCommand : DiagramCommand {
         bool areTimes = !isPlain && _rows.TrueForAll(row => row.X is DateTime or DateTimeOffset or DateOnly);
         bool areNumbers = !isPlain && !areTimes && _rows.TrueForAll(row => row.X is IConvertible and not string and not bool and not Enum and not DateTime);
         bool areNames = !isPlain && !areTimes && !areNumbers;
-        DiagramChartKind kind = Has(nameof(Kind)) ? Kind : areNames ? DiagramChartKind.Bars : DiagramChartKind.Line;
+        DiagramChartKind kind = Has(nameof(Kind)) ? Kind : areNames ? DiagramChartKind.Bar : DiagramChartKind.Line;
         if (kind == DiagramChartKind.Pie)
             return ChartModel.Pie([.. _rows.Select((row, i) => Selector.ToText(row.X) ?? string.Create(CultureInfo.InvariantCulture, $"{i + 1}"))], [.. _rows.Select(row => row.Y)], Title);
 

@@ -11,10 +11,6 @@ public readonly record struct SvgOptions {
 
     /// <summary>CSS font-family list for labels. Labels sit on monospace cells, so a monospace family fits best. Null or empty means <see cref="DefaultFontFamily"/>.</summary>
     public string? FontFamily { get; init; } = DefaultFontFamily;
-    /// <summary>Whether to leave the links and tooltips of the diagram out of the SVG.</summary>
-    public bool DisableInteractions { get; init; }
-    /// <summary>Allows only relative SVG links; the default also permits HTTP, HTTPS and mail links.</summary>
-    public bool RelativeLinksOnly { get; init; }
     /// <summary>
     /// The id of the <c>&lt;svg&gt;</c>, which the other ids in it start with. Give each SVG in one HTML page its own. Null or empty takes
     /// <see cref="PixelLayoutOptions.IdPrefix"/>.
@@ -24,7 +20,17 @@ public readonly record struct SvgOptions {
     /// and a hash of it, as in Mermaid 13. Without an id here and in the layout, the <c>&lt;svg&gt;</c> has none, and the others start with
     /// <c>diagramma-</c> and are the same in two drawings only for what is the same in both.
     /// </remarks>
-    public string? IdPrefix { get; init; }
+    /// <exception cref="ArgumentException">It has white space or a control character, which no id can have.</exception>
+    public string? IdPrefix { get => _idPrefix; init => _idPrefix = CheckedId(value, nameof(IdPrefix)); }
+    private readonly string? _idPrefix;
+
+    internal static string? CheckedId(string? id, string name) {
+        foreach (char character in id.AsSpan())
+            if (char.IsWhiteSpace(character) || char.IsControl(character))
+                throw new ArgumentException($"'{id}' cannot be the id of an SVG: an id has no white space.", name);
+        return id;
+    }
+
     /// <summary>
     /// Whether the SVG writes its colors as CSS variables, so that the page around it can change them, as Mermaid 13 does by default. Off by default.
     /// </summary>
@@ -36,6 +42,8 @@ public readonly record struct SvgOptions {
     /// <c>cluster</c> and <c>edge flowchart-link</c> on its parts.</para>
     /// </remarks>
     public bool CssVariables { get; init; }
+    /// <summary>The links and tooltips it keeps: the stricter of the scene's profile and the writer's (<see cref="SecurityProfile.Links"/>).</summary>
+    internal LinkPolicy Links { get; init; }
     /// <summary>What text does with BiDi controls: the stricter of the scene's profile and the writer's (<see cref="SecurityProfile.Apply"/>).</summary>
     internal BidiPolicy Bidi { get; init; }
     /// <summary>The hosts that links and images may name (<see cref="SecurityProfile.AllowedHosts"/>), or null for all.</summary>

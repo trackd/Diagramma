@@ -100,7 +100,7 @@ public sealed class ClassInteractionTests {
         var actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(body + "\nlink A \"javascript:launch()\" \"Details\"\ncallback A \"launch\""));
         Assert.Equal("javascript:launch()", actual.Parts[0].Link!.Url);
         var options = new RasterOptions { Labels = RasterLabels.Bake };
-        var disabled = new SvgOptions { DisableInteractions = true };
+        var disabled = new SvgOptions { Links = LinkPolicy.None };
         Assert.Equal(SvgEncoder.EncodeToString(baseline, options, disabled), SvgEncoder.EncodeToString(actual, options, disabled));
         string svg = SvgEncoder.EncodeToString(actual, options, new SvgOptions());
         Assert.DoesNotContain("javascript:", svg);
@@ -134,7 +134,7 @@ public sealed class ClassInteractionTests {
     [InlineData("javascript:launch()", false, false)]
     public void SvgLinkPolicy_PreservesMetadataAndFiltersUnusableAnchors(string url, bool relativeOnly, bool anchor) {
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange($"classDiagram\nclass A\nlink A \"{url}\""));
-        string svg = SvgEncoder.EncodeToString(scene, new RasterOptions(), new SvgOptions { RelativeLinksOnly = relativeOnly });
+        string svg = SvgEncoder.EncodeToString(scene, new RasterOptions(), new SvgOptions { Links = relativeOnly ? LinkPolicy.RelativeOnly : LinkPolicy.Default });
         Assert.Equal(url, Assert.Single(scene.Parts).Link!.Url);
         Assert.Equal(anchor, svg.Contains("<a data-id", StringComparison.Ordinal));
     }

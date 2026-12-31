@@ -26,6 +26,16 @@ internal sealed class ThemeList<T> : IReadOnlyList<T> {
         _ => new ThemeList<T>([.. list]),
     };
 
+    /// <summary>By the colors, so that two themes made alike are equal.</summary>
+    public override bool Equals(object? obj) => obj is ThemeList<T> other && (ReferenceEquals(this, other) || Span.SequenceEqual(other.Span));
+
+    public override int GetHashCode() {
+        var hash = new HashCode();
+        foreach (T item in _items)
+            hash.Add(item);
+        return hash.ToHashCode();
+    }
+
     public ReadOnlySpan<T>.Enumerator GetEnumerator() => Span.GetEnumerator();
 
     IEnumerator<T> IEnumerable<T>.GetEnumerator() => ((IEnumerable<T>)_items).GetEnumerator();

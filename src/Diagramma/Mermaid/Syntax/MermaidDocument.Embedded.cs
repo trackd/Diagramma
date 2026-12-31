@@ -123,12 +123,12 @@ public sealed partial class MermaidDocument {
         DiagnosticList from = inner.Said, list = Said;
         for (; from.Adopted < from.Items.Count; from.Adopted++) {
             Diagnostic diagnostic = from.Items[from.Adopted];
-            ReadOnlyMemory<DiagnosticRelatedInformation> related = diagnostic.Related;
-            if (!related.IsEmpty) {
-                var mapped = new DiagnosticRelatedInformation[related.Length];
+            IReadOnlyList<DiagnosticRelatedInformation> related = diagnostic.Related;
+            if (related.Count > 0) {
+                var mapped = new DiagnosticRelatedInformation[related.Count];
                 for (int i = 0; i < mapped.Length; i++)
-                    mapped[i] = related.Span[i] with { Span = inner.ToHost(related.Span[i].Span) };
-                related = mapped;
+                    mapped[i] = related[i] with { Span = inner.ToHost(related[i].Span) };
+                related = Array.AsReadOnly(mapped);
             }
             if (diagnostic.Code != DiagnosticCode.TooManyDiagnostics && Admit(list, diagnostic.Severity, diagnostic.Code))
                 list.Items.Add(diagnostic with { Span = inner.ToHost(diagnostic.Span), Related = related });

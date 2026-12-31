@@ -8,7 +8,7 @@ namespace Diagramma.Editor;
 /// after an edit, read the new source.
 /// </summary>
 public sealed class DiagramModel {
-    internal DiagramModel() => (Elements, Groups, Links, ElementKinds, LinkKinds, Theme, Look, LayoutEngine) = ([], [], [], [], [], "", "", "");
+    internal DiagramModel(string error) => (Elements, Groups, Links, ElementKinds, LinkKinds, Error) = ([], [], [], [], [], error);
 
     private DiagramModel(SourceModel source) {
         Type = source.Type.Length > 0 ? source.Document.Type : null;
@@ -22,7 +22,7 @@ public sealed class DiagramModel {
             _ => null,
         };
         var config = new ConfigEdit(source.Document);
-        (Theme, Look, LayoutEngine) = (config.Read("theme"), config.Read("look"), config.Read("layout"));
+        (Theme, Look, LayoutEngine) = (Written("theme"), Written("look"), Written("layout"));
         Elements = Copy(source.Elements, source.Document.Source);
         Groups = Copy(source.Groups, source.Document.Source);
         var links = new DiagramLink[source.Links.Count];
@@ -31,12 +31,17 @@ public sealed class DiagramModel {
         Links = Array.AsReadOnly(links);
         (DiagramKind[] elementKinds, DiagramKind[] linkKinds) = source.HasLinks ? Kinds.Of(source.Type) : (source.Offers.Kinds, source.Offers.LinkKinds);
         (ElementKinds, LinkKinds) = (Array.AsReadOnly(elementKinds), Array.AsReadOnly(linkKinds));
+
+        string? Written(string key) => config.Read(key) is { Length: > 0 } value ? value : null;
     }
+
+    /// <summary>Why nothing was read, for a source that is too long; null when it was read. The mistakes in a source are in its diagnostics.</summary>
+    public string? Error { get; }
 
     /// <summary>The type of the diagram, or null when the source has none.</summary>
     public DiagramType? Type { get; }
 
-    /// <summary>Whether edits can change its elements. If not, <see cref="DiagramEdit.SetConfig"/> is the one edit there is.</summary>
+    /// <summary>Whether edits can change its elements. If not, <see cref="DiagramEdit.SetSetting"/> is the one edit there is.</summary>
     public bool IsEditable { get; }
 
     /// <summary>
@@ -50,14 +55,14 @@ public sealed class DiagramModel {
     /// <summary>Where the diagram flows; null for a type without a direction and for one that is not editable.</summary>
     public DiagramDirection? Direction { get; }
 
-    /// <summary>The theme the source asks for in its front matter or a directive; empty when it asks for none.</summary>
-    public string Theme { get; }
+    /// <summary>The theme the source asks for in its front matter or a directive; null when it asks for none.</summary>
+    public string? Theme { get; }
 
-    /// <summary>The look the source asks for, such as <c>handDrawn</c>; empty when it asks for none.</summary>
-    public string Look { get; }
+    /// <summary>The look the source asks for, such as <c>handDrawn</c>; null when it asks for none.</summary>
+    public string? Look { get; }
 
-    /// <summary>The <c>layout</c> the source asks for, such as <c>elk</c>; empty when it asks for none.</summary>
-    public string LayoutEngine { get; }
+    /// <summary>The <c>layout</c> the source asks for, such as <c>elk</c>; null when it asks for none.</summary>
+    public string? LayoutEngine { get; }
 
     /// <summary>The elements, without the groups, in the order of the source.</summary>
     public IReadOnlyList<DiagramElement> Elements { get; }

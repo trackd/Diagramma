@@ -12,7 +12,7 @@ namespace Diagramma;
 /// DiagramTheme shop = DiagramTheme.Default with {
 ///     NodeFill = 0xFFF3E0,
 ///     NodeStroke = 0xE65100,
-///     Line = 0x5D4037,
+///     Line = RgbaColor.Parse("#5D4037"),
 /// };
 /// var layout = new PixelLayoutOptions { Theme = shop };
 /// </code></example>

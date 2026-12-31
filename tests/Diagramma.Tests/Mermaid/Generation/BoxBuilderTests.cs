@@ -162,7 +162,7 @@ public sealed class BoxBuilderTests {
 
     [Fact]
     public void Requirements_AreWrittenWithTheirFields() {
-        var diagram = MermaidDiagram.Requirements(DiagramDirection.LeftToRight)
+        var diagram = MermaidDiagram.Requirement(DiagramDirection.LeftToRight)
             .Relation("the store", "Keep \"data\"", RequirementRelationKind.Satisfies)
             .Requirement("Keep \"data\"", "Nothing is lost", id: "1.1", risk: RequirementRisk.High, verify: RequirementMethod.Test)
             .Requirement("direction", MermaidLabel.Markdown("**fast**"), kind: RequirementKind.PerformanceRequirement)
@@ -202,7 +202,7 @@ public sealed class BoxBuilderTests {
     [Fact]
     public void Requirements_TakeCollections() {
         (string Name, string Text, bool Risky, string Part)[] needs = [("safe", "Is safe", true, "door"), ("quiet", "Is quiet", false, "motor")];
-        var diagram = MermaidDiagram.Requirements()
+        var diagram = MermaidDiagram.Requirement()
             .Requirements(needs, need => need.Name, need => need.Text, risk: need => need.Risky ? RequirementRisk.High : null)
             .Elements(needs, need => need.Part, type: _ => "part")
             .Relations(needs, need => need.Part, need => need.Name, RequirementRelationKind.Satisfies);
@@ -213,7 +213,7 @@ public sealed class BoxBuilderTests {
 
     [Fact]
     public void Requirements_RefuseWhatMermaidCannotDraw() {
-        var diagram = MermaidDiagram.Requirements().Requirement("a").Element("b");
+        var diagram = MermaidDiagram.Requirement().Requirement("a").Element("b");
         Assert.Throws<ArgumentException>(() => diagram.Element("a"));
         Assert.Throws<ArgumentException>(() => diagram.Requirement("c", kind: RequirementKind.Element));
         Assert.Throws<ArgumentOutOfRangeException>(() => diagram.Requirement("c", kind: (RequirementKind)99));

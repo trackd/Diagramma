@@ -245,7 +245,7 @@ requirementDiagram
 ```csharp
 using Diagramma.Mermaid;
 
-var diagram = MermaidDiagram.Requirements()
+var diagram = MermaidDiagram.Requirement()
     .Requirement("seen", "Riders are seen at night", id: "1", risk: RequirementRisk.High, verify: RequirementMethod.Demonstration)
     .Requirement("weight", "Weighs less than 80 g", id: "2", risk: RequirementRisk.Low, verify: RequirementMethod.Inspection, kind: RequirementKind.PhysicalRequirement)
     .Requirement("battery", "Runs 12 hours on one charge", id: "3", risk: RequirementRisk.Medium, verify: RequirementMethod.Test, kind: RequirementKind.DesignConstraint)

@@ -301,6 +301,9 @@ internal sealed partial class ItemEdit {
             }
             else {
                 int a = line.IndexOf("{from}", StringComparison.Ordinal), b = line.IndexOf("{to}", StringComparison.Ordinal);
+                // A link that is written without its two ends has no such form.
+                if (a < 0 || b < a)
+                    continue;
                 // The sides of an architecture stay.
                 int side = model.Type == "architecture" ? 2 : 0;
                 change.Replace(link.OperatorSpan, line[(a + 6 + side)..(b - side)]);

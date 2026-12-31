@@ -19,7 +19,7 @@ internal readonly record struct ConfigValue(string Key, string Written, List<Con
 
     private static string Item(string item) => new ConfigValue("", item, null).Json();
 
-    private static string Quoted(string text) => $"\"{JsonEncodedText.Encode(text, System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping)}\"";
+    private static string Quoted(string text) => ConfigEdit.Json(text);
 
     private static string Unescape(string quoted) {
         try {
@@ -44,6 +44,16 @@ internal sealed class ConfigEdit : TextChange {
     private readonly MermaidDocument _document;
 
     public ConfigEdit(MermaidDocument document) : base(document.Source) => _document = document;
+
+    /// <summary>A text as JSON writes it. JSON has no way to write half of a surrogate pair, which a text cut at the wrong place has.</summary>
+    internal static string Json(string text) {
+        try {
+            return $"\"{JsonEncodedText.Encode(text, System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping)}\"";
+        }
+        catch (ArgumentException) {
+            throw new EditException("This text has half of a character in it.");
+        }
+    }
 
     /// <summary>The value of a setting as it is written, without quotes; empty when the source does not have it.</summary>
     public string Read(string key) {
@@ -106,7 +116,7 @@ internal sealed class ConfigEdit : TextChange {
             settings = Given(given.RootElement);
         }
         catch (JsonException exception) {
-            throw new EditException($"The settings are not JSON: {exception.Message}");
+            throw new EditException(string.Create(CultureInfo.InvariantCulture, $"The settings are not JSON: see line {exception.LineNumber + 1}."));
         }
         if (settings.Count == 0)
             return;

@@ -75,7 +75,7 @@ internal sealed class Drawer(DrawSettings settings, Action<Finding> say) : IDisp
             return failed ? null : drawing;
         }
         catch (MermaidException exception) {
-            if (!Tell(source, text, exception.Diagnostics.Span, true))
+            if (!Tell(source, text, exception.Diagnostics.ToArray(), true))
                 Fail(source, exception.ShortMessage);
             return null;
         }
@@ -90,7 +90,7 @@ internal sealed class Drawer(DrawSettings settings, Action<Finding> say) : IDisp
     private string? Configured(SourceText source) {
         if (settings.Config is not { } config)
             return source.Text;
-        EditResult changed = _editor.Apply(source.Text, DiagramEdit.AddConfig(config));
+        EditResult changed = _editor.Apply(source.Text, DiagramEdit.MergeSettings(config));
         if (changed.IsApplied)
             return changed.Source;
         Fail(source, changed.Error);
@@ -107,7 +107,7 @@ internal sealed class Drawer(DrawSettings settings, Action<Finding> say) : IDisp
         catch (MermaidException exception) {
             // It is about the first of the two with a mistake.
             bool isOlder = IsRefused(before);
-            if (!Tell(isOlder ? older : source, isOlder ? before : after, exception.Diagnostics.Span, true))
+            if (!Tell(isOlder ? older : source, isOlder ? before : after, exception.Diagnostics.ToArray(), true))
                 Fail(isOlder ? older : source, exception.ShortMessage);
         }
         catch (ArgumentException) {
@@ -144,7 +144,7 @@ internal sealed class Drawer(DrawSettings settings, Action<Finding> say) : IDisp
             return drawing;
         }
         catch (MermaidException exception) {
-            if (!Tell(source, after, exception.Diagnostics.Span, true))
+            if (!Tell(source, after, exception.Diagnostics.ToArray(), true))
                 Fail(source, exception.ShortMessage);
             return null;
         }

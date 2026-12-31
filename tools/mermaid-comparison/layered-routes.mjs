@@ -1,11 +1,11 @@
 /**
  * How the edges of the layered types run, in Mermaid 13 and in one or more builds of the Exporter, over every accepted source of
  * the conformance corpus:
- *   CHROME_PATH=… node layered-routes.mjs --out <folder> [--type a,b] [--json <file>] now=<Exporter.dll> [before=<Exporter.dll>]
+ *   CHROME_PATH=… node layered-routes.mjs --out <folder> [--type a,b] [--json <file>] now=<Diagramma.Exporter.dll> [before=<Diagramma.Exporter.dll>]
  * or over graphs made by chance, the same on every machine (generated-graphs.mjs), with the sources Mermaid 13 draws better named:
- *   CHROME_PATH=… node layered-routes.mjs --out <folder> --generated 400 [--type a,b] [--json <file>] now=<Exporter.dll>
+ *   CHROME_PATH=… node layered-routes.mjs --out <folder> --generated 400 [--type a,b] [--json <file>] now=<Diagramma.Exporter.dll>
  * or over small flowcharts under `layout: compass`, such as 100:
- *   CHROME_PATH=… node layered-routes.mjs --out <folder> --compass 100 [--json <file>] now=<Exporter.dll>
+ *   CHROME_PATH=… node layered-routes.mjs --out <folder> --compass 100 [--json <file>] now=<Diagramma.Exporter.dll>
  * A crossing count alone favours lines that lie on each other or run behind a box, so those are counted beside it:
  *   crossings   places where one edge gets from one side of another to the other side, at a point or along a shared stretch;
  *   bends       the edges' changes from one straight run to the next, a rounded corner being one; a run under 3 px is not seen;
@@ -137,7 +137,7 @@ async function main() {
   const wanted = option('--type')?.split(',') ?? (compass ? ['flowchart'] : generated ? generatedTypes : types);
   const builds = args.map(arg => { const at = arg.indexOf('='); return { name: arg.slice(0, at), exporter: arg.slice(at + 1) }; });
   if (!out || !process.env.CHROME_PATH || !builds.length || builds.some(build => !build.name || !existsSync(build.exporter)))
-    throw new Error('Usage: CHROME_PATH=… node layered-routes.mjs --out <folder> [--generated <count> | --compass <count>] [--type a,b] [--json <file>] <name>=<Exporter.dll>…');
+    throw new Error('Usage: CHROME_PATH=… node layered-routes.mjs --out <folder> [--generated <count> | --compass <count>] [--type a,b] [--json <file>] <name>=<Diagramma.Exporter.dll>…');
   // Hand drawn lines are sketched twice, off their route.
   const cases = (compass ? compassCases(compass) : generated ? generatedCases(generated) : JSON.parse(await readFile(corpusFile, 'utf8')).cases.filter(entry => entry.accepted)).filter(entry => wanted.includes(entry.module) && !/\blook["']?\s*:\s*["']?handDrawn/.test(entry.source));
   const sources = path.join(out, 'cases'), drawn = [];

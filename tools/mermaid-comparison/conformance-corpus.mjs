@@ -125,7 +125,7 @@ export function runDiagramma(cases) {
       let exporter = process.env.DIAGRAMMA_EXPORTER;
       if (!exporter) {
         execFileSync('dotnet', ['build', path.join(here, 'Exporter/Exporter.csproj'), '-m:4', '--verbosity', 'quiet'], { stdio: 'inherit' });
-        exporter = path.join(here, 'Exporter/bin/Debug/net10.0/Exporter.dll');
+        exporter = path.join(here, 'Exporter/bin/Debug/net10.0/Diagramma.Exporter.dll');
       }
       execFileSync('dotnet', [exporter, '--acceptance', input, output], { stdio: 'inherit' });
       return new Map(JSON.parse(await readFile(output, 'utf8')).map(entry => [entry.id, entry]));

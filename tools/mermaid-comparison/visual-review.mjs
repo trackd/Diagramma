@@ -19,7 +19,7 @@
 // Flagged pairs (visual-metrics.mjs `flagged`) listed in visual-reviewed.json are marked reviewed with their verdict; the
 // summary counts the flagged pairs not yet reviewed. Under --theme a verdict keyed "<theme>:<id>" wins over the plain one.
 // --image-labels turns on the integrator-only image labels on both sides (Mermaid's imageLabels, Diagramma's ImageLabels).
-// Set DIAGRAMMA_EXPORTER to a built Exporter.dll to skip the build.
+// Set DIAGRAMMA_EXPORTER to a built Diagramma.Exporter.dll to skip the build.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -133,7 +133,7 @@ async function exportDiagramma(cases, work) {
   let exporter = process.env.DIAGRAMMA_EXPORTER;
   if (!exporter) {
     execFileSync('dotnet', ['build', path.join(here, 'Exporter/Exporter.csproj'), '-m:1', '--verbosity', 'quiet'], { stdio: 'inherit' });
-    exporter = path.join(here, 'Exporter/bin/Debug/net10.0/Exporter.dll');
+    exporter = path.join(here, 'Exporter/bin/Debug/net10.0/Diagramma.Exporter.dll');
   }
   const outDir = path.join(work, 'diagramma'), crashes = new Map();
   let pending = cases.map(entry => entry.key), round = 0;

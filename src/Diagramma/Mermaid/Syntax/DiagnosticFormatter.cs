@@ -75,9 +75,9 @@ public static class DiagnosticFormatter {
     private static void Frame(ref Writer writer, ReadOnlySpan<char> source, in Diagnostic diagnostic, ReadOnlySpan<string> expected) {
         SourceSpan span = ClampEnd(source, diagnostic.Span);
         Position at = Locate(source, span.Start);
-        ReadOnlySpan<DiagnosticRelatedInformation> related = diagnostic.Related.Span;
+        IReadOnlyList<DiagnosticRelatedInformation> related = diagnostic.Related;
         int last = at.Line;
-        foreach (ref readonly DiagnosticRelatedInformation item in related)
+        foreach (DiagnosticRelatedInformation item in related)
             last = Math.Max(last, Locate(source, ClampEnd(source, item.Span).Start).Line);
         int gutter = Digits(last + 1);
 
@@ -96,7 +96,7 @@ public static class DiagnosticFormatter {
                 writer.Append(ControlText.Visible(expected[i]));
             }
         }
-        foreach (ref readonly DiagnosticRelatedInformation item in related) {
+        foreach (DiagnosticRelatedInformation item in related) {
             SourceSpan other = ClampEnd(source, item.Span);
             Position where = Locate(source, other.Start);
             writer.Append("\nNote");

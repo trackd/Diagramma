@@ -43,8 +43,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
-      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
       - run: dotnet pack src/Diagramma -c Release -o package
@@ -58,7 +58,8 @@ jobs:
           VERSION: ${{ inputs.version }}
         run: |
           for name in Diagramma Diagramma.Editor Diagramma.Markdig Diagramma.EntityFrameworkCore Diagramma.Blazor; do
-            test -f "package/$name.$VERSION.nupkg" && test -f "package/$name.$VERSION.snupkg"
+            test -f "package/$name.$VERSION.nupkg"
+            test -f "package/$name.$VERSION.snupkg"
             unzip -l "package/$name.$VERSION.nupkg" "lib/net10.0/$name.xml"
           done
           test -f "package/Diagramma.Cli.$VERSION.nupkg"
@@ -68,7 +69,7 @@ jobs:
       - run: dotnet test tests/Diagramma.Markdig.Tests
       - run: dotnet test tests/Diagramma.EntityFrameworkCore.Tests
       - run: dotnet test tests/Diagramma.Blazor.Tests
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: package
           path: package
@@ -80,8 +81,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
-      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: 10.0.4xx
       - run: dotnet publish src/Diagramma.Editor.Web -c Release
@@ -93,7 +94,7 @@ jobs:
           test -f diagramma-editor/browser/Editor.wasm
           cp LICENSE LICENSE.*.txt diagramma-editor
           zip -9 -r "diagramma-editor-$VERSION.zip" diagramma-editor
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: element
           path: diagramma-editor-*.zip
@@ -106,11 +107,11 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: package
           path: package
-      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5.4.0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: 10.0.x
       # The key it gives is short-lived, so it is asked for last.
@@ -131,7 +132,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: element
       - run: |

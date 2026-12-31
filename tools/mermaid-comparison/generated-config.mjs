@@ -10,7 +10,7 @@
  *   node --experimental-transform-types generated-config.mjs --record --source-root <mermaid checkout>
  * `--themes` draws each colour variable of the type alone under each named theme, against the same diagram in that theme. `--each` draws every key of the type alone, with each of its values, written in `--form`, instead of chance. `--places` writes the settings in front matter and an init directive together, or in two
  * directives, some of them in both with two values: which one wins, and how sections merge. A failing source is tried again without each
- * of its settings, so that a finding names the ones it needs; a setting that a ruling explains is taken out and the rest judged again. Needs CHROME_PATH; DIAGRAMMA_EXPORTER names a built Exporter.dll, else it is built.
+ * of its settings, so that a finding names the ones it needs; a setting that a ruling explains is taken out and the rest judged again. Needs CHROME_PATH; DIAGRAMMA_EXPORTER names a built Diagramma.Exporter.dll, else it is built.
  */
 import path from 'node:path';
 import { createHash } from 'node:crypto';

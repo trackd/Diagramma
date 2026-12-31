@@ -460,11 +460,11 @@ public sealed partial class MermaidDocument : IDisposable {
         return true;
     }
 
-    internal void Report(DiagnosticSeverity severity, SourceSpan span, DiagnosticCode code, ReadOnlySpan<char> message, ReadOnlyMemory<DiagnosticRelatedInformation> related) =>
+    internal void Report(DiagnosticSeverity severity, SourceSpan span, DiagnosticCode code, ReadOnlySpan<char> message, DiagnosticRelatedInformation[]? related) =>
         Report(severity, span, code, message.ToString(), related);
 
     /// <summary>A diagnostic whose message is already a string (often a constant): it is kept, not copied.</summary>
-    internal void Report(DiagnosticSeverity severity, SourceSpan span, DiagnosticCode code, string message, ReadOnlyMemory<DiagnosticRelatedInformation> related) {
+    internal void Report(DiagnosticSeverity severity, SourceSpan span, DiagnosticCode code, string message, DiagnosticRelatedInformation[]? related) {
         if (span.Start > _source.Length && Host is not null) {
             MermaidDocument host = Resolve(ref span);
             if (host.Said.Reported(span, code))
@@ -474,7 +474,7 @@ public sealed partial class MermaidDocument : IDisposable {
         }
         DiagnosticList list = Said;
         if (Admit(list, severity, code))
-            Add(list, new Diagnostic(severity, span, code) { SpecificMessage = message, Related = related });
+            Add(list, new Diagnostic(severity, span, code) { SpecificMessage = message, Related = related is null ? [] : Array.AsReadOnly(related) });
     }
 
     internal void Error(SourceSpan span, DiagnosticCode code) => Report(DiagnosticSeverity.Error, span, code);

@@ -50,7 +50,7 @@ addEventListener('pagehide', () => { if (saveTimer) keepNow(); });
 
 function showName() {
     draft = drafts.current();
-    $('draft-name').textContent = editor.name = draft.name;
+    $('draft-name').textContent = editor.fileName = draft.name;
 }
 
 function openDraft(id) {
@@ -176,16 +176,16 @@ addEventListener('paste', event => editor.handlePaste(event));
 
 try { editor.codeWidth = Number(localStorage.getItem('diagramma.split')) || 38; } catch { /* Then as the editor has it. */ }
 editor.addEventListener('codewidth', event => {
-    try { localStorage.setItem('diagramma.split', String(event.detail)); } catch { /* Only this visit, then. */ }
+    try { localStorage.setItem('diagramma.split', String(event.detail.codeWidth)); } catch { /* Only this visit, then. */ }
 });
 // The drawing has all the room until somebody asks for the code.
 try { editor.arrangement = localStorage.getItem('diagramma.arrangement') ?? 'no-code'; } catch { editor.arrangement = 'no-code'; }
 editor.addEventListener('arrange', event => {
-    try { localStorage.setItem('diagramma.arrangement', event.detail); } catch { /* Only this visit, then. */ }
+    try { localStorage.setItem('diagramma.arrangement', event.detail.arrangement); } catch { /* Only this visit, then. */ }
 });
 try { editor.codeView = localStorage.getItem('diagramma.codeview') || 'mermaid'; } catch { /* Mermaid, then. */ }
 editor.addEventListener('codeview', event => {
-    try { localStorage.setItem('diagramma.codeview', event.detail); } catch { /* Only this visit, then. */ }
+    try { localStorage.setItem('diagramma.codeview', event.detail.codeView); } catch { /* Only this visit, then. */ }
 });
 
 // ---- Start ----

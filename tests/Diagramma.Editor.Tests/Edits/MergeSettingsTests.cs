@@ -3,7 +3,7 @@ using Xunit;
 
 namespace Diagramma.Editor.Tests.Edits;
 
-public sealed class AddConfigTests {
+public sealed class MergeSettingsTests {
     [Theory]
     [InlineData("flowchart LR\nA --> B", "---\nconfig: {\"theme\": \"dark\", \"flowchart\": {\"curve\": \"step\", \"padding\": 20}}\n---\nflowchart LR\nA --> B")]
     [InlineData("---\ntitle: T\n---\nflowchart LR", "---\ntitle: T\nconfig: {\"theme\": \"dark\", \"flowchart\": {\"curve\": \"step\", \"padding\": 20}}\n---\nflowchart LR")]
@@ -31,14 +31,14 @@ public sealed class AddConfigTests {
     [InlineData("")]
     public void WhatIsNoObject_IsRefused(string json) {
         using var editor = new DiagramEditor();
-        EditResult result = editor.Apply("flowchart LR", DiagramEdit.AddConfig(json));
+        EditResult result = editor.Apply("flowchart LR", DiagramEdit.MergeSettings(json));
         Assert.False(result.IsApplied);
         Assert.Equal("flowchart LR", result.Source);
     }
 
     private static string Apply(string source, string json) {
         using var editor = new DiagramEditor();
-        EditResult result = editor.Apply(source, DiagramEdit.AddConfig(json));
+        EditResult result = editor.Apply(source, DiagramEdit.MergeSettings(json));
         Assert.Null(result.Error);
         return result.Source;
     }

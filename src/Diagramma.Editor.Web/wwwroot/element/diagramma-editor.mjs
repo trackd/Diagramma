@@ -83,16 +83,16 @@ export class DiagrammaEditor extends HTMLElement {
         this.#gallery = new Gallery(this.#shell, { get engine() { return editor.engine; }, get screen() { return editor.#screen; }, address: path => this.#address(path) }, entry => this.#useTemplate(entry));
         this.#opener = new Opener(this.#shell, found => this.#useOpened(found), () => this.engine);
         this.#exporting = new ExportDialog(this.#shell, () => ({
-            source: this.value, name: this.name, broken: !this.#current, engine: this.engine, isLighter: this.#isDark && !this.#model?.theme, toLink: this.#link,
+            source: this.value, name: this.fileName, broken: !this.#current, engine: this.engine, isLighter: this.#isDark && !this.#model?.theme, toLink: this.#link,
         }));
         this.#share = new ShareMenu(this.#shell, async () => {
             // A name that is being typed and the last letters belong to it.
             await this.finish();
             if (this.#drawn?.source !== this.value) await this.#draw();
-            return { source: this.value, name: this.name, drawn: this.#current ? this.#drawn : null, engine: this.engine, isLighter: this.#isDark && !this.#model?.theme, toLink: this.#link, includeSource: this.includeSource };
+            return { source: this.value, name: this.fileName, drawn: this.#current ? this.#drawn : null, engine: this.engine, isLighter: this.#isDark && !this.#model?.theme, toLink: this.#link, includeSource: this.includeSource };
         });
         this.#settings = new SettingsDialog(this.#shell, change => this.#applyEdit(change));
-        this.#csharp = new CSharpPane(this.#shell, () => this.#writeCSharp(), () => this.name);
+        this.#csharp = new CSharpPane(this.#shell, () => this.#writeCSharp(), () => this.fileName);
         closeButtons(this.#$('keys'));
         this.#listen(root);
         this.#setSplit(defaultCodeWidth, false);
@@ -121,8 +121,8 @@ export class DiagrammaEditor extends HTMLElement {
     }
 
     /** The name for exported files. */
-    get name() { return this.getAttribute('name') || 'diagram'; }
-    set name(value) { this.setAttribute('name', value); }
+    get fileName() { return this.getAttribute('file-name') || 'diagram'; }
+    set fileName(value) { this.setAttribute('file-name', value); }
 
     /** `light`, `dark`, or empty: as the system. A diagram that names no theme is drawn to match on the screen; what is exported is not. */
     get theme() { return this.getAttribute('theme') ?? ''; }
@@ -270,7 +270,7 @@ export class DiagrammaEditor extends HTMLElement {
         if (this.#live) return;
         this.#live = true;
         // What a page set before this module had been read.
-        for (const name of ['value', 'name', 'theme', 'panels', 'readOnly', 'noUndo', 'base', 'codeWidth', 'codeView', 'arrangement', 'engine', 'toLink', 'openCSharp']) if (Object.hasOwn(this, name)) {
+        for (const name of ['value', 'fileName', 'theme', 'panels', 'readOnly', 'noUndo', 'base', 'codeWidth', 'codeView', 'arrangement', 'engine', 'toLink', 'openCSharp']) if (Object.hasOwn(this, name)) {
             const value = this[name];
             delete this[name];
             this[name] = value;
@@ -374,7 +374,7 @@ export class DiagrammaEditor extends HTMLElement {
         const old = this.arrangement, words = arrangements.filter(word => wishes[word] ?? this.#isArranged(word)).join(' ');
         if (words === old) return;
         this.arrangement = words;
-        this.#tell('arrange', words);
+        this.#tell('arrange', { arrangement: words });
     }
 
     #openView() {
@@ -544,7 +544,7 @@ export class DiagrammaEditor extends HTMLElement {
         const old = this.codeView;
         this.#codeView = view;
         this.#showCodeView();
-        if (tell && this.codeView !== old) this.#tell('codeview', view);
+        if (tell && this.codeView !== old) this.#tell('codeview', { codeView: view });
     }
 
     #showCodeView() {
@@ -853,7 +853,7 @@ export class DiagrammaEditor extends HTMLElement {
                 code.select(span.start, span.length, false);
                 this.#linking = false;
             }
-            this.#tell('elementselect', thing ? { ...designer.about(thing), start: span?.start ?? 0, length: span?.length ?? 0 } : null);
+            this.#tell('elementselect', thing ? { ...designer.about(thing), start: span?.start ?? 0, length: span?.length ?? 0 } : { kind: null });
         });
         designer.addEventListener('hover', event => { code.focused = event.detail?.range ?? designer.selected?.range ?? null; });
         designer.addEventListener('show-code', ({ detail: { range } }) => {
@@ -959,7 +959,7 @@ export class DiagrammaEditor extends HTMLElement {
         percent = Math.min(75, Math.max(20, percent));
         this.#$('work').style.setProperty('--code-width', `${percent}%`);
         this.#$('split').setAttribute('aria-valuenow', String(Math.round(percent)));
-        if (tell) this.#tell('codewidth', percent);
+        if (tell) this.#tell('codewidth', { codeWidth: percent });
     }
 
     // `code` and `csharp` share the code's place; with both of them in it there is nothing to change.

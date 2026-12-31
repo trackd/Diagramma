@@ -358,7 +358,7 @@ What is needed, and what meets it.
 ```csharp
 using Diagramma.Mermaid;
 
-var needs = MermaidDiagram.Requirements()
+var needs = MermaidDiagram.Requirement()
     .Requirement("Keep orders", "No order is lost")
     .Element("Orders", "database")
     .Relation("Orders", "Keep orders", RequirementRelationKind.Satisfies);

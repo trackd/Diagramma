@@ -36,7 +36,7 @@ internal static class DiagramFile {
         try {
             _ = MermaidDiagram.Arrange(diagram.Source, new PixelLayoutOptions { Security = security });
         }
-        catch (MermaidException exception) when (!Array.Exists(exception.Diagnostics.ToArray(), said => said.Code is DiagnosticCode.SourceOverSecurityLimit or DiagnosticCode.DiagramTypeNotAllowed)) {
+        catch (MermaidException exception) when (!exception.Diagnostics.Any(said => said.Code is DiagnosticCode.SourceOverSecurityLimit or DiagnosticCode.DiagramTypeNotAllowed)) {
             // Its other mistakes are for the commands that draw it.
         }
     }

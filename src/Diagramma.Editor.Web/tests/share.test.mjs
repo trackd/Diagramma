@@ -46,7 +46,7 @@ it('HTML with the picture, and with the editor, holds the diagram', async () => 
     await choose(page, 'Copy as an editor');
     const given = await page.evaluate(html => {
         const node = new DOMParser().parseFromString(html, 'text/html').querySelector('diagramma-editor');
-        return [node.getAttribute('value'), node.getAttribute('name')];
+        return [node.getAttribute('value'), node.getAttribute('file-name')];
     }, await text(page));
     assert.deepEqual(given, [source, 'My first diagram']);
     await at.close();

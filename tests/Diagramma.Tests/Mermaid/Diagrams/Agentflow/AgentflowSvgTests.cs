@@ -19,7 +19,7 @@ public sealed class AgentflowSvgTests {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("agentflow-beta\nA[Order]\nclick A href \"/orders\" \"Details\""));
         var raster = new RasterOptions { Scale = scale };
         XElement active = XDocument.Parse(SvgEncoder.EncodeToString(scene, raster)).Root!;
-        XElement inert = XDocument.Parse(SvgEncoder.EncodeToString(scene, raster, new SvgOptions { DisableInteractions = true })).Root!;
+        XElement inert = XDocument.Parse(SvgEncoder.EncodeToString(scene, raster, new SvgOptions { Links = LinkPolicy.None })).Root!;
         XElement overlay = Assert.Single(active.Elements(), element => (string?)element.Attribute("data-interactions") == "true");
         Assert.Equal($"scale({scale})", (string?)overlay.Attribute("transform"));
         XNamespace svg = "http://www.w3.org/2000/svg";
@@ -94,14 +94,14 @@ public sealed class AgentflowSvgTests {
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         SceneLink? original = scene.Parts.FirstOrDefault(part => part.Link is not null)?.Link;
         string? rawUrl = original?.Url;
-        var options = new SvgOptions { RelativeLinksOnly = entry.TryGetProperty("hostStrict", out var strict) && strict.GetBoolean() };
+        var options = new SvgOptions { Links = entry.TryGetProperty("hostStrict", out var strict) && strict.GetBoolean() ? LinkPolicy.RelativeOnly : LinkPolicy.Default };
         XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions(), options)).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         XElement[] links = root.Descendants(svg + "a").ToArray();
         JsonElement[] referenceLinks = expected.GetProperty("links").EnumerateArray().ToArray();
         // Intentional difference: Mermaid 13.0.0's strict level keeps an absolute https link, but the
-        // host's RelativeLinksOnly policy is stricter and drops it.
-        if (options.RelativeLinksOnly && id == "host-strict-web")
+        // host's RelativeOnly policy is stricter and drops it.
+        if (options.Links == LinkPolicy.RelativeOnly && id == "host-strict-web")
             referenceLinks = [];
         Assert.Equal(referenceLinks.Length, links.Length);
         for (int index = 0; index < links.Length; index++) {

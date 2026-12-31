@@ -40,7 +40,7 @@ public sealed record SceneLink {
     /// <c>#…;</c> codes are read and invisible characters are removed. <c>//host</c>, <c>\\host</c>, <c>&lt;</c> and <c>&gt;</c> are refused. Characters
     /// that change the direction of text are percent-encoded, which is the same URL for a browser.
     /// </remarks>
-    /// <param name="relativeOnly">Whether to allow relative URLs only, as <see cref="SvgOptions.RelativeLinksOnly"/> does.</param>
+    /// <param name="relativeOnly">Whether to allow relative URLs only, as <see cref="LinkPolicy.RelativeOnly"/> does.</param>
     /// <param name="url">The URL to use, or null.</param>
     /// <returns>Whether there is a URL to use.</returns>
     public bool TryGetSafeUrl(bool relativeOnly, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out string? url) {

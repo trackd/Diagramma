@@ -202,7 +202,7 @@ internal sealed partial class ItemEdit : TextChange {
         return text.Length > 0 && char.IsAsciiDigit(text[0]) ? "_" + text : text;
     }
 
-    private static string Quoted(string text) => $"\"{JsonEncodedText.Encode(text, System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping)}\"";
+    private static string Quoted(string text) => ConfigEdit.Json(text);
 
     /// <summary>The ways a type may write a text, the plainest first.</summary>
     private static List<string> Forms(string label, string type) {

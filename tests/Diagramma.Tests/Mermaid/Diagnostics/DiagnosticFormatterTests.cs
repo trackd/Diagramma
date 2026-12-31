@@ -84,7 +84,7 @@ public sealed partial class DiagnosticFormatterTests {
         Assert.Equal(c.GetProperty("code").GetString(), error.Code);
         Assert.Equal(c.GetProperty("line").GetInt32(), error.Line);
         Assert.Equal(c.GetProperty("column").GetInt32(), error.Column);
-        Assert.Equal(diagnostics.Length, error.Diagnostics.Length);
+        Assert.Equal(diagnostics.Length, error.Diagnostics.Count);
 
         // With the primary diagnostic's `expected` list, the frame is Mermaid's whole message.
         string more = diagnostics.Length switch { 1 => "", 2 => "\n(1 more error)", _ => $"\n({diagnostics.Length - 1} more errors)" };
@@ -106,7 +106,8 @@ public sealed partial class DiagnosticFormatterTests {
         string large = "flowchart TD\nA --> B\n%% " + new string('x', Diagramma.Mermaid.Parsing.SceneParser.MaxCellSourceLength);
         MermaidException source = Assert.Throws<MermaidException>(() => MermaidDiagram.ArrangeText(large));
         Assert.Equal("LIMIT", source.Code);
-        Assert.Equal("SOURCE_LIMIT", source.Diagnostics.Span[0].MermaidCode);
+        Assert.Equal("SOURCE_LIMIT", source.Diagnostics[0].MermaidCode);
+        Assert.Equal((MermaidErrorKind.Limit, false), (source.Kind, source.HasPosition));
         Assert.Equal(source.ShortMessage, source.Message);
     }
 
@@ -236,5 +237,18 @@ public sealed partial class DiagnosticFormatterTests {
             Diagnostic error = document.Diagnostics.ToArray().First(d => d.Severity == DiagnosticSeverity.Error);
             Assert.True(error.Code.IsLimit(), $"{error} under {options.MaxNodes}/{options.MaxEdges}/{options.MaxDepth}/{options.MaxLabelLength}/{options.MaxStyleEntries}/{options.MaxVertices}");
         }
+    }
+
+    [Fact]
+    public void Exception_SaysItsKindAndWhetherItHasAPlace() {
+        MermaidException syntax = Assert.Throws<MermaidException>(() => MermaidDiagram.ToSvg("flowchart LR\nA[Start --> B"));
+        Assert.Equal((MermaidErrorKind.Syntax, true, 2), (syntax.Kind, syntax.HasPosition, syntax.Line));
+        var small = new PixelLayoutOptions { Security = SecurityProfile.Strict with { MaxOutputLength = 100 } };
+        MermaidException large = Assert.Throws<MermaidException>(() => MermaidDiagram.ToSvg("flowchart LR\nA --> B", layout: small));
+        Assert.Equal((MermaidErrorKind.Limit, false, DiagnosticCode.DrawingTooLarge), (large.Kind, large.HasPosition, Assert.Single(large.Diagnostics).Code));
+        Assert.Equal(large.Message, large.Diagnostics[0].Message);
+        MermaidException none = Assert.Throws<MermaidException>(() => MermaidDiagram.ToSvg("nothing here"));
+        Assert.Equal(MermaidErrorKind.UnsupportedDiagram, none.Kind);
+        Assert.Equal((MermaidErrorKind.Internal, false), (new MermaidException().Kind, new MermaidException().HasPosition));
     }
 }

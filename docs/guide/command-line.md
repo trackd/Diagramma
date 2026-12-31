@@ -32,6 +32,8 @@ once: `dnx Diagramma.Cli flow.mmd`.
 
 `diagramma --help` and `diagramma docs --help` list the options.
 
+A first word without an ending can be the name of a command, now or in a later version. Draw a file with such a name as `./docs` or with `-i docs`.
+
 ## Draw a diagram
 
 With this in the file `flow.mmd`:
@@ -92,6 +94,12 @@ The first prints a line for each change, with the place to look at: `new.mmd(2,1
 with the changes marked and the removed parts still in it. Some types, such as pie charts, can't show what was removed. Then a warning
 names it. [What changed between two versions](compare.md) explains the marks.
 
+The exit code is 0 whether something changed or not. For a script, `--exit-code` makes it 1 when something changed:
+
+```text
+diagramma compare old.mmd new.mmd --exit-code
+```
+
 With git, compare a file with its last commit:
 
 ```text
@@ -109,7 +117,7 @@ flow.mmd(2,2): error DGM102: Unbalanced bracket.
 | Exit code | Meaning |
 |---|---|
 | 0 | all is well |
-| 1 | a diagram has a mistake, or a check found something |
+| 1 | a diagram has a mistake, a check found something, or `compare --exit-code` found a change |
 | 2 | the arguments are wrong, or a file can't be read or written |
 
 A diagram with a mistake writes no file, so an older picture stays as it is.

@@ -309,11 +309,11 @@ public sealed class SvgEncoderTests {
         PixelScene scene = MermaidDiagram.Arrange(Source, new PixelLayoutOptions { DataAst = true });
         string plain = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(Source), new RasterOptions());
         Assert.DoesNotContain("data-ast", plain, StringComparison.Ordinal);
-        foreach (SvgOptions options in (SvgOptions[])[new(), new() { DisableInteractions = true }]) {
+        foreach (SvgOptions options in (SvgOptions[])[new(), new() { Links = LinkPolicy.None }]) {
             XElement root = Parse(SvgEncoder.EncodeToString(scene, new RasterOptions(), options)).Root!;
             string[] ids = [.. root.Descendants().Select(element => (string?)element.Attribute("data-ast")).OfType<string>().Distinct()];
             Assert.Equal(["e:A>B", "e:A>B#2", "e:B>C", "n:A", "n:B", "n:C", "s:one"], ids.Order(StringComparer.Ordinal));
-            Assert.Equal(!options.DisableInteractions, root.Descendants(Svg + "a").Any());
+            Assert.Equal(options.Links != LinkPolicy.None, root.Descendants(Svg + "a").Any());
         }
     }
 
@@ -391,7 +391,7 @@ public sealed class SvgEncoderTests {
         Assert.All(root.Descendants().Where(element => element.Parent?.Attribute("data-part") is not null),
             region => Assert.StartsWith("fill:", (string?)region.Attribute("style"), StringComparison.Ordinal));
         XElement state = Parse(SvgEncoder.EncodeToString(MermaidDiagram.Arrange("stateDiagram-v2\nA --> B\nnote right of A: n"),
-            new RasterOptions(), new SvgOptions { CssVariables = true, DisableInteractions = true })).Root!;
+            new RasterOptions(), new SvgOptions { CssVariables = true, Links = LinkPolicy.None })).Root!;
         Assert.Equal("mermaid mermaid-state statediagram", (string?)state.Attribute("class"));
         Assert.Contains(state.Descendants(), element => (string?)element.Attribute("class") == "statediagram-note");
         // Without part classes of its own, a type still has Mermaid's root classes.
@@ -460,5 +460,20 @@ public sealed class SvgEncoderTests {
         }
         public readonly void DrawText(in GeometryText text) {
         }
+    }
+
+    [Theory]
+    [InlineData("my cart"), InlineData("a\tb"), InlineData("\u0001")]
+    public void IdPrefix_ThatNoIdCanBe_IsRefused(string id) {
+        Assert.Equal("IdPrefix", Assert.Throws<ArgumentException>(() => new SvgOptions { IdPrefix = id }).ParamName);
+        Assert.Equal("IdPrefix", Assert.Throws<ArgumentException>(() => new PixelLayoutOptions { IdPrefix = id }).ParamName);
+    }
+
+    [Fact]
+    public void DataId_IsOnlyOnWhatHasOne() {
+        string svg = MermaidDiagram.ToSvg("flowchart LR\ncart --> paid", layout: new PixelLayoutOptions { DataAst = true });
+        Assert.Contains("data-id=\"cart\"", svg, StringComparison.Ordinal);
+        Assert.Contains("data-ast=\"e:cart&gt;paid\"", svg, StringComparison.Ordinal);
+        Assert.DoesNotContain("data-id=\"\"", svg, StringComparison.Ordinal);
     }
 }

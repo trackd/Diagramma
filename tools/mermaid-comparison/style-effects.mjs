@@ -6,7 +6,7 @@
  *   node style-effects.mjs [--type a,b] [--on <element regex>] [--style <regex>] [--short] [--list <n>] [--causes] [--table <file>] [--json <file>]
  *   node style-effects.mjs --print <id>
  * `--short` takes one or two values a property. `--table` writes, per type and element, what each property does on both sides.
- * Needs CHROME_PATH; DIAGRAMMA_EXPORTER names a built Exporter.dll, else it is built.
+ * Needs CHROME_PATH; DIAGRAMMA_EXPORTER names a built Diagramma.Exporter.dll, else it is built.
  */
 import path from 'node:path';
 import { readFileSync } from 'node:fs';

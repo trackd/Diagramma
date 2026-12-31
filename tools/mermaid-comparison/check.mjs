@@ -10,7 +10,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const { values } = parseArgs({ options: { 'source-root': { type: 'string' }, only: { type: 'string' } } });
 const root = values['source-root'] ?? process.env.MERMAID_SOURCE_ROOT;
 const logs = join(here, 'output', 'check');
-const exporter = join(here, 'Exporter', 'bin', 'Release', 'net10.0', 'Exporter.dll');
+const exporter = join(here, 'Exporter', 'bin', 'Release', 'net10.0', 'Diagramma.Exporter.dll');
 const env = { ...process.env, DIAGRAMMA_EXPORTER: exporter, DIAGRAMMA_SVG_EXPORTER: exporter, ...(root ? { MERMAID_SOURCE_ROOT: root } : {}) };
 
 // The line of a step's output that says how it went; the last one that matches, or its last line.

@@ -32,7 +32,7 @@ Diagramma.Charts.ChartHit.X.get -> double
 Diagramma.Charts.ChartHit.Y.get -> double
 Diagramma.Charts.ChartKind
 Diagramma.Charts.ChartKind.Area = 1 -> Diagramma.Charts.ChartKind
-Diagramma.Charts.ChartKind.Bars = 2 -> Diagramma.Charts.ChartKind
+Diagramma.Charts.ChartKind.Bar = 2 -> Diagramma.Charts.ChartKind
 Diagramma.Charts.ChartKind.Histogram = 5 -> Diagramma.Charts.ChartKind
 Diagramma.Charts.ChartKind.Line = 0 -> Diagramma.Charts.ChartKind
 Diagramma.Charts.ChartKind.Scatter = 4 -> Diagramma.Charts.ChartKind
@@ -699,7 +699,7 @@ Diagramma.Mermaid.Diagnostic.Diagnostic() -> void
 Diagramma.Mermaid.Diagnostic.Equals(Diagramma.Mermaid.Diagnostic other) -> bool
 Diagramma.Mermaid.Diagnostic.MermaidCode.get -> string?
 Diagramma.Mermaid.Diagnostic.Message.get -> string!
-Diagramma.Mermaid.Diagnostic.Related.get -> System.ReadOnlyMemory<Diagramma.Mermaid.DiagnosticRelatedInformation>
+Diagramma.Mermaid.Diagnostic.Related.get -> System.Collections.Generic.IReadOnlyList<Diagramma.Mermaid.DiagnosticRelatedInformation>!
 Diagramma.Mermaid.Diagnostic.Severity.get -> Diagramma.Mermaid.DiagnosticSeverity
 Diagramma.Mermaid.Diagnostic.Span.get -> Diagramma.Mermaid.SourceSpan
 Diagramma.Mermaid.DiagnosticCode
@@ -1216,10 +1216,19 @@ Diagramma.Mermaid.MermaidDocument.Text(Diagramma.Mermaid.SourceSpan span) -> Sys
 Diagramma.Mermaid.MermaidDocument.ToOuterSource(Diagramma.Mermaid.SourceSpan span) -> Diagramma.Mermaid.SourceSpan
 Diagramma.Mermaid.MermaidDocument.TryGetTitle(out Diagramma.Mermaid.SourceSpan title) -> bool
 Diagramma.Mermaid.MermaidDocument.Type.get -> Diagramma.Mermaid.DiagramType?
+Diagramma.Mermaid.MermaidErrorKind
+Diagramma.Mermaid.MermaidErrorKind.Internal = 0 -> Diagramma.Mermaid.MermaidErrorKind
+Diagramma.Mermaid.MermaidErrorKind.Limit = 3 -> Diagramma.Mermaid.MermaidErrorKind
+Diagramma.Mermaid.MermaidErrorKind.Semantic = 2 -> Diagramma.Mermaid.MermaidErrorKind
+Diagramma.Mermaid.MermaidErrorKind.Syntax = 1 -> Diagramma.Mermaid.MermaidErrorKind
+Diagramma.Mermaid.MermaidErrorKind.UnsupportedDiagram = 4 -> Diagramma.Mermaid.MermaidErrorKind
+Diagramma.Mermaid.MermaidErrorKind.UnsupportedFormat = 5 -> Diagramma.Mermaid.MermaidErrorKind
 Diagramma.Mermaid.MermaidException
 Diagramma.Mermaid.MermaidException.Code.get -> string!
 Diagramma.Mermaid.MermaidException.Column.get -> int
-Diagramma.Mermaid.MermaidException.Diagnostics.get -> System.ReadOnlyMemory<Diagramma.Mermaid.Diagnostic>
+Diagramma.Mermaid.MermaidException.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Diagramma.Mermaid.Diagnostic>!
+Diagramma.Mermaid.MermaidException.HasPosition.get -> bool
+Diagramma.Mermaid.MermaidException.Kind.get -> Diagramma.Mermaid.MermaidErrorKind
 Diagramma.Mermaid.MermaidException.Length.get -> int
 Diagramma.Mermaid.MermaidException.Line.get -> int
 Diagramma.Mermaid.MermaidException.MermaidException() -> void
@@ -1453,7 +1462,7 @@ Diagramma.Mermaid.SequenceBuilder.Deactivate(string! name) -> Diagramma.Mermaid.
 Diagramma.Mermaid.SequenceBuilder.Destroy(string! from, string! to, string! text) -> Diagramma.Mermaid.SequenceBuilder!
 Diagramma.Mermaid.SequenceBuilder.DestroySelf(string! from, string! to, string! text) -> Diagramma.Mermaid.SequenceBuilder!
 Diagramma.Mermaid.SequenceBuilder.InBox(string! title, Diagramma.RgbaColor? fill = null) -> Diagramma.Mermaid.SequenceBuilder!
-Diagramma.Mermaid.SequenceBuilder.Link(string! name, string! label, string! url) -> Diagramma.Mermaid.SequenceBuilder!
+Diagramma.Mermaid.SequenceBuilder.Link(string! name, string! url, string! label) -> Diagramma.Mermaid.SequenceBuilder!
 Diagramma.Mermaid.SequenceBuilder.Loop(string! text, System.Action<Diagramma.Mermaid.SequenceBuilder!>! body) -> Diagramma.Mermaid.SequenceBuilder!
 Diagramma.Mermaid.SequenceBuilder.Message(string! from, string! to, string! text, Diagramma.Mermaid.SequenceArrow arrow = default(Diagramma.Mermaid.SequenceArrow)) -> Diagramma.Mermaid.SequenceBuilder!
 Diagramma.Mermaid.SequenceBuilder.NoteLeft(string! name, string! text) -> Diagramma.Mermaid.SequenceBuilder!
@@ -1975,15 +1984,11 @@ Diagramma.SecurityProfile.With(System.Collections.IDictionary! settings) -> Diag
 Diagramma.SvgOptions
 Diagramma.SvgOptions.CssVariables.get -> bool
 Diagramma.SvgOptions.CssVariables.init -> void
-Diagramma.SvgOptions.DisableInteractions.get -> bool
-Diagramma.SvgOptions.DisableInteractions.init -> void
 Diagramma.SvgOptions.Equals(Diagramma.SvgOptions other) -> bool
 Diagramma.SvgOptions.FontFamily.get -> string?
 Diagramma.SvgOptions.FontFamily.init -> void
 Diagramma.SvgOptions.IdPrefix.get -> string?
 Diagramma.SvgOptions.IdPrefix.init -> void
-Diagramma.SvgOptions.RelativeLinksOnly.get -> bool
-Diagramma.SvgOptions.RelativeLinksOnly.init -> void
 Diagramma.SvgOptions.SvgOptions() -> void
 Diagramma.TextColor
 Diagramma.TextColor.Equals(Diagramma.TextColor other) -> bool
@@ -4549,7 +4554,7 @@ static Diagramma.Mermaid.MermaidDiagram.PieChart(bool showValues = false, Diagra
 static Diagramma.Mermaid.MermaidDiagram.Quadrant(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.QuadrantBuilder!
 static Diagramma.Mermaid.MermaidDiagram.Radar(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.RadarBuilder!
 static Diagramma.Mermaid.MermaidDiagram.Railroad(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.RailroadBuilder!
-static Diagramma.Mermaid.MermaidDiagram.Requirements(Diagramma.Mermaid.DiagramDirection direction = Diagramma.Mermaid.DiagramDirection.TopToBottom, Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.RequirementBuilder!
+static Diagramma.Mermaid.MermaidDiagram.Requirement(Diagramma.Mermaid.DiagramDirection direction = Diagramma.Mermaid.DiagramDirection.TopToBottom, Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.RequirementBuilder!
 static Diagramma.Mermaid.MermaidDiagram.Sankey(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.SankeyBuilder!
 static Diagramma.Mermaid.MermaidDiagram.Sequence(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.SequenceBuilder!
 static Diagramma.Mermaid.MermaidDiagram.StateDiagram(Diagramma.Mermaid.DiagramDirection direction = Diagramma.Mermaid.DiagramDirection.TopToBottom, Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.StateDiagramBuilder!

@@ -11,6 +11,7 @@ internal static class HelpText {
         In the drawing, what was added has a green line and a +, what was removed a dashed red line and a −, and what was changed or
         moved a dotted amber line, a ~ and the older text. Where removed parts can't be drawn, as in a pie chart, a warning names them.
 
+              --exit-code   ends with 1 when something changed, for scripts; without it a change ends with 0
           -h, --help
 
         -o, -e, -t, -b, -c, -w, --size, -s, -I, -q, --charset and --security are those of diagramma --help.

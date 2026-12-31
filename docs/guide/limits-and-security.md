@@ -148,6 +148,9 @@ It prints:
 LIMIT: The security profile does not allow diagrams of the type PieChart (SecurityProfile.AllowedTypes).
 ```
 
+`Code` has Mermaid's own word. To choose by it, use `error.Kind`: a web site can answer `MermaidErrorKind.Limit` with 413 and
+`MermaidErrorKind.Syntax` with 400.
+
 - All names of a type count: `Flowchart` is `flowchart` and `graph`. A swimlane diagram has a type of its own, `Swimlane`.
 - It holds for a diagram inside another one too.
 - An empty list refuses every diagram.
@@ -259,6 +262,9 @@ the boxes takes too long.
 **Groups inside groups** also need room on the thread's stack. When there is too little, the diagram is refused, and your program
 goes on. A thread that you start with a small stack refuses sooner. To allow more than the usual depth, raise `MaxDepth` and give
 the thread a larger stack: `new Thread(work, maxStackSize)`.
+
+**A thread keeps the memory** of the largest diagram it has drawn, for the next one, until it ends. After a flowchart with 1,500 boxes that is
+about 6.5 MB for each thread. On a server with many threads, `MaxNodes` keeps it small.
 
 ## What a picture gives away
 

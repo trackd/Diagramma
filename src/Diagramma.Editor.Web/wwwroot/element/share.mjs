@@ -14,7 +14,7 @@ export const pictureHtml = ({ svg, width, height }, name) =>
     `<img src="${dataAddress(new TextEncoder().encode(svg), 'image/svg+xml')}" width="${width}" height="${height}" alt="${escaped(name)}">`;
 
 export const editorHtml = (source, name) => `<script type="module" src="/diagramma-editor/diagramma-editor.mjs"></script>
-<diagramma-editor name="${escaped(name)}" value="${escaped(source)}"></diagramma-editor>
+<diagramma-editor file-name="${escaped(name)}" value="${escaped(source)}"></diagramma-editor>
 `;
 
 export class ShareMenu {

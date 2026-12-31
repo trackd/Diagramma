@@ -68,10 +68,10 @@ public sealed class KanbanTicketLinkTests {
     [Fact]
     public void TicketLinks_RespectSvgExportOptOutAndRelativeOnlyPolicy() {
         var absolute = Render(Source("https://example.test/#TICKET#"), true);
-        Assert.Empty(Xml(absolute, new SvgOptions { DisableInteractions = true }).Descendants(Svg + "a"));
-        Assert.Empty(Xml(absolute, new SvgOptions { RelativeLinksOnly = true }).Descendants(Svg + "a"));
+        Assert.Empty(Xml(absolute, new SvgOptions { Links = LinkPolicy.None }).Descendants(Svg + "a"));
+        Assert.Empty(Xml(absolute, new SvgOptions { Links = LinkPolicy.RelativeOnly }).Descendants(Svg + "a"));
         var relative = Render(Source("/issues/#TICKET#"), true);
-        Assert.Single(Xml(relative, new SvgOptions { RelativeLinksOnly = true }).Descendants(Svg + "a"));
+        Assert.Single(Xml(relative, new SvgOptions { Links = LinkPolicy.RelativeOnly }).Descendants(Svg + "a"));
     }
 
     [Fact]

@@ -209,7 +209,7 @@ projection reads its markdown (with the source's `markdownAlwaysOn`) and breaks
 the line at a written `\n`.
 Without flags the script fails when the differences change. `--write` records
 them again, and the diff should be reviewed. `--show MODULE N` prints the first N
-differing cases. Set `DIAGRAMMA_EXPORTER` to a built `Exporter.dll` to skip the
+differing cases. Set `DIAGRAMMA_EXPORTER` to a built `Diagramma.Exporter.dll` to skip the
 build. Arrow and line kinds, shapes, authored styling, direction, and the titles
 of types that have no chart model are not projected yet.
 
@@ -343,16 +343,16 @@ Native SVG exports use transparent retained hit regions for links and vertex/car
 tooltips. Expanded-flow tooltips remain host-only, as in the reference. Export
 allows HTTP, HTTPS, mail and relative links after bounded raw/deep URL checks;
 script/data schemes, network paths and markup-looking URLs are omitted. Raw scene
-metadata is preserved. `new SvgOptions { RelativeLinksOnly = true }` restricts links
+metadata is preserved. A `SecurityProfile` with `Links = LinkPolicy.RelativeOnly` restricts links
 to relative URLs. This is an integrator setting; source directives do not change it.
-`new SvgOptions { DisableInteractions = true }` restores static SVG output.
+`Links = LinkPolicy.None` restores static SVG output.
 `_blank` links include `rel="noopener noreferrer"`. Refused URLs and dropped targets
 currently have no SVG-export diagnostic channel; full warning parity and integrator
 custom schemes remain open.
 
 Run `npm run agentflow-svg` with `CHROME_PATH` to check the 33-case pinned SVG corpus
 (`-- --write` explicitly regenerates it). For the native browser integration check,
-also set `DIAGRAMMA_SVG_EXPORTER` to the built `Exporter.dll` before `npm test`.
+also set `DIAGRAMMA_SVG_EXPORTER` to the built `Diagramma.Exporter.dll` before `npm test`.
 The test exports a temporary fixture with .NET, prevents navigation, exercises
 mouse/keyboard activation and compares browser pixels with annotations removed.
 
@@ -485,7 +485,7 @@ Mermaid 13 and in Diagramma, at 80 and 160 columns:
 a node (behind its own box too), the pairs of lines on one track and the cramped pairs in
 every swimlane source of a Mermaid 13 checkout, in Mermaid 13 and in one or more
 Exporter builds, and fails unless every edge is read on every side:
-`node lane-routes.mjs --source-root <checkout> --out <folder> --json <file> now=<Exporter.dll>`
+`node lane-routes.mjs --source-root <checkout> --out <folder> --json <file> now=<Diagramma.Exporter.dll>`
 (needs `CHROME_PATH`; about five minutes).
 
 `lane-recordings.mjs` records what every step of Mermaid 13's swimlane routing does to those sources and to 500 generated
@@ -500,7 +500,7 @@ own, pairs of lines on one track for more than 10 px, cramped ones (side by side
 apart), and apart from those the trunks both sides draw
 on purpose, from the one point two edges start at or to the one they end at; the quarter turns, which see the corners in front of a
 run under 3 px that the bends leave out; and the drawings whose boxes and lines all stand as in Mermaid 13 ("same"):
-`node layered-routes.mjs --out <folder> --json <file> now=<Exporter.dll>`
+`node layered-routes.mjs --out <folder> --json <file> now=<Diagramma.Exporter.dll>`
 (needs `CHROME_PATH`; about a minute and a half).
 With `--generated 400` it takes its sources from `generated-graphs.mjs` instead: flowchart, state, class and ER graphs
 of 5 to 25 boxes in up to four groups, made by chance from a fixed seed, the same on every machine. It then names
@@ -510,7 +510,7 @@ two minutes). `node generated-graphs.mjs <index>` prints one of the sources.
 `architecture-routes.mjs` counts crossings, bends, lines through a service or a junction's point, pairs of lines on one
 track and lines through a group's title for every architecture source of the corpus and the fixtures and 150 made from a
 fixed seed, and names each drawing where ours is worse in one of them:
-`node architecture-routes.mjs --out <folder> --json <file> now=<Exporter.dll>` (needs `CHROME_PATH`; about 15 seconds).
+`node architecture-routes.mjs --out <folder> --json <file> now=<Diagramma.Exporter.dll>` (needs `CHROME_PATH`; about 15 seconds).
 
 `refusals.mjs` looks for graphs Diagramma refuses and Mermaid 13 draws. `growing-graphs.mjs` makes twelve shapes (chains, rows, stars, links
 back to the first box, dense and nested ones) in eight types, each larger than the one before; the first one refused, in text and in SVG
@@ -552,7 +552,7 @@ node png-check.mjs --json scores.json    # every case's scores
 ```
 
 The browser is `CHROME_PATH`, as for the other scripts here. `DIAGRAMMA_EXPORTER` names
-a built `Exporter.dll` and skips the build. The corpus is the comparison
+a built `Diagramma.Exporter.dll` and skips the build. The corpus is the comparison
 fixtures plus the conformance corpus's accepted, drawn sources.
 
 | Score | Meaning | Limit of `same` |
@@ -1086,7 +1086,7 @@ Mermaid 13 left, Diagramma right, the source collapsed below each pair.
 
 ```sh
 dotnet build Exporter/Exporter.csproj -m:1
-DIAGRAMMA_EXPORTER=$PWD/Exporter/bin/Debug/net10.0/Exporter.dll \
+DIAGRAMMA_EXPORTER=$PWD/Exporter/bin/Debug/net10.0/Diagramma.Exporter.dll \
 CHROME_PATH=/path/to/chrome \
 node visual-review.mjs --upstream /path/to/mermaid-checkout --output /tmp/visual-run \
   [--type flowchart,class] [--limit 20] [--jobs 2] [--sources docs,grammar,fixtures,e2e-specs] \

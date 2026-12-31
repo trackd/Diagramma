@@ -6,7 +6,7 @@
 //   node refusals.mjs --write               records the rows (review the diff)
 //   node refusals.mjs --only text/default   one output and engine (text or svg; default, grid, tidy-tree)
 //   node refusals.mjs --out DIRECTORY       also writes each refused source there
-// Set DIAGRAMMA_EXPORTER to a built Exporter.dll to skip the build.
+// Set DIAGRAMMA_EXPORTER to a built Diagramma.Exporter.dll to skip the build.
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -82,7 +82,7 @@ async function main() {
     let exporter = process.env.DIAGRAMMA_EXPORTER;
     if (!exporter) {
       execFileSync('dotnet', ['build', path.join(here, 'Exporter'), '-c', 'Release', '-v', 'quiet'], { stdio: 'inherit' });
-      exporter = path.join(here, 'Exporter/bin/Release/net10.0/Exporter.dll');
+      exporter = path.join(here, 'Exporter/bin/Release/net10.0/Diagramma.Exporter.dll');
     }
     await writeFile(path.join(work, 'cases.json'), JSON.stringify(cases.map(({ id, text, graphs }) => ({ id, text, sources: graphs.map(graph => graph.source) }))));
     execFileSync('dotnet', [exporter, '--refusals', path.join(work, 'cases.json'), path.join(work, 'answers.json')], { stdio: 'inherit' });

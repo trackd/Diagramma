@@ -16,7 +16,7 @@ public sealed class LinkTests {
         yield return ("class", MermaidDiagram.ClassDiagram().Class("a").Link("a", url, tooltip, MermaidLinkTarget.Top));
         yield return ("state", MermaidDiagram.StateDiagram().State("a").Link("a", url, tooltip));
         yield return ("gantt", MermaidDiagram.Gantt().Task("a", new DateOnly(2026, 1, 5), TimeSpan.FromDays(1)).Link("a", url));
-        yield return ("sequence", MermaidDiagram.Sequence().Participant("a").Link("a", tooltip ?? "Menu", url));
+        yield return ("sequence", MermaidDiagram.Sequence().Participant("a").Link("a", url, tooltip ?? "Menu"));
     }
 
     [Fact]

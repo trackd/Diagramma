@@ -57,7 +57,7 @@ it. The drawing beside the list shows the change at once. The arrow behind a set
 The settings stand in the diagram's own text, in the front matter, so they go wherever the diagram goes. Undo takes a change back. A setting that
 Mermaid 13 removed, such as `look`, or a layout that Diagramma does not have, such as `elk`, stays in your text until you change it, with a message.
 
-In C#, `DiagramEditor.GetSettings(source)` gives the settings with their values, and `Apply(source, DiagramEdit.ChangeSetting(key, value))` changes one.
+In C#, `DiagramEditor.GetSettings(source)` gives the settings with their values, and `Apply(source, DiagramEdit.SetSetting(key, value))` changes one.
 
 ### Light and dark
 
@@ -236,7 +236,7 @@ web server. Then:
 ```html
 <script type="module" src="/diagramma-editor/diagramma-editor.mjs"></script>
 
-<diagramma-editor id="editor" name="My plan" value="flowchart LR
+<diagramma-editor id="editor" file-name="My plan" value="flowchart LR
   A --> B"></diagramma-editor>
 ```
 
@@ -265,7 +265,7 @@ Each has a property too, named in brackets where the name differs.
 | Attribute | What it does |
 |---|---|
 | `value` | The Mermaid text. |
-| `name` | The name for exported files. |
+| `file-name` (`fileName`) | The name for exported files. |
 | `theme` | `light` or `dark`, for the editor and for a diagram that names no theme. Without it, both follow the system. Exports are of the diagram as its text says. |
 | `panels` | What to show beside the drawing: `code csharp designer templates open export`. Without it, all six. |
 | `readonly` (`readOnly`) | The diagram can be looked at and exported, not changed. |
@@ -290,15 +290,15 @@ Only as properties:
 |---|---|---|
 | `change` | The reader changed the text | `value`, the new text; `start`, `length` and `text`, the smallest part of the old text that was replaced and what stands there now; `from` and `to`, the same part as `line` and `character`; `isTyped`, whether it was typed in the code pane |
 | `diagnostics` | The text was read | `value`, and `diagnostics`: a list with `severity`, `code` (a name), `id` (its number, such as `DGM102`), `message`, `start`, `length`, `line` and `column` |
-| `elementselect` | The reader selected something in the drawing | `kind` (`element`, `group` or `link`), `id`, `start` and `length` in the text; null when nothing is selected |
+| `elementselect` | The reader selected something in the drawing | `kind` (`element`, `group` or `link`), `id`, `start` and `length` in the text; only `kind`, which is null, when nothing is selected |
 | `template` | The reader picked a template | `title`, `type` and `value`. After `preventDefault()` the editor leaves its text as it is |
 | `open` | The reader opened a file or a picture, or a Mermaid Live link | `name`, `value` and `leftOut`, the names of the link's settings that were not taken over. After `preventDefault()` the editor leaves its text as it is |
 | `save` | The reader saves an exported file | `name`, `type` and `data`. After `preventDefault()` there is no download |
-| `codewidth` | The reader moved the border between code and drawing | The width in percent |
-| `codeview` | The reader changed between Mermaid and C# | `mermaid`, `csharp` or `both` |
-| `arrange` | The reader arranged the editor another way | The new `arrangement`; keep it to set it at the next visit |
+| `codewidth` | The reader moved the border between code and drawing | `codeWidth`, in percent |
+| `codeview` | The reader changed between Mermaid and C# | `codeView`: `mermaid`, `csharp` or `both` |
+| `arrange` | The reader arranged the editor another way | `arrangement`, the new one; keep it to set it at the next visit |
 
-`start` and `length` count as JavaScript's strings do. `line` and `character` start at 0 in `change`; in `diagnostics`, `line` and
+Listen on the element itself: its events do not bubble. `start` and `length` count as JavaScript's strings do. `line` and `character` start at 0 in `change`; in `diagnostics`, `line` and
 `column` start at 1.
 
 ### Methods
@@ -402,7 +402,7 @@ An edit that can't be made leaves the source as it was and says why. No call thr
 Elements and links can be added, renamed, changed and deleted in flowchart, swimlane, sequence, class, state and entity relationship diagrams;
 `HasLinks` tells it. In all other types the elements are the lines of the text: a slice, a task, a topic with what is under it, a service. Each can be
 renamed, deleted, followed by a new one or moved, as far as its `Actions` say. A list of the types is in
-[Change a diagram in the drawing](#change-a-diagram-in-the-drawing). `DiagramEdit.SetConfig`, for the theme and other settings, works for every type.
+[Change a diagram in the drawing](#change-a-diagram-in-the-drawing). `DiagramEdit.SetSetting`, for the theme and other settings, works for every type.
 
 Find what stands at a place in the text, for example at the cursor:
 

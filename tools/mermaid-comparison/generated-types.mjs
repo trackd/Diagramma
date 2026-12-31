@@ -8,7 +8,7 @@
  *   node generated-types.mjs [--type a,b] [--count <per type>] [--seed <n>] [--list <failures per type>] [--shrink] [--text] [--json <file>]
  *   node generated-types.mjs --print <type> <index> [--seed <n>]
  * `--shrink` drops lines of each failing source while it still fails the same way. Needs CHROME_PATH; DIAGRAMMA_EXPORTER names a built
- * Exporter.dll, else it is built.
+ * Diagramma.Exporter.dll, else it is built.
  */
 import path from 'node:path';
 import { writeFile } from 'node:fs/promises';

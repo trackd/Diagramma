@@ -6,9 +6,9 @@ namespace Diagramma;
 public enum LinkPolicy : byte {
     /// <summary>What Mermaid 13 allows: http, https, mailto and relative URLs.</summary>
     Default,
-    /// <summary>Relative URLs only, as Mermaid 13's <c>stricter</c> (<see cref="SvgOptions.RelativeLinksOnly"/>).</summary>
+    /// <summary>Relative URLs only, as Mermaid 13's <c>stricter</c>.</summary>
     RelativeOnly,
-    /// <summary>No link and no interaction (<see cref="SvgOptions.DisableInteractions"/>).</summary>
+    /// <summary>No link and no interaction.</summary>
     None,
 }
 
@@ -54,8 +54,7 @@ public enum ReferencePolicy : byte {
 /// </summary>
 /// <remarks>
 /// A profile only narrows: its caps lower the library's own (<see cref="PixelScene.MaxRasterPixels"/>, the options' <c>Max*</c>
-/// budgets) and never raise them, and <see cref="SvgOptions.RelativeLinksOnly"/> and <see cref="SvgOptions.DisableInteractions"/>
-/// still apply on top of <see cref="Links"/>. A scene keeps the profile it was laid out under, and what writes it applies that
+/// budgets) and never raise them. A scene keeps the profile it was laid out under, and what writes it applies that
 /// profile's output limits as well as its own, the stricter of each. Nothing in a source changes a profile. See docs/guide/limits-and-security.md.
 /// <para>
 /// To change a setting, write <c>SecurityProfile.Strict with { MaxSourceLength = 10_000 }</c>, or call <see cref="With"/> from a language
@@ -115,7 +114,7 @@ public sealed partial record SecurityProfile {
         Deadline = TimeSpan.FromSeconds(1),
     };
 
-    /// <summary>Output: the links SVG keeps. <see cref="SvgOptions.RelativeLinksOnly"/> and <see cref="SvgOptions.DisableInteractions"/> narrow it further.</summary>
+    /// <summary>Output: the links SVG keeps.</summary>
     public LinkPolicy Links { get; init; }
     /// <summary>
     /// Input and output: the hosts that a link or an image may name, such as <c>contoso.com</c>, or <c>*.contoso.com</c> for its sub-domains
@@ -213,11 +212,11 @@ public sealed partial record SecurityProfile {
 
     /// <summary>The SVG options under this profile's <see cref="Links"/>, <see cref="AllowedHosts"/>, <see cref="References"/> and <see cref="Bidi"/>, on top of what they say themselves.</summary>
     internal SvgOptions Apply(in SvgOptions svg) {
-        bool relative = svg.RelativeLinksOnly || Links == LinkPolicy.RelativeOnly, none = svg.DisableInteractions || Links == LinkPolicy.None;
+        LinkPolicy links = Links > svg.Links ? Links : svg.Links;
         BidiPolicy bidi = Strictness(Bidi) > Strictness(svg.Bidi) ? Bidi : svg.Bidi;
         HostList? hosts = HostList.Both(svg.Hosts, _hosts);
         ReferencePolicy references = References > svg.References ? References : svg.References;
-        return relative == svg.RelativeLinksOnly && none == svg.DisableInteractions && bidi == svg.Bidi && ReferenceEquals(hosts, svg.Hosts) && references == svg.References ? svg
-            : svg with { RelativeLinksOnly = relative, DisableInteractions = none, Bidi = bidi, Hosts = hosts, References = references };
+        return links == svg.Links && bidi == svg.Bidi && ReferenceEquals(hosts, svg.Hosts) && references == svg.References ? svg
+            : svg with { Links = links, Bidi = bidi, Hosts = hosts, References = references };
     }
 }

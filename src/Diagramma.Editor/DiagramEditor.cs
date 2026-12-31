@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using Diagramma.Mermaid;
 
@@ -9,7 +10,7 @@ namespace Diagramma.Editor;
 /// </summary>
 /// <remarks>
 /// No source and no edit makes it throw. It keeps the memory of the reader for the next call, so use one instance per thread at a time.
-/// A source longer than <see cref="SecurityProfile.Strict"/> allows is refused, as it is when it is drawn.
+/// A source that is longer than its profile allows is refused, as it is when it is drawn.
 /// </remarks>
 /// <example><code>
 /// string source = "flowchart LR\n%% Ask first\ncart[Cart] --&gt; paid{Paid?}";
@@ -24,11 +25,27 @@ namespace Diagramma.Editor;
 /// </code></example>
 public sealed class DiagramEditor : IDisposable {
     private readonly MermaidParserContext _reader = new();
+    private readonly SecurityProfile _security;
+    private bool _isDisposed;
 
-    /// <summary>Gives the reader's memory back.</summary>
-    public void Dispose() => _reader.Dispose();
+    /// <summary>An editor under <see cref="SecurityProfile.Strict"/>, for sources of anybody.</summary>
+    public DiagramEditor() : this(SecurityProfile.Strict) {
+    }
 
-    /// <summary>Reads a source and lists its elements, groups and links, with their places in the text. One that cannot be read, or is too long, gives an empty model.</summary>
+    /// <summary>An editor under the profile that the diagrams are drawn with, so that it takes the same sources.</summary>
+    /// <param name="security">The profile: <see cref="SecurityProfile.MaxSourceLength"/> is the longest source, and <see cref="GetFixes"/> draws with it.</param>
+    public DiagramEditor(SecurityProfile security) {
+        ArgumentNullException.ThrowIfNull(security);
+        _security = security;
+    }
+
+    /// <summary>Gives the reader's memory back. After it, every other method throws an <see cref="ObjectDisposedException"/>.</summary>
+    public void Dispose() {
+        _isDisposed = true;
+        _reader.Dispose();
+    }
+
+    /// <summary>Reads a source and lists its elements, groups and links, with their places in the text. One that cannot be read, or is too long, gives an empty model, whose <see cref="DiagramModel.Error"/> says why.</summary>
     /// <param name="source">The Mermaid source.</param>
     /// <returns>What is in the source.</returns>
     /// <example><code>
@@ -41,13 +58,13 @@ public sealed class DiagramEditor : IDisposable {
     ///     Console.WriteLine($"{link.From} to {link.To}: {link.Label}");
     /// </code></example>
     public DiagramModel Read(string source) {
-        ArgumentNullException.ThrowIfNull(source);
+        Check(source);
         try {
             Limit(source);
             return DiagramModel.From(_reader.ParseReused(source));
         }
         catch (Exception exception) when (exception is not OutOfMemoryException) {
-            return new DiagramModel();
+            return new DiagramModel(Refusal(exception, "This diagram cannot be read."));
         }
     }
 
@@ -62,7 +79,7 @@ public sealed class DiagramEditor : IDisposable {
     /// Console.WriteLine(result.IsApplied ? result.Source : result.Error);
     /// </code></example>
     public EditResult Apply(string source, DiagramEdit edit) {
-        ArgumentNullException.ThrowIfNull(source);
+        Check(source);
         ArgumentNullException.ThrowIfNull(edit);
         EditRequest request = edit.Request;
         try {
@@ -77,7 +94,7 @@ public sealed class DiagramEditor : IDisposable {
             return new EditResult(changed, select);
         }
         catch (Exception exception) when (exception is not OutOfMemoryException) {
-            return new EditResult(source, exception is EditException ? exception.Message : "This change cannot be made here.");
+            return new EditResult(source, Refusal(exception, "This change cannot be made here."));
         }
     }
 
@@ -94,15 +111,16 @@ public sealed class DiagramEditor : IDisposable {
     ///     Console.WriteLine(fix.Apply(source));
     /// </code></example>
     public IReadOnlyList<DiagnosticFix> GetFixes(string source) {
-        ArgumentNullException.ThrowIfNull(source);
+        Check(source);
         try {
             Limit(source);
             MermaidDocument document = _reader.ParseReused(source);
             if (Errors(document) == 0)
-                _ = MermaidDiagram.TryArrange(document, out _, new PixelLayoutOptions { Security = SecurityProfile.Strict, IncludeSource = false });
+                _ = MermaidDiagram.TryArrange(document, out _, new PixelLayoutOptions { Security = _security, IncludeSource = false });
             return MermaidDiagram.GetFixes(document);
         }
         catch (Exception exception) when (exception is not OutOfMemoryException) {
+            _ = Refusal(exception);
             return [];
         }
     }
@@ -121,12 +139,13 @@ public sealed class DiagramEditor : IDisposable {
     ///     Console.WriteLine($"{offer.Text}, a {offer.Kind}");
     /// </code></example>
     public CompletionList Complete(string source, int position) {
-        ArgumentNullException.ThrowIfNull(source);
+        Check(source);
         try {
             Limit(source);
             return new Completer(new SourceModel(_reader.ParseReused(source)), Math.Clamp(position, 0, source.Length)).Find();
         }
         catch (Exception exception) when (exception is not OutOfMemoryException) {
+            _ = Refusal(exception);
             return CompletionList.None;
         }
     }
@@ -135,23 +154,24 @@ public sealed class DiagramEditor : IDisposable {
     /// <param name="source">The Mermaid source.</param>
     /// <param name="position">A place in it: in the id, or at one of its ends.</param>
     public DiagramId? FindId(string source, int position) {
-        ArgumentNullException.ThrowIfNull(source);
+        Check(source);
         try {
             Limit(source);
             return IdEdit.Find(new SourceModel(_reader.ParseReused(source)), Math.Clamp(position, 0, source.Length));
         }
         catch (Exception exception) when (exception is not OutOfMemoryException) {
+            _ = Refusal(exception);
             return null;
         }
     }
 
     /// <summary>
     /// The settings that the type of a diagram has, with the values that the source gives them. Lists and the theme's variables are left out; the title and
-    /// the direction are no settings. None for a source that is too long. <see cref="DiagramEdit.ChangeSetting"/> changes one.
+    /// the direction are no settings. None for a source that is too long. <see cref="DiagramEdit.SetSetting"/> changes one.
     /// </summary>
     /// <param name="source">The Mermaid source.</param>
     public IReadOnlyList<DiagramSetting> GetSettings(string source) {
-        ArgumentNullException.ThrowIfNull(source);
+        Check(source);
         try {
             Limit(source);
             MermaidDocument document = _reader.ParseReused(source);
@@ -166,6 +186,7 @@ public sealed class DiagramEditor : IDisposable {
             return settings;
         }
         catch (Exception exception) when (exception is not OutOfMemoryException) {
+            _ = Refusal(exception);
             return [];
         }
     }
@@ -181,7 +202,7 @@ public sealed class DiagramEditor : IDisposable {
     /// Console.WriteLine(program.Code);
     /// </code></example>
     public CSharpProgram WriteCSharp(string source) {
-        ArgumentNullException.ThrowIfNull(source);
+        Check(source);
         var code = new CSharpCode();
         string program = "";
         try {
@@ -193,7 +214,7 @@ public sealed class DiagramEditor : IDisposable {
                 code.Note("Mermaid cannot read the diagram as it is; its messages say why.");
         }
         catch (Exception exception) when (exception is not OutOfMemoryException) {
-            code.Note(exception is EditException ? exception.Message : "The C# for this diagram could not be written.");
+            code.Note(Refusal(exception, "The C# for this diagram could not be written."));
         }
         return new CSharpProgram(program, code.Notes.AsReadOnly());
     }
@@ -258,11 +279,11 @@ public sealed class DiagramEditor : IDisposable {
     /// <example><code>
     /// using var editor = new DiagramEditor();
     /// var settings = new Dictionary&lt;string, string&gt; { ["theme"] = "dark", ["flowchart.curve"] = "linear" };
-    /// EditResult result = editor.AddSettings("flowchart LR\nCart --&gt; Pay", settings);
+    /// EditResult result = editor.MergeSettings("flowchart LR\nCart --&gt; Pay", settings);
     /// Console.WriteLine(result.Source);
     /// </code></example>
-    public EditResult AddSettings(string source, IEnumerable<KeyValuePair<string, string>> settings) {
-        ArgumentNullException.ThrowIfNull(source);
+    public EditResult MergeSettings(string source, IEnumerable<KeyValuePair<string, string>> settings) {
+        Check(source);
         ArgumentNullException.ThrowIfNull(settings);
         var leftOut = new List<string>();
         string changed = source;
@@ -282,7 +303,7 @@ public sealed class DiagramEditor : IDisposable {
             foreach (KeyValuePair<string, string> setting in known) {
                 if (new ConfigEdit(document).Read(setting.Key).Length > 0)
                     continue;
-                if (With(document, setting) is { } next && next.Length <= SecurityProfile.Strict.MaxSourceLength && Errors(document = _reader.ParseReused(next)) <= errors) {
+                if (With(document, setting) is { } next && next.Length <= MaxLength && Errors(document = _reader.ParseReused(next)) <= errors) {
                     changed = next;
                     continue;
                 }
@@ -292,7 +313,7 @@ public sealed class DiagramEditor : IDisposable {
             return new EditResult(changed, default(SourceSpan)) { LeftOut = leftOut.AsReadOnly() };
         }
         catch (Exception exception) when (exception is not OutOfMemoryException) {
-            return new EditResult(source, exception is EditException ? exception.Message : "These settings cannot be read.");
+            return new EditResult(source, Refusal(exception, "These settings cannot be read."));
         }
     }
 
@@ -314,10 +335,25 @@ public sealed class DiagramEditor : IDisposable {
         }
     }
 
+    private int MaxLength => _security.MaxSourceLength is > 0 and var most ? most : int.MaxValue;
+
+    private void Check(string source) {
+        ObjectDisposedException.ThrowIf(_isDisposed, this);
+        ArgumentNullException.ThrowIfNull(source);
+    }
+
     /// <summary>What is too long to draw is too long to change.</summary>
-    private static void Limit(string source) {
-        if (source.Length > SecurityProfile.Strict.MaxSourceLength)
-            throw new EditException(string.Create(CultureInfo.InvariantCulture, $"The source is longer than the {SecurityProfile.Strict.MaxSourceLength} characters that Mermaid draws."));
+    private void Limit(string source) {
+        if (source.Length > MaxLength)
+            throw new EditException(string.Create(CultureInfo.InvariantCulture, $"The source is longer than the {MaxLength} characters that this editor takes."));
+    }
+
+    /// <summary>What to say of an exception. One that is neither a refusal nor a limit of the reader is a defect here, which a debug build shows.</summary>
+    private static string Refusal(Exception exception, string otherwise = "") {
+        if (exception is EditException)
+            return exception.Message;
+        Debug.Assert(exception is MermaidException, exception.ToString());
+        return otherwise;
     }
 
     private static int Errors(MermaidDocument document) {

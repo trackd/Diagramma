@@ -122,12 +122,12 @@ public sealed class SceneTests {
         Diagnostic error = context.ParseReused(Invalid).Diagnostics.ToArray().First(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
         MermaidException format = Assert.Throws<MermaidException>(() => MermaidDiagram.ArrangeText(Invalid));
         Assert.Equal("SYNTAX", format.Code);
-        Assert.Equal(error, format.Diagnostics.Span[0]);
+        Assert.Equal(error, format.Diagnostics[0]);
         Assert.Equal(DiagnosticFormatter.Format(Invalid, error), format.Message);
 
         string large = "flowchart TD\nA --> B\n%% " + new string('x', Diagramma.Mermaid.Parsing.SceneParser.MaxCellSourceLength);
         MermaidException limit = Assert.Throws<MermaidException>(() => MermaidDiagram.ArrangeText(large));
-        Assert.Equal(DiagnosticCode.SourceTooLarge, limit.Diagnostics.Span[0].Code);
+        Assert.Equal(DiagnosticCode.SourceTooLarge, limit.Diagnostics[0].Code);
     }
 
     [Theory]

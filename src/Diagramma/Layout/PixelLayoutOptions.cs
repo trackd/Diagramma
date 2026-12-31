@@ -72,7 +72,9 @@ public sealed record PixelLayoutOptions {
     /// or <c>_</c>, then letters, digits, <c>_</c> and <c>-</c>. Give each SVG in a web page its own when scripts or style sheets look for it.
     /// Without one the SVG has no id, and two drawings in one page share an id inside only for what is the same in both. A PNG has no ids.
     /// </summary>
-    public string? IdPrefix { get; init; }
+    /// <exception cref="ArgumentException">It has white space or a control character, which no id can have.</exception>
+    public string? IdPrefix { get => _idPrefix; init => _idPrefix = SvgOptions.CheckedId(value, nameof(IdPrefix)); }
+    private readonly string? _idPrefix;
     /// <summary>
     /// Says that the scene becomes a PNG or a terminal image, not an SVG: a ZenUML shortcode such as <c>[rocket]</c> then stays a word
     /// where the font has no such emoji (<see cref="ILabelFontFace.HasGlyph"/>; the built-in font has none) and would draw an empty box.
@@ -80,9 +82,11 @@ public sealed record PixelLayoutOptions {
     /// </summary>
     public bool ForPicture { get; init; }
     /// <summary>
-    /// Whether an SVG says which part of the source each part of the drawing is, in <c>data-ast</c> attributes with the ids of Mermaid 13. Off by default.
+    /// Whether an SVG says which part of the source each part of the drawing is, for scripts. Off by default.
     /// </summary>
     /// <remarks>
+    /// <para>Every part then has <c>data-ast</c> with the id that Mermaid 13 gives it, <c>data-part</c> with its place in
+    /// <see cref="Rendering.PixelScene.Parts"/> of this drawing, and <c>data-id</c> with its name in the source, if it has one.</para>
     /// Each type of diagram has its own ids. A flowchart's node <c>A</c> is <c>n:A</c>, its group <c>one</c> is <c>s:one</c>, and its edges are
     /// <c>e:A&gt;B</c> and <c>e:A&gt;B#2</c>. A sequence diagram's participant is <c>p:A</c> and its message <c>m:A&gt;B</c>. A pie's slice is
     /// <c>slice:Dogs</c>. What is not in <see cref="Rendering.PixelScene.Parts"/>, such as a title or an axis, has none.

@@ -104,9 +104,9 @@ public sealed partial class EditorEngine : IDisposable {
             DiagramDirection.RightToLeft => "RL",
             _ => "",
         });
-        json.Text("theme", model.Theme);
-        json.Text("look", model.Look);
-        json.Text("layout", model.LayoutEngine);
+        json.Text("theme", model.Theme ?? "");
+        json.Text("look", model.Look ?? "");
+        json.Text("layout", model.LayoutEngine ?? "");
         _forms.Clear();
         Write(json, "groups", model.Groups);
         Write(json, "elements", model.Elements);
@@ -242,7 +242,7 @@ public sealed partial class EditorEngine : IDisposable {
             using var read = JsonDocument.Parse(edit);
             JsonElement root = read.RootElement;
             EditResult? result = root.TryGetProperty("op", out JsonElement op) && op.ValueKind == JsonValueKind.String && op.ValueEquals("settings")
-                ? _editor.AddSettings(source, Settings(root)) : ReadEdit(root, out error) is { } change ? _editor.Apply(source, change) : null;
+                ? _editor.MergeSettings(source, Settings(root)) : ReadEdit(root, out error) is { } change ? _editor.Apply(source, change) : null;
             error ??= result?.Error;
             if (result is { IsApplied: true }) {
                 json.Text("source", result.Source);
@@ -315,8 +315,8 @@ public sealed partial class EditorEngine : IDisposable {
             "moveDown" => DiagramEdit.MoveDown(id),
             "deleteLink" => DiagramEdit.DeleteLink(index),
             "direction" => Direction(Text("direction")) is { } direction ? DiagramEdit.SetDirection(direction) : null,
-            "setting" => DiagramEdit.ChangeSetting(Text("key") ?? "", Scalar("value")),
-            "config" => DiagramEdit.SetConfig(Text("key") ?? "", Scalar("value")),
+            "setting" => DiagramEdit.SetSetting(Text("key") ?? "", Scalar("value")),
+            "config" => DiagramEdit.SetSettingUnchecked(Text("key") ?? "", Scalar("value")),
             _ => null,
         };
         if (found is null)

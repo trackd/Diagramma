@@ -198,7 +198,7 @@ public sealed partial class GuideExamples {
     public void ChartAsSvg() {
         // example: ChartAsSvg
         var chart = new ChartModel { Title = "Orders" };
-        chart.Add(ChartKind.Bars, null, [31, 42, 55]);
+        chart.Add(ChartKind.Bar, null, [31, 42, 55]);
         File.WriteAllText("orders.svg", chart.ToSvg(DiagramTheme.Dark, width: 480, height: 240));
         // end
         Assert.StartsWith("<svg", File.Texts["orders.svg"]);
@@ -251,7 +251,7 @@ public sealed partial class GuideExamples {
         // example: TakeSettingsOver
         using var editor = new DiagramEditor();
         var settings = new Dictionary<string, string> { ["theme"] = "dark", ["flowchart.curve"] = "linear" };
-        EditResult result = editor.AddSettings("flowchart LR\nCart --> Pay", settings);
+        EditResult result = editor.MergeSettings("flowchart LR\nCart --> Pay", settings);
         Console.WriteLine(result.Source);
         // end
         Assert.Contains("curve: linear", Console.ToString().Replace("\"", ""));

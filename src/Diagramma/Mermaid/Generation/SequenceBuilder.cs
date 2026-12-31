@@ -257,16 +257,16 @@ public partial class SequenceBuilder : MermaidBuilder {
 
     /// <summary>Adds a link to the menu of a participant.</summary>
     /// <param name="name">The participant.</param>
-    /// <param name="label">The entry in the menu.</param>
     /// <param name="url">
     /// Where it leads. It is checked as the SVG writer checks links: an address that is not http, https, mailto or relative,
     /// such as <c>javascript:</c> in any spelling or encoding, is written as <c>about:blank</c>, as Mermaid's own sanitizer does.
     /// </param>
+    /// <param name="label">The entry in the menu.</param>
     /// <remarks>
     /// A sequence diagram has no tooltip or target for a link. Its URL stands without quotes, so <c>#</c> and <c>;</c> are
     /// percent-encoded: a fragment such as <c>#top</c> does not work here.
     /// </remarks>
-    public SequenceBuilder Link(string name, string label, string url) {
+    public SequenceBuilder Link(string name, string url, string label) {
         ArgumentNullException.ThrowIfNull(label);
         ArgumentNullException.ThrowIfNull(url);
         string id = Use(name).Id!;

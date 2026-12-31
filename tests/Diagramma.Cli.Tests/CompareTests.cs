@@ -21,6 +21,12 @@ public sealed class CompareTests : IDisposable {
     }
 
     [Fact]
+    public void ExitCode_SaysWhetherSomethingChanged() {
+        Assert.Equal((1, 0), (Folder.Run("compare", _old, _new, "--exit-code").Code, Folder.Run("compare", _new, _new, "--exit-code").Code));
+        Assert.Equal((1, 0), (Folder.Run("compare", _old, _new, "-e", "txt", "--exit-code").Code, Folder.Run("compare", _new, _new, "-e", "txt", "--exit-code").Code));
+    }
+
+    [Fact]
     public void AFile_GetsTheDrawing() {
         Result run = Folder.Run("compare", _old, _new, "-o", _folder["a.svg"]);
         Assert.Equal((0, "", _folder["a.svg"] + "\n"), (run.Code, run.Error, run.Output));

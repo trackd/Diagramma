@@ -27,8 +27,26 @@ File.WriteAllText("cart.svg", new ImageRenderer().RenderSvg(scene, options));
 |---|---|
 | `IdPrefix` | the name of this SVG on the page. Give each one its own if you put several into one web page |
 | `CssVariables` | writes colours as CSS variables, so that the page can change them |
-| `DisableInteractions` | leaves out links and tooltips |
-| `RelativeLinksOnly` | keeps only links to the same site |
+
+Which links and tooltips an SVG keeps is in its [security profile](limits-and-security.md).
+
+### Find a part with a script
+
+Set `DataAst` in `PixelLayoutOptions` when a script has to find the parts of a drawing:
+
+```csharp
+string svg = MermaidDiagram.ToSvg("flowchart LR\ncart --> paid", layout: new PixelLayoutOptions { DataAst = true });
+```
+
+Then every part has these attributes, and `svg.querySelector('[data-id="cart"]')` finds the box:
+
+| Attribute | What it is |
+|---|---|
+| `data-id` | the name in the source, `cart`. A line has none |
+| `data-ast` | the id that Mermaid 13 gives the part, `n:cart` or `e:cart>paid` |
+| `data-part` | the number of the part in `PixelScene.Parts`. It can change when the source changes |
+
+Don't rely on anything else inside the SVG, such as the order of its elements: it can change between versions.
 
 ### SVG inside a web page
 

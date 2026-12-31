@@ -142,7 +142,7 @@ public sealed partial class ProfileCoverageTests {
             before = GC.GetAllocatedBytesForCurrentThread();
             for (int i = 0; i < 1_000; i++) {
                 any |= SecurityProfile.RasterCap(scene, output) == 0 | i > SecurityProfile.OutputCap(scene, output) | i > SecurityProfile.OutputCap(scene, null);
-                any |= output.Apply(scene.Apply(new SvgOptions())).DisableInteractions;
+                any |= output.Apply(scene.Apply(new SvgOptions())).Links == LinkPolicy.None;
             }
         }
         Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);

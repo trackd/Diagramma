@@ -72,7 +72,9 @@ internal static class DrawCommand {
         DrawSettings settings = Settings(given);
         bool isMarkdown = markdown is not null;
         string? target = given[Output];
-        Format? format = given.OneOf(OutputFormat, "svg", "png", "txt", "text", "sixel", "kitty", "iterm2", "pdf", "mmd") switch {
+        if ("pdf".Equals(given[OutputFormat], StringComparison.OrdinalIgnoreCase))
+            throw new ToolException(NoPdf);
+        Format? format = given.OneOf(OutputFormat, "svg", "png", "txt", "text", "sixel", "kitty", "iterm2", "mmd") switch {
             null => null,
             "svg" => Format.Svg,
             "png" => Format.Png,
@@ -80,7 +82,6 @@ internal static class DrawCommand {
             "kitty" => Format.Kitty,
             "iterm2" => Format.ITerm2,
             "mmd" => Format.Mermaid,
-            "pdf" => throw new ToolException(NoPdf),
             _ => Format.Text,
         };
         // The text of a diagram that Diagramma made, or that a picture holds; any other is there already.
@@ -214,7 +215,7 @@ internal static class DrawCommand {
             throw new ToolException($"{Config} changes nothing with --security {given[Option.Security]}, which takes no settings.");
         string json = SourceFile.Read(file);
         using var editor = new Editor.DiagramEditor();
-        return editor.Apply("flowchart LR", Editor.DiagramEdit.AddConfig(json)).Error is { } error ? throw new ToolException($"{Names.Clean(file)}: {Names.Clean(error)}")
+        return editor.Apply("flowchart LR", Editor.DiagramEdit.MergeSettings(json)).Error is { } error ? throw new ToolException($"{Names.Clean(file)}: {Names.Clean(error)}")
             : settings with { Config = json, ConfigFile = Names.Clean(file) };
     }
 

@@ -73,7 +73,7 @@ public sealed class AgentflowInteractionTests {
         PixelScene actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(body + $"\nclick A href \"{url}\" \"Order details\"\nclick A launch"));
         Assert.Equal(url, Assert.Single(actual.Parts).Link!.Url);
         Assert.Equal("launch", Assert.Single(actual.Parts[0].Callbacks).Name);
-        var svgOptions = new SvgOptions { DisableInteractions = true };
+        var svgOptions = new SvgOptions { Links = LinkPolicy.None };
         Assert.Equal(SvgEncoder.EncodeToString(baseline, new RasterOptions(), svgOptions), SvgEncoder.EncodeToString(actual, new RasterOptions(), svgOptions));
         var before = new RgbaRaster();
         var after = new RgbaRaster();

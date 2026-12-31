@@ -235,7 +235,7 @@ public sealed class EditDiagramCommand : DiagramCommand {
                 if (Has(nameof(Direction)))
                     source = Apply(source, DiagramEdit.SetDirection(Direction));
                 if (Has(nameof(Theme)))
-                    source = Apply(source, DiagramEdit.SetConfig("theme", ThemeArgument.MermaidName(Theme)));
+                    source = Apply(source, DiagramEdit.SetSettingUnchecked("theme", ThemeArgument.MermaidName(Theme)));
                 return Config is null ? source : Configure(source, Config, "");
         }
     }
@@ -326,7 +326,7 @@ public sealed class EditDiagramCommand : DiagramCommand {
             string key = prefix + entry.Key;
             object? value = entry.Value is null ? null : Records.Unwrap(entry.Value);
             source = value is IDictionary inner ? Configure(source, inner, key + ".")
-                : Apply(source, DiagramEdit.SetConfig(key, value is IEnumerable list and not string ? $"[{string.Join(", ", list.Cast<object?>().Select(Records.Text))}]" : Records.Text(value)));
+                : Apply(source, DiagramEdit.SetSettingUnchecked(key, value is IEnumerable list and not string ? $"[{string.Join(", ", list.Cast<object?>().Select(Records.Text))}]" : Records.Text(value)));
         }
         return source;
     }

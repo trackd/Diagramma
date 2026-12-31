@@ -60,11 +60,17 @@ public sealed class TestDiagramCommand : DiagramCommand {
             default:
                 if (InputObject?.BaseObject is FileInfo file)
                     TestFiles(file.FullName, isLiteral: true);
-                else if (Read(InputObject) is { } diagram)
+                else if (Read(InputObject) is { } diagram) {
+                    if (InputObject?.BaseObject is string text && IsFile(text))
+                        WriteWarning($"'{text}' is the name of a file, and was checked as Mermaid text. To check the file, use Test-Diagram -Path.");
                     Test(diagram);
+                }
                 break;
         }
     }
+
+    private bool IsFile(string text) => text.Length is > 0 and < 260 && !text.AsSpan().ContainsAny('\r', '\n') && text.Contains('.', StringComparison.Ordinal)
+        && File.Exists(System.IO.Path.Combine(SessionState.Path.CurrentFileSystemLocation.ProviderPath, text));
 
     private void TestFiles(string path, bool isLiteral) {
         foreach (string file in Files(path, isLiteral)) {

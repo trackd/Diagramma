@@ -38,4 +38,12 @@ public class RgbaColorTests {
 
     [Fact]
     public void FromRgb_IsOpaque() => Assert.Equal(0xE8F5E9, RgbaColor.FromRgb(0xE8, 0xF5, 0xE9));
+
+    [Fact]
+    public void Themes_WithTheSameColors_AreEqual() {
+        DiagramTheme one = DiagramTheme.Default with { Pie = [0x112233, 0x445566] }, two = DiagramTheme.Default with { Pie = [0x112233, 0x445566] };
+        Assert.Equal(one, two);
+        Assert.Equal(one.GetHashCode(), two.GetHashCode());
+        Assert.NotEqual(one, DiagramTheme.Default with { Pie = [0x112233, 0x445567] });
+    }
 }

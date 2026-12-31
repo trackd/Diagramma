@@ -475,7 +475,7 @@ var cloud = MermaidDiagram.Architecture()
         .Service("db", "Orders", "database"))
     .Edge("web", "db", arrows: ArchitectureArrows.End);
 
-var needs = MermaidDiagram.Requirements()
+var needs = MermaidDiagram.Requirement()
     .Requirement("Keep orders", "No order is lost", id: "1.1", risk: RequirementRisk.High, verify: RequirementMethod.Test)
     .Element("Orders", "database")
     .Relation("Orders", "Keep orders", RequirementRelationKind.Satisfies);

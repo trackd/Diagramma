@@ -216,15 +216,15 @@ public sealed class SecurityProfileTests {
         Assert.Contains("https://example.com/b", standard, StringComparison.Ordinal);
         Assert.DoesNotContain("https://example.com/b", Svg(Links, output: SecurityProfile.Standard with { Links = LinkPolicy.RelativeOnly }), StringComparison.Ordinal);
         Assert.DoesNotContain("href=", Svg(Links, output: SecurityProfile.Standard with { Links = LinkPolicy.None }), StringComparison.Ordinal);
-        // The SvgOptions shortcut still applies under a profile that allows more.
-        PixelScene scene = Arrange(Links, new PixelLayoutOptions()).Scene!;
+        // The stricter of the two holds when the writer allows more.
+        PixelScene scene = Arrange(Links, new PixelLayoutOptions { Security = SecurityProfile.Standard with { Links = LinkPolicy.RelativeOnly } }).Scene!;
         Assert.DoesNotContain("https://example.com/b", new ImageRenderer().RenderSvg(scene,
-            new ImageOptions { Svg = new SvgOptions { RelativeLinksOnly = true }, Security = SecurityProfile.Standard }), StringComparison.Ordinal);
+            new ImageOptions { Security = SecurityProfile.Standard }), StringComparison.Ordinal);
     }
 
     [Fact]
     public void MaxOutputLength_RefusesALongerSvg() {
-        PixelScene scene = Arrange(Links, new PixelLayoutOptions()).Scene!;
+        PixelScene scene = Arrange(Links, new PixelLayoutOptions { Security = SecurityProfile.Standard with { Links = LinkPolicy.RelativeOnly } }).Scene!;
         var renderer = new ImageRenderer();
         var options = new ImageOptions { Security = SecurityProfile.Standard with { MaxOutputLength = 100 } };
         Assert.False(renderer.TryRenderSvg(scene, out string? svg, options));

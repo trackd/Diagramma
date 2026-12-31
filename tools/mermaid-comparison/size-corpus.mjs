@@ -2,7 +2,7 @@
 // corpus and the docs examples) that Mermaid 13 and Diagramma both draw, for the types the layered engine does not lay
 // out, and JSON and YAML. Colours are what Chromium computes, over the page's colour, so opacity and mixed colours compare by what is seen.
 // Usage: node size-corpus.mjs [--type a,b] [--theme dark, for the sources that name none] [--worst <count>] [--json <file>]
-// Needs CHROME_PATH (or google-chrome); DIAGRAMMA_EXPORTER names a built Exporter.dll, else it is built.
+// Needs CHROME_PATH (or google-chrome); DIAGRAMMA_EXPORTER names a built Diagramma.Exporter.dll, else it is built.
 import { execFileSync, spawn } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -160,7 +160,7 @@ async function drawEach(cases) {
     let exporter = process.env.DIAGRAMMA_EXPORTER;
     if (!exporter) {
       execFileSync('dotnet', ['build', path.join(here, 'Exporter/Exporter.csproj'), '--verbosity', 'quiet'], { stdio: 'inherit' });
-      exporter = path.join(here, 'Exporter/bin/Debug/net10.0/Exporter.dll');
+      exporter = path.join(here, 'Exporter/bin/Debug/net10.0/Diagramma.Exporter.dll');
     }
     // Diagramma draws in its own process while Mermaid draws here.
     const exported = new Promise(done => spawn('dotnet', [exporter, input, output], { stdio: 'ignore' }).on('error', done).on('close', done)), theirs = [];

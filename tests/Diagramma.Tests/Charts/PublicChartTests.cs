@@ -57,7 +57,7 @@ public class PublicChartTests {
     public void AKindThatDoesNotFit_IsRefusedAndChangesNothing() {
         ChartSeries slice = ChartModel.Pie(["a"], [1], null).Series[0];
         Assert.Null(slice.Kind);
-        Assert.Throws<InvalidOperationException>(() => slice.Kind = ChartKind.Bars);
+        Assert.Throws<InvalidOperationException>(() => slice.Kind = ChartKind.Bar);
         var chart = new ChartModel();
         ChartSeries placed = chart.Add(ChartKind.Line, null, [1, 2], [3, 4]);
         Assert.Throws<ArgumentException>(() => placed.Kind = ChartKind.Histogram);
@@ -124,7 +124,7 @@ public class PublicChartTests {
     [InlineData(ChartKind.Area)]
     [InlineData(ChartKind.Step)]
     [InlineData(ChartKind.Scatter)]
-    [InlineData(ChartKind.Bars)]
+    [InlineData(ChartKind.Bar)]
     public void AHit_IsTheSeriesTheIndexAndItsOwnCoordinates(ChartKind kind) {
         var chart = new ChartModel();
         chart.Add(kind, "a", [10, 20, 40], [1, 2, 3]);
@@ -133,7 +133,7 @@ public class PublicChartTests {
         Assert.Equal((1, 2, 40.0, 9.0), Named(Find(view, 1, 2)));
         Assert.Equal((0, 1, 20.0, 2.0), Named(Find(view, 0, 1)));
         ChartHit hit = Find(view, 1, 2);
-        Assert.Equal(hit, view.HitTest(hit.Position + (kind == ChartKind.Bars ? new Vector2(0, 1) : default)));
+        Assert.Equal(hit, view.HitTest(hit.Position + (kind == ChartKind.Bar ? new Vector2(0, 1) : default)));
         Assert.Equal("b, 40: 9", view.Describe(hit));
         Assert.Null(view.HitTest(new(-50, -50)));
     }
@@ -142,8 +142,8 @@ public class PublicChartTests {
     public void AHitOfAStackedBar_HasItsOwnValue() {
         var chart = new ChartModel { Stacking = ChartStacking.Percent };
         chart.XAxis.Categories = ["x", "y"];
-        chart.Add(ChartKind.Bars, "a", [1, 2]);
-        chart.Add(ChartKind.Bars, "b", [3, 6]);
+        chart.Add(ChartKind.Bar, "a", [1, 2]);
+        chart.Add(ChartKind.Bar, "b", [3, 6]);
         ChartView view = chart.Arrange(s_sized);
         Assert.Equal((1, 1, 1.0, 6.0), Named(Find(view, 1, 1)));
         Assert.Equal("b, y: 6", view.Describe(Find(view, 1, 1)));
@@ -197,10 +197,10 @@ public class PublicChartTests {
     public void TheXAxis_FollowsTheData_UnlessItsScaleIsSet() {
         var named = new ChartModel();
         named.XAxis.Categories = ["red", "green"];
-        named.Add(ChartKind.Bars, null, [1, 2]);
+        named.Add(ChartKind.Bar, null, [1, 2]);
         Assert.Contains("green", named.ToSvg(), StringComparison.Ordinal);
         named.XAxis.Categories = [];
-        Assert.Equal(named.ToSvg(), Same(ChartKind.Bars, [1, 2]).ToSvg());
+        Assert.Equal(named.ToSvg(), Same(ChartKind.Bar, [1, 2]).ToSvg());
 
         var timed = new ChartModel();
         timed.Add(ChartKind.Line, null, [s_noon, s_noon.AddHours(1)], [1, 2]);
@@ -284,7 +284,7 @@ public class PublicChartTests {
     [Fact]
     public void SettingsThatDoNotFitEachOther_ThrowWhenDrawn() {
         var chart = new ChartModel { Stacking = ChartStacking.Stacked };
-        chart.Add(ChartKind.Bars, null, [1, 2]);
+        chart.Add(ChartKind.Bar, null, [1, 2]);
         chart.YAxis.Scale = ChartScale.Logarithmic;
         Says<InvalidOperationException>("logarithmic", () => chart.ToSvg());
         chart.YAxis.Scale = null;

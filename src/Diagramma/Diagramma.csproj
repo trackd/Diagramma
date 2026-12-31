@@ -23,7 +23,7 @@
     <InternalsVisibleTo Include="Diagramma.Tests" />
     <!-- Ours, and run from this repository only. Samples and the fonts package see the public API alone. -->
     <InternalsVisibleTo Include="Diagramma.Benchmarks" />
-    <InternalsVisibleTo Include="Exporter" />
+    <InternalsVisibleTo Include="Diagramma.Exporter" />
     <!-- No implicit LINQ: a file that uses it says so, and SourceConventionTests keeps it out of the per-render folders. -->
     <Using Remove="System.Linq" />
   </ItemGroup>

@@ -33,7 +33,7 @@ A chart is always a picture. It has no output as text, as a diagram has with `To
 |---|---|
 | `Line` | points joined by straight lines |
 | `Area` | a line, and the area down to zero |
-| `Bars` | a bar from zero to each value |
+| `Bar` | a bar from zero to each value |
 | `Step` | points joined by level lines that jump at the next point |
 | `Scatter` | points alone |
 | `Histogram` | how many values fall in each of a number of equal ranges |
@@ -56,7 +56,7 @@ var files = new[] { (Name: "video.mp4", Size: 734_003_200), (Name: "photos.zip",
 var sizes = new ChartModel { Title = "Largest files", Horizontal = true };
 sizes.XAxis.Categories = [.. files.Select(file => file.Name)];
 sizes.YAxis.Unit = "MB";
-sizes.Add(ChartKind.Bars, null, [.. files.Select(file => file.Size / 1e6)]);
+sizes.Add(ChartKind.Bar, null, [.. files.Select(file => file.Size / 1e6)]);
 
 File.WriteAllText("sizes.svg", sizes.ToSvg());
 ```
@@ -146,7 +146,7 @@ if (load.Latest is { } newest) {
 }
 ```
 
-A series can also change its `Kind`, such as `series.Kind = ChartKind.Bars`; the next update draws it so.
+A series can also change its `Kind`, such as `series.Kind = ChartKind.Bar`; the next update draws it so.
 
 The other series read your own arrays. Write new values into the array you gave, or give another with `SetValues`, and call `Update`.
 
@@ -160,7 +160,7 @@ and `Mark` lights it up.
 ```csharp
 var chart = new ChartModel();
 chart.XAxis.Categories = ["Mon", "Tue"];
-chart.Add(ChartKind.Bars, "orders", [12, 30]);
+chart.Add(ChartKind.Bar, "orders", [12, 30]);
 ChartView view = chart.Arrange(new ChartOptions { Width = 400, Height = 300 });
 
 if (view.HitTest(new Vector2(300, 200)) is { } hit) {
@@ -223,7 +223,7 @@ $chart = [Diagramma.Charts.ChartModel]::new()
 $chart.Title = 'Memory'
 $chart.YAxis.Unit = 'MB'
 $chart.XAxis.Categories = $top.Name
-$null = $chart.Add('Bars', 'Working set', [double[]]($top | ForEach-Object { $_.Memory / 1MB }))
+$null = $chart.Add('Bar', 'Working set', [double[]]($top | ForEach-Object { $_.Memory / 1MB }))
 Set-Content -Path memory.svg -Value $chart.ToSvg()
 ```
 

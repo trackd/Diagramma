@@ -350,7 +350,7 @@ Names from your data can hold any characters. They stay names and never become M
 
 ```powershell
 Get-ChildItem -Path . -File |
-    New-DiagramChart -Kind Bars -X Name -Y { $_.Length / 1KB } -Unit KB -Horizontal |
+    New-DiagramChart -Kind Bar -X Name -Y { $_.Length / 1KB } -Unit KB -Horizontal |
     Export-Diagram -Path ./files.png
 ```
 

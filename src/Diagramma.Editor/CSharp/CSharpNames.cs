@@ -141,7 +141,7 @@ internal static class CSharpNames {
     public const string Blocks = nameof(BlockBuilder.Blocks), BlockArrow = nameof(BlockBuilder.Arrow), Space = nameof(BlockBuilder.Space);
     public const string ColumnsArgument = "columns", SpanArgument = "span", DirectionArgument = "direction";
     public const string Architecture = nameof(MermaidDiagram.Architecture), Service = nameof(ArchitectureBuilder.Service), Services = nameof(ArchitectureBuilder.Services), Junction = nameof(ArchitectureBuilder.Junction);
-    public const string Requirements = nameof(MermaidDiagram.Requirements), Requirement = nameof(RequirementBuilder.Requirement), Element = nameof(RequirementBuilder.Element), Elements = nameof(RequirementBuilder.Elements);
+    public const string Requirement = nameof(RequirementBuilder.Requirement), Element = nameof(RequirementBuilder.Element), Elements = nameof(RequirementBuilder.Elements);
     public const string DocumentArgument = "document", IdArgument = "id", RiskArgument = "risk", VerifyArgument = "verify";
     public const string C4 = nameof(MermaidDiagram.C4), Person = nameof(C4Builder.Person), System = nameof(C4Builder.System), SystemDatabase = nameof(C4Builder.SystemDatabase), SystemQueue = nameof(C4Builder.SystemQueue);
     public const string Container = nameof(C4Builder.Container), ContainerDatabase = nameof(C4Builder.ContainerDatabase), ContainerQueue = nameof(C4Builder.ContainerQueue);

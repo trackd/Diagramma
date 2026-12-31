@@ -48,7 +48,7 @@ Numbers alone make a line.
 ### Example 2: Compare the size of files
 
 ```powershell
-Get-ChildItem -Path . -File | New-DiagramChart -Kind Bars -X Name -Y @{ Name = 'Size'; Expression = { $_.Length / 1KB } } -Unit KB -Horizontal | Export-Diagram -Path ./files.png
+Get-ChildItem -Path . -File | New-DiagramChart -Kind Bar -X Name -Y @{ Name = 'Size'; Expression = { $_.Length / 1KB } } -Unit KB -Horizontal | Export-Diagram -Path ./files.png
 ```
 
 The values are the sizes in KB, which a calculated property works out.
@@ -61,7 +61,7 @@ $sales = foreach ($year in 2025, 2026) {
         [pscustomobject] @{ Year = $year; Quarter = "Q$quarter"; Sold = 10 * $quarter + $year - 2020 }
     }
 }
-$sales | New-DiagramChart -Kind Bars -X Quarter -Y Sold -Group Year -Title Sales | Export-Diagram -Path ./sales.svg
+$sales | New-DiagramChart -Kind Bar -X Quarter -Y Sold -Group Year -Title Sales | Export-Diagram -Path ./sales.svg
 ```
 
 Each year has bars in its own colour.
@@ -154,7 +154,7 @@ HelpMessage: ''
 
 ### -Kind
 
-How the values are drawn: Line, Area, Bars, Step, Scatter, Histogram or Pie. Without it, names get bars, and numbers and times get a line.
+How the values are drawn: Line, Area, Bar, Step, Scatter, Histogram or Pie. Without it, names get bars, and numbers and times get a line.
 
 ```yaml
 Type: Diagramma.PowerShell.DiagramChartKind

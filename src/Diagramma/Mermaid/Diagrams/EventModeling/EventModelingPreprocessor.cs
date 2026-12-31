@@ -233,7 +233,7 @@ internal sealed class EventModelingPreprocessor {
                 diagram = row;
         }
         foreach (Diagnostic diagnostic in normalized.Diagnostics) {
-            DiagnosticRelatedInformation[] related = diagnostic.Related.ToArray();
+            DiagnosticRelatedInformation[] related = [.. diagnostic.Related];
             for (int i = 0; i < related.Length; i++)
                 related[i] = related[i] with { Span = Map(related[i].Span) };
             if (diagnostic.SpecificMessage is string message)

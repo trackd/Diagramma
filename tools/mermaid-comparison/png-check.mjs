@@ -29,7 +29,7 @@
 //   --json FILE  also writes every case's scores
 //   --theme T    the host's theme, such as dark
 //   --scale N    the raster scale (default 1), which the 8x8 blocks grow with; --jobs N pages (default 3)
-// Set DIAGRAMMA_EXPORTER to a built Exporter.dll to skip the build. The browser is CHROME_PATH (browser.mjs).
+// Set DIAGRAMMA_EXPORTER to a built Diagramma.Exporter.dll to skip the build. The browser is CHROME_PATH (browser.mjs).
 import { readFile, writeFile, mkdtemp, mkdir, rm, readdir } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
@@ -299,7 +299,7 @@ async function exportCases(cases, directory, scale, theme) {
   let exporter = process.env.DIAGRAMMA_EXPORTER;
   if (!exporter) {
     execFileSync('dotnet', ['build', path.join(here, 'Exporter/Exporter.csproj'), '-c', 'Release', '-m:2', '--verbosity', 'quiet'], { stdio: 'inherit' });
-    exporter = path.join(here, 'Exporter/bin/Release/net10.0/Exporter.dll');
+    exporter = path.join(here, 'Exporter/bin/Release/net10.0/Diagramma.Exporter.dll');
   }
   execFileSync('dotnet', [exporter, '--png-cases', input, directory, '--scale', String(scale), ...(theme ? ['--theme', theme] : [])], { stdio: 'inherit' });
   return JSON.parse(await readFile(path.join(directory, 'cases.json'), 'utf8'));

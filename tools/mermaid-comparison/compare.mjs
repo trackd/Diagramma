@@ -34,7 +34,7 @@ try{({default:mermaid13}=await import(pathToFileURL(references.mermaid13Entry)))
 catch(error){v13SetupError=String(error);}
 await writeRunManifest(output,sources,{command:'compare',referenceVersions:references.versions,referenceCheckedAt:references.checkedAt,selectedFixture:selected,browserPath,availableWidth,appearance:classic?'classic':'modern'});
 let exporter=process.env.DIAGRAMMA_SVG_EXPORTER;
-if(!exporter){execFileSync('dotnet',['build',path.join(here,'Exporter/Exporter.csproj'),'-m:4','--verbosity','quiet'],{stdio:'inherit'});exporter=path.join(here,'Exporter/bin/Debug/net10.0/Exporter.dll');}
+if(!exporter){execFileSync('dotnet',['build',path.join(here,'Exporter/Exporter.csproj'),'-m:4','--verbosity','quiet'],{stdio:'inherit'});exporter=path.join(here,'Exporter/bin/Debug/net10.0/Diagramma.Exporter.dll');}
 try{execFileSync('dotnet',[exporter,sources,output,'--available-width',String(availableWidth),'--parts',...(classic?['--classic']:[])],{stdio:'inherit'});}catch(error){if(error.status!==1)throw error;}
 const browser=await openBrowser({ executablePath: browserPath });
 const results=[];

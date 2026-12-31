@@ -21,7 +21,7 @@
 //   node text-meaning.mjs --places MODULE [N] the same for its labels' places
 // Why a case differs is told per case, never per type: `cause` is the ruling text-causes.mjs finds to explain all of it from the two
 // drawings, and a case no ruling explains has a `reason` written by hand. One without either, or whose ruling changed, fails.
-// Set DIAGRAMMA_EXPORTER to a built Exporter.dll to skip the build.
+// Set DIAGRAMMA_EXPORTER to a built Diagramma.Exporter.dll to skip the build.
 import { readFile, writeFile, mkdtemp, rm } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
@@ -86,7 +86,7 @@ export async function diagrammaText(cases) {
     let exporter = process.env.DIAGRAMMA_EXPORTER;
     if (!exporter) {
       execFileSync('dotnet', ['build', path.join(here, 'Exporter/Exporter.csproj'), '-m:4', '--verbosity', 'quiet'], { stdio: 'inherit' });
-      exporter = path.join(here, 'Exporter/bin/Debug/net10.0/Exporter.dll');
+      exporter = path.join(here, 'Exporter/bin/Debug/net10.0/Diagramma.Exporter.dll');
     }
     execFileSync('dotnet', [exporter, '--text-cases', input, output], { stdio: 'inherit' });
     return new Map(JSON.parse(await readFile(output, 'utf8'), withoutIsolates).map(entry => [entry.id, entry]));

@@ -1,5 +1,21 @@
 namespace Diagramma.Mermaid;
 
+/// <summary>What kind of failure a <see cref="MermaidException"/> is: whether the source is wrong, or right but more than Diagramma draws.</summary>
+public enum MermaidErrorKind : byte {
+    /// <summary>None of the others, as from the exception's public constructors.</summary>
+    Internal,
+    /// <summary>The source breaks the rules of its diagram.</summary>
+    Syntax,
+    /// <summary>The source is well formed and makes no sense, such as a shape that does not exist.</summary>
+    Semantic,
+    /// <summary>The source, its drawing or its time is over a limit, of the library or of a <see cref="SecurityProfile"/>.</summary>
+    Limit,
+    /// <summary>The source has no type of diagram that Diagramma knows.</summary>
+    UnsupportedDiagram,
+    /// <summary>The source is valid, but cannot be drawn in the output that was asked for.</summary>
+    UnsupportedFormat,
+}
+
 /// <summary>
 /// Thrown when a Mermaid source cannot be drawn, shaped as Mermaid 13's <c>MermaidError</c>: a code for the kind of failure, the
 /// full message, a one-line <see cref="ShortMessage"/>, the 1-based position, and the error diagnostics with the primary one
@@ -31,15 +47,16 @@ public sealed class MermaidException : Exception {
         ShortMessage = FirstLine(message);
     }
 
-    private MermaidException(string code, string message, string shortMessage, int line, int column, SourceSpan span, Diagnostic[] diagnostics)
+    private MermaidException(string code, string message, string shortMessage, bool hasPosition, int line, int column, SourceSpan span, Diagnostic[] diagnostics)
         : base(message) {
         Code = code;
         ShortMessage = shortMessage;
+        HasPosition = hasPosition;
         Line = line;
         Column = column;
         Offset = span.Start;
         Length = span.Length;
-        Diagnostics = diagnostics;
+        Diagnostics = Array.AsReadOnly(diagnostics);
     }
 
     /// <summary>
@@ -48,6 +65,19 @@ public sealed class MermaidException : Exception {
     /// (<see cref="DiagnosticCodeExtensions.ToMermaidErrorCode"/>).
     /// </summary>
     public string Code { get; }
+
+    /// <summary><see cref="Code"/> as a value to choose by.</summary>
+    public MermaidErrorKind Kind => Code switch {
+        "SYNTAX" => MermaidErrorKind.Syntax,
+        "SEMANTIC" => MermaidErrorKind.Semantic,
+        "LIMIT" => MermaidErrorKind.Limit,
+        "UNSUPPORTED_DIAGRAM" => MermaidErrorKind.UnsupportedDiagram,
+        "UNSUPPORTED_FORMAT" => MermaidErrorKind.UnsupportedFormat,
+        _ => MermaidErrorKind.Internal,
+    };
+
+    /// <summary>Whether the failure is at a place in the source, which <see cref="Line"/>, <see cref="Column"/>, <see cref="Offset"/> and <see cref="Length"/> then give.</summary>
+    public bool HasPosition { get; }
 
     /// <summary>One line: the primary diagnostic's message, or the first line of the message when there is none.</summary>
     public string ShortMessage { get; }
@@ -65,10 +95,11 @@ public sealed class MermaidException : Exception {
     public int Length { get; }
 
     /// <summary>The error diagnostics, the primary one first; empty when the failure has none.</summary>
-    public ReadOnlyMemory<Diagnostic> Diagnostics { get; }
+    public IReadOnlyList<Diagnostic> Diagnostics { get; } = [];
 
     /// <summary>A valid diagram whose picture is larger than an image can be or a profile allows: the code <c>LIMIT</c>, and no position.</summary>
-    internal static MermaidException TooLarge(string message) => new("LIMIT", message, message, 1, 1, default, []);
+    internal static MermaidException TooLarge(string message) => new("LIMIT", message, message, false, 1, 1, default,
+        [new(DiagnosticSeverity.Error, default, DiagnosticCode.DrawingTooLarge) { SpecificMessage = message }]);
 
     /// <summary>The exception for a source whose <paramref name="diagnostics"/> have errors, or that cannot be drawn.</summary>
     internal static MermaidException From(string source, ReadOnlySpan<Diagnostic> diagnostics) {
@@ -84,7 +115,7 @@ public sealed class MermaidException : Exception {
             string message = diagnostics.IsEmpty
                 ? "Diagramma cannot draw this diagram."
                 : "Diagramma cannot draw this diagram: " + diagnostics[0];
-            return new("UNSUPPORTED_FORMAT", message, message, 1, 1, default, []);
+            return new("UNSUPPORTED_FORMAT", message, message, false, 1, 1, default, []);
         }
 
         // Mermaid's errorFromDiagnostics: a breached limit leads, then the other errors in order.
@@ -100,7 +131,7 @@ public sealed class MermaidException : Exception {
         SourceSpan span = DiagnosticFormatter.ClampEnd(source, primary.Span);
         (int line, int column) = DiagnosticFormatter.GetPosition(source, primary);
         string text = primary.Code == DiagnosticCode.SourceTooLarge ? primary.Message : Frame(source, primary, count - 1);
-        return new(primary.Code.ToMermaidErrorCode(), text, primary.Message, line, column, span, errors);
+        return new(primary.Code.ToMermaidErrorCode(), text, primary.Message, !primary.Code.IsLimit() || span.Length < source.Length, line, column, span, errors);
     }
 
     /// <summary>The primary error's frame, then <c>(N more error[s])</c> when <paramref name="more"/> is positive.</summary>

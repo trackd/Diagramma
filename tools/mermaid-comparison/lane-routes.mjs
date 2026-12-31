@@ -1,6 +1,6 @@
 /**
  * How the edges of Mermaid's own swimlane drawings run, in Mermaid 13 and in one or more builds of the Exporter:
- *   CHROME_PATH=… node lane-routes.mjs --source-root <mermaid 13 checkout> --out <folder> [--json <file>] now=<Exporter.dll> [before=<Exporter.dll>]
+ *   CHROME_PATH=… node lane-routes.mjs --source-root <mermaid 13 checkout> --out <folder> [--json <file>] now=<Diagramma.Exporter.dll> [before=<Diagramma.Exporter.dll>]
  * Counts the crossings, the bends, the lines over lane and group titles, the lines through a node, the pairs of lines on one
  * track and the cramped pairs of each drawing, at no width for either side.
  * Fails when a drawing's edges are not all read, or are not as many on every side: counts of different edges say nothing.
@@ -296,7 +296,7 @@ async function main() {
   const root = option('--source-root'), out = option('--out'), json = option('--json'), only = option('--only');
   const builds = args.map(arg => { const at = arg.indexOf('='); return { name: arg.slice(0, at), exporter: arg.slice(at + 1) }; });
   if (!root || !out || !process.env.CHROME_PATH || !builds.length || builds.some(build => !build.name || !existsSync(build.exporter)))
-    throw new Error('Usage: CHROME_PATH=… node lane-routes.mjs --source-root <mermaid 13 checkout> --out <folder> [--only <text>] [--json <file>] <name>=<Exporter.dll>…');
+    throw new Error('Usage: CHROME_PATH=… node lane-routes.mjs --source-root <mermaid 13 checkout> --out <folder> [--only <text>] [--json <file>] <name>=<Diagramma.Exporter.dll>…');
   const cases = (await laneSources(root)).filter(entry => !only || entry.name.includes(only)), sources = path.join(out, 'cases');
   await mkdir(sources, { recursive: true });
   const { default: mermaid } = await import('mermaid13');
