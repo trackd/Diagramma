@@ -105,8 +105,7 @@ public sealed partial class DiagramTypesPageTests {
     [InlineData("flowchart LR\nA[\"$$x^2$$\"]", DiagnosticCode.MathNotRendered)]
     [InlineData("---\nconfig:\n  look: handDrawn\n---\nflowchart LR\nA --> B", DiagnosticCode.LookRemoved)]
     public void WhatIsNotSupported_IsDrawnWithAWarning(string source, DiagnosticCode code) {
-        using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        using MermaidDocument document = MermaidDocument.Parse(source);
         Assert.NotNull(MermaidDiagram.Arrange(document));
         Assert.Contains(document.Diagnostics.ToArray(), found => found.Code == code && found.Severity == DiagnosticSeverity.Warning);
     }

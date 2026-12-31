@@ -33,7 +33,7 @@ public sealed class ClassParallelEndpointTests {
     public void Multiplicities_StandPastTheMarkAwayFromTheTurn(string curve) {
         // core/src/layout/layered/index.ts endLabels: 4 px past the mark, 6 off the line, on the side the route does not turn to.
         using var context = new MermaidParserContext();
-        var document = context.Parse($"---\nconfig:\n  class:\n    curve: {curve}\n---\nclassDiagram\nA \"1\" --o \"2\" B : left\nA \"3\" --o \"4\" C : right");
+        var document = context.ParseReused($"---\nconfig:\n  class:\n    curve: {curve}\n---\nclassDiagram\nA \"1\" --o \"2\" B : left\nA \"3\" --o \"4\" C : right");
         var graph = ClassLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })!;
         graph.Draw(new PixelSceneBuilder(), null, keep: true);
         Assert.Equal(4, graph.EndLabels.Count);
@@ -56,8 +56,8 @@ public sealed class ClassParallelEndpointTests {
     [Fact]
     public void Title_StandsAsFarAboveTheClassesAsInMermaid13() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("---\ntitle: Bank example\n---\nclassDiagram\nclass BankAccount");
-        var plain = context.Parse("classDiagram\nclass BankAccount");
+        var document = context.ParseReused("---\ntitle: Bank example\n---\nclassDiagram\nclass BankAccount");
+        var plain = context.ParseReused("classDiagram\nclass BankAccount");
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         var titled = ClassLayout.Arrange(document, options)!.Draw(new PixelSceneBuilder(), "Bank example");
         // The baseline stands 25 px above the drawing, with 8 above the ascent.
@@ -70,7 +70,7 @@ public sealed class ClassParallelEndpointTests {
             : ["A \"one\" --> \"many\" B", "A \"two\" --> \"some\" C", "A \"few\" --> \"all\" D", "A \"a\" --> \"b\" E", "A \"x\" --> \"y\" F"];
         string relations = string.Join('\n', declarations.Take(count));
         using var context = new MermaidParserContext();
-        var document = context.Parse("classDiagram\ndirection " + direction + "\n" + relations);
+        var document = context.ParseReused("classDiagram\ndirection " + direction + "\n" + relations);
         var graph = ClassLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic })!;
         var builder = new PixelSceneBuilder();
         var size = graph.Draw(builder, null, keep: true);
@@ -148,7 +148,7 @@ public sealed class ClassParallelEndpointTests {
     public void OpposingMultiplicities_StayWithTheirAuthoredEndpoints(bool modern, string direction, int count) {
         string relations = string.Join('\n', new[] { "A \"one\" --> \"many\" B", "B \"two\" --> \"some\" A", "A \"few\" --> \"all\" B", "B \"a\" --> \"b\" A", "A \"x\" --> \"y\" B" }.Take(count));
         using var context = new MermaidParserContext();
-        var document = context.Parse("classDiagram\ndirection " + direction + "\n" + relations);
+        var document = context.ParseReused("classDiagram\ndirection " + direction + "\n" + relations);
         var graph = ClassLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic })!;
         var builder = new PixelSceneBuilder();
         var size = graph.Draw(builder, null, keep: true);
@@ -178,7 +178,7 @@ public sealed class ClassParallelEndpointTests {
         string relations = string.Join('\n', new[] { "A \"one\" --> \"many\" B", "A \"two\" --> \"some\" B", "A \"few\" --> \"all\" B", "A \"a\" --> \"b\" B", "A \"x\" --> \"y\" B" }.Take(count));
         string source = "classDiagram\ndirection " + direction + "\n" + relations;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var graph = ClassLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic })!;
         var builder = new PixelSceneBuilder();
         var size = graph.Draw(builder, null, keep: true);

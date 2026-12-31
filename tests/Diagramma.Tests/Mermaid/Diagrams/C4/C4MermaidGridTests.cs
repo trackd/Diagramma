@@ -135,7 +135,7 @@ public sealed class C4MermaidGridTests {
 
     private static PixelGraph Draw(string source, bool modern, float? width) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         string? title = null;
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width };
         var graph = Assert.IsType<PixelGraph>(C4Layout.Arrange(document, options, ref title));

@@ -46,7 +46,7 @@ public sealed class SvgConfigurationTests {
         Assert.Equal(expected, entry.GetProperty("effective").GetBoolean());
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             var before = Syntax(document);
             var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(theme)));
             var baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Body(type), Options(theme)));
@@ -81,7 +81,7 @@ public sealed class SvgConfigurationTests {
     public void InvalidResponsiveSettings_WarnOnceAndAreTheDefault(string type, string section, string value) {
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             using var context = new MermaidParserContext();
-            var document = context.Parse("%%{init: {\"" + section + "\":{\"useMaxWidth\":" + value + "}}}%%\n" + Body(type));
+            var document = context.ParseReused("%%{init: {\"" + section + "\":{\"useMaxWidth\":" + value + "}}}%%\n" + Body(type));
             var baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Body(type), Options(theme)));
             for (int repeat = 0; repeat < 2; repeat++) {
                 var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(theme)));

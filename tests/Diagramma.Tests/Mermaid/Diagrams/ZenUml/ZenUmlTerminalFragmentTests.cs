@@ -19,8 +19,8 @@ public sealed class ZenUmlTerminalFragmentTests {
             string source = "zenuml\n" + header + suffix;
             using var parser = new MermaidParserContext();
             using var controlParser = new MermaidParserContext();
-            var document = parser.Parse(source, ZenUmlParser.Instance);
-            var control = controlParser.Parse("zenuml\n" + header + " {}", ZenUmlParser.Instance);
+            var document = parser.ParseReused(source, ZenUmlParser.Instance);
+            var control = controlParser.ParseReused("zenuml\n" + header + " {}", ZenUmlParser.Instance);
             Assert.False(document.HasErrors);
             var warning = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticSeverity.Warning, warning.Severity);
@@ -51,7 +51,7 @@ public sealed class ZenUmlTerminalFragmentTests {
     [InlineData("Owner.run(){if")]
     public void UnsafeIncompleteConstructs_KeepTheirErrors(string body) {
         using var parser = new MermaidParserContext();
-        var document = parser.Parse("zenuml\n" + body, ZenUmlParser.Instance);
+        var document = parser.ParseReused("zenuml\n" + body, ZenUmlParser.Instance);
         Assert.True(document.HasErrors);
         Assert.Null(OrNull.Arrange(document));
     }
@@ -61,7 +61,7 @@ public sealed class ZenUmlTerminalFragmentTests {
         const string source = "zenuml\nApi.read()\nloop \"Read orders\"\r\n";
         using var parser = new MermaidParserContext();
         void Parse() {
-            var document = parser.Parse(source, ZenUmlParser.Instance);
+            var document = parser.ParseReused(source, ZenUmlParser.Instance);
             if (document.HasErrors || document.Diagnostics.Length != 1)
                 throw new InvalidOperationException("Terminal preview changed its diagnostic result.");
         }

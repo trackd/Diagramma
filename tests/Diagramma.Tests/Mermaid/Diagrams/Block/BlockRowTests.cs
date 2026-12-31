@@ -22,7 +22,7 @@ public sealed class BlockRowTests {
     [InlineData("block-beta\n  a\n  interpolate basis", 17)]
     public void ReservedWords_AreRefusedWhereMermaid13RefusesThem(string source, int offset) {
         using var context = new MermaidParserContext();
-        using MermaidDocument document = context.Parse(source);
+        using MermaidDocument document = context.ParseReused(source);
         Assert.Null(OrNull.Arrange(document));
         Assert.Equal(offset, document.Diagnostics.ToArray().First(static d => d.Severity == DiagnosticSeverity.Error).Span.Start);
     }

@@ -17,7 +17,7 @@ public sealed class C4BetaCaptionWidthTests {
         string word = string.Concat(Enumerable.Repeat("BoundaryIdentifier", 12));
         string source = "c4-beta\nlegend off\ndirection " + direction + "\ngroup g \"" + word + "\" {\ncontainer a \"API\"\n}\nperson user \"User\"\nuser --> a : \"Uses\"";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         string? title = null;
         var graph = Assert.IsType<PixelGraph>(C4BetaLayout.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300,
@@ -40,7 +40,7 @@ public sealed class C4BetaCaptionWidthTests {
         string word = new string('W', 160);
         string source = "%%{init:{\"wrap\":false}}%%\nc4-beta\nlegend off\ntitle " + word + "\ngroup g \"" + word + "\" {\ncontainer a \"API\"\n}";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var natural = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         var first = Assert.IsType<PixelScene>(OrNull.Arrange(document, natural));
         var second = Assert.IsType<PixelScene>(OrNull.Arrange(document, natural with { Width = 300 }));
@@ -63,7 +63,7 @@ public sealed class C4BetaCaptionWidthTests {
         string raw = rich ? "**" + word + "**" : word;
         string source = (rich ? "%%{init:{\"markdownAlwaysOn\":true}}%%\n" : "") + "c4-beta\nlegend off\ntitle " + raw + "\ncontainer a \"API\"";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300 };
         Assert.True(C4BetaLayout.Arrange(document, options, null, out var drawing, out var size));
         Assert.InRange(size.X, 160, 301);
@@ -97,7 +97,7 @@ public sealed class C4BetaCaptionWidthTests {
         string source = "c4-beta\nlegend off\n" + (nested ? "group outer \"Outer\" {\n" : "")
             + "group g \"" + raw + "\" {\ncontainer a \"API\"\n}" + (nested ? "\n}" : "");
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300 };
         Assert.True(C4BetaLayout.Arrange(document, options, null, out var drawing, out var size));
         Assert.True(size.X <= 301, $"The compound header should fit its 300px host; actual {size.X}.");

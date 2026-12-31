@@ -22,7 +22,7 @@ public sealed class PreambleDirectiveCandidateTests {
         string source = "zenuml" + newline + "// Before" + newline + head + "(" + payload + "){Store.load()}"
             + newline + "// After" + newline + "End.read()";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         var statements = All<ZenUmlStatement>(document);
         Assert.Equal(3, statements.Count);
@@ -57,7 +57,7 @@ public sealed class PreambleDirectiveCandidateTests {
     public void LiteralBraceComments_InZenUmlBodiesDoNotBecomeConfigurationRows(string prefix, bool closed) {
         string source = "zenuml\n%%{" + prefix + (closed ? "}%%" : " )") + "\nA->B: Read";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         Assert.Empty(All<Directive>(document));
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
@@ -73,9 +73,9 @@ public sealed class PreambleDirectiveCandidateTests {
     public void LiteralComment_AfterConfiguredContextReuseDoesNotBecomeAThemeDirective() {
         const string body = "zenuml\nA->B: Read";
         using var context = new MermaidParserContext();
-        var document = context.Parse("%%{init:{'theme':'dark'}}%%\n" + body);
+        var document = context.ParseReused("%%{init:{'theme':'dark'}}%%\n" + body);
         Assert.NotNull(MermaidDiagram.Arrange(document));
-        document = context.Parse("zenuml\n%%{;init:{theme:'dark'}}%%\nA->B: Read");
+        document = context.ParseReused("zenuml\n%%{;init:{theme:'dark'}}%%\nA->B: Read");
         Assert.False(document.HasErrors);
         Assert.Empty(All<Directive>(document));
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
@@ -100,8 +100,8 @@ public sealed class PreambleDirectiveCandidateAllocationTests {
     public void LiteralPercentBraceComments_ReparseWithoutTokenOrDirectiveAllocations(string head) {
         string source = "%% literal preamble\nzenuml\n" + head + "(first %%{; literal )\n, second){Store.load()}\nEnd.read()";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
-        Assert.Equal(0, Allocations.Measure(() => document = context.Parse(source, ZenUmlParser.Instance), warmup: 256));
+        Assert.Equal(0, Allocations.Measure(() => document = context.ParseReused(source, ZenUmlParser.Instance), warmup: 256));
     }
 }

@@ -13,7 +13,7 @@ public sealed class ZenUmlRichCaptionSpacingTests {
         string source = (actorMargin ? "%%{init:{'zenuml':{'actorMargin':40}}}%%\n" : "")
             + "zenuml\nClient\nStore\nClient->Store: Read <b>current</b> account";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
             Width = 600, NodeSpacing = actorMargin ? 50 : 35,
@@ -34,7 +34,7 @@ public sealed class ZenUmlRichCaptionSpacingTests {
     public void DecodedTags_RemainLiteralTextInsteadOfBecomingNewMarkup(bool modern) {
         const string source = "zenuml\nClient\nStore\nClient->Store: &lt;b&gt;literal&lt;/b&gt; &amp; verify";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 600,
         }, null, out var drawing, out var size));
@@ -52,7 +52,7 @@ public sealed class ZenUmlRichCaptionSpacingTests {
         const string statement = "Client->Store: <span>Read</span> &amp; verify";
         const string source = "zenuml\nClient\nStore\n" + statement;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 600,
         }));
@@ -67,7 +67,7 @@ public sealed class ZenUmlRichCaptionSpacingTests {
     public void StyledMultilineCaption_PutsSequenceNumberByTheArrow(bool modern) {
         const string source = "%%{init:{'zenuml':{'showSequenceNumbers':true}}}%%\nzenuml\nClient\nStore\nClient->Store: First <b>line</b><br>Second <i>line</i>";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 600,
         }, null, out var drawing, out var size));
@@ -91,7 +91,7 @@ public sealed class ZenUmlRichCaptionSpacingTests {
         string source = (numbered ? "%%{init:{'zenuml':{'showSequenceNumbers':true}}}%%\n" : "")
             + "zenuml\nClient\nStore\nClient->Store: Read <b>current</b> account";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 600,
@@ -120,7 +120,7 @@ public sealed class ZenUmlRichCaptionSpacingTests {
         string source = (numbered ? "%%{init:{'zenuml':{'showSequenceNumbers':true}}}%%\n" : "")
             + "zenuml\nClient.run(){new Entry(a <b>large</b> id)}";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 600,
         }, null, out var drawing, out var size));
@@ -143,7 +143,7 @@ public sealed class ZenUmlRichCaptionSpacingTests {
         string creation = "new \"Entry\"(" + newline + "first," + newline + "second" + newline + ")";
         string source = "zenuml\nClient.run(){" + creation + "}";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 600,

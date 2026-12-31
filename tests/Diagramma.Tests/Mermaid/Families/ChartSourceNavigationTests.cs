@@ -9,7 +9,7 @@ public sealed class ChartSourceNavigationTests {
     public void TreemapParts_RetainSourceHierarchyAndSelectTheVisibleLeaf(bool modern) {
         const string source = "---\r\ntitle: Budget\r\n---\r\ntreemap\r\n\"Root\"\r\n  \"Group\"\r\n    \"Alpha\": 6\r\n    \"Beta\": 4\r\n  \"Gamma\": 5";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var spans = new List<SourceSpan>();
         foreach (var item in document.Descendants<TreemapItem>())
             spans.Add(item.Node.Span);
@@ -25,7 +25,7 @@ public sealed class ChartSourceNavigationTests {
             Assert.Equal(leaf, scene.HitTest(point, 0));
             Assert.Equal(leaf, scene.Chart!.HitTest(point)!.Value.Index);
         }
-        context.Parse("treemap\n\"Different\": 9");
+        context.ParseReused("treemap\n\"Different\": 9");
         Assert.Equal(spans, scene.Parts.Select(part => part.SourceSpan!.Value));
         Assert.Contains("\"Alpha\": 6", source.AsSpan(scene.Parts[2].SourceSpan!.Value.Start, scene.Parts[2].SourceSpan!.Value.Length).ToString(), StringComparison.Ordinal);
     }
@@ -36,7 +36,7 @@ public sealed class ChartSourceNavigationTests {
     public void GanttParts_MapBarsAndMilestonesToTheirOwningTasks(bool modern) {
         const string source = "gantt\r\ndateFormat YYYY-MM-DD\r\ntodayMarker off\r\nsection Work\r\nPrepare : prep, 2026-01-01, 2d\r\nRelease : milestone, release, after prep, 0d\r\nReview : review, after prep, 3d";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var spans = new List<SourceSpan>();
         foreach (var task in document.Descendants<GanttTask>())
             spans.Add(task.Node.Span);
@@ -63,7 +63,7 @@ public sealed class ChartSourceNavigationTests {
     [InlineData(true)]
     public void ZeroSizedTreemapItems_RetainTheirSourceWithoutInventingAHitArea(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("treemap\n\"Root\"\n  \"Zero\": 0\n  \"Visible\": 10");
+        var document = context.ParseReused("treemap\n\"Root\"\n  \"Zero\": 0\n  \"Visible\": 10");
         var scene = Arrange(document, modern);
         Assert.Equal(3, scene.Parts.Count);
         Assert.Equal("Zero", scene.Parts[1].Text);
@@ -80,7 +80,7 @@ public sealed class ChartSourceNavigationTests {
     [InlineData(true, 1000)]
     public void BoundaryMilestones_KeepTheirDrawnDiamondAndHitRegionInsideTheCanvas(bool modern, int width) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("gantt\ntodayMarker off\nStart: milestone, start, 2026-01-01, 0d\nWork: work, 2026-01-01, 2d\nEnd: milestone, end, 2026-01-03, 0d");
+        var document = context.ParseReused("gantt\ntodayMarker off\nStart: milestone, start, 2026-01-01, 0d\nWork: work, 2026-01-01, 2d\nEnd: milestone, end, 2026-01-03, 0d");
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width,
         }));
@@ -101,7 +101,7 @@ public sealed class ChartSourceNavigationTests {
     [InlineData(true)]
     public void CompactTasks_OnTheSameRowKeepDistinctSourceHits(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("%%{init:{\"gantt\":{\"displayMode\":\"compact\"}}}%%\ngantt\ntodayMarker off\nFirst: first, 2026-01-01, 2d\nSecond: second, 2026-01-04, 2d");
+        var document = context.ParseReused("%%{init:{\"gantt\":{\"displayMode\":\"compact\"}}}%%\ngantt\ntodayMarker off\nFirst: first, 2026-01-01, 2d\nSecond: second, 2026-01-04, 2d");
         var scene = Arrange(document, modern);
         Assert.Equal(2, scene.Parts.Count);
         Assert.Equal(scene.PartBounds(0).Min.Y, scene.PartBounds(1).Min.Y);
@@ -118,7 +118,7 @@ public sealed class ChartSourceNavigationTests {
     [InlineData("false")]
     public void InvalidCompactMode_WarnsAtItsValueAndKeepsSeparateTaskRows(string value) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("%%{init:{\"gantt\":{\"displayMode\":" + value + "}}}%%\ngantt\ntodayMarker off\nFirst: first, 2026-01-01, 2d\nSecond: second, 2026-01-04, 2d");
+        var document = context.ParseReused("%%{init:{\"gantt\":{\"displayMode\":" + value + "}}}%%\ngantt\ntodayMarker off\nFirst: first, 2026-01-01, 2d\nSecond: second, 2026-01-04, 2d");
         for (int retry = 0; retry < 2; retry++) {
             var scene = Arrange(document, true);
             Assert.NotEqual(scene.PartBounds(0).Min.Y, scene.PartBounds(1).Min.Y);

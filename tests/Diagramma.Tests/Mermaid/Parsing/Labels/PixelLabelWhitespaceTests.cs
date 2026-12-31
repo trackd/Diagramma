@@ -26,7 +26,7 @@ public sealed class PixelLabelWhitespaceTests {
     public void LiteralTabs_KeepMeaningGeometryAndAuthoredSource(string source) {
         string spaced = source.Replace('\t', ' ');
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default, DiagramTheme.Dark }) {
             var options = new PixelLayoutOptions { DefaultTheme = theme, Width = 300 };
@@ -41,7 +41,7 @@ public sealed class PixelLabelWhitespaceTests {
             Assert.True(rawTab);
             Assert.Empty(document.Diagnostics.ToArray());
         }
-        Assert.Equal(0, Allocations.Measure(() => context.Parse(source), warmup: 256));
+        Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source), warmup: 256));
     }
 
     [Theory]
@@ -50,7 +50,7 @@ public sealed class PixelLabelWhitespaceTests {
     [InlineData("mindmap\nroot((Bad&#7;label))")]
     public void OtherControls_AreDroppedAsMermaidDrawsThem(string source) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Empty(document.Diagnostics.ToArray());

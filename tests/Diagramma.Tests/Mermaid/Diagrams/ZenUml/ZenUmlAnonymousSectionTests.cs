@@ -18,8 +18,8 @@ public sealed class ZenUmlAnonymousSectionTests {
             string source = "zenuml" + newline + body.Replace("\n", newline, StringComparison.Ordinal);
             using var parser = new MermaidParserContext();
             using var controlParser = new MermaidParserContext();
-            var document = parser.Parse(source, ZenUmlParser.Instance);
-            var control = controlParser.Parse("zenuml" + newline + controlBody.Replace("\n", newline, StringComparison.Ordinal), ZenUmlParser.Instance);
+            var document = parser.ParseReused(source, ZenUmlParser.Instance);
+            var control = controlParser.ParseReused("zenuml" + newline + controlBody.Replace("\n", newline, StringComparison.Ordinal), ZenUmlParser.Instance);
             Assert.False(document.HasErrors);
             Assert.Empty(document.Diagnostics.ToArray());
             Assert.Equal(ZenUmlConformanceTests.Model(control).ToJsonString(), ZenUmlConformanceTests.Model(document).ToJsonString());
@@ -63,7 +63,7 @@ public sealed class ZenUmlAnonymousSectionTests {
     public void AnonymousSections_KeepNestedCallerAndFollowingRootCall() {
         const string source = "zenuml\nOwner.run(){{Store.load()}Api.read()}\nEnd.read()";
         using var parser = new MermaidParserContext();
-        var document = parser.Parse(source, ZenUmlParser.Instance);
+        var document = parser.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         int calls = 0;
         foreach (var statement in document.Descendants<ZenUmlStatement>()) {
@@ -83,7 +83,7 @@ public sealed class ZenUmlAnonymousSectionTests {
     public void MalformedAnonymousSections_KeepErrorsAndOriginalRanges(string body) {
         string source = "zenuml\n" + body;
         using var parser = new MermaidParserContext();
-        var document = parser.Parse(source, ZenUmlParser.Instance);
+        var document = parser.ParseReused(source, ZenUmlParser.Instance);
         Assert.True(document.HasErrors);
         Assert.Null(OrNull.Arrange(document));
         foreach (var diagnostic in document.Diagnostics) {
@@ -98,7 +98,7 @@ public sealed class ZenUmlAnonymousSectionTests {
         const string source = "zenuml\nOwner.run(){{Store.load()}Api.read()}\nEnd.read()";
         using var parser = new MermaidParserContext();
         void Parse() {
-            var document = parser.Parse(source, ZenUmlParser.Instance);
+            var document = parser.ParseReused(source, ZenUmlParser.Instance);
             if (document.HasErrors)
                 throw new InvalidOperationException("Anonymous section parsing changed its diagnostic result.");
         }

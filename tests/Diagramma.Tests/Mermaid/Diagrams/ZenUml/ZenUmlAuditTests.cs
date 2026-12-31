@@ -19,7 +19,7 @@ public sealed class ZenUmlAuditTests {
     [InlineData("zenumlx\nA->B: x", false)]
     public void Header_IsZenumlAloneAsMermaid13Detects(string source, bool accepted) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.Equal(accepted, !document.HasErrors);
         int diagrams = 0;
         foreach (var diagram in document.Descendants<ZenUmlDiagram>())
@@ -51,7 +51,7 @@ public sealed class ZenUmlAuditTests {
         if (maxDepth > 0)
             options = options with { MaxDepth = maxDepth };
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = OrNull.Arrange(document, options);
         var errors = document.Diagnostics.ToArray().Where(static d => d.Severity == DiagnosticSeverity.Error).ToArray();
         if (expected is null) {
@@ -74,7 +74,7 @@ public sealed class ZenUmlAuditTests {
     [InlineData("99999999999999999999999999999999999999999999999999999999999999999999999999999999", false)]
     public void ParticipantWidth_IsBoundedWithOneWarning(string width, bool kept) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("zenuml\n  A " + width + "\n  A.go()");
+        var document = context.ParseReused("zenuml\n  A " + width + "\n  A.go()");
         Assert.False(document.HasErrors);
         var warnings = document.Diagnostics.ToArray();
         if (kept)
@@ -93,7 +93,7 @@ public sealed class ZenUmlAuditTests {
     [InlineData("loop(x){\n if(y){\n}\n}", 162, 325)]
     public void Drawings_HaveMermaidsSize(string body, float width, float height) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("zenuml\ntitle T\n" + body);
+        MermaidDocument document = context.ParseReused("zenuml\ntitle T\n" + body);
         Assert.True(((IPixelLayout)document.Parser!).Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out _, out var size));
         Assert.Equal((width, height), (MathF.Ceiling(size.X), size.Y));
     }

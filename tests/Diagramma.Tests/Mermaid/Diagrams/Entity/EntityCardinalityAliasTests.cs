@@ -25,7 +25,7 @@ public sealed class EntityCardinalityAliasTests {
             string source = "erDiagram\nA[People]:::people " + operation + " B[Homes]:::homes : owns\n" +
                 "classDef people fill:#123456\nclassDef homes fill:#abcdef";
             using var context = new MermaidParserContext();
-            MermaidDocument document = context.Parse(source);
+            MermaidDocument document = context.ParseReused(source);
             Assert.False(document.HasErrors);
             EntityRelationship relationship = Assert.Single(All<EntityRelationship>(document));
             Assert.Equal(left ? cardinality : EntityCardinality.ExactlyOne, relationship.FromCardinality);
@@ -63,9 +63,9 @@ public sealed class EntityCardinalityAliasTests {
         string source = "erDiagram\nA:::people " + operation + " B:::homes : owns\nclassDef people fill:#123456\nclassDef homes fill:#abcdef";
         using var context = new MermaidParserContext();
         for (int i = 0; i < 5; i++)
-            Assert.False(context.Parse(source).HasErrors);
-        long allocated = Allocations.Measure(() => context.Parse(source));
-        MermaidDocument document = context.Parse(source);
+            Assert.False(context.ParseReused(source).HasErrors);
+        long allocated = Allocations.Measure(() => context.ParseReused(source));
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         Assert.Equal(0, allocated);
     }
@@ -77,7 +77,7 @@ public sealed class EntityCardinalityAliasTests {
     public void InvalidTokens_KeepTheNextRelationship(string operation) {
         string source = "erDiagram\nA " + operation + " B : broken\nC ||--|| D : intact";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.True(document.HasErrors);
         Assert.Single(document.Diagnostics.ToArray());
         EntityRelationship relationship = Assert.Single(All<EntityRelationship>(document));

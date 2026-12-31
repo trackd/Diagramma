@@ -17,7 +17,7 @@ public sealed class ModernDarkThemeTests {
             "sequenceDiagram\nparticipant client as Client\nparticipant target as Original\nparticipant target as\nclient->>target: Read",
         }) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             Assert.Empty(document.Diagnostics.ToArray());
             var edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
@@ -75,7 +75,7 @@ public sealed class ModernDarkThemeTests {
     public void AuthoredAndHostOverridesRemainAuthoritative() {
         const string body = "flowchart LR\nA --> B";
         using var context = new MermaidParserContext();
-        var source = context.Parse("%%{init:{\"theme\":\"dark\",\"themeVariables\":{\"mainBkg\":\"#123456\",\"nodeBorder\":\"#abcdef\",\"nodeTextColor\":\"#fedcba\",\"lineColor\":\"#aabbcc\",\"pie2\":\"#112233\"}}}%%\n" + body);
+        var source = context.ParseReused("%%{init:{\"theme\":\"dark\",\"themeVariables\":{\"mainBkg\":\"#123456\",\"nodeBorder\":\"#abcdef\",\"nodeTextColor\":\"#fedcba\",\"lineColor\":\"#aabbcc\",\"pie2\":\"#112233\"}}}%%\n" + body);
         var resolved = ThemeReader.Apply(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Assert.Equal(0x123456, resolved.Theme!.NodeFill);
         Assert.Equal(0xabcdef, resolved.Theme.NodeStroke);

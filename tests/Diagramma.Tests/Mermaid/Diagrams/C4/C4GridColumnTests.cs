@@ -71,7 +71,7 @@ public sealed class C4GridColumnTests {
 
     private static PixelGraph Arrange(string source, float? width) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         string? title = null;
         var graph = Assert.IsType<PixelGraph>(C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width }, ref title));
         Assert.Empty(document.Diagnostics.ToArray());

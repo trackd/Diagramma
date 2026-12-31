@@ -24,7 +24,7 @@ public sealed class ClassMixedCycleTests {
         const string group = "namespace N[\"Services\"] { class A\nclass B }";
         string source = "classDiagram\ndirection " + direction + "\n" + (kind == "nested" ? group + "\n" : string.Empty) + string.Join('\n', relations);
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var graph = ClassLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic })!;
         var builder = new PixelSceneBuilder();
         var size = graph.Draw(builder, null, keep: true);

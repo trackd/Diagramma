@@ -9,7 +9,7 @@ public sealed class FlowchartInvisibleLabelMetadataTests {
     public void VisibleLabelsOnInvisibleLinks_RetainTheirSourceHitAndEndpoints(bool modern, string newline) {
         string source = ("flowchart LR\na[Alpha] ~~~|\"Read\"| b[Beta]").Replace("\n", newline, StringComparison.Ordinal);
         using var parser = new MermaidParserContext();
-        var document = parser.Parse(source);
+        var document = parser.ParseReused(source);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
         }));

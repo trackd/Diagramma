@@ -8,7 +8,7 @@ namespace Diagramma.Tests.Mermaid.Diagrams.ZenUml;
 public sealed class ZenUmlSequenceNumberTests {
     private static GeometryLabel[] Draw(string source, out Vector2 size, float? width = null, int depth = 64) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions { Width = width, MaxDepth = depth }, null, out var drawing, out size));
         return [.. drawing.Labels];

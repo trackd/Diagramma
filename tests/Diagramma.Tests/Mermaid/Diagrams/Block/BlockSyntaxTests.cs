@@ -76,7 +76,7 @@ public sealed class BlockSyntaxTests {
     [InlineData("block-beta\nclass -a c", DiagnosticCode.InvalidStyle)]
     [InlineData("block-beta\na:::c", DiagnosticCode.UnexpectedToken)]
     public void MalformedStatements_ReportOnceAndResume(string source, DiagnosticCode code) {
-        using MermaidDocument document = new MermaidParserContext().Parse(source + "\nlater", BlockParser.Instance);
+        using MermaidDocument document = new MermaidParserContext().ParseReused(source + "\nlater", BlockParser.Instance);
         Assert.Equal(code, Assert.Single(Codes(document)));
         Assert.Equal("later", All<BlockMention>(document).Last().Id.ToString());
         Assert.False(MermaidDiagram.TryArrangeText(source, out _));
@@ -96,7 +96,7 @@ public sealed class BlockSyntaxTests {
     [InlineData("block-beta\na[\"x", DiagnosticCode.UnterminatedString)]
     [InlineData("block-beta\na[\"`x", DiagnosticCode.UnterminatedString)]
     public void MalformedShapes_AreRejected(string source, DiagnosticCode code) {
-        using MermaidDocument document = new MermaidParserContext().Parse(source, BlockParser.Instance);
+        using MermaidDocument document = new MermaidParserContext().ParseReused(source, BlockParser.Instance);
         Assert.Equal(code, Codes(document)[0]);
         Assert.False(MermaidDiagram.TryArrangeText(source, out _));
     }
@@ -120,14 +120,14 @@ public sealed class BlockSyntaxTests {
     [InlineData("block-beta\ncolumns 03 a", 3)]
     [InlineData("block-beta\ncolumns\n3 a", 3)]
     public void Columns_FollowMermaid13(string source, int count) {
-        using MermaidDocument document = new MermaidParserContext().Parse(source, BlockParser.Instance);
+        using MermaidDocument document = new MermaidParserContext().ParseReused(source, BlockParser.Instance);
         Assert.Empty(Codes(document));
         Assert.Equal(count, All<BlockColumns>(document).Single().Count);
     }
 
     [Fact]
     public void ZeroSpan_IsOneWithAWarning() {
-        using MermaidDocument document = new MermaidParserContext().Parse("block-beta\na:0", BlockParser.Instance);
+        using MermaidDocument document = new MermaidParserContext().ParseReused("block-beta\na:0", BlockParser.Instance);
         Assert.False(document.HasErrors);
         Assert.Equal(DiagnosticCode.InvalidValue, Assert.Single(Codes(document)));
         Assert.Equal(1, All<BlockMention>(document).Single().Columns);
@@ -140,7 +140,7 @@ public sealed class BlockSyntaxTests {
     [InlineData("block-beta\na:99999999999999999999 b:2000", ":99999999999999999999", 1000)]
     public void SpansPastMermaidsCap_AreCutWithOneWarning(string source, string? at, int columns) {
         // Mermaid 13 (diagram-block builder.ts): MAX_SPAN is 1,000, and one BLOCK_TRUNCATED warning names the first cut span.
-        using MermaidDocument document = new MermaidParserContext().Parse(source, BlockParser.Instance);
+        using MermaidDocument document = new MermaidParserContext().ParseReused(source, BlockParser.Instance);
         Assert.False(document.HasErrors);
         Diagnostic[] diagnostics = document.Diagnostics.ToArray();
         if (at is null)
@@ -156,7 +156,7 @@ public sealed class BlockSyntaxTests {
     [InlineData("block-beta\nspace:100001\na", 100000, true)]
     [InlineData("block-beta\nspace:100000\na", 100000, false)]
     public void SpacesPastMermaidsCap_AreCutWithAWarning(string source, int cells, bool warned) {
-        using MermaidDocument document = new MermaidParserContext().Parse(source, BlockParser.Instance);
+        using MermaidDocument document = new MermaidParserContext().ParseReused(source, BlockParser.Instance);
         Assert.False(document.HasErrors);
         Assert.Equal(warned, document.Diagnostics.ToArray().Any(static d => d.Code == DiagnosticCode.BlockTruncated));
         Assert.Equal(cells, All<BlockSpace>(document).Single().Columns);
@@ -165,7 +165,7 @@ public sealed class BlockSyntaxTests {
     [Fact]
     public void CompositeNamingAnEarlierBlock_BecomesThatBlock() {
         const string source = "block-beta\na[\"A\"] b\nblock:a\n  c\nend";
-        using MermaidDocument document = new MermaidParserContext().Parse(source, BlockParser.Instance);
+        using MermaidDocument document = new MermaidParserContext().ParseReused(source, BlockParser.Instance);
         Assert.Empty(Codes(document));
         TextScene scene = MermaidDiagram.ArrangeText(source, new TextLayoutOptions { Width = 100 })!;
         SceneShape[] shapes = scene.Shapes.ToArray();
@@ -183,7 +183,7 @@ public sealed class BlockSyntaxTests {
 
     [Fact]
     public void UnclosedComposite_IsReported() {
-        using MermaidDocument document = new MermaidParserContext().Parse("block-beta\nblock:g\n  a", BlockParser.Instance);
+        using MermaidDocument document = new MermaidParserContext().ParseReused("block-beta\nblock:g\n  a", BlockParser.Instance);
         Assert.Equal(DiagnosticCode.UnclosedBlock, Assert.Single(Codes(document)));
         Assert.False(All<BlockComposite>(document).Single().IsClosed);
     }
@@ -194,7 +194,7 @@ public sealed class BlockSyntaxTests {
     [InlineData("block-beta\na", 4, DiagnosticCode.LayoutFailed)]
     public void Layout_ReportsRendererLimits(string source, int width, DiagnosticCode code) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source, BlockParser.Instance);
+        MermaidDocument document = context.ParseReused(source, BlockParser.Instance);
         Assert.False(document.HasErrors);
         Assert.False(BlockLayout.Arrange(document, width, out _));
         Assert.Equal(code, Assert.Single(Codes(document).Where(static found => found is not (DiagnosticCode.StylePropertyDropped or DiagnosticCode.StyleValueDropped))));
@@ -205,14 +205,14 @@ public sealed class BlockSyntaxTests {
         const int Depth = MermaidLimits.MaxDepth + 1;
         string source = "block-beta\n" + string.Concat(Enumerable.Range(0, Depth).Select(_ => "block\n")) + "a\n" + string.Concat(Enumerable.Range(0, Depth).Select(_ => "end\n"));
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source, BlockParser.Instance);
+        MermaidDocument document = context.ParseReused(source, BlockParser.Instance);
         Assert.False(BlockLayout.Arrange(document, 240, out _));
         Assert.Equal(DiagnosticCode.NestingTooDeep, Assert.Single(Codes(document)));
     }
 
     [Fact]
     public void ArrowShorthands_XAndY_AreBothWays() {
-        using MermaidDocument document = new MermaidParserContext().Parse("block-beta\na<[\"x\"]>(x)\nb<[\"y\"]>(y)", BlockParser.Instance);
+        using MermaidDocument document = new MermaidParserContext().ParseReused("block-beta\na<[\"x\"]>(x)\nb<[\"y\"]>(y)", BlockParser.Instance);
         Assert.Equal([BlockArrowDirection.LeftRight, BlockArrowDirection.UpDown], All<BlockMention>(document).Select(node => node.Arrow));
         Assert.NotNull(MermaidDiagram.ArrangeText("block-beta\na<[\"x\"]>(x)"));
     }
@@ -231,9 +231,9 @@ public sealed class BlockSyntaxTests {
         string source = builder.ToString();
         using var context = new MermaidParserContext();
         for (int i = 0; i < 3; i++)
-            Assert.False(context.Parse(source).HasErrors);
-        Assert.Equal(0, Allocations.Measure(() => context.Parse(source)));
-        MermaidDocument document = context.Parse(source);
+            Assert.False(context.ParseReused(source).HasErrors);
+        Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source)));
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(5, All<BlockComposite>(document).Count);
         Assert.Equal(4, All<BlockEdge>(document).Count);
     }

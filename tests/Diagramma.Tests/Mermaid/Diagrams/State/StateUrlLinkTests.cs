@@ -16,7 +16,7 @@ public sealed class StateUrlLinkTests {
     [InlineData("A --> B\nclick A href \"https://example.test/a\" _self")]
     public void StateUrlLinks_UnsupportedCompatibilityDeclarationsStayExplicitAndDeduplicate(string body) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("stateDiagram-v2\n" + body);
+        var document = context.ParseReused("stateDiagram-v2\n" + body);
         Assert.False(document.HasErrors);
         foreach (bool modern in new[] { false, true }) {
             var scene = Render(document, modern);
@@ -38,7 +38,7 @@ public sealed class StateUrlLinkTests {
     public void StateUrlLinks_RetainIndependentTargetsAndSurviveParserReuse(bool modern) {
         string source = "stateDiagram-v2\nA --> B\nclick A \"https://example.test/first\" \"Details\"\nclick B href \"https://example.test/second\"";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Render(document, modern);
         var a = Assert.Single(scene.Parts, part => part.Id == "A");
         var b = Assert.Single(scene.Parts, part => part.Id == "B");
@@ -46,7 +46,7 @@ public sealed class StateUrlLinkTests {
         Assert.Equal("https://example.test/second", b.Link?.Url);
         Assert.Equal(2, Xml(scene).Descendants().Count(element => element.Name.LocalName == "a"));
         Assert.Empty(document.Diagnostics.ToArray());
-        context.Parse("stateDiagram-v2\nChanged --> Other");
+        context.ParseReused("stateDiagram-v2\nChanged --> Other");
         Assert.Equal("https://example.test/first", a.Link?.Url);
         Assert.Contains("click A", source.Substring(a.Link!.SourceSpan!.Value.Start, a.Link.SourceSpan.Value.Length), StringComparison.Ordinal);
         Assert.Contains("https://example.test/second", Xml(scene).ToString(), StringComparison.Ordinal);
@@ -67,7 +67,7 @@ public sealed class StateUrlLinkTests {
         if (crlf)
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Render(document, modern);
         var part = Assert.Single(scene.Parts, part => part.Id == "A");
         var link = Assert.IsType<SceneLink>(part.Link);
@@ -89,7 +89,7 @@ public sealed class StateUrlLinkTests {
     [Fact]
     public void StateUrlLinks_BindForwardDeclarationsWithoutInventingStates() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("stateDiagram-v2\nclick A \"https://example.test/a\" \"Details\"\nA --> B");
+        var document = context.ParseReused("stateDiagram-v2\nclick A \"https://example.test/a\" \"Details\"\nA --> B");
         var scene = Render(document, true);
         Assert.Equal(2, scene.Parts.Count(part => part.Kind == ScenePartKind.Node));
         Assert.Equal("https://example.test/a", Assert.Single(scene.Parts, part => part.Id == "A").Link?.Url);
@@ -104,7 +104,7 @@ public sealed class StateUrlLinkTests {
     public void StateUrlLinks_LastDeclarationReplacesUrlAndClearsEarlierTooltip(bool modern, bool emptyTooltip) {
         string last = emptyTooltip ? "click A \"https://example.test/last\" \"\"" : "click A href \"https://example.test/last\"";
         using var context = new MermaidParserContext();
-        var document = context.Parse("stateDiagram-v2\nA --> B\nclick A \"https://example.test/first\" \"First tip\"\n" + last);
+        var document = context.ParseReused("stateDiagram-v2\nA --> B\nclick A \"https://example.test/first\" \"First tip\"\n" + last);
         var scene = Render(document, modern);
         var part = Assert.Single(scene.Parts, part => part.Id == "A");
         Assert.Equal("https://example.test/last", part.Link?.Url);
@@ -120,7 +120,7 @@ public sealed class StateUrlLinkTests {
     [InlineData(true)]
     public void StateUrlLinks_EmptyUrlResetsTheActiveInteraction(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("stateDiagram-v2\nA --> B\nclick A \"https://example.test/first\" \"First tip\"\nclick A \"\" \"Details\"");
+        var document = context.ParseReused("stateDiagram-v2\nA --> B\nclick A \"https://example.test/first\" \"First tip\"\nclick A \"\" \"Details\"");
         var scene = Render(document, modern);
         var part = Assert.Single(scene.Parts, part => part.Id == "A");
         Assert.Null(part.Link);

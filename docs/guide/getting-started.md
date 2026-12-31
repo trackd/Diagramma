@@ -112,14 +112,13 @@ Line 2, column 2: Unbalanced bracket.
 If you don't want an exception, `MermaidDiagram.TryArrange` returns `false` instead, and `TryArrangeText` does so for text. What they give
 you to draw is in [the C# API](csharp-api.md).
 
-To see every message, warnings too, read the diagram with a `MermaidParserContext`:
+To see every message, warnings too, read the diagram with `MermaidDocument.Parse`:
 
 ```csharp
 using Diagramma.Mermaid;
 using Diagramma.Rendering;
 
-using var context = new MermaidParserContext();
-MermaidDocument document = context.Parse("flowchart LR\nA[Start --> B");
+using MermaidDocument document = MermaidDocument.Parse("flowchart LR\nA[Start --> B");
 foreach (Diagnostic found in document.Diagnostics) {
     var (line, column) = document.GetLineColumn(found.Span.Start);
     Console.WriteLine($"{found.Severity} at {line}:{column}: {found.Message}");
@@ -148,8 +147,7 @@ using Diagramma.Mermaid;
 using Diagramma.Mermaid.Syntax;
 
 string source = "flowchart LR\nsubgraph Shop\nCart --> Pay";
-using var context = new MermaidParserContext();
-MermaidDocument document = context.Parse(source);
+using MermaidDocument document = MermaidDocument.Parse(source);
 foreach (DiagnosticFix fix in MermaidDiagram.GetFixes(document)) {
     Console.WriteLine($"{fix.Diagnostic.Message} {fix.Title}");
     Console.WriteLine(fix.Apply(source));

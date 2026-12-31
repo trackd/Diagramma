@@ -100,7 +100,7 @@ public sealed class JsonRankTests {
     [InlineData("TB", nameof(GraphEngine.Compass))]
     public void TwoReferencesAmongManyBoxes_AreDrawnRoundThem(string direction, string engine) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(ManyBoxes(300, 2, direction));
+        var document = context.ParseReused(ManyBoxes(300, 2, direction));
         var scene = Assert.IsType<PixelScene>(SceneParser.Arrange(document, new LayoutSettings { Engine = Enum.Parse<GraphEngine>(engine) }));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code != DiagnosticCode.RasterTooLarge);
         var boxes = scene.PartAreas.ToArray().Where(area => !area.Line && scene.Parts[area.Part] is { Kind: ScenePartKind.Node, From: < 0 }).ToArray();
@@ -132,7 +132,7 @@ public sealed class JsonRankTests {
     [InlineData("BT", nameof(GraphEngine.Grid))]
     public void LinksUnderAnEngineWithoutRanks_KeepToTheirGap(string direction, string engine) {
         using var context = new MermaidParserContext();
-        var document = context.Parse($"yaml\ndirection {direction}\n\na: &r\n  x: 1\n  y:\n    z: 2\nb:\n  v:\n    - 1\n    - 2\n    - q: 1\nc: 3\nd:\n  e:\n    f: *r\n");
+        var document = context.ParseReused($"yaml\ndirection {direction}\n\na: &r\n  x: 1\n  y:\n    z: 2\nb:\n  v:\n    - 1\n    - 2\n    - q: 1\nc: 3\nd:\n  e:\n    f: *r\n");
         var scene = Assert.IsType<PixelScene>(SceneParser.Arrange(document, new LayoutSettings { Engine = Enum.Parse<GraphEngine>(engine) }));
         Assert.Empty(document.Diagnostics.ToArray());
         var areas = scene.PartAreas.ToArray();
@@ -172,7 +172,7 @@ public sealed class JsonRankTests {
     [InlineData("BT")]
     public void BoxBesideItsParentInAGrid_IsEnteredAtTheSideThatFacesIt(string direction) {
         using var context = new MermaidParserContext();
-        var document = context.Parse($"yaml\ndirection {direction}\n\nx: 1\na:\n  y: 2\n  b:\n    c: 3\n    d: 4\n");
+        var document = context.ParseReused($"yaml\ndirection {direction}\n\nx: 1\na:\n  y: 2\n  b:\n    c: 3\n    d: 4\n");
         var scene = Assert.IsType<PixelScene>(SceneParser.Arrange(document, new LayoutSettings { Engine = GraphEngine.Grid }));
         Assert.Empty(document.Diagnostics.ToArray());
         var areas = scene.PartAreas.ToArray();
@@ -203,7 +203,7 @@ public sealed class JsonRankTests {
     [InlineData(nameof(GraphEngine.TidyTree))]
     public void ReferencesPastTheSearch_AreDrawnPlainAndNamed(string engine) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(ManyBoxes(1000, 1000, "TB"));
+        var document = context.ParseReused(ManyBoxes(1000, 1000, "TB"));
         var scene = Assert.IsType<PixelScene>(SceneParser.Arrange(document, new LayoutSettings { Engine = Enum.Parse<GraphEngine>(engine) }));
         Assert.Equal(1999, scene.Parts.Count(part => part.Kind == ScenePartKind.Edge));
         var warning = Assert.Single(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.StraightRoutes);
@@ -217,7 +217,7 @@ public sealed class JsonRankTests {
     [InlineData(100, 3, DiagnosticCode.TooManyEdges, "This drawing has more than the 3 links that PixelLayoutOptions.MaxEdges allows: the data has 6 collections and 2 references.")]
     public void ACap_IsNamedWithWhatTheDataHas(int nodes, int edges, DiagnosticCode code, string message) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(ManyBoxes(5, 2, "LR"));
+        var document = context.ParseReused(ManyBoxes(5, 2, "LR"));
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxNodes = nodes, MaxEdges = edges }));
         Assert.Equal((code, message), Assert.Single(document.Diagnostics.ToArray().Select(diagnostic => (diagnostic.Code, diagnostic.Message))));
     }

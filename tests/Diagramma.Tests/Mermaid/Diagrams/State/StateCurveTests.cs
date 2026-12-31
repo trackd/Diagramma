@@ -16,8 +16,8 @@ public sealed class StateCurveTests {
         using var context = new MermaidParserContext();
         // Linear and basis share the places of boxes and the ends of lines (Mermaid 13's curveRouting: neither is stepped); a curve
         // may also turn onto a level of its gap.
-        var baseline = Graph(context.Parse(Init("'state':{'curve':'basis'}")), modern);
-        var document = context.Parse(Init("'state':{'curve':'linear'}"));
+        var baseline = Graph(context.ParseReused(Init("'state':{'curve':'basis'}")), modern);
+        var document = context.ParseReused(Init("'state':{'curve':'linear'}"));
         var actual = Graph(document, modern);
         Draw(baseline);
         var scene = Draw(actual);
@@ -55,8 +55,8 @@ public sealed class StateCurveTests {
     public void StepAndRoundedCurves_UseTheAuthoredOrthogonalTurnsEvenForTwoPointRoutes(bool modern, string direction) {
         using var context = new MermaidParserContext();
         string body = "stateDiagram-v2\ndirection " + direction + "\nA --> B\nA --> C";
-        var stepped = Graph(context.Parse(Init("'state':{'curve':'step'}", body)), modern);
-        var rounded = Graph(context.Parse(Init("'state':{'curve':'rounded'}", body)), modern);
+        var stepped = Graph(context.ParseReused(Init("'state':{'curve':'step'}", body)), modern);
+        var rounded = Graph(context.ParseReused(Init("'state':{'curve':'rounded'}", body)), modern);
         Draw(stepped);
         Draw(rounded);
         Assert.All(stepped.Drawn, drawn => {
@@ -77,8 +77,8 @@ public sealed class StateCurveTests {
     [InlineData("'flowchart':{'curve':'step'},'swimlane':{'curve':'step'},'curve':'linear'")]
     public void CurveScope_UsesStateThenRootAndKeepsOtherFamiliesSeparate(string settings) {
         using var context = new MermaidParserContext();
-        string expected = Svg(Draw(Graph(context.Parse(Init("'state':{'curve':'linear'}")), true)));
-        var document = context.Parse(Init(settings));
+        string expected = Svg(Draw(Graph(context.ParseReused(Init("'state':{'curve':'linear'}")), true)));
+        var document = context.ParseReused(Init(settings));
         Assert.Equal(expected, Svg(Draw(Graph(document, true))));
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -93,8 +93,8 @@ public sealed class StateCurveTests {
     [InlineData("natural")]
     public void NativeCurvedAliases_UseTheSharedBasisDrawing(string name) {
         using var context = new MermaidParserContext();
-        string expected = Svg(Draw(Graph(context.Parse(Init("'state':{'curve':'basis'}")), true)));
-        var document = context.Parse(Init("'state':{'curve':'" + name + "'}"));
+        string expected = Svg(Draw(Graph(context.ParseReused(Init("'state':{'curve':'basis'}")), true)));
+        var document = context.ParseReused(Init("'state':{'curve':'" + name + "'}"));
         Assert.Equal(expected, Svg(Draw(Graph(document, true))));
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -108,8 +108,8 @@ public sealed class StateCurveTests {
     [InlineData("{'bad':1}")]
     public void UnsupportedCurves_WarnAtTheirValueAndKeepTheDefaultDrawing(string value) {
         using var context = new MermaidParserContext();
-        string expected = Svg(Draw(Graph(context.Parse(Body), true)));
-        var document = context.Parse(Init("'state':{'curve':" + value + "}"));
+        string expected = Svg(Draw(Graph(context.ParseReused(Body), true)));
+        var document = context.ParseReused(Init("'state':{'curve':" + value + "}"));
         Assert.Equal(expected, Svg(Draw(Graph(document, true))));
         _ = Draw(Graph(document, true));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
@@ -121,9 +121,9 @@ public sealed class StateCurveTests {
     [Fact]
     public void AbsentOrNullCurves_KeepUnconfiguredPixelsAndCellsUnchanged() {
         using var context = new MermaidParserContext();
-        string expected = Svg(Draw(Graph(context.Parse(Body), true)));
+        string expected = Svg(Draw(Graph(context.ParseReused(Body), true)));
         foreach (string settings in new[] { "'state':{'curve':null}", "'curve':null", "'flowchart':{'curve':'step'},'swimlane':{'curve':'step'}" }) {
-            var document = context.Parse(Init(settings));
+            var document = context.ParseReused(Init(settings));
             Assert.Equal(expected, Svg(Draw(Graph(document, true))));
             Assert.Empty(document.Diagnostics.ToArray());
         }
@@ -139,8 +139,8 @@ public sealed class StateCurveTests {
     public void SelfTransitions_KeepTheirDefaultLoopShape(string curve) {
         using var context = new MermaidParserContext();
         const string body = "stateDiagram-v2\nA --> A";
-        var baseline = Graph(context.Parse(body), true);
-        var document = context.Parse(Init("'state':{'curve':'" + curve + "'}", body));
+        var baseline = Graph(context.ParseReused(body), true);
+        var document = context.ParseReused(Init("'state':{'curve':'" + curve + "'}", body));
         var actual = Graph(document, true);
         Assert.Equal(Svg(Draw(baseline)), Svg(Draw(actual)));
         Assert.True(HasTurn(Assert.Single(actual.Drawn).Curve));
@@ -152,8 +152,8 @@ public sealed class StateCurveTests {
     [InlineData("---\nconfig: {curve: step, state: {curve: basis}}\n---\n%%{init:{'state':{'curve':'linear'}}}%%\n")]
     public void YamlAndInitCurvePrecedence_ReachTheSameDrawing(string preamble) {
         using var context = new MermaidParserContext();
-        string expected = Svg(Draw(Graph(context.Parse(Init("'state':{'curve':'linear'}")), true)));
-        var document = context.Parse(preamble + Body);
+        string expected = Svg(Draw(Graph(context.ParseReused(Init("'state':{'curve':'linear'}")), true)));
+        var document = context.ParseReused(preamble + Body);
         Assert.Equal(expected, Svg(Draw(Graph(document, true))));
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -161,7 +161,7 @@ public sealed class StateCurveTests {
     [Fact]
     public void WarmedCurveReads_KeepTheValueSpanWithoutAllocationsOrHostState() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Init("'state':{'curve':'linear'}"));
+        var document = context.ParseReused(Init("'state':{'curve':'linear'}"));
         var first = StateConfiguration.StateGeometry(document).Curve;
         Assert.Equal(ThemeReader.CurveKind.Linear, first.Kind);
         Assert.Equal("'linear'", document.Text(first.Span).ToString());
@@ -175,7 +175,7 @@ public sealed class StateCurveTests {
         Assert.Equal(first, read);
         Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Default }));
         Assert.Equal(first, StateConfiguration.StateGeometry(document).Curve);
-        Assert.Equal(ThemeReader.CurveKind.Absent, StateConfiguration.StateGeometry(context.Parse(Body)).Curve.Kind);
+        Assert.Equal(ThemeReader.CurveKind.Absent, StateConfiguration.StateGeometry(context.ParseReused(Body)).Curve.Kind);
     }
 
     [Fact]
@@ -183,7 +183,7 @@ public sealed class StateCurveTests {
         const string body = "flowchart TD\nA --> B\nA --> C\nB --> D\nC --> D\nD --> A";
         string baseline = Svg(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(body)));
         using var context = new MermaidParserContext();
-        var document = context.Parse(Init("'state':{'curve':'step'}", body));
+        var document = context.ParseReused(Init("'state':{'curve':'step'}", body));
         Assert.Equal(baseline, Svg(Assert.IsType<PixelScene>(OrNull.Arrange(document))));
         Assert.Empty(document.Diagnostics.ToArray());
     }

@@ -114,7 +114,7 @@ public sealed partial class DiagnosticFormatterTests {
     public void Parse_ThrowsTheCodeFrame() {
         const string Invalid = "pie\n\"A\": x";
         using var context = new MermaidParserContext();
-        Diagnostic first = context.Parse(Invalid).Diagnostics.ToArray().First(d => d.Severity == DiagnosticSeverity.Error);
+        Diagnostic first = context.ParseReused(Invalid).Diagnostics.ToArray().First(d => d.Severity == DiagnosticSeverity.Error);
         MermaidException error = Assert.Throws<MermaidException>(() => MermaidDiagram.ArrangeText(Invalid));
         Assert.Equal("SYNTAX", error.Code);
         Assert.Equal(first.Message, error.ShortMessage);
@@ -206,7 +206,7 @@ public sealed partial class DiagnosticFormatterTests {
     [Fact]
     public void Numbers_AreEachUsedOnce() {
         string[] names = Enum.GetNames<DiagnosticCode>();
-        Assert.All(names.GroupBy(static name => Enum.Parse<DiagnosticCode>(name)), static same => Assert.True(same.Count() == 1, $"MD{(int)same.Key}: {string.Join(", ", same)}"));
+        Assert.All(names.GroupBy(static name => Enum.Parse<DiagnosticCode>(name)), static same => Assert.True(same.Count() == 1, $"DGM{(int)same.Key}: {string.Join(", ", same)}"));
     }
 
     [System.Text.RegularExpressions.GeneratedRegex("Too(Many|Long|Large|Deep|Wide|Big|Small)|Limit|Exceed|Budget|Exhaust|Truncat|Deadline|NotAllowed")]
@@ -223,14 +223,14 @@ public sealed partial class DiagnosticFormatterTests {
     public void Limits_AnArrangeStoppedByALimitReportsALimit(int index) {
         string source = Diagramma.Tests.Imaging.ImagingSamples.FixtureBlocks().ElementAt(index);
         using var context = new MermaidParserContext();
-        if (OrNull.Arrange(context.Parse(source)) is null)
+        if (OrNull.Arrange(context.ParseReused(source)) is null)
             return;
         PixelLayoutOptions[] tight = [
             new() { MaxNodes = 1 }, new() { MaxEdges = 0 }, new() { MaxDepth = 1 }, new() { MaxLabelLength = 1 }, new() { MaxStyleEntries = 1 },
             new() { MaxVertices = 1 }, new() { MaxVertices = 6 },
         ];
         foreach (PixelLayoutOptions options in tight) {
-            MermaidDocument document = context.Parse(source);
+            MermaidDocument document = context.ParseReused(source);
             if (OrNull.Arrange(document, options) is not null)
                 continue;
             Diagnostic error = document.Diagnostics.ToArray().First(d => d.Severity == DiagnosticSeverity.Error);

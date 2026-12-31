@@ -22,7 +22,7 @@ public sealed class ArchitectureTabLabelTests {
         string normalized = source.Replace('\t', ' ').Replace("\\t", " ", StringComparison.Ordinal)
             .Replace("&#9;", " ", StringComparison.Ordinal).Replace("#9;", " ", StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default, DiagramTheme.Dark }) {
             var options = new PixelLayoutOptions { DefaultTheme = theme, Width = 300 };
@@ -51,8 +51,8 @@ public sealed class ArchitectureTabLabelTests {
     public void PlainTabNormalization_AddsNoArrangementAllocations(string body, string ordinary) {
         using var context = new MermaidParserContext();
         using var control = new MermaidParserContext();
-        var document = context.Parse("architecture-beta\n" + body);
-        var baseline = control.Parse("architecture-beta\n" + ordinary);
+        var document = context.ParseReused("architecture-beta\n" + body);
+        var baseline = control.ParseReused("architecture-beta\n" + ordinary);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         PixelScene? last = null;
         long expected = Allocations.Measure(() => last = OrNull.Arrange(baseline, options), warmup: 256);
@@ -66,7 +66,7 @@ public sealed class ArchitectureTabLabelTests {
     [InlineData("service a \"Bad\\blabel\"[API]")]
     public void OtherControlCharacters_AreDroppedAsMermaidDrawsThem(string body) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("architecture-beta\n" + body);
+        var document = context.ParseReused("architecture-beta\n" + body);
         Assert.False(document.HasErrors);
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.InvalidLabelText);

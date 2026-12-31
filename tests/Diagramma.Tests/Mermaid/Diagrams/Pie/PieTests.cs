@@ -183,7 +183,7 @@ public sealed class PieTests {
     [Fact]
     public void Mermaid13_InvalidDonutOptionsWarnAndUseDefaults() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("%%{init: {'pie': {'donutHole': 2, 'textPosition': '0.6'}}}%%\npie\n\"A\": 1");
+        MermaidDocument document = context.ParseReused("%%{init: {'pie': {'donutHole': 2, 'textPosition': '0.6'}}}%%\npie\n\"A\": 1");
         PixelScene scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Assert.NotNull(scene.Chart!.HitTest(new System.Numerics.Vector2(225, 225)));
         Assert.Equal(2, document.Diagnostics.ToArray().Count(diagnostic => diagnostic.Code == DiagnosticCode.NotRendered && diagnostic.Severity == DiagnosticSeverity.Warning));
@@ -224,7 +224,7 @@ public sealed class PieTests {
     [Fact]
     public void Mermaid13_InvalidPieLegendPositionWarnsAndUsesRight() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("%%{init: {'pie': {'legendPosition': 'diagonal'}}}%%\npie\n\"A\": 1");
+        MermaidDocument document = context.ParseReused("%%{init: {'pie': {'legendPosition': 'diagonal'}}}%%\npie\n\"A\": 1");
         PixelScene scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         XNamespace svg = "http://www.w3.org/2000/svg";
         XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;

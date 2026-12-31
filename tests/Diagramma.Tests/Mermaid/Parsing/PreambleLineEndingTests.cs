@@ -16,7 +16,7 @@ public sealed class PreambleLineEndingTests {
         string statement = (title ? "accTitle" : "accDescr") + ": Read flow";
         string source = "zenuml" + newline + "A.read(){" + statement + newline + "Store.load()}";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         if (title) {
             var value = Assert.Single(All<AccessibleTitle>(document));
@@ -62,7 +62,7 @@ public sealed class PreambleLineEndingTests {
         int header = body.IndexOf('\n');
         string source = body[..header] + Newline(ending) + "accTitle: Read flow" + Newline(ending) + body[(header + 1)..];
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         var title = Assert.Single(All<AccessibleTitle>(document));
         Assert.Equal("Read flow", title.Text.ToString());
@@ -80,7 +80,7 @@ public sealed class PreambleLineEndingTests {
         string newline = Newline(ending);
         string source = "---" + newline + "title: Read flow" + newline + "---" + newline + "zenuml\nA->B: Read";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         Assert.True(document.TryGetFrontMatter(out var matter));
         Assert.Equal("Read flow", matter.Title.ToString());
@@ -113,9 +113,9 @@ public sealed class PreambleLineEndingAllocationTests {
             + "%%{init:{'theme':'dark'}}%%" + newline + "zenuml" + newline
             + "A.read(){accDescr: Read flow" + newline + "Store.load()}";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
-        Assert.Equal(0, Allocations.Measure(() => document = context.Parse(source, ZenUmlParser.Instance), warmup: 256));
+        Assert.Equal(0, Allocations.Measure(() => document = context.ParseReused(source, ZenUmlParser.Instance), warmup: 256));
         int calls = 0;
         foreach (var statement in document.Descendants<ZenUmlStatement>())
             if (statement.Kind == ZenUmlStatementKind.Sync)

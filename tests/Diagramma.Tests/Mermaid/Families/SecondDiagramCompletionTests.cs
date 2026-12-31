@@ -22,7 +22,7 @@ public sealed class SecondDiagramCompletionTests {
         string source = Source(Entry(corpus, id), false);
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             using var context = new MermaidParserContext();
-            MermaidDocument document = context.Parse(source);
+            MermaidDocument document = context.ParseReused(source);
             PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, Width = width }));
             Assert.False(document.HasErrors);
             Assert.NotEmpty(XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants().Where(element => element.Name.LocalName == "text"));
@@ -65,7 +65,7 @@ public sealed class SecondDiagramCompletionTests {
     [Fact]
     public void Requirement_RepeatedFieldsAndDefinitionsKeepRawSyntaxAndFirstValues() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("requirementDiagram\nrequirement A {\nid: First\nid: Second\n}\nrequirement A {\nid: Third\n}");
+        MermaidDocument document = context.ParseReused("requirementDiagram\nrequirement A {\nid: First\nid: Second\n}\nrequirement A {\nid: Third\n}");
         Assert.False(document.HasErrors);
         var definitions = new List<RequirementDefinition>();
         foreach (var item in document.Descendants<RequirementDefinition>())
@@ -88,7 +88,7 @@ public sealed class SecondDiagramCompletionTests {
     [Fact]
     public void Requirement_UnknownRelationsWarnOnceAcrossRetainedRedraws() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("requirementDiagram\nrequirement A {\n}\nA - satisfies -> Missing");
+        MermaidDocument document = context.ParseReused("requirementDiagram\nrequirement A {\n}\nA - satisfies -> Missing");
         for (int i = 0; i < 3; i++) {
             Assert.IsType<PixelScene>(OrNull.Arrange(document));
             var warning = Assert.Single(document.Diagnostics.ToArray());
@@ -144,7 +144,7 @@ public sealed class SecondDiagramCompletionTests {
         var entry = Entry(corpus, id);
         string source = Source(entry, crlf);
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(entry.GetProperty("error").GetBoolean(), document.HasErrors);
         var messages = new List<SequenceMessage>();
         foreach (var message in document.Descendants<SequenceMessage>())
@@ -219,7 +219,7 @@ public sealed class SecondDiagramCompletionTests {
         else
             Assert.Contains(messages, message => message.Text.SequenceEqual("Recovered"));
         Assert.All(document.Diagnostics.ToArray(), diagnostic => Assert.InRange(diagnostic.Span.End, diagnostic.Span.Start, source.Length));
-        Assert.False(context.Parse("sequenceDiagram\nA->>B: Fresh").HasErrors);
+        Assert.False(context.ParseReused("sequenceDiagram\nA->>B: Fresh").HasErrors);
     }
 
     [Theory]
@@ -229,7 +229,7 @@ public sealed class SecondDiagramCompletionTests {
         var entry = Entry(corpus, id);
         string source = Source(entry, crlf);
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(entry.GetProperty("error").GetBoolean(), document.HasErrors);
         var definitions = new List<RequirementDefinition>();
         foreach (var definition in document.Descendants<RequirementDefinition>())
@@ -275,7 +275,7 @@ public sealed class SecondDiagramCompletionTests {
         else
             Assert.Contains(definitions, item => item.Name.SequenceEqual("Recovered"));
         Assert.All(document.Diagnostics.ToArray(), diagnostic => Assert.InRange(diagnostic.Span.End, diagnostic.Span.Start, source.Length));
-        Assert.False(context.Parse("requirementDiagram\nrequirement Fresh {\n}").HasErrors);
+        Assert.False(context.ParseReused("requirementDiagram\nrequirement Fresh {\n}").HasErrors);
     }
 
     [Theory]
@@ -285,7 +285,7 @@ public sealed class SecondDiagramCompletionTests {
         var entry = Entry(corpus, id);
         string source = Source(entry, crlf);
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(entry.GetProperty("error").GetBoolean(), document.HasErrors);
         var periods = new List<TimelinePeriod>();
         foreach (var period in document.Descendants<TimelinePeriod>())
@@ -321,6 +321,6 @@ public sealed class SecondDiagramCompletionTests {
         else
             Assert.Contains(periods, period => period.Text.SequenceEqual("Recovered"));
         Assert.All(document.Diagnostics.ToArray(), diagnostic => Assert.InRange(diagnostic.Span.End, diagnostic.Span.Start, source.Length));
-        Assert.False(context.Parse("timeline\nFresh : Fine").HasErrors);
+        Assert.False(context.ParseReused("timeline\nFresh : Fine").HasErrors);
     }
 }

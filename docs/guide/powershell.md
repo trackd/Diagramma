@@ -435,7 +435,7 @@ Each change is an object with a `Kind`, a `Part`, a `Name` and its place. With `
 It prints:
 
 ```text
-Line 2: Unbalanced bracket. (MD102)
+Line 2: Unbalanced bracket. (DGM102)
 ```
 
 Without `-Detailed` it answers `True` or `False`. For a file, the line is the line in that file.

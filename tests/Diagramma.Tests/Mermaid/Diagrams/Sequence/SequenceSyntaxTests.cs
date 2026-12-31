@@ -127,7 +127,7 @@ public sealed class SequenceSyntaxTests {
     [InlineData("nowrap:")]
     public void ParticipantAliasWrap_IsReadInCells(string prefix) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse($"sequenceDiagram\nparticipant A as {prefix} Alice of the long name\nA->>B: hi");
+        MermaidDocument document = context.ParseReused($"sequenceDiagram\nparticipant A as {prefix} Alice of the long name\nA->>B: hi");
         Assert.True(SequenceTextLayout.Arrange(document, 80, out TextScene? scene));
         Assert.Equal(prefix == "nowrap:", scene!.ToText().Contains("Alice of the long name", StringComparison.Ordinal));
         Assert.Contains("Alice of the", scene.ToText());
@@ -235,7 +235,7 @@ public sealed class SequenceSyntaxTests {
     [Fact]
     public void ParticipantAliasWrap_EmptyAliasDoesNotFallBackToIdInCells() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("sequenceDiagram\nparticipant A as nowrap:\nparticipant B as Bob\nA->>B: hi");
+        MermaidDocument document = context.ParseReused("sequenceDiagram\nparticipant A as nowrap:\nparticipant B as Bob\nA->>B: hi");
         Assert.True(SequenceTextLayout.Arrange(document, 80, out TextScene? scene));
         Assert.DoesNotContain(scene!.Labels.ToArray(), label => label.Text == "A");
         Assert.Contains(scene.Labels.ToArray(), label => label.Text == "Bob");
@@ -248,7 +248,7 @@ public sealed class SequenceSyntaxTests {
     [InlineData("Note over A: nowrap: a note with several words")]
     public void NoWrap_KeepsOneLineInCells(string body) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("%%{wrap}%%\nsequenceDiagram\n" + body);
+        MermaidDocument document = context.ParseReused("%%{wrap}%%\nsequenceDiagram\n" + body);
         Assert.True(SequenceTextLayout.Arrange(document, 80, out TextScene? scene));
         Assert.Contains(body[(body.IndexOf("nowrap: ", StringComparison.Ordinal) + 8)..], scene!.ToText());
         Assert.Empty(document.Diagnostics.ToArray());
@@ -259,7 +259,7 @@ public sealed class SequenceSyntaxTests {
     [InlineData("Note over A,B: nowrap: a note with several words")]
     public void NoWrap_CellLayoutReportsItsApproximation(string body) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("sequenceDiagram\n" + body);
+        MermaidDocument document = context.ParseReused("sequenceDiagram\n" + body);
         Assert.True(SequenceTextLayout.Arrange(document, 80, out TextScene? scene));
         Assert.NotNull(scene);
         Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
@@ -273,7 +273,7 @@ public sealed class SequenceSyntaxTests {
     [InlineData("false")]
     public void GlobalWrap_IsReadInCells(string value) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse($"%%{{init: {{'sequence': {{'wrap': {value}}}}}}}%%\nsequenceDiagram\nparticipant A as Alice of the long name\nA->>B: hello");
+        MermaidDocument document = context.ParseReused($"%%{{init: {{'sequence': {{'wrap': {value}}}}}}}%%\nsequenceDiagram\nparticipant A as Alice of the long name\nA->>B: hello");
         Assert.True(SequenceTextLayout.Arrange(document, 80, out TextScene? scene));
         Assert.Equal(value == "false", scene!.ToText().Contains("Alice of the long name", StringComparison.Ordinal));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -287,7 +287,7 @@ public sealed class SequenceSyntaxTests {
     public void MirrorActors_ControlsCellFooters(string config, bool mirror) {
         const string body = "sequenceDiagram\nactor A as Alice\nparticipant B as Bob\nA->>+B: hello\nNote over A,B: note\nB-->>-A: reply";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(config + body);
+        MermaidDocument document = context.ParseReused(config + body);
         Assert.True(SequenceTextLayout.Arrange(document, 80, out TextScene? scene));
         Assert.NotNull(scene);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -443,7 +443,7 @@ public sealed class SequenceSyntaxTests {
     public void MalformedLines_ReportLocatedDiagnostics(string source, DiagnosticCode code, string text) {
         // Call the sequence parser directly so input without a header still reaches it.
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source, SequenceParser.Instance);
+        MermaidDocument document = context.ParseReused(source, SequenceParser.Instance);
         Assert.True(document.HasErrors);
         Diagnostic diagnostic = document.Diagnostics[0];
         Assert.Equal(code, diagnostic.Code);
@@ -473,7 +473,7 @@ public sealed class SequenceSyntaxTests {
     public void ShowSequenceNumbers_ConfiguresCellMessages(string config, bool show) {
         const string body = "sequenceDiagram\nA->>B: first\nNote over A: note\nautonumber off\nB->>A: second\nautonumber 10 5\nA->>B: third\nautonumber off\nB->>A: fourth";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(config + body);
+        MermaidDocument document = context.ParseReused(config + body);
         Assert.True(SequenceTextLayout.Arrange(document, 80, out TextScene? scene));
         Assert.NotNull(scene);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -484,7 +484,7 @@ public sealed class SequenceSyntaxTests {
     [Fact]
     public void InvalidShowSequenceNumbers_CellWarnsAndPreservesAutonumber() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("%%{init: {'sequence': {'showSequenceNumbers': 'invalid'}}}%%\nsequenceDiagram\nautonumber\nA->>B: hello");
+        MermaidDocument document = context.ParseReused("%%{init: {'sequence': {'showSequenceNumbers': 'invalid'}}}%%\nsequenceDiagram\nautonumber\nA->>B: hello");
         Assert.True(SequenceTextLayout.Arrange(document, 80, out TextScene? scene));
         Assert.Equal("1. hello", Assert.Single(scene!.Links.ToArray()).Label);
         Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
@@ -496,9 +496,9 @@ public sealed class SequenceSyntaxTests {
         string source = Large(100);
         using var context = new MermaidParserContext();
         for (int i = 0; i < 3; i++)
-            Assert.False(context.Parse(source).HasErrors);
-        long allocated = Allocations.Measure(() => context.Parse(source));
-        MermaidDocument document = context.Parse(source);
+            Assert.False(context.ParseReused(source).HasErrors);
+        long allocated = Allocations.Measure(() => context.ParseReused(source));
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(0, allocated);
         Assert.Equal(100 * 4, All<SequenceMessage>(document).Count);
         Assert.Equal(16, All<SequenceParticipant>(document).Count);
@@ -507,7 +507,7 @@ public sealed class SequenceSyntaxTests {
     [Fact]
     public void Enumeration_DoesNotAllocate() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(Large(50));
+        MermaidDocument document = context.ParseReused(Large(50));
         int Walk() {
             int total = 0;
             foreach (SequenceMessage message in document.Descendants<SequenceMessage>())

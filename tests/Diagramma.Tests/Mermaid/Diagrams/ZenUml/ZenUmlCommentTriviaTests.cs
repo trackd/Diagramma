@@ -14,7 +14,7 @@ public sealed class ZenUmlCommentTriviaTests {
     public void CommentTrivia_PreservesEveryAuthoredNoteLineWithoutIncludingBlockComments(string between, string expected) {
         string source = "zenuml\n// First" + between + "\nClient->Api: Read";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         var statements = new List<ZenUmlStatement>();
         foreach (var statement in document.Descendants<ZenUmlStatement>())
@@ -37,11 +37,11 @@ public sealed class ZenUmlCommentTriviaTests {
     public void CommentBudget_CountsAllVisibleLinesAndExcludesHiddenTrivia(string between) {
         string source = "zenuml\n// First" + between + "\nClient->Api: Read";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         var scene = OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 11 });
         Assert.NotNull(scene);
         Assert.Equal("First\nThird", Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Note).Text);
-        document = context.Parse(source, ZenUmlParser.Instance);
+        document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 10 }));
         var error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TextTooLong, error.Code);
@@ -55,7 +55,7 @@ public sealed class ZenUmlCommentTriviaAllocationTests {
     public void TriviaSeparatedNotes_CountWithoutAllocatingAndOwnOnlyTheirJoinedText() {
         const string source = "zenuml\n// First\n;/* ignored\n// hidden\n*/ // Third\nClient->Api: Read";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         SourceSpan span = default;
         foreach (var statement in document.Descendants<ZenUmlStatement>())
             span = statement.CommentSpan;
@@ -66,6 +66,6 @@ public sealed class ZenUmlCommentTriviaAllocationTests {
         long baseline = Allocations.Measure(() => value = new string('x', length), warmup: 256);
         Assert.Equal(baseline, Allocations.Measure(() => value = ZenUmlText.Comment(document.Text(span)), warmup: 256));
         Assert.Equal("First\nThird", value);
-        Assert.Equal(0, Allocations.Measure(() => document = context.Parse(source, ZenUmlParser.Instance), warmup: 256));
+        Assert.Equal(0, Allocations.Measure(() => document = context.ParseReused(source, ZenUmlParser.Instance), warmup: 256));
     }
 }

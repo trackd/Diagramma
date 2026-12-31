@@ -12,7 +12,7 @@ public sealed class C4SpacingConfigurationTests {
     private const string Groups = "C4Context\nSystem_Boundary(x, \"X\") {\nSystem(a, \"A\")\n}\nSystem_Boundary(y, \"Y\") {\nSystem(b, \"B\")\n}\nSystem_Boundary(z, \"Z\") {\nSystem(c, \"C\")\n}";
     private static string Init(string settings, string body = Body) => "%%{init:{\"c4\":{\"c4ShapeInRow\":2," + settings + "}}}%%\n" + body;
     private static (PixelGraph Graph, MermaidDocument Document) Arrange(MermaidParserContext context, string source, bool modern) {
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         string? title = null;
         var graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref title);
         Assert.NotNull(graph);
@@ -103,7 +103,7 @@ public sealed class C4SpacingConfigurationTests {
     [InlineData("\"40.5\"", 40.5f)]
     public void LengthBoundaries_AndNumericStringsAreAccepted(string value, float expected) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Init("\"diagramMarginX\":" + value + ",\"diagramMarginY\":" + value + ",\"c4ShapeMargin\":" + value));
+        var document = context.ParseReused(Init("\"diagramMarginX\":" + value + ",\"diagramMarginY\":" + value + ",\"c4ShapeMargin\":" + value));
         var metrics = C4Configuration.C4Geometry(document);
         Assert.Equal(expected, metrics.MarginX);
         Assert.Equal(expected, metrics.MarginY);
@@ -117,7 +117,7 @@ public sealed class C4SpacingConfigurationTests {
     public void Lengths_MergeIndependentlyAndPreserveSourceAndNull(string newline) {
         using var context = new MermaidParserContext();
         string source = ("---\nconfig:\n  c4:\n    diagramMarginX: 80\n    diagramMarginY: 30\n    c4ShapeMargin: 20\n---\n" + Init("\"diagramMarginX\":null,\"diagramMarginY\":\"45\"")).Replace("\n", newline, StringComparison.Ordinal);
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var metrics = C4Configuration.C4Geometry(document);
         Assert.Equal(80, metrics.MarginX);
         Assert.Equal(45, metrics.MarginY);
@@ -140,7 +140,7 @@ public sealed class C4SpacingConfigurationTests {
     public void Spacing_KeepsCaptionsRelationshipsAndCpuRenderingInsideTheCanvas(bool modern) {
         using var context = new MermaidParserContext();
         string body = Body.Replace("C4Context", "C4Context\ntitle Spacing", StringComparison.Ordinal) + "\nRel(a, b, \"Calls\")\nRel(b, c, \"Uses\")";
-        var document = context.Parse(Init("\"diagramMarginX\":75,\"diagramMarginY\":45,\"c4ShapeMargin\":0", body));
+        var document = context.ParseReused(Init("\"diagramMarginX\":75,\"diagramMarginY\":45,\"c4ShapeMargin\":0", body));
         var scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.NotNull(scene);
         Assert.Equal(3, scene.Parts.Count(part => part.Kind == ScenePartKind.Node));

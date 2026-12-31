@@ -187,8 +187,7 @@ internal sealed class Drawer : IDisposable {
             }
         }
         // A document of its own: what the drawing finds is added to it.
-        using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        using MermaidDocument document = MermaidDocument.Parse(source);
         bool isDrawn = MermaidDiagram.TryArrange(document, out _, _layout, stop);
         Diagnostic[] found = document.Diagnostics.ToArray();
         // Refused without an error of its own: the exception says so.

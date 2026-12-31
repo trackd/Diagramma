@@ -17,10 +17,10 @@ public class GraphSyntaxBenchmarks {
     [GlobalSetup]
     public void Setup() {
         _source = Samples.Blocks[Family];
-        if (_context.Parse(_source).HasErrors)
+        if (_context.ParseReused(_source).HasErrors)
             throw new InvalidOperationException($"{Family} has syntax errors");
     }
 
     [Benchmark]
-    public int ParseAst() => _context.Parse(_source).NodeCount;
+    public int ParseAst() => _context.ParseReused(_source).NodeCount;
 }

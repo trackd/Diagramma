@@ -17,7 +17,7 @@ public sealed class LabelImageTests {
 
     private static (MermaidDocument Document, PixelScene Scene) Arrange(string source, PixelLayoutOptions options) {
         var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         return (document, Assert.IsType<PixelScene>(OrNull.Arrange(document, options)));
     }
 
@@ -241,7 +241,7 @@ public sealed class LabelImageTests {
     [Fact]
     public void Wardley_DrawnTextWithMarkdown_WarnsMarkdownNotReadOnce() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("wardley-beta\ncomponent \"**Core**\" [0.5, 0.5]\ncomponent \"__Edge__\" [0.4, 0.6]");
+        MermaidDocument document = context.ParseReused("wardley-beta\ncomponent \"**Core**\" [0.5, 0.5]\ncomponent \"__Edge__\" [0.4, 0.6]");
         Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         Diagnostic warning = Assert.Single(document.Diagnostics.ToArray(), item => item.Code == DiagnosticCode.MarkdownNotRead);
         Assert.Contains("**Core**", document.Text(warning.Span).ToString(), StringComparison.Ordinal);

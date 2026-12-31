@@ -71,7 +71,7 @@ public sealed class TreemapValueFormatConformanceTests {
     /// <summary>The format a treemap draws with when <paramref name="specifier"/> is its authored <c>valueFormat</c>.</summary>
     private static TreemapValueFormat Resolve(string specifier) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("%%{init:{\"treemap\":{\"valueFormat\":" + JsonSerializer.Serialize(specifier) + "}}}%%\ntreemap\n\"A\": 1");
+        var document = context.ParseReused("%%{init:{\"treemap\":{\"valueFormat\":" + JsonSerializer.Serialize(specifier) + "}}}%%\ntreemap\n\"A\": 1");
         return TreemapConfiguration.TreemapGeometry(document).ValueFormat ?? TreemapValueFormat.Default;
     }
 
@@ -86,13 +86,13 @@ public sealed class TreemapValueFormatConformanceTests {
     [InlineData("---\nconfig:\n  treemap:\n    valueFormat: \"$<10,.2f\"\n---\ntreemap\n\"A\": 1", "$1.00      ")]
     public void AlignedSpecifier_InDiagramText_Formats(string source, string one) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray());
         TreemapValueFormat format = Assert.NotNull(TreemapConfiguration.TreemapGeometry(document).ValueFormat);
         Assert.Equal(one, format.Format(1, null));
     }
 
-    /// <summary>What is not a specifier stays unsafe, as does markup under any other key: dropped with MD355.</summary>
+    /// <summary>What is not a specifier stays unsafe, as does markup under any other key: dropped with DGM355.</summary>
     [Theory]
     [InlineData("%%{init:{\"treemap\":{\"valueFormat\":\"<b>\"}}}%%\ntreemap\n\"A\": 1", "treemap.valueFormat")]
     [InlineData("%%{init:{\"treemap\":{\"valueFormat\":\">8url(data:x)\"}}}%%\ntreemap\n\"A\": 1", "treemap.valueFormat")]
@@ -101,7 +101,7 @@ public sealed class TreemapValueFormatConformanceTests {
     [InlineData("---\nconfig:\n  themeVariables:\n    primaryColor: \"<8\"\n---\ntreemap\n\"A\": 1", "themeVariables.primaryColor")]
     public void MarkupInDiagramText_IsDroppedAsUnsafe(string source, string path) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Diagnostic warning = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.ConfigUnsafeValue, warning.Code);
         Assert.Equal($"Config value of \"{path}\" contains markup or a data URL; ignored.", warning.Message);

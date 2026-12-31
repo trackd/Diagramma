@@ -11,7 +11,7 @@ public sealed class C4BetaSyntaxTests {
     public void Headers_SelectTheViewAndPreserveItsWrittenSpan(string suffix, C4DiagramKind kind) {
         string source = "c4-beta" + suffix + "\nperson user \"User\"";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         var diagram = Assert.Single(All<C4BetaDiagram>(document));
         Assert.Equal(kind, diagram.Kind);
@@ -30,7 +30,7 @@ public sealed class C4BetaSyntaxTests {
     public void NestedFieldsAndTags_KeepRawSpansDelimitersAndBodyOwnership(string newline) {
         string source = string.Join(newline, "c4-beta deployment", "deploymentNode host \"Host\" \"\" 'Linux' instances \"3\" :::primary {", "container app '\u0060**App**\u0060' \"Processes\\nrequests\" \"C#\" :::service :::live", "}");
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         var elements = All<C4BetaElement>(document);
         Assert.Equal(2, elements.Count);
@@ -62,7 +62,7 @@ public sealed class C4BetaSyntaxTests {
     public void ForwardRelations_KeepRawEndpointsAndProjectEachArrowDirection(string arrow, C4BetaRelationKind kind, string from, string to) {
         string source = "c4-beta dynamic\n2: a " + arrow + " b : \"Uses\" 'HTTP' :::call\nperson a \"A\"\nsoftwareSystem b \"B\"";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         var relation = Assert.Single(All<C4BetaRelation>(document));
         Assert.Equal(kind, relation.Kind);
@@ -83,7 +83,7 @@ public sealed class C4BetaSyntaxTests {
     public void DuplicateIds_RetainBothDeclarationsButLookupKeepsTheFirstWithRelatedSpans() {
         const string source = "c4-beta\nsoftwareSystem app \"First\"\nsoftwareSystem app \"Second\"";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var declarations = All<C4BetaElement>(document);
         Assert.Equal(new[] { "First", "Second" }, declarations.Select(element => element.Name.ToString()));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
@@ -98,7 +98,7 @@ public sealed class C4BetaSyntaxTests {
     [Fact]
     public void UnknownEndpoints_ReportTheirOriginalIdAndRetainTheRelation() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("c4-beta\nperson a \"A\"\na --> missing : \"Uses\"");
+        var document = context.ParseReused("c4-beta\nperson a \"A\"\na --> missing : \"Uses\"");
         Assert.Single(All<C4BetaRelation>(document));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.InvalidEdge, diagnostic.Code);
@@ -111,7 +111,7 @@ public sealed class C4BetaSyntaxTests {
     [InlineData("style person fill:red")]
     public void Bodies_AcceptOnlyElementsAndRecoverWithoutLosingLaterChildren(string statement) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("c4-beta\ngroup root \"Root\" {\n" + statement + "\nperson a \"A\"\n}");
+        var document = context.ParseReused("c4-beta\ngroup root \"Root\" {\n" + statement + "\nperson a \"A\"\n}");
         var elements = All<C4BetaElement>(document);
         Assert.Equal(new[] { "root", "a" }, elements.Select(element => element.Id.ToString()));
         Assert.Equal(elements[0].Node, elements[1].Node.Parent);
@@ -126,7 +126,7 @@ public sealed class C4BetaSyntaxTests {
     [InlineData("a -- b")]
     public void MalformedStatements_DiagnoseAndPreserveALaterValidDeclaration(string statement) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("c4-beta\n" + statement + "\nperson valid \"Valid\"");
+        var document = context.ParseReused("c4-beta\n" + statement + "\nperson valid \"Valid\"");
         Assert.True(document.HasErrors);
         Assert.Equal("valid", Assert.Single(All<C4BetaElement>(document)).Id.ToString());
         Assert.DoesNotContain(document.Diagnostics.ToArray(), item => item.Code == DiagnosticCode.ExpectedHeader);
@@ -135,7 +135,7 @@ public sealed class C4BetaSyntaxTests {
     [Fact]
     public void RecoveryBodies_DoNotInventAnElementOrMisplaceTheirClosingBrace() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("c4-beta\nsoftwareSystem broken {\nperson child \"Child\"\n}\nperson after \"After\"");
+        var document = context.ParseReused("c4-beta\nsoftwareSystem broken {\nperson child \"Child\"\n}\nperson after \"After\"");
         var elements = All<C4BetaElement>(document);
         Assert.Equal(new[] { "child", "after" }, elements.Select(element => element.Id.ToString()));
         Assert.All(elements, element => Assert.True(element.Node.Parent.Is<C4BetaDiagram>()));
@@ -145,7 +145,7 @@ public sealed class C4BetaSyntaxTests {
     [Fact]
     public void UnclosedBody_ReportsTheElementIdAndKeepsItsChildren() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("c4-beta\ngroup root \"Root\" {\nperson a \"A\"");
+        var document = context.ParseReused("c4-beta\ngroup root \"Root\" {\nperson a \"A\"");
         var root = All<C4BetaElement>(document)[0];
         Assert.True(root.HasBody);
         Assert.False(root.IsClosed);
@@ -157,7 +157,7 @@ public sealed class C4BetaSyntaxTests {
     [Fact]
     public void EmptyBody_DoesNotMakeANormalElementABoundaryButGroupsAlwaysAre() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("c4-beta\nsoftwareSystem app \"App\" {}\ngroup root \"Root\"");
+        var document = context.ParseReused("c4-beta\nsoftwareSystem app \"App\" {}\ngroup root \"Root\"");
         var elements = All<C4BetaElement>(document);
         Assert.True(elements[0].HasBody && elements[0].IsClosed);
         Assert.False(elements[0].IsBoundary);
@@ -169,7 +169,7 @@ public sealed class C4BetaSyntaxTests {
     public void QuotesAndComments_RespectEscapesAndBothQuoteForms() {
         const string source = "c4-beta\nperson a 'A\\' %% B' %% comment\nsoftwareSystem b \"B\\\" %% C\"\na --> b";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.Equal(new[] { "A\\' %% B", "B\\\" %% C" }, All<C4BetaElement>(document).Select(element => element.Name.ToString()));
         Assert.Single(All<C4BetaRelation>(document));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -179,7 +179,7 @@ public sealed class C4BetaSyntaxTests {
     public void SettingsAndStyles_KeepTypedValuesAndOriginalEntrySpans() {
         const string source = "c4-beta\ntitle Visible\ndirection LR\nlegend off\nstyle storage fill:rgb(10, 20, 30), shape:cylinder, line:dashed\nsoftwareSystem db \"Database\" :::storage";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.Equal("Visible", Assert.Single(All<Title>(document)).Text.ToString());
         Assert.True(document.TryGetTitle(out var title));
         Assert.Equal("Visible", document.Text(title).ToString());
@@ -203,7 +203,7 @@ public sealed class C4BetaSyntaxTests {
     [InlineData("person\u00A0a \"Name\"")]
     public void InvalidIdAndBlankPartitions_DiagnoseAndRecover(string statement) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("c4-beta\n" + statement + "\nperson valid \"Valid\"");
+        var document = context.ParseReused("c4-beta\n" + statement + "\nperson valid \"Valid\"");
         Assert.True(document.HasErrors);
         Assert.Equal("valid", Assert.Single(All<C4BetaElement>(document)).Id.ToString());
         Assert.DoesNotContain(document.Diagnostics.ToArray(), item => item.Code == DiagnosticCode.ExpectedHeader);
@@ -212,7 +212,7 @@ public sealed class C4BetaSyntaxTests {
     [Fact]
     public void InapplicableFieldsAndSteps_KeepWrittenValuesWithPreciseWarnings() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("c4-beta\nperson a \"A\" \"Description\" \"C#\" instances \"3\"\nsoftwareSystem b \"B\"\n0: a --> b");
+        var document = context.ParseReused("c4-beta\nperson a \"A\" \"Description\" \"C#\" instances \"3\"\nsoftwareSystem b \"B\"\n0: a --> b");
         Assert.False(document.HasErrors);
         var a = All<C4BetaElement>(document)[0];
         Assert.Equal("C#", a.Technology.ToString());
@@ -225,7 +225,7 @@ public sealed class C4BetaSyntaxTests {
     [Fact]
     public void UnsupportedStyleEntries_StayTypedAndUnreadableValuesDropTheWholeLine() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("c4-beta\nperson a \"A\"\nstyle person line:zigzag, unknown:red\nstyle person fill:#12, stroke:blue");
+        var document = context.ParseReused("c4-beta\nperson a \"A\"\nstyle person line:zigzag, unknown:red\nstyle person fill:#12, stroke:blue");
         Assert.False(document.HasErrors);
         var styles = All<C4BetaStyle>(document);
         Assert.True(styles[0].IsValid);
@@ -242,7 +242,7 @@ public sealed class C4BetaSyntaxTests {
     [InlineData("'\\`**Name**\\`'", "**Name**")]
     public void QuotedText_DecodesNativeEscapesWithoutChangingSourceSpans(string written, string expected) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("c4-beta\nperson a " + written);
+        var document = context.ParseReused("c4-beta\nperson a " + written);
         var element = Assert.Single(All<C4BetaElement>(document));
         Assert.Equal(expected, C4BetaText.Decode(document, element.NameSpan));
         Assert.Equal(written, document.Text(new SourceSpan(element.IdSpan.End + 1, written.Length)).ToString());
@@ -259,7 +259,7 @@ public sealed class C4BetaSyntaxTests {
     [InlineData("style person fill:rgb(1,2,3) extra", true)]
     public void MalformedStyleTokenSequences_AreErrorsAndPreserveLaterElements(string statement, bool retainsReadablePrefix) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("c4-beta\n" + statement + "\nperson a \"A\"");
+        var document = context.ParseReused("c4-beta\n" + statement + "\nperson a \"A\"");
         Assert.True(document.HasErrors);
         Assert.Equal(retainsReadablePrefix, Assert.Single(All<C4BetaStyle>(document)).IsValid);
         Assert.Equal("a", Assert.Single(All<C4BetaElement>(document)).Id.ToString());
@@ -271,7 +271,7 @@ public sealed class C4BetaSyntaxTests {
         using var context = new MermaidParserContext();
         int total = 0;
         void Read() {
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             total = 0;
             foreach (var element in document.Descendants<C4BetaElement>())
                 total += element.IdSpan.Length;

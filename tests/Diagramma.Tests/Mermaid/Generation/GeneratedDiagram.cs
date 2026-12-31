@@ -11,14 +11,14 @@ internal static partial class GeneratedDiagram {
 
     /// <summary>Parses the builder's source, which must have no diagnostic at all. The document is valid until the next call.</summary>
     internal static MermaidDocument Parse(MermaidBuilder builder) {
-        var document = (t_context ??= new MermaidParserContext()).Parse(builder.ToMermaid());
+        var document = (t_context ??= new MermaidParserContext()).ParseReused(builder.ToMermaid());
         Assert.Empty(document.Diagnostics.ToArray());
         return document;
     }
 
     /// <summary>Parses as <see cref="Parse"/> does, except that a sequence diagram may note that the menus of its participants are not drawn.</summary>
     internal static MermaidDocument ParseLinks(MermaidBuilder builder) {
-        var document = (t_context ??= new MermaidParserContext()).Parse(builder.ToMermaid());
+        var document = (t_context ??= new MermaidParserContext()).ParseReused(builder.ToMermaid());
         bool menus = builder is SequenceBuilder;
         Assert.All(document.Diagnostics.ToArray(), diagnostic => Assert.True(menus && diagnostic is { Severity: DiagnosticSeverity.Info, Code: DiagnosticCode.NotRendered }, diagnostic.ToString()));
         return document;

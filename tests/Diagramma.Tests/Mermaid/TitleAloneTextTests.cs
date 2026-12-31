@@ -60,14 +60,14 @@ public sealed class TitleAloneTextTests {
     [InlineData("treemap\n\"r\"")]
     public void PixelSceneDrawnFromCells_StaysEmpty(string source) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { Mode = LayoutMode.Cells }));
     }
 
     /// <summary>The text without the blanks at line ends and round it, or null when the diagram is refused as empty.</summary>
     private static string? Draw(string source, int width) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         if (OrNull.ArrangeText(document, new TextLayoutOptions { Width = width }) is { } scene)
             return string.Join('\n', scene.ToText(CellCharset.Unicode).Split('\n').Select(static line => line.TrimEnd())).Trim('\n');
         Assert.Contains(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.EmptyDiagram);

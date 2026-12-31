@@ -93,7 +93,7 @@ public sealed class HostileTypeTests {
         string source = Source(text);
         HostileInputTests.Within(() => {
             using var context = new MermaidParserContext();
-            OrNull.Arrange(context.Parse(source));
+            OrNull.Arrange(context.ParseReused(source));
         });
     }
 
@@ -188,7 +188,7 @@ public sealed class HostileTypeTests {
                 }
                 LabelWarnings.t_imageLabels = false;
                 using var context = new MermaidParserContext();
-                OrNull.Arrange(context.Parse(source), new PixelLayoutOptions { ImageLabels = images });
+                OrNull.Arrange(context.ParseReused(source), new PixelLayoutOptions { ImageLabels = images });
             }
         }, TimeSpan.FromSeconds(60));
     }
@@ -213,7 +213,7 @@ public sealed class HostileTypeTests {
     [Fact]
     public void EmptyGridPlacement_DrawsTheMarginsAlone() {
         using var context = new Diagramma.Mermaid.MermaidParserContext();
-        var document = context.Parse("---\nconfig:\n  layout: grid\n---\nusecase");
+        var document = context.ParseReused("---\nconfig:\n  layout: grid\n---\nusecase");
         var scene = Assert.IsType<Diagramma.Rendering.PixelScene>(OrNull.Arrange(document));
         (int width, int height) = scene.GetSize(new Diagramma.RasterOptions());
         Assert.True(width > 0 && height > 0);
@@ -237,7 +237,7 @@ public sealed class HostileTypeTests {
             string source = header + HostileInputTests.Repeat("<a b=\"", length);
             using var context = new Diagramma.Mermaid.MermaidParserContext();
             Diagramma.Mermaid.Parsing.Tokens.LangiumTokens.TagEnd.t_searched = 0;
-            Assert.NotEmpty(context.Parse(source).Diagnostics.ToArray());
+            Assert.NotEmpty(context.ParseReused(source).Diagnostics.ToArray());
             Assert.InRange(Diagramma.Mermaid.Parsing.Tokens.LangiumTokens.TagEnd.t_searched, 1, 2 * source.Length);
         }
     }

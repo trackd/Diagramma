@@ -9,7 +9,7 @@ public sealed class EntityWidthAllocationTests(ITestOutputHelper output) {
     [InlineData(true)]
     public void FittingHints_KeepNaturalAllocationCost(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("erDiagram\nA ||--o{ B : owns\nB ||--o{ C : contains");
+        var document = context.ParseReused("erDiagram\nA ||--o{ B : owns\nB ||--o{ C : contains");
         var natural = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         var narrow = natural with { Width = 300 };
         var wide = natural with { Width = 1600 };

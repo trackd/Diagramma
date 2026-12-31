@@ -6,7 +6,7 @@ namespace Diagramma.Tests.Mermaid.Parsing.Configuration;
 
 /// <summary>An init directive's <c>config</c> key belongs to the detected diagram's section (Mermaid 13's <c>applyInitConfig</c>).</summary>
 public sealed class InitConfigSectionTests {
-    private static MermaidDocument Parse(MermaidParserContext context, string source) => context.Parse(source);
+    private static MermaidDocument Parse(MermaidParserContext context, string source) => context.ParseReused(source);
 
     [Theory]
     [InlineData("%%{init: {\"config\": {\"mirrorActors\": false, \"wrap\": true}}}%%\n", false, true)]

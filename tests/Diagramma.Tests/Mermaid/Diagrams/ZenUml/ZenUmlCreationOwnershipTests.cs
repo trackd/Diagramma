@@ -19,7 +19,7 @@ public sealed class ZenUmlCreationOwnershipTests {
         JsonNode entry = ZenUmlConformanceTests.Corpus().Single(entry => entry!["id"]!.GetValue<string>() == id)!;
         string source = entry["source"]!.GetValue<string>();
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         var expected = entry["creationOwners"]!.AsArray();
         int count = 0;

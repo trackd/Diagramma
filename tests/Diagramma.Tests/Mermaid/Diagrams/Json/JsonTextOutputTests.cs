@@ -10,7 +10,7 @@ namespace Diagramma.Tests.Mermaid.Diagrams.Json;
 public sealed class JsonTextOutputTests {
     private static string Draw(string source, CellCharset charset) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         return Assert.IsType<TextScene>(OrNull.ArrangeText(document, new TextLayoutOptions { Width = 160 })).ToText(charset);
     }

@@ -95,7 +95,7 @@ public sealed class GanttTextTests {
             Today                                                                 │
             """.ReplaceLineEndings("\n"), MermaidDiagram.ArrangeText("gantt\ndateFormat YYYY-MM-DD\na :2024-01-01, crit\nb :until x\n", new TextLayoutOptions { Width = 160, Now = now }).ToText(CellCharset.Unicode));
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("gantt\ndateFormat YYYY-MM-DD\ntodayMarker off\na :a1, 2024-01-03, 1d\nb :until a1\nc :after nobody, 1d\n");
+        MermaidDocument document = context.ParseReused("gantt\ndateFormat YYYY-MM-DD\ntodayMarker off\na :a1, 2024-01-03, 1d\nb :until a1\nc :after nobody, 1d\n");
         Assert.Equal("""
                        2024-04-01     2024-10-01      2025-04-01      2025-10-01
                ────────┴──────────────┴───────────────┴───────────────┴────────

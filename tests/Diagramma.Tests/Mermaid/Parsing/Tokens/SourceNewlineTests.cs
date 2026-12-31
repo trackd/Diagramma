@@ -14,7 +14,7 @@ public sealed class SourceNewlineTests {
         var expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, options));
         foreach (string newline in new[] { "\r", "\r\n" }) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(source.Replace("\n", newline, StringComparison.Ordinal));
+            var document = context.ParseReused(source.Replace("\n", newline, StringComparison.Ordinal));
             Assert.False(document.HasErrors);
             var actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
             Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));

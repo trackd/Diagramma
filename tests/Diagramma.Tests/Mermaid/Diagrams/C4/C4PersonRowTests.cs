@@ -17,7 +17,7 @@ public sealed class C4PersonRowTests {
     [MemberData(nameof(Rows))]
     public void MixedRows_AlignPersonBodyAndKeepHorizontalConnectors(bool modern, string direction, string relation) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("%%{init:{\"c4\":{\"c4ShapeInRow\":2}}}%%\nC4Context\ndirection " + direction + "\nPerson(a,\"Person\",\"Details\")\nSystem(b,\"System\")\n" + relation + "(a,b,\"Uses\")");
+        var document = context.ParseReused("%%{init:{\"c4\":{\"c4ShapeInRow\":2}}}%%\nC4Context\ndirection " + direction + "\nPerson(a,\"Person\",\"Details\")\nSystem(b,\"System\")\n" + relation + "(a,b,\"Uses\")");
         var graph = Arrange(document, modern);
         var person = graph.Graph.Items[0];
         var system = graph.Graph.Items[1];
@@ -38,7 +38,7 @@ public sealed class C4PersonRowTests {
     [InlineData("BT")]
     public void NestedMixedRows_StayInsideBoundariesWithUnequalPersonHeights(string direction) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("%%{init:{\"c4\":{\"c4ShapeInRow\":2}}}%%\nC4Context\ndirection " + direction + "\nSystem_Boundary(g,\"Group\") {\nPerson(a,\"First\")\nPerson(b,\"Second\",\"A longer description that wraps across several lines and gives this person a taller body with enough detail to exceed the minimum figure height and exercise row sizing and nested containment together\")\nSystem(c,\"Third\")\nPerson(d,\"Fourth\")\nRel(a,b,\"First row\")\nRel(c,d,\"Second row\")\n}");
+        var document = context.ParseReused("%%{init:{\"c4\":{\"c4ShapeInRow\":2}}}%%\nC4Context\ndirection " + direction + "\nSystem_Boundary(g,\"Group\") {\nPerson(a,\"First\")\nPerson(b,\"Second\",\"A longer description that wraps across several lines and gives this person a taller body with enough detail to exceed the minimum figure height and exercise row sizing and nested containment together\")\nSystem(c,\"Third\")\nPerson(d,\"Fourth\")\nRel(a,b,\"First row\")\nRel(c,d,\"Second row\")\n}");
         var graph = Arrange(document, true);
         Assert.NotEqual(graph.Graph.Items[1].Height, graph.Graph.Items[2].Height);
         for (int first = 1; first < graph.Boxes.Count; first += 2) {

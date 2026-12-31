@@ -43,7 +43,7 @@ public sealed class PlainLinkTextTests {
         string source = Lanes(boxes, links, seed, labels);
         int drawn = source.Split("-->").Length - 1;
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         TextScene? scene = OrNull.ArrangeText(document, new TextLayoutOptions { Width = 160 });
         Assert.NotNull(scene);
         Assert.False(document.HasErrors);
@@ -83,7 +83,7 @@ public sealed class PlainLinkTextTests {
         try {
             Router.t_renderSteps = 25;
             using var context = new MermaidParserContext();
-            MermaidDocument document = context.Parse(source);
+            MermaidDocument document = context.ParseReused(source);
             TextScene? scene = OrNull.ArrangeText(document, new TextLayoutOptions { Width = 160 });
             Assert.NotNull(scene);
             Assert.False(document.HasErrors);
@@ -128,7 +128,7 @@ public sealed class PlainLinkTextTests {
     [InlineData("flowchart LR\nA ~~~|note| B\nB --> C\n", "A note B C")]
     public void InvisibleLink_PlacesItsBoxes(string source, string rows) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         TextScene? scene = OrNull.ArrangeText(document);
         Assert.NotNull(scene);
         Assert.True(document.Diagnostics.IsEmpty);
@@ -156,7 +156,7 @@ public sealed class PlainLinkTextTests {
         for (int box = 0; box < 134; box++)
             source.Append(CultureInfo.InvariantCulture, $"a{box}-->a{box + 10}\n");
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source.ToString());
+        MermaidDocument document = context.ParseReused(source.ToString());
         TextScene? scene = OrNull.ArrangeText(document, new TextLayoutOptions { Width = 160 });
         Assert.NotNull(scene);
         Assert.DoesNotContain(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.StraightRoutes);
@@ -175,7 +175,7 @@ public sealed class PlainLinkTextTests {
         long before = 0;
         foreach (int links in (int[])[500, 1_000, 2_000]) {
             using var context = new MermaidParserContext();
-            MermaidDocument document = context.Parse(Lanes(60, links, 1, labels));
+            MermaidDocument document = context.ParseReused(Lanes(60, links, 1, labels));
             Router.t_looks = 0;
             Assert.NotNull(MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 160 }));
             Assert.InRange(Router.Spent, 1, Router.RenderSteps);
@@ -193,11 +193,11 @@ public sealed class PlainLinkTextTests {
     [Fact]
     public void ManyPlainLinks_AreRefusedForTheirSizeAlone() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(Layers(15, 14));
+        MermaidDocument document = context.ParseReused(Layers(15, 14));
         Assert.NotNull(MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 160 }));
 
         // No steps, and the smaller drawings of a profile with fewer.
-        document = context.Parse(Lanes(64, 0, 1, false));
+        document = context.ParseReused(Lanes(64, 0, 1, false));
         Router.t_renderSteps = 100;
         try {
             Assert.Null(OrNull.ArrangeText(document, new TextLayoutOptions { Width = 160 }));
@@ -232,6 +232,6 @@ public sealed class PlainLinkTextTests {
     public void PlainRoutes_AreTheSameEachTime() {
         string source = Lanes(14, 0, 1, true);
         using var context = new MermaidParserContext();
-        Assert.Equal(MermaidDiagram.ArrangeText(context.Parse(source), new TextLayoutOptions { Width = 160 }).ToText(), MermaidDiagram.ArrangeText(context.Parse(source), new TextLayoutOptions { Width = 160 }).ToText());
+        Assert.Equal(MermaidDiagram.ArrangeText(context.ParseReused(source), new TextLayoutOptions { Width = 160 }).ToText(), MermaidDiagram.ArrangeText(context.ParseReused(source), new TextLayoutOptions { Width = 160 }).ToText());
     }
 }

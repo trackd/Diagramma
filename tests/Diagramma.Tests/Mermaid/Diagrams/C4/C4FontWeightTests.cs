@@ -10,7 +10,7 @@ public sealed class C4FontWeightTests {
     private const string Body = "C4Context\nSystem_Boundary(g,\"Boundary\") {\nSystem(a,\"Target\")\nPerson(b,\"Other\")\nRel(a,b,\"Calls\")\n}";
     private static string Init(string settings, string body = Body) => "%%{init:{\"c4\":{" + settings + "}}}%%\n" + body;
     private static (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) Draw(MermaidParserContext context, string source, bool modern) {
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         string? title = null;
         var graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref title);
         Assert.NotNull(graph);
@@ -159,10 +159,10 @@ public sealed class C4FontWeightTests {
     public void WeightBuffer_ClearsAuthoredValuesBeforeUnconfiguredReads() {
         using var context = new MermaidParserContext();
         Span<int?> weights = stackalloc int?[C4Configuration.C4FontCount];
-        C4Configuration.C4Geometry(context.Parse(Init("\"messageFontWeight\":700,\"boundaryFontWeight\":400")), fontWeights: weights);
+        C4Configuration.C4Geometry(context.ParseReused(Init("\"messageFontWeight\":700,\"boundaryFontWeight\":400")), fontWeights: weights);
         Assert.Equal(700, weights[C4Configuration.C4MessageFontIndex]);
         Assert.Equal(400, weights[C4Configuration.C4BoundaryFontIndex]);
-        C4Configuration.C4Geometry(context.Parse(Body), fontWeights: weights);
+        C4Configuration.C4Geometry(context.ParseReused(Body), fontWeights: weights);
         foreach (int? weight in weights)
             Assert.Null(weight);
     }
@@ -197,7 +197,7 @@ public sealed class C4FontWeightTests {
     [InlineData(true)]
     public void WeightedHostFonts_UseTheSameStyleForMeasurementSvgAndCpu(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Init("\"messageFontWeight\":\"bold\",\"systemFontWeight\":\"bold\",\"messageFontSize\":24"));
+        var document = context.ParseReused(Init("\"messageFontWeight\":\"bold\",\"systemFontWeight\":\"bold\",\"messageFontSize\":24"));
         var face = new HostFace();
         var scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Font = new LabelFont { Face = face } });
         Assert.NotNull(scene);
@@ -216,7 +216,7 @@ public sealed class C4FontWeightTests {
     [Fact]
     public void TypedWeightWritesAndUnconfiguredReads_DoNotAllocate() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Body);
+        var document = context.ParseReused(Body);
         var settings = new ConfigurationNumbers.Setting[(int)ConfigurationNumbers.Key.Count];
         var weights = new int?[C4Configuration.C4FontCount];
         for (int i = 0; i < 10; i++) {

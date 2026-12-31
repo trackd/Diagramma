@@ -39,7 +39,7 @@ public sealed class CutTextTests {
 
         string Draw(string code) {
             using var context = new MermaidParserContext();
-            MermaidDocument document = context.Parse(source.Replace("{0}", code, StringComparison.Ordinal));
+            MermaidDocument document = context.ParseReused(source.Replace("{0}", code, StringComparison.Ordinal));
             Assert.False(document.HasErrors);
             return MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 200 }).ToText();
         }

@@ -118,11 +118,11 @@ public sealed class DrawTests : IDisposable {
         Result run = Folder.Run(_flow, "-c", config, "-e", "svg", "--no-source");
         Assert.Equal(MermaidDiagram.ToSvg("---\nconfig:\n  theme: forest\n---\n" + Folder.Flow, layout: plain), run.Output);
         // What is wrong in the file is said of the file.
-        Assert.Equal($"{config}: warning MD351: Unknown config key \"zork\"; ignored.\n", run.Error);
+        Assert.Equal($"{config}: warning DGM351: Unknown config key \"zork\"; ignored.\n", run.Error);
         Assert.Equal(MermaidDiagram.ToSvg(File.ReadAllText(own), layout: plain), Folder.Run(own, "-c", config, "-e", "svg", "--no-source").Output);
         // Places are those of the file, not of the text with the settings in it.
         string bad = _folder.Write("bad.mmd", "flowchart LR\n  A[Cart --> B\n");
-        Assert.StartsWith($"{bad}(2,4): error MD102: ", Folder.Run(bad, "-c", config).Error, StringComparison.Ordinal);
+        Assert.StartsWith($"{bad}(2,4): error DGM102: ", Folder.Run(bad, "-c", config).Error, StringComparison.Ordinal);
         Assert.Equal(2, Folder.Run(_flow, "-c", _folder.Write("bad.json", "[1]")).Code);
         Assert.Equal(2, Folder.Run(_flow, "-c", config, "--security", "stricter").Code);
     }
@@ -132,7 +132,7 @@ public sealed class DrawTests : IDisposable {
         string bad = _folder.Write("bad.mmd", "flowchart LR\r\n  A[Cart --> B\r\n");
         Result run = Folder.Run(bad, "-o", _folder["bad.svg"]);
         Assert.Equal(1, run.Code);
-        Assert.StartsWith($"{bad}(2,4): error MD102: ", run.Error, StringComparison.Ordinal);
+        Assert.StartsWith($"{bad}(2,4): error DGM102: ", run.Error, StringComparison.Ordinal);
         Assert.False(_folder.Has("bad.svg"));
     }
 
@@ -204,7 +204,7 @@ public sealed class DrawTests : IDisposable {
         string page = _folder.Write("page.md", "```mermaid\npie\n\"a\" : 1\n```\n> ```mermaid\n> flowchart LR\n> A[x --> B\n> ```\n");
         Result run = Folder.Run("-i", page, "-o", _folder["out.md"]);
         Assert.Equal(1, run.Code);
-        Assert.StartsWith($"{page}(7,4): error MD102", run.Error, StringComparison.Ordinal);
+        Assert.StartsWith($"{page}(7,4): error DGM102", run.Error, StringComparison.Ordinal);
         Assert.Equal(["page.md"], Directory.GetFiles(_folder.Root, "*.*").Select(Path.GetFileName).Where(static name => name != "flow.mmd"));
     }
 

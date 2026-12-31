@@ -14,7 +14,7 @@ public sealed class ClassInteractionTests {
     public void InteractionIdentityAndPrecedence_MatchBothNativeModels(string id) {
         JsonElement row = Corpus.RootElement.GetProperty("cases").EnumerateArray().Single(row => row.GetProperty("id").GetString() == id);
         using var context = new MermaidParserContext();
-        var document = context.Parse(row.GetProperty("source").GetString()!);
+        var document = context.ParseReused(row.GetProperty("source").GetString()!);
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             foreach (JsonElement expected in row.GetProperty("classes").EnumerateArray()) {
@@ -42,7 +42,7 @@ public sealed class ClassInteractionTests {
     public void NoteAnchors_AreLinksAsInMermaid(string text, string? url, string? target) {
         string source = "classDiagram\nclass test { }\nnote for test \"" + text + "\"";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         var note = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Note);
         Assert.Equal(url, note.Link?.Url);
@@ -58,7 +58,7 @@ public sealed class ClassInteractionTests {
         const string callback = "click A call inspect(42, \"detail\") \"Inspect orders\"";
         string source = "classDiagram\nnamespace N { class A }\n" + link + "\n" + callback;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         int index = scene.Parts.ToList().FindIndex(part => part.Id == "A");
         var part = scene.Parts[index];
@@ -72,7 +72,7 @@ public sealed class ClassInteractionTests {
         var actions = Assert.IsAssignableFrom<IList<SceneCallback>>(part.Callbacks);
         Assert.True(actions.IsReadOnly);
         Assert.Throws<NotSupportedException>(() => actions.Add(new("other")));
-        context.Parse("classDiagram\nclass Other");
+        context.ParseReused("classDiagram\nclass Other");
         Assert.Equal("/orders", part.Link.Url);
         Assert.Equal("inspect", action.Name);
         Assert.Equal("Inspect orders", part.Tooltip);
@@ -120,8 +120,8 @@ public sealed class ClassInteractionTests {
     public void ReusedInteractionParsingAndNoOpAttachment_DoNotAllocate(string body) {
         const string source = "classDiagram\nclass `A B`\nlink `A B` \"/a\" \"Details\"\ncallback `A B` \"inspect\"";
         using var context = new MermaidParserContext();
-        Assert.Equal(0, Allocations.Measure(() => context.Parse(source)));
-        var document = context.Parse("classDiagram\n" + body);
+        Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source)));
+        var document = context.ParseReused("classDiagram\n" + body);
         var graph = ClassLayout.Arrange(document, new PixelLayoutOptions())!;
         var builder = new PixelSceneBuilder();
         Assert.Equal(0, Allocations.Measure(() => ClassInteractions.Attach(document, graph, builder)));
@@ -145,7 +145,7 @@ public sealed class ClassInteractionTests {
     [InlineData("callback A")]
     public void MalformedInteractionTargets_RetainPreciseErrorsAndRecover(string statement) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("classDiagram\nclass A\n" + statement + "\nclass B");
+        var document = context.ParseReused("classDiagram\nclass A\n" + statement + "\nclass B");
         var error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.InvalidClick, error.Code);
         Assert.Equal(statement, document.Text(error.Span).ToString());
@@ -161,7 +161,7 @@ public sealed class ClassInteractionTests {
     [InlineData("callback")]
     public void EmptyActionValues_PreserveAuthoredFieldsInsteadOfNativeEmptyTokenShift(string action) {
         using var context = new MermaidParserContext();
-        var document = context.Parse($"classDiagram\nclass A\n{action} A \"\" \"Details\"");
+        var document = context.ParseReused($"classDiagram\nclass A\n{action} A \"\" \"Details\"");
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         var part = Assert.Single(scene.Parts);
         Assert.Equal("Details", part.Tooltip);

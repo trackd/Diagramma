@@ -12,7 +12,7 @@ public sealed class ConfigurationRangeTests {
     public void ANumberOutOfRange_IsClampedAndReported(string config, string value) {
         string source = $"---\nconfig:\n  {config}\n---\ngantt\ndateFormat YYYY-MM-DD\nsection s\nt :a1, 2024-01-01, 3d";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         PixelScene? scene = OrNull.Arrange(document);
         Assert.NotNull(scene);
         Diagnostic warning = Assert.Single(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.ValueOutOfRange);
@@ -34,7 +34,7 @@ public sealed class ConfigurationRangeTests {
     [InlineData("gantt:\n    fontSize: 14")]
     public void ANumberInRange_IsKept(string config) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse($"---\nconfig:\n  {config}\n---\ngantt\ndateFormat YYYY-MM-DD\nsection s\nt :a1, 2024-01-01, 3d");
+        MermaidDocument document = context.ParseReused($"---\nconfig:\n  {config}\n---\ngantt\ndateFormat YYYY-MM-DD\nsection s\nt :a1, 2024-01-01, 3d");
         _ = OrNull.Arrange(document);
         Assert.DoesNotContain(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.ValueOutOfRange);
     }

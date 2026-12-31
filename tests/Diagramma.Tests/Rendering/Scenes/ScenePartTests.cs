@@ -138,7 +138,7 @@ public sealed class ScenePartTests {
     public void FlowchartParts_MapToSyntaxNodes(string header) {
         string source = header + "\nsubgraph S [Group]\nA[😀] & B -->|go| C\nend";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         var nodeSpans = new Dictionary<string, SourceSpan>();
         foreach (FlowchartNode node in document.Descendants<FlowchartNode>())
@@ -150,7 +150,7 @@ public sealed class ScenePartTests {
             Assert.Equal(nodeSpans[part.Id], part.SourceSpan);
         Assert.Equal(edgeSpans, scene.Parts.Where(static part => part.Kind == ScenePartKind.Edge).Select(static part => part.SourceSpan!.Value));
         Assert.Equal(edgeSpans[0], edgeSpans[1]);
-        context.Parse("flowchart LR\nX --> Y");
+        context.ParseReused("flowchart LR\nX --> Y");
         Assert.Equal("A", scene.Parts.Single(static part => part.Id == "A").SourceSpan!.Value.Of(source).ToString());
     }
 

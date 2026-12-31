@@ -14,7 +14,7 @@ public sealed class CartesianTildeTests {
     [InlineData(true)]
     public void QuotedTildes_AreDrawnAsWritten(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("xychart\ntitle \"List~T~ and Map~K,V~\"\nx-axis \"Axis~T~\" [\"a~b~\", \"c~d~\", e]\ny-axis \"Y~T~\" 0 --> 10\nbar \"B~T~\" [1,2,3]\nline \"L~T~\" [1,2,3]");
+        var document = context.ParseReused("xychart\ntitle \"List~T~ and Map~K,V~\"\nx-axis \"Axis~T~\" [\"a~b~\", \"c~d~\", e]\ny-axis \"Y~T~\" 0 --> 10\nbar \"B~T~\" [1,2,3]\nline \"L~T~\" [1,2,3]");
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
         Assert.Empty(document.Diagnostics.ToArray());
         ChartModel model = scene.Chart!.Model;
@@ -35,6 +35,6 @@ public sealed class CartesianTildeTests {
     [InlineData("xychart\nx-axis [a~b~, c]\nbar [2,3]")]
     public void UnquotedTildes_AreSyntaxErrors(string source) {
         using var context = new MermaidParserContext();
-        Assert.True(context.Parse(source).HasErrors);
+        Assert.True(context.ParseReused(source).HasErrors);
     }
 }

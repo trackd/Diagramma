@@ -17,12 +17,12 @@ it('shows mistakes at their places, in files and in Markdown blocks', async () =
     at = await openExtension();
     const file = at.open('plan.mmd', 'flowchart LR\r\n  A[open --> B\r\n');
     const [mistake] = await until(() => problems(file), 'The list of mistakes');
-    assert.deepEqual([mistake.code, mistake.severity, mistake.source, mistake.range.start.line], ['MD102 UnbalancedBracket', 0, 'Diagramma', 1]);
+    assert.deepEqual([mistake.code, mistake.severity, mistake.source, mistake.range.start.line], ['DGM102 UnbalancedBracket', 0, 'Diagramma', 1]);
     const { character } = mistake.range.start;
 
     const notes = at.open('notes.md', '# Plan\n\n```mermaid\npie\n"a" : 1\n```\n\n> ```mermaid\n> flowchart LR\n>   A[open --> B\n> ```\n');
     const found = await until(() => problems(notes), 'The list for Markdown');
-    assert.deepEqual([found[0].code, found[0].range.start.line, found[0].range.start.character], ['MD102 UnbalancedBracket', 9, character + 2]);
+    assert.deepEqual([found[0].code, found[0].range.start.line, found[0].range.start.character], ['DGM102 UnbalancedBracket', 9, character + 2]);
 
     // The mistake is mended, then the document closed.
     at.write(file, 'flowchart LR\n  A[open] --> B\n');

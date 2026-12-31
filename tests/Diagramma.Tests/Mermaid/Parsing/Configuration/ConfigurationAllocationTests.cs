@@ -32,7 +32,7 @@ public sealed class ConfigurationAllocationTests(ITestOutputHelper output) {
     [Fact]
     public void OmittedConfiguration_ReadsWithoutAllocating() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("journey\nTask: 5");
+        var document = context.ParseReused("journey\nTask: 5");
         for (int i = 0; i < 10; i++) {
             JourneyConfiguration.JourneyGeometry(document);
             QuadrantConfiguration.QuadrantGeometry(document);
@@ -50,7 +50,7 @@ public sealed class ConfigurationAllocationTests(ITestOutputHelper output) {
     [Fact]
     public void NumericReaders_RetainTheirValuesDuringRepeatedReads() {
         using var context = new MermaidParserContext();
-        var journey = context.Parse("%%{init:{\"journey\":{\"width\":220,\"height\":80,\"taskMargin\":30,\"diagramMarginX\":35,\"diagramMarginY\":25}}}%%\njourney\nTask: 5");
+        var journey = context.ParseReused("%%{init:{\"journey\":{\"width\":220,\"height\":80,\"taskMargin\":30,\"diagramMarginX\":35,\"diagramMarginY\":25}}}%%\njourney\nTask: 5");
         for (int i = 0; i < 10; i++)
             JourneyConfiguration.JourneyGeometry(journey);
         long start = GC.GetAllocatedBytesForCurrentThread();
@@ -59,7 +59,7 @@ public sealed class ConfigurationAllocationTests(ITestOutputHelper output) {
             metrics = JourneyConfiguration.JourneyGeometry(journey);
         long journeyBytes = (GC.GetAllocatedBytesForCurrentThread() - start) / 100;
         Assert.Equal(220, metrics.Width);
-        var quadrant = context.Parse("%%{init:{\"quadrantChart\":{\"chartWidth\":700,\"chartHeight\":400,\"pointRadius\":8,\"titleFontSize\":24,\"xAxisPosition\":\"bottom\",\"yAxisPosition\":\"right\"}}}%%\nquadrantChart\nTask: [0.5, 0.5]");
+        var quadrant = context.ParseReused("%%{init:{\"quadrantChart\":{\"chartWidth\":700,\"chartHeight\":400,\"pointRadius\":8,\"titleFontSize\":24,\"xAxisPosition\":\"bottom\",\"yAxisPosition\":\"right\"}}}%%\nquadrantChart\nTask: [0.5, 0.5]");
         for (int i = 0; i < 10; i++)
             QuadrantConfiguration.QuadrantGeometry(quadrant);
         start = GC.GetAllocatedBytesForCurrentThread();

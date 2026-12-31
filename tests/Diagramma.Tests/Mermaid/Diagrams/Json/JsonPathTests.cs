@@ -33,7 +33,7 @@ public sealed class JsonPathTests {
     [InlineData("a@{ view: collapsed")]
     public void MalformedViews_ReportBoundedSyntaxErrors(string statement) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("json\n{\"a\":{\"b\":1}}\n" + statement);
+        var document = context.ParseReused("json\n{\"a\":{\"b\":1}}\n" + statement);
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.InvalidJson, diagnostic.Code);
         Assert.InRange(diagnostic.Span.Start, 0, document.SourceText.Length);
@@ -43,7 +43,7 @@ public sealed class JsonPathTests {
     [Fact]
     public void RepeatedResolution_DoesNotAllocateNormalizedPaths() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("json\n{\"first name\":[{\"\\u0061\":42}]}");
+        var document = context.ParseReused("json\n{\"first name\":[{\"\\u0061\":42}]}");
         JsonDatum root = default;
         foreach (var diagram in document.Descendants<JsonDiagram>())
             Assert.True(diagram.TryGetRoot(out root));

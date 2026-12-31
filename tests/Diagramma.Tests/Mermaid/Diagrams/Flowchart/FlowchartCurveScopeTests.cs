@@ -17,7 +17,7 @@ public sealed class FlowchartCurveScopeTests {
     public void CurveScopes_FollowFamilyPrecedenceAndPreserveExplicitLinkOverrides(string header, string config, string curve) {
         using var context = new MermaidParserContext();
         string body = header + Body + "linkStyle 0 interpolate basis\n";
-        var document = context.Parse("%%{init: " + config + "}%%\n" + body);
+        var document = context.ParseReused("%%{init: " + config + "}%%\n" + body);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         // `layout: swimlane` draws the lanes on both sides; only the curve is under test.
         string layout = config.Contains("'layout':'swimlane'", StringComparison.Ordinal) ? "%%{init: {'layout':'swimlane'}}%%\n" : "";

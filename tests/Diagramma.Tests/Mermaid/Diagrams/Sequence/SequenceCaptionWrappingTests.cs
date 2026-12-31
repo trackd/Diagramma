@@ -19,7 +19,7 @@ public sealed class SequenceCaptionWrappingTests {
     public void ModernBranchCaptions_WrapWithinMeasuredWidthAndClearFollowingMessages(string keyword, string divider, bool dark) {
         string source = Source(keyword, divider, Prose);
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = dark ? DiagramTheme.Dark : DiagramTheme.Default, Width = 300 });
         Assert.True(SequencePixelLayout.Arrange(document, options, null, out var drawing, out var size, out var chart));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -56,7 +56,7 @@ public sealed class SequenceCaptionWrappingTests {
     [InlineData("C()->>C: Report", 255, 288)]
     public void Mermaid13_Sizes(string statements, float width, float height) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("sequenceDiagram\n" + statements);
+        var document = context.ParseReused("sequenceDiagram\n" + statements);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Assert.True(SequencePixelLayout.Arrange(document, options, null, out _, out var size, out _));
         Assert.Equal(width, size.X, 1.5f);
@@ -71,7 +71,7 @@ public sealed class SequenceCaptionWrappingTests {
         string word = string.Concat(Enumerable.Repeat("Å👩‍💻Cafe\u0301", 24));
         string source = "sequenceDiagram\nparticipant A\nparticipant B\nloop " + word + "\nalt Ready\nA->>B: Read\nelse " + word + "\nB-->>A: Result\nend\nend";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = appearance switch { 0 => DiagramTheme.Classic, 1 => DiagramTheme.Default, _ => DiagramTheme.Dark }, Width = 300 });
         Assert.True(SequencePixelLayout.Arrange(document, options, null, out var drawing, out var size, out var chart));
         var loop = Assert.Single(chart.Frames, frame => frame.Kind == SequenceBlockKind.Loop);
@@ -105,7 +105,7 @@ public sealed class SequenceCaptionWrappingTests {
         if (noWrap)
             source = "%%{init: {\"sequence\":{\"wrap\":false}}}%%\n" + source;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = classic ? DiagramTheme.Classic : DiagramTheme.Default, Width = noWrap ? 300 : null });
         Assert.True(SequencePixelLayout.Arrange(document, options, null, out _, out _, out var chart));
         var branch = Assert.Single(chart.Items, item => item.Kind == SequencePixelLayout.ItemKind.Branch);
@@ -123,7 +123,7 @@ public sealed class SequenceCaptionWrappingTests {
     public void ClassicThemes_WrapBranchCaptionsAtMermaidWidthWithoutChangingLogicalEndpoints(string keyword, string divider, int width) {
         string source = Source(keyword, divider, Prose);
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic, Width = width });
         Assert.True(SequencePixelLayout.Arrange(document, options, null, out var drawing, out var size, out var chart));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -142,7 +142,7 @@ public sealed class SequenceCaptionWrappingTests {
     public void HostWrappingAndAuthoredFontMetrics_RemainAuthoritative() {
         string source = "%%{init: {\"sequence\":{\"messageFontSize\":24}}}%%\n" + Source("alt", "else", Prose);
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, WrapWidth = 72 });
         Assert.True(SequencePixelLayout.Arrange(document, options, null, out _, out _, out var chart));
         var branch = Assert.Single(chart.Items, item => item.Kind == SequencePixelLayout.ItemKind.Branch);
@@ -171,8 +171,8 @@ public sealed class SequenceCaptionWrappingAllocationTests {
         const string suffix = "\nB-->>A: Result\nend";
         using var autoContext = new MermaidParserContext();
         using var authoredContext = new MermaidParserContext();
-        var automatic = autoContext.Parse(prefix + "read write read write read write" + suffix);
-        var authored = authoredContext.Parse(prefix + "read write<br/>read write<br/>read write" + suffix);
+        var automatic = autoContext.ParseReused(prefix + "read write read write read write" + suffix);
+        var authored = authoredContext.ParseReused(prefix + "read write<br/>read write<br/>read write" + suffix);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300, WrapWidth = 80 };
         var first = Assert.IsType<PixelScene>(OrNull.Arrange(automatic, options));
         var second = Assert.IsType<PixelScene>(OrNull.Arrange(authored, options));

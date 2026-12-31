@@ -11,7 +11,7 @@ public sealed class C4WrappingTests {
     private const string Body = "C4Context\nSystem_Boundary(g,\"" + Long + "\") {\nSystem(a,\"" + Long + "\")\nSystem(b,\"Other\")\nRel(a,b,\"" + Long + "\")\n}";
     private static string Init(string scoped, string? root = null, string body = Body) => "%%{init:{" + (root is null ? "" : "\"wrap\":" + root + ",") + "\"c4\":{" + scoped + "}}}%%\n" + body;
     private static (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) Draw(MermaidParserContext context, string source, bool modern) {
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         string? title = null;
         var graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, WrapWidth = 100 }, ref title);
         Assert.NotNull(graph);
@@ -184,7 +184,7 @@ public sealed class C4WrappingTests {
     [Fact]
     public void TypedWrapWritesAndUnconfiguredReads_DoNotAllocate() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Body);
+        var document = context.ParseReused(Body);
         var settings = new ConfigurationNumbers.Setting[(int)ConfigurationNumbers.Key.Count];
         for (int i = 0; i < 10; i++) {
             C4Configuration.C4Geometry(document);

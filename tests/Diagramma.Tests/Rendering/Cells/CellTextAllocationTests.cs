@@ -14,7 +14,7 @@ public sealed class CellTextAllocationTests {
     [InlineData("flowchart TD\n A[A rather long label that wraps] --> B{Decision}\n B -->|yes| C\n B -->|no| D", 12_800)]
     public void Render_StaysWithinTheBudget(string source, long budget) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         var options = new TextLayoutOptions { Width = 120 };
         long bytes = Allocations.Measure(() => OrNull.ArrangeText(document, options));
         Assert.True(bytes / 32 <= budget, $"{bytes / 32} bytes a render, budget {budget}");

@@ -39,8 +39,7 @@ public sealed partial class GuideExamples : IDisposable {
     [Fact]
     public void WalkTheTree() {
         // example: WalkTheTree
-        using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("flowchart LR\nA -->|yes| B\nB --> C");
+        using MermaidDocument document = MermaidDocument.Parse("flowchart LR\nA -->|yes| B\nB --> C");
         foreach (FlowchartEdge link in document.Descendants<FlowchartEdge>())
             Console.WriteLine($"Line {link.Node.Line}: {link.From.Id} to {link.To.Id}");
         // end
@@ -125,8 +124,7 @@ public sealed partial class GuideExamples : IDisposable {
     public void CorrectAMistake() {
         // example: CorrectAMistake
         string source = "flowchart LR\nsubgraph Shop\nCart --> Pay";
-        using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        using MermaidDocument document = MermaidDocument.Parse(source);
         foreach (DiagnosticFix fix in MermaidDiagram.GetFixes(document)) {
             Console.WriteLine($"{fix.Diagnostic.Message} {fix.Title}");
             Console.WriteLine(fix.Apply(source));
@@ -138,8 +136,7 @@ public sealed partial class GuideExamples : IDisposable {
     [Fact]
     public void ListAllMessages() {
         // example: ListAllMessages
-        using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("flowchart LR\nA[Start --> B");
+        using MermaidDocument document = MermaidDocument.Parse("flowchart LR\nA[Start --> B");
         foreach (Diagnostic found in document.Diagnostics) {
             var (line, column) = document.GetLineColumn(found.Span.Start);
             Console.WriteLine($"{found.Severity} at {line}:{column}: {found.Message}");
@@ -175,8 +172,7 @@ public sealed partial class GuideExamples : IDisposable {
     [Fact]
     public void DrawOneDocumentTwice() {
         // example: DrawOneDocumentTwice
-        using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("flowchart LR\nA --> B --> C");
+        using MermaidDocument document = MermaidDocument.Parse("flowchart LR\nA --> B --> C");
 
         bool hasText = MermaidDiagram.TryArrangeText(document, out TextScene? text, new TextLayoutOptions { Width = 60 });
         bool hasPicture = MermaidDiagram.TryArrange(document, out PixelScene? picture, new PixelLayoutOptions { MaxNodes = 2 });
@@ -793,8 +789,7 @@ public sealed partial class GuideExamples : IDisposable {
     [Fact]
     public void TellALimit() {
         // example: TellALimit
-        using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("flowchart LR\nA --> B --> C --> D");
+        using MermaidDocument document = MermaidDocument.Parse("flowchart LR\nA --> B --> C --> D");
 
         if (!MermaidDiagram.TryArrange(document, out _, new PixelLayoutOptions { MaxNodes = 3 }))
             foreach (Diagnostic message in document.Diagnostics)

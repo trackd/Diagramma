@@ -116,7 +116,7 @@ public sealed class TrackGeometryConfigurationTests {
 
     private static PixelScene Render(string family, string key, string value, string body, bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("%%{init:{\"" + family + "\":{\"" + key + "\":" + value + "}}}%%\n" + body);
+        var document = context.ParseReused("%%{init:{\"" + family + "\":{\"" + key + "\":" + value + "}}}%%\n" + body);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
         }));

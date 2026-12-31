@@ -12,8 +12,7 @@ public sealed class TroubleshootingExamples {
         var written = new StringWriter();
         TextWriter Console = written;
         // example: SeeEveryMessage
-        using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("flowchart LR\nA[\"$$x^2$$\"] --> B");
+        using MermaidDocument document = MermaidDocument.Parse("flowchart LR\nA[\"$$x^2$$\"] --> B");
         MermaidDiagram.TryArrange(document, out _);
 
         foreach (Diagnostic message in document.Diagnostics)
@@ -49,8 +48,7 @@ public sealed class TroubleshootingExamples {
     [InlineData("flowchart LR\nA[\"<img src='a.png'/>\"]", "HTML in labels is not drawn (for <img>, set imageLabels: true): tags are shown as written.")]
     [InlineData("flowchart LR\nA[\"**Paid**\"]", "Markdown is read only in \"`…`\" or with markdownAlwaysOn: true.")]
     public void AMessage_IsQuotedAsItIsWritten(string source, string message) {
-        using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        using MermaidDocument document = MermaidDocument.Parse(source);
         MermaidDiagram.TryArrange(document, out _);
         Assert.Contains(message, document.Diagnostics.ToArray().Select(static found => found.Message));
         Assert.Contains("`" + message + "`", GuidePageTests.Page(PageName));
@@ -63,8 +61,7 @@ public sealed class TroubleshootingExamples {
     [InlineData("pie\n\"Open\": 2")]
     [InlineData("---\nconfig:\n  theme: dark\n---\nflowchart LR\nA --> B")]
     public void TheAnswer_HasNoMessage(string source) {
-        using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        using MermaidDocument document = MermaidDocument.Parse(source);
         Assert.True(MermaidDiagram.TryArrange(document, out _));
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -72,8 +69,7 @@ public sealed class TroubleshootingExamples {
     [Fact]
     public void AnUnknownTheme_IsQuotedAsTheMessageStarts() {
         const string Start = "Theme \"drak\" is not available; using default.";
-        using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("---\nconfig:\n  theme: drak\n---\nflowchart LR\nA --> B");
+        using MermaidDocument document = MermaidDocument.Parse("---\nconfig:\n  theme: drak\n---\nflowchart LR\nA --> B");
         Assert.True(MermaidDiagram.TryArrange(document, out _));
         Assert.StartsWith(Start, Assert.Single(document.Diagnostics.ToArray()).Message);
         Assert.Contains("`" + Start + "`", GuidePageTests.Page(PageName));
@@ -82,7 +78,7 @@ public sealed class TroubleshootingExamples {
     [Fact]
     public void AClassInAnotherCase_IsQuotedAsItIsWritten() {
         using var context = new MermaidParserContext();
-        Diagnostic said = Assert.Single(context.Parse("flowchart LR\nA --> B\nclass A Red\nclassDef red fill:#f00").Diagnostics.ToArray());
+        Diagnostic said = Assert.Single(context.ParseReused("flowchart LR\nA --> B\nclass A Red\nclassDef red fill:#f00").Diagnostics.ToArray());
         Assert.Contains("`" + said.Message + "`", GuidePageTests.Page(PageName));
     }
 
@@ -115,8 +111,7 @@ public sealed class TroubleshootingExamples {
     [Fact]
     public void AWideText_IsNamedWithBothWidths() {
         string source = "sequenceDiagram\n" + string.Join('\n', Enumerable.Range(1, 8).Select(static i => $"Participant{i}->>Participant{i + 1}: Message {i}"));
-        using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        using MermaidDocument document = MermaidDocument.Parse(source);
         Assert.True(MermaidDiagram.TryArrangeText(document, out _, new TextLayoutOptions { Width = 60 }));
         string message = Assert.Single(document.Diagnostics.ToArray()).Message;
         Assert.Contains("`" + message + "`", GuidePageTests.Page(PageName));

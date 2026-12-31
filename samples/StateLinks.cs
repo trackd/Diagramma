@@ -19,8 +19,7 @@ const string source = """
       click Draft "https://example.test/draft" "Draft details"
       click Review href "https://example.test/review"
     """;
-using var context = new MermaidParserContext();
-var document = context.Parse(source);
+using MermaidDocument document = MermaidDocument.Parse(source);
 var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Default });
 if (scene is null)
     throw new InvalidOperationException("The sample could not be arranged.");

@@ -47,7 +47,7 @@ public sealed class MermaidNamesTests {
     /// <summary>The remarks on a source, and its drawing when there are none.</summary>
     private static (int Remarks, string Svg) Read(MermaidParserContext reader, string source, string value) {
         source = source.Replace("¦", value, StringComparison.Ordinal);
-        MermaidDocument read = reader.Parse(source);
+        MermaidDocument read = reader.ParseReused(source);
         _ = Diagramma.Tests.OrNull.Arrange(read);
         return read.Diagnostics.Length > 0 ? (read.Diagnostics.Length, "") : (0, MermaidDiagram.ToSvg(source, layout: new() { IdPrefix = "x", IncludeSource = false }));
     }
@@ -100,7 +100,7 @@ public sealed class MermaidNamesTests {
         }
         using var reader = new MermaidParserContext();
         foreach (string header in MermaidNames.Headers) {
-            DiagramType type = reader.Parse(header).Type!.Value;
+            DiagramType type = reader.ParseReused(header).Type!.Value;
             if (MermaidNames.GetValues(type, header).Count == 0 && Read(reader, header + " ¦", "zzz") is { Remarks: > 0 } other)
                 Assert.False(Takes(Read(reader, header + " ¦", "LR"), other), header);
         }

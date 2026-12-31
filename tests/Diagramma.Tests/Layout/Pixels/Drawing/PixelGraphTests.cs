@@ -170,7 +170,7 @@ public sealed class PixelGraphTests {
 
     private static PixelGraph Arrange(string source, PixelLayoutOptions? options = null) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors, string.Join("; ", document.Diagnostics.ToArray().Select(d => d.Code.ToString())));
         PixelLayoutOptions layout = options ?? new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal };
         string? caption = null;
@@ -956,7 +956,7 @@ public sealed class PixelGraphTests {
     [Fact]
     public void Mindmap_UnresolvedIconsAreReportedAndShownAsWritten() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("mindmap\n  root\n    Book\n    ::icon( fa fa-book )\n    Circle((C))\n    ::icon(fa fa-skull)\n    Plain");
+        MermaidDocument document = context.ParseReused("mindmap\n  root\n    Book\n    ::icon( fa fa-book )\n    Circle((C))\n    ::icon(fa fa-skull)\n    Plain");
         Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         Assert.Contains(document.Diagnostics.ToArray(), static diagnostic => diagnostic is { Code: DiagnosticCode.NotRendered, Severity: DiagnosticSeverity.Info });
         string? caption = null;
@@ -982,7 +982,7 @@ public sealed class PixelGraphTests {
     [Fact]
     public void Mindmap_AResolvedIconIsNotShownAsWritten() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("mindmap\n  root\n    Star\n    ::icon(fa fa-nothing)\n    ::icon(fa fa-star)");
+        MermaidDocument document = context.ParseReused("mindmap\n  root\n    Star\n    ::icon(fa fa-nothing)\n    ::icon(fa fa-star)");
         string? caption = null;
         PixelGraph.Box star = MindmapLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, ref caption)!.Boxes[1];
         Assert.Equal("*", star.IconGlyph);

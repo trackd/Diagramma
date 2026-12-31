@@ -11,7 +11,7 @@ public sealed class C4BetaDarkPaintTests {
     public void DarkRoleText_ReachesCpuGlyphsAndOriginalNodeHits(bool modern) {
         const string source = "%%{init:{\"theme\":\"dark\"}}%%\nc4-beta\nlegend off\nperson user \"User\"\ncontainer api \"API\"\nuser --> api : \"Uses\"";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         var effective = ThemeReader.Apply(document, options);

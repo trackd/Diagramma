@@ -11,7 +11,7 @@ Every drawing takes the same three steps:
 | Mermaid text | SVG or PNG | `MermaidDiagram.ToSvg` or `ToPng` |
 | Mermaid text | terminal text or a terminal image | `MermaidDiagram.ToText` or `ToTerminal` |
 | Mermaid text | one layout in several formats | `MermaidDiagram.Arrange`, then an `ImageRenderer`; for text `ArrangeText`, then `ToText` |
-| Mermaid text | all messages, or several drawings | a `MermaidParserContext` first |
+| Mermaid text | all messages, or several drawings | `MermaidDocument.Parse` first |
 | your own data | any of these | a [builder](builders.md) |
 
 ## Terminal text
@@ -72,7 +72,7 @@ Settings you are most likely to need:
 
 ## Messages
 
-A `MermaidParserContext` gives you a `MermaidDocument`: the diagram as it was read, with a list of messages. You can lay out
+`MermaidDocument.Parse` gives you the diagram as it was read, with a list of messages. You can lay out
 the same document several times.
 
 ```csharp
@@ -80,8 +80,7 @@ using Diagramma;
 using Diagramma.Mermaid;
 using Diagramma.Rendering;
 
-using var context = new MermaidParserContext();
-MermaidDocument document = context.Parse("flowchart LR\nA --> B --> C");
+using MermaidDocument document = MermaidDocument.Parse("flowchart LR\nA --> B --> C");
 
 bool hasText = MermaidDiagram.TryArrangeText(document, out TextScene? text, new TextLayoutOptions { Width = 60 });
 bool hasPicture = MermaidDiagram.TryArrange(document, out PixelScene? picture, new PixelLayoutOptions { MaxNodes = 2 });
@@ -116,8 +115,7 @@ own can walk it:
 using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Flowchart;
 
-using var context = new MermaidParserContext();
-MermaidDocument document = context.Parse("flowchart LR\nA -->|yes| B\nB --> C");
+using MermaidDocument document = MermaidDocument.Parse("flowchart LR\nA -->|yes| B\nB --> C");
 foreach (FlowchartEdge link in document.Descendants<FlowchartEdge>())
     Console.WriteLine($"Line {link.Node.Line}: {link.From.Id} to {link.To.Id}");
 ```
@@ -178,11 +176,11 @@ The references come from the diagram's text. If you didn't write that text, chec
 
 ## Good to know
 
-- `MermaidParserContext` and `ImageRenderer` keep their memory for the next drawing. Reuse them, one of each per thread.
-- `context.Parse` gives back the same `MermaidDocument` each time, with the new diagram in it. Finish with one diagram before you
-  parse the next, or use one context for each document you keep. A tree node from the earlier diagram throws
-  `ObjectDisposedException`, and so does a document whose context is disposed.
-- Several threads may draw one `MermaidDocument` at the same time, while nobody parses with its context.
+- A server or an editor that draws one diagram after another can keep an `ImageRenderer` and a `MermaidParserContext`, one of each per
+  thread. They use their memory again for the next drawing.
+- `context.ParseReused` gives back the same `MermaidDocument` each time, with the new diagram in it. Finish with one diagram before you
+  read the next. A tree node from the earlier diagram throws `ObjectDisposedException`, and so does a document whose context is disposed.
+- Several threads may draw one `MermaidDocument` at the same time, as long as no context reads another text into it.
 - Several threads may draw one `PixelScene` at the same time, each with its own `ImageRenderer`. Only `MarkPart` and `MarkAt`
   change a scene: call them while no other thread uses it.
 - `MermaidDiagram`'s own methods can be called from any thread.

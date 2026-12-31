@@ -10,9 +10,9 @@ public sealed class SankeyRecoveryTests {
         const string source = "sankey\nA,B,-2\nB,C,1;\nC,D,nope";
         using var context = new MermaidParserContext();
         for (int i = 0; i < 3; i++)
-            Assert.False(context.Parse(source).HasErrors);
-        Assert.Equal(0, Allocations.Measure(() => context.Parse(source)));
-        Assert.Equal(3, context.Parse(source).Diagnostics.ToArray().Length);
+            Assert.False(context.ParseReused(source).HasErrors);
+        Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source)));
+        Assert.Equal(3, context.ParseReused(source).Diagnostics.ToArray().Length);
     }
 
     [Theory]
@@ -24,7 +24,7 @@ public sealed class SankeyRecoveryTests {
     public void InvalidNumbers_RetainSourceValuesAndWarnWithoutDiscardingTheDiagram(string text, double expected) {
         string source = "sankey\nWrong,B," + text + "\nRecovered,C,3";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         var warning = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal((DiagnosticSeverity.Warning, DiagnosticCode.SankeyInvalidValue), (warning.Severity, warning.Code));
@@ -55,7 +55,7 @@ public sealed class SankeyRecoveryTests {
     [InlineData("0x10", 0)]
     public void TrailingValueText_UsesTheDecimalPrefixWithAWarning(string text, double expected) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("sankey\nA,B," + text);
+        var document = context.ParseReused("sankey\nA,B," + text);
         Assert.False(document.HasErrors);
         var warning = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal((DiagnosticSeverity.Warning, DiagnosticCode.SankeyValueTrailingText), (warning.Severity, warning.Code));
@@ -68,7 +68,7 @@ public sealed class SankeyRecoveryTests {
     [Fact]
     public void QuotedValue_IsACsvFieldAndKeepsItsContentSpan() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("sankey\nA,B,\" 2.5 \"");
+        var document = context.ParseReused("sankey\nA,B,\" 2.5 \"");
         Assert.Empty(document.Diagnostics.ToArray());
         foreach (var link in document.Descendants<SankeyLink>()) {
             Assert.Equal(2.5, link.Value);
@@ -80,7 +80,7 @@ public sealed class SankeyRecoveryTests {
     [Fact]
     public void ExtraCsvField_RemainsASyntaxErrorAndRecoversAtTheNextRecord() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("sankey\nA,B,1,2\nRecovered,End,3");
+        var document = context.ParseReused("sankey\nA,B,1,2\nRecovered,End,3");
         Assert.True(document.HasErrors);
         Assert.Equal(DiagnosticCode.InvalidLink, Assert.Single(document.Diagnostics.ToArray()).Code);
         int count = 0;
@@ -102,7 +102,7 @@ public sealed class SankeyRecoveryTests {
     [InlineData("a,😀 👩\u200D💻,1", "😀 👩\u200D💻")]
     public void Name_InAnyScriptIsDrawnWithAWarning(string record, string name) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("sankey\n" + record + "\nx,Ålesund,1");
+        var document = context.ParseReused("sankey\n" + record + "\nx,Ålesund,1");
         Diagnostic warning = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal((DiagnosticSeverity.Warning, DiagnosticCode.NotInMermaid), (warning.Severity, warning.Code));
         Assert.Contains("Mermaid 13 refuses this name", warning.Message, StringComparison.Ordinal);
@@ -127,7 +127,7 @@ public sealed class SankeyRecoveryTests {
     [InlineData("a,b,１", "digits 0 to 9")]
     public void Field_WithWhatIsNoNameOrNumberIsRefusedAndSaysWhy(string record, string message) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("sankey\n" + record.Replace("{half a pair}", "\uD83D", StringComparison.Ordinal) + "\nx,y,1");
+        var document = context.ParseReused("sankey\n" + record.Replace("{half a pair}", "\uD83D", StringComparison.Ordinal) + "\nx,y,1");
         Diagnostic error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal((DiagnosticSeverity.Error, DiagnosticCode.InvalidLink), (error.Severity, error.Code));
         Assert.Contains(message, error.Message, StringComparison.OrdinalIgnoreCase);

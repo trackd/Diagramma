@@ -12,7 +12,7 @@ public sealed class CartesianWidthExportTests {
     public void ClassicNumericEndpoints_StayInsideFittedCanvas(int width) {
         const string source = "xychart\ntitle Load\nx-axis Time 0 --> 100\ny-axis Value -0.4 --> 0.4\nline [-0.3,0,0.3]";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.True(CartesianLayout.Arrange(document, new PixelLayoutOptions { Width = width }, null, out var drawing, out var size));
         var endpoint = Assert.Single(drawing.Labels, label => label.Value == "100");
         Assert.True(endpoint.Left + endpoint.Width <= size.X, $"Numeric endpoint exceeds {size.X}: {endpoint.Left + endpoint.Width}.");
@@ -23,7 +23,7 @@ public sealed class CartesianWidthExportTests {
     public void HiddenBottomDecorations_KeepClassicVerticalTickInsideCanvas() {
         const string source = "%%{init:{'xyChart':{'xAxis':{'showTitle':false,'showLabel':false},'showLegend':false}}}%%\nxychart\nx-axis [Jan,Feb,Mar]\ny-axis 0 --> 100\nbar [20,40,60]";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.True(CartesianLayout.Arrange(document, new PixelLayoutOptions(), null, out var drawing, out var size));
         var endpoint = Assert.Single(drawing.Labels, label => label.Value == "0");
         Assert.True(endpoint.Y + endpoint.LineHeight / 2 <= size.Y);
@@ -38,7 +38,7 @@ public sealed class CartesianWidthExportTests {
     public void FittedCharts_RetainCpuGlyphsWholePartsAndSourceOwnedHits(bool modern, bool horizontal) {
         string source = "xychart" + (horizontal ? " horizontal" : "") + "\ntitle Revenue\nx-axis Months [Jan,Feb,Mar]\ny-axis Sales 0 --> 100\nbar Orders [20,40,60]\nline Trend [30,50,70]";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300 };
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.True(CartesianLayout.Arrange(document, options, null, out var drawing, out var size));

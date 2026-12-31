@@ -38,7 +38,7 @@ public sealed class EventModelingRuntimeTests {
         JsonElement entry = EventModelingConformanceTests.Case(id);
         JsonElement expected = entry.GetProperty("expected");
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(entry.GetProperty("source").GetString()!);
+        MermaidDocument document = context.ParseReused(entry.GetProperty("source").GetString()!);
         if (expected.GetProperty("errors").GetInt32() > 0) {
             Assert.True(document.HasErrors);
             return;
@@ -80,7 +80,7 @@ public sealed class EventModelingRuntimeTests {
     public void DomainPatterns_PreserveInformationFlow(string pattern, string kinds, string connections) {
         string source = EventModelingConformanceTests.Case("pattern-" + pattern).GetProperty("source").GetString()!;
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Empty(document.Diagnostics.ToArray());
         var roles = new List<string>();
@@ -97,8 +97,8 @@ public sealed class EventModelingRuntimeTests {
         const string source = "eventmodeling tf 1 ui Shop.Start tf 2 ui Other.Middle tf 3 cmd End ->> 1";
         PixelScene scene;
         using (var context = new MermaidParserContext()) {
-            scene = Assert.IsType<PixelScene>(OrNull.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
-            context.Parse("pie\n\"Unrelated\": 1");
+            scene = Assert.IsType<PixelScene>(OrNull.Arrange(context.ParseReused(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+            context.ParseReused("pie\n\"Unrelated\": 1");
         }
         for (int part = 0; part < scene.Parts.Count; part++) {
             if (scene.Parts[part].Kind != ScenePartKind.Node)
@@ -152,7 +152,7 @@ public sealed class EventModelingRuntimeTests {
     [Fact]
     public void Limits_CanRetryAfterRendererBudgetFailure() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("eventmodeling tf 1 ui Start tf 2 cmd Place");
+        MermaidDocument document = context.ParseReused("eventmodeling tf 1 ui Start tf 2 cmd Place");
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, MaxNodes = 1 }));
         Assert.Equal(DiagnosticCode.TooManyNodes, Assert.Single(document.Diagnostics.ToArray()).Code);
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, MaxNodes = 2 }));
@@ -167,7 +167,7 @@ public sealed class EventModelingRuntimeTests {
     public void Limits_NodeBudgetIsInclusiveAndPreservesParsedFrames(int maximum, bool fits) {
         const string source = "eventmodeling tf 1 ui Start tf 2 cmd Place";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         PixelScene? scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, MaxNodes = maximum });
         Assert.Equal(fits, scene is not null);
         int frames = 0;
@@ -188,7 +188,7 @@ public sealed class EventModelingRuntimeTests {
     [InlineData(2, true)]
     public void Limits_EdgeBudgetCountsWrittenReferencesBeforeDeduplication(int maximum, bool fits) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("eventmodeling tf 1 ui Start tf 2 cmd Place ->> 1 ->> 1");
+        MermaidDocument document = context.ParseReused("eventmodeling tf 1 ui Start tf 2 cmd Place ->> 1 ->> 1");
         PixelScene? scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, MaxEdges = maximum });
         Assert.Equal(fits, scene is not null);
         if (fits) {
@@ -204,7 +204,7 @@ public sealed class EventModelingRuntimeTests {
     [InlineData(1, true)]
     public void Limits_EdgeBudgetIncludesInferredRelations(int maximum, bool fits) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("eventmodeling tf 1 ui Start tf 2 cmd Place");
+        MermaidDocument document = context.ParseReused("eventmodeling tf 1 ui Start tf 2 cmd Place");
         PixelScene? scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, MaxEdges = maximum });
         Assert.Equal(fits, scene is not null);
         if (fits)
@@ -218,7 +218,7 @@ public sealed class EventModelingRuntimeTests {
     [InlineData(4097, false)]
     public void Limits_AccessibilityLengthIsInclusive(int length, bool fits) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("eventmodeling accTitle: " + new string('x', length) + "\ntf 1 evt Order");
+        MermaidDocument document = context.ParseReused("eventmodeling accTitle: " + new string('x', length) + "\ntf 1 evt Order");
         PixelScene? scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         Assert.Equal(fits, scene is not null);
         if (fits)
@@ -236,7 +236,7 @@ public sealed class EventModelingRuntimeTests {
     [InlineData("1e30", false)]
     public void Limits_UnrepresentableDimensionsReportLayoutDiagnostic(string padding, bool fits) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse($"%%{{init: {{'eventmodeling': {{'padding': '{padding}'}}}}}}%%\neventmodeling");
+        MermaidDocument document = context.ParseReused($"%%{{init: {{'eventmodeling': {{'padding': '{padding}'}}}}}}%%\neventmodeling");
         PixelScene? scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         Assert.Equal(fits, scene is not null);
         if (fits) {
@@ -259,7 +259,7 @@ public sealed class EventModelingRuntimeTests {
     [InlineData("1000000.1")]
     public void Limits_PaddingUsesPixelToleranceRatherThanDoublePrecisionGeometry(string padding) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse($"%%{{init: {{'eventmodeling': {{'padding': '{padding}'}}}}}}%%\neventmodeling");
+        MermaidDocument document = context.ParseReused($"%%{{init: {{'eventmodeling': {{'padding': '{padding}'}}}}}}%%\neventmodeling");
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         // A padding this large is over the 16-megapixel raster: the only warning is RasterTooLarge.
         Assert.DoesNotContain(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code != DiagnosticCode.RasterTooLarge);
@@ -297,7 +297,7 @@ public sealed class EventModelingRuntimeTests {
         }
         var face = new ContentFont();
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source.ToString());
+        MermaidDocument document = context.ParseReused(source.ToString());
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = (modern ? DiagramTheme.Default : DiagramTheme.Classic) with { Text = 0x223344 }, FontResolver = face,
         }));
@@ -338,7 +338,7 @@ public sealed class EventModelingRuntimeTests {
             : "%%{init: {'themeVariables': {'fontSize': 999999}}}%%\neventmodeling tf 1 evt Order [[Payload]]\ndata Payload {\n"
                 + string.Concat(Enumerable.Repeat("x\n", 2000)) + "}";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal,
             FontResolver = axis == "wide" ? new ContentFont { Advance = 1e12f } : null,

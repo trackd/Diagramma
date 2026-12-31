@@ -11,7 +11,7 @@ public sealed class ArchitectureQuotedTextTests {
     public void MultilineServiceText_StaysInsideItsMeasuredBody(bool modern) {
         const string source = "architecture-beta\nservice a \"one\ntwo\"[\"three\nfour\"]";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.True(ArchitectureLayout.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
         }, null, out var builder, out var size));
@@ -34,7 +34,7 @@ public sealed class ArchitectureQuotedTextTests {
     public void QuotedTitles_KeepRawSpansAndDecodeEscapedQuotesOnce(string body, string raw, string visible) {
         string source = "architecture-beta\n" + body;
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray());
         int count = 0;
         foreach (var service in document.Descendants<ArchitectureService>()) {
@@ -50,9 +50,9 @@ public sealed class ArchitectureQuotedTextTests {
             Assert.Empty(document.Diagnostics.ToArray());
         }
         for (int i = 0; i < 4; i++)
-            Assert.False(context.Parse(source).HasErrors);
-        long allocated = Allocations.Measure(() => context.Parse(source));
-        document = context.Parse(source);
+            Assert.False(context.ParseReused(source).HasErrors);
+        long allocated = Allocations.Measure(() => context.ParseReused(source));
+        document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         Assert.Equal(0, allocated);
     }
@@ -63,7 +63,7 @@ public sealed class ArchitectureQuotedTextTests {
     public void TextIcons_UseTheirStringEscapesAndRetainTheOriginalToken(string icon, string visible) {
         string source = "architecture-beta\nservice a " + icon + "[API]";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray());
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         string[] painted = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants()
@@ -79,7 +79,7 @@ public sealed class ArchitectureQuotedTextTests {
     public void MultilineQuotedTokens_KeepParentsEndpointsAndAuthoredRanges(string newline) {
         string source = ("architecture-beta\ngroup g(cloud)[\"Group\nname\"]\nservice a \"API\nicon\"[\"Receive\nrequests\"] in g\nservice b(database)[Store] in g\na:R -[\"Read\nrecord\"]-> L:b").Replace("\n", newline, StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray().Where(static diagnostic => diagnostic.Code != DiagnosticCode.MultilineString));
         int services = 0;
         foreach (var service in document.Descendants<ArchitectureService>()) {
@@ -111,7 +111,7 @@ public sealed class ArchitectureQuotedTextTests {
     public void EdgeTitle_WithAnEmbeddedTerminatorDoesNotChangeTheEndpoints() {
         const string source = "architecture-beta\nservice a\nservice b\na:R -[\"literal ]- caption\"]-> L:b";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray());
         foreach (var edge in document.Descendants<ArchitectureEdge>()) {
             Assert.Equal("literal ]- caption", edge.Title.ToString());
@@ -131,7 +131,7 @@ public sealed class ArchitectureQuotedTextTests {
     public void UnclosedToken_ReportsOnce(string invalid, DiagnosticCode code, string at) {
         string source = "architecture-beta\n" + invalid + "\nservice next(server)[\"Good\"]";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray().Where(static diagnostic => diagnostic.Code != DiagnosticCode.MultilineString));
         Assert.Equal(code, diagnostic.Code);
         Assert.StartsWith(at, document.Text(diagnostic.Span).ToString(), StringComparison.Ordinal);
@@ -141,7 +141,7 @@ public sealed class ArchitectureQuotedTextTests {
     public void CompletedMultilineToken_ConsumesItsTrailingCommentAndProtectsInnerStatements() {
         const string source = "architecture-beta\nservice a[\"first\naccTitle: still text\nlast\"] %% trailing comment\nservice b(server)[B]";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray().Where(static diagnostic => diagnostic.Code != DiagnosticCode.MultilineString));
         int count = 0;
         foreach (var service in document.Descendants<ArchitectureService>()) {
@@ -163,9 +163,9 @@ public sealed class ArchitectureQuotedTextTests {
         string source = "architecture-beta\nservice a \"Icon\ntext\"[\"Line\ntext\"]\nservice b(server)[B]\na:R -[\"Literal ]- caption\"]-> L:b".Replace("\n", newline, StringComparison.Ordinal);
         using var context = new MermaidParserContext();
         for (int i = 0; i < 8; i++)
-            Assert.False(context.Parse(source).HasErrors);
-        long allocated = Allocations.Measure(() => context.Parse(source));
-        MermaidDocument document = context.Parse(source);
+            Assert.False(context.ParseReused(source).HasErrors);
+        long allocated = Allocations.Measure(() => context.ParseReused(source));
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         Assert.Equal(0, allocated);
     }
@@ -180,7 +180,7 @@ public sealed class ArchitectureQuotedTextTests {
         foreach (string source in sources) {
             for (int length = 0; length <= source.Length; length++) {
                 string prefix = source[..length];
-                MermaidDocument document = reused.Parse(prefix);
+                MermaidDocument document = reused.ParseReused(prefix);
                 bool errors = document.HasErrors;
                 foreach (var diagnostic in document.Diagnostics) {
                     Assert.InRange(diagnostic.Span.Start, 0, prefix.Length);
@@ -202,7 +202,7 @@ public sealed class ArchitectureQuotedTextTests {
                     _ = document.Text(edge.ToSpan);
                 }
                 using var fresh = new MermaidParserContext();
-                Assert.Equal(errors, fresh.Parse(prefix).HasErrors);
+                Assert.Equal(errors, fresh.ParseReused(prefix).HasErrors);
             }
         }
     }

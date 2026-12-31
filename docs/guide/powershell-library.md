@@ -190,13 +190,11 @@ It prints:
 Line 2: Unbalanced bracket.
 ```
 
-To see every message, warnings too, read the diagram with a `MermaidParserContext`:
+To see every message, warnings too, read the diagram with `MermaidDocument`:
 
 ```powershell
-$context = [Diagramma.Mermaid.MermaidParserContext]::new()
-$document = $context.Parse("flowchart LR`nA[Start --> B")
+$document = [Diagramma.Mermaid.MermaidDocument]::Parse("flowchart LR`nA[Start --> B")
 $document.GetDiagnostics() | ForEach-Object { "$($_.Severity): $($_.Message)" }
-$context.Dispose()
 ```
 
 It prints:
@@ -211,11 +209,10 @@ For many mistakes there is a correction:
 
 ```powershell
 $source = "flowchart LR`nsubgraph Shop`nCart --> Pay"
-$context = [Diagramma.Mermaid.MermaidParserContext]::new()
-$fixes = [Diagramma.Mermaid.MermaidDiagram]::GetFixes($context.Parse($source))
+$document = [Diagramma.Mermaid.MermaidDocument]::Parse($source)
+$fixes = [Diagramma.Mermaid.MermaidDiagram]::GetFixes($document)
 $fixes | ForEach-Object { "$($_.Diagnostic.Message) $($_.Title)" }
 $fixes[0].Apply($source)
-$context.Dispose()
 ```
 
 It prints:

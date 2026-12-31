@@ -31,7 +31,7 @@ public sealed class StatementLineEndingTests {
         using var parser = new MermaidParserContext();
         foreach (string ending in new[] { "\n", "\r\n", "\r" }) {
             string input = source.Replace("\n", ending, StringComparison.Ordinal);
-            var document = parser.Parse(input);
+            var document = parser.ParseReused(input);
             Assert.False(document.HasErrors);
             foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
                 var options = new PixelLayoutOptions { DefaultTheme = theme, Width = 300 };
@@ -44,7 +44,7 @@ public sealed class StatementLineEndingTests {
                     actual.Parts.Select(part => part.SourceSpan is { } span ? input.AsSpan(span.Start, span.Length).ToString().ReplaceLineEndings("\n") : null));
             }
             Assert.Empty(document.Diagnostics.ToArray());
-            Assert.Equal(0, Allocations.Measure(() => parser.Parse(input), warmup: 256));
+            Assert.Equal(0, Allocations.Measure(() => parser.ParseReused(input), warmup: 256));
         }
     }
 
@@ -55,7 +55,7 @@ public sealed class StatementLineEndingTests {
     public void Json_StillRejectsSameLineSuffixesAndRawStringLineBreaks(string source) {
         using var parser = new MermaidParserContext();
         foreach (string ending in new[] { "\n", "\r\n", "\r" }) {
-            var document = parser.Parse(source.Replace("\n", ending, StringComparison.Ordinal));
+            var document = parser.ParseReused(source.Replace("\n", ending, StringComparison.Ordinal));
             Assert.True(document.HasErrors);
             var diagnostic = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.InvalidJson, diagnostic.Code);
@@ -70,11 +70,11 @@ public sealed class StatementLineEndingTests {
         using var parser = new MermaidParserContext();
         foreach (string ending in new[] { "\n", "\r\n", "\r" }) {
             string source = header + ending + "bad = @" + ending + "good = " + definition + ";";
-            var document = parser.Parse(source);
+            var document = parser.ParseReused(source);
             var diagnostic = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal("@", document.Text(diagnostic.Span).ToString());
             Assert.Equal((2, 7), document.GetLineColumn(diagnostic.Span.Start));
-            Assert.Equal(0, Allocations.Measure(() => parser.Parse(source), warmup: 256));
+            Assert.Equal(0, Allocations.Measure(() => parser.ParseReused(source), warmup: 256));
         }
     }
 
@@ -90,7 +90,7 @@ public sealed class StatementLineEndingTests {
         using var parser = new MermaidParserContext();
         foreach (string ending in new[] { "\n", "\r\n", "\r" }) {
             string input = source.Replace("\n", ending, StringComparison.Ordinal);
-            var document = parser.Parse(input);
+            var document = parser.ParseReused(input);
             var diagnostic = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(invalid, document.Text(diagnostic.Span).ToString());
             bool recovered = false;
@@ -98,7 +98,7 @@ public sealed class StatementLineEndingTests {
                 if (node.Kind is SyntaxKind.SequenceMessage or SyntaxKind.StateTransition or SyntaxKind.ClassRelation or SyntaxKind.EntityRelationship)
                     recovered |= node.Text.Contains("After", StringComparison.Ordinal);
             Assert.True(recovered);
-            Assert.Equal(0, Allocations.Measure(() => parser.Parse(input), warmup: 256));
+            Assert.Equal(0, Allocations.Measure(() => parser.ParseReused(input), warmup: 256));
         }
     }
 }

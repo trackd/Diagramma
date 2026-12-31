@@ -16,7 +16,7 @@ public sealed class TreeViewHostIconTests {
     public void ExplicitHostIcons_PreserveSpansHierarchyAndSemanticText(bool modern, string newline) {
         string source = "%% 😀\ntreeView-beta\nsrc/ icon(pack:folder)\n  app.js icon(pack:code) ## Entry point\n  hidden.txt icon(none)".Replace("\n", newline, StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var host = new Resolver();
         var baseline = Arrange(document, modern, null);
         var actual = Arrange(document, modern, host);
@@ -33,7 +33,7 @@ public sealed class TreeViewHostIconTests {
             Assert.InRange(actual.HitTest(point, 0), 1, 2);
         }
         string before = FlatSvg.EncodeToString(actual, new RasterOptions());
-        context.Parse("pie\n\"Different\":1");
+        context.ParseReused("pie\n\"Different\":1");
         Assert.Equal(before, FlatSvg.EncodeToString(actual, new RasterOptions()));
     }
 
@@ -43,7 +43,7 @@ public sealed class TreeViewHostIconTests {
     public void MappedHostIcons_KeepFilenameExtensionAndExplicitPrecedence(bool modern) {
         const string source = "%%{init:{'treeView':{'showIcons':true,'filenameIcons':{\"first.js\":\"pack:name\",\"folder\":\"pack:ignored\"},'extensionIcons':{'js':\"pack:extension\"}}}}%%\ntreeView-beta\nfirst.js\nsecond.JS\nexplicit.js icon(pack:explicit)\nhidden.js icon(none)\nfolder/";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var host = new Resolver();
         var actual = Arrange(document, modern, host);
         Assert.Equal(new[] { "pack:name", "pack:extension", "pack:explicit" }, host.Calls.Select(call => call.Name));
@@ -58,7 +58,7 @@ public sealed class TreeViewHostIconTests {
     [InlineData("%%{init:{'treeView':{'showIcons':true,'extensionIcons':{'js':'pack:code'}}}}%%\n", "'pack:code'")]
     public void EscapedMappingValues_ResolveDecodedNamesAtOriginalValueSpans(string configuration, string original) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(configuration + "treeView-beta\napp.js");
+        var document = context.ParseReused(configuration + "treeView-beta\napp.js");
         var host = new Resolver();
         Arrange(document, true, host);
         var call = Assert.Single(host.Calls);
@@ -72,7 +72,7 @@ public sealed class TreeViewHostIconTests {
     [InlineData(true)]
     public void EscapedBuiltinMappings_AllowHostOverridesWhileNoneSkipsResolution(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("%%{init:{'treeView':{'showIcons':true,'filenameIcons':{\"a.js\":\"\\u0066ile\",\"b.js\":\"\\u006eone\"}}}}%%\ntreeView-beta\na.js\nb.js");
+        var document = context.ParseReused("%%{init:{'treeView':{'showIcons':true,'filenameIcons':{\"a.js\":\"\\u0066ile\",\"b.js\":\"\\u006eone\"}}}}%%\ntreeView-beta\na.js\nb.js");
         var host = new Resolver { AllNames = true };
         var actual = Arrange(document, modern, host);
         var call = Assert.Single(host.Calls);
@@ -88,7 +88,7 @@ public sealed class TreeViewHostIconTests {
     public void DisabledAutomaticIcons_StillResolveExplicitReferences(bool modern) {
         const string source = "%%{init:{'treeView':{'showIcons':false,'extensionIcons':{'js':\"pack:mapped\"}}}}%%\ntreeView-beta\na.js\nb.js icon(pack:explicit)\nc.js icon(none)";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var host = new Resolver();
         var actual = Arrange(document, modern, host);
         Assert.Equal("pack:explicit", Assert.Single(host.Calls).Name);
@@ -103,7 +103,7 @@ public sealed class TreeViewHostIconTests {
     [InlineData(true, true)]
     public void MissingOrInvalidHostAnswers_KeepLabelsAndDeduplicateWarnings(bool modern, bool invalid) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("treeView-beta\na icon(pack:missing)\nb icon(file)\nc icon(none)");
+        var document = context.ParseReused("treeView-beta\na icon(pack:missing)\nb icon(file)\nc icon(none)");
         var host = new Resolver { Available = invalid, Invalid = invalid };
         for (int retry = 0; retry < 2; retry++) {
             var actual = Arrange(document, modern, host);
@@ -120,7 +120,7 @@ public sealed class TreeViewHostIconTests {
     [InlineData(true)]
     public void HostAnswers_AreResolvedAgainWithoutChangingEarlierScenes(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("treeView-beta\na icon(pack:code)");
+        var document = context.ParseReused("treeView-beta\na icon(pack:code)");
         var host = new Resolver();
         var first = Arrange(document, modern, host);
         string before = FlatSvg.EncodeToString(first, new RasterOptions());
@@ -136,7 +136,7 @@ public sealed class TreeViewHostIconTests {
     [InlineData(true)]
     public void WideHostIcons_FitTheExistingSlotAndPaintAtBothRasterScales(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("treeView-beta\nitem icon(pack:code)");
+        var document = context.ParseReused("treeView-beta\nitem icon(pack:code)");
         var host = new Resolver();
         var actual = Arrange(document, modern, host);
         var glyph = Assert.Single(Glyphs(actual));
@@ -160,7 +160,7 @@ public sealed class TreeViewHostIconTests {
     [Fact]
     public void PlainMappingReferences_StaySourceBackedAndWarmedLookupDoesNotAllocate() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("%%{init:{'treeView':{'extensionIcons':{'js':\"pack:code\"}}}}%%\ntreeView-beta\na.js");
+        var document = context.ParseReused("%%{init:{'treeView':{'extensionIcons':{'js':\"pack:code\"}}}}%%\ntreeView-beta\na.js");
         var mappings = TreeViewConfiguration.TreeViewIconMappings(document);
         Assert.Null(Assert.Single(mappings.ToArray()).DecodedReference);
         int matches = 0;
@@ -181,7 +181,7 @@ public sealed class TreeViewHostIconTests {
     [Fact]
     public void DecliningHost_DoesNotAddArrangementAllocations() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("%%{init:{'treeView':{'showIcons':true,'extensionIcons':{'js':\"pack:code\"}}}}%%\ntreeView-beta\na.js\nb icon(pack:other)");
+        var document = context.ParseReused("%%{init:{'treeView':{'showIcons':true,'extensionIcons':{'js':\"pack:code\"}}}}%%\ntreeView-beta\na.js\nb icon(pack:other)");
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         var hosted = options with { IconResolver = new DecliningHost() };
         PixelScene? last = null;

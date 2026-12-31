@@ -238,7 +238,7 @@ public sealed class StateSyntaxTests {
     [InlineData("stateDiagram-v2\n%% nothing", DiagnosticCode.EmptyDiagram)]
     public void LoweringLimits_AreDiagnostics(string source, DiagnosticCode code) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         Assert.False(StateLayout.Arrange(document, 80, null, null, out _));
         Assert.Equal([code], Codes(document));
@@ -248,17 +248,17 @@ public sealed class StateSyntaxTests {
     public void LoweringLimits_NotesAndDepth() {
         using var context = new MermaidParserContext();
         string notes = "stateDiagram-v2\nA --> B\n" + string.Join('\n', Enumerable.Range(0, StateLayout.MaxNotes + 1).Select(i => $"note right of A: n{i}"));
-        MermaidDocument document = context.Parse(notes);
+        MermaidDocument document = context.ParseReused(notes);
         Assert.False(StateLayout.Arrange(document, 240, null, null, out _));
         Assert.Equal([DiagnosticCode.TooManyStatements], Codes(document));
         const int Depth = StateLayout.MaxCompositeDepth + 1;
         string deep = "stateDiagram-v2\n" + string.Concat(Enumerable.Range(0, Depth).Select(i => $"state C{i} {{\n")) + "X --> Y\n" + string.Concat(Enumerable.Repeat("}\n", Depth));
-        document = context.Parse(deep);
+        document = context.ParseReused(deep);
         Assert.False(document.HasErrors);
         Assert.False(StateLayout.Arrange(document, 240, null, null, out _));
         Assert.Equal([DiagnosticCode.SubgraphTooDeep], Codes(document));
         string longNote = "stateDiagram-v2\nA --> B\nnote left of A\n" + string.Join('\n', Enumerable.Repeat(new string('m', 60), (StateLayout.MaxNoteLength / 60) + 1)) + "\nend note";
-        document = context.Parse(longNote);
+        document = context.ParseReused(longNote);
         Assert.False(StateLayout.Arrange(document, 240, null, null, out _));
         Assert.Equal([DiagnosticCode.LabelTooLong], Codes(document));
     }
@@ -286,9 +286,9 @@ public sealed class StateSyntaxTests {
         string source = Large(100);
         using var context = new MermaidParserContext();
         for (int i = 0; i < 3; i++)
-            Assert.False(context.Parse(source).HasErrors);
-        long allocated = Allocations.Measure(() => context.Parse(source));
-        MermaidDocument document = context.Parse(source);
+            Assert.False(context.ParseReused(source).HasErrors);
+        long allocated = Allocations.Measure(() => context.ParseReused(source));
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(0, allocated);
         Assert.Equal(100 + 1 + 10, All<StateTransition>(document).Count);
         Assert.Equal(10, All<StateComposite>(document).Count);
@@ -298,7 +298,7 @@ public sealed class StateSyntaxTests {
     [Fact]
     public void Enumeration_DoesNotAllocate() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(Large(50));
+        MermaidDocument document = context.ParseReused(Large(50));
         int Walk() {
             int total = 0;
             foreach (StateTransition transition in document.Descendants<StateTransition>())

@@ -29,7 +29,7 @@ public sealed class ArchitectureEgressTests {
 
     private static void Verify(string source, int count, char from, char to, bool self) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             Assert.True(ArchitectureLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out var builder, out var size));
             PixelScene scene = builder.Build(size.X, size.Y);

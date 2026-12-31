@@ -29,7 +29,7 @@ public sealed class HeaderParityTests {
             expected = false;
 
         using var context = new MermaidParserContext();
-        var document = context.Parse(entry.GetProperty("source").GetString()!);
+        var document = context.ParseReused(entry.GetProperty("source").GetString()!);
         bool accepted = true;
         foreach (var diagnostic in document.Diagnostics)
             accepted &= !Refusal.IsOne(diagnostic);
@@ -53,7 +53,7 @@ public sealed class HeaderParityTests {
     [InlineData("sequence%%{wrap x Diagram\nA->>B: hi", true)]
     public void UnclosedDirective_IsCutFromTheHeader(string source, bool accepted) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(accepted, !document.HasErrors);
         Diagnostic[] warnings = [.. document.Diagnostics.ToArray().Where(static d => d.Severity == DiagnosticSeverity.Warning)];
         Assert.Equal(source.LastIndexOf("%%{", StringComparison.Ordinal), Assert.Single(warnings).Span.Start);

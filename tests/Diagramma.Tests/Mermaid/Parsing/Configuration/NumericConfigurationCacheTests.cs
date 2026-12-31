@@ -9,7 +9,7 @@ public sealed class NumericConfigurationCacheTests {
     [InlineData(true)]
     public void WarmedGeometryReads_DoNotAllocateTemporaryConfigurationObjects(bool readThemeFirst) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("%%{init:{\"class\":{\"padding\":27,\"diagramPadding\":14,\"hideEmptyMembersBox\":true}}}%%\nclassDiagram\nA --> B");
+        var document = context.ParseReused("%%{init:{\"class\":{\"padding\":27,\"diagramPadding\":14,\"hideEmptyMembersBox\":true}}}%%\nclassDiagram\nA --> B");
         if (readThemeFirst)
             ThemeReader.Apply(document, new PixelLayoutOptions());
         for (int i = 0; i < 100; i++)
@@ -29,11 +29,11 @@ public sealed class NumericConfigurationCacheTests {
     [Fact]
     public void ReusingTheParserContext_DropsPreviousValuesIncludingAnEmptyConfiguration() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("%%{init:{\"architecture\":{\"padding\":40,\"iconSize\":64}}}%%\narchitecture-beta\nservice A(server)[Alpha]");
+        var document = context.ParseReused("%%{init:{\"architecture\":{\"padding\":40,\"iconSize\":64}}}%%\narchitecture-beta\nservice A(server)[Alpha]");
         Assert.Equal((40f, 64f), ArchitectureConfiguration.ArchitectureGeometry(document));
-        document = context.Parse("%%{init:{\"theme\":\"dark\"}}%%\narchitecture-beta\nservice A(server)[Alpha]");
+        document = context.ParseReused("%%{init:{\"theme\":\"dark\"}}%%\narchitecture-beta\nservice A(server)[Alpha]");
         Assert.Equal(default, ArchitectureConfiguration.ArchitectureGeometry(document));
-        document = context.Parse("%%{init:{\"architecture\":{\"iconSize\":92}}}%%\narchitecture-beta\nservice A(server)[Alpha]");
+        document = context.ParseReused("%%{init:{\"architecture\":{\"iconSize\":92}}}%%\narchitecture-beta\nservice A(server)[Alpha]");
         Assert.Equal(92, ArchitectureConfiguration.ArchitectureGeometry(document).IconSize);
         Assert.Null(ArchitectureConfiguration.ArchitectureGeometry(document).Padding);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -42,7 +42,7 @@ public sealed class NumericConfigurationCacheTests {
     [Fact]
     public void MergedDirectivesAndWarnings_KeepTheWinningValueAndItsOriginalSpan() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("---\nconfig:\n  class:\n    padding: 18\n    diagramPadding: 9\n---\n%%{init:{\"class\":{\"padding\":25}}}%%\n%%{init:{\"class\":{\"diagramPadding\":-1}}}%%\nclassDiagram\nclass A");
+        var document = context.ParseReused("---\nconfig:\n  class:\n    padding: 18\n    diagramPadding: 9\n---\n%%{init:{\"class\":{\"padding\":25}}}%%\n%%{init:{\"class\":{\"diagramPadding\":-1}}}%%\nclassDiagram\nclass A");
         for (int retry = 0; retry < 2; retry++) {
             var geometry = ThemeReader.GraphMetrics(document);
             Assert.Equal(25, geometry.Padding);
@@ -63,7 +63,7 @@ public sealed class NumericConfigurationCacheTests {
     [Fact]
     public void HostThemeResolution_RemainsPerRenderWhileSourceMetricsStayCached() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("%%{init:{\"theme\":\"base\",\"class\":{\"padding\":27},\"themeVariables\":{\"primaryColor\":\"token\"}}}%%\nclassDiagram\nclass A");
+        var document = context.ParseReused("%%{init:{\"theme\":\"base\",\"class\":{\"padding\":27},\"themeVariables\":{\"primaryColor\":\"token\"}}}%%\nclassDiagram\nclass A");
         var resolver = new ChangingResolver();
         var options = new PixelLayoutOptions { ThemeValueResolver = resolver };
         var first = ThemeReader.Apply(document, options);

@@ -26,7 +26,7 @@ public sealed class ZenUmlFiniteStyleTests {
         string source = Source(role, markup);
         foreach (bool modern in new[] { false, true }) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             Assert.False(document.HasErrors);
             var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 600 };
             Assert.True(ZenUmlPixelLayout.Arrange(document, options, null, out var drawing, out var size));
@@ -40,7 +40,7 @@ public sealed class ZenUmlFiniteStyleTests {
             var scene = drawing.Build(size.X, size.Y);
             Assert.All(scene.Parts, part => Assert.InRange(part.SourceSpan!.Value.End, 0, source.Length));
             Assert.Empty(document.Diagnostics.ToArray());
-            var control = context.Parse(Source(role, "Probe"));
+            var control = context.ParseReused(Source(role, "Probe"));
             Assert.True(ZenUmlPixelLayout.Arrange(control, options, null, out var plain, out _));
             var baseline = Assert.Single(plain.Labels, label => label.Value.Contains("Probe", StringComparison.Ordinal));
             Assert.Equal(tag is "sub" or "sup" ? baseline.FontSize / 1.2f : baseline.FontSize, target.FontSize, 4);
@@ -79,7 +79,7 @@ public sealed class ZenUmlFiniteStyleTests {
     public void NestedStylesAndBreaks_KeepScriptsAndSourceFontContext(bool modern) {
         const string comment = "// <u>A<sub>2</sub></u><br/><s>B<sup>3</sup></s>";
         using var context = new MermaidParserContext();
-        var document = context.Parse("%%{init:{\"themeVariables\":{\"fontSize\":24}}}%%\nzenuml\n" + comment + "\nApi.read()");
+        var document = context.ParseReused("%%{init:{\"themeVariables\":{\"fontSize\":24}}}%%\nzenuml\n" + comment + "\nApi.read()");
         Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, null, out var drawing, out var size));
         var sub = Assert.Single(drawing.Labels, label => label.Value == "2");
         var sup = Assert.Single(drawing.Labels, label => label.Value == "3");
@@ -92,14 +92,14 @@ public sealed class ZenUmlFiniteStyleTests {
         Assert.Equal("A2\nB3", note.Text);
         Assert.Equal(comment, document.Text(note.SourceSpan!.Value).ToString());
         string before = SvgEncoder.EncodeToString(scene, new RasterOptions());
-        context.Parse("zenuml\nOther.read()");
+        context.ParseReused("zenuml\nOther.read()");
         Assert.Equal(before, SvgEncoder.EncodeToString(scene, new RasterOptions()));
     }
 
     [Fact]
     public void EncodedTags_StayLiteralAfterOneDecode() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("zenuml\nClient->Api: &lt;u&gt;Literal&lt;/u&gt;");
+        var document = context.ParseReused("zenuml\nClient->Api: &lt;u&gt;Literal&lt;/u&gt;");
         Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions(), null, out var drawing, out _));
         var label = Assert.Single(drawing.Labels, label => label.Value.Contains("Literal", StringComparison.Ordinal));
         Assert.Equal("<u>Literal</u>", label.Value);

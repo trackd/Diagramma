@@ -23,7 +23,7 @@ public sealed class ComparisonCorpusTests {
     public void Corpus_RendersValidSvgWithoutErrors(bool mermaid13) {
         using var context = new MermaidParserContext();
         foreach (string file in Fixtures()) {
-            MermaidDocument document = context.Parse(File.ReadAllText(file));
+            MermaidDocument document = context.ParseReused(File.ReadAllText(file));
             PixelScene? scene = OrNull.Arrange(document, new PixelLayoutOptions {
                 DefaultTheme = mermaid13 ? DiagramTheme.Default : DiagramTheme.Classic,
                 Now = new DateTime(2026, 1, 7),

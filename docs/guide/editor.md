@@ -289,7 +289,7 @@ Only as properties:
 | Event | When | `event.detail` |
 |---|---|---|
 | `change` | The reader changed the text | `value`, the new text; `start`, `length` and `text`, the smallest part of the old text that was replaced and what stands there now; `from` and `to`, the same part as `line` and `character`; `isTyped`, whether it was typed in the code pane |
-| `diagnostics` | The text was read | `value`, and `diagnostics`: a list with `severity`, `code` (a name), `id` (its number, such as `MD102`), `message`, `start`, `length`, `line` and `column` |
+| `diagnostics` | The text was read | `value`, and `diagnostics`: a list with `severity`, `code` (a name), `id` (its number, such as `DGM102`), `message`, `start`, `length`, `line` and `column` |
 | `elementselect` | The reader selected something in the drawing | `kind` (`element`, `group` or `link`), `id`, `start` and `length` in the text; null when nothing is selected |
 | `template` | The reader picked a template | `title`, `type` and `value`. After `preventDefault()` the editor leaves its text as it is |
 | `open` | The reader opened a file or a picture, or a Mermaid Live link | `name`, `value` and `leftOut`, the names of the link's settings that were not taken over. After `preventDefault()` the editor leaves its text as it is |

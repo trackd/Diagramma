@@ -100,7 +100,7 @@ public sealed class RailroadCorpusGapTests {
         Assert.True(MermaidDiagram.TryArrangeText(Nested(open, close, 8), out _));
         foreach (int levels in (ReadOnlySpan<int>)[32, 50, 100]) {
             using var context = new MermaidParserContext();
-            MermaidDocument document = context.Parse(Nested(open, close, levels));
+            MermaidDocument document = context.ParseReused(Nested(open, close, levels));
             long before = GC.GetAllocatedBytesForCurrentThread();
             Assert.Null(OrNull.ArrangeText(document));
             Assert.InRange(GC.GetAllocatedBytesForCurrentThread() - before, 0, 400_000_000);

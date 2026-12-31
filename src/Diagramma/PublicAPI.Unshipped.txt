@@ -1242,8 +1242,8 @@ Diagramma.Mermaid.MermaidNames
 Diagramma.Mermaid.MermaidParserContext
 Diagramma.Mermaid.MermaidParserContext.Dispose() -> void
 Diagramma.Mermaid.MermaidParserContext.MermaidParserContext() -> void
-Diagramma.Mermaid.MermaidParserContext.Parse(System.ReadOnlySpan<char> source) -> Diagramma.Mermaid.MermaidDocument!
-Diagramma.Mermaid.MermaidParserContext.Parse(string! source) -> Diagramma.Mermaid.MermaidDocument!
+Diagramma.Mermaid.MermaidParserContext.ParseReused(System.ReadOnlySpan<char> source) -> Diagramma.Mermaid.MermaidDocument!
+Diagramma.Mermaid.MermaidParserContext.ParseReused(string! source) -> Diagramma.Mermaid.MermaidDocument!
 Diagramma.Mermaid.MermaidScope
 Diagramma.Mermaid.MermaidScope.Dispose() -> void
 Diagramma.Mermaid.MermaidScope.MermaidScope() -> void
@@ -4575,6 +4575,8 @@ static Diagramma.Mermaid.MermaidDiagram.WritePng(string! source, System.Buffers.
 static Diagramma.Mermaid.MermaidDiagram.WriteSvg(string! source, System.Buffers.IBufferWriter<byte>! output, Diagramma.DiagramTheme? theme = null, float? width = null, Diagramma.PixelLayoutOptions? layout = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> void
 static Diagramma.Mermaid.MermaidDiagram.XyChart(bool horizontal = false, Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.XyChartBuilder!
 static Diagramma.Mermaid.MermaidDiagram.ZenUml(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.ZenUmlBuilder!
+static Diagramma.Mermaid.MermaidDocument.Parse(System.ReadOnlySpan<char> source) -> Diagramma.Mermaid.MermaidDocument!
+static Diagramma.Mermaid.MermaidDocument.Parse(string! source) -> Diagramma.Mermaid.MermaidDocument!
 static Diagramma.Mermaid.MermaidLabel.FromString(string? text) -> Diagramma.Mermaid.MermaidLabel
 static Diagramma.Mermaid.MermaidLabel.Markdown(string! text) -> Diagramma.Mermaid.MermaidLabel
 static Diagramma.Mermaid.MermaidLabel.implicit operator Diagramma.Mermaid.MermaidLabel(string? text) -> Diagramma.Mermaid.MermaidLabel

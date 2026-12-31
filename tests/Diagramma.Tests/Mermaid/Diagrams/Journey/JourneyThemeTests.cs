@@ -10,7 +10,7 @@ public sealed class JourneyThemeTests {
     private static string Init(string key, string value) => "%%{init:" + JsonSerializer.Serialize(new { themeVariables = new Dictionary<string, string> { [key] = value } }) + "}%%\n" + Body;
     private static string Baseline => "%%{init:{\"theme\":\"default\"}}%%\n" + Body;
     private static (PixelScene Scene, XElement Svg, MermaidDocument Document) Render(MermaidParserContext context, string source, bool modern, IThemeValueResolver? resolver = null) {
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, ThemeValueResolver = resolver });
         Assert.NotNull(scene);
         return (scene, XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!, document);
@@ -156,7 +156,7 @@ public sealed class JourneyThemeTests {
     [Fact]
     public void DisabledSourceThemes_KeepHostColorsAndDoNotEmitRoleWarnings() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Init("faceColor", "bad-color"));
+        var document = context.ParseReused(Init("faceColor", "bad-color"));
         var scene = OrNull.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Default });
         Assert.NotNull(scene);
         var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;

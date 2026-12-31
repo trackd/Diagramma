@@ -27,7 +27,7 @@ public sealed class StateDiagnosticStabilityTests {
             MaxVertices = kind == "geometry" ? 1 : 200_000,
         };
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         int rows = document.NodeCount;
         Diagnostic? first = null;
@@ -48,7 +48,7 @@ public sealed class StateDiagnosticStabilityTests {
     [Fact]
     public void DifferentExcessStates_RetainTheirDistinctSourceLocations() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("stateDiagram-v2\nA\nB\nC");
+        var document = context.ParseReused("stateDiagram-v2\nA\nB\nC");
         for (int i = 0; i < 6; i++) {
             Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxNodes = (i % 2) + 1 }));
             var error = Assert.Single(document.Diagnostics.ToArray());
@@ -64,7 +64,7 @@ public sealed class StateDiagnosticStabilityTests {
     [Fact]
     public void DifferentCodes_AtTheSameSpanRemainDistinct() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("stateDiagram-v2\nA\nBB");
+        var document = context.ParseReused("stateDiagram-v2\nA\nBB");
         for (int i = 0; i < 3; i++) {
             Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxNodes = 1 }));
             var nodes = Assert.Single(document.Diagnostics.ToArray());
@@ -84,15 +84,15 @@ public sealed class StateDiagnosticStabilityTests {
         using var context = new MermaidParserContext();
         const string source = "stateDiagram-v2\nA\nB";
         var options = new PixelLayoutOptions { MaxNodes = 1 };
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.Null(OrNull.Arrange(document, options));
         Assert.Null(OrNull.Arrange(document, options));
         Assert.Single(document.Diagnostics.ToArray());
-        document = context.Parse("stateDiagram-v2\nA");
+        document = context.ParseReused("stateDiagram-v2\nA");
         Assert.False(document.HasErrors);
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.NotNull(MermaidDiagram.Arrange(document, options));
-        document = context.Parse(source);
+        document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Null(OrNull.Arrange(document, options));
         Assert.Single(document.Diagnostics.ToArray());

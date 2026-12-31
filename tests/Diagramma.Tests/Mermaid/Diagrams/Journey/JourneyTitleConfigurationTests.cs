@@ -59,7 +59,7 @@ public sealed class JourneyTitleConfigurationTests {
     [InlineData("\"large\"", 18)]
     public void TitleSizes_ResolveTypedUnitsWithoutChangingHostFont(string value, float expected) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Init("\"titleFontSize\":" + value));
+        var document = context.ParseReused(Init("\"titleFontSize\":" + value));
         Assert.Equal(expected, JourneyConfiguration.JourneyGeometry(document, 20).TitleFontSize);
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -74,7 +74,7 @@ public sealed class JourneyTitleConfigurationTests {
     public void InvalidTitleSettings_WarnAtTheAuthoredValueAndKeepFallback(string key, string value) {
         using var context = new MermaidParserContext();
         string source = Init("\"" + key + "\":" + value);
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.Equal(default, JourneyConfiguration.JourneyGeometry(document));
         var warning = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.NotRendered, warning.Code);
@@ -87,13 +87,13 @@ public sealed class JourneyTitleConfigurationTests {
     public void TitleOverrides_NullPreservesEarlierValuesAndEmptyColorResets(string newline) {
         string source = ("---\nconfig:\n  journey:\n    titleFontSize: 40\n    titleColor: '#123456'\n---\n" + Init("\"titleFontSize\":null,\"titleColor\":null")).Replace("\n", newline, StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var metrics = JourneyConfiguration.JourneyGeometry(document);
         Assert.Equal(40, metrics.TitleFontSize);
         Assert.Equal(0x123456, metrics.TitleColor!.Value.Rgb);
         Assert.Equal(source, document.SourceText);
         Assert.Empty(document.Diagnostics.ToArray());
-        var reset = context.Parse(source.Replace("\"titleColor\":null", "\"titleColor\":\"\"", StringComparison.Ordinal));
+        var reset = context.ParseReused(source.Replace("\"titleColor\":null", "\"titleColor\":\"\"", StringComparison.Ordinal));
         Assert.Null(JourneyConfiguration.JourneyGeometry(reset).TitleColor);
         Assert.Empty(reset.Diagnostics.ToArray());
     }

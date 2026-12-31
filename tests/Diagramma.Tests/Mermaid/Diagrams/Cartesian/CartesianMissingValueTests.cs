@@ -10,7 +10,7 @@ public sealed class CartesianMissingValueTests {
         string statement = (line ? "line" : "bar") + " \"Measured\" [2,8]";
         string source = "xychart" + (horizontal ? " horizontal" : "") + "\naccTitle: Measured values\nx-axis [A,B,C]\ny-axis 0 --> 10\n" + statement;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray());
         for (int attempt = 0; attempt < 3; attempt++) {
             var scene = Scene(document, true);
@@ -43,7 +43,7 @@ public sealed class CartesianMissingValueTests {
     public void IndependentShortSeries_WarnInSourceOrderAndSkipCompleteSeries() {
         const string source = "xychart\nx-axis [A,B,C]\ny-axis 0 --> 10\nbar [2,8]\nline [1,5,9]\nbar [3]";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Scene(document, true);
         Assert.Equal(new[] { 2, 3, 1 }, scene.Chart!.Model.Series.Select(series => series.Data.Count));
         var warnings = document.Diagnostics.ToArray();
@@ -60,7 +60,7 @@ public sealed class CartesianMissingValueTests {
     [InlineData("bar [2,8]", 2)]
     public void CompleteExtraAndNumericValues_KeepExistingBehaviorWithoutMissingWarnings(string body, int firstCount) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("xychart\ny-axis 0 --> 10\n" + body);
+        var document = context.ParseReused("xychart\ny-axis 0 --> 10\n" + body);
         foreach (bool modern in new[] { false, true })
             Assert.Equal(firstCount, Scene(document, modern).Chart!.Model.Series[0].Data.Count);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -72,7 +72,7 @@ public sealed class CartesianMissingValueTests {
     [InlineData("bar [2,8]\nx-axis [A,B,C]", true)]
     public void CategoryWarnings_RespectSourceTimeDataAndLaterAxisChanges(string body, bool missing) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("xychart\ny-axis 0 --> 10\n" + body);
+        var document = context.ParseReused("xychart\ny-axis 0 --> 10\n" + body);
         Assert.Equal(2, Assert.Single(Scene(document, true).Chart!.Model.Series).Data.Count);
         if (body.StartsWith("bar", StringComparison.Ordinal)) {
             var warning = Assert.Single(document.Diagnostics.ToArray());

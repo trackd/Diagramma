@@ -16,7 +16,7 @@ public sealed class PacketWidthTests {
         string fields = incremental ? "+8: \"Version\"\n+8: \"Length\"\n+16: \"Payload\"" : Fields;
         string source = "packet-beta\ntitle Header\n" + fields;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width };
         Assert.True(PacketLayout.Arrange(document, options, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -51,7 +51,7 @@ public sealed class PacketWidthTests {
         string fields = first == 0 ? Fields : $"0-{first - 1}: \"Earlier\"\n{first}-{first + 3}: \"First\"\n{first + 4}-{first + 11}: \"Second\"";
         string source = "%%{init: {\"packet\": {\"paddingX\":0,\"bitOrder\":\"" + (descending ? "descending" : "ascending") + "\"}}}%%\npacket-beta\n" + fields;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.True(PacketLayout.Arrange(document, options, null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -74,7 +74,7 @@ public sealed class PacketWidthTests {
     public void NarrowHints_MeasureFourDigitEndpointsAtTheSupportedBitLimit(bool modern) {
         const string source = "packet-beta\n0-4091: \"Earlier\"\n4092-4095: \"Last field\"";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300 };
         Assert.True(PacketLayout.Arrange(document, options, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -91,7 +91,7 @@ public sealed class PacketWidthTests {
     public void MixedSingleBitFields_KeepEveryEndpointReadableAtSixHundredPixels(bool modern) {
         const string source = "packet-beta\n0-95: \"Earlier\"\n96-99: \"Offset\"\n100-105: \"Reserved\"\n106: \"URG\"\n107: \"ACK\"\n108: \"PSH\"\n109: \"RST\"\n110: \"SYN\"\n111: \"FIN\"\n112-127: \"Window\"";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 600 };
         Assert.True(PacketLayout.Arrange(document, options, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -123,7 +123,7 @@ public sealed class PacketWidthTests {
         string fields = string.Join('\n', Enumerable.Range(0, 32).Select(bit => $"{bit}: \"Flag {bit}\""));
         string source = "%%{init: {\"packet\": {\"bitOrder\":\"" + (descending ? "descending" : "ascending") + "\"}}}%%\npacket-beta\n" + fields;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 160 });
         Assert.True(PacketLayout.Arrange(document, options, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -147,7 +147,7 @@ public sealed class PacketWidthTests {
     public void WidthPolicy_UsesFontMetricsAndRetainsRequestedNumberVisibility(bool modern, bool showBits) {
         string source = "%%{init: {\"packet\": {\"showBits\":" + (showBits ? "true" : "false") + "}}}%%\npacket-beta\n" + Fields;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
             Font = new LabelFont { Kind = LabelFontKind.Monospace, Size = 20 }, Width = 400,

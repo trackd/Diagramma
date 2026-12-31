@@ -24,7 +24,7 @@ public sealed class AgentflowLabelTests {
         if (crlf)
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         var nodes = new List<AgentflowNode>();
         foreach (AgentflowNode node in document.Descendants<AgentflowNode>())
@@ -46,7 +46,7 @@ public sealed class AgentflowLabelTests {
     [InlineData("|garbage")]
     public void InvalidBlockHeader_ReportsErrorAndRecovers(string header) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse($"agentflow-beta\nA@{{\n label: {header}\n    Original\n}}\nB[Recovered]");
+        MermaidDocument document = context.ParseReused($"agentflow-beta\nA@{{\n label: {header}\n    Original\n}}\nB[Recovered]");
         Assert.True(document.HasErrors);
         var labels = new List<string>();
         foreach (AgentflowNode node in document.Descendants<AgentflowNode>())
@@ -59,7 +59,7 @@ public sealed class AgentflowLabelTests {
     [InlineData("A@{ label: Replacement }")]
     public void LaterLabel_ReplacesDecodedBlockText(string replacement) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("agentflow-beta\nA@{\n label: |-\n    Original\n}\n" + replacement);
+        MermaidDocument document = context.ParseReused("agentflow-beta\nA@{\n label: |-\n    Original\n}\n" + replacement);
         Assert.False(document.HasErrors);
         foreach (AgentflowNode node in document.Descendants<AgentflowNode>())
             Assert.Equal("Replacement", node.GetLabelText());

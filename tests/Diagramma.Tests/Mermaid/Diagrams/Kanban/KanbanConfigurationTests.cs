@@ -15,7 +15,7 @@ public sealed class KanbanConfigurationTests {
     private static JsonDocument Corpus() => JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Completion", "kanban-geometry.json")));
     private static (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size) Arrange(string source, DiagramTheme theme) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = theme });
         Assert.True(KanbanLayout.Arrange(document, options, null, out var builder, out var size));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
@@ -43,7 +43,7 @@ public sealed class KanbanConfigurationTests {
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             var before = Snapshot(document);
             var settings = KanbanConfiguration.KanbanGeometry(document);
             var expected = entry.GetProperty("expected");
@@ -113,7 +113,7 @@ public sealed class KanbanConfigurationTests {
     public void InvalidMetrics_WarnOncePerSettingAndRetainTheAppearanceDefault(string value) {
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(Init("\"padding\":" + value + ",\"sectionWidth\":" + value));
+            var document = context.ParseReused(Init("\"padding\":" + value + ",\"sectionWidth\":" + value));
             var options = new PixelLayoutOptions { DefaultTheme = theme };
             string baseline = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(Body, options), new RasterOptions());
             for (int repeat = 0; repeat < 2; repeat++) {
@@ -144,7 +144,7 @@ public sealed class KanbanConfigurationTests {
     [Fact]
     public void MaximumMetrics_AreAcceptedWithoutAllocatingTheLargeRaster() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Init("\"sectionWidth\":10000,\"padding\":10000"));
+        var document = context.ParseReused(Init("\"sectionWidth\":10000,\"padding\":10000"));
         var settings = KanbanConfiguration.KanbanGeometry(document);
         Assert.Equal(10000, settings.Padding);
         Assert.Equal(10000, settings.SectionWidth);

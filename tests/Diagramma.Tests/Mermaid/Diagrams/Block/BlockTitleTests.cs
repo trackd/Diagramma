@@ -7,7 +7,7 @@ namespace Diagramma.Tests.Mermaid.Diagrams.Block;
 public sealed class BlockTitleTests {
     private static (PixelScene Scene, PixelSceneBuilder Builder) Arrange(string source, bool modern, float? available = null) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.True(BlockLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = available }, null, out var builder, out Vector2 size),
             string.Join("; ", document.Diagnostics.ToArray().Select(static d => d.Code.ToString())));
         return (builder.Build(size.X, size.Y), builder);

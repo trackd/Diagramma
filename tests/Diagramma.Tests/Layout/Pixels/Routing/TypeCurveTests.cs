@@ -22,7 +22,7 @@ public sealed class TypeCurveTests {
     [InlineData("'state':{'curve':'linear'}", true)]
     public void Class_ReadsItsOwnCurveKey(string? config, bool stepped) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(config is null ? Class : "%%{init: {" + config + "}}%%\n" + Class);
+        var document = context.ParseReused(config is null ? Class : "%%{init: {" + config + "}}%%\n" + Class);
         var graph = Assert.IsType<PixelGraph>(ClassLayout.Arrange(document, new PixelLayoutOptions()));
         Assert.Equal(stepped, graph.Graph.Stepped);
     }
@@ -34,7 +34,7 @@ public sealed class TypeCurveTests {
     [InlineData("'curve':'basis'", false)]
     public void Requirement_ReadsItsOwnCurveKey(string? config, bool stepped) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(config is null ? Requirement : "%%{init: {" + config + "}}%%\n" + Requirement);
+        var document = context.ParseReused(config is null ? Requirement : "%%{init: {" + config + "}}%%\n" + Requirement);
         string? caption = null;
         var graph = Assert.IsType<PixelGraph>(RequirementLayout.Arrange(document, new PixelLayoutOptions(), ref caption));
         Assert.Equal(stepped, graph.Graph.Stepped);

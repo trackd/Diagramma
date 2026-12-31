@@ -74,7 +74,7 @@ public sealed partial class GroupTitleCorpusTests {
 
     private static PixelScene? Arrange(string source) {
         using var context = new MermaidParserContext();
-        return OrNull.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
+        return OrNull.Arrange(context.ParseReused(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
     }
 
     private static XElement Svg(PixelScene scene) => XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;

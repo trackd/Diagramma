@@ -10,7 +10,7 @@ public sealed class AgentflowContractTests {
     public void AnonymousFlows_RetainSourceSpansAndResetGeneratedIdsOnParserReuse() {
         using var context = new MermaidParserContext();
         const string source = "agentflow-beta\nflow named[Named]\nA\nend\nflow\nB\nend\nsubGraph1 --> C";
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         AgentflowNode anonymous = default;
         foreach (AgentflowNode node in document.Descendants<AgentflowNode>()) {
             if (node.Id.SequenceEqual("subGraph1"))
@@ -23,7 +23,7 @@ public sealed class AgentflowContractTests {
         ScenePart part = Assert.Single(scene.Parts, part => part.Id == "subGraph1" && part.Kind == ScenePartKind.Group);
         Assert.Equal(anonymous.Node.Span, part.SourceSpan);
         Assert.Equal(string.Empty, part.Text);
-        document = context.Parse("agentflow-beta\nflow\nD\nend");
+        document = context.ParseReused("agentflow-beta\nflow\nD\nend");
         scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Contains(scene.Parts, part => part.Id == "subGraph0" && part.Kind == ScenePartKind.Group);
         Assert.DoesNotContain(scene.Parts, part => part.Id == "subGraph1");
@@ -35,7 +35,7 @@ public sealed class AgentflowContractTests {
     [InlineData("\"Say \\\"hello\\\"\"", "Say \"hello\"")]
     public void ScalarLabels_DecodeForHostsAndPixelsWhileKeepingRawSpans(string scalar, string expected) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse($"agentflow-beta\nA@{{ label: {scalar} }}");
+        MermaidDocument document = context.ParseReused($"agentflow-beta\nA@{{ label: {scalar} }}");
         AgentflowNode node = default;
         foreach (AgentflowNode candidate in document.Descendants<AgentflowNode>())
             node = candidate;
@@ -94,7 +94,7 @@ public sealed class AgentflowContractTests {
     public void Configuration_InvalidLengthsWarnAtTheWinningSourceAndUseDefaults(string value) {
         string source = $"---\nconfig:\n  agentflow:\n    rankSpacing: 150\n---\n%%{{init: {{'agentflow': {{'rankSpacing': {value}}}}}}}%%\nagentflow-beta LR\nA --> B";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Diagnostic warning = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.AgentflowConfigInvalid, warning.Code);
@@ -113,7 +113,7 @@ public sealed class AgentflowContractTests {
     public void Configuration_NullIsUnset(string key) {
         const string body = "agentflow-beta LR\nA --> B";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("---\nconfig:\n  agentflow:\n    " + key + ": null\n---\n" + body);
+        MermaidDocument document = context.ParseReused("---\nconfig:\n  agentflow:\n    " + key + ": null\n---\n" + body);
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(Arrange(body).GetSize(), scene.GetSize());
@@ -126,7 +126,7 @@ public sealed class AgentflowContractTests {
     public void Limits_DefaultDepthIsMermaids(int depth, bool drawn) {
         string source = "agentflow-beta TD\n" + string.Concat(Enumerable.Range(0, depth).Select(static i => $"flow f{i}[\"F\"]\n")) + " a[\"A\"]\n" + string.Concat(Enumerable.Repeat("end\n", depth));
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(drawn, OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }) is not null);
         if (!drawn)
             Assert.Equal(source.IndexOf("flow f100", StringComparison.Ordinal), Assert.Single(document.Diagnostics.ToArray()).Span.Start);
@@ -139,7 +139,7 @@ public sealed class AgentflowContractTests {
     [InlineData("'0x32'")]
     public void Configuration_LengthBoundariesAndNumericStringsAreAccepted(string value) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse($"%%{{init: {{'agentflow': {{'diagramPadding': {value}}}}}}}%%\nagentflow-beta\nA");
+        MermaidDocument document = context.ParseReused($"%%{{init: {{'agentflow': {{'diagramPadding': {value}}}}}}}%%\nagentflow-beta\nA");
         Assert.NotNull(MermaidDiagram.Arrange(document));
         // A padding this large is over the 16-megapixel raster: the only warning is RasterTooLarge.
         Assert.DoesNotContain(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code != DiagnosticCode.RasterTooLarge);
@@ -148,7 +148,7 @@ public sealed class AgentflowContractTests {
     [Fact]
     public void Configuration_TitleMarginIsReadOnlyWhenThereIsATitle() {
         using var context = new MermaidParserContext();
-        MermaidDocument unused = context.Parse("%%{init: {'agentflow': {'titleTopMargin': -1}}}%%\nagentflow-beta\nA");
+        MermaidDocument unused = context.ParseReused("%%{init: {'agentflow': {'titleTopMargin': -1}}}%%\nagentflow-beta\nA");
         Assert.NotNull(MermaidDiagram.Arrange(unused));
         Assert.Empty(unused.Diagnostics.ToArray());
         PixelScene small = Arrange("---\ntitle: Orders\nconfig:\n  agentflow:\n    titleTopMargin: 10\n---\nagentflow-beta\nA");
@@ -163,7 +163,7 @@ public sealed class AgentflowContractTests {
         string source = "%%{init: {'agentflow': {'theme': 'redux'}, 'themeVariables': {'flowContainerStroke': '#123456'}}}%%\nagentflow-beta\nflow work[Work]"
             + (collapsed ? "@{ view: collapsed }" : "") + "\nA\nend";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(collapsed, FlatSvg.EncodeToString(scene, new RasterOptions()).Contains("#123456", StringComparison.Ordinal));
@@ -175,7 +175,7 @@ public sealed class AgentflowContractTests {
     public void Diagnostics_RepeatedSemanticWarningsHaveRelatedSourceLocations() {
         const string source = "agentflow-beta\nA --> B\nconnector A[First]\nconnector B[Second]";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Diagnostic warning = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.AgentflowConnectorReplaced, warning.Code);
         Assert.Contains("connector A", document.Text(warning.Span).ToString());
@@ -200,7 +200,7 @@ public sealed class AgentflowContractTests {
     [InlineData(2, true)]
     public void Limits_NodeBudgetIsInclusiveAndCanBeRetried(int maximum, bool fits) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("agentflow-beta\nA --> B");
+        MermaidDocument document = context.ParseReused("agentflow-beta\nA --> B");
         Assert.Equal(fits, OrNull.Arrange(document, new PixelLayoutOptions { MaxNodes = maximum }) is not null);
         if (!fits) {
             Assert.Equal(DiagnosticCode.TooManyNodes, Assert.Single(document.Diagnostics.ToArray()).Code);
@@ -213,7 +213,7 @@ public sealed class AgentflowContractTests {
     [InlineData(1, true)]
     public void Limits_EdgeBudgetIsInclusive(int maximum, bool fits) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("agentflow-beta\nA --> B");
+        MermaidDocument document = context.ParseReused("agentflow-beta\nA --> B");
         Assert.Equal(fits, OrNull.Arrange(document, new PixelLayoutOptions { MaxEdges = maximum }) is not null);
         if (!fits)
             Assert.Equal(DiagnosticCode.TooManyEdges, Assert.Single(document.Diagnostics.ToArray()).Code);
@@ -224,7 +224,7 @@ public sealed class AgentflowContractTests {
     [InlineData(2, true)]
     public void Limits_VisibleDepthIsInclusive(int maximum, bool fits) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("agentflow-beta\nflow outer[Outer]\nflow inner[Inner]\nA\nend\nend");
+        MermaidDocument document = context.ParseReused("agentflow-beta\nflow outer[Outer]\nflow inner[Inner]\nA\nend\nend");
         Assert.Equal(fits, OrNull.Arrange(document, new PixelLayoutOptions { MaxDepth = maximum }) is not null);
         if (!fits)
             Assert.Equal(DiagnosticCode.SubgraphTooDeep, Assert.Single(document.Diagnostics.ToArray()).Code);
@@ -235,7 +235,7 @@ public sealed class AgentflowContractTests {
     [InlineData(2, true)]
     public void Limits_LayoutVertexBudgetIsInclusive(int maximum, bool fits) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("agentflow-beta\nA --> B");
+        MermaidDocument document = context.ParseReused("agentflow-beta\nA --> B");
         Assert.Equal(fits, OrNull.Arrange(document, new PixelLayoutOptions { MaxVertices = maximum }) is not null);
         if (!fits)
             Assert.Equal(DiagnosticCode.TooManyVertices, Assert.Single(document.Diagnostics.ToArray()).Code);
@@ -244,7 +244,7 @@ public sealed class AgentflowContractTests {
     [Fact]
     public void Limits_CollapseBudgetsTheVisibleProjectionWithoutDiscardingSourceNodes() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("agentflow-beta\nflow work[Work]@{ view: collapsed }\n A --> B\nend");
+        MermaidDocument document = context.ParseReused("agentflow-beta\nflow work[Work]@{ view: collapsed }\n A --> B\nend");
         int count = document.NodeCount;
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { MaxNodes = 1, MaxEdges = 0 }));
         Assert.Single(scene.Parts);
@@ -267,7 +267,7 @@ public sealed class AgentflowContractTests {
     [Fact]
     public void Limits_UnrepresentableHostFontReportsLayoutFailure() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("agentflow-beta\nA[Task]");
+        MermaidDocument document = context.ParseReused("agentflow-beta\nA[Task]");
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { Font = new LabelFont { Face = new WideFont() } }));
         Assert.Equal(DiagnosticCode.LayoutFailed, Assert.Single(document.Diagnostics.ToArray()).Code);
         Assert.NotNull(MermaidDiagram.Arrange(document));
@@ -276,7 +276,7 @@ public sealed class AgentflowContractTests {
     [Fact]
     public void Configuration_InvalidSharedPaddingIsDiagnosedOnce() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("%%{init: {'flowchart': {'padding': '20px'}}}%%\nagentflow-beta\nA");
+        MermaidDocument document = context.ParseReused("%%{init: {'flowchart': {'padding': '20px'}}}%%\nagentflow-beta\nA");
         Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Equal(DiagnosticCode.AgentflowConfigInvalid, Assert.Single(document.Diagnostics.ToArray()).Code);
     }
@@ -285,7 +285,7 @@ public sealed class AgentflowContractTests {
     public void Metadata_QuotedValuesAndNestedArraysRetainTheirSourceSpans() {
         const string source = "agentflow-beta\nA@{ shape: 'task', label: 'Review, ship', tags: [one, [two, three]] }";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         var properties = new List<FlowchartNodeProperty>();
         foreach (FlowchartNodeProperty property in document.Descendants<FlowchartNodeProperty>())
             properties.Add(property);

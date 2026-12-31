@@ -30,7 +30,7 @@ public sealed class SwimlaneBudgetTests {
 
     private static (PixelScene Scene, Diagnostic[] Diagnostics) Arrange(string source, SecurityProfile? security) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Security = security }));
         return (scene, document.Diagnostics.ToArray());
     }

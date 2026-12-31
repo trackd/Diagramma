@@ -18,7 +18,7 @@ public sealed class ZenUmlTrailingCommentTests {
         foreach (string ending in new[] { "\n", "\r\n", "\r" }) {
             string control = prefix.Replace("\n", ending, StringComparison.Ordinal);
             string source = control + ending + "/* unfinished" + ending + "Store.hidden()" + ending + "@Actor Phantom";
-            var document = parser.Parse(source);
+            var document = parser.ParseReused(source);
             Assert.False(document.HasErrors);
             var warning = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticSeverity.Warning, warning.Severity);
@@ -35,7 +35,7 @@ public sealed class ZenUmlTrailingCommentTests {
                 Assert.DoesNotContain(actual.Parts, part => part.Id is "Phantom" || part.Text.Contains("hidden", StringComparison.Ordinal));
             }
             Assert.Single(document.Diagnostics.ToArray());
-            Assert.Equal(0, Allocations.Measure(() => parser.Parse(source), warmup: 256));
+            Assert.Equal(0, Allocations.Measure(() => parser.ParseReused(source), warmup: 256));
         }
     }
 
@@ -45,7 +45,7 @@ public sealed class ZenUmlTrailingCommentTests {
     [InlineData("zenuml\nApi.read(){\n/* unfinished\nStore.hidden()}", DiagnosticCode.ZenUmlUnclosedBlock, false)]
     public void CommentWarning_PreservesStructuralDiagnostics(string source, DiagnosticCode structuralCode, bool hasErrors) {
         using var parser = new MermaidParserContext();
-        var document = parser.Parse(source);
+        var document = parser.ParseReused(source);
         Assert.Equal(hasErrors, document.HasErrors);
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == structuralCode
             && diagnostic.Severity == (hasErrors ? DiagnosticSeverity.Error : DiagnosticSeverity.Warning));
@@ -61,6 +61,6 @@ public sealed class ZenUmlTrailingCommentTests {
             Assert.Equal(structuralCode == DiagnosticCode.UnbalancedBracket,
                 scene.Parts.Any(part => part.Text.Contains("hidden", StringComparison.Ordinal)));
         }
-        Assert.Equal(0, Allocations.Measure(() => parser.Parse(source), warmup: 256));
+        Assert.Equal(0, Allocations.Measure(() => parser.ParseReused(source), warmup: 256));
     }
 }

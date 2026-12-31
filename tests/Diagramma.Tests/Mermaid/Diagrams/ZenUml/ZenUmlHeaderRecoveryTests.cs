@@ -46,7 +46,7 @@ public sealed class ZenUmlHeaderRecoveryTests {
     public void CommentInsteadOfOpeningBrace_PreservesTheFollowingCallAndItsSource(string header) {
         string source = "zenuml\n" + header + " // interrupted\nEnd.read()";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.Equal(NeedsBlock(header), document.HasErrors);
         var calls = new List<ZenUmlStatement>();
         if (!NeedsBlock(header))
@@ -75,7 +75,7 @@ public sealed class ZenUmlHeaderRecoveryTests {
         string source = "zenuml" + newline + "Owner.run(){loop Read // interrupted" + newline
             + "// Retained" + newline + "End.read()}";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         var calls = WithoutEmptyFrame(document, "loop Read");
         Assert.Equal(2, calls.Count);
@@ -91,7 +91,7 @@ public sealed class ZenUmlHeaderRecoveryTests {
     public void ValidOpeningBraceOnTheNextLine_RemainsACompleteBlock(string header) {
         string source = "zenuml\n" + header + "\n{" + (header.StartsWith("group", StringComparison.Ordinal) ? "Store" : "Store.load()") + "}\nEnd.read()";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         int calls = 0;
         foreach (var statement in document.Descendants<ZenUmlStatement>())
@@ -110,9 +110,9 @@ public sealed class ZenUmlHeaderRecoveryAllocationTests {
     public void HeaderWithoutBody_ReparsesWithoutAllocatingAndKeepsTheNextCall(string body) {
         string source = "zenuml\n" + body;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.Equal(body.StartsWith("group", StringComparison.Ordinal), document.HasErrors);
-        Assert.Equal(0, Allocations.Measure(() => document = context.Parse(source, ZenUmlParser.Instance), warmup: 256));
+        Assert.Equal(0, Allocations.Measure(() => document = context.ParseReused(source, ZenUmlParser.Instance), warmup: 256));
         bool found = false;
         foreach (var statement in document.Descendants<ZenUmlStatement>())
             found |= !statement.To.Node.IsDefault && statement.To.GetNameText() == "End";

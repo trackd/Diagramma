@@ -8,7 +8,7 @@ public sealed class AgentflowLabelValueTests {
     [Fact]
     public void ConvertedLabels_KeepOneWarningPerAuthoredBlock() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("agentflow-beta\nA@{ label: 12 }\nB@{ label: true }");
+        MermaidDocument document = context.ParseReused("agentflow-beta\nA@{ label: 12 }\nB@{ label: true }");
         Assert.False(document.HasErrors);
         Diagnostic[] warnings = document.Diagnostics.ToArray();
         Assert.Equal(2, warnings.Length);
@@ -25,7 +25,7 @@ public sealed class AgentflowLabelValueTests {
     public void LabelValues_MatchPinnedTextWarningsAndPixelOutput(string id) {
         JsonElement entry = Corpus.RootElement.GetProperty("cases").EnumerateArray().Single(item => item.GetProperty("id").GetString() == id);
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(entry.GetProperty("source").GetString()!);
+        MermaidDocument document = context.ParseReused(entry.GetProperty("source").GetString()!);
         Assert.Equal(entry.GetProperty("error").GetBoolean(), document.HasErrors);
         var nodes = new List<AgentflowNode>();
         foreach (AgentflowNode node in document.Descendants<AgentflowNode>())
@@ -62,7 +62,7 @@ public sealed class AgentflowLabelValueTests {
     [InlineData("flow A[Work]\nB\nend", "Work")]
     public void ConvertedLabels_RespectLaterDeclarationsAndParserReuse(string replacement, string expected) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("agentflow-beta\nA@{ label: [one, two] }\n" + replacement);
+        MermaidDocument document = context.ParseReused("agentflow-beta\nA@{ label: [one, two] }\n" + replacement);
         Assert.False(document.HasErrors);
         var labels = new List<string>();
         foreach (AgentflowNode node in document.Descendants<AgentflowNode>()) {
@@ -70,7 +70,7 @@ public sealed class AgentflowLabelValueTests {
                 labels.Add(node.GetLabelText());
         }
         Assert.Equal(expected, Assert.Single(labels));
-        MermaidDocument next = context.Parse("agentflow-beta\nA[Fresh]");
+        MermaidDocument next = context.ParseReused("agentflow-beta\nA[Fresh]");
         var freshLabels = new List<string>();
         foreach (AgentflowNode node in next.Descendants<AgentflowNode>())
             freshLabels.Add(node.GetLabelText());

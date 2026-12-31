@@ -77,7 +77,7 @@ public sealed class RenderedSemanticParityTests {
         using var corpus = Corpus();
         var entry = Entry(corpus, id);
         using var context = new MermaidParserContext();
-        var document = context.Parse(entry.GetProperty("source").GetString()!);
+        var document = context.ParseReused(entry.GetProperty("source").GetString()!);
         var before = SyntaxSnapshot(document);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
         var expected = entry.GetProperty("expected");
@@ -105,7 +105,7 @@ public sealed class RenderedSemanticParityTests {
         using var corpus = Corpus();
         var entry = Entry(corpus, id);
         using var context = new MermaidParserContext();
-        var document = context.Parse(entry.GetProperty("source").GetString()!);
+        var document = context.ParseReused(entry.GetProperty("source").GetString()!);
         var before = SyntaxSnapshot(document);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
         var members = entry.GetProperty("expected").GetProperty("members").EnumerateArray().ToArray();

@@ -10,7 +10,7 @@ public sealed class ClassLexerLeftoverTests {
     [InlineData("N.`x` --> N.x", "N.x")]
     public void DottedNamesMayEndInABacktickPart(string statement, string label) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("classDiagram\n" + statement);
+        MermaidDocument document = context.ParseReused("classDiagram\n" + statement);
         Assert.Empty(document.Diagnostics.ToArray());
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         Assert.Contains(scene.Parts, part => part.Text == label);
@@ -19,7 +19,7 @@ public sealed class ClassLexerLeftoverTests {
     [Fact]
     public void ABacktickPartNamesTheSameClassAsTheWholeNameInBackticks() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("classDiagram\nN.`x` --> B\nclass `N.x`\nclass N.`x`");
+        MermaidDocument document = context.ParseReused("classDiagram\nN.`x` --> B\nclass `N.x`\nclass N.`x`");
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(2, All<ClassNode>(document).Count);
     }
@@ -35,7 +35,7 @@ public sealed class ClassLexerLeftoverTests {
     [InlineData("class X\nstyle `X` fill:#f00")]
     public void IsRejected(string body) {
         using var context = new MermaidParserContext();
-        Assert.True(context.Parse("classDiagram\n" + body).HasErrors);
+        Assert.True(context.ParseReused("classDiagram\n" + body).HasErrors);
     }
 
     [Theory]
@@ -55,7 +55,7 @@ public sealed class ClassLexerLeftoverTests {
     [InlineData("style A fill:#f00 %% c\nA --> B")]
     public void IsAccepted(string body) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("classDiagram\n" + body);
+        MermaidDocument document = context.ParseReused("classDiagram\n" + body);
         Assert.False(document.HasErrors, string.Join(", ", document.Diagnostics.ToArray().Select(static diagnostic => diagnostic.Code)));
     }
 
@@ -78,13 +78,13 @@ public sealed class ClassLexerLeftoverTests {
     [InlineData("class A {\n%%{}%%\n}")]
     public void ACommentThatMermaidReadsDifferentlyIsAnError(string body) {
         using var context = new MermaidParserContext();
-        Assert.Contains(context.Parse("classDiagram\n" + body).Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.UnexpectedToken);
+        Assert.Contains(context.ParseReused("classDiagram\n" + body).Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.UnexpectedToken);
     }
 
     [Fact]
     public void LabelsAndMembersKeepTheirPercentSigns() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("classDiagram\nA --> B : x %% c\nclass C {\n+int y %% d\n}");
+        MermaidDocument document = context.ParseReused("classDiagram\nA --> B : x %% c\nclass C {\n+int y %% d\n}");
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal("+int y %% d", Assert.Single(All<ClassMember>(document)).Text.ToString());
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
@@ -98,7 +98,7 @@ public sealed class ClassLexerLeftoverTests {
     [InlineData("classDiagram %%{init:\n{}}%% class A", true)]
     public void AHeaderDirectiveMayCloseOnALaterLine(string source, bool error) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(error, document.HasErrors);
         if (!error)
             Assert.Single(All<ClassNode>(document));
@@ -114,7 +114,7 @@ public sealed class ClassLexerLeftoverTests {
     [InlineData("classDiagram %%{init: {\"theme\":\n\"dark\"}}%%\nclass A")]
     public void AHeaderInitSpanningLines_TakesEffect(string source) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         Assert.Single(All<ClassNode>(document));
         Assert.Equal(DiagramTheme.ClassicDark.Background, MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }).Theme!.Background);

@@ -16,7 +16,7 @@ public sealed class CartesianAxisReplacementTests {
     public void CategoryToRange_ReplacesTheScaleAndMapsActualNumericCoordinates(bool modern, bool horizontal, bool bar) {
         string source = "xychart" + (horizontal ? " horizontal" : "") + "\nx-axis [A,B,C]\nx-axis Position 10 --> 30\ny-axis 0 --> 10\n" + (bar ? "bar" : "line") + " [2,8]";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Scene(document, modern);
         var chart = scene.Chart!;
         Assert.Equal(ChartScale.Linear, chart.Model.XAxis.Scale);
@@ -45,7 +45,7 @@ public sealed class CartesianAxisReplacementTests {
     public void RangeToCategories_ReplacesTheNumericDomainAndResetsAbsentAxisTitles(bool modern, bool horizontal) {
         string source = "xychart" + (horizontal ? " horizontal" : "") + "\nx-axis Position 10 --> 30\nx-axis [A,B,C]\ny-axis Revenue 0 --> 10\ny-axis 0 --> 20\nline [2,5,8]";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var chart = Scene(document, modern).Chart!;
         Assert.Equal(ChartScale.Category, chart.Model.XAxis.Scale);
         Assert.Equal(new[] { "A", "B", "C" }, chart.Model.XAxis.Categories);
@@ -65,7 +65,7 @@ public sealed class CartesianAxisReplacementTests {
     public void TitleOnlyStatements_PreserveTheirDataAndSetTheLatestTitle(bool modern, bool category) {
         string source = "xychart\nx-axis " + (category ? "[A,B]" : "10 --> 30") + "\nx-axis \"Time\"\ny-axis 0 --> 10\ny-axis \"Value\"\nline [2,8]";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var chart = Scene(document, modern).Chart!;
         Assert.Equal(category ? ChartScale.Category : ChartScale.Linear, chart.Model.XAxis.Scale);
         Assert.Equal("Time", chart.Model.XAxis.Title);
@@ -80,7 +80,7 @@ public sealed class CartesianAxisReplacementTests {
     [InlineData(true)]
     public void RepeatedScaleChanges_UseOnlyTheLastDataVariant(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("xychart\nx-axis [A,B]\nx-axis 10 --> 30\nx-axis [C,D,E]\nx-axis 40 --> 60\ny-axis 0 --> 10\nbar [2,8]");
+        var document = context.ParseReused("xychart\nx-axis [A,B]\nx-axis 10 --> 30\nx-axis [C,D,E]\nx-axis 40 --> 60\ny-axis 0 --> 10\nbar [2,8]");
         var chart = Scene(document, modern).Chart!;
         Assert.Equal(ChartScale.Linear, chart.Model.XAxis.Scale);
         Assert.Equal((40d, 60d), chart.XRange);

@@ -106,7 +106,7 @@ public sealed class UsecaseSyntaxTests {
         const string source = "usecase-beta\nactor User@{ type: hollow }\n\"Sign in\" <<Primary>>\nsystemBoundary Shop\nBrowse\nend\nUser e1@--> \"Sign in\"\ne1@{ animate: true }\nnote for User \"x\"\nclassDef c fill:#f9f\nclass User c";
         using var context = new MermaidParserContext();
         for (int i = 0; i < 3; i++)
-            Assert.False(context.Parse(source).HasErrors);
-        Assert.Equal(0, Allocations.Measure(() => context.Parse(source)));
+            Assert.False(context.ParseReused(source).HasErrors);
+        Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source)));
     }
 }

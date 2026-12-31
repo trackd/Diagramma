@@ -125,7 +125,7 @@ public sealed class SequenceNarrowSpacingAllocationTests {
     [Fact]
     public void ImplicitSpacingCompaction_DoesNotAddArrangementAllocations() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(SequenceNarrowSpacingTests.Source);
+        var document = context.ParseReused(SequenceNarrowSpacingTests.Source);
         Assert.False(document.HasErrors);
         var ordinary = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 600 };
         var narrow = ordinary with { Width = 300 };

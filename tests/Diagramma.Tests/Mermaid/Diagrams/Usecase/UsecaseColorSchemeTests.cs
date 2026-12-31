@@ -16,8 +16,8 @@ public sealed class UsecaseColorSchemeTests {
     public void RotatingScheme_DistinguishesSameRoleNodesWhereTheThemeHasAPalette(bool modern, bool dark) {
         string prefix = dark ? "\"theme\":\"dark\"," : "";
         using var context = new MermaidParserContext();
-        var role = Arrange(context.Parse("%%{init:{" + prefix + "\"usecase\":{\"colorScheme\":\"role\"}}}%%\n" + Body), modern);
-        var rotate = Arrange(context.Parse("%%{init:{" + prefix + "\"usecase\":{\"colorScheme\":\"rotate\"}}}%%\n" + Body), modern);
+        var role = Arrange(context.ParseReused("%%{init:{" + prefix + "\"usecase\":{\"colorScheme\":\"role\"}}}%%\n" + Body), modern);
+        var rotate = Arrange(context.ParseReused("%%{init:{" + prefix + "\"usecase\":{\"colorScheme\":\"rotate\"}}}%%\n" + Body), modern);
         string[] Strokes(PixelScene scene) => Xml(scene).Descendants().Where(element => element.Name.LocalName == "ellipse"
             && element.Attribute("stroke") is not null).Select(element => element.Attribute("stroke")!.Value).ToArray();
         Assert.Single(Strokes(role).Distinct());
@@ -33,7 +33,7 @@ public sealed class UsecaseColorSchemeTests {
     [Fact]
     public void AuthoredStyles_OverrideTheRotatingDefaults() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("%%{init:{\"usecase\":{\"colorScheme\":\"rotate\"}}}%%\n" + Body + "\nstyle A fill:#123456,stroke:#654321,color:#ffffff");
+        var document = context.ParseReused("%%{init:{\"usecase\":{\"colorScheme\":\"rotate\"}}}%%\n" + Body + "\nstyle A fill:#123456,stroke:#654321,color:#ffffff");
         var svg = Xml(Arrange(document, true));
         Assert.Contains(svg.Descendants(), element => element.Name.LocalName == "ellipse" && (string?)element.Attribute("fill") == "#123456");
         Assert.Contains(svg.Descendants(), element => element.Name.LocalName == "ellipse" && (string?)element.Attribute("stroke") == "#654321");
@@ -44,7 +44,7 @@ public sealed class UsecaseColorSchemeTests {
     [Fact]
     public void InvalidScheme_WarnsOnceAtItsValueAndFallsBackToRoles() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("%%{init:{\"usecase\":{\"colorScheme\":\"mystery\"}}}%%\n" + Body);
+        var document = context.ParseReused("%%{init:{\"usecase\":{\"colorScheme\":\"mystery\"}}}%%\n" + Body);
         for (int retry = 0; retry < 2; retry++) {
             Arrange(document, true);
             var warning = Assert.Single(document.Diagnostics.ToArray());
@@ -67,7 +67,7 @@ public sealed class UsecaseColorSchemeTests {
             + "\"usecaseBoundaryBkg\":\"#550000\",\"usecaseBoundaryBorder\":\"#660000\",\"usecaseIncludeLine\":\"#770000\",\"usecaseExtendLine\":\"#880000\","
             + "\"usecaseEdgeLabelBackground\":\"#990000\",\"usecaseEdgeLabelColor\":\"#aa0000\"";
         using var context = new MermaidParserContext();
-        var svg = Xml(Arrange(context.Parse("%%{init:{\"themeVariables\":{" + variables + "}}}%%\n" + Roles), modern));
+        var svg = Xml(Arrange(context.ParseReused("%%{init:{\"themeVariables\":{" + variables + "}}}%%\n" + Roles), modern));
         string[] Paint(string attribute) => [.. svg.Descendants().Select(element => (string?)element.Attribute(attribute)).OfType<string>().Distinct()];
         Assert.Subset(Paint("fill").ToHashSet(), new HashSet<string> { "#110000", "#330000", "#550000", "#990000" });
         // The include and extend tags are inked in usecaseEdgeLabelColor.
@@ -80,7 +80,7 @@ public sealed class UsecaseColorSchemeTests {
     [Fact]
     public void AuthoredStyles_BeatTheRoleVariables() {
         using var context = new MermaidParserContext();
-        var svg = Xml(Arrange(context.Parse("%%{init:{\"themeVariables\":{\"usecaseBkg\":\"#330000\"}}}%%\n" + Roles + "\nstyle Login fill:#123456"), true));
+        var svg = Xml(Arrange(context.ParseReused("%%{init:{\"themeVariables\":{\"usecaseBkg\":\"#330000\"}}}%%\n" + Roles + "\nstyle Login fill:#123456"), true));
         Assert.Single(svg.Descendants(), element => element.Name.LocalName == "ellipse" && (string?)element.Attribute("fill") == "#330000");
         Assert.Single(svg.Descendants(), element => element.Name.LocalName == "ellipse" && (string?)element.Attribute("fill") == "#123456");
     }
@@ -101,7 +101,7 @@ public sealed class UsecaseColorSchemeTests {
         const string body = "usecase\nactor User\nUser --> Login\nUser --> \"Pay a long bill now\"";
         string source = setting.Length == 0 ? body : "---\nconfig:\n  usecase:\n    " + setting + "\n---\n" + body;
         using var context = new MermaidParserContext();
-        Assert.Equal((width, height), Arrange(context.Parse(source), false).GetSize());
+        Assert.Equal((width, height), Arrange(context.ParseReused(source), false).GetSize());
     }
 
     private static PixelScene Arrange(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(
@@ -133,7 +133,7 @@ public sealed class UsecaseColorSchemeTests {
     [Fact]
     public void Actors_ComeBeforeUseCases() {
         using var context = new MermaidParserContext();
-        PixelScene scene = Arrange(context.Parse("usecase-beta\nsystemBoundary Shop\nBuy\nend\nactor Late\nPay\nactor Later"), true);
+        PixelScene scene = Arrange(context.ParseReused("usecase-beta\nsystemBoundary Shop\nBuy\nend\nactor Late\nPay\nactor Later"), true);
         Assert.Equal(["Late", "Later", "Buy", "Pay", "Shop"], scene.Parts.Select(static part => part.Id));
     }
 

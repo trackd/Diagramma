@@ -61,7 +61,7 @@ public sealed class SankeySyntaxTests {
     [InlineData("sankey-beta\n,b,1", DiagnosticCode.InvalidLink)]
     [InlineData("sankey-beta\na,\"a\",1", DiagnosticCode.InvalidLink)]
     public void MalformedLines_ReportOnceAndResume(string source, DiagnosticCode code) {
-        using MermaidDocument document = new MermaidParserContext().Parse(source + "\nlater,end,2", SankeyParser.Instance);
+        using MermaidDocument document = new MermaidParserContext().ParseReused(source + "\nlater,end,2", SankeyParser.Instance);
         Assert.Equal(code, Assert.Single(Codes(document)));
         Assert.Equal(2, All<SankeyLink>(document).Last().Value);
         Assert.False(MermaidDiagram.TryArrangeText(source, out _));
@@ -76,7 +76,7 @@ public sealed class SankeySyntaxTests {
     [InlineData("sankey-beta", DiagnosticCode.EmptyDiagram)]
     [InlineData("sankey-beta\na,b,1\nb,a,1", DiagnosticCode.InvalidLink)]
     public void MermaidRejects(string source, DiagnosticCode code) {
-        using MermaidDocument document = new MermaidParserContext().Parse(source, SankeyParser.Instance);
+        using MermaidDocument document = new MermaidParserContext().ParseReused(source, SankeyParser.Instance);
         Assert.Contains(code, Codes(document));
         Assert.False(MermaidDiagram.TryArrangeText(source, out _));
     }
@@ -85,7 +85,7 @@ public sealed class SankeySyntaxTests {
     [InlineData("sankey-beta\na,b,1", 19, DiagnosticCode.LayoutFailed)]
     public void Layout_ReportsRendererLimits(string source, int width, DiagnosticCode code) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source, SankeyParser.Instance);
+        MermaidDocument document = context.ParseReused(source, SankeyParser.Instance);
         Assert.False(document.HasErrors);
         Assert.False(SankeyLayout.Arrange(document, width, null, out _));
         Assert.Equal(code, Assert.Single(Codes(document)));
@@ -99,9 +99,9 @@ public sealed class SankeySyntaxTests {
         string source = builder.ToString();
         using var context = new MermaidParserContext();
         for (int i = 0; i < 3; i++)
-            Assert.False(context.Parse(source).HasErrors);
-        Assert.Equal(0, Allocations.Measure(() => context.Parse(source)));
-        MermaidDocument document = context.Parse(source);
+            Assert.False(context.ParseReused(source).HasErrors);
+        Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source)));
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(100, All<SankeyLink>(document).Count);
         Assert.Equal(17, All<SankeyNode>(document).Count);
     }

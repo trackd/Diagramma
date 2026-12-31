@@ -131,7 +131,7 @@ public sealed class MindmapNarrowLayoutTests {
     [Fact]
     public void GenerousHint_DoesNotAddArrangementAllocations() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("mindmap\nroot[Project]\n  a[Plan]\n  b[Ship]");
+        var document = context.ParseReused("mindmap\nroot[Project]\n  a[Plan]\n  b[Ship]");
         var original = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         var hinted = original with { Width = 1200 };
         var last = OrNull.Arrange(document, original);
@@ -143,7 +143,7 @@ public sealed class MindmapNarrowLayoutTests {
 
     private static (PixelGraph Graph, PixelScene Scene, Vector2 Size) Render(string source, bool modern, float? width, float rankSpacing = 50, HostAssets? assets = null) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width, RankSpacing = rankSpacing,
             ClassResolver = assets, IconResolver = assets,

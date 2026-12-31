@@ -40,9 +40,9 @@ public sealed class PooledRentTests {
     [InlineData("stateDiagram-v2\n  [*] --> b\n  mermaid b {\n    flowchart LR\n      a --> c\n  }\n")]
     public void ReusedContext_AllocatesNothingWhenOtherThreadsHoldThePool(string source) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors, string.Join("; ", document.Diagnostics.ToArray()));
-        Assert.Equal(0, Allocations.MeasureWithEmptyPool(() => context.Parse(source)));
+        Assert.Equal(0, Allocations.MeasureWithEmptyPool(() => context.ParseReused(source)));
     }
 
     /// <summary>Layout allocates its scene, so here the empty pool may only add nothing.</summary>
@@ -56,7 +56,7 @@ public sealed class PooledRentTests {
     [InlineData("requirementDiagram\nrequirement \"a:b,c-d<e>f=g{h}\" {\n}")]
     public void Arrange_AllocatesTheSameWhenOtherThreadsHoldThePool(string source) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.NotNull(MermaidDiagram.Arrange(document));
         AssertSame(() => OrNull.Arrange(document));
     }
@@ -67,7 +67,7 @@ public sealed class PooledRentTests {
     [InlineData("block\n  a[\"One\"] b[\"Two\"]\n  a --> b")]
     public void Render_AllocatesTheSameWhenOtherThreadsHoldThePool(string source) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.NotNull(MermaidDiagram.ArrangeText(document));
         AssertSame(() => OrNull.ArrangeText(document));
     }

@@ -17,7 +17,7 @@ public sealed class SequenceCreatedActivationTests {
         string declaration = shape == "actor" ? "actor B" : "participant B@{\"type\":\"" + shape + "\"}";
         string source = "sequenceDiagram\nparticipant A\ncreate " + declaration + " as Created participant\nA->>B: Start\nactivate B\nB-->>A: Ready\ndeactivate B";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.True(SequencePixelLayout.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 600,
         }, null, out var scene, out _, out var layout));
@@ -40,7 +40,7 @@ public sealed class SequenceCreatedActivationTests {
     public void Text_DrawsWhatMermaid13sTextDraws(string source, string row) {
         // Cross, async, bidirectional and central ends, rect and box: text refused them (NotRendered).
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         TextScene scene = Assert.IsType<TextScene>(OrNull.ArrangeText(document));
         Assert.False(document.HasErrors);
         Assert.Contains(row, scene.ToText(CellCharset.Unicode), StringComparison.Ordinal);
@@ -50,7 +50,7 @@ public sealed class SequenceCreatedActivationTests {
     public void Text_DrawsACreatedHeaderAndADestroyedFooterAtTheirMessages() {
         const string source = "sequenceDiagram\nA->>B: x\ncreate participant C\nB->>C: hi\ndestroy B\nB->>A: z";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         string text = Assert.IsType<TextScene>(OrNull.ArrangeText(document)).ToText(CellCharset.Unicode);
         Assert.False(document.HasErrors);
         string[] lines = text.Split('\n');
@@ -67,7 +67,7 @@ public sealed class SequenceCreatedActivationTests {
         // Mermaid 13's text draws an actor as its name in a rounded box, where the SVG draws the figure.
         const string source = "sequenceDiagram\nA->>B: x\ncreate actor D as Donald\nB->>D: hi\nactor E\nE->>A: y";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         string[] lines = Assert.IsType<TextScene>(OrNull.ArrangeText(document)).ToText(CellCharset.Unicode).Split('\n');
         Assert.Contains(lines, line => line.Contains("├────────▶│Donald│", StringComparison.Ordinal));
         // E's header, Donald's at its creation, and the footer row with both.
@@ -82,7 +82,7 @@ public sealed class SequenceCreatedActivationTests {
     [InlineData("sequenceDiagram\nparticipant target as Value @{type:actor}\nclient->>target: Read", "│Value @{type:actor}│")]
     public void Text_DrawsARightNoteAndAWideHeaderWhole(string source, string row) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         string text = Assert.IsType<TextScene>(OrNull.ArrangeText(document)).ToText(CellCharset.Unicode);
         Assert.Contains(row, text, StringComparison.Ordinal);
     }
@@ -105,7 +105,7 @@ public sealed class SequenceCreatedActivationTests {
     [InlineData("N-xC: Done", 1)]
     public void NumberOfADestroyedSender_StandsBesideItsBox(string message, int side) {
         using var context = new MermaidParserContext();
-        Assert.True(SequencePixelLayout.Arrange(context.Parse(
+        Assert.True(SequencePixelLayout.Arrange(context.ParseReused(
             $"sequenceDiagram\nautonumber\nparticipant A\ncreate participant N as Name\nA->>N: Start\nA->>C: Next\ndestroy N\n{message}\n"),
             new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var scene, out _, out _));
         var name = scene.Labels.Where(label => label.Value == "Name").MaxBy(label => label.Y);

@@ -31,7 +31,7 @@ public sealed class CynefinBoxesTests {
     [Fact]
     public void AnAccessibleTitle_Warns() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("cynefin-beta\naccTitle: Map\ncomplex \"x\"");
+        MermaidDocument document = context.ParseReused("cynefin-beta\naccTitle: Map\ncomplex \"x\"");
         Assert.NotNull(MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 160 }));
         Diagnostic warning = Assert.Single(document.Diagnostics.ToArray(), item => item.Code == DiagnosticCode.AsciiDropped);
         Assert.Equal("Text output has no accTitle and accDescr; dropped.", warning.Message);

@@ -11,7 +11,7 @@ public sealed class StyleSemicolonTests {
     [InlineData("kanban\n  a[style A fill:#f00;]")]
     public void DroppedSemicolon_LeavesNoEntity(string source) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.DoesNotContain("#f00;", document.SourceText.ToString());
         Assert.Equal(source, document.Source);
         Assert.Equal(source.Length, document.SourceText.Length);
@@ -23,6 +23,6 @@ public sealed class StyleSemicolonTests {
     [InlineData("%% note\n---\ntitle: x\n---\n  eventmodeling\nstyle A fill:#f00;")]
     public void TypesWithTheirOwnView_KeepTheSemicolon(string source) {
         using var context = new MermaidParserContext();
-        Assert.Contains("#f00;", context.Parse(source).SourceText.ToString());
+        Assert.Contains("#f00;", context.ParseReused(source).SourceText.ToString());
     }
 }

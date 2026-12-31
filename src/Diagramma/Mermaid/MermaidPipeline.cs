@@ -238,22 +238,19 @@ internal sealed class MermaidPipeline {
 }
 
 /// <summary>
-/// Reads Mermaid text into a <see cref="MermaidDocument"/>, for its messages, its parts or several drawings of it. A document is valid until the
-/// next call of <c>Parse</c> on the same context, which uses its memory again, or until the context is disposed. One thread at a time may use a context.
+/// Reads many Mermaid texts, one after the other, into one and the same <see cref="MermaidDocument"/>: the way for an editor or a server, which
+/// then takes no new memory for each text. The document of one text is gone once the next is read, or once the context is disposed. One thread at
+/// a time may use a context. For a document that stays, call <see cref="MermaidDocument.Parse(string)"/>.
 /// </summary>
 /// <example><code>
 /// using var context = new MermaidParserContext();
-/// MermaidDocument document = context.Parse("flowchart LR\nA[Start --&gt; B");
-/// foreach (Diagnostic found in document.Diagnostics) {
-///     var (line, column) = document.GetLineColumn(found.Span.Start);
-///     Console.WriteLine($"{found.Severity} at {line}:{column}: {found.Message}");
+/// foreach (string source in (string[])["flowchart LR\nA --&gt; B", "pie\n\"Cats\" : 3"]) {
+///     MermaidDocument document = context.ParseReused(source);
+///     Console.WriteLine(document.Type);
 /// }
-///
-/// bool isDrawn = MermaidDiagram.TryArrange(document, out PixelScene? scene);
-/// Console.WriteLine(isDrawn ? "Drawn" : "Not drawn");
 /// </code></example>
 public sealed class MermaidParserContext : IDisposable {
-    private readonly MermaidDocument _document = new();
+    private readonly MermaidDocument _document;
     private readonly MermaidPipeline _pipeline;
     private bool _disposed;
 
@@ -261,22 +258,25 @@ public sealed class MermaidParserContext : IDisposable {
     public MermaidParserContext() : this(MermaidPipeline.Default) { }
 
     /// <summary>Creates a context that tries the parsers of <paramref name="pipeline"/> only.</summary>
-    internal MermaidParserContext(MermaidPipeline pipeline) => _pipeline = pipeline;
+    internal MermaidParserContext(MermaidPipeline pipeline, bool isShared = true) => (_pipeline, _document) = (pipeline, new() { IsShared = isShared });
 
-    /// <summary>Parses the diagram type its header names; reports <see cref="DiagnosticCode.ExpectedHeader"/> if none does.</summary>
-    public MermaidDocument Parse(string source) {
+    /// <summary>Reads a text into the document of this context, over the one that was read before. A text of no known type has the message <see cref="DiagnosticCode.ExpectedHeader"/>.</summary>
+    /// <param name="source">The Mermaid text.</param>
+    /// <returns>The same document at each call, until the next one or <see cref="Dispose"/>.</returns>
+    public MermaidDocument ParseReused(string source) {
         ArgumentNullException.ThrowIfNull(source);
-        return Parse(source.AsSpan(), source.AsMemory(), out _);
+        return ParseReused(source.AsSpan(), source.AsMemory(), out _);
     }
 
-    /// <summary>Parses a source that may change after the call: the document has a copy of its own.</summary>
-    public MermaidDocument Parse(ReadOnlySpan<char> source) => Parse(source, default, out _);
+    /// <summary>Reads a text that may change after the call into the document of this context, over the one that was read before.</summary>
+    /// <param name="source">The Mermaid text, of which the document has a copy.</param>
+    /// <returns>The same document at each call, until the next one or <see cref="Dispose"/>.</returns>
+    public MermaidDocument ParseReused(ReadOnlySpan<char> source) => ParseReused(source, default, out _);
 
-    /// <summary>Parses source and returns the parser that claimed the header.</summary>
     /// <summary>Parses a source of one of <paramref name="types"/>; the parser of another does not run, and arrange refuses the document (<see cref="SceneParser.RefusedAsParsed"/>).</summary>
-    internal MermaidDocument Parse(string source, TypeList types) => Parse(source.AsSpan(), source.AsMemory(), out _, types);
+    internal MermaidDocument ParseReused(string source, TypeList types) => ParseReused(source.AsSpan(), source.AsMemory(), out _, types);
 
-    internal MermaidDocument Parse(ReadOnlySpan<char> source, ReadOnlyMemory<char> owner, out IDiagramParser? parser, TypeList? types = null) {
+    internal MermaidDocument ParseReused(ReadOnlySpan<char> source, ReadOnlyMemory<char> owner, out IDiagramParser? parser, TypeList? types = null) {
         ObjectDisposedException.ThrowIf(_disposed, this);
         _document.Reset(source, owner);
         Preamble.Parse(_document);
@@ -291,19 +291,19 @@ public sealed class MermaidParserContext : IDisposable {
     }
 
     /// <summary>Parses with <paramref name="parser"/> regardless of the pipeline and the header.</summary>
-    internal MermaidDocument Parse(string source, IDiagramParser parser) {
+    internal MermaidDocument ParseReused(string source, IDiagramParser parser) {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(parser);
-        return Parse(source.AsSpan(), parser, source.AsMemory());
+        return ParseReused(source.AsSpan(), parser, source.AsMemory());
     }
 
     /// <summary>Parses source with <paramref name="parser"/> regardless of the pipeline and the header.</summary>
-    internal MermaidDocument Parse(ReadOnlySpan<char> source, IDiagramParser parser) {
+    internal MermaidDocument ParseReused(ReadOnlySpan<char> source, IDiagramParser parser) {
         ArgumentNullException.ThrowIfNull(parser);
-        return Parse(source, parser, default);
+        return ParseReused(source, parser, default);
     }
 
-    private MermaidDocument Parse(ReadOnlySpan<char> source, IDiagramParser parser, ReadOnlyMemory<char> owner) {
+    private MermaidDocument ParseReused(ReadOnlySpan<char> source, IDiagramParser parser, ReadOnlyMemory<char> owner) {
         ObjectDisposedException.ThrowIf(_disposed, this);
         _document.Reset(source, owner);
         Preamble.Parse(_document);
@@ -311,11 +311,11 @@ public sealed class MermaidParserContext : IDisposable {
         return _document;
     }
 
-    /// <summary>The diagram, then the diagrams embedded in it.</summary>
     /// <summary>Whether a parser reads one of <paramref name="types"/>: that of flowcharts reads swimlanes too, and only then knows which it is.</summary>
     internal static bool Reads(IDiagramParser parser, TypeList types) =>
         types.Has(parser.Type) || parser.Type == DiagramType.Flowchart && types.Has(DiagramType.Swimlane);
 
+    /// <summary>The diagram, then the diagrams embedded in it.</summary>
     private void RunAll(IDiagramParser parser, TypeList? types = null) {
         Run(parser, _document);
         EmbeddedBlocks.Parse(_document, _pipeline, types);
@@ -337,6 +337,6 @@ public sealed class MermaidParserContext : IDisposable {
     /// <summary>Gives the memory back. The context can't parse any more, and its document and what was taken from it stop working.</summary>
     public void Dispose() {
         _disposed = true;
-        _document.Dispose();
+        _document.Release();
     }
 }

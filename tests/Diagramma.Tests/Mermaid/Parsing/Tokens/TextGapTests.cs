@@ -32,16 +32,16 @@ public sealed class TextGapTests {
     [Fact]
     public void PlainText_RecordsNoGap() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("quadrantChart\nquadrant-1 a b\nx-axis c --> d\n");
+        MermaidDocument document = context.ParseReused("quadrantChart\nquadrant-1 a b\nx-axis c --> d\n");
         Assert.True(document.TableItems<TextGap>().IsEmpty);
-        document = context.Parse("xychart\ntitle a b\nx-axis [c, d]\nbar [1, 2]");
+        document = context.ParseReused("xychart\ntitle a b\nx-axis [c, d]\nbar [1, 2]");
         Assert.True(document.TableItems<TextGap>().IsEmpty);
     }
 
     [Fact]
     public void Gap_IsLeftOutOnceWhenTheTextIsReadAgain() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("xychart\nx-axis [c accDescr {} d]\nbar [1]");
+        MermaidDocument document = context.ParseReused("xychart\nx-axis [c accDescr {} d]\nbar [1]");
         // The categories are read twice: once to check the statement, then for their rows.
         SourceSpan category = default;
         foreach (CartesianCategory node in document.Descendants<CartesianCategory>())

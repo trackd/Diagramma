@@ -22,7 +22,7 @@ public sealed class ClassMemberClassifierTests {
     [InlineData("count&#42;", "count*", ClassMemberClassifier.None, LabelDecoration.None)]
     public void ClassifiedMembers_UseTypedDecorationsWithoutPrintingSyntaxMarkers(string authored, string expected, ClassMemberClassifier classifier, LabelDecoration decoration) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source(authored));
+        var document = context.ParseReused(Source(authored));
         int members = 0;
         foreach (var member in document.Descendants<ClassMember>()) {
             members++;
@@ -49,7 +49,7 @@ public sealed class ClassMemberClassifierTests {
     [InlineData(true)]
     public void DuplicateVisibleRows_RetainIndependentStylesAndSourceOrder(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source("count\ncount$\ncount*\ncount"));
+        var document = context.ParseReused(Source("count\ncount$\ncount*\ncount"));
         Assert.True(ClassLayout.Arrange(document, Options(modern), null, out var builder, out _));
         var labels = builder.Labels.Where(label => label.Value == "count").ToArray();
         Assert.Equal(new[] { LabelDecoration.None, LabelDecoration.Underline, LabelDecoration.Italic, LabelDecoration.None }, labels.Select(label => label.Decoration & (LabelDecoration.Underline | LabelDecoration.Italic)));
@@ -62,7 +62,7 @@ public sealed class ClassMemberClassifierTests {
     [InlineData(true)]
     public void OperationSorting_KeepsStylesOnTheirOriginalRows(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source("+run()$\nfield\n+abstract()*\nlast$"));
+        var document = context.ParseReused(Source("+run()$\nfield\n+abstract()*\nlast$"));
         Assert.True(ClassLayout.Arrange(document, Options(modern), null, out var builder, out _));
         var rows = builder.Labels.Where(label => label.Value != "A").ToArray();
         Assert.Equal(new[] { "field", "last", "+run()", "+abstract()" }, rows.Select(label => label.Value));
@@ -74,7 +74,7 @@ public sealed class ClassMemberClassifierTests {
     [InlineData("+run()* Result", "+run() : Result")]
     public void HostBudget_CountsDisplayedTextAfterRemovingTheClassifier(string authored, string expected) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source(authored));
+        var document = context.ParseReused(Source(authored));
         Assert.Null(OrNull.Arrange(document, Options(false) with { MaxLabelLength = expected.Length - 1 }));
         var error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TextTooLong, error.Code);
@@ -90,7 +90,7 @@ public sealed class ClassMemberClassifierTests {
     public void WrappedClassifiedMethods_KeepDecorationOnEveryContinuation(bool modern) {
         string parameters = string.Join(',', Enumerable.Repeat("parameter", 65));
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source("+run(" + parameters + ")$ Result"));
+        var document = context.ParseReused(Source("+run(" + parameters + ")$ Result"));
         var options = Options(modern) with { Width = 160 };
         Assert.True(ClassLayout.Arrange(document, options, null, out var builder, out var size));
         var rows = builder.Labels.Where(label => label.Value != "A").ToArray();
@@ -106,7 +106,7 @@ public sealed class ClassMemberClassifierTests {
     [Fact]
     public void ClassifierDecorations_MergeWithTheClassStyle() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source("count$\nplain") + "\nstyle A font-weight:bold,font-style:italic");
+        var document = context.ParseReused(Source("count$\nplain") + "\nstyle A font-weight:bold,font-style:italic");
         Assert.True(ClassLayout.Arrange(document, Options(false), null, out var builder, out _));
         Assert.Equal(LabelDecoration.Bold | LabelDecoration.Italic | LabelDecoration.Underline, Assert.Single(builder.Labels, label => label.Value == "count").Decoration);
         Assert.Equal(LabelDecoration.Bold | LabelDecoration.Italic, Assert.Single(builder.Labels, label => label.Value == "plain").Decoration);

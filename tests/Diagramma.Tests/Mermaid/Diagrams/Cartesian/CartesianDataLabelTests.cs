@@ -129,7 +129,7 @@ public sealed class CartesianDataLabelTests {
     public void InvalidFlags_WarnAtTheirOriginalValueWithoutEnablingLabels(string value) {
         using var context = new MermaidParserContext();
         string source = Source("'showDataLabel':" + value);
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.NotRendered, diagnostic.Code);
@@ -143,7 +143,7 @@ public sealed class CartesianDataLabelTests {
         using var context = new MermaidParserContext();
         string source = Source("'showDataLabel':true").Replace("0 --> 10", "0 --> 1000", StringComparison.Ordinal)
             .Replace("[3,6,9]", "[0.01,0.02,0.03]", StringComparison.Ordinal);
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         _ = OrNull.Arrange(document, options);
@@ -197,7 +197,7 @@ public sealed class CartesianDataLabelTests {
     public void HostDataLabelInk_WithSourceThemeOptOut_AppliesOnlyToValueLabels() {
         using var context = new MermaidParserContext();
         string source = "%%{init:{'themeVariables':{'xyChart':{'dataLabelColor':'#123456'}}}}%%\n" + Source("'showDataLabel':true");
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = new PixelLayoutOptions { Theme = DiagramTheme.Default with { XyChartDataLabel = 0x456789 } };
         var scene = Assert.IsType<PixelScene>(SceneParser.Arrange(document, options));
         Assert.True(CartesianLayout.Arrange(document, options, null, out var builder, out _));
@@ -247,7 +247,7 @@ public sealed class CartesianDataLabelTests {
     [Fact]
     public void InvalidOutsideFlag_DoesNotDisableTheValidShowFlag() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source("'showDataLabel':true,'showDataLabelOutsideBar':0"));
+        var document = context.ParseReused(Source("'showDataLabel':true,'showDataLabelOutsideBar':0"));
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         var scene = Assert.IsType<PixelScene>(SceneParser.Arrange(document, options));
         Assert.True(CartesianLayout.Arrange(document, options, null, out var builder, out _));
@@ -259,7 +259,7 @@ public sealed class CartesianDataLabelTests {
     [Fact]
     public void WarmedDataLabelFlags_AllocateNothingAndResetWithTheirSourceSpan() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source("'showDataLabel':true,'showDataLabelOutsideBar':true"));
+        var document = context.ParseReused(Source("'showDataLabel':true,'showDataLabelOutsideBar':true"));
         _ = CartesianConfiguration.CartesianVisibility(document);
         ThemeReader.CartesianVisibilityValues settings = default;
         void Read() {
@@ -271,7 +271,7 @@ public sealed class CartesianDataLabelTests {
         Assert.True(settings.ShowDataLabels);
         Assert.True(settings.OutsideDataLabels);
         Assert.Equal("true", document.Text(settings.DataLabelSpan).ToString());
-        var reset = context.Parse(Source("'showDataLabel':false"));
+        var reset = context.ParseReused(Source("'showDataLabel':false"));
         var defaults = CartesianConfiguration.CartesianVisibility(reset);
         Assert.False(defaults.ShowDataLabels);
         Assert.Null(defaults.OutsideDataLabels);
@@ -291,7 +291,7 @@ public sealed class CartesianDataLabelTests {
     }
     private static string Source(string settings, bool horizontal = false) => "%%{init:{'xyChart':{'width':700,'height':500" + (settings.Length == 0 ? "" : "," + settings) + "}}}%%\n" + (horizontal ? Body.Replace("xychart\n", "xychart horizontal\n", StringComparison.Ordinal) : Body);
     private static (PixelScene Scene, PixelSceneBuilder Builder) Render(MermaidParserContext context, string source, bool modern) {
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         var scene = Assert.IsType<PixelScene>(SceneParser.Arrange(document, options));
         Assert.True(CartesianLayout.Arrange(document, options, null, out var builder, out Vector2 _));

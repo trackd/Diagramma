@@ -20,7 +20,7 @@ static class Refusals {
             long slowest = 0;
             string message = string.Empty;
             foreach (JsonElement source in entry.GetProperty("sources"u8).EnumerateArray()) {
-                MermaidDocument document = context.Parse(source.GetString() ?? string.Empty);
+                MermaidDocument document = context.ParseReused(source.GetString() ?? string.Empty);
                 long start = Stopwatch.GetTimestamp();
                 bool drawn = text ? MermaidDiagram.TryArrangeText(document, out _, new TextLayoutOptions { Width = 160, Now = Clock.Now }) : MermaidDiagram.TryArrange(document, out _);
                 long time = (long)Stopwatch.GetElapsedTime(start).TotalMilliseconds;

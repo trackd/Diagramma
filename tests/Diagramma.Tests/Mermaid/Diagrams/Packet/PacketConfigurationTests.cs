@@ -17,7 +17,7 @@ public sealed class PacketConfigurationTests {
     private static JsonDocument Corpus() => JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Completion", "packet-configuration.json")));
     private static (PixelScene Scene, PixelCommand[] Boxes, GeometryLabel[] Labels) Arrange(string source, DiagramTheme theme) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = theme });
         Assert.True(PacketLayout.Arrange(document, options, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -43,7 +43,7 @@ public sealed class PacketConfigurationTests {
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             var before = Snapshot(document);
             var settings = PacketConfiguration.PacketGeometry(document);
             var expected = entry.GetProperty("expected");
@@ -135,7 +135,7 @@ public sealed class PacketConfigurationTests {
     public void InvalidMetrics_WarnOnceAndPreserveAppearanceDefaults(string key, string value) {
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(Init("\"" + key + "\":" + value));
+            var document = context.ParseReused(Init("\"" + key + "\":" + value));
             var options = new PixelLayoutOptions { DefaultTheme = theme };
             string baseline = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(Body, options), new RasterOptions());
             for (int repeat = 0; repeat < 2; repeat++) {
@@ -151,7 +151,7 @@ public sealed class PacketConfigurationTests {
     public void NumericBoundaries_AreReadWithoutAllocatingLargeScenes() {
         foreach (int value in new[] { 1, 10000 }) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(Init($"\"rowHeight\":{value},\"bitWidth\":{value},\"bitsPerRow\":4096,\"paddingX\":{value - 1},\"paddingY\":{value - 1}"));
+            var document = context.ParseReused(Init($"\"rowHeight\":{value},\"bitWidth\":{value},\"bitsPerRow\":4096,\"paddingX\":{value - 1},\"paddingY\":{value - 1}"));
             var settings = PacketConfiguration.PacketGeometry(document);
             Assert.Equal(value, settings.RowHeight);
             Assert.Equal(value, settings.BitWidth);
@@ -221,7 +221,7 @@ public sealed class PacketConfigurationTests {
         // `bitOrder: descending` and leaves the numbers out under `showBits: false`.
         static string[] Text(string settings) {
             using var context = new MermaidParserContext();
-            MermaidDocument document = context.Parse(Init(settings));
+            MermaidDocument document = context.ParseReused(Init(settings));
             return Assert.IsType<TextScene>(OrNull.ArrangeText(document)).ToText(CellCharset.Unicode).Split('\n');
         }
 

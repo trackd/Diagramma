@@ -8,7 +8,7 @@ public sealed class ClassWhitespaceIdentityTests {
         string source = "classDiagram\n" + (spacedFirst ? "A --wat B\nclass watB" : "class watB\nA --wat B")
             + "\nwat B : +field\nnote for watB \"Details\"\nclass Recovered";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray());
         var scene = Scene(document, true);
         var nodes = scene.Parts.Where(part => part.Kind == ScenePartKind.Node).ToArray();
@@ -30,7 +30,7 @@ public sealed class ClassWhitespaceIdentityTests {
     [Fact]
     public void BacktickNames_KeepTheirSpacesAndRemainDistinctFromConcatenatedNames() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("classDiagram\nclass wat B\nclass `wat B`\nA --> watB\nA --> `wat B`");
+        var document = context.ParseReused("classDiagram\nclass wat B\nclass `wat B`\nA --> watB\nA --> `wat B`");
         Assert.Empty(document.Diagnostics.ToArray());
         var scene = Scene(document, true);
         Assert.Equal(new[] { "A", "wat B", "watB" }, scene.Parts.Where(part => part.Kind == ScenePartKind.Node).Select(part => part.Id).Order(StringComparer.Ordinal));
@@ -42,8 +42,8 @@ public sealed class ClassWhitespaceIdentityTests {
         const string source = "classDiagram\nA --wat B\nclass watB\nwat B : +field\nclass Recovered";
         using var context = new MermaidParserContext();
         for (int i = 0; i < 3; i++)
-            Assert.False(context.Parse(source).HasErrors);
-        Assert.Equal(0, Allocations.Measure(() => context.Parse(source)));
+            Assert.False(context.ParseReused(source).HasErrors);
+        Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source)));
     }
 
     private static PixelScene Scene(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(

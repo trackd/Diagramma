@@ -14,7 +14,7 @@ public sealed class ArchitectureNewlineTests {
     public void LogicalNewlines_KeepTheSameDiagramAndOriginalRanges(string newline) {
         string source = Source.Replace("\n", newline, StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         int services = 0;
         foreach (var service in document.Descendants<ArchitectureService>()) {
@@ -38,7 +38,7 @@ public sealed class ArchitectureNewlineTests {
         }
         int checksum = 0;
         void Read() {
-            var parsed = context.Parse(source);
+            var parsed = context.ParseReused(source);
             foreach (var node in parsed.Descendants<SyntaxNode>())
                 checksum += node.Line + node.Column;
         }
@@ -50,7 +50,7 @@ public sealed class ArchitectureNewlineTests {
     public void BareCarriageReturn_DoesNotAttachTheNextLinesLabelToThePriorService() {
         const string source = "architecture-beta\nservice b(database)\r[Data]\nservice c(server)[Recovered]";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal("[Data]", document.Text(diagnostic.Span).ToString());
         Assert.Equal((3, 1), document.GetLineColumn(diagnostic.Span.Start));
@@ -66,13 +66,13 @@ public sealed class ArchitectureNewlineTests {
     [Fact]
     public void MixedLineEndings_CountCrLfOnceAndResetTheSourceMapOnReuse() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("architecture-beta\rservice a\r\nservice b\nservice c\r");
+        var document = context.ParseReused("architecture-beta\rservice a\r\nservice b\nservice c\r");
         Assert.False(document.HasErrors);
         Assert.Equal((2, 1), document.GetLineColumn(18));
         Assert.Equal((3, 1), document.GetLineColumn(29));
         Assert.Equal((4, 1), document.GetLineColumn(39));
         Assert.Equal((5, 1), document.GetLineColumn(document.SourceText.Length));
-        document = context.Parse("architecture-beta\nservice z");
+        document = context.ParseReused("architecture-beta\nservice z");
         Assert.Equal((2, 1), document.GetLineColumn(18));
     }
 }

@@ -31,16 +31,16 @@ internal static class Tracing {
         foreach (var item in items) {
             PixelScene? scene = null;
             if (stage is "svg" or "png")
-                _ = MermaidDiagram.TryArrange(context.Parse(item.Source), out scene, Measure.Options(DiagramTheme.Default, item.Hostile));
+                _ = MermaidDiagram.TryArrange(context.ParseReused(item.Source), out scene, Measure.Options(DiagramTheme.Default, item.Hostile));
             prepared.Add((null, scene, item));
         }
         void Once() {
             foreach (var (_, scene, item) in prepared) {
                 if (cells)
-                    _ = MermaidDiagram.TryArrangeText(context.Parse(item.Source), out _, new TextLayoutOptions { Width = 160 });
+                    _ = MermaidDiagram.TryArrangeText(context.ParseReused(item.Source), out _, new TextLayoutOptions { Width = 160 });
                 var pixelScene = scene;
                 if (stage is "pixels" or "all")
-                    _ = MermaidDiagram.TryArrange(context.Parse(item.Source), out pixelScene, Measure.Options(DiagramTheme.Default, item.Hostile));
+                    _ = MermaidDiagram.TryArrange(context.ParseReused(item.Source), out pixelScene, Measure.Options(DiagramTheme.Default, item.Hostile));
                 if (pixelScene is null)
                     continue;
                 if (svg)

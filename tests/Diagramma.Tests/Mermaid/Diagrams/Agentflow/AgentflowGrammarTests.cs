@@ -160,7 +160,7 @@ public sealed class AgentflowGrammarTests {
     [InlineData("agentflow LR\na[x %% c\ny]")]
     public void Reparse_AllocatesNothing(string source) {
         using var context = new MermaidParserContext();
-        Assert.False(context.Parse(source).HasErrors);
-        Assert.Equal(0, Allocations.Measure(() => context.Parse(source)));
+        Assert.False(context.ParseReused(source).HasErrors);
+        Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source)));
     }
 }

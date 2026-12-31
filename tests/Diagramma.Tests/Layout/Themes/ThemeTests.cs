@@ -277,7 +277,7 @@ public sealed partial class ThemeTests {
     [InlineData("classic-dark", 0x1f2020, true)]
     public void ClassicThemeNames_DrawVersion12Palettes(string name, int nodeFill, bool dark) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse($"---\nconfig:\n  theme: {name}\n---\nflowchart LR\nA --> B");
+        MermaidDocument document = context.ParseReused($"---\nconfig:\n  theme: {name}\n---\nflowchart LR\nA --> B");
         DiagramTheme theme = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }).Theme!;
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(nodeFill, theme.NodeFill);
@@ -291,7 +291,7 @@ public sealed partial class ThemeTests {
     [InlineData("redux", 12)]
     public void ModernThemeNames_TakeTheirFamilysRadius(string name, float radius) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse($"---\nconfig:\n  theme: {name}\n---\nstateDiagram-v2\nA --> B");
+        MermaidDocument document = context.ParseReused($"---\nconfig:\n  theme: {name}\n---\nstateDiagram-v2\nA --> B");
         DiagramTheme theme = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }).Theme!;
         Assert.Equal(radius, theme.Tokens.Radius);
         Assert.Equal(0, theme.Tokens.DiamondRadius);
@@ -300,8 +300,8 @@ public sealed partial class ThemeTests {
     [Fact]
     public void AutoThemeName_DrawsTheDefaultTheme() {
         using var context = new MermaidParserContext();
-        MermaidDocument auto = context.Parse("---\nconfig:\n  theme: auto\n---\nflowchart LR\nA --> B");
-        MermaidDocument named = context.Parse("---\nconfig:\n  theme: default\n---\nflowchart LR\nA --> B");
+        MermaidDocument auto = context.ParseReused("---\nconfig:\n  theme: auto\n---\nflowchart LR\nA --> B");
+        MermaidDocument named = context.ParseReused("---\nconfig:\n  theme: default\n---\nflowchart LR\nA --> B");
         var host = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         DiagramTheme drawn = ThemeReader.Apply(auto, host).Theme!;
         Assert.Empty(auto.Diagnostics.ToArray());
@@ -332,9 +332,9 @@ public sealed partial class ThemeTests {
         using var lightContext = new MermaidParserContext();
         foreach (string source in (string[])["---\nconfig:\n  theme: auto\n---\nflowchart LR\nA --> B",
             "%%{init: {'theme': 'auto'}}%%\nsequenceDiagram\nA->>B: hi", "---\nconfig:\n  theme: auto\n---\nagentflow\na[A] --> b[B]"]) {
-            MermaidDocument auto = autoContext.Parse(source);
-            MermaidDocument dark = darkContext.Parse(source.Replace("auto", "dark", StringComparison.Ordinal));
-            MermaidDocument light = lightContext.Parse(source.Replace("auto", "default", StringComparison.Ordinal));
+            MermaidDocument auto = autoContext.ParseReused(source);
+            MermaidDocument dark = darkContext.ParseReused(source.Replace("auto", "dark", StringComparison.Ordinal));
+            MermaidDocument light = lightContext.ParseReused(source.Replace("auto", "default", StringComparison.Ordinal));
             foreach (DiagramTheme host in (DiagramTheme[])[DiagramTheme.Dark, DiagramTheme.ClassicDark]) {
                 var options = new PixelLayoutOptions { DefaultTheme = host };
                 DiagramTheme drawn = ThemeReader.Apply(auto, options).Theme!;
@@ -598,7 +598,7 @@ public sealed partial class ThemeTests {
     public void NonJsonInit_IsIgnoredWithAWarning(string arguments) {
         string source = "%%{init: " + arguments + "}%%\n" + Flow;
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Null(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }).Theme);
         Diagnostic warning = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal((DiagnosticSeverity.Warning, DiagnosticCode.InvalidDirective), (warning.Severity, warning.Code));
@@ -608,7 +608,7 @@ public sealed partial class ThemeTests {
     [Fact]
     public void UnknownTheme_IsTheNearestOneWithAWarning() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("%%{init: {\"theme\": \"redux-dark\"}}%%\n" + Flow);
+        MermaidDocument document = context.ParseReused("%%{init: {\"theme\": \"redux-dark\"}}%%\n" + Flow);
         Assert.Equal(DiagramTheme.ClassicDark.Background, MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }).Theme!.Background);
         Assert.Equal(DiagnosticSeverity.Warning, Assert.Single(document.Diagnostics.ToArray()).Severity);
     }
@@ -627,7 +627,7 @@ public sealed partial class ThemeTests {
     [InlineData("neo-dark", "#2a2020", "url(#diagramma-outline-0042ebffeb0042ff)", "#333333")]
     public void Mermaid13_NamedThemes_DrawTheirOwnPalette(string name, string fill, string stroke, string background) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse($"---\nconfig:\n  theme: {name}\n---\nflowchart LR\nA --> B\n");
+        MermaidDocument document = context.ParseReused($"---\nconfig:\n  theme: {name}\n---\nflowchart LR\nA --> B\n");
         string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions());
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Contains($"fill=\"{fill}\" stroke=\"{stroke}\"", svg, StringComparison.Ordinal);
@@ -681,7 +681,7 @@ public sealed partial class ThemeTests {
     [InlineData("redux-dark-color", "mindmap\n root\n  a\n  b\n  c", "#46ecd5 #ffb86a #dab2ff #1a0032", "#f4a8ff #46ecd5")]
     public void Mermaid13_PaletteThemes_PaintEachTypeInItsSlots(string name, string body, string fills, string strokes) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse($"---\nconfig:\n  theme: {name}\n---\n{body}\n");
+        MermaidDocument document = context.ParseReused($"---\nconfig:\n  theme: {name}\n---\n{body}\n");
         string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions());
         foreach (string fill in fills.Split(' '))
             Assert.Contains($"fill=\"{fill}\"", svg, StringComparison.Ordinal);
@@ -712,7 +712,7 @@ public sealed partial class ThemeTests {
 
         static string Draw(string source, DiagramTheme theme) {
             using var context = new MermaidParserContext();
-            return FlatSvg.EncodeToString(MermaidDiagram.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = theme }), new RasterOptions());
+            return FlatSvg.EncodeToString(MermaidDiagram.Arrange(context.ParseReused(source), new PixelLayoutOptions { DefaultTheme = theme }), new RasterOptions());
         }
     }
 
@@ -723,7 +723,7 @@ public sealed partial class ThemeTests {
     public void ATheme_IsReadInAnyCase(string name, string meant) {
         using var context = new MermaidParserContext();
         string source = $"---\nconfig:\n  theme: {name}\n---\nflowchart LR\nA --> B";
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions()));
         Diagnostic warning = Assert.Single(document.GetDiagnostics());
         Assert.Equal(DiagnosticCode.NotInMermaid, warning.Code);
@@ -739,7 +739,7 @@ public sealed partial class ThemeTests {
     [InlineData("abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz", "Theme \"abcdefghijklmnopqrstuvwxyzabcdefghijklmn\" is not available; using default. There are: ")]
     public void UnknownTheme_SaysWhatWasMeantAndWhatThereIs(string name, string start) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse($"---\nconfig:\n  theme: {name}\n---\nflowchart LR\nA --> B");
+        MermaidDocument document = context.ParseReused($"---\nconfig:\n  theme: {name}\n---\nflowchart LR\nA --> B");
         Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions()));
         string message = Assert.Single(document.GetDiagnostics()).Message;
         Assert.StartsWith(start, message, StringComparison.Ordinal);
@@ -749,7 +749,7 @@ public sealed partial class ThemeTests {
         Assert.Equal(Enum.GetValues<MermaidTheme>().Length, names.Length);
         Assert.All(names, static known => {
             using var context = new MermaidParserContext();
-            MermaidDocument document = context.Parse($"---\nconfig:\n  theme: {known}\n---\nflowchart LR\nA --> B");
+            MermaidDocument document = context.ParseReused($"---\nconfig:\n  theme: {known}\n---\nflowchart LR\nA --> B");
             Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions()));
             Assert.Empty(document.GetDiagnostics());
         });
@@ -782,7 +782,7 @@ public sealed partial class ThemeTests {
         (string, Diagnostic[], string) Draw(string name) {
             string setting = section is null ? $"  theme: {name}\n" : $"  theme: forest\n  {section}:\n    theme: {name}\n";
             using var context = new MermaidParserContext();
-            MermaidDocument document = context.Parse($"---\nconfig:\n{setting}---\n{body}\n");
+            MermaidDocument document = context.ParseReused($"---\nconfig:\n{setting}---\n{body}\n");
             string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions());
             Diagnostic[] diagnostics = document.Diagnostics.ToArray();
             return (svg, diagnostics, diagnostics.Length == 0 ? "" : document.Text(diagnostics[0].Span).ToString());
@@ -800,7 +800,7 @@ public sealed partial class ThemeTests {
             string forest = Svg("%%{init: {\"theme\": \"forest\"}}%%\n" + body, options);
             foreach ((string settings, string expected) in new[] { ($"\"theme\": \"forest\", \"{section}\": {{\"theme\": {value}}}", forest), ($"\"theme\": {value}", Svg(body, options)) }) {
                 using var context = new MermaidParserContext();
-                MermaidDocument document = context.Parse($"%%{{init: {{{settings}}}}}%%\n{body}");
+                MermaidDocument document = context.ParseReused($"%%{{init: {{{settings}}}}}%%\n{body}");
                 Assert.Equal(expected, FlatSvg.EncodeToString(MermaidDiagram.Arrange(document, options), new RasterOptions()));
                 Assert.Equal(warns ? [DiagnosticCode.NotRendered] : [], document.Diagnostics.ToArray().Select(static diagnostic => diagnostic.Code));
             }

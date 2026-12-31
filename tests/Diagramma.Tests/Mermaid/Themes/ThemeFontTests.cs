@@ -10,7 +10,7 @@ namespace Diagramma.Tests.Mermaid.Themes;
 public sealed class ThemeFontTests {
     private static List<GeometryLabel> Labels(string theme, string body, PixelLayoutOptions options) {
         using var parser = new MermaidParserContext();
-        var document = parser.Parse($"---\nconfig:\n  theme: {theme}\n---\n{body}");
+        var document = parser.ParseReused($"---\nconfig:\n  theme: {theme}\n---\n{body}");
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.False(document.HasErrors);
         var sink = new Recorder();

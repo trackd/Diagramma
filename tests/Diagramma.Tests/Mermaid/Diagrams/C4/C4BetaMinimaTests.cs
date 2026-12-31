@@ -13,7 +13,7 @@ public sealed class C4BetaMinimaTests {
     public void Compaction_HalvesTheHostsSpacingAndKeepsReadableRoleFonts(bool modern, int spacing) {
         const string source = "c4-beta\nlegend off\nperson a \"Customer\"\nperson b \"Operator\"\ncontainer c \"API\"\na --> c : \"Uses\"\nb --> c : \"Manages\"";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300, NodeSpacing = spacing };
         string? title = null;
         var graph = Assert.IsType<PixelGraph>(C4BetaLayout.Arrange(document, options, ref title));
@@ -35,7 +35,7 @@ public sealed class C4BetaMinimaTests {
     public void UnhintedAndAlreadyFittingCards_RetainTheirOriginalGeometry(bool modern) {
         const string source = "c4-beta\nlegend off\nperson a \"Customer\"\nperson b \"Operator\"\ncontainer c \"API\"\na --> c : \"Uses\"\nb --> c : \"Manages\"";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var natural = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         var first = Assert.IsType<PixelScene>(OrNull.Arrange(document, natural));
         foreach (int width in new[] { 600, 1600 }) {
@@ -51,7 +51,7 @@ public sealed class C4BetaMinimaTests {
     public void CompactedPeople_KeepWholePartsSvgCpuGlyphsAndOriginalHitRanges(bool modern) {
         const string source = "c4-beta\nlegend off\nperson a \"Customer\"\nperson b \"Operator\"\ncontainer c \"API\"\na --> c : \"Uses\"\nb --> c : \"Manages\"";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300 };
         Assert.True(C4BetaLayout.Arrange(document, options, null, out var drawing, out var size));
         var scene = drawing.Build(size.X, size.Y);
@@ -93,7 +93,7 @@ public sealed class C4BetaMinimaTests {
     public void ParallelPeople_KeepReadableFontsAndMeaningAtNarrowWidths(bool modern, string direction) {
         string source = "c4-beta\nlegend off\ndirection " + direction + "\nperson customer \"Customer\"\nperson operator \"Operator\"\ncontainer api \"API\"\ncustomer --> api : \"Uses\"\noperator --> api : \"Manages\"";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300 };
         Assert.True(C4BetaLayout.Arrange(document, options, null, out var drawing, out var size));
         Assert.True(size.X <= 301, $"Measured heads, text and label reserves should fit 301 px; actual {size.X}.");

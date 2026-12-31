@@ -52,7 +52,7 @@ public sealed class ZenUmlWrittenBreakTests {
 
     private static List<string> Texts(string body) {
         using var parser = new MermaidParserContext();
-        var document = parser.Parse("zenuml\n" + body, ZenUmlParser.Instance);
+        var document = parser.ParseReused("zenuml\n" + body, ZenUmlParser.Instance);
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions(), null, out var drawing, out _));
         var texts = new List<string>();

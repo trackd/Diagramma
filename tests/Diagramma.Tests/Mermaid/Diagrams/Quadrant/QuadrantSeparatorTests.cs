@@ -12,7 +12,7 @@ public sealed class QuadrantSeparatorTests {
     public void EmptyClassStyle_ReportsWhereTheStylesShouldStartAndRecovers(string invalid, int at) {
         string source = "quadrantChart\n" + invalid + "\nAlpha: [0.2,0.3];";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.InvalidStyle, diagnostic.Code);
         Assert.Equal(source.IndexOf(invalid, StringComparison.Ordinal) + at, diagnostic.Span.Start);
@@ -30,7 +30,7 @@ public sealed class QuadrantSeparatorTests {
     public void Title_OwnsItsPhysicalLineIncludingSemicolons() {
         const string source = "quadrantChart; title Cost; value\nAlpha: [0.2,0.3];";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray());
         int count = 0;
         foreach (var title in document.Descendants<Title>()) {
@@ -46,7 +46,7 @@ public sealed class QuadrantSeparatorTests {
     [InlineData("quadrantChart\nAlpha: [0.2,0.3]; %% ignored; Missing: [0.5,0.5]\nBeta: [0.8,0.7];")]
     public void Separators_KeepCoordinatesAndOriginalRanges(string source) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray());
         var points = new List<QuadrantPoint>();
         foreach (var point in document.Descendants<QuadrantPoint>())
@@ -55,9 +55,9 @@ public sealed class QuadrantSeparatorTests {
         Assert.Equal("Alpha: [0.2,0.3]", points[0].Node.Text.ToString());
         Assert.Equal("Beta: [0.8,0.7]", points[1].Node.Text.ToString());
         for (int i = 0; i < 4; i++)
-            Assert.False(context.Parse(source).HasErrors);
-        long allocated = Allocations.Measure(() => context.Parse(source));
-        document = context.Parse(source);
+            Assert.False(context.ParseReused(source).HasErrors);
+        long allocated = Allocations.Measure(() => context.ParseReused(source));
+        document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         Assert.Equal(0, allocated);
     }

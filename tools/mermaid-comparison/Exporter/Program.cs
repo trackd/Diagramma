@@ -83,7 +83,7 @@ bool imageLabels = Environment.GetEnvironmentVariable("DIAGRAMMA_IMAGE_LABELS") 
 using var context = new MermaidParserContext();
 foreach (string file in files) {
     string name = Path.GetFileNameWithoutExtension(file);
-    MermaidDocument document = context.Parse(File.ReadAllText(file));
+    MermaidDocument document = context.ParseReused(File.ReadAllText(file));
     PixelScene? scene;
     try {
         _ = MermaidDiagram.TryArrange(document, out scene, Clock.Layout with {
@@ -185,7 +185,7 @@ static class TextCases {
             writer.WriteString("id"u8, entry.GetProperty("id").GetString());
             int width = entry.TryGetProperty("width"u8, out JsonElement columns) ? columns.GetInt32() : 160;
             try {
-                MermaidDocument document = context.Parse(entry.GetProperty("source").GetString() ?? string.Empty);
+                MermaidDocument document = context.ParseReused(entry.GetProperty("source").GetString() ?? string.Empty);
                 if (MermaidDiagram.TryArrangeText(document, out TextScene? scene, new TextLayoutOptions { Width = width, Now = Clock.Now })) {
                     writer.WriteString("text"u8, scene.ToText(CellCharset.Unicode));
                     if (entry.TryGetProperty("marks"u8, out JsonElement marks) && marks.ValueKind == JsonValueKind.True) {
@@ -271,7 +271,7 @@ static class Acceptance {
             writer.WriteStartObject();
             writer.WriteString("id"u8, entry.GetProperty("id").GetString());
             try {
-                MermaidDocument document = context.Parse(entry.GetProperty("source").GetString() ?? string.Empty);
+                MermaidDocument document = context.ParseReused(entry.GetProperty("source").GetString() ?? string.Empty);
                 ReadOnlySpan<Diagnostic> diagnostics = document.Diagnostics;
                 WriteCodes(writer, "errors"u8, diagnostics, refused: true);
                 bool refused = false;
@@ -328,7 +328,7 @@ static class Projection {
             writer.WriteStartObject();
             writer.WriteString("id"u8, entry.GetProperty("id").GetString());
             try {
-                MermaidDocument document = context.Parse(entry.GetProperty("source").GetString() ?? string.Empty);
+                MermaidDocument document = context.ParseReused(entry.GetProperty("source").GetString() ?? string.Empty);
                 if (!MermaidDiagram.TryArrange(document, out PixelScene? scene, Clock.Layout with { DefaultTheme = DiagramTheme.Default }))
                     writer.WriteBoolean("arranged"u8, false);
                 else {

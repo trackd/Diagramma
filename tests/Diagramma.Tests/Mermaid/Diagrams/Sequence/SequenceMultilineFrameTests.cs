@@ -15,7 +15,7 @@ public sealed class SequenceMultilineFrameTests {
     public void MultilineFrameHeadings_StayInsideTheirFramesAndClearNestedText(bool modern, bool configured) {
         string source = configured ? "%%{init: {\"sequence\":{\"boxTextMargin\":7,\"labelBoxHeight\":25}}}%%\n" + Source : Source;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.True(SequencePixelLayout.Arrange(document, options, null, out var drawing, out var size, out var chart));
         Assert.Empty(document.Diagnostics.ToArray());

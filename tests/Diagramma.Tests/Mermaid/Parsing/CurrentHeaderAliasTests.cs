@@ -19,7 +19,7 @@ public sealed class CurrentHeaderAliasTests {
     public void ArchitectureHeaders_PreserveSourceGroupsServicesAndPorts(string header) {
         using var context = new MermaidParserContext();
         string source = header + "\r\ngroup g(cloud)[Cloud]\r\nservice a(server)[API] in g\r\nservice b(database)[Data] in g\r\na:R --> L:b";
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray());
         var diagram = Assert.Single(All<ArchitectureDiagram>(document));
         Assert.Equal(header, document.Text(diagram.KeywordSpan).ToString());
@@ -52,7 +52,7 @@ public sealed class CurrentHeaderAliasTests {
         foreach (string header in new[] { "agentflow", "agentflow-beta" }) {
             using var context = new MermaidParserContext();
             string source = header + suffix + "\na[\"First\"] --> b[\"Second\"]";
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             Assert.Empty(document.Diagnostics.ToArray());
             var diagram = Assert.Single(All<AgentflowDiagram>(document));
             Assert.Equal(header, document.Text(diagram.KeywordSpan).ToString());
@@ -80,7 +80,7 @@ public sealed class CurrentHeaderAliasTests {
     [InlineData("architecture-beta2")]
     public void HeaderPrefixes_DoNotAcceptDifferentKeywords(string header) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(header + "\na --> b");
+        var document = context.ParseReused(header + "\na --> b");
         Assert.True(document.HasErrors);
         Assert.Null(OrNull.Arrange(document));
     }
@@ -90,7 +90,7 @@ public sealed class CurrentHeaderAliasTests {
         using var context = new MermaidParserContext();
         foreach (string header in new[] { "agentflow LR", "architecture", "agentflow", "architecture-beta", "agentflow-beta BT" }) {
             bool architecture = header.StartsWith("architecture", StringComparison.Ordinal);
-            var document = context.Parse(header + (architecture ? "\nservice a(server)[API]" : "\na[Agent]"));
+            var document = context.ParseReused(header + (architecture ? "\nservice a(server)[API]" : "\na[Agent]"));
             Assert.Empty(document.Diagnostics.ToArray());
             Assert.Equal(architecture ? 1 : 0, All<ArchitectureDiagram>(document).Count);
             Assert.Equal(architecture ? 0 : 1, All<AgentflowDiagram>(document).Count);

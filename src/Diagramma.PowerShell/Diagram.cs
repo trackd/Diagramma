@@ -14,8 +14,7 @@ public sealed class Diagram {
         Name = name;
         Path = path;
         Line = line;
-        // A parser of its own: the document stays as it is for as long as the diagram.
-        _syntax = new(() => new MermaidParserContext().Parse(source));
+        _syntax = new(() => MermaidDocument.Parse(source));
         _model = new(() => DiagramModel.From(_syntax.Value));
     }
 

@@ -27,7 +27,7 @@ public sealed class DrawnAgainTests {
     [MemberData(nameof(Refusals))]
     public void RefusedDocument_DrawsUnderALooserProfile(bool text, string reason, bool loose, bool drawnFirst) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(Source);
+        MermaidDocument document = context.ParseReused(Source);
         if (drawnFirst)
             Assert.True(Draw(document, text, null));
         Diagnostic[] before = document.Diagnostics.ToArray();
@@ -61,12 +61,12 @@ public sealed class DrawnAgainTests {
         using var context = new MermaidParserContext();
         Diagnostic[] expected;
         {
-            MermaidDocument fresh = context.Parse(source);
+            MermaidDocument fresh = context.ParseReused(source);
             Assert.True(Draw(fresh, true, null));
             expected = fresh.Diagnostics.ToArray();
             Assert.NotEmpty(expected);
         }
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         if (drawnFirst)
             Assert.True(Draw(document, true, null));
         Assert.False(Draw(document, true, Refusing("deadline")));
@@ -82,7 +82,7 @@ public sealed class DrawnAgainTests {
     [InlineData(true, true)]
     public void SvgRefusedForABudget_IsSaidOnceUntilTheNextDraw(bool drawnFirst, bool text) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(Source);
+        MermaidDocument document = context.ParseReused(Source);
         if (drawnFirst)
             Assert.True(Draw(document, text, null));
         for (int i = 0; i < 3; i++) {
@@ -105,7 +105,7 @@ public sealed class DrawnAgainTests {
     [InlineData("c4beta", "\"diagramPadding\":\"bad\"", "c4-beta\nperson a \"A\"")]
     public void UnreadableSetting_IsSaidByEveryDrawThatReadsIt(string section, string setting, string diagram) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse($"%%{{init:{{\"{section}\":{{{setting}}}}}}}%%\n{diagram}");
+        MermaidDocument document = context.ParseReused($"%%{{init:{{\"{section}\":{{{setting}}}}}}}%%\n{diagram}");
         Assert.True(Draw(document, false, null));
         Diagnostic[] first = document.Diagnostics.ToArray();
         Assert.Contains(first, static diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
@@ -124,7 +124,7 @@ public sealed class DrawnAgainTests {
     [InlineData("class", "\"nodeSpacing\":\"bad\"", "classDiagram\ndirection LR\nFirstClassOfAll --> SecondClassOfAll : a long label\nSecondClassOfAll --> ThirdClassOfAll")]
     public void UnreadableSetting_IsSaidOncePerDraw(string section, string setting, string diagram) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse($"%%{{init:{{\"{section}\":{{{setting}}}}}}}%%\n{diagram}");
+        MermaidDocument document = context.ParseReused($"%%{{init:{{\"{section}\":{{{setting}}}}}}}%%\n{diagram}");
         for (int width = 8; width <= 160; width += 8) {
             _ = OrNull.ArrangeText(document, new TextLayoutOptions { Width = width });
             Diagnostic[] text = document.Diagnostics.ToArray();
@@ -162,13 +162,13 @@ public sealed class DrawnAgainTests {
         using var context = new MermaidParserContext();
         string[] drawn = new string[calls.Length], said = new string[calls.Length];
         for (int i = 0; i < calls.Length; i++) {
-            drawn[i] = calls[i](context.Parse(source));
-            said[i] = Said(context.Parse(source), calls[i]);
+            drawn[i] = calls[i](context.ParseReused(source));
+            said[i] = Said(context.ParseReused(source), calls[i]);
         }
         Assert.Equal(["refused", "refused"], drawn[2..]);
-        string parsed = Said(context.Parse(source), static _ => "");
+        string parsed = Said(context.ParseReused(source), static _ => "");
         for (int round = 0; round < 12; round++) {
-            MermaidDocument document = context.Parse(source);
+            MermaidDocument document = context.ParseReused(source);
             using var start = new Barrier(8);
             await Task.WhenAll(Enumerable.Range(0, 8).Select(worker => Task.Factory.StartNew(() => {
                 start.SignalAndWait();
@@ -193,7 +193,7 @@ public sealed class DrawnAgainTests {
     [Fact]
     public void ErrorOfTheSource_Stays() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("flowchart LR\na -->");
+        MermaidDocument document = context.ParseReused("flowchart LR\na -->");
         Diagnostic[] before = document.Diagnostics.ToArray();
         Assert.True(document.HasErrors);
         for (int i = 0; i < 2; i++) {
@@ -208,7 +208,7 @@ public sealed class DrawnAgainTests {
     public void TextRefusedForItsSize_LeavesNoErrorOnTheSvg() {
         string source = "gitGraph\n" + string.Concat(Enumerable.Repeat("commit\n", 120));
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Null(OrNull.ArrangeText(document));
         Assert.Contains(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.DrawingTooLarge);
         Assert.NotNull(MermaidDiagram.Arrange(document));

@@ -10,7 +10,7 @@ public sealed class ZenUmlDenseHeaderTests {
     public void OrdinaryHeaderWords_StayWholeWithinTheConfiguredWrapLimit(bool modern) {
         const string source = "zenuml\nA as \"Authentication gateway\"\nB\nC\nD\nE\nA->E: Work";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300,
         }, null, out var drawing, out var size));
@@ -24,7 +24,7 @@ public sealed class ZenUmlDenseHeaderTests {
     public void ExplicitWrapLimit_CanStillBreakLongHeaderWordsWithoutLosingTheirSemanticLabel() {
         const string source = "zenuml\nA as \"Authentication gateway\"\nB\nC\nD\nE\nA->E: Work";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions { Width = 300, WrapWidth = 80 }, null, out var drawing, out var size));
         Assert.DoesNotContain(drawing.Labels, label => label.Value == "Authentication");
         var scene = drawing.Build(size.X, size.Y);
@@ -37,7 +37,7 @@ public sealed class ZenUmlDenseHeaderTests {
     public void AuthoredWidth_PreservesItsHeaderRoomAndSource(float fontSize) {
         const string source = "zenuml\nA as \"readable\" 180\nB\nC\nD\nE\nF\nA->F: Work";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions {
             Width = 300, Font = new LabelFont { Size = fontSize },
@@ -63,7 +63,7 @@ public sealed class ZenUmlDenseHeaderTests {
     public void DenseImplicitHeaders_PreserveReadableFittedTextAndLogicalParts(string name, bool modern, int width, int nodes, int edges) {
         string source = Source(name);
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width };
         Assert.True(ZenUmlPixelLayout.Arrange(document, options, null, out var drawing, out var size));
@@ -95,7 +95,7 @@ public sealed class ZenUmlDenseHeaderTests {
     [InlineData(true)]
     public void FigureHeaders_KeepWholeWordsRatherThanVerticalFragments(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source("figures"), ZenUmlParser.Instance);
+        var document = context.ParseReused(Source("figures"), ZenUmlParser.Instance);
         Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300,
         }, null, out var drawing, out _));

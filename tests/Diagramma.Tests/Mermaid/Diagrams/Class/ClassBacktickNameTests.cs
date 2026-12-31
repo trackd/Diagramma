@@ -39,7 +39,7 @@ public sealed class ClassBacktickNameTests {
 
         // The terminal lost the whole drawing for it.
         using var context = new MermaidParserContext();
-        string text = Assert.IsType<TextScene>(OrNull.ArrangeText(context.Parse("classDiagram\n" + body), new TextLayoutOptions { Width = 100 })).ToText(CellCharset.Unicode);
+        string text = Assert.IsType<TextScene>(OrNull.ArrangeText(context.ParseReused("classDiagram\n" + body), new TextLayoutOptions { Width = 100 })).ToText(CellCharset.Unicode);
         Assert.Contains("│ text │", text, StringComparison.Ordinal);
         Assert.DoesNotContain("┆", text, StringComparison.Ordinal);
     }

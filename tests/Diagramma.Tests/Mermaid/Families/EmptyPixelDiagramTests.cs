@@ -11,7 +11,7 @@ public sealed class EmptyPixelDiagramTests {
     [InlineData("C4Context")]
     public void HeadersThatRequireStatements_StillReportEmptyDiagram(string header) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(header + "\n%% No statement\n");
+        var document = context.ParseReused(header + "\n%% No statement\n");
         Assert.Null(OrNull.Arrange(document));
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.EmptyDiagram);
     }
@@ -23,7 +23,7 @@ public sealed class EmptyPixelDiagramTests {
     public void EmptyPixels_WithAcceptedStatementsDoNotRequireInventedNodes(string source, string? caption) {
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             Assert.Empty(document.Diagnostics.ToArray());
             Assert.Empty(scene.Parts);
@@ -51,7 +51,7 @@ public sealed class EmptyPixelDiagramTests {
     [InlineData("pie")]
     public void EmptyPixels_WithHostColorsHaveFiniteExportDimensions(string header) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(header);
+        var document = context.ParseReused(header);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         var size = scene.GetSize();
         Assert.InRange(size.Width, 1, 2000);
@@ -66,7 +66,7 @@ public sealed class EmptyPixelDiagramTests {
     [InlineData("agentflow")]
     public void EmptyPixels_StillValidateAuthoredStyleBudgets(string header) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(header + "\nclassDef first fill:red\nclassDef second fill:blue");
+        var document = context.ParseReused(header + "\nclassDef first fill:red\nclassDef second fill:blue");
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxStyleEntries = 1 }));
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.StyleLimitExceeded);
         Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxStyleEntries = 2 }));
@@ -77,7 +77,7 @@ public sealed class EmptyPixelDiagramTests {
     [InlineData(true)]
     public void TreeViewTitle_IsTheHeadingButNotDrawn(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("treeView-beta\ntitle Project files\nroot\n  child.txt");
+        var document = context.ParseReused("treeView-beta\ntitle Project files\nroot\n  child.txt");
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
         var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
         // Mermaid 13 draws no tree view title (D484); it stays the scene's heading.
@@ -93,7 +93,7 @@ public sealed class EmptyPixelDiagramTests {
     public void IshikawaFrontMatterTitle_IsTheHeadingButNotDrawn(bool modern) {
         // e2e ishikawa/nightly-check/front-matter-title.mmd: the effect overrides the title, so Mermaid 13 draws none.
         using var context = new MermaidParserContext();
-        var document = context.Parse("---\ntitle: Front-matter title\n---\nishikawa-beta\n  Effect wins\n  Cause\n    Sub-cause");
+        var document = context.ParseReused("---\ntitle: Front-matter title\n---\nishikawa-beta\n  Effect wins\n  Cause\n    Sub-cause");
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
         var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
         string[] texts = [.. svg.Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value)];
@@ -105,10 +105,10 @@ public sealed class EmptyPixelDiagramTests {
     [Fact]
     public void ReusedContext_DoesNotChangeARetainedEmptyScene() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("---\ntitle: Empty graph\n---\nflowchart TD");
+        var document = context.ParseReused("---\ntitle: Empty graph\n---\nflowchart TD");
         var empty = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         string retained = SvgEncoder.EncodeToString(empty, new RasterOptions());
-        var next = context.Parse("flowchart TD\nA --> B");
+        var next = context.ParseReused("flowchart TD\nA --> B");
         var populated = Assert.IsType<PixelScene>(OrNull.Arrange(next));
         Assert.Equal(3, populated.Parts.Count);
         Assert.Null(populated.AccessibleTitle);
@@ -131,7 +131,7 @@ public sealed class EmptyPixelDiagramTests {
         foreach (string metadata in new[] { "accTitle: Empty grammar", "accDescr: No rules yet", "accDescr { No rules yet }", "%%{init: {\"theme\":\"dark\"}}%%" }) {
             using var context = new MermaidParserContext();
             string source = header + "\n" + metadata + (newline ? "\n" : "");
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             Assert.Empty(document.Diagnostics.ToArray());
             Assert.Equal(source, document.Source);
             Assert.NotNull(MermaidDiagram.Arrange(document));
@@ -153,7 +153,7 @@ public sealed class EmptyPixelDiagramTests {
     public void EmptyPixels_RenderOnlyTheirCaptionAndRequiredRoot(string header, bool modern, bool titled) {
         using var context = new MermaidParserContext();
         string source = (titled ? "---\ntitle: Empty diagram\n---\n" : "") + header + "\n%% No elements yet\n";
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray());
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
@@ -200,7 +200,7 @@ public sealed class EmptyPixelDiagramTests {
     [InlineData("sequenceDiagram")]
     public void EmptyPixels_PreserveAccessibleMetadataWithoutInventingNodes(string header) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(header + "\naccTitle: Accessible empty diagram\naccDescr: No elements yet");
+        var document = context.ParseReused(header + "\naccTitle: Accessible empty diagram\naccDescr: No elements yet");
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal("Accessible empty diagram", scene.AccessibleTitle);
         Assert.Equal("No elements yet", scene.AccessibleDescription);
@@ -220,7 +220,7 @@ public sealed class EmptyPixelDiagramTests {
     [InlineData("railroad-ebnf-beta", true)]
     public void EmptyPixels_KeepTheirAuthoredLocalTitleAsHeading(string header, bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(header + "\ntitle No entries yet");
+        var document = context.ParseReused(header + "\ntitle No entries yet");
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
         var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
         // Mermaid 13 draws no railroad (D218) or tree view (D484) title: there it stays the heading only.
@@ -242,7 +242,7 @@ public sealed class EmptyPixelDiagramTests {
     [InlineData("venn-beta\nset A: nope")]
     public void MalformedContent_IsNotReplacedByABlankScene(string source) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.Null(OrNull.Arrange(document));
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
         Assert.Equal(source, document.SourceText);
@@ -253,7 +253,7 @@ public sealed class EmptyPixelDiagramTests {
     [InlineData("stateDiagram-v2")]
     public void EmptyCells_KeepTheirExistingDiagnostic(string source) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.Null(OrNull.ArrangeText(document));
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.EmptyDiagram);
         Assert.NotNull(MermaidDiagram.Arrange(document));

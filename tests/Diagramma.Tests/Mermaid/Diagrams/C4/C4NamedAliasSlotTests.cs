@@ -9,7 +9,7 @@ public sealed class C4NamedAliasSlotTests {
     public void NamedAliasAndLabel_RenderWithTheirOriginalArgumentSpans() {
         const string source = "C4Context\nSystem($alias=\"a\",$label=\"A\")\nSystem(b,\"B\")\nRel(a,b,\"Uses\")";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         var scene = Scene(document, true);
         var edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
@@ -35,7 +35,7 @@ public sealed class C4NamedAliasSlotTests {
     public void NamedBoundaryAlias_KeepsItsChildrenAndGroupEndpoints() {
         const string source = "C4Context\nSystem_Boundary($alias=\"group\",$label=\"Group\") {\nSystem($alias=\"a\",$label=\"A\")\n}\nSystem(b,\"B\")\nRel(group,b,\"Group connection\")";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var graph = Arrange(document, true);
         Assert.Equal(new[] { "group", "a", "b" }, graph.Boxes.Select(box => box.Id));
         Assert.Equal(0, graph.Boxes[1].Parent);
@@ -54,7 +54,7 @@ public sealed class C4NamedAliasSlotTests {
     public void AnonymousElements_StayDistinctAndTheirPositionalLabelsWin() {
         const string source = "C4Context\nSystem($label=\"Ignored first label\",\"First\")\nSystem($label=\"Ignored second label\",\"Second\")";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var graph = Arrange(document, true);
         Assert.Equal(new[] { "", "" }, graph.Boxes.Select(box => box.Id));
         Assert.Equal(new[] { "First\n[Software System]", "Second\n[Software System]" }, graph.Boxes.Select(box => box.Label));
@@ -65,7 +65,7 @@ public sealed class C4NamedAliasSlotTests {
     public void AnonymousBoundaries_KeepSeparateMembershipDespiteTheirEmptyRawAliases() {
         const string source = "C4Context\nSystem_Boundary($label=\"Ignored\",\"First\") {\nSystem(a,\"A\")\n}\nSystem_Boundary($label=\"Ignored\",\"Second\") {\nSystem(b,\"B\")\n}\nRel(a,b,\"Separate groups\")";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var graph = Arrange(document, true);
         Assert.Equal(new[] { "", "a", "", "b" }, graph.Boxes.Select(box => box.Id));
         Assert.Equal(0, graph.Boxes[1].Parent);
@@ -81,7 +81,7 @@ public sealed class C4NamedAliasSlotTests {
     public void NamedFirstDeclarations_CreateFreshIdentitiesBeforeAliasCollisionLookup(bool modern) {
         const string source = "C4Context\nSystem($alias=\"a\",$label=\"First\")\nSystem($alias=\"a\",$label=\"Second\")\nSystem(a,\"Final first\")\nUpdateElementStyle(a,$bgColor=\"red\")";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var graph = Arrange(document, modern);
         Assert.Equal(new[] { "a", "a" }, graph.Boxes.Select(box => box.Id));
         Assert.Equal(new[] { "Final first\n[Software System]", "Second\n[Software System]" }, graph.Boxes.Select(box => box.Label));
@@ -96,7 +96,7 @@ public sealed class C4NamedAliasSlotTests {
     public void AnonymousDeclaration_CanAcquireAnAliasAndInheritFieldsIntoALaterDeclaration(bool modern) {
         const string source = "C4Context\nSystem($bgColor=\"red\",\"Original\",$alias=\"a\")\nSystem(a,\"Final\")";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var box = Assert.Single(Arrange(document, modern).Boxes);
         Assert.Equal("a", box.Id);
         Assert.Equal("Final\n[Software System]", box.Label);
@@ -108,7 +108,7 @@ public sealed class C4NamedAliasSlotTests {
     public void AnonymousAliases_AreNotEmptyEndpointBindings() {
         const string source = "C4Context\nSystem($label=\"Ignored\",\"Anonymous\")\nSystem(b,\"B\")\nRel(\"\",b,\"Missing binding\")";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.True(document.HasErrors);
         Assert.Null(OrNull.Arrange(document, Options(true)));
         var error = Assert.Single(document.Diagnostics.ToArray());
@@ -120,7 +120,7 @@ public sealed class C4NamedAliasSlotTests {
     public void NamedFirstDeclarations_ConsumeTheBudgetAsDistinctNodes() {
         const string source = "C4Context\nSystem($alias=\"a\",$label=\"First\")\nSystem($alias=\"a\",$label=\"Second\")";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.Null(OrNull.Arrange(document, Options(true) with { MaxNodes = 1 }));
         Assert.Equal(DiagnosticCode.TooManyNodes, Assert.Single(document.Diagnostics.ToArray()).Code);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(true) with { MaxNodes = 2 }));
@@ -134,7 +134,7 @@ public sealed class C4NamedAliasSlotTests {
         SourceSpan alias = default;
         bool valid = false;
         void Read() {
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             using var structure = C4Structure.Create(document, C4Structure.HasUpdates(document), 10, out valid);
             int row = structure.Endpoint(document, new SourceSpan(source.IndexOf("\"a\"", StringComparison.Ordinal) + 1, 1));
             alias = structure.Alias(row);
@@ -150,7 +150,7 @@ public sealed class C4NamedAliasSlotTests {
     [Fact]
     public void NamedAliasSlots_AreReadInTextAsInPixels() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("C4Context\nSystem($alias=\"a\",$label=\"A\")");
+        var document = context.ParseReused("C4Context\nSystem($alias=\"a\",$label=\"A\")");
         Assert.False(document.HasErrors);
         // Mermaid 13's text draws the element by its named label; the text refused named slots (NotRendered).
         Assert.True(C4Layout.Arrange(document, 80, out var cells));
@@ -163,8 +163,8 @@ public sealed class C4NamedAliasSlotTests {
     [Fact]
     public void ReusingParserContext_DoesNotCarryAnonymousOwnersOrPresenceFlagsForward() {
         using var context = new MermaidParserContext();
-        var first = Scene(context.Parse("C4Context\nSystem($label=\"Ignored\",\"Anonymous\")"), true);
-        var next = context.Parse("C4Context\nSystem(a,\"Next\")");
+        var first = Scene(context.ParseReused("C4Context\nSystem($label=\"Ignored\",\"Anonymous\")"), true);
+        var next = context.ParseReused("C4Context\nSystem(a,\"Next\")");
         Assert.False(C4Structure.HasUpdates(next));
         var second = Scene(next, true);
         Assert.Equal("", Assert.Single(first.Parts).Id);
@@ -186,12 +186,12 @@ public sealed class C4NamedAliasSlotTests {
         // c4-cases named-alias and named-parent-boundary: Mermaid 13's text follows `$alias` and `$parentBoundary` as the SVG does;
         // the text refused any structural update (NotRendered).
         using var context = new MermaidParserContext();
-        var aliased = context.Parse("C4Context\nPerson(a, \"A\", $alias=\"q\")\nPerson(b, \"B\")\nRel(q, b, \"x\")");
+        var aliased = context.ParseReused("C4Context\nPerson(a, \"A\", $alias=\"q\")\nPerson(b, \"B\")\nRel(q, b, \"x\")");
         Assert.True(C4Layout.Arrange(aliased, 80, out var drawn));
         string text = Assert.IsType<TextScene>(drawn).ToText(CellCharset.Unicode);
         Assert.Contains("x", text, StringComparison.Ordinal);
         Assert.Contains("▼", text, StringComparison.Ordinal);
-        var moved = context.Parse("C4Context\nBoundary(b, \"B\") {\nPerson(a, \"A\")\n}\nPerson(c, \"C\")\nUpdateElementStyle(c, $parentBoundary=\"b\")");
+        var moved = context.ParseReused("C4Context\nBoundary(b, \"B\") {\nPerson(a, \"A\")\n}\nPerson(c, \"C\")\nUpdateElementStyle(c, $parentBoundary=\"b\")");
         Assert.True(C4Layout.Arrange(moved, 80, out drawn));
         string[] lines = Assert.IsType<TextScene>(drawn).ToText(CellCharset.Unicode).Split('\n');
         // C sits inside B's frame, on A's row.

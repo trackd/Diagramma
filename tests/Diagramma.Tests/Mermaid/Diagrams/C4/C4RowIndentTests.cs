@@ -10,7 +10,7 @@ public sealed class C4RowIndentTests {
     private const string Nodes = "System(a,\"A\")\nSystem(b,\"B\")\nSystem(c,\"C\")\nSystem(d,\"D\")\nSystem(e,\"E\")\nSystem(f,\"F\")";
     private static string Init(string settings, string body) => "%%{init:{\"c4\":{" + settings + "}}}%%\n" + body;
     private static (PixelGraph Graph, MermaidDocument Document) Draw(MermaidParserContext context, string source, bool modern) {
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         string? title = null;
         var graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref title);
         Assert.NotNull(graph);
@@ -87,7 +87,7 @@ public sealed class C4RowIndentTests {
     [InlineData("\"1e2\"", 100)]
     public void SignedLengths_AcceptNumbersAndNumericStrings(string value, float expected) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Init("\"nextLinePaddingX\":" + value, "C4Context\n" + Nodes));
+        var document = context.ParseReused(Init("\"nextLinePaddingX\":" + value, "C4Context\n" + Nodes));
         var actual = C4Configuration.C4Geometry(document);
         Assert.Equal(expected, actual.NextLinePadding);
         Assert.Equal(value, document.Text(actual.NextLinePaddingSpan).ToString());
@@ -132,7 +132,7 @@ public sealed class C4RowIndentTests {
     [Fact]
     public void TypedIndentWritesAndUnconfiguredReads_DoNotAllocate() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("C4Context\n" + Nodes);
+        var document = context.ParseReused("C4Context\n" + Nodes);
         var settings = new ConfigurationNumbers.Setting[(int)ConfigurationNumbers.Key.Count];
         for (int i = 0; i < 10; i++) {
             C4Configuration.C4Geometry(document);
@@ -160,7 +160,7 @@ public sealed class C4RowIndentTests {
     [InlineData(true)]
     public void IndentedScenes_KeepRelationshipsAndSvgCpuContent(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Init("\"c4ShapeInRow\":2,\"nextLinePaddingX\":-60", "C4Context\n" + Nodes + "\nRel(a,e,\"Calls\")"));
+        var document = context.ParseReused(Init("\"c4ShapeInRow\":2,\"nextLinePaddingX\":-60", "C4Context\n" + Nodes + "\nRel(a,e,\"Calls\")"));
         var scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.NotNull(scene);
         Assert.Equal(6, scene.Parts.Count(part => part.Kind == ScenePartKind.Node));

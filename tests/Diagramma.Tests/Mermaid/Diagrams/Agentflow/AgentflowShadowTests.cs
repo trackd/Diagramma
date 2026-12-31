@@ -27,7 +27,7 @@ public sealed class AgentflowShadowTests {
     public void ReferenceShadowControls_PreserveDefaultsAndExplicitDisabling(string id) {
         JsonElement entry = Corpus.RootElement.GetProperty("cases").EnumerateArray().Single(entry => entry.GetProperty("id").GetString() == id);
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(entry.GetProperty("source").GetString()!);
+        MermaidDocument document = context.ParseReused(entry.GetProperty("source").GetString()!);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Assert.True(FlowchartPixelLayout.Arrange(document, options, null, false, out var scene, out _, out var layout));
         bool expected = entry.GetProperty("expected").EnumerateArray().Any(node => node.GetProperty("shadow").GetBoolean());
@@ -60,7 +60,7 @@ public sealed class AgentflowShadowTests {
     [InlineData("url(#external)")]
     public void UnsupportedShadowContext_ReportsItsSourceAndRetainsDefault(string value) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse($"%%{{init: {{'theme': 'neo', 'themeVariables': {{'dropShadow': '{value}'}}}}}}%%\nagentflow-beta\nA");
+        MermaidDocument document = context.ParseReused($"%%{{init: {{'theme': 'neo', 'themeVariables': {{'dropShadow': '{value}'}}}}}}%%\nagentflow-beta\nA");
         PixelScene actual = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         PixelScene expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("%%{init: {'theme': 'neo'}}%%\nagentflow-beta\nA"));
         Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
@@ -72,7 +72,7 @@ public sealed class AgentflowShadowTests {
     [Fact]
     public void ShadowResolver_UsesResolvedDisablingAndKeepsAuthoredRange() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("%%{init: {'theme': 'neo', 'themeVariables': {'dropShadow': 'var(--shadow)'}}}%%\nagentflow-beta\nA");
+        MermaidDocument document = context.ParseReused("%%{init: {'theme': 'neo', 'themeVariables': {'dropShadow': 'var(--shadow)'}}}%%\nagentflow-beta\nA");
         var resolver = new ShadowResolver();
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { ThemeValueResolver = resolver }));
         Assert.Equal("'var(--shadow)'", document.Text(resolver.Span).ToString());
@@ -86,7 +86,7 @@ public sealed class AgentflowShadowTests {
         var options = new PixelLayoutOptions { Theme = DiagramTheme.Default };
         PixelScene expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(body, options));
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("%%{init: {'themeVariables': {'dropShadow': 'unsupported'}}}%%\n" + body);
+        MermaidDocument document = context.ParseReused("%%{init: {'themeVariables': {'dropShadow': 'unsupported'}}}%%\n" + body);
         PixelScene actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
@@ -95,7 +95,7 @@ public sealed class AgentflowShadowTests {
     [Fact]
     public void UnsupportedShadowWarning_RemainsSingleAcrossRetainedDocumentRedraws() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("%%{init: {'theme': 'neo', 'themeVariables': {'dropShadow': 'var(--shadow)'}}}%%\nagentflow-beta\nA --> B");
+        MermaidDocument document = context.ParseReused("%%{init: {'theme': 'neo', 'themeVariables': {'dropShadow': 'var(--shadow)'}}}%%\nagentflow-beta\nA --> B");
         Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Single(document.Diagnostics.ToArray());
         foreach (float width in new[] { 320f, 640f, 960f })
@@ -112,7 +112,7 @@ public sealed class AgentflowShadowTests {
     [InlineData("drop-shadow(1.5px -2.25px #123456)", 1.5f, -2.25f)]
     public void LiteralShadow_PreservesAuthoredOffsetsColorAndVisibleCanvasBounds(string value, float dx, float dy) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse($"---\ntitle: Processing\n---\n%%{{init: {{'theme': 'neo', 'themeVariables': {{'dropShadow': '{value}'}}}}}}%%\nagentflow-beta\nA -->|Edge| B");
+        MermaidDocument document = context.ParseReused($"---\ntitle: Processing\n---\n%%{{init: {{'theme': 'neo', 'themeVariables': {{'dropShadow': '{value}'}}}}}}%%\nagentflow-beta\nA -->|Edge| B");
         var options = ThemeReader.Apply(document, new PixelLayoutOptions());
         var settings = AgentflowConfiguration.Agentflow(document, options);
         var shadow = Assert.IsType<AgentflowShadow>(settings.Shadow);
@@ -147,7 +147,7 @@ public sealed class AgentflowShadowTests {
     [InlineData("drop-shadow(1 2 #123456) drop-shadow(2 3 red)")]
     public void UnsupportedLiteralShadow_IsAtomicAndKeepsDefault(string value) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse($"%%{{init: {{'theme': 'neo', 'themeVariables': {{'dropShadow': '{value}'}}}}}}%%\nagentflow-beta\nA");
+        MermaidDocument document = context.ParseReused($"%%{{init: {{'theme': 'neo', 'themeVariables': {{'dropShadow': '{value}'}}}}}}%%\nagentflow-beta\nA");
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.NotRendered, diagnostic.Code);
@@ -179,7 +179,7 @@ public sealed class AgentflowShadowTests {
             _ => $"A@{{shape: {role}, label: Example}}",
         };
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("%%{init: {'theme': 'neo', 'themeVariables': {'dropShadow': 'drop-shadow(-20px 20px #123456)'}}}%%\nagentflow-beta\n" + body);
+        MermaidDocument document = context.ParseReused("%%{init: {'theme': 'neo', 'themeVariables': {'dropShadow': 'drop-shadow(-20px 20px #123456)'}}}%%\nagentflow-beta\n" + body);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions());
         Assert.True(FlowchartPixelLayout.Arrange(document, options, null, false, out var scene, out _, out var layout));
         var box = Assert.Single(layout.Boxes);
@@ -193,7 +193,7 @@ public sealed class AgentflowShadowTests {
     [InlineData("drop-shadow(-4 8 0 #12345680)")]
     public void LiteralShadow_PreservesColorAlphaAndNestedColorSyntax(string value) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse($"%%{{init: {{'theme': 'neo', 'themeVariables': {{'dropShadow': '{value}'}}}}}}%%\nagentflow-beta\nA");
+        MermaidDocument document = context.ParseReused($"%%{{init: {{'theme': 'neo', 'themeVariables': {{'dropShadow': '{value}'}}}}}}%%\nagentflow-beta\nA");
         var options = ThemeReader.Apply(document, new PixelLayoutOptions());
         Assert.True(FlowchartPixelLayout.Arrange(document, options, null, false, out var scene, out _, out _));
         var mask = Assert.Single(scene.Commands, command => command.Kind == PixelCommandKind.FillPolygon && command.Ink.Rgb == 0x123456);
@@ -204,7 +204,7 @@ public sealed class AgentflowShadowTests {
     [Fact]
     public void ShadowResolver_CanSupplyALiteralWhileRetainingAuthoredRange() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("%%{init: {'theme': 'neo', 'themeVariables': {'dropShadow': 'var(--shadow)'}}}%%\nagentflow-beta\nA");
+        MermaidDocument document = context.ParseReused("%%{init: {'theme': 'neo', 'themeVariables': {'dropShadow': 'var(--shadow)'}}}%%\nagentflow-beta\nA");
         var resolver = new ShadowResolver("drop-shadow(20px 20px #123456)");
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { ThemeValueResolver = resolver }));
         Assert.Contains("#123456", SvgEncoder.EncodeToString(scene, new RasterOptions()));
@@ -218,7 +218,7 @@ public sealed class AgentflowShadowTests {
     public void LiteralFrameShadow_PreservesFillPolicyStrokeAlphaAndCanvasBounds(bool filled) {
         using var context = new MermaidParserContext();
         string fill = filled ? ",fill:#ddeeff" : "";
-        MermaidDocument document = context.Parse("%%{init: {'theme': 'neo', 'themeVariables': {'dropShadow': 'drop-shadow(-100px 100px #12345680)'}}}%%\nagentflow-beta\nflow frame[Frame]\nA\nend\nstyle frame stroke-width:8px" + fill);
+        MermaidDocument document = context.ParseReused("%%{init: {'theme': 'neo', 'themeVariables': {'dropShadow': 'drop-shadow(-100px 100px #12345680)'}}}%%\nagentflow-beta\nflow frame[Frame]\nA\nend\nstyle frame stroke-width:8px" + fill);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions());
         Assert.True(FlowchartPixelLayout.Arrange(document, options, null, false, out var scene, out var size, out var layout));
         var frame = Assert.Single(layout.Boxes, box => box.IsCluster);
@@ -245,7 +245,7 @@ public sealed class AgentflowShadowTests {
     [Fact]
     public void LiteralUnfilledFrameShadow_RetainsTheAuthoredDashPattern() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("%%{init: {'theme': 'neo', 'themeVariables': {'dropShadow': 'drop-shadow(20px 20px #12345680)'}}}%%\nagentflow-beta\nflow frame[Frame]\nA\nend\nstyle frame stroke-dasharray:6 3");
+        MermaidDocument document = context.ParseReused("%%{init: {'theme': 'neo', 'themeVariables': {'dropShadow': 'drop-shadow(20px 20px #12345680)'}}}%%\nagentflow-beta\nflow frame[Frame]\nA\nend\nstyle frame stroke-dasharray:6 3");
         var options = ThemeReader.Apply(document, new PixelLayoutOptions());
         Assert.True(FlowchartPixelLayout.Arrange(document, options, null, false, out var scene, out _, out var layout));
         var outline = Assert.Single(scene.Commands, command => command.Kind == PixelCommandKind.StrokePolygon && command.Ink.Rgb == 0x123456);

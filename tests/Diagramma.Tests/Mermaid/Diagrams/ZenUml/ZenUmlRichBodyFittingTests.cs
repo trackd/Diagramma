@@ -25,7 +25,7 @@ public sealed class ZenUmlRichBodyFittingTests {
         string source = "zenuml\nA\nB\nC\nD\nE\nF\nG\nH\n" + body;
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, Width = 300 }, null, out var drawing, out var size));
             float fitted = MathF.Min(1, 300 / size.X);
             Assert.All(drawing.Labels, label => Assert.True(label.FontSize * fitted >= 8));
@@ -45,7 +45,7 @@ public sealed class ZenUmlRichBodyFittingTests {
     public void RichBody_StillHonorsExplicitHeaderSpacingAndWidth(bool modern) {
         const string source = "%%{init:{\"zenuml\":{\"actorMargin\":75}}}%%\nzenuml\nA 180\nB\nC\nD\nE\nF\nG\nH\nA->H: <sub>Probe</sub>";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300
         }));

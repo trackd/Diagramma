@@ -12,7 +12,7 @@ public sealed class ZenUmlCommentBoundaryTests {
     [InlineData("@(;@return d// Note\nNext.x()")]
     public void FailedStatement_DoesNotPromoteTextAfterItsComment(string body) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("zenuml\n" + body, ZenUmlParser.Instance);
+        var document = context.ParseReused("zenuml\n" + body, ZenUmlParser.Instance);
         Assert.True(document.HasErrors);
         foreach (var statement in document.Descendants<ZenUmlStatement>())
             Assert.Fail("Text inside a failed statement must not become a subsequent call.");
@@ -25,7 +25,7 @@ public sealed class ZenUmlCommentBoundaryTests {
     public void CommentAfterRecovery_PreservesTheDeclarationInsteadOfInventingACall(string body) {
         string source = "zenuml\n" + body;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.True(document.HasErrors);
         int participants = 0;
         foreach (var participant in document.Descendants<ZenUmlParticipant>()) {
@@ -44,7 +44,7 @@ public sealed class ZenUmlCommentBoundaryTests {
     public void CommentBoundary_PreservesTheFollowingCallAndItsProvider() {
         const string source = "zenuml\n@(;d// Note\nNext.x()";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.True(document.HasErrors);
         int calls = 0;
         foreach (var statement in document.Descendants<ZenUmlStatement>()) {
@@ -56,7 +56,7 @@ public sealed class ZenUmlCommentBoundaryTests {
             Assert.Equal("Next.x()", document.Text(statement.Node.Span).ToString());
         }
         Assert.Equal(1, calls);
-        document = context.Parse("zenuml\nEnd.x()", ZenUmlParser.Instance);
+        document = context.ParseReused("zenuml\nEnd.x()", ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         foreach (var statement in document.Descendants<ZenUmlStatement>())
             Assert.Equal(string.Empty, statement.GetCommentText());
@@ -73,7 +73,7 @@ public sealed class ZenUmlCommentBoundaryAllocationTests {
     public void CommentBoundaries_ReparseWithoutAllocating(string body) {
         string source = "zenuml\n" + body;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
-        Assert.Equal(0, Allocations.Measure(() => document = context.Parse(source, ZenUmlParser.Instance), warmup: 256));
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
+        Assert.Equal(0, Allocations.Measure(() => document = context.ParseReused(source, ZenUmlParser.Instance), warmup: 256));
     }
 }

@@ -76,7 +76,7 @@ public sealed class C4LegacyPaletteTests {
     [Fact]
     public void Mermaid13Dark_TakesTheDarkExternalsAndBoundaryInk() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("C4Context\nSystem(s,\"S\")\nContainer_Ext(cx,\"CX\")\nBoundary(g,\"G\") {\nSystem(t,\"T\")\n}");
+        var document = context.ParseReused("C4Context\nSystem(s,\"S\")\nContainer_Ext(cx,\"CX\")\nBoundary(g,\"G\") {\nSystem(t,\"T\")\n}");
         string? title = null;
         DiagramTheme theme = DiagramTheme.Dark;
         var graph = Assert.IsType<PixelGraph>(C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, ref title));
@@ -113,7 +113,7 @@ public sealed class C4LegacyPaletteTests {
 
     private static PixelGraph Arrange(string source, bool modern, out MermaidDocument document) {
         var context = new MermaidParserContext();
-        document = context.Parse(source);
+        document = context.ParseReused(source);
         string? title = null;
         return Assert.IsType<PixelGraph>(C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref title));
     }

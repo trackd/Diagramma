@@ -24,7 +24,7 @@ Describe 'Get-DiagramElement' {
     }
 
     It 'has the mistake of a diagram that has one, and says where there is nothing to list' {
-        Get-WrittenError { [CmdletBinding()]param() 'flowchart LR; A --> [' | Get-DiagramElement } | Get-ErrorId | Should -Be 'MD102'
+        Get-WrittenError { [CmdletBinding()]param() 'flowchart LR; A --> [' | Get-DiagramElement } | Get-ErrorId | Should -Be 'DGM102'
         Get-WrittenError { [CmdletBinding()]param() 'info' | Get-DiagramElement } | Get-ErrorId | Should -Be 'NoElements'
     }
 }

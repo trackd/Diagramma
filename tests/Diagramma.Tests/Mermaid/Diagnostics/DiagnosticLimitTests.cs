@@ -9,7 +9,7 @@ public sealed class DiagnosticLimitTests {
     public void ManyErrors_StopAtTheLimit_WithOneFinalWarning() {
         string source = "usecase-beta\n" + string.Concat(Enumerable.Repeat("package p {\n", 5_000));
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Diagnostic[] diagnostics = document.Diagnostics.ToArray();
         Assert.Equal(1_001, diagnostics.Length);
         Assert.Equal(DiagnosticCode.TooManyDiagnostics, diagnostics[^1].Code);
@@ -24,7 +24,7 @@ public sealed class DiagnosticLimitTests {
     public void FewErrors_AreAllKept() {
         string source = "usecase-beta\n" + string.Concat(Enumerable.Repeat("package p {\n", 10));
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.DoesNotContain(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.TooManyDiagnostics);
         Assert.NotEmpty(document.Diagnostics.ToArray());
     }
@@ -34,7 +34,7 @@ public sealed class DiagnosticLimitTests {
     public void ErrorAfterTheLimit_IsKept_AndStopsArrange() {
         string source = "---\nconfig:\n" + string.Concat(Enumerable.Range(0, 1_100).Select(static i => $"  k{i}: 1\n")) + "---\nflowchart LR\nA --> B -->\n";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.True(document.HasErrors);
         Diagnostic[] diagnostics = document.Diagnostics.ToArray();
         Assert.Single(diagnostics, static diagnostic => diagnostic.Code == DiagnosticCode.TooManyDiagnostics);
@@ -49,7 +49,7 @@ public sealed class DiagnosticLimitTests {
         string source = "flowchart LR\n" + string.Concat(Enumerable.Range(0, 900).Select(i => block.Replace("mermaid b", $"mermaid b{i}", StringComparison.Ordinal)));
         HostileInputTests.Within(() => {
             using var context = new MermaidParserContext();
-            MermaidDocument document = context.Parse(source);
+            MermaidDocument document = context.ParseReused(source);
             Assert.True(document.Diagnostics.Length <= DiagnosticLimit);
         });
     }

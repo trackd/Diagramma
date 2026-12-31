@@ -13,7 +13,7 @@ public sealed class ZenUmlReplyRecoveryTests {
     public void MissingArrow_PreservesSenderAndLocatesTheUnexpectedToken(string body, string unexpected, int offset) {
         string source = "zenuml\n" + body;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.InvalidMessage, diagnostic.Code);
         Assert.Equal(new SourceSpan(7 + offset, unexpected.Length), diagnostic.Span);

@@ -11,7 +11,7 @@ public sealed class ClassHeaderLifecycleTests {
         string first = genericFirst ? "class A~T~" : "class A";
         string source = "classDiagram\n" + first + "\nclass A[\"Custom\"]\nclass A~U~\nA~V~ : +run()\nA~W~ --> B\n<<service>> A~X~";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Scene(document, true);
         Assert.Equal("«service»\nCustom" + (genericFirst ? "<T>" : "") + "\n+run()", Assert.Single(scene.Parts, part => part.Id == "A").Text);
         var edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
@@ -27,7 +27,7 @@ public sealed class ClassHeaderLifecycleTests {
     [InlineData("class A~T~")]
     public void FirstMentionType_CanComeFromDeclarationsMembersOrRelationships(string first) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("classDiagram\n" + first + "\nclass A~U~[\"Custom\"]");
+        var document = context.ParseReused("classDiagram\n" + first + "\nclass A~U~[\"Custom\"]");
         var graph = Assert.IsType<PixelGraph>(ClassLayout.Arrange(document, Options(false)));
         Assert.Equal("Custom<T>", Assert.Single(graph.Boxes, box => box.Id == "A").Text.Whole);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -36,7 +36,7 @@ public sealed class ClassHeaderLifecycleTests {
     [Fact]
     public void Annotations_SurviveLabelUpdatesAndRenderInSourceOrder() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("classDiagram\nclass A~T~\n<<service>> A\nclass A[\"Custom\"]\n<<interface>> A\nclass A~U~\n<<service>> A");
+        var document = context.ParseReused("classDiagram\nclass A~T~\n<<service>> A\nclass A[\"Custom\"]\n<<interface>> A\nclass A~U~\n<<service>> A");
         var scene = Scene(document, true);
         Assert.Equal("«service»\n«interface»\n«service»\nCustom<T>", Assert.Single(scene.Parts).Text);
         int annotations = 0;
@@ -53,7 +53,7 @@ public sealed class ClassHeaderLifecycleTests {
     [InlineData(true)]
     public void RichCustomHeaders_KeepFormattingTypeAndAnnotations(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("classDiagram\nclass A~T~[\"`**Important**<br/>Second`\"] {\nfield\n+run()\n}\n<<service>> A\nclass A~U~");
+        var document = context.ParseReused("classDiagram\nclass A~T~[\"`**Important**<br/>Second`\"] {\nfield\n+run()\n}\n<<service>> A\nclass A~U~");
         var scene = Scene(document, modern);
         Assert.Equal("«service»\nImportant\nSecond<T>\nfield\n+run()", Assert.Single(scene.Parts).Text);
         var svg = System.Xml.Linq.XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
@@ -72,7 +72,7 @@ public sealed class ClassHeaderLifecycleTests {
         string source = "classDiagram\nclass A~T~\n" + (labelLast ? annotation + "\n" + label : label + "\n" + annotation);
         const string expected = "«service»\nCustom<T>";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         for (int retry = 0; retry < 2; retry++) {
             Assert.Null(OrNull.Arrange(document, Options(false) with { MaxLabelLength = expected.Length - 1 }));
             var error = Assert.Single(document.Diagnostics.ToArray());
@@ -97,7 +97,7 @@ public sealed class ClassHeaderLifecycleTests {
     public void IgnoredLaterGenerics_DoNotConsumeTheHostBudget(bool genericFirst) {
         string source = "classDiagram\n" + (genericFirst ? "class A~T~" : "class A") + "\nclass A~" + new string('U', 700) + "~";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(false) with { MaxLabelLength = 4 }));
         Assert.Equal(genericFirst ? "A<T>" : "A", Assert.Single(scene.Parts).Text);
         Assert.Empty(document.Diagnostics.ToArray());

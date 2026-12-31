@@ -9,7 +9,7 @@ public sealed class ZenUmlExpressionTextTests {
         const string content = "done; } value", value = "\"" + content + "\"";
         const string source = "zenuml\nClient.run(){Api.read(){return " + value + " /* explanation */; Store.load()}\nEnd.read()}";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         var statement = Find(document, ZenUmlStatementKind.Return);
         Assert.Equal(content, document.Text(statement.LabelSpan).ToString());
@@ -28,7 +28,7 @@ public sealed class ZenUmlExpressionTextTests {
     public void TrailingComments_DoNotBecomePartOfTheReturnValue(string comment, string followingNote) {
         string source = "zenuml\nApi.read(){return result " + comment + "\r\nStore.load()}\nEnd.read()";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         var statement = Find(document, ZenUmlStatementKind.Return);
         Assert.Equal("result", document.Text(statement.LabelSpan).ToString());
@@ -49,7 +49,7 @@ public sealed class ZenUmlExpressionTextTests {
     public void EmptyExpressions_KeepTheirOwnerRangeOutOfTrailingTrivia(string body, ZenUmlStatementKind kind, string expected) {
         string source = "zenuml\n" + body + "\nEnd.read()";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         var statement = Find(document, kind);
         Assert.True(statement.LabelSpan.IsEmpty);
@@ -64,7 +64,7 @@ public sealed class ZenUmlExpressionTextTests {
         string value = "format(" + newline + " value," + newline + " \"safe; }\"" + newline + ")";
         string source = "zenuml\nApi.run(){return " + value + "\nStore.load()}\nEnd.read()";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         var statement = Find(document, ZenUmlStatementKind.Return);
         Assert.Equal(value, document.Text(statement.LabelSpan).ToString());
@@ -85,7 +85,7 @@ public sealed class ZenUmlExpressionTextTests {
     public void ReferencePlainTextAndInitialQuotedLabels_RetainTheirDistinctStringRules(string label, bool errors) {
         string source = "zenuml\nref(Api,Store) " + label + "\nEnd.read()";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.Equal(errors, document.HasErrors);
         var statement = Find(document, ZenUmlStatementKind.Reference);
         Assert.Equal("Api", statement.GetLabelText());
@@ -101,7 +101,7 @@ public sealed class ZenUmlExpressionTextTests {
         const string value = "summary: {ready: true}";
         const string source = "zenuml\nApi.read(){return " + value + "}\nEnd.read()";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         var statement = Find(document, ZenUmlStatementKind.Return);
         Assert.Equal(value, document.Text(statement.LabelSpan).ToString());
@@ -127,7 +127,7 @@ public sealed class ZenUmlExpressionTextAllocationTests {
         using var context = new MermaidParserContext();
         int length = 0;
         void Parse() {
-            var document = context.Parse(source, ZenUmlParser.Instance);
+            var document = context.ParseReused(source, ZenUmlParser.Instance);
             if (document.HasErrors)
                 throw new InvalidOperationException("Expression text must retain its scope and delimiters.");
             foreach (var statement in document.Descendants<ZenUmlStatement>())

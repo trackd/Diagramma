@@ -29,7 +29,7 @@ public sealed class ZenUmlReplyCommentTests {
         var item = Case(name);
         string source = "zenuml\n" + item.Body;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         ZenUmlStatement statement = default;
         int count = 0;
@@ -51,12 +51,12 @@ public sealed class ZenUmlReplyCommentTests {
     public void CombinedCommentBudget_CountsItsJoinAndPreservesTheNote(bool modern) {
         const string source = "zenuml\n// Before\n@return\n// After\nA->B: Done";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         var theme = modern ? DiagramTheme.Default : DiagramTheme.Classic;
         var scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, MaxLabelLength = 12 });
         Assert.NotNull(scene);
         Assert.Equal("Before\nAfter", Assert.Single(scene!.Parts, part => part.Kind == ScenePartKind.Note).Text);
-        document = context.Parse(source, ZenUmlParser.Instance);
+        document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, MaxLabelLength = 11 }));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TextTooLong, diagnostic.Code);
@@ -67,7 +67,7 @@ public sealed class ZenUmlReplyCommentTests {
     public void SeparateCommentProviders_ExcludeTheAnnotationAndCoverTheRenderedNote() {
         const string source = "zenuml\n// Before\n@return\n// After\nA->B: Done";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         SourceSpan first = default, second = default;
         foreach (var statement in document.Descendants<ZenUmlStatement>()) {
             first = statement.CommentSpan;
@@ -85,7 +85,7 @@ public sealed class ZenUmlReplyCommentTests {
     public void InvalidAdditionalComment_ReportsItsOwnSourceBlock() {
         const string source = "zenuml\n// Before\n@return\n// After\0\nA->B: Done";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.Null(OrNull.Arrange(document));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.InvalidLabelText, diagnostic.Code);
@@ -96,7 +96,7 @@ public sealed class ZenUmlReplyCommentTests {
     public void FirstCommentOverflow_KeepsTheFirstProvider() {
         const string source = "zenuml\n// Before\n@return\n// After\nA->B: Done";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 5 }));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TextTooLong, diagnostic.Code);
@@ -106,7 +106,7 @@ public sealed class ZenUmlReplyCommentTests {
     [Fact]
     public void RejectedReplyAndContextReuse_DoNotLeakEitherCommentBlock() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("zenuml\n// Before\n@return\n// After\nA\n// Next\nStore.read()", ZenUmlParser.Instance);
+        var document = context.ParseReused("zenuml\n// Before\n@return\n// After\nA\n// Next\nStore.read()", ZenUmlParser.Instance);
         Assert.True(document.HasErrors);
         int calls = 0;
         foreach (var statement in document.Descendants<ZenUmlStatement>()) {
@@ -115,7 +115,7 @@ public sealed class ZenUmlReplyCommentTests {
             Assert.True(statement.AdditionalCommentSpan.IsEmpty);
         }
         Assert.Equal(1, calls);
-        document = context.Parse("zenuml\nApi.read()", ZenUmlParser.Instance);
+        document = context.ParseReused("zenuml\nApi.read()", ZenUmlParser.Instance);
         foreach (var statement in document.Descendants<ZenUmlStatement>()) {
             Assert.Equal(string.Empty, statement.GetCommentText());
             Assert.True(statement.CommentSpan.IsEmpty);
@@ -134,8 +134,8 @@ public sealed class ZenUmlReplyCommentAllocationTests {
         string source = "zenuml\n// " + before + "\n@return\n// " + after + "\nA->B: Done";
         string expected = before + "\n" + after;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
-        Assert.Equal(0, Allocations.Measure(() => document = context.Parse(source, ZenUmlParser.Instance), warmup: 256));
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
+        Assert.Equal(0, Allocations.Measure(() => document = context.ParseReused(source, ZenUmlParser.Instance), warmup: 256));
         ZenUmlStatement statement = default;
         foreach (var item in document.Descendants<ZenUmlStatement>())
             statement = item;

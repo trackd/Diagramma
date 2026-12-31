@@ -120,7 +120,7 @@ public sealed class DiagramEditorTests {
     public void Find_AtAPointOfTheDrawing() {
         const string source = "stateDiagram-v2\n    [*] --> Idle\n    Idle --> [*]\n";
         using MermaidParserContext reader = new();
-        using MermaidDocument document = reader.Parse(source);
+        using MermaidDocument document = reader.ParseReused(source);
         PixelScene scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions());
         var model = DiagramModel.From(document);
         var found = new List<string>();

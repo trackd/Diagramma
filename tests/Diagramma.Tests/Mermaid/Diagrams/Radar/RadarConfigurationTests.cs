@@ -16,7 +16,7 @@ public sealed class RadarConfigurationTests {
     private static JsonDocument Corpus() => JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Completion", "radar-factors.json")));
     private static (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Center, float Radius) Arrange(string source, DiagramTheme theme) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = theme });
         Assert.True(RadarLayout.Arrange(document, options, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -44,7 +44,7 @@ public sealed class RadarConfigurationTests {
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             var before = Snapshot(document);
             var factors = RadarConfiguration.RadarFactors(document);
             var expected = entry.GetProperty("expected");
@@ -188,7 +188,7 @@ public sealed class RadarConfigurationTests {
         // Mermaid 13 draws any factor of 0 or more; past 10 the drawing reaches past the largest raster, so it is held there.
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(Init("\"" + key + "\":" + value));
+            var document = context.ParseReused(Init("\"" + key + "\":" + value));
             var options = new PixelLayoutOptions { DefaultTheme = theme };
             string held = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(Init("\"" + key + "\":10"), options), new RasterOptions());
             Assert.Equal(held, SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(OrNull.Arrange(document, options)), new RasterOptions()));
@@ -202,7 +202,7 @@ public sealed class RadarConfigurationTests {
     public void InvalidFactors_WarnOnceAndRetainTheDefaultRender(string key, string value) {
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(Init("\"" + key + "\":" + value));
+            var document = context.ParseReused(Init("\"" + key + "\":" + value));
             var options = new PixelLayoutOptions { DefaultTheme = theme };
             string baseline = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(Body, options), new RasterOptions());
             for (int repeat = 0; repeat < 2; repeat++) {
@@ -218,7 +218,7 @@ public sealed class RadarConfigurationTests {
     public void FactorBoundaries_AreAcceptedWithoutLargeRasterAllocation() {
         using var context = new MermaidParserContext();
         foreach (int value in new[] { 0, 10 }) {
-            var document = context.Parse(Init($"\"axisScaleFactor\":{value},\"axisLabelFactor\":{value},\"curveTension\":1"));
+            var document = context.ParseReused(Init($"\"axisScaleFactor\":{value},\"axisLabelFactor\":{value},\"curveTension\":1"));
             var factors = RadarConfiguration.RadarFactors(document);
             Assert.Equal(value, factors.AxisScale);
             Assert.Equal(value, factors.LabelScale);

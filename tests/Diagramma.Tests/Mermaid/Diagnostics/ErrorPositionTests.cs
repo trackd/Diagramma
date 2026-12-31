@@ -61,7 +61,7 @@ public sealed class ErrorPositionTests {
         var worse = new List<string>();
         using var context = new MermaidParserContext();
         foreach (var entry in cases) {
-            if (entry.Module != module || FirstError(context.Parse(entry.Source)) is not { } offset)
+            if (entry.Module != module || FirstError(context.ParseReused(entry.Source)) is not { } offset)
                 continue;
             var (line, column) = Position(entry.Source, offset);
             if (line != entry.Line) {

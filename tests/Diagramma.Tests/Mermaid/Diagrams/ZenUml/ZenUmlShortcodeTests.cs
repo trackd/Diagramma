@@ -12,7 +12,7 @@ public sealed partial class ZenUmlShortcodeTests {
     public void Normalization_AllocatesOnlyTheRequestedResult() {
         const string source = "zenuml\nloop [clock] \"Read orders\" {Api.[check]read()}";
         using var parser = new MermaidParserContext();
-        var document = parser.Parse(source, ZenUmlParser.Instance);
+        var document = parser.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         foreach (var statement in document.Descendants<ZenUmlStatement>()) {
             string expected = statement.Kind == ZenUmlStatementKind.Fragment ? "[clock] Read orders" : "[check]read";
@@ -33,10 +33,10 @@ public sealed partial class ZenUmlShortcodeTests {
     public void PresentationBudget_IncludesThePrefix(string body, int length) {
         using var parser = new MermaidParserContext();
         string source = "zenuml\n" + body;
-        var document = parser.Parse(source, ZenUmlParser.Instance);
+        var document = parser.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = length }));
-        document = parser.Parse(source, ZenUmlParser.Instance);
+        document = parser.ParseReused(source, ZenUmlParser.Instance);
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = length - 1 }));
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.TextTooLong);
     }
@@ -48,7 +48,7 @@ public sealed partial class ZenUmlShortcodeTests {
     [InlineData("group [r\u0001] X {Api}\nApi.x()")]
     public void Presentation_ValidatesPrefixTextBeforeRendering(string body) {
         using var parser = new MermaidParserContext();
-        var document = parser.Parse("zenuml\n" + body, ZenUmlParser.Instance);
+        var document = parser.ParseReused("zenuml\n" + body, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         Assert.Null(OrNull.Arrange(document));
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.InvalidLabelText);
@@ -58,7 +58,7 @@ public sealed partial class ZenUmlShortcodeTests {
     public void Prefixes_PreserveIdentityFirstMetadataAndRawSpans() {
         const string source = "zenuml\n[rocket] Api.read()\n[star] Api as \"Public API\"\nApi.[check]read()";
         using var parser = new MermaidParserContext();
-        var document = parser.Parse(source, ZenUmlParser.Instance);
+        var document = parser.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         int canonical = 0;
         foreach (var participant in document.Descendants<ZenUmlParticipant>()) {
@@ -91,7 +91,7 @@ public sealed partial class ZenUmlShortcodeTests {
     [InlineData("ref([rocket] Api)\nEnd.read()", true)]
     public void PrefixGrammar_UsesLexicalBoundaries(string body, bool errors) {
         using var parser = new MermaidParserContext();
-        var document = parser.Parse("zenuml\r\n" + body, ZenUmlParser.Instance);
+        var document = parser.ParseReused("zenuml\r\n" + body, ZenUmlParser.Instance);
         Assert.Equal(errors, document.HasErrors);
         foreach (var diagnostic in document.Diagnostics)
             Assert.InRange(diagnostic.Span.End, diagnostic.Span.Start, document.SourceText.Length);
@@ -101,7 +101,7 @@ public sealed partial class ZenUmlShortcodeTests {
     public void QuotedTextAndComments_DoNotBecomeParticipantMetadata() {
         const string source = "zenuml\n// [rocket] Api\n\"[star] Api\"\nApi.read(\"[rocket] value\")";
         using var parser = new MermaidParserContext();
-        var document = parser.Parse(source, ZenUmlParser.Instance);
+        var document = parser.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         foreach (var participant in document.Descendants<ZenUmlParticipant>())
             Assert.True(participant.ShortcodeSpan.IsEmpty);
@@ -194,7 +194,7 @@ public sealed partial class ZenUmlShortcodeTests {
         const string source = "zenuml\n@Actor [person] Client\ngroup [rocket] Backend {Api}\nClient.[check]read(){loop [clock] \"Read orders\" {Api.read()}}";
         using var parser = new MermaidParserContext();
         void Parse() {
-            if (parser.Parse(source, ZenUmlParser.Instance).HasErrors)
+            if (parser.ParseReused(source, ZenUmlParser.Instance).HasErrors)
                 throw new InvalidOperationException("Shortcode parsing failed.");
         }
         Parse();

@@ -77,7 +77,7 @@ public sealed class ArchitectureSyntaxTests {
     [InlineData("architecture-beta\na --> b", DiagnosticCode.InvalidEdge)]
     [InlineData("architecture-beta\n{group}:R --> L:b", DiagnosticCode.UnexpectedToken)]
     public void MalformedStatements_ReportOnceAndResume(string source, DiagnosticCode code) {
-        using MermaidDocument document = new MermaidParserContext().Parse(source + "\nservice later", ArchitectureParser.Instance);
+        using MermaidDocument document = new MermaidParserContext().ParseReused(source + "\nservice later", ArchitectureParser.Instance);
         Assert.Equal(code, Assert.Single(Codes(document)));
         Assert.Equal("later", All<ArchitectureService>(document).Last().Id.ToString());
         Assert.False(MermaidDiagram.TryArrangeText(source, out _));
@@ -128,7 +128,7 @@ public sealed class ArchitectureSyntaxTests {
     [InlineData("architecture-beta\ngroup g\nservice a\ng:R --> L:a", DiagnosticCode.InvalidEdge)]
     public void Layout_ReportsRendererLimits(string source, DiagnosticCode code) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source, ArchitectureParser.Instance);
+        MermaidDocument document = context.ParseReused(source, ArchitectureParser.Instance);
         Assert.Equal(code == DiagnosticCode.InvalidEdge, document.HasErrors);
         Assert.False(ArchitectureLayout.Arrange(document, 80, out _));
         Assert.Equal(code, Assert.Single(Codes(document)));
@@ -139,7 +139,7 @@ public sealed class ArchitectureSyntaxTests {
         const int Depth = MermaidLimits.MaxDepth + 1;
         string source = "architecture-beta\n" + string.Concat(Enumerable.Range(0, Depth).Select(i => $"group g{i}" + (i > 0 ? $" in g{i - 1}" : "") + "\n")) + $"service s in g{Depth - 1}";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source, ArchitectureParser.Instance);
+        MermaidDocument document = context.ParseReused(source, ArchitectureParser.Instance);
         Assert.False(ArchitectureLayout.Arrange(document, 240, out _));
         Assert.Equal(DiagnosticCode.NestingTooDeep, Assert.Single(Codes(document)));
     }
@@ -158,9 +158,9 @@ public sealed class ArchitectureSyntaxTests {
         string source = builder.ToString();
         using var context = new MermaidParserContext();
         for (int i = 0; i < 3; i++)
-            Assert.False(context.Parse(source).HasErrors);
-        Assert.Equal(0, Allocations.Measure(() => context.Parse(source)));
-        MermaidDocument document = context.Parse(source);
+            Assert.False(context.ParseReused(source).HasErrors);
+        Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source)));
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(30, All<ArchitectureService>(document).Count);
         Assert.Equal(29, All<ArchitectureEdge>(document).Count);
     }

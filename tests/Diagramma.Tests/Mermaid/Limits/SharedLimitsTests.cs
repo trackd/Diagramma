@@ -15,7 +15,7 @@ public sealed class SharedLimitsTests : IDisposable {
 
     public void Dispose() => _context.Dispose();
 
-    private MermaidDocument Parse(string source) => _context.Parse(source);
+    private MermaidDocument Parse(string source) => _context.ParseReused(source);
 
     private static string Lines(string header, int count, Func<int, string> line) {
         var source = new StringBuilder(header).Append('\n');

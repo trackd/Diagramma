@@ -24,7 +24,7 @@ public sealed class LongTextLimitTests {
 
     private static TextScene? Draw(string source, out Diagnostic[] errors) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         TextScene? scene = OrNull.ArrangeText(document, new TextLayoutOptions { Width = 240 });
         errors = [.. document.Diagnostics.ToArray().Where(static d => d.Severity == DiagnosticSeverity.Error)];

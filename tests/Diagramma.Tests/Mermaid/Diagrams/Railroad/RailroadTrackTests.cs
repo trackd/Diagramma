@@ -32,7 +32,7 @@ public sealed class RailroadTrackTests {
     [Fact]
     public void AnAccessibleTitle_Warns() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("railroad-ebnf-beta\naccTitle: Grammar\nr = \"x\" ;");
+        MermaidDocument document = context.ParseReused("railroad-ebnf-beta\naccTitle: Grammar\nr = \"x\" ;");
         Assert.NotNull(MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 160 }));
         Diagnostic warning = Assert.Single(document.Diagnostics.ToArray(), item => item.Code == DiagnosticCode.AsciiDropped);
         Assert.Equal("Text output has no accTitle and accDescr; dropped.", warning.Message);
@@ -45,7 +45,7 @@ public sealed class RailroadTrackTests {
     public void TerminalText_IsTheThemesSecondaryText(string theme, string colour) {
         // Mermaid 13.0.0 railroadTerminalTextColor: secondaryTextColor.
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse($"---\nconfig:\n  theme: {theme}\n---\nrailroad-ebnf-beta\na = \"x\" ;");
+        MermaidDocument document = context.ParseReused($"---\nconfig:\n  theme: {theme}\n---\nrailroad-ebnf-beta\na = \"x\" ;");
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Contains($"fill=\"{colour}\">x</text>", FlatSvg.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);
     }

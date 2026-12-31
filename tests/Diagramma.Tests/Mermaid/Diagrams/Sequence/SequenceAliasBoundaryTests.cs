@@ -24,7 +24,7 @@ public sealed class SequenceAliasBoundaryTests {
         string label = entry["label"]!.GetValue<string>();
         var kind = entry["kind"]!.GetValue<string>() == "actor" ? SequenceParticipantKind.Actor : SequenceParticipantKind.Participant;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         int found = 0;
         foreach (var participant in document.Descendants<SequenceParticipant>()) {
@@ -57,7 +57,7 @@ public sealed class SequenceAliasBoundaryTests {
     public void ActuallyUnclosedMetadata_StillReportsItsSourceAndRecoversFollowingMessage() {
         const string source = "sequenceDiagram\nparticipant target@{\nclient->>target: Recover";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.True(document.HasErrors);
         var error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.InvalidParticipant, error.Code);
@@ -80,10 +80,10 @@ public sealed class SequenceAliasBoundaryAllocationTests {
     public void WarmedExternalAliasBoundaryParsing_DoesNotAllocateTokens() {
         const string source = "sequenceDiagram\nparticipant target as Value @{type:actor}\nparticipant client as @{\nclient->>target: Read";
         using var context = new MermaidParserContext();
-        Assert.False(context.Parse(source).HasErrors);
+        Assert.False(context.ParseReused(source).HasErrors);
         int found = 0;
         void Parse() {
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             foreach (var participant in document.Descendants<SequenceParticipant>())
                 if (participant.Alias.SequenceEqual("Value @{type:actor}"))
                     found++;

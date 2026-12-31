@@ -96,7 +96,7 @@ it('suggests while typing, and renames an id', async () => {
 it('lists mistakes without a panel of its own', async () => {
     await open('broken.mmd');
     await run('Problems: Focus on Problems View');
-    await until(async () => (await problems()).some(row => /Unbalanced bracket/.test(row) && /MD102/.test(row)), 'The mistake in the list');
+    await until(async () => (await problems()).some(row => /Unbalanced bracket/.test(row) && /DGM102/.test(row)), 'The mistake in the list');
 });
 
 it('corrects a mistake from the menu of the light bulb', async () => {

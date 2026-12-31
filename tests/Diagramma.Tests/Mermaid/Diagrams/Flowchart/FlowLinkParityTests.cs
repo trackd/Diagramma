@@ -26,7 +26,7 @@ public sealed class FlowLinkParityTests {
         var entry = corpus.RootElement.GetProperty("cases").EnumerateArray().Single(e => e.GetProperty("id").GetString() == id);
         bool expected = entry.GetProperty("accepted").GetBoolean();
         using var context = new MermaidParserContext();
-        var document = context.Parse(entry.GetProperty("source").GetString()!);
+        var document = context.ParseReused(entry.GetProperty("source").GetString()!);
         Assert.True(expected != document.HasErrors, $"{id}: Mermaid 13 {(expected ? "accepts" : "rejects")} it, Diagramma {(document.HasErrors ? "rejects" : "accepts")} it.");
         if (expected) {
             Assert.NotNull(MermaidDiagram.Arrange(document));

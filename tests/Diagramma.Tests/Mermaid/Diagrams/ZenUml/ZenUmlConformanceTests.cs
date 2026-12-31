@@ -110,7 +110,7 @@ public sealed class ZenUmlConformanceTests {
     public void NativeMalformedCases_PreserveRecoveryModel(string id) {
         JsonNode entry = Corpus().Single(entry => entry!["id"]!.GetValue<string>() == id)!;
         using var context = new MermaidParserContext();
-        var document = context.Parse(entry["source"]!.GetValue<string>(), ZenUmlParser.Instance);
+        var document = context.ParseReused(entry["source"]!.GetValue<string>(), ZenUmlParser.Instance);
         Assert.True(document.HasErrors);
         // Current native parsing retains the following call. Keep our strict missing-brace
         // diagnostic and discarded incomplete frame, with source-matched reviewed models.
@@ -130,7 +130,7 @@ public sealed class ZenUmlConformanceTests {
         JsonNode entry = Corpus().Single(entry => entry!["id"]!.GetValue<string>() == id)!;
         string source = entry["source"]!.GetValue<string>();
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         bool expectedErrors = HasExpectedErrors(entry);
         Assert.Equal(expectedErrors, document.HasErrors);
         for (int row = 0; row < document.NodeCount; row++) {

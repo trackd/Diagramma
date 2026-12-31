@@ -72,7 +72,7 @@ public sealed class C4GridMarginTests {
 
     private static (PixelSceneBuilder Drawing, Vector2 Size) Render(string settings, string body, bool modern, float? width) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("%%{init:{'c4':{" + settings + "}}}%%\n" + body);
+        var document = context.ParseReused("%%{init:{'c4':{" + settings + "}}}%%\n" + body);
         Assert.True(C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width }, null, out var drawing, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         return (drawing, size);

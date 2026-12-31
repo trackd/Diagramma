@@ -60,7 +60,7 @@ public sealed class CynefinSyntaxTests {
         const string source = "cynefin-beta\ntitle T\ncomplex \"a\" \"b\"\ncomplicated\n\"c\"\nclear \"d\"\ncomplex --> clear : \"learn\"\n%% comment";
         using var context = new MermaidParserContext();
         for (int i = 0; i < 3; i++)
-            Assert.False(context.Parse(source).HasErrors);
-        Assert.Equal(0, Allocations.Measure(() => context.Parse(source)));
+            Assert.False(context.ParseReused(source).HasErrors);
+        Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source)));
     }
 }

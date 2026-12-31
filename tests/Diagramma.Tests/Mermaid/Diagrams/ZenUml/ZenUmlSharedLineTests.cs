@@ -23,7 +23,7 @@ public sealed class ZenUmlSharedLineTests {
     [InlineData("import X from \"module\"", "import|import|Participant|True", "X|X|Participant|True", "from|from|Participant|True", "module|module|Participant|True")]
     public void Names_AreDeclaredInSourceOrder(string body, params string[] expected) {
         using var parser = new MermaidParserContext();
-        var document = parser.Parse("zenuml\n" + body, ZenUmlParser.Instance);
+        var document = parser.ParseReused("zenuml\n" + body, ZenUmlParser.Instance);
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(expected, Participants(document));
         foreach (var statement in document.Descendants<ZenUmlStatement>())
@@ -35,7 +35,7 @@ public sealed class ZenUmlSharedLineTests {
     public void Styles_StayWithTheNameBeforeThem() {
         const string source = "zenuml\nA #fff B 120 C";
         using var parser = new MermaidParserContext();
-        var document = parser.Parse(source, ZenUmlParser.Instance);
+        var document = parser.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         var styles = new List<string>();
         foreach (var participant in document.Descendants<ZenUmlParticipant>())
@@ -46,7 +46,7 @@ public sealed class ZenUmlSharedLineTests {
     [Fact]
     public void GroupMembers_ShareALine() {
         using var parser = new MermaidParserContext();
-        var document = parser.Parse("zenuml\ngroup Backend { API DB }\nWeb->API.call()", ZenUmlParser.Instance);
+        var document = parser.ParseReused("zenuml\ngroup Backend { API DB }\nWeb->API.call()", ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         var members = new List<string>();
         foreach (var participant in document.Descendants<ZenUmlParticipant>())
@@ -63,7 +63,7 @@ public sealed class ZenUmlSharedLineTests {
     [InlineData("Record value = Api.read()", null, "Record", "value")]
     public void WordsBeforeAnAssignment_FollowTheGrammar(string body, string? declared, string type, string assignee) {
         using var parser = new MermaidParserContext();
-        var document = parser.Parse("zenuml\n" + body, ZenUmlParser.Instance);
+        var document = parser.ParseReused("zenuml\n" + body, ZenUmlParser.Instance);
         Assert.Empty(document.Diagnostics.ToArray());
         string[] api = ["Api|Api|Participant|False"];
         Assert.Equal(declared is null ? api : [declared + "|" + declared + "|Participant|True", .. api], Participants(document));
@@ -85,7 +85,7 @@ public sealed class ZenUmlSharedLineTests {
     [InlineData("const value = run", "value")]
     public void BareRightHandSide_IsASelfCall(string body, string assignee) {
         using var parser = new MermaidParserContext();
-        var document = parser.Parse("zenuml\nOwner.go() {" + body + "}", ZenUmlParser.Instance);
+        var document = parser.ParseReused("zenuml\nOwner.go() {" + body + "}", ZenUmlParser.Instance);
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(["Owner|Owner|Participant|False"], Participants(document));
         int calls = 0;
@@ -112,7 +112,7 @@ public sealed class ZenUmlSharedLineTests {
     [InlineData("@Actor A {}")]
     public void StrayTokens_KeepTheirErrors(string body) {
         using var parser = new MermaidParserContext();
-        Assert.True(parser.Parse("zenuml\n" + body, ZenUmlParser.Instance).HasErrors);
+        Assert.True(parser.ParseReused("zenuml\n" + body, ZenUmlParser.Instance).HasErrors);
     }
 
     [Fact]
@@ -120,7 +120,7 @@ public sealed class ZenUmlSharedLineTests {
         const string source = "zenuml\n@Actor A B as X C #fff\nlet Record value = B.read()\nawait run";
         using var parser = new MermaidParserContext();
         void Parse() {
-            if (parser.Parse(source, ZenUmlParser.Instance).HasErrors)
+            if (parser.ParseReused(source, ZenUmlParser.Instance).HasErrors)
                 throw new InvalidOperationException("The shared line no longer parses.");
         }
         Parse();

@@ -14,7 +14,7 @@ public sealed class ZenUmlEmptyFrameBoundsTests {
     public void EmptyNestedFrames_UseTheirActiveCallerAndOriginalSource(string body, string caller, string before) {
         string source = "zenuml\nLeft\nOwner\nStore\nRight\n" + body;
         using var parser = new MermaidParserContext();
-        var document = parser.Parse(source, ZenUmlParser.Instance);
+        var document = parser.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             foreach (int width in new[] { 300, 600 }) {
@@ -41,7 +41,7 @@ public sealed class ZenUmlEmptyFrameBoundsTests {
     public void NestedEmptyFrames_ContainTheirCaptionsAndChildren(string frameBody) {
         string source = "zenuml\nLeft\nOwner\nStore\nRight\nOwner.run(){Store.open(){" + frameBody + "}}";
         using var parser = new MermaidParserContext();
-        var document = parser.Parse(source, ZenUmlParser.Instance);
+        var document = parser.ParseReused(source, ZenUmlParser.Instance);
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             foreach (int width in new[] { 300, 600 }) {
                 Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, Width = width }, null, out var drawing, out var size));

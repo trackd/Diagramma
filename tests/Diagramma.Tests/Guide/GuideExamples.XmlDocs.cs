@@ -65,8 +65,7 @@ public sealed partial class GuideExamples {
     [Fact]
     public void DrawADocument() {
         // example: DrawADocument
-        using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("stateDiagram-v2\n[*] --> Open\nOpen --> Paid");
+        using MermaidDocument document = MermaidDocument.Parse("stateDiagram-v2\n[*] --> Open\nOpen --> Paid");
         PixelScene scene = MermaidDiagram.Arrange(document);
         File.WriteAllText("states.svg", new ImageRenderer().RenderSvg(scene));
         // end
@@ -76,8 +75,7 @@ public sealed partial class GuideExamples {
     [Fact]
     public void WriteADocumentAsText() {
         // example: WriteADocumentAsText
-        using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("sequenceDiagram\nBrowser->>Server: log in");
+        using MermaidDocument document = MermaidDocument.Parse("sequenceDiagram\nBrowser->>Server: log in");
         TextScene scene = MermaidDiagram.ArrangeText(document);
         Console.WriteLine($"{scene.Width} columns, {scene.Height} rows");
         Console.WriteLine(scene.ToText());
@@ -88,8 +86,7 @@ public sealed partial class GuideExamples {
     [Fact]
     public void TellWhyThereIsNoText() {
         // example: TellWhyThereIsNoText
-        using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("flowchart LR\nCart[Cart --> Pay");
+        using MermaidDocument document = MermaidDocument.Parse("flowchart LR\nCart[Cart --> Pay");
         if (!MermaidDiagram.TryArrangeText(document, out TextScene? scene))
             Console.WriteLine(document.Diagnostics[0].Message);
         // end
@@ -135,19 +132,30 @@ public sealed partial class GuideExamples {
     [Fact]
     public void AskForTheType() {
         // example: AskForTheType
-        using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("gantt\nWrite :2026-01-05, 5d");
+        using MermaidDocument document = MermaidDocument.Parse("gantt\nWrite :2026-01-05, 5d");
         Console.WriteLine($"{document.Type}, {(document.HasErrors ? "with errors" : "without errors")}");
         // end
         Assert.Equal("Gantt, without errors\n", Console.ToString());
     }
 
     [Fact]
+    public void ReadManyTexts() {
+        // example: ReadManyTexts
+        using var context = new MermaidParserContext();
+        foreach (string source in (string[])["flowchart LR\nA --> B", "pie\n\"Cats\" : 3"]) {
+            MermaidDocument document = context.ParseReused(source);
+            Console.WriteLine(document.Type);
+        }
+        // end
+        Assert.Equal("Flowchart\nPieChart\n", Console.ToString());
+    }
+
+    [Fact]
     public void ShowAMistakeInItsLine() {
         // example: ShowAMistakeInItsLine
         string source = "flowchart LR\nCart[Cart --> Pay";
-        using var context = new MermaidParserContext();
-        foreach (Diagnostic mistake in context.Parse(source).Diagnostics) {
+        using MermaidDocument document = MermaidDocument.Parse(source);
+        foreach (Diagnostic mistake in document.Diagnostics) {
             string where = source.Substring(mistake.Span.Start, mistake.Span.Length);
             Console.WriteLine($"{mistake.Severity} {mistake.Code} at \"{where}\": {mistake.Message}");
         }

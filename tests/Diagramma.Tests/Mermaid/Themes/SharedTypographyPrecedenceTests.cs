@@ -11,8 +11,8 @@ public sealed class SharedTypographyPrecedenceTests {
         using var parser = new MermaidParserContext();
         using var controlParser = new MermaidParserContext();
         string source = actualPrefix + body;
-        var document = parser.Parse(source);
-        var control = controlParser.Parse(expectedPrefix + body);
+        var document = parser.ParseReused(source);
+        var control = controlParser.ParseReused(expectedPrefix + body);
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             foreach (int width in new[] { 300, 600 }) {
                 var options = new PixelLayoutOptions { DefaultTheme = theme, Width = width };
@@ -53,7 +53,7 @@ public sealed class SharedTypographyPrecedenceTests {
     public void ShadowedRootFamily_DoesNotProduceAnUnusedFontWarning(string body) {
         using var parser = new MermaidParserContext();
         string source = Mono + "%%{init:{\"fontFamily\":\"Missing Font\"}}%%\n" + body;
-        var document = parser.Parse(source);
+        var document = parser.ParseReused(source);
         for (int retry = 0; retry < 2; retry++) {
             var options = ThemeReader.DiagramTypography(document, new PixelLayoutOptions());
             Assert.Equal(LabelFontKind.Monospace, options.Font.Kind);

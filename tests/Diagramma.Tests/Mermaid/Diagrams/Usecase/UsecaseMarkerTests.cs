@@ -9,7 +9,7 @@ public sealed class UsecaseMarkerTests {
 
     private static PixelSceneBuilder DrawAll(string source, out Vector2 size) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         Assert.True(((IPixelLayout)document.Parser!).Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out size));
         return scene;

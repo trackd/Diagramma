@@ -9,8 +9,7 @@ A drawing can have warnings too, which don't stop it. This lists all of them:
 ```csharp
 using Diagramma.Mermaid;
 
-using var context = new MermaidParserContext();
-MermaidDocument document = context.Parse("flowchart LR\nA[\"$$x^2$$\"] --> B");
+using MermaidDocument document = MermaidDocument.Parse("flowchart LR\nA[\"$$x^2$$\"] --> B");
 MermaidDiagram.TryArrange(document, out _);
 
 foreach (Diagnostic message in document.Diagnostics)

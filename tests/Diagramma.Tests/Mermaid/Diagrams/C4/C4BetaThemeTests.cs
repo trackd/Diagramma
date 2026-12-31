@@ -17,7 +17,7 @@ public sealed class C4BetaThemeTests {
             + "c4-beta\nlegend off\n" + kind + " item \"Item\"" + (prefix == "c4External" ? " :::external" : "");
         foreach (bool modern in new[] { false, true }) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             var graph = Graph(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
             var box = Assert.Single(graph.Boxes);
             Assert.Equal(0xb02060, box.Style.Color.Rgb);
@@ -32,7 +32,7 @@ public sealed class C4BetaThemeTests {
         string source = Config("'c4BoundaryColor': '#207040', 'c4RelationColor': '#336699', 'c4EdgeLabelColor': '#b02060', 'c4EdgeLabelBackground': '#fff0d0', 'c4TitleColor': '#a04020', 'c4PersonBorder': '#102030'")
             + "c4-beta\ntitle Architecture\ngroup g \"Group\" {\ncontainer app \"App\"\n}\nperson user \"User\"\nuser --> app : \"Uses\"";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var graph = Graph(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         Assert.Equal(0x207040, graph.Boxes[0].Stroke);
         Assert.Equal(0x207040, graph.Boxes[0].Style.Color.Rgb);
@@ -53,12 +53,12 @@ public sealed class C4BetaThemeTests {
         string source = Config("'c4PersonColor': '#b02060', 'c4PersonBorder': '#207040', 'c4RelationColor': '#b02060', 'c4EdgeLabelColor': '#207040'")
             + "c4-beta\nlegend off\nperson a \"A\" :::bright\ncontainer b \"B\"\na --> b :::wire\nstyle person color:#123456\nstyle bright fill:white, stroke:#654321\nstyle wire stroke:#112233, color:#445566";
         using var context = new MermaidParserContext();
-        var graph = Graph(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
+        var graph = Graph(context.ParseReused(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         Assert.Equal(0x123456, graph.Boxes[0].Style.Color.Rgb);
         Assert.Equal(0x654321, graph.Boxes[0].Stroke);
         Assert.Equal(0x112233, Assert.Single(graph.Lines).Stroke);
         Assert.Equal(0x445566, Assert.Single(graph.Lines).Color);
-        var plain = Graph(context.Parse(source.Replace("color:#123456", "line:solid", StringComparison.Ordinal)), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
+        var plain = Graph(context.ParseReused(source.Replace("color:#123456", "line:solid", StringComparison.Ordinal)), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         // The role's own ink reads on white, so it stays (diagram-c4 beta/paint.ts).
         Assert.Equal(0xb02060, plain.Boxes[0].Style.Color.Rgb);
     }
@@ -66,7 +66,7 @@ public sealed class C4BetaThemeTests {
     [Fact]
     public void HalfTransparentRoleColor_IsSeenOverThePage() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Config("'background': '#ffffff', 'c4PersonColor': '#ff000080'") + "c4-beta\nlegend off\nperson a \"A\"");
+        var document = context.ParseReused(Config("'background': '#ffffff', 'c4PersonColor': '#ff000080'") + "c4-beta\nlegend off\nperson a \"A\"");
         int seen = Assert.Single(Graph(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }).Boxes).Style.Color.Rgb;
         Assert.Equal((0xff, true), (seen >> 16, (seen & 0xff) is > 0x7c and < 0x82));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -78,7 +78,7 @@ public sealed class C4BetaThemeTests {
     public void UnsupportedRoleColors_WarnOnceAtTheirSourceSpanAndRetainFallback(string value) {
         string source = Config("'c4PersonColor': '" + value + "'") + "c4-beta\nlegend off\nperson a \"A\"";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         var warning = Assert.Single(document.Diagnostics.ToArray());
@@ -91,7 +91,7 @@ public sealed class C4BetaThemeTests {
     public void HostResolution_RemainsPerRenderAndSourceThemeOptOutAndReparseAreRespected() {
         string source = Config("'c4PersonColor': 'var(--accent)'") + "c4-beta\nlegend off\nperson a \"A\"";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var resolver = new Resolver { Value = "#123456" };
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, ThemeValueResolver = resolver };
         Assert.Equal(0x123456, Assert.Single(Graph(document, options).Boxes).Style.Color.Rgb);
@@ -99,7 +99,7 @@ public sealed class C4BetaThemeTests {
         Assert.Equal(0x654321, Assert.Single(Graph(document, options).Boxes).Style.Color.Rgb);
         Assert.NotEqual(0x654321, Assert.Single(Graph(document, options with { Theme = DiagramTheme.Default }).Boxes).Style.Color.Rgb);
         Assert.Equal(source, document.SourceText.ToString());
-        document = context.Parse("c4-beta\nlegend off\nperson a \"A\"");
+        document = context.ParseReused("c4-beta\nlegend off\nperson a \"A\"");
         Assert.NotEqual(0x654321, Assert.Single(Graph(document, options).Boxes).Style.Color.Rgb);
     }
 
@@ -108,7 +108,7 @@ public sealed class C4BetaThemeTests {
     [Fact]
     public void RepeatedPaintReads_AllocateNothingAndConfiguredReparseClearsSourceSlots() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Config("'c4PersonColor': '#123456', 'c4RelationColor': 'rgb(20, 40, 60)'") + "c4-beta\nperson a \"A\"");
+        var document = context.ParseReused(Config("'c4PersonColor': '#123456', 'c4RelationColor': 'rgb(20, 40, 60)'") + "c4-beta\nperson a \"A\"");
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal };
         for (int repeat = 0; repeat < 100; repeat++)
             C4Configuration.C4BetaPaint(document, options);
@@ -120,7 +120,7 @@ public sealed class C4BetaThemeTests {
         });
         Assert.Equal(0x123456, observed);
         Assert.Equal(0, allocated);
-        document = context.Parse(Config("'c4ContainerColor': '#654321'") + "c4-beta\ncontainer a \"A\"");
+        document = context.ParseReused(Config("'c4ContainerColor': '#654321'") + "c4-beta\ncontainer a \"A\"");
         var colors = C4Configuration.C4BetaPaint(document, options);
         Assert.True(colors[C4BetaThemeColors.Role.Person].IsDefault);
         Assert.Equal(0x654321, colors[C4BetaThemeColors.Role.Container].Rgb);
@@ -130,7 +130,7 @@ public sealed class C4BetaThemeTests {
     public void LaterDirectiveRoles_OverrideFrontMatterWithoutDroppingOtherRoles() {
         const string source = "---\nconfig:\n  themeVariables:\n    c4PersonColor: '#123456'\n    c4PersonBorder: '#654321'\n---\n%%{init: {'themeVariables': {'c4PersonColor': '#abcdef'}}}%%\nc4-beta\nlegend off\nperson a \"A\"";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var box = Assert.Single(Graph(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }).Boxes);
         Assert.Equal(0xabcdef, box.Style.Color.Rgb);
         Assert.Equal(0x654321, box.Stroke);

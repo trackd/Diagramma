@@ -26,7 +26,7 @@ public sealed class AgentflowNestedCollectionTests {
         if (crlf)
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(expected.GetProperty("error").GetBoolean(), document.HasErrors);
         var nodes = new List<AgentflowNode>();
         foreach (AgentflowNode node in document.Descendants<AgentflowNode>())
@@ -47,7 +47,7 @@ public sealed class AgentflowNestedCollectionTests {
             Assert.Equal(Assert.Single(nodes, node => node.Id.SequenceEqual("A")).GetLabelText().Replace("&amp;", "&", StringComparison.Ordinal),
                 Assert.Single(scene.Parts, part => part.Id == "A").Text);
         }
-        MermaidDocument fresh = context.Parse("agentflow-beta\nFresh@{label: Fresh}");
+        MermaidDocument fresh = context.ParseReused("agentflow-beta\nFresh@{label: Fresh}");
         Assert.False(fresh.HasErrors);
         Assert.Empty(fresh.Diagnostics.ToArray());
     }
@@ -63,7 +63,7 @@ public sealed class AgentflowNestedCollectionTests {
             : string.Join(' ', Enumerable.Repeat("-", count)) + " item";
         string source = "agentflow-beta\nA@{\n label:\n   " + value + "\n}\nB[Recovered]";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(error, document.HasErrors);
         var nodes = new List<AgentflowNode>();
         foreach (AgentflowNode node in document.Descendants<AgentflowNode>())
@@ -74,7 +74,7 @@ public sealed class AgentflowNestedCollectionTests {
             Assert.Equal("item", Assert.Single(Assert.IsType<PixelScene>(OrNull.Arrange(document)).Parts, part => part.Id == "A").Text);
         }
         Assert.All(document.Diagnostics.ToArray(), diagnostic => Assert.InRange(diagnostic.Span.End, diagnostic.Span.Start, source.Length));
-        MermaidDocument fresh = context.Parse("agentflow-beta\nFresh@{label: Fresh}");
+        MermaidDocument fresh = context.ParseReused("agentflow-beta\nFresh@{label: Fresh}");
         Assert.False(fresh.HasErrors);
         Assert.Empty(fresh.Diagnostics.ToArray());
     }
@@ -83,7 +83,7 @@ public sealed class AgentflowNestedCollectionTests {
     public void MixedCollections_RetainTopLevelFieldsAndAuthoredRangesAfterRendering() {
         const string source = "agentflow-beta\nA@{\n label:\n   - - one\n     - two\n   - [three,\n      four]\n payload:\n   - \"name\": value\n     tags: [one,\n            two]\n}";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         var properties = new List<FlowchartNodeProperty>();
         foreach (FlowchartNodeProperty property in document.Descendants<FlowchartNodeProperty>())

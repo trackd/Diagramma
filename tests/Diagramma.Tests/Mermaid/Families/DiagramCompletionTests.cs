@@ -22,7 +22,7 @@ public sealed class DiagramCompletionTests {
         string source = corpus.RootElement.GetProperty("cases").EnumerateArray().Single(item => item.GetProperty("id").GetString() == id).GetProperty("source").GetString()!;
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             using var context = new MermaidParserContext();
-            MermaidDocument document = context.Parse(source);
+            MermaidDocument document = context.ParseReused(source);
             PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, Width = width }));
             Assert.False(document.HasErrors);
             Assert.NotEmpty(XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants().Where(element => element.Name.LocalName == "text"));
@@ -109,7 +109,7 @@ public sealed class DiagramCompletionTests {
         if (crlf)
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(expected.GetProperty("error").GetBoolean(), document.HasErrors);
         if (!document.HasErrors) {
             var model = expected.GetProperty("model");
@@ -156,7 +156,7 @@ public sealed class DiagramCompletionTests {
             Assert.Contains(items, item => ArchitectureId(item) == "recovered");
         }
         Assert.All(document.Diagnostics.ToArray(), diagnostic => Assert.InRange(diagnostic.Span.End, diagnostic.Span.Start, source.Length));
-        Assert.False(context.Parse("architecture-beta\nservice fresh(server)[Fresh]").HasErrors);
+        Assert.False(context.ParseReused("architecture-beta\nservice fresh(server)[Fresh]").HasErrors);
     }
 
     [Theory]
@@ -168,7 +168,7 @@ public sealed class DiagramCompletionTests {
         if (crlf)
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(entry.GetProperty("error").GetBoolean(), document.HasErrors);
         if (!document.HasErrors) {
             var model = entry.GetProperty("model");
@@ -242,7 +242,7 @@ public sealed class DiagramCompletionTests {
             }
         }
         Assert.All(document.Diagnostics.ToArray(), diagnostic => Assert.InRange(diagnostic.Span.End, diagnostic.Span.Start, source.Length));
-        MermaidDocument fresh = context.Parse("erDiagram\nFresh");
+        MermaidDocument fresh = context.ParseReused("erDiagram\nFresh");
         Assert.False(fresh.HasErrors);
         Assert.Empty(fresh.Diagnostics.ToArray());
     }
@@ -264,7 +264,7 @@ public sealed class DiagramCompletionTests {
         if (crlf)
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(entry.GetProperty("error").GetBoolean(), document.HasErrors);
         var slices = new List<PieSlice>();
         foreach (PieSlice slice in document.Descendants<PieSlice>())
@@ -293,7 +293,7 @@ public sealed class DiagramCompletionTests {
         else if (id is not "unclosed") // Mermaid's strings span lines: an unclosed one takes the next slice
             Assert.Contains(slices, slice => slice.GetLabelText() == "Recovered");
         Assert.All(document.Diagnostics.ToArray(), diagnostic => Assert.InRange(diagnostic.Span.End, diagnostic.Span.Start, source.Length));
-        MermaidDocument fresh = context.Parse("pie\n\"Fresh\": 1");
+        MermaidDocument fresh = context.ParseReused("pie\n\"Fresh\": 1");
         Assert.False(fresh.HasErrors);
         Assert.Empty(fresh.Diagnostics.ToArray());
     }

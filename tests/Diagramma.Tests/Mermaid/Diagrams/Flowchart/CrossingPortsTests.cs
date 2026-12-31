@@ -20,7 +20,7 @@ public sealed class CrossingPortsTests {
         for (int box = 1; box < boxes; box++)
             source.Append("N0 --> N").Append(box).Append('\n');
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source.ToString());
+        MermaidDocument document = context.ParseReused(source.ToString());
         TextScene? scene = OrNull.ArrangeText(document, new TextLayoutOptions { Width = 160 });
         Assert.NotNull(scene);
         Assert.False(document.HasErrors);
@@ -37,7 +37,7 @@ public sealed class CrossingPortsTests {
         Assert.InRange(Hub(20), 1, 14);
 
         int Hub(int width) {
-            TextScene? scene = OrNull.ArrangeText(context.Parse(source), new TextLayoutOptions { Width = width });
+            TextScene? scene = OrNull.ArrangeText(context.ParseReused(source), new TextLayoutOptions { Width = width });
             Assert.NotNull(scene);
             return Assert.Single(scene.Shapes.ToArray(), static shape => shape.Id == "A").Width;
         }

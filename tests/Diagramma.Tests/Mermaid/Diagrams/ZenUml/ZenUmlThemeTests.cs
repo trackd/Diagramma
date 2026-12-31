@@ -63,7 +63,7 @@ public sealed partial class ZenUmlThemeTests {
     [Fact]
     public void ThemeGeometry_UsesCurrentHostContextAndSourceOptOut() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("%%{init:{'themeVariables':{'zenumlActorRadius':'var(--radius)','zenumlGlyphBand':'var(--band)'}}}%%\nzenuml\nApi");
+        var document = context.ParseReused("%%{init:{'themeVariables':{'zenumlActorRadius':'var(--radius)','zenumlGlyphBand':'var(--band)'}}}%%\nzenuml\nApi");
         foreach (int value in new[] { 0, 40 }) {
             var options = new LayoutSettings { ResolvedThemeVariables = new Dictionary<string, string> {
                 ["zenumlActorRadius"] = value.ToString(CultureInfo.InvariantCulture), ["zenumlGlyphBand"] = value.ToString(CultureInfo.InvariantCulture),
@@ -88,7 +88,7 @@ public sealed partial class ZenUmlThemeTests {
     public void ParticipantColor_KeepsItsRawSpanAndDrawsOnlyHexColors(string authored, string paint, bool drawn) {
         string source = "zenuml\nApi " + authored + "\nApi.read()";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         var warnings = document.Diagnostics.ToArray();
         Assert.Equal(drawn ? 0 : 1, warnings.Length);
@@ -105,7 +105,7 @@ public sealed partial class ZenUmlThemeTests {
     [Fact]
     public void ExplicitBlack_ReplacesPreviousMessagePaint() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("%%{init:{'themeVariables':{'zenumlMessageColor':'#ff0000'}}}%%\n%%{init:{'themeVariables':{'zenumlMessageColor':'#000000'}}}%%\nzenuml\nClient->Api: Read");
+        var document = context.ParseReused("%%{init:{'themeVariables':{'zenumlMessageColor':'#ff0000'}}}%%\n%%{init:{'themeVariables':{'zenumlMessageColor':'#000000'}}}%%\nzenuml\nClient->Api: Read");
         Assert.Equal(TextColor.Black, ZenUmlConfiguration.ZenUmlPaint(document, new PixelLayoutOptions())[ZenUmlThemeColors.Role.Message]);
     }
 
@@ -113,7 +113,7 @@ public sealed partial class ZenUmlThemeTests {
     public void InvalidParticipantColor_ReportsOriginalValueOnceAcrossRepeatedRenders() {
         const string source = "zenuml\nApi #qqqqqq\nApi.read()";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.NotNull(MermaidDiagram.Arrange(document));
         Assert.NotNull(MermaidDiagram.Arrange(document));
         Assert.Equal("#qqqqqq", document.Text(Assert.Single(document.Diagnostics.ToArray()).Span).ToString());
@@ -124,7 +124,7 @@ public sealed partial class ZenUmlThemeTests {
     [InlineData("zenuml\ntitle Read operation\nApi.read()")]
     public void BodyTitle_IsVisibleWithAndWithoutParticipants(string source) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions(), null, out var drawing, out _));
         Assert.Contains(drawing.Labels, label => label.Value == "Read operation");
     }
@@ -198,7 +198,7 @@ public sealed partial class ZenUmlThemeTests {
         // Only the unnamed caller's figure has the starter's colour.
         string source = "%%{init:{'themeVariables':{'" + role + "':'#123456'}}}%%\n" + (role == "zenumlStarterColor" ? "zenuml\nApi.read()" : Body);
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.False(document.HasErrors);
         string svg = FlatSvg.EncodeToString(scene, new RasterOptions());
@@ -210,7 +210,7 @@ public sealed partial class ZenUmlThemeTests {
     public void SourcePaintOptOut_RetainsHostColorsAndConfigurationGeometry() {
         const string source = "%%{init:{'themeVariables':{'zenumlMessageColor':'#123456'},'zenuml':{'showSequenceNumbers':true}}}%%\nzenuml\nClient->Api: Read";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Default }, null, out var drawing, out var size));
         Assert.Contains(drawing.Labels, label => label.Value == "1");
         string svg = FlatSvg.EncodeToString(drawing.Build(size.X, size.Y), new RasterOptions());
@@ -223,7 +223,7 @@ public sealed partial class ZenUmlThemeTests {
     public void UnsupportedPaint_WarnsAtItsOriginalValueAndKeepsRendering(string value) {
         string source = "%%{init:{'themeVariables':{'zenumlMessageColor':'" + value + "'}}}%%\nzenuml\nClient->Api: Read";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.NotNull(MermaidDiagram.Arrange(document));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticSeverity.Warning, diagnostic.Severity);
@@ -233,7 +233,7 @@ public sealed partial class ZenUmlThemeTests {
     [Fact]
     public void ResolvedPaintContext_IsReadPerRenderRatherThanStoredInSourceCache() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("%%{init:{'themeVariables':{'zenumlMessageColor':'var(--signal)'}}}%%\nzenuml\nClient->Api: Read");
+        var document = context.ParseReused("%%{init:{'themeVariables':{'zenumlMessageColor':'var(--signal)'}}}%%\nzenuml\nClient->Api: Read");
         foreach (string value in new[] { "#123456", "#abcdef" }) {
             var options = new LayoutSettings { ResolvedThemeVariables = new Dictionary<string, string> { ["zenumlMessageColor"] = value } };
             var colors = ZenUmlConfiguration.ZenUmlPaint(document, options);
@@ -264,7 +264,7 @@ public sealed partial class ZenUmlThemeTests {
 
     private static string Svg(string source) {
         using var context = new MermaidParserContext();
-        return FlatSvg.EncodeToString(Assert.IsType<PixelScene>(OrNull.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })), new RasterOptions());
+        return FlatSvg.EncodeToString(Assert.IsType<PixelScene>(OrNull.Arrange(context.ParseReused(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })), new RasterOptions());
     }
 
     public enum ThemeRole { Lifeline, FrameBorder, DividerBorder, ActivationBorder }

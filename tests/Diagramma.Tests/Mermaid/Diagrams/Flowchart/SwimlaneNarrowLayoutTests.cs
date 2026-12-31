@@ -226,7 +226,7 @@ public sealed class SwimlaneNarrowLayoutTests {
     [Fact]
     public void GenerousHint_DoesNotAddArrangementAllocations() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("swimlane-beta LR" + Body);
+        var document = context.ParseReused("swimlane-beta LR" + Body);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         var hinted = options with { Width = 10000 };
         PixelScene? last = null;
@@ -244,7 +244,7 @@ public sealed class SwimlaneNarrowLayoutTests {
     [Fact]
     public void Arrangement_AllocatesTheSameWhileTheJitTiersUp() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("swimlane-beta LR" + Body);
+        var document = context.ParseReused("swimlane-beta LR" + Body);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         var hinted = options with { Width = 10000 };
         long first = Allocations.Measure(() => OrNull.Arrange(document, options));
@@ -257,7 +257,7 @@ public sealed class SwimlaneNarrowLayoutTests {
     [Fact]
     public void AuthoredMinimum_DoesNotAllocateSpeculativeWrappedLabels() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("%%{init:{'flowchart':{'minNodeWidth':240}}}%%\nswimlane-beta LR" + Body);
+        var document = context.ParseReused("%%{init:{'flowchart':{'minNodeWidth':240}}}%%\nswimlane-beta LR" + Body);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         var hinted = options with { Width = 100 };
         PixelScene? last = null;
@@ -270,7 +270,7 @@ public sealed class SwimlaneNarrowLayoutTests {
 
     private static (FlowchartPixelLayout Graph, PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size) Render(string source, bool modern, float? width) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width });
         Assert.True(FlowchartPixelLayout.Arrange(document, options, null, true, out var builder, out Vector2 size, out var graph));
         var scene = builder.Build(size.X, size.Y, theme: options.Theme);

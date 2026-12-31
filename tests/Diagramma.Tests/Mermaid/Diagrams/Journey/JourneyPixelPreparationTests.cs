@@ -16,7 +16,7 @@ public sealed class JourneyPixelPreparationTests {
         for (int i = 0; i < tasks; i++)
             source.AppendLine(CultureInfo.InvariantCulture, $"Task{i}: 3");
         using var context = new MermaidParserContext();
-        var document = context.Parse(source.ToString());
+        var document = context.ParseReused(source.ToString());
         Assert.False(document.HasErrors);
         var scene = OrNull.Arrange(document, Options(true) with { MaxNodes = 64 });
         if (tasks + (section ? 1 : 0) <= 64) {
@@ -36,7 +36,7 @@ public sealed class JourneyPixelPreparationTests {
     [Fact]
     public void EmptyPixelDiagram_IsDrawnAsItsTitle() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("journey\ntitle Only\nsection Empty");
+        var document = context.ParseReused("journey\ntitle Only\nsection Empty");
         Assert.False(document.HasErrors);
         // Mermaid 13 draws a journey with no task as its title and the activity line.
         Assert.True(JourneyLayout.Arrange(document, Options(true), null, out var builder, out _));
@@ -49,7 +49,7 @@ public sealed class JourneyPixelPreparationTests {
         // A text of any length is read: pixels have no source limit, only the cell path has.
         string source = "journey\n" + new string(' ', Diagramma.Mermaid.Parsing.SceneParser.MaxCellSourceLength) + "\nTask: 3";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         Assert.NotNull(MermaidDiagram.Arrange(document, Options(true)));
         Assert.Empty(document.Diagnostics.ToArray());

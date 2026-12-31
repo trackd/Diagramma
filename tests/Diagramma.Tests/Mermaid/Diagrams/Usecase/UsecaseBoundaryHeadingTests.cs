@@ -12,7 +12,7 @@ public sealed class UsecaseBoundaryHeadingTests {
     [Fact]
     public void MovedHeading_ReachesSvgCpuAndGroupHitRegion() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("usecase-beta\ndirection TB\nactor Customer\nsystemBoundary Shop\nBrowse\nend\nCustomer --> Browse\nstyle Shop color:#ff0000");
+        var document = context.ParseReused("usecase-beta\ndirection TB\nactor Customer\nsystemBoundary Shop\nBrowse\nend\nCustomer --> Browse\nstyle Shop color:#ff0000");
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         Assert.True(UsecaseLayout.Arrange(document, options, null, out var builder, out var size));
         var header = Assert.Single(builder.Labels, label => label.Value == "Shop");
@@ -45,7 +45,7 @@ public sealed class UsecaseBoundaryHeadingTests {
     [InlineData(true)]
     public void MultipleIncomingRelationships_PreserveContentAndCaptionClearance(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("usecase-beta\ndirection TB\nactor Customer\nactor Staff\nsystemBoundary Shop\nBrowse\nCheckout\nend\nCustomer --> Browse\nStaff --> Checkout\nBrowse --> Checkout");
+        var document = context.ParseReused("usecase-beta\ndirection TB\nactor Customer\nactor Staff\nsystemBoundary Shop\nBrowse\nCheckout\nend\nCustomer --> Browse\nStaff --> Checkout\nBrowse --> Checkout");
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         Assert.True(UsecaseLayout.Arrange(document, options, null, out var builder, out var size));
         ClearOfCurves(builder, Assert.Single(builder.Labels, label => label.Value == "Shop"));
@@ -60,7 +60,7 @@ public sealed class UsecaseBoundaryHeadingTests {
     [InlineData(true)]
     public void ThickRelationships_KeepClearanceAfterNarrowLayout(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("usecase-beta\ndirection LR\nactor Customer\nsystemBoundary Shop[Shopping and checkout]\nBrowse\nend\nCustomer route@--> Browse\nstyle route stroke-width:8px");
+        var document = context.ParseReused("usecase-beta\ndirection LR\nactor Customer\nsystemBoundary Shop[Shopping and checkout]\nBrowse\nend\nCustomer route@--> Browse\nstyle route stroke-width:8px");
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 200 };
         Assert.True(UsecaseLayout.Arrange(document, options, null, out var builder, out _));
         Assert.Contains(builder.Commands, command => command.Kind == PixelCommandKind.StrokeBezier && command.Width == 8 * PixelScene.LinePixel);
@@ -73,7 +73,7 @@ public sealed class UsecaseBoundaryHeadingTests {
     [InlineData(true)]
     public void HorizontalRelationships_LeaveUnobstructedHeadersCentered(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("usecase-beta\ndirection LR\nactor Customer\nsystemBoundary Shop\nBrowse\nend\nCustomer --> Browse");
+        var document = context.ParseReused("usecase-beta\ndirection LR\nactor Customer\nsystemBoundary Shop\nBrowse\nend\nCustomer --> Browse");
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         Assert.True(UsecaseLayout.Arrange(document, options, null, out var builder, out var size));
         var header = Assert.Single(builder.Labels, label => label.Value == "Shop");
@@ -89,7 +89,7 @@ public sealed class UsecaseBoundaryHeadingTests {
     [InlineData(true)]
     public void LongHeadings_HaveMeasuredRoomBesideVerticalRelationships(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("usecase-beta\ndirection TB\nactor Customer\nsystemBoundary Shop[Shopping and checkout]\nBrowse\nend\nCustomer --> Browse");
+        var document = context.ParseReused("usecase-beta\ndirection TB\nactor Customer\nsystemBoundary Shop[Shopping and checkout]\nBrowse\nend\nCustomer --> Browse");
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         Assert.True(UsecaseLayout.Arrange(document, options, null, out var builder, out _));
         var header = Assert.Single(builder.Labels, label => label.Value == "Shopping and checkout");
@@ -127,7 +127,7 @@ public sealed class UsecaseBoundaryHeadingTests {
         using var context = new MermaidParserContext();
         bool reverse = direction == "BT";
         string source = "usecase-beta\ndirection " + direction + "\nactor Customer\nsystemBoundary Shop\nBrowse\nend\n" + (reverse ? "Browse --> Customer" : "Customer --> Browse");
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray());
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = direction == "LR" ? 200 : null };
         Assert.True(UsecaseLayout.Arrange(document, options, null, out var builder, out var size));
@@ -159,7 +159,7 @@ public sealed class UsecaseBoundaryHeadingTests {
     [InlineData("swimlane")]
     public void Package_HasItsTitleInATabOnTopOfItsFrame(string engine) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("---\nconfig:\n  layout: " + engine + "\n---\nusecase-beta\nsystemBoundary Auth\nLogin\nend\nAuth@{ type: package }");
+        var document = context.ParseReused("---\nconfig:\n  layout: " + engine + "\n---\nusecase-beta\nsystemBoundary Auth\nLogin\nend\nAuth@{ type: package }");
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         Assert.True(UsecaseLayout.Arrange(document, options, null, out var builder, out var size));
         if (engine == "layered")
@@ -181,7 +181,7 @@ public sealed class UsecaseBoundaryHeadingTests {
     [Fact]
     public void ABoundaryBesideAJsonTable_CastsNoShadow() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("usecase-beta\nsystemBoundary Auth\nLogin\nend\njson Data@{\"a\": 1}\nLogin --> Data\n");
+        var document = context.ParseReused("usecase-beta\nsystemBoundary Auth\nLogin\nend\njson Data@{\"a\": 1}\nLogin --> Data\n");
         Assert.True(UsecaseLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out _));
         Assert.DoesNotContain(builder.Commands, static command => command.Shadow);
     }
@@ -193,7 +193,7 @@ public sealed class UsecaseBoundaryHeadingTests {
     [Fact]
     public void ANote_StandsBeforeAJsonTable() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("usecase-beta\ndirection LR\njson Order@{ \"total\": 10 }\nsystemBoundary Shop\nLogin\nend\nnote for Login \"Remember\"\n");
+        var document = context.ParseReused("usecase-beta\ndirection LR\njson Order@{ \"total\": 10 }\nsystemBoundary Shop\nLogin\nend\nnote for Login \"Remember\"\n");
         Assert.True(UsecaseLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out _));
         float note = Assert.Single(builder.Labels, static label => label.Value == "Remember").Y;
         Assert.True(note < Assert.Single(builder.Labels, static label => label.Value == "Order").Y);

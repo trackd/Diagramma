@@ -13,7 +13,7 @@ public sealed class C4BoundaryParentTests {
     public void KnownParent_MovesTheElementAndItsRelationshipWithoutChangingSyntax(bool modern) {
         const string source = Groups + "UpdateElementStyle(a,$parentBoundary=\"right\")\nRel(a,b,\"Same group\")";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var graph = Arrange(document, modern);
         AssertParent(graph, "a", "right");
         AssertParent(graph, "b", "right");
@@ -36,7 +36,7 @@ public sealed class C4BoundaryParentTests {
     public void BoundaryParent_MovesTheWholeSubtreeAndKeepsChildIdentity(bool modern) {
         const string source = "C4Context\nSystem_Boundary(left,\"Left\") {\nSystem_Boundary(inner,\"Inner\") {\nSystem(a,\"A\")\n}\n}\nSystem_Boundary(right,\"Right\") {\nSystem(b,\"B\")\n}\nUpdateElementStyle(inner,$parentBoundary=\"right\")\nRel(a,b,\"Moved subtree\")";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var graph = Arrange(document, modern);
         AssertParent(graph, "inner", "right");
         AssertParent(graph, "a", "inner");
@@ -51,7 +51,7 @@ public sealed class C4BoundaryParentTests {
     [Fact]
     public void GlobalParent_MovesAnElementBackToTheRoot() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Groups + "UpdateElementStyle(a,$parentBoundary=\"global\")");
+        var document = context.ParseReused(Groups + "UpdateElementStyle(a,$parentBoundary=\"global\")");
         var graph = Arrange(document, true);
         AssertParent(graph, "a", null);
         AssertParent(graph, "b", "right");
@@ -62,7 +62,7 @@ public sealed class C4BoundaryParentTests {
     public void NamedGlobalBoundary_TakesPrecedenceOverTheRootSentinel() {
         const string source = "C4Context\nSystem_Boundary(global,\"Named global\") {\nSystem(a,\"A\")\n}\nSystem(b,\"B\")\nUpdateElementStyle(b,$parentBoundary=\"global\")";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var graph = Arrange(document, true);
         AssertParent(graph, "b", "global");
         Assert.Empty(document.Diagnostics.ToArray());
@@ -75,7 +75,7 @@ public sealed class C4BoundaryParentTests {
     public void UnknownOrFutureParent_KeepsMembershipAndWarnsAtTheWrittenValue(string parent) {
         string source = Groups + "UpdateElementStyle(a,$parentBoundary=\"" + parent + "\")\nSystem_Boundary(later,\"Later\") {\nSystem(c,\"C\")\n}";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         AssertParent(Arrange(document, true), "a", "left");
         AssertParent(Arrange(document, true), "a", "left");
         var warning = Assert.Single(document.Diagnostics.ToArray());
@@ -92,7 +92,7 @@ public sealed class C4BoundaryParentTests {
     public void LaterDeclaration_RestoresLexicalParentButInheritsOrdinaryFields(bool modern) {
         const string source = Groups + "UpdateElementStyle(a,$parentBoundary=\"right\",$bgColor=\"red\")\nSystem(a,\"Final at root\")";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var graph = Arrange(document, modern);
         AssertParent(graph, "a", null);
         var box = Assert.Single(graph.Boxes, item => item.Id == "a");
@@ -106,7 +106,7 @@ public sealed class C4BoundaryParentTests {
     public void RenamingAParent_KeepsMovedChildrenAttachedWhenTheOldAliasIsReused() {
         const string source = Groups + "UpdateElementStyle(a,$parentBoundary=\"right\")\nUpdateElementStyle(right,$alias=\"panel\")\nSystem_Boundary(right,\"New right\") {\nSystem(c,\"C\")\n}";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var graph = Arrange(document, true);
         AssertParent(graph, "a", "panel");
         AssertParent(graph, "b", "panel");
@@ -118,7 +118,7 @@ public sealed class C4BoundaryParentTests {
     public void MissingStyleTarget_DoesNotApplyParentUpdatesToAFutureDeclaration() {
         const string source = Groups + "UpdateElementStyle(future,$parentBoundary=\"right\")\nSystem(future,\"Future\")";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         AssertParent(Arrange(document, true), "future", null);
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -130,7 +130,7 @@ public sealed class C4BoundaryParentTests {
         string source = mode == "self" ? Groups + "UpdateElementStyle(left,$parentBoundary=\"left\")"
             : "C4Context\nSystem_Boundary(outer,\"Outer\") {\nSystem_Boundary(inner,\"Inner\") {\nSystem(a,\"A\")\n}\n}\nUpdateElementStyle(outer,$parentBoundary=\"inner\")";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         Assert.Null(OrNull.Arrange(document, Options(true)));
         Assert.Null(OrNull.Arrange(document, Options(true)));
@@ -145,7 +145,7 @@ public sealed class C4BoundaryParentTests {
     public void EffectiveDepthBudget_AllowsMovingALexicallyDeepBoundaryToTheRoot() {
         const string source = "C4Context\nSystem_Boundary(outer,\"Outer\") {\nSystem_Boundary(inner,\"Inner\") {\nSystem(a,\"A\")\n}\n}\nUpdateElementStyle(inner,$parentBoundary=\"global\")";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         string? title = null;
         var graph = Assert.IsType<PixelGraph>(C4Layout.Arrange(document, Options(true) with { MaxDepth = 1 }, ref title));
         AssertParent(graph, "inner", null);
@@ -159,7 +159,7 @@ public sealed class C4BoundaryParentTests {
     public void EffectiveDepthBudget_RejectsADeeperMoveAndAllowsALargerBudgetWithoutReparsing(bool modern) {
         const string source = "C4Context\nSystem_Boundary(outer,\"Outer\") {\nSystem_Boundary(inner,\"Inner\") {\nSystem(a,\"A\")\n}\n}\nSystem_Boundary(moved,\"Moved\") {\nSystem(b,\"B\")\n}\nUpdateElementStyle(moved,$parentBoundary=\"inner\")";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = Options(modern) with { MaxDepth = 2 };
         Assert.Null(OrNull.Arrange(document, options));
         Assert.Null(OrNull.Arrange(document, options));
@@ -175,10 +175,10 @@ public sealed class C4BoundaryParentTests {
     [Fact]
     public void TemporaryCycle_CanBeRepairedByALaterUpdateOrDeclaration() {
         using var context = new MermaidParserContext();
-        var updated = context.Parse(Groups + "UpdateElementStyle(left,$parentBoundary=\"left\")\nUpdateElementStyle(left,$parentBoundary=\"right\")");
+        var updated = context.ParseReused(Groups + "UpdateElementStyle(left,$parentBoundary=\"left\")\nUpdateElementStyle(left,$parentBoundary=\"right\")");
         AssertParent(Arrange(updated, true), "left", "right");
         Assert.Empty(updated.Diagnostics.ToArray());
-        var declared = context.Parse(Groups + "UpdateElementStyle(left,$parentBoundary=\"left\")\nSystem_Boundary(left,\"Restored root\") {\nSystem(c,\"C\")\n}");
+        var declared = context.ParseReused(Groups + "UpdateElementStyle(left,$parentBoundary=\"left\")\nSystem_Boundary(left,\"Restored root\") {\nSystem(c,\"C\")\n}");
         var graph = Arrange(declared, true);
         AssertParent(graph, "left", null);
         AssertParent(graph, "a", "left");
@@ -190,7 +190,7 @@ public sealed class C4BoundaryParentTests {
     public void EveryParentArgument_RunsInOrderOnTheInitiallyBoundTarget() {
         const string source = Groups + "UpdateElementStyle(a,$parentBoundary=\"missing\",$alias=\"moved\",$parentBoundary=\"right\",$label=\"Final\")";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var graph = Arrange(document, true);
         AssertParent(graph, "moved", "right");
         Assert.Equal("Final\n[Software System]", Assert.Single(graph.Boxes, box => box.Id == "moved").Label);
@@ -202,10 +202,10 @@ public sealed class C4BoundaryParentTests {
     [Fact]
     public void ParentLookup_ObservesAnEarlierAliasArgumentWithinTheSameCall() {
         using var context = new MermaidParserContext();
-        var unknownFirst = context.Parse(Groups + "UpdateElementStyle(left,$parentBoundary=\"panel\",$alias=\"panel\")");
+        var unknownFirst = context.ParseReused(Groups + "UpdateElementStyle(left,$parentBoundary=\"panel\",$alias=\"panel\")");
         AssertParent(Arrange(unknownFirst, true), "panel", null);
         Assert.Equal("panel", unknownFirst.Text(Assert.Single(unknownFirst.Diagnostics.ToArray()).Span).ToString());
-        var knownFirst = context.Parse(Groups + "UpdateElementStyle(left,$alias=\"panel\",$parentBoundary=\"panel\")");
+        var knownFirst = context.ParseReused(Groups + "UpdateElementStyle(left,$alias=\"panel\",$parentBoundary=\"panel\")");
         Assert.Null(OrNull.Arrange(knownFirst, Options(true)));
         Assert.Equal(DiagnosticCode.CyclicContainment, Assert.Single(knownFirst.Diagnostics.ToArray()).Code);
     }
@@ -217,7 +217,7 @@ public sealed class C4BoundaryParentTests {
         bool valid = false;
         int parent = -1;
         void Read() {
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             using var structure = C4Structure.Create(document, true, 10, out valid);
             int row = structure.Endpoint(document, new SourceSpan(source.IndexOf("a,", StringComparison.Ordinal), 1));
             parent = structure.Parent(row);
@@ -227,7 +227,7 @@ public sealed class C4BoundaryParentTests {
             Read();
         Assert.Equal(0, Allocations.Measure(Read));
         Assert.True(valid);
-        var parsed = context.Parse(source);
+        var parsed = context.ParseReused(source);
         Assert.Equal("right", parsed.Text(parsed.Table<C4CallData>().Items[parsed.Row(parent).Payload].Id).ToString());
         Assert.Empty(parsed.Diagnostics.ToArray());
     }

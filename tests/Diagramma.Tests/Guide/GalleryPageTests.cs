@@ -90,8 +90,7 @@ public sealed partial class GalleryPageTests {
             int defaults = group.Count(static option => option.Setting is "flowchart: { curve: rounded }" or "flowchart TB");
             Assert.Equal(pictures.Length - Math.Max(0, defaults - 1), pictures.Distinct().Count());
             foreach ((_, string setting, string source) in group.Where(static option => option.Setting.Contains(": ", StringComparison.Ordinal) && !option.Setting.StartsWith("scale: ", StringComparison.Ordinal))) {
-                using var context = new MermaidParserContext();
-                MermaidDocument document = context.Parse(GuidePictures.With(setting, source));
+                using MermaidDocument document = MermaidDocument.Parse(GuidePictures.With(setting, source));
                 Assert.NotNull(MermaidDiagram.Arrange(document));
                 Assert.True(document.Diagnostics.IsEmpty, $"{setting}: {(document.Diagnostics.IsEmpty ? "" : document.Diagnostics[0].Message)}");
             }

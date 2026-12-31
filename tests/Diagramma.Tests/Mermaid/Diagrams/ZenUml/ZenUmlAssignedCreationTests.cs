@@ -9,7 +9,7 @@ public sealed class ZenUmlAssignedCreationTests {
     [Fact]
     public void AliasMatchingTheType_DoesNotReuseTheQualifiedIdentityAsItsLabel() {
         using var parser = new MermaidParserContext();
-        var document = parser.Parse("zenuml\nfirst = new Api()\n\"first:Api\" as Api", ZenUmlParser.Instance);
+        var document = parser.ParseReused("zenuml\nfirst = new Api()\n\"first:Api\" as Api", ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         var scene = OrNull.Arrange(document);
         Assert.NotNull(scene);
@@ -26,7 +26,7 @@ public sealed class ZenUmlAssignedCreationTests {
         var thread = new Thread(() => {
             try {
                 using var parser = new MermaidParserContext();
-                var document = parser.Parse(source, ZenUmlParser.Instance);
+                var document = parser.ParseReused(source, ZenUmlParser.Instance);
                 foreach (var diagnostic in document.Diagnostics)
                     nesting |= diagnostic.Code == DiagnosticCode.ZenUmlNestingLimit;
                 foreach (var statement in document.Descendants<ZenUmlStatement>())
@@ -47,7 +47,7 @@ public sealed class ZenUmlAssignedCreationTests {
     public void AssignedCreations_KeepDistinctInstancesAndOriginalSourceComponents() {
         const string source = "zenuml\nfirst = new Api(){read()}\nsecond = new Api(){write()}\n\"first:Api\".done()";
         using var parser = new MermaidParserContext();
-        var document = parser.Parse(source, ZenUmlParser.Instance);
+        var document = parser.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         var identities = new List<string>();
         foreach (var participant in document.Descendants<ZenUmlParticipant>()) {
@@ -75,11 +75,11 @@ public sealed class ZenUmlAssignedCreationTests {
     public void HeaderBudget_CountsTheInstanceAndPrefix(string body, int length) {
         using var parser = new MermaidParserContext();
         string source = "zenuml\n" + body;
-        var document = parser.Parse(source, ZenUmlParser.Instance);
+        var document = parser.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         // The constructor caption also contains the qualified identity.
         Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = length + 6 }));
-        document = parser.Parse(source, ZenUmlParser.Instance);
+        document = parser.ParseReused(source, ZenUmlParser.Instance);
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = length - 1 }));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TextTooLong, diagnostic.Code);
@@ -96,12 +96,12 @@ public sealed class ZenUmlAssignedCreationTests {
         string text = source.ToString();
         using var parser = new MermaidParserContext();
         void Parse() {
-            if (parser.Parse(text, ZenUmlParser.Instance).HasErrors)
+            if (parser.ParseReused(text, ZenUmlParser.Instance).HasErrors)
                 throw new InvalidOperationException("Instance identity parsing failed.");
         }
         Parse();
         int count = 0;
-        foreach (var participant in parser.Parse(text, ZenUmlParser.Instance).Descendants<ZenUmlParticipant>())
+        foreach (var participant in parser.ParseReused(text, ZenUmlParser.Instance).Descendants<ZenUmlParticipant>())
             if (participant.IsCanonical)
                 count++;
         Assert.Equal(64, count);
@@ -111,7 +111,7 @@ public sealed class ZenUmlAssignedCreationTests {
     [Fact]
     public void IdentityNormalization_AllocatesOnlyItsResult() {
         using var parser = new MermaidParserContext();
-        var document = parser.Parse("zenuml\n\"fi\\rst\" = new \"A\\pi\"()", ZenUmlParser.Instance);
+        var document = parser.ParseReused("zenuml\n\"fi\\rst\" = new \"A\\pi\"()", ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         foreach (var participant in document.Descendants<ZenUmlParticipant>()) {
             string value = string.Empty;

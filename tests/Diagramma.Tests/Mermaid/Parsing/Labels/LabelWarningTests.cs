@@ -21,7 +21,7 @@ public sealed class LabelWarningTests {
     [InlineData("mindmap\nroot((<h1>x</h1>))", "<h1>x</h1>")]
     public void HtmlOnlyTag_WarnsOnceAtTheFirstLabelInPixelOutput(string source, string label) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.NotNull(MermaidDiagram.Arrange(document));
         Diagnostic warning = Assert.Single(document.Diagnostics.ToArray(), item => item.Code == DiagnosticCode.HtmlNotRendered);
         Assert.Equal(DiagnosticSeverity.Warning, warning.Severity);
@@ -47,7 +47,7 @@ public sealed class LabelWarningTests {
     [InlineData("flowchart LR\nA[\"math $$<div>$$\"]")]
     public void TagsTheSvgTextDraws_AndTagsThatAreNotHtml_DoNotWarn(string source) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.NotNull(MermaidDiagram.Arrange(document));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), item => item.Code == DiagnosticCode.HtmlNotRendered);
     }
@@ -84,7 +84,7 @@ public sealed class LabelWarningTests {
     [InlineData("railroad-ebnf-beta\nexpr = ? <div>x</div> ? ;")]
     public void HtmlOnlyTag_WarnsInEveryTypeWhoseLabelsMermaidReads(string source) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.NotNull(MermaidDiagram.Arrange(document));
         Assert.Single(document.Diagnostics.ToArray(), item => item.Code == DiagnosticCode.HtmlNotRendered);
     }
@@ -94,7 +94,7 @@ public sealed class LabelWarningTests {
     [InlineData("railroad-ebnf-beta\nexpr = '<div>x</div>' ;")]
     public void TypesThatDrawTextAsWritten_DoNotWarn(string source) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.NotNull(MermaidDiagram.Arrange(document));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), item => item.Code == DiagnosticCode.HtmlNotRendered);
     }
@@ -117,7 +117,7 @@ public sealed class LabelWarningTests {
     [InlineData("journey\nsection S\n*t*: 5: Me", "*t*")]
     public void MarkdownInAPlainLabel_WarnsOnceAtTheFirstLabel(string source, string label) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.NotNull(MermaidDiagram.Arrange(document));
         Diagnostic warning = Assert.Single(document.Diagnostics.ToArray(), item => item.Code == DiagnosticCode.MarkdownNotRead);
         Assert.Equal(DiagnosticSeverity.Warning, warning.Severity);
@@ -151,7 +151,7 @@ public sealed class LabelWarningTests {
     [InlineData("gitGraph\ncommit id: \"**x**\"")]
     public void MarkdownThatIsReadOrIsNoMarkdown_DoesNotWarn(string source) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.NotNull(MermaidDiagram.Arrange(document));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), item => item.Code == DiagnosticCode.MarkdownNotRead);
     }
@@ -159,7 +159,7 @@ public sealed class LabelWarningTests {
     [Fact]
     public void TextOutput_AlsoWarnsMarkdownNotRead() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("flowchart LR\nA[\"**a**\"] --> B[\"_b_\"]");
+        MermaidDocument document = context.ParseReused("flowchart LR\nA[\"**a**\"] --> B[\"_b_\"]");
         Assert.NotNull(MermaidDiagram.ArrangeText(document));
         Assert.Single(document.Diagnostics.ToArray(), item => item.Code == DiagnosticCode.MarkdownNotRead);
     }
@@ -169,14 +169,14 @@ public sealed class LabelWarningTests {
         Assert.False(new PixelLayoutOptions().ImageLabels);
         const string Source = "flowchart LR\nA[\"![pic](a.png)\"]";
         using var context = new MermaidParserContext();
-        MermaidDocument off = context.Parse(Source);
+        MermaidDocument off = context.ParseReused(Source);
         Assert.NotNull(MermaidDiagram.Arrange(off));
         Assert.DoesNotContain(off.Diagnostics.ToArray(), item => item.Code == DiagnosticCode.MarkdownNotRead);
-        MermaidDocument on = context.Parse(Source);
+        MermaidDocument on = context.ParseReused(Source);
         Assert.NotNull(MermaidDiagram.Arrange(on, new PixelLayoutOptions { ImageLabels = true }));
         Assert.Single(on.Diagnostics.ToArray(), item => item.Code == DiagnosticCode.MarkdownNotRead);
         // The setting lasts only for its own arrangement.
-        MermaidDocument after = context.Parse(Source);
+        MermaidDocument after = context.ParseReused(Source);
         Assert.NotNull(MermaidDiagram.Arrange(after));
         Assert.DoesNotContain(after.Diagnostics.ToArray(), item => item.Code == DiagnosticCode.MarkdownNotRead);
     }
@@ -186,7 +186,7 @@ public sealed class LabelWarningTests {
     [InlineData(true)]
     public void ImgTag_IsShownAsWrittenWithAWarning_UnlessImagesAreDrawn(bool imageLabels) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("flowchart LR\nA[\"<img src='a.png'>\"]");
+        MermaidDocument document = context.ParseReused("flowchart LR\nA[\"<img src='a.png'>\"]");
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { ImageLabels = imageLabels }));
         Assert.Equal(imageLabels ? "" : "<img src='a.png'>", Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Node).Text);
         Assert.Equal(imageLabels ? 0 : 1, document.Diagnostics.ToArray().Count(item => item.Code == DiagnosticCode.HtmlNotRendered));
@@ -196,7 +196,7 @@ public sealed class LabelWarningTests {
     public void ManyLabels_GiveOneWarningAtTheFirst() {
         const string Source = "flowchart LR\nA[\"<div>a</div>\"] --> B[\"<table>b</table>\"]\nB --> C[\"<p>c</p>\"]";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(Source);
+        MermaidDocument document = context.ParseReused(Source);
         Assert.NotNull(MermaidDiagram.Arrange(document));
         Diagnostic warning = Assert.Single(document.Diagnostics.ToArray(), item => item.Code == DiagnosticCode.HtmlNotRendered);
         Assert.Equal("<div>a</div>", Source.Substring(warning.Span.Start, warning.Span.Length).Trim('"'));
@@ -205,7 +205,7 @@ public sealed class LabelWarningTests {
     [Fact]
     public void TextOutput_ShowsTheTagWithoutWarning() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("flowchart LR\nA[\"<div>x</div>\"]");
+        MermaidDocument document = context.ParseReused("flowchart LR\nA[\"<div>x</div>\"]");
         TextScene scene = Assert.IsType<TextScene>(OrNull.ArrangeText(document));
         Assert.Contains("<div>x</div>", scene.ToText(CellCharset.Unicode), StringComparison.Ordinal);
         Assert.DoesNotContain(document.Diagnostics.ToArray(), item => item.Code == DiagnosticCode.HtmlNotRendered);
@@ -214,7 +214,7 @@ public sealed class LabelWarningTests {
     [Fact]
     public void PixelSceneFromCells_StillWarns() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("flowchart LR\nA[\"<div>x</div>\"]");
+        MermaidDocument document = context.ParseReused("flowchart LR\nA[\"<div>x</div>\"]");
         Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Mode = LayoutMode.Cells }));
         Assert.Single(document.Diagnostics.ToArray(), item => item.Code == DiagnosticCode.HtmlNotRendered);
     }

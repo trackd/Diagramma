@@ -21,10 +21,10 @@ internal sealed record Drawing(byte[] Bytes, string? Title, string? Description)
 /// <param name="Line">Its line there, from 1; 0 where there is none.</param>
 /// <param name="Column">Its column there, from 1.</param>
 /// <param name="IsError">Whether nothing is drawn because of it.</param>
-/// <param name="Code">Such as <c>MD102</c>; null for what is no mistake in the text.</param>
+/// <param name="Code">Such as <c>DGM102</c>; null for what is no mistake in the text.</param>
 /// <param name="Message">What it is, for people, on one line.</param>
 internal sealed record Finding(string File, int Line, int Column, bool IsError, string? Code, string Message) {
-    /// <summary>As compilers write it, which build servers read: <c>file(line,column): error MD102: text</c>.</summary>
+    /// <summary>As compilers write it, which build servers read: <c>file(line,column): error DGM102: text</c>.</summary>
     public override string ToString() => string.Create(CultureInfo.InvariantCulture,
         $"{File}{(Line == 0 ? "" : $"({Line},{Column})")}: {(IsError ? "error" : "warning")}{(Code is null ? "" : " " + Code)}: {Message}");
 }
@@ -67,7 +67,7 @@ internal sealed class Drawer(DrawSettings settings, Action<Finding> say) : IDisp
                 _ = MermaidDiagram.Arrange(text, settings.Layout, stop); // refused, and not even read
             using var context = new MermaidParserContext();
             // A document of its own: what the drawing finds is added to it.
-            MermaidDocument document = context.Parse(text);
+            MermaidDocument document = context.ParseReused(text);
             Drawing? drawing = format == Format.Text ? Characters(document, stop) : Picture(document, format, stop);
             bool failed = Tell(source, text, document.Diagnostics, drawing is null);
             if (drawing is null && !failed)
@@ -191,7 +191,7 @@ internal sealed class Drawer(DrawSettings settings, Action<Finding> say) : IDisp
                 || diagnostic.Code == DiagnosticCode.CellsTooWide && settings.Columns is null) // nobody asked for a width
                 continue;
             var finding = new Finding(settings.ConfigFile ?? source.Name, 0, 0, diagnostic.Severity == DiagnosticSeverity.Error,
-                string.Create(CultureInfo.InvariantCulture, $"MD{(int)diagnostic.Code}"), diagnostic.Message);
+                string.Create(CultureInfo.InvariantCulture, $"DGM{(int)diagnostic.Code}"), diagnostic.Message);
             if (Own(source.Text, drawn, diagnostic.Span.Start) is { } offset) {
                 (int line, int column) = source.Place(offset);
                 say(finding with { File = source.Name, Line = line, Column = column });

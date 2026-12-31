@@ -24,7 +24,7 @@ public sealed class AgentflowQuotedLabelTests {
         if (crlf)
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(entry.GetProperty("error").GetBoolean(), document.HasErrors);
         var nodes = new List<AgentflowNode>();
         foreach (AgentflowNode node in document.Descendants<AgentflowNode>())
@@ -50,7 +50,7 @@ public sealed class AgentflowQuotedLabelTests {
     [InlineData("\"\\x41\\u03a9\\U0001f600\"", "AΩ😀")]
     public void QuotedText_ReachesPixelLabels(string value, string expected) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse($"agentflow-beta\nA@{{\n label: {value}\n}}");
+        MermaidDocument document = context.ParseReused($"agentflow-beta\nA@{{\n label: {value}\n}}");
         Assert.False(document.HasErrors);
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal(expected, Assert.Single(scene.Parts, part => part.Id == "A").Text);
@@ -59,11 +59,11 @@ public sealed class AgentflowQuotedLabelTests {
     [Fact]
     public void InvalidEscape_DoesNotReplacePriorLabelOrContaminateNextParse() {
         using var context = new MermaidParserContext();
-        MermaidDocument invalid = context.Parse("agentflow-beta\nA[Original]\nA@{ label: \"Bad\\q\" }\nB[Recovered]");
+        MermaidDocument invalid = context.ParseReused("agentflow-beta\nA[Original]\nA@{ label: \"Bad\\q\" }\nB[Recovered]");
         Assert.True(invalid.HasErrors);
         foreach (AgentflowNode node in invalid.Descendants<AgentflowNode>())
             Assert.Equal(node.Id.SequenceEqual("A") ? "Original" : "Recovered", node.GetLabelText());
-        MermaidDocument next = context.Parse("agentflow-beta\nA@{ label: \"Fresh\\ntext\" }");
+        MermaidDocument next = context.ParseReused("agentflow-beta\nA@{ label: \"Fresh\\ntext\" }");
         Assert.False(next.HasErrors);
         foreach (AgentflowNode node in next.Descendants<AgentflowNode>())
             Assert.Equal("Fresh\ntext", node.GetLabelText());

@@ -12,7 +12,7 @@ public sealed class CartesianPointLabelTests {
     public void PointLabels_PreserveNumbersSourceAndPaint(bool modern, bool horizontal) {
         string source = "xychart" + (horizontal ? " horizontal" : "") + "\nx-axis [Q1,Q2,Q3]\ny-axis 0 --> 100\nline [25 \"Launch\",45,90 \"Target, Hit\"]";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         var values = new List<CartesianValue>();
         foreach (CartesianValue value in document.Descendants<CartesianValue>())
@@ -39,9 +39,9 @@ public sealed class CartesianPointLabelTests {
         var bounds = scene.PartBounds(labeled);
         Assert.True(bounds.Max.X > bounds.Min.X && bounds.Max.Y > bounds.Min.Y);
         for (int i = 0; i < 4; i++)
-            Assert.False(context.Parse(source).HasErrors);
-        long allocated = Allocations.Measure(() => context.Parse(source));
-        MermaidDocument reused = context.Parse(source);
+            Assert.False(context.ParseReused(source).HasErrors);
+        long allocated = Allocations.Measure(() => context.ParseReused(source));
+        MermaidDocument reused = context.ParseReused(source);
         Assert.False(reused.HasErrors);
         Assert.Equal(0, allocated);
     }
@@ -52,7 +52,7 @@ public sealed class CartesianPointLabelTests {
     public void InvalidLabeledValue_DoesNotCommitAPartialSeries(string invalid) {
         string source = "xychart\nline [" + invalid + "]\nline [2,3]";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Single(document.Diagnostics.ToArray());
         int count = 0;
         foreach (CartesianSeries series in document.Descendants<CartesianSeries>()) {
@@ -86,7 +86,7 @@ public sealed class CartesianPointLabelTests {
     public void DenseCaptions_KeepAReadableIntrinsicFloorWithoutColliding(bool modern) {
         const string source = "xychart\nx-axis [A,B,C,D,E]\ny-axis 0 --> 600\nline [540 \"PaLM\",65 \"LLaMA-65B\",34 \"Llama 2 34B\",7 \"Mistral 7B\",3.8 \"Phi-3-mini\"]";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.True(CartesianLayout.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300,
         }, null, out var builder, out System.Numerics.Vector2 size));
@@ -115,7 +115,7 @@ public sealed class CartesianPointLabelTests {
         const string caption = "A deliberately long point caption without enough room";
         string source = "---\nconfig:\n  xyChart:\n    width: 220\n    height: 100\n---\nxychart\nx-axis [A,B,C]\ny-axis 0 --> 100\nline [50 \"" + caption + "\",50 \"" + caption + "\",50 \"" + caption + "\"]";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 600 };
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.False(document.HasErrors);

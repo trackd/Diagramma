@@ -20,7 +20,7 @@ public sealed class FlowchartMetadataLabelTypeTests {
     [InlineData("null", true, true)]
     public void ExplicitMetadataType_ControlsRunsWithoutChangingAuthoredQuotes(string type, bool styled, bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("flowchart LR\nA@{label: \"**Strong** and *soft*\", labelType: " + type + "}");
+        var document = context.ParseReused("flowchart LR\nA@{label: \"**Strong** and *soft*\", labelType: " + type + "}");
         var scene = Arrange(document, modern);
         var nodes = new List<FlowchartNode>();
         foreach (var candidate in document.Descendants<FlowchartNode>())
@@ -41,7 +41,7 @@ public sealed class FlowchartMetadataLabelTypeTests {
     [InlineData("A[\"**Strong**\"]\nA@{labelType: markdown}", false)]
     public void Interpretation_BelongsToTheLabelDeclarationRatherThanTheVertexHistory(string body, bool styled) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("flowchart LR\n" + body);
+        var document = context.ParseReused("flowchart LR\n" + body);
         foreach (bool modern in new[] { false, true }) {
             var scene = Arrange(document, modern);
             Assert.Equal(styled ? "Strong" : "**Strong**", Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Node).Text);
@@ -58,7 +58,7 @@ public sealed class FlowchartMetadataLabelTypeTests {
     [InlineData("agentflow-beta LR", "A[\"**Strong**\"]", "**Strong**")]
     public void FamilyDefaults_AreStableAcrossAppearances(string header, string body, string expected) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(header + "\n" + body);
+        var document = context.ParseReused(header + "\n" + body);
         foreach (bool modern in new[] { false, true })
             Assert.Equal(expected, Assert.Single(Arrange(document, modern).Parts, part => part.Kind == ScenePartKind.Node).Text);
         AssertMarkdownNotRead(document, expected.Contains('*'));
@@ -67,9 +67,9 @@ public sealed class FlowchartMetadataLabelTypeTests {
     [Fact]
     public void AlwaysOnMarkdown_StillAppliesToExplicitTextAndParserReuseDropsTheType() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("%%{init:{\"markdownAlwaysOn\":true}}%%\nflowchart LR\nA@{label: \"**Strong**\", labelType: text}");
+        var document = context.ParseReused("%%{init:{\"markdownAlwaysOn\":true}}%%\nflowchart LR\nA@{label: \"**Strong**\", labelType: text}");
         Assert.True(BoldStrong(Arrange(document, true)));
-        document = context.Parse("flowchart LR\nA@{label: \"**Strong**\"}");
+        document = context.ParseReused("flowchart LR\nA@{label: \"**Strong**\"}");
         Assert.False(BoldStrong(Arrange(document, true)));
         Assert.Equal("**Strong**", Assert.Single(Arrange(document, true).Parts, part => part.Kind == ScenePartKind.Node).Text);
         AssertMarkdownNotRead(document, true);
@@ -80,9 +80,9 @@ public sealed class FlowchartMetadataLabelTypeTests {
         using var context = new MermaidParserContext();
         const string source = "flowchart LR\nA@{labelType: markdown, label: \"**Strong**\"} --> B@{label: \"*Literal*\", labelType: text}";
         for (int i = 0; i < 100; i++)
-            context.Parse(source);
-        Assert.Equal(0, Allocations.Measure(() => context.Parse(source), iterations: 1000));
-        Assert.Empty(context.Parse(source).Diagnostics.ToArray());
+            context.ParseReused(source);
+        Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source), iterations: 1000));
+        Assert.Empty(context.ParseReused(source).Diagnostics.ToArray());
     }
 
     [Theory]
@@ -94,7 +94,7 @@ public sealed class FlowchartMetadataLabelTypeTests {
     [InlineData(", labelType: markdown", "**Strong**", true)]
     public void MetadataBackticks_AreLabelContentUnderAnExplicitType(string mode, string expected, bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("flowchart LR\nA@{label: \"`**Strong**`\"" + mode + "}");
+        var document = context.ParseReused("flowchart LR\nA@{label: \"`**Strong**`\"" + mode + "}");
         var scene = Arrange(document, modern);
         Assert.Equal(expected, Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Node).Text);
         Assert.False(BoldStrong(scene));
@@ -115,7 +115,7 @@ public sealed class FlowchartMetadataLabelTypeTests {
     public void MarkdownStringInMetadata_IsReadAsMarkdown(string value, string label, bool markdown) {
         using var context = new MermaidParserContext();
         foreach (string header in (string[])["flowchart LR", "swimlane-beta LR", "---\nconfig:\n  markdownAlwaysOn: true\n---\nflowchart LR"]) {
-            var document = context.Parse(header + "\nA@{label: " + value + "}");
+            var document = context.ParseReused(header + "\nA@{label: " + value + "}");
             FlowchartNode? node = null;
             foreach (var found in document.Descendants<FlowchartNode>())
                 node = found;
@@ -140,7 +140,7 @@ public sealed class FlowchartMetadataLabelTypeTests {
     public void MetadataLabel_IsTheTextOfItsYaml(string value, string text, bool boldAlone) {
         using var context = new MermaidParserContext();
         foreach (string header in (string[])["flowchart LR", "swimlane-beta LR"]) {
-            var document = context.Parse(header + "\nA@{label: " + value + "}");
+            var document = context.ParseReused(header + "\nA@{label: " + value + "}");
             PixelScene scene = Arrange(document, true);
             Assert.Equal(text, Assert.Single(scene.Parts, static part => part.Kind == ScenePartKind.Node).Text);
             Assert.Equal(boldAlone, BoldStrong(scene));

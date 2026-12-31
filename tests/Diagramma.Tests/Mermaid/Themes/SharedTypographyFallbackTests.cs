@@ -41,7 +41,7 @@ public sealed class SharedTypographyFallbackTests {
                 foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
                     string source = Source(body, family, variable);
                     using var parser = new MermaidParserContext();
-                    var document = parser.Parse(source);
+                    var document = parser.ParseReused(source);
                     var face = new HostFont();
                     var options = new PixelLayoutOptions { DefaultTheme = theme, FontResolver = face, Width = 300 };
                     for (int retry = 0; retry < 2; retry++) {
@@ -72,7 +72,7 @@ public sealed class SharedTypographyFallbackTests {
     [InlineData("Source Face", true)]
     public void SupportedSourceFamily_SuppressesTheHostFallback(string family, bool available) {
         using var parser = new MermaidParserContext();
-        var document = parser.Parse(Source("zenuml\nApi.read()", family, false));
+        var document = parser.ParseReused(Source("zenuml\nApi.read()", family, false));
         var face = new HostFont { SourceAvailable = available };
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { FontResolver = face }));
         Assert.Equal(0, face.DefaultRequests);
@@ -84,7 +84,7 @@ public sealed class SharedTypographyFallbackTests {
     [Fact]
     public void ThemeOptOut_RetainsTheHostDefaultAndSkipsSourceWarnings() {
         using var parser = new MermaidParserContext();
-        var document = parser.Parse(Source("zenuml\nApi.read()", "var(--missing)", true));
+        var document = parser.ParseReused(Source("zenuml\nApi.read()", "var(--missing)", true));
         var face = new HostFont();
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { FontResolver = face, Theme = DiagramTheme.Default }));
         Assert.Contains(face.Family, SvgEncoder.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);
@@ -96,7 +96,7 @@ public sealed class SharedTypographyFallbackTests {
     [Fact]
     public void SourceAvailability_IsResolvedAgainForEachArrangement() {
         using var parser = new MermaidParserContext();
-        var document = parser.Parse(Source("zenuml\nApi.read()", "Source Face", false));
+        var document = parser.ParseReused(Source("zenuml\nApi.read()", "Source Face", false));
         var face = new HostFont();
         var options = new PixelLayoutOptions { FontResolver = face };
         Assert.NotNull(MermaidDiagram.Arrange(document, options));
@@ -111,7 +111,7 @@ public sealed class SharedTypographyFallbackTests {
     [Fact]
     public void SuppliedHostFace_IsRetainedWhenTheSourceFamilyIsUnavailable() {
         using var parser = new MermaidParserContext();
-        var document = parser.Parse(Source("zenuml\nApi.read()", "Source Face", false));
+        var document = parser.ParseReused(Source("zenuml\nApi.read()", "Source Face", false));
         var supplied = new HostFont();
         var resolver = new HostFont();
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {

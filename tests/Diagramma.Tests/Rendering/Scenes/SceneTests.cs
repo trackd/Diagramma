@@ -119,7 +119,7 @@ public sealed class SceneTests {
         Assert.False(MermaidDiagram.TryArrangeText(Invalid, out scene));
         Assert.Null(scene);
         using var context = new MermaidParserContext();
-        Diagnostic error = context.Parse(Invalid).Diagnostics.ToArray().First(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
+        Diagnostic error = context.ParseReused(Invalid).Diagnostics.ToArray().First(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
         MermaidException format = Assert.Throws<MermaidException>(() => MermaidDiagram.ArrangeText(Invalid));
         Assert.Equal("SYNTAX", format.Code);
         Assert.Equal(error, format.Diagnostics.Span[0]);

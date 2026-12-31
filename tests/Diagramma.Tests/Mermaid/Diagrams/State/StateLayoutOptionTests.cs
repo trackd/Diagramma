@@ -10,7 +10,7 @@ public sealed class StateLayoutOptionTests {
     [Fact]
     public void TypedGeometryReadsAndScalarWrites_DoNotAllocateAfterWarmup() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Init("'wrappingWidth':60,'minNodeWidth':320"));
+        var document = context.ParseReused(Init("'wrappingWidth':60,'minNodeWidth':320"));
         var values = new ConfigurationNumbers.Setting[(int)ConfigurationNumbers.Key.Count];
         for (int i = 0; i < 10; i++) {
             StateConfiguration.StateGeometry(document);
@@ -38,7 +38,7 @@ public sealed class StateLayoutOptionTests {
     public void EffectiveSettings_LeaveRawConfigurationRowsAndNodeCountUnchanged() {
         string source = "---\nconfig:\n  state:\n    minNodeWidth: 600\n---\n%%{init:{'state':{'minNodeWidth':320}}}%%\n%%{init:{'state':{'minNodeWidth':null,'wrappingWidth':60}}}%%\n" + Body;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.True(document.TryGetFrontMatter(out var matter));
         string rawFrontMatter = matter.Content.ToString();
         int nodes = document.NodeCount;
@@ -58,7 +58,7 @@ public sealed class StateLayoutOptionTests {
     [Fact]
     public void ReusedDocument_KeepsHostFontDependentSizingPerRender() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Init("'wrappingWidth':60,'minNodeWidth':320"));
+        var document = context.ParseReused(Init("'wrappingWidth':60,'minNodeWidth':320"));
         var small = StateLayout.Arrange(document, Options(true));
         var large = StateLayout.Arrange(document, Options(true) with { Font = new LabelFont { Size = 32 } });
         Assert.NotNull(small);
@@ -73,7 +73,7 @@ public sealed class StateLayoutOptionTests {
     public void RepeatedArrange_KeepsOneDiagnosticAtTheInvalidSource() {
         using var context = new MermaidParserContext();
         string source = Init("'minNodeWidth':-1");
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.NotNull(MermaidDiagram.Arrange(document, Options(true)));
         Assert.NotNull(MermaidDiagram.Arrange(document, Options(true) with { Theme = DiagramTheme.Default }));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
@@ -105,7 +105,7 @@ public sealed class StateLayoutOptionTests {
     [InlineData(true)]
     public void WrappingOverride_WinsOverHostWidthOnlyForOrdinaryStates(bool useSourceTheme) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Init("'wrappingWidth':600,'minNodeWidth':320"));
+        var document = context.ParseReused(Init("'wrappingWidth':600,'minNodeWidth':320"));
         var options = Options(true) with { WrapWidth = 30, Theme = useSourceTheme ? null : DiagramTheme.Default };
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         var graph = StateLayout.Arrange(document, options);
@@ -122,7 +122,7 @@ public sealed class StateLayoutOptionTests {
     public void OtherFamilySettings_DoNotChangeStateGeometry() {
         using var context = new MermaidParserContext();
         var baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Body, Options(true)));
-        var document = context.Parse("%%{init:{'flowchart':{'wrappingWidth':20,'minNodeWidth':800}}}%%\n" + Body);
+        var document = context.ParseReused("%%{init:{'flowchart':{'wrappingWidth':20,'minNodeWidth':800}}}%%\n" + Body);
         var actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(true)));
         Assert.Equal(SvgEncoder.EncodeToString(baseline, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -145,7 +145,7 @@ public sealed class StateLayoutOptionTests {
     private static string Init(string settings, string body = Body) => "%%{init:{'state':{" + settings + "}}}%%\n" + body;
     private static PixelLayoutOptions Options(bool modern) => new() { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Padding = 8, WrapWidth = 200 };
     private static PixelGraph Graph(MermaidParserContext context, string source, bool modern) {
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var graph = StateLayout.Arrange(document, Options(modern));
         Assert.NotNull(graph);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -240,7 +240,7 @@ public sealed class StateLayoutOptionTests {
     public void SettingsFormsAndPrecedence_PreserveSourceAndEffectiveValues(string preamble) {
         using var context = new MermaidParserContext();
         string source = preamble + "\n" + Body;
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var graph = StateLayout.Arrange(document, Options(true));
         Assert.NotNull(graph);
         Assert.Equal(336, graph.Graph.Items[0].Width, 3);
@@ -275,7 +275,7 @@ public sealed class StateLayoutOptionTests {
         using var context = new MermaidParserContext();
         var baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Body, Options(true)));
         string source = Init("'" + key + "':" + value);
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(true)));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.NotRendered, diagnostic.Code);
@@ -290,7 +290,7 @@ public sealed class StateLayoutOptionTests {
     public void PixelSettings_DoNotChangeTheExistingCellRender() {
         using var context = new MermaidParserContext();
         string plain = Assert.IsType<TextScene>(MermaidDiagram.ArrangeText(Body, new TextLayoutOptions { Width = 160 })).ToText();
-        var document = context.Parse(Init("'wrappingWidth':60,'minNodeWidth':320"));
+        var document = context.ParseReused(Init("'wrappingWidth':60,'minNodeWidth':320"));
         var cells = Assert.IsType<TextScene>(OrNull.ArrangeText(document, new TextLayoutOptions { Width = 160 }));
         Assert.Equal(plain, cells.ToText());
         Assert.Empty(document.Diagnostics.ToArray());
@@ -307,11 +307,11 @@ public sealed class StateLayoutOptionTests {
     public void UnsetWrappingWidth_WrapsAt120UnlessTheHostSetsItsOwn(bool modern) {
         const string source = "stateDiagram-v2\nstate \"a long state name that should wrap here\" as C\nC --> D";
         using var context = new MermaidParserContext();
-        PixelGraph unset = Assert.IsType<PixelGraph>(StateLayout.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
+        PixelGraph unset = Assert.IsType<PixelGraph>(StateLayout.Arrange(context.ParseReused(source), new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
         PixelText text = Assert.Single(unset.Boxes, static box => box.Id == "C").Text;
         Assert.Equal(modern ? 3 : 4, text.Lines.Count);
         Assert.InRange(text.Size.X, 1, 120);
-        PixelGraph host = Assert.IsType<PixelGraph>(StateLayout.Arrange(context.Parse(source), Options(modern) with { WrapWidth = 400 }));
+        PixelGraph host = Assert.IsType<PixelGraph>(StateLayout.Arrange(context.ParseReused(source), Options(modern) with { WrapWidth = 400 }));
         Assert.Single(Assert.Single(host.Boxes, static box => box.Id == "C").Text.Lines.ToArray());
     }
 }

@@ -20,8 +20,8 @@ public sealed class ZenUmlUnclosedBlockTests {
             string source = "zenuml" + newline + body + newline;
             using var parser = new MermaidParserContext();
             using var controlParser = new MermaidParserContext();
-            var document = parser.Parse(source, ZenUmlParser.Instance);
-            var control = controlParser.Parse(source + new string('}', openings), ZenUmlParser.Instance);
+            var document = parser.ParseReused(source, ZenUmlParser.Instance);
+            var control = controlParser.ParseReused(source + new string('}', openings), ZenUmlParser.Instance);
             Assert.False(document.HasErrors);
             Assert.Equal(openings, document.Diagnostics.Length);
             foreach (var diagnostic in document.Diagnostics) {
@@ -58,7 +58,7 @@ public sealed class ZenUmlUnclosedBlockTests {
     [InlineData("Api.read(){\"unfinished")]
     public void OtherSyntaxErrors_StillPreventRendering(string body) {
         using var parser = new MermaidParserContext();
-        var document = parser.Parse("zenuml\n" + body, ZenUmlParser.Instance);
+        var document = parser.ParseReused("zenuml\n" + body, ZenUmlParser.Instance);
         Assert.True(document.HasErrors);
         Assert.Null(OrNull.Arrange(document));
     }
@@ -68,7 +68,7 @@ public sealed class ZenUmlUnclosedBlockTests {
         const string source = "zenuml\nOwner.run(){loop Read{Store.load()\r\n";
         using var parser = new MermaidParserContext();
         void Parse() {
-            var document = parser.Parse(source, ZenUmlParser.Instance);
+            var document = parser.ParseReused(source, ZenUmlParser.Instance);
             if (document.HasErrors || document.Diagnostics.Length != 2)
                 throw new InvalidOperationException("Unclosed block preview changed its diagnostics.");
         }

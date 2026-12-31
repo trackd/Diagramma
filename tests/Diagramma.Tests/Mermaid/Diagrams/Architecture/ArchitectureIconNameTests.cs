@@ -20,7 +20,7 @@ public sealed class ArchitectureIconNameTests {
     public void MalformedUnquotedName_ReportsItsStatementAndRecovers(string name) {
         string source = "architecture-beta\nservice broken(" + name + ")[Broken]\nservice recovered(server)[Recovered]";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.InvalidIdentifier, diagnostic.Code);
         // At the icon that does not fit, as Mermaid reports it.
@@ -39,9 +39,9 @@ public sealed class ArchitectureIconNameTests {
         string source = "architecture-beta\ngroup g(" + name + ")[Group]\nservice a(" + name + ")[API] in g";
         using var context = new MermaidParserContext();
         for (int i = 0; i < 16; i++)
-            Assert.False(context.Parse(source).HasErrors);
-        Assert.Equal(0, Allocations.Measure(() => context.Parse(source), warmup: 256));
-        var document = context.Parse(source);
+            Assert.False(context.ParseReused(source).HasErrors);
+        Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source), warmup: 256));
+        var document = context.ParseReused(source);
         var service = SingleService(document);
         Assert.Equal(name, document.Text(service.IconSpan).ToString());
     }
@@ -51,7 +51,7 @@ public sealed class ArchitectureIconNameTests {
         // Mermaid 13 has no `("text")` icon: a text icon is a bare string, such as `service a "text"`.
         const string source = "architecture-beta\nservice a(\"literal < icon [text]\")[API]";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.Equal(DiagnosticCode.InvalidIdentifier, Assert.Single(document.Diagnostics.ToArray()).Code);
     }
 

@@ -15,7 +15,7 @@ public sealed class ClassNamespaceCaptionTests {
     public void NamespaceCaptions_KeepNamesLabelsFormsAndClassOwnership(string header, string name, string expected, TextForm form) {
         string source = Source(header);
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var group = Assert.Single(Groups(document));
         Assert.Equal(name, group.Name.ToString());
         Assert.Equal(form, group.NameForm);
@@ -45,7 +45,7 @@ public sealed class ClassNamespaceCaptionTests {
     [InlineData("`Shapes [Group]`", "Shapes [Group]", TextForm.Backtick)]
     public void UnlabeledNamespaces_KeepRawNamesAndUseTheCorrectWhitespaceIdentity(string header, string expected, TextForm form) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source(header));
+        var document = context.ParseReused(Source(header));
         var group = Assert.Single(Groups(document));
         Assert.False(group.HasLabel);
         Assert.True(group.LabelSpan.IsEmpty);
@@ -65,7 +65,7 @@ public sealed class ClassNamespaceCaptionTests {
     [InlineData("``")]
     public void InvalidNamespaceForms_RecoverWithoutCreatingAContainer(string header) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("classDiagram\nnamespace " + header + " {\nclass Actual");
+        var document = context.ParseReused("classDiagram\nnamespace " + header + " {\nclass Actual");
         Assert.Single(document.Diagnostics.ToArray());
         Assert.Empty(Groups(document));
         foreach (var node in document.Descendants<ClassNode>()) {
@@ -78,7 +78,7 @@ public sealed class ClassNamespaceCaptionTests {
     public void NamespaceCaptionBudgets_UseDecodedTextAndRetainTheOriginalQuotedSpan() {
         const string authored = "\"Basic &#83;hapes\"";
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source("Shapes[" + authored + "]"));
+        var document = context.ParseReused(Source("Shapes[" + authored + "]"));
         for (int retry = 0; retry < 2; retry++) {
             Assert.Null(OrNull.Arrange(document, Options(true) with { MaxLabelLength = 11 }));
             var error = Assert.Single(document.Diagnostics.ToArray());
@@ -95,7 +95,7 @@ public sealed class ClassNamespaceCaptionTests {
     [InlineData("`**Basic Shapes**`", "Basic Shapes", true)]
     public void RichNamespaceCaptions_KeepMeasuredLinesAndPortableStyles(string authored, string expected, bool markdown) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source("Shapes[\"" + authored + "\"]"));
+        var document = context.ParseReused(Source("Shapes[\"" + authored + "\"]"));
         var group = Assert.Single(Groups(document));
         Assert.Equal(TextForm.Quoted | (markdown ? TextForm.Markdown : TextForm.Plain), group.LabelForm);
         foreach (bool modern in new[] { false, true }) {
@@ -112,7 +112,7 @@ public sealed class ClassNamespaceCaptionTests {
     public void NestedCaptionOwnership_DoesNotChangeClassSourceIdentity() {
         const string source = "classDiagram\nnamespace Outer[\"Outside\"] {\nnamespace `Inner Group`[\"Inside\"] {\nclass A\n}\n}";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var groups = Groups(document);
         Assert.Equal(2, groups.Count);
         Assert.Equal(groups[0].Node, groups[1].Node.Parent);
@@ -127,14 +127,14 @@ public sealed class ClassNamespaceCaptionTests {
     public void ReusedNamespaceCaptionParsing_DoesNotAllocate() {
         string source = Source("`Shapes Group`[\"Basic &#83;hapes\"]");
         using var context = new MermaidParserContext();
-        Assert.Equal(0, Allocations.Measure(() => context.Parse(source)));
-        Assert.Empty(context.Parse(source).Diagnostics.ToArray());
+        Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source)));
+        Assert.Empty(context.ParseReused(source).Diagnostics.ToArray());
     }
 
     [Fact]
     public void DottedBacktickNamespace_ExpandsHierarchyAndRetainsDeclarationSpans() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source("`Outer.Inner`[\"Caption\"]"));
+        var document = context.ParseReused(Source("`Outer.Inner`[\"Caption\"]"));
         Assert.False(document.HasErrors);
         Assert.Equal("Outer.Inner", Assert.Single(Groups(document)).Name.ToString());
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
@@ -146,7 +146,7 @@ public sealed class ClassNamespaceCaptionTests {
     public void LaterNamespaceDeclarations_ReparentTheClassWithoutReplacingItsFirstSourceIdentity() {
         const string source = "classDiagram\nnamespace First[\"First group\"] {\nclass X~T~\n}\nnamespace Second[\"Second group\"] {\nclass X~U~\nclass Y\n}\nclass X";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var groups = Groups(document);
         foreach (var node in document.Descendants<ClassNode>()) {
             Assert.True(node.TryGetNamespace(out var owner));
@@ -166,8 +166,8 @@ public sealed class ClassNamespaceCaptionTests {
     public void ReusedNamespaceReparenting_DoesNotAllocate() {
         const string source = "classDiagram\nnamespace First {\nclass X\n}\nnamespace Second {\nclass X\nclass Y\n}";
         using var context = new MermaidParserContext();
-        Assert.Equal(0, Allocations.Measure(() => context.Parse(source)));
-        Assert.Empty(context.Parse(source).Diagnostics.ToArray());
+        Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source)));
+        Assert.Empty(context.ParseReused(source).Diagnostics.ToArray());
     }
 
     private static string Source(string header) => "classDiagram\nnamespace " + header + " {\nclass A\n}";

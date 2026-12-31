@@ -8,7 +8,7 @@ public sealed class AgentflowLabelTypeTests {
     [Fact]
     public void ResolvedTypes_KeepAuthoredQuotesAndResetOnParserReuse() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("agentflow-beta\nA@{ label: '**Ready**', labelType: text }\nB@{ label: '**Ready**' }\nC@{ label: '`**Ready**`' }");
+        MermaidDocument document = context.ParseReused("agentflow-beta\nA@{ label: '**Ready**', labelType: text }\nB@{ label: '**Ready**' }\nC@{ label: '`**Ready**`' }");
         var nodes = new List<AgentflowNode>();
         foreach (AgentflowNode node in document.Descendants<AgentflowNode>())
             nodes.Add(node);
@@ -20,7 +20,7 @@ public sealed class AgentflowLabelTypeTests {
         AgentflowNode backticked = Assert.Single(nodes, node => node.Id.SequenceEqual("C"));
         Assert.Equal(AgentflowLabelType.Markdown, backticked.LabelType);
         Assert.Equal("**Ready**", backticked.GetLabelText());
-        MermaidDocument next = context.Parse("agentflow-beta\nA[**Fresh**]");
+        MermaidDocument next = context.ParseReused("agentflow-beta\nA[**Fresh**]");
         var fresh = new List<AgentflowNode>();
         foreach (AgentflowNode node in next.Descendants<AgentflowNode>())
             fresh.Add(node);
@@ -39,7 +39,7 @@ public sealed class AgentflowLabelTypeTests {
     public void LabelTypes_MatchPinnedModelsWarningsAndPixelInterpretation(string id) {
         JsonElement entry = Corpus.RootElement.GetProperty("cases").EnumerateArray().Single(item => item.GetProperty("id").GetString() == id);
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(entry.GetProperty("source").GetString()!);
+        MermaidDocument document = context.ParseReused(entry.GetProperty("source").GetString()!);
         Assert.Equal(entry.GetProperty("error").GetBoolean(), document.HasErrors);
         var nodes = new List<AgentflowNode>();
         foreach (AgentflowNode node in document.Descendants<AgentflowNode>())

@@ -35,7 +35,7 @@ public sealed class StateLexerTests {
 
     private static string Model(string body, params DiagnosticCode[] codes) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("stateDiagram-v2\n" + body);
+        MermaidDocument document = context.ParseReused("stateDiagram-v2\n" + body);
         Assert.Equal(codes, document.Diagnostics.ToArray().WithoutConfigKeys().Select(diagnostic => diagnostic.Code));
         Assert.False(document.HasErrors);
         return Model(document);
@@ -81,7 +81,7 @@ public sealed class StateLexerTests {
     public void Direction_MayGoOnOnTheNextLine(string body, DiagramDirection direction) {
         Assert.Equal("A B A->B", Model(body));
         using var context = new MermaidParserContext();
-        Assert.Equal(direction, All<StateDirection>(context.Parse("stateDiagram-v2\n" + body))[0].Direction);
+        Assert.Equal(direction, All<StateDirection>(context.ParseReused("stateDiagram-v2\n" + body))[0].Direction);
     }
 
     [Fact]
@@ -97,7 +97,7 @@ public sealed class StateLexerTests {
         Assert.Equal("A B A->B", Model("state A <<unknown>>\nA --> B", DiagnosticCode.NotRendered));
         Assert.Equal("X Y X->Y", Model("state X:::hot\nclassDef hot fill:#f00\nX --> Y"));
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("stateDiagram-v2\nstate X {\nstate foo\n}");
+        MermaidDocument document = context.ParseReused("stateDiagram-v2\nstate X {\nstate foo\n}");
         StateDeclaration declaration = All<StateDeclaration>(document)[0];
         Assert.Equal("foo", declaration.State.Id.ToString());
         Assert.Equal("state foo", declaration.Node.Text.ToString());
@@ -139,7 +139,7 @@ public sealed class StateLexerTests {
     [Fact]
     public void AReopenedComposite_AddsItsOwnRegions() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("stateDiagram-v2\nstate X {\nA --> B\n--\nC\n}\nstate X {\nD\n--\nE\n}");
+        MermaidDocument document = context.ParseReused("stateDiagram-v2\nstate X {\nA --> B\n--\nC\n}\nstate X {\nD\n--\nE\n}");
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal("X X>A X>B X>C X>D X>E A->B", Model(document));
         Assert.Equal("state X {\nA --> B\n--\nC\n}", All<StateComposite>(document)[0].Node.Text.ToString());
@@ -151,7 +151,7 @@ public sealed class StateLexerTests {
         const string body = "state X {\n[*] --> A\n--\n[*] --> B\nB --> [*]\n--\n%% nothing\n}";
         Assert.Equal("X X>A X>B [*]->A [*]->B B->[*]", Model(body, DiagnosticCode.InvalidRegion));
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("stateDiagram-v2\n" + body);
+        MermaidDocument document = context.ParseReused("stateDiagram-v2\n" + body);
         Assert.False(All<StateComposite>(document)[0].HasRegions);
         List<StateTransition> transitions = All<StateTransition>(document);
         Assert.Equal(transitions[0].From.Node, transitions[1].From.Node);
@@ -159,7 +159,7 @@ public sealed class StateLexerTests {
         Assert.Equal(1, graph.Boxes.Count(box => box.IsCluster));
         Assert.Equal(5, graph.Boxes.Count);
         // An empty region before others is one.
-        document = context.Parse("stateDiagram-v2\nstate X {\n--\nB\n}");
+        document = context.ParseReused("stateDiagram-v2\nstate X {\n--\nB\n}");
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(2, Regions(document).Length);
     }
@@ -169,7 +169,7 @@ public sealed class StateLexerTests {
     [Fact]
     public void AMarkerWithADescription_IsAState() {
         using var context = new MermaidParserContext();
-        PixelGraph graph = StateLayout.Arrange(context.Parse("stateDiagram-v2\n[*] : hi\n[*] --> A"), new PixelLayoutOptions())!;
+        PixelGraph graph = StateLayout.Arrange(context.ParseReused("stateDiagram-v2\n[*] : hi\n[*] --> A"), new PixelLayoutOptions())!;
         Assert.Equal(["hi", "A"], graph.Boxes.Select(box => box.Label));
         Assert.Equal(ShapeKind.RoundedRectangle, graph.Boxes[0].Shape);
     }
@@ -177,7 +177,7 @@ public sealed class StateLexerTests {
     [Fact]
     public void StyleStatements_ReadTheirNamesAsMermaidDoes() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("stateDiagram-v2\na --> b\nc --> d\nclass a,b , c,  d x\nclass a,\nstyle a\nCLASSDEF\tx fill:#f00;\nclassDef y\nd --> e");
+        MermaidDocument document = context.ParseReused("stateDiagram-v2\na --> b\nc --> d\nclass a,b , c,  d x\nclass a,\nstyle a\nCLASSDEF\tx fill:#f00;\nclassDef y\nd --> e");
         Assert.Equal([DiagnosticCode.InvalidStyle, DiagnosticCode.InvalidStyle, DiagnosticCode.InvalidStyle],
             document.Diagnostics.ToArray().Where(static diagnostic => diagnostic.Code != DiagnosticCode.StyleValueDropped).Select(static diagnostic => diagnostic.Code));
         Assert.False(document.HasErrors);
@@ -198,7 +198,7 @@ public sealed class StateLexerTests {
     public void Spans_PointIntoTheSource() {
         using var context = new MermaidParserContext();
         const string source = "stateDiagram-v2\r\n%% c\r\n  A%%{init: {}}%% --> #35; : go #lt; on\r\n";
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         StateTransition transition = All<StateTransition>(document)[0];
         Assert.Equal("A", document.Text(transition.FromSpan).ToString());
         Assert.Equal("#35;", document.Text(transition.ToSpan).ToString());
@@ -211,7 +211,7 @@ public sealed class StateLexerTests {
     public void ReusedContext_ParsesWithoutAllocating() {
         const string source = "stateDiagram-v2 A B\nstate X { [*] --> C : #35; x; D\n--\n[*] --> E\n--\n}\nstate X { F }\nstate g h\nstate f <<fork>>\nnote left of C\n a\n end note\nnote \"x\" as N\nclass A,B hot\ndirection LR";
         using var context = new MermaidParserContext();
-        Assert.False(context.Parse(source).HasErrors);
-        Assert.Equal(0, Allocations.Measure(() => context.Parse(source), warmup: 256));
+        Assert.False(context.ParseReused(source).HasErrors);
+        Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source), warmup: 256));
     }
 }

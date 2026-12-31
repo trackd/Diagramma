@@ -13,7 +13,7 @@ public sealed class ZenUmlMinimumCaptionTests {
         string source = (numbered ? "%%{init:{'zenuml':{'showSequenceNumbers':true}}}%%\n" : "")
             + "zenuml\nA\nB\nC\nD\nE\nA->B: Fetch<b>CurrentAccount</b>Details";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300, WrapWidth = 320,
         }, null, out var drawing, out var size));
@@ -32,7 +32,7 @@ public sealed class ZenUmlMinimumCaptionTests {
         const string statement = "A->B: &lt;b&gt;CurrentAccountDetails&lt;/b&gt;";
         const string source = "zenuml\nA\nB\nC\nD\nE\n" + statement;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300, WrapWidth = 320,
         }, null, out var drawing, out var size));
@@ -51,10 +51,10 @@ public sealed class ZenUmlMinimumCaptionTests {
         const string prefix = "zenuml\nA\nB\nC\nD\nE\nA->B: <b>";
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300 };
         using var plainContext = new MermaidParserContext();
-        var plain = plainContext.Parse(prefix + "readaccount</b>", ZenUmlParser.Instance);
+        var plain = plainContext.ParseReused(prefix + "readaccount</b>", ZenUmlParser.Instance);
         Assert.True(ZenUmlPixelLayout.Arrange(plain, options, null, out var plainDrawing, out var plainSize));
         using var softContext = new MermaidParserContext();
-        var soft = softContext.Parse(prefix + "read\u00adaccount</b>", ZenUmlParser.Instance);
+        var soft = softContext.ParseReused(prefix + "read\u00adaccount</b>", ZenUmlParser.Instance);
         Assert.True(ZenUmlPixelLayout.Arrange(soft, options, null, out var softDrawing, out var softSize));
         Assert.Equal(plainSize, softSize);
         Assert.Equal(plainDrawing.Labels.ToArray(), softDrawing.Labels.ToArray());
@@ -71,7 +71,7 @@ public sealed class ZenUmlMinimumCaptionTests {
     public void NarrowRichCreation_KeepsCompleteWordsWithoutShrinkingFonts(bool modern, float fontSize) {
         const string source = "zenuml\n\"<b>Client</b>\".run(){new \"<b>Entry</b>\"(an <b>Entry</b>id)\n\"<i>Storage</i>\".load()}";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
             Width = 300, Font = new LabelFont { Size = fontSize },
@@ -93,7 +93,7 @@ public sealed class ZenUmlMinimumCaptionTests {
         string source = "%%{init:{'zenuml':{'showSequenceNumbers':true}}}%%\nzenuml\nClient.run(){"
             + string.Join('\n', Enumerable.Range(0, 14).Select(index => "new \"Record " + index + "\"(id)")) + "}";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 600,
         }, null, out var drawing, out var size));
@@ -113,7 +113,7 @@ public sealed class ZenUmlMinimumCaptionTests {
         const string caption = "FetchCurrentAccountDetails";
         const string source = "zenuml\nA\nB\nC\nD\nE\nA->B: " + caption;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
             Width = 300, WrapWidth = capped ? 80 : 320,

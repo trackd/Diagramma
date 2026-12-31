@@ -293,15 +293,14 @@ public static class MermaidDiagram {
     /// <exception cref="MermaidException">
     /// The document has an error, breaks a limit, or cannot be drawn as cells, as for <see cref="ArrangeText(string, TextLayoutOptions?, CancellationToken)"/>.
     /// </exception>
-    /// <param name="document">What a <see cref="MermaidParserContext"/> has read.</param>
+    /// <param name="document">What <see cref="MermaidDocument.Parse(string)"/> has read.</param>
     /// <param name="layout">
     /// The width to fit into and the rest of the layout; the defaults when null. The document has been read by now, so a host that must
     /// not read a long source checks its length first, or calls <see cref="ArrangeText(string, TextLayoutOptions?, CancellationToken)"/>.
     /// </param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
     /// <example><code>
-    /// using var context = new MermaidParserContext();
-    /// MermaidDocument document = context.Parse("sequenceDiagram\nBrowser-&gt;&gt;Server: log in");
+    /// using MermaidDocument document = MermaidDocument.Parse("sequenceDiagram\nBrowser-&gt;&gt;Server: log in");
     /// TextScene scene = MermaidDiagram.ArrangeText(document);
     /// Console.WriteLine($"{scene.Width} columns, {scene.Height} rows");
     /// Console.WriteLine(scene.ToText());
@@ -322,15 +321,14 @@ public static class MermaidDiagram {
     /// Lays out a parsed document as text, without reading it again; returns false when it has an error, breaks a limit, or cannot be
     /// drawn as cells. <see cref="MermaidDocument.Diagnostics"/> then says why.
     /// </summary>
-    /// <param name="document">What a <see cref="MermaidParserContext"/> has read.</param>
+    /// <param name="document">What <see cref="MermaidDocument.Parse(string)"/> has read.</param>
     /// <param name="scene">The scene, when the document can be drawn as cells.</param>
     /// <param name="layout">The width to fit into and the rest of the layout; the defaults when null.</param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
     /// <returns>Whether the document can be drawn as text.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The width is less than 8.</exception>
     /// <example><code>
-    /// using var context = new MermaidParserContext();
-    /// MermaidDocument document = context.Parse("flowchart LR\nCart[Cart --&gt; Pay");
+    /// using MermaidDocument document = MermaidDocument.Parse("flowchart LR\nCart[Cart --&gt; Pay");
     /// if (!MermaidDiagram.TryArrangeText(document, out TextScene? scene))
     ///     Console.WriteLine(document.Diagnostics[0].Message);
     /// </code></example>
@@ -352,12 +350,11 @@ public static class MermaidDiagram {
     /// <exception cref="MermaidException">
     /// The document has an error, breaks a limit, or cannot be drawn, as for <see cref="Arrange(string, PixelLayoutOptions?, CancellationToken)"/>.
     /// </exception>
-    /// <param name="document">What a <see cref="MermaidParserContext"/> has read.</param>
+    /// <param name="document">What <see cref="MermaidDocument.Parse(string)"/> has read.</param>
     /// <param name="layout">The layout; the defaults when null.</param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
     /// <example><code>
-    /// using var context = new MermaidParserContext();
-    /// MermaidDocument document = context.Parse("stateDiagram-v2\n[*] --&gt; Open\nOpen --&gt; Paid");
+    /// using MermaidDocument document = MermaidDocument.Parse("stateDiagram-v2\n[*] --&gt; Open\nOpen --&gt; Paid");
     /// PixelScene scene = MermaidDiagram.Arrange(document);
     /// File.WriteAllText("states.svg", new ImageRenderer().RenderSvg(scene));
     /// </code></example>
@@ -376,15 +373,14 @@ public static class MermaidDiagram {
     /// Arranges a parsed document for images and SVG, without reading it again; returns false when it has an error, breaks a limit, or
     /// cannot be drawn. <see cref="MermaidDocument.Diagnostics"/> then says why.
     /// </summary>
-    /// <param name="document">What a <see cref="MermaidParserContext"/> has read.</param>
+    /// <param name="document">What <see cref="MermaidDocument.Parse(string)"/> has read.</param>
     /// <param name="scene">The scene, when the document can be drawn.</param>
     /// <param name="layout">The layout; the defaults when null.</param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
     /// <returns>Whether the document can be drawn.</returns>
     /// <exception cref="ArgumentOutOfRangeException">A setting of the layout is out of its range.</exception>
     /// <example><code>
-    /// using var context = new MermaidParserContext();
-    /// MermaidDocument document = context.Parse("flowchart LR\nA --&gt; B --&gt; C");
+    /// using MermaidDocument document = MermaidDocument.Parse("flowchart LR\nA --&gt; B --&gt; C");
     ///
     /// bool hasText = MermaidDiagram.TryArrangeText(document, out TextScene? text, new TextLayoutOptions { Width = 60 });
     /// bool hasPicture = MermaidDiagram.TryArrange(document, out PixelScene? picture, new PixelLayoutOptions { MaxNodes = 2 });
@@ -624,14 +620,13 @@ public static class MermaidDiagram {
     /// which then reads the text again for every guess: at most the first 50 mistakes and 4,000,000 characters in all.
     /// </summary>
     /// <param name="document">
-    /// What a <see cref="MermaidParserContext"/> read. What only a drawing finds, as a layout that nobody knows, is among its diagnostics after
+    /// What <see cref="MermaidDocument.Parse(string)"/> has read. What only a drawing finds, as a layout that nobody knows, is among its diagnostics after
     /// <see cref="Arrange(MermaidDocument, PixelLayoutOptions?, CancellationToken)"/>.
     /// </param>
     /// <returns>The corrections; empty when there are none.</returns>
     /// <example><code>
     /// string source = "flowchart LR\nsubgraph Shop\nCart --&gt; Pay";
-    /// using var context = new MermaidParserContext();
-    /// MermaidDocument document = context.Parse(source);
+    /// using MermaidDocument document = MermaidDocument.Parse(source);
     /// foreach (DiagnosticFix fix in MermaidDiagram.GetFixes(document)) {
     ///     Console.WriteLine($"{fix.Diagnostic.Message} {fix.Title}");
     ///     Console.WriteLine(fix.Apply(source));

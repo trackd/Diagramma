@@ -12,7 +12,7 @@ public sealed class ZenUmlTitlePresentationTests {
     [InlineData("One<br/>Two<br/>Three", 3)]
     public void Title_StandsInATabAtTheTopLeftOfTheFrame(string title, int lines) {
         using var context = new MermaidParserContext();
-        Assert.True(ZenUmlPixelLayout.Arrange(context.Parse("zenuml\ntitle " + title + "\nA->B: x"), Options(true) with { Width = null }, null, out var drawing, out var size));
+        Assert.True(ZenUmlPixelLayout.Arrange(context.ParseReused("zenuml\ntitle " + title + "\nA->B: x"), Options(true) with { Width = null }, null, out var drawing, out var size));
         GeometryLabel[] rows = [.. drawing.Labels.Where(static label => label.Value is not ("A" or "B" or "x" or "1"))];
         Assert.Equal(lines, rows.Length);
         Assert.Equal(5, rows.Min(static row => row.Left), 2);
@@ -33,7 +33,7 @@ public sealed class ZenUmlTitlePresentationTests {
         const string raw = "Read <i>current</i> <b>account</b>";
         string source = "zenuml\ntitle " + raw + (titleOnly ? "" : "\nClient->Api: Read");
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.True(ZenUmlPixelLayout.Arrange(document, Options(modern), null, out var drawing, out var size));
         var italic = Assert.Single(drawing.Labels, label => label.Value == "current");
         Assert.True(italic.Decoration.HasFlag(LabelDecoration.Italic));
@@ -56,7 +56,7 @@ public sealed class ZenUmlTitlePresentationTests {
     [InlineData("First&#9;Second", "First Second")]
     public void BodyTitleEntities_AreDecodedOnceAfterMarkup(string raw, string expected) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("zenuml\ntitle " + raw);
+        var document = context.ParseReused("zenuml\ntitle " + raw);
         Assert.True(ZenUmlPixelLayout.Arrange(document, Options(false), null, out var drawing, out _));
         Assert.Equal(expected, string.Concat(drawing.Labels.Select(label => label.Value)));
         Assert.All(drawing.Labels, label => Assert.False(label.Decoration.HasFlag(LabelDecoration.Italic)));
@@ -70,7 +70,7 @@ public sealed class ZenUmlTitlePresentationTests {
     public void ExplicitTitleBreaks_KeepInlineStylesAndMeasuredRows(bool modern) {
         const string raw = "<i>First<br/>Second</i>";
         using var context = new MermaidParserContext();
-        var document = context.Parse("zenuml\ntitle " + raw + "\nApi.read()");
+        var document = context.ParseReused("zenuml\ntitle " + raw + "\nApi.read()");
         Assert.True(ZenUmlPixelLayout.Arrange(document, Options(modern), null, out var drawing, out _));
         var first = Assert.Single(drawing.Labels, label => label.Value == "First");
         var second = Assert.Single(drawing.Labels, label => label.Value == "Second");
@@ -88,9 +88,9 @@ public sealed class ZenUmlTitlePresentationTests {
     public void BodyTitleBudgets_CountVisibleTextAndRetainTheRawDiagnostic(string raw, int limit) {
         string source = "zenuml\ntitle " + raw;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.NotNull(MermaidDiagram.Arrange(document, Options(false) with { MaxLabelLength = limit }));
-        document = context.Parse(source);
+        document = context.ParseReused(source);
         Assert.Null(OrNull.Arrange(document, Options(false) with { MaxLabelLength = limit - 1 }));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TextTooLong, diagnostic.Code);
@@ -102,7 +102,7 @@ public sealed class ZenUmlTitlePresentationTests {
         // Mermaid 13 shows a tag it does not draw as written, and warns about it once (HTML_NOT_RENDERED).
         const string raw = "Read <span>account</span>";
         using var context = new MermaidParserContext();
-        var document = context.Parse("zenuml\ntitle " + raw);
+        var document = context.ParseReused("zenuml\ntitle " + raw);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.NotNull(MermaidDiagram.Arrange(document));
         Assert.Equal(DiagnosticCode.HtmlNotRendered, Assert.Single(document.Diagnostics.ToArray()).Code);
@@ -115,7 +115,7 @@ public sealed class ZenUmlTitlePresentationTests {
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(preamble + "zenuml\nApi"));
         Assert.Contains("&lt;i&gt;literal&lt;/i&gt;", SvgEncoder.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        var document = context.Parse(preamble + "zenuml\ntitle Read <i>current</i>\nApi");
+        var document = context.ParseReused(preamble + "zenuml\ntitle Read <i>current</i>\nApi");
         Assert.True(ZenUmlPixelLayout.Arrange(document, Options(true), "<i>literal</i>", out var drawing, out _));
         Assert.DoesNotContain(drawing.Labels, label => label.Value.Contains("literal", StringComparison.Ordinal));
         Assert.Contains(drawing.Labels, label => label.Value == "current" && label.Decoration.HasFlag(LabelDecoration.Italic));
@@ -127,7 +127,7 @@ public sealed class ZenUmlTitlePresentationTests {
     public void RichTitles_UseSourceFontContextAndRespectThemeOptOut(bool useSourceTheme) {
         const string source = "%%{init:{\"themeVariables\":{\"fontSize\":24,\"fontFamily\":\"monospace\"}}}%%\nzenuml\ntitle Read <i>current</i> account";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = Options(true) with { Font = new LabelFont { Size = 18 }, Theme = useSourceTheme ? null : DiagramTheme.Default };
         Assert.True(ZenUmlPixelLayout.Arrange(document, options, null, out var drawing, out _));
         Assert.All(drawing.Labels, label => {
@@ -140,7 +140,7 @@ public sealed class ZenUmlTitlePresentationTests {
     [Fact]
     public void UnstyledTitleBreaks_UseOrdinaryMeasuredRowsWithoutRetainingMarkup() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("zenuml\ntitle First<br/>Second");
+        var document = context.ParseReused("zenuml\ntitle First<br/>Second");
         Assert.True(ZenUmlPixelLayout.Arrange(document, Options(false), null, out var drawing, out _));
         Assert.Equal(2, drawing.Labels.Count);
         Assert.Equal("First", drawing.Labels[0].Value);
@@ -154,7 +154,7 @@ public sealed class ZenUmlTitlePresentationTests {
     [InlineData("&#x1;")]
     public void DecodedControlTitles_AreDroppedAsMermaidDrawsThem(string raw) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("zenuml\ntitle T" + raw);
+        var document = context.ParseReused("zenuml\ntitle T" + raw);
         Assert.NotNull(MermaidDiagram.Arrange(document));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.InvalidLabelText);
     }

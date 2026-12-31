@@ -140,7 +140,7 @@ public sealed class SwimlaneDirectRoutingTests {
         }
         source.Append("end\n");
         using var context = new MermaidParserContext();
-        var document = context.Parse(source.ToString());
+        var document = context.ParseReused(source.ToString());
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         PixelScene? last = null;
         long perArrangement = Allocations.Measure(() => last = OrNull.Arrange(document, options), iterations: 16) / 16;
@@ -151,7 +151,7 @@ public sealed class SwimlaneDirectRoutingTests {
 
     private static PixelScene Render(string source, bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
         Assert.Empty(document.Diagnostics.ToArray());
         return scene;

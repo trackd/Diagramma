@@ -13,7 +13,7 @@ public sealed class ClassInlineAnnotationTests {
     public void InlineAnnotations_KeepTypedOwnerAndExactSourceSpans(string reference, string id, string label) {
         string source = "classDiagram\nclass " + reference + " << interface >>";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var declaration = Assert.Single(All<ClassDeclaration>(document));
         var annotation = Assert.Single(All<ClassAnnotation>(document));
         Assert.Equal(id, annotation.Owner.Id.ToString());
@@ -39,7 +39,7 @@ public sealed class ClassInlineAnnotationTests {
             "class A~T~ <<interface>> {\n<<my service>>\n+run()\n}\n" + (namespaced ? "}\n" : "") +
             "class A[\"Renamed\"]";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var declarations = All<ClassDeclaration>(document);
         Assert.Equal(2, declarations.Count);
         Assert.Equal(new[] { "interface", "my service" }, Children(declarations[0]).Select(item => item.Name.ToString()));
@@ -61,7 +61,7 @@ public sealed class ClassInlineAnnotationTests {
     public void BodyAnnotations_PreserveFreeFormPayloadSpans(string payload) {
         using var context = new MermaidParserContext();
         string source = "classDiagram\nclass A {\n<<" + payload + ">>\n}";
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var annotation = Assert.Single(All<ClassAnnotation>(document));
         Assert.Equal(payload, annotation.Name.ToString());
         Assert.Equal(source.IndexOf("<<", StringComparison.Ordinal) + 2, annotation.NameSpan.Start);
@@ -76,7 +76,7 @@ public sealed class ClassInlineAnnotationTests {
     [InlineData("<<interface>>A")]
     public void StandaloneAnnotations_TrimOnlyPayloadDelimiterWhitespace(string statement) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("classDiagram\nclass A\n" + statement);
+        var document = context.ParseReused("classDiagram\nclass A\n" + statement);
         var annotation = Assert.Single(All<ClassAnnotation>(document));
         Assert.Equal("interface", annotation.Name.ToString());
         Assert.Equal(statement, annotation.Node.Text.ToString());
@@ -94,7 +94,7 @@ public sealed class ClassInlineAnnotationTests {
     [InlineData("<<my service>> A")]
     public void InvalidAnnotationForms_RecoverWithoutPhantomDeclarations(string statement) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("classDiagram\n" + statement + "\nclass Actual");
+        var document = context.ParseReused("classDiagram\n" + statement + "\nclass Actual");
         Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal("Actual", Assert.Single(All<ClassNode>(document)).Id.ToString());
         Assert.Empty(All<ClassAnnotation>(document));
@@ -105,7 +105,7 @@ public sealed class ClassInlineAnnotationTests {
     [InlineData("class `A<<interface>>`")]
     public void QuotedAnnotationLikeText_DoesNotCreateAnnotations(string declaration) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("classDiagram\n" + declaration);
+        var document = context.ParseReused("classDiagram\n" + declaration);
         Assert.Empty(All<ClassAnnotation>(document));
         Assert.Single(All<ClassNode>(document));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -114,7 +114,7 @@ public sealed class ClassInlineAnnotationTests {
     [Fact]
     public void InlineAnnotationBudget_RetainsExactPayloadSpanAcrossRetries() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("classDiagram\nclass A << interface >>");
+        var document = context.ParseReused("classDiagram\nclass A << interface >>");
         for (int retry = 0; retry < 2; retry++) {
             Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 12 }));
             var error = Assert.Single(document.Diagnostics.ToArray());
@@ -135,7 +135,7 @@ public sealed class ClassInlineAnnotationTests {
         // references, and draws it through readLabel (layout/box.ts).
         string body = "class A {\n<<" + payload + ">>\n}";
         using var context = new MermaidParserContext();
-        var document = context.Parse("classDiagram\n" + body);
+        var document = context.ParseReused("classDiagram\n" + body);
         Assert.Equal(payload, Assert.Single(All<ClassAnnotation>(document)).Name.ToString());
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal("«" + drawn + "»\nA", Assert.Single(scene.Parts).Text);
@@ -143,7 +143,7 @@ public sealed class ClassInlineAnnotationTests {
         Assert.Matches(System.Text.RegularExpressions.Regex.Escape("«" + drawn + "»") + " *│\n *│ *A ", MermaidDiagram.ArrangeText("classDiagram\n" + body)!.ToText());
         // `<<…>> A` and `class A <<…>>` take one alphanumeric token, which a code's placeholder is not (rules.ts).
         foreach (string statement in new[] { "class A\n<<" + payload + ">> A", "class A <<" + payload + ">>" })
-            Assert.True(context.Parse("classDiagram\n" + statement).HasErrors, statement);
+            Assert.True(context.ParseReused("classDiagram\n" + statement).HasErrors, statement);
     }
 
     [Theory]
@@ -153,8 +153,8 @@ public sealed class ClassInlineAnnotationTests {
     public void ReusedAnnotationContexts_ParseWithoutAllocating(string body) {
         string source = "classDiagram\n" + body;
         using var context = new MermaidParserContext();
-        Assert.Equal(0, Allocations.Measure(() => context.Parse(source)));
-        Assert.Empty(context.Parse(source).Diagnostics.ToArray());
+        Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source)));
+        Assert.Empty(context.ParseReused(source).Diagnostics.ToArray());
     }
 
     private static List<T> All<T>(MermaidDocument document) where T : struct, ISyntaxNode<T> {

@@ -15,7 +15,7 @@ public sealed class SequenceDetailConfigurationTests {
     private static JsonDocument Corpus() => JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Completion", "sequence-details.json")));
     private static SequencePixelLayout Arrange(string source, DiagramTheme theme, out PixelScene scene) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.True(SequencePixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out var builder, out var size, out var layout));
         Assert.Empty(document.Diagnostics.ToArray());
         scene = builder.Build(size.X, size.Y);
@@ -41,7 +41,7 @@ public sealed class SequenceDetailConfigurationTests {
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             var before = Snapshot(document);
             var details = SequenceConfiguration.SequenceDetails(document);
             var expected = entry.GetProperty("sequence");
@@ -258,7 +258,7 @@ public sealed class SequenceDetailConfigurationTests {
     public void InvalidDetails_WarnOnceAndRetainAppearanceDefaults(string key, string value) {
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(Init("\"" + key + "\": " + value));
+            var document = context.ParseReused(Init("\"" + key + "\": " + value));
             var options = new PixelLayoutOptions { DefaultTheme = theme };
             var baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Body, options));
             for (int repeat = 0; repeat < 2; repeat++) {
@@ -274,7 +274,7 @@ public sealed class SequenceDetailConfigurationTests {
     public void DetailBoundaries_RetainZeroAndMaximumWithoutAllocatingHugeScenes() {
         foreach (int value in new[] { 0, 10000 }) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(Init(string.Join(',', new[] { "activationWidth", "noteMargin", "boxMargin", "boxTextMargin", "labelBoxWidth", "labelBoxHeight" }.Select(key => $"\"{key}\":{value}"))));
+            var document = context.ParseReused(Init(string.Join(',', new[] { "activationWidth", "noteMargin", "boxMargin", "boxTextMargin", "labelBoxWidth", "labelBoxHeight" }.Select(key => $"\"{key}\":{value}"))));
             var details = SequenceConfiguration.SequenceDetails(document);
             Assert.Equal(Math.Max(1, value), details.ActivationWidth);
             Assert.All(new[] { details.NoteMargin, details.BoxMargin, details.BoxTextMargin, details.LabelWidth, details.LabelHeight }, setting => Assert.Equal(value, setting));
@@ -324,7 +324,7 @@ public sealed class SequenceDetailConfigurationTests {
             Assert.Equal(5, shown.Parts.Where(part => part.Kind == ScenePartKind.Node).Select(part => part.Id).Distinct().Count());
         }
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(Init("\"hideUnusedParticipants\": true", "sequenceDiagram\nparticipant A\nparticipant B\nparticipant C\nA->>B: hi"));
+        MermaidDocument document = context.ParseReused(Init("\"hideUnusedParticipants\": true", "sequenceDiagram\nparticipant A\nparticipant B\nparticipant C\nA->>B: hi"));
         Assert.True(SequenceTextLayout.Arrange(document, 80, out TextScene? cells));
         Assert.DoesNotContain(cells!.Labels.ToArray(), label => label.Text == "C");
         Assert.Contains(cells.Labels.ToArray(), label => label.Text == "B");

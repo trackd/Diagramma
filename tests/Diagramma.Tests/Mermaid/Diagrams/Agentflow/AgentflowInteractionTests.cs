@@ -17,7 +17,7 @@ public sealed class AgentflowInteractionTests {
         const string callbackStatement = "click A call inspect(42, \"detail\") \"Inspect order\"";
         string source = "agentflow-beta\nA[Order]\n" + linkStatement + "\n" + callbackStatement;
         using var context = new MermaidParserContext();
-        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(context.Parse(source)));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(context.ParseReused(source)));
         ScenePart part = Assert.Single(scene.Parts);
         var bounds = scene.PartBounds(0);
         var point = (bounds.Min + bounds.Max) / 2;
@@ -31,7 +31,7 @@ public sealed class AgentflowInteractionTests {
         var callbacks = Assert.IsAssignableFrom<IList<SceneCallback>>(part.Callbacks);
         Assert.True(callbacks.IsReadOnly);
         Assert.Throws<NotSupportedException>(() => callbacks.Add(new("other")));
-        context.Parse("agentflow-beta\nA[Different]\nclick A href \"/different\" \"Different\"");
+        context.ParseReused("agentflow-beta\nA[Different]\nclick A href \"/different\" \"Different\"");
         Assert.Equal("/orders", part.Link.Url);
         Assert.Equal("_blank", part.Link.Target);
         Assert.Equal("inspect", callback.Name);
@@ -88,7 +88,7 @@ public sealed class AgentflowInteractionTests {
         const string last = "click A call last(2)";
         string source = "agentflow-beta\nA\n" + first + "\n" + last;
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Diagnostic warning = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.CallbackIgnored, warning.Code);
         Assert.Equal("`click … callback` and `call` run nothing by themselves; the program that draws the diagram gets them if its security settings allow it.", warning.Message);
@@ -103,8 +103,8 @@ public sealed class AgentflowInteractionTests {
     [InlineData("Tooltip")]
     public void FlowchartClickBehavior_RemainsUnchangedAfterAgentflowParsing(string tooltip) {
         using var context = new MermaidParserContext();
-        Assert.NotNull(MermaidDiagram.Arrange(context.Parse("agentflow-beta\nA\nclick A callback")));
-        MermaidDocument document = context.Parse($"flowchart TD\nA\nclick A href \"/flowchart\" \"{tooltip}\"");
+        Assert.NotNull(MermaidDiagram.Arrange(context.ParseReused("agentflow-beta\nA\nclick A callback")));
+        MermaidDocument document = context.ParseReused($"flowchart TD\nA\nclick A href \"/flowchart\" \"{tooltip}\"");
         Assert.False(document.HasErrors);
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         ScenePart part = Assert.Single(scene.Parts);
@@ -121,10 +121,10 @@ public sealed class AgentflowInteractionTests {
     [InlineData("click A href \"/orders\" \"\"")]
     public void MalformedInteraction_DoesNotContaminateTheNextParse(string statement) {
         using var context = new MermaidParserContext();
-        MermaidDocument invalid = context.Parse("agentflow-beta\nA\n" + statement);
+        MermaidDocument invalid = context.ParseReused("agentflow-beta\nA\n" + statement);
         Assert.True(invalid.HasErrors);
         Assert.Null(OrNull.Arrange(invalid));
-        MermaidDocument valid = context.Parse("agentflow-beta\nA\nclick A href \"/valid\" \"Valid\"");
+        MermaidDocument valid = context.ParseReused("agentflow-beta\nA\nclick A href \"/valid\" \"Valid\"");
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(valid));
         Assert.Equal("/valid", Assert.Single(scene.Parts).Link!.Url);
         Assert.Equal("Valid", scene.Parts[0].Tooltip);
@@ -135,7 +135,7 @@ public sealed class AgentflowInteractionTests {
     [Fact]
     public void ClickTargets_ResolveExistingAnonymousFlowsWithoutBindingForwardReferences() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("agentflow-beta\nclick future href \"/future\"\nfuture\nflow\ninside\nend\nclick subGraph0 href \"/flow\" \"Group\"");
+        MermaidDocument document = context.ParseReused("agentflow-beta\nclick future href \"/future\"\nfuture\nflow\ninside\nend\nclick subGraph0 href \"/flow\" \"Group\"");
         var clicks = new List<Click>();
         foreach (Click click in document.Descendants<Click>())
             clicks.Add(click);
@@ -152,7 +152,7 @@ public sealed class AgentflowInteractionTests {
         JsonElement expected = entry.GetProperty("expected");
         string source = entry.GetProperty("source").GetString()!;
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         if (expected.GetProperty("errors").GetInt32() > 0) {
             Assert.True(document.HasErrors);
             Assert.Null(OrNull.Arrange(document));

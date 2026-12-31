@@ -147,7 +147,7 @@ public sealed class CartesianAxisSemanticsTests {
     public void CategoryOverflow_IsClippedBeforeValueDomainInferenceAndRetainsRawSource() {
         using var context = new MermaidParserContext();
         const string source = "xychart\nx-axis [A,B,C]\nbar [2,4,6,100]\nline [3,5]";
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Equal((2d, 6d), scene.Chart!.YRange);
         AssertData(scene.Chart.Model.Series[0], [0, 1, 2], [2, 4, 6]);
@@ -243,13 +243,13 @@ public sealed class CartesianAxisSemanticsTests {
     }
 
     private static PixelScene Render(MermaidParserContext context, string source, bool modern) {
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
         Assert.Empty(document.Diagnostics.ToArray());
         return scene;
     }
     private static PixelCommand[] Bars(MermaidParserContext context, string source, bool modern) {
-        Assert.True(CartesianLayout.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, null, out var builder, out _));
+        Assert.True(CartesianLayout.Arrange(context.ParseReused(source), new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, null, out var builder, out _));
         return builder.Commands.Where(command => command.Kind == PixelCommandKind.FillRectangle).ToArray();
     }
 }

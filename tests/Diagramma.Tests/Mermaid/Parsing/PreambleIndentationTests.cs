@@ -18,7 +18,7 @@ public sealed class PreambleIndentationTests {
             indent + "custom: 'kept # literal'" + newline +
             "---" + newline + "classDiagram\nclass Duck";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         Assert.True(document.TryGetFrontMatter(out FrontMatter matter));
         Assert.Equal("Duck model", matter.Title.ToString());
@@ -34,9 +34,9 @@ public sealed class PreambleIndentationTests {
         if (newline != "\r")
             Assert.True(ThemeReader.GraphMetrics(document).HideEmpty);
         for (int i = 0; i < 4; i++)
-            Assert.False(context.Parse(source).HasErrors);
-        long allocated = Allocations.Measure(() => context.Parse(source));
-        MermaidDocument reused = context.Parse(source);
+            Assert.False(context.ParseReused(source).HasErrors);
+        long allocated = Allocations.Measure(() => context.ParseReused(source));
+        MermaidDocument reused = context.ParseReused(source);
         Assert.False(reused.HasErrors);
         Assert.Equal(0, allocated);
     }
@@ -55,7 +55,7 @@ public sealed class PreambleIndentationTests {
     public void Fences_CloseAtTheOpeningIndent(string front, string title) {
         using var context = new MermaidParserContext();
         foreach (string body in (string[])["flowchart TD\nA", "sequenceDiagram\nA->>B: hi", "pie\n\"A\": 1", "er%%{wrap}%%Diagram\nA"]) {
-            MermaidDocument document = context.Parse(front + body);
+            MermaidDocument document = context.ParseReused(front + body);
             Assert.Empty(document.Diagnostics.ToArray());
             Assert.True(document.TryGetFrontMatter(out FrontMatter matter));
             Assert.Equal(title, matter.Title.ToString());
@@ -71,7 +71,7 @@ public sealed class PreambleIndentationTests {
     public void FenceAtAnotherIndent_LeavesTheFrontMatterOpen(string front) {
         using var context = new MermaidParserContext();
         foreach (string body in (string[])["flowchart TD\nA", "journey\nt: 3: Me", "json\n{\"a\":1}"])
-            Assert.Contains(context.Parse(front + body).Diagnostics.ToArray(), static d => d.Code == DiagnosticCode.UnclosedFrontMatter && d.Severity == DiagnosticSeverity.Error);
+            Assert.Contains(context.ParseReused(front + body).Diagnostics.ToArray(), static d => d.Code == DiagnosticCode.UnclosedFrontMatter && d.Severity == DiagnosticSeverity.Error);
     }
 
     [Theory]
@@ -81,7 +81,7 @@ public sealed class PreambleIndentationTests {
     public void UnindentedFenceAfterAnIndentedOne_SkipsTheFrontMatterWithAWarning(string front) {
         using var context = new MermaidParserContext();
         foreach (string body in (string[])["flowchart TD\nA", "mindmap\n  a", "stateDiagram-v2\nA"]) {
-            MermaidDocument document = context.Parse(front + body);
+            MermaidDocument document = context.ParseReused(front + body);
             Diagnostic warning = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal((DiagnosticSeverity.Warning, DiagnosticCode.InvalidFrontMatter, "---"), (warning.Severity, warning.Code, document.Text(warning.Span).ToString()));
             Assert.False(document.TryGetFrontMatter(out _));
@@ -94,7 +94,7 @@ public sealed class PreambleIndentationTests {
     public void InvalidSibling_DiagnosesItsOwnRangeAndKeepsFollowingRoot(string invalid, string expected) {
         string source = "---\n  title: Duck model\n" + invalid + "\n  custom: kept\n---\nclassDiagram\nclass Duck";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.InvalidFrontMatter, diagnostic.Code);
         Assert.Equal(expected, document.Text(diagnostic.Span).ToString());
@@ -109,7 +109,7 @@ public sealed class PreambleIndentationTests {
     public void NonSpaceRootIndent_IsDiagnosedAtItsOriginalRange(string indent) {
         string source = "---\n" + indent + "title: Invalid indent\n---\nclassDiagram\nclass Duck";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.InvalidFrontMatter, diagnostic.Code);
         Assert.Equal(indent, document.Text(diagnostic.Span).ToString());

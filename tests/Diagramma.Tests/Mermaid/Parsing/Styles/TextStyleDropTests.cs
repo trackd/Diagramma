@@ -23,7 +23,7 @@ public sealed class TextStyleDropTests {
     [InlineData("kanban\n  a\n    b@{ ticket: X, icon: star }", "b", "icons (::icon() and @{ icon })")]
     public void Text_DrawsTheDiagramAndDropsTheStyle(string source, string drawn, string what) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         TextScene scene = Assert.IsType<TextScene>(OrNull.ArrangeText(document, new TextLayoutOptions { Width = 160 }));
         Assert.Contains(drawn, scene.ToText(CellCharset.Unicode), StringComparison.Ordinal);
         Assert.DoesNotContain(document.Diagnostics.ToArray(), item => item.Severity == DiagnosticSeverity.Error);
@@ -39,7 +39,7 @@ public sealed class TextStyleDropTests {
     [InlineData("C4Context\nPerson(a, \"Alice\")\nPerson(b, \"Bob\")\nRel(a, b, \"knows\")\nUpdateLayoutConfig($c4ShapeInRow=\"3\")", "Alice")]
     public void Text_DrawsWhatTheKeysDoNotChange(string source, string drawn) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         TextScene scene = Assert.IsType<TextScene>(OrNull.ArrangeText(document, new TextLayoutOptions { Width = 160 }));
         Assert.Contains(drawn, scene.ToText(CellCharset.Unicode), StringComparison.Ordinal);
         Assert.Contains(document.Diagnostics.ToArray(), item => item.Code == DiagnosticCode.NotRendered);
@@ -48,7 +48,7 @@ public sealed class TextStyleDropTests {
     [Fact]
     public void Text_KeepsTheDeclarationsItCanRead() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("flowchart TD\nA\nstyle A fill:#ff0000,stroke-dasharray: 5 5");
+        MermaidDocument document = context.ParseReused("flowchart TD\nA\nstyle A fill:#ff0000,stroke-dasharray: 5 5");
         TextScene scene = Assert.IsType<TextScene>(OrNull.ArrangeText(document, new TextLayoutOptions { Width = 160 }));
         string[] rows = scene.ToText(CellCharset.Unicode).Split('\n');
         int row = Array.FindIndex(rows, line => line.Contains('A', StringComparison.Ordinal));
@@ -59,7 +59,7 @@ public sealed class TextStyleDropTests {
     [Fact]
     public void Text_KanbanPriorityItDoesNotKnowIsDrawnWithAWarning() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("kanban\n  a\n    b@{ priority: true }");
+        MermaidDocument document = context.ParseReused("kanban\n  a\n    b@{ priority: true }");
         Assert.IsType<TextScene>(OrNull.ArrangeText(document, new TextLayoutOptions { Width = 160 }));
         Assert.Contains(document.Diagnostics.ToArray(), item => item.Code == DiagnosticCode.InvalidValue && item.Severity == DiagnosticSeverity.Warning);
     }

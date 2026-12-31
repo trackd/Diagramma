@@ -80,7 +80,7 @@ public sealed class CorpusMutationFuzzTests {
                 bool tag = label[0] == '<';
                 using var context = new MermaidParserContext();
                 var resolver = new CheckingResolver();
-                OrNull.Arrange(context.Parse($"flowchart LR\nI[\"{label}\"]"), new PixelLayoutOptions { ImageLabels = true, ImageResolver = resolver });
+                OrNull.Arrange(context.ParseReused($"flowchart LR\nI[\"{label}\"]"), new PixelLayoutOptions { ImageLabels = true, ImageResolver = resolver });
                 Assert.Null(resolver.Refused);
                 if (tag && kept is null)
                     Assert.Empty(resolver.Asked);
@@ -235,7 +235,7 @@ public sealed class CorpusMutationFuzzTests {
 
     private static string? Stages(string source) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         if (OrNull.ArrangeText(document) is { } cells && cells.ToText().AsSpan().IndexOfAny(TerminalControls) is var c0 and >= 0)
             return $"cell control U+{(int)cells.ToText()[c0]:X4}";
         if (OrNull.Arrange(document, new PixelLayoutOptions { DataAst = true }) is { } scene && Draw(scene) is { } problem)

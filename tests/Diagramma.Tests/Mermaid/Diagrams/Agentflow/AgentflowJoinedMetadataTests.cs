@@ -25,7 +25,7 @@ public sealed class AgentflowJoinedMetadataTests {
         if (crlf)
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(entry.GetProperty("error").GetBoolean(), document.HasErrors);
         var nodes = new List<AgentflowNode>();
         foreach (AgentflowNode node in document.Descendants<AgentflowNode>())
@@ -45,7 +45,7 @@ public sealed class AgentflowJoinedMetadataTests {
             PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
             Assert.Equal("Recovered", Assert.Single(scene.Parts, part => part.Id == "B").Text);
         }
-        MermaidDocument fresh = context.Parse("agentflow-beta\nFresh[Fresh]");
+        MermaidDocument fresh = context.ParseReused("agentflow-beta\nFresh[Fresh]");
         Assert.False(fresh.HasErrors);
         Assert.Empty(fresh.Diagnostics.ToArray());
     }

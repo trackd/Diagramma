@@ -15,7 +15,7 @@ public sealed class AgentflowClickableTests {
     [Fact]
     public void ImplicitClass_ReachesCpuWithoutInventingWrittenClassSpans() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("agentflow-beta\nA[Order]:::authored\nclick A callback\nclassDef authored fill:#abcdef\nclassDef clickable fill:#123456,stroke:#654321,color:#ffffff");
+        MermaidDocument document = context.ParseReused("agentflow-beta\nA[Order]:::authored\nclick A callback\nclassDef authored fill:#abcdef\nclassDef clickable fill:#123456,stroke:#654321,color:#ffffff");
         AgentflowNode node = default;
         foreach (AgentflowNode candidate in document.Descendants<AgentflowNode>())
             node = candidate;
@@ -32,7 +32,7 @@ public sealed class AgentflowClickableTests {
         scene.Rasterize(raster, new RasterOptions { Labels = RasterLabels.Bake, Scale = 2 });
         Assert.True(ContainsColor(raster, 0x123456));
         Assert.True(ContainsColor(raster, 0x654321));
-        MermaidDocument next = context.Parse("agentflow-beta\nA[Plain]");
+        MermaidDocument next = context.ParseReused("agentflow-beta\nA[Plain]");
         foreach (AgentflowNode plain in next.Descendants<AgentflowNode>())
             Assert.Empty(plain.Classes.ToArray());
         Assert.Equal(new[] { "authored", "clickable" }, names);
@@ -46,7 +46,7 @@ public sealed class AgentflowClickableTests {
         string ids = includeMissing ? "A,B,missing" : "A,B";
         string source = $"agentflow-beta\nA\nclick {ids} href \"/orders\" \"Orders\" _blank\nB\nclick {ids} call inspect(1)";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         var clicks = new List<Click>();
         foreach (Click click in document.Descendants<Click>())
             clicks.Add(click);
@@ -78,8 +78,8 @@ public sealed class AgentflowClickableTests {
     public void FlowchartClassBehavior_IsUnaffectedByAgentflowClassResolution() {
         const string body = "flowchart TD\nA:::before\nclass A after\nclassDef before fill:#abcdef\nclassDef after fill:#fedcba\nclassDef clickable fill:#123456";
         using var context = new MermaidParserContext();
-        Assert.NotNull(MermaidDiagram.Arrange(context.Parse("agentflow-beta\nA\nclick A callback")));
-        PixelScene actual = Assert.IsType<PixelScene>(OrNull.Arrange(context.Parse(body + "\nclick A callback")));
+        Assert.NotNull(MermaidDiagram.Arrange(context.ParseReused("agentflow-beta\nA\nclick A callback")));
+        PixelScene actual = Assert.IsType<PixelScene>(OrNull.Arrange(context.ParseReused(body + "\nclick A callback")));
         PixelScene baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(body));
         Assert.Equal(SvgEncoder.EncodeToString(baseline, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
     }
@@ -98,7 +98,7 @@ public sealed class AgentflowClickableTests {
     public void ReferenceClickableClasses_PreserveOrderAndRenderedColors(string id) {
         JsonElement entry = Corpus.RootElement.GetProperty("cases").EnumerateArray().Single(entry => entry.GetProperty("id").GetString() == id);
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(entry.GetProperty("source").GetString()!);
+        MermaidDocument document = context.ParseReused(entry.GetProperty("source").GetString()!);
         Assert.False(document.HasErrors);
         var nodes = new List<AgentflowNode>();
         foreach (AgentflowNode node in document.Descendants<AgentflowNode>())

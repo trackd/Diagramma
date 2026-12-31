@@ -25,7 +25,7 @@ public sealed class SequenceMetadataTests {
         if (crlf)
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.Equal(entry["error"]!.GetValue<bool>(), document.HasErrors);
         foreach (var diagnostic in document.Diagnostics) {
             Assert.InRange(diagnostic.Span.Start, 0, source.Length);
@@ -70,7 +70,7 @@ public sealed class SequenceMetadataTests {
         const string raw = """Read \"quoted, value\"\nNext""";
         const string source = "sequenceDiagram\nparticipant target@{\"alias\":\"" + raw + "\",\"type\":\"actor\"}\nclient->>target: Read";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         foreach (var participant in document.Descendants<SequenceParticipant>()) {
             if (!participant.Id.SequenceEqual("target"))
@@ -91,7 +91,7 @@ public sealed class SequenceMetadataTests {
     public void ValidQuotedBrace_IsReadableDespiteRecordedNativeLexerException() {
         const string source = "sequenceDiagram\nparticipant target@{\"alias\":\"Read {value}\"}\nclient->>target: Read";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Contains(scene.Parts, part => part.Kind == ScenePartKind.Node && part.Id == "target" && part.Text == "Read {value}");
@@ -110,8 +110,8 @@ public sealed class SequenceMetadataAllocationTests {
         string control = "sequenceDiagram\nactor target as " + value + "\nclient->>target: Read";
         using var metadataContext = new MermaidParserContext();
         using var controlContext = new MermaidParserContext();
-        var metadataDocument = metadataContext.Parse(metadata);
-        var controlDocument = controlContext.Parse(control);
+        var metadataDocument = metadataContext.ParseReused(metadata);
+        var controlDocument = controlContext.ParseReused(control);
         Assert.False(metadataDocument.HasErrors);
         Assert.False(controlDocument.HasErrors);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
@@ -136,10 +136,10 @@ public sealed class SequenceMetadataAllocationTests {
             client->>target: Read
             """;
         using var context = new MermaidParserContext();
-        Assert.False(context.Parse(source).HasErrors);
+        Assert.False(context.ParseReused(source).HasErrors);
         int found = 0;
         void Parse() {
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             foreach (var diagram in document.Descendants<SequenceDiagram>())
                 if (diagram.TryFindParticipant("target", out var participant) && participant.Kind == SequenceParticipantKind.Actor)
                     found++;
@@ -155,7 +155,7 @@ public sealed class SequenceMetadataAllocationTests {
         string raw = string.Concat(Enumerable.Repeat("\\u0041", length));
         string source = "sequenceDiagram\nparticipant target@{\"alias\":\"" + raw + "\"}\nclient->>target: Read";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         SequenceParticipant participant = default;
         foreach (var value in document.Descendants<SequenceParticipant>())

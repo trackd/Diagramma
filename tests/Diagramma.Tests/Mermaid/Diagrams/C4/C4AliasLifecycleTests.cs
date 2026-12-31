@@ -12,7 +12,7 @@ public sealed class C4AliasLifecycleTests {
     public void RenamedAlias_ResolvesRelationshipsWithoutChangingOriginalSyntax(bool modern) {
         const string source = "C4Context\naccTitle: Alias example\nSystem(a,\"A\")\nSystem(b,\"B\")\nUpdateElementStyle(a,$alias=\"later\")\nRel(later,b,\"Uses\")";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Arrange(document, modern);
         Assert.Equal(new[] { "later", "b" }, Nodes(scene).Select(part => part.Id));
         var edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
@@ -35,7 +35,7 @@ public sealed class C4AliasLifecycleTests {
     public void DeclarationAfterRename_UpdatesOneIdentityAndKeepsEffectiveFieldOrder(bool modern) {
         const string source = "C4Container\nPerson(a,\"First\",\"Inherited description\")\nSystem(b,\"B\")\nUpdateElementStyle(a,$alias=\"later\",$bgColor=\"red\")\nContainer(later,\"Final\",\"Tech\")\nRel(later,b,\"Uses\")";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Arrange(document, modern);
         var nodes = Nodes(scene);
         Assert.Equal(new[] { "later", "b" }, nodes.Select(part => part.Id));
@@ -57,7 +57,7 @@ public sealed class C4AliasLifecycleTests {
     public void ReusingTheOldAlias_CreatesANewIdentityWithSeparateStyles(bool modern) {
         const string source = "C4Context\nSystem(a,\"Original\")\nSystem(b,\"B\")\nUpdateElementStyle(a,$alias=\"later\",$bgColor=\"red\")\nSystem(a,\"New\")\nUpdateElementStyle(a,$bgColor=\"blue\")\nRel(later,a,\"Different identities\")";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         string? title = null;
         var graph = Assert.IsType<Diagramma.Layout.Pixels.Drawing.PixelGraph>(C4Layout.Arrange(document, Options(modern), ref title));
         Assert.Equal(new[] { "later", "b", "a" }, graph.Boxes.Select(box => box.Id));
@@ -76,7 +76,7 @@ public sealed class C4AliasLifecycleTests {
     public void RenameChains_SelfRenamesAndMissingStyleTargetsPreserveSourceOrder() {
         const string source = "C4Context\nUpdateElementStyle(a,$alias=\"ignored\")\nSystem(a,\"Original\")\nUpdateElementStyle(a,$alias=\"second\")\nUpdateElementStyle(a,$label=\"Wrong old target\")\nUpdateElementStyle(second,$alias=\"last\")\nUpdateElementStyle(last,$alias=\"last\",$label=\"Final\")";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var node = Assert.Single(Nodes(Arrange(document, true)));
         Assert.Equal("last", node.Id);
         Assert.Equal("Final\n[Software System]", node.Text);
@@ -87,7 +87,7 @@ public sealed class C4AliasLifecycleTests {
     public void OldAliasWithoutRedeclaration_IsRejectedAtTheWrittenRelationship() {
         const string source = "C4Context\nSystem(a,\"A\")\nSystem(b,\"B\")\nUpdateElementStyle(a,$alias=\"later\")\nRel(a,b,\"Old name\")";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.True(document.HasErrors);
         Assert.Null(OrNull.Arrange(document, Options(true)));
         var error = Assert.Single(document.Diagnostics.ToArray());
@@ -100,7 +100,7 @@ public sealed class C4AliasLifecycleTests {
     public void ForwardRelationships_UseTheFinalAliasButFutureStyleTargetsRemainNoops() {
         const string source = "C4Context\nRel(later,b,\"Ahead\")\nUpdateElementStyle(later,$label=\"Too early\")\nSystem(a,\"Original\")\nUpdateElementStyle(a,$alias=\"later\")\nSystem(b,\"B\")";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Arrange(document, true);
         var edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
         Assert.Equal("later", scene.Parts[edge.From].Id);
@@ -113,10 +113,10 @@ public sealed class C4AliasLifecycleTests {
         const string body = "C4Context\nSystem(a,\"Original\")\nUpdateElementStyle(a,$alias=\"later\")\nSystem(later,\"Final\")";
         using var context = new MermaidParserContext();
         var options = Options(true) with { MaxNodes = 1 };
-        var document = context.Parse(body);
+        var document = context.ParseReused(body);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.Equal("Final\n[Software System]", Assert.Single(Nodes(scene)).Text);
-        var reused = context.Parse(body + "\nSystem(a,\"New\")");
+        var reused = context.ParseReused(body + "\nSystem(a,\"New\")");
         Assert.Null(OrNull.Arrange(reused, options));
         var error = Assert.Single(reused.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TooManyNodes, error.Code);
@@ -126,8 +126,8 @@ public sealed class C4AliasLifecycleTests {
     [Fact]
     public void ReusingParserContext_DoesNotCarryAliasesIntoTheNextDocument() {
         using var context = new MermaidParserContext();
-        var first = Arrange(context.Parse("C4Context\nSystem(a,\"First\")\nUpdateElementStyle(a,$alias=\"later\")"), true);
-        var next = Arrange(context.Parse("C4Context\nSystem(a,\"Next\")"), true);
+        var first = Arrange(context.ParseReused("C4Context\nSystem(a,\"First\")\nUpdateElementStyle(a,$alias=\"later\")"), true);
+        var next = Arrange(context.ParseReused("C4Context\nSystem(a,\"Next\")"), true);
         Assert.Equal("later", Assert.Single(Nodes(first)).Id);
         Assert.Equal("a", Assert.Single(Nodes(next)).Id);
         Assert.Equal("First\n[Software System]", Assert.Single(Nodes(first)).Text);
@@ -138,7 +138,7 @@ public sealed class C4AliasLifecycleTests {
     public void AliasCollision_UsesTheEarliestIdentityWithoutDeletingEitherNode() {
         const string source = "C4Context\nSystem(a,\"Original A\")\nSystem(b,\"Original B\")\nSystem(target,\"Target\")\nUpdateElementStyle(a,$alias=\"b\")\nRel(b,target,\"Winner\")";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Arrange(document, true);
         Assert.Equal(new[] { "b", "b", "target" }, Nodes(scene).Select(part => part.Id));
         var edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
@@ -150,7 +150,7 @@ public sealed class C4AliasLifecycleTests {
     public void RenamingAwayFromCollision_DoesNotRestoreTheDisplacedBinding() {
         const string source = "C4Context\nSystem(a,\"Original A\")\nSystem(b,\"Original B\")\nUpdateElementStyle(a,$alias=\"b\")\nUpdateElementStyle(b,$alias=\"c\")\nUpdateElementStyle(b,$label=\"Wrong restored target\")\nSystem(b,\"New B\")\nRel(b,c,\"New identity\")";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Arrange(document, true);
         Assert.Equal(new[] { "c", "b", "b" }, Nodes(scene).Select(part => part.Id));
         Assert.Equal(new[] { "Original A\n[Software System]", "Original B\n[Software System]", "New B\n[Software System]" }, Nodes(scene).Select(part => part.Text));
@@ -164,7 +164,7 @@ public sealed class C4AliasLifecycleTests {
     public void MultipleAliasArguments_KeepTheirIntermediateBindingEffectsAndOneStyleTarget() {
         const string source = "C4Context\nSystem(a,\"Original A\")\nSystem(b,\"Original B\")\nUpdateElementStyle(a,$alias=\"b\",$alias=\"c\",$label=\"Final A\")\nUpdateElementStyle(b,$label=\"Wrong recovered B\")";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var nodes = Nodes(Arrange(document, true));
         Assert.Equal(new[] { "c", "b" }, nodes.Select(part => part.Id));
         Assert.Equal("Final A\n[Software System]", nodes[0].Text);
@@ -176,7 +176,7 @@ public sealed class C4AliasLifecycleTests {
     public void LaterCollisionOwner_DoesNotStealTheEarlierBinding() {
         const string source = "C4Context\nSystem(a,\"Original A\")\nSystem(b,\"Original B\")\nUpdateElementStyle(b,$alias=\"a\")\nUpdateElementStyle(a,$label=\"Winner\")";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var nodes = Nodes(Arrange(document, true));
         Assert.Equal(new[] { "a", "a" }, nodes.Select(part => part.Id));
         Assert.Equal("Winner\n[Software System]", nodes[0].Text);
@@ -188,7 +188,7 @@ public sealed class C4AliasLifecycleTests {
     public void EmptyNamedAlias_IsRejectedByGrammarAtTheClosingQuote() {
         const string source = "C4Context\nSystem(a,\"A\")\nSystem(b,\"B\")\nUpdateElementStyle(a,$alias=\"\")\nRel(\"\",b,\"Empty alias\")";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.True(document.HasErrors);
         var error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.InvalidArguments, error.Code);
@@ -202,7 +202,7 @@ public sealed class C4AliasLifecycleTests {
     public void BoundaryRename_KeepsChildrenAttachedAndNewEndpointsResolvable(bool modern) {
         const string source = "C4Context\nSystem_Boundary(group,\"Group\") {\nSystem(a,\"A\")\n}\nSystem(target,\"Target\")\nUpdateElementStyle(group,$alias=\"panel\")\nRel(panel,target,\"Group connection\")";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Arrange(document, modern);
         int group = scene.Parts.ToList().FindIndex(part => part.Id == "panel");
         int child = scene.Parts.ToList().FindIndex(part => part.Id == "a");
@@ -225,7 +225,7 @@ public sealed class C4AliasLifecycleTests {
         int last = -1;
         bool valid = false;
         void Read() {
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             using var structure = C4Structure.Create(document, true, 10, out valid);
             last = structure.Endpoint(document, new SourceSpan(source.IndexOf("later", StringComparison.Ordinal), 5));
             alias = structure.Alias(last);
@@ -245,7 +245,7 @@ public sealed class C4AliasLifecycleTests {
     public void ReusingAnOldBoundaryAlias_CreatesASeparateGroupWithoutMovingItsChildren(bool modern) {
         const string source = "C4Context\nSystem_Boundary(group,\"Original group\") {\nSystem(a,\"A\")\n}\nUpdateElementStyle(group,$alias=\"panel\")\nSystem_Boundary(group,\"New group\") {\nSystem(b,\"B\")\n}";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         var scene = Arrange(document, modern);
         Assert.Equal(2, scene.Parts.Count(part => part.Kind == ScenePartKind.Group));
@@ -260,7 +260,7 @@ public sealed class C4AliasLifecycleTests {
     public void BoundaryRedeclarations_MergeMembershipAndKeepTheirOriginalSyntaxRows(bool modern) {
         const string source = "C4Context\nSystem_Boundary(group,\"Original group\") {\nSystem(a,\"A\")\n}\nSystem_Boundary(group,\"Final group\") {\nSystem(b,\"B\")\n}";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         var scene = Arrange(document, modern);
         Assert.Equal("Final group\n[SYSTEM]", Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Group).Text);
@@ -279,7 +279,7 @@ public sealed class C4AliasLifecycleTests {
     public void ElementAndBoundaryNamespaces_CanShareAnAliasAndKeepElementLookupPriority() {
         const string source = "C4Context\nSystem(shared,\"First element\")\nSystem(shared,\"Final element\")\nSystem_Boundary(shared,\"Group\") {\nSystem(child,\"Child\")\n}\nUpdateElementStyle(shared,$label=\"Styled element\")\nRel(shared,child,\"Uses\")";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         var scene = Arrange(document, true);
         Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Group && part.Id == "shared");
@@ -304,7 +304,7 @@ public sealed class C4AliasLifecycleTests {
     public void BoundaryRedeclarations_InheritDescriptionButRestoreTheirMacroType(bool modern) {
         const string source = "C4Deployment\nNode(group,\"Original\",\"Custom\",\"Inherited description\") {\nSystem(a,\"A\")\n}\nSystem_Boundary(group,\"Final\") {\nSystem(b,\"B\")\n}";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Arrange(document, modern);
         Assert.Equal("Final\n[SYSTEM]\nInherited description", Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Group).Text);
         AssertInside(scene, "a", "group");
@@ -316,7 +316,7 @@ public sealed class C4AliasLifecycleTests {
     public void RenamedBoundary_KeepsItsLexicalDirectionWhenTheOldAliasIsReused() {
         const string source = "C4Context\nSystem_Boundary(group,\"Original\") {\ndirection LR\nSystem(a,\"A\")\nSystem(b,\"B\")\n}\nUpdateElementStyle(group,$alias=\"panel\")\nSystem_Boundary(group,\"New\") {\ndirection TB\nSystem(c,\"C\")\nSystem(d,\"D\")\n}";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         string? caption = null;
         var graph = Assert.IsType<PixelGraph>(C4Layout.Arrange(document, Options(true), ref caption));
         Assert.Equal(new[] { "panel", "a", "b", "group", "c", "d" }, graph.Boxes.Select(box => box.Id));

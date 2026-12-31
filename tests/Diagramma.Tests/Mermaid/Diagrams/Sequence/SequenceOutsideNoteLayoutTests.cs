@@ -21,7 +21,7 @@ public sealed class SequenceOutsideNoteLayoutTests {
     [Fact]
     public void OutsideNotes_InANarrowImplicitHostKeepFittedTextReadableWithoutShrinkingFonts() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source);
+        var document = context.ParseReused(Source);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 };
         Assert.True(SequencePixelLayout.Arrange(document, options, null, out var drawing, out var size));
         Assert.True(SequencePixelLayout.Arrange(document, options with { Width = null }, null, out var natural, out _));
@@ -82,7 +82,7 @@ public sealed class SequenceOutsideNoteLayoutTests {
     public void OutsideNoteCompaction_PreservesTheCurrentSourceFontContext(string fontSize, string family) {
         string source = "%%{init:{'themeVariables':{'fontSize':'" + fontSize + "','fontFamily':'" + family + "'}}}%%\n" + Source;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         Assert.True(SequencePixelLayout.Arrange(document, ThemeReader.DiagramTypography(document, options), null, out var natural, out _));
         Assert.True(SequencePixelLayout.Arrange(document, ThemeReader.DiagramTypography(document, options with { Width = 300 }), null, out var narrow, out _));
@@ -96,7 +96,7 @@ public sealed class SequenceOutsideNoteLayoutTests {
     public void OutsideNotes_KeepTheAuthoredWideActivationReserve(int width) {
         const string source = "%%{init:{'sequence':{'activationWidth':80}}}%%\nsequenceDiagram\nparticipant A\nparticipant B\nactivate A\nactivate A\nactivate B\nactivate B\nNote left of A: Before\nNote right of B: After\ndeactivate B\ndeactivate B\ndeactivate A\ndeactivate A";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         Assert.True(SequencePixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width },
             null, out _, out _, out var layout));
@@ -109,7 +109,7 @@ public sealed class SequenceOutsideNoteLayoutTests {
     public void MarkupOutsideNote_UsesItsDecodedTextAndRetainsAuthoredMarkupSpans() {
         string source = Source.Replace("Before", "<b>Before</b>", StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 };
         Assert.True(SequencePixelLayout.Arrange(document, options, null, out var drawing, out var size));
         Assert.True(SequencePixelLayout.Arrange(document, options with { Width = null }, null, out var natural, out _));

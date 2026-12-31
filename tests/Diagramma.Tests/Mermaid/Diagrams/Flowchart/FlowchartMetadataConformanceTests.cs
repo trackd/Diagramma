@@ -9,7 +9,7 @@ public sealed class FlowchartMetadataConformanceTests {
     public void MetadataAfterShape_KeepsPropertySource(string statement) {
         string source = "flowchart TB\n" + statement + "\nA --> B";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         int properties = 0;
         foreach (FlowchartNodeProperty property in document.Descendants<FlowchartNodeProperty>()) {
@@ -19,9 +19,9 @@ public sealed class FlowchartMetadataConformanceTests {
         }
         Assert.Equal(2, properties);
         for (int i = 0; i < 4; i++)
-            Assert.False(context.Parse(source).HasErrors);
-        long allocated = Allocations.Measure(() => context.Parse(source));
-        MermaidDocument reused = context.Parse(source);
+            Assert.False(context.ParseReused(source).HasErrors);
+        long allocated = Allocations.Measure(() => context.ParseReused(source));
+        MermaidDocument reused = context.ParseReused(source);
         Assert.False(reused.HasErrors);
         Assert.Equal(0, allocated);
     }
@@ -35,7 +35,7 @@ public sealed class FlowchartMetadataConformanceTests {
         string source = "flowchart TD\nStart --> A\nsubgraph one [My Group]\nA --> B\nA --> A\nend\none --> End\none@{ view: collapsed }" +
             (expanded ? "\none@{ view: expanded }" : "");
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         foreach (FlowchartSubgraph group in document.Descendants<FlowchartSubgraph>())
             Assert.Equal(!expanded, group.IsCollapsed);
@@ -58,7 +58,7 @@ public sealed class FlowchartMetadataConformanceTests {
         // Mermaid 13's text (flowDb.spec.ts#6, subgraph.spec.js#24): the subgraph is a box marked + holding its title, its members
         // hidden and their edges ending at the box; the text refused it (UnsupportedAttribute).
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("flowchart LR\na --> x\nsubgraph S [Big group]\n  x --> y\nend\ny --> b\nS@{ view: collapsed }");
+        MermaidDocument document = context.ParseReused("flowchart LR\na --> x\nsubgraph S [Big group]\n  x --> y\nend\ny --> b\nS@{ view: collapsed }");
         string[] lines = Assert.IsType<TextScene>(OrNull.ArrangeText(document)).ToText(CellCharset.Unicode).Split('\n');
         Assert.False(document.HasErrors);
         Assert.Contains(lines, line => line.Contains("┌+──────────┐", StringComparison.Ordinal));

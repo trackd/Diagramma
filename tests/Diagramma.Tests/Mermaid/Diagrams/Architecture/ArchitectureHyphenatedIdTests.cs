@@ -16,7 +16,7 @@ public sealed class ArchitectureHyphenatedIdTests {
         string statement = "a--b:R " + operation + " L:c--d";
         string source = "architecture-beta\nservice a--b[API]\nservice c--d[Data]\n" + statement;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         var edges = new List<ArchitectureEdge>();
         foreach (var edge in document.Descendants<ArchitectureEdge>())
@@ -47,7 +47,7 @@ public sealed class ArchitectureHyphenatedIdTests {
         string statement = id + (group ? "{group}" : "") + ":R " + operation + " L:c--d";
         string source = "architecture-beta\ngroup g\nservice " + id + "[API]" + (group ? " in g" : "") + "\nservice c--d[Data]\n" + statement;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         var edges = new List<ArchitectureEdge>();
         foreach (var edge in document.Descendants<ArchitectureEdge>())
@@ -68,7 +68,7 @@ public sealed class ArchitectureHyphenatedIdTests {
         const string source = "architecture-beta\nservice a--b[API]\nservice c--d[Data]\na--b:R <--> L:c--d";
         using var context = new MermaidParserContext();
         for (int index = 0; index < 5; index++)
-            Assert.False(context.Parse(source).HasErrors);
-        Assert.Equal(0, Allocations.Measure(() => context.Parse(source)));
+            Assert.False(context.ParseReused(source).HasErrors);
+        Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source)));
     }
 }

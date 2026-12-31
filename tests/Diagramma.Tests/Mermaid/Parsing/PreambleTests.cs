@@ -60,9 +60,9 @@ public sealed class PreambleTests {
     public void DirectiveInsideTheHeaderWord_IsCut(string body) {
         string source = body[..3] + Directive.TrimEnd('\n') + body[3..];
         using var context = new MermaidParserContext();
-        MermaidDocument plain = context.Parse(body);
+        MermaidDocument plain = context.ParseReused(body);
         IDiagramParser? expected = plain.Parser;
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors, string.Join("; ", document.Diagnostics.ToArray()));
         Assert.Same(expected, document.Parser);
         Assert.Equal(source, document.Source);
@@ -75,10 +75,10 @@ public sealed class PreambleTests {
         const string dark = "%%{init: { \"theme\":\n \"dark\" }}%%";
         int word = body.AsSpan().IndexOfAny(' ', '\n');
         using var context = new MermaidParserContext();
-        Assert.Equal(DiagramTheme.ClassicDark.Background, MermaidDiagram.Arrange(context.Parse(dark + "\n" + body), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }).Theme!.Background);
+        Assert.Equal(DiagramTheme.ClassicDark.Background, MermaidDiagram.Arrange(context.ParseReused(dark + "\n" + body), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }).Theme!.Background);
         foreach (string source in (string[])[body[..3] + dark + body[3..], body[..1] + dark + body[1..2] + "%%{wrap}%%" + body[2..],
             body[..word] + dark + body[word..], dark + body, dark + " " + body, "%% note\n" + body[..2] + dark + body[2..]]) {
-            MermaidDocument document = context.Parse(source);
+            MermaidDocument document = context.ParseReused(source);
             Assert.False(document.HasErrors, source + ": " + string.Join("; ", document.Diagnostics.ToArray()));
             Directive directive = All<Directive>(document)[0];
             Assert.Equal((dark, "init", "{ \"theme\":\n \"dark\" }"), (directive.Node.Text.ToString(), directive.Name.ToString(), directive.Arguments.ToString()));
@@ -91,15 +91,15 @@ public sealed class PreambleTests {
     [Fact]
     public void DirectiveInsideTheHeaderWord_SetsTheTypesOwnOptions() {
         using var context = new MermaidParserContext();
-        Assert.Equal(220, JourneyConfiguration.JourneyGeometry(context.Parse("jou%%{init: {\"journey\":{\"width\":220}}}%%rney\nTask: 5")).Width);
-        Assert.Equal(700, QuadrantConfiguration.QuadrantGeometry(context.Parse("quad%%{init: {\"quadrantChart\":{\"chartWidth\":700}}}%%rantChart\nTask: [0.5, 0.5]"))!.Value.Width);
-        Assert.Equal(90, FlowchartConfiguration.FlowchartGeometry(context.Parse("flow%%{init: {\"flowchart\":{\"nodeSpacing\":90}}}%%chart TD\nA")).NodeSpacing);
+        Assert.Equal(220, JourneyConfiguration.JourneyGeometry(context.ParseReused("jou%%{init: {\"journey\":{\"width\":220}}}%%rney\nTask: 5")).Width);
+        Assert.Equal(700, QuadrantConfiguration.QuadrantGeometry(context.ParseReused("quad%%{init: {\"quadrantChart\":{\"chartWidth\":700}}}%%rantChart\nTask: [0.5, 0.5]"))!.Value.Width);
+        Assert.Equal(90, FlowchartConfiguration.FlowchartGeometry(context.ParseReused("flow%%{init: {\"flowchart\":{\"nodeSpacing\":90}}}%%chart TD\nA")).NodeSpacing);
     }
 
     [Fact]
     public void InvalidDirectiveInsideTheHeaderWord_IsReportedWhereItIsWritten() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("jou%%{init: {bad}}%%rney\nTask: 5");
+        MermaidDocument document = context.ParseReused("jou%%{init: {bad}}%%rney\nTask: 5");
         Assert.False(document.HasErrors);
         Diagnostic warning = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal((DiagnosticCode.InvalidDirective, "{bad}"), (warning.Code, Text(document, warning.Span)));
@@ -110,7 +110,7 @@ public sealed class PreambleTests {
     public void TreePath_KeepsThePreambleInTheDocument(string body) {
         string source = Full(body);
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors, string.Join("; ", document.Diagnostics.ToArray()));
 
         Assert.True(document.TryGetFrontMatter(out FrontMatter frontMatter));
@@ -176,7 +176,7 @@ public sealed class PreambleTests {
     [Fact]
     public void Pipeline_SkipsThePreambleToFindTheHeader() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("\n---\ntitle: x\n---\n%% comment\n%%{init: {}}%%\n\n  pie\n\"A\" : 1");
+        MermaidDocument document = context.ParseReused("\n---\ntitle: x\n---\n%% comment\n%%{init: {}}%%\n\n  pie\n\"A\" : 1");
         Assert.False(document.HasErrors, string.Join("; ", document.Diagnostics.ToArray()));
         Assert.Single(All<PieDiagram>(document));
         Assert.Equal(document.Source.IndexOf("pie", StringComparison.Ordinal), All<PieDiagram>(document)[0].Node.Span.Start);
@@ -187,7 +187,7 @@ public sealed class PreambleTests {
         // Mermaid 13 skips front matter, directives, comments and blank lines to find the keyword, and nothing else.
         using var context = new MermaidParserContext();
         const string source = "---\ntitle: x\n---\n%%{init: {}}%%\naccTitle: t\npie\n\"A\" : 1";
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.True(document.HasErrors);
         Assert.Empty(All<PieDiagram>(document));
         Assert.Equal(source.IndexOf("accTitle", StringComparison.Ordinal), document.Diagnostics[0].Span.Start);
@@ -197,7 +197,7 @@ public sealed class PreambleTests {
     public void Spans_PointAtTheWrittenText() {
         const string source = "---\ntitle: \"Quoted # not a comment\"\ndisplayMode: compact # comment\nblock: |\n  line\n---\n%%{ wrap }%%\nflowchart TD\n  accTitle :  Spaced  \n  accDescr{ inline }\nA --> B";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors, string.Join("; ", document.Diagnostics.ToArray()));
         Assert.True(document.TryGetFrontMatter(out FrontMatter frontMatter));
         Assert.Equal("Quoted # not a comment", frontMatter.Title.ToString());
@@ -237,7 +237,7 @@ public sealed class PreambleTests {
     [InlineData("flowchart TD\nA --> B\n%%{ never closed\nC --> D", "A,B,C,D")]
     public void UnclosedDirectives_TakeTheTextAfterThemWithAWarning(string source, string nodes) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.InvalidDirective && diagnostic.Severity == DiagnosticSeverity.Warning);
         Assert.Equal(nodes, string.Join(',', MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }).Parts.Where(p => p.Kind == ScenePartKind.Node).Select(p => p.Id)));
@@ -254,7 +254,7 @@ public sealed class PreambleTests {
     [InlineData("plain \\n", "plain \\n")]
     public void FrontMatterScalars_DecodeYamlEscapes(string written, string expected) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("---\ntitle: " + written + "\ndisplayMode: " + written + "\n---\npie\n\"A\" : 1");
+        MermaidDocument document = context.ParseReused("---\ntitle: " + written + "\ndisplayMode: " + written + "\n---\npie\n\"A\" : 1");
         Assert.False(document.HasErrors);
         Assert.True(document.TryGetFrontMatter(out FrontMatter frontMatter));
         Assert.Equal(expected, frontMatter.DecodedTitle.ToString());
@@ -301,7 +301,7 @@ public sealed class PreambleTests {
     [InlineData("sequenceDiagram\naccDescr { a } trailing\nA->>B: x", DiagnosticCode.InvalidMessage)]
     public void MalformedPreamble_IsReported(string source, DiagnosticCode code) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == code && diagnostic.Severity == DiagnosticSeverity.Error);
         Assert.False(MermaidDiagram.TryArrangeText(source, out _));
     }
@@ -312,7 +312,7 @@ public sealed class PreambleTests {
     public void SceneLimits_AreLoweringDiagnosticsNotParseErrors(string metadata) {
         string source = "flowchart TD\n" + metadata + "\nA --> B";
         using var context = new MermaidParserContext();
-        Assert.False(context.Parse(source).HasErrors);
+        Assert.False(context.ParseReused(source).HasErrors);
         Assert.False(SceneParser.TryCreateScene(source, 80, null, null, null, out _));
     }
 
@@ -322,7 +322,7 @@ public sealed class PreambleTests {
         string longDescription = "flowchart TD\naccDescr: " + new string('x', 4097) + "\nA --> B";
         using var context = new MermaidParserContext();
         foreach (string source in new[] { longFrontMatter, longDescription }) {
-            Assert.False(context.Parse(source).HasErrors);
+            Assert.False(context.ParseReused(source).HasErrors);
             Assert.False(MermaidDiagram.TryArrangeText(source, out _));
         }
 
@@ -337,7 +337,7 @@ public sealed class PreambleTests {
     [InlineData("timeline\n# comment\n2020 : Launch")]
     public void HashComments_AreSkippedForTheTypesThatAllowThem(string source) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors, string.Join("; ", document.Diagnostics.ToArray()));
         Assert.NotNull(MermaidDiagram.ArrangeText(source));
     }
@@ -347,7 +347,7 @@ public sealed class PreambleTests {
     [InlineData("sequenceDiagram\ntitle: Greeting\nA->>B: hello", SyntaxKind.SequenceDiagram)]
     public void SharedTitle_Sequence(string source, SyntaxKind diagram) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors, string.Join("; ", document.Diagnostics.ToArray()));
         Title title = Assert.Single(All<Title>(document));
         Assert.Equal(SyntaxKind.Title, title.Node.Kind);
@@ -361,15 +361,15 @@ public sealed class PreambleTests {
     [Fact]
     public void SharedTitle_MatchesEveryTypesTitleAndPrefersTheBody() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("---\ntitle: Front\n---\npie title Body\n\"A\" : 1");
+        MermaidDocument document = context.ParseReused("---\ntitle: Front\n---\npie title Body\n\"A\" : 1");
         Assert.Equal(SyntaxKind.Title, Assert.Single(All<Title>(document)).Node.Kind);
         Assert.True(document.TryGetTitle(out SourceSpan span));
         Assert.Equal("Body", document.Text(span).ToString());
-        document = context.Parse("---\ntitle: Front\n---\nflowchart TD\nA --> B");
+        document = context.ParseReused("---\ntitle: Front\n---\nflowchart TD\nA --> B");
         Assert.Empty(All<Title>(document));
         Assert.True(document.TryGetTitle(out span));
         Assert.Equal("Front", document.Text(span).ToString());
-        document = context.Parse("flowchart TD\nA --> B");
+        document = context.ParseReused("flowchart TD\nA --> B");
         Assert.False(document.TryGetTitle(out _));
         Assert.False(document.TryGetFrontMatter(out _));
     }
@@ -377,7 +377,7 @@ public sealed class PreambleTests {
     [Fact]
     public void ClassAndEntityBodies_KeepAccessibilityWordsAsMembers() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("classDiagram\nclass A {\n  accTitle: string\n}");
+        MermaidDocument document = context.ParseReused("classDiagram\nclass A {\n  accTitle: string\n}");
         Assert.Empty(All<AccessibleTitle>(document));
         Assert.Single(All<ClassMember>(document));
     }
@@ -389,17 +389,17 @@ public sealed class PreambleTests {
         string pie = Full("pie\n\"A\" : 1");
         using var context = new MermaidParserContext();
         for (int i = 0; i < 3; i++) {
-            Assert.False(context.Parse(source).HasErrors);
-            Assert.False(context.Parse(sequence).HasErrors);
-            Assert.False(context.Parse(pie).HasErrors);
+            Assert.False(context.ParseReused(source).HasErrors);
+            Assert.False(context.ParseReused(sequence).HasErrors);
+            Assert.False(context.ParseReused(pie).HasErrors);
         }
 
         Assert.Equal(0, Allocations.Measure(() => {
-            context.Parse(source);
-            context.Parse(sequence);
-            context.Parse(pie);
+            context.ParseReused(source);
+            context.ParseReused(sequence);
+            context.ParseReused(pie);
         }));
-        MermaidDocument document = context.Parse(pie);
+        MermaidDocument document = context.ParseReused(pie);
         Assert.True(document.TryGetFrontMatter(out _));
     }
 }

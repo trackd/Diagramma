@@ -39,7 +39,7 @@ public sealed class C4DarkInkTests {
 
     private static PixelSceneBuilder Draw(DiagramTheme theme, out PixelGraph graph) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source);
+        var document = context.ParseReused(Source);
         string? caption = null;
         graph = Assert.IsType<PixelGraph>(C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, ref caption));
         var drawing = new PixelSceneBuilder();

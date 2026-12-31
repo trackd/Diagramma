@@ -20,7 +20,7 @@ public sealed class ArchitectureBodyYamlPolicyTests {
         foreach (string newline in new[] { "\n", "\r\n", "\r" }) {
             string source = (Prefix + opening + "---\n" + Hidden + "---" + trailing + "\n" + Suffix).Replace("\n", newline, StringComparison.Ordinal);
             using var context = new MermaidParserContext();
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             Assert.False(document.HasErrors);
             AssertVisibleNodes(document);
             foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
@@ -32,7 +32,7 @@ public sealed class ArchitectureBodyYamlPolicyTests {
                 var part = Assert.Single(scene.Parts, part => part.Id == "b");
                 Assert.Equal("service b(database)[Data]", document.Text(part.SourceSpan!.Value).ToString());
             }
-            Assert.Equal(0, Allocations.Measure(() => context.Parse(source), warmup: 256));
+            Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source), warmup: 256));
         }
     }
 
@@ -43,14 +43,14 @@ public sealed class ArchitectureBodyYamlPolicyTests {
         foreach (string newline in new[] { "\n", "\r\n", "\r" }) {
             string source = (Prefix + "---\nservice hidden\n" + indentation + "---\n" + Suffix).Replace("\n", newline, StringComparison.Ordinal);
             using var context = new MermaidParserContext();
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             // As in Mermaid, an indented `---` closes nothing: both dash lines are errors, and the services between them are read.
             var diagnostic = document.Diagnostics.ToArray()[0];
             Assert.Equal(DiagnosticCode.UnexpectedToken, diagnostic.Code);
             Assert.Equal(source.IndexOf("---", StringComparison.Ordinal), diagnostic.Span.Start);
             Assert.Null(OrNull.Arrange(document));
-            Assert.Equal(0, Allocations.Measure(() => context.Parse(source), warmup: 256));
-            document = context.Parse(Prefix + Suffix);
+            Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source), warmup: 256));
+            document = context.ParseReused(Prefix + Suffix);
             Assert.False(document.HasErrors);
             AssertVisibleNodes(document);
         }

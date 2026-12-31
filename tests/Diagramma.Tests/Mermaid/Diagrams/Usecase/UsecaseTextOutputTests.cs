@@ -12,7 +12,7 @@ public sealed class UsecaseTextOutputTests {
 
     private static string Draw(string source, CellCharset charset) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         return Assert.IsType<TextScene>(OrNull.ArrangeText(document, new TextLayoutOptions { Width = 160 })).ToText(charset);
     }
@@ -52,7 +52,7 @@ public sealed class UsecaseTextOutputTests {
     [InlineData("usecase-beta\ndirection TB")]
     public void EmptyDiagram_DrawsNoText(string source) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         Assert.Null(OrNull.ArrangeText(document));
         Assert.Null(OrNull.ArrangeText(document, new TextLayoutOptions { Width = 160 }));

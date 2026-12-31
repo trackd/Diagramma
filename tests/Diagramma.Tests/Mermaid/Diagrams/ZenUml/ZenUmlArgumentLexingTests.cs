@@ -15,7 +15,7 @@ public sealed class ZenUmlArgumentLexingTests {
         string arguments = "\"bad" + newline + "value";
         string source = "zenuml\n" + head + "(" + arguments + "){Store.load()}\nEnd.read()";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.True(document.HasErrors);
         var diagnostic = Assert.Single(document.Diagnostics.ToArray(), item => item.Code == DiagnosticCode.UnterminatedString);
         Assert.Equal(source.IndexOf('"'), diagnostic.Span.Start);
@@ -47,7 +47,7 @@ public sealed class ZenUmlArgumentLexingTests {
     public void ArgumentComments_DoNotBecomeNotesOnNestedOrFollowingStatements() {
         const string source = "zenuml\n// Before\nApi.read(value // Inside\n, other){Store.load()}\n// After\nEnd.read()";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         foreach (var statement in document.Descendants<ZenUmlStatement>()) {
             string expected = statement.To.Name.SequenceEqual("Api") ? "Before" : statement.To.Name.SequenceEqual("End") ? "After" : string.Empty;
@@ -66,7 +66,7 @@ public sealed class ZenUmlArgumentLexingAllocationTests {
         using var context = new MermaidParserContext();
         int calls = 0;
         void Parse() {
-            var document = context.Parse(source, ZenUmlParser.Instance);
+            var document = context.ParseReused(source, ZenUmlParser.Instance);
             if (document.HasErrors != errors)
                 throw new InvalidOperationException("Argument recovery changed error state.");
             foreach (var statement in document.Descendants<ZenUmlStatement>())

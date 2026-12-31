@@ -110,7 +110,7 @@ public sealed class LayeredBudgetTests {
                 source.Append('n').Append(Math.Min(from, to)).Append(link).Append('n').Append(Math.Max(from, to)).Append(header[0] == 'e' ? " : r\n" : "\n");
             }
             using var context = new MermaidParserContext();
-            MermaidDocument document = context.Parse(source.ToString());
+            MermaidDocument document = context.ParseReused(source.ToString());
             Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
             Diagnostic[] warnings = [.. document.Diagnostics.ToArray().Where(diagnostic => diagnostic.Code == DiagnosticCode.StraightRoutes)];
             Assert.Equal(straight ? 1 : 0, warnings.Length);
@@ -140,7 +140,7 @@ public sealed class LayeredBudgetTests {
 
     private static Diagnostic[] Warnings(string source, int vertices) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxVertices = vertices }));
         return [.. document.Diagnostics.ToArray().Where(diagnostic => diagnostic.Code == DiagnosticCode.StraightRoutes)];
     }

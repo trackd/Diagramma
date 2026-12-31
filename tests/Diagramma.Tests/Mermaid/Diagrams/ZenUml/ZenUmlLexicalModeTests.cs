@@ -11,7 +11,7 @@ public sealed class ZenUmlLexicalModeTests {
     public void AdjacentArrowStatement_PreservesFollowingCallAndSeparateSourceOwnership(string body, string first) {
         string source = "zenuml\n" + body;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         var edges = scene.Parts.Where(part => part.Kind == ScenePartKind.Edge).ToArray();
@@ -31,7 +31,7 @@ public sealed class ZenUmlLexicalModeTests {
     public void OpaqueRecovery_PreservesTheFollowingCallAtItsOriginalSource(string body) {
         string source = "zenuml\n" + body;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.True(document.HasErrors);
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Span == new SourceSpan(source.IndexOf(':'), 1));
         int found = 0;
@@ -55,9 +55,9 @@ public sealed class ZenUmlLexicalModeAllocationTests {
     public void LexicalStateParsing_ReusesPooledStorageWithoutAllocating(string body, bool errors) {
         string source = "zenuml\n" + body;
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source, ZenUmlParser.Instance);
+        MermaidDocument document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.Equal(errors, document.HasErrors);
-        Assert.Equal(0, Allocations.Measure(() => document = context.Parse(source, ZenUmlParser.Instance), warmup: 256));
+        Assert.Equal(0, Allocations.Measure(() => document = context.ParseReused(source, ZenUmlParser.Instance), warmup: 256));
         Assert.Equal(errors, document.HasErrors);
     }
 }

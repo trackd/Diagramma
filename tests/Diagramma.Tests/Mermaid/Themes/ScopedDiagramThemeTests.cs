@@ -18,7 +18,7 @@ public sealed class ScopedDiagramThemeTests {
     public void ScopedTheme_OverridesTheRootAndHonorsTheHostOptOut(string family, bool modern) {
         string source = "%%{init:{\"theme\":\"forest\",\"" + family + "\":{\"theme\":\"dark\"}}}%%\n" + Body(family);
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Arrange(document, modern);
         Assert.Equal(modern ? DiagramTheme.Dark.Background : DiagramTheme.ClassicDark.Background, scene.Theme!.Background);
         Assert.Equal(source, document.SourceText);
@@ -33,15 +33,15 @@ public sealed class ScopedDiagramThemeTests {
     public void SwimlaneTheme_OverridesSharedFlowchartThemeWithoutLeakingToOrdinaryFlowcharts() {
         const string prefix = "%%{init:{\"theme\":\"neutral\",\"flowchart\":{\"theme\":\"forest\"},\"swimlane\":{\"theme\":\"dark\"}}}%%\n";
         using var context = new MermaidParserContext();
-        Assert.Equal(DiagramTheme.Dark.Background, Arrange(context.Parse(prefix + Body("swimlane")), true).Theme!.Background);
-        Assert.Equal(DiagramTheme.Forest.Background, Arrange(context.Parse(prefix + "flowchart LR\nA --> B"), true).Theme!.Background);
-        Assert.Equal(DiagramTheme.Neutral.Background, Arrange(context.Parse(prefix + Body("class")), true).Theme!.Background);
+        Assert.Equal(DiagramTheme.Dark.Background, Arrange(context.ParseReused(prefix + Body("swimlane")), true).Theme!.Background);
+        Assert.Equal(DiagramTheme.Forest.Background, Arrange(context.ParseReused(prefix + "flowchart LR\nA --> B"), true).Theme!.Background);
+        Assert.Equal(DiagramTheme.Neutral.Background, Arrange(context.ParseReused(prefix + Body("class")), true).Theme!.Background);
     }
 
     [Fact]
     public void NullScopedTheme_PreservesTheEarlierFrontMatterValue() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("---\nconfig:\n  class:\n    theme: dark\n---\n%%{init:{\"theme\":\"forest\",\"class\":{\"theme\":null}}}%%\nclassDiagram\nclass A");
+        var document = context.ParseReused("---\nconfig:\n  class:\n    theme: dark\n---\n%%{init:{\"theme\":\"forest\",\"class\":{\"theme\":null}}}%%\nclassDiagram\nclass A");
         Assert.Equal(DiagramTheme.Dark.Background, Arrange(document, true).Theme!.Background);
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -49,7 +49,7 @@ public sealed class ScopedDiagramThemeTests {
     [Fact]
     public void UnknownScopedTheme_WarnsOnceAtItsValueAndKeepsTheDiagramDrawable() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("%%{init:{\"class\":{\"theme\":\"unknown-theme\"}}}%%\nclassDiagram\nclass A");
+        var document = context.ParseReused("%%{init:{\"class\":{\"theme\":\"unknown-theme\"}}}%%\nclassDiagram\nclass A");
         for (int retry = 0; retry < 2; retry++) {
             Arrange(document, true);
             var warning = Assert.Single(document.Diagnostics.ToArray());
@@ -61,7 +61,7 @@ public sealed class ScopedDiagramThemeTests {
     [Fact]
     public void DarkUsecaseTheme_UsesDarkSurfacesAndReadableNodeText() {
         using var context = new MermaidParserContext();
-        var scene = Arrange(context.Parse("%%{init:{\"usecase\":{\"theme\":\"dark\"}}}%%\n" + Body("usecase")), true);
+        var scene = Arrange(context.ParseReused("%%{init:{\"usecase\":{\"theme\":\"dark\"}}}%%\n" + Body("usecase")), true);
         var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         string fill = "#" + scene.Theme!.NodeFill.ToString("x6", CultureInfo.InvariantCulture);
         string text = "#" + scene.Theme.NodeText.ToString("x6", CultureInfo.InvariantCulture);
@@ -119,7 +119,7 @@ public sealed class ScopedDiagramThemeTests {
 
     private static string Svg(string source, out Diagnostic[] diagnostics) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         string svg = FlatSvg.EncodeToString(Arrange(document, true), new RasterOptions());
         diagnostics = document.GetDiagnostics();
         return svg;

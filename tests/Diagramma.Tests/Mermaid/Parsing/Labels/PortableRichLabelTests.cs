@@ -8,7 +8,7 @@ public sealed class PortableRichLabelTests {
     [Fact]
     public void LiteralMathFallback_RetainsTextAndReportsItsOriginalLabelOnce() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("flowchart LR\nA[\"$$x^2$$\"] --> B[End]");
+        var document = context.ParseReused("flowchart LR\nA[\"$$x^2$$\"] --> B[End]");
         for (int retry = 0; retry < 2; retry++) {
             var scene = Scene(document, true);
             Assert.Contains(scene.Parts, part => part.Kind == ScenePartKind.Node && part.Text == "$$x^2$$");
@@ -33,7 +33,7 @@ public sealed class PortableRichLabelTests {
             : family == "c4" ? "C4Context\nPerson(a,\"**Important** and *italic*\")"
             : "stateDiagram-v2\nstate \"**Important** and *italic*\" as A\nA --> B";
         using var context = new MermaidParserContext();
-        var document = context.Parse("%%{init: {\"markdownAlwaysOn\":true}}%%\n" + body);
+        var document = context.ParseReused("%%{init: {\"markdownAlwaysOn\":true}}%%\n" + body);
         var scene = Scene(document, modern);
         AssertStyled(scene);
         Assert.Contains(scene.Parts, part => part.Kind == ScenePartKind.Node && (family == "c4"
@@ -47,7 +47,7 @@ public sealed class PortableRichLabelTests {
     [InlineData(true)]
     public void ExplicitFlowchartMarkdown_WorksWithoutAnAlwaysOnSetting(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("flowchart LR\nA[\"`**Important** and *italic*`\"] -->|\"`**Important** and *italic*`\"| B[End]");
+        var document = context.ParseReused("flowchart LR\nA[\"`**Important** and *italic*`\"] -->|\"`**Important** and *italic*`\"| B[End]");
         var scene = Scene(document, modern);
         AssertStyled(scene);
         Assert.Contains(scene.Parts, part => part.Kind == ScenePartKind.Edge && part.Text == "Important and italic");
@@ -63,7 +63,7 @@ public sealed class PortableRichLabelTests {
             ? "classDiagram\nclass A[\"`**Important** and *italic*`\"]\nA --> B : \"`**Important** and *italic*`\""
             : "erDiagram\nA[\"`**Important** and *italic*`\"] ||--o{ B : \"`**Important** and *italic*`\"";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Scene(document, modern);
         AssertStyled(scene);
         Assert.Contains(scene.Parts, part => part.Kind == ScenePartKind.Node && part.Text == "Important and italic");
@@ -81,7 +81,7 @@ public sealed class PortableRichLabelTests {
         string body = family == "flowchart" ? "flowchart LR\nA[\"**Literal**\"] --> B[\"`**Important** and *italic*`\"]"
             : "stateDiagram-v2\nstate \"**Literal**\" as A\nstate \"`**Important** and *italic*`\" as B\nA --> B";
         using var context = new MermaidParserContext();
-        var document = context.Parse(config + body);
+        var document = context.ParseReused(config + body);
         var scene = Scene(document, modern);
         Assert.Contains(scene.Parts, part => part.Kind == ScenePartKind.Node && part.Text == "**Literal**");
         AssertStyled(scene);
@@ -154,7 +154,7 @@ public sealed class PortableRichLabelTests {
     [Fact]
     public void Mermaid13_AnUnknownLinkTarget_IsDroppedWithAWarning() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("venn-beta\nset A[\"<a href='/r' target='frame'>i</a>\"]\nset B[\"<a href='/s' target='_top'>j</a> <a target='x'>k</a>\"]\n");
+        MermaidDocument document = context.ParseReused("venn-beta\nset A[\"<a href='/r' target='frame'>i</a>\"]\nset B[\"<a href='/s' target='_top'>j</a> <a target='x'>k</a>\"]\n");
         XElement[] links = Anchors(Scene(document, true));
         Assert.Equal(["_blank", "_top"], links.Select(link => (string?)link.Attribute("target")));
         Diagnostic warning = Assert.Single(document.Diagnostics.ToArray());
@@ -170,7 +170,7 @@ public sealed class PortableRichLabelTests {
     [InlineData("file:///etc/passwd")]
     public void Mermaid13_ARefusedLabelLink_DrawsItsTextAndWarnsOnce(string url) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("flowchart TD\nA[\"`go [a](" + url + ") now`\"]\n");
+        MermaidDocument document = context.ParseReused("flowchart TD\nA[\"`go [a](" + url + ") now`\"]\n");
         PixelScene scene = Scene(document, true);
         scene = Scene(document, true);
         Assert.Empty(Anchors(scene));
@@ -183,7 +183,7 @@ public sealed class PortableRichLabelTests {
     [Fact]
     public void Mermaid13_ALabelLinkInsideALinkedNode_IsPlainText() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("flowchart TD\nA[\"`go [a](https://x.org) now`\"] --> B[\"`[b](https://y.org)`\"]\nclick A \"https://n.org\"\n");
+        MermaidDocument document = context.ParseReused("flowchart TD\nA[\"`go [a](https://x.org) now`\"] --> B[\"`[b](https://y.org)`\"]\nclick A \"https://n.org\"\n");
         PixelScene scene = Scene(document, true);
         string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
         Assert.DoesNotContain("https://x.org", svg, StringComparison.Ordinal);
@@ -212,7 +212,7 @@ public sealed class PortableRichLabelTests {
         Assert.Equal(marked, linked);
         Assert.NotEqual(plain, linked);
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("flowchart TD\nA[\"`go [a](https://x.org) now`\"] --> B[\"`[b](https://y.org)`\"]\n");
+        MermaidDocument document = context.ParseReused("flowchart TD\nA[\"`go [a](https://x.org) now`\"] --> B[\"`[b](https://y.org)`\"]\n");
         PixelScene cells = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { Mode = LayoutMode.Cells }));
         Assert.Contains("go a now", cells.Cells!.ToText(CellCharset.Unicode), StringComparison.Ordinal);
         Diagnostic warning = Assert.Single(document.Diagnostics.ToArray());

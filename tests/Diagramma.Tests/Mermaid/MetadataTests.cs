@@ -10,7 +10,7 @@ public sealed class MetadataTests {
     public void RepeatedInvalidAccessibleTitles_AllocateNothingAfterTheirOriginalDiagnostic(bool tooLong) {
         string value = tooLong ? new string('x', SceneParser.MaxMetadataLength + 1) : "Bad \u0001 title";
         using var context = new MermaidParserContext();
-        var document = context.Parse("flowchart LR\naccTitle: " + value + "\nA-->B");
+        var document = context.ParseReused("flowchart LR\naccTitle: " + value + "\nA-->B");
         Assert.Null(OrNull.Arrange(document));
         long allocated = Allocations.Measure(() => OrNull.Arrange(document));
         Assert.Equal(0, allocated);
@@ -23,7 +23,7 @@ public sealed class MetadataTests {
     public void ReplacedInvalidAccessibleTitles_StillReportTheEarlierAuthoredValue(bool tooLong) {
         string value = tooLong ? new string('x', SceneParser.MaxMetadataLength + 1) : "Bad \u0001 title";
         using var context = new MermaidParserContext();
-        var document = context.Parse("flowchart LR\naccTitle: " + value + "\naccTitle: Safe\nA-->B");
+        var document = context.ParseReused("flowchart LR\naccTitle: " + value + "\naccTitle: Safe\nA-->B");
         Assert.Null(OrNull.Arrange(document));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(tooLong ? DiagnosticCode.MetadataTooLong : DiagnosticCode.InvalidLabelText, diagnostic.Code);
@@ -33,9 +33,9 @@ public sealed class MetadataTests {
     [Fact]
     public void RepeatedAccessibleTitles_KeepTheLastOwnedValueAfterContextReuse() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("flowchart LR\naccTitle: First\naccTitle: Last\nA-->B");
+        var document = context.ParseReused("flowchart LR\naccTitle: First\naccTitle: Last\nA-->B");
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
-        context.Parse("flowchart LR\naccTitle: Different\nX-->Y");
+        context.ParseReused("flowchart LR\naccTitle: Different\nX-->Y");
         Assert.Equal("Last", scene.AccessibleTitle);
     }
 
@@ -45,7 +45,7 @@ public sealed class MetadataTests {
     public void RepeatedPixelMetadataFailures_KeepOneOriginalDiagnostic(bool tooLong) {
         string value = tooLong ? new string('x', SceneParser.MaxMetadataLength + 1) : "Bad \u0001 title";
         using var context = new MermaidParserContext();
-        var document = context.Parse("flowchart LR\naccTitle: " + value + "\nA-->B");
+        var document = context.ParseReused("flowchart LR\naccTitle: " + value + "\nA-->B");
         Assert.Null(OrNull.Arrange(document));
         Assert.Null(OrNull.Arrange(document));
         Assert.Null(OrNull.Arrange(document));
@@ -81,7 +81,7 @@ public sealed class MetadataTests {
         // Mermaid 13 looks for the diagram keyword after front matter, directives and comments only.
         const string metadata = "%% comment\naccTitle: Example\n";
         using var context = new MermaidParserContext();
-        var document = context.Parse(metadata + body);
+        var document = context.ParseReused(metadata + body);
         Diagnostic error = Assert.Single(document.Diagnostics.ToArray(), diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
         Assert.Equal(metadata.IndexOf("accTitle", StringComparison.Ordinal), error.Span.Start);
         Assert.False(MermaidDiagram.TryArrangeText(metadata + body, out _));

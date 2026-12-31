@@ -19,7 +19,7 @@ public sealed class SankeyTests {
     [InlineData("A,B,4\nA,C,0\nB,D,4\nC,D,0")]
     public void PixelSankey_ZeroNodeLabelsRemainInsideTheRequestedCanvas(string body) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("sankey-beta\n" + body);
+        var document = context.ParseReused("sankey-beta\n" + body);
         Assert.True(SankeyLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out var size));
         Assert.Equal(4, builder.Labels.Count);
         foreach (var label in builder.Labels) {
@@ -34,7 +34,7 @@ public sealed class SankeyTests {
     [InlineData(true)]
     public void PixelSankey_ZeroFlowsKeepLabelsAndZeroHitValues(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("sankey-beta\nA,B,0");
+        var document = context.ParseReused("sankey-beta\nA,B,0");
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
         Assert.Empty(document.Diagnostics.ToArray());
         XNamespace ns = "http://www.w3.org/2000/svg";
@@ -100,7 +100,7 @@ public sealed class SankeyTests {
     [Fact]
     public void PixelSankey_InvalidLinkColorWarnsAndUsesGradient() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("%%{init: {'sankey': {'linkColor': 'not-a-color'}}}%%\nsankey-beta\nA,B,4");
+        MermaidDocument document = context.ParseReused("%%{init: {'sankey': {'linkColor': 'not-a-color'}}}%%\nsankey-beta\nA,B,4");
         PixelScene scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.NotRendered && diagnostic.Severity == DiagnosticSeverity.Warning);
         XNamespace svg = "http://www.w3.org/2000/svg";
@@ -246,7 +246,7 @@ public sealed class SankeyTests {
     [Fact]
     public void Mermaid13_InvalidSourceDimensionsWarnAndUseDefaults() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("%%{init: {'sankey': {'width': -1, 'height': 'bad', 'nodeWidth': {}, 'nodePadding': -2}}}%%\nsankey-beta\nA,B,1");
+        MermaidDocument document = context.ParseReused("%%{init: {'sankey': {'width': -1, 'height': 'bad', 'nodeWidth': {}, 'nodePadding': -2}}}%%\nsankey-beta\nA,B,1");
         PixelScene scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Assert.Equal(600, scene.GetSize().Width);
         Assert.Equal(400, scene.GetSize().Height);
@@ -277,7 +277,7 @@ public sealed class SankeyTests {
     [Fact]
     public void Mermaid13_InvalidValueLabelSettingsWarnAndUseDefaults() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("%%{init: {'sankey': {'showValues': 'false', 'prefix': 10, 'suffix': {}}}}%%\nsankey-beta\nA,B,1");
+        MermaidDocument document = context.ParseReused("%%{init: {'sankey': {'showValues': 'false', 'prefix': 10, 'suffix': {}}}}%%\nsankey-beta\nA,B,1");
         PixelScene scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         XNamespace svg = "http://www.w3.org/2000/svg";
         Assert.Contains(XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants(svg + "text"), label => label.Value == "A 1");
@@ -301,7 +301,7 @@ public sealed class SankeyTests {
     [Fact]
     public void Mermaid13_InvalidAlignmentWarnsAndUsesJustify() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("%%{init: {'sankey': {'nodeAlignment': 'diagonal'}}}%%\nsankey-beta\nA,B,1\nA,C,1\nC,D,1");
+        MermaidDocument document = context.ParseReused("%%{init: {'sankey': {'nodeAlignment': 'diagonal'}}}%%\nsankey-beta\nA,B,1\nA,C,1\nC,D,1");
         PixelScene scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         XNamespace svg = "http://www.w3.org/2000/svg";
         XElement leaf = Assert.Single(XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants(svg + "rect"),
@@ -391,7 +391,7 @@ public sealed class SankeyTests {
         const string chart = "sankey\n\nA,B,1\nB,C,1\nC,D,1\n";
         foreach ((int nodes, int edges, string at, DiagnosticCode code) in new[] { (4, 3, "", DiagnosticCode.TooManyNodes), (3, 3, "D", DiagnosticCode.TooManyNodes), (4, 2, "C,D", DiagnosticCode.TooManyEdges) }) {
             using var context = new MermaidParserContext();
-            MermaidDocument document = context.Parse(chart);
+            MermaidDocument document = context.ParseReused(chart);
             PixelScene? scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = nodes, MaxEdges = edges });
             if (at.Length == 0) {
                 Assert.NotNull(scene);
@@ -431,7 +431,7 @@ public sealed class SankeyTests {
     public void ManyNodesInAColumn_DrawAsText(int count) {
         string source = "sankey-beta\n" + string.Join('\n', Enumerable.Range(0, count).Select(i => "S,T" + i.ToString(System.Globalization.CultureInfo.InvariantCulture) + ",1"));
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         TextScene scene = Assert.IsType<TextScene>(OrNull.ArrangeText(document));
         Assert.False(document.HasErrors);
         Assert.Contains((count + 1).ToString(System.Globalization.CultureInfo.InvariantCulture) + ". T" + (count - 1).ToString(System.Globalization.CultureInfo.InvariantCulture) + ": 1", scene.ToText(CellCharset.Unicode), StringComparison.Ordinal);

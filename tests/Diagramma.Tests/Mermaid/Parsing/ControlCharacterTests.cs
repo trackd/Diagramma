@@ -58,7 +58,7 @@ public sealed class ControlCharacterTests {
     private static int Check(string name, string source, bool images) {
         int drawn = 0;
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         if (OrNull.ArrangeText(document) is { } cells) {
             string text = cells.ToText(CellCharset.Unicode);
             drawn = text.Contains(Marker, StringComparison.Ordinal) ? 1 : 0;
@@ -72,7 +72,7 @@ public sealed class ControlCharacterTests {
         }
         ReadDiagnostics(name, source, document);
 
-        document = context.Parse(source);
+        document = context.ParseReused(source);
         if (OrNull.Arrange(document, new PixelLayoutOptions { Now = new DateTime(2026, 1, 7) }) is { } scene) {
             Clean(name + " pixel title", scene.AccessibleTitle);
             Clean(name + " pixel description", scene.AccessibleDescription);

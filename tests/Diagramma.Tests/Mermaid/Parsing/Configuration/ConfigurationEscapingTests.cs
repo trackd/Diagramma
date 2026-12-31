@@ -44,7 +44,7 @@ public sealed class ConfigurationEscapingTests {
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             var before = Syntax(document);
             var expected = entry.GetProperty("expected");
             var path = entry.GetProperty("path").EnumerateArray().Select(item => item.GetString()).ToArray();
@@ -91,7 +91,7 @@ public sealed class ConfigurationEscapingTests {
         string arguments = "{\"theme\":\"" + invalid + "\",\"flowchart\":{\"nodeSpacing\":90}}";
         string source = "---\nconfig: {theme: dark}\n---\n%%{init: " + arguments + "}%%\nflowchart TD\nA-->B";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         for (int repeat = 0; repeat < 2; repeat++) {
             var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
             Assert.Equal(DiagramTheme.ClassicDark.Background, scene.Theme!.Background);
@@ -107,7 +107,7 @@ public sealed class ConfigurationEscapingTests {
     public void InvalidEscapes_WarnOncePreserveEarlierValuesAndReadValidSiblings(string invalid) {
         string source = "---\nconfig: {theme: dark}\n---\n%%{init: {\"theme\":\"" + invalid + "\",\"flowchart\":{\"nodeSpacing\":90}}}%%\nflowchart TD\nA-->B";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var before = Syntax(document);
         for (int repeat = 0; repeat < 2; repeat++) {
             var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
@@ -127,7 +127,7 @@ public sealed class ConfigurationEscapingTests {
             A-->B
             """;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         var geometry = FlowchartConfiguration.FlowchartGeometry(document);
         Assert.Null(geometry.NodeSpacing);
@@ -140,7 +140,7 @@ public sealed class ConfigurationEscapingTests {
     [InlineData("\"unterminated")]
     public void MalformedYamlQuotedValues_WarnAndKeepFollowingSettings(string value) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("---\nconfig:\n  sankey:\n    prefix: " + value + "\n    height: 360\n---\nsankey-beta\nSource,Target,12");
+        var document = context.ParseReused("---\nconfig:\n  sankey:\n    prefix: " + value + "\n    height: 360\n---\nsankey-beta\nSource,Target,12");
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         Assert.Equal(360, scene.GetSize().Height);
         Assert.Null(SankeyConfiguration.SankeyLabels(document).Prefix);
@@ -155,7 +155,7 @@ public sealed class ConfigurationEscapingTests {
             A[Work]
             """;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var capture = new CaptureValues();
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, ThemeValueResolver = capture }));
         Assert.Equal(0x123456, scene.Theme!.NodeFill);
@@ -169,7 +169,7 @@ public sealed class ConfigurationEscapingTests {
     public void UnterminatedQuotedKey_DiagnosesWithoutThrowingOrErasingEarlierTheme() {
         const string source = "---\nconfig: {theme: dark}\n---\n%%{init: {\"flowchart: 90}}%%\nflowchart TD\nA-->B";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         Assert.Equal(DiagramTheme.ClassicDark.Background, scene.Theme!.Background);
         var warning = Assert.Single(document.Diagnostics.ToArray());
@@ -179,7 +179,7 @@ public sealed class ConfigurationEscapingTests {
     public void EscapedUnrenderableControls_WarnAndKeepSvgValid() {
         foreach (string escape in new[] { @"\b", @"\f", @"\u0000", @"\ufffe" }) {
             using var context = new MermaidParserContext();
-            var document = context.Parse("%%{init: {\"sankey\":{\"prefix\":\"" + escape + "\"}}}%%\nsankey-beta\nSource,Target,12");
+            var document = context.ParseReused("%%{init: {\"sankey\":{\"prefix\":\"" + escape + "\"}}}%%\nsankey-beta\nSource,Target,12");
             for (int repeat = 0; repeat < 2; repeat++) {
                 var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
                 var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
@@ -198,7 +198,7 @@ public sealed class ConfigurationEscapingTests {
             Source,Target,12
             """;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var before = Syntax(document);
         Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         var labels = SankeyConfiguration.SankeyLabels(document);

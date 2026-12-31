@@ -16,7 +16,7 @@ public sealed class RadarCanvasConfigurationTests {
     private static JsonDocument Corpus() => JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Completion", "radar-canvas.json")));
     private static (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size, Vector2 Center, float Radius) Arrange(string source, DiagramTheme theme, string? caption = null) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = theme });
         Assert.True(RadarLayout.Arrange(document, options, caption, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -43,7 +43,7 @@ public sealed class RadarCanvasConfigurationTests {
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             var before = Snapshot(document);
             var canvas = RadarConfiguration.RadarCanvas(document);
             var expected = entry.GetProperty("expected");
@@ -133,7 +133,7 @@ public sealed class RadarCanvasConfigurationTests {
     public void CanvasPastTheLargestRaster_IsHeldToItWithAWarning(string key) {
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(Init("\"" + key + "\":20000"));
+            var document = context.ParseReused(Init("\"" + key + "\":20000"));
             var options = new PixelLayoutOptions { DefaultTheme = theme };
             string held = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(Init("\"" + key + "\":16384"), options), new RasterOptions());
             Assert.Equal(held, SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(OrNull.Arrange(document, options)), new RasterOptions()));
@@ -147,7 +147,7 @@ public sealed class RadarCanvasConfigurationTests {
     public void InvalidCanvas_WarnsOnceAndRetainsTheAppearanceDefault(string key, string value) {
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(Init("\"" + key + "\":" + value));
+            var document = context.ParseReused(Init("\"" + key + "\":" + value));
             var options = new PixelLayoutOptions { DefaultTheme = theme };
             string baseline = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(Body, options), new RasterOptions());
             for (int repeat = 0; repeat < 2; repeat++) {
@@ -213,7 +213,7 @@ public sealed class RadarCanvasConfigurationTests {
     [Fact]
     public void MaximumCanvasMetrics_AreAcceptedWithoutAllocatingTheRaster() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Init("\"width\":10000,\"height\":10000,\"marginLeft\":10000"));
+        var document = context.ParseReused(Init("\"width\":10000,\"height\":10000,\"marginLeft\":10000"));
         var canvas = RadarConfiguration.RadarCanvas(document);
         Assert.Equal(10000, canvas!.Value.Width);
         Assert.Equal(10000, canvas.Value.Height);

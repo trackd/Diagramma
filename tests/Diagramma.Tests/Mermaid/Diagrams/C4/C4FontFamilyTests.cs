@@ -12,7 +12,7 @@ public sealed class C4FontFamilyTests {
     private static string Init(string settings, string body = Body) => "%%{init:{\"c4\":{" + settings + "}}}%%\n" + body;
     private static (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) Draw(MermaidParserContext context, string source, bool modern,
         ILabelFontResolver? resolver = null, LabelFont? font = null) {
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         string? title = null;
         var graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
             FontResolver = resolver, Font = font ?? new LabelFont() }, ref title);
@@ -183,12 +183,12 @@ public sealed class C4FontFamilyTests {
     [Fact]
     public void FamilyBuffer_ClearsPreviousResolvedReferencesOnUnconfiguredReads() {
         using var context = new MermaidParserContext();
-        var configured = context.Parse(Init("\"systemFontFamily\":\"monospace\",\"messageFontFamily\":\"Arial\""));
+        var configured = context.ParseReused(Init("\"systemFontFamily\":\"monospace\",\"messageFontFamily\":\"Arial\""));
         C4Configuration.C4FontFamilies families = default;
         C4Configuration.C4Geometry(configured, fontFamilies: families);
         Assert.Equal(LabelFontKind.Monospace, families[(int)C4ElementKind.System]!.Value.Kind);
         Assert.NotNull(families[C4Configuration.C4MessageFontIndex]);
-        C4Configuration.C4Geometry(context.Parse(Body), fontFamilies: families);
+        C4Configuration.C4Geometry(context.ParseReused(Body), fontFamilies: families);
         foreach (LabelFont? family in (ReadOnlySpan<LabelFont?>)families)
             Assert.Null(family);
     }
@@ -208,7 +208,7 @@ public sealed class C4FontFamilyTests {
     [Fact]
     public void BuiltinFamilySlotsAndUnconfiguredBufferReads_DoNotAllocate() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Body);
+        var document = context.ParseReused(Body);
         C4Configuration.C4FontFamilies families = default;
         var settings = new ConfigurationNumbers.Setting[(int)ConfigurationNumbers.Key.Count];
         for (int i = 0; i < 10; i++) {

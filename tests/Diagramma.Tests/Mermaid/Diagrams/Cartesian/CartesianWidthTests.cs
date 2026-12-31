@@ -17,7 +17,7 @@ public sealed class CartesianWidthTests {
     [InlineData("16384.1", 700, false)]
     public void WidthValidity_UsesInclusiveSourceBoundsAndOriginalWarnings(string value, int expected, bool valid) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("%%{init:{\"xyChart\":{\"width\":" + value + "}}}%%\n" + Body);
+        var document = context.ParseReused("%%{init:{\"xyChart\":{\"width\":" + value + "}}}%%\n" + Body);
         var size = CartesianConfiguration.CartesianSize(document, out bool authored);
         Assert.Equal(expected, size.Width);
         Assert.Equal(valid, authored);
@@ -38,7 +38,7 @@ public sealed class CartesianWidthTests {
         string source = reserved ? "%%{init:{\"xyChart\":{\"plotReservedSpacePercent\":90}}}%%\n" + Body
             : "%%{init:{\"xyChart\":{\"height\":700}}}%%\n" + Body.Replace("title Revenue", "title " + string.Join(' ', Enumerable.Repeat("Growth", 200)), StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         var baseline = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         var hinted = Assert.IsType<PixelScene>(OrNull.Arrange(document, options with { Width = 300 }));
@@ -52,7 +52,7 @@ public sealed class CartesianWidthTests {
     public void RequestedBarValues_RetainTheirNaturalLabels(bool modern) {
         string source = "%%{init:{\"xyChart\":{\"showDataLabel\":true}}}%%\n" + Body;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         var baseline = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         var hinted = Assert.IsType<PixelScene>(OrNull.Arrange(document, options with { Width = 300 }));
@@ -67,7 +67,7 @@ public sealed class CartesianWidthTests {
         string source = "xychart\nx-axis [" + string.Join(',', Enumerable.Range(0, 40).Select(index => "Column" + index))
             + "]\nbar [" + string.Join(',', Enumerable.Range(0, 40)) + "]";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         var baseline = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         var hinted = Assert.IsType<PixelScene>(OrNull.Arrange(document, options with { Width = 300 }));
@@ -82,7 +82,7 @@ public sealed class CartesianWidthTests {
     [InlineData(true, 1600)]
     public void RejectedAndAlreadyFittingHints_KeepNaturalOutput(bool modern, int width) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Body);
+        var document = context.ParseReused(Body);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         var baseline = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         var hinted = Assert.IsType<PixelScene>(OrNull.Arrange(document, options with { Width = width }));
@@ -98,7 +98,7 @@ public sealed class CartesianWidthTests {
     public void ExplicitWidths_KeepAuthoredGeometry(bool modern, string width) {
         string source = "%%{init:{\"xyChart\":{\"width\":" + width + ",\"height\":500}}}%%\n" + Body;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         var baseline = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         var hinted = Assert.IsType<PixelScene>(OrNull.Arrange(document, options with { Width = 300 }));
@@ -113,7 +113,7 @@ public sealed class CartesianWidthTests {
     public void IndependentHeightAndHiddenFields_RemainAuthoritative(bool modern) {
         string source = "%%{init:{\"xyChart\":{\"height\":300,\"showLegend\":false,\"xAxis\":{\"showTitle\":false}}}}%%\n" + Body;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300 }));
         Assert.Equal((300, 300), scene.GetSize());
         var labels = Labels(scene);
@@ -132,7 +132,7 @@ public sealed class CartesianWidthTests {
     public void NarrowLayouts_KeepSourceTimeAxisCoordinates(bool modern) {
         const string source = "xychart\nx-axis 10 --> 20\nline [2,8]\nx-axis 0 --> 30\nline [3,7]";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300 }));
         double[] x = [], y = [];
         Assert.Equal(2, scene.Chart!.Model.Series[0].Data.CopyTo(ref x, ref y));
@@ -151,7 +151,7 @@ public sealed class CartesianWidthTests {
     public void InvalidWidths_WarnAtTheirOriginalRangeAndUseImplicitFitting(bool modern) {
         string source = "%%{init:{\"xyChart\":{\"width\":\"invalid\"}}}%%\n" + Body;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300 };
         for (int attempt = 0; attempt < 2; attempt++) {
             var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
@@ -169,7 +169,7 @@ public sealed class CartesianWidthTests {
     public void ImplicitWidths_RetainFurnitureDataAndSourceOwnership(bool modern, bool horizontal) {
         string source = horizontal ? Body.Replace("xychart\n", "xychart horizontal\n", StringComparison.Ordinal) : Body;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300 };
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         var size = scene.GetSize();

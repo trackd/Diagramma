@@ -67,7 +67,7 @@ Describe 'Compare-Diagram' {
         $null = Compare-Diagram 'pie' 'flowchart LR; A' -ErrorAction SilentlyContinue -ErrorVariable wrong
         $wrong[0] | Get-ErrorId | Should -Be 'OtherType'
         $null = Compare-Diagram $old "flowchart LR`nA[" -ErrorAction SilentlyContinue -ErrorVariable wrong
-        $wrong[0] | Get-ErrorId | Should -Be 'MD102'
+        $wrong[0] | Get-ErrorId | Should -Be 'DGM102'
         $null = Compare-Diagram $old $new -AsDiagram | Convert-Diagram -To Mermaid -ErrorAction SilentlyContinue -ErrorVariable wrong
         $wrong[0] | Get-ErrorId | Should -Be 'ComparisonNotSupported'
     }
@@ -123,7 +123,7 @@ Describe 'Start-DiagramServer' {
             $hello.result.serverInfo.name | Should -Be 'diagramma'
             $server.StandardInput.WriteLine('{"jsonrpc":"2.0","method":"notifications/initialized"}')
             $checked = & $ask @{ jsonrpc = '2.0'; id = 2; method = 'tools/call'; params = @{ name = 'check_diagram'; arguments = @{ source = "flowchart LR`nA[" } } }
-            $checked.result.content[0].text | Should -Match 'line 2, column 2: error MD102'
+            $checked.result.content[0].text | Should -Match 'line 2, column 2: error DGM102'
             # The examples have to be in the module.
             $types = & $ask @{ jsonrpc = '2.0'; id = 3; method = 'tools/call'; params = @{ name = 'diagram_types'; arguments = @{} } }
             $types.result.isError | Should -Not -BeTrue

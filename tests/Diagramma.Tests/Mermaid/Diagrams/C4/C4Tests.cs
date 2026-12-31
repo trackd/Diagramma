@@ -75,7 +75,7 @@ public sealed class C4Tests {
     [InlineData("Container(c, \"Api\", $descr=\"Serves\", $techn=\"C#\")", "Api|[Container: C#]|Serves", "$")]
     public void Text_ReadsNamedArgumentsByRole(string element, string expected, string absent) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("C4Context\n" + element);
+        MermaidDocument document = context.ParseReused("C4Context\n" + element);
         string text = Assert.IsType<TextScene>(OrNull.ArrangeText(document)).ToText(CellCharset.Unicode);
         Assert.Equal(expected.Split('|'), Inside(text));
         Assert.DoesNotContain(absent, text, StringComparison.Ordinal);

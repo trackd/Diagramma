@@ -71,7 +71,7 @@ public sealed class GitSyntaxTests {
     [InlineData("gitGraph\nbranch dev order: x", DiagnosticCode.InvalidValue)]
     [InlineData("gitGraph\ncherry-pick tag: \"x\"", DiagnosticCode.InvalidArguments)]
     public void MalformedStatements_ReportOnceAndResume(string source, DiagnosticCode code) {
-        using MermaidDocument document = new MermaidParserContext().Parse(source + "\ncommit id: \"later\"", GitParser.Instance);
+        using MermaidDocument document = new MermaidParserContext().ParseReused(source + "\ncommit id: \"later\"", GitParser.Instance);
         Assert.Equal(code, Assert.Single(Codes(document)));
         Assert.Equal("later", Text(document, All<GitCommit>(document).Last().IdSpan));
         Assert.False(MermaidDiagram.TryArrangeText(source + "\ncommit", out _));
@@ -83,7 +83,7 @@ public sealed class GitSyntaxTests {
     public void Layout_DrawsWithNoCommitAndAtAnyWidth(string source, int width, string cells) {
         // Mermaid 13's text drawing names the branches of a graph with no commit, and does not narrow to the width asked for.
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source, GitParser.Instance);
+        MermaidDocument document = context.ParseReused(source, GitParser.Instance);
         Assert.False(document.HasErrors);
         Assert.True(GitLayout.Arrange(document, width, out TextScene? scene));
         Assert.Empty(Codes(document));
@@ -107,7 +107,7 @@ public sealed class GitSyntaxTests {
     [InlineData("gitGraph\nbranch b\ncheckout main\ncommit id: \"A\"\ncheckout b\ncherry-pick id: \"A\"", DiagnosticCode.InvalidOperation)]
     [InlineData("gitGraph\ncherry-pick", DiagnosticCode.InvalidArguments)]
     public void MermaidsBuilderChecks_AreErrors_AndChangeNothing(string source, DiagnosticCode code) {
-        using MermaidDocument document = new MermaidParserContext().Parse(source + "\ncheckout main\ncommit id: \"later\"", GitParser.Instance);
+        using MermaidDocument document = new MermaidParserContext().ParseReused(source + "\ncheckout main\ncommit id: \"later\"", GitParser.Instance);
         Assert.Equal(code, Assert.Single(Codes(document)));
         Assert.Equal("later", Text(document, All<GitCommit>(document).Last().IdSpan));
     }
@@ -116,15 +116,15 @@ public sealed class GitSyntaxTests {
     public void AMergeCommitNeedsAParent_ToBeCherryPicked() {
         const string body = "gitGraph\ncommit id: \"A\"\nbranch a\ncommit id: \"B\"\ncheckout main\ncommit id: \"C\"\nmerge a id: \"M\"\nbranch b\ncommit\n";
         using var context = new MermaidParserContext();
-        Assert.Equal(DiagnosticCode.InvalidOperation, Assert.Single(Codes(context.Parse(body + "cherry-pick id: \"M\"", GitParser.Instance))));
-        Assert.Equal(DiagnosticCode.InvalidOperation, Assert.Single(Codes(context.Parse(body + "cherry-pick id: \"M\" parent: \"A\"", GitParser.Instance))));
-        Assert.Empty(Codes(context.Parse(body + "cherry-pick id: \"M\" parent: \"B\"", GitParser.Instance)));
-        Assert.Empty(Codes(context.Parse(body + "cherry-pick id: \"M\" parent: \"C\"", GitParser.Instance)));
+        Assert.Equal(DiagnosticCode.InvalidOperation, Assert.Single(Codes(context.ParseReused(body + "cherry-pick id: \"M\"", GitParser.Instance))));
+        Assert.Equal(DiagnosticCode.InvalidOperation, Assert.Single(Codes(context.ParseReused(body + "cherry-pick id: \"M\" parent: \"A\"", GitParser.Instance))));
+        Assert.Empty(Codes(context.ParseReused(body + "cherry-pick id: \"M\" parent: \"B\"", GitParser.Instance)));
+        Assert.Empty(Codes(context.ParseReused(body + "cherry-pick id: \"M\" parent: \"C\"", GitParser.Instance)));
     }
 
     [Fact]
     public void ARepeatedCommitId_ReplacesTheCommit_WithAWarning() {
-        using MermaidDocument document = new MermaidParserContext().Parse("gitGraph\ncommit id: \"A\"\nbranch dev\ncommit id: \"A\"\ncheckout main\nmerge dev", GitParser.Instance);
+        using MermaidDocument document = new MermaidParserContext().ParseReused("gitGraph\ncommit id: \"A\"\nbranch dev\ncommit id: \"A\"\ncheckout main\nmerge dev", GitParser.Instance);
         // `A` is now dev's commit, so main's head is a commit of dev: the merge would merge dev into itself.
         Assert.Equal([DiagnosticCode.GitCommitReplaced, DiagnosticCode.InvalidOperation], Codes(document));
     }
@@ -181,7 +181,7 @@ public sealed class GitSyntaxTests {
         // The main branch, then a branch and a commit each: the last commit is one past the limit.
         string source = "gitGraph\n" + string.Concat(Enumerable.Range(0, MermaidLimits.MaxNodes / 2).Select(i => $"branch b{i}\ncommit\n"));
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source, GitParser.Instance);
+        MermaidDocument document = context.ParseReused(source, GitParser.Instance);
         Assert.False(GitLayout.Arrange(document, 240, out _));
         Assert.Equal(DiagnosticCode.TooManyNodes, Assert.Single(Codes(document)));
     }
@@ -196,9 +196,9 @@ public sealed class GitSyntaxTests {
         string source = builder.ToString();
         using var context = new MermaidParserContext();
         for (int i = 0; i < 3; i++)
-            Assert.False(context.Parse(source).HasErrors);
-        Assert.Equal(0, Allocations.Measure(() => context.Parse(source)));
-        MermaidDocument document = context.Parse(source);
+            Assert.False(context.ParseReused(source).HasErrors);
+        Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source)));
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(21, All<GitCommit>(document).Count);
         Assert.Equal(10, All<GitMerge>(document).Count);
     }

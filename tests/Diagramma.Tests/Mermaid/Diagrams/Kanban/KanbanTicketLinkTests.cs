@@ -19,7 +19,7 @@ public sealed class KanbanTicketLinkTests {
     public void TicketLink_HitRegionBelongsToTheTicketFieldAndRetainsItsSource(bool modern) {
         string source = Source("https://example.test/issues/#TICKET#", "assigned: 'Ada', ticket: 'APP-42', priority: 'High'");
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
         Assert.Empty(document.Diagnostics.ToArray());
         int card = scene.Parts.ToList().FindIndex(part => part.Id == "task");
@@ -37,7 +37,7 @@ public sealed class KanbanTicketLinkTests {
         Assert.Equal(card, scene.HitTest(new(body.Min.X + 2, body.Min.Y + 2)));
         var anchor = Assert.Single(Xml(scene).Descendants(Svg + "a"));
         Assert.Equal("https://example.test/issues/APP-42", anchor.Attributes().Single(attribute => attribute.Name.LocalName == "href").Value);
-        context.Parse("kanban\n  other[Other]");
+        context.ParseReused("kanban\n  other[Other]");
         Assert.Equal("https://example.test/issues/APP-42", ticket.Part.Link.Url);
     }
 
@@ -92,7 +92,7 @@ public sealed class KanbanTicketLinkTests {
     public void NonStringTemplates_ReportUnsupportedConfigurationWithoutInventingLinks(string value) {
         string source = "%%{init: {\"kanban\": {\"ticketBaseUrl\":" + value + "}}}%%\nkanban\n  todo[Todo]\n    task[Fix]@{ ticket: 42 }";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.DoesNotContain(scene.Parts, part => part.Link is not null);
         var warning = Assert.Single(document.Diagnostics.ToArray());

@@ -13,7 +13,7 @@ public sealed class SourceLengthLimitTests {
     public void LongSource_CellRenderReportsSourceTooLargeOnceAndPixelsStillArrange() {
         string source = Flowchart(Diagramma.Mermaid.Parsing.SceneParser.MaxCellSourceLength);
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Null(OrNull.ArrangeText(document));
         Assert.Null(OrNull.ArrangeText(document));
         Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
@@ -31,7 +31,7 @@ public sealed class SourceLengthLimitTests {
             source += "%%" + new string('x', Math.Min(200, Limit - source.Length - 3)) + "\n";
         Assert.Equal(Limit, source.Length);
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         TextScene? scene = OrNull.ArrangeText(document);
         Assert.True(scene is not null, string.Join("; ", document.Diagnostics.ToArray()));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.SourceTooLarge);

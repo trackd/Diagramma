@@ -15,7 +15,7 @@ public sealed class C4BetaWidthExportTests {
         string source = "%%{init:{\"themeVariables\":{\"c4TitleColor\":\"#123456\"}}}%%\nc4-beta\nlegend off\ntitle " + title
             + "\ngroup g \"" + header + "\" {\ncontainer a \"API\"\n}";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300 };
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.True(C4BetaLayout.Arrange(document, options, null, out var drawing, out var size));
@@ -59,7 +59,7 @@ public sealed class C4BetaWidthExportTests {
         string declaration = "container api \"" + word + "\"";
         string source = "c4-beta\nlegend off\n" + declaration;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width };
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         XNamespace ns = "http://www.w3.org/2000/svg";

@@ -8,7 +8,7 @@ public sealed class ZenUmlParserTests {
     public void HeaderWithoutSeparator_RejectsTheSameLineStatementAtItsOriginalToken() {
         const string source = "zenuml Api.read()\r\nStore.read()";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal("Api", document.Text(diagnostic.Span).ToString());
         Assert.Equal(source.IndexOf("Api", StringComparison.Ordinal), diagnostic.Span.Start);
@@ -25,7 +25,7 @@ public sealed class ZenUmlParserTests {
     public void ReturnSemicolon_EndsTheOriginalLabelAndKeepsTheNextCallInItsOwner() {
         const string source = "zenuml\nApi.read(){return value; Store.load()}\nEnd.read()";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         int returns = 0;
         int nested = 0;
@@ -52,7 +52,7 @@ public sealed class ZenUmlParserTests {
     public void KeywordMethodsAndMultiwordFrames_RetainTheirOriginalSourceRanges(string newline) {
         string source = "zenuml" + newline + "loop Read   3   orders {Api.return()}";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         int frames = 0;
         int calls = 0;
@@ -78,7 +78,7 @@ public sealed class ZenUmlParserTests {
     public void BranchWithoutBody_KeepsTheFrameAndFollowingCallsWithOriginalSources() {
         const string source = "zenuml\nClient.read(){if(ready){group Data {Api as \"Read service\"}\nApi.return()}else\nStore.read()}\nEnd.read()";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         int groups = 0;
         foreach (var group in document.Descendants<ZenUmlGroup>()) {
@@ -132,7 +132,7 @@ public sealed class ZenUmlParserTests {
             _ => "if(ready){Api.read()",
         };
         using var context = new MermaidParserContext();
-        var document = context.Parse("zenuml\n" + body, ZenUmlParser.Instance);
+        var document = context.ParseReused("zenuml\n" + body, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         var warning = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.ZenUmlUnclosedBlock, warning.Code);
@@ -153,7 +153,7 @@ public sealed class ZenUmlParserTests {
         const string first = "@Database <<data>> Api as \"Data API\" #red 120";
         const string source = "zenuml\n" + first + "\nApi #blue\nApi\nApi.read()";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         int identities = 0, declarations = 0, mentions = 0;
         foreach (var participant in document.Descendants<ZenUmlParticipant>()) {
@@ -186,7 +186,7 @@ public sealed class ZenUmlParserTests {
     public void StarterStatus_SurvivesVisualKindsWithoutReactivatingAnOldStarter() {
         const string source = "zenuml\n@Actor @Starter Client\n@Starter Other\nClient\nApi.read()";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         int clients = 0, diagrams = 0, calls = 0;
         foreach (var participant in document.Descendants<ZenUmlParticipant>())
@@ -214,7 +214,7 @@ public sealed class ZenUmlParserTests {
     public void ParticipantGroupInsideCall_RetainsItsOriginalSyntaxParent() {
         const string body = "Api.read(){group Storage {Store}\nStore.load()}";
         using var context = new MermaidParserContext();
-        var document = context.Parse("zenuml\n" + body, ZenUmlParser.Instance);
+        var document = context.ParseReused("zenuml\n" + body, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         int count = 0;
         foreach (var group in document.Descendants<ZenUmlGroup>()) {
@@ -241,7 +241,7 @@ public sealed class ZenUmlParserTests {
             _ => "Api.\"read\\\"value\"",
         };
         using var context = new MermaidParserContext();
-        var document = context.Parse("zenuml\n" + body, ZenUmlParser.Instance);
+        var document = context.ParseReused("zenuml\n" + body, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         int count = 0;
         foreach (var statement in document.Descendants<ZenUmlStatement>()) {
@@ -263,7 +263,7 @@ public sealed class ZenUmlParserTests {
         };
         string source = "zenuml\n" + token + " = Api.read()";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         int count = 0;
         foreach (var statement in document.Descendants<ZenUmlStatement>()) {
@@ -281,7 +281,7 @@ public sealed class ZenUmlParserTests {
     [InlineData("\"\"", "")]
     public void QuotedIdentity_KeepsTheFullTokenAndSeparateRawValueSpan(string token, string value) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("zenuml\n" + token + "->Api: Read\nref(\"Read\"," + token + ")", ZenUmlParser.Instance);
+        var document = context.ParseReused("zenuml\n" + token + "->Api: Read\nref(\"Read\"," + token + ")", ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         foreach (var participant in document.Descendants<ZenUmlParticipant>())
             if (participant.GetNameText() == value) {
@@ -295,7 +295,7 @@ public sealed class ZenUmlParserTests {
     public void ParticipantSafetyLimit_ReportsOriginalNameAndContextCanBeReused() {
         string source = "zenuml\n" + string.Join('\n', Enumerable.Range(0, 4097).Select(index => "P" + index));
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.ZenUmlParticipantLimit, diagnostic.Code);
         Assert.Equal("P4096", document.Text(diagnostic.Span).ToString());
@@ -304,14 +304,14 @@ public sealed class ZenUmlParserTests {
             if (participant.IsCanonical)
                 participants++;
         Assert.Equal(4096, participants);
-        Assert.False(context.Parse("zenuml\nClient->Api: Read", ZenUmlParser.Instance).HasErrors);
+        Assert.False(context.ParseReused("zenuml\nClient->Api: Read", ZenUmlParser.Instance).HasErrors);
     }
 
     [Fact]
     public void NestingSafetyLimit_SkipsDeepBodyAndRecoversFollowingTopLevelMessage() {
         string source = "zenuml\n" + string.Concat(Enumerable.Repeat("Api.run(){", 258)) + "Store.read()" + new string('}', 258) + "\nClient->Api: Recover";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.ZenUmlNestingLimit);
         var messages = new List<ZenUmlStatement>();
         foreach (var message in document.Descendants<ZenUmlStatement>())
@@ -329,7 +329,7 @@ public sealed class ZenUmlParserTests {
         for (int iteration = 0; iteration < 4096; iteration++) {
             int position = random.Next(7, ordinary.Length);
             string source = ordinary[..position] + tokens[random.Next(tokens.Length)] + ordinary[(position + 1)..];
-            var document = context.Parse(source, ZenUmlParser.Instance);
+            var document = context.ParseReused(source, ZenUmlParser.Instance);
             for (int row = 0; row < document.NodeCount; row++) {
                 SourceSpan span = document.Row(row).Span;
                 Assert.InRange(span.Start, 0, source.Length);
@@ -356,7 +356,7 @@ public sealed class ZenUmlParserTests {
     public void CallsAndReturn_KeepOriginalMemberArgumentsAndEndpoints(string newline) {
         string source = "zenuml" + newline + "Api.run(id, \"a(b)\") {" + newline + "Store.read()" + newline + "return result" + newline + "}";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         var statements = new List<ZenUmlStatement>();
         foreach (var statement in document.Descendants<ZenUmlStatement>())
@@ -375,8 +375,8 @@ public sealed class ZenUmlParserTests {
     [Fact]
     public void ReusedContext_DropsPriorIdentitiesStarterAndDiagnostics() {
         using var context = new MermaidParserContext();
-        context.Parse("zenuml\n@Starter Old\n}", ZenUmlParser.Instance);
-        var document = context.Parse("zenuml\nClient->Api: Read", ZenUmlParser.Instance);
+        context.ParseReused("zenuml\n@Starter Old\n}", ZenUmlParser.Instance);
+        var document = context.ParseReused("zenuml\nClient->Api: Read", ZenUmlParser.Instance);
         Assert.Empty(document.Diagnostics.ToArray());
         int members = 0;
         foreach (var participant in document.Descendants<ZenUmlParticipant>())
@@ -395,7 +395,7 @@ public sealed class ZenUmlParserTests {
     public void MissingTarget_ReportsAtOriginalTokenAndRetainsFollowingMessage() {
         const string source = "zenuml\nClient->: Bad\nClient->Api: Recover";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.True(document.HasErrors);
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(":", document.Text(diagnostic.Span).ToString());
@@ -414,7 +414,7 @@ public sealed class ZenUmlAllocationTests {
     [InlineData("zenuml\nloop \"Read\"\"orders\" {Api.read()}", "loop", "loop [Read\"orders]")]
     public void GuardCaption_MaterializesOnlyItsRetainedResultString(string source, string keyword, string expected) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         SourceSpan guard = default;
         foreach (var statement in document.Descendants<ZenUmlStatement>())
@@ -431,7 +431,7 @@ public sealed class ZenUmlAllocationTests {
     [Fact]
     public void GuardCaptionWithoutLabel_ReusesItsExistingKeyword() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("zenuml\nif{Api.read()}", ZenUmlParser.Instance);
+        var document = context.ParseReused("zenuml\nif{Api.read()}", ZenUmlParser.Instance);
         const string keyword = "alt";
         string value = string.Empty;
         Assert.Equal(0, Allocations.Measure(() => value = ZenUmlText.GuardLabel(document, keyword, default), warmup: 256));
@@ -442,10 +442,10 @@ public sealed class ZenUmlAllocationTests {
     public void WarmedCompoundGroupParsingAndPartReads_DoNotAllocateJoinedLabels() {
         const string source = "zenuml\ngroup \"Data\\nlayer\" #red and services {Api as \"Read service\"}\nApi.read()";
         using var context = new MermaidParserContext();
-        Assert.False(context.Parse(source, ZenUmlParser.Instance).HasErrors);
+        Assert.False(context.ParseReused(source, ZenUmlParser.Instance).HasErrors);
         int length = 0;
         void Parse() {
-            var document = context.Parse(source, ZenUmlParser.Instance);
+            var document = context.ParseReused(source, ZenUmlParser.Instance);
             foreach (var group in document.Descendants<ZenUmlGroup>())
                 foreach (var part in group.LabelParts)
                     length += part.TextSpan.Length;
@@ -458,7 +458,7 @@ public sealed class ZenUmlAllocationTests {
     public void CompoundGroupLabel_MaterializesOnlyItsRetainedResultString() {
         const string expected = "Data\nlayer and services";
         using var context = new MermaidParserContext();
-        var document = context.Parse("zenuml\ngroup \"Data\\nlayer\" #red and services {Api}", ZenUmlParser.Instance);
+        var document = context.ParseReused("zenuml\ngroup \"Data\\nlayer\" #red and services {Api}", ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         ZenUmlGroup group = default;
         int count = 0;
@@ -477,7 +477,7 @@ public sealed class ZenUmlAllocationTests {
     [Fact]
     public void WarmedTypedConfigurationAndPaintReads_DoNotAllocatePolicyStringsOrPalettes() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("%%{init:{'zenuml':{'actorMargin':100,'mirrorActors':true},'themeVariables':{'zenumlMessageColor':'#123456'}}}%%\nzenuml\nClient->Api: Read");
+        var document = context.ParseReused("%%{init:{'zenuml':{'actorMargin':100,'mirrorActors':true},'themeVariables':{'zenumlMessageColor':'#123456'}}}%%\nzenuml\nClient->Api: Read");
         var options = new PixelLayoutOptions();
         int color = 0;
         float? margin = null;
@@ -501,7 +501,7 @@ public sealed class ZenUmlAllocationTests {
         using var context = new MermaidParserContext();
         int count = 0;
         void Parse() {
-            var document = context.Parse(source, ZenUmlParser.Instance);
+            var document = context.ParseReused(source, ZenUmlParser.Instance);
             foreach (var statement in document.Descendants<ZenUmlStatement>())
                 count += statement.MethodSpan.Length;
         }

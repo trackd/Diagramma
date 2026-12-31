@@ -48,7 +48,7 @@ static class WidthCases {
             List<(string Svg, List<float> Widths)> drawn = [];
             foreach (float width in widths) {
                 try {
-                    MermaidDocument document = context.Parse(source);
+                    MermaidDocument document = context.ParseReused(source);
                     if (!MermaidDiagram.TryArrange(document, out PixelScene? scene, Clock.Layout with { DefaultTheme = theme, Width = width > 0 ? width : null, DataAst = places })
                         || scene.Cells is not null)
                         continue;

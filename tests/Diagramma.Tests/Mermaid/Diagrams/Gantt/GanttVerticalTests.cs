@@ -14,7 +14,7 @@ public sealed class GanttVerticalTests {
         string source = (compact ? "---\ndisplayMode: compact\n---\n" : "") +
             "gantt\ndateFormat YYYY-MM-DD\nInitial : vert, v1, 2026-01-01, 2d\nTask A : 3d\nTask B : 8d\nFinal : vert, v2, 2026-01-18, 4d";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         var tasks = new List<GanttTask>();
         foreach (GanttTask task in document.Descendants<GanttTask>())
@@ -44,9 +44,9 @@ public sealed class GanttVerticalTests {
         Assert.True(markerBounds.Max.Y - markerBounds.Min.Y > 40);
         Assert.True(markerBounds.Min.X < finalBounds.Min.X);
         for (int i = 0; i < 4; i++)
-            Assert.False(context.Parse(source).HasErrors);
-        long allocated = Allocations.Measure(() => context.Parse(source));
-        MermaidDocument reused = context.Parse(source);
+            Assert.False(context.ParseReused(source).HasErrors);
+        long allocated = Allocations.Measure(() => context.ParseReused(source));
+        MermaidDocument reused = context.ParseReused(source);
         Assert.False(reused.HasErrors);
         Assert.Equal(0, allocated);
     }

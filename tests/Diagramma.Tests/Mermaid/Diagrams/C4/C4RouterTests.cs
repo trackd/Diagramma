@@ -96,7 +96,7 @@ public sealed class C4RouterTests {
         for (int i = 0; i < relations; i++)
             source.Append("Rel(s").Append(i < 50 ? i : i < 60 ? (i - 50) * 10 : i * 13 % 100).Append(", s").Append(i < 50 ? 99 - i * 7 % 100 : i < 60 ? (i - 50) * 10 + 9 : (i * 13 + 47) % 100).Append(", \"Relation ").Append(i).Append("\")\n");
         using var context = new MermaidParserContext();
-        var document = context.Parse(source.ToString());
+        var document = context.ParseReused(source.ToString());
         string? title = null;
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = 10_000, MaxEdges = 10_000 };
         var watch = System.Diagnostics.Stopwatch.StartNew();
@@ -197,7 +197,7 @@ public sealed class C4RouterTests {
 
     internal static PixelGraph Arrange(string source, float? width = null) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         string? title = null;
         return Assert.IsType<PixelGraph>(C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width }, ref title));
     }

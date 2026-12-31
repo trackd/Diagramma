@@ -15,7 +15,7 @@ public sealed class AgentflowLabelDiagnosticTests {
         JsonElement entry = Corpus.RootElement.GetProperty("cases").EnumerateArray().Single(item => item.GetProperty("id").GetString() == id);
         string source = entry.GetProperty("source").GetString()!;
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         Assert.DoesNotContain(document.Diagnostics.ToArray(), IsLabelWarning);
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
@@ -38,7 +38,7 @@ public sealed class AgentflowLabelDiagnosticTests {
         Assert.Equal(count, document.Diagnostics.Length);
         Assert.Contains("<svg", SvgEncoder.EncodeToString(scene, new RasterOptions()));
         Assert.False(document.HasErrors);
-        MermaidDocument fresh = context.Parse("agentflow-beta\nFresh[Fresh]");
+        MermaidDocument fresh = context.ParseReused("agentflow-beta\nFresh[Fresh]");
         Assert.NotNull(MermaidDiagram.Arrange(fresh));
         Assert.DoesNotContain(fresh.Diagnostics.ToArray(), IsLabelWarning);
     }
@@ -46,7 +46,7 @@ public sealed class AgentflowLabelDiagnosticTests {
     [Fact]
     public void UnsupportedLabelFeatures_KeepReadableTextAndShowOtherTagsAsWritten() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("agentflow-beta\nA@{label: '<u>Under</u> $$x$$ fa:fa-user'}\nB@{label: '<span>Span</span>'}");
+        MermaidDocument document = context.ParseReused("agentflow-beta\nA@{label: '<u>Under</u> $$x$$ fa:fa-user'}\nB@{label: '<span>Span</span>'}");
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal("Under $$x$$ fa:fa-user", Assert.Single(scene.Parts, part => part.Id == "A").Text);
         Assert.Equal("<span>Span</span>", Assert.Single(scene.Parts, part => part.Id == "B").Text);

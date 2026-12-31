@@ -111,7 +111,7 @@ public sealed class HostileInputTests {
         string source = Source(header, text);
         Within(() => {
             using var context = new MermaidParserContext();
-            OrNull.Arrange(context.Parse(source));
+            OrNull.Arrange(context.ParseReused(source));
         });
     }
 
@@ -139,7 +139,7 @@ public sealed class HostileInputTests {
         string source = Agentflow(text);
         Within(() => {
             using var context = new MermaidParserContext();
-            context.Parse(source);
+            context.ParseReused(source);
         });
     }
 
@@ -160,7 +160,7 @@ public sealed class HostileInputTests {
             // The star of states is drawn, link by link: its steps are counted, not its time.
             Within(() => {
                 using var context = new MermaidParserContext();
-                MermaidDocument document = context.Parse(source);
+                MermaidDocument document = context.ParseReused(source);
                 TextScene? scene = OrNull.ArrangeText(document, new TextLayoutOptions { Width = width });
                 Assert.DoesNotContain(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.LayoutFailed);
                 // Not drawn only for a limit of its own: the size limit or a count limit, never the width.
@@ -191,9 +191,9 @@ public sealed class HostileInputTests {
         WithinSteps(() => {
             using var context = new MermaidParserContext();
             foreach (int width in (int[])[80, 240]) {
-                MermaidDocument document = context.Parse(text);
+                MermaidDocument document = context.ParseReused(text);
                 TextScene? scene = OrNull.ArrangeText(document, new TextLayoutOptions { Width = width });
-                // Up to twelve by twelve draws; thirty is refused for its size (MD330).
+                // Up to twelve by twelve draws; thirty is refused for its size (DGM330).
                 Assert.True(scene is not null || count > 12, string.Join('\n', document.Diagnostics.ToArray()));
                 Assert.InRange(Diagramma.Layout.Cells.GraphLayout.Router.Spent, 0, most);
             }
@@ -219,7 +219,7 @@ public sealed class HostileInputTests {
         string source = GraphStepTests.Nested(type, direction, 4, 8, 16);
         WithinSteps(() => {
             using var context = new MermaidParserContext();
-            Assert.NotNull(MermaidDiagram.ArrangeText(context.Parse(source), new TextLayoutOptions { Width = width }));
+            Assert.NotNull(MermaidDiagram.ArrangeText(context.ParseReused(source), new TextLayoutOptions { Width = width }));
             Assert.InRange(Diagramma.Layout.Cells.GraphLayout.Router.Spent, 1, Diagramma.Layout.Cells.GraphLayout.Router.RenderSteps);
         });
     }
@@ -230,7 +230,7 @@ public sealed class HostileInputTests {
         // Links between neighbouring ranks run on their tracks; the ones back and past a rank here are searched.
         const string source = "flowchart LR\nA --> B\nA --> C\nB --> C\nC --> A\nB --> D\nD --> A\nA --> D\n";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Diagramma.Layout.Cells.GraphLayout.Router.t_budget = 1;
         TextScene? scene;
         try {
@@ -241,7 +241,7 @@ public sealed class HostileInputTests {
         }
         Assert.NotNull(scene);
         Assert.Contains(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.StraightRoutes && diagnostic.Severity == DiagnosticSeverity.Warning);
-        MermaidDocument again = context.Parse(source);
+        MermaidDocument again = context.ParseReused(source);
         Assert.NotNull(MermaidDiagram.ArrangeText(again));
         Assert.DoesNotContain(again.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.StraightRoutes);
     }
@@ -252,7 +252,7 @@ public sealed class HostileInputTests {
         string source = "agentflow\n" + string.Concat(Enumerable.Range(0, 200).Select(static i => $"flow f{i}\na{i}\n")) + Repeat("end\n", 800);
         Within(() => {
             using var context = new MermaidParserContext();
-            OrNull.Arrange(context.Parse(source));
+            OrNull.Arrange(context.ParseReused(source));
         });
     }
 
@@ -316,7 +316,7 @@ public sealed class HostileInput {
     /// </summary>
     internal static Diagnostic[] EveryStage(string source) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         _ = OrNull.ArrangeText(document)?.ToText();
         Diagnostic[] text = document.Diagnostics.ToArray();
         if (OrNull.Arrange(document) is { } scene) {

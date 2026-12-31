@@ -18,7 +18,7 @@ public sealed class C4AutomaticPortTests {
         string source = Source("Application");
         if (horizontal)
             source = source.Replace("C4Container\n", "C4Container\ndirection LR\n", StringComparison.Ordinal);
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         string? caption = null;
         var graph = Assert.IsType<PixelGraph>(C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref caption));
         var builder = new PixelSceneBuilder();
@@ -39,7 +39,7 @@ public sealed class C4AutomaticPortTests {
     [Fact]
     public void BlockedSharedColumns_KeepADetourAroundTheTitle() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source("A long application management title that occupies the shared columns"));
+        var document = context.ParseReused(Source("A long application management title that occupies the shared columns"));
         string? caption = null;
         var graph = Assert.IsType<PixelGraph>(C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption));
         graph.Draw(new PixelSceneBuilder(), caption, keep: true);
@@ -64,7 +64,7 @@ public sealed class C4AutomaticPortTests {
 
         Vector2[] Route(string source) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             string? caption = null;
             var graph = Assert.IsType<PixelGraph>(C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref caption));
             graph.Draw(new PixelSceneBuilder(), caption, keep: true);

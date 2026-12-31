@@ -79,7 +79,7 @@ public sealed class JourneyTaskTypographyTests {
     public void InvalidTaskSize_WarnsAtItsSourceAndRetainsFallback(string value) {
         using var context = new MermaidParserContext();
         string source = Init("\"taskFontSize\":" + value);
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.Null(JourneyConfiguration.JourneyGeometry(document).TaskFontSize);
         var warning = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.NotRendered, warning.Code);
@@ -93,7 +93,7 @@ public sealed class JourneyTaskTypographyTests {
     [InlineData("\"150%\"", 30)]
     public void TaskSizeUnits_ResolveWithoutChangingOtherRoles(string value, float expected) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Init("\"taskFontSize\":" + value + ",\"titleFontSize\":48"));
+        var document = context.ParseReused(Init("\"taskFontSize\":" + value + ",\"titleFontSize\":48"));
         var metrics = JourneyConfiguration.JourneyGeometry(document, 20);
         Assert.Equal(expected, metrics.TaskFontSize);
         Assert.Equal(48, metrics.TitleFontSize);
@@ -106,7 +106,7 @@ public sealed class JourneyTaskTypographyTests {
     public void TaskSizeMerge_NullPreservesFrontMatterAndAuthoredSource(string newline) {
         string source = ("---\nconfig:\n  journey:\n    taskFontSize: '2em'\n---\n" + Init("\"taskFontSize\":null,\"titleFontSize\":48")).Replace("\n", newline, StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var metrics = JourneyConfiguration.JourneyGeometry(document, 20);
         Assert.Equal(40, metrics.TaskFontSize);
         Assert.Equal(48, metrics.TitleFontSize);

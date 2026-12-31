@@ -17,7 +17,7 @@ public sealed class ArchitectureHostIconTests {
     public void HostIcons_RetainSourceIdentityEndpointsAndContainment(bool modern, string newline) {
         string source = ("%% 😀\n" + Body).Replace("\n", newline, StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var resolver = new Resolver();
         var scene = Arrange(document, modern, resolver);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -44,7 +44,7 @@ public sealed class ArchitectureHostIconTests {
         Assert.True(edge.Directed);
         Assert.Equal("Application", Assert.Single(scene.Parts, part => part.Id == "app").Text);
         string before = FlatSvg.EncodeToString(scene, new RasterOptions());
-        context.Parse("pie\n\"Different\":1");
+        context.ParseReused("pie\n\"Different\":1");
         Assert.Equal(before, FlatSvg.EncodeToString(scene, new RasterOptions()));
     }
 
@@ -60,7 +60,7 @@ public sealed class ArchitectureHostIconTests {
     public void WideHostIcons_FitTheDeclaredIconCanvasIncludingZero(bool modern, float side) {
         string source = "%%{init:{'architecture':{'iconSize':" + side.ToString(CultureInfo.InvariantCulture) + "}}}%%\narchitecture-beta\nservice app(pack:service)[Application]";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var resolver = new Resolver();
         var scene = Arrange(document, modern, resolver);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -84,7 +84,7 @@ public sealed class ArchitectureHostIconTests {
     [InlineData(true)]
     public void MissingHostAssets_KeepTheExistingQuestionMarkAndOriginalDiagnostic(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("architecture-beta\nservice app(pack:missing)[Application]");
+        var document = context.ParseReused("architecture-beta\nservice app(pack:missing)[Application]");
         var baseline = Arrange(document, modern, null);
         var actual = Arrange(document, modern, new Resolver { Available = false });
         Assert.Equal(FlatSvg.EncodeToString(baseline, new RasterOptions()), FlatSvg.EncodeToString(actual, new RasterOptions()));
@@ -98,7 +98,7 @@ public sealed class ArchitectureHostIconTests {
     [InlineData(true)]
     public void HostCanOverrideBuiltInsAndUnusableAnswersKeepBuiltInPaint(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("architecture-beta\nservice app(database)[Database]");
+        var document = context.ParseReused("architecture-beta\nservice app(database)[Database]");
         var baseline = Arrange(document, modern, null);
         var invalid = Arrange(document, modern, new Resolver { AllNames = true, Invalid = true });
         Assert.Equal(FlatSvg.EncodeToString(baseline, new RasterOptions()), FlatSvg.EncodeToString(invalid, new RasterOptions()));
@@ -110,12 +110,12 @@ public sealed class ArchitectureHostIconTests {
     [Fact]
     public void TextIconsJunctionsAndCells_DoNotCallTheHost() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("architecture-beta\nservice app \"cloud\"[Text]\njunction j");
+        var document = context.ParseReused("architecture-beta\nservice app \"cloud\"[Text]\njunction j");
         var resolver = new Resolver { AllNames = true };
         var scene = Arrange(document, false, resolver);
         Assert.Empty(resolver.Calls);
         Assert.Contains("cloud", Assert.Single(scene.Parts, part => part.Id == "app").Text, StringComparison.Ordinal);
-        document = context.Parse("architecture-beta\nservice app(server)[Server]");
+        document = context.ParseReused("architecture-beta\nservice app(server)[Server]");
         Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { IconResolver = resolver, Mode = LayoutMode.Cells }));
         Assert.Empty(resolver.Calls);
     }
@@ -125,7 +125,7 @@ public sealed class ArchitectureHostIconTests {
     [InlineData(true)]
     public void HostAnswers_ArePerRenderAndOldScenesKeepTheirGlyph(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("architecture-beta\nservice app(pack:service)[Application]");
+        var document = context.ParseReused("architecture-beta\nservice app(pack:service)[Application]");
         var resolver = new Resolver();
         var first = Arrange(document, modern, resolver);
         string before = FlatSvg.EncodeToString(first, new RasterOptions());
@@ -141,7 +141,7 @@ public sealed class ArchitectureHostIconTests {
     [InlineData(true)]
     public void HostIconFace_PaintsItsMeasuredGeometryAtBothRasterScales(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("architecture-beta\nservice app(pack:service)[Application]");
+        var document = context.ParseReused("architecture-beta\nservice app(pack:service)[Application]");
         var resolver = new Resolver();
         var scene = Arrange(document, modern, resolver);
         var glyph = Assert.Single(Svg(scene).Descendants(), element => element.Name.LocalName == "text" && element.Value == "\ue001");

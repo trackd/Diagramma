@@ -31,7 +31,7 @@ public sealed class VennTableTests {
     [Fact]
     public void AStyle_Warns() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("venn-beta\n  set A\n  style A fill:#f00");
+        MermaidDocument document = context.ParseReused("venn-beta\n  set A\n  style A fill:#f00");
         Assert.NotNull(MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 160 }));
         Diagnostic warning = Assert.Single(document.Diagnostics.ToArray(), item => item.Code == DiagnosticCode.AsciiDropped);
         Assert.Equal("Text output has no support for some visual styling; dropped.", warning.Message);

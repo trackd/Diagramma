@@ -33,7 +33,7 @@ public sealed class AuditProbeTests {
         foreach (Probe probe in Probes.Value) {
             if (probe.Module != module)
                 continue;
-            MermaidDocument document = context.Parse(probe.Source);
+            MermaidDocument document = context.ParseReused(probe.Source);
             if (probe.Accepted) {
                 if (document.HasErrors || OrNull.Arrange(document) is null)
                     differences.Add($"{probe.Id}: Mermaid 13 accepts it, Diagramma {(document.HasErrors ? "rejects" : "draws nothing for")} it ({string.Join(", ", document.Diagnostics.ToArray().Select(static d => d.Code))})");
@@ -60,7 +60,7 @@ public sealed class AuditProbeTests {
     [InlineData("info\ntitle Version\naccTitle: Quarterly sales\naccDescr {\n  Bars for each month\n}", "info")]
     public void AccessibleTitleAndDescription_AreTheSvgsTitleAndDesc(string source, string bare) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.False(document.HasErrors);
         Assert.Equal("Quarterly sales", scene.AccessibleTitle);
@@ -68,7 +68,7 @@ public sealed class AuditProbeTests {
         string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
         Assert.Contains("<title>Quarterly sales</title>", svg, StringComparison.Ordinal);
         Assert.Contains("<desc>Bars for each month</desc>", svg, StringComparison.Ordinal);
-        PixelScene plain = Assert.IsType<PixelScene>(OrNull.Arrange(context.Parse(bare), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        PixelScene plain = Assert.IsType<PixelScene>(OrNull.Arrange(context.ParseReused(bare), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Equal(plain.GetSize(), scene.GetSize());
     }
 
@@ -116,7 +116,7 @@ public sealed class AuditProbeTests {
         if (maxDepth > 0)
             options = options with { MaxDepth = maxDepth };
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         PixelScene? scene = OrNull.Arrange(document, options);
         Diagnostic[] errors = [.. document.Diagnostics.ToArray().Where(static d => d.Severity == DiagnosticSeverity.Error)];
         if (offending is null) {

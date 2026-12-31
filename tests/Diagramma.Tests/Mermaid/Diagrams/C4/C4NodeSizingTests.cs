@@ -9,7 +9,7 @@ namespace Diagramma.Tests.Mermaid.Diagrams.C4;
 public sealed class C4NodeSizingTests {
     private static string Init(string settings, string body) => "%%{init:{\"c4\":{" + settings + "}}}%%\n" + body;
     private static (PixelGraph Graph, MermaidDocument Document) Arrange(MermaidParserContext context, string source, bool modern) {
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         string? title = null;
         var graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref title);
         Assert.NotNull(graph);
@@ -111,7 +111,7 @@ public sealed class C4NodeSizingTests {
     [InlineData("\"40.5\"", 40.5f)]
     public void SizeBoundaries_AcceptNumbersAndNumericStrings(string value, float expected) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Init("\"width\":" + value + ",\"c4ShapePadding\":" + value, "C4Context\nSystem(a, \"A\")"));
+        var document = context.ParseReused(Init("\"width\":" + value + ",\"c4ShapePadding\":" + value, "C4Context\nSystem(a, \"A\")"));
         var metrics = C4Configuration.C4Geometry(document);
         Assert.Equal(expected, metrics.Width);
         Assert.Equal(expected, metrics.ShapePadding);
@@ -177,7 +177,7 @@ public sealed class C4NodeSizingTests {
     public void Sizing_MergesIndependentlyAndPreservesSourceAndNull(string newline) {
         using var context = new MermaidParserContext();
         string source = ("---\nconfig:\n  c4:\n    width: 140\n    c4ShapePadding: 8\n---\n" + Init("\"width\":null,\"c4ShapePadding\":\"20\"", "C4Context\nSystem(a, \"A\")")).Replace("\n", newline, StringComparison.Ordinal);
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var metrics = C4Configuration.C4Geometry(document);
         Assert.Equal(140, metrics.Width);
         Assert.Equal(20, metrics.ShapePadding);
@@ -191,7 +191,7 @@ public sealed class C4NodeSizingTests {
     public void SizedNodes_KeepRelationshipsAndCpuPaint(bool modern) {
         using var context = new MermaidParserContext();
         string source = Init("\"width\":120,\"c4ShapePadding\":8", "C4Context\nPerson(p, \"P\")\nSystem(a, \"A\")\nSystemDb(d, \"DB\")\nSystemQueue(q, \"Q\")\nRel(p, a, \"Uses\")\nRel(a, d, \"Reads\")\nRel(a, q, \"Sends\")");
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.NotNull(scene);
         Assert.Equal(4, scene.Parts.Count(part => part.Kind == ScenePartKind.Node));

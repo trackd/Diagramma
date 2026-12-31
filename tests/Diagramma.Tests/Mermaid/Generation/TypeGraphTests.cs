@@ -112,7 +112,7 @@ public sealed class TypeGraphTests {
 
             """.ReplaceLineEndings("\n"), text);
         using var context = new MermaidParserContext();
-        Assert.Empty(context.Parse(text).Diagnostics.ToArray());
+        Assert.Empty(context.ParseReused(text).Diagnostics.ToArray());
     }
 
     [Fact]

@@ -30,7 +30,7 @@ public sealed class FlowchartMermaid13Tests {
 
     private static string Parse(string source) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors, string.Join("; ", document.Diagnostics.ToArray()));
         Assert.Equal(source, document.Source);
         return Model(document);
@@ -89,7 +89,7 @@ public sealed class FlowchartMermaid13Tests {
     [Fact]
     public void SubgraphDeclaredAgain_KeepsItsFirstDirection() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("flowchart LR\nsubgraph S\ndirection RL\nx\nend\nsubgraph S\ndirection TB\ny\nend");
+        MermaidDocument document = context.ParseReused("flowchart LR\nsubgraph S\ndirection RL\nx\nend\nsubgraph S\ndirection TB\ny\nend");
         Assert.False(document.HasErrors);
         foreach (FlowchartNode node in document.Descendants<FlowchartNode>()) {
             if (node.IsSubgraph)
@@ -115,21 +115,21 @@ public sealed class FlowchartMermaid13Tests {
     [InlineData("flowchart LR\nA@{\n shape: rect, label: \"x\"\n}")]
     public void Rejects(string source) {
         using var context = new MermaidParserContext();
-        Assert.True(context.Parse(source).HasErrors);
+        Assert.True(context.ParseReused(source).HasErrors);
     }
 
     [Fact]
     public void LinkStyleNamesALinkWrittenAboveIt() {
         Parse("flowchart LR\nA & B --> C & D\nlinkStyle 3 stroke:red\nlinkStyle default stroke:blue");
         using var context = new MermaidParserContext();
-        Assert.Contains(context.Parse("flowchart LR\nlinkStyle 0 stroke:red\nA --> B").Diagnostics.ToArray(), static d => d.Code == DiagnosticCode.InvalidLinkStyle);
+        Assert.Contains(context.ParseReused("flowchart LR\nlinkStyle 0 stroke:red\nA --> B").Diagnostics.ToArray(), static d => d.Code == DiagnosticCode.InvalidLinkStyle);
     }
 
     [Fact]
     public void CutText_KeepsDirectivesAndSpansWhereTheyAreWritten() {
         const string source = "flowchart LR\n%% one\nA %%{init: {\"theme\":\"dark\"}}%% --> B\n%% two\nB --> C";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         foreach (Directive directive in document.Descendants<Directive>())
             Assert.Equal("{\"theme\":\"dark\"}", directive.Arguments.ToString());
@@ -142,9 +142,9 @@ public sealed class FlowchartMermaid13Tests {
     [Fact]
     public void Scene_SurvivesTheNextParse() {
         using var context = new MermaidParserContext();
-        TextScene scene = MermaidDiagram.ArrangeText(context.Parse("flowchart LR\n%% c\nAlpha --> Beta"));
+        TextScene scene = MermaidDiagram.ArrangeText(context.ParseReused("flowchart LR\n%% c\nAlpha --> Beta"));
         string before = scene.SourceMemory.ToString();
-        context.Parse("flowchart LR\n%% c\nOther --> Words");
+        context.ParseReused("flowchart LR\n%% c\nOther --> Words");
         Assert.Equal(before, scene.SourceMemory.ToString());
     }
 
@@ -153,8 +153,8 @@ public sealed class FlowchartMermaid13Tests {
         const string source = "flowchart LR\n%% note\nsubgraph S\nA -- x;y --> B\nend\n%%{wrap}%%\nsubgraph S\nC@{ shape: rect, label: 'c' }\nend\nlinkStyle 0 stroke:red";
         using var context = new MermaidParserContext();
         for (int i = 0; i < 4; i++)
-            Assert.False(context.Parse(source).HasErrors);
-        Assert.Equal(0, Allocations.Measure(() => context.Parse(source)));
+            Assert.False(context.ParseReused(source).HasErrors);
+        Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source)));
     }
 
     [Fact]

@@ -14,7 +14,7 @@ public sealed class TimelineWidthTests {
     [InlineData(true, 600)]
     public void FittedCanvas_ContainsWholeEventBoxesAndConnectorEnds(bool modern, int width) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source);
+        var document = context.ParseReused(Source);
         Assert.True(TimelineLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width }, null, out var builder, out var size));
         var scene = builder.Build(size.X, size.Y);
         for (int i = 0; i < scene.Parts.Count; i++) {
@@ -40,7 +40,7 @@ public sealed class TimelineWidthTests {
     public void FittedColumns_KeepHostFontsAndSourceThemeContext(bool modern, bool monospace, bool dark) {
         string source = (dark ? "%%{init:{\"theme\":\"dark\"}}%%\n" : "") + Source;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var font = new LabelFont { Kind = monospace ? LabelFontKind.Monospace : LabelFontKind.Sans, Size = monospace ? 20 : 16 };
         var options = Diagramma.Mermaid.Parsing.Configuration.ThemeReader.Apply(document,
             new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Font = font, Width = 300 });
@@ -66,7 +66,7 @@ public sealed class TimelineWidthTests {
         string item = "Event" + string.Concat(Enumerable.Repeat("Identifier", 12));
         string source = "timeline\n" + period + " : " + item + "\nLater : Done";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.True(TimelineLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width }, null, out var builder, out var size));
         Assert.InRange(size.X, 150, width + 0.1f);
         var scene = builder.Build(size.X, size.Y);
@@ -90,7 +90,7 @@ public sealed class TimelineWidthTests {
     [InlineData(true, 600)]
     public void HorizontalHostWidths_PreserveChronologySectionsAndEventOrder(bool modern, int width) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source);
+        var document = context.ParseReused(Source);
         Assert.True(TimelineLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width }, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.InRange(size.X, width / 2f, width + 0.1f);

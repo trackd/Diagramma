@@ -10,7 +10,7 @@ public sealed class BlockDocumentedLayoutTests {
         using var corpus = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Completion", "block-layout-intent.json")));
         foreach (var example in corpus.RootElement.GetProperty("cases").EnumerateArray()) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(example.GetProperty("source").GetString()!);
+            var document = context.ParseReused(example.GetProperty("source").GetString()!);
             var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
             Assert.Empty(document.Diagnostics.ToArray());
             int Find(string id) => Assert.Single(scene.Parts.Select((part, index) => (Part: part, Index: index)), item => item.Part.Id == id).Index;

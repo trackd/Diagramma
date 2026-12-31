@@ -13,7 +13,7 @@ public sealed class DiagnosticFixTests(ITestOutputHelper output) {
     [InlineData("%%{init: {}}%%\ngant\nT :2026-01-01, 3d", " Did you mean 'gantt'?")]
     public void AHeader_IsNamedInTheMessage(string source, string meant) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal("Expected a diagram header such as 'flowchart TD'." + meant, Assert.Single(document.GetDiagnostics()).Message);
         string word = meant.Split('\'')[1];
         Assert.Equal($"Change to '{word}'", MermaidDiagram.GetFixes(document)[0].Title);
@@ -24,7 +24,7 @@ public sealed class DiagnosticFixTests(ITestOutputHelper output) {
     public void AHeader_IsReadInAnyCase(string header) {
         string upper = header.ToUpperInvariant(), source = "---\ntitle: T\n---\n" + header + "\n", written = "---\ntitle: T\n---\n" + upper + "\n";
         using MermaidParserContext first = new(), second = new();
-        MermaidDocument expected = first.Parse(source), actual = second.Parse(written);
+        MermaidDocument expected = first.ParseReused(source), actual = second.ParseReused(written);
         Assert.Equal((expected.Type, written), (actual.Type, actual.Source));
         Diagnostic[] warnings = actual.GetDiagnostics();
         // Mermaid too reads these two in any case.
@@ -55,7 +55,7 @@ public sealed class DiagnosticFixTests(ITestOutputHelper output) {
     [Fact]
     public void AnEmbeddedHeader_IsReadInAnyCase() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("flowchart LR\n  a --> pets\n  mermaid pets[\"Pets\"] {\n    Pie\n      \"a\": 1\n  }\n");
+        MermaidDocument document = context.ParseReused("flowchart LR\n  a --> pets\n  mermaid pets[\"Pets\"] {\n    Pie\n      \"a\": 1\n  }\n");
         Assert.Equal(DiagnosticCode.NotInMermaid, Assert.Single(document.GetDiagnostics()).Code);
     }
 
@@ -68,7 +68,7 @@ public sealed class DiagnosticFixTests(ITestOutputHelper output) {
     [InlineData("flowchartflowchartflowchartflowchartflowchart")]
     public void AHeaderNearNone_IsNotGuessed(string source) {
         using var context = new MermaidParserContext();
-        Assert.Equal("Expected a diagram header such as 'flowchart TD'.", Assert.Single(context.Parse(source).GetDiagnostics()).Message);
+        Assert.Equal("Expected a diagram header such as 'flowchart TD'.", Assert.Single(context.ParseReused(source).GetDiagnostics()).Message);
     }
 
     [Theory]
@@ -124,7 +124,7 @@ public sealed class DiagnosticFixTests(ITestOutputHelper output) {
     [InlineData("sequenceDiagram\nA->>B Hello you", "Add ':'", "sequenceDiagram\nA->>B: Hello you")]
     public void FirstFix(string source, string title, string expected) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         string wrong = string.Join("; ", document.GetDiagnostics());
         IReadOnlyList<DiagnosticFix> fixes = MermaidDiagram.GetFixes(document);
         Assert.True(fixes.Count > 0, $"No fix: {wrong}");
@@ -140,14 +140,14 @@ public sealed class DiagnosticFixTests(ITestOutputHelper output) {
     [InlineData("---\nconfig:\n  layout: nothing-like-it\n---\nflowchart LR\nA --> B", null)]
     public void AfterTheDrawing(string source, string? title) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Empty(MermaidDiagram.GetFixes(document));
         Assert.NotNull(MermaidDiagram.Arrange(document));
         Assert.NotEmpty(document.GetDiagnostics());
         IReadOnlyList<DiagnosticFix> fixes = MermaidDiagram.GetFixes(document);
         Assert.Equal(title, fixes.Count == 0 ? null : fixes[0].Title);
         if (title is not null) {
-            document = context.Parse(fixes[0].Apply(source));
+            document = context.ParseReused(fixes[0].Apply(source));
             Assert.NotNull(MermaidDiagram.Arrange(document));
             Assert.Empty(document.GetDiagnostics());
         }
@@ -159,7 +159,7 @@ public sealed class DiagnosticFixTests(ITestOutputHelper output) {
     [InlineData("flowchart LR\nA@{ shape: circl }", 1)]
     public void Choices(string source, int count) {
         using var context = new MermaidParserContext();
-        IReadOnlyList<DiagnosticFix> fixes = MermaidDiagram.GetFixes(context.Parse(source));
+        IReadOnlyList<DiagnosticFix> fixes = MermaidDiagram.GetFixes(context.ParseReused(source));
         Assert.Equal(count, fixes.Count);
         Assert.All(fixes, fix => Assert.Equal(fixes[0].Diagnostic, fix.Diagnostic));
         Assert.Equal(count, fixes.Select(fix => fix.Title).Distinct().Count());
@@ -169,7 +169,7 @@ public sealed class DiagnosticFixTests(ITestOutputHelper output) {
     [Fact]
     public void WhatFollowsFromAMistake_HasNoFix() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("requirementDiagram\nrequirment a {\nid: 1\n}");
+        MermaidDocument document = context.ParseReused("requirementDiagram\nrequirment a {\nid: 1\n}");
         Assert.True(document.GetDiagnostics().Length > 1);
         Assert.Equal("Change to 'requirement'", Assert.Single(MermaidDiagram.GetFixes(document)).Title);
     }
@@ -206,7 +206,7 @@ public sealed class DiagnosticFixTests(ITestOutputHelper output) {
         for (int i = 0; text.Length < 50_000; i++)
             text.AppendFormat(System.Globalization.CultureInfo.InvariantCulture, line, i);
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(text.ToString());
+        MermaidDocument document = context.ParseReused(text.ToString());
         Assert.NotEmpty(document.GetDiagnostics());
         var clock = System.Diagnostics.Stopwatch.StartNew();
         IReadOnlyList<DiagnosticFix> fixes = MermaidDiagram.GetFixes(document);
@@ -221,14 +221,14 @@ public sealed class DiagnosticFixTests(ITestOutputHelper output) {
     [InlineData("")]
     public void None(string source) {
         using var context = new MermaidParserContext();
-        Assert.Empty(MermaidDiagram.GetFixes(context.Parse(source)));
+        Assert.Empty(MermaidDiagram.GetFixes(context.ParseReused(source)));
     }
 
     [Fact]
     public void AFixIsForOneTextOnly() {
         const string source = "flowchart LR\nA -> B";
         using var context = new MermaidParserContext();
-        DiagnosticFix fix = Assert.Single(MermaidDiagram.GetFixes(context.Parse(source)));
+        DiagnosticFix fix = Assert.Single(MermaidDiagram.GetFixes(context.ParseReused(source)));
         string mended = fix.Apply(source);
         Assert.Throws<ArgumentException>(() => fix.Apply(mended));
     }
@@ -244,7 +244,7 @@ public sealed class DiagnosticFixTests(ITestOutputHelper output) {
             if (source.Length > 3000)
                 continue;
             foreach (string wrong in Break(source)) {
-                MermaidDocument document = context.Parse(wrong);
+                MermaidDocument document = context.ParseReused(wrong);
                 Diagnostic[] before = [.. document.GetDiagnostics().Where(d => d.Severity != DiagnosticSeverity.Info)];
                 if (before.Length == 0)
                     continue;
@@ -253,7 +253,7 @@ public sealed class DiagnosticFixTests(ITestOutputHelper output) {
                 mended += fixes.Count > 0 ? 1 : 0;
                 foreach (DiagnosticFix fix in fixes) {
                     string got = fix.Apply(wrong);
-                    int count = again.Parse(got).GetDiagnostics().Count(d => d.Severity != DiagnosticSeverity.Info);
+                    int count = again.ParseReused(got).GetDiagnostics().Count(d => d.Severity != DiagnosticSeverity.Info);
                     Assert.True(count < before.Length, $"{fix.Title}\n{fix.Diagnostic}\n{wrong}\n=>\n{got}");
                 }
             }

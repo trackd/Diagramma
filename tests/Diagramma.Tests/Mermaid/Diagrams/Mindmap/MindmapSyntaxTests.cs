@@ -68,7 +68,7 @@ public sealed class MindmapSyntaxTests {
     [InlineData("mindmap\n  r\n    a[x", DiagnosticCode.UnterminatedShape)]
     [InlineData("mindmap\n  r\nsecond root", DiagnosticCode.InvalidItem)]
     public void MalformedLines_ReportOnceAndResume(string source, DiagnosticCode code) {
-        using MermaidDocument document = new MermaidParserContext().Parse(source + "\n    later", MindmapParser.Instance);
+        using MermaidDocument document = new MermaidParserContext().ParseReused(source + "\n    later", MindmapParser.Instance);
         Assert.Equal(code, Assert.Single(Codes(document)));
         Assert.Equal("later", All<MindmapNode>(document).Last().Label.ToString());
         Assert.False(MermaidDiagram.TryArrangeText(source, out _));
@@ -85,7 +85,7 @@ public sealed class MindmapSyntaxTests {
 
     [Fact]
     public void DecorationBeforeTheRoot_IsUnexpected() {
-        using MermaidDocument document = new MermaidParserContext().Parse("mindmap\n  ::icon(fa fa-book)\n  :::cls\n  r", MindmapParser.Instance);
+        using MermaidDocument document = new MermaidParserContext().ParseReused("mindmap\n  ::icon(fa fa-book)\n  :::cls\n  r", MindmapParser.Instance);
         Assert.Equal([DiagnosticCode.UnexpectedToken, DiagnosticCode.UnexpectedToken], Codes(document));
         Assert.Single(All<MindmapNode>(document));
     }
@@ -143,7 +143,7 @@ public sealed class MindmapSyntaxTests {
     [InlineData("mindmap\n", 80, DiagnosticCode.EmptyDiagram)]
     public void Layout_ReportsRendererLimits(string source, int width, DiagnosticCode code) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source, MindmapParser.Instance);
+        MermaidDocument document = context.ParseReused(source, MindmapParser.Instance);
         Assert.False(document.HasErrors);
         Assert.False(MindmapLayout.Arrange(document, width, null, out _));
         Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
@@ -156,7 +156,7 @@ public sealed class MindmapSyntaxTests {
         // Each child is an edge from its parent; the edge limit is the lower of the two.
         string source = "mindmap\n  r\n" + string.Concat(Enumerable.Range(0, MermaidLimits.MaxEdges + 1).Select(i => $"    n{i}\n"));
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source, MindmapParser.Instance);
+        MermaidDocument document = context.ParseReused(source, MindmapParser.Instance);
         Assert.False(MindmapLayout.Arrange(document, 240, null, out _));
         Assert.Equal(DiagnosticCode.TooManyEdges, Assert.Single(Codes(document)));
     }
@@ -180,9 +180,9 @@ public sealed class MindmapSyntaxTests {
         string source = builder.ToString();
         using var context = new MermaidParserContext();
         for (int i = 0; i < 3; i++)
-            Assert.False(context.Parse(source).HasErrors);
-        Assert.Equal(0, Allocations.Measure(() => context.Parse(source)));
-        MermaidDocument document = context.Parse(source);
+            Assert.False(context.ParseReused(source).HasErrors);
+        Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source)));
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(81, All<MindmapNode>(document).Count);
         Assert.Equal(20, All<MindmapIcon>(document).Count);
     }
@@ -197,7 +197,7 @@ public sealed class MindmapSyntaxTests {
     [InlineData("[\"a (b)\"]", "a (b)", MindmapNodeShape.Square)]
     public void ShapesNeedNoId(string line, string label, MindmapNodeShape shape) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse($"mindmap\n  {line}\n    child\n    {line}\n    {line}");
+        MermaidDocument document = context.ParseReused($"mindmap\n  {line}\n    child\n    {line}\n    {line}");
         Assert.False(document.HasErrors);
         MindmapNode[] nodes = Nodes(document);
         Assert.Equal(4, nodes.Length);
@@ -278,7 +278,7 @@ public sealed class MindmapSyntaxTests {
     [InlineData("a:::", "", "a:::")]
     public void IdsAreAnyText(string line, string id, string label) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("mindmap\n  r\n    " + line);
+        MermaidDocument document = context.ParseReused("mindmap\n  r\n    " + line);
         Assert.False(document.HasErrors);
         MindmapNode node = Nodes(document)[1];
         Assert.Equal(id, node.Id.ToString());

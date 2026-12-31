@@ -39,7 +39,7 @@ public sealed class PacketSyntaxTests {
         string source = "packet\n" + string.Join('\n', Enumerable.Range(0, 100).Select(i => "+1: \"a label too long for one bit\""));
         string drawn = pixels
             ? FlatSvg.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source)), new RasterOptions())
-            : Assert.IsType<TextScene>(OrNull.ArrangeText(new MermaidParserContext().Parse(source), new TextLayoutOptions { Width = 120 })).ToText(Diagramma.CellCharset.Unicode);
+            : Assert.IsType<TextScene>(OrNull.ArrangeText(new MermaidParserContext().ParseReused(source), new TextLayoutOptions { Width = 120 })).ToText(Diagramma.CellCharset.Unicode);
         Assert.Contains("AA: 64-64 a label too long for one bit", drawn, StringComparison.Ordinal);
         Assert.Contains("Aj: 99-99 a label too long for one bit", drawn, StringComparison.Ordinal);
     }
@@ -57,7 +57,7 @@ public sealed class PacketSyntaxTests {
         string[] lines = [.. Enumerable.Range(0, count).Select(i => "+1: \"f" + i.ToString(CultureInfo.InvariantCulture) + "\"")];
         string source = "packet\n" + string.Join('\n', lines);
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         object? drawn = pixels
             ? OrNull.Arrange(document, maxNodes > 0 ? new PixelLayoutOptions { MaxNodes = maxNodes } : new PixelLayoutOptions())
             : OrNull.ArrangeText(document, new TextLayoutOptions { Width = 120 });
@@ -166,7 +166,7 @@ public sealed class PacketSyntaxTests {
     [InlineData("packet\n+0: \"a\"", DiagnosticCode.InvalidValue, 0)]
     [InlineData("packet\n3-1: \"a\"", DiagnosticCode.InvalidRange, 4)]
     public void MalformedLines_ReportOnceAndResume(string source, DiagnosticCode code, int next) {
-        using MermaidDocument document = new MermaidParserContext().Parse(source + $"\n{next}: \"later\"", PacketParser.Instance);
+        using MermaidDocument document = new MermaidParserContext().ParseReused(source + $"\n{next}: \"later\"", PacketParser.Instance);
         Assert.Equal(code, Assert.Single(Codes(document)));
         Assert.Equal("later", All<PacketField>(document).Single().Label.ToString());
         Assert.False(MermaidDiagram.TryArrangeText(source, out _));
@@ -174,7 +174,7 @@ public sealed class PacketSyntaxTests {
 
     [Fact]
     public void Overlap_IsReportedOnTheLaterField() {
-        using MermaidDocument document = new MermaidParserContext().Parse("packet\n0-7: \"a\"\n7: \"b\"\n+8: \"c\"", PacketParser.Instance);
+        using MermaidDocument document = new MermaidParserContext().ParseReused("packet\n0-7: \"a\"\n7: \"b\"\n+8: \"c\"", PacketParser.Instance);
         Assert.Equal(DiagnosticCode.InvalidRange, Assert.Single(Codes(document)));
         Assert.Equal([(0, 7), (8, 15)], All<PacketField>(document).Select(field => (field.Start, field.End)));
     }
@@ -184,7 +184,7 @@ public sealed class PacketSyntaxTests {
     [InlineData("packet\n0: \"a\"", 10, DiagnosticCode.LayoutFailed)]
     public void Layout_ReportsRendererLimits(string source, int width, DiagnosticCode code) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source, PacketParser.Instance);
+        MermaidDocument document = context.ParseReused(source, PacketParser.Instance);
         Assert.False(document.HasErrors);
         Assert.False(PacketLayout.Arrange(document, width, out _));
         Assert.Equal(code, Assert.Single(Codes(document)));
@@ -201,9 +201,9 @@ public sealed class PacketSyntaxTests {
         string source = builder.ToString();
         using var context = new MermaidParserContext();
         for (int i = 0; i < 3; i++)
-            Assert.False(context.Parse(source).HasErrors);
-        Assert.Equal(0, Allocations.Measure(() => context.Parse(source)));
-        MermaidDocument document = context.Parse(source);
+            Assert.False(context.ParseReused(source).HasErrors);
+        Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source)));
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(799, All<PacketField>(document)[^1].End);
     }
 

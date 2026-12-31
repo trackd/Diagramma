@@ -11,7 +11,7 @@ public sealed class ZenUmlParticipantBudgetTests {
     public void ParticipantBudget_CountsDecodedSourceEscapesAndRetainsRawLabelSpans(string literal, string expected, int limit) {
         string source = "zenuml\nApi as " + literal;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         var scene = OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = limit });
         Assert.NotNull(scene);
@@ -25,12 +25,12 @@ public sealed class ZenUmlParticipantBudgetTests {
             Assert.Equal(source.IndexOf(literal, StringComparison.Ordinal) + (literal[0] == '"' ? 1 : 0), participant.LabelSpan.Start);
         }
         Assert.Equal(1, participants);
-        document = context.Parse(source, ZenUmlParser.Instance);
+        document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = limit - 1 }));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TextTooLong, diagnostic.Code);
         Assert.Equal(literal[0] == '"' ? literal[1..^1] : literal, document.Text(diagnostic.Span).ToString());
-        Assert.NotNull(MermaidDiagram.Arrange(context.Parse(source, ZenUmlParser.Instance), new PixelLayoutOptions { MaxLabelLength = limit }));
+        Assert.NotNull(MermaidDiagram.Arrange(context.ParseReused(source, ZenUmlParser.Instance), new PixelLayoutOptions { MaxLabelLength = limit }));
     }
 }
 
@@ -42,7 +42,7 @@ public sealed class ZenUmlParticipantBudgetAllocationTests {
     [InlineData("Read", 4)]
     public void WarmedParticipantLabelLength_AllocatesNoDecodedString(string literal, int expected) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("zenuml\nApi as " + literal, ZenUmlParser.Instance);
+        var document = context.ParseReused("zenuml\nApi as " + literal, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         SourceSpan span = default;
         foreach (var participant in document.Descendants<ZenUmlParticipant>())

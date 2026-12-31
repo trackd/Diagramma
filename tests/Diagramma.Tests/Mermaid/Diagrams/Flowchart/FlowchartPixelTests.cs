@@ -157,7 +157,7 @@ public sealed class FlowchartPixelTests {
         // n2 --> n3 has to keep off.
         const string Group = "flowchart BT\nsubgraph G [Group]\nn0\nn1\nn2\nn3\nn4\nn5\nn0 --> n1\nn0 --> n2\nn2 --> n3\nn1 --> n4\nn2 --> n5\nend\nG --> n1\nG --> p";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(Group);
+        MermaidDocument document = context.ParseReused(Group);
         Assert.True(FlowchartPixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, true, out _, out _, out var layout));
         int box = layout.Boxes.ToList().FindIndex(item => item.Label == "n3");
         Assert.Equal(layout.Graph.Items[box].X, layout.Drawn[2].Route[^1].X, 0.1f);
@@ -169,7 +169,7 @@ public sealed class FlowchartPixelTests {
         // Mermaid 13 draws every curve over the routed points (shared/src/svg/route.ts), whatever the other links have.
         using var context = new MermaidParserContext();
         string source = $"flowchart {direction}\nA e1@--> B\nA e2@--> C\nA e3@--> D\nlinkStyle default interpolate {chart}\ne1@{{ curve: {curve} }}\ne3@{{ curve: {curve} }}";
-        Assert.True(FlowchartPixelLayout.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, true, out _, out _, out var layout));
+        Assert.True(FlowchartPixelLayout.Arrange(context.ParseReused(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, true, out _, out _, out var layout));
         bool down = direction is "TB" or "BT";
         float way = direction is "TB" or "LR" ? 1 : -1;
         LayeredGraph.Item[] items = layout.Graph.Items.ToArray();
@@ -195,7 +195,7 @@ public sealed class FlowchartPixelTests {
     [InlineData("stepAfter")]
     public void AStepNearAnEnd_MovesOnlyBetweenNeighbouringRanks(string curve) {
         using var context = new MermaidParserContext();
-        Assert.True(FlowchartPixelLayout.Arrange(context.Parse($"flowchart TB\nA --> B\nB --> C\nC --> D\nA --> D\nA --> E\nlinkStyle default interpolate {curve}"), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, true, out _, out _, out var layout));
+        Assert.True(FlowchartPixelLayout.Arrange(context.ParseReused($"flowchart TB\nA --> B\nB --> C\nC --> D\nA --> D\nA --> E\nlinkStyle default interpolate {curve}"), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, true, out _, out _, out var layout));
         LayeredGraph.Item[] items = layout.Graph.Items.ToArray();
         for (int e = 0; e < 5; e++) {
             Vector2[] route = layout.Drawn[e].Route;
@@ -234,7 +234,7 @@ public sealed class FlowchartPixelTests {
 
     private static LayeredGraph Laid(string source) {
         using var context = new MermaidParserContext();
-        Assert.True(FlowchartPixelLayout.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, true, out _, out _, out var layout));
+        Assert.True(FlowchartPixelLayout.Arrange(context.ParseReused(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, true, out _, out _, out var layout));
         return layout.Graph;
     }
 
@@ -243,7 +243,7 @@ public sealed class FlowchartPixelTests {
     [InlineData("A@{ icon: \"fa:user\", form: \"square\", label: \"User Icon\", pos: \"t\", h: 60 }", 84, 108)]
     public void EllipsesAndIcons_HaveMermaid13sSize(string node, int width, int height) {
         using var context = new MermaidParserContext();
-        Assert.True(FlowchartPixelLayout.Arrange(context.Parse("flowchart TD\n" + node), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, false, out _, out var size, out _));
+        Assert.True(FlowchartPixelLayout.Arrange(context.ParseReused("flowchart TD\n" + node), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, false, out _, out var size, out _));
         Assert.Equal(width, MathF.Ceiling(size.X));
         Assert.Equal(height, MathF.Ceiling(size.Y));
     }
@@ -405,7 +405,7 @@ public sealed class FlowchartPixelTests {
     [InlineData("block\nA\nstyle A mix-blend-mode:multiply\n")]
     public void MixBlendMode_IsReportedFromEveryForm(string source) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Diagnostic notice = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.NotRendered, notice.Code);
@@ -457,7 +457,7 @@ public sealed class FlowchartPixelTests {
 
     private static string StyledSvg(string source) {
         using var context = new MermaidParserContext();
-        return FlatSvg.EncodeToString(MermaidDiagram.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions());
+        return FlatSvg.EncodeToString(MermaidDiagram.Arrange(context.ParseReused(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions());
     }
 
     /// <summary>
@@ -470,7 +470,7 @@ public sealed class FlowchartPixelTests {
         const string source = "flowchart LR\n  A --> B\n  B -.-> C\n  C --> D\n  D --> E\n  linkStyle 0 stroke-dasharray: 5 5\n  linkStyle 1 stroke-dasharray: 8 3\n"
             + "  linkStyle 2 stroke-dasharray: 6 4,stroke-linecap: butt\n  linkStyle 3 stroke-dasharray: 6 4 2 4,stroke-linecap: square\n";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions());
         Assert.DoesNotContain(document.Diagnostics.ToArray(), static d => d.Code == DiagnosticCode.NotRendered);
         XElement[] dashed = [.. XDocument.Parse(svg).Descendants().Where(static e => e.Attribute("stroke-dasharray") is not null)];
@@ -490,7 +490,7 @@ public sealed class FlowchartPixelTests {
     [InlineData("agentflow\nA e1@--> B\nB e2@-.- C\ne1@{ animate: true }\ne2@{ animation: slow }\n", "20 50", "- -")]
     public void Mermaid13_AnimatedEdges_DrawNineFiveAndMoveInSvg(string source, string seconds, string caps) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions());
         Assert.DoesNotContain(document.Diagnostics.ToArray(), static d => d.Code == DiagnosticCode.NotRendered);
         XElement[] dashed = [.. XDocument.Parse(svg).Descendants().Where(static e => e.Attribute("stroke-dasharray") is not null)];
@@ -521,7 +521,7 @@ public sealed class FlowchartPixelTests {
     public void Mermaid13_DashPatterns_AreDrawnAsMermaidWritesThem(string source, string expected) {
         foreach (string theme in (string[])["default", "redux", "neo", "classic"]) {
             using var context = new MermaidParserContext();
-            MermaidDocument document = context.Parse($"---\nconfig:\n  theme: {theme}\n---\n{source}");
+            MermaidDocument document = context.ParseReused($"---\nconfig:\n  theme: {theme}\n---\n{source}");
             string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions());
             Assert.DoesNotContain(document.Diagnostics.ToArray(), static d => d.Code == DiagnosticCode.NotRendered);
             // A labelled line is drawn in two pieces.
@@ -627,14 +627,14 @@ public sealed class FlowchartPixelTests {
         static float Number(XElement element, string name) => float.Parse(element.Attribute(name)!.Value, CultureInfo.InvariantCulture);
         static XElement[] Drawn(string theme, string variables, string body) {
             using var context = new MermaidParserContext();
-            return [.. XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(context.Parse($"---\nconfig:\n  theme: {theme}\n  themeVariables: {{{variables}}}\n---\n{body}\n"),
+            return [.. XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(context.ParseReused($"---\nconfig:\n  theme: {theme}\n  themeVariables: {{{variables}}}\n---\n{body}\n"),
                 new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions())).Descendants()];
         }
     }
 
     private static string Rendered(string theme, string nodes) {
         using var context = new MermaidParserContext();
-        return FlatSvg.EncodeToString(MermaidDiagram.Arrange(context.Parse($"---\nconfig:\n  theme: {theme}\n---\nflowchart LR\n{nodes}\n"),
+        return FlatSvg.EncodeToString(MermaidDiagram.Arrange(context.ParseReused($"---\nconfig:\n  theme: {theme}\n---\nflowchart LR\n{nodes}\n"),
             new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions());
     }
 
@@ -683,7 +683,7 @@ public sealed class FlowchartPixelTests {
 
     private static FlowchartPixelLayout Arrange(string source, out PixelScene scene, PixelLayoutOptions? options = null) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         bool ok = FlowchartPixelLayout.Arrange(document, options ?? new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, true, out PixelSceneBuilder builder, out Vector2 size, out FlowchartPixelLayout layout);
         Assert.True(ok, string.Join("; ", document.Diagnostics.ToArray().Select(d => $"{d.Code}: {document.Text(d.Span)}")));
         scene = builder.Build(size.X, size.Y);
@@ -697,7 +697,7 @@ public sealed class FlowchartPixelTests {
         // render/step.ts: with flowchart.stepNumbers an edge's step draws its number at 11 px in a 9 px dot of the line colour.
         string source = "---\nconfig:\n  flowchart:\n    stepNumbers: " + (numbers ? "true" : "false") + "\n---\nflowchart LR\n  A e1@--> B\n  B e2@--> C\n  e1@{ step: 1 }\n  e2@{ step: 12 }\n";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         Assert.True(FlowchartPixelLayout.Arrange(document, options, null, false, out PixelSceneBuilder builder, out _, out _));
         GeometryLabel[] badges = [.. builder.Labels.Where(label => label.Value is "1" or "12")];
@@ -718,7 +718,7 @@ public sealed class FlowchartPixelTests {
     [InlineData(true)]
     public void EdgeLabel_InterruptsDottedConnectionAndRemainsHittable(bool modern) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("flowchart LR\nA -.->|ready| B");
+        MermaidDocument document = context.ParseReused("flowchart LR\nA -.->|ready| B");
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         Assert.True(FlowchartPixelLayout.Arrange(document, options, null, false,
             out PixelSceneBuilder builder, out Vector2 size, out _));
@@ -1106,7 +1106,7 @@ public sealed class FlowchartPixelTests {
     [Fact]
     public void Mermaid13_InvalidSourceGeometryReportsWarningAndUsesDefaults() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("%%{init: {'flowchart': {'wrappingWidth': -1, 'minNodeWidth': 'wide', 'padding': false}}}%%\nflowchart TD\nA[Start]");
+        MermaidDocument document = context.ParseReused("%%{init: {'flowchart': {'wrappingWidth': -1, 'minNodeWidth': 'wide', 'padding': false}}}%%\nflowchart TD\nA[Start]");
         Assert.True(FlowchartPixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, true,
             out _, out _, out FlowchartPixelLayout chart));
         Assert.Equal(152, chart.Graph.Items[0].Width, 2);
@@ -1240,7 +1240,7 @@ public sealed class FlowchartPixelTests {
     [InlineData("swimlane-beta TD\nA@{ shape: doc, label: \"Invoice\" }")]
     public void Document_HasWavyOutlineAndStyledRendering(string source) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source + "\nstyle " + (source.StartsWith("block", StringComparison.Ordinal) ? "a" : "A") + " fill:#123456,stroke:#abcdef,stroke-dasharray:8 4");
+        MermaidDocument document = context.ParseReused(source + "\nstyle " + (source.StartsWith("block", StringComparison.Ordinal) ? "a" : "A") + " fill:#123456,stroke:#abcdef,stroke-dasharray:8 4");
         Assert.False(document.HasErrors);
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
@@ -1264,7 +1264,7 @@ public sealed class FlowchartPixelTests {
     [InlineData("swimlane-beta TD", "A")]
     public void Cloud_HasBulgedOutlineAndStyledRendering(string header, string id) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse($"{header}\n{id}@{{ shape: cloud, label: \"Cloud service\" }}\nstyle {id} fill:#123456,stroke:#abcdef,stroke-dasharray:8 4");
+        MermaidDocument document = context.ParseReused($"{header}\n{id}@{{ shape: cloud, label: \"Cloud service\" }}\nstyle {id} fill:#123456,stroke:#abcdef,stroke-dasharray:8 4");
         Assert.False(document.HasErrors);
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
@@ -1292,7 +1292,7 @@ public sealed class FlowchartPixelTests {
     [InlineData("swimlane-beta TD", "A", "flip-tri", true)]
     public void Triangle_HasCorrectOutlineAndStyledRendering(string header, string id, string shape, bool inverted) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse($"{header}\n{id}@{{ shape: {shape}, label: \"Triangle\" }}\nstyle {id} fill:#123456,stroke:#abcdef,stroke-dasharray:8 4");
+        MermaidDocument document = context.ParseReused($"{header}\n{id}@{{ shape: {shape}, label: \"Triangle\" }}\nstyle {id} fill:#123456,stroke:#abcdef,stroke-dasharray:8 4");
         Assert.False(document.HasErrors);
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
@@ -1320,7 +1320,7 @@ public sealed class FlowchartPixelTests {
     [InlineData("swimlane-beta TD", "A", "half-rounded-rectangle")]
     public void Delay_HasFlatLeftAndRoundedRight(string header, string id, string shape) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse($"{header}\n{id}@{{ shape: {shape}, label: \"Wait\" }}\nstyle {id} fill:#123456,stroke:#abcdef,stroke-dasharray:8 4");
+        MermaidDocument document = context.ParseReused($"{header}\n{id}@{{ shape: {shape}, label: \"Wait\" }}\nstyle {id} fill:#123456,stroke:#abcdef,stroke-dasharray:8 4");
         Assert.False(document.HasErrors);
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
@@ -1456,7 +1456,7 @@ public sealed class FlowchartPixelTests {
     public void StepInterpolation_SourceAndPerEdgeStylesRenderWithoutDiagnostics(string header) {
         string body = header + "\nA e@--> B\nA --> C\nB --> D\nC --> D\nD --> A\n";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("%%{init: {'flowchart': {'curve': 'step'}}}%%\n" + body + "e@{ curve: linear }\n");
+        MermaidDocument document = context.ParseReused("%%{init: {'flowchart': {'curve': 'step'}}}%%\n" + body + "e@{ curve: linear }\n");
         PixelScene actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
         PixelScene expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(body + "linkStyle default interpolate step\ne@{ curve: linear }\n", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
@@ -1483,7 +1483,7 @@ public sealed class FlowchartPixelTests {
     public void LinkInterpolation_AffectsSvgAndRetainsEdgeHitTesting(string header) {
         string source = header + "\nA --> B\nA --> C\nB --> D\nC --> D\nD --> A\n";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source + "linkStyle default interpolate linear");
+        MermaidDocument document = context.ParseReused(source + "linkStyle default interpolate linear");
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
         string linear = FlatSvg.EncodeToString(scene, new RasterOptions());
@@ -1508,7 +1508,7 @@ public sealed class FlowchartPixelTests {
         string source = header + "\nA e1@--> B\nA e2@--> C\nlinkStyle default interpolate linear\nlinkStyle 0 interpolate linear\n";
         string properties = "e1@{ curve: linear }\ne1@{ curve: \"step\" }\ne2@{ curve: linear }\n";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source + properties);
+        MermaidDocument document = context.ParseReused(source + properties);
         PixelScene actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
         PixelScene expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source + "linkStyle 0 interpolate step", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
@@ -1536,7 +1536,7 @@ public sealed class FlowchartPixelTests {
     public void EdgeCurve_UnsupportedLastValueReportsAndUsesLinkStyle(string header) {
         string source = header + "\nA e@--> B\nA --> C\nB --> D\nC --> D\nD --> A\nlinkStyle default interpolate linear\n";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source + "e@{ curve: basis, animation: bogus }\ne@{ curve: bogus }");
+        MermaidDocument document = context.ParseReused(source + "e@{ curve: basis, animation: bogus }\ne@{ curve: bogus }");
         PixelScene actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         Diagnostic[] diagnostics = document.Diagnostics.ToArray();
         Assert.Equal(2, diagnostics.Count(static diagnostic => diagnostic.Code == DiagnosticCode.NotRendered));
@@ -1548,7 +1548,7 @@ public sealed class FlowchartPixelTests {
     [Fact]
     public void EdgeCurve_CellsReportUnsupportedProperty() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("flowchart TD\nA e@--> B\ne@{ curve: linear }");
+        MermaidDocument document = context.ParseReused("flowchart TD\nA e@--> B\ne@{ curve: linear }");
         Assert.NotNull(MermaidDiagram.ArrangeText(document));
         Assert.Contains(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
     }
@@ -1573,7 +1573,7 @@ public sealed class FlowchartPixelTests {
     public void DiagramCurve_ReadsSourceConfig(string header, string config) {
         string body = header + "\nA --> B\nA --> C\nB --> D\nC --> D\nD --> A\n";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(config + body);
+        MermaidDocument document = context.ParseReused(config + body);
         PixelScene actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
         PixelScene expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(body + "linkStyle default interpolate linear", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
@@ -1611,7 +1611,7 @@ public sealed class FlowchartPixelTests {
     public void DiagramCurve_UnsupportedValuesReportAndUseDefault(string value) {
         const string body = "flowchart TD\nA --> B\nA --> C\nB --> D\nC --> D\nD --> A\n";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse($"%%{{init: {{'flowchart': {{'curve': {value}}}}}}}%%\n" + body);
+        MermaidDocument document = context.ParseReused($"%%{{init: {{'flowchart': {{'curve': {value}}}}}}}%%\n" + body);
         PixelScene actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.NotRendered && document.Text(diagnostic.Span).Contains("curve", StringComparison.Ordinal));
         PixelScene expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(body, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
@@ -1629,7 +1629,7 @@ public sealed class FlowchartPixelTests {
         // as S-curves and the step curves as steps.
         const string body = "flowchart TD\nA --> B\nA --> C\nB --> D\nC --> D\nD --> A\n";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse($"%%{{init: {{'flowchart': {{'curve': '{value}'}}}}}}%%\n" + body);
+        MermaidDocument document = context.ParseReused($"%%{{init: {{'flowchart': {{'curve': '{value}'}}}}}}%%\n" + body);
         PixelScene actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
         PixelScene expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(drawnAs is null ? body : body + $"linkStyle default interpolate {drawnAs}\n", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
@@ -1639,11 +1639,11 @@ public sealed class FlowchartPixelTests {
     [Fact]
     public void DiagramCurve_MissingYamlValueAndCellRenderingReportUnsupported() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("---\nconfig:\n  flowchart:\n    curve:\n---\nflowchart TD\nA --> B");
+        MermaidDocument document = context.ParseReused("---\nconfig:\n  flowchart:\n    curve:\n---\nflowchart TD\nA --> B");
         Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         Assert.Contains(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
 
-        document = context.Parse("---\nconfig:\n  flowchart:\n    curve: linear\n---\nflowchart TD\nA --> B");
+        document = context.ParseReused("---\nconfig:\n  flowchart:\n    curve: linear\n---\nflowchart TD\nA --> B");
         Assert.NotNull(MermaidDiagram.ArrangeText(document));
         Assert.Contains(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
     }
@@ -1879,7 +1879,7 @@ public sealed class FlowchartPixelTests {
     [Fact]
     public void UnrenderedStatements_AreReported() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("flowchart TD\n A --> B\n linkStyle 0 stroke:#ff0000\n click A \"https://example.com\"\n subgraph S\n C --> S\n end");
+        MermaidDocument document = context.ParseReused("flowchart TD\n A --> B\n linkStyle 0 stroke:#ff0000\n click A \"https://example.com\"\n subgraph S\n C --> S\n end");
         Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         // The click is kept as a link, and the edge from C into its own subgraph is drawn (Mermaid 13 #415).
         Assert.DoesNotContain(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
@@ -1900,7 +1900,7 @@ public sealed class FlowchartPixelTests {
             _ => options with { MaxDepth = 1 },
         };
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("flowchart TD\n A --> B\n B --> C\n subgraph S\n subgraph T\n C\n end\n end");
+        MermaidDocument document = context.ParseReused("flowchart TD\n A --> B\n B --> C\n subgraph S\n subgraph T\n C\n end\n end");
         Assert.Null(OrNull.Arrange(document, options));
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == code);
     }
@@ -1911,7 +1911,7 @@ public sealed class FlowchartPixelTests {
         for (int i = 1; i < 800; i++)
             source.Append(CultureInfo.InvariantCulture, $" N{(i - 1) / 2} --> N{i}\n");
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source.ToString());
+        MermaidDocument document = context.ParseReused(source.ToString());
         Assert.Null(OrNull.ArrangeText(document));
         Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         Assert.False(MermaidDiagram.TryArrange("flowchart TD\n A --> ", out _, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));

@@ -10,11 +10,11 @@ public sealed class JsonStyleTests {
         string source = "json\n{\"a b\":1}\nclassDef hot fill:#abcdef,color:#000000\nclass [\"a b\"] hot\nstyle [\"a b\"] stroke:#123456";
         using var context = new MermaidParserContext();
         for (int i = 0; i < 100; i++)
-            context.Parse(source);
+            context.ParseReused(source);
         int statements = 0, declarations = 0;
         long bytes = Allocations.Measure(() => {
             (statements, declarations) = (0, 0);
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             foreach (var statement in document.Descendants<JsonStatement>()) {
                 statements++;
                 foreach (var declaration in statement.Declarations)
@@ -29,7 +29,7 @@ public sealed class JsonStyleTests {
     [Fact]
     public void CollectionStyles_PaintTheTableAndPortsWithoutStylingItsParentSummary() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("json\n{\"child\":{\"value\":42,\"next\":{\"end\":0}}}\nstyle child fill:#112233,stroke:#445566,color:#ffffff,stroke-width:3");
+        var document = context.ParseReused("json\n{\"child\":{\"value\":42,\"next\":{\"end\":0}}}\nstyle child fill:#112233,stroke:#445566,color:#ffffff,stroke-width:3");
         Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions(), null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Single(builder.Commands.Where(c => c.Kind == PixelCommandKind.FillRectangle && c.Ink.Rgb == 0x112233));
@@ -45,10 +45,10 @@ public sealed class JsonStyleTests {
     public void TextStyles_AreMeasuredAndInheritedWhileRowColorsOverrideTheBox() {
         const string data = "json\n{\"child\":{\"a\":\"wwwwwwwwww\",\"b\":null}}";
         using var context = new MermaidParserContext();
-        var plain = context.Parse(data);
+        var plain = context.ParseReused(data);
         Assert.True(JsonLayout.Arrange(plain, new PixelLayoutOptions(), null, out var regular, out _));
         float width = Assert.Single(regular.Labels.Where(l => l.Value == "wwwwwwwwww")).Width;
-        var document = context.Parse(data + "\nstyle child color:#000000,font-weight:bold,font-style:italic\nstyle child.a color:#880000,text-decoration:underline\nstyle child.b stroke:#123456,stroke-dasharray:6 4");
+        var document = context.ParseReused(data + "\nstyle child color:#000000,font-weight:bold,font-style:italic\nstyle child.a color:#880000,text-decoration:underline\nstyle child.b stroke:#123456,stroke-dasharray:6 4");
         Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions(), null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         var value = Assert.Single(builder.Labels.Where(l => l.Value == "wwwwwwwwww"));
@@ -64,7 +64,7 @@ public sealed class JsonStyleTests {
     [Fact]
     public void FoldedCollectionsAndFanOutArrays_StyleTheirSummaryRows() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("json\n{\"folded\":{\"n\":1},\"items\":[{\"a\":2}]}\nfolded@{ view: collapsed }\nstyle folded fill:#abcdef\nstyle items fill:#fedcba");
+        var document = context.ParseReused("json\n{\"folded\":{\"n\":1},\"items\":[{\"a\":2}]}\nfolded@{ view: collapsed }\nstyle folded fill:#abcdef\nstyle items fill:#fedcba");
         Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions(), null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Contains(builder.Commands, c => c.Kind == PixelCommandKind.FillPolygon && c.Ink.Rgb == 0xabcdef);
@@ -74,7 +74,7 @@ public sealed class JsonStyleTests {
     [Fact]
     public void DuplicatePaths_StyleOnlyTheFirstValue() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("json\n{\"a\":1,\"a\":2}\nstyle a color:#880000");
+        var document = context.ParseReused("json\n{\"a\":1,\"a\":2}\nstyle a color:#880000");
         Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions(), null, out var builder, out _));
         Assert.Equal(DiagnosticCode.DuplicateDataKey, Assert.Single(document.Diagnostics.ToArray()).Code);
         Assert.Equal(0x880000, Assert.Single(builder.Labels.Where(l => l.Value == "1")).Color);
@@ -84,7 +84,7 @@ public sealed class JsonStyleTests {
     [Fact]
     public void Classes_ResolveForwardDefinitionsAndDirectStylesWinRegardlessOfStatementOrder() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("json\nstyle a fill:#ff0000\nclass a hot\n{\"a\":1,\"b\":2}\nclassDef hot fill:#00ff00,stroke:#123456\nclassDef hot color:#000000\nclass b hot");
+        var document = context.ParseReused("json\nstyle a fill:#ff0000\nclass a hot\n{\"a\":1,\"b\":2}\nclassDef hot fill:#00ff00,stroke:#123456\nclassDef hot color:#000000\nclass b hot");
         Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions(), null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Single(builder.Commands.Where(c => c.Kind is PixelCommandKind.FillRectangle or PixelCommandKind.FillPolygon && c.Ink.Rgb == 0xff0000));
@@ -96,7 +96,7 @@ public sealed class JsonStyleTests {
     [Fact]
     public void QuotedCommaPaths_AndClassNameListsKeepTheirSourceBoundaries() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("json\n{\"a, b\":1,\"other\":2}\nclassDef hot,cold fill:#abcdef\nclass [\"a, b\"],other hot");
+        var document = context.ParseReused("json\n{\"a, b\":1,\"other\":2}\nclassDef hot,cold fill:#abcdef\nclass [\"a, b\"],other hot");
         Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions(), null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(2, builder.Commands.Count(c => c.Kind is PixelCommandKind.FillRectangle or PixelCommandKind.FillPolygon && c.Ink.Rgb == 0xabcdef));
@@ -111,7 +111,7 @@ public sealed class JsonStyleTests {
     [Fact]
     public void DefaultClass_AppliesToBoxesWithoutCreatingRowBands() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("json\n{\"a\":{\"n\":1},\"b\":2}\nclassDef default fill:#112233,color:#ffffff,stroke:#abcdef");
+        var document = context.ParseReused("json\n{\"a\":{\"n\":1},\"b\":2}\nclassDef default fill:#112233,color:#ffffff,stroke:#abcdef");
         Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions(), null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(2, builder.Commands.Count(c => c.Kind == PixelCommandKind.StrokeRectangle && c.Ink.Rgb == 0xabcdef));
@@ -128,14 +128,14 @@ public sealed class JsonStyleTests {
     [InlineData("style a")]
     public void InvalidStatementGrammar_IsRejected(string statement) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("json\n{\"a\":1}\n" + statement);
+        var document = context.ParseReused("json\n{\"a\":1}\n" + statement);
         Assert.Equal(DiagnosticCode.InvalidJson, Assert.Single(document.Diagnostics.ToArray()).Code);
     }
 
     [Fact]
     public void UnknownPathsAndUnsupportedDeclarations_AreReportedAtTheirSource() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("json\n{\"a\":1}\nstyle missing fill:red\nstyle a cursor:pointer,fill:#abcdef");
+        var document = context.ParseReused("json\n{\"a\":1}\nstyle missing fill:red\nstyle a cursor:pointer,fill:#abcdef");
         Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions(), null, out var builder, out _));
         var warnings = document.Diagnostics.ToArray();
         Assert.Equal(2, warnings.Length);
@@ -154,7 +154,7 @@ public sealed class JsonStyleTests {
     [InlineData("classDef hot fill:red\nstyle a fill:red\nclass b hot", 1, true)]
     public void StyleBudget_CountsClassesAndStyledPathsOnce(string styles, int limit, bool expected) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("json\n{\"a\":1,\"b\":2}\n" + styles);
+        var document = context.ParseReused("json\n{\"a\":1,\"b\":2}\n" + styles);
         Assert.Equal(expected, JsonLayout.Arrange(document, new PixelLayoutOptions { MaxStyleEntries = limit }, null, out _, out _));
         if (expected)
             Assert.Empty(document.Diagnostics.ToArray());

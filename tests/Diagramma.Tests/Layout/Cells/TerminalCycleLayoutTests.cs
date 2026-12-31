@@ -87,7 +87,7 @@ public sealed class TerminalCycleLayoutTests {
 
     private static TextScene Render(string source) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         return OrNull.ArrangeText(document, new TextLayoutOptions { Width = 160 }) ?? throw new InvalidOperationException("No scene.");
     }

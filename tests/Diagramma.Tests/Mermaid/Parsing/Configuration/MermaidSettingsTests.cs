@@ -79,7 +79,7 @@ public sealed class MermaidSettingsTests {
         using var reader = new MermaidParserContext();
         foreach (string file in Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "Fixtures"), "*.mmd", SearchOption.AllDirectories).Order(StringComparer.Ordinal)) {
             string source = File.ReadAllText(file).ReplaceLineEndings("\n");
-            MermaidDocument read = reader.Parse(source);
+            MermaidDocument read = reader.ParseReused(source);
             if (source.Length < 4000 && read.Type is { } type && !read.HasErrors) {
                 if (!sources.TryGetValue(type, out List<string>? own))
                     sources[type] = own = [];

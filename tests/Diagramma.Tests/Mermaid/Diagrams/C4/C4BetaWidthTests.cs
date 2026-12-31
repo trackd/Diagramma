@@ -16,7 +16,7 @@ public sealed class C4BetaWidthTests {
         string config = setting switch { 0 => "\"c4\":{\"width\":700}", 1 => "\"c4\":{\"wrap\":false}", _ => "\"wrap\":false" };
         string source = "%%{init:{" + config + "}}%%\nc4-beta\nlegend off\ncontainer a \"" + new string('W', 160) + "\"";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var natural = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         var first = Assert.IsType<PixelScene>(OrNull.Arrange(document, natural));
         var second = Assert.IsType<PixelScene>(OrNull.Arrange(document, natural with { Width = 300 }));
@@ -31,7 +31,7 @@ public sealed class C4BetaWidthTests {
         string word = string.Concat(Enumerable.Repeat("A\u030A\U0001F469\u200D\U0001F4BB", 60));
         string source = "c4-beta\nlegend off\ncontainer a \"" + word + "\"";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var font = new LabelFont { Kind = LabelFontKind.Monospace, Size = 20 };
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300, Font = font };
         string? title = null;
@@ -63,7 +63,7 @@ public sealed class C4BetaWidthTests {
         string source = "c4-beta\nlegend off\ncontainer a " + (field == 0 ? rich : "\"API\"")
             + " " + (field == 1 ? rich : "\"Description\"") + " " + (field == 2 ? rich : "\"C#\"");
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300 };
         Assert.True(C4BetaLayout.Arrange(document, options, null, out var drawing, out var size));
         Assert.InRange(size.X, 160, 301);
@@ -87,7 +87,7 @@ public sealed class C4BetaWidthTests {
     public void Wrapping_TurnsSidewaysDownAndKeepsRelationshipOwnership(bool modern, string direction) {
         string source = "c4-beta\nlegend off\ndirection " + direction + "\ncontainer a \"" + new string('W', 160) + "\"\ncontainer b \"Storage\"\na --> b : \"Writes\"";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         string? title = null;
         var graph = Assert.IsType<PixelGraph>(C4BetaLayout.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300,
@@ -111,7 +111,7 @@ public sealed class C4BetaWidthTests {
         foreach (string name in new[] { "A service responsible for accepting customer orders and coordinating reliable delivery with external partners", string.Concat(Enumerable.Repeat("UnbreakableIdentifier", 12)) }) {
             string source = "c4-beta\nlegend off\n" + (nested ? "group g \"Delivery\" {\n" : "") + "container a \"" + name + "\"" + (nested ? "\n}" : "");
             using var context = new MermaidParserContext();
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300 };
             var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
             Assert.True(C4BetaLayout.Arrange(document, options, null, out _, out var size));

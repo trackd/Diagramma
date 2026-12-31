@@ -14,7 +14,7 @@ public sealed class ZenUmlImpliedAsyncTests {
         string source = "zenuml" + newline + "Owner.read(){\"Public API\": " + caption
             + newline + "Store.read()}" + newline + "End.read()";
         using var parser = new MermaidParserContext();
-        var document = parser.Parse(source, ZenUmlParser.Instance);
+        var document = parser.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         int messages = 0, following = 0;
         foreach (var statement in document.Descendants<ZenUmlStatement>()) {
@@ -46,7 +46,7 @@ public sealed class ZenUmlImpliedAsyncTests {
     [InlineData("Api:", "")]
     public void RootMessage_UsesTheImplicitStarter(string body, string label) {
         using var parser = new MermaidParserContext();
-        var document = parser.Parse("zenuml\n" + body, ZenUmlParser.Instance);
+        var document = parser.ParseReused("zenuml\n" + body, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         int count = 0;
         foreach (var statement in document.Descendants<ZenUmlStatement>()) {
@@ -68,7 +68,7 @@ public sealed class ZenUmlImpliedAsyncTests {
         string source = "zenuml\n" + body;
         using var parser = new MermaidParserContext();
         void Parse() {
-            if (parser.Parse(source, ZenUmlParser.Instance).HasErrors)
+            if (parser.ParseReused(source, ZenUmlParser.Instance).HasErrors)
                 throw new InvalidOperationException("Implied async parsing failed.");
         }
         Parse();

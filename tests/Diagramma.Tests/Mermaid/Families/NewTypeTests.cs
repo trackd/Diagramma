@@ -270,13 +270,13 @@ public sealed class NewTypeTests {
         using MermaidDocument document = Parse("treeView-beta\na icon(x) :::other");
         Assert.NotNull(MermaidDiagram.Arrange(document));
         Assert.Equal([DiagnosticCode.NotRendered, DiagnosticCode.NotRendered], Codes(document));
-        using MermaidDocument venn = new MermaidParserContext().Parse("venn-beta\nset A\nset B\nstyle A font-size:3\nstyle A,B fill:red\ntext A,B x");
+        using MermaidDocument venn = new MermaidParserContext().ParseReused("venn-beta\nset A\nset B\nstyle A font-size:3\nstyle A,B fill:red\ntext A,B x");
         Assert.NotNull(MermaidDiagram.Arrange(venn));
         Assert.Equal([DiagnosticCode.NotRendered, DiagnosticCode.NotRendered, DiagnosticCode.NotRendered], Codes(venn));
-        using MermaidDocument loop = new MermaidParserContext().Parse("cynefin-beta\nclear --> clear");
+        using MermaidDocument loop = new MermaidParserContext().ParseReused("cynefin-beta\nclear --> clear");
         Assert.NotNull(MermaidDiagram.Arrange(loop));
         Assert.Equal([DiagnosticCode.NotRendered], Codes(loop));
-        using MermaidDocument size = new MermaidParserContext().Parse("venn-beta\nset A : 0");
+        using MermaidDocument size = new MermaidParserContext().ParseReused("venn-beta\nset A : 0");
         Assert.NotNull(MermaidDiagram.Arrange(size));
         Assert.Empty(Codes(size));
     }
@@ -755,7 +755,7 @@ public sealed class NewTypeTests {
             for (int round = 0; round < 300; round++) {
                 int at = random.Next(source.Length), length = random.Next(1, 12);
                 string broken = round % 2 == 0 ? source.Remove(at, Math.Min(length, source.Length - at)) : source.Insert(at, "\"[]:,#- \n├│/"[random.Next(12)].ToString());
-                MermaidDocument document = context.Parse(broken);
+                MermaidDocument document = context.ParseReused(broken);
                 if (OrNull.Arrange(document) is null && !document.Diagnostics.IsEmpty)
                     Assert.Contains(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
             }
@@ -766,16 +766,16 @@ public sealed class NewTypeTests {
     public void Parsing_AllocatesNothing() {
         using var context = new MermaidParserContext();
         Assert.Equal(0, Allocations.Measure(() => {
-            context.Parse(Tree);
-            context.Parse(Boxes);
-            context.Parse(Fish);
-            context.Parse(Sets);
-            context.Parse(Domains);
-            context.Parse(RailroadWardleyTests.Ebnf);
-            context.Parse(RailroadWardleyTests.Abnf);
-            context.Parse(RailroadWardleyTests.Peg);
-            context.Parse(RailroadWardleyTests.Functions);
-            context.Parse(RailroadWardleyTests.Map);
+            context.ParseReused(Tree);
+            context.ParseReused(Boxes);
+            context.ParseReused(Fish);
+            context.ParseReused(Sets);
+            context.ParseReused(Domains);
+            context.ParseReused(RailroadWardleyTests.Ebnf);
+            context.ParseReused(RailroadWardleyTests.Abnf);
+            context.ParseReused(RailroadWardleyTests.Peg);
+            context.ParseReused(RailroadWardleyTests.Functions);
+            context.ParseReused(RailroadWardleyTests.Map);
         }));
     }
 }

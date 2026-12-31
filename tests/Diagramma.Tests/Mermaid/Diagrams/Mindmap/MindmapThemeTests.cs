@@ -11,7 +11,7 @@ public sealed class MindmapThemeTests {
     private static PixelGraph Arrange(string variables, DiagramTheme? theme = null, string tree = Tree) {
         string source = variables.Length == 0 ? tree : $"---\nconfig:\n  themeVariables:\n{variables}---\n{tree}";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         string? caption = null;
         return MindmapLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme ?? DiagramTheme.Default }, ref caption)!;
     }
@@ -112,7 +112,7 @@ public sealed class MindmapThemeTests {
     [InlineData("redux-dark", 0xffffff, 0xffffff, 0xffffff, 0xffffff, 0xffffff, 0xffffff)]
     public void NamedThemes_InkAndOutlineAs13(string theme, int root, int ring, int first, int third, int rule, int link) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse($"---\nconfig:\n  theme: {theme}\n---\nmindmap\n  root((Center))\n    A\n    B\n    C\n");
+        MermaidDocument document = context.ParseReused($"---\nconfig:\n  theme: {theme}\n---\nmindmap\n  root((Center))\n    A\n    B\n    C\n");
         string? caption = null;
         PixelGraph graph = MindmapLayout.Arrange(document, Diagramma.Mermaid.Parsing.Configuration.ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), ref caption)!;
         Assert.Equal((root, ring, first, third, rule, link), (graph.Boxes[0].Color, graph.Boxes[0].Stroke, graph.Boxes[1].Color, graph.Boxes[3].Color, graph.Boxes[1].Stroke, graph.Lines[0].Stroke));
@@ -149,7 +149,7 @@ public sealed class MindmapThemeTests {
         string label = string.Join(' ', Enumerable.Repeat("word", 80));
         string source = $"---\nconfig:\n  mindmap:\n    maxNodeWidth: {authored}\n---\nmindmap\n  root\n    {label}";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         string? caption = null;
         PixelGraph graph = MindmapLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
         Assert.InRange(graph.Boxes[1].Text.Size.X, width * 0.75f, width);
@@ -160,7 +160,7 @@ public sealed class MindmapThemeTests {
         const string tree = "mindmap\n  root((Root))\n    A(Alpha)\n    B";
         PixelGraph Padded(int padding, DiagramTheme theme) {
             using var context = new MermaidParserContext();
-            MermaidDocument document = context.Parse($"---\nconfig:\n  mindmap:\n    padding: {padding}\n---\n{tree}");
+            MermaidDocument document = context.ParseReused($"---\nconfig:\n  mindmap:\n    padding: {padding}\n---\n{tree}");
             string? caption = null;
             return MindmapLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, ref caption)!;
         }
@@ -184,7 +184,7 @@ public sealed class MindmapThemeTests {
         const string body = "mindmap\n  root((Plan))\n    a[Books]\n      b\n    d(Music)\n";
         static string Svg(string source, out int diagnostics) {
             using var context = new MermaidParserContext();
-            MermaidDocument document = context.Parse(source);
+            MermaidDocument document = context.ParseReused(source);
             var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
             diagnostics = document.Diagnostics.Length;
             return FlatSvg.EncodeToString(scene, new RasterOptions());

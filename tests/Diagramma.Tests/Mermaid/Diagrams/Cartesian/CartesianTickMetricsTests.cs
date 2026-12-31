@@ -58,8 +58,8 @@ public sealed class CartesianTickMetricsTests {
     public void AxisLineWidthReservesOnlyItsVisibleLogicalDepth(bool modern, bool horizontal) {
         using var context = new MermaidParserContext();
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
-        var baseline = Assert.IsType<PixelScene>(OrNull.Arrange(context.Parse(Source("'xAxis':{'axisLineWidth':0},'yAxis':{'axisLineWidth':0}", horizontal)), options));
-        var wider = Assert.IsType<PixelScene>(OrNull.Arrange(context.Parse(Source("'xAxis':{'axisLineWidth':4},'yAxis':{'axisLineWidth':6}", horizontal)), options));
+        var baseline = Assert.IsType<PixelScene>(OrNull.Arrange(context.ParseReused(Source("'xAxis':{'axisLineWidth':0},'yAxis':{'axisLineWidth':0}", horizontal)), options));
+        var wider = Assert.IsType<PixelScene>(OrNull.Arrange(context.ParseReused(Source("'xAxis':{'axisLineWidth':4},'yAxis':{'axisLineWidth':6}", horizontal)), options));
         Assert.Equal(horizontal ? 4 : 6, wider.Chart!.Plot.Min.X - baseline.Chart!.Plot.Min.X, 3);
         // Mermaid 13's layout in every theme: a horizontal chart's value axis is above its plot.
         if (horizontal)
@@ -105,7 +105,7 @@ public sealed class CartesianTickMetricsTests {
         using var context = new MermaidParserContext();
         var expected = Render(context, Source(""));
         string source = Source("'xAxis':{'" + key + "':" + value + "}");
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         _ = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
@@ -118,7 +118,7 @@ public sealed class CartesianTickMetricsTests {
     public void NumericStringsAndNullOverrides_KeepTypedCachedMetricsAndSourceSpans() {
         using var context = new MermaidParserContext();
         string source = "---\nconfig:\n  xyChart:\n    xAxis:\n      tickLength: '0x10'\n      tickWidth: '2e0'\n      axisLineWidth: 3\n---\n%%{init:{'xyChart':{'xAxis':{'tickLength':null,'axisLineWidth':4}}}}%%\n" + Body;
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var settings = CartesianConfiguration.CartesianVisibility(document).Typography;
         Assert.NotNull(settings);
         Assert.Equal(16, settings.X.TickLength);
@@ -129,14 +129,14 @@ public sealed class CartesianTickMetricsTests {
         for (int i = 0; i < 10; i++)
             _ = CartesianConfiguration.CartesianVisibility(document);
         Assert.Equal(0, Allocations.Measure(() => _ = CartesianConfiguration.CartesianVisibility(document)));
-        Assert.Null(CartesianConfiguration.CartesianVisibility(context.Parse(Body)).Typography);
+        Assert.Null(CartesianConfiguration.CartesianVisibility(context.ParseReused(Body)).Typography);
     }
 
     private static float Length(PixelCommand command) => Vector2.Distance(command.A, command.B);
     private static string Source(string settings, bool horizontal = false) => "%%{init:{'xyChart':{'width':700,'height':500" + (settings.Length == 0 ? "" : "," + settings) + "}}}%%\n" + (horizontal ? Body.Replace("xychart\n", "xychart horizontal\n", StringComparison.Ordinal) : Body);
-    private static PixelScene Render(MermaidParserContext context, string source) => Assert.IsType<PixelScene>(OrNull.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+    private static PixelScene Render(MermaidParserContext context, string source) => Assert.IsType<PixelScene>(OrNull.Arrange(context.ParseReused(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
     private static PixelSceneBuilder Arrange(MermaidParserContext context, string source, bool modern) {
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.True(CartesianLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         return builder;

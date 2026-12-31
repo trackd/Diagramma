@@ -19,8 +19,8 @@ public sealed class ZenUmlParentEofPreviewTests {
                 string source = "zenuml\n" + prefix + body + whitespace;
                 using var parser = new MermaidParserContext();
                 using var controlParser = new MermaidParserContext();
-                var document = parser.Parse(source, ZenUmlParser.Instance);
-                var control = controlParser.Parse(source + " {}" + new string('}', openings), ZenUmlParser.Instance);
+                var document = parser.ParseReused(source, ZenUmlParser.Instance);
+                var control = controlParser.ParseReused(source + " {}" + new string('}', openings), ZenUmlParser.Instance);
                 Assert.False(document.HasErrors);
                 Assert.Equal(openings + 1, document.Diagnostics.Length);
                 bool alternative = body.Contains("}else", StringComparison.Ordinal);
@@ -71,7 +71,7 @@ public sealed class ZenUmlParentEofPreviewTests {
         string source = "zenuml\nOwner.run(){Store.open(){if(outer){" + body + "\r\n";
         using var parser = new MermaidParserContext();
         void Parse() {
-            var document = parser.Parse(source, ZenUmlParser.Instance);
+            var document = parser.ParseReused(source, ZenUmlParser.Instance);
             if (document.HasErrors || document.Diagnostics.Length != 4)
                 throw new InvalidOperationException("Nested terminal preview changed its diagnostics.");
         }

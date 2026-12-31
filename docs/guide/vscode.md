@@ -53,7 +53,7 @@ type. While a block has a mistake, the last good drawing stays, with the mistake
 ## Mistakes
 
 Mistakes and warnings are underlined in the text and listed in the Problems panel, for Markdown blocks too. You don't need to open a preview for
-that. Each has a number, such as `MD102`, that stays the same between versions.
+that. Each has a number, such as `DGM102`, that stays the same between versions.
 
 Many have a correction: put the cursor on the underlined text and press Ctrl+. (⌘. on a Mac), or click the light bulb. The menu says what each
 one does, such as **Add 'end'**.

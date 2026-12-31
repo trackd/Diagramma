@@ -89,12 +89,12 @@ public sealed class EntityAttributeColumnsTests {
 
     private static float Height(string source) {
         using var context = new MermaidParserContext();
-        return EntityLayout.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })!.Boxes[0].Size.Y;
+        return EntityLayout.Arrange(context.ParseReused(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })!.Boxes[0].Size.Y;
     }
 
     private static List<string[]> Rows(string source, DiagramTheme theme) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var graph = EntityLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme });
         Assert.False(document.HasErrors);
         return Assert.Single(graph!.Boxes[0].Sections);
@@ -102,7 +102,7 @@ public sealed class EntityAttributeColumnsTests {
 
     private static (GeometryLabel[] Labels, float Width) Draw(string source, DiagramTheme theme) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.True(EntityLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out var drawing, out _));
         var graph = EntityLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme })!;
         return ([.. drawing.Labels], graph.Boxes[0].Size.X);

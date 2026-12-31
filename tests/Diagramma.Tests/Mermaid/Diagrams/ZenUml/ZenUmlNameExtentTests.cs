@@ -13,7 +13,7 @@ public sealed class ZenUmlNameExtentTests {
     public void QuotedOccurrence_PreservesTheCompleteOriginalToken(string body, string raw, string token) {
         string source = "zenuml\n" + body;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         int matches = 0;
         foreach (var participant in document.Descendants<ZenUmlParticipant>())
             if (participant.Name.SequenceEqual(raw)) {

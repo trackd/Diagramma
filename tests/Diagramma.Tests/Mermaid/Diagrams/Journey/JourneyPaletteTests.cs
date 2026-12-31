@@ -8,7 +8,7 @@ public sealed class JourneyPaletteTests {
     private const string Body = "journey\ntitle Working day\nBefore: 3: First\nsection Work\nPlan: 5: First, Second\nsection Rest\nRelax: 2: Third\nsection Home\nFinish: 4: First";
     private static string Init(string settings) => "%%{init:{\"journey\":{" + settings + "}}}%%\n" + Body;
     private static (XElement Svg, MermaidDocument Document) Render(MermaidParserContext context, string source, bool modern) {
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.NotNull(scene);
         return (XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!, document);
@@ -192,7 +192,7 @@ public sealed class JourneyPaletteTests {
     [InlineData(true)]
     public void AlphaColors_AgreeInSvgAndCpuPixels(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Init("\"actorColours\":[\"rgba(255, 0, 0, 0.5)\"]"));
+        var document = context.ParseReused(Init("\"actorColours\":[\"rgba(255, 0, 0, 0.5)\"]"));
         var scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.NotNull(scene);
         var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;

@@ -25,7 +25,7 @@ public sealed class AgentflowPlainLabelTests {
         if (crlf)
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(entry.GetProperty("error").GetBoolean(), document.HasErrors);
         var nodes = new List<AgentflowNode>();
         foreach (AgentflowNode node in document.Descendants<AgentflowNode>())
@@ -52,7 +52,7 @@ public sealed class AgentflowPlainLabelTests {
             Assert.All(raw, item => Assert.Equal(item.Text, document.Text(item.Span).ToString()));
             Assert.False(document.HasErrors);
         }
-        MermaidDocument fresh = context.Parse("agentflow-beta\nFresh[Fresh]");
+        MermaidDocument fresh = context.ParseReused("agentflow-beta\nFresh[Fresh]");
         Assert.False(fresh.HasErrors);
         Assert.Empty(fresh.Diagnostics.ToArray());
     }

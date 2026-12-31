@@ -13,7 +13,7 @@ public sealed class ClassNamespaceReferenceTests {
         JsonElement row = Corpus.RootElement.GetProperty("cases").EnumerateArray().Single(row => row.GetProperty("id").GetString() == id);
         string source = row.GetProperty("source").GetString()!;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         if (row.GetProperty("rejected").GetBoolean()) {
             Assert.True(document.HasErrors);
             Assert.Null(OrNull.Arrange(document));

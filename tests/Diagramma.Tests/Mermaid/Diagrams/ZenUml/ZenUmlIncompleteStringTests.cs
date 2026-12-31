@@ -8,14 +8,14 @@ public sealed class ZenUmlIncompleteStringTests {
     public void IncompleteAlias_DoesNotReuseTheDifferentlyDecodedIdentityLabel() {
         const string source = "zenuml\n\"\\p\" as \"\\p";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.True(document.HasErrors);
         Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 2 }, null, out var drawing, out var size));
         var scene = drawing.Build(size.X, size.Y);
         var node = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Node);
         Assert.Equal("p", node.Id);
         Assert.Equal("\\p", node.Text);
-        document = context.Parse(source, ZenUmlParser.Instance);
+        document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 1 }, null, out _, out _));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.TextTooLong);
         Assert.Equal(new SourceSpan(source.LastIndexOf('"') + 1, 2), diagnostic.Span);
@@ -30,7 +30,7 @@ public sealed class ZenUmlIncompleteStringTests {
     public void IncompleteName_PreservesLiteralValueAndOriginalDiagnostic(string raw) {
         string source = "zenuml\n\"" + raw + "\nEnd.x()";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.UnterminatedString, diagnostic.Code);
         Assert.Equal(new SourceSpan(7, raw.Length + 1), diagnostic.Span);
@@ -43,7 +43,7 @@ public sealed class ZenUmlIncompleteStringTests {
                 Assert.Equal(raw, participant.GetLabelText());
             }
         Assert.True(found);
-        document = context.Parse("zenuml\n\"\\p\"", ZenUmlParser.Instance);
+        document = context.ParseReused("zenuml\n\"\\p\"", ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         foreach (var participant in document.Descendants<ZenUmlParticipant>())
             Assert.Equal("p", participant.GetNameText());
@@ -56,7 +56,7 @@ public sealed class ZenUmlIncompleteStringTests {
     [InlineData("\"\\p\n\"\\\\p\"", "\\p", "\\p", 1)]
     public void CompletionState_PreservesDistinctAndEquivalentCanonicalIdentities(string body, string first, string last, int count) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("zenuml\n" + body, ZenUmlParser.Instance);
+        var document = context.ParseReused("zenuml\n" + body, ZenUmlParser.Instance);
         Assert.True(document.HasErrors);
         int canonical = 0;
         int mentions = 0;
@@ -81,7 +81,7 @@ public sealed class ZenUmlIncompleteStringAllocationTests {
     [InlineData("\"\\p\"", "p")]
     public void ValueCounting_AllocatesNothingAndNormalizationOwnsOnlyItsResult(string body, string expected) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("zenuml\n" + body, ZenUmlParser.Instance);
+        var document = context.ParseReused("zenuml\n" + body, ZenUmlParser.Instance);
         SourceSpan span = default;
         foreach (var participant in document.Descendants<ZenUmlParticipant>())
             span = participant.NameSpan;
@@ -97,7 +97,7 @@ public sealed class ZenUmlIncompleteStringAllocationTests {
     [Fact]
     public void IncompleteMethodFormatting_CountsLiteralTextAndOwnsOnlyTheRetainedInvocation() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("zenuml\nApi.\"\\Read", ZenUmlParser.Instance);
+        var document = context.ParseReused("zenuml\nApi.\"\\Read", ZenUmlParser.Instance);
         SourceSpan method = default;
         foreach (var statement in document.Descendants<ZenUmlStatement>())
             method = statement.MethodSpan;
@@ -123,7 +123,7 @@ public sealed class ZenUmlIncompleteStringAllocationTests {
         }
         string source = builder.ToString();
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source, ZenUmlParser.Instance);
+        MermaidDocument document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.True(document.HasErrors);
         var names = new HashSet<string>(StringComparer.Ordinal);
         foreach (var participant in document.Descendants<ZenUmlParticipant>())
@@ -134,6 +134,6 @@ public sealed class ZenUmlIncompleteStringAllocationTests {
             Assert.Contains("Item" + index, names);
             Assert.Contains("\\Item" + index, names);
         }
-        Assert.Equal(0, Allocations.Measure(() => document = context.Parse(source, ZenUmlParser.Instance), warmup: 256));
+        Assert.Equal(0, Allocations.Measure(() => document = context.ParseReused(source, ZenUmlParser.Instance), warmup: 256));
     }
 }

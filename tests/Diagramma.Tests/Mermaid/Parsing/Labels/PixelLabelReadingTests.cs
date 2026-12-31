@@ -13,7 +13,7 @@ namespace Diagramma.Tests.Mermaid.Parsing.Labels;
 public sealed class PixelLabelReadingTests {
     private static GeometryLabel[] Labels(string source, DiagramTheme? theme = null, float? availableWidth = null) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.True(((IPixelLayout)document.Parser!).Arrange(document, new PixelLayoutOptions { DefaultTheme = theme ?? DiagramTheme.Default, Width = availableWidth }, null, out PixelSceneBuilder scene, out Vector2 _),
             string.Join("; ", document.Diagnostics.ToArray().Select(d => $"{d.Code}: {document.Text(d.Span)}")));
         Assert.False(document.HasErrors);

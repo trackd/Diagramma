@@ -10,7 +10,7 @@ public sealed class C4BetaCardFillTests {
 
     private static PixelGraph Arrange(string source, DiagramTheme theme) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         string? title = null;
         return Assert.IsType<PixelGraph>(C4BetaLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, ref title));
     }

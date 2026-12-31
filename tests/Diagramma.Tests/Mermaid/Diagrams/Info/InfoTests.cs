@@ -13,7 +13,7 @@ public sealed class InfoTests {
     public void BodyYamlScalarFences_DoNotExposeMetadataOrShowInfo(string newline) {
         string source = "info\n  ---\ndescription: |\n  ---\n  showInfo\naccTitle: Hidden\n---\nshowInfo".Replace("\n", newline, StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         int titles = 0;
         foreach (var title in document.Descendants<AccessibleTitle>())
@@ -30,7 +30,7 @@ public sealed class InfoTests {
     public void IndentedBodyYamlCloser_RemainsDataAndReportsTheOpenFence() {
         const string source = "info\n---\nx: 1\n  ---\nshowInfo";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         // As in Mermaid, an unclosed `---` is not YAML but stray text, reported where it starts.
         var diagnostic = document.Diagnostics.ToArray()[0];
         Assert.Equal(DiagnosticCode.UnexpectedToken, diagnostic.Code);
@@ -48,7 +48,7 @@ public sealed class InfoTests {
     [InlineData("info\nshowInfo\ntitle Ignored\naccTitle: Version\naccDescr: Renderer version", true)]
     public void Info_ParsesAndRendersRendererVersion(string source, bool showInfo) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray());
         var diagrams = new List<InfoDiagram>();
         foreach (InfoDiagram diagram in document.Descendants<InfoDiagram>())
@@ -72,7 +72,7 @@ public sealed class InfoTests {
     [InlineData("info\n---\nx: 1")]
     public void Info_InvalidInputReportsError(string source) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.True(document.HasErrors);
     }
 
@@ -80,7 +80,7 @@ public sealed class InfoTests {
     public void Info_CanBeRegisteredSeparately() {
         MermaidPipeline pipeline = new MermaidPipeline([InfoParser.Instance]);
         using var context = new MermaidParserContext(pipeline);
-        Assert.False(context.Parse("info").HasErrors);
-        Assert.True(context.Parse("flowchart LR\nA --> B").HasErrors);
+        Assert.False(context.ParseReused("info").HasErrors);
+        Assert.True(context.ParseReused("flowchart LR\nA --> B").HasErrors);
     }
 }

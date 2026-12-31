@@ -12,7 +12,7 @@ namespace Diagramma.Tests.Mermaid.Diagrams.ZenUml;
 public sealed class ZenUmlTextOutputTests {
     private static string Draw(string source, CellCharset charset = CellCharset.Unicode) {
         using var context = new MermaidParserContext();
-        return Draw(context.Parse(source), charset);
+        return Draw(context.ParseReused(source), charset);
     }
 
     private static string Draw(MermaidDocument document, CellCharset charset = CellCharset.Unicode) =>
@@ -80,7 +80,7 @@ public sealed class ZenUmlTextOutputTests {
     public void Groups_AreBoxedRoundTheirMembers_UnderTheirLabel() {
         // Mermaid 13 boxes a group's columns from the top of the drawing to its bottom, the label centred on top.
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("zenuml\n  group Backend { A B }\n  C\n  A->B: go\n  B->C: on");
+        MermaidDocument document = context.ParseReused("zenuml\n  group Backend { A B }\n  C\n  A->B: go\n  B->C: on");
         Assert.Equal("""
               +------------------+
               |     Backend      |

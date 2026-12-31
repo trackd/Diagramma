@@ -52,7 +52,7 @@ public sealed class DecodedRichLineTests {
     [InlineData("c4-beta container\nlegend off\ncontainer app \"<b>Basic&#10;Shapes</b>\"")]
     public void SharedConsumers_PaintSeparateStyledPhysicalLines(string source) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             var svg = System.Xml.Linq.XDocument.Parse(Diagramma.Imaging.SvgEncoder.EncodeToString(scene, new RasterOptions()));
@@ -80,7 +80,7 @@ public sealed class DecodedRichLineTests {
         const string authored = "\"<b>Basic&#10;Shapes</b>\"";
         string source = namespaced ? "classDiagram\nnamespace N[" + authored + "] {\nclass A\n}" : "classDiagram\nclass A[" + authored + "]";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         for (int retry = 0; retry < 2; retry++) {
             Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 11 }));
             var error = Assert.Single(document.Diagnostics.ToArray());

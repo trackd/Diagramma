@@ -26,7 +26,7 @@ public sealed class AgentflowMetadataFragmentTests {
         if (crlf)
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(expected.GetProperty("error").GetBoolean(), document.HasErrors);
         var nodes = new List<AgentflowNode>();
         foreach (AgentflowNode node in document.Descendants<AgentflowNode>())
@@ -53,7 +53,7 @@ public sealed class AgentflowMetadataFragmentTests {
             if (id == "flow")
                 Assert.DoesNotContain(scene.Parts, part => part.Id == "Inner");
         }
-        MermaidDocument fresh = context.Parse("agentflow-beta\nFresh[Fresh]");
+        MermaidDocument fresh = context.ParseReused("agentflow-beta\nFresh[Fresh]");
         Assert.False(fresh.HasErrors);
         Assert.Empty(fresh.Diagnostics.ToArray());
     }
@@ -62,7 +62,7 @@ public sealed class AgentflowMetadataFragmentTests {
     public void FragmentRanges_KeepAuthoredDelimitersAndResolvedLabelAndShape() {
         const string source = "agentflow-beta\nA@{la}@{bel: fir}@{st, shape: to}@{ol}";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         var properties = new List<FlowchartNodeProperty>();
         foreach (FlowchartNodeProperty property in document.Descendants<FlowchartNodeProperty>())
@@ -87,7 +87,7 @@ public sealed class AgentflowMetadataFragmentTests {
     public void FragmentedEdgeProperties_ReplaceEarlierMetadataWithoutInventingDuplicates() {
         const string source = "agentflow-beta\nA e@--> B\ne@{curve: linear}\ne@{cur}@{ve: ba}@{sis}";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         var properties = new List<FlowchartNodeProperty>();
         foreach (FlowchartNodeProperty property in document.Descendants<FlowchartNodeProperty>())

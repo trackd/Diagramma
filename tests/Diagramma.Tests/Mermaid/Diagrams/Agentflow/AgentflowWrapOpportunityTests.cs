@@ -20,7 +20,7 @@ public sealed class AgentflowWrapOpportunityTests {
     [Fact]
     public void CjkPunctuationAndEmoji_StayAttachedAtNarrowWidths() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("%%{init: {\"agentflow\":{\"wrappingWidth\":40}}}%%\nagentflow-beta\nA@{label: '**「東京」、京都。大阪！**', labelType: markdown}");
+        MermaidDocument document = context.ParseReused("%%{init: {\"agentflow\":{\"wrappingWidth\":40}}}%%\nagentflow-beta\nA@{label: '**「東京」、京都。大阪！**', labelType: markdown}");
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         Assert.True(FlowchartPixelLayout.Arrange(document, options, null, true, out var builder, out _, out _));
         foreach (var line in builder.Labels.GroupBy(label => label.Y)) {
@@ -29,7 +29,7 @@ public sealed class AgentflowWrapOpportunityTests {
             Assert.DoesNotContain(text[^1], "「（");
         }
         Assert.Equal("「東京」、京都。大阪！", string.Concat(builder.Labels.Select(label => label.Value)));
-        MermaidDocument emoji = context.Parse("%%{init: {\"agentflow\":{\"wrappingWidth\":1}}}%%\nagentflow-beta\nA@{label: '**👩🏽‍💻**', labelType: markdown}");
+        MermaidDocument emoji = context.ParseReused("%%{init: {\"agentflow\":{\"wrappingWidth\":1}}}%%\nagentflow-beta\nA@{label: '**👩🏽‍💻**', labelType: markdown}");
         Assert.True(FlowchartPixelLayout.Arrange(emoji, options, null, true, out var emojiBuilder, out _, out _));
         Assert.Equal("👩🏽‍💻", Assert.Single(emojiBuilder.Labels).Value);
     }
@@ -40,7 +40,7 @@ public sealed class AgentflowWrapOpportunityTests {
         JsonElement entry = Corpus.RootElement.GetProperty("cases").EnumerateArray().Single(item => item.GetProperty("id").GetString() == id);
         int width = entry.GetProperty("width").GetInt32();
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("%%{init: {\"agentflow\":{\"wrappingWidth\":" + width + "}}}%%\n" + entry.GetProperty("source").GetString()!);
+        MermaidDocument document = context.ParseReused("%%{init: {\"agentflow\":{\"wrappingWidth\":" + width + "}}}%%\n" + entry.GetProperty("source").GetString()!);
         Assert.False(document.HasErrors);
         Assert.True(FlowchartPixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, true, out var builder, out _, out _));
         bool soft = id.StartsWith("soft", StringComparison.Ordinal) || id.StartsWith("multipleSoft", StringComparison.Ordinal);
@@ -67,7 +67,7 @@ public sealed class AgentflowWrapOpportunityTests {
     [InlineData(160, false)]
     public void SoftHyphen_IsDrawnOnlyAtTheChosenBreak(int width, bool broken) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("%%{init: {\"agentflow\":{\"wrappingWidth\":" + width + "}}}%%\nagentflow-beta\nA@{label: '**co\u00adoperate**', labelType: markdown}");
+        MermaidDocument document = context.ParseReused("%%{init: {\"agentflow\":{\"wrappingWidth\":" + width + "}}}%%\nagentflow-beta\nA@{label: '**co\u00adoperate**', labelType: markdown}");
         Assert.True(FlowchartPixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, true, out var builder, out _, out _));
         string text = string.Concat(builder.Labels.Select(label => label.Value));
         Assert.Equal(broken ? "co-operate" : "cooperate", text);

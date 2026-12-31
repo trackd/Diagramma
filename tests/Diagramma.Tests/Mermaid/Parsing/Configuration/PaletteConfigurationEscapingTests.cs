@@ -42,7 +42,7 @@ public sealed class PaletteConfigurationEscapingTests {
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             var before = Snapshot(document);
             var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = theme });
             var expected = entry.GetProperty("expected").EnumerateArray().ToArray();
@@ -95,7 +95,7 @@ public sealed class PaletteConfigurationEscapingTests {
     public void HostResolver_ReceivesRawListsAndOriginalSpansBeforePaletteConsumption(bool replace, string color) {
         const string palette = "[\"\\u0023123456\",\"\\u0023abcdef\"]";
         using var context = new MermaidParserContext();
-        var document = context.Parse(Init(palette));
+        var document = context.ParseReused(Init(palette));
         var capture = new Capture { Override = replace };
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { ThemeValueResolver = capture }));
         var call = Assert.Single(capture.Calls);
@@ -110,7 +110,7 @@ public sealed class PaletteConfigurationEscapingTests {
     [InlineData("[\"\\\\u0023123456\"]")]
     public void InvalidDecodedPalettes_FallBackAtomicallyWithoutDoubleDecoding(string palette) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Init(palette));
+        var document = context.ParseReused(Init(palette));
         var options = new PixelLayoutOptions();
         var baseline = SvgEncoder.EncodeToString(MermaidDiagram.Arrange("%%{init: {\"agentflow\":{\"theme\":\"redux-color\"}}}%%\n" + Agent, options), new RasterOptions());
         for (int repeat = 0; repeat < 2; repeat++) {
@@ -125,7 +125,7 @@ public sealed class PaletteConfigurationEscapingTests {
     public void YamlSingleQuotedArrayEntries_KeepLiteralBackslashes() {
         string source = "---\nconfig:\n  agentflow: {theme: redux-color}\n  themeVariables:\n    borderColorArray: ['\\u0023123456']\n---\n" + Agent;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         var warning = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.AgentflowConfigInvalid, warning.Code);
@@ -140,7 +140,7 @@ public sealed class PaletteConfigurationEscapingTests {
         const string body = "xychart\nx-axis [A,B]\ny-axis 0 --> 10\nbar [2,8]\nbar [4,6]";
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
-            var document = context.Parse("%%{init: {\"theme\":\"base\",\"themeVariables\":{\"xyChartPlotColorPalette\":" + palette + "}}}%%\n" + body);
+            var document = context.ParseReused("%%{init: {\"theme\":\"base\",\"themeVariables\":{\"xyChartPlotColorPalette\":" + palette + "}}}%%\n" + body);
             var options = new PixelLayoutOptions { DefaultTheme = theme };
             string baseline = SvgEncoder.EncodeToString(MermaidDiagram.Arrange("%%{init: {\"theme\":\"base\"}}%%\n" + body, options), new RasterOptions());
             for (int repeat = 0; repeat < 2; repeat++) {
@@ -153,7 +153,7 @@ public sealed class PaletteConfigurationEscapingTests {
     [Fact]
     public void DisablingSourceTheme_PreservesHostPalettesAndSkipsPaletteResolvers() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Init("[\"\\u0023123456\"]"));
+        var document = context.ParseReused(Init("[\"\\u0023123456\"]"));
         var capture = new Capture();
         var options = new PixelLayoutOptions { Theme = DiagramTheme.Default, ThemeValueResolver = capture };
         var actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));

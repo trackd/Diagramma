@@ -28,7 +28,7 @@ public sealed class ZenUmlIdentityIndexTests {
     public void DecodedIdentityGrowth_PreservesCanonicalRowsAndReopenedSourceOwnership(bool escapedDeclarations, int count) {
         string source = Source(count, escapedDeclarations) + "\n@Database P0 as Updated #red 140\n\"\\P0\"->P" + (count - 1) + ": Again";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         int canonicalCount = 0, first = -1;
         foreach (var participant in document.Descendants<ZenUmlParticipant>()) {
@@ -57,7 +57,7 @@ public sealed class ZenUmlIdentityIndexTests {
             Assert.InRange(statement.Node.Span.End, statement.Node.Span.Start, source.Length);
         }
         Assert.Equal(2, calls);
-        document = context.Parse("zenuml\nP0->Next: Read", ZenUmlParser.Instance);
+        document = context.ParseReused("zenuml\nP0->Next: Read", ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         foreach (var participant in document.Descendants<ZenUmlParticipant>()) {
             Assert.Equal(ZenUmlParticipantKind.Participant, participant.Kind);
@@ -81,7 +81,7 @@ public sealed class ZenUmlIdentityIndexTests {
         for (int index = names.Count - 1; index > 0; index--)
             source.Append(names[index]).Append("->").Append(names[0]).AppendLine(": Read");
         using var context = new MermaidParserContext();
-        var document = context.Parse(source.ToString(), ZenUmlParser.Instance);
+        var document = context.ParseReused(source.ToString(), ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         var actual = new HashSet<string>(StringComparer.Ordinal);
         foreach (var participant in document.Descendants<ZenUmlParticipant>())
@@ -103,7 +103,7 @@ public sealed class ZenUmlIdentityIndexTests {
     public void DecodedLookup_RemainsOrdinalWithoutUnicodeNormalization() {
         const string source = "zenuml\n\"\\Case\"\ncase\n\"\\é\"\n\"é\"\nCase->case: Compare\n\"é\"->\"é\": Compare";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         var names = new HashSet<string>(StringComparer.Ordinal);
         foreach (var participant in document.Descendants<ZenUmlParticipant>())
@@ -117,11 +117,11 @@ public sealed class ZenUmlIdentityIndexTests {
     public void ParticipantLimit_WithDecodedIdentitiesRecoversForContextReuse() {
         string source = Source(4095, true) + "\nOverflow as Overflow\n";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.True(document.HasErrors);
         var diagnostic = Assert.Single(document.Diagnostics.ToArray(), item => item.Code == DiagnosticCode.ZenUmlParticipantLimit);
         Assert.Equal("Overflow", document.Text(diagnostic.Span).ToString());
-        Assert.False(context.Parse("zenuml\n\"\\A\"->B: Read", ZenUmlParser.Instance).HasErrors);
+        Assert.False(context.ParseReused("zenuml\n\"\\A\"->B: Read", ZenUmlParser.Instance).HasErrors);
     }
 
     internal static string Source(int count, bool escaped) {
@@ -151,7 +151,7 @@ public sealed class ZenUmlIdentityIndexAllocationTests {
         using var context = new MermaidParserContext();
         int identities = 0;
         void Parse() {
-            var document = context.Parse(source, ZenUmlParser.Instance);
+            var document = context.ParseReused(source, ZenUmlParser.Instance);
             if (document.HasErrors)
                 throw new InvalidOperationException("The identity source must parse.");
             foreach (var participant in document.Descendants<ZenUmlParticipant>())
@@ -167,7 +167,7 @@ public sealed class ZenUmlIdentityIndexAllocationTests {
         string source = ZenUmlIdentityIndexTests.Source(1024, true);
         using var context = new MermaidParserContext();
         void Parse() {
-            if (context.Parse(source, ZenUmlParser.Instance).HasErrors)
+            if (context.ParseReused(source, ZenUmlParser.Instance).HasErrors)
                 throw new InvalidOperationException("The identity source must parse.");
         }
         Assert.Equal(0, Allocations.Measure(Parse, warmup: 256));

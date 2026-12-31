@@ -9,7 +9,7 @@ internal static class Corpus {
     public static MermaidDocument Parse(string source) {
         // The document lives in the memory of its reader, so nothing disposes of that one.
 #pragma warning disable CA2000
-        return new MermaidParserContext().Parse(source);
+        return new MermaidParserContext().ParseReused(source);
 #pragma warning restore CA2000
     }
 

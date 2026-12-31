@@ -17,7 +17,7 @@ public sealed class CynefinConfigurationTests {
     private static JsonDocument Corpus() => JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Completion", "cynefin-descriptions.json")));
     private static (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size) Arrange(string source, DiagramTheme theme) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = theme });
         Assert.True(CynefinLayout.Arrange(document, options, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray().WithoutConfigKeys());
@@ -43,7 +43,7 @@ public sealed class CynefinConfigurationTests {
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             var before = Snapshot(document);
             var expected = entry.GetProperty("expected");
             Assert.Equal(expected.ValueKind == JsonValueKind.Null ? (bool?)null : expected.GetBoolean(), CynefinConfiguration.CynefinDescriptions(document));
@@ -100,7 +100,7 @@ public sealed class CynefinConfigurationTests {
     [Fact]
     public void MalformedVisibility_WarnsOnceAndRecoversTheDefaultWithoutLosingItems() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Init("\"bad\\q\""));
+        var document = context.ParseReused(Init("\"bad\\q\""));
         for (int repeat = 0; repeat < 2; repeat++) {
             var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
             string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());

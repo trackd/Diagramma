@@ -77,7 +77,7 @@ public sealed class CartesianRotationTests {
     public void InvalidAngles_WarnAtTheOriginalValueAndKeepTheDefault(string value) {
         using var context = new MermaidParserContext();
         string source = Source("'xAxis':{'labelRotation':" + value + "}");
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.NotRendered, diagnostic.Code);
@@ -89,7 +89,7 @@ public sealed class CartesianRotationTests {
     public void SignedStringsNullMergesAndPaletteOptOut_PreserveTheAuthoredAngle() {
         using var context = new MermaidParserContext();
         string source = "---\nconfig: {xyChart: {xAxis: {labelRotation: '-4.5e1'}}}\n---\n%%{init:{\"xyChart\":{\"xAxis\":{\"labelRotation\":null}}}}%%\n" + Body;
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = new PixelLayoutOptions { Theme = DiagramTheme.Default };
         Assert.NotNull(MermaidDiagram.Arrange(document, options));
         Assert.True(CartesianLayout.Arrange(document, options, null, out var builder, out _));
@@ -119,7 +119,7 @@ public sealed class CartesianRotationTests {
     [Fact]
     public void ASubsequentZeroAngle_ClearsTheMergedRotationAndWarmedReadsAllocateNothing() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source("'xAxis':{'labelRotation':-45}"));
+        var document = context.ParseReused(Source("'xAxis':{'labelRotation':-45}"));
         _ = CartesianConfiguration.CartesianVisibility(document);
         float current = 0;
         void Read() {
@@ -145,13 +145,13 @@ public sealed class CartesianRotationTests {
     }
     private static string Source(string settings, bool horizontal = false) => "%%{init:{'xyChart':{'width':700,'height':500" + (settings.Length == 0 ? "" : "," + settings) + "}}}%%\n" + (horizontal ? Body.Replace("xychart\n", "xychart horizontal\n", StringComparison.Ordinal) : Body);
     private static PixelScene Render(MermaidParserContext context, string source, bool modern) {
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
         Assert.Empty(document.Diagnostics.ToArray());
         return scene;
     }
     private static PixelSceneBuilder Arrange(MermaidParserContext context, string source, bool modern) {
-        Assert.True(CartesianLayout.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, null, out var builder, out _));
+        Assert.True(CartesianLayout.Arrange(context.ParseReused(source), new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, null, out var builder, out _));
         return builder;
     }
 }

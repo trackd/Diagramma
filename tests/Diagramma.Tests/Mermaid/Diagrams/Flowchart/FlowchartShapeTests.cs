@@ -8,7 +8,7 @@ namespace Diagramma.Tests.Mermaid.Diagrams.Flowchart;
 public sealed class FlowchartShapeTests {
     private static FlowchartPixelLayout Arrange(string source, out PixelScene scene, DiagramTheme? theme = null) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.True(FlowchartPixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme ?? DiagramTheme.Terminal }, null, true, out var builder, out Vector2 size, out var layout));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
         scene = builder.Build(size.X, size.Y);
@@ -280,7 +280,7 @@ public sealed class FlowchartShapeTests {
     [InlineData("person")]
     public void Agentflow_DrawsOtherShapesAsTasksWithTheirLabel(string shape) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse($"agentflow-beta\nA@{{ shape: {shape}, label: \"Work\" }}");
+        MermaidDocument document = context.ParseReused($"agentflow-beta\nA@{{ shape: {shape}, label: \"Work\" }}");
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Contains(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.AgentflowShapeUnsupported);
         Assert.Contains("Work", FlatSvg.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);
@@ -289,7 +289,7 @@ public sealed class FlowchartShapeTests {
     [Fact]
     public void IconAndImageNodes_KeepTheLabelOfASymbolShape() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("flowchart TD\nA@{ shape: bolt, icon: \"fa:user\", label: \"Kept\" }");
+        MermaidDocument document = context.ParseReused("flowchart TD\nA@{ shape: bolt, icon: \"fa:user\", label: \"Kept\" }");
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Contains("Kept", FlatSvg.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);
     }

@@ -11,7 +11,7 @@ public sealed class CartesianCrowdedLabelTests {
 
     private static string[] Texts(string source) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Assert.True(CartesianLayout.Arrange(document, options, null, out var builder, out _));
         return [.. builder.Labels.Select(static label => label.Value)];

@@ -11,7 +11,7 @@ public sealed class ArchitectureCaptionPlacementTests {
     public void TightHeadingClearance_DoesNotFallBackThroughServiceBodies(string alignment) {
         string source = "architecture-beta\ngroup g1(cloud)[Left]\ngroup g2(cloud)[Right]\nservice a(server)[Alpha] in g1\nservice b(database)[Beta] in g2\na:T -- T:b" + alignment;
         using var context = new MermaidParserContext();
-        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(context.ParseReused(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         foreach (var area in scene.PartAreas) {
             if (!area.Line)
                 continue;
@@ -29,7 +29,7 @@ public sealed class ArchitectureCaptionPlacementTests {
     public void SameSideLoop_AvoidsItsOwningGroupHeadingAndIcon() {
         const string source = "architecture-beta\ngroup g(cloud)[Root]\nservice a(server)[Alpha] in g\nservice b(database)[Beta] in g\na:L -[Flow]- L:b";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.True(ArchitectureLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out var size));
         var heading = Assert.Single(builder.Labels, label => label.Value == "Root");
         PixelScene scene = builder.Build(size.X, size.Y);
@@ -58,7 +58,7 @@ public sealed class ArchitectureCaptionPlacementTests {
     [MemberData(nameof(Sources))]
     public void EdgeCaptions_AvoidServiceAndGroupTextWithoutLosingOwnership(string source) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             Assert.True(ArchitectureLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out var builder, out var size));
             for (int i = 0; i < builder.Labels.Count; i++) {

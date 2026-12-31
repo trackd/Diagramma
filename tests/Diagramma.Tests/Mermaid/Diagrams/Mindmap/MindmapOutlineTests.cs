@@ -44,12 +44,12 @@ public sealed class MindmapOutlineTests {
         // Mermaid 13 draws the narrow outline at 13 columns too, and warns ASCII_TOO_WIDE.
         const string source = "mindmap\n  root\n    L1\n      L2\n        L3\n          L4\n            L5\n              L6";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         TextScene scene = Assert.IsType<TextScene>(OrNull.ArrangeText(document, new TextLayoutOptions { Width = 13 }));
         Assert.Equal(Draw(source, 14), scene.ToText());
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.CellsTooWide);
         using var fits = new MermaidParserContext();
-        MermaidDocument fitting = fits.Parse(source);
+        MermaidDocument fitting = fits.ParseReused(source);
         OrNull.ArrangeText(fitting, new TextLayoutOptions { Width = 14 });
         Assert.DoesNotContain(fitting.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.CellsTooWide);
     }

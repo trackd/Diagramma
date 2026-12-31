@@ -10,7 +10,7 @@ public sealed class ClassMemberTextAllocationTests {
         string expectedParameters = pooled ? string.Join(',', Enumerable.Repeat("List<List<T>> value", 120)) : "List<T> value";
         string expected = "+get(" + expectedParameters + ") : List<U>";
         using var context = new MermaidParserContext();
-        var document = context.Parse(ClassMemberGenericTests.Source("+get(" + parameters + ") List~U~"));
+        var document = context.ParseReused(ClassMemberGenericTests.Source("+get(" + parameters + ") List~U~"));
         ClassMemberData data = default;
         int members = 0;
         foreach (var member in document.Descendants<ClassMember>()) {

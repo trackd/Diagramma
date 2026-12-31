@@ -12,7 +12,7 @@ public sealed class ZenUmlCaptionBudgetTests {
     public void CommentBudget_CountsRetainedTextAndLocatesTheOriginalComment(string comment, string expected, int limit) {
         string source = "zenuml\n" + comment + "\nApi.x()";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         SourceSpan span = default;
         foreach (var statement in document.Descendants<ZenUmlStatement>()) {
@@ -26,7 +26,7 @@ public sealed class ZenUmlCaptionBudgetTests {
         // Mermaid reads a comment as Markdown, which collapses the spaces around a tab.
         Assert.Equal(expected.Contains('\t') ? " Read\nWrite" : expected, note.Text);
         Assert.Equal(span, Assert.IsType<SourceSpan>(note.SourceSpan));
-        document = context.Parse(source, ZenUmlParser.Instance);
+        document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = limit - 1 }));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TextTooLong, diagnostic.Code);
@@ -42,10 +42,10 @@ public sealed class ZenUmlCaptionBudgetTests {
     public void QuotedCaptionBudget_CountsDecodedTextAndKeepsItsRawDiagnostic(string body, string raw, int limit) {
         string source = "zenuml\nApi\n" + body;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = limit }));
-        document = context.Parse(source, ZenUmlParser.Instance);
+        document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = limit - 1 }));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TextTooLong, diagnostic.Code);

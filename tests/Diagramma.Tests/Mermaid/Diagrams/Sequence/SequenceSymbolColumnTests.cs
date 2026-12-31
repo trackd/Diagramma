@@ -73,7 +73,7 @@ public sealed class SequenceSymbolColumnTests {
 
     private static SequencePixelLayout Arrange(string source, DiagramTheme theme, out Vector2 size) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.True(SequencePixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out _, out size,
             out SequencePixelLayout chart));
         Assert.Empty(document.Diagnostics.ToArray());

@@ -78,7 +78,7 @@ public sealed class StateSyntaxRowTests {
     public void DefaultClassesAndStates_AreRejectedAtTheirId(string marked) {
         string source = marked.Replace("^", "", StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Diagnostic error = document.Diagnostics.ToArray().First(static d => d.Severity == DiagnosticSeverity.Error);
         Assert.Equal(marked.IndexOf('^', StringComparison.Ordinal), error.Span.Start);
         Assert.False(MermaidDiagram.TryArrange(source, out _));
@@ -89,7 +89,7 @@ public sealed class StateSyntaxRowTests {
     [Fact]
     public void DefaultClass_AfterAnOpenClassList_IsAccepted() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("stateDiagram-v2\n  class a,b , c,  d x\n  class a,\n  classDef default fill:red\n");
+        MermaidDocument document = context.ParseReused("stateDiagram-v2\n  class a,b , c,  d x\n  class a,\n  classDef default fill:red\n");
         Assert.DoesNotContain(document.Diagnostics.ToArray(), static d => d.Severity == DiagnosticSeverity.Error);
     }
 
@@ -134,7 +134,7 @@ public sealed class StateSyntaxRowTests {
     [InlineData("@{ 'view\": collapsed }")]
     public void OtherDataOnAnEmbeddedDiagram_IsAnError(string data) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("stateDiagram-v2\n  mermaid E {\n    pie\n      \"a\": 1\n  }\n  E" + data);
+        MermaidDocument document = context.ParseReused("stateDiagram-v2\n  mermaid E {\n    pie\n      \"a\": 1\n  }\n  E" + data);
         Assert.Contains(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.InvalidStateData);
     }
 

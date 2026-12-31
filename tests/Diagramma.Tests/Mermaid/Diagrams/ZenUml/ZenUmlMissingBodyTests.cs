@@ -18,7 +18,7 @@ public sealed class ZenUmlMissingBodyTests {
     [InlineData("loop Read\nloop Next { End.read() }", "loop[] loop[End.read]")]
     public void FollowingStatements_StandOutsideTheEmptySection(string body, string expected) {
         using var parser = new MermaidParserContext();
-        var document = parser.Parse("zenuml\n" + body, ZenUmlParser.Instance);
+        var document = parser.ParseReused("zenuml\n" + body, ZenUmlParser.Instance);
         Assert.NotEmpty(document.Diagnostics.ToArray());
         Assert.All(document.Diagnostics.ToArray(), item => Assert.Equal(DiagnosticSeverity.Warning, item.Severity));
         Assert.Equal(expected, Outline(document));
@@ -55,7 +55,7 @@ public sealed class ZenUmlMissingBodyTests {
     [InlineData("if(ready) Store.load()")]
     public void LikelyBody_IsNotMovedOutsideItsGuard(string body) {
         using var parser = new MermaidParserContext();
-        Assert.True(parser.Parse("zenuml\n" + body, ZenUmlParser.Instance).HasErrors);
+        Assert.True(parser.ParseReused("zenuml\n" + body, ZenUmlParser.Instance).HasErrors);
     }
 
     /// <summary>
@@ -78,7 +78,7 @@ public sealed class ZenUmlMissingBodyTests {
     [InlineData("Api.read(){Store.load(", "Api.read Store.load")]
     public void IncompleteInput_IsDrawnWithWarningsAsMermaidDrawsIt(string body, string expected) {
         using var parser = new MermaidParserContext();
-        var document = parser.Parse("zenuml\n" + body, ZenUmlParser.Instance);
+        var document = parser.ParseReused("zenuml\n" + body, ZenUmlParser.Instance);
         Assert.False(document.HasErrors, string.Join("; ", document.Diagnostics.ToArray()));
         Assert.NotEmpty(document.Diagnostics.ToArray());
         Assert.Equal(expected, Outline(document));
@@ -97,7 +97,7 @@ public sealed class ZenUmlMissingBodyTests {
     [InlineData("Api.run() { if(x) End.r() }")]
     public void StatementOnTheHeaderLine_IsRejectedWithAdvice(string body) {
         using var parser = new MermaidParserContext();
-        var document = parser.Parse("zenuml\n" + body, ZenUmlParser.Instance);
+        var document = parser.ParseReused("zenuml\n" + body, ZenUmlParser.Instance);
         var error = document.Diagnostics.ToArray().First(item => item.Severity == DiagnosticSeverity.Error);
         Assert.Equal(DiagnosticCode.UnbalancedBracket, error.Code);
         Assert.Contains("put it in '{ }'", error.Message, StringComparison.Ordinal);
@@ -124,7 +124,7 @@ public sealed class ZenUmlMissingBodyTests {
     [InlineData("group\n{ Api }", false)]
     public void BlockOnTheNextLine_IsRejectedOnlyAfterABareIf(string body, bool rejected) {
         using var parser = new MermaidParserContext();
-        var document = parser.Parse("zenuml\n" + body, ZenUmlParser.Instance);
+        var document = parser.ParseReused("zenuml\n" + body, ZenUmlParser.Instance);
         Assert.Equal(rejected, document.HasErrors);
         if (rejected) {
             var error = Assert.Single(document.Diagnostics.ToArray());
@@ -141,7 +141,7 @@ public sealed class ZenUmlMissingBodyTests {
         const string source = "zenuml\nif(a)\nelse if(b)\nelse // note\nEnd.read()";
         using var parser = new MermaidParserContext();
         void Parse() {
-            if (parser.Parse(source, ZenUmlParser.Instance).HasErrors)
+            if (parser.ParseReused(source, ZenUmlParser.Instance).HasErrors)
                 throw new InvalidOperationException("Sections without a body no longer parse.");
         }
         Parse();

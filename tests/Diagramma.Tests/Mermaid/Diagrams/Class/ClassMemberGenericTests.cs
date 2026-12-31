@@ -27,7 +27,7 @@ public sealed class ClassMemberGenericTests {
     [InlineData("Unknown~&#128512;~ value", "Unknown<\U0001F600> value")]
     public void MemberGenerics_StayScopedNestedAndLiteralWhereUnmatched(string authored, string expected) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source(authored));
+        var document = context.ParseReused(Source(authored));
         Assert.False(document.HasErrors);
         foreach (bool modern in new[] { false, true }) {
             // Keep this formatting check independent of the narrow-width wrapping policy.
@@ -49,7 +49,7 @@ public sealed class ClassMemberGenericTests {
     [InlineData("+get(List~T~ x)$ List~U~", "+get(List<T> x) : List<U>")]
     public void NestedGenericBudgets_CountDisplayTextAndPreserveRetriableSpans(string authored, string expected) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source(authored));
+        var document = context.ParseReused(Source(authored));
         for (int retry = 0; retry < 2; retry++) {
             Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = expected.Length - 1 }));
             var error = Assert.Single(document.Diagnostics.ToArray());
@@ -65,7 +65,7 @@ public sealed class ClassMemberGenericTests {
     public void OverlappingMalformedCommaGroups_DoNotDiscardEarlierText() {
         const string authored = "A~B,C~D,E~";
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source(authored));
+        var document = context.ParseReused(Source(authored));
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         string text = Assert.Single(scene.Parts).Text[2..];
         Assert.Equal("A<B,C>D,E~", text);
@@ -78,7 +78,7 @@ public sealed class ClassMemberGenericTests {
         string parameters = string.Join(',', Enumerable.Repeat("List~List~T~~ value", 120));
         string expectedParameters = string.Join(',', Enumerable.Repeat("List<List<T>> value", 120));
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source("+get(" + parameters + ")$ List~T~"));
+        var document = context.ParseReused(Source("+get(" + parameters + ")$ List~T~"));
         Assert.True(ClassLayout.Arrange(document, new PixelLayoutOptions(), null, out var builder, out var size));
         Assert.Equal("A\n+get(" + expectedParameters + ") : List<T>", Assert.Single(builder.Build(size.X, size.Y).Parts).Text);
         Assert.All(builder.Labels.Where(label => label.Value != "A"), label => Assert.True((label.Decoration & LabelDecoration.Underline) != 0));

@@ -185,7 +185,7 @@ public sealed class JourneyDerivedColorsTests {
     public void ResolvedPrimaryRoles_KeepTheirOriginalSourceSpans(bool modern) {
         using var context = new MermaidParserContext();
         string source = Source("base", new() { ["primaryColor"] = "var(--primary)", ["secondaryColor"] = "var(--secondary)" });
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var resolver = new Resolver();
         var scene = OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, ThemeValueResolver = resolver
@@ -205,7 +205,7 @@ public sealed class JourneyDerivedColorsTests {
         "%%{init:" + JsonSerializer.Serialize(new { theme = name, themeVariables = variables }) + "}%%\n" + Body;
 
     private static (PixelScene Scene, XElement Svg, MermaidDocument Document) Render(MermaidParserContext context, string source, bool modern, bool useSourceTheme = true) {
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         DiagramTheme host = modern ? DiagramTheme.Default : DiagramTheme.Classic;
         var scene = OrNull.Arrange(document, new PixelLayoutOptions { Theme = useSourceTheme ? null : host, DefaultTheme = host });
         Assert.NotNull(scene);

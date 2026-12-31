@@ -7,7 +7,7 @@ public sealed class ZenUmlCreationSpacingTests {
     [Fact]
     public void MonospaceCreation_UsesTheMeasuredHostFont() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("zenuml\nnew Entry(id)", ZenUmlParser.Instance);
+        var document = context.ParseReused("zenuml\nnew Entry(id)", ZenUmlParser.Instance);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Width = 600, Font = new LabelFont { Kind = LabelFontKind.Monospace } };
         Assert.True(ZenUmlPixelLayout.Arrange(document, options, null, out var drawing, out var size));
         Assert.Single(drawing.Labels, label => label.Value == "«id»");
@@ -23,7 +23,7 @@ public sealed class ZenUmlCreationSpacingTests {
     public void ShortCreationLabel_UsesAvailableEndpointRoomBeforeWrapping(string body, string expected, float width) {
         string source = body.StartsWith("%%", StringComparison.Ordinal) ? body : "zenuml\n" + body;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Width = width }, null, out var drawing, out var size));
         var label = Assert.Single(drawing.Labels, label => label.Value == expected);
@@ -38,7 +38,7 @@ public sealed class ZenUmlCreationSpacingTests {
     public void ReverseCreation_ReservesRoomOutsideTheTargetHeader() {
         const string source = "zenuml\nEntry\nClient\nClient.run(){new Entry(id)}";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Width = 600 }, null, out var drawing, out var size));
         var label = Assert.Single(drawing.Labels, label => label.Value == "«id»");

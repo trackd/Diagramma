@@ -13,7 +13,7 @@ public sealed class ClassNoteBudgetTests {
         string encoded = block ? "&#65;&#66;\n&#67;&#68;" : "&#65;&#66;&#10;&#67;&#68;";
         string source = Source(encoded, targeted);
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         for (int retry = 0; retry < 2; retry++) {
             Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 4 }));
@@ -41,7 +41,7 @@ public sealed class ClassNoteBudgetTests {
         string line = string.Join(' ', Enumerable.Repeat("Readable", 45));
         string text = line + "\n" + line;
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source(text, targeted));
+        var document = context.ParseReused(Source(text, targeted));
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
             Width = 600,
@@ -63,7 +63,7 @@ public sealed class ClassNoteBudgetTests {
             decoded += "\nEnd";
         }
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source(encoded, true));
+        var document = context.ParseReused(Source(encoded, true));
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = decoded.Length - 1 }));
         Assert.Equal(DiagnosticCode.TextTooLong, Assert.Single(document.Diagnostics.ToArray()).Code);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = decoded.Length }));
@@ -77,7 +77,7 @@ public sealed class ClassNoteBudgetTests {
     public void DecodedControls_AreDroppedAsMermaidDrawsThem(bool block) {
         string text = block ? "First\n&#7;" : "First&#7;";
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source(text, true));
+        var document = context.ParseReused(Source(text, true));
         for (int retry = 0; retry < 2; retry++)
             Assert.NotNull(MermaidDiagram.Arrange(document));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.InvalidLabelText);
@@ -90,7 +90,7 @@ public sealed class ClassNoteBudgetTests {
         int half = (MermaidLimits.MaxLabelLength / 2) + 1;
         string text = block ? new string('A', half) + "\n" + new string('B', half) : new string('A', (half * 2) + 1);
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source(text, true));
+        var document = context.ParseReused(Source(text, true));
         Assert.False(ClassLayout.Arrange(document, 100, out _));
         Assert.Equal(block ? DiagnosticCode.LabelTooLong : DiagnosticCode.LayoutFailed, Assert.Single(document.Diagnostics.ToArray()).Code);
     }
@@ -100,7 +100,7 @@ public sealed class ClassNoteBudgetTests {
     [InlineData(true)]
     public void EmptyNotes_RemainValidAtTheMinimumHostBudget(bool targeted) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source(string.Empty, targeted));
+        var document = context.ParseReused(Source(string.Empty, targeted));
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 1 }));
         Assert.Equal(string.Empty, Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Note).Text);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -109,7 +109,7 @@ public sealed class ClassNoteBudgetTests {
     [Fact]
     public void NoteAndHeaderBudgets_AreAppliedIndependently() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("classDiagram\nclass A[\"LongerLabel\"]\nnote for A \"ok\"");
+        var document = context.ParseReused("classDiagram\nclass A[\"LongerLabel\"]\nnote for A \"ok\"");
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 10 }));
         Assert.Equal(DiagnosticCode.TextTooLong, Assert.Single(document.Diagnostics.ToArray()).Code);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 11 }));

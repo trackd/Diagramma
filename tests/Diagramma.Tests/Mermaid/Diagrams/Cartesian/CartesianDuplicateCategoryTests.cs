@@ -15,7 +15,7 @@ public sealed class CartesianDuplicateCategoryTests {
         string source = "xychart" + (horizontal ? " horizontal" : "")
             + "\nx-axis [A,A,B,C,B]\ny-axis 0 --> 10\nline [1,4,8,6,9]\nbar [2,3,7,5,8]";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Scene(document, modern);
         var chart = scene.Chart!;
         Assert.Equal(new[] { "A", "A", "B", "C", "B" }, chart.Model.XAxis.Categories);
@@ -35,7 +35,7 @@ public sealed class CartesianDuplicateCategoryTests {
     [Fact]
     public void HistoricalNames_MapOntoTheFirstMatchingFinalCategory() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("xychart\nx-axis [A,A,B]\nline [1,4,8]\nx-axis [B,C,B,A]\nbar [2,3,5,7]");
+        var document = context.ParseReused("xychart\nx-axis [A,A,B]\nline [1,4,8]\nx-axis [B,C,B,A]\nbar [2,3,5,7]");
         var chart = Scene(document, true).Chart!;
         Assert.Equal(new[] { "B", "C", "B", "A" }, chart.Model.XAxis.Categories);
         AssertData(chart.Model.Series[0], [3, 3, 0], [1, 4, 8]);
@@ -48,7 +48,7 @@ public sealed class CartesianDuplicateCategoryTests {
     [InlineData(true)]
     public void OneRepeatedName_SpreadsEveryValueOverItsOwnSlot(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("xychart\nx-axis [A,A,A]\ny-axis 0 --> 10\nline [1,4,8]");
+        var document = context.ParseReused("xychart\nx-axis [A,A,A]\ny-axis 0 --> 10\nline [1,4,8]");
         var chart = Scene(document, modern).Chart!;
         Assert.Equal(new[] { "A", "A", "A" }, chart.Model.XAxis.Categories);
         AssertData(chart.Model.Series[0], [0, 1, 2], [1, 4, 8]);

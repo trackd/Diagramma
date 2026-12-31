@@ -86,7 +86,7 @@ public sealed class GanttSyntaxTests {
     [InlineData("gantt\n  %%{ :1d", DiagnosticCode.InvalidDirective)]
     [InlineData("gantt\ngantt", DiagnosticCode.UnexpectedToken)]
     public void MalformedLines_ReportOnceAndResume(string source, DiagnosticCode code) {
-        using MermaidDocument document = new MermaidParserContext().Parse(source + "\nLater: 2021-01-01, 1d", GanttParser.Instance);
+        using MermaidDocument document = new MermaidParserContext().ParseReused(source + "\nLater: 2021-01-01, 1d", GanttParser.Instance);
         Assert.Equal(code, Assert.Single(Codes(document)));
         Assert.Equal("Later", All<GanttTask>(document).Last().Label.ToString());
         Assert.False(MermaidDiagram.TryArrangeText(source + "\nLater: 2021-01-01, 1d", out _));
@@ -98,7 +98,7 @@ public sealed class GanttSyntaxTests {
     [InlineData("gantt\nA: a1, 2020-01-01, 1d\nclick a1 call f(x")]
     [InlineData("gantt\nA: a1, 2020-01-01, 1d\nclick a1 call f\nB :1d")]
     public void TextEndingInsideAValue_IsAnError(string source) {
-        using MermaidDocument document = new MermaidParserContext().Parse(source, GanttParser.Instance);
+        using MermaidDocument document = new MermaidParserContext().ParseReused(source, GanttParser.Instance);
         Assert.True(document.HasErrors);
     }
 
@@ -119,7 +119,7 @@ public sealed class GanttSyntaxTests {
     [InlineData("gantt\nA :1d; B :2d", false)]
     public void SemanticProblems_AreNotSyntaxErrors(string source, bool drawn) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source, GanttParser.Instance);
+        MermaidDocument document = context.ParseReused(source, GanttParser.Instance);
         Assert.False(document.HasErrors);
         Assert.Equal(drawn, MermaidDiagram.TryArrangeText(source, out _));
     }
@@ -127,7 +127,7 @@ public sealed class GanttSyntaxTests {
     [Fact]
     public void DuplicateIdsRetainTasks_TheLastDateFormatReadsEveryDate() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("gantt\nA: a, 01/02/2020, 1d\nB: a, 2020-01-02, 1d\ndateFormat DD/MM/YYYY\nexcludes 03/02/2020", GanttParser.Instance);
+        MermaidDocument document = context.ParseReused("gantt\nA: a, 01/02/2020, 1d\nB: a, 2020-01-02, 1d\ndateFormat DD/MM/YYYY\nexcludes 03/02/2020", GanttParser.Instance);
         Assert.False(document.HasErrors);
         List<GanttTask> tasks = All<GanttTask>(document);
         Assert.Equal(["A", "B"], tasks.Select(task => task.Label.ToString()));
@@ -142,7 +142,7 @@ public sealed class GanttSyntaxTests {
     [InlineData("gantt\nexcludes monday, tuesday, wednesday, thursday, friday, weekends\nA: 2020-01-01, 1d", DiagnosticCode.InvalidValue)]
     public void Layout_ReportsRendererLimits(string source, DiagnosticCode code) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source, GanttParser.Instance);
+        MermaidDocument document = context.ParseReused(source, GanttParser.Instance);
         Assert.False(document.HasErrors);
         Assert.False(GanttLayout.Arrange(document, 80, null, null, null, out _));
         Assert.Equal(code, Assert.Single(Codes(document)));
@@ -163,7 +163,7 @@ public sealed class GanttSyntaxTests {
     [InlineData("gantt\ndateFormat YYYY-MM-DD\nA: a, 2020-01-01, 1d\nclick a href \"https://example.com\"", "2020-01-01 .. 2020-01-02", "Text output has no links and callbacks; dropped.")]
     public void Text_DrawsTheSettingsAndClicksMermaidDraws(string source, string written, string? warning) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source, GanttParser.Instance);
+        MermaidDocument document = context.ParseReused(source, GanttParser.Instance);
         Assert.True(GanttLayout.Arrange(document, 80, null, null, new DateTime(2026, 1, 7), out TextScene? scene));
         Assert.Contains(written, scene!.ToText(CellCharset.Unicode), StringComparison.Ordinal);
         Diagnostic[] diagnostics = document.Diagnostics.ToArray();
@@ -187,9 +187,9 @@ public sealed class GanttSyntaxTests {
         string source = builder.ToString();
         using var context = new MermaidParserContext();
         for (int i = 0; i < 3; i++)
-            Assert.False(context.Parse(source).HasErrors);
-        Assert.Equal(0, Allocations.Measure(() => context.Parse(source)));
-        MermaidDocument document = context.Parse(source);
+            Assert.False(context.ParseReused(source).HasErrors);
+        Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source)));
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(100, All<GanttTask>(document).Count);
         Assert.Equal(99, All<GanttReference>(document).Count);
     }
@@ -206,7 +206,7 @@ public sealed class GanttSyntaxTests {
     [InlineData("-1", null)]
     public void ExcludedDays(string written, DayOfWeek? day) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse($"gantt\ndateFormat YYYY-MM-DD\nexcludes {written}\nA: a, 2020-01-01, 2d");
+        MermaidDocument document = context.ParseReused($"gantt\ndateFormat YYYY-MM-DD\nexcludes {written}\nA: a, 2020-01-01, 2d");
         Assert.False(document.HasErrors);
         if (day is not null)
             Assert.Equal(day, All<GanttExclusion>(document)[0].Day);

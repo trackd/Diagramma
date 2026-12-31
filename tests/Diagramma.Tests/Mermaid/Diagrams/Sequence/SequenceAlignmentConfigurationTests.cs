@@ -15,7 +15,7 @@ public sealed class SequenceAlignmentConfigurationTests {
     private static JsonDocument Corpus() => JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Completion", "sequence-alignment.json")));
     private static (SequencePixelLayout Chart, PixelScene Scene, GeometryLabel[] Labels) Arrange(string source, DiagramTheme theme) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.True(SequencePixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out var builder, out var size, out var layout));
         Assert.Empty(document.Diagnostics.ToArray());
         return (layout, builder.Build(size.X, size.Y), builder.Labels.ToArray());
@@ -40,7 +40,7 @@ public sealed class SequenceAlignmentConfigurationTests {
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             var before = Snapshot(document);
             var align = SequenceConfiguration.SequenceAlignment(document);
             var expected = entry.GetProperty("sequence");
@@ -143,7 +143,7 @@ public sealed class SequenceAlignmentConfigurationTests {
     public void InvalidAlignment_WarnsOnceAndPreservesAppearance(string key, string value) {
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(Init($"\"{key}\":{value}"));
+            var document = context.ParseReused(Init($"\"{key}\":{value}"));
             var options = new PixelLayoutOptions { DefaultTheme = theme };
             string expected = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(Body, options), new RasterOptions());
             for (int repeat = 0; repeat < 2; repeat++) {

@@ -12,7 +12,7 @@ public sealed class C4BetaHexStyleTests {
     public void GluedInvalidHex_DropsTheStyleLineWithAWarningAndKeepsTheDiagramRenderable(string value) {
         string source = "c4-beta\nlegend off\nstyle person fill:green\nperson a \"A\"\nstyle person fill:" + value + ", stroke:blue\nperson valid \"Valid\"";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         var styles = new List<C4BetaStyle>();
         foreach (var style in document.Descendants<C4BetaStyle>())
@@ -36,7 +36,7 @@ public sealed class C4BetaHexStyleTests {
     [InlineData("#123-foo")]
     public void ASeparatedOrNonWordSuffix_RemainsAnErrorAfterTheReadableHexPrefix(string value) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("c4-beta\nstyle person fill:" + value + "\nperson valid \"Valid\"");
+        var document = context.ParseReused("c4-beta\nstyle person fill:" + value + "\nperson valid \"Valid\"");
         Assert.True(document.HasErrors);
         foreach (var style in document.Descendants<C4BetaStyle>()) {
             Assert.True(style.IsValid);

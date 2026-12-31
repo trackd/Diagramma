@@ -52,6 +52,6 @@ public sealed class SequenceRecoveryAllocationTests {
     public void WarmedRecovery_DoesNotAllocate(string body) {
         string source = "sequenceDiagram\n" + body;
         using var context = new MermaidParserContext();
-        Assert.Equal(0, Allocations.Measure(() => context.Parse(source), warmup: 256));
+        Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source), warmup: 256));
     }
 }

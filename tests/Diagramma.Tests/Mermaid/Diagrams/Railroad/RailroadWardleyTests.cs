@@ -159,8 +159,8 @@ public sealed class RailroadWardleyTests {
     [InlineData("railroad-ebnf-beta\na = (b | c) - d* - e+, f ;")]
     public void ReusedContext_ParsesRailroadsWithoutAllocating(string source) {
         using var context = new MermaidParserContext();
-        Assert.Empty(context.Parse(source).Diagnostics.ToArray());
-        Assert.Equal(0, Allocations.Measure(() => context.Parse(source)));
+        Assert.Empty(context.ParseReused(source).Diagnostics.ToArray());
+        Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source)));
     }
 
     [Fact]
@@ -192,7 +192,7 @@ public sealed class RailroadWardleyTests {
         if (maxEdges > 0)
             options = options with { MaxEdges = maxEdges };
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         PixelScene? scene = OrNull.Arrange(document, options);
         Diagnostic[] errors = [.. document.Diagnostics.ToArray().Where(static d => d.Severity == DiagnosticSeverity.Error)];
         if (offending is null) {

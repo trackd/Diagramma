@@ -14,7 +14,7 @@ public sealed class ZenUmlReferenceRecoveryTests {
         foreach (string newline in new[] { "\n", "\r\n", "\r" }) {
             string source = "zenuml" + newline + body.Replace("\n", newline, StringComparison.Ordinal);
             using var parser = new MermaidParserContext();
-            var document = parser.Parse(source, ZenUmlParser.Instance);
+            var document = parser.ParseReused(source, ZenUmlParser.Instance);
             Assert.True(document.HasErrors);
             int calls = 0;
             foreach (var statement in document.Descendants<ZenUmlStatement>()) {
@@ -36,7 +36,7 @@ public sealed class ZenUmlReferenceRecoveryTests {
     public void MissingClose_PreservesTheCallerAndEnclosingCloser() {
         const string source = "zenuml\nOwner.read(){ref(\"Review\", Api\nStore.read()}\nEnd.read()";
         using var parser = new MermaidParserContext();
-        var document = parser.Parse(source, ZenUmlParser.Instance);
+        var document = parser.ParseReused(source, ZenUmlParser.Instance);
         Assert.True(document.HasErrors);
         int store = 0, end = 0;
         foreach (var statement in document.Descendants<ZenUmlStatement>()) {
@@ -58,7 +58,7 @@ public sealed class ZenUmlReferenceRecoveryTests {
     public void UnfinishedComments_DoNotExposeCallsWithinTheComment() {
         const string source = "zenuml\nref(\"Review\", Api /* unfinished\nEnd.read()";
         using var parser = new MermaidParserContext();
-        var document = parser.Parse(source, ZenUmlParser.Instance);
+        var document = parser.ParseReused(source, ZenUmlParser.Instance);
         Assert.True(document.HasErrors);
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.ZenUmlUnterminatedComment);
         int participants = 0;
@@ -74,7 +74,7 @@ public sealed class ZenUmlReferenceRecoveryTests {
     public void WarmedReferences_ReusePooledStorage(string body) {
         string source = "zenuml\n" + body;
         using var parser = new MermaidParserContext();
-        parser.Parse(source, ZenUmlParser.Instance);
-        Assert.Equal(0, Allocations.Measure(() => parser.Parse(source, ZenUmlParser.Instance), warmup: 256));
+        parser.ParseReused(source, ZenUmlParser.Instance);
+        Assert.Equal(0, Allocations.Measure(() => parser.ParseReused(source, ZenUmlParser.Instance), warmup: 256));
     }
 }

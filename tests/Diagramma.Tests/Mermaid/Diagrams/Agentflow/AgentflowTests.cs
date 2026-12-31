@@ -27,7 +27,7 @@ public sealed class AgentflowTests {
         JsonElement expected = entry.GetProperty("expected");
         string source = entry.GetProperty("source").GetString()!;
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         AgentflowDiagram diagram = Assert.Single(All<AgentflowDiagram>(document));
         Assert.Equal("agentflow-beta", document.Text(diagram.KeywordSpan).ToString());
         if (expected.GetProperty("errors").GetInt32() > 0) {
@@ -131,7 +131,7 @@ public sealed class AgentflowTests {
     [InlineData("subgraph work\nA\nend")]
     public void UnsupportedScopes_ReportErrorsInsteadOfInventingNodes(string body) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("agentflow-beta\n" + body);
+        MermaidDocument document = context.ParseReused("agentflow-beta\n" + body);
         Assert.True(document.HasErrors);
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.InvalidEdge);
         Assert.Null(OrNull.Arrange(document));
@@ -161,7 +161,7 @@ public sealed class AgentflowTests {
     [Fact]
     public void CollapsedFlows_RetainSourceModelAndHideMembers() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("agentflow-beta\nflow work[Work]@{ view: collapsed }\n A --> B\nend");
+        MermaidDocument document = context.ParseReused("agentflow-beta\nflow work[Work]@{ view: collapsed }\n A --> B\nend");
         Assert.False(document.HasErrors);
         int count = document.NodeCount;
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
@@ -178,7 +178,7 @@ public sealed class AgentflowTests {
     public void CollapsedFlows_KeepWrittenLinkStyleIndicesAfterInternalEdgesDisappear() {
         const string source = "agentflow-beta\nflow work[Work]@{ view: collapsed }\n A --> B\nend\nB --> C[Outside]\nlinkStyle 1 stroke:#123456";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         ScenePart edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
         Assert.Equal("work", scene.Parts[edge.From].Id);
@@ -201,7 +201,7 @@ public sealed class AgentflowTests {
     public void CollapsedFlows_NavigationRetainsOriginalEdgeSourceAfterParserReuse() {
         const string source = "agentflow-beta LR\nflow work[Work]@{ view: collapsed }\n A[Hidden]\nend\nC[Outside] --> A";
         using var context = new MermaidParserContext();
-        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(context.Parse(source)));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(context.ParseReused(source)));
         ScenePart edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
         Assert.Equal("C", scene.Parts[edge.From].Id);
         Assert.Equal("work", scene.Parts[edge.To].Id);
@@ -210,7 +210,7 @@ public sealed class AgentflowTests {
         Assert.Equal("--> A", written);
         int card = scene.Parts.ToList().FindIndex(part => part.Id == "work");
         var bounds = scene.PartBounds(card);
-        context.Parse("agentflow-beta\nX --> Y");
+        context.ParseReused("agentflow-beta\nX --> Y");
         Assert.Equal(card, scene.HitTest((bounds.Min + bounds.Max) / 2));
         Assert.Equal("Work", scene.DescribeAt((bounds.Min + bounds.Max) / 2));
         Assert.Equal(written, source[edge.SourceSpan.Value.Start..edge.SourceSpan.Value.End]);
@@ -257,7 +257,7 @@ public sealed class AgentflowTests {
     public void GlobalBlocks_RetainTheirSourceRangeAndOverridePriorMembership() {
         const string source = "agentflow-beta\nflow work[Work]\n A --> B\nend\nglobal\n B\nend";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         AgentflowGlobal block = Assert.Single(All<AgentflowGlobal>(document));
         Assert.Equal("global\n B\nend", block.Node.Text.ToString());
         AgentflowNode global = Assert.Single(All<AgentflowNode>(document), node => node.IsGlobal);
@@ -273,7 +273,7 @@ public sealed class AgentflowTests {
         const string source = "agentflow-beta LR\nservice[Old]\nA[Task]\nclassDef old fill:#ff0000\nclass service,A old\n"
             + "style service stroke:#00ff00\nconnector service[New]\nstyle service fill:#123456\nconnector service[Latest]\nA --> service";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal(DiagnosticCode.AgentflowConnectorReplaced, Assert.Single(document.Diagnostics.ToArray()).Code);
         string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
@@ -296,11 +296,11 @@ public sealed class AgentflowTests {
     public void Pipeline_CanOptIntoAgentflowWithoutFlowchart() {
         var pipeline = new MermaidPipeline([AgentflowParser.Instance]);
         using var context = new MermaidParserContext(pipeline);
-        MermaidDocument document = context.Parse("agentflow-beta\nA --> B");
+        MermaidDocument document = context.ParseReused("agentflow-beta\nA --> B");
         Assert.Single(All<AgentflowDiagram>(document));
         Assert.NotNull(MermaidDiagram.Arrange(document));
         // Agentflow draws its own model as text (Mermaid 13's diagram-agentflow ascii.ts), through the flowchart cell layout.
         Assert.NotNull(MermaidDiagram.ArrangeText(document));
-        Assert.True(context.Parse("flowchart LR\nA --> B").HasErrors);
+        Assert.True(context.ParseReused("flowchart LR\nA --> B").HasErrors);
     }
 }

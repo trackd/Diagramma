@@ -10,7 +10,7 @@ public sealed class ZenUmlArgumentDelimiterTests {
     public void LiteralQuoteCharacters_DoNotHideStructuralParenthesesOrCaptureFollowingBodies(string quote) {
         string source = "zenuml\nApi.read(" + quote + "a) b" + quote + ", c) {Store.load()}\r\nEnd.read()";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.True(document.HasErrors);
         int calls = 0;
         foreach (var statement in document.Descendants<ZenUmlStatement>()) {
@@ -32,7 +32,7 @@ public sealed class ZenUmlArgumentDelimiterTests {
     public void DoubleQuotedParentheses_RetainTheirOriginalArgumentsAndNestedInvocation() {
         const string source = "zenuml\nApi.read(\"a) b\", c){Store.load()}\nEnd.read()";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         int nested = 0;
         foreach (var statement in document.Descendants<ZenUmlStatement>()) {

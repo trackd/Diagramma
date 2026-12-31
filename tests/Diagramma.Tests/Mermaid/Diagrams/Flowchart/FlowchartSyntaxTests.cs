@@ -44,8 +44,8 @@ public sealed class FlowchartSyntaxTests {
     [Fact]
     public void Pipeline_DispatchesOnTheHeader() {
         using var context = new MermaidParserContext();
-        Assert.False(context.Parse("%% comment\nflowchart TD\nA").HasErrors);
-        MermaidDocument other = context.Parse("unknownDiagram\n  root");
+        Assert.False(context.ParseReused("%% comment\nflowchart TD\nA").HasErrors);
+        MermaidDocument other = context.ParseReused("unknownDiagram\n  root");
         Assert.Equal(DiagnosticCode.ExpectedHeader, Assert.Single(other.Diagnostics.ToArray()).Code);
         Assert.Equal([FlowchartParser.Instance, SequenceParser.Instance, StateParser.Instance, ClassParser.Instance, EntityParser.Instance, JourneyParser.Instance, TimelineParser.Instance, PacketParser.Instance, PieParser.Instance, QuadrantParser.Instance, SankeyParser.Instance, TreemapParser.Instance, RadarParser.Instance, GanttParser.Instance, CartesianParser.Instance, RequirementParser.Instance, MindmapParser.Instance, KanbanParser.Instance, ArchitectureParser.Instance, C4Parser.Instance, GitParser.Instance, BlockParser.Instance, TreeViewParser.Instance, IshikawaParser.Instance, VennParser.Instance, CynefinParser.Instance, RailroadParser.Instance, WardleyParser.Instance, UsecaseParser.Instance, InfoParser.Instance, EventModelingParser.Instance, AgentflowParser.Instance, Diagramma.Mermaid.Diagrams.Json.JsonParser.Instance, Diagramma.Mermaid.Diagrams.ZenUml.ZenUmlParser.Instance], MermaidPipeline.Default.Parsers);
     }
@@ -329,19 +329,19 @@ public sealed class FlowchartSyntaxTests {
         Assert.Throws<ObjectDisposedException>(() => node.Shape);
 
         using var context = new MermaidParserContext();
-        FlowchartEdge edge = All<FlowchartEdge>(context.Parse("flowchart TD\nA --> B"))[0];
-        context.Parse("flowchart TD\nA --> B");
+        FlowchartEdge edge = All<FlowchartEdge>(context.ParseReused("flowchart TD\nA --> B"))[0];
+        context.ParseReused("flowchart TD\nA --> B");
         Assert.Throws<ObjectDisposedException>(() => edge.Line);
     }
 
     [Fact]
     public void Sequences_ThrowAfterReparse() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("flowchart TD\nA --> B");
+        MermaidDocument document = context.ParseReused("flowchart TD\nA --> B");
         SyntaxNode root = document.Root;
         SyntaxChildren children = root.Children();
         SyntaxDescendants<FlowchartNode> nodes = document.Descendants<FlowchartNode>();
-        context.Parse("flowchart TD\nC --> D");
+        context.ParseReused("flowchart TD\nC --> D");
         Assert.Throws<ObjectDisposedException>(() => { foreach (SyntaxNode _ in children) { } });
         Assert.Throws<ObjectDisposedException>(() => { foreach (FlowchartNode _ in nodes) { } });
         Assert.NotEqual(root, document.Root);
@@ -365,18 +365,18 @@ public sealed class FlowchartSyntaxTests {
         string source = Layered(200, 10) + Rich;
         using var context = new MermaidParserContext();
         for (int i = 0; i < 3; i++)
-            Assert.False(context.Parse(source).HasErrors);
-        long allocated = Allocations.Measure(() => context.Parse(source));
-        MermaidDocument document = context.Parse(source);
+            Assert.False(context.ParseReused(source).HasErrors);
+        long allocated = Allocations.Measure(() => context.ParseReused(source));
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(0, allocated);
         Assert.Equal(201, All<FlowchartNode>(document).Count);
-        Assert.Same(document, context.Parse("flowchart TD\nA"));
+        Assert.Same(document, context.ParseReused("flowchart TD\nA"));
     }
 
     [Fact]
     public void Enumeration_DoesNotAllocate() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(Layered(200, 10) + Rich);
+        MermaidDocument document = context.ParseReused(Layered(200, 10) + Rich);
         int Walk() {
             int total = 0;
             foreach (FlowchartNode node in document.Descendants<FlowchartNode>())

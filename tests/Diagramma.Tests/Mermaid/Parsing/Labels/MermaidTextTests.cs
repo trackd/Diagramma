@@ -76,7 +76,7 @@ public sealed class MermaidTextTests {
         using var context = new MermaidParserContext();
         char[] source = "flowchart TD\nA-->B".ToCharArray();
 
-        MermaidDocument document = context.Parse(source.AsSpan());
+        MermaidDocument document = context.ParseReused(source.AsSpan());
         source[0] = 'x';
 
         Assert.Equal("flowchart TD\nA-->B", document.Source);
@@ -87,26 +87,26 @@ public sealed class MermaidTextTests {
     public void Parse_StringInputReusesItsSourceWithoutAllocating() {
         using var context = new MermaidParserContext();
         const string source = "flowchart TD\nA-->B";
-        context.Parse(source);
+        context.ParseReused(source);
 
-        Assert.Equal(0, Allocations.Measure(() => context.Parse(source)));
+        Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source)));
     }
 
     [Fact]
     public void Handles_ExposeSpansWithoutDelimitersAndTheirForm() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("flowchart TD\nA[\"`**bold**`\"] -->|\"quoted\"| B");
+        MermaidDocument document = context.ParseReused("flowchart TD\nA[\"`**bold**`\"] -->|\"quoted\"| B");
         FlowchartNode a = First<FlowchartNode>(document);
         Assert.Equal("**bold**", a.Label.ToString());
         Assert.Equal(TextForm.Quoted | TextForm.Markdown, a.LabelForm);
         FlowchartEdge edge = First<FlowchartEdge>(document);
         Assert.Equal(("quoted", TextForm.Quoted), (edge.Label.ToString(), edge.LabelForm));
 
-        document = context.Parse("mindmap\n  root[\"`*md*`\"]");
+        document = context.ParseReused("mindmap\n  root[\"`*md*`\"]");
         MindmapNode root = First<MindmapNode>(document);
         Assert.Equal(("*md*", TextForm.Quoted | TextForm.Markdown), (root.Label.ToString(), root.LabelForm));
 
-        document = context.Parse("timeline\n\"Quoted period\" : \"event\"");
+        document = context.ParseReused("timeline\n\"Quoted period\" : \"event\"");
         TimelinePeriod period = First<TimelinePeriod>(document);
         TimelineEvent item = First<TimelineEvent>(document);
         Assert.Equal(("Quoted period", TextForm.Quoted), (period.Text.ToString(), period.TextForm));

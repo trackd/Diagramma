@@ -223,7 +223,7 @@ public sealed class SequenceTokenTests {
     [InlineData("A-->>-B: x")]
     public void InactiveParticipant_IsReportedOnce(string body) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("sequenceDiagram\n" + body);
+        MermaidDocument document = context.ParseReused("sequenceDiagram\n" + body);
         Assert.Null(OrNull.Arrange(document));
         Assert.False(SequenceTextLayout.Arrange(document, 80, out _));
         Assert.Equal(DiagnosticCode.InactiveParticipant, Assert.Single(document.Diagnostics.ToArray()).Code);

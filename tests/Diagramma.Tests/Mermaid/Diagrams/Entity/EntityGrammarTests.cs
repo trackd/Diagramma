@@ -398,6 +398,6 @@ public sealed class EntityGrammarTests {
     [InlineData("erDiagram\nA ||-- B\nC { int }\n} end ???\nsubgraph\nD[")]
     public void Reparse_AllocatesNothing(string source) {
         using var context = new MermaidParserContext();
-        Assert.Equal(0, Allocations.Measure(() => context.Parse(source), warmup: 256));
+        Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source), warmup: 256));
     }
 }

@@ -15,7 +15,7 @@ public sealed class IshikawaConfigurationTests {
     private static JsonDocument Corpus() => JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Completion", "ishikawa-padding.json")));
     private static (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size) Arrange(string source, DiagramTheme theme) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = theme });
         Assert.True(IshikawaLayout.Arrange(document, options, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -41,7 +41,7 @@ public sealed class IshikawaConfigurationTests {
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             var before = Snapshot(document);
             var expected = entry.GetProperty("expected");
             Assert.Equal(expected.ValueKind == JsonValueKind.Null ? (float?)null : expected.GetSingle(), IshikawaConfiguration.IshikawaPadding(document));
@@ -93,7 +93,7 @@ public sealed class IshikawaConfigurationTests {
     public void InvalidPadding_WarnsOnceAndKeepsTheAppearanceDefault(string value) {
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(Init(value));
+            var document = context.ParseReused(Init(value));
             var options = new PixelLayoutOptions { DefaultTheme = theme };
             string baseline = FlatSvg.EncodeToString(MermaidDiagram.Arrange(Body, options), new RasterOptions());
             for (int repeat = 0; repeat < 2; repeat++) {

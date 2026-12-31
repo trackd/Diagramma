@@ -12,7 +12,7 @@ public sealed class ClassFieldBudgetTests {
         const string encoded = "&#65;&#66;&#67;&#68;";
         string source = Source(kind, encoded);
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         for (int retry = 0; retry < 2; retry++) {
             Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 3 }));
@@ -38,7 +38,7 @@ public sealed class ClassFieldBudgetTests {
     public void LongFields_RenderCompleteTextInBothAppearances(string kind, bool modern) {
         string field = kind == "generic" ? string.Join(',', Enumerable.Repeat("Type", 110)) : string.Join(' ', Enumerable.Repeat("Readable field", 45));
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source(kind, field));
+        var document = context.ParseReused(Source(kind, field));
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
             Width = 600,
@@ -53,7 +53,7 @@ public sealed class ClassFieldBudgetTests {
     [InlineData("class `Literal name`~T~", "Literal name", "Literal name<T>", "Literal name`~T~")]
     public void GenericHeaders_CountDisplayedNamesAndRetainIdentity(string declaration, string id, string expected, string authored) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("classDiagram\n" + declaration);
+        var document = context.ParseReused("classDiagram\n" + declaration);
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = expected.Length - 1 }));
         var error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TextTooLong, error.Code);
@@ -69,7 +69,7 @@ public sealed class ClassFieldBudgetTests {
     [InlineData("+List~T~ items", "+List<T> items")]
     public void MemberBudgets_CountCompletedDisplayFormatting(string authored, string expected) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source("member", authored));
+        var document = context.ParseReused(Source("member", authored));
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = expected.Length - 1 }));
         Assert.Equal(authored, document.Text(Assert.Single(document.Diagnostics.ToArray()).Span).ToString());
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = expected.Length }));
@@ -83,7 +83,7 @@ public sealed class ClassFieldBudgetTests {
         string source = "classDiagram\nclass A\n<<service>> A" + (multiple ? "\n<<entity>> A" : "");
         string expected = multiple ? "«service»\n«entity»\nA" : "«service»\nA";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         for (int retry = 0; retry < 2; retry++) {
             Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = expected.Length - 1 }));
             var error = Assert.Single(document.Diagnostics.ToArray());
@@ -101,7 +101,7 @@ public sealed class ClassFieldBudgetTests {
         string encoded = string.Concat(Enumerable.Repeat("&#128512;", 65));
         string decoded = string.Concat(Enumerable.Repeat("\U0001F600", 65));
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source(kind, encoded));
+        var document = context.ParseReused(Source(kind, encoded));
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 129 }));
         Assert.Equal(DiagnosticCode.TextTooLong, Assert.Single(document.Diagnostics.ToArray()).Code);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 130 }));
@@ -112,7 +112,7 @@ public sealed class ClassFieldBudgetTests {
     [Fact]
     public void HeadersAndMemberRows_HaveIndependentBudgets() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("classDiagram\nclass A[\"ABCD\"] {\nABCD\nABCD\n}");
+        var document = context.ParseReused("classDiagram\nclass A[\"ABCD\"] {\nABCD\nABCD\n}");
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 4 }));
         Assert.Equal("ABCD\nABCD\nABCD", Assert.Single(scene.Parts).Text);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -121,11 +121,11 @@ public sealed class ClassFieldBudgetTests {
     [Fact]
     public void ImplicitHeaders_UseTheBudgetWhileShortExplicitLabelsCanReplaceLongIds() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("classDiagram\nclass LongIdentifier");
+        var document = context.ParseReused("classDiagram\nclass LongIdentifier");
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 13 }));
         Assert.Equal("LongIdentifier", document.Text(Assert.Single(document.Diagnostics.ToArray()).Span).ToString());
         Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 14 }));
-        document = context.Parse("classDiagram\nclass LongIdentifier[\"ok\"]");
+        document = context.ParseReused("classDiagram\nclass LongIdentifier[\"ok\"]");
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 2 }));
         Assert.Equal("ok", Assert.Single(scene.Parts).Text);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -134,7 +134,7 @@ public sealed class ClassFieldBudgetTests {
     [Fact]
     public void NamespaceCaptions_UseHostBudgetAndPreserveContainment() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("classDiagram\nnamespace Wide {\nclass A\n}");
+        var document = context.ParseReused("classDiagram\nnamespace Wide {\nclass A\n}");
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 3 }));
         Assert.Equal("Wide", document.Text(Assert.Single(document.Diagnostics.ToArray()).Span).ToString());
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 4 }));
@@ -153,7 +153,7 @@ public sealed class ClassFieldBudgetTests {
     [Fact]
     public void RichHeaders_CountVisibleTextAndRetainBoldFormatting() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("classDiagram\nclass A[\"`**Important**`\"]");
+        var document = context.ParseReused("classDiagram\nclass A[\"`**Important**`\"]");
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 8 }));
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 9 }));
         Assert.Equal("Important", Assert.Single(scene.Parts).Text);
@@ -167,7 +167,7 @@ public sealed class ClassFieldBudgetTests {
     [InlineData("generic")]
     public void CellFields_RetainTheirLegacyLimitsAndDiagnostics(string kind) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source(kind, new string('T', MermaidLimits.MaxLabelLength + 1)));
+        var document = context.ParseReused(Source(kind, new string('T', MermaidLimits.MaxLabelLength + 1)));
         Assert.False(ClassLayout.Arrange(document, 100, out _));
         Assert.Equal(DiagnosticCode.InvalidLabelText, Assert.Single(document.Diagnostics.ToArray()).Code);
     }
@@ -179,7 +179,7 @@ public sealed class ClassFieldBudgetTests {
     public void FieldControls_AreDroppedWhenDecodedAndRefusedWhenRaw(string kind) {
         string field = kind == "generic" ? "AA\u0007BB" : "AA&#7;BB";
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source(kind, field));
+        var document = context.ParseReused(Source(kind, field));
         Assert.Equal(kind == "generic", document.HasErrors);
         for (int retry = 0; retry < 2; retry++) {
             PixelScene? scene = OrNull.Arrange(document);
@@ -195,7 +195,7 @@ public sealed class ClassFieldBudgetTests {
     [Fact]
     public void GenericControlValidation_RejectsTabsAllowedByTheSourceLexer() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source("generic", "AA\tBB"));
+        var document = context.ParseReused(Source("generic", "AA\tBB"));
         Assert.False(document.HasErrors);
         for (int retry = 0; retry < 2; retry++) {
             Assert.Null(OrNull.Arrange(document));
@@ -208,7 +208,7 @@ public sealed class ClassFieldBudgetTests {
     [Fact]
     public void EmptyExplicitHeaders_RemainValidAtTheMinimumBudget() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source("header", string.Empty));
+        var document = context.ParseReused(Source("header", string.Empty));
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 1 }));
         Assert.Equal(string.Empty, Assert.Single(scene.Parts).Text);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -226,7 +226,7 @@ public sealed class ClassFieldBudgetTests {
         string expected = kind == "generic" ? "A<" + field + ">" : kind == "member" ? "A\n" + field : field;
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = modern ? 160 : 240 };
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source(kind, field));
+        var document = context.ParseReused(Source(kind, field));
         Assert.True(ClassLayout.Arrange(document, options, null, out var builder, out var size));
         Assert.InRange(size.X, 1, options.Width!.Value + 100);
         Assert.True(builder.Labels.Count > 2);
@@ -248,7 +248,7 @@ public sealed class ClassFieldBudgetTests {
         string parameters = string.Join(',', Enumerable.Repeat("parameter", 65));
         string method = "+run(" + parameters + ") Result";
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source("member", "field\n" + method));
+        var document = context.ParseReused(Source("member", "field\n" + method));
         var graph = Assert.IsType<Diagramma.Layout.Pixels.Drawing.PixelGraph>(ClassLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         var box = Assert.Single(graph.Boxes);
         Assert.Equal(2, box.Sections.Count);

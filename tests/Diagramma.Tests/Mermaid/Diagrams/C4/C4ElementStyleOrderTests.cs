@@ -11,7 +11,7 @@ public sealed class C4ElementStyleOrderTests {
     public void ColorArguments_AreSingleValuesRatherThanCssDeclarations(string value) {
         foreach (bool modern in new[] { false, true }) {
             using var context = new MermaidParserContext();
-            var document = context.Parse("C4Context\nSystem(a,\"Target\")\nUpdateElementStyle(a,$bgColor=\"" + value + "\")");
+            var document = context.ParseReused("C4Context\nSystem(a,\"Target\")\nUpdateElementStyle(a,$bgColor=\"" + value + "\")");
             var node = Assert.Single(Arrange(document, modern).Boxes);
             Assert.Equal(C4Palette.Fill(modern, "system", false), node.Fill);
             Assert.Equal(modern ? C4Palette.IndigoText : 0xffffff, node.Color);
@@ -29,7 +29,7 @@ public sealed class C4ElementStyleOrderTests {
         SourceSpan fill = default, font = default;
         bool read = false;
         void Read() {
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             Span<SourceSpan> fields = stackalloc SourceSpan[(int)C4Arguments.Role.Count];
             read = C4Arguments.Read(document, document.FindId("a"), fields, out _, out _, includeStyles: true);
             fill = fields[(int)C4Arguments.Role.BackgroundColor];
@@ -39,12 +39,12 @@ public sealed class C4ElementStyleOrderTests {
             Read();
         Assert.Equal(0, Allocations.Measure(Read));
         Assert.True(read);
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.Equal("\"\"", document.Text(fill).ToString());
         Assert.Equal("\"lime\"", document.Text(font).ToString());
         Assert.True(fill.Start > source.LastIndexOf("UpdateElementStyle", StringComparison.Ordinal));
         Assert.Empty(document.Diagnostics.ToArray());
-        var fresh = context.Parse("C4Context\nSystem(a,\"Fresh\")");
+        var fresh = context.ParseReused("C4Context\nSystem(a,\"Fresh\")");
         Span<SourceSpan> unstyled = stackalloc SourceSpan[(int)C4Arguments.Role.Count];
         Assert.True(C4Arguments.Read(fresh, fresh.FindId("a"), unstyled, out _, out _, includeStyles: true));
         Assert.Equal(default, unstyled[(int)C4Arguments.Role.BackgroundColor]);
@@ -58,13 +58,13 @@ public sealed class C4ElementStyleOrderTests {
     public void StylesBeforeTheFirstDeclarationOrForMissingAliases_AreNoops(string body) {
         foreach (bool modern in new[] { false, true }) {
             using var context = new MermaidParserContext();
-            var document = context.Parse("C4Context\n" + body);
+            var document = context.ParseReused("C4Context\n" + body);
             var graph = Arrange(document, modern);
             Assert.Equal(C4Palette.Fill(modern, "system", false), Assert.Single(graph.Boxes, box => box.Id == "a").Fill);
             var group = graph.Boxes.SingleOrDefault(box => box.Id == "group");
             if (group is not null) {
                 using var baseline = new MermaidParserContext();
-                var unstyled = Arrange(baseline.Parse("C4Context\nSystem_Boundary(group,\"Group\") {\nSystem(a,\"Target\")\n}"), modern);
+                var unstyled = Arrange(baseline.ParseReused("C4Context\nSystem_Boundary(group,\"Group\") {\nSystem(a,\"Target\")\n}"), modern);
                 Assert.Equal(Assert.Single(unstyled.Boxes, box => box.Id == "group").Style, group.Style);
             }
             Assert.Empty(document.Diagnostics.ToArray());
@@ -78,7 +78,7 @@ public sealed class C4ElementStyleOrderTests {
     public void EffectiveColors_FollowDeclarationAndStyleSourceOrder(string body, int fill) {
         foreach (bool modern in new[] { false, true }) {
             using var context = new MermaidParserContext();
-            var document = context.Parse("C4Context\n" + body);
+            var document = context.ParseReused("C4Context\n" + body);
             var graph = Arrange(document, modern);
             var node = Assert.Single(graph.Boxes);
             Assert.Equal(fill, node.Fill);
@@ -93,7 +93,7 @@ public sealed class C4ElementStyleOrderTests {
     [InlineData(true)]
     public void EmptyPositionalColors_ResetToDefaultsInsteadOfRetainingEarlierColors(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("C4Context\nSystem(a,\"Target\")\nUpdateElementStyle(a,\"red\",\"lime\",\"green\")\nUpdateElementStyle(a,\"\",\"\",\"\")");
+        var document = context.ParseReused("C4Context\nSystem(a,\"Target\")\nUpdateElementStyle(a,\"red\",\"lime\",\"green\")\nUpdateElementStyle(a,\"\",\"\",\"\")");
         var node = Assert.Single(Arrange(document, modern).Boxes);
         Assert.Equal(C4Palette.Fill(modern, "system", false), node.Fill);
         Assert.Equal(modern ? C4Palette.IndigoText : 0xffffff, node.Color);
@@ -106,13 +106,13 @@ public sealed class C4ElementStyleOrderTests {
     [InlineData(true)]
     public void ResettingFontOrBorder_PreservesOtherEffectiveFieldsAndReadableInk(bool modern) {
         using var context = new MermaidParserContext();
-        var font = context.Parse("C4Context\nSystem(a,\"Target\")\nUpdateElementStyle(a,\"white\",\"red\",\"green\")\nUpdateElementStyle(a,$bgColor=\"white\",\"\")");
+        var font = context.ParseReused("C4Context\nSystem(a,\"Target\")\nUpdateElementStyle(a,\"white\",\"red\",\"green\")\nUpdateElementStyle(a,$bgColor=\"white\",\"\")");
         var one = Assert.Single(Arrange(font, modern).Boxes);
         Assert.Equal(0xffffff, one.Fill);
         Assert.Equal(modern ? C4Palette.IndigoText : 0, one.Color);
         Assert.Equal(0x008000, one.Stroke);
         Assert.Empty(font.Diagnostics.ToArray());
-        var border = context.Parse("C4Context\nSystem(a,\"Target\")\nUpdateElementStyle(a,\"red\",\"lime\",\"green\")\nUpdateElementStyle(a,$fontColor=\"lime\",$bgColor=\"red\",\"\")");
+        var border = context.ParseReused("C4Context\nSystem(a,\"Target\")\nUpdateElementStyle(a,\"red\",\"lime\",\"green\")\nUpdateElementStyle(a,$fontColor=\"lime\",$bgColor=\"red\",\"\")");
         var two = Assert.Single(Arrange(border, modern).Boxes);
         Assert.Equal(0xff0000, two.Fill);
         Assert.Equal(0x00ff00, two.Color);
@@ -125,7 +125,7 @@ public sealed class C4ElementStyleOrderTests {
     [InlineData(true)]
     public void InvalidFinalColor_FallsBackAndReportsTheOriginalValueSpan(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("C4Context\nSystem(a,\"Target\")\nUpdateElementStyle(a,\"red\")\nUpdateElementStyle(a,$bgColor=\"not-a-color\")");
+        var document = context.ParseReused("C4Context\nSystem(a,\"Target\")\nUpdateElementStyle(a,\"red\")\nUpdateElementStyle(a,$bgColor=\"not-a-color\")");
         var node = Assert.Single(Arrange(document, modern).Boxes);
         Assert.Equal(C4Palette.Fill(modern, "system", false), node.Fill);
         var warning = Assert.Single(document.Diagnostics.ToArray());

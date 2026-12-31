@@ -26,7 +26,7 @@ public sealed class ClassRichWidthTests {
             _ => "A \"" + label + "\" --> B",
         };
         using var context = new MermaidParserContext();
-        var document = context.Parse("classDiagram\n" + statement);
+        var document = context.ParseReused("classDiagram\n" + statement);
         // A namespace title breaks at the host's width only, as Mermaid 13 lays it out on one line.
         Assert.True(ClassLayout.Arrange(document, new PixelLayoutOptions { WrapWidth = 140, Width = role == "namespace" ? 180 : 140, DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, null, out var builder, out var size));
         var labels = builder.Labels.Where(label => label.Value.Length > 0 && label.Value.All(character => character is 'M' or 'n')).ToArray();
@@ -87,7 +87,7 @@ public sealed class ClassRichWidthTests {
     public void WrappedStyledHeaders_KeepUnobstructedTwoNodeConnectionsStraight(string direction) {
         string label = "<i>" + new string('W', 80) + "</i>";
         using var context = new MermaidParserContext();
-        var document = context.Parse("classDiagram\ndirection " + direction + "\nclass A[\"" + label + "\"]\nclass B[\"" + label + "\"]\nA --> B");
+        var document = context.ParseReused("classDiagram\ndirection " + direction + "\nclass A[\"" + label + "\"]\nclass B[\"" + label + "\"]\nA --> B");
         var graph = ClassLayout.Arrange(document, new PixelLayoutOptions { WrapWidth = 140 })!;
         var builder = new PixelSceneBuilder();
         graph.Draw(builder, null, keep: true);
@@ -151,7 +151,7 @@ public sealed class ClassRichWidthTests {
     public void WrappedHeaders_KeepAuthoredInkBordersAndInlineStyles(bool modern) {
         string value = new('W', 80);
         using var context = new MermaidParserContext();
-        var document = context.Parse("classDiagram\nclass A[\"<i>" + value + "</i>\"]\nstyle A fill:#fff8df,color:#123456,stroke:#445566,stroke-width:3px");
+        var document = context.ParseReused("classDiagram\nclass A[\"<i>" + value + "</i>\"]\nstyle A fill:#fff8df,color:#123456,stroke:#445566,stroke-width:3px");
         var options = new PixelLayoutOptions { Width = 140, DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         var graph = ClassLayout.Arrange(document, options)!;
         var box = Assert.Single(graph.Boxes);
@@ -178,7 +178,7 @@ public sealed class ClassRichWidthTests {
     public void WrappedNamespaceRoutes_AvoidUnrelatedClassInteriors(string direction) {
         string label = "<b>" + new string('W', 60) + "</b>";
         using var context = new MermaidParserContext();
-        var document = context.Parse("classDiagram\ndirection " + direction
+        var document = context.ParseReused("classDiagram\ndirection " + direction
             + "\nnamespace Left[\"" + label + "\"] { class A }\nnamespace Right[\"" + label + "\"] { class B }"
             + "\nclass Obstacle\nA --> Obstacle\nObstacle --> B\nA --> B");
         var graph = ClassLayout.Arrange(document, new PixelLayoutOptions { WrapWidth = 140 })!;

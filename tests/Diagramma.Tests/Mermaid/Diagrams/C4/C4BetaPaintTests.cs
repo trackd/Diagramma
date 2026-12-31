@@ -15,7 +15,7 @@ public sealed class C4BetaPaintTests {
         const string equivalent = prefix + "b --> a : \"2. Second\"\na --> b : \"1. First\"";
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         var expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(equivalent, options));
         Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));

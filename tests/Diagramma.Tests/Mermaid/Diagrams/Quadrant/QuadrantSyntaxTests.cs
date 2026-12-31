@@ -320,7 +320,7 @@ public sealed class QuadrantSyntaxTests {
     [InlineData("quadrantChart\nclassDef", DiagnosticCode.InvalidStyle)]
     [InlineData("quadrantChart\nclassDef c color", DiagnosticCode.InvalidStyle)]
     public void MalformedLines_ReportOnceAndResume(string source, DiagnosticCode code) {
-        using MermaidDocument document = new MermaidParserContext().Parse(source + "\nLater: [0.5, 0.5]", QuadrantParser.Instance);
+        using MermaidDocument document = new MermaidParserContext().ParseReused(source + "\nLater: [0.5, 0.5]", QuadrantParser.Instance);
         Assert.Equal(code, Assert.Single(Codes(document)));
         Assert.Equal("Later", All<QuadrantPoint>(document).Last().Name.ToString());
         Assert.False(MermaidDiagram.TryArrangeText(source, out _));
@@ -336,7 +336,7 @@ public sealed class QuadrantSyntaxTests {
     [InlineData("quadrantChart\nquadrant-1 \"<b class=\"x\">y</b>\"")]
     public void InMermaidsGrammar_IsRead(string source) {
         using var context = new MermaidParserContext();
-        Assert.Empty(Codes(context.Parse(source)));
+        Assert.Empty(Codes(context.ParseReused(source)));
         Assert.NotNull(MermaidDiagram.Arrange(source));
     }
 
@@ -354,14 +354,14 @@ public sealed class QuadrantSyntaxTests {
     [InlineData("quadrantChart\nquadrant-1 a: b", DiagnosticCode.UnexpectedToken)]
     public void OutsideMermaidsGrammar_IsAnError(string source, DiagnosticCode code) {
         using var context = new MermaidParserContext();
-        Assert.Equal(code, Codes(context.Parse(source))[0]);
+        Assert.Equal(code, Codes(context.ParseReused(source))[0]);
     }
 
     [Theory]
     [InlineData("quadrantChart", 19, DiagnosticCode.LayoutFailed)]
     public void Layout_ReportsRendererLimits(string source, int width, DiagnosticCode code) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source, QuadrantParser.Instance);
+        MermaidDocument document = context.ParseReused(source, QuadrantParser.Instance);
         Assert.False(document.HasErrors);
         Assert.False(QuadrantLayout.Arrange(document, width, null, null, out _));
         Assert.Equal(code, Assert.Single(Codes(document)));
@@ -375,9 +375,9 @@ public sealed class QuadrantSyntaxTests {
         string source = builder.ToString();
         using var context = new MermaidParserContext();
         for (int i = 0; i < 3; i++)
-            Assert.False(context.Parse(source).HasErrors);
-        Assert.Equal(0, Allocations.Measure(() => context.Parse(source)));
-        MermaidDocument document = context.Parse(source);
+            Assert.False(context.ParseReused(source).HasErrors);
+        Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source)));
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(100, All<QuadrantPoint>(document).Count);
         Assert.Equal(102, All<StyleDeclaration>(document).Count);
     }
@@ -387,7 +387,7 @@ public sealed class QuadrantSyntaxTests {
         const string chart = "quadrantChart\n  A: [0.1, 0.2]\n  B: [0.3, 0.4]\n  C: [0.5, 0.6]\n  D: [0.7, 0.8]\n";
         foreach ((int budget, string at) in new[] { (4, ""), (2, "C:") }) {
             using var context = new MermaidParserContext();
-            MermaidDocument document = context.Parse(chart);
+            MermaidDocument document = context.ParseReused(chart);
             PixelScene? scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = budget });
             if (at.Length == 0) {
                 Assert.NotNull(scene);

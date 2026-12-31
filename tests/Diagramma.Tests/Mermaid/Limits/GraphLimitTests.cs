@@ -46,7 +46,7 @@ public sealed class GraphLimitTests {
     private static bool Drawn(string type, int seed, int size, int width, ref int tallest, ref int largest) {
         string source = Graph(type, new Random(seed), seed, size);
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors, $"{type} {seed} {size}: {document.Diagnostics.ToArray().FirstOrDefault()}\n{source}");
         TextScene? scene = null;
         if (Record.Exception(() => {

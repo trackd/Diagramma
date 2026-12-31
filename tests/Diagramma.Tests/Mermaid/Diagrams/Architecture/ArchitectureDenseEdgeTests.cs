@@ -9,7 +9,7 @@ public sealed class ArchitectureDenseEdgeTests {
     public void EveryPixelPortPair_LeavesAndEntersItsSideWithoutCrossingServiceBodies(char from, char to) {
         string source = "architecture-beta\nservice a(server)[Alpha]\nservice b(database)[Beta]\na:" + from + " --> " + to + ":b";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             SceneArea route = Assert.Single(scene.PartAreas.ToArray(), area => area.Line);
@@ -36,7 +36,7 @@ public sealed class ArchitectureDenseEdgeTests {
     public void SamePortSelfEdges_HaveVisibleRoutesOutsideTheNode(char port) {
         string source = "architecture-beta\nservice a(server)[API]\na:" + port + " -[Self]- " + port + ":a";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             Assert.True(ArchitectureLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out var builder, out var size));
             PixelScene scene = builder.Build(size.X, size.Y);
@@ -73,7 +73,7 @@ public sealed class ArchitectureDenseEdgeTests {
         source += "a" + modifier + ":R -[Read]-> L:b" + modifier + "\n";
         source += reverse ? "b:L -[Reply]-> R:a" : "a" + modifier + ":R -[Write]-> L:b" + modifier + "\na" + modifier + ":R -[Sync]-> L:b" + modifier;
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             Assert.True(ArchitectureLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out var builder, out var size));
             PixelScene scene = builder.Build(size.X, size.Y);

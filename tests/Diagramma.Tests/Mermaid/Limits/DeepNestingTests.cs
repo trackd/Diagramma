@@ -167,24 +167,24 @@ public sealed class DeepNestingTests {
         PixelLayoutOptions strict = s_open with { Security = SecurityProfile.Strict with { MaxSourceLength = 0 } };
         switch (entry) {
             case "parse":
-                return !context.Parse(source).HasErrors;
+                return !context.ParseReused(source).HasErrors;
             case "render":
-                return OrNull.ArrangeText(context.Parse(source), new TextLayoutOptions { Width = 100 }) is not null;
+                return OrNull.ArrangeText(context.ParseReused(source), new TextLayoutOptions { Width = 100 }) is not null;
             case "render strict":
-                return OrNull.ArrangeText(context.Parse(source), new TextLayoutOptions { Width = 100, Security = strict.Security }) is not null;
+                return OrNull.ArrangeText(context.ParseReused(source), new TextLayoutOptions { Width = 100, Security = strict.Security }) is not null;
             case "try parse":
                 return MermaidDiagram.TryArrangeText(source, out _, new TextLayoutOptions { Width = 100 });
             case "parse text":
                 return MermaidDiagram.ArrangeText(source, new TextLayoutOptions { Width = 100 }).ToText().Length > 0;
             case "arrange":
-                return OrNull.Arrange(context.Parse(source), s_open) is not null;
+                return OrNull.Arrange(context.ParseReused(source), s_open) is not null;
             case "arrange strict":
-                return OrNull.Arrange(context.Parse(source), strict) is not null;
+                return OrNull.Arrange(context.ParseReused(source), strict) is not null;
             // Read where there is stack enough, so that the layout is what runs short.
             case "render parsed":
-                return OrNull.ArrangeText(OnThread(LargeStack, () => context.Parse(source)), new TextLayoutOptions { Width = 100 }) is not null;
+                return OrNull.ArrangeText(OnThread(LargeStack, () => context.ParseReused(source)), new TextLayoutOptions { Width = 100 }) is not null;
             case "arrange parsed":
-                return OrNull.Arrange(OnThread(LargeStack, () => context.Parse(source)), s_open) is not null;
+                return OrNull.Arrange(OnThread(LargeStack, () => context.ParseReused(source)), s_open) is not null;
             case "arrange source":
                 return MermaidDiagram.TryArrange(source, out _, s_open);
             case "builder":
@@ -193,7 +193,7 @@ public sealed class DeepNestingTests {
                 return svg.Length > 0 && builder.ToText().Length > 0;
         }
         // An encoder gets the deepest drawing of the source that this stack arranges, or nothing.
-        if (OrNull.Arrange(context.Parse(source), s_open) is not { } scene)
+        if (OrNull.Arrange(context.ParseReused(source), s_open) is not { } scene)
             return false;
         var image = new ImageRenderer();
         var text = new System.Buffers.ArrayBufferWriter<char>();
@@ -245,7 +245,7 @@ public sealed class DeepNestingTests {
         var all = new System.Text.StringBuilder();
         var image = new ImageRenderer();
         foreach (string source in s_plain) {
-            MermaidDocument document = context.Parse(source);
+            MermaidDocument document = context.ParseReused(source);
             all.Append(OrNull.ArrangeText(document, new TextLayoutOptions { Width = 100 })?.ToText());
             if (OrNull.Arrange(document) is { } scene)
                 all.Append(image.RenderSvg(scene)).Append(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(image.RenderPng(scene))));
@@ -283,7 +283,7 @@ public sealed class DeepNestingTests {
             + inner + Nested("", "", close, 20) + (header.StartsWith("railroad", StringComparison.Ordinal) ? " ;" : "");
         string? wrong = OnThread(SmallStack, () => {
             using var context = new MermaidParserContext();
-            MermaidDocument document = context.Parse(source);
+            MermaidDocument document = context.ParseReused(source);
             return OrNull.Arrange(document) is null ? string.Join(", ", document.Diagnostics.ToArray().Select(static found => found.Code)) : null;
         });
         Assert.Null(wrong);
@@ -296,7 +296,7 @@ public sealed class DeepNestingTests {
         string source = "C4Context\n" + Numbered(levels, static i => $"Boundary(b{i}, \"B\") {{\n") + "Person(a, \"A\")\n" + Nested("", "", "}\n", levels);
         Diagnostic error = OnThread(stack, () => {
             using var context = new MermaidParserContext();
-            MermaidDocument document = context.Parse(source);
+            MermaidDocument document = context.ParseReused(source);
             Assert.Null(OrNull.Arrange(document, s_open));
             return document.Diagnostics.ToArray().Last(static found => found.Severity == DiagnosticSeverity.Error);
         });
@@ -314,7 +314,7 @@ public sealed class DeepNestingTests {
         foreach (int stack in (int[])[SmallStack, 0]) {
             Diagnostic error = OnThread(stack, () => {
                 using var context = new MermaidParserContext();
-                MermaidDocument document = context.Parse(source);
+                MermaidDocument document = context.ParseReused(source);
                 Assert.Null(OrNull.ArrangeText(document));
                 Assert.Null(OrNull.Arrange(document));
                 return document.Diagnostics.ToArray().First(static found => found.Severity == DiagnosticSeverity.Error);
@@ -329,7 +329,7 @@ public sealed class DeepNestingTests {
     [Fact]
     public void Kanban_data_nests_as_deep_as_json() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(Kanban(Nested("[", "1", "]", 250)));
+        MermaidDocument document = context.ParseReused(Kanban(Nested("[", "1", "]", 250)));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), static found => found.Severity == DiagnosticSeverity.Error);
     }
 }

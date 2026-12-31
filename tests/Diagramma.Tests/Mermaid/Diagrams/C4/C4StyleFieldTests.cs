@@ -18,7 +18,7 @@ public sealed class C4StyleFieldTests {
     public void EffectiveFiniteShapes_FollowFieldPriorityAndSourceOrder(string tail, string expected) {
         foreach (bool modern in new[] { false, true }) {
             using var context = new MermaidParserContext();
-            var document = context.Parse("C4Context\nSystem(a,\"Original\")\n" + tail);
+            var document = context.ParseReused("C4Context\nSystem(a,\"Original\")\n" + tail);
             var box = Assert.Single(Arrange(document, modern).Boxes);
             Assert.Equal(Shape(expected), box.Shape);
             Assert.Empty(document.Diagnostics.ToArray());
@@ -30,7 +30,7 @@ public sealed class C4StyleFieldTests {
     [InlineData(true)]
     public void EffectiveVisibleFields_UpdateWithoutChangingMacroOrSourceIdentity(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("C4Context\nSystem(a,\"Original\",\"Before\")\nUpdateElementStyle(a,$label=\"Styled\",$techn=\"HTTP\",$descr=\"After\")\nSystem(a,\"Latest\")");
+        var document = context.ParseReused("C4Context\nSystem(a,\"Original\",\"Before\")\nUpdateElementStyle(a,$label=\"Styled\",$techn=\"HTTP\",$descr=\"After\")\nSystem(a,\"Latest\")");
         var box = Assert.Single(Arrange(document, modern).Boxes);
         Assert.Equal("a", box.Id);
         Assert.Equal("Latest\n[Software System: HTTP]\nAfter", box.Label);
@@ -44,7 +44,7 @@ public sealed class C4StyleFieldTests {
     [InlineData(true)]
     public void BoundaryVisibleFields_KeepContainmentAndApplyEffectiveType(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("C4Context\nSystem_Boundary(g,\"Original\") {\nSystem(a,\"A\")\n}\nUpdateElementStyle(g,$label=\"Styled\",$type=\"Custom\",$descr=\"Details\")");
+        var document = context.ParseReused("C4Context\nSystem_Boundary(g,\"Original\") {\nSystem(a,\"A\")\n}\nUpdateElementStyle(g,$label=\"Styled\",$type=\"Custom\",$descr=\"Details\")");
         var graph = Arrange(document, modern);
         var group = Assert.Single(graph.Boxes, box => box.Id == "g");
         Assert.Equal("Styled\n[Custom]\nDetails", group.Label);

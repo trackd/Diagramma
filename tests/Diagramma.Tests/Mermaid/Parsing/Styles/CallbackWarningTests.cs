@@ -15,7 +15,7 @@ public sealed class CallbackWarningTests {
     [InlineData("gantt\ndateFormat YYYY-MM-DD\nsection S\nTask :t1, 2024-01-01, 1d\nclick t1 call go()", "click t1 call go()", Gantt)]
     public void Callback_WarnsOnceAtTheFirst(string source, string statement, string message) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Diagnostic warning = Assert.Single(document.Diagnostics.ToArray(), item => item.Code == DiagnosticCode.CallbackIgnored);
         Assert.Equal(DiagnosticSeverity.Warning, warning.Severity);
         Assert.Equal(message, warning.Message);
@@ -35,14 +35,14 @@ public sealed class CallbackWarningTests {
     [InlineData("flowchart LR\nA\nclick A callback\nB -->")]
     public void LinksUnknownClassesAndFailedParses_DoNotWarn(string source) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.DoesNotContain(document.Diagnostics.ToArray(), item => item.Code == DiagnosticCode.CallbackIgnored);
     }
 
     [Fact]
     public void Agentflow_WarnsOnceWithTheFlowchartMessage() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("agentflow-beta\nA[Task]\nclick A callback");
+        MermaidDocument document = context.ParseReused("agentflow-beta\nA[Task]\nclick A callback");
         Diagnostic warning = Assert.Single(document.Diagnostics.ToArray(), item => item.Code == DiagnosticCode.CallbackIgnored);
         Assert.Equal("`click … callback` and `call` run nothing by themselves; the program that draws the diagram gets them if its security settings allow it.", warning.Message);
     }

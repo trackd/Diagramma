@@ -11,7 +11,7 @@ public sealed class StateDescriptionTests {
     [InlineData(true)]
     public void DescribedMembers_KeepCompositeContainmentAndHits(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("stateDiagram-v2\nstate Outer {\nA: First\nA: Second\nA --> B\n}\nOuter --> Done");
+        var document = context.ParseReused("stateDiagram-v2\nstate Outer {\nA: First\nA: Second\nA --> B\n}\nOuter --> Done");
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         var graph = StateLayout.Arrange(document, options);
         Assert.NotNull(graph);
@@ -35,7 +35,7 @@ public sealed class StateDescriptionTests {
     public void MultipleShortLabels_CanExceedTheOldSingleLabelTotal() {
         string[] labels = Enumerable.Range(0, 14).Select(i => new string('x', 40) + " " + i).ToArray();
         using var context = new MermaidParserContext();
-        var document = context.Parse("stateDiagram-v2\n" + string.Join('\n', labels.Select(label => "A: " + label)));
+        var document = context.ParseReused("stateDiagram-v2\n" + string.Join('\n', labels.Select(label => "A: " + label)));
         var graph = StateLayout.Arrange(document, new PixelLayoutOptions { WrapWidth = 1000 });
         Assert.NotNull(graph);
         var builder = new PixelSceneBuilder();
@@ -66,7 +66,7 @@ public sealed class StateDescriptionTests {
         };
         using var context = new MermaidParserContext();
         string source = "stateDiagram-v2\n" + body + "\nRecovered --> Done";
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(expected, diagnostic.Code);
         Assert.Equal(DiagnosticSeverity.Error, diagnostic.Severity);
@@ -82,7 +82,7 @@ public sealed class StateDescriptionTests {
     [InlineData(true)]
     public void MultilineHeaderAndBody_FitTheirOwnStateAndDivider(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("stateDiagram-v2\nA: First<br/>Header\nA: Body<br/>Tail\nA --> B");
+        var document = context.ParseReused("stateDiagram-v2\nA: First<br/>Header\nA: Body<br/>Tail\nA --> B");
         var graph = StateLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, WrapWidth = 100 });
         Assert.NotNull(graph);
         var builder = new PixelSceneBuilder();
@@ -104,13 +104,13 @@ public sealed class StateDescriptionTests {
     [Fact]
     public void ReusedContext_DoesNotLeakLabelsIntoAnotherDocument() {
         using var context = new MermaidParserContext();
-        var first = OrNull.Arrange(context.Parse("stateDiagram-v2\nA: First\nA: Second"));
+        var first = OrNull.Arrange(context.ParseReused("stateDiagram-v2\nA: First\nA: Second"));
         Assert.NotNull(first);
-        var second = OrNull.Arrange(context.Parse("stateDiagram-v2\nA --> B"));
+        var second = OrNull.Arrange(context.ParseReused("stateDiagram-v2\nA --> B"));
         Assert.NotNull(second);
         Assert.Equal("A", Assert.Single(second.Parts, part => part.Id == "A").Text);
         Assert.Equal("First\nSecond", Assert.Single(first.Parts, part => part.Id == "A").Text);
-        Assert.Equal("A", Assert.Single(All<StateNode>(context.Parse("stateDiagram-v2\nA"))).Label.ToString());
+        Assert.Equal("A", Assert.Single(All<StateNode>(context.ParseReused("stateDiagram-v2\nA"))).Label.ToString());
     }
 
     [Theory]
@@ -118,7 +118,7 @@ public sealed class StateDescriptionTests {
     [InlineData(true)]
     public void StyledHeaderAndBody_ReachSvgAndCpu(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("stateDiagram-v2\nA: Header\nA: Body\nA --> B\nstyle A color:#ff0000,stroke:#0000ff,font-weight:bold");
+        var document = context.ParseReused("stateDiagram-v2\nA: Header\nA: Body\nA --> B\nstyle A color:#ff0000,stroke:#0000ff,font-weight:bold");
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         var graph = StateLayout.Arrange(document, options);
         Assert.NotNull(graph);
@@ -153,7 +153,7 @@ public sealed class StateDescriptionTests {
     [Fact]
     public void ControlsInDescriptions_AreDroppedAsMermaidDrawsThem() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("stateDiagram-v2\nA: bad&#7;text\nA: Good");
+        var document = context.ParseReused("stateDiagram-v2\nA: bad&#7;text\nA: Good");
         Assert.False(document.HasErrors);
         Assert.NotNull(MermaidDiagram.Arrange(document));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -184,7 +184,7 @@ public sealed class StateDescriptionTests {
         };
         using var context = new MermaidParserContext();
         string source = "stateDiagram-v2\n" + body + "\nA --> B";
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray());
         var graph = StateLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.NotNull(graph);
@@ -215,7 +215,7 @@ public sealed class StateDescriptionTests {
         using var context = new MermaidParserContext();
         string label = alias ? "state \"Label\" as A" : "A: Label";
         const string choice = "state A <<choice>>";
-        var document = context.Parse("stateDiagram-v2\n" + (labelFirst ? label + "\n" + choice : choice + "\n" + label) + "\nA --> B");
+        var document = context.ParseReused("stateDiagram-v2\n" + (labelFirst ? label + "\n" + choice : choice + "\n" + label) + "\nA --> B");
         var state = Assert.Single(All<StateNode>(document), node => node.Id.SequenceEqual("A"));
         Assert.Equal(StateNodeKind.State, state.Kind);
         Assert.Equal("Label", state.Label.ToString());

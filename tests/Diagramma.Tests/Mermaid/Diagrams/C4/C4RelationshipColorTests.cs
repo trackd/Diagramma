@@ -13,7 +13,7 @@ public sealed class C4RelationshipColorTests {
     public void EmptyPositionalColors_ResetOnlyTheirAssignedFields(string reset, bool redText, bool blueStroke) {
         foreach (bool modern in new[] { false, true }) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(Nodes + "Rel(a,b,\"Target\")\nUpdateRelStyle(a,b,\"red\",\"blue\")\n" + reset);
+            var document = context.ParseReused(Nodes + "Rel(a,b,\"Target\")\nUpdateRelStyle(a,b,\"red\",\"blue\")\n" + reset);
             var line = Assert.Single(Arrange(document, modern).Lines);
             Assert.Equal(redText ? 0xff0000 : DefaultInk(modern), line.Color);
             Assert.Equal(blueStroke ? 0x0000ff : DefaultInk(modern), line.Stroke);
@@ -27,12 +27,12 @@ public sealed class C4RelationshipColorTests {
     public void DeclaredRelationshipColors_ApplyAndLaterEmptyStylesRestorePalette(bool modern) {
         using var context = new MermaidParserContext();
         const string body = "Rel(a,b,\"Target\",$textColor=\"lime\",$lineColor=\"red\")";
-        var declared = context.Parse(Nodes + body);
+        var declared = context.ParseReused(Nodes + body);
         var original = Assert.Single(Arrange(declared, modern).Lines);
         Assert.Equal(0x00ff00, original.Color);
         Assert.Equal(0xff0000, original.Stroke);
         Assert.Empty(declared.Diagnostics.ToArray());
-        var reset = context.Parse(Nodes + body + "\nUpdateRelStyle(a,b,\"\",\"\")");
+        var reset = context.ParseReused(Nodes + body + "\nUpdateRelStyle(a,b,\"\",\"\")");
         var line = Assert.Single(Arrange(reset, modern).Lines);
         Assert.Equal(DefaultInk(modern), line.Color);
         Assert.Equal(DefaultInk(modern), line.Stroke);
@@ -44,7 +44,7 @@ public sealed class C4RelationshipColorTests {
     [InlineData(true)]
     public void InvalidFinalColor_ResetsThatFieldAndKeepsItsValueSpan(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Nodes + "Rel(a,b,\"Target\")\nUpdateRelStyle(a,b,\"red\",\"blue\")\nUpdateRelStyle(a,b,$lineColor=\"bad-color\")");
+        var document = context.ParseReused(Nodes + "Rel(a,b,\"Target\")\nUpdateRelStyle(a,b,\"red\",\"blue\")\nUpdateRelStyle(a,b,$lineColor=\"bad-color\")");
         var line = Assert.Single(Arrange(document, modern).Lines);
         Assert.Equal(0xff0000, line.Color);
         Assert.Equal(DefaultInk(modern), line.Stroke);
@@ -59,7 +59,7 @@ public sealed class C4RelationshipColorTests {
     [InlineData(true)]
     public void StyleTextFields_ChangeEarlierRelationshipsWithoutLosingTheirDeclarationSpan(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Nodes + "Rel(a,b,\"Before\",\"HTTP\",\"Original\")\nUpdateRelStyle(a,b,$label=\"Changed\",$techn=\"JSON\",$descr=\"Updated\")\nRel(a,b,\"Later\")");
+        var document = context.ParseReused(Nodes + "Rel(a,b,\"Before\",\"HTTP\",\"Original\")\nUpdateRelStyle(a,b,$label=\"Changed\",$techn=\"JSON\",$descr=\"Updated\")\nRel(a,b,\"Later\")");
         var graph = Arrange(document, modern);
         Assert.Equal(2, graph.Lines.Count);
         Assert.Equal("Changed [JSON]", graph.Lines[0].Label); // a relation's description is not drawn
@@ -71,7 +71,7 @@ public sealed class C4RelationshipColorTests {
     [Fact]
     public void ColorValues_CannotInjectOtherRelationshipStyleDeclarations() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Nodes + "Rel(a,b,\"Target\")\nUpdateRelStyle(a,b,$textColor=\"red,stroke:white\")");
+        var document = context.ParseReused(Nodes + "Rel(a,b,\"Target\")\nUpdateRelStyle(a,b,$textColor=\"red,stroke:white\")");
         var line = Assert.Single(Arrange(document, true).Lines);
         Assert.Equal(DefaultInk(true), line.Color);
         Assert.Equal(DefaultInk(true), line.Stroke);

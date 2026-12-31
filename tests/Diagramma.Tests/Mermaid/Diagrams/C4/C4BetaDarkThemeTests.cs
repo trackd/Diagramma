@@ -9,7 +9,7 @@ public sealed class C4BetaDarkThemeTests {
     [Fact]
     public void ActualBackground_IsResolvedPerRenderWithoutCachingTheHostTheme() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("c4-beta\nlegend off\nperson item \"Item\"");
+        var document = context.ParseReused("c4-beta\nlegend off\nperson item \"Item\"");
         var light = new PixelLayoutOptions { Theme = DiagramTheme.Default };
         var dark = light with { Theme = DiagramTheme.Default with { Background = 0x101418, NodeStroke = 0xaabbcc } };
         foreach (var options in new[] { light, dark, light }) {
@@ -28,7 +28,7 @@ public sealed class C4BetaDarkThemeTests {
     [InlineData(true)]
     public void RepeatedDefaultPaintReads_AllocateNothing(bool dark) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("c4-beta\nperson item \"Item\"");
+        var document = context.ParseReused("c4-beta\nperson item \"Item\"");
         var options = new PixelLayoutOptions { DefaultTheme = dark ? DiagramTheme.Default with { Background = 0x101418 } : DiagramTheme.Default };
         for (int i = 0; i < 128; i++)
             C4Configuration.C4BetaPaint(document, options);
@@ -54,7 +54,7 @@ public sealed class C4BetaDarkThemeTests {
         string source = "%%{init:{\"theme\":\"dark\"}}%%\nc4-beta\nlegend off\n" + kind + " item \"Item\"" + (external ? " :::external" : "");
         foreach (bool modern in new[] { false, true }) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
             string? caption = null;
             var graph = Assert.IsType<PixelGraph>(C4BetaLayout.Arrange(document, options, ref caption));
@@ -78,7 +78,7 @@ public sealed class C4BetaDarkThemeTests {
     public void AuthoredPaint_StillOverridesDarkDefaultsAndReadableFillFallback(bool modern) {
         const string source = "%%{init:{\"theme\":\"dark\",\"themeVariables\":{\"c4PersonColor\":\"#123456\",\"c4PersonBorder\":\"#654321\"}}}%%\nc4-beta\nlegend off\nperson a \"Authored\"\ncontainer b \"Styled\" :::bright\nstyle bright fill:#fff0d0, stroke:#654321";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         string? title = null;
         var graph = Assert.IsType<PixelGraph>(C4BetaLayout.Arrange(document, options, ref title));
@@ -98,7 +98,7 @@ public sealed class C4BetaDarkThemeTests {
     public void Relations_TakeThePageTextAndTheirTagAReadableInk(string themeName, bool modern) {
         string source = "%%{init:{\"theme\":\"" + themeName + "\"}}%%\nc4-beta\nlegend off\nperson a \"A\"\nperson b \"B\"\na --> b : \"Uses\"";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         var theme = options.Theme!;
         int tag = theme.EdgeLabelBackground ?? theme.Background;
@@ -118,7 +118,7 @@ public sealed class C4BetaDarkThemeTests {
     public void AuthoredTagBackground_RepicksTheLabelInkUnlessTheInkIsAuthored() {
         static int Ink(string variables) {
             using var context = new MermaidParserContext();
-            var document = context.Parse("%%{init:{\"theme\":\"dark\",\"themeVariables\":{" + variables + "}}}%%\nc4-beta\nperson a \"A\"");
+            var document = context.ParseReused("%%{init:{\"theme\":\"dark\",\"themeVariables\":{" + variables + "}}}%%\nc4-beta\nperson a \"A\"");
             var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
             return C4Configuration.C4BetaPaint(document, options)[C4BetaThemeColors.Role.EdgeLabel].Rgb;
         }

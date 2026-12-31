@@ -60,7 +60,7 @@ public sealed partial class GuideExamples {
         using var context = new MermaidParserContext();
         for (int i = 0; i < rows.Length; i++) {
             foreach (string word in rows[i].Split(',', StringSplitOptions.TrimEntries).Select(static word => word.Trim('`'))) {
-                DiagramType type = context.Parse(word + "-beta\n").Type ?? context.Parse(word + "\n").Type ?? throw new InvalidOperationException(word);
+                DiagramType type = context.ParseReused(word + "-beta\n").Type ?? context.ParseReused(word + "\n").Type ?? throw new InvalidOperationException(word);
                 seen.Add(type);
                 Assert.True((i < 2, i < 1) == (UnionSource.CanSign(type), UnionSource.CanPutBack(type)), word);
             }

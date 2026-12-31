@@ -16,7 +16,7 @@ public sealed partial class CynefinBoundaryTests {
     private static string Init(string settings, string body = Empty) => "%%{init: {\"cynefin\": {" + settings + "}}}%%\n" + body;
     private static (PixelScene Scene, PixelSceneBuilder Builder, string Svg) Arrange(string source, bool modern, int warnings = 0, float? fontSize = null) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         if (fontSize.HasValue)
             options = options with { Font = options.Font with { Size = fontSize.Value } };
@@ -86,7 +86,7 @@ public sealed partial class CynefinBoundaryTests {
     public void AmplitudeValues_ClampToTheNativeRangeWithSourceWarnings(string value, float expected, bool warning) {
         string source = Init("\"boundaryAmplitude\":" + value);
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.Equal(expected, CynefinConfiguration.CynefinBoundaries(document).Amplitude);
         Assert.Equal(warning ? 1 : 0, document.Diagnostics.Length);
         if (warning) {
@@ -107,7 +107,7 @@ public sealed partial class CynefinBoundaryTests {
     [InlineData("1e308", 1e308)]
     public void FiniteSeeds_RetainTheirNumericValueUntilTheRandomMixingStep(string value, double expected) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Init("\"seed\":" + value));
+        var document = context.ParseReused(Init("\"seed\":" + value));
         Assert.Equal(expected, CynefinConfiguration.CynefinBoundaries(document).Seed);
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -146,7 +146,7 @@ public sealed partial class CynefinBoundaryTests {
         foreach (bool modern in new[] { false, true }) {
             string source = Init("\"boundaryAmplitude\":" + value + ",\"seed\":" + value);
             using var context = new MermaidParserContext();
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
             string baseline = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(Empty, options), new RasterOptions());
             for (int repeat = 0; repeat < 2; repeat++) {
@@ -166,7 +166,7 @@ public sealed partial class CynefinBoundaryTests {
     public void InfiniteSeed_FallsBackWhileAnIndependentAmplitudeRemainsEffective() {
         string source = Init("\"boundaryAmplitude\":20,\"seed\":1e1000");
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var settings = CynefinConfiguration.CynefinBoundaries(document);
         Assert.Equal(20, settings.Amplitude);
         Assert.Null(settings.Seed);
@@ -257,7 +257,7 @@ public sealed partial class CynefinBoundaryTests {
             string source = prefix + Init("\"boundaryAmplitude\":0,\"seed\":null");
             if (crlf)
                 source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             var before = Snapshot(document);
             var settings = CynefinConfiguration.CynefinBoundaries(document);
             Assert.Equal(0, settings.Amplitude);
@@ -272,7 +272,7 @@ public sealed partial class CynefinBoundaryTests {
     [Fact]
     public void OmittedAndNullWaveOptions_LeaveBothAppearanceDefaultsUnchanged() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Init("\"boundaryAmplitude\":null,\"seed\":null"));
+        var document = context.ParseReused(Init("\"boundaryAmplitude\":null,\"seed\":null"));
         var settings = CynefinConfiguration.CynefinBoundaries(document);
         Assert.Null(settings.Amplitude);
         Assert.Null(settings.Seed);

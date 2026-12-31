@@ -93,9 +93,9 @@ public sealed class TreeViewSyntaxTests {
         const string source = "treeView-beta\n%% a comment\napp/\n├── src/\n│   ├── index.js :::x\n│   └── lib/ ## code\n└── README\nn#35;1";
         using var context = new MermaidParserContext();
         for (int i = 0; i < 3; i++)
-            Assert.False(context.Parse(source).HasErrors);
-        Assert.Equal(0, Allocations.Measure(() => context.Parse(source)));
-        Assert.Equal("0:app|1:src|2:index.js:::x|2:lib|1:README|0:n#35;1", Nodes(context.Parse(source)));
+            Assert.False(context.ParseReused(source).HasErrors);
+        Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source)));
+        Assert.Equal("0:app|1:src|2:index.js:::x|2:lib|1:README|0:n#35;1", Nodes(context.ParseReused(source)));
     }
 
     /// <summary>An icon reference in a name or description is drawn as written, as Mermaid 13 draws them: plain text.</summary>

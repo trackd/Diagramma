@@ -88,7 +88,7 @@ public sealed class AgentflowQuotedAttributeTests {
             _ => "zenuml\ntitle <b title='a > b'>Overview</b>\nApi.read()"
         };
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,

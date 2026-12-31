@@ -253,7 +253,7 @@ public sealed class C4RelationLabelTests {
 
     private static PixelGraph Arrange(string source, float? width) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         string? title = null;
         return Assert.IsType<PixelGraph>(C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width }, ref title));
     }

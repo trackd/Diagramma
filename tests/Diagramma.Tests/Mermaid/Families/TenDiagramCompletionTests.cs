@@ -55,7 +55,7 @@ public sealed class TenDiagramCompletionTests {
         if (crlf)
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         if (type == "sankey" && id is "malformed" or "negative") {
             // Retain the source value and warn while the renderer counts it as zero.
             Assert.False(document.HasErrors);
@@ -332,7 +332,7 @@ public sealed class TenDiagramCompletionTests {
     [Fact]
     public void Cynefin_LastDomainWinsWhileEarlierSourceRemainsAvailable() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("cynefin-beta\nclear \"First\"\nclear \"Second\"");
+        var document = context.ParseReused("cynefin-beta\nclear \"First\"\nclear \"Second\"");
         var domains = All<CynefinDomain>(document);
         Assert.Equal(2, domains.Count);
         Assert.False(domains[0].IsEffective);
@@ -348,7 +348,7 @@ public sealed class TenDiagramCompletionTests {
     [Fact]
     public void Radar_SkippedCurveWarningDoesNotAccumulateAcrossRedraws() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("radar-beta\naxis a,b,c\ncurve wrong{1,2}\ncurve right{2,3,4}");
+        var document = context.ParseReused("radar-beta\naxis a,b,c\ncurve wrong{1,2}\ncurve right{2,3,4}");
         for (int i = 0; i < 3; i++) {
             Assert.IsType<PixelScene>(OrNull.Arrange(document));
             var warning = Assert.Single(document.Diagnostics.ToArray());
@@ -363,7 +363,7 @@ public sealed class TenDiagramCompletionTests {
     [InlineData("-1")]
     public void Venn_NonpositiveSizesKeepEmptyRenderingAndAuthoredValue(string value) {
         using var context = new MermaidParserContext();
-        var document = context.Parse($"venn-beta\nset A: {value}\nset B: 0");
+        var document = context.ParseReused($"venn-beta\nset A: {value}\nset B: 0");
         for (int i = 0; i < 2; i++) {
             var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
             string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
@@ -380,7 +380,7 @@ public sealed class TenDiagramCompletionTests {
     public void Packet_QuotedLabelsKeepSourceDelimitersAndReadableText() {
         const string source = "packet-beta\n0-7: 'Single'\n8-15: \"A \\\"quote\\\"\"";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var fields = All<PacketField>(document);
         Assert.Equal("Single", fields[0].Label.ToString());
         Assert.Equal("A \\\"quote\\\"", fields[1].Label.ToString());
@@ -407,7 +407,7 @@ public sealed class TenDiagramCompletionTests {
         string source = corpus.RootElement.GetProperty("cases").EnumerateArray().Single(item => item.GetProperty("id").GetString() == "basic").GetProperty("source").GetString()!;
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, Width = width }));
             Assert.False(document.HasErrors);
             var labels = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value).ToArray();

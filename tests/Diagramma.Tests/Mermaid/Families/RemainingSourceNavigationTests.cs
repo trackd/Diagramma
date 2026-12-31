@@ -27,7 +27,7 @@ public sealed class RemainingSourceNavigationTests {
     public void AuthoredPart_MapsItsVisibleHitToStableSource(bool modern, string newline, string body, string text, string expected) {
         string source = body.Replace("\n", newline, StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Arrange(document, modern);
         int index = Assert.Single(Enumerable.Range(0, scene.Parts.Count), i => scene.Parts[i].Text == text
             && scene.Parts[i].SourceSpan is { } span && document.Text(span).ToString() == expected);
@@ -43,7 +43,7 @@ public sealed class RemainingSourceNavigationTests {
                 selected = scene.HitTest(min + (max - min) * (i / 100f), 0);
         }));
         Assert.InRange(selected, -1, scene.Parts.Count - 1);
-        context.Parse("pie\n\"Replacement\": 1");
+        context.ParseReused("pie\n\"Replacement\": 1");
         Assert.Equal(owner, scene.Parts[index].SourceSpan);
         Assert.Equal(expected, source.AsSpan(owner.Start, owner.Length).ToString());
     }
@@ -54,7 +54,7 @@ public sealed class RemainingSourceNavigationTests {
     public void PieDuplicateLabels_KeepFirstDeclarationAndZeroSlicesSelectOnlyTheirLegend(bool modern) {
         const string source = "pie\n\"Alpha\": 3\n\"Alpha\": 9\n\"Zero\": 0\n\"Beta\": 7";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Arrange(document, modern);
         Assert.Equal(new[] { "Alpha", "Zero", "Beta" }, scene.Parts.Select(part => part.Text));
         Assert.Equal("\"Alpha\": 3", document.Text(scene.Parts[0].SourceSpan!.Value).ToString());
@@ -76,7 +76,7 @@ public sealed class RemainingSourceNavigationTests {
     [InlineData(true)]
     public void ClippedCartesianValues_RetainSourceWithoutInventingGeometry(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("xychart-beta\nx-axis [A, B]\ny-axis 0 --> 10\nbar [3, 5, 7]");
+        var document = context.ParseReused("xychart-beta\nx-axis [A, B]\ny-axis 0 --> 10\nbar [3, 5, 7]");
         var scene = Arrange(document, modern);
         Assert.Equal(4, scene.Parts.Count);
         Assert.Equal(new[] { "3", "5", "7" }, scene.Parts.Skip(1).Select(part => document.Text(part.SourceSpan!.Value).ToString()));
@@ -89,7 +89,7 @@ public sealed class RemainingSourceNavigationTests {
     [InlineData(true)]
     public void KeyedRadarValues_FollowAxesInsteadOfSourceOrder(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("radar-beta\naxis a[\"Speed\"], b[\"Quality\"], c[\"Cost\"]\ncurve x[\"Current\"]{c:5,a:3,b:4}");
+        var document = context.ParseReused("radar-beta\naxis a[\"Speed\"], b[\"Quality\"], c[\"Cost\"]\ncurve x[\"Current\"]{c:5,a:3,b:4}");
         var scene = Arrange(document, modern);
         Assert.Equal(new[] { "Speed", "Quality", "Cost" }, scene.Parts.Skip(4).Select(part => part.Text));
         Assert.Equal(new[] { "a:3", "b:4", "c:5" }, scene.Parts.Skip(4).Select(part => document.Text(part.SourceSpan!.Value).ToString()));
@@ -102,10 +102,10 @@ public sealed class RemainingSourceNavigationTests {
     [Fact]
     public void DefaultCynefinAndQuadrantRegions_HaveNoInventedSource() {
         using var context = new MermaidParserContext();
-        var cynefin = Arrange(context.Parse("cynefin-beta\nclear \"Routine\""), true);
+        var cynefin = Arrange(context.ParseReused("cynefin-beta\nclear \"Routine\""), true);
         Assert.All(cynefin.Parts.Where(part => part.Kind == ScenePartKind.Group && part.Id != "clear"), part => Assert.Null(part.SourceSpan));
         Assert.NotNull(Assert.Single(cynefin.Parts, part => part.Id == "clear").SourceSpan);
-        var document = context.Parse("quadrantChart\nquadrant-1 First\nquadrant-1 Second\nAlpha: [0.2, 0.3]");
+        var document = context.ParseReused("quadrantChart\nquadrant-1 First\nquadrant-1 Second\nAlpha: [0.2, 0.3]");
         var quadrant = Arrange(document, true);
         Assert.Equal("quadrant-1 Second", document.Text(quadrant.Parts[0].SourceSpan!.Value).ToString());
         Assert.All(quadrant.Parts.Skip(1).Take(3), part => Assert.Null(part.SourceSpan));
@@ -114,7 +114,7 @@ public sealed class RemainingSourceNavigationTests {
     [Fact]
     public void RepeatedVennDeclaration_UsesTheWinningSourceAndLabel() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("venn-beta\nset A[First]: 10\nset A[Second]: 20");
+        var document = context.ParseReused("venn-beta\nset A[First]: 10\nset A[Second]: 20");
         var scene = Arrange(document, true);
         var part = Assert.Single(scene.Parts);
         Assert.Equal("Second", part.Text);
@@ -127,7 +127,7 @@ public sealed class RemainingSourceNavigationTests {
     public void RepeatedTimelineCaptions_KeepDistinctEventSourcesInBothDirections(bool modern) {
         foreach (string direction in new[] { "", "direction TB\n" }) {
             using var context = new MermaidParserContext();
-            var document = context.Parse("timeline\n" + direction + "section Work\n2025 : Repeat\n2026 : Repeat");
+            var document = context.ParseReused("timeline\n" + direction + "section Work\n2025 : Repeat\n2026 : Repeat");
             var scene = Arrange(document, modern);
             int[] events = Enumerable.Range(0, scene.Parts.Count).Where(i => scene.Parts[i].Text == "Repeat").ToArray();
             Assert.Equal(2, events.Length);
@@ -145,7 +145,7 @@ public sealed class RemainingSourceNavigationTests {
     [InlineData(true)]
     public void SankeyFlows_MapEndpointsAndKeepZeroFlowsUnselectable(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("sankey-beta\nAlpha,Beta,3\nAlpha,Gamma,0");
+        var document = context.ParseReused("sankey-beta\nAlpha,Beta,3\nAlpha,Gamma,0");
         var scene = Arrange(document, modern);
         var links = scene.Parts.Where(part => part.Kind == ScenePartKind.Edge).ToArray();
         Assert.Equal(2, links.Length);
@@ -169,7 +169,7 @@ public sealed class RemainingSourceNavigationTests {
     [InlineData(true)]
     public void CartesianLine_MapsSegmentsToSeriesAndVerticesToValues(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("xychart-beta\nx-axis [A, B]\ny-axis 0 --> 10\nline [3, 7]");
+        var document = context.ParseReused("xychart-beta\nx-axis [A, B]\ny-axis 0 --> 10\nline [3, 7]");
         var scene = Arrange(document, modern);
         Assert.Equal(3, scene.Parts.Count);
         var (minA, maxA) = scene.PartBounds(1);
@@ -187,7 +187,7 @@ public sealed class RemainingSourceNavigationTests {
     [Fact]
     public void JourneyMergedBands_KeepCreatingSectionAndDistinctTaskSources() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("journey\nsection Work\nRepeat: 3\nsection Work\nRepeat: 3");
+        var document = context.ParseReused("journey\nsection Work\nRepeat: 3\nsection Work\nRepeat: 3");
         var scene = Arrange(document, true);
         var group = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Group);
         Assert.Equal(8, group.SourceSpan!.Value.Start);
@@ -200,7 +200,7 @@ public sealed class RemainingSourceNavigationTests {
     [Fact]
     public void RailroadGeneratedSeparator_HasNoSourceButWrittenEmptyTerminalDoes() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("railroad-ebnf-beta\nexpr = \"a\" - \"b\", \"\";");
+        var document = context.ParseReused("railroad-ebnf-beta\nexpr = \"a\" - \"b\", \"\";");
         var scene = Arrange(document, true);
         Assert.Null(Assert.Single(scene.Parts, part => part.Text == "-").SourceSpan);
         var empty = Assert.Single(scene.Parts, part => part.Text == "ε");
@@ -214,7 +214,7 @@ public sealed class RemainingSourceNavigationTests {
     [InlineData(true)]
     public void CynefinOverflowBadge_RetainsTheOmittedAuthoredRange(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("cynefin-beta\nconfusion \"One\" \"Two\" \"Three\" \"Four\" \"Five\"\nclear --> complex");
+        var document = context.ParseReused("cynefin-beta\nconfusion \"One\" \"Two\" \"Three\" \"Four\" \"Five\"\nclear --> complex");
         var scene = Arrange(document, modern);
         var badge = Assert.Single(scene.Parts, part => part.Text.StartsWith("+2 more", StringComparison.Ordinal));
         Assert.Equal("\"Four\" \"Five\"", document.Text(badge.SourceSpan!.Value).ToString());

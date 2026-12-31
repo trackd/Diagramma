@@ -17,7 +17,7 @@ public sealed class TreeViewIconMappingTests {
     [InlineData("note.TXT", ThemeReader.TreeViewIcon.Folder)]
     public void FilenameAndExtensionPrecedence_UsesExactNamesAndTheLastLowercaseExtension(string name, object expected) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("%%{init:{\"treeView\":{\"filenameIcons\":{\"index.js\":\"folder\",\"constructor\":\"file\",\"note.txt\":\"\"},\"extensionIcons\":{\".js\":\"none\",\"js\":\"folder\",\"gz\":\"file\",\"txt\":\"folder\",\"TXT\":\"none\"}}}}%%\ntreeView-beta\nindex.js");
+        var document = context.ParseReused("%%{init:{\"treeView\":{\"filenameIcons\":{\"index.js\":\"folder\",\"constructor\":\"file\",\"note.txt\":\"\"},\"extensionIcons\":{\".js\":\"none\",\"js\":\"folder\",\"gz\":\"file\",\"txt\":\"folder\",\"TXT\":\"none\"}}}}%%\ntreeView-beta\nindex.js");
         var actual = TreeViewConfiguration.DetectTreeViewIcon(TreeViewConfiguration.TreeViewIconMappings(document), name, out SourceSpan span);
         Assert.Equal(expected, actual);
         if (actual != ThemeReader.TreeViewIcon.Missing)
@@ -32,7 +32,7 @@ public sealed class TreeViewIconMappingTests {
         using var context = new MermaidParserContext();
         const string body = "treeView-beta\nindex.js\nother.js\nexplicit.js icon(file)\nhidden.js icon(none)\nfolder/";
         string configuration = "%%{init:{\"treeView\":{\"showIcons\":true,\"filenameIcons\":{\"index.js\":\"folder\",\"folder\":\"none\"},\"extensionIcons\":{\"js\":\"none\"}}}}%%\n";
-        var document = context.Parse(configuration + body);
+        var document = context.ParseReused(configuration + body);
         var scene = Arrange(document, modern);
         // Root folder + mapped folder + explicit file + directory folder.
         Assert.Equal(4, Polygons(scene));
@@ -40,14 +40,14 @@ public sealed class TreeViewIconMappingTests {
         Assert.Contains(scene.Parts, part => part.Text == "other.js");
         Assert.Equal(6, scene.Parts.Count);
         Assert.Empty(document.Diagnostics.ToArray());
-        document = context.Parse(configuration.Replace("\"showIcons\":true", "\"showIcons\":false", StringComparison.Ordinal) + body);
+        document = context.ParseReused(configuration.Replace("\"showIcons\":true", "\"showIcons\":false", StringComparison.Ordinal) + body);
         Assert.Equal(1, Polygons(Arrange(document, modern)));
     }
 
     [Fact]
     public void YamlAndDirectives_MergeDecodedKeysAndKeepTheWinningValueSpan() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("---\nconfig:\n  treeView:\n    filenameIcons:\n      'a:b.js': folder\n      'index.js': file\n    extensionIcons:\n      js: file\n---\n%%{init:{\"treeView\":{\"filenameIcons\":{\"index\\u002ejs\":\"none\"},\"extensionIcons\":null}}}%%\ntreeView-beta\nindex.js");
+        var document = context.ParseReused("---\nconfig:\n  treeView:\n    filenameIcons:\n      'a:b.js': folder\n      'index.js': file\n    extensionIcons:\n      js: file\n---\n%%{init:{\"treeView\":{\"filenameIcons\":{\"index\\u002ejs\":\"none\"},\"extensionIcons\":null}}}%%\ntreeView-beta\nindex.js");
         var mappings = TreeViewConfiguration.TreeViewIconMappings(document);
         Assert.Equal(ThemeReader.TreeViewIcon.Folder, TreeViewConfiguration.DetectTreeViewIcon(mappings, "a:b.js", out _));
         Assert.Equal(ThemeReader.TreeViewIcon.None, TreeViewConfiguration.DetectTreeViewIcon(mappings, "index.js", out SourceSpan span));
@@ -62,7 +62,7 @@ public sealed class TreeViewIconMappingTests {
     [InlineData("{\"filenameIcons\":[]}", "[")]
     public void InvalidMappings_WarnOnceAtTheirValueAndKeepTheAutomaticFile(string configuration, string expectedSpan) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("%%{init:{\"treeView\":" + configuration[..^1] + ",\"showIcons\":true}}}%%\ntreeView-beta\nindex.js");
+        var document = context.ParseReused("%%{init:{\"treeView\":" + configuration[..^1] + ",\"showIcons\":true}}}%%\ntreeView-beta\nindex.js");
         for (int retry = 0; retry < 2; retry++) {
             Assert.Equal(2, Polygons(Arrange(document, true)));
             var warning = Assert.Single(document.Diagnostics.ToArray());
@@ -73,7 +73,7 @@ public sealed class TreeViewIconMappingTests {
     [Fact]
     public void UnavailableMappedPack_RetainsTheLabelAndReportsTheMapValueOnce() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("%%{init:{\"treeView\":{\"showIcons\":true,\"filenameIcons\":{\"index.js\":\"fa:code\"}}}}%%\ntreeView-beta\nindex.js\nother.js");
+        var document = context.ParseReused("%%{init:{\"treeView\":{\"showIcons\":true,\"filenameIcons\":{\"index.js\":\"fa:code\"}}}}%%\ntreeView-beta\nindex.js\nother.js");
         for (int retry = 0; retry < 2; retry++) {
             var scene = Arrange(document, true);
             Assert.Equal(2, Polygons(scene));
@@ -87,7 +87,7 @@ public sealed class TreeViewIconMappingTests {
     [Fact]
     public void WarmedMapLookup_DoesNotAllocateKeysOrLowercaseStringsAndResetsWithTheContext() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("%%{init:{\"treeView\":{\"extensionIcons\":{\"js\":\"folder\"}}}}%%\ntreeView-beta\nindex.js");
+        var document = context.ParseReused("%%{init:{\"treeView\":{\"extensionIcons\":{\"js\":\"folder\"}}}}%%\ntreeView-beta\nindex.js");
         for (int i = 0; i < 100; i++)
             TreeViewConfiguration.DetectTreeViewIcon(TreeViewConfiguration.TreeViewIconMappings(document), "other.JS", out _);
         int folders = 0;
@@ -99,7 +99,7 @@ public sealed class TreeViewIconMappingTests {
         });
         Assert.Equal(1000, folders);
         Assert.Equal(0, allocated);
-        document = context.Parse("%%{init:{\"treeView\":{\"showIcons\":true}}}%%\ntreeView-beta\nindex.js");
+        document = context.ParseReused("%%{init:{\"treeView\":{\"showIcons\":true}}}%%\ntreeView-beta\nindex.js");
         Assert.True(TreeViewConfiguration.TreeViewIconMappings(document).IsEmpty);
     }
 
@@ -107,10 +107,10 @@ public sealed class TreeViewIconMappingTests {
     public void ReplacingAMapWithAScalar_DropsItsOldEntriesAndLaterObjectsRecover() {
         using var context = new MermaidParserContext();
         const string prefix = "%%{init:{\"treeView\":{\"filenameIcons\":{\"index.js\":\"folder\"},\"extensionIcons\":{\"js\":\"file\"}}}}%%\n%%{init:{\"treeView\":{\"filenameIcons\":false}}}%%\n";
-        var document = context.Parse(prefix + "treeView-beta\nindex.js");
+        var document = context.ParseReused(prefix + "treeView-beta\nindex.js");
         Assert.Equal(ThemeReader.TreeViewIcon.File, TreeViewConfiguration.DetectTreeViewIcon(TreeViewConfiguration.TreeViewIconMappings(document), "index.js", out _));
         Assert.Equal("false", document.Text(Assert.Single(document.Diagnostics.ToArray()).Span).ToString());
-        document = context.Parse(prefix + "%%{init:{\"treeView\":{\"filenameIcons\":{\"index.js\":\"none\"}}}}%%\ntreeView-beta\nindex.js");
+        document = context.ParseReused(prefix + "%%{init:{\"treeView\":{\"filenameIcons\":{\"index.js\":\"none\"}}}}%%\ntreeView-beta\nindex.js");
         Assert.Equal(ThemeReader.TreeViewIcon.None, TreeViewConfiguration.DetectTreeViewIcon(TreeViewConfiguration.TreeViewIconMappings(document), "index.js", out _));
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -119,7 +119,7 @@ public sealed class TreeViewIconMappingTests {
     public void OversizedMaps_AreBoundedAndReportTheFirstUnretainedValue() {
         using var context = new MermaidParserContext();
         string entries = string.Join(",", Enumerable.Range(0, 257).Select(index => "\"file" + index + ".js\":\"folder\""));
-        var document = context.Parse("%%{init:{\"treeView\":{\"filenameIcons\":{" + entries + "}}}}%%\ntreeView-beta\nfile0.js");
+        var document = context.ParseReused("%%{init:{\"treeView\":{\"filenameIcons\":{" + entries + "}}}}%%\ntreeView-beta\nfile0.js");
         var mappings = TreeViewConfiguration.TreeViewIconMappings(document);
         Assert.Equal(256, mappings.Length);
         Assert.Equal(ThemeReader.TreeViewIcon.Folder, TreeViewConfiguration.DetectTreeViewIcon(mappings, "file255.js", out _));

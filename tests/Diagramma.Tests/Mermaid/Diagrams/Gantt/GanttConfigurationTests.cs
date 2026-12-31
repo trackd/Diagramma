@@ -15,7 +15,7 @@ public sealed class GanttConfigurationTests {
         string source = "---\n  config:\n    themeCSS: " + css + "\n    gantt:\n      topAxis: " +
             (topAxis ? "true" : "false") + "\n---\ngantt\naxisFormat %d\nTask : 2026-01-01, 3d";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         Assert.Equal(topAxis, GanttConfiguration.GanttOptions(document).TopAxis);
         var warning = Assert.Single(document.Diagnostics.ToArray().WithoutConfigKeys());
@@ -45,7 +45,7 @@ public sealed class GanttConfigurationTests {
     public void TopLevelFrontMatterDisplayMode_ReplacesTheGanttSetting(string preamble, bool compact) {
         const string tasks = "gantt\ndateFormat YYYY-MM-DD\nA : a, 2026-01-01, 4d\nB : b, after a, 4d\nC : c, 2026-01-02, 4d";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(preamble + tasks);
+        MermaidDocument document = context.ParseReused(preamble + tasks);
         Assert.Equal(compact, GanttConfiguration.GanttOptions(document).Compact == true);
         Assert.True(GanttLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out _));
         float Row(string label) => builder.Labels.Single(item => item.Value == label).Y;
@@ -59,7 +59,7 @@ public sealed class GanttConfigurationTests {
         // layout/env.ts readLabel: "`…`" is markdown, bare backticks draw as written, tags draw; each statement is its own band.
         const string source = "gantt\ndateFormat YYYY-MM-DD\nsection <b>S</b> one\nA : a, 2026-01-01, 4d\nsection \"`<b>S</b> one`\"\nB : b, after a, 4d\nsection `x **y**`\nC : c, after b, 4d";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.True(GanttLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out _));
         Assert.Equal(2, builder.Labels.Count(item => item.Value.Trim() == "S" && (item.Decoration & LabelDecoration.Bold) != 0));
         Assert.Contains(builder.Labels, item => item.Value == "`x **y**`");
@@ -71,7 +71,7 @@ public sealed class GanttConfigurationTests {
         // layout/env.ts RE_V12_CLOSE_BREAK: a section name breaks on `</br>` as v12 did.
         const string source = "gantt\ndateFormat YYYY-MM-DD\nsection Three<br/>four</br>five\nA : a, 2026-01-01, 4d";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.True(GanttLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out _));
         Assert.Contains(builder.Labels, item => item.Value.Trim() == "four");
         Assert.Contains(builder.Labels, item => item.Value.Trim() == "five");
@@ -81,7 +81,7 @@ public sealed class GanttConfigurationTests {
     public void TickLabels_AreAsFaintAsTheirGridLines() {
         // Mermaid 13.0.0 draws the whole tick at 0.8 opacity (diagram-gantt render/render.ts).
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("gantt\ndateFormat YYYY-MM-DD\nA : a, 2026-01-01, 4d");
+        MermaidDocument document = context.ParseReused("gantt\ndateFormat YYYY-MM-DD\nA : a, 2026-01-01, 4d");
         Assert.True(GanttLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out _));
         Assert.All(builder.Labels.Where(item => item.Value.StartsWith("2026-", StringComparison.Ordinal)), item => Assert.Equal((byte)204, item.Alpha));
         Assert.Null(Assert.Single(builder.Labels, item => item.Value == "A").Alpha);

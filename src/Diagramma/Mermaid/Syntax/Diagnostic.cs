@@ -503,8 +503,8 @@ public readonly record struct DiagnosticRelatedInformation {
 /// <summary>An error or a warning about a Mermaid source: what is wrong, how bad it is, and where it stands.</summary>
 /// <example><code>
 /// string source = "flowchart LR\nCart[Cart --&gt; Pay";
-/// using var context = new MermaidParserContext();
-/// foreach (Diagnostic mistake in context.Parse(source).Diagnostics) {
+/// using MermaidDocument document = MermaidDocument.Parse(source);
+/// foreach (Diagnostic mistake in document.Diagnostics) {
 ///     string where = source.Substring(mistake.Span.Start, mistake.Span.Length);
 ///     Console.WriteLine($"{mistake.Severity} {mistake.Code} at \"{where}\": {mistake.Message}");
 /// }
@@ -531,7 +531,7 @@ public readonly record struct Diagnostic {
     public string? MermaidCode => Code.ToMermaidCode();
 
     /// <summary>A one-line description for logs.</summary>
-    public override string ToString() => string.Create(CultureInfo.InvariantCulture, $"{Severity} MD{(int)Code} {Span}: {Message}");
+    public override string ToString() => string.Create(CultureInfo.InvariantCulture, $"{Severity} DGM{(int)Code} {Span}: {Message}");
 }
 
 internal static class DiagnosticMessages {

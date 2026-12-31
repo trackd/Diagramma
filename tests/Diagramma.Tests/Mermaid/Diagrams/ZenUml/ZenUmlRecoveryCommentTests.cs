@@ -8,7 +8,7 @@ public sealed class ZenUmlRecoveryCommentTests {
     public void RejectedStatement_DiscardsItsCommentAndPreservesTheFollowingCommentProvider() {
         const string source = "zenuml\n)// discarded\n// retained\nApi.x()";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.True(document.HasErrors);
         int calls = 0;
         foreach (var statement in document.Descendants<ZenUmlStatement>()) {
@@ -25,7 +25,7 @@ public sealed class ZenUmlRecoveryCommentTests {
     public void ReplyAnnotationSeparators_PreserveReturnKindAndOriginalStatementRange(string body) {
         string source = "zenuml\n" + body;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         int count = 0;
         foreach (var statement in document.Descendants<ZenUmlStatement>()) {
@@ -48,7 +48,7 @@ public sealed class ZenUmlRecoveryCommentAllocationTests {
     public void RecoveryAndReplySeparators_ReparseWithoutAllocating(string body) {
         string source = "zenuml\n" + body;
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source, ZenUmlParser.Instance);
-        Assert.Equal(0, Allocations.Measure(() => document = context.Parse(source, ZenUmlParser.Instance), warmup: 256));
+        MermaidDocument document = context.ParseReused(source, ZenUmlParser.Instance);
+        Assert.Equal(0, Allocations.Measure(() => document = context.ParseReused(source, ZenUmlParser.Instance), warmup: 256));
     }
 }

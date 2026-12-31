@@ -17,7 +17,7 @@ public sealed class TreeViewHostClassTests {
     public void LabelClasses_MergeInSourceOrderWithoutStylingDescriptionIconsOrHighlight(bool modern, string newline) {
         string source = ("%% 😀\n" + Body).Replace("\n", newline, StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var host = new Resolver();
         var actual = Arrange(document, modern, host);
         // As in Mermaid, the last class written is the node's class.
@@ -40,7 +40,7 @@ public sealed class TreeViewHostClassTests {
         var (min, max) = actual.PartBounds(2);
         Assert.Equal(2, actual.HitTest((min + max) / 2, 0));
         string before = SvgEncoder.EncodeToString(actual, new RasterOptions());
-        context.Parse("pie\n\"Different\":1");
+        context.ParseReused("pie\n\"Different\":1");
         Assert.Equal(before, SvgEncoder.EncodeToString(actual, new RasterOptions()));
     }
 
@@ -49,7 +49,7 @@ public sealed class TreeViewHostClassTests {
     [InlineData(true)]
     public void BoldNameMeasurement_ReservesDescriptionColumnAndHitWidth(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Body);
+        var document = context.ParseReused(Body);
         var baseline = Arrange(document, modern, null);
         var actual = Arrange(document, modern, new Resolver());
         Assert.Equal(baseline.Parts, actual.Parts);
@@ -65,7 +65,7 @@ public sealed class TreeViewHostClassTests {
     [InlineData(true, true)]
     public void MissingOrInvalidClasses_KeepDefaultDrawingAndDeduplicateDiagnostics(bool modern, bool invalid) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Body);
+        var document = context.ParseReused(Body);
         var baseline = Arrange(document, modern, null);
         var host = new Resolver { Available = invalid, Invalid = invalid };
         for (int retry = 0; retry < 2; retry++) {
@@ -81,7 +81,7 @@ public sealed class TreeViewHostClassTests {
     [InlineData(true)]
     public void BoxProperties_WarnWhileSupportedLabelColorStillPaints(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("treeView-beta\na :::box ## Description");
+        var document = context.ParseReused("treeView-beta\na :::box ## Description");
         var actual = Arrange(document, modern, new Resolver());
         var svg = Svg(actual);
         Assert.Equal("#123456", (string?)Text(svg, "a").Attribute("fill"));
@@ -96,7 +96,7 @@ public sealed class TreeViewHostClassTests {
     [InlineData(true)]
     public void ClassesAndBuiltInHighlight_RespectExactStyleBudgetAndCellsSkipTheHost(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("treeView-beta\na :::highlight\nb :::accent\nc :::quiet");
+        var document = context.ParseReused("treeView-beta\na :::highlight\nb :::accent\nc :::quiet");
         var host = new Resolver();
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, ClassResolver = host, MaxStyleEntries = 3 };
         Assert.NotNull(MermaidDiagram.Arrange(document, options));
@@ -118,7 +118,7 @@ public sealed class TreeViewHostClassTests {
     [InlineData(true)]
     public void HostClasses_ResolvePerRenderWithoutChangingEarlierScenes(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("treeView-beta\na :::accent");
+        var document = context.ParseReused("treeView-beta\na :::accent");
         var host = new Resolver();
         var first = Arrange(document, modern, host);
         string before = SvgEncoder.EncodeToString(first, new RasterOptions());
@@ -134,7 +134,7 @@ public sealed class TreeViewHostClassTests {
     [InlineData(true)]
     public void LabelColor_ReachesCpuPixelsAtBothScales(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("treeView-beta\nReadable :::accent");
+        var document = context.ParseReused("treeView-beta\nReadable :::accent");
         var actual = Arrange(document, modern, new Resolver());
         foreach (int scale in new[] { 1, 2 }) {
             var raster = new RgbaRaster();
@@ -151,7 +151,7 @@ public sealed class TreeViewHostClassTests {
     [Fact]
     public void DecliningHost_DoesNotAllocatePerRowStylesOrClassNames() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Body);
+        var document = context.ParseReused(Body);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         var hosted = options with { ClassResolver = new DecliningHost() };
         PixelScene? last = null;

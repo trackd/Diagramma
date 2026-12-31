@@ -20,7 +20,7 @@ public sealed class HostIconResolverTests {
     public void HostIcon_HasItsOwnMeasuredFontAndRoomWithoutChangingNodeText(string family, bool modern, string newline) {
         string source = ("%% 😀\n" + Body(family, "custom logo")).Replace("\n", newline, StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray());
         var resolver = new Resolver();
         var scene = Arrange(document, modern, resolver);
@@ -52,7 +52,7 @@ public sealed class HostIconResolverTests {
         Assert.InRange(point.Y + iconSize / 2, min.Y, max.Y);
         Assert.True(max.X - min.X >= iconSize * 1.25f);
         string before = FlatSvg.EncodeToString(scene, new RasterOptions());
-        context.Parse("pie\n\"Different\":1");
+        context.ParseReused("pie\n\"Different\":1");
         Assert.Equal(before, FlatSvg.EncodeToString(scene, new RasterOptions()));
     }
 
@@ -60,7 +60,7 @@ public sealed class HostIconResolverTests {
     [MemberData(nameof(Families))]
     public void UnavailableIcon_RetainsTheNodeAndReportsItsOriginalDecoration(string family, bool modern, string newline) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Body(family, "custom missing").Replace("\n", newline, StringComparison.Ordinal));
+        var document = context.ParseReused(Body(family, "custom missing").Replace("\n", newline, StringComparison.Ordinal));
         var resolver = new Resolver { Available = false };
         var scene = Arrange(document, modern, resolver);
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
@@ -77,7 +77,7 @@ public sealed class HostIconResolverTests {
     public void RepeatedIcons_UseTheLastDeclarationWithoutStackingGlyphs(string family, bool modern, string newline) {
         using var context = new MermaidParserContext();
         string source = (Body(family, "custom first") + "\n    ::icon(custom logo)").Replace("\n", newline, StringComparison.Ordinal);
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Arrange(document, modern, new Resolver());
         Assert.Single(Svg(scene).Descendants(), element => element.Name.LocalName == "text" && element.Value == "\ue001");
         Assert.DoesNotContain(Svg(scene).Descendants(), element => element.Name.LocalName == "text" && element.Value == "\ue002");
@@ -97,7 +97,7 @@ public sealed class HostIconResolverTests {
     [InlineData("kanban", "missing-font")]
     public void UnusableHostGlyph_UsesTheSameFallbackAsAnUnavailableIcon(string family, string id) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Body(family, "custom missing"));
+        var document = context.ParseReused(Body(family, "custom missing"));
         var baseline = Arrange(document, false, null);
         var actual = Arrange(document, false, new Resolver { Invalid = id });
         Assert.Equal(FlatSvg.EncodeToString(baseline, new RasterOptions()), FlatSvg.EncodeToString(actual, new RasterOptions()));
@@ -111,7 +111,7 @@ public sealed class HostIconResolverTests {
     [InlineData("kanban", true)]
     public void PortableFallback_IsDrawnWhenTheHostDoesNotHaveThePack(string family, bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Body(family, "fa fa-star"));
+        var document = context.ParseReused(Body(family, "fa fa-star"));
         var scene = Arrange(document, modern, new Resolver { Available = false });
         Assert.Single(Svg(scene).Descendants(), element => element.Name.LocalName == "text" && element.Value == "*");
         Assert.Empty(document.Diagnostics.ToArray());
@@ -123,7 +123,7 @@ public sealed class HostIconResolverTests {
     [InlineData("kanban")]
     public void Cells_DoNotCallHostIconResolvers(string family) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Body(family, "fa fa-star"));
+        var document = context.ParseReused(Body(family, "fa fa-star"));
         var resolver = new Resolver();
         OrNull.Arrange(document, new PixelLayoutOptions { Mode = LayoutMode.Cells, IconResolver = resolver });
         Assert.Empty(resolver.Calls);
@@ -134,7 +134,7 @@ public sealed class HostIconResolverTests {
     [InlineData("kanban")]
     public void ChangedHostAnswers_DoNotMutatePreviouslyArrangedScenes(string family) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Body(family, "custom logo"));
+        var document = context.ParseReused(Body(family, "custom logo"));
         var resolver = new Resolver();
         var options = new PixelLayoutOptions { IconResolver = resolver, Theme = DiagramTheme.Default };
         var first = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
@@ -151,7 +151,7 @@ public sealed class HostIconResolverTests {
     [InlineData(true)]
     public void KanbanColumnIcons_SitBesideTheTitleAboveCards(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("kanban\n  todo[To do]\n  ::icon(custom logo)\n    a[Alpha]");
+        var document = context.ParseReused("kanban\n  todo[To do]\n  ::icon(custom logo)\n    a[Alpha]");
         var scene = Arrange(document, modern, new Resolver());
         var svg = Svg(scene);
         var icon = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "\ue001");
@@ -168,7 +168,7 @@ public sealed class HostIconResolverTests {
     [InlineData("kanban")]
     public void SupplementaryGlyphs_UseTheHostFaceWithoutSplittingSurrogatePairs(string family) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Body(family, "custom logo"));
+        var document = context.ParseReused(Body(family, "custom logo"));
         var scene = Arrange(document, false, new Resolver { Glyph = "\U0001f4a1" });
         Assert.Single(Svg(scene).Descendants(), element => element.Name.LocalName == "text" && element.Value == "\U0001f4a1");
         Assert.Empty(document.Diagnostics.ToArray());
@@ -179,7 +179,7 @@ public sealed class HostIconResolverTests {
     [InlineData(256f, 256f)]
     public void IconFontSize_StaysInsideTheSupportedFontRange(float size, float expected) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Body("mindmap", "custom logo"));
+        var document = context.ParseReused(Body("mindmap", "custom logo"));
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             Font = new LabelFont { Size = size }, IconResolver = new Resolver(),
         }));
@@ -190,7 +190,7 @@ public sealed class HostIconResolverTests {
     [Fact]
     public void ResolvingAndMeasuringIcons_DoesNotCopySourceNamesOrGlyphs() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Body("mindmap", "custom logo"));
+        var document = context.ParseReused(Body("mindmap", "custom logo"));
         SourceSpan span = default;
         foreach (var icon in document.Descendants<MindmapIcon>())
             span = icon.ValueSpan;

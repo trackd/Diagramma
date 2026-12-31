@@ -16,7 +16,7 @@ public sealed class VennConfigurationTests {
     private static JsonDocument Corpus() => JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Completion", "venn-canvas.json")));
     private static (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size, PixelCommand[] Circles) Arrange(string source, DiagramTheme theme, string? caption = null) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = theme });
         Assert.True(VennLayout.Arrange(document, options, caption, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -42,7 +42,7 @@ public sealed class VennConfigurationTests {
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             var before = Snapshot(document);
             var canvas = VennConfiguration.VennCanvas(document);
             var expected = entry.GetProperty("expected");
@@ -168,7 +168,7 @@ public sealed class VennConfigurationTests {
         string source = "venn-beta\n  set A:1" + new string('0', digits - 1) + "\n  set B:1";
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = theme });
             Assert.True(VennLayout.Arrange(document, options, null, out var builder, out var size));
             Assert.True(float.IsFinite(size.X) && float.IsFinite(size.Y) && size.X < 2000 && size.Y < 2000);
@@ -196,7 +196,7 @@ public sealed class VennConfigurationTests {
     public void InvalidMetrics_WarnOnceAndRetainTheAppearanceDefault(string key, string value) {
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(Init("\"" + key + "\":" + value));
+            var document = context.ParseReused(Init("\"" + key + "\":" + value));
             var options = new PixelLayoutOptions { DefaultTheme = theme };
             string baseline = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(Body, options), new RasterOptions());
             for (int repeat = 0; repeat < 2; repeat++) {
@@ -216,7 +216,7 @@ public sealed class VennConfigurationTests {
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
             string source = "%%{init: {\"theme\":\"forest\",\"venn\":{\"theme\":" + value + "}}}%%\n" + Body;
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             var options = new PixelLayoutOptions { DefaultTheme = theme };
             string baseline = SvgEncoder.EncodeToString(MermaidDiagram.Arrange("%%{init: {\"theme\":\"forest\"}}%%\n" + Body, options), new RasterOptions());
             for (int repeat = 0; repeat < 2; repeat++) {
@@ -249,7 +249,7 @@ public sealed class VennConfigurationTests {
     public void ZeroSizedSetsAndIntersections_DoNotInventVisibleAreas(bool modern) {
         var theme = modern ? DiagramTheme.Default : DiagramTheme.Classic;
         using var context = new MermaidParserContext();
-        var document = context.Parse("venn-beta\nset A: 0\nset B: 10");
+        var document = context.ParseReused("venn-beta\nset A: 0\nset B: 10");
         var before = Snapshot(document);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
         XNamespace ns = "http://www.w3.org/2000/svg";
@@ -313,7 +313,7 @@ public sealed class VennConfigurationTests {
         foreach (var theme in Themes)
             foreach (string name in new[] { "dark", "ocean" }) {
                 using var context = new MermaidParserContext();
-                var document = context.Parse(Init("\"width\":400,\"height\":300,\"theme\":\"" + name + "\""));
+                var document = context.ParseReused(Init("\"width\":400,\"height\":300,\"theme\":\"" + name + "\""));
                 var options = new PixelLayoutOptions { Theme = theme };
                 var actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
                 var baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Init("\"width\":400,\"height\":300"), options));
@@ -325,7 +325,7 @@ public sealed class VennConfigurationTests {
     public void MixedInvalidMetrics_KeepTheValidSiblingAndItsDefaultedFit() {
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(Init("\"width\":400,\"padding\":\"wide\""));
+            var document = context.ParseReused(Init("\"width\":400,\"padding\":\"wide\""));
             var options = new PixelLayoutOptions { DefaultTheme = theme };
             var actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
             var baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Init("\"width\":400"), options));
@@ -418,7 +418,7 @@ public sealed class VennConfigurationTests {
     [Fact]
     public void MaximumCanvasMetrics_AreAcceptedWithoutRasterAllocation() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Init("\"width\":10000,\"height\":10000,\"padding\":10000"));
+        var document = context.ParseReused(Init("\"width\":10000,\"height\":10000,\"padding\":10000"));
         var canvas = VennConfiguration.VennCanvas(document);
         Assert.Equal((10000f, 10000f, 10000f, false), canvas);
         Assert.Empty(document.Diagnostics.ToArray());

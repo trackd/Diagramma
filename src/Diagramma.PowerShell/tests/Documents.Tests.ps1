@@ -66,7 +66,7 @@ Describe 'Update-DiagramPicture' {
         [System.IO.File]::WriteAllText($page, $text.Replace('B{Ok?}', 'B{Ok?'))
         (Update-DiagramPicture $folder -ErrorAction SilentlyContinue -ErrorVariable wrong).Path | Should -BeLike '*b.png'
         $wrong | Should -HaveCount 1
-        $wrong[0] | Get-ErrorId | Should -BeLike 'MD*'
+        $wrong[0] | Get-ErrorId | Should -BeLike 'DGM*'
     }
 
     It 'refuses what is no Markdown' {

@@ -48,9 +48,9 @@ public sealed class TreemapValueFormatTests {
     public void AuthoredFormat_ChangesLabelsWithoutChangingWeightsOrSource(bool modern) {
         using var context = new MermaidParserContext();
         const string body = "treemap\n\"Group\"\n  \"Alpha\": 1234.567\n  \"Beta\": 765.433";
-        var plain = Arrange(context.Parse(body), modern);
+        var plain = Arrange(context.ParseReused(body), modern);
         string source = "%%{init:{\"treemap\":{\"valueFormat\":\",.2f\"}}}%%\n" + body;
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var formatted = Arrange(document, modern);
         var texts = Xml(formatted).Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value).ToArray();
         Assert.Contains("1,234.57", texts);
@@ -70,7 +70,7 @@ public sealed class TreemapValueFormatTests {
     [InlineData("2")]
     public void InvalidFormat_WarnsOnceAtItsValueAndKeepsTheTreemapReadable(string value) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("%%{init:{\"treemap\":{\"valueFormat\":" + value + "}}}%%\ntreemap\n\"Alpha\": 1234.5");
+        var document = context.ParseReused("%%{init:{\"treemap\":{\"valueFormat\":" + value + "}}}%%\ntreemap\n\"Alpha\": 1234.5");
         for (int retry = 0; retry < 2; retry++) {
             Assert.Contains(Xml(Arrange(document, true)).Descendants(), element => element.Name.LocalName == "text" && element.Value == "1,234.5");
             var warning = Assert.Single(document.Diagnostics.ToArray());
@@ -81,7 +81,7 @@ public sealed class TreemapValueFormatTests {
     [Fact]
     public void WarmedFormatParsingAndFormatting_DoNotAllocateTemporaryStrings() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("---\nconfig:\n  treemap:\n    valueFormat: ',.2f'\n---\n%%{init:{\"treemap\":{\"valueFormat\":null}}}%%\ntreemap\n\"Alpha\": 1234.567");
+        var document = context.ParseReused("---\nconfig:\n  treemap:\n    valueFormat: ',.2f'\n---\n%%{init:{\"treemap\":{\"valueFormat\":null}}}%%\ntreemap\n\"Alpha\": 1234.567");
         var buffer = new char[1024];
         for (int i = 0; i < 100; i++)
             TreemapConfiguration.TreemapGeometry(document).ValueFormat!.Value.TryFormat(1234.567, buffer, out _);
@@ -97,7 +97,7 @@ public sealed class TreemapValueFormatTests {
         Assert.Equal(8000, total);
         Assert.Equal(0, allocated);
         Assert.Equal("1,234.57", buffer.AsSpan(0, 8).ToString());
-        document = context.Parse("treemap\n\"Beta\": 5");
+        document = context.ParseReused("treemap\n\"Beta\": 5");
         Assert.Null(TreemapConfiguration.TreemapGeometry(document).ValueFormat);
     }
 

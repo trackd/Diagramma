@@ -84,7 +84,7 @@ public sealed class C4SyntaxTests {
     [InlineData("C4Context\nPerson(v, V) {\n}", DiagnosticCode.UnexpectedToken)]
     [InlineData("C4Context\n}", DiagnosticCode.UnmatchedEnd)]
     public void MalformedStatements_ReportOnceAndResume(string source, DiagnosticCode code) {
-        using MermaidDocument document = new MermaidParserContext().Parse(source + "\nSystem(later, Later)", C4Parser.Instance);
+        using MermaidDocument document = new MermaidParserContext().ParseReused(source + "\nSystem(later, Later)", C4Parser.Instance);
         Assert.Equal(code, Assert.Single(Codes(document)));
         Assert.Equal("later", All<C4Element>(document).Last().Alias.ToString());
         Assert.False(MermaidDiagram.TryArrangeText(source, out _));
@@ -92,7 +92,7 @@ public sealed class C4SyntaxTests {
 
     [Fact]
     public void UnclosedBoundary_IsReportedAtItsBrace() {
-        using MermaidDocument document = new MermaidParserContext().Parse("C4Context\nBoundary(b, B) {\n  System(s, S)", C4Parser.Instance);
+        using MermaidDocument document = new MermaidParserContext().ParseReused("C4Context\nBoundary(b, B) {\n  System(s, S)", C4Parser.Instance);
         Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.UnclosedBlock, diagnostic.Code);
         Assert.Equal("{", Text(document, diagnostic.Span));
@@ -108,7 +108,7 @@ public sealed class C4SyntaxTests {
     [InlineData("C4Context\nPerson(u, U)\nUpdateElementStyle(u, $bgColor=\"nope\")", DiagnosticCode.AsciiDropped)]
     public void Layout_DrawsStyleUpdates(string source, DiagnosticCode code) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source, C4Parser.Instance);
+        MermaidDocument document = context.ParseReused(source, C4Parser.Instance);
         Assert.False(document.HasErrors);
         Assert.True(C4Layout.Arrange(document, 80, out _));
         Assert.Equal(code, Assert.Single(Codes(document)));
@@ -180,7 +180,7 @@ public sealed class C4SyntaxTests {
         const int Depth = MermaidLimits.MaxDepth + 1;
         string source = "C4Context\n" + string.Concat(Enumerable.Range(0, Depth).Select(i => $"Boundary(b{i}, B{i}) {{\n")) + "System(s, S)\n" + string.Concat(Enumerable.Range(0, Depth).Select(_ => "}\n"));
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source, C4Parser.Instance);
+        MermaidDocument document = context.ParseReused(source, C4Parser.Instance);
         Assert.False(C4Layout.Arrange(document, 240, out _));
         Assert.Equal(DiagnosticCode.NestingTooDeep, Assert.Single(Codes(document)));
     }
@@ -201,9 +201,9 @@ public sealed class C4SyntaxTests {
         string source = builder.ToString();
         using var context = new MermaidParserContext();
         for (int i = 0; i < 3; i++)
-            Assert.False(context.Parse(source).HasErrors);
-        Assert.Equal(0, Allocations.Measure(() => context.Parse(source)));
-        MermaidDocument document = context.Parse(source);
+            Assert.False(context.ParseReused(source).HasErrors);
+        Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source)));
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(30, All<C4Element>(document).Count);
         Assert.Equal(29, All<C4Relationship>(document).Count);
     }

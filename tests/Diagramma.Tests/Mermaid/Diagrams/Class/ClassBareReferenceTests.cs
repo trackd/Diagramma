@@ -13,7 +13,7 @@ public sealed class ClassBareReferenceTests {
     public void BareReferences_DoNotDeclareExtraClassesOrVisibleCaptions(string reference) {
         string source = "classDiagram\n" + reference + "\nclass A";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         var scene = Scene(document, true);
         var node = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Node);
@@ -35,7 +35,7 @@ public sealed class ClassBareReferenceTests {
     [InlineData("A note \"x\"", 2)]
     public void BareReferences_RejectAKeywordAfterTheName(string reference, int column) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("classDiagram\n" + reference + "\nB");
+        var document = context.ParseReused("classDiagram\n" + reference + "\nB");
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.UnexpectedToken, diagnostic.Code);
         Assert.Equal(13 + column, diagnostic.Span.Start);
@@ -48,13 +48,13 @@ public sealed class ClassBareReferenceTests {
     [InlineData("A classy Bnote")]
     public void BareReferences_KeepWordsThatAreNoKeywordToken(string reference) {
         using var context = new MermaidParserContext();
-        Assert.False(context.Parse("classDiagram\n" + reference + "\nB").HasErrors);
+        Assert.False(context.ParseReused("classDiagram\n" + reference + "\nB").HasErrors);
     }
 
     [Fact]
     public void BareGenericReference_DoesNotChangeAnExistingClassLabel() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("classDiagram\nclass A\nA~T~");
+        var document = context.ParseReused("classDiagram\nclass A\nA~T~");
         var node = Assert.Single(Scene(document, true).Parts, part => part.Kind == ScenePartKind.Node);
         Assert.Equal("A", node.Text);
         Assert.Equal("A", node.Id);
@@ -67,7 +67,7 @@ public sealed class ClassBareReferenceTests {
     [InlineData(true)]
     public void BareReferenceOnly_IsAnAcceptedEmptyDiagramStatement(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("classDiagram\nIgnored");
+        var document = context.ParseReused("classDiagram\nIgnored");
         var scene = Scene(document, modern);
         Assert.Empty(scene.Parts);
         var size = scene.GetSize();
@@ -82,7 +82,7 @@ public sealed class ClassBareReferenceTests {
     public void BareReferencesInsideNamespaces_AreRejectedWithoutMovingRealClasses(bool future) {
         string source = "classDiagram\n" + (future ? "" : "class A\n") + "namespace Group {\nA\n}\n" + (future ? "class A" : "");
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         var error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.UnexpectedToken, error.Code);
@@ -100,7 +100,7 @@ public sealed class ClassBareReferenceTests {
     public void IgnoredReferences_DoNotConsumeTheClassNodeBudget() {
         string source = "classDiagram\n" + string.Join('\n', Enumerable.Range(0, 600).Select(index => "Ignored" + index)) + "\nclass A";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.Equal("A", Assert.Single(Scene(document, true).Parts).Id);
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -110,7 +110,7 @@ public sealed class ClassBareReferenceTests {
         // Not `Alpha Beta~T, U~ %% comment`: Mermaid's comment takes the line break, and the backtick name would run on.
         const string source = "classDiagram\nAlpha Beta~T, U~\n%% comment\n`Literal name`\nnamespace Group {\nclass Actual\n}";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var references = new List<ClassReferenceStatement>();
         foreach (var reference in document.Descendants<ClassReferenceStatement>())
             references.Add(reference);
@@ -143,7 +143,7 @@ public sealed class ClassBareReferenceTests {
         int names = 0;
         SourceSpan name = default;
         void Read() {
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             names = 0;
             foreach (var reference in document.Descendants<ClassReferenceStatement>()) {
                 names += reference.NameSpan.Length + reference.GenericsSpan.Length;
@@ -161,7 +161,7 @@ public sealed class ClassBareReferenceTests {
     public void EarlierIgnoredReferences_DoNotStealTheDefiningClassSourceSpan() {
         const string source = "classDiagram\nA~T~\nclass A";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var node = Assert.Single(Scene(document, true).Parts);
         Assert.Equal("A", node.Text);
         Assert.Equal(source.LastIndexOf('A'), node.SourceSpan!.Value.Start);
@@ -174,7 +174,7 @@ public sealed class ClassBareReferenceTests {
     public void TabSeparatedKeywords_RemainStatementsInsteadOfIgnoredNames(bool modern) {
         const string source = "classDiagram\nclass\tA\nclass\tB\ndirection\tLR\nA --> B";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Scene(document, modern);
         Assert.Equal(new[] { "A", "B" }, scene.Parts.Where(part => part.Kind == ScenePartKind.Node).Select(part => part.Id));
         var a = scene.PartBounds(scene.Parts.ToList().FindIndex(part => part.Id == "A"));
@@ -189,7 +189,7 @@ public sealed class ClassBareReferenceTests {
     public void TargetedNotes_FloatWhenUnresolvedAndBindWhenARealClassIsDeclared(bool declared) {
         string source = "classDiagram\nIgnored\nnote for Ignored \"Note\"\nclass A" + (declared ? "\nclass Ignored" : "");
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Scene(document, true);
         var note = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Note);
         Assert.Equal("Note", note.Text);
@@ -215,7 +215,7 @@ public sealed class ClassBareReferenceTests {
     public void DottedBareReferences_KeepRawSpansWithoutCreatingClasses(string name) {
         string source = "classDiagram\n" + name + "\nclass C";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         foreach (bool modern in new[] { false, true })
             Assert.Equal("C", Assert.Single(Scene(document, modern).Parts).Id);
@@ -239,7 +239,7 @@ public sealed class ClassBareReferenceTests {
     [InlineData("A.$B", "$B")] // Mermaid reports the token its name does not take
     public void MalformedDottedReferences_ReportOriginalNameAndRecover(string name, string? reported = null) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("classDiagram\n" + name + "\nclass C");
+        var document = context.ParseReused("classDiagram\n" + name + "\nclass C");
         var error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.InvalidIdentifier, error.Code);
         Assert.Equal(reported ?? name, document.Text(error.Span).ToString());
@@ -254,7 +254,7 @@ public sealed class ClassBareReferenceTests {
     [Fact]
     public void DoubleDot_RemainsADependencyRelationWithRealEndpoints() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("classDiagram\nA..B\nclass C");
+        var document = context.ParseReused("classDiagram\nA..B\nclass C");
         var scene = Scene(document, true);
         Assert.Equal(new[] { "A", "B", "C" }, scene.Parts.Where(part => part.Kind == ScenePartKind.Node).Select(part => part.Id));
         var edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);

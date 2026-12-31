@@ -22,7 +22,7 @@ public sealed class C4FontSizeTests {
     private const string Body = "C4Context\nSystem_Boundary(g, \"Boundary\") {\nSystem(a, \"Target\")\nPerson(b, \"Other\")\nRel(a, b, \"Calls\")\n}";
     private static string Init(string settings, string body = Body) => "%%{init:{\"c4\":{" + settings + "}}}%%\n" + body;
     private static (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) Draw(MermaidParserContext context, string source, bool modern) {
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         string? title = null;
         var graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref title);
         Assert.NotNull(graph);
@@ -79,7 +79,7 @@ public sealed class C4FontSizeTests {
     [InlineData("systemFontSize", "12pt", 2, 16)]
     public void RelativeFontSizes_UseEachRolesNativeBasis(string key, string value, int role, float expected) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Init("\"" + key + "\":\"" + value + "\""));
+        var document = context.ParseReused(Init("\"" + key + "\":\"" + value + "\""));
         Span<float?> sizes = stackalloc float?[C4Configuration.C4FontCount];
         C4Configuration.C4Geometry(document, sizes);
         Assert.Equal(expected, sizes[role]);
@@ -187,7 +187,7 @@ public sealed class C4FontSizeTests {
     [Fact]
     public void TypedFontSlots_AndUnconfiguredReadsDoNotAllocate() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Body);
+        var document = context.ParseReused(Body);
         var sizes = new float?[C4Configuration.C4FontCount];
         var settings = new ConfigurationNumbers.Setting[(int)ConfigurationNumbers.Key.Count];
         for (int i = 0; i < 10; i++) {
@@ -209,7 +209,7 @@ public sealed class C4FontSizeTests {
     [InlineData(true)]
     public void RoleFonts_RetainSvgSizesAndSceneRelationships(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Init("\"systemFontSize\":32,\"boundaryFontSize\":24,\"messageFontSize\":24"));
+        var document = context.ParseReused(Init("\"systemFontSize\":32,\"boundaryFontSize\":24,\"messageFontSize\":24"));
         var scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.NotNull(scene);
         var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
@@ -239,7 +239,7 @@ public sealed class C4FontSizeTests {
     [InlineData(true)]
     public void RoleFontSizes_RetainTheHostsFaceForMeasurementAndRasterDispatch(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Init("\"systemFontSize\":32,\"messageFontSize\":24"));
+        var document = context.ParseReused(Init("\"systemFontSize\":32,\"messageFontSize\":24"));
         var face = new HostFace();
         var scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Font = new LabelFont { Face = face } });
         Assert.NotNull(scene);

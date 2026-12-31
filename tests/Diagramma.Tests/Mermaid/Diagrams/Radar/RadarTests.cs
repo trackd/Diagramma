@@ -67,7 +67,7 @@ public sealed class RadarTests {
         const string chart = "radar-beta\naxis A, B, C\ncurve c{1,2,3}\ncurve d{1,2,3}\n";
         foreach ((int budget, string at) in new[] { (5, ""), (4, "d{"), (1, "B") }) {
             using var context = new MermaidParserContext();
-            MermaidDocument document = context.Parse(chart);
+            MermaidDocument document = context.ParseReused(chart);
             PixelScene? scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = budget });
             if (at.Length == 0) {
                 Assert.NotNull(scene);

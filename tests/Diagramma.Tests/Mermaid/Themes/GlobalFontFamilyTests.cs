@@ -43,7 +43,7 @@ public sealed partial class GlobalFontFamilyTests {
 
     private static string Svg(string source, DiagramTheme? theme = null) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme ?? DiagramTheme.Default }));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), d => d.Code == DiagnosticCode.NotRendered && document.Text(d.Span).ToString() is "\"Georgia\"" or "\"Georgia, Courier New\"");
         return SvgEncoder.EncodeToString(scene, new RasterOptions());
@@ -100,7 +100,7 @@ public sealed partial class GlobalFontFamilyTests {
     [Fact]
     public void UnreadableFamily_WarnsAndKeepsTheDefault() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("%%{init: {\"fontFamily\":\"var(--missing)\"}}%%\nflowchart LR\n  A --> B");
+        var document = context.ParseReused("%%{init: {\"fontFamily\":\"var(--missing)\"}}%%\nflowchart LR\n  A --> B");
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         var warning = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.ThemeVariableDropped, warning.Code);

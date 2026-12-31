@@ -17,7 +17,7 @@ public sealed class InfoTextOutputTests {
     [InlineData("---\ntitle: Ignored\n---\ninfo", CellCharset.Ascii)]
     public void Info_IsTheVersionLine(string source, CellCharset charset) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         Assert.Equal(Version, Assert.IsType<TextScene>(OrNull.ArrangeText(document, new TextLayoutOptions { Width = 160 })).ToText(charset));
     }

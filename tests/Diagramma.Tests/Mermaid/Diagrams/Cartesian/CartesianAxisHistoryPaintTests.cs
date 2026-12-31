@@ -14,7 +14,7 @@ public sealed class CartesianAxisHistoryPaintTests {
         const string equivalent = prefix + "x-axis [C,A,B]\nbar [8,2,5]";
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         var expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(equivalent, options));
         var actualRaster = new RgbaRaster();

@@ -25,7 +25,7 @@ public class PixelLayoutBenchmarks {
     [GlobalSetup]
     public void Setup() {
         _source = Samples.Blocks[Family];
-        _document = _context.Parse(_source);
+        _document = _context.ParseReused(_source);
         _scene = MermaidDiagram.Arrange(_document);
     }
 
@@ -37,7 +37,7 @@ public class PixelLayoutBenchmarks {
 
     /// <summary>Source to syntax tree only, using the parser context reused by the host.</summary>
     [Benchmark]
-    public int ParseAst() => _context.Parse(_source).NodeCount;
+    public int ParseAst() => _context.ParseReused(_source).NodeCount;
 
     [Benchmark]
     public PixelScene PixelLayout() => MermaidDiagram.Arrange(_document);

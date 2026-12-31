@@ -7,7 +7,7 @@ namespace Diagramma.Tests.Mermaid.Parsing.Tokens;
 [Collection(SerialImaging.Name)]
 public sealed class StatementGrammarTests {
     private static MermaidDocument Parse(MermaidParserContext context, string source) {
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors, string.Join("; ", document.Diagnostics.ToArray().Select(d => $"{d.Code}: {document.Text(d.Span)}")));
         return document;
     }
@@ -132,7 +132,7 @@ public sealed class StatementGrammarTests {
     [InlineData("a ==> ")]
     public void BrokenBlockEdges(string line) {
         using var context = new MermaidParserContext();
-        Assert.True(context.Parse("block\na space b\n" + line).HasErrors);
+        Assert.True(context.ParseReused("block\na space b\n" + line).HasErrors);
     }
 
     // ----- sequence
@@ -217,7 +217,7 @@ public sealed class StatementGrammarTests {
     [Fact]
     public void RadarCurve_NeverClosed_LeavesTheNextStatementAlone() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("radar-beta\naxis a, b, c\ncurve x{1,\n2\ncurve y{1,2,3}");
+        MermaidDocument document = context.ParseReused("radar-beta\naxis a, b, c\ncurve x{1,\n2\ncurve y{1,2,3}");
         Assert.True(document.HasErrors);
         Assert.Equal("y", Assert.Single(All<RadarCurve>(document)).Id.ToString());
     }
@@ -235,7 +235,7 @@ public sealed class StatementGrammarTests {
     public void KanbanMetadata_NeverClosed_TakesTheNextItems() {
         // Mermaid 13: the data runs to the next `}`, so `b` and `c` are YAML text, which is not a mapping.
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("kanban\n  t[T]\n    a[A]@{\n    b[B]\n    c[C]@{ ticket: X }");
+        MermaidDocument document = context.ParseReused("kanban\n  t[T]\n    a[A]@{\n    b[B]\n    c[C]@{ ticket: X }");
         Assert.Equal([DiagnosticCode.InvalidYaml], document.Diagnostics.ToArray().Select(static item => item.Code));
         Assert.Equal(["a"], All<KanbanCard>(document).Select(static item => item.Id.ToString()));
     }
@@ -301,7 +301,7 @@ public sealed class StatementGrammarTests {
     public void ArchitectureAlign_NamesWhatExists() {
         Assert.False(MermaidDiagram.TryArrange("architecture-beta\nservice a(server)\nalign row a nobody", out _));
         using var context = new MermaidParserContext();
-        Assert.True(context.Parse("architecture-beta\nservice a(server)\nalign row a").HasErrors);
+        Assert.True(context.ParseReused("architecture-beta\nservice a(server)\nalign row a").HasErrors);
     }
 
     [Fact]

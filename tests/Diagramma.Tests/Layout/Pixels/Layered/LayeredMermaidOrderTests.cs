@@ -29,7 +29,7 @@ public sealed class LayeredMermaidOrderTests {
         "Billing=0,248.9; Search index=1264.9,431.1; Login=1469.9,141.6; Stock=1469.9,496.1; Payment provider=2376.3,525; Notifier=2372.3,270.7; Archive=1469.9,364.4; Import job=2372.3,391.6; Price list=2376.3,0; Orders=248,248.9; Users=467.2,158.1; Cache=676.2,103; API gateway=467.2,248.2; SQL=888.2,8.5; Queue=888.3,161.6; Mail=248,514.3; Audit=467.2,441.3; Report=248,667.4; Web=1808.7,216.4; Log=1808.7,384.9; Sync=1808.7,686; Export=2013.8,181.1; Rules=1808.7,580.5; Session=1808.7,490.4")]
     public void Mermaid13_BoxesOfGroups_StandInItsPlaces(string source, string places) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         var middles = new Dictionary<string, Vector2>();
         for (int i = 0; i < scene.Parts.Count; i++) {

@@ -24,7 +24,7 @@ public sealed class AgentflowCollectionTests {
         string source = entry.GetProperty("source").GetString()!;
         if (crlf)
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(entry.GetProperty("error").GetBoolean(), document.HasErrors);
         var nodes = new List<AgentflowNode>();
         foreach (AgentflowNode node in document.Descendants<AgentflowNode>())
@@ -66,13 +66,13 @@ public sealed class AgentflowCollectionTests {
             source.Append(' ', 3 + (index * 2)).AppendLine("nested:");
         source.Append(' ', 3 + (count * 2)).AppendLine("value: 1").AppendLine("}\nB[Recovered]");
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source.ToString());
+        MermaidDocument document = context.ParseReused(source.ToString());
         Assert.Equal(error, document.HasErrors);
         var recovered = new List<string>();
         foreach (AgentflowNode node in document.Descendants<AgentflowNode>())
             recovered.Add(node.GetLabelText());
         Assert.Contains("Recovered", recovered);
-        MermaidDocument next = context.Parse("agentflow-beta\nFresh[Fresh]");
+        MermaidDocument next = context.ParseReused("agentflow-beta\nFresh[Fresh]");
         Assert.False(next.HasErrors);
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(next));
         Assert.Equal("Fresh", Assert.Single(scene.Parts).Text);

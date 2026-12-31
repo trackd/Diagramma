@@ -57,9 +57,9 @@ public sealed class C4DirectionTests {
     [Fact]
     public void ReusedParserContext_ResetsTheDirectionPresenceFlag() {
         using var context = new MermaidParserContext();
-        var first = context.Parse("C4Context\ndirection LR\nSystem(a,\"Alpha\")");
+        var first = context.ParseReused("C4Context\ndirection LR\nSystem(a,\"Alpha\")");
         Assert.True(first.Table<C4DiagramData>().Items[0].HasDirections);
-        var second = context.Parse("C4Context\nSystem(a,\"Alpha\")");
+        var second = context.ParseReused("C4Context\nSystem(a,\"Alpha\")");
         Assert.False(second.Table<C4DiagramData>().Items[0].HasDirections);
     }
 
@@ -77,7 +77,7 @@ public sealed class C4DirectionTests {
     }
     private static PixelGraph Render(string source, bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         string? title = null;
         var graph = Assert.IsType<PixelGraph>(C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref title));
         Assert.Empty(document.Diagnostics.ToArray());

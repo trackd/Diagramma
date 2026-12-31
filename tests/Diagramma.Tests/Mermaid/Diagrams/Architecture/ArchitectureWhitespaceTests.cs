@@ -10,7 +10,7 @@ public sealed class ArchitectureWhitespaceTests {
     public void DeclarationSeparators_KeepParentsIdsAndOriginalSpans(string separator) {
         string source = "architecture-beta\ngroup" + separator + "g(cloud)[Cloud]\nservice" + separator + "a(server)[API]" + separator + "in" + separator + "g\njunction" + separator + "j" + separator + "in" + separator + "g\na:R -- L:j";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         var services = new List<ArchitectureService>();
         foreach (var service in document.Descendants<ArchitectureService>())
@@ -38,7 +38,7 @@ public sealed class ArchitectureWhitespaceTests {
         string source = declarations + "align" + separator + axis + separator + "a" + separator + "b";
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         var expected = MermaidDiagram.Arrange(declarations + "align " + axis + " a b", options);
@@ -58,7 +58,7 @@ public sealed class ArchitectureWhitespaceTests {
     public void InvalidStatements_StillReportOnceAndKeepTheFollowingService(string statement) {
         string source = "architecture-beta\nservice a\nservice b\n" + statement + "\nservice recovered";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.True(document.HasErrors);
         Assert.Single(document.Diagnostics.ToArray());
         var ids = new List<string>();
@@ -72,8 +72,8 @@ public sealed class ArchitectureWhitespaceTests {
         const string source = "architecture-beta\ngroup\tg\nservice\ta(server)[API]\tin\tg\njunction\tj\tin\tg\na:R -- L:j";
         using var context = new MermaidParserContext();
         for (int index = 0; index < 5; index++)
-            Assert.False(context.Parse(source).HasErrors);
-        Assert.Equal(0, Allocations.Measure(() => context.Parse(source)));
+            Assert.False(context.ParseReused(source).HasErrors);
+        Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source)));
     }
 
     [Fact]
@@ -83,9 +83,9 @@ public sealed class ArchitectureWhitespaceTests {
         string ordinary = declarations + "align row a b";
         string tabs = declarations + "align\trow\ta\tb";
         for (int index = 0; index < 5; index++) {
-            Assert.False(context.Parse(ordinary).HasErrors);
-            Assert.False(context.Parse(tabs).HasErrors);
+            Assert.False(context.ParseReused(ordinary).HasErrors);
+            Assert.False(context.ParseReused(tabs).HasErrors);
         }
-        Assert.Equal(Allocations.Measure(() => context.Parse(ordinary)), Allocations.Measure(() => context.Parse(tabs)));
+        Assert.Equal(Allocations.Measure(() => context.ParseReused(ordinary)), Allocations.Measure(() => context.ParseReused(tabs)));
     }
 }

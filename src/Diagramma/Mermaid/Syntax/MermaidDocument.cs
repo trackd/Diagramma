@@ -4,13 +4,12 @@ using System.Runtime.InteropServices;
 namespace Diagramma.Mermaid;
 
 /// <summary>
-/// A Mermaid text that has been read: its type, its errors and warnings, and its parts. A <see cref="MermaidParserContext"/> makes it, and
-/// <see cref="MermaidDiagram"/> draws it without reading the text again. It is valid until that context reads another text or is
-/// disposed, and so is every <see cref="SyntaxNode"/> of it.
+/// A Mermaid text that has been read: its type, its errors and warnings, and its parts. <see cref="Parse(string)"/> makes it, and
+/// <see cref="MermaidDiagram"/> draws it without reading the text again. A program that reads many texts can let a
+/// <see cref="MermaidParserContext"/> use one document for all of them.
 /// </summary>
 /// <example><code>
-/// using var context = new MermaidParserContext();
-/// MermaidDocument document = context.Parse("gantt\nWrite :2026-01-05, 5d");
+/// using MermaidDocument document = MermaidDocument.Parse("gantt\nWrite :2026-01-05, 5d");
 /// Console.WriteLine($"{document.Type}, {(document.HasErrors ? "with errors" : "without errors")}");
 /// </code></example>
 public sealed partial class MermaidDocument : IDisposable {
@@ -40,6 +39,29 @@ public sealed partial class MermaidDocument : IDisposable {
     private bool _disposed;
 
     internal MermaidDocument() => Reset(ReadOnlySpan<char>.Empty);
+
+    /// <summary>Whether a <see cref="MermaidParserContext"/> reads its next text into this document, and so gives the memory back itself.</summary>
+    internal bool IsShared { get; init; }
+
+    /// <summary>Reads a Mermaid text, for its messages, its parts or several drawings of it. A text with mistakes gives a document too, whose <see cref="Diagnostics"/> name them.</summary>
+    /// <param name="source">The Mermaid text.</param>
+    /// <returns>A document of the caller's own.</returns>
+    /// <example><code>
+    /// using MermaidDocument document = MermaidDocument.Parse("flowchart LR\nA[Start --&gt; B");
+    /// foreach (Diagnostic found in document.Diagnostics) {
+    ///     var (line, column) = document.GetLineColumn(found.Span.Start);
+    ///     Console.WriteLine($"{found.Severity} at {line}:{column}: {found.Message}");
+    /// }
+    ///
+    /// bool isDrawn = MermaidDiagram.TryArrange(document, out PixelScene? scene);
+    /// Console.WriteLine(isDrawn ? "Drawn" : "Not drawn");
+    /// </code></example>
+    public static MermaidDocument Parse(string source) => new MermaidParserContext(MermaidPipeline.Default, isShared: false).ParseReused(source);
+
+    /// <summary>Reads a Mermaid text that may change after the call: the document has a copy of its own.</summary>
+    /// <param name="source">The Mermaid text.</param>
+    /// <returns>A document of the caller's own.</returns>
+    public static MermaidDocument Parse(ReadOnlySpan<char> source) => new MermaidParserContext(MermaidPipeline.Default, isShared: false).ParseReused(source);
 
     /// <summary>The Mermaid text that was read.</summary>
     public string Source => Alive()._sourceText ??= _source.ToString();
@@ -616,8 +638,16 @@ public sealed partial class MermaidDocument : IDisposable {
     [DoesNotReturn]
     private static void ThrowStale() => throw new ObjectDisposedException(nameof(MermaidDocument), "The syntax handle belongs to a document that was disposed or reparsed.");
 
-    /// <summary>Gives the memory back. The document and what was taken from it stop working, until its context parses again.</summary>
+    /// <summary>
+    /// Gives the memory back for the next document; the document and what was taken from it stop working. A document that is not disposed
+    /// is collected like any other object. That of a <see cref="MermaidParserContext"/> stays: the context gives its memory back.
+    /// </summary>
     public void Dispose() {
+        if (!IsShared)
+            Release();
+    }
+
+    internal void Release() {
         _disposed = true;
         _version++;
         _rows.Release();

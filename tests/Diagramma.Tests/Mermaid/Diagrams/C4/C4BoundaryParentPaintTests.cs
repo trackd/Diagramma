@@ -14,7 +14,7 @@ public sealed class C4BoundaryParentPaintTests {
         const string equivalent = "C4Context\naccTitle: Moved system\nSystem_Boundary(group,\"Group\") {\nSystem(b,\"B\")\nSystem(a,\"A\")\n}\nRel(a,b,\"Uses\")";
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         using var context = new MermaidParserContext();
-        var document = context.Parse(original);
+        var document = context.ParseReused(original);
         var moved = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         var lexical = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(equivalent, options));
         Assert.Equal(SvgEncoder.EncodeToString(lexical, new RasterOptions()), SvgEncoder.EncodeToString(moved, new RasterOptions()));

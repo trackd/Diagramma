@@ -12,7 +12,7 @@ public sealed class ArchitecturePortReserveTests {
     public void FramedCaptions_UseTheHostNodeTextRole() {
         const string source = "architecture-beta\nservice a(server)[Alpha]\nservice b(database)[Beta]\na:T -[Flow 1]-> B:b\na:T -[Flow 2]-> B:b\na:T -[Flow 3]-> B:b\na:T -[Flow 4]-> B:b\na:T -[Flow 5]-> B:b";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         var theme = DiagramTheme.Default with { NodeFill = 0x101010, NodeText = 0xffffff, Text = 0x112233 };
         Assert.True(ArchitectureLayout.Arrange(document, new PixelLayoutOptions { Theme = theme }, null, out var builder, out _));
         var captions = builder.Labels.Where(label => label.Value is "Alpha" or "Beta").ToArray();
@@ -40,7 +40,7 @@ public sealed class ArchitecturePortReserveTests {
             source.Append('a').Append(modifier).Append(':').Append(from).Append(" -[Flow ").Append(i + 1).Append("]-> ").Append(to).Append(":b").Append(modifier).Append('\n');
         string text = source.ToString();
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(text);
+        MermaidDocument document = context.ParseReused(text);
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             Assert.True(ArchitectureLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, Width = 300 }, null, out var builder, out var size));
             Assert.All(builder.Labels, label => Assert.Equal(theme == DiagramTheme.Default ? 14 : 16, label.FontSize));

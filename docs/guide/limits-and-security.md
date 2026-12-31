@@ -238,8 +238,7 @@ Nothing is drawn, and a message says which limit it was. Every limit, also that 
 using Diagramma;
 using Diagramma.Mermaid;
 
-using var context = new MermaidParserContext();
-MermaidDocument document = context.Parse("flowchart LR\nA --> B --> C --> D");
+using MermaidDocument document = MermaidDocument.Parse("flowchart LR\nA --> B --> C --> D");
 
 if (!MermaidDiagram.TryArrange(document, out _, new PixelLayoutOptions { MaxNodes = 3 }))
     foreach (Diagnostic message in document.Diagnostics)

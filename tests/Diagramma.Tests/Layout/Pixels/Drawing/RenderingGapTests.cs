@@ -10,7 +10,7 @@ namespace Diagramma.Tests.Layout.Pixels.Drawing;
 public sealed class RenderingGapTests {
     private static PixelSceneBuilder Scene(string source, int reported = 0) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors, string.Join("; ", document.Diagnostics.ToArray().Select(d => $"{d.Code}: {document.Text(d.Span)}")));
         int before = document.Diagnostics.Length;
         Assert.True(((IPixelLayout)document.Parser!).Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out PixelSceneBuilder scene, out Vector2 _),
@@ -34,7 +34,7 @@ public sealed class RenderingGapTests {
 
     private static PixelGraph Class(string source) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         return ClassLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal })!;
     }
 
@@ -176,7 +176,7 @@ public sealed class RenderingGapTests {
         Assert.DoesNotContain("#111213", svg, StringComparison.OrdinalIgnoreCase);
         // Mermaid 13 rejects a style for a link that does not exist.
         using (var context = new MermaidParserContext())
-            Assert.Equal(DiagnosticCode.InvalidLinkStyle, Assert.Single(context.Parse("flowchart LR\nA --> B\nlinkStyle 7 stroke:#212223").Diagnostics.ToArray()).Code);
+            Assert.Equal(DiagnosticCode.InvalidLinkStyle, Assert.Single(context.ParseReused("flowchart LR\nA --> B\nlinkStyle 7 stroke:#212223").Diagnostics.ToArray()).Code);
         // An opacity is drawn, and one of the stroke alone; a corner a line does not have is not.
         Scene("flowchart LR\nA --> B\nlinkStyle 0 interpolate basis stroke:#212223,opacity:0.5", reported: 0);
         Scene("flowchart LR\nA --> B\nlinkStyle 0 interpolate basis stroke:#212223,stroke-opacity:0.5", reported: 0);
@@ -236,7 +236,7 @@ public sealed class RenderingGapTests {
     [Fact]
     public void LinkDashArray_UnsupportedPatternReportsDeclarationAndKeepsDottedEdge() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("flowchart LR\nA -.-> B\nlinkStyle 0 stroke-dasharray:9\\, 4");
+        MermaidDocument document = context.ParseReused("flowchart LR\nA -.-> B\nlinkStyle 0 stroke-dasharray:9\\, 4");
         Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.NotRendered && document.Text(diagnostic.Span) is "stroke-dasharray:9\\, 4");
         PixelCommand edge = Assert.Single(Scene("flowchart LR\nA -.-> B\nlinkStyle 0 stroke-dasharray:9\\, 4", reported: 1).Commands, static command => command.Kind == PixelCommandKind.StrokeBezier);
@@ -751,7 +751,7 @@ public sealed class RenderingGapTests {
         char[]? actual = StyleSemicolons.View(source);
         Assert.Equal(view, actual is null ? null : new string(actual));
         using var context = new MermaidParserContext();
-        Assert.Equal(source, context.Parse(source).Source);
+        Assert.Equal(source, context.ParseReused(source).Source);
     }
 
     /// <summary>Mermaid drops the last <c>;</c> of such a line and refuses it; see deliberate-differences.json.</summary>

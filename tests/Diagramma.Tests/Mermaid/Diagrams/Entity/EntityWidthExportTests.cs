@@ -12,7 +12,7 @@ public sealed class EntityWidthExportTests {
     public void CompactedForks_KeepSvgCpuGlyphsAndOriginalHitRanges(int width) {
         const string source = "erDiagram\nA ||--o| B : optional\nA ||--|{ C : required\nA ||--o{ D : several";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width };
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.True(EntityLayout.Arrange(document, options, null, out var drawing, out var size));

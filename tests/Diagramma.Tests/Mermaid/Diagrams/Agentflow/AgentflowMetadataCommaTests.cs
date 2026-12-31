@@ -25,7 +25,7 @@ public sealed class AgentflowMetadataCommaTests {
         if (crlf)
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(entry.GetProperty("error").GetBoolean(), document.HasErrors);
         var nodes = new List<AgentflowNode>();
         foreach (AgentflowNode node in document.Descendants<AgentflowNode>())
@@ -52,7 +52,7 @@ public sealed class AgentflowMetadataCommaTests {
             Assert.Equal(Assert.Single(nodes, node => node.Id.SequenceEqual("A")).GetLabelText().Replace("<br/>", "\n", StringComparison.Ordinal),
                 Assert.Single(scene.Parts, part => part.Id == "A").Text);
         }
-        MermaidDocument fresh = context.Parse("agentflow-beta\nFresh@{label: Fresh}");
+        MermaidDocument fresh = context.ParseReused("agentflow-beta\nFresh@{label: Fresh}");
         Assert.False(fresh.HasErrors);
         Assert.Empty(fresh.Diagnostics.ToArray());
     }
@@ -61,7 +61,7 @@ public sealed class AgentflowMetadataCommaTests {
     public void Retry_PreservesAuthoredRangesAndDoesNotLeakTrialPropertiesOrWarnings() {
         const string source = "agentflow-beta\nA@{\n label: [one, two],\n shape: tool,\n}\nB[Recovered]";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         var properties = new List<FlowchartNodeProperty>();
         foreach (FlowchartNodeProperty property in document.Descendants<FlowchartNodeProperty>())
@@ -81,7 +81,7 @@ public sealed class AgentflowMetadataCommaTests {
     public void RepeatedMappings_KeepEachSelectedPassIndependent() {
         const string source = "agentflow-beta\nA@{\n label: [one],\n shape: tool,\n}\nB@{\n label: first, second\n}\nC@{\n label: 'third',\n shape: task,\n}";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal("one", Assert.Single(scene.Parts, part => part.Id == "A").Text);
@@ -103,7 +103,7 @@ public sealed class AgentflowMetadataCommaTests {
             ? "agentflow-beta\nA@{\n la be\nl: f0rst,\n  seco)nd\n pay-load{: [one],\n}\nB[Recovered]"
             : "agentflow-beta\nA@{\n label: first,\n  second";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.True(document.HasErrors);
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == (recovered ? DiagnosticCode.InvalidAttributes : DiagnosticCode.UnbalancedBracket));
         Assert.All(document.Diagnostics.ToArray(), diagnostic => Assert.InRange(diagnostic.Span.End, diagnostic.Span.Start, source.Length));
@@ -113,7 +113,7 @@ public sealed class AgentflowMetadataCommaTests {
                 found |= node.Id.SequenceEqual("B") && node.GetLabelText() == "Recovered";
             Assert.True(found);
         }
-        MermaidDocument fresh = context.Parse("agentflow-beta\nFresh@{label: Fresh}");
+        MermaidDocument fresh = context.ParseReused("agentflow-beta\nFresh@{label: Fresh}");
         Assert.False(fresh.HasErrors);
         Assert.Empty(fresh.Diagnostics.ToArray());
         Assert.Equal("Fresh", Assert.Single(Assert.IsType<PixelScene>(OrNull.Arrange(fresh)).Parts).Text);

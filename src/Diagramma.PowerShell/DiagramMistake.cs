@@ -7,7 +7,7 @@ namespace Diagramma.PowerShell;
 public sealed class DiagramMistake {
     internal DiagramMistake(Diagram diagram, string source, Diagnostic diagnostic) {
         (int line, int column) = DiagnosticFormatter.GetPosition(source, diagnostic);
-        Code = string.Create(CultureInfo.InvariantCulture, $"MD{(int)diagnostic.Code}");
+        Code = string.Create(CultureInfo.InvariantCulture, $"DGM{(int)diagnostic.Code}");
         Severity = diagnostic.Severity;
         Message = diagnostic.Message;
         Line = diagram.Line + line - 1;
@@ -17,7 +17,7 @@ public sealed class DiagramMistake {
         MermaidCode = diagnostic.MermaidCode;
     }
 
-    /// <summary>Diagramma's code for it, such as <c>MD102</c>.</summary>
+    /// <summary>Diagramma's code for it, such as <c>DGM102</c>.</summary>
     public string Code { get; }
 
     /// <summary>How bad it is: a diagram with an error is not drawn.</summary>

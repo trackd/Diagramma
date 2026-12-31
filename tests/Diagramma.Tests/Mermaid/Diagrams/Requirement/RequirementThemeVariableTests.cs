@@ -67,7 +67,7 @@ public sealed class RequirementThemeVariableTests {
     [Fact]
     public void UnreadableValue_IsReportedAndDropped() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Themed("relationColor: 'nope'", "relationStrokeWidth: wide"));
+        var document = context.ParseReused(Themed("relationColor: 'nope'", "relationStrokeWidth: wide"));
         Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Equal(2, document.Diagnostics.ToArray().Count(static d => d.Code == DiagnosticCode.ThemeVariableDropped));
     }
@@ -149,7 +149,7 @@ public sealed class RequirementThemeVariableTests {
         string[] fills = [.. svg.Descendants(Svg + "rect").Where(static rect => (string?)rect.Attribute("width") != "100%").Select(static rect => (string)rect.Attribute("fill")!).Where(static fill => fill != "none")];
         Assert.Equal(["#eeeeee", "#f0fdfa", "#eeeeee"], fills);
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Equal(2, document.Diagnostics.ToArray().Count(static diagnostic => diagnostic.Code == DiagnosticCode.NotRendered));
     }

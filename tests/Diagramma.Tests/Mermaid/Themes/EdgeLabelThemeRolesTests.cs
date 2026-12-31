@@ -21,7 +21,7 @@ public sealed class EdgeLabelThemeRolesTests {
         string source = "%%{init:{\"theme\":\"base\",\"themeVariables\":{\"" + family
             + "EdgeLabelColor\":\"#b02060\",\"" + family + "EdgeLabelBackground\":\"#fff0d0\"}}}%%\n" + Body(family);
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Scene(document, modern);
         Assert.Empty(document.Diagnostics.ToArray());
         var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
@@ -42,7 +42,7 @@ public sealed class EdgeLabelThemeRolesTests {
     public void SourceLinkColor_OverridesTheThemeLabelRole() {
         const string source = "%%{init:{\"themeVariables\":{\"flowchartEdgeLabelColor\":\"#b02060\"}}}%%\nflowchart LR\nA -->|Uses| B\nlinkStyle 0 color:#123456";
         using var context = new MermaidParserContext();
-        var scene = Scene(context.Parse(source), true);
+        var scene = Scene(context.ParseReused(source), true);
         var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
         Assert.Contains(svg.Descendants(), text => text.Name.LocalName == "text" && text.Value == "Uses" && (string?)text.Attribute("fill") == "#123456");
     }
@@ -50,7 +50,7 @@ public sealed class EdgeLabelThemeRolesTests {
     [Fact]
     public void InvalidRole_WarnsAtItsValueAndLeavesTheDiagramDrawable() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("%%{init:{\"themeVariables\":{\"flowchartEdgeLabelColor\":\"var(--missing)\"}}}%%\nflowchart LR\nA -->|Uses| B");
+        var document = context.ParseReused("%%{init:{\"themeVariables\":{\"flowchartEdgeLabelColor\":\"var(--missing)\"}}}%%\nflowchart LR\nA -->|Uses| B");
         for (int retry = 0; retry < 2; retry++) {
             Scene(document, true);
             var warning = Assert.Single(document.Diagnostics.ToArray());

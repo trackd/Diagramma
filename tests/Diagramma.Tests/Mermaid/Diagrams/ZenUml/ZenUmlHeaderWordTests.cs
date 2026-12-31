@@ -18,7 +18,7 @@ public sealed class ZenUmlHeaderWordTests {
         string declaration = "A as \"" + (rich ? "<b>PaymentGateway</b>" : "PaymentGateway") + "\"";
         string source = "zenuml\n" + declaration + "\nB\nC\nD\nE\nA->E: Work";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width,
         }, null, out var drawing, out var size));
@@ -41,7 +41,7 @@ public sealed class ZenUmlHeaderWordTests {
     public void ConfiguredWrapCap_CanStillBreakLongHeaderWords(bool modern, bool rich) {
         string source = "zenuml\nA as \"" + (rich ? "<b>PaymentGateway</b>" : "PaymentGateway") + "\"\nB\nC\nD\nE\nA->E: Work";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 600, WrapWidth = 80,
         }, null, out var drawing, out var size));
@@ -59,7 +59,7 @@ public sealed class ZenUmlHeaderWordTests {
         const string declaration = "A as \"<b>PaymentGateway</b>\" 240";
         const string source = "zenuml\n" + declaration + "\nB\nC\nD\nE\nA->E: Work";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
             Width = 600, WrapWidth = 320, Font = new LabelFont { Size = fontSize },
@@ -80,7 +80,7 @@ public sealed class ZenUmlHeaderWordTests {
     public void SourceTypography_UsesCurrentMonospaceSizeAndSourceOptOut(bool modern, bool useSource) {
         const string source = "%%{init:{'themeVariables':{'fontSize':'20px','fontFamily':'monospace'}}}%%\nzenuml\nA as \"<b>PaymentGateway</b>\"\nB\nC\nD\nE\nA->E: Work";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions {
             Theme = useSource ? null : modern ? DiagramTheme.Default : DiagramTheme.Classic, DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 600,
         }, null, out var drawing, out _));

@@ -220,7 +220,7 @@ public sealed class TextRoomTests {
             for (int b = 0; b < count; b++)
                 source.AppendFormat(System.Globalization.CultureInfo.InvariantCulture, link, a, b);
         using var context = new MermaidParserContext();
-        TextScene? scene = OrNull.ArrangeText(context.Parse(source.ToString()), new TextLayoutOptions { Width = 240 });
+        TextScene? scene = OrNull.ArrangeText(context.ParseReused(source.ToString()), new TextLayoutOptions { Width = 240 });
         Assert.NotNull(scene);
         var labels = scene.Labels.ToArray().Select(static label => label.Text).ToHashSet();
         for (int a = 0; a < count; a++)
@@ -234,7 +234,7 @@ public sealed class TextRoomTests {
 
     private static string Draw(string source, int width) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         TextScene? scene = OrNull.ArrangeText(document, new TextLayoutOptions { Width = width });
         Assert.True(scene is not null, string.Join(", ", document.Diagnostics.ToArray().Select(static diagnostic => diagnostic.Code)));
         return scene.ToText(CellCharset.Unicode);

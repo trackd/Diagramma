@@ -8,7 +8,7 @@ public sealed class ClassAnnotationOwnershipTests {
     public void UndeclaredOwner_ReportsOriginalSpanWithoutCreatingAPhantomClass(bool forward) {
         string source = "classDiagram\n<<interface>> Ghost\n" + (forward ? "class Ghost\n" : "") + "class Actual";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.UnexpectedToken, error.Code);
         Assert.Equal(source.IndexOf("Ghost", StringComparison.Ordinal), error.Span.Start);
@@ -31,7 +31,7 @@ public sealed class ClassAnnotationOwnershipTests {
     public void PreviouslyDeclaredOwners_KeepAnnotationAndAuthoredSpans(string declaration) {
         const string annotation = "<<interface>> A";
         using var context = new MermaidParserContext();
-        var document = context.Parse("classDiagram\n" + declaration + "\n" + annotation);
+        var document = context.ParseReused("classDiagram\n" + declaration + "\n" + annotation);
         Assert.Empty(document.Diagnostics.ToArray());
         var annotations = new List<ClassAnnotation>();
         foreach (var item in document.Descendants<ClassAnnotation>())
@@ -50,7 +50,7 @@ public sealed class ClassAnnotationOwnershipTests {
     public void NamespaceAnnotation_IsRejectedWithoutReparentingExistingClass() {
         const string annotation = "<<interface>> A";
         using var context = new MermaidParserContext();
-        var document = context.Parse("classDiagram\nclass A\nnamespace Group {\n" + annotation + "\nclass B\n}");
+        var document = context.ParseReused("classDiagram\nclass A\nnamespace Group {\n" + annotation + "\nclass B\n}");
         var error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.UnexpectedToken, error.Code);
         Assert.Equal(annotation, document.Text(error.Span).ToString());
@@ -73,7 +73,7 @@ public sealed class ClassAnnotationOwnershipTests {
     [InlineData("class A B", "AB")]
     public void OwnerIdentity_PreservesLiteralGenericAndSpacedNames(string declaration, string target) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("classDiagram\n" + declaration + "\n<<service>> " + target);
+        var document = context.ParseReused("classDiagram\n" + declaration + "\n<<service>> " + target);
         Assert.Empty(document.Diagnostics.ToArray());
         int annotations = 0;
         foreach (var item in document.Descendants<ClassAnnotation>()) {
@@ -90,7 +90,7 @@ public sealed class ClassAnnotationOwnershipTests {
     public void ReusedAnnotationParsing_DoesNotAllocate(bool declared) {
         string source = "classDiagram\n" + (declared ? "class A\n" : "") + "<<interface>> A\nclass B";
         using var context = new MermaidParserContext();
-        Assert.Equal(0, Allocations.Measure(() => context.Parse(source)));
-        Assert.Equal(!declared, context.Parse(source).HasErrors);
+        Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source)));
+        Assert.Equal(!declared, context.ParseReused(source).HasErrors);
     }
 }

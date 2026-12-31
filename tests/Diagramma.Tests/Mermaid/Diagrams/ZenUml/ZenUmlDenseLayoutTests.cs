@@ -15,7 +15,7 @@ public sealed class ZenUmlDenseLayoutTests {
     public void NarrowImplicitColumns_ReclaimUnusedMinimumWidthAndGapWithoutShrinkingFonts(bool modern, int count, int width) {
         string source = Source(count);
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width };
         Assert.True(ZenUmlPixelLayout.Arrange(document, options, null, out var drawing, out var size));
         Assert.True(MathF.Min(1, width / size.X) >= 0.8125f, "Implicit minima must leave the ordinary fitted labels readable.");

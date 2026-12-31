@@ -12,7 +12,7 @@ public sealed class AgentflowBulletTests {
     [Fact]
     public void WrappedBullets_KeepHangingIndentAndRetainOriginalLabel() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("%%{init: {\"agentflow\":{\"wrappingWidth\":90}}}%%\nagentflow-beta\nA@{label: \"- One **bold** item with more words to wrap\\n  - Nested *item* with more words to wrap\", labelType: markdown}");
+        MermaidDocument document = context.ParseReused("%%{init: {\"agentflow\":{\"wrappingWidth\":90}}}%%\nagentflow-beta\nA@{label: \"- One **bold** item with more words to wrap\\n  - Nested *item* with more words to wrap\", labelType: markdown}");
         string original = "";
         foreach (AgentflowNode node in document.Descendants<AgentflowNode>())
             original = node.GetLabelText();
@@ -43,7 +43,7 @@ public sealed class AgentflowBulletTests {
     [InlineData("string")]
     public void LiteralLabelTypes_KeepListMarkers(string type) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("agentflow-beta\nA@{label: \"- First\\n  - Second\",labelType: " + type + "}");
+        MermaidDocument document = context.ParseReused("agentflow-beta\nA@{label: \"- First\\n  - Second\",labelType: " + type + "}");
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         Assert.True(FlowchartPixelLayout.Arrange(document, options, null, true, out var builder, out _, out _));
         Assert.Equal(new[] { "- First", "- Second" }, builder.Labels.Select(label => label.Value));
@@ -55,7 +55,7 @@ public sealed class AgentflowBulletTests {
     public void BulletLabels_MatchBrowserMarkersTextAndInlineStyles(string id) {
         JsonElement entry = Corpus.RootElement.GetProperty("cases").EnumerateArray().Single(item => item.GetProperty("id").GetString() == id);
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("%%{init: {\"agentflow\":{\"wrappingWidth\":1000}}}%%\n" + entry.GetProperty("source").GetString()!);
+        MermaidDocument document = context.ParseReused("%%{init: {\"agentflow\":{\"wrappingWidth\":1000}}}%%\n" + entry.GetProperty("source").GetString()!);
         Assert.False(document.HasErrors);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         Assert.True(FlowchartPixelLayout.Arrange(document, options, null, true, out var builder, out _, out _));

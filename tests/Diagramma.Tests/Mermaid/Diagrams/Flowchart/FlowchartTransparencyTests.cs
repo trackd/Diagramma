@@ -120,7 +120,7 @@ public sealed class FlowchartTransparencyTests {
     public void Opacity_FadesAShapeAndItsText(string head, string style, string faded, int alpha) {
         const string body = "subgraph g[Group]\nA[Alpha] -- word --> B[Beta]\nend\n";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(head + body + style);
+        MermaidDocument document = context.ParseReused(head + body + style);
         Assert.True(((Diagramma.Mermaid.IPixelLayout)document.Parser!).Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var scene, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.All(scene.Labels, label => Assert.Equal(label.Value == faded ? alpha : 255, label.Alpha ?? 255));
@@ -130,7 +130,7 @@ public sealed class FlowchartTransparencyTests {
 
         static string Cells(string source) {
             using var context = new MermaidParserContext();
-            return MermaidDiagram.ArrangeText(context.Parse(source)).ToText(CellCharset.Unicode);
+            return MermaidDiagram.ArrangeText(context.ParseReused(source)).ToText(CellCharset.Unicode);
         }
     }
 
@@ -142,7 +142,7 @@ public sealed class FlowchartTransparencyTests {
     [InlineData("classDiagram\nnamespace g {\nclass A\n}\n")]
     public void TheDefaultClass_LeavesTheGroupsAsTheyAre(string source) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source + "classDef default fill:#123456");
+        MermaidDocument document = context.ParseReused(source + "classDef default fill:#123456");
         Assert.True(((Diagramma.Mermaid.IPixelLayout)document.Parser!).Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var scene, out var size));
         var painted = scene.Commands.Where(command => command.Ink.Rgb == 0x123456 && command.Kind is not (Diagramma.Rendering.PixelCommandKind.StrokeLine)).ToArray();
         Assert.Single(painted);
@@ -156,7 +156,7 @@ public sealed class FlowchartTransparencyTests {
     [InlineData("agentflow-beta LR", "linkStyle 0 font-weight:bold", LabelDecoration.Bold)]
     public void LinkStyles_SetTheFontOfTheLabel(string head, string style, LabelDecoration decoration) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(head + "\nA -->|word| B\n" + style);
+        MermaidDocument document = context.ParseReused(head + "\nA -->|word| B\n" + style);
         Assert.True(((Diagramma.Mermaid.IPixelLayout)document.Parser!).Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var scene, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         GeometryLabel label = Assert.Single(scene.Labels, label => label.Value == "word");
@@ -178,7 +178,7 @@ public sealed class FlowchartTransparencyTests {
         Assert.Contains("<text", drawn, StringComparison.Ordinal);
 
         string Svg(string text) {
-            MermaidDocument document = context.Parse(text);
+            MermaidDocument document = context.ParseReused(text);
             PixelScene? scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
             Assert.Empty(document.Diagnostics.ToArray());
             return SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(scene), new RasterOptions());
@@ -191,7 +191,7 @@ public sealed class FlowchartTransparencyTests {
     [InlineData("swimlane-beta LR")]
     public void CodeInAMarkdownString_IsDrawnAsItsText(string head) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(head + "\nA[\"`one `x` two`\"] --> B");
+        MermaidDocument document = context.ParseReused(head + "\nA[\"`one `x` two`\"] --> B");
         Assert.True(((Diagramma.Mermaid.IPixelLayout)document.Parser!).Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var scene, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal("one x twoB", string.Concat(scene.Labels.Select(label => label.Value)));
@@ -206,7 +206,7 @@ public sealed class FlowchartTransparencyTests {
     public void SymbolShapes_ShowNoLabel(string shape) {
         foreach (string label in new[] { "one", "two<br/>lines", "`**bold**`" }) {
             using var context = new MermaidParserContext();
-            MermaidDocument document = context.Parse("flowchart LR\nA@{ shape: " + shape + ", label: \"" + label + "\" } --> B");
+            MermaidDocument document = context.ParseReused("flowchart LR\nA@{ shape: " + shape + ", label: \"" + label + "\" } --> B");
             Assert.True(((Diagramma.Mermaid.IPixelLayout)document.Parser!).Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var scene, out _));
             Assert.Equal("B", Assert.Single(scene.Labels).Value);
         }

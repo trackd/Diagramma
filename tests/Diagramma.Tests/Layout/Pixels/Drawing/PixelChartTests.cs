@@ -56,7 +56,7 @@ public sealed class PixelChartTests {
 
     private static (List<GeometryLabel> Labels, Vector2 Size) Labels(string source, PixelLayoutOptions? options = null) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors, string.Join("; ", document.Diagnostics.ToArray().Select(d => $"{d.Code}: {document.Text(d.Span)}")));
         bool drawn = ((IPixelLayout)document.Parser!).Arrange(document, options ?? new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out PixelSceneBuilder scene, out Vector2 size);
         Assert.True(drawn, string.Join("; ", document.Diagnostics.ToArray().Select(d => $"{d.Code}: {document.Text(d.Span)}")));

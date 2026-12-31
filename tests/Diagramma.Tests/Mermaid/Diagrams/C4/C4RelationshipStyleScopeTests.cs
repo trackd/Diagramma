@@ -12,7 +12,7 @@ public sealed class C4RelationshipStyleScopeTests {
     public void RelationshipStyles_OnlyAffectEarlierAuthoredDirectedPairs(bool modern) {
         const string body = "Rel(a,b,\"Earlier\")\nRel(b,a,\"Reverse\")\nUpdateRelStyle(a,b,$textColor=\"#123456\",$lineColor=\"#abcdef\")\nRel(a,b,\"Later\")";
         using var context = new MermaidParserContext();
-        var document = context.Parse(Nodes + body);
+        var document = context.ParseReused(Nodes + body);
         var graph = Arrange(document, modern);
         Assert.Equal(3, graph.Lines.Count);
         AssertStyle(graph, "Earlier", 0x123456, 0xabcdef);
@@ -36,7 +36,7 @@ public sealed class C4RelationshipStyleScopeTests {
         foreach (bool modern in new[] { false, true }) {
             using var context = new MermaidParserContext();
             string pair = reverseStyle ? "b,a" : "a,b";
-            var document = context.Parse(Nodes + macro + "(a,b,\"Target\")\nUpdateRelStyle(" + pair + ",$textColor=\"#123456\",$lineColor=\"#abcdef\")");
+            var document = context.ParseReused(Nodes + macro + "(a,b,\"Target\")\nUpdateRelStyle(" + pair + ",$textColor=\"#123456\",$lineColor=\"#abcdef\")");
             var graph = Arrange(document, modern);
             Assert.Single(graph.Lines);
             AssertStyle(graph, "Target", styled ? 0x123456 : DefaultInk(modern), styled ? 0xabcdef : DefaultInk(modern));
@@ -50,7 +50,7 @@ public sealed class C4RelationshipStyleScopeTests {
     public void RepeatedStyles_UpdateEveryEarlierDuplicateAndKeepSelfPairsSeparate(bool modern) {
         const string body = "Rel(a,b,\"First\")\nRel(a,b,\"Second\")\nRel(a,a,\"Self\")\nUpdateRelStyle(a,b,$textColor=\"red\")\nUpdateRelStyle(a,b,$textColor=\"#123456\",$lineColor=\"#abcdef\")\nUpdateRelStyle(a,a,$textColor=\"#654321\")";
         using var context = new MermaidParserContext();
-        var document = context.Parse(Nodes + body);
+        var document = context.ParseReused(Nodes + body);
         var graph = Arrange(document, modern);
         Assert.Equal(3, graph.Lines.Count);
         AssertStyle(graph, "First", 0x123456, 0xabcdef);
@@ -65,7 +65,7 @@ public sealed class C4RelationshipStyleScopeTests {
     public void StylesWithoutAnEarlierPair_AreNoopsAndDoNotColorFutureRelations(string pair) {
         foreach (bool modern in new[] { false, true }) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(Nodes + "UpdateRelStyle(" + pair + ",$textColor=\"#123456\")\nRel(a,b,\"Later\")");
+            var document = context.ParseReused(Nodes + "UpdateRelStyle(" + pair + ",$textColor=\"#123456\")\nRel(a,b,\"Later\")");
             var graph = Arrange(document, modern);
             Assert.Single(graph.Lines);
             AssertStyle(graph, "Later", DefaultInk(modern), DefaultInk(modern));

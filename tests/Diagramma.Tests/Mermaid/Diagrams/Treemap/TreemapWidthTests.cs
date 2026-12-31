@@ -17,7 +17,7 @@ public sealed class TreemapWidthTests {
         string source = "treemap-beta\n\"" + parent + "\"\n  \"Build\": 6\n  \"Test\": 3\n  \"Docs\": 1";
         var font = new LabelFont { Kind = monospace ? LabelFontKind.Monospace : LabelFontKind.Sans, Size = monospace ? 20 : 16 };
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.True(TreemapLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300, Font = font }, null, out var builder, out var size));
         var header = builder.Labels.Where(label => label.Decoration.HasFlag(LabelDecoration.Bold)).ToArray();
         Assert.Equal(parent.Replace(" ", ""), string.Concat(header.Select(label => label.Value.Replace(" ", ""))));
@@ -37,7 +37,7 @@ public sealed class TreemapWidthTests {
     public void AllZeroValues_ArrangeWithoutInventingPositiveAreas(bool modern) {
         const string source = "treemap-beta\n\"Budget\"\n  \"Zero\": 0\n  \"Nothing\": 0";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.True(TreemapLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300 }, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.True(float.IsFinite(size.X) && float.IsFinite(size.Y) && size.X > 0 && size.Y > 0);
@@ -70,7 +70,7 @@ public sealed class TreemapWidthTests {
 
         static (PixelSceneBuilder Scene, Vector2 Size) Arranged(string text) {
             using var context = new MermaidParserContext();
-            Assert.True(TreemapLayout.Arrange(context.Parse(text), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var scene, out var size));
+            Assert.True(TreemapLayout.Arrange(context.ParseReused(text), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var scene, out var size));
             return (scene, size);
         }
     }
@@ -82,7 +82,7 @@ public sealed class TreemapWidthTests {
     [InlineData(true, 600)]
     public void ImplicitCanvas_FitsHostWhileRetainingHierarchyAndLeafMeaning(bool modern, int width) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source);
+        var document = context.ParseReused(Source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width };
         Assert.True(TreemapLayout.Arrange(document, options, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -133,7 +133,7 @@ public sealed class TreemapWidthTests {
     [InlineData("---\nconfig:\n  treemap:\n    valueFormat: '$0,0'\n---\ntreemap\n\"Budget\"\n    \"Operations\"\n        \"Salaries\": 700000\n        \"Equipment\": 200000\n        \"Supplies\": 100000\n    \"Marketing\"\n        \"Advertising\": 400000\n        \"Events\": 100000", "$700,000 $200,000 $100,000 $400,000")]
     public void LowLeaves_KeepTheirNumbersReadable(string source, string numbers) {
         using var context = new MermaidParserContext();
-        Assert.True(TreemapLayout.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 }, null, out var builder, out var size));
+        Assert.True(TreemapLayout.Arrange(context.ParseReused(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 }, null, out var builder, out var size));
         Assert.All(builder.Labels, label => Assert.True(label.FontSize * MathF.Min(1, 300 / size.X) >= 7.99f, label.Value));
         foreach (string number in numbers.Split(' '))
             Assert.Contains(builder.Labels, label => label.Value == number);
@@ -143,7 +143,7 @@ public sealed class TreemapWidthTests {
     [Fact]
     public void ValuesOfANarrowMap_HaveAReadableSizeWhereTheyFit() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("treemap-beta\n\"https://a.example/b?c=d&e=f\": 73\n\"Stock\": 63");
+        var document = context.ParseReused("treemap-beta\n\"https://a.example/b?c=d&e=f\": 73\n\"Stock\": 63");
         Assert.Equal(8, Value(300));
         Assert.Equal(MathF.Round(Label(null).FontSize * 0.6f), Value(null));
 

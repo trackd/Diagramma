@@ -19,7 +19,7 @@ public sealed class HostClassStylesTests {
     public void ResolvedClasses_OverridePaletteInSourceOrderAndRetainOriginalSpans(string family, bool modern, string newline) {
         string source = ("%% 😀\n" + Body(family)).Replace("\n", newline, StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray());
         var resolver = new Resolver();
         var scene = Arrange(document, modern, resolver);
@@ -40,7 +40,7 @@ public sealed class HostClassStylesTests {
         var (min, max) = scene.PartBounds(alpha);
         Assert.Equal(alpha, scene.HitTest((min + max) / 2, 0));
         Assert.Contains("a[Alpha]", document.Text(scene.Parts[alpha].SourceSpan!.Value).ToString(), StringComparison.Ordinal);
-        context.Parse("pie\n\"Different\":1");
+        context.ParseReused("pie\n\"Different\":1");
         Assert.Equal("#a12345", (string?)label.Attribute("fill"));
     }
 
@@ -49,7 +49,7 @@ public sealed class HostClassStylesTests {
     public void UnresolvedClasses_KeepFallbackAndReportNamesAtRenderTime(string family, bool modern, string newline) {
         string source = Body(family).Replace("\n", newline, StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray());
         var fallback = Arrange(document, modern, null);
         var missing = Arrange(document, modern, new Resolver { Available = false });
@@ -64,7 +64,7 @@ public sealed class HostClassStylesTests {
     [MemberData(nameof(Families))]
     public void HostAnswers_ArePerRenderAndIndependentOfSourceThemeOptOut(string family, bool modern, string newline) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Body(family).Replace("\n", newline, StringComparison.Ordinal));
+        var document = context.ParseReused(Body(family).Replace("\n", newline, StringComparison.Ordinal));
         var resolver = new Resolver();
         var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
             ClassResolver = resolver };
@@ -82,7 +82,7 @@ public sealed class HostClassStylesTests {
     [InlineData("kanban")]
     public void ClassBudget_RejectsTheFirstExcessNameBeforeCallingTheHost(string family) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Body(family));
+        var document = context.ParseReused(Body(family));
         var resolver = new Resolver();
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { ClassResolver = resolver, MaxStyleEntries = 2 }));
         Assert.Equal(new[] { "column", "accent" }, resolver.Calls.Select(call => call.Name));
@@ -95,7 +95,7 @@ public sealed class HostClassStylesTests {
     [InlineData("kanban")]
     public void ExactClassBudget_AcceptsAllNamesAndCellsDoNotCallTheHost(string family) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Body(family));
+        var document = context.ParseReused(Body(family));
         var resolver = new Resolver();
         Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { ClassResolver = resolver, MaxStyleEntries = 4 }));
         Assert.Equal(4, resolver.Calls.Count);
@@ -109,7 +109,7 @@ public sealed class HostClassStylesTests {
     [InlineData("kanban")]
     public void InvalidHostDash_KeepsFallbackAndDoesNotPaintPartialStyle(string family) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Body(family));
+        var document = context.ParseReused(Body(family));
         var fallback = Arrange(document, false, null);
         var invalid = Arrange(document, false, new Resolver { InvalidDash = true });
         Assert.Equal(SvgEncoder.EncodeToString(fallback, new RasterOptions()), SvgEncoder.EncodeToString(invalid, new RasterOptions()));
@@ -118,7 +118,7 @@ public sealed class HostClassStylesTests {
     [Fact]
     public void ApplyingResolvedClasses_DoesNotAllocateSourceStringsOrLookupTables() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("mindmap\nRoot\n  :::accent"); // `Root:::accent` is one bare id in Mermaid 13
+        var document = context.ParseReused("mindmap\nRoot\n  :::accent"); // `Root:::accent` is one bare id in Mermaid 13
         var spans = new List<SourceSpan>();
         foreach (var decoration in document.Descendants<MindmapClass>())
             spans.Add(decoration.NamesSpan);
@@ -137,7 +137,7 @@ public sealed class HostClassStylesTests {
     public void LaterMindmapClasses_ReplaceEarlierOnes() {
         using var context = new MermaidParserContext();
         var resolver = new Resolver();
-        PixelScene replaced = Arrange(context.Parse("mindmap\n  root[Root]\n    a[Alpha]\n    :::accent\n    ::icon(x)\n    :::quiet\n    b[Beta]\n    :::column"), false, resolver);
+        PixelScene replaced = Arrange(context.ParseReused("mindmap\n  root[Root]\n    a[Alpha]\n    :::accent\n    ::icon(x)\n    :::quiet\n    b[Beta]\n    :::column"), false, resolver);
         Assert.Equal(["quiet", "column"], resolver.Calls.Select(call => call.Name));
         Assert.DoesNotContain("#1a2b3c", SvgEncoder.EncodeToString(replaced, new RasterOptions()), StringComparison.Ordinal);
     }
@@ -148,7 +148,7 @@ public sealed class HostClassStylesTests {
     public void KanbanClassBorder_DoesNotReplacePriorityStripeOrTicketLink(bool modern) {
         const string source = "%%{init:{'kanban':{'ticketBaseUrl':'https://example.test/#TICKET#'}}}%%\nkanban\n  todo[To do]\n    a[Alpha]@{priority: 'High', ticket: '42'}\n    :::accent";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Arrange(document, modern, new Resolver());
         string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
         Assert.Contains("#1a2b3c", svg, StringComparison.Ordinal);

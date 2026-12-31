@@ -29,7 +29,7 @@ public sealed class EntityCellMarkdownTests {
     [Fact]
     public void StyledCells_TakeTheirMeasuredWidth() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("erDiagram\nCAR {\n  int x \"a **bold** and *it*\"\n}");
+        var document = context.ParseReused("erDiagram\nCAR {\n  int x \"a **bold** and *it*\"\n}");
         Assert.True(EntityLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var drawing, out _));
         var runs = drawing.Labels.Where(label => label.Value is "a " or "bold" or " and " or "it").OrderBy(label => label.Left).ToArray();
         Assert.Equal(4, runs.Length);
@@ -39,7 +39,7 @@ public sealed class EntityCellMarkdownTests {
 
     private static IEnumerable<string> Cells(string source, DiagramTheme theme) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.True(EntityLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out var drawing, out _));
         Assert.False(document.HasErrors);
         return drawing.Labels.Skip(1).Select(label =>
@@ -50,7 +50,7 @@ public sealed class EntityCellMarkdownTests {
     [Fact]
     public void ANameOnTwoLines_IsNoAttribute() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("erDiagram\nORDER[\"two<br/>lines\"]\nITEM[\"a<br>b\"] {\nint c\n}");
+        MermaidDocument document = context.ParseReused("erDiagram\nORDER[\"two<br/>lines\"]\nITEM[\"a<br>b\"] {\nint c\n}");
         Assert.True(((IPixelLayout)document.Parser!).Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var scene, out _));
         Assert.Equal(["a", "b", "c", "int", "lines", "two"], scene.Labels.Select(label => label.Value).Order(StringComparer.Ordinal));
     }

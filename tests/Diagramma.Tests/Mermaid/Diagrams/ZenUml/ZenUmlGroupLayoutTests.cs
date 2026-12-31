@@ -12,7 +12,7 @@ public sealed class ZenUmlGroupLayoutTests {
     public void DisjointGroupCaptions_KeepTheirSharedHeadingRow(bool modern, int width) {
         const string source = "zenuml\ngroup First {A}\ngroup Second {B}\nA->B: Read";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width,
         }, null, out var drawing, out _));
@@ -30,7 +30,7 @@ public sealed class ZenUmlGroupLayoutTests {
     public void MultilineGroupCaptions_ReserveTheirEntireMeasuredHeightAndKeepEachLineSelectable(bool modern, float fontSize) {
         const string source = "zenuml\ngroup \"First\\nlayer\" {A\nB}\ngroup \"Second\\nlayer\" {A\nB}\nA->B: Read";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
@@ -57,7 +57,7 @@ public sealed class ZenUmlGroupLayoutTests {
     public void CoincidentGroupCaptions_UseMeasuredSeparateRowsAndSelectTheirOwnSource(bool modern, float fontSize) {
         const string source = "zenuml\ngroup First {A\nB}\ngroup Second {A\nB}\ngroup Third {A\nB}\nA->B: Read";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
@@ -86,7 +86,7 @@ public sealed class ZenUmlGroupLayoutTests {
     public void EarlierGroupCaption_SelectsItsOwnSourceOverLaterBackground() {
         const string source = "zenuml\ngroup First {A}\nB\ngroup Second {A\nC}\nA->C: Read";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions { Width = 600 }, null, out var drawing, out var size));
         var label = Assert.Single(drawing.Labels, label => label.Value == "First");
         var scene = drawing.Build(size.X, size.Y);
@@ -106,7 +106,7 @@ public sealed class ZenUmlGroupLayoutTests {
             ? "zenuml\ngroup First {A\nB}\nC\ngroup Second {C\nA}\nB->C: Move"
             : "zenuml\ngroup First {A}\nB\ngroup Second {A\nC}\nA->B: Read\nB->C: Load";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 600,

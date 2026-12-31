@@ -54,7 +54,7 @@ public sealed class ChartConfigurationTests {
         bool Authored(string key) => source.Contains("\"" + key + "\":", StringComparison.Ordinal) || source.Contains(key + ":", StringComparison.Ordinal);
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             var before = Syntax(document);
             var expected = entry.GetProperty("config");
             var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
@@ -170,14 +170,14 @@ public sealed class ChartConfigurationTests {
     [Fact]
     public void NumericLimitsAndNumericStrings_AreExplicitAndFinite() {
         using var context = new MermaidParserContext();
-        var maximum = context.Parse(Init("sankey", "\"width\":16384, \"height\":16384, \"nodeWidth\":0, \"nodePadding\":0"));
+        var maximum = context.ParseReused(Init("sankey", "\"width\":16384, \"height\":16384, \"nodeWidth\":0, \"nodePadding\":0"));
         var size = SankeyConfiguration.SankeySize(maximum);
         Assert.Equal(16384, size.Width);
         Assert.Equal(16384, size.Height);
         Assert.Equal(0, size.NodeWidth);
         Assert.Equal(0, size.NodePadding);
         Assert.Empty(maximum.Diagnostics.ToArray());
-        var quoted = context.Parse(Init("xychart", "\"width\":\"520.5\", \"height\":\"360\""));
+        var quoted = context.ParseReused(Init("xychart", "\"width\":\"520.5\", \"height\":\"360\""));
         Assert.Equal((521, 360), CartesianConfiguration.CartesianSize(quoted));
         Assert.Empty(quoted.Diagnostics.ToArray());
     }
@@ -186,7 +186,7 @@ public sealed class ChartConfigurationTests {
     public void InvalidSettings_WarnOnceAndUseAppearanceFallbacks(string type, string key, string value) {
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(Init(type, "\"" + key + "\":" + value));
+            var document = context.ParseReused(Init(type, "\"" + key + "\":" + value));
             var options = new PixelLayoutOptions { DefaultTheme = theme };
             var baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(type == "xychart" ? XY : Sankey, options));
             for (int repeat = 0; repeat < 2; repeat++) {

@@ -15,7 +15,7 @@ public sealed class ZenUmlQuotedKeywordTests {
     public void QuotedKeywordIdentity_RetainsAliasesEndpointsAndExactOriginalRanges(string keyword) {
         string source = "zenuml\n\"" + keyword + "\" as \"Readable keyword\"\nClient->\"" + keyword + "\": Read\n\"" + keyword + "\".fetch(){\"" + keyword + "\"->Worker: Nested}\nEnd.read()";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         int identities = 0;
         foreach (var participant in document.Descendants<ZenUmlParticipant>()) {
@@ -53,7 +53,7 @@ public sealed class ZenUmlQuotedKeywordTests {
     public void QuotedBranchNames_DoNotBecomeSectionsOfThePreviousFrame() {
         const string source = "zenuml\nif(ready){Api.read()}\n\"else\".read()\ntry{Store.load()}\n\"catch\".read()\n\"finally\".read()";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         var roots = new List<string>();
         foreach (var diagram in document.Root.Children<ZenUmlDiagram>())
@@ -82,7 +82,7 @@ public sealed class ZenUmlQuotedKeywordAllocationTests {
         using var context = new MermaidParserContext();
         int checksum = 0;
         void Parse() {
-            var document = context.Parse(source, ZenUmlParser.Instance);
+            var document = context.ParseReused(source, ZenUmlParser.Instance);
             if (document.HasErrors)
                 throw new InvalidOperationException("Quoted keywords must remain identifiers.");
             foreach (var participant in document.Descendants<ZenUmlParticipant>())

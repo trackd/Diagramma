@@ -653,7 +653,7 @@ public sealed class SwimlaneUsecaseTests {
             for (int round = 0; round < 500; round++) {
                 int at = random.Next(source.Length), length = random.Next(1, 14);
                 string broken = round % 2 == 0 ? source.Remove(at, Math.Min(length, source.Length - at)) : source.Insert(at, "\"`[]{}():@<>-,'\n"[random.Next(16)].ToString());
-                MermaidDocument document = context.Parse(broken);
+                MermaidDocument document = context.ParseReused(broken);
                 if (document.Parser is not null && OrNull.Arrange(document) is null)
                     Assert.NotEmpty(Codes(document));
             }
@@ -672,15 +672,15 @@ public sealed class SwimlaneUsecaseTests {
     public void EveryBeginning_IsRead() {
         using var context = new MermaidParserContext();
         for (int length = 12; length <= Cases.Length; length++)
-            context.Parse(Cases[..length]);
+            context.ParseReused(Cases[..length]);
     }
 
     [Fact]
     public void Parsing_AllocatesNothing() {
         using var context = new MermaidParserContext();
         Assert.Equal(0, Allocations.Measure(() => {
-            context.Parse("swimlane-beta");
-            context.Parse(Cases);
+            context.ParseReused("swimlane-beta");
+            context.ParseReused(Cases);
         }));
     }
 }

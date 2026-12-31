@@ -112,7 +112,7 @@ public sealed class StyleValueTests {
         foreach (string over in new[] { "classDef a fill:red\nclassDef b fill:red\nclassDef c fill:red", $"{assign} a\n{assign} b\n{assign} c",
             $"{Numbered(style, 0)} fill:red\n{Numbered(style, 1)} fill:red\n{Numbered(style, 2)} fill:red" }) {
             using var context = new MermaidParserContext();
-            using MermaidDocument document = context.Parse(head[..at] + Lines(3, i => Numbered(box, i)) + (over.StartsWith(assign, StringComparison.Ordinal) ? box + "\n" : "") + over);
+            using MermaidDocument document = context.ParseReused(head[..at] + Lines(3, i => Numbered(box, i)) + (over.StartsWith(assign, StringComparison.Ordinal) ? box + "\n" : "") + over);
             Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxStyleEntries = 2 }));
             Diagnostic error = Assert.Single(document.Diagnostics.ToArray(), static item => item.Severity == DiagnosticSeverity.Error);
             Assert.Equal(DiagnosticCode.StyleLimitExceeded, error.Code);
@@ -131,7 +131,7 @@ public sealed class StyleValueTests {
         Assert.Contains("#000000", svg, StringComparison.Ordinal);
         Assert.Contains("#00012b", svg, StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        using MermaidDocument document = context.Parse(source);
+        using MermaidDocument document = context.ParseReused(source);
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxStyleEntries = 299 }));
         Diagnostic error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.StyleLimitExceeded, error.Code);
@@ -146,9 +146,9 @@ public sealed class StyleValueTests {
     public void C4Updates_HaveTheLimitOfStyles(string relation, string update) {
         string source = $"C4Context\nPerson(A, \"a\")\nPerson(B, \"b\")\n{relation}\n" + Lines(4096, _ => update);
         using var context = new MermaidParserContext();
-        using (MermaidDocument most = context.Parse(source))
+        using (MermaidDocument most = context.ParseReused(source))
             Assert.NotNull(MermaidDiagram.Arrange(most));
-        using MermaidDocument document = context.Parse(source + update);
+        using MermaidDocument document = context.ParseReused(source + update);
         Assert.Null(OrNull.Arrange(document));
         Diagnostic error = Assert.Single(document.Diagnostics.ToArray(), static item => item.Severity == DiagnosticSeverity.Error);
         Assert.Equal(DiagnosticCode.StyleLimitExceeded, error.Code);
@@ -217,7 +217,7 @@ public sealed class StyleValueTests {
     private static async Task Bounded(string source, bool? draws) {
         string svg = await Task.Run(() => {
             using var context = new MermaidParserContext();
-            return OrNull.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }) is PixelScene scene
+            return OrNull.Arrange(context.ParseReused(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }) is PixelScene scene
                 ? FlatSvg.EncodeToString(scene, new RasterOptions()) : string.Empty;
         }).WaitAsync(TimeSpan.FromSeconds(30));
         if (draws is { } drawn)
@@ -369,13 +369,13 @@ public sealed class StyleValueTests {
             string source = statement + "font-size:" + size;
             string[] expected = warns ? [size] : [];
             using var context = new MermaidParserContext();
-            MermaidDocument document = context.Parse(source);
+            MermaidDocument document = context.ParseReused(source);
             Assert.NotNull(MermaidDiagram.Arrange(document));
             Assert.Equal(expected, Dropped(document));
             // The same document again, and the text of a new one.
             Assert.NotNull(MermaidDiagram.Arrange(document));
             Assert.Equal(expected, Dropped(document));
-            document = context.Parse(source);
+            document = context.ParseReused(source);
             Assert.NotNull(MermaidDiagram.ArrangeText(document));
             Assert.Equal(expected, Dropped(document));
 
@@ -393,7 +393,7 @@ public sealed class StyleValueTests {
 
         static DiagnosticCode[] Codes(string theme, string size) {
             using var context = new MermaidParserContext();
-            MermaidDocument document = context.Parse("---\nconfig:\n  theme: " + theme + "\n---\nflowchart TD\n A[Alpha]\n style A font-size:" + size);
+            MermaidDocument document = context.ParseReused("---\nconfig:\n  theme: " + theme + "\n---\nflowchart TD\n A[Alpha]\n style A font-size:" + size);
             Assert.NotNull(MermaidDiagram.Arrange(document));
             return [.. document.Diagnostics.ToArray().Select(static diagnostic => diagnostic.Code)];
         }
@@ -498,7 +498,7 @@ public sealed class StyleValueTests {
 
     private static XElement Draw(string source, out Diagnostic[] diagnostics) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         diagnostics = document.Diagnostics.ToArray();
         return XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;

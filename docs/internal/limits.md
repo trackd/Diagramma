@@ -3,8 +3,8 @@
 Diagramma parses untrusted source in-process, so every path is bounded. When a
 limit is hit, the source still parses, the limit is reported as a diagnostic
 on `MermaidDocument.Diagnostics`, and `Arrange` and `ArrangeText` throw
-(`TryArrange` and `TryArrangeText` return false). The three warnings below, MD329,
-MD331 and MD332, still draw. Each layout or render of a document replaces what
+(`TryArrange` and `TryArrangeText` return false). The three warnings below, DGM329,
+DGM331 and DGM332, still draw. Each layout or render of a document replaces what
 the one before it reported; what the parse found stays.
 Limits are reported by layout, never by the parser: a parser rejects only
 what Mermaid 13 rejects, plus sanity guards such as number overflow.
@@ -24,21 +24,21 @@ The common codes:
 
 | Code | Name | Meaning |
 |---|---|---|
-| MD302 | `TooManyEdges` | more edges than the budget |
-| MD306 | `LayoutFailed` | no limit: a link finds no way past the boxes, or the drawing has a size no image can have, for a block diagram one over 8,388,608 pixels wide or high, past which positions are no longer exact (the message names it); on the cell path never for width |
-| MD308 | `SourceTooLarge` | source too long for the cell scene path |
-| MD359 | `TooManyVertices` | the layout needs more boxes, border crossings and bends than `MaxVertices`: the boxes alone in the layered engine, boxes and routes in every other |
-| MD309 | `TooManyNodes` | more nodes, groups or chart items than the budget |
-| MD304 / MD311 | `SubgraphTooDeep` / `NestingTooDeep` | groups nested deeper than the budget; MD311 also where they nest deeper than the thread's stack holds ([below](#the-threads-stack)) |
-| MD310 | `TooManyStatements` | too many statements of one kind (for example class members) |
-| MD313 | `MetadataTooLong` | front matter or title/accessibility text too long |
-| MD314 / MD315 | `IdentifierTooLong` / `TextTooLong` | an id or label longer than the budget |
-| MD361 | `LabelTooLong` | a label or note too long for the cell scene path |
-| MD322 | `StyleLimitExceeded` | too many style-table or assigned-class entries |
-| MD329 | `CellsTooWide` | warning: the cell drawing is wider than the width asked for and is drawn at its own width (Mermaid's `ASCII_TOO_WIDE`) |
-| MD330 | `DrawingTooLarge` | the cell drawing would be past the cell path's size limit: 240 columns, 512 rows or 65,536 cells (graphs: 512 columns, 2,048 rows, 262,144 cells; sequence and ZenUML: 2,048 rows, 262,144 cells) |
-| MD331 | `StraightRoutes` | warning: the cell router, or the router of an architecture or block diagram or of YAML references and of JSON and YAML links under `tidy-tree`, `compass` and `grid` (named by line), found no route for some edges within its search budget, and they are drawn on a plain route (Mermaid's `ASCII_ROUTE`), in text behind the boxes and labels in the way; or a swimlane took all the steps it has for its size, and the links the message counts are on plain routes, or not tidied to the end; in SVG and PNG, a layered graph is past `MaxVertices` and its longest edges are drawn straight |
-| MD332 | `BlockTruncated` | warning: a block span over 1,000 columns or a `space` over 100,000 cells is cut to that, once per diagram (Mermaid's `BLOCK_TRUNCATED`); the pixel and cell layouts then draw spans and spaces of at most 64 columns, cutting wider ones with a `ValueOutOfRange` warning |
+| DGM302 | `TooManyEdges` | more edges than the budget |
+| DGM306 | `LayoutFailed` | no limit: a link finds no way past the boxes, or the drawing has a size no image can have, for a block diagram one over 8,388,608 pixels wide or high, past which positions are no longer exact (the message names it); on the cell path never for width |
+| DGM308 | `SourceTooLarge` | source too long for the cell scene path |
+| DGM359 | `TooManyVertices` | the layout needs more boxes, border crossings and bends than `MaxVertices`: the boxes alone in the layered engine, boxes and routes in every other |
+| DGM309 | `TooManyNodes` | more nodes, groups or chart items than the budget |
+| DGM304 / DGM311 | `SubgraphTooDeep` / `NestingTooDeep` | groups nested deeper than the budget; DGM311 also where they nest deeper than the thread's stack holds ([below](#the-threads-stack)) |
+| DGM310 | `TooManyStatements` | too many statements of one kind (for example class members) |
+| DGM313 | `MetadataTooLong` | front matter or title/accessibility text too long |
+| DGM314 / DGM315 | `IdentifierTooLong` / `TextTooLong` | an id or label longer than the budget |
+| DGM361 | `LabelTooLong` | a label or note too long for the cell scene path |
+| DGM322 | `StyleLimitExceeded` | too many style-table or assigned-class entries |
+| DGM329 | `CellsTooWide` | warning: the cell drawing is wider than the width asked for and is drawn at its own width (Mermaid's `ASCII_TOO_WIDE`) |
+| DGM330 | `DrawingTooLarge` | the cell drawing would be past the cell path's size limit: 240 columns, 512 rows or 65,536 cells (graphs: 512 columns, 2,048 rows, 262,144 cells; sequence and ZenUML: 2,048 rows, 262,144 cells) |
+| DGM331 | `StraightRoutes` | warning: the cell router, or the router of an architecture or block diagram or of YAML references and of JSON and YAML links under `tidy-tree`, `compass` and `grid` (named by line), found no route for some edges within its search budget, and they are drawn on a plain route (Mermaid's `ASCII_ROUTE`), in text behind the boxes and labels in the way; or a swimlane took all the steps it has for its size, and the links the message counts are on plain routes, or not tidied to the end; in SVG and PNG, a layered graph is past `MaxVertices` and its longest edges are drawn straight |
+| DGM332 | `BlockTruncated` | warning: a block span over 1,000 columns or a `space` over 100,000 cells is cut to that, once per diagram (Mermaid's `BLOCK_TRUNCATED`); the pixel and cell layouts then draw spans and spaces of at most 64 columns, cutting wider ones with a `ValueOutOfRange` warning |
 
 ## The thread's stack
 
@@ -131,7 +131,7 @@ Other bounds on pixel output:
 - Gantt excludes: as in Mermaid 13, a task whose end excluded days push more
   than 10,000 days fails (`InvalidValue`), and a chart walks at most
   1,500,000 days for excluded days (Mermaid's default `maxLayoutWork`;
-  `GanttScheduleUnresolved`, MD327, past it). Excluded days are not shaded on a chart
+  `GanttScheduleUnresolved`, DGM327, past it). Excluded days are not shaded on a chart
   of 72 months or more (`NotRendered`).
 - Sixel output has at most 256 colours; high-resolution output is quantized.
 - `RasterOptions.Scale` is 1–8. A raster holds at most 16 megapixels
@@ -182,15 +182,15 @@ Mermaid's `EDGE_LIMIT`, `NODE_LIMIT`, `DEPTH_LIMIT`, `SOURCE_LIMIT` or
 `OUTPUT_LIMIT` where it has the same limit.
 
 The `width` argument is the columns to fit. A drawing that cannot fit is drawn
-at its own width, never cropped, with a `CellsTooWide` (MD329) warning; one
+at its own width, never cropped, with a `CellsTooWide` (DGM329) warning; one
 that would need more columns than its type may have at any width fails with
-`DrawingTooLarge` (MD330); a graph's message says how large it is and which limit it is past. Subgraphs, composite
+`DrawingTooLarge` (DGM330); a graph's message says how large it is and which limit it is past. Subgraphs, composite
 states and the like nested in each other are each laid out in every width the others may leave them, and all of one
 render's layouts together may take 200,000,000 cells, each layout counted with something for its boxes; past that the message says so. No corpus drawing takes more than
 1,193,620, and 17 composite states in each other, each with two regions, are drawn. Such a render may allocate up to about
 700 MB in all, and the process took at most 386 MB at once (24 to 32 levels with regions, one render in a new process, .NET 10
 on Windows); 17 levels at 80 columns allocate 25 MB. Edges the cell router cannot place within its search
-budget are drawn straight, with a `StraightRoutes` (MD331) warning. The budget is
+budget are drawn straight, with a `StraightRoutes` (DGM331) warning. The budget is
 13,000,000 steps for one render, over every layout it tries; no corpus drawing takes
 more than 72,184. One link's search takes at most eight times its even share of the steps left, and the layouts at the
 width asked for at most three quarters of them, as a wider one may have room for every link. When no
@@ -288,24 +288,24 @@ names; null is `Standard`, which draws exactly what no profile draws.
   written: untrusted text, not to be printed as it is.
 - The search steps follow `Deadline`: a profile with one gets 4,000,000, and a profile of your own without one gets the normal
   13,000,000, however strict the rest of it is. The route steps of architecture and block diagrams keep the same share, 4/13. Past
-  them the edges left are drawn straight, with a `StraightRoutes` (MD331) warning.
+  them the edges left are drawn straight, with a `StraightRoutes` (DGM331) warning.
 - A scene keeps the profile it was laid out under. What writes it applies that profile's output limits and those of its own
   `ImageOptions.Security`: the stricter of the two, limit by limit.
 - Nothing in a source changes a profile: `securityLevel`, `maxTextSize` and the like in front matter or a directive loosen nothing.
 - A swimlane (`swimlane-beta`, or a flowchart under `layout: swimlane`) takes at most 20,000,000 steps, and 55,000 for each link
   and 100,000 for each box, up to 130,000,000 in all, to route its links and tidy the routes; any profile with a `Deadline` has
   4/13 of that, the same share as for the steps above. The steps are counted, never timed, so a source looks the same on every machine. When they are spent, the
-  tidying stops, the links that are left take the plain route Mermaid 13 falls back to, and one `StraightRoutes` (MD331) warning
+  tidying stops, the links that are left take the plain route Mermaid 13 falls back to, and one `StraightRoutes` (DGM331) warning
   says how many links that is. 130,000,000 steps take about 1.5 s.
 - `References = Checked` asks the icon resolver only for a name or `pack:name` of `[A-Za-z0-9_-]`, and the image resolver only
   for a URL the image check keeps with no `..` segment and no IP-literal host; `None` calls neither.
 - `AllowedTypes` is checked when the type is known and before its parser runs, for the calls that take a source; a parsed document is
-  refused when it is drawn. `DiagramTypeNotAllowed` (MD378), a limit code: the source has no mistake, the host's setting refuses it.
+  refused when it is drawn. `DiagramTypeNotAllowed` (DGM378), a limit code: the source has no mistake, the host's setting refuses it.
 - `AllowedHosts` holds for links and images in SVG, `ScenePart.Link` (also with `KeepUncheckedLinks`) and the image resolver, under every
   `References`. The URL is read three ways, as written, as kept and as decoded, and each must name a listed host. ASCII only, no user name.
 - `UseSourceConfig = false` leaves the front matter `config` and `%%{init}%%` unread: theme, numbers, fonts and layout keys.
-- A source over `MaxSourceLength` is `SourceOverSecurityLimit` (MD372), refused before it is copied or read; an arrange or a text call past
-  `Deadline` is `DeadlineExceeded` (MD373). Both are limit codes (`LIMIT`). `ArrangeText` throws them; to read the reason without an
+- A source over `MaxSourceLength` is `SourceOverSecurityLimit` (DGM372), refused before it is copied or read; an arrange or a text call past
+  `Deadline` is `DeadlineExceeded` (DGM373). Both are limit codes (`LIMIT`). `ArrangeText` throws them; to read the reason without an
   exception, parse with a `MermaidParserContext` and call `TryArrange`: the document has the diagnostic. The
   layout is stopped where it is: the loops that can get long call `WorkWatch.Check`, which also looks at a caller's `CancellationToken`. The
   longest stretch without a check takes about 0.1 s, for a diagram at the size limits. The lower step budgets that a `Deadline` sets, and the

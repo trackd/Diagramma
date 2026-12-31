@@ -25,7 +25,7 @@ public sealed class C4ClassicWidthTests {
         if (form == "rank")
             options = options with { RankSpacing = 90 };
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var natural = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         var narrow = Assert.IsType<PixelScene>(OrNull.Arrange(document, options with { Width = 300 }));
         Assert.Equal(Svg(natural), Svg(narrow));
@@ -35,7 +35,7 @@ public sealed class C4ClassicWidthTests {
     [Fact]
     public void AlreadyFittingClassicChain_KeepsItsOriginalDrawing() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Body);
+        var document = context.ParseReused(Body);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic };
         var natural = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         var roomy = Assert.IsType<PixelScene>(OrNull.Arrange(document, options with { Width = 2000 }));

@@ -42,7 +42,7 @@ public sealed class LabelDirectiveTests {
     [InlineData("cynefin-beta\ncomplex\n  \"ab" + Directive + "cd\"")]
     public void DirectiveCutFromALabel_IsStillRead(string source) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         int directives = 0;
         for (int row = 0; row < document.NodeCount; row++)
             directives += document.Row(row).Kind == SyntaxKind.Directive ? 1 : 0;

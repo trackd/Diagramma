@@ -13,7 +13,7 @@ public sealed class JsonChainAlignmentTests {
     [InlineData("json\n{\"before\":0,\"child\":{\"before\":0,\"nested\":{\"leaf\":42},\"after\":1},\"after\":1}", false)]
     public void HorizontalChains_JoinOwningRowsToHeadersWithOneStraightSegment(string source, bool reverse) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions(), null, out var builder, out _));
         var routes = scene.PartAreas.ToArray().Where(area => area.Line).ToArray();
@@ -41,7 +41,7 @@ public sealed class JsonChainAlignmentTests {
             + "\n{\"before\":\"top\",\"child\":{\"nested\":{\"leaf\":42},\"after\":\"bottom\"},\"after\":\"last\"}\nstyle child font-size:24px,line-height:2";
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source));
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions(), null, out var builder, out _));
         var size = scene.GetSize();
         foreach (var area in scene.PartAreas) {
@@ -79,7 +79,7 @@ public sealed class JsonChainAlignmentTests {
             "yaml\nroot: &r\n  child:\n    leaf: 1\n    back: *r",
         }) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
             Assert.Empty(document.Diagnostics.ToArray());
             Assert.Equal(3, scene.PartAreas.ToArray().Count(area => area.Line));

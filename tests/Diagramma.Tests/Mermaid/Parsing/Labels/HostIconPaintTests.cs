@@ -40,7 +40,7 @@ public sealed class HostIconPaintTests {
     public void KanbanTicketHit_RemainsBelowTheIconAndSelectsItsSourceValue(bool modern) {
         const string source = "%%{init:{'kanban':{'ticketBaseUrl':'https://example.test/#TICKET#'}}}%%\nkanban\n  todo[To do]\n    a[Alpha]@{ticket: '42', priority: 'High'}\n    ::icon(custom logo)";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, IconResolver = new Resolver(),
         }));

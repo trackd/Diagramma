@@ -13,7 +13,7 @@ public sealed class CynefinWidthExportTests {
     public void FittedFramework_RetainsSvgTextCpuTitleInkAndItemSourceHits(int width) {
         const string source = "cynefin-beta\ntitle Work\ncomplex \"Discovery\"\ncomplicated \"Tuning\"\ncomplex --> complicated: \"Learn\"";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width };
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.True(CynefinLayout.Arrange(document, options, null, out var builder, out _));

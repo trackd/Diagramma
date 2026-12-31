@@ -15,7 +15,7 @@ public sealed class ReferenceExceptionTests {
         if (crlf)
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray());
         var names = new List<string>();
         foreach (var node in document.Descendants<ClassNode>())
@@ -38,7 +38,7 @@ public sealed class ReferenceExceptionTests {
         if (crlf)
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         var edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
         Assert.Equal("A", scene.Parts[edge.From].Id);
@@ -57,7 +57,7 @@ public sealed class ReferenceExceptionTests {
         if (crlf)
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         // Mermaid's builder warns as it reads the second `A`.
         Assert.Single(document.Diagnostics.ToArray());
         var commits = new List<GitCommit>();
@@ -76,7 +76,7 @@ public sealed class ReferenceExceptionTests {
     [Fact]
     public void UniqueGitIds_KeepBothCommitsAndTheirConnection() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("gitGraph\ncommit id: \"First\"\ncommit id: \"Second\"");
+        var document = context.ParseReused("gitGraph\ncommit id: \"First\"\ncommit id: \"Second\"");
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         var commits = scene.Parts.Where(part => part.Kind == ScenePartKind.Node).ToArray();
         Assert.Equal(new[] { "First", "Second" }, commits.Select(part => part.Id));

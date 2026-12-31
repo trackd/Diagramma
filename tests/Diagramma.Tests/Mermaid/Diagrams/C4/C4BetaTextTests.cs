@@ -25,7 +25,7 @@ public sealed class C4BetaTextTests {
             api --- db : "Shares"
             """;
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         string text = MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 160 }).ToText(CellCharset.Unicode);
         foreach (string said in new[] { "Sign in", "User", "[Person]", "Shop", "Sells things.", "API", "[Container: Kotlin]", "Serves orders.", "Store", "[Container]",
             "Data centre", "[Linux] x2..4", "Load balancer", "[Infrastructure Node]", "1. Signs in [HTTPS]", "Shares" })
@@ -39,7 +39,7 @@ public sealed class C4BetaTextTests {
     [Fact]
     public void LegendOff_IsNotReported() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("c4-beta\nlegend off\nperson a \"A\"");
+        MermaidDocument document = context.ParseReused("c4-beta\nlegend off\nperson a \"A\"");
         Assert.NotNull(MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 160 }));
         Assert.Empty(document.Diagnostics.ToArray());
     }

@@ -58,7 +58,7 @@ public sealed class CartesianVisibilityTests {
         using var context = new MermaidParserContext();
         string body = Body.Replace("title Visibility probe\n", "", StringComparison.Ordinal);
         string source = "---\ntitle: Front caption\nconfig: {xyChart: {width: 700, height: 500, showTitle: false, showLegend: false}}\n---\n" + body;
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Arrange(document, modern);
         Assert.DoesNotContain("Front caption", Labels(scene));
         Assert.DoesNotContain("Sales", Labels(scene));
@@ -70,7 +70,7 @@ public sealed class CartesianVisibilityTests {
     [Fact]
     public void HiddenInlineTitle_PreservesExplicitAccessibilityMetadata() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Init("'showTitle':false") + "\naccTitle: Screen reader title\naccDescr: Detailed meaning");
+        var document = context.ParseReused(Init("'showTitle':false") + "\naccTitle: Screen reader title\naccDescr: Detailed meaning");
         var scene = Arrange(document, true);
         Assert.Equal("Screen reader title", scene.AccessibleTitle);
         Assert.Equal("Detailed meaning", scene.AccessibleDescription);
@@ -87,7 +87,7 @@ public sealed class CartesianVisibilityTests {
     public void SourceFormsAndNullMerges_KeepExplicitFalseAndOriginalSource(string preamble) {
         using var context = new MermaidParserContext();
         string source = preamble + "\n" + Body;
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Arrange(document, true);
         foreach (string value in new[] { "Visibility probe", "Sales", "Trend" })
             Assert.DoesNotContain(value, Labels(scene));
@@ -108,7 +108,7 @@ public sealed class CartesianVisibilityTests {
     public void InvalidVisibility_WarnsAtItsValueAndRetainsTheDefault(string key, string value) {
         using var context = new MermaidParserContext();
         var baseline = Render(context, Init("'showTitle':true,'showLegend':true"), true);
-        var document = context.Parse(Init("'" + key + "':" + value));
+        var document = context.ParseReused(Init("'" + key + "':" + value));
         var actual = Arrange(document, true);
         Assert.Equal(SvgEncoder.EncodeToString(baseline, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
         _ = Arrange(document, true);
@@ -121,7 +121,7 @@ public sealed class CartesianVisibilityTests {
     [Fact]
     public void PaletteOptOut_DoesNotDisableSourceVisibilityAndOtherScopesStaySeparate() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Init("'showTitle':false,'showLegend':false"));
+        var document = context.ParseReused(Init("'showTitle':false,'showLegend':false"));
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Default }));
         Assert.DoesNotContain("Visibility probe", Labels(scene));
         Assert.DoesNotContain("Sales", Labels(scene));
@@ -149,7 +149,7 @@ public sealed class CartesianVisibilityTests {
     [Fact]
     public void WarmedVisibilityReads_UsePooledTypedValuesWithoutAllocationsOrStaleContext() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Init("'showTitle':false,'showLegend':true"));
+        var document = context.ParseReused(Init("'showTitle':false,'showLegend':true"));
         var first = CartesianConfiguration.CartesianVisibility(document);
         Assert.False(first.ShowTitle);
         Assert.True(first.ShowLegend);
@@ -164,7 +164,7 @@ public sealed class CartesianVisibilityTests {
         var actual = Arrange(document, true);
         Assert.DoesNotContain("Visibility probe", Labels(actual));
         Assert.Contains("Sales", Labels(actual));
-        var plain = CartesianConfiguration.CartesianVisibility(context.Parse(Body));
+        var plain = CartesianConfiguration.CartesianVisibility(context.ParseReused(Body));
         Assert.Null(plain.ShowTitle);
         Assert.Null(plain.ShowLegend);
     }
@@ -173,7 +173,7 @@ public sealed class CartesianVisibilityTests {
     public void LaterTrueValues_CanReenableBothComponentsWithoutChangingTheSourceModel() {
         using var context = new MermaidParserContext();
         string source = "---\nconfig: {xyChart: {showTitle: false, showLegend: false}}\n---\n" + Init("'showTitle':true,'showLegend':true");
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var actual = Arrange(document, true);
         Assert.Contains("Visibility probe", Labels(actual));
         Assert.Contains("Sales", Labels(actual));
@@ -185,7 +185,7 @@ public sealed class CartesianVisibilityTests {
     private static string Init(string settings, bool horizontal = false) =>
         "%%{init:{'xyChart':{'width':700,'height':500" + (settings.Length == 0 ? "" : "," + settings) + "}}}%%\n" + (horizontal ? Body.Replace("xychart\n", "xychart horizontal\n", StringComparison.Ordinal) : Body);
     private static PixelScene Render(MermaidParserContext context, string source, bool modern) {
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Arrange(document, modern);
         Assert.Empty(document.Diagnostics.ToArray().WithoutConfigKeys());
         return scene;

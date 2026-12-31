@@ -8,7 +8,7 @@ namespace Diagramma.Tests.Mermaid.Diagrams.Flowchart;
 [Collection(SerialImaging.Name)]
 public sealed class FlowchartGrammarTests {
     private static MermaidDocument Parse(MermaidParserContext context, string body) {
-        MermaidDocument document = context.Parse("flowchart TD\n" + body);
+        MermaidDocument document = context.ParseReused("flowchart TD\n" + body);
         Assert.False(document.HasErrors, string.Join("; ", document.Diagnostics.ToArray().Select(d => $"{d.Code}: {document.Text(d.Span)}")));
         return document;
     }
@@ -88,7 +88,7 @@ public sealed class FlowchartGrammarTests {
     [InlineData("subgraph S\nA\nend\n--> B")]
     public void NearMissLinks_AreRejectedAsMermaid13RejectsThem(string body) {
         using var context = new MermaidParserContext();
-        Assert.True(context.Parse("flowchart TD\n" + body).HasErrors);
+        Assert.True(context.ParseReused("flowchart TD\n" + body).HasErrors);
     }
 
     [Theory]
@@ -129,7 +129,7 @@ public sealed class FlowchartGrammarTests {
         // Mermaid 13 lexes `C*` as one node string: `class C* teal` styles a node named `C*`, never every id starting with C.
         static int Teal(string assignment) {
             using var context = new MermaidParserContext();
-            MermaidDocument document = context.Parse("flowchart LR\nC1 --> C2\nC*\nclassDef teal fill:#00ffff\n" + assignment);
+            MermaidDocument document = context.ParseReused("flowchart LR\nC1 --> C2\nC*\nclassDef teal fill:#00ffff\n" + assignment);
             Assert.Empty(document.Diagnostics.ToArray());
             Assert.NotNull(MermaidDiagram.ArrangeText(document));
             PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
@@ -192,7 +192,7 @@ public sealed class FlowchartGrammarTests {
     [Fact]
     public void EdgeIds_AreNotNodes() {
         using var context = new MermaidParserContext();
-        Assert.True(context.Parse("flowchart TD\nA e1@--> B\ne1 --> C").HasErrors);
+        Assert.True(context.ParseReused("flowchart TD\nA e1@--> B\ne1 --> C").HasErrors);
     }
 
     [Theory]
@@ -205,7 +205,7 @@ public sealed class FlowchartGrammarTests {
     [InlineData("graph v\nA", DiagramDirection.TopToBottom)]
     public void Headers(string source, DiagramDirection direction) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         foreach (FlowchartDiagram diagram in document.Descendants<FlowchartDiagram>())
             Assert.Equal(direction, diagram.Direction);
@@ -284,7 +284,7 @@ public sealed class FlowchartGrammarTests {
     [InlineData("A(-missing) --> B(-valid-)")]
     public void Ellipse_RequiresClosingDelimiter(string body) {
         using var context = new MermaidParserContext();
-        Assert.True(context.Parse("flowchart TD\n" + body).HasErrors);
+        Assert.True(context.ParseReused("flowchart TD\n" + body).HasErrors);
     }
 
     [Theory]
@@ -415,8 +415,8 @@ public sealed class FlowchartGrammarTests {
     public void Everything_ParsesWithoutAllocating() {
         const string source = "flowchart LR\nA & B --> C & D\nC <-- text --> E>Flag]\nE e1@-.-> F\ne1@{ animate: true }\nF ~~~ G\nsubgraph A long title\nH@{ shape: doc }\nend\nA -->|\"x|y\"| H";
         using var context = new MermaidParserContext();
-        Assert.False(context.Parse(source).HasErrors);
-        Assert.Equal(0, Allocations.Measure(() => context.Parse(source)));
+        Assert.False(context.ParseReused(source).HasErrors);
+        Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source)));
     }
 
     /// <summary>A <c>;</c> in an <c>id&gt;text]</c> label is text, as in any other label, and <c>style</c> takes every id a node can have.</summary>
@@ -427,7 +427,7 @@ public sealed class FlowchartGrammarTests {
     [InlineData("agentflow\nG.h[one] --> B\nstyle G.h fill:#123456\n", "fill=\"#123456\"")]
     public void TagLabelsAndStyledIds_AreReadWhole(string source, string drawn) {
         using var context = new MermaidParserContext();
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(context.Parse(source)));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(context.ParseReused(source)));
         Assert.Contains(drawn, Diagramma.Imaging.SvgEncoder.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);
     }
 }

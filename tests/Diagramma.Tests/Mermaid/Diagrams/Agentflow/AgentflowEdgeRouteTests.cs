@@ -63,7 +63,7 @@ public sealed class AgentflowEdgeRouteTests {
 
     private static FlowchartPixelLayout Arrange(string source, out PixelSceneBuilder scene, DiagramTheme? host = null) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = host ?? DiagramTheme.Terminal });
         Assert.True(FlowchartPixelLayout.Arrange(document, options, null, true, out scene, out _, out var layout));
         return layout;

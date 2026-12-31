@@ -19,7 +19,7 @@ public sealed class ClassMultilineHeaderTests {
         string label = rich ? "`**First**<br/>Second`" : "First<br/>Second";
         string source = "classDiagram\nclass A[\"" + label + "\"]" + (members ? " {\nfield\n+run()\n}" : "");
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var graph = Assert.IsType<PixelGraph>(ClassLayout.Arrange(document, Options(modern)));
         var box = Assert.Single(graph.Boxes);
         Assert.Equal(new[] { "First", "Second" }, box.Text.Lines.ToArray().Select(line => line.Text));
@@ -54,7 +54,7 @@ public sealed class ClassMultilineHeaderTests {
     public void HeaderReplacement_RecountsLinesWithoutStealingExistingMembers(string replacement, string expected) {
         string source = "classDiagram\nclass A[\"First<br/>Second\"] {\nfield\n}\n" + replacement + "\nA : +run()";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         foreach (bool modern in new[] { false, true }) {
             var graph = Assert.IsType<PixelGraph>(ClassLayout.Arrange(document, Options(modern)));
             var box = Assert.Single(graph.Boxes);
@@ -71,7 +71,7 @@ public sealed class ClassMultilineHeaderTests {
     [InlineData("<<service>> A~T~", "«service»\nFirst\nSecond")]
     public void LaterGenericMentions_KeepFirstMentionHeaderAndMembers(string statement, string expected) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("classDiagram\nclass A[\"First<br/>Second\"] {\nfield\n}\n" + statement);
+        var document = context.ParseReused("classDiagram\nclass A[\"First<br/>Second\"] {\nfield\n}\n" + statement);
         var graph = Assert.IsType<PixelGraph>(ClassLayout.Arrange(document, Options(true)));
         var box = Assert.Single(graph.Boxes, item => item.Id == "A");
         Assert.Equal(expected, string.Join('\n', box.Text.Lines.ToArray().Select(line => line.Text)));
@@ -85,7 +85,7 @@ public sealed class ClassMultilineHeaderTests {
     [InlineData(true)]
     public void Annotations_PreserveMultilineHeaderOwnership(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("classDiagram\nclass A[\"First<br/>Second\"] {\nfield\n+run()\n}\n<<service>> A");
+        var document = context.ParseReused("classDiagram\nclass A[\"First<br/>Second\"] {\nfield\n+run()\n}\n<<service>> A");
         var graph = Assert.IsType<PixelGraph>(ClassLayout.Arrange(document, Options(modern)));
         var box = Assert.Single(graph.Boxes);
         Assert.Equal(new[] { "«service»", "First", "Second" }, box.Text.Lines.ToArray().Select(line => line.Text));
@@ -100,7 +100,7 @@ public sealed class ClassMultilineHeaderTests {
     public void MultilineHeaderPaint_MatchesExplicitHeaderAndMemberCompartments(bool modern) {
         var options = Options(modern);
         using var context = new MermaidParserContext();
-        var document = context.Parse("classDiagram\nclass A[\"First<br/>Second\"] {\nfield\n+run()\n}");
+        var document = context.ParseReused("classDiagram\nclass A[\"First<br/>Second\"] {\nfield\n+run()\n}");
         var actual = Assert.IsType<PixelGraph>(ClassLayout.Arrange(document, options));
         var expectedNode = new Diagramma.Layout.Cells.GraphLayout.Node("A") {
             Shape = ShapeKind.Class,
@@ -135,7 +135,7 @@ public sealed class ClassMultilineHeaderTests {
     [InlineData("classDiagram\n  class `Many\n  Lines` {\n  +x\n  }\n  <<Interface>> `Many\n  Lines`", "«Interface»\nMany\nLines", 1)]
     public void BacktickNamesOverLines_AreOneClassWithATitleLinePerLine(string source, string title, int members) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray());
         foreach (bool modern in new[] { false, true }) {
             var graph = Assert.IsType<PixelGraph>(ClassLayout.Arrange(document, Options(modern)));
@@ -149,7 +149,7 @@ public sealed class ClassMultilineHeaderTests {
     public void QuotedTextOverLines_KeepsTheStatementWhole() {
         const string source = "classDiagram\nclass A[\"This has\n  a newline!\"]\nA \"fa:fa-bell 1\" --> \"fal:fa-circle-check *\" B : uses\nnote for A \"one\n  two\"";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.DoesNotContain(document.Diagnostics.ToArray(), diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
         var graph = Assert.IsType<PixelGraph>(ClassLayout.Arrange(document, Options(false)));
         Assert.Contains(graph.Boxes, box => string.Join('\n', box.Text.Lines.ToArray().Select(line => line.Text)) == "This has\na newline!");

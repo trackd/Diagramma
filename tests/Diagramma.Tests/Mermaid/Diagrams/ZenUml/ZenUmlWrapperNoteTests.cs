@@ -17,7 +17,7 @@ public sealed class ZenUmlWrapperNoteTests {
         string raw = "// Before\n" + wrapper + "// After";
         string source = "zenuml\n" + raw + "\nApi.x()";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         int calls = 0;
         foreach (var statement in document.Descendants<ZenUmlStatement>()) {
@@ -37,9 +37,9 @@ public sealed class ZenUmlWrapperNoteTests {
     public void WrapperNoteBudget_IncludesTheAdjacentNoteLine() {
         const string source = "zenuml\n// Before\n@startuml// After\nApi.x()";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 12 }));
-        document = context.Parse(source, ZenUmlParser.Instance);
+        document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 11 }));
         var error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TextTooLong, error.Code);
@@ -53,7 +53,7 @@ public sealed class ZenUmlWrapperNoteAllocationTests {
     public void AdjacentWrapperNote_CountsWithoutAllocatingAndOwnsOnlyItsJoinedText() {
         const string source = "zenuml\n// Before\n@startuml// After\nApi.x()";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         SourceSpan span = default;
         foreach (var statement in document.Descendants<ZenUmlStatement>())
             span = statement.CommentSpan;
@@ -64,6 +64,6 @@ public sealed class ZenUmlWrapperNoteAllocationTests {
         long baseline = Allocations.Measure(() => value = new string('x', length), warmup: 256);
         Assert.Equal(baseline, Allocations.Measure(() => value = ZenUmlText.Comment(document.Text(span)), warmup: 256));
         Assert.Equal("Before\nAfter", value);
-        Assert.Equal(0, Allocations.Measure(() => document = context.Parse(source, ZenUmlParser.Instance), warmup: 256));
+        Assert.Equal(0, Allocations.Measure(() => document = context.ParseReused(source, ZenUmlParser.Instance), warmup: 256));
     }
 }

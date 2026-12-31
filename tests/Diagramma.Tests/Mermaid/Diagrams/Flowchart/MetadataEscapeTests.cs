@@ -29,7 +29,7 @@ public sealed class MetadataEscapeTests {
     [InlineData("A@{ label: \"a\\qb # c\" }", 14, 36)]
     public void EscapeYamlDoesNotHave_IsRefused(string statement, int start, int end) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("flowchart TD\n" + statement);
+        MermaidDocument document = context.ParseReused("flowchart TD\n" + statement);
         Diagnostic error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal((DiagnosticCode.InvalidAttributes, new SourceSpan(start, end - start)), (error.Code, error.Span));
         Assert.Null(OrNull.ArrangeText(document));
@@ -44,7 +44,7 @@ public sealed class MetadataEscapeTests {
     [InlineData("kanban\n  a[A]\n    b[B]@{ ticket: \"M\\x43-1\" }", "MC-1")]
     public void Escapes_AreDecodedInEveryType(string source, string text) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         TextScene? scene = OrNull.ArrangeText(document);
         Assert.NotNull(scene);
         Assert.True(document.Diagnostics.IsEmpty);
@@ -63,7 +63,7 @@ public sealed class MetadataEscapeTests {
     public void Escapes_AreDecoded(string data, string lines) {
         string source = $"flowchart TD\nA@{{ {data} }}";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         TextScene? scene = OrNull.ArrangeText(document);
         Assert.NotNull(scene);
         Assert.True(document.Diagnostics.IsEmpty);
@@ -82,7 +82,7 @@ public sealed class MetadataEscapeTests {
     public void DecodedControls_AreNotDrawn(string start) {
         string source = start + "@{ label: \"a\\x07\\e[31m\\x9b\\0b\" }";
         using var context = new MermaidParserContext();
-        TextScene? scene = OrNull.ArrangeText(context.Parse(source));
+        TextScene? scene = OrNull.ArrangeText(context.ParseReused(source));
         Assert.NotNull(scene);
         Assert.Contains("[31m", scene.ToText(), StringComparison.Ordinal);
         Assert.DoesNotContain(scene.ToText(), static cell => char.IsControl(cell) && cell != '\n');
@@ -97,7 +97,7 @@ public sealed class MetadataEscapeTests {
     public void HalfASurrogatePair_IsReplacedInText(string source, string text) {
         using var context = new MermaidParserContext();
         // An attribute is stored as UTF-8, which has no half pair.
-        TextScene? scene = OrNull.ArrangeText(context.Parse(source.Replace('§', '\ud800')));
+        TextScene? scene = OrNull.ArrangeText(context.ParseReused(source.Replace('§', '\ud800')));
         Assert.NotNull(scene);
         Assert.Contains(text, scene.ToText(), StringComparison.Ordinal);
         Assert.NotEmpty(new System.Text.UTF8Encoding(false, throwOnInvalidBytes: true).GetBytes(scene.ToText()));

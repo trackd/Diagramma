@@ -15,14 +15,14 @@ public sealed class PoisonedPoolTests {
     [InlineData("flowchart TD\na:::k --> s\nsubgraph s\n direction LR\n b --> c\n a\nend\nc --> t\nsubgraph t\n d\nend\nclassDef k fill:red")]
     public void RowMaps_AreReadOnlyAfterTheyAreWritten(string source) {
         using var context = new MermaidParserContext();
-        string? cells = OrNull.ArrangeText(context.Parse(source), new TextLayoutOptions { Width = 200 })?.ToText();
-        PixelScene? scene = OrNull.Arrange(context.Parse(source));
+        string? cells = OrNull.ArrangeText(context.ParseReused(source), new TextLayoutOptions { Width = 200 })?.ToText();
+        PixelScene? scene = OrNull.Arrange(context.ParseReused(source));
         Assert.NotNull(cells);
         Assert.NotNull(scene);
         Poison();
-        Assert.Equal(cells, OrNull.ArrangeText(context.Parse(source), new TextLayoutOptions { Width = 200 })?.ToText());
+        Assert.Equal(cells, OrNull.ArrangeText(context.ParseReused(source), new TextLayoutOptions { Width = 200 })?.ToText());
         Poison();
-        Assert.Equal(SvgEncoder.EncodeToString(scene, new RasterOptions()), SvgEncoder.EncodeToString(MermaidDiagram.Arrange(context.Parse(source)), new RasterOptions()));
+        Assert.Equal(SvgEncoder.EncodeToString(scene, new RasterOptions()), SvgEncoder.EncodeToString(MermaidDiagram.Arrange(context.ParseReused(source)), new RasterOptions()));
     }
 
     /// <summary>Mermaid 13: a direction before the first <c>--</c> is the first region's, not the composite's nor the other regions'.</summary>

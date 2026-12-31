@@ -11,7 +11,7 @@ public sealed class JsonPixelTests {
     [Fact]
     public void FanOutPalette_UsesVisibleTableDepth() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("json\n{\"tasks\":[{\"a\":1},{\"b\":2}],\"direct\":{\"c\":3}}");
+        var document = context.ParseReused("json\n{\"tasks\":[{\"a\":1},{\"b\":2}],\"direct\":{\"c\":3}}");
         Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out _));
         var borders = builder.Commands.Where(command => command.Kind == PixelCommandKind.StrokeRectangle).ToArray();
         Assert.Equal(4, borders.Length);
@@ -25,7 +25,7 @@ public sealed class JsonPixelTests {
     [InlineData(true)]
     public void Tables_UseDepthColorsSoftCornersAndTypedValueInks(bool dark) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("json\n{\"child\":{\"text\":\"hello\",\"number\":42,\"flag\":true,\"none\":null}}");
+        var document = context.ParseReused("json\n{\"child\":{\"text\":\"hello\",\"number\":42,\"flag\":true,\"none\":null}}");
         Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = dark ? DiagramTheme.Dark : DiagramTheme.Default }, null, out var builder, out _));
         var borders = builder.Commands.Where(command => command.Kind == PixelCommandKind.StrokeRectangle).ToArray();
         Assert.Equal(2, borders.Length);
@@ -73,7 +73,7 @@ public sealed class JsonPixelTests {
     public void ScalarAndEmptyRoots_ProduceReadableSvgAndCpuPixels(string value, string expected) {
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
-            var document = context.Parse("json\n" + value);
+            var document = context.ParseReused("json\n" + value);
             var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             Assert.Empty(document.Diagnostics.ToArray());
             var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
@@ -99,7 +99,7 @@ public sealed class JsonPixelTests {
     public void NestedTables_ConnectTheOwningRowInEveryDirection(string direction) {
         const string data = "{\"first\":1,\"child\":{\"answer\":42},\"last\":3}";
         using var context = new MermaidParserContext();
-        var document = context.Parse("json\ndirection " + direction + "\n" + data);
+        var document = context.ParseReused("json\ndirection " + direction + "\n" + data);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Empty(document.Diagnostics.ToArray());
         var edge = Assert.Single(scene.Parts.Where(part => part.Kind == ScenePartKind.Edge));
@@ -126,7 +126,7 @@ public sealed class JsonPixelTests {
     public void CollectionArrays_FanOutWhileMixedArraysRetainTheirOwnRows() {
         const string source = "json\n{\"tasks\":[{\"name\":\"Build\"},{\"name\":\"Test\"}],\"mixed\":[1,{\"x\":2}],\"empty\":[]}";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         var edges = scene.Parts.Where(part => part.Kind == ScenePartKind.Edge).ToArray();
         Assert.Equal(4, edges.Length);
@@ -143,7 +143,7 @@ public sealed class JsonPixelTests {
     public void DisplayEscapesControlsAndUnpairedSurrogatesWithoutLosingEmojiOrSource() {
         const string source = "json\n{\"\\u0000\":\"a\\nb\\t\\ud800😀\"}";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
         _ = XDocument.Parse(svg);
@@ -160,7 +160,7 @@ public sealed class JsonPixelTests {
     [InlineData("a[0]", false)]
     public void FoldPaths_ResolveKeysAndPreserveConnectedFanOutStubs(string path, bool wholeArray) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("json\n{\"a\":[{\"hidden\":1},{\"visible\":2}]}\n" + path + "@{ view: collapsed }");
+        var document = context.ParseReused("json\n{\"a\":[{\"hidden\":1},{\"visible\":2}]}\n" + path + "@{ view: collapsed }");
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.DoesNotContain(scene.Parts, part => part.Text == "hidden: 1");
@@ -182,7 +182,7 @@ public sealed class JsonPixelTests {
     [InlineData("empty")]
     public void IneligibleFolds_ReportTheExactPathAndKeepDataVisible(string path) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("json\n{\"a\":1,\"empty\":{}}\n" + path + "@{ view: collapsed }");
+        var document = context.ParseReused("json\n{\"a\":1,\"empty\":{}}\n" + path + "@{ view: collapsed }");
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         var warning = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.InvalidDataPath, warning.Code);
@@ -193,12 +193,12 @@ public sealed class JsonPixelTests {
     [Fact]
     public void ViewStatements_LastWinsAndOnlyTheFirstDuplicateIsAddressable() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("json\na@{ view: collapsed }\n{\"a\":{\"first\":1},\"a\":{\"second\":2}}\na@{ view: expanded }");
+        var document = context.ParseReused("json\na@{ view: collapsed }\n{\"a\":{\"first\":1},\"a\":{\"second\":2}}\na@{ view: expanded }");
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Contains(scene.Parts, part => part.Text == "first: 1");
         Assert.Contains(scene.Parts, part => part.Text == "second: 2");
         Assert.Equal(DiagnosticCode.DuplicateDataKey, Assert.Single(document.Diagnostics.ToArray()).Code);
-        var folded = context.Parse("json\n{\"a\":{\"first\":1},\"a\":{\"second\":2}}\na@{ view: collapsed }");
+        var folded = context.ParseReused("json\n{\"a\":{\"first\":1},\"a\":{\"second\":2}}\na@{ view: collapsed }");
         var foldedScene = Assert.IsType<PixelScene>(OrNull.Arrange(folded));
         Assert.DoesNotContain(foldedScene.Parts, part => part.Text == "first: 1");
         Assert.Contains(foldedScene.Parts, part => part.Text == "second: 2");
@@ -207,7 +207,7 @@ public sealed class JsonPixelTests {
     [Fact]
     public void QuotedPaths_DoNotConfuseDataWithViewSyntax() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("json\n{\"x@{ y\":{\"hidden\":1},\"kept\":2}\n[\"x@{ y\"]@{ view: collapsed }");
+        var document = context.ParseReused("json\n{\"x@{ y\":{\"hidden\":1},\"kept\":2}\n[\"x@{ y\"]@{ view: collapsed }");
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.DoesNotContain(scene.Parts, part => part.Text == "hidden: 1");
@@ -222,7 +222,7 @@ public sealed class JsonPixelTests {
     [InlineData("vertices", DiagnosticCode.TooManyVertices)]
     public void HostBudgets_FailWithTheRelevantDiagnostic(string budget, DiagnosticCode expected) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("json\n{\"a\":{\"b\":{\"c\":\"long value\"}}}");
+        var document = context.ParseReused("json\n{\"a\":{\"b\":{\"c\":\"long value\"}}}");
         var options = budget switch {
             "nodes" => new PixelLayoutOptions { MaxNodes = 2 }, "edges" => new() { MaxEdges = 0 },
             "text" => new() { MaxLabelLength = 3 }, "depth" => new() { MaxDepth = 1 }, _ => new() { MaxVertices = 2 }
@@ -244,7 +244,7 @@ public sealed class JsonPixelTests {
         const string data = "{\"a\":{\"tiny\":{\"z\":0}},\"longer branch\":{\"one\":1,\"two\":2,\"three\":3,\"four\":{\"wide\":\"A longer label that occupies space\"}},\"tasks\":[{\"name\":\"Build\"},{\"name\":\"Test\"}],\"last\":{\"x\":1}}";
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
-            var document = context.Parse("json\ndirection " + direction + "\n" + data);
+            var document = context.ParseReused("json\ndirection " + direction + "\n" + data);
             var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, NodeSpacing = 0, RankSpacing = 24 }));
             var size = scene.GetSize();
             var areas = scene.PartAreas.ToArray();
@@ -301,7 +301,7 @@ public sealed class JsonPixelTests {
     public void MetadataAndResponsiveSizing_ApplyWithoutConsumingLiteralData(bool responsive) {
         string source = "---\ntitle: Configuration\n---\n%%{init: {\"json\":{\"useMaxWidth\":" + (responsive ? "true" : "false") + "}}}%%\njson\naccTitle: Settings\n{\"note\":\"accDescr: literal data\"}\naccDescr: Readable settings";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal("Settings", scene.AccessibleTitle);
         Assert.Equal("Readable settings", scene.AccessibleDescription);

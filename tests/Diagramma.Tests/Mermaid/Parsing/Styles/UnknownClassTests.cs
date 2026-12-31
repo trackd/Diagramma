@@ -28,7 +28,7 @@ public sealed class UnknownClassTests {
     [InlineData("json-beta\nclassDef red fill:#f00\nclass a Red\n{\"a\": 1}")]
     public void AClass_ThatDiffersInCaseAlone_IsNamedWithTheOneThatIsMeant(string source) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Diagnostic said = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal((DiagnosticSeverity.Warning, "Red"), (said.Severity, document.Text(said.Span).ToString()));
         Assert.Equal("No classDef defines the class \"Red\". Did you mean \"red\"? Large and small letters count.", said.Message);
@@ -42,13 +42,13 @@ public sealed class UnknownClassTests {
     [InlineData("flowchart LR\nA --> B\nclassDef red fill:#f00\nclassDef red stroke:#f00\nclass A red")]
     public void AClass_ThatIsDefined_OrIsLikeNone_IsLeftToThePage(string source) {
         using var context = new MermaidParserContext();
-        Assert.Empty(context.Parse(source).Diagnostics.ToArray());
+        Assert.Empty(context.ParseReused(source).Diagnostics.ToArray());
     }
 
     [Fact]
     public void EachWritten_IsNamedOnce_WithTheFirstThatIsLikeIt() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("flowchart LR\nA:::Red --> B:::Red --> C:::RED\nclassDef red fill:#f00\nclassDef reD fill:#0f0");
+        MermaidDocument document = context.ParseReused("flowchart LR\nA:::Red --> B:::Red --> C:::RED\nclassDef red fill:#f00\nclassDef reD fill:#0f0");
         Assert.Equal(["Red", "RED"], document.Diagnostics.ToArray().Select(said => document.Text(said.Span).ToString()));
         Assert.All(document.Diagnostics.ToArray(), static said => Assert.Contains("Did you mean \"red\"?", said.Message, StringComparison.Ordinal));
     }
@@ -56,14 +56,14 @@ public sealed class UnknownClassTests {
     [Fact]
     public void AfterAnError_NothingIsSaid_AsTheClassDefMayBeMissing() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("flowchart LR\nclassDef red fill:#f00\nA:::Red --> \nclassDef Red fill:#f00");
+        MermaidDocument document = context.ParseReused("flowchart LR\nclassDef red fill:#f00\nA:::Red --> \nclassDef Red fill:#f00");
         Assert.DoesNotContain(document.Diagnostics.ToArray(), static said => said.Severity == DiagnosticSeverity.Warning);
     }
 
     [Fact]
     public void AHostsClass_IsLeftToTheHost() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("kanban\n  Todo\n    a[Alpha]\n    :::Red");
+        MermaidDocument document = context.ParseReused("kanban\n  Todo\n    a[Alpha]\n    :::Red");
         Assert.NotNull(OrNull.Arrange(document, new PixelLayoutOptions { ClassResolver = new Known() }));
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -85,10 +85,10 @@ public sealed class UnknownClassTests {
                     name[at] = (bits >> at & 1) == 0 ? 'a' : 'A';
             })).Append(" fill:#f00\nclassDef n").Append(i).Append(" fill:#f00\nclass A N").Append(i).Append('\n');
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source.ToString());
+        MermaidDocument document = context.ParseReused(source.ToString());
         Assert.Contains("Did you mean \"n0\"?", document.Diagnostics[0].Message, StringComparison.Ordinal);
         Assert.Equal(DiagnosticCode.TooManyDiagnostics, document.Diagnostics[^1].Code);
-        Assert.Empty(context.Parse("flowchart LR\nA:::red\nclassDef red fill:#f00").Diagnostics.ToArray());
+        Assert.Empty(context.ParseReused("flowchart LR\nA:::red\nclassDef red fill:#f00").Diagnostics.ToArray());
     }
 
     [Theory]
@@ -98,7 +98,7 @@ public sealed class UnknownClassTests {
         using var corpus = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Conformance", file)));
         using var context = new MermaidParserContext();
         foreach (JsonElement entry in corpus.RootElement.GetProperty("cases").EnumerateArray())
-            foreach (Diagnostic said in context.Parse(entry.GetProperty("source").GetString()!).Diagnostics)
+            foreach (Diagnostic said in context.ParseReused(entry.GetProperty("source").GetString()!).Diagnostics)
                 Assert.False(said.Message.StartsWith("No classDef defines", StringComparison.Ordinal), $"{entry.GetProperty("id")}: {said.Message}");
     }
 }

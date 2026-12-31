@@ -69,8 +69,8 @@ public sealed class WardleySyntaxTests {
     public void ReusedContext_ParsesWithoutAllocating() {
         using var context = new MermaidParserContext();
         for (int i = 0; i < 3; i++)
-            Assert.False(context.Parse(RailroadWardleyTests.Map).HasErrors);
-        Assert.Equal(0, Allocations.Measure(() => context.Parse(RailroadWardleyTests.Map)));
+            Assert.False(context.ParseReused(RailroadWardleyTests.Map).HasErrors);
+        Assert.Equal(0, Allocations.Measure(() => context.ParseReused(RailroadWardleyTests.Map)));
     }
 
     // Mermaid 13 e2e wardley/nightly-check cases Mermaid draws (conformance parser.spec.ts, warnings.spec.ts).
@@ -85,7 +85,7 @@ public sealed class WardleySyntaxTests {
     [InlineData("wardley-beta\nsize [600, 800]\ncomponent A [0.5, 0.5]\nsize [0, 0]", DiagnosticCode.ValueOutOfRange)]
     public void MermaidDraws_IsDrawn(string source, DiagnosticCode? warning) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.NotNull(MermaidDiagram.Arrange(document));
         Assert.Empty(Errors(document));
         Assert.Equal(warning is { } code ? [code] : [], document.Diagnostics.ToArray().Select(static diagnostic => diagnostic.Code));
@@ -105,7 +105,7 @@ public sealed class WardleySyntaxTests {
     [InlineData("P_n", false)]
     public void PipelineNamesAComponentOfAnEarlierOne(string name, bool known) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("wardley-beta\ncomponent P [0.4, 0.5]\npipeline P {\n  component c [0.2]\n  component c_d [0.3]\n}\n"
+        MermaidDocument document = context.ParseReused("wardley-beta\ncomponent P [0.4, 0.5]\npipeline P {\n  component c [0.2]\n  component c_d [0.3]\n}\n"
             + "pipeline P {\n  component c [0.2]\n  component e [0.3]\n}\npipeline " + name + " {\n  component n [0.6]\n}\npipeline P {\n  component late [0.2]\n}");
         Assert.Equal(known ? [] : [DiagnosticCode.InvalidIdentifier], Errors(document));
     }
@@ -116,14 +116,14 @@ public sealed class WardleySyntaxTests {
         string source = "wardley-beta\n" + string.Concat(Enumerable.Range(0, 20_000).Select(static i => $"pipeline p{i} {{\ncomponent c [0.5]\n}}\n"));
         using var context = new MermaidParserContext();
         var watch = System.Diagnostics.Stopwatch.StartNew();
-        Assert.True(context.Parse(source).HasErrors);
+        Assert.True(context.ParseReused(source).HasErrors);
         Assert.True(watch.Elapsed < TimeSpan.FromSeconds(3), $"{watch.Elapsed}");
     }
 
     [Fact]
     public void Evolve_OfAKnownNamePast100_IsAnError() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("wardley-beta\ncomponent Tea [0.5, 0.5]\nevolve Tea 120.0");
+        MermaidDocument document = context.ParseReused("wardley-beta\ncomponent Tea [0.5, 0.5]\nevolve Tea 120.0");
         Assert.True(document.HasErrors); // a parse error, as Mermaid's parse() rejects it
         Assert.Null(OrNull.Arrange(document));
         Assert.Equal([DiagnosticCode.InvalidValue], Errors(document));

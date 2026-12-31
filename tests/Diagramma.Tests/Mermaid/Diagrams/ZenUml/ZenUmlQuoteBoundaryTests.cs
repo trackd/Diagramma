@@ -17,7 +17,7 @@ public sealed class ZenUmlQuoteBoundaryTests {
             foreach (string suffix in new[] { string.Empty, " ", "\t", " // note" }) {
                 foreach (string ending in new[] { "\n", "\r\n", "\r" }) {
                     string source = "zenuml" + ending + (alias ? "Api as " : string.Empty) + quoted + suffix + ending + "End.read()";
-                    var document = parser.Parse(source);
+                    var document = parser.ParseReused(source);
                     Assert.Equal(!complete, document.HasErrors);
                     int opening = source.IndexOf('"');
                     if (!complete) {
@@ -48,7 +48,7 @@ public sealed class ZenUmlQuoteBoundaryTests {
                     Assert.Equal(1, recovered);
                     if (complete)
                         Assert.IsType<PixelScene>(OrNull.Arrange(document));
-                    Assert.Equal(0, Allocations.Measure(() => parser.Parse(source), warmup: 256));
+                    Assert.Equal(0, Allocations.Measure(() => parser.ParseReused(source), warmup: 256));
                 }
             }
         }

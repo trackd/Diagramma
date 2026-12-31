@@ -15,7 +15,7 @@ public sealed class JsonStrokeTests {
     [InlineData(true)]
     public void FractionalWidthsAndStrokeOpacity_ReachOutlinesAndBandsWithoutFadingTextOrPorts(bool yaml) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source(yaml, "style child stroke:#123456,stroke-width:1.25px,stroke-opacity:50%\nstyle child.first stroke:#654321,stroke-width:2.75,stroke-opacity:0.25,stroke-dasharray:6 4"));
+        var document = context.ParseReused(Source(yaml, "style child stroke:#123456,stroke-width:1.25px,stroke-opacity:50%\nstyle child.first stroke:#654321,stroke-width:2.75,stroke-opacity:0.25,stroke-dasharray:6 4"));
         Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions(), null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         var outline = Assert.Single(builder.Commands.Where(c => c.Kind == PixelCommandKind.StrokeRectangle && c.Ink.Rgb == 0x123456));
@@ -36,7 +36,7 @@ public sealed class JsonStrokeTests {
     [Fact]
     public void StrokeCascade_DefaultClassAndDirectPrecedenceRemainIndependent() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source(false, "classDef default stroke-width:0.5,stroke-opacity:80%\nclassDef heavy stroke-width:7,stroke-opacity:10%\nstyle child stroke:#123456,stroke-width:0.75\nclass child heavy\nstyle child stroke-opacity:0.6"));
+        var document = context.ParseReused(Source(false, "classDef default stroke-width:0.5,stroke-opacity:80%\nclassDef heavy stroke-width:7,stroke-opacity:10%\nstyle child stroke:#123456,stroke-width:0.75\nclass child heavy\nstyle child stroke-opacity:0.6"));
         Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions(), null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         var outlines = builder.Commands.Where(c => c.Kind == PixelCommandKind.StrokeRectangle).ToArray();
@@ -51,7 +51,7 @@ public sealed class JsonStrokeTests {
     [Fact]
     public void NegativeStrokeOpacity_IsReportedAndKeepsTheOutline() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source(false, "style child stroke:#123456,stroke-opacity:-1"));
+        var document = context.ParseReused(Source(false, "style child stroke:#123456,stroke-opacity:-1"));
         Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions(), null, out var builder, out _));
         Assert.NotEmpty(document.Diagnostics.ToArray());
         Assert.Contains(builder.Commands, c => c.Kind == PixelCommandKind.StrokeRectangle && c.Ink.Rgb == 0x123456 && c.Ink.Alpha == 255);
@@ -62,7 +62,7 @@ public sealed class JsonStrokeTests {
     [InlineData("stroke-opacity:0")]
     public void HiddenOutlines_KeepReadableRowsConnectionsAndPortMarkers(string hidden) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source(false, "style child stroke:#123456," + hidden));
+        var document = context.ParseReused(Source(false, "style child stroke:#123456," + hidden));
         Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions(), null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.DoesNotContain(builder.Commands, c => c.Kind == PixelCommandKind.StrokeRectangle && c.Ink.Rgb == 0x123456);
@@ -74,7 +74,7 @@ public sealed class JsonStrokeTests {
     [Fact]
     public void RowOpacityAlone_DoesNotIntroduceANewBandOutline() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source(false, "style child.first stroke-opacity:0.5"));
+        var document = context.ParseReused(Source(false, "style child.first stroke-opacity:0.5"));
         Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions(), null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(3, builder.Commands.Count(c => c.Kind == PixelCommandKind.StrokeRectangle));
@@ -90,7 +90,7 @@ public sealed class JsonStrokeTests {
     public void InvalidStrokeValues_WarnAtTheirOriginalSpanAndPreserveValidDeclarations(string invalid) {
         using var context = new MermaidParserContext();
         string source = Source(false, "style child stroke:#123456,stroke-width:1.5,stroke-opacity:0.5," + invalid);
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions(), null, out var builder, out _));
         var warning = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.NotRendered, warning.Code);
@@ -104,7 +104,7 @@ public sealed class JsonStrokeTests {
     [Fact]
     public void WideOutlines_ExpandTheCanvasAndKeepBandStrokesInsideTheirRows() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source(false, "style child stroke:#123456,stroke-width:64\nstyle child.first stroke:#654321,stroke-width:64"));
+        var document = context.ParseReused(Source(false, "style child stroke:#123456,stroke-width:64\nstyle child.first stroke:#654321,stroke-width:64"));
         Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions(), null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         var outline = Assert.Single(builder.Commands.Where(c => c.Kind == PixelCommandKind.StrokeRectangle && c.Ink.Rgb == 0x123456));
@@ -122,7 +122,7 @@ public sealed class JsonStrokeTests {
     public void CpuOutput_CompositesStrokeAlphaOverTheActualBackground() {
         foreach (string opacity in new[] { "1", "0.5" }) {
             using var context = new MermaidParserContext();
-            var document = context.Parse("json\n{\"a\":1}\nclassDef default stroke:#ff0000,stroke-width:4,stroke-opacity:" + opacity);
+            var document = context.ParseReused("json\n{\"a\":1}\nclassDef default stroke:#ff0000,stroke-width:4,stroke-opacity:" + opacity);
             Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions(), null, out var builder, out var size));
             Assert.Empty(document.Diagnostics.ToArray());
             var border = Assert.Single(builder.Commands.Where(c => c.Kind == PixelCommandKind.StrokeRectangle));

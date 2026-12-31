@@ -31,7 +31,7 @@ public sealed class WardleyKeyTests {
     [Fact]
     public void ALabelOffset_Warns() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("wardley-beta\ncomponent Cup [0.79, 0.61] label [10, 5]");
+        MermaidDocument document = context.ParseReused("wardley-beta\ncomponent Cup [0.79, 0.61] label [10, 5]");
         Assert.NotNull(MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 160 }));
         Diagnostic warning = Assert.Single(document.Diagnostics.ToArray(), item => item.Code == DiagnosticCode.AsciiDropped);
         Assert.Equal("Text output has no pixel label offsets; dropped.", warning.Message);

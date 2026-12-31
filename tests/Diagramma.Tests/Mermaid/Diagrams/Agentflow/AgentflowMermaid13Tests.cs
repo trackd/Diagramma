@@ -25,7 +25,7 @@ public sealed partial class AgentflowMermaid13Tests {
     public void Drawing_IsMermaid13s(string id) {
         JsonElement entry = Corpus.RootElement.GetProperty("cases").EnumerateArray().Single(item => item.GetProperty("id").GetString() == id);
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(entry.GetProperty("source").GetString()!);
+        MermaidDocument document = context.ParseReused(entry.GetProperty("source").GetString()!);
         PixelScene? scene = document.HasErrors ? null : OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         if (entry.GetProperty("error").GetBoolean()) {
             // Read here alone: a `;` ends a style with a `#` colour too (deliberate-differences.json).

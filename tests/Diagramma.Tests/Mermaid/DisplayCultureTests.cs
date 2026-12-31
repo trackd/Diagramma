@@ -82,7 +82,7 @@ public sealed class DisplayCultureTests {
     [Fact]
     public void TextCalls_TakeTheCulture() {
         CultureInfo culture = Custom();
-        Assert.Contains("1\u066B5", MermaidDiagram.ArrangeText(new MermaidParserContext().Parse(Pie), new TextLayoutOptions { Width = 100, Culture = culture }).ToText(), StringComparison.Ordinal);
+        Assert.Contains("1\u066B5", MermaidDiagram.ArrangeText(new MermaidParserContext().ParseReused(Pie), new TextLayoutOptions { Width = 100, Culture = culture }).ToText(), StringComparison.Ordinal);
         Assert.True(MermaidDiagram.TryArrangeText(Pie, out TextScene? scene, new TextLayoutOptions { Width = 100, Culture = culture }));
         Assert.Contains("1\u066B5", scene.ToText(), StringComparison.Ordinal);
         PieChartBuilder pie = MermaidDiagram.PieChart(showValues: true);

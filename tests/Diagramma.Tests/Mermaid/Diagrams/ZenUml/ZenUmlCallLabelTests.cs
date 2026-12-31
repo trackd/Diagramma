@@ -37,7 +37,7 @@ public sealed class ZenUmlCallLabelTests {
     [InlineData("plain a_b_c 2 * 3 * 4", "plain a_b_c 2 * 3 * 4", null)]
     public void Comment_IsReadAsMarkdown(string comment, string expected, string? bold) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("zenuml\nA\nB\n// " + comment + "\nA->B: **x**", ZenUmlParser.Instance);
+        var document = context.ParseReused("zenuml\nA\nB\n// " + comment + "\nA->B: **x**", ZenUmlParser.Instance);
         Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions(), null, out var drawing, out var size));
         Assert.Equal(expected, Assert.Single(drawing.Build(size.X, size.Y).Parts, part => part.Kind == ScenePartKind.Note).Text);
         Assert.Contains(drawing.Labels, label => label.Value == "**x**"); // a message is not

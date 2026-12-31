@@ -17,7 +17,7 @@ public sealed class ConfigKeyWarningTests {
 
     private static Diagnostic[] Warnings(string source) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         return [.. document.Diagnostics.ToArray().Where(item => s_codes.Contains(item.Code))];
     }
 
@@ -78,7 +78,7 @@ public sealed class ConfigKeyWarningTests {
     [InlineData("classDiagram\n  class A\n  callback A \"f\"", DiagnosticCode.CallbackIgnored)]
     public void Warning_NamesNoPlugin(string source, DiagnosticCode code) {
         using var context = new MermaidParserContext();
-        using MermaidDocument document = context.Parse(source);
+        using MermaidDocument document = context.ParseReused(source);
         OrNull.Arrange(document);
         Assert.Contains(document.Diagnostics.ToArray(), warning => warning.Code == code);
         foreach (DiagnosticCode any in Enum.GetValues<DiagnosticCode>())
@@ -121,7 +121,7 @@ public sealed class ConfigKeyWarningTests {
     [Fact]
     public void Warnings_AreGivenOnceAtParse() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("---\nconfig:\n  foo: 1\n  look: neo\n---\nflowchart LR\n  a --> b");
+        MermaidDocument document = context.ParseReused("---\nconfig:\n  foo: 1\n  look: neo\n---\nflowchart LR\n  a --> b");
         Assert.NotNull(MermaidDiagram.Arrange(document));
         Assert.Equal([DiagnosticCode.LookRemoved, DiagnosticCode.ConfigUnknownKey], document.Diagnostics.ToArray().Select(item => item.Code));
     }
@@ -150,8 +150,8 @@ public sealed class ConfigKeyWarningTests {
     [InlineData("flowchart LR\n  a --> b", "---\nconfig:\n  flowchart:\n    - nodeSpacing: 5\n      curve: linear\n      padding: 40\n---\n")]
     public void IgnoredValues_DrawAsUnset(string body, string config) {
         using var context = new MermaidParserContext();
-        string plain = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(context.Parse(body)), new RasterOptions());
-        MermaidDocument document = context.Parse(config + body);
+        string plain = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(context.ParseReused(body)), new RasterOptions());
+        MermaidDocument document = context.ParseReused(config + body);
         Assert.Equal(plain, SvgEncoder.EncodeToString(MermaidDiagram.Arrange(document), new RasterOptions()));
         Assert.All(document.Diagnostics.ToArray(), item => Assert.Contains(item.Code, s_codes));
     }
@@ -194,8 +194,8 @@ public sealed class ConfigKeyWarningTests {
         Diagnostic warning = Assert.Single(Warnings(scoped));
         Assert.Equal("Unknown config key \"zenuml.theme\"; ignored.", warning.Message);
         using var context = new MermaidParserContext();
-        string plain = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(context.Parse("zenuml\n  A.method()")), new RasterOptions());
-        Assert.Equal(plain, SvgEncoder.EncodeToString(MermaidDiagram.Arrange(context.Parse(scoped)), new RasterOptions()));
+        string plain = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(context.ParseReused("zenuml\n  A.method()")), new RasterOptions());
+        Assert.Equal(plain, SvgEncoder.EncodeToString(MermaidDiagram.Arrange(context.ParseReused(scoped)), new RasterOptions()));
     }
 
     /// <summary>True when Mermaid 13's schema knows <paramref name="path"/> (or an open object holds it).</summary>
@@ -246,7 +246,7 @@ public sealed class ConfigKeyWarningTests {
 
 /// <summary>Leaves out the config key warnings, for tests about the rest of a diagram's diagnostics.</summary>
 internal static class ConfigKeyDiagnostics {
-    /// <summary>The diagnostics but Mermaid 13's config key warnings (MD351-357), which ConfigKeyWarningTests compares.</summary>
+    /// <summary>The diagnostics but Mermaid 13's config key warnings (DGM351-357), which ConfigKeyWarningTests compares.</summary>
     internal static Diagnostic[] WithoutConfigKeys(this Diagnostic[] diagnostics) =>
         [.. diagnostics.Where(static item => item.Code is not (DiagnosticCode.ConfigUnknownKey or DiagnosticCode.ConfigRemovedKey or DiagnosticCode.ConfigSecureKey or DiagnosticCode.LookRemoved
             or DiagnosticCode.ConfigUnsafeValue or DiagnosticCode.ThemeVariableDropped or DiagnosticCode.ArchitectureSettingsIgnored))];

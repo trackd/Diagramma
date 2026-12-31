@@ -19,7 +19,7 @@ public sealed class AgentflowReservedTests {
     [Fact]
     public void IgnoredMetadata_RetainsRawValuesAfterConnectorPromotionAndRendering() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("agentflow-beta\nconnectors@{label: 123, shape: banana, view: collapsed}\nconnector connectors\nA[Visible]");
+        MermaidDocument document = context.ParseReused("agentflow-beta\nconnectors@{label: 123, shape: banana, view: collapsed}\nconnector connectors\nA[Visible]");
         Assert.False(document.HasErrors);
         Assert.Empty(document.Diagnostics.ToArray());
         var properties = new List<FlowchartNodeProperty>();
@@ -42,7 +42,7 @@ public sealed class AgentflowReservedTests {
         if (crlf)
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(entry.GetProperty("error").GetBoolean(), document.HasErrors);
         var nodes = new List<AgentflowNode>();
         foreach (AgentflowNode node in document.Descendants<AgentflowNode>())
@@ -68,7 +68,7 @@ public sealed class AgentflowReservedTests {
         foreach (JsonElement expected in reference)
             Assert.Equal(expected.GetProperty("label").GetString(), Assert.Single(scene.Parts, part => part.Id == expected.GetProperty("id").GetString()).Text);
         Assert.DoesNotContain(scene.Parts, part => part.Kind == ScenePartKind.Edge);
-        MermaidDocument fresh = context.Parse("agentflow-beta\nFresh[Fresh]");
+        MermaidDocument fresh = context.ParseReused("agentflow-beta\nFresh[Fresh]");
         Assert.False(fresh.HasErrors);
         Assert.Empty(fresh.Diagnostics.ToArray());
         Assert.Equal("Fresh", Assert.Single(Assert.IsType<PixelScene>(OrNull.Arrange(fresh)).Parts).Text);

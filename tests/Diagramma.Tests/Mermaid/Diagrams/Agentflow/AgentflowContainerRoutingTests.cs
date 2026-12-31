@@ -13,7 +13,7 @@ public sealed class AgentflowContainerRoutingTests {
         string source = "agentflow-beta RL\nflow work[Work]\nA[Task] --> B[Next]\nend\nwork -->|Start| A\nA --x|Retry| work\n"
             + $"linkStyle 1,2 interpolate {curve} stroke:#123456,stroke-width:3px";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.True(FlowchartPixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, true,
             out var builder, out var size, out var layout));
         PixelScene scene = builder.Build(size.X, size.Y);
@@ -63,7 +63,7 @@ public sealed class AgentflowContainerRoutingTests {
               resolve --> audit
             """;
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(Source);
+        MermaidDocument document = context.ParseReused(Source);
         Assert.True(FlowchartPixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, true,
             out _, out _, out var layout));
         Assert.Equal(7, layout.Drawn.Count);
@@ -80,11 +80,11 @@ public sealed class AgentflowContainerRoutingTests {
         const string baseline = "agentflow-beta\nflow work[Work]\nA\nend";
         Assert.IsType<PixelScene>(MermaidDiagram.Arrange(baseline, new PixelLayoutOptions { MaxVertices = 2 }));
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(baseline + "\nwork --> A");
+        MermaidDocument document = context.ParseReused(baseline + "\nwork --> A");
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxVertices = 2 }));
         Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TooManyVertices, diagnostic.Code);
-        MermaidDocument fits = context.Parse(baseline + "\nwork --> A");
+        MermaidDocument fits = context.ParseReused(baseline + "\nwork --> A");
         Assert.IsType<PixelScene>(OrNull.Arrange(fits, new PixelLayoutOptions { MaxVertices = 100 }));
     }
 
@@ -101,7 +101,7 @@ public sealed class AgentflowContainerRoutingTests {
         string statement = reverse ? "A -->|Return| work" : "work -->|Start| A";
         string source = $"agentflow-beta {direction}\nflow work[Order processing]\nA[Receive order] --> B[Store order]\nend\n{statement}";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         Assert.True(FlowchartPixelLayout.Arrange(document, options, null, true, out var builder, out var size, out var layout));
         PixelScene scene = builder.Build(size.X, size.Y);
@@ -141,7 +141,7 @@ public sealed class AgentflowContainerRoutingTests {
         string source = "agentflow-beta LR\nflow outer[Outer]\nflow inner[Inner]" + (collapsed ? "@{ view: collapsed }" : "")
             + "\nA[Task] --> B[Another task]\nend\nC[Unrelated task]\nend\n" + statement;
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 240 };
         Assert.True(FlowchartPixelLayout.Arrange(document, options, null, true, out var builder, out var size, out var layout));
         PixelScene scene = builder.Build(size.X, size.Y);

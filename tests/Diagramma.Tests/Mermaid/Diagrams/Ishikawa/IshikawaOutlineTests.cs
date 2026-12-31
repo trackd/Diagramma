@@ -31,7 +31,7 @@ public sealed class IshikawaOutlineTests {
     [Fact]
     public void ALink_IsWrittenAsPlainText_AndWarns() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("ishikawa-beta\nP\n  <a href=\"https://x.y\">docs</a>");
+        MermaidDocument document = context.ParseReused("ishikawa-beta\nP\n  <a href=\"https://x.y\">docs</a>");
         Assert.NotNull(MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 160 }));
         Diagnostic warning = Assert.Single(document.Diagnostics.ToArray(), item => item.Code == DiagnosticCode.AsciiDropped);
         Assert.Equal("Text output has no links (<a>): shown as plain text.", warning.Message);

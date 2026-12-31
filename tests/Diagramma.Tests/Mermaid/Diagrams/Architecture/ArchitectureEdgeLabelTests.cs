@@ -68,7 +68,7 @@ public sealed class ArchitectureEdgeLabelTests {
     // The edges' labels, and the first edge's line.
     private static (List<GeometryLabel> Labels, Vector2[] Line, PixelScene Scene) Draw(string source) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         Assert.True(ArchitectureLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out var size));
         List<GeometryLabel> labels = [.. builder.Labels.Where(static label => label.Value is not ("Alpha" or "Beta"))];

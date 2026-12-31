@@ -221,7 +221,7 @@ public sealed class TimelineSyntaxTests {
     [InlineData("timeline\n2002 : x\ntimeline", DiagnosticCode.UnexpectedToken)]
     [InlineData("timeline\ntimeline TD : y", DiagnosticCode.UnexpectedToken)]
     public void MalformedLines_ReportOnceAndResume(string source, DiagnosticCode code) {
-        using MermaidDocument document = new MermaidParserContext().Parse(source + "\n2030: later", TimelineParser.Instance);
+        using MermaidDocument document = new MermaidParserContext().ParseReused(source + "\n2030: later", TimelineParser.Instance);
         Assert.Equal(code, Assert.Single(Codes(document)));
         Assert.Equal("2030", All<TimelinePeriod>(document).Last().Text.ToString());
         Assert.False(MermaidDiagram.TryArrangeText(source, out _));
@@ -229,7 +229,7 @@ public sealed class TimelineSyntaxTests {
 
     [Fact]
     public void Continuation_AfterSectionKeepsThePreviousPeriod() {
-        using MermaidDocument document = new MermaidParserContext().Parse("timeline\n2020: a\nsection S\n: b", TimelineParser.Instance);
+        using MermaidDocument document = new MermaidParserContext().ParseReused("timeline\n2020: a\nsection S\n: b", TimelineParser.Instance);
         Assert.Empty(Codes(document));
         Assert.Equal(2, All<TimelineEvent>(document).Count);
     }
@@ -239,8 +239,8 @@ public sealed class TimelineSyntaxTests {
     [InlineData("timeline\n2020: a:")]
     public void TerminalEventSeparators_ContinueOnNextLineAndRejectAtEndOfInput(string source) {
         using var context = new MermaidParserContext();
-        Assert.True(context.Parse(source).HasErrors);
-        MermaidDocument document = context.Parse(source + "\n2030: later");
+        Assert.True(context.ParseReused(source).HasErrors);
+        MermaidDocument document = context.ParseReused(source + "\n2030: later");
         Assert.False(document.HasErrors);
         Assert.Single(All<TimelinePeriod>(document));
         Assert.Equal("later", All<TimelineEvent>(document).Last().Text.ToString());
@@ -251,7 +251,7 @@ public sealed class TimelineSyntaxTests {
     [InlineData("timeline\naccTitle: T", DiagnosticCode.EmptyDiagram)]
     public void Layout_ReportsRendererLimits(string source, DiagnosticCode code) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source, TimelineParser.Instance);
+        MermaidDocument document = context.ParseReused(source, TimelineParser.Instance);
         Assert.False(document.HasErrors);
         Assert.False(TimelineLayout.Arrange(document, 80, null, out _));
         Assert.Equal(code, Assert.Single(Codes(document)));
@@ -260,7 +260,7 @@ public sealed class TimelineSyntaxTests {
     [Fact]
     public void PeriodsNeedNoEvents() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("timeline\nsection S\n2002\n2003 : a\n2004");
+        MermaidDocument document = context.ParseReused("timeline\nsection S\n2002\n2003 : a\n2004");
         Assert.False(document.HasErrors);
         List<TimelinePeriod> periods = All<TimelinePeriod>(document);
         Assert.Equal(["2002", "2003", "2004"], periods.Select(static period => period.Text.ToString()));
@@ -280,9 +280,9 @@ public sealed class TimelineSyntaxTests {
         string source = builder.ToString();
         using var context = new MermaidParserContext();
         for (int i = 0; i < 3; i++)
-            Assert.False(context.Parse(source).HasErrors);
-        Assert.Equal(0, Allocations.Measure(() => context.Parse(source)));
-        MermaidDocument document = context.Parse(source);
+            Assert.False(context.ParseReused(source).HasErrors);
+        Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source)));
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(60, All<TimelinePeriod>(document).Count);
         Assert.Equal(180, All<TimelineEvent>(document).Count);
     }

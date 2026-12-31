@@ -9,7 +9,7 @@ public sealed class ZenUmlMixedRecoveryTests {
     public void MultipleLexerErrors_ReplayOnceAfterAnUnclosedConstructor() {
         const string source = "zenuml\nnew Entry(value\n\"first\n\"second\nEnd.read()";
         using var parser = new MermaidParserContext();
-        var document = parser.Parse(source, ZenUmlParser.Instance);
+        var document = parser.ParseReused(source, ZenUmlParser.Instance);
         Assert.True(document.HasErrors);
         var strings = document.Diagnostics.ToArray().Where(diagnostic => diagnostic.Code == DiagnosticCode.UnterminatedString).ToArray();
         Assert.Equal(2, strings.Length);
@@ -32,7 +32,7 @@ public sealed class ZenUmlMixedRecoveryTests {
                 + "Api.read(" + (firstLine ? "\"broken" : "value" + newline + "\"broken")
                 + newline + "// Retained" + newline + "End.read()" + (nested ? "}" + newline + "After.read()" : "");
             using var parser = new MermaidParserContext();
-            var document = parser.Parse(source, ZenUmlParser.Instance);
+            var document = parser.ParseReused(source, ZenUmlParser.Instance);
             Assert.True(document.HasErrors);
             var diagnostics = document.Diagnostics.ToArray();
             Assert.Equal(2, diagnostics.Length);
@@ -66,7 +66,7 @@ public sealed class ZenUmlMixedRecoveryTests {
     public void ReplayedDiagnostics_DoNotRemoveAnEarlierError() {
         const string source = "zenuml\n)\nApi.read(value\n\"broken\nEnd.read()";
         using var parser = new MermaidParserContext();
-        var document = parser.Parse(source, ZenUmlParser.Instance);
+        var document = parser.ParseReused(source, ZenUmlParser.Instance);
         Assert.True(document.HasErrors);
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Span.Start == 7 && diagnostic.Severity == DiagnosticSeverity.Error);
         Assert.Single(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.UnterminatedString);
@@ -81,7 +81,7 @@ public sealed class ZenUmlMixedRecoveryTests {
         const string source = "zenuml\nOwner.run(){Api.read(value\r\n\"broken\r\nEnd.read()}\r\nAfter.read()";
         using var parser = new MermaidParserContext();
         void Parse() {
-            var document = parser.Parse(source, ZenUmlParser.Instance);
+            var document = parser.ParseReused(source, ZenUmlParser.Instance);
             if (!document.HasErrors || document.Diagnostics.Length != 2)
                 throw new InvalidOperationException("Mixed recovery changed its diagnostics.");
         }

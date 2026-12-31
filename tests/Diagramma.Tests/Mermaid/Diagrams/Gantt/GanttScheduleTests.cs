@@ -15,7 +15,7 @@ public sealed class GanttScheduleTests {
     /// <summary>Each item's drawn start and end, and the axis range, as <c>yyyy-MM-dd HH:mm</c> (the time left out at midnight).</summary>
     private static (string[] Bars, string Axis) Chart(string source) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { Now = Now }));
         ScheduleContent content = Assert.IsType<ScheduleContent>(scene.Chart!.Model.Content);
@@ -94,7 +94,7 @@ public sealed class GanttScheduleTests {
         (string[] bars, _) = Chart("gantt\ndateFormat YYYY-MM-DD HH:mm\nexcludes monday, tuesday, wednesday, thursday, friday, weekends\nA: 2020-01-01 10:00, 3h");
         Assert.Equal(["2020-01-01 10:00..2020-01-01 13:00"], bars);
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("gantt\nexcludes monday, tuesday, wednesday, thursday, friday, weekends\nA: 2020-01-01, 1d");
+        MermaidDocument document = context.ParseReused("gantt\nexcludes monday, tuesday, wednesday, thursday, friday, weekends\nA: 2020-01-01, 1d");
         Assert.Null(OrNull.Arrange(document));
         Assert.Contains(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.InvalidValue);
     }
@@ -122,7 +122,7 @@ public sealed class GanttPartialDateTests {
     [Fact]
     public void MissingParts_ParseDeterministically() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("gantt\ndateFormat HH:mm\nA :a, 17:30, 18:45");
+        MermaidDocument document = context.ParseReused("gantt\ndateFormat HH:mm\nA :a, 17:30, 18:45");
         GanttTask task = default;
         foreach (GanttTask item in document.Descendants<GanttTask>())
             task = item;
@@ -132,7 +132,7 @@ public sealed class GanttPartialDateTests {
 
     private static string[] Bars(string source, DateTime now) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { Now = now }));
         ScheduleContent content = Assert.IsType<ScheduleContent>(scene.Chart!.Model.Content);

@@ -28,6 +28,6 @@ public sealed class C4LinkAndSpriteTests {
     [Fact]
     public void Link_IsAcceptedAsMermaidAcceptsIt() {
         using var context = new MermaidParserContext();
-        Assert.False(context.Parse("C4Context\nPerson(a, \"A\", \"d\", $link=\"https://example.com\")").HasErrors);
+        Assert.False(context.ParseReused("C4Context\nPerson(a, \"A\", \"d\", $link=\"https://example.com\")").HasErrors);
     }
 }

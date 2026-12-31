@@ -20,7 +20,7 @@ public sealed class ClassCardinalityTests {
     public void QuotedEndpointText_DecodesWithoutChangingRawPresenceOrSpans(string authored, string expected) {
         string source = Source("-->", authored, "zero or one");
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         foreach (var relation in document.Descendants<ClassRelation>()) {
             Assert.True(relation.HasFromCardinality);
             Assert.True(relation.HasToCardinality);
@@ -53,7 +53,7 @@ public sealed class ClassCardinalityTests {
     [InlineData("()--")]
     public void EndpointStyles_FollowTheirAuthoredClassThroughMarkerAndRankingReversal(string arrow) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source(arrow, "<b>from</b>", "<i>to</i>"));
+        var document = context.ParseReused(Source(arrow, "<b>from</b>", "<i>to</i>"));
         var graph = Assert.IsType<PixelGraph>(ClassLayout.Arrange(document, Options(true)));
         var line = Assert.Single(graph.Lines);
         bool fromFirst = graph.Boxes[graph.Graph.Edges[0].From].Label == "A";
@@ -75,7 +75,7 @@ public sealed class ClassCardinalityTests {
         const string authored = "&#65;&#66;&#10;&#67;&#68;";
         string source = Source("<-->", to ? "1" : authored, to ? authored : "1");
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         for (int retry = 0; retry < 2; retry++) {
             Assert.Null(OrNull.Arrange(document, Options(true) with { MaxLabelLength = 4 }));
             var error = Assert.Single(document.Diagnostics.ToArray());
@@ -95,7 +95,7 @@ public sealed class ClassCardinalityTests {
     public void DecodedEndpointControls_AreDroppedAsMermaidDrawsThem(bool to) {
         const string authored = "bad&#7;text";
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source("--()", to ? "1" : authored, to ? authored : "1"));
+        var document = context.ParseReused(Source("--()", to ? "1" : authored, to ? authored : "1"));
         for (int retry = 0; retry < 2; retry++)
             Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -112,7 +112,7 @@ public sealed class ClassCardinalityTests {
     [InlineData("RL", true)]
     public void MultilineEndpoints_StayInsideTheCanvasAndOutsideClassBoxes(string direction, bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("classDiagram\ndirection " + direction + "\nA \"one<br/>or more\" --> \"zero<br/>or one\" B");
+        var document = context.ParseReused("classDiagram\ndirection " + direction + "\nA \"one<br/>or more\" --> \"zero<br/>or one\" B");
         var graph = Assert.IsType<PixelGraph>(ClassLayout.Arrange(document, Options(modern)));
         var builder = new PixelSceneBuilder();
         var size = graph.Draw(builder, null, keep: true);
@@ -147,7 +147,7 @@ public sealed class ClassCardinalityTests {
     public void LongEndpointWords_WrapAtGraphemeBoundariesAndRemainComplete(bool modern) {
         string authored = string.Concat(Enumerable.Repeat("a\u0301", 280));
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source("-->", authored, "1"));
+        var document = context.ParseReused(Source("-->", authored, "1"));
         var options = Options(modern) with { WrapWidth = 100 };
         Assert.True(ClassLayout.Arrange(document, options, null, out var builder, out var size));
         var rows = builder.Labels.Where(label => label.Value is not ("A" or "B" or "1")).ToArray();
@@ -178,7 +178,7 @@ public sealed class ClassCardinalityTests {
     [Fact]
     public void OrdinaryCardinalities_KeepThePlainDrawingPath() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source("-->", "1..*", "0..1"));
+        var document = context.ParseReused(Source("-->", "1..*", "0..1"));
         var graph = Assert.IsType<PixelGraph>(ClassLayout.Arrange(document, new PixelLayoutOptions()));
         Assert.Single(graph.Lines);
         Assert.Null(graph.TerminalLabels(0).Start);
@@ -190,7 +190,7 @@ public sealed class ClassCardinalityTests {
     [InlineData(true)]
     public void StyledEntityBreaks_PreservePhysicalLinesAndEveryRunDecoration(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source("-->", "<b>AB&#10;CD</b>", "<i>zero<br/>one</i>"));
+        var document = context.ParseReused(Source("-->", "<b>AB&#10;CD</b>", "<i>zero<br/>one</i>"));
         Assert.True(ClassLayout.Arrange(document, Options(modern), null, out var builder, out _));
         foreach (string value in new[] { "AB", "CD" })
             Assert.True((Assert.Single(builder.Labels, label => label.Value == value).Decoration & LabelDecoration.Bold) != 0);
@@ -203,7 +203,7 @@ public sealed class ClassCardinalityTests {
     public void RichHeadersMembersRelationAndEndpoints_KeepIndependentSparseMetadata() {
         const string source = "classDiagram\nclass A[\"`**Name**`\"] {\ncount$\n}\nA \"<i>from</i>\" --> \"<b>to</b>\" B : <b>link</b>";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.True(ClassLayout.Arrange(document, Options(true), null, out var builder, out _));
         Assert.True((Assert.Single(builder.Labels, label => label.Value == "Name").Decoration & LabelDecoration.Bold) != 0);
         Assert.True((Assert.Single(builder.Labels, label => label.Value == "count").Decoration & LabelDecoration.Underline) != 0);
@@ -219,7 +219,7 @@ public sealed class ClassCardinalityTests {
     [InlineData("1 &amp; 2", "1 & 2")]
     public void CellCardinality_IsAnyText(string authored, string expected) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source("-->", authored, "1"));
+        var document = context.ParseReused(Source("-->", authored, "1"));
         Assert.True(ClassLayout.Arrange(document, 80, out TextScene? scene));
         Assert.Contains(expected, scene!.ToText(CellCharset.Unicode), StringComparison.Ordinal);
         Assert.Empty(document.Diagnostics.ToArray());

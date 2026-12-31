@@ -16,7 +16,7 @@ public sealed class ZenUmlPreambleEofTests {
     public void BodyPreambleAtEof_ReportsLocatedDiagnosticsWithoutReadingPastTheSource(string body, bool errors) {
         string source = "zenuml\n" + body;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.Equal(errors, document.HasErrors);
         foreach (var node in document.Descendants<SyntaxNode>()) {
             Assert.InRange(node.Span.Start, 0, source.Length);
@@ -26,7 +26,7 @@ public sealed class ZenUmlPreambleEofTests {
             Assert.InRange(diagnostic.Span.Start, 0, source.Length);
             Assert.InRange(diagnostic.Span.End, diagnostic.Span.Start, source.Length);
         }
-        Assert.False(context.Parse("zenuml\nA->B: Read", ZenUmlParser.Instance).HasErrors);
+        Assert.False(context.ParseReused("zenuml\nA->B: Read", ZenUmlParser.Instance).HasErrors);
     }
 }
 
@@ -40,7 +40,7 @@ public sealed class ZenUmlPreambleEofAllocationTests {
         using var context = new MermaidParserContext();
         int parses = 0;
         void Parse() {
-            var document = context.Parse(source, ZenUmlParser.Instance);
+            var document = context.ParseReused(source, ZenUmlParser.Instance);
             if (document.HasErrors != errors)
                 throw new InvalidOperationException("EOF recovery changed its diagnostic result.");
             foreach (var diagnostic in document.Diagnostics)

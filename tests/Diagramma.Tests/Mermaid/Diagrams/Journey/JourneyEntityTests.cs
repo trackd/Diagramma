@@ -18,7 +18,7 @@ public sealed class JourneyEntityTests {
     [MemberData(nameof(Commas))]
     public void EncodedComma_RemainsOneActorWithItsOriginalSpan(bool modern, string value) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("journey\nTask: 4: " + value);
+        var document = context.ParseReused("journey\nTask: 4: " + value);
         Assert.False(document.HasErrors);
         var spans = new List<SourceSpan>();
         foreach (var actor in document.Descendants<JourneyActor>())
@@ -49,7 +49,7 @@ public sealed class JourneyEntityTests {
     [MemberData(nameof(LeadingNames))]
     public void LeadingEntities_AreTaskTextRatherThanHashComments(bool modern, string written, string displayed) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("journey\n" + written + ": 4: User");
+        var document = context.ParseReused("journey\n" + written + ": 4: User");
         var names = new List<string>();
         foreach (var task in document.Descendants<JourneyTask>())
             names.Add(task.Name.ToString());
@@ -65,7 +65,7 @@ public sealed class JourneyEntityTests {
     public void EntitiesAcrossFields_KeepFollowingCommentsAndVisiblePunctuation(bool modern) {
         const string source = "journey\n# whole-line comment\ntitle Pay #36;10\nsection Cost #35;1\nTask#58; Name: 4: A#44;B # real comment\nOther: 2: C";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var actual = Render(document, modern);
         string[] labels = Text(actual.Svg);
         foreach (string expected in new[] { "Pay $10", "Cost #1", "Task: Name", "A,B", "Other", "C" })
@@ -85,7 +85,7 @@ public sealed class JourneyEntityTests {
     [InlineData("#not-valid;")]
     public void NonentityHashes_KeepTheirExistingCommentMeaning(string comment) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("journey\n# whole-line comment\nTask: 4: User " + comment + "\nOther: 2");
+        var document = context.ParseReused("journey\n# whole-line comment\nTask: 4: User " + comment + "\nOther: 2");
         var names = new List<string>();
         foreach (var actor in document.Descendants<JourneyActor>())
             names.Add(actor.Name.ToString());
@@ -99,7 +99,7 @@ public sealed class JourneyEntityTests {
     [InlineData("A#x_41;B")]
     public void UnknownWordEntities_RemainWholeLiteralActorTokens(string value) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("journey\nTask: 4: " + value);
+        var document = context.ParseReused("journey\nTask: 4: " + value);
         var names = new List<string>();
         foreach (var actor in document.Descendants<JourneyActor>())
             names.Add(actor.Name.ToString());
@@ -113,7 +113,7 @@ public sealed class JourneyEntityTests {
     [InlineData(true)]
     public void SharedLineReader_PreservesLeadingTimelineEntities(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("timeline\n# comment\n#quot;Start#quot; : Event");
+        var document = context.ParseReused("timeline\n# comment\n#quot;Start#quot; : Event");
         var actual = Render(document, modern);
         Assert.Contains("\"Start\"", Text(actual.Svg));
         Assert.Contains("Event", Text(actual.Svg));
@@ -126,7 +126,7 @@ public sealed class JourneyEntityTests {
         using var context = new MermaidParserContext();
         int actors = 0;
         void Read() {
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             actors = 0;
             foreach (var actor in document.Descendants<JourneyActor>())
                 actors += actor.NameSpan.Length;
@@ -135,7 +135,7 @@ public sealed class JourneyEntityTests {
             Read();
         Assert.Equal(0, Allocations.Measure(Read));
         Assert.Equal("A#44;B".Length + 1, actors);
-        Assert.Empty(context.Parse(source).Diagnostics.ToArray());
+        Assert.Empty(context.ParseReused(source).Diagnostics.ToArray());
     }
 
     private static string[] Text(XElement svg) => svg.Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value).ToArray();

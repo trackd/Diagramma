@@ -12,7 +12,7 @@ public sealed class LimitMessageTests {
 
     private static Diagnostic Refused(string source, DiagnosticCode code, PixelLayoutOptions? options, SecurityProfile? security = null) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         if (options is { } pixels)
             Assert.Null(OrNull.Arrange(document, pixels));
         else
@@ -58,7 +58,7 @@ public sealed class LimitMessageTests {
             _ => options with { MaxLabelLength = 100 },
         };
         using var context = new MermaidParserContext();
-        Assert.NotNull(MermaidDiagram.Arrange(context.Parse(source), raised with { Security = SecurityProfile.Strict }));
+        Assert.NotNull(MermaidDiagram.Arrange(context.ParseReused(source), raised with { Security = SecurityProfile.Strict }));
     }
 
     [Fact]

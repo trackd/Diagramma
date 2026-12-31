@@ -57,7 +57,7 @@ public sealed class JourneyConfigurationTests {
         foreach (string key in new[] { "width", "height", "taskMargin", "diagramMarginX", "diagramMarginY", "leftMargin", "maxLabelWidth", "boxTextMargin" }) {
             using var context = new MermaidParserContext();
             string source = Init("\"" + key + "\":" + value);
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             Assert.Equal(default, JourneyConfiguration.JourneyGeometry(document));
             var warning = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticCode.NotRendered, warning.Code);
@@ -72,7 +72,7 @@ public sealed class JourneyConfigurationTests {
     public void NumericBoundaries_AreAcceptedForEveryLength(float value) {
         using var context = new MermaidParserContext();
         string number = value.ToString(CultureInfo.InvariantCulture);
-        var document = context.Parse(Init(string.Join(',', new[] { "width", "height", "taskMargin", "diagramMarginX", "diagramMarginY", "leftMargin", "maxLabelWidth", "boxTextMargin" }.Select(key => "\"" + key + "\":" + number))));
+        var document = context.ParseReused(Init(string.Join(',', new[] { "width", "height", "taskMargin", "diagramMarginX", "diagramMarginY", "leftMargin", "maxLabelWidth", "boxTextMargin" }.Select(key => "\"" + key + "\":" + number))));
         Assert.Equal(new JourneyConfiguration.JourneyMetrics(value, value, value, value, value, value, value, value), JourneyConfiguration.JourneyGeometry(document));
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -108,7 +108,7 @@ public sealed class JourneyConfigurationTests {
         string source = ("---\nconfig:\n  journey:\n    width: 220\n    height: 70\n---\n"
             + Init("\"width\":null,\"taskMargin\":25,\"diagramMarginX\":30,\"diagramMarginY\":15")).Replace("\n", newline, StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.Equal(new JourneyConfiguration.JourneyMetrics(220, 70, 25, 30, 15), JourneyConfiguration.JourneyGeometry(document));
         Assert.Equal(source, document.SourceText);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -222,7 +222,7 @@ public sealed class JourneyConfigurationTests {
         string source = ("---\nconfig:\n  journey:\n    leftMargin: 300\n    maxLabelWidth: 80\n    boxTextMargin: 10\n---\n"
             + Init("\"leftMargin\":null,\"maxLabelWidth\":60,\"boxTextMargin\":null")).Replace("\n", newline, StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.Equal(new JourneyConfiguration.JourneyMetrics(null, null, null, null, null, 300, 60, 10), JourneyConfiguration.JourneyGeometry(document));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(source, document.SourceText);

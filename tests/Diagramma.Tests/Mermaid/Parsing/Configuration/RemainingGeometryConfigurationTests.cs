@@ -17,7 +17,7 @@ public sealed class RemainingGeometryConfigurationTests {
     [InlineData("wardley-beta", "nodeRadius", Wardley)]
     public void InvalidMetrics_WarnAtTheirValueOnceAndKeepTheSourceDrawable(string family, string key, string body) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("%%{init:{\"" + family + "\":{\"" + key + "\":-1}}}%%\n" + body);
+        var document = context.ParseReused("%%{init:{\"" + family + "\":{\"" + key + "\":-1}}}%%\n" + body);
         for (int retry = 0; retry < 2; retry++) {
             Assert.IsType<PixelScene>(OrNull.Arrange(document));
             var warning = Assert.Single(document.Diagnostics.ToArray());
@@ -29,7 +29,7 @@ public sealed class RemainingGeometryConfigurationTests {
     [Fact]
     public void WardleyExcessivePadding_WarnsAndUsesAUsablePlot() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("%%{init:{\"wardley-beta\":{\"padding\":500}}}%%\n" + Wardley);
+        var document = context.ParseReused("%%{init:{\"wardley-beta\":{\"padding\":500}}}%%\n" + Wardley);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         var warning = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal("500", document.Text(warning.Span).ToString());
@@ -41,10 +41,10 @@ public sealed class RemainingGeometryConfigurationTests {
     [Fact]
     public void TreemapGroupDepth_AllowsLeavesInsideTheLastPermittedGroup() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Tree);
+        var document = context.ParseReused(Tree);
         Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { MaxDepth = 1 }));
         Assert.Empty(document.Diagnostics.ToArray());
-        document = context.Parse("treemap-beta\n\"Outer\"\n  \"Inner\"\n    \"Leaf\": 1");
+        document = context.ParseReused("treemap-beta\n\"Outer\"\n  \"Inner\"\n    \"Leaf\": 1");
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxDepth = 1 }));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.NestingTooDeep, diagnostic.Code);
@@ -105,7 +105,7 @@ public sealed class RemainingGeometryConfigurationTests {
         for (int i = 0; i < 65; i++)
             source.Append('"').Append('A').Append(i).Append("\": 1\n");
         using var context = new MermaidParserContext();
-        var document = context.Parse(source.ToString());
+        var document = context.ParseReused(source.ToString());
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = 64 };
         for (int retry = 0; retry < 2; retry++) {
             Assert.Null(OrNull.Arrange(document, options));
@@ -197,7 +197,7 @@ public sealed class RemainingGeometryConfigurationTests {
 
     private static PixelScene Render(string family, string settings, string body, bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("%%{init:{\"" + family + "\":{" + settings + "}}}%%\n" + body);
+        var document = context.ParseReused("%%{init:{\"" + family + "\":{" + settings + "}}}%%\n" + body);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
         }));

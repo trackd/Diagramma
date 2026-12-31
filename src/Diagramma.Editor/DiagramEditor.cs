@@ -44,7 +44,7 @@ public sealed class DiagramEditor : IDisposable {
         ArgumentNullException.ThrowIfNull(source);
         try {
             Limit(source);
-            return DiagramModel.From(_reader.Parse(source));
+            return DiagramModel.From(_reader.ParseReused(source));
         }
         catch (Exception exception) when (exception is not OutOfMemoryException) {
             return new DiagramModel();
@@ -67,10 +67,10 @@ public sealed class DiagramEditor : IDisposable {
         EditRequest request = edit.Request;
         try {
             Limit(source);
-            MermaidDocument document = _reader.Parse(source);
+            MermaidDocument document = _reader.ParseReused(source);
             int errors = Errors(document);
             (string changed, SourceSpan select) = Change(document, request);
-            MermaidDocument after = _reader.Parse(changed);
+            MermaidDocument after = _reader.ParseReused(changed);
             if (Errors(after) > errors)
                 throw new EditException(request is { Op: "add", Kind: "group" } && DiagramTypes.Name(DiagramTypes.Diagram(after)) == "class"
                     ? "A namespace needs a class: move one into a new group." : "Mermaid cannot read the diagram with this change.");
@@ -97,7 +97,7 @@ public sealed class DiagramEditor : IDisposable {
         ArgumentNullException.ThrowIfNull(source);
         try {
             Limit(source);
-            MermaidDocument document = _reader.Parse(source);
+            MermaidDocument document = _reader.ParseReused(source);
             if (Errors(document) == 0)
                 _ = MermaidDiagram.TryArrange(document, out _, new PixelLayoutOptions { Security = SecurityProfile.Strict, IncludeSource = false });
             return MermaidDiagram.GetFixes(document);
@@ -124,7 +124,7 @@ public sealed class DiagramEditor : IDisposable {
         ArgumentNullException.ThrowIfNull(source);
         try {
             Limit(source);
-            return new Completer(new SourceModel(_reader.Parse(source)), Math.Clamp(position, 0, source.Length)).Find();
+            return new Completer(new SourceModel(_reader.ParseReused(source)), Math.Clamp(position, 0, source.Length)).Find();
         }
         catch (Exception exception) when (exception is not OutOfMemoryException) {
             return CompletionList.None;
@@ -138,7 +138,7 @@ public sealed class DiagramEditor : IDisposable {
         ArgumentNullException.ThrowIfNull(source);
         try {
             Limit(source);
-            return IdEdit.Find(new SourceModel(_reader.Parse(source)), Math.Clamp(position, 0, source.Length));
+            return IdEdit.Find(new SourceModel(_reader.ParseReused(source)), Math.Clamp(position, 0, source.Length));
         }
         catch (Exception exception) when (exception is not OutOfMemoryException) {
             return null;
@@ -154,7 +154,7 @@ public sealed class DiagramEditor : IDisposable {
         ArgumentNullException.ThrowIfNull(source);
         try {
             Limit(source);
-            MermaidDocument document = _reader.Parse(source);
+            MermaidDocument document = _reader.ParseReused(source);
             if (document.Type is not { } type)
                 return [];
             var written = new ConfigEdit(document);
@@ -186,7 +186,7 @@ public sealed class DiagramEditor : IDisposable {
         string program = "";
         try {
             Limit(source);
-            MermaidDocument document = _reader.Parse(source);
+            MermaidDocument document = _reader.ParseReused(source);
             if (DiagramTypes.Name(DiagramTypes.Diagram(document)).Length > 0 && Errors(document) == 0)
                 program = CSharpDiagram.Write(document, code);
             else
@@ -212,7 +212,7 @@ public sealed class DiagramEditor : IDisposable {
             var config = new ConfigEdit(document);
             config.Set(key, value);
             (string made, SourceSpan at) = config.Finish();
-            if (value.Length > 0 && _reader.Parse(made).Diagnostics.Length > remarks)
+            if (value.Length > 0 && _reader.ParseReused(made).Diagnostics.Length > remarks)
                 throw new EditException($"“{key}” does not take this value.");
             return (made, at);
         }
@@ -223,15 +223,15 @@ public sealed class DiagramEditor : IDisposable {
         }
         var model = new SourceModel(document);
         if (request.Op == "renameId") {
-            string named = IdEdit.Apply(model, Math.Clamp(request.Index, 0, document.Source.Length), request.Id ?? "", source => new SourceModel(_reader.Parse(source)));
+            string named = IdEdit.Apply(model, Math.Clamp(request.Index, 0, document.Source.Length), request.Id ?? "", source => new SourceModel(_reader.ParseReused(source)));
             return (named, new(Math.Clamp(request.Index, 0, named.Length), 0));
         }
         if (!model.HasLinks && model.Editable)
-            return ItemEdit.Run(model, request, _reader.Parse, Errors);
+            return ItemEdit.Run(model, request, _reader.ParseReused, Errors);
         if (request is { Op: "group", Label: { } title } && (string.IsNullOrEmpty(request.Group) || !model.TryFindGroup(request.Group, out _))) {
             // A new group: it is made first, and found by its place.
             (string made, SourceSpan name) = Run(model, new("add") { Kind = "group", Label = title, Id = request.Group });
-            model = new SourceModel(_reader.Parse(made));
+            model = new SourceModel(_reader.ParseReused(made));
             Element? group = null;
             foreach (Element known in model.Groups) {
                 if (known.Span.Start <= name.Start && name.Start < known.Span.End)
@@ -272,22 +272,22 @@ public sealed class DiagramEditor : IDisposable {
             var known = new List<KeyValuePair<string, string>>();
             foreach (KeyValuePair<string, string> setting in settings) {
                 if (known.Count < MaxSettings && setting.Value.Length <= MaxSettingLength && setting.Key is not ("title" or "displayMode")
-                    && With(_reader.Parse(Probe), setting) is { } tried && _reader.Parse(tried).Diagnostics.IsEmpty)
+                    && With(_reader.ParseReused(Probe), setting) is { } tried && _reader.ParseReused(tried).Diagnostics.IsEmpty)
                     known.Add(setting);
                 else
                     leftOut.Add(setting.Key);
             }
-            MermaidDocument document = _reader.Parse(changed);
+            MermaidDocument document = _reader.ParseReused(changed);
             int errors = Errors(document);
             foreach (KeyValuePair<string, string> setting in known) {
                 if (new ConfigEdit(document).Read(setting.Key).Length > 0)
                     continue;
-                if (With(document, setting) is { } next && next.Length <= SecurityProfile.Strict.MaxSourceLength && Errors(document = _reader.Parse(next)) <= errors) {
+                if (With(document, setting) is { } next && next.Length <= SecurityProfile.Strict.MaxSourceLength && Errors(document = _reader.ParseReused(next)) <= errors) {
                     changed = next;
                     continue;
                 }
                 leftOut.Add(setting.Key);
-                document = _reader.Parse(changed);
+                document = _reader.ParseReused(changed);
             }
             return new EditResult(changed, default(SourceSpan)) { LeftOut = leftOut.AsReadOnly() };
         }

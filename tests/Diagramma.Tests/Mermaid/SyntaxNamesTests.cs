@@ -63,7 +63,7 @@ public sealed class SyntaxNamesTests {
     [InlineData("block\nA-- \"x\" --o B", FlowchartEdgeStroke.Normal, FlowchartArrowHead.None, FlowchartArrowHead.Circle)]
     public void FlowchartAndBlockLinks_SayTheSame(string source, FlowchartEdgeStroke line, FlowchartArrowHead from, FlowchartArrowHead to) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         (FlowchartEdgeStroke, FlowchartArrowHead, FlowchartArrowHead) actual;
         if (source.StartsWith("block", StringComparison.Ordinal)) {
             BlockEdge edge = Only<BlockEdge>(document);
@@ -79,9 +79,9 @@ public sealed class SyntaxNamesTests {
     [Fact]
     public void ArchitectureAndUsecaseEnds_UseTheSameValues() {
         using var context = new MermaidParserContext();
-        ArchitectureEdge edge = Only<ArchitectureEdge>(context.Parse("architecture-beta\nservice a\nservice b\na:R --> L:b"));
+        ArchitectureEdge edge = Only<ArchitectureEdge>(context.ParseReused("architecture-beta\nservice a\nservice b\na:R --> L:b"));
         Assert.Equal((FlowchartArrowHead.None, FlowchartArrowHead.Arrow, false, false), (edge.FromEnd, edge.ToEnd, edge.IsFromGroup, edge.IsToGroup));
-        UsecaseRelation relation = Only<UsecaseRelation>(context.Parse("usecase-beta\nactor A\nA --> Buy"));
+        UsecaseRelation relation = Only<UsecaseRelation>(context.ParseReused("usecase-beta\nactor A\nA --> Buy"));
         Assert.Equal((FlowchartArrowHead.None, FlowchartArrowHead.Arrow, false), (relation.FromEnd, relation.ToEnd, relation.HasId));
     }
 
@@ -90,22 +90,22 @@ public sealed class SyntaxNamesTests {
         using var context = new MermaidParserContext();
         bool[] ids = new bool[2];
         int at = 0;
-        foreach (FlowchartEdge edge in context.Parse("flowchart LR\nA e1@--> B\nB --> C").Descendants<FlowchartEdge>())
+        foreach (FlowchartEdge edge in context.ParseReused("flowchart LR\nA e1@--> B\nB --> C").Descendants<FlowchartEdge>())
             ids[at++] = edge.HasId;
         Assert.Equal([true, false], ids);
-        Assert.True(Only<BlockEdge>(context.Parse("block\nA -- \"x\" --> B")).HasLabel);
-        Assert.False(Only<BlockEdge>(context.Parse("block\nA --> B")).HasLabel);
-        Assert.True(Only<ClassRelation>(context.Parse("classDiagram\nA --> B : x")).HasLabel);
-        Assert.False(Only<ClassRelation>(context.Parse("classDiagram\nA --> B")).HasLabel);
+        Assert.True(Only<BlockEdge>(context.ParseReused("block\nA -- \"x\" --> B")).HasLabel);
+        Assert.False(Only<BlockEdge>(context.ParseReused("block\nA --> B")).HasLabel);
+        Assert.True(Only<ClassRelation>(context.ParseReused("classDiagram\nA --> B : x")).HasLabel);
+        Assert.False(Only<ClassRelation>(context.ParseReused("classDiagram\nA --> B")).HasLabel);
         const string git = "gitGraph\ncommit\nbranch b\ncommit\ncheckout main\nmerge b";
-        Assert.False(Only<GitMerge>(context.Parse(git)).HasId);
-        Assert.True(Only<GitMerge>(context.Parse(git + " id: \"m\"")).HasId);
-        StateNote note = Only<StateNote>(context.Parse("stateDiagram-v2\na\nnote \"text\" as n1"));
+        Assert.False(Only<GitMerge>(context.ParseReused(git)).HasId);
+        Assert.True(Only<GitMerge>(context.ParseReused(git + " id: \"m\"")).HasId);
+        StateNote note = Only<StateNote>(context.ParseReused("stateDiagram-v2\na\nnote \"text\" as n1"));
         Assert.True(note.HasId);
         Assert.Equal("n1", note.Id.ToString());
-        Assert.False(Only<StateNote>(context.Parse("stateDiagram-v2\na\nnote right of a : text")).HasId);
+        Assert.False(Only<StateNote>(context.ParseReused("stateDiagram-v2\na\nnote right of a : text")).HasId);
         bool found = false;
-        foreach (JsonDatum datum in context.Parse("json-beta\n{ \"a\": 1 }").Descendants<JsonDatum>())
+        foreach (JsonDatum datum in context.ParseReused("json-beta\n{ \"a\": 1 }").Descendants<JsonDatum>())
             found |= datum.HasReferenceName || !datum.ReferenceNameSpan.IsEmpty;
         Assert.False(found);
     }
@@ -113,12 +113,12 @@ public sealed class SyntaxNamesTests {
     [Fact]
     public void WhatMayBeMissing_IsTriedFor() {
         using var context = new MermaidParserContext();
-        EntityRelationship relationship = Only<EntityRelationship>(context.Parse("erDiagram\nA ||--o{ B : has"));
+        EntityRelationship relationship = Only<EntityRelationship>(context.ParseReused("erDiagram\nA ||--o{ B : has"));
         Assert.True(relationship.TryGetFrom(out EntityNode from));
         Assert.True(relationship.TryGetTo(out EntityNode to));
         Assert.Equal(("A", "B", "A", "B"), (from.Name.ToString(), to.Name.ToString(), relationship.From.ToString(), relationship.To.ToString()));
 
-        MermaidDocument zen = context.Parse("zenuml\nA.run()");
+        MermaidDocument zen = context.ParseReused("zenuml\nA.run()");
         Assert.False(Only<ZenUmlDiagram>(zen).TryGetStarter(out _));
         ZenUmlStatement call = Only<ZenUmlStatement>(zen);
         Assert.False(call.TryGetFrom(out _));
@@ -128,16 +128,16 @@ public sealed class SyntaxNamesTests {
         Assert.False(receiver.TryGetCreation(out _));
         Assert.Equal(("run", "run"), (call.Method.ToString(), call.GetMethodText()));
 
-        foreach (AgentflowNode node in context.Parse("agentflow\na --> b").Descendants<AgentflowNode>())
+        foreach (AgentflowNode node in context.ParseReused("agentflow\na --> b").Descendants<AgentflowNode>())
             Assert.False(node.TryGetCollapsedInto(out _));
     }
 
     [Fact]
     public void Autonumber_HasOneNumberForItsStartAndStep() {
         using var context = new MermaidParserContext();
-        SequenceAutonumber numbers = Only<SequenceAutonumber>(context.Parse("sequenceDiagram\nautonumber 1.5 0.5\nA->>B: x"));
+        SequenceAutonumber numbers = Only<SequenceAutonumber>(context.ParseReused("sequenceDiagram\nautonumber 1.5 0.5\nA->>B: x"));
         Assert.Equal((1.5, 0.5), (numbers.Start, numbers.Step));
-        numbers = Only<SequenceAutonumber>(context.Parse("sequenceDiagram\nautonumber\nA->>B: x"));
+        numbers = Only<SequenceAutonumber>(context.ParseReused("sequenceDiagram\nautonumber\nA->>B: x"));
         Assert.Equal((null, null), (numbers.Start, numbers.Step));
     }
 
@@ -155,7 +155,7 @@ public sealed class SyntaxNamesTests {
     [InlineData("sequenceDiagram\ntitle T")]
     public void EveryTypesTitle_IsATitle(string source) {
         using var context = new MermaidParserContext();
-        Title title = Only<Title>(context.Parse(source));
+        Title title = Only<Title>(context.ParseReused(source));
         Assert.Equal((SyntaxKind.Title, "T", "T"), (title.Node.Kind, title.Text.ToString(), title.GetText()));
     }
 
@@ -198,11 +198,11 @@ public sealed class SyntaxNamesTests {
     public void Type_IsWhatTheFirstLineNames(DiagramType type, params string[] headers) {
         using var context = new MermaidParserContext();
         foreach (string header in headers) {
-            Assert.Equal(type, context.Parse(header + "\n").Type);
-            Assert.Equal(type, context.Parse("---\ntitle: T\n---\n%% comment\n" + header + "\n").Type);
+            Assert.Equal(type, context.ParseReused(header + "\n").Type);
+            Assert.Equal(type, context.ParseReused("---\ntitle: T\n---\n%% comment\n" + header + "\n").Type);
         }
-        Assert.Null(context.Parse("nothing").Type);
-        Assert.Null(context.Parse("").Type);
+        Assert.Null(context.ParseReused("nothing").Type);
+        Assert.Null(context.ParseReused("").Type);
     }
 
     /// <summary>A type has the name of the call that starts it in code. Mermaid's `info` has nothing to build.</summary>
@@ -217,7 +217,7 @@ public sealed class SyntaxNamesTests {
     [InlineData("agentflow\nA & B --> C & A\nC --> A")]
     public void FlowchartLinks_SayWhereEachNamesItsEnds(string source) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         int line = source.IndexOf('A', source.IndexOf('\n')), last = source.LastIndexOf('C');
         var links = new List<(int From, int To)>();
         foreach (FlowchartEdge edge in document.Descendants<FlowchartEdge>()) {
@@ -231,7 +231,7 @@ public sealed class SyntaxNamesTests {
     [Fact]
     public void SequenceBoxes_AreNumberedInOrder() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("sequenceDiagram\nbox Same\nparticipant A\nend\nbox Same\nparticipant B\nend");
+        MermaidDocument document = context.ParseReused("sequenceDiagram\nbox Same\nparticipant A\nend\nbox Same\nparticipant B\nend");
         var ordinals = new List<int>();
         foreach (SequenceBox box in document.Descendants<SequenceBox>())
             ordinals.Add(box.Ordinal);
@@ -239,13 +239,27 @@ public sealed class SyntaxNamesTests {
     }
 
     [Fact]
+    public void Parse_GivesADocumentOfTheCallersOwn() {
+        MermaidDocument first = MermaidDocument.Parse("pie\n\"a\" : x"), second = MermaidDocument.Parse("flowchart LR\nA --> B".AsSpan());
+        Assert.Equal(DiagramType.PieChart, first.Type);
+        Assert.True(first.HasErrors);
+        Assert.Equal(DiagramType.Flowchart, second.Type);
+        first.Dispose();
+        first.Dispose();
+        Assert.Throws<ObjectDisposedException>(() => first.HasErrors);
+        Assert.True(MermaidDiagram.TryArrange(second, out _));
+        second.Dispose();
+        Assert.Throws<ArgumentNullException>(() => MermaidDocument.Parse((string)null!));
+    }
+
+    [Fact]
     public void ADisposedDocument_SaysSo() {
         var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("pie\n\"a\" : x");
+        MermaidDocument document = context.ParseReused("pie\n\"a\" : x");
         Assert.True(document.HasErrors);
-        document.Dispose();
-        Assert.Throws<ObjectDisposedException>(() => document.HasErrors);
-        Assert.True(context.Parse("pie\n\"a\" : x").HasErrors);
+        document.Dispose(); // the context's: it stays
+        Assert.True(document.HasErrors);
+        Assert.True(context.ParseReused("pie\n\"a\" : x").HasErrors);
         context.Dispose();
         context.Dispose();
         Assert.Throws<ObjectDisposedException>(() => document.HasErrors);
@@ -256,7 +270,7 @@ public sealed class SyntaxNamesTests {
         Assert.Throws<ObjectDisposedException>(() => document.GetLineColumn(0));
         Assert.Throws<ObjectDisposedException>(() => document.TryGetTitle(out _));
         Assert.Throws<ObjectDisposedException>(() => OrNull.Arrange(document));
-        Assert.Throws<ObjectDisposedException>(() => context.Parse("pie"));
+        Assert.Throws<ObjectDisposedException>(() => context.ParseReused("pie"));
     }
 
     [Fact]
@@ -272,7 +286,7 @@ public sealed class SyntaxNamesTests {
     [Fact]
     public void AStructuredYamlKey_HasAHandle() {
         using var context = new MermaidParserContext();
-        JsonKey key = Only<JsonKey>(context.Parse("yaml\n{[1, 2]: value}"));
+        JsonKey key = Only<JsonKey>(context.ParseReused("yaml\n{[1, 2]: value}"));
         Assert.Equal("[1, 2]", key.Node.Text.ToString());
         Assert.Equal("[1, 2]", key.Value.RawText.ToString());
     }

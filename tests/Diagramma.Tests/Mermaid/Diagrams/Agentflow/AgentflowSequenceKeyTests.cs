@@ -25,7 +25,7 @@ public sealed class AgentflowSequenceKeyTests {
         if (crlf)
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(expectedResult.GetProperty("error").GetBoolean(), document.HasErrors);
         var nodes = new List<AgentflowNode>();
         foreach (AgentflowNode node in document.Descendants<AgentflowNode>())
@@ -48,7 +48,7 @@ public sealed class AgentflowSequenceKeyTests {
             PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
             Assert.Equal("Recovered", Assert.Single(scene.Parts, part => part.Id == "B").Text);
         }
-        MermaidDocument fresh = context.Parse("agentflow-beta\nFresh[Fresh]");
+        MermaidDocument fresh = context.ParseReused("agentflow-beta\nFresh[Fresh]");
         Assert.False(fresh.HasErrors);
         Assert.Empty(fresh.Diagnostics.ToArray());
     }
@@ -56,7 +56,7 @@ public sealed class AgentflowSequenceKeyTests {
     [Fact]
     public void NormalizedSequenceKeys_RetainWrittenKeyAndValueSpansAfterRendering() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("agentflow-beta\nA@{[\"\\u006cabel\"]: Work, [\"a:b\", null]: ignored}");
+        MermaidDocument document = context.ParseReused("agentflow-beta\nA@{[\"\\u006cabel\"]: Work, [\"a:b\", null]: ignored}");
         Assert.False(document.HasErrors);
         var properties = new List<FlowchartNodeProperty>();
         foreach (FlowchartNodeProperty property in document.Descendants<FlowchartNodeProperty>())
@@ -72,7 +72,7 @@ public sealed class AgentflowSequenceKeyTests {
     [Fact]
     public void FragmentedSequenceKey_RetainsAuthoredDelimitersInItsRawSpan() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("agentflow-beta\nA@{[la}@{bel]: Work}");
+        MermaidDocument document = context.ParseReused("agentflow-beta\nA@{[la}@{bel]: Work}");
         Assert.False(document.HasErrors);
         var properties = new List<FlowchartNodeProperty>();
         foreach (FlowchartNodeProperty property in document.Descendants<FlowchartNodeProperty>())
@@ -93,11 +93,11 @@ public sealed class AgentflowSequenceKeyTests {
     public void SequenceKeyDepth_IsBoundedAndParserReuseRemainsClean(int depth, bool rejected) {
         using var context = new MermaidParserContext();
         string key = new string('[', depth) + "label" + new string(']', depth);
-        MermaidDocument document = context.Parse($"agentflow-beta\nA[Original]\nA@{{{key}: Work}}\nB[Recovered]");
+        MermaidDocument document = context.ParseReused($"agentflow-beta\nA[Original]\nA@{{{key}: Work}}\nB[Recovered]");
         Assert.Equal(rejected, document.HasErrors);
         if (!rejected)
             Assert.Equal("Work", Assert.Single(Assert.IsType<PixelScene>(OrNull.Arrange(document)).Parts, part => part.Id == "A").Text);
-        MermaidDocument fresh = context.Parse("agentflow-beta\nFresh[Fresh]");
+        MermaidDocument fresh = context.ParseReused("agentflow-beta\nFresh[Fresh]");
         Assert.Empty(fresh.Diagnostics.ToArray());
         Assert.Equal("Fresh", Assert.Single(Assert.IsType<PixelScene>(OrNull.Arrange(fresh)).Parts).Text);
     }

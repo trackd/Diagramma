@@ -36,7 +36,7 @@ public sealed class C4PixelTests {
     public void BoundaryMetadata_ReportsUndrawnFieldsOnceWithoutShiftingVisibleRoles() {
         const string source = "C4Deployment\nDeployment_Node(host, \"Host\", \"Linux\", \"Region EU\", \"sprite\", \"tag\", \"https://example.test\") {\nContainer(app, \"Application\", \"C#\")\n}";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         for (int repeat = 0; repeat < 2; repeat++) {
             var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
             var boundary = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Group);
@@ -52,7 +52,7 @@ public sealed class C4PixelTests {
     public void Mermaid13_C4LabelsUseReferenceSectionFontsAndKeepMultilineNames() {
         const string source = "C4Container\nSystem_Boundary(bank, \"Bank\") {\nContainer(api, \"API [v1]<br>Service\", \"HTTP\", \"Two<br>lines\")\n}";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         string? caption = null;
         PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
         var drawing = new PixelSceneBuilder();
@@ -80,7 +80,7 @@ public sealed class C4PixelTests {
     [Fact]
     public void Mermaid13_QueueUsesCompactSectionHeight() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("C4Container\nContainerQueue(q, \"Queue\")");
+        MermaidDocument document = context.ParseReused("C4Container\nContainerQueue(q, \"Queue\")");
         string? caption = null;
         PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
         // Compact: a queue is shorter than the same container drawn as a plain box.
@@ -93,7 +93,7 @@ public sealed class C4PixelTests {
     public void Mermaid13_ContainerHeightIncludesReferenceSectionPadding(string description, bool taller) {
         string source = $"C4Container\nContainer(api, \"API\", \"C#\"{description})";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         string? caption = null;
         PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
         // Mermaid's C4 `width` (216).
@@ -108,7 +108,7 @@ public sealed class C4PixelTests {
     [Fact]
     public void Mermaid13_DatabaseIncludesCylinderCapsInMinimumHeight() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("C4Container\nContainerDb(db, \"Database\", \"SQL\")");
+        MermaidDocument document = context.ParseReused("C4Container\nContainerDb(db, \"Database\", \"SQL\")");
         string? caption = null;
         PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
         // The cylinder's caps add to a plain container's minimum height.
@@ -118,7 +118,7 @@ public sealed class C4PixelTests {
     [Fact]
     public void Mermaid13_BoundaryHeaderLeavesReferenceRoomForContents() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("C4Context\nSystem_Boundary(g, \"Group\") {\nSystem(a, \"A\")\n}");
+        MermaidDocument document = context.ParseReused("C4Context\nSystem_Boundary(g, \"Group\") {\nSystem(a, \"A\")\n}");
         string? caption = null;
         PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
         // The contents start below the boundary's title, inside the boundary.
@@ -130,7 +130,7 @@ public sealed class C4PixelTests {
     public void Mermaid13_DiagonalRelationshipsAvoidObstacles() {
         string source = "C4Context\nSystem(a, \"A\")\nSystem(b, \"B\")\nSystem(c, \"C\")\nSystem(d, \"D\")\nSystem(e, \"E\")\nSystem(f, \"F\")\nSystem(g, \"G\")\nSystem(h, \"H\")\nSystem(i, \"I\")\nSystem(j, \"J\")\nSystem(k, \"K\")\nSystem(l, \"L\")\nRel(b, e, \"Clear\")\nRel(a, l, \"Blocked\")\nRel_D(b, e, \"Port\")\nRel(b, e, \"" + string.Concat(Enumerable.Repeat("long relationship label ", 20)) + "\")";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         string? caption = null;
         PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
         var drawing = new PixelSceneBuilder();
@@ -151,7 +151,7 @@ public sealed class C4PixelTests {
     public void Mermaid13_MultilineTechnologyRetainsTypeStyleBesideASelfRelation() {
         const string source = "C4Container\nContainer(api, \"API\", \"HTTP<br>JSON\", \"Description\")\nRel(api, api, \"Calls\")";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         string? caption = null;
         PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
         var drawing = new PixelSceneBuilder();
@@ -170,7 +170,7 @@ public sealed class C4PixelTests {
     public void Mermaid13_RelationshipLabelsUseReferenceFontAndOutlinedPatch(string style, int textColor, int strokeColor) {
         string source = "C4Context\nSystem(a, \"A\")\nSystem(b, \"B\")\nRel(a, b, \"Uses\")" + style;
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         string? caption = null;
         PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
         var drawing = new PixelSceneBuilder();
@@ -197,7 +197,7 @@ public sealed class C4PixelTests {
     public void Person_DrawsHeadAndLabeledBody_WithSilhouetteHitTesting(string macro, int fill) {
         string source = $"C4Context\n{macro}(user, \"Customer\", \"Account holder\")";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         string? caption = null;
         PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, ref caption)!;
         var drawing = new PixelSceneBuilder();
@@ -222,7 +222,7 @@ public sealed class C4PixelTests {
     public void DefaultRelationship_UsesHorizontalSizedRoundedElements() {
         const string source = "C4Context\nPerson(user, \"User\")\nSystem(api, \"API\")\nRel(user, api, \"Uses\")";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         string? caption = null;
         PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, ref caption)!;
         Assert.True(graph.Graph.Items[0].X < graph.Graph.Items[1].X);
@@ -242,7 +242,7 @@ public sealed class C4PixelTests {
     public void Mermaid13_FlatDeclarationsUseFourColumnGridRegardlessOfRelationships() {
         const string source = "C4Context\nSystem(a, \"A\")\nSystem(b, \"B\")\nSystem(c, \"C\")\nSystem(d, \"D\")\nSystem(e, \"E\")\nRel(a, c, \"Reads\")\nRel(e, b, \"Uses\")";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         string? caption = null;
         PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
         var items = graph.Graph.Items;
@@ -295,7 +295,7 @@ public sealed class C4PixelTests {
     [InlineData("BiRel(a, b, \"Uses\")", 2)]
     public void Mermaid13_DirectRelationshipDrawsVisibleArrowheads(string relationship, int expected) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse($"C4Context\nSystem(a, \"A\")\nSystem(b, \"B\")\n{relationship}");
+        MermaidDocument document = context.ParseReused($"C4Context\nSystem(a, \"A\")\nSystem(b, \"B\")\n{relationship}");
         string? caption = null;
         PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
         var drawing = new PixelSceneBuilder();
@@ -321,7 +321,7 @@ public sealed class C4PixelTests {
     public void Mermaid13_CompoundGridPlacesNodesBeforeChildBoundaries() {
         const string source = "C4Container\nSystem(outside, \"Outside\")\nSystem_Boundary(bank, \"Bank\") {\nContainer(api, \"API\")\nContainer_Boundary(data, \"Data\") {\nContainer(db, \"DB\")\n}\n}\nSystem_Boundary(other, \"Other\") {\nContainer(service, \"Service\")\n}\nRel(outside, api, \"Uses\")\nRel(api, db, \"Reads\")";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         string? caption = null;
         PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
         var items = graph.Graph.Items;
@@ -353,7 +353,7 @@ public sealed class C4PixelTests {
     public void Mermaid13_NestedBoundaryHeaderDoesNotObscureRelationship() {
         const string source = "C4Container\nSystem_Boundary(bank, \"Bank\") {\nContainer(api, \"API\", \".NET\")\nContainer_Boundary(data, \"Data\") {\nContainerDb(db, \"Database\", \"SQL\")\nContainerQueue(queue, \"Queue\", \"AMQP\")\n}\n}\nRel(api, db, \"Reads\")";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         string? caption = null;
         PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
         LayeredGraph.Item boundary = graph.Graph.Items[2];
@@ -378,7 +378,7 @@ public sealed class C4PixelTests {
     public void Mermaid13_RelationshipLabelAvoidsUnrelatedRoute() {
         const string source = "C4Container\nPerson(user, \"Customer\")\nContainer(api, \"API\", \"C#\", \"Serves requests\")\nContainerDb(db, \"Database\", \"SQL\", \"Stores orders\")\nContainerQueue(queue, \"Queue\", \"AMQP\", \"Buffers work\")\nRel(user, api, \"Uses\")\nRel(api, db, \"Reads\")\nRel(api, queue, \"Publishes\")";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         string? caption = null;
         PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
         LayeredGraph.Edge reads = graph.Graph.Edges[1];
@@ -412,7 +412,7 @@ public sealed class C4PixelTests {
     public void Mermaid13_NestedRelationshipLabelAvoidsBoundaryStroke() {
         const string source = "C4Container\nPerson(customer, \"Customer\")\nSystem_Ext(email, \"Email\")\nSystem_Boundary(bank, \"Bank\") {\nContainer(web, \"Web\", \"Browser\")\nContainer(api, \"API\", \".NET\")\nContainer_Boundary(data, \"Data\") {\nContainerDb(db, \"Database\", \"SQL\")\nContainerQueue(queue, \"Queue\", \"AMQP\")\n}\n}\nSystem_Boundary(other, \"Partner\") {\nContainer(service, \"Service\", \"HTTP\")\n}\nRel(customer, web, \"Uses\")\nRel(web, api, \"Calls\")\nRel(api, db, \"Reads\")\nRel(api, service, \"Requests\")";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         string? caption = null;
         PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
         LayeredGraph.Item boundary = graph.Graph.Items[5];
@@ -430,7 +430,7 @@ public sealed class C4PixelTests {
     public void Mermaid13_GridDirectionControlsColumnsAndLineOrder(string direction, bool columns, bool reversed) {
         string source = $"C4Context\ndirection {direction}\nSystem(a, \"A\")\nSystem(b, \"B\")\nSystem(c, \"C\")\nSystem(d, \"D\")\nSystem(e, \"E\")";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         string? caption = null;
         PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
         var items = graph.Graph.Items;
@@ -450,7 +450,7 @@ public sealed class C4PixelTests {
     public void Mermaid13_BoundaryDirectionOverridesInheritedDirection() {
         const string source = "C4Context\ndirection TB\nSystem_Boundary(g, \"Group\") {\ndirection LR\nSystem(a, \"A\")\nSystem(b, \"B\")\n}";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         string? caption = null;
         PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
         Assert.Equal(graph.Graph.Items[1].X, graph.Graph.Items[2].X, 3);
@@ -462,7 +462,7 @@ public sealed class C4PixelTests {
     public void Mermaid13_LayoutConfigControlsShapeAndBoundaryPacking() {
         const string source = "C4Context\nSystem(a, \"A\")\nSystem(b, \"B\")\nSystem(c, \"C\")\nSystem_Boundary(x, \"X\") {\nSystem(one, \"One\")\n}\nSystem_Boundary(y, \"Y\") {\nSystem(two, \"Two\")\n}\nUpdateLayoutConfig($c4ShapeInRow=\"2\", $c4BoundaryInRow=\"1\")";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         string? caption = null;
         PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
         var items = graph.Graph.Items;
@@ -478,7 +478,7 @@ public sealed class C4PixelTests {
     [InlineData("UpdateLayoutConfig($c4ShapeInRow=\"0\")")]
     public void Mermaid13_UnsupportedGridConfigurationIsReported(string directive) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse($"C4Context\nSystem(a, \"A\")\n{directive}");
+        MermaidDocument document = context.ParseReused($"C4Context\nSystem(a, \"A\")\n{directive}");
         string? caption = null;
         Assert.NotNull(C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption));
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
@@ -502,7 +502,7 @@ public sealed class C4PixelTests {
         foreach (bool stacked in new[] { false, true }) {
             string source = "C4Context\nSystem(a, \"A\")\nSystem(b, \"B\")\n" + (stacked ? "UpdateLayoutConfig($c4ShapeInRow=\"1\")\n" : "") + macro + "(a, b, \"Uses\")";
             using var context = new MermaidParserContext();
-            MermaidDocument document = context.Parse(source);
+            MermaidDocument document = context.ParseReused(source);
             string? caption = null;
             PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
             var drawing = new PixelSceneBuilder();
@@ -529,7 +529,7 @@ public sealed class C4PixelTests {
     public void ExternalElements_UseMermaidStereotypeAndPalette(string macro, string stereotype, int fill) {
         string args = macro == "System_Ext" ? "\"DB\"" : "\"DB\", \"SQL\", \"Keeps\"";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse($"C4Context\n{macro}(d, {args})");
+        MermaidDocument document = context.ParseReused($"C4Context\n{macro}(d, {args})");
         string? caption = null;
         PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, ref caption)!;
         Assert.Contains(stereotype, graph.Boxes[0].Label);
@@ -539,7 +539,7 @@ public sealed class C4PixelTests {
     [Fact]
     public void Queue_UsesHorizontalCylinderInsteadOfDatabaseShape() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("C4Context\nSystemQueue(q, \"Queue\")\nSystemDb(d, \"Database\")");
+        MermaidDocument document = context.ParseReused("C4Context\nSystemQueue(q, \"Queue\")\nSystemDb(d, \"Database\")");
         string? caption = null;
         PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, ref caption)!;
         Assert.Equal(PixelShapes.C4Queue, graph.Boxes[0].Shape);
@@ -557,7 +557,7 @@ public sealed class C4PixelTests {
     public void Queue_PutsItsWordsBesideTheOpenEnd(string declaration) {
         using var context = new MermaidParserContext();
         string? caption = null;
-        PixelGraph graph = C4Layout.Arrange(context.Parse("C4Component\n" + declaration), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, ref caption)!;
+        PixelGraph graph = C4Layout.Arrange(context.ParseReused("C4Component\n" + declaration), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, ref caption)!;
         graph.Draw(new PixelSceneBuilder(), null);
         ref readonly LayeredGraph.Item item = ref graph.Graph.Items[0];
         float cap = MathF.Min(12, (item.Bottom - item.Top) / 4);
@@ -567,7 +567,7 @@ public sealed class C4PixelTests {
     [Fact]
     public void DescriptionWithoutTechnology_RemainsADescription() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("C4Container\nContainer(c, \"API\", $descr=\"Serves users\")");
+        MermaidDocument document = context.ParseReused("C4Container\nContainer(c, \"API\", $descr=\"Serves users\")");
         string? caption = null;
         PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, ref caption)!;
         Assert.Equal("API\n[Container]\nServes users", graph.Boxes[0].Label);
@@ -577,7 +577,7 @@ public sealed class C4PixelTests {
     public void Person_StyledAndNested_RoutesRelationshipToSilhouette() {
         const string source = "C4Context\nSystem_Boundary(group, \"Group\") {\nPerson(user, \"A long person name\", \"A description that wraps to several lines\")\nSystem(api, \"API\")\n}\nRel(user, api, \"Uses\")\nUpdateElementStyle(user, $bgColor=\"#123456\", $fontColor=\"white\", $borderColor=\"red\")";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         string? caption = null;
         PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, WrapWidth = 80 }, ref caption)!;
         var drawing = new PixelSceneBuilder();

@@ -103,7 +103,7 @@ public sealed class SequenceThemeVariableTests {
         }
         SequencePixelLayout Arrange(DiagramTheme drawn) {
             using var context = new MermaidParserContext();
-            MermaidDocument document = context.Parse(body);
+            MermaidDocument document = context.ParseReused(body);
             Assert.True(SequencePixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = drawn }, null, out _, out _, out SequencePixelLayout chart));
             return chart;
         }

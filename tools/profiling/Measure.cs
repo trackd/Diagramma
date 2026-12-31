@@ -46,9 +46,9 @@ internal static class Measure {
         using var context = new MermaidParserContext();
         // Warm up the shared paths.
         for (int i = 0; i < 3; i++) {
-            var warm = MermaidDiagram.Arrange(context.Parse("flowchart LR\n A-->B"), Options(DiagramTheme.Default, false));
+            var warm = MermaidDiagram.Arrange(context.ParseReused("flowchart LR\n A-->B"), Options(DiagramTheme.Default, false));
             new ImageRenderer().RenderPng(warm!);
-            MermaidDiagram.ArrangeText(context.Parse("flowchart LR\n A-->B"));
+            MermaidDiagram.ArrangeText(context.ParseReused("flowchart LR\n A-->B"));
         }
         if (!timed)
             runs = 1;
@@ -71,25 +71,25 @@ internal static class Measure {
                 return "none";
             }
             Stage("parse", () => {
-                var parse = Best(runs, () => null, _ => { using var doc = context.Parse(item.Source); return doc.NodeCount; });
+                var parse = Best(runs, () => null, _ => { using var doc = context.ParseReused(item.Source); return doc.NodeCount; });
                 r["parseUs"] = parse.Us; r["parseBytes"] = parse.Bytes;
             });
             // Cells at 160 columns (timed) and 80 (hashed).
             Stage("cells160", () => {
-                var cells = Best(runs, () => context.Parse(item.Source), doc => (doc, MermaidDiagram.TryArrangeText((MermaidDocument)doc!, out TextScene? cells, new TextLayoutOptions { Width = 160 }) ? cells : null));
+                var cells = Best(runs, () => context.ParseReused(item.Source), doc => (doc, MermaidDiagram.TryArrangeText((MermaidDocument)doc!, out TextScene? cells, new TextLayoutOptions { Width = 160 }) ? cells : null));
                 if (cells.Result.Item2 is not { } scene) {
                     r["cells160"] = Why((MermaidDocument)cells.Result.doc!);
                     return;
                 }
                 r["cellUs"] = cells.Us; r["cellBytes"] = cells.Bytes; r["cells160"] = Hash(scene.ToText());
-                r["cells80"] = MermaidDiagram.TryArrangeText(context.Parse(item.Source), out TextScene? narrow) ? Hash(narrow.ToText()) : "none";
+                r["cells80"] = MermaidDiagram.TryArrangeText(context.ParseReused(item.Source), out TextScene? narrow) ? Hash(narrow.ToText()) : "none";
             });
             foreach (var (theme, name) in new[] { (DiagramTheme.Default, "m13"), (DiagramTheme.Classic, "default") }) {
                 bool time = name == "m13";
                 var options = Options(theme, item.Hostile);
                 PixelScene? pixels = null;
                 Stage("px-" + name, () => {
-                    var px = Best(time ? runs : 1, () => context.Parse(item.Source), doc => (doc, MermaidDiagram.TryArrange((MermaidDocument)doc!, out PixelScene? drawn, options) ? drawn : null));
+                    var px = Best(time ? runs : 1, () => context.ParseReused(item.Source), doc => (doc, MermaidDiagram.TryArrange((MermaidDocument)doc!, out PixelScene? drawn, options) ? drawn : null));
                     pixels = px.Result.Item2;
                     if (pixels is null)
                         r["px-" + name] = Why((MermaidDocument)px.Result.doc!);

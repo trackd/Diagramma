@@ -11,7 +11,7 @@ public sealed class ArchitectureLabelFormTests {
         using var context = new MermaidParserContext();
         int length = 0;
         void Read() {
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             length = 0;
             foreach (var service in document.Descendants<ArchitectureService>())
                 length += service.TitleSpan.Length + service.IconSpan.Length;
@@ -22,7 +22,7 @@ public sealed class ArchitectureLabelFormTests {
             Read();
         Assert.Equal(0, Allocations.Measure(Read));
         Assert.Equal(32, length);
-        var plain = context.Parse("architecture-beta\nservice a \"`literal`\"[**plain**]");
+        var plain = context.ParseReused("architecture-beta\nservice a \"`literal`\"[**plain**]");
         foreach (var service in plain.Descendants<ArchitectureService>()) {
             Assert.Equal(TextForm.Quoted | TextForm.Markdown, service.IconForm);
             Assert.Equal(TextForm.Plain, service.TitleForm);
@@ -46,7 +46,7 @@ public sealed class ArchitectureLabelFormTests {
     public void AuthoredLabelForms_PreserveLiteralTextAndRenderMarkedEmphasis(string body, string expected, bool bold) {
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             using var context = new MermaidParserContext();
-            var document = context.Parse("architecture-beta\n" + body);
+            var document = context.ParseReused("architecture-beta\n" + body);
             var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
             var label = Assert.Single(svg.Descendants().Where(element => element.Name.LocalName == "text" && element.Value == expected));
@@ -64,7 +64,7 @@ public sealed class ArchitectureLabelFormTests {
     public void SourceForms_ExposeInnerSpansWithoutDecodingOrCopyingText() {
         const string source = "architecture-beta\ngroup g(cloud)[\"`**Group**`\"]\nservice a \"`**Icon**`\"[\"`**Title**`\"] in g\nservice b(server)[`**Literal**`] in g\na:R -[\"`**Edge**`\"]- L:b";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray());
         foreach (var group in document.Descendants<ArchitectureGroup>()) {
             Assert.Equal(TextForm.Quoted | TextForm.Markdown, group.TitleForm);

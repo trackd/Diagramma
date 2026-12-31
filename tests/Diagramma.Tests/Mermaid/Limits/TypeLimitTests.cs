@@ -22,7 +22,7 @@ public sealed class TypeLimitTests {
 
     private static (PixelScene? Scene, DiagnosticCode[] Errors) Arrange(string source, PixelLayoutOptions options) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         var clock = Stopwatch.StartNew();
         PixelScene? scene = OrNull.Arrange(document, options);
         Assert.True(clock.Elapsed < HangGuard, $"arranging took {clock.Elapsed}");
@@ -78,7 +78,7 @@ public sealed class TypeLimitTests {
     [InlineData("kanban", "", 10_000, 5_000)]
     public void TypeDefaults_FollowTheTypeAndEngine(string header, string layout, int nodes, int edges) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(Front(layout, header + "\n"));
+        MermaidDocument document = context.ParseReused(Front(layout, header + "\n"));
         LayoutSettings options = MermaidLimits.TypeDefaults(document, LayoutEngines.Choose(document, new LayoutSettings()));
         (int Nodes, int Edges, int Depth) expected = nodes == 0 ? (2000, 4000, 32) : (nodes, edges, 100);
         Assert.Equal(expected, (options.MaxNodes, options.MaxEdges, options.MaxDepth));

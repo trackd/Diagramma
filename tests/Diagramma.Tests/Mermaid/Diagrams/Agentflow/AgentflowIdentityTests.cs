@@ -14,7 +14,7 @@ public sealed class AgentflowIdentityTests {
     public void MergedFlow_RetainsAuthoredIdAndAnonymousSourceNesting() {
         const string source = "agentflow-beta\nflow subGraph1[Named]\nA\nend\nflow\nB\nend\nsubGraph1 --> C";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         var nodes = new List<AgentflowNode>();
         foreach (AgentflowNode node in document.Descendants<AgentflowNode>())
@@ -27,7 +27,7 @@ public sealed class AgentflowIdentityTests {
         Assert.NotEqual(flow.Node, member.Node.Parent);
         Assert.Equal("flow\nB\nend", document.Text(member.Node.Parent.Span).ToString());
         Assert.Equal("B", document.Text(member.IdSpan).ToString());
-        MermaidDocument next = context.Parse("agentflow-beta\nflow\nFresh\nend\nsubGraph0 --> Done");
+        MermaidDocument next = context.ParseReused("agentflow-beta\nflow\nFresh\nend\nsubGraph0 --> Done");
         Assert.False(next.HasErrors);
         var nextFlows = new List<AgentflowNode>();
         foreach (AgentflowNode node in next.Descendants<AgentflowNode>()) {
@@ -45,7 +45,7 @@ public sealed class AgentflowIdentityTests {
         JsonElement entry = Corpus.RootElement.GetProperty("cases").EnumerateArray().Single(item => item.GetProperty("id").GetString() == id);
         JsonElement expected = entry.GetProperty("expected");
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(entry.GetProperty("source").GetString()!);
+        MermaidDocument document = context.ParseReused(entry.GetProperty("source").GetString()!);
         Assert.Equal(expected.GetProperty("error").GetBoolean(), document.HasErrors);
         var nodes = new List<AgentflowNode>();
         foreach (AgentflowNode node in document.Descendants<AgentflowNode>())

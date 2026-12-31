@@ -21,7 +21,7 @@ internal static class FlowchartTextLayout {
     internal static bool TryRender(string source, int availableWidth, out string text) {
         using var context = new MermaidParserContext();
         TextScene? scene = null;
-        bool success = availableWidth >= 8 && Arrange(context.Parse(source, FlowchartParser.Instance), availableWidth, null, null, out scene);
+        bool success = availableWidth >= 8 && Arrange(context.ParseReused(source, FlowchartParser.Instance), availableWidth, null, null, out scene);
         text = scene?.ToText() ?? string.Empty;
         return success;
     }

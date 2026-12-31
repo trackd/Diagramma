@@ -12,7 +12,7 @@ public sealed class ArrangeDocumentTests {
     public void ADocument_IsRefusedWithTheMistakeOfItsText(string source) {
         var layout = new PixelLayoutOptions { MaxNodes = 3 };
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Same(Assert.Throws<MermaidException>(() => MermaidDiagram.Arrange(source, layout)), Assert.Throws<MermaidException>(() => MermaidDiagram.Arrange(document, layout)));
         Assert.False(MermaidDiagram.TryArrange(document, out PixelScene? scene, layout));
         Assert.Null(scene);
@@ -25,7 +25,7 @@ public sealed class ArrangeDocumentTests {
     [InlineData("sequenceDiagram\nA->>")]
     public void ADocument_IsRefusedAsTextToo(string source) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Same(Assert.Throws<MermaidException>(() => MermaidDiagram.ArrangeText(source)), Assert.Throws<MermaidException>(() => MermaidDiagram.ArrangeText(document)));
         Assert.False(MermaidDiagram.TryArrangeText(document, out TextScene? scene));
         Assert.Null(scene);
@@ -35,7 +35,7 @@ public sealed class ArrangeDocumentTests {
     public void ADocumentThatCanBeDrawn_IsDrawnAsItsText() {
         const string source = "flowchart LR\nA --> B --> C --> D";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         // A refusal leaves nothing behind for the next drawing.
         Assert.Equal("LIMIT", Assert.Throws<MermaidException>(() => MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxNodes = 3 })).Code);
         Assert.True(document.HasErrors);
@@ -52,7 +52,7 @@ public sealed class ArrangeDocumentTests {
     [Fact]
     public void ADocumentDrawnOnSeveralThreads_TellsEachItsOwnMistake() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("flowchart LR\nA --> B --> C --> D");
+        MermaidDocument document = context.ParseReused("flowchart LR\nA --> B --> C --> D");
         Parallel.For(0, 400, turn => {
             int most = 1 + (turn % 3);
             var refusal = Assert.Throws<MermaidException>(() => MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxNodes = most }));

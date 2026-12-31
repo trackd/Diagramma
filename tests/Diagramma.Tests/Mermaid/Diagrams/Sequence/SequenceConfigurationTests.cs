@@ -21,7 +21,7 @@ public sealed class SequenceConfigurationTests {
     }
     private static SequencePixelLayout Arrange(string source, DiagramTheme theme, out PixelScene scene) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.True(SequencePixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out var builder, out var size, out var layout));
         Assert.Empty(document.Diagnostics.ToArray());
         scene = builder.Build(size.X, size.Y);
@@ -47,7 +47,7 @@ public sealed class SequenceConfigurationTests {
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             var before = Syntax(document);
             var config = SequenceConfiguration.SequenceGeometry(document);
             var presentation = SequenceConfiguration.SequencePresentation(document);
@@ -177,7 +177,7 @@ public sealed class SequenceConfigurationTests {
 
     private static void AssertSize(string source, int width, int height) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Empty(document.Diagnostics.ToArray());
         (int actualWidth, int actualHeight) = scene.GetSize();
@@ -202,7 +202,7 @@ public sealed class SequenceConfigurationTests {
     public void InvalidSettings_WarnOnceAndRetainFallback(string key, string value) {
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(Init("\"" + key + "\": " + value));
+            var document = context.ParseReused(Init("\"" + key + "\": " + value));
             var options = new PixelLayoutOptions { DefaultTheme = theme };
             var baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Body, options));
             for (int repeat = 0; repeat < 2; repeat++) {
@@ -227,7 +227,7 @@ public sealed class SequenceConfigurationTests {
     public void NumericBoundaries_PreserveZeroAndMaximumWithoutHugeScenes() {
         foreach (int value in new[] { 0, 10000 }) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(Init(string.Join(",", new[] { "width", "height", "actorMargin", "wrapPadding", "diagramMarginX", "diagramMarginY", "bottomMarginAdj" }
+            var document = context.ParseReused(Init(string.Join(",", new[] { "width", "height", "actorMargin", "wrapPadding", "diagramMarginX", "diagramMarginY", "bottomMarginAdj" }
                 .Select(key => $"\"{key}\": {value}"))));
             var dimensions = SequenceConfiguration.SequenceGeometry(document);
             var presentation = SequenceConfiguration.SequencePresentation(document);

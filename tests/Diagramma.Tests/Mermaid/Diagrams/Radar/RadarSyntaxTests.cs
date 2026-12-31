@@ -74,7 +74,7 @@ public sealed class RadarSyntaxTests {
     [InlineData("radar-beta\nmax big", DiagnosticCode.InvalidValue)]
     [InlineData("radar-beta\ngraticule square", DiagnosticCode.UnexpectedToken)]
     public void MalformedLines_ReportOnceAndLeaveNothingBehind(string source, DiagnosticCode code) {
-        using MermaidDocument document = new MermaidParserContext().Parse(source + "\naxis later", RadarParser.Instance);
+        using MermaidDocument document = new MermaidParserContext().ParseReused(source + "\naxis later", RadarParser.Instance);
         Assert.Equal(code, Assert.Single(Codes(document)));
         Assert.Equal("later", Assert.Single(All<RadarAxis>(document)).Id.ToString());
     }
@@ -83,7 +83,7 @@ public sealed class RadarSyntaxTests {
     [InlineData("radar-beta\ntitle no axes", DiagnosticCode.EmptyDiagram)]
     public void Layout_ReportsRendererLimits(string source, DiagnosticCode code) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source, RadarParser.Instance);
+        MermaidDocument document = context.ParseReused(source, RadarParser.Instance);
         Assert.False(document.HasErrors);
         Assert.False(RadarLayout.Arrange(document, 80, null, null, out _));
         Assert.Equal(code, Assert.Single(Codes(document)));
@@ -95,7 +95,7 @@ public sealed class RadarSyntaxTests {
     [InlineData("radar-beta\naxis A\ncurve c{A: 1}\naxis B", DiagnosticCode.InvalidPoint)]
     [InlineData("radar-beta\ncurve c{A: 1}", DiagnosticCode.InvalidAxis)]
     public void KeyedValues_NeedAnEntryForEveryAxis(string source, DiagnosticCode code) {
-        using MermaidDocument document = new MermaidParserContext().Parse(source, RadarParser.Instance);
+        using MermaidDocument document = new MermaidParserContext().ParseReused(source, RadarParser.Instance);
         Assert.Equal(code, Assert.Single(Codes(document)));
     }
 
@@ -108,7 +108,7 @@ public sealed class RadarSyntaxTests {
         for (int i = 9999; i >= 0; i--)
             source.Append('a').Append(i).Append(": 1").Append(i > 0 ? ", " : "}");
         var watch = System.Diagnostics.Stopwatch.StartNew();
-        using MermaidDocument document = new MermaidParserContext().Parse(source.ToString(), RadarParser.Instance);
+        using MermaidDocument document = new MermaidParserContext().ParseReused(source.ToString(), RadarParser.Instance);
         Assert.False(document.HasErrors);
         Assert.True(watch.Elapsed < TimeSpan.FromSeconds(2), watch.Elapsed.ToString());
     }
@@ -139,9 +139,9 @@ public sealed class RadarSyntaxTests {
         string source = builder.ToString();
         using var context = new MermaidParserContext();
         for (int i = 0; i < 3; i++)
-            Assert.False(context.Parse(source).HasErrors);
-        Assert.Equal(0, Allocations.Measure(() => context.Parse(source)));
-        MermaidDocument document = context.Parse(source);
+            Assert.False(context.ParseReused(source).HasErrors);
+        Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source)));
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(30, All<RadarAxis>(document).Count);
         Assert.Equal(240, All<RadarValue>(document).Count);
     }
@@ -154,7 +154,7 @@ public sealed class RadarSyntaxTests {
     [InlineData("radar-beta\n---\nx: 1\n---\naxis A, B\ncurve c{1, 2}", null)]
     [InlineData("radar-beta\ntitle%%x\naxis A, B\ncurve c{1, 2}", "")]
     public void StatementsFollowMermaidsTokens_NotLines(string source, string? title) {
-        using MermaidDocument document = new MermaidParserContext().Parse(source, RadarParser.Instance);
+        using MermaidDocument document = new MermaidParserContext().ParseReused(source, RadarParser.Instance);
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(2, All<RadarAxis>(document).Count);
         Assert.Equal(title, All<Title>(document) is [var only] ? only.Text.ToString() : null);
@@ -167,5 +167,5 @@ public sealed class RadarSyntaxTests {
     [InlineData("radar-beta\naxis A titleX")]
     [InlineData("radar-beta\naxis trueish")]
     public void OutsideMermaidsGrammar_IsAnError(string source) =>
-        Assert.True(new MermaidParserContext().Parse(source, RadarParser.Instance).HasErrors);
+        Assert.True(new MermaidParserContext().ParseReused(source, RadarParser.Instance).HasErrors);
 }

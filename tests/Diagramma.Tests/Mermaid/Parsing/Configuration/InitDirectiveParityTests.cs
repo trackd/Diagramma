@@ -22,7 +22,7 @@ public sealed class InitDirectiveParityTests {
     public void InitArguments_AreIgnoredExactlyWhenMermaid13IgnoresThem(int index, string arguments, bool accepted) {
         _ = index;
         using var context = new MermaidParserContext();
-        var document = context.Parse("%%{init: " + arguments + "}%%\nflowchart LR\nA-->B");
+        var document = context.ParseReused("%%{init: " + arguments + "}%%\nflowchart LR\nA-->B");
         Diagnostic[] invalid = [.. document.Diagnostics.ToArray().Where(diagnostic => diagnostic.Code == DiagnosticCode.InvalidDirective)];
         var directives = new List<Directive>();
         foreach (Directive directive in document.Descendants<Directive>())

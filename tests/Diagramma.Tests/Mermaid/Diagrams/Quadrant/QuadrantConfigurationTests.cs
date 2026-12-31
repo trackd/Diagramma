@@ -32,7 +32,7 @@ public sealed class QuadrantConfigurationTests {
 
     private static (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size, XElement Svg) Arrange(string source, bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.True(QuadrantLayout.Arrange(document, options, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -173,7 +173,7 @@ public sealed class QuadrantConfigurationTests {
     [InlineData("{}")]
     public void InvalidDimensions_WarnAndRetainTheDefault(string value) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Init("\"chartWidth\":" + value + ",\"chartHeight\":600"));
+        var document = context.ParseReused(Init("\"chartWidth\":" + value + ",\"chartHeight\":600"));
         var metrics = QuadrantConfiguration.QuadrantGeometry(document);
         Assert.NotNull(metrics);
         Assert.Null(metrics.Value.Width);
@@ -188,7 +188,7 @@ public sealed class QuadrantConfigurationTests {
     [Fact]
     public void LargeValues_AreTakenAsWrittenUpToTheConfigurationRanges() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Init("\"titleFontSize\":300,\"pointRadius\":1200,\"quadrantExternalBorderStrokeWidth\":80,\"chartWidth\":20000"));
+        var document = context.ParseReused(Init("\"titleFontSize\":300,\"pointRadius\":1200,\"quadrantExternalBorderStrokeWidth\":80,\"chartWidth\":20000"));
         var metrics = QuadrantConfiguration.QuadrantGeometry(document)!.Value;
         Assert.Equal(300, metrics.TitleFontSize);
         Assert.Equal(1200, metrics.PointRadius);
@@ -202,7 +202,7 @@ public sealed class QuadrantConfigurationTests {
         string[] numeric = ["chartWidth", "chartHeight", "titleFontSize", "titlePadding", "quadrantPadding", "xAxisLabelPadding", "yAxisLabelPadding", "xAxisLabelFontSize", "yAxisLabelFontSize", "quadrantLabelFontSize", "quadrantTextTopPadding", "pointTextPadding", "pointLabelFontSize", "pointRadius", "quadrantInternalBorderStrokeWidth", "quadrantExternalBorderStrokeWidth"];
         foreach (string key in numeric.Concat(["xAxisPosition", "yAxisPosition"])) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(Init("\"" + key + "\":true"));
+            var document = context.ParseReused(Init("\"" + key + "\":true"));
             Assert.Null(QuadrantConfiguration.QuadrantGeometry(document));
             Assert.Single(document.Diagnostics.ToArray());
         }
@@ -211,7 +211,7 @@ public sealed class QuadrantConfigurationTests {
     [Fact]
     public void NumericStringsAndNullOverrides_PreserveIndependentSettings() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Init("\"chartWidth\":\"720.5\",\"pointRadius\":0")
+        var document = context.ParseReused(Init("\"chartWidth\":\"720.5\",\"pointRadius\":0")
             .Replace("quadrantChart\ntitle", "%%{init: {\"quadrantChart\":{\"chartWidth\":null,\"chartHeight\":360}}}%%\nquadrantChart\ntitle", StringComparison.Ordinal));
         var metrics = QuadrantConfiguration.QuadrantGeometry(document);
         Assert.NotNull(metrics);

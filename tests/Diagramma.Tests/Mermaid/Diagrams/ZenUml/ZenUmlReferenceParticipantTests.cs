@@ -8,7 +8,7 @@ public sealed class ZenUmlReferenceParticipantTests {
     public void MultilineList_PreservesQuotedNameSpansCanonicalTargetsAndFrameOwnership() {
         const string source = "zenuml\nref(\n\"Review\",\n\"A,B\",\n\"C)D\",\n)\nEnd.x()";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         int count = 0;
         foreach (var reference in document.Descendants<ZenUmlReference>()) {
@@ -40,9 +40,9 @@ public sealed class ZenUmlReferenceParticipantAllocationTests {
     public void ReferenceListParsing_ReusesPooledRowsWithoutAllocating(string body, bool errors) {
         string source = "zenuml\n" + body;
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source, ZenUmlParser.Instance);
+        MermaidDocument document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.Equal(errors, document.HasErrors);
-        Assert.Equal(0, Allocations.Measure(() => document = context.Parse(source, ZenUmlParser.Instance), warmup: 256));
+        Assert.Equal(0, Allocations.Measure(() => document = context.ParseReused(source, ZenUmlParser.Instance), warmup: 256));
         Assert.Equal(errors, document.HasErrors);
     }
 }

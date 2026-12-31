@@ -19,8 +19,8 @@ public sealed class C4NodeKindTests {
             : Body + "UpdateElementStyle(group,$nodeType=\"" + kind + "\")";
         using var baselineContext = new MermaidParserContext();
         using var actualContext = new MermaidParserContext();
-        var baseline = Arrange(baselineContext.Parse(Body), true);
-        var document = actualContext.Parse(source);
+        var baseline = Arrange(baselineContext.ParseReused(Body), true);
+        var document = actualContext.ParseReused(source);
         var actual = Arrange(document, true);
         Assert.Equal((7f, 7f), baseline.Boxes[0].Style.StrokeDash);
         Assert.Null(actual.Boxes[0].Style.StrokeDash);
@@ -38,7 +38,7 @@ public sealed class C4NodeKindTests {
     [InlineData("nodeR")]
     public void ClassicAppearance_ConsumesKnownKindsAndRetainsItsFramePolicy(string kind) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Body + "UpdateElementStyle(group,$nodeType=\"" + kind + "\")");
+        var document = context.ParseReused(Body + "UpdateElementStyle(group,$nodeType=\"" + kind + "\")");
         var graph = Arrange(document, false);
         Assert.Null(graph.Boxes[0].Style.StrokeDash);
         Assert.Equal("Group\n[SYSTEM]", graph.Boxes[0].Label);
@@ -55,7 +55,7 @@ public sealed class C4NodeKindTests {
         string source = Body + (previousKind ? "UpdateElementStyle(group,$nodeType=\"node\")\n" : "")
             + (declaration ? "System_Boundary(group,\"Group\",$nodeType=\"Node_R\") {\nSystem(b,\"B\")\n}" : "UpdateElementStyle(group,$nodeType=\"Node_R\")");
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var graph = Arrange(document, true);
         _ = Arrange(document, true);
         Assert.Equal(previousKind ? null : ((float Dash, float Gap)?)(7f, 7f), graph.Boxes[0].Style.StrokeDash);
@@ -71,7 +71,7 @@ public sealed class C4NodeKindTests {
     public void OrdinaryBoundaryRedeclaration_PreservesTheEarlierDeploymentKindButRestoresItsTypeCaption() {
         const string source = "C4Deployment\nNode_L(group,\"Original node\") {\nSystem(a,\"A\")\n}\nSystem_Boundary(group,\"Final boundary\") {\nSystem(b,\"B\")\n}";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var graph = Arrange(document, true);
         Assert.Null(graph.Boxes[0].Style.StrokeDash);
         Assert.Equal("Final boundary\n[SYSTEM]", graph.Boxes[0].Label);
@@ -83,7 +83,7 @@ public sealed class C4NodeKindTests {
     public void DeploymentDeclaration_ResetsTheKindLastAndIgnoresAnInvalidNamedOverride() {
         const string source = "C4Deployment\nSystem_Boundary(group,\"Original\") {\nSystem(a,\"A\")\n}\nUpdateElementStyle(group,$nodeType=\"nodeR\")\nNode(group,\"Final\",\"Host\",$nodeType=\"ignored invalid\") {\nSystem(b,\"B\")\n}";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var graph = Arrange(document, true);
         Assert.Null(graph.Boxes[0].Style.StrokeDash);
         Assert.Equal("Final\n[Host]", graph.Boxes[0].Label);
@@ -94,7 +94,7 @@ public sealed class C4NodeKindTests {
     public void ElementTargets_KeepTheNodeKindAsUnsupportedMetadataWithoutChangingTheirShape() {
         const string source = "C4Context\nSystem(a,\"A\")\nUpdateElementStyle(a,$nodeType=\"node\",$bgColor=\"red\")";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var box = Assert.Single(Arrange(document, true).Boxes);
         Assert.Equal(PixelShapes.C4Box, box.Shape);
         Assert.Equal(0xff0000, box.Fill);
@@ -107,7 +107,7 @@ public sealed class C4NodeKindTests {
     [Fact]
     public void FutureBoundaryTarget_DoesNotApplyOrWarnForItsEarlierInvalidKind() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("C4Context\nUpdateElementStyle(group,$nodeType=\"unknown\")\nSystem_Boundary(group,\"Group\") {\nSystem(a,\"A\")\n}");
+        var document = context.ParseReused("C4Context\nUpdateElementStyle(group,$nodeType=\"unknown\")\nSystem_Boundary(group,\"Group\") {\nSystem(a,\"A\")\n}");
         Assert.Equal((7f, 7f), Arrange(document, true).Boxes[0].Style.StrokeDash);
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -121,7 +121,7 @@ public sealed class C4NodeKindTests {
     public void BoundaryTypeDefaults_InheritOrResetIndependentlyOfDeploymentKind(string first, string last, string expected) {
         string source = "C4Deployment\n" + first + " {\nSystem(a,\"A\")\n}\n" + last + " {\nSystem(b,\"B\")\n}";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var graph = Arrange(document, true);
         Assert.Equal("Final\n[" + expected + "]", graph.Boxes[0].Label);
         Assert.Null(graph.Boxes[0].Style.StrokeDash);
@@ -133,7 +133,7 @@ public sealed class C4NodeKindTests {
     [InlineData("System_Boundary", "SYSTEM")]
     public void ImplicitType_OverridesANamedTypeInTheRequiredSlots(string macro, string expected) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("C4Deployment\n" + macro + "($type=\"Ignored\",\"Group\") {\nSystem(a,\"A\")\n}");
+        var document = context.ParseReused("C4Deployment\n" + macro + "($type=\"Ignored\",\"Group\") {\nSystem(a,\"A\")\n}");
         Assert.Equal("Group\n[" + expected + "]", Arrange(document, true).Boxes[0].Label);
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -147,7 +147,7 @@ public sealed class C4NodeKindTests {
         if (call == "System_Boundary(group,\"Group\")")
             source += "\nUpdateElementStyle(group,\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",$nodeType=\"unknown\")";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.Equal(deployment ? null : ((float Dash, float Gap)?)(7f, 7f), Arrange(document, true).Boxes[0].Style.StrokeDash);
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -159,7 +159,7 @@ public sealed class C4NodeKindTests {
         SourceSpan kind = default, type = default;
         bool valid = false;
         void Read() {
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             using var structure = C4Structure.Create(document, C4Structure.HasSharedDeclarations(document), 10, out valid);
             int row = structure.Endpoint(document, new SourceSpan(source.IndexOf("group", StringComparison.Ordinal), 5));
             Span<SourceSpan> fields = stackalloc SourceSpan[(int)C4Arguments.Role.Count];
@@ -171,7 +171,7 @@ public sealed class C4NodeKindTests {
             Read();
         Assert.Equal(0, Allocations.Measure(Read));
         Assert.True(valid);
-        var parsed = context.Parse(source);
+        var parsed = context.ParseReused(source);
         Assert.Equal("Node_L", parsed.Text(kind).ToString());
         Assert.Equal(source.IndexOf("Node_L", StringComparison.Ordinal), kind.Start);
         Assert.Equal("System_Boundary", parsed.Text(type).ToString());

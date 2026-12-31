@@ -113,7 +113,7 @@ public sealed class GraphStepTests {
     [InlineData(56, 120, 119, 384)]
     public void LinksShutInAtFirst_AreGivenUpEarly(int count, int width, int columns, int rows) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(BackGroups(count));
+        MermaidDocument document = context.ParseReused(BackGroups(count));
         TextScene? scene = OrNull.ArrangeText(document, new TextLayoutOptions { Width = width });
         Assert.NotNull(scene);
         Assert.Equal((columns, rows), (scene.Width, scene.Height));
@@ -215,7 +215,7 @@ public sealed class GraphStepTests {
         for (int i = 0; i + 10 < count; i++)
             source.Append(CultureInfo.InvariantCulture, $"a{i} --> a{i + 10}\n");
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source.ToString());
+        MermaidDocument document = context.ParseReused(source.ToString());
         TextScene? scene = OrNull.ArrangeText(document, new TextLayoutOptions { Width = 160 });
         Assert.NotNull(scene);
         Assert.InRange(scene.Width, 1, columns);
@@ -250,7 +250,7 @@ public sealed class GraphStepTests {
     public void DrawingPastTheSteps_IsDrawnWithPlainLinks() {
         string source = BackGroups(120);
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         TextScene? scene = OrNull.ArrangeText(document);
         Assert.NotNull(scene);
         Assert.False(document.HasErrors);
@@ -299,7 +299,7 @@ public sealed class GraphStepTests {
         string source = BackGroups(72);
         var options = new PixelLayoutOptions { Mode = LayoutMode.Cells, CellColumns = 120 };
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         // Strict's steps without its two seconds, which a loaded machine may take.
         Assert.NotNull(MermaidDiagram.Arrange(document, options with { Security = SecurityProfile.Strict with { Deadline = TimeSpan.FromMinutes(5) } }));
         Assert.InRange(Router.Spent, Router.StrictRenderSteps * 2 / 3, Router.StrictRenderSteps);
@@ -307,7 +307,7 @@ public sealed class GraphStepTests {
         Assert.Contains("4,000,000 search steps", warning.Message, StringComparison.Ordinal);
 
         foreach (PixelLayoutOptions wider in (PixelLayoutOptions[])[options, options with { Security = SecurityProfile.Standard }]) {
-            document = context.Parse(source);
+            document = context.ParseReused(source);
             Assert.NotNull(MermaidDiagram.Arrange(document, wider));
             Assert.InRange(Router.Spent, Router.StrictRenderSteps + 1, Router.RenderSteps);
             Assert.DoesNotContain(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.StraightRoutes);
@@ -326,7 +326,7 @@ public sealed class GraphStepTests {
         using var context = new MermaidParserContext();
         foreach (int count in (int[])[12, 48, 80, 160]) {
             foreach (string source in (string[])[BackGroups(count), Lanes(count, 1), Lanes(count, 8), Lanes(Math.Min(count, 80), count)]) {
-                MermaidDocument document = context.Parse(source);
+                MermaidDocument document = context.ParseReused(source);
                 // Refused for its size alone, which strict has less of.
                 if (OrNull.Arrange(document, options) is null)
                     Assert.Contains(" over the ", Assert.Single(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error).Message, StringComparison.Ordinal);
@@ -392,8 +392,8 @@ public sealed class GraphStepTests {
         Router.StartRender();
         try {
             using var context = new MermaidParserContext();
-            OrNull.ArrangeText(context.Parse(source));
-            OrNull.ArrangeText(context.Parse(source));
+            OrNull.ArrangeText(context.ParseReused(source));
+            OrNull.ArrangeText(context.ParseReused(source));
             Assert.Equal(2 * one, Router.Spent);
         }
         finally {
@@ -403,7 +403,7 @@ public sealed class GraphStepTests {
 
     private static (TextScene? Scene, long Steps) Steps(string source, int width) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors, source);
         TextScene? scene = OrNull.ArrangeText(document, new TextLayoutOptions { Width = width });
         Assert.InRange(Router.Spent, 0, Router.RenderSteps);

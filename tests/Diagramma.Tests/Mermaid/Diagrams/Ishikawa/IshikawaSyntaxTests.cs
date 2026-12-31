@@ -113,9 +113,9 @@ public sealed class IshikawaSyntaxTests {
             builder.Append(' ', 1 + (i % 4)).Append("cause ").Append(i).Append("\n%%\n");
         string source = builder.ToString();
         using var context = new MermaidParserContext();
-        Assert.Empty(context.Parse(source).Diagnostics.ToArray());
-        Assert.Equal(0, Allocations.Measure(() => context.Parse(source)));
-        Assert.Equal(41, Lines(context.Parse(source)).Length);
+        Assert.Empty(context.ParseReused(source).Diagnostics.ToArray());
+        Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source)));
+        Assert.Equal(41, Lines(context.ParseReused(source)).Length);
     }
 
     /// <summary>

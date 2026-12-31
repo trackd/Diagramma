@@ -16,7 +16,7 @@ public sealed class AgentflowRichLabelTests {
     [InlineData(120)]
     public void StyledWrapping_MeasuresAdjacentRunsAndKeepsLongWordsWhole(int width) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("%%{init: {\"agentflow\":{\"wrappingWidth\":" + width + "}}}%%\nagentflow-beta\nA@{label: 'One **bold word** and *italic ending*', labelType: markdown}");
+        MermaidDocument document = context.ParseReused("%%{init: {\"agentflow\":{\"wrappingWidth\":" + width + "}}}%%\nagentflow-beta\nA@{label: 'One **bold word** and *italic ending*', labelType: markdown}");
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, WrapWidth = width };
         Assert.True(FlowchartPixelLayout.Arrange(document, options, null, true, out var builder, out _, out _));
         var words = string.Join(' ', builder.Labels.Select(label => label.Value)).Split(' ', StringSplitOptions.RemoveEmptyEntries);
@@ -28,7 +28,7 @@ public sealed class AgentflowRichLabelTests {
                 Assert.Equal(runs[index - 1].X + runs[index - 1].Width, runs[index].X, 3);
             Assert.True(runs.Sum(run => run.Width) <= width + 0.01f, string.Join(" | ", runs.Select(run => $"{run.Value}: {run.Width}")));
         }
-        MermaidDocument longWord = context.Parse("agentflow-beta\nA@{label: '**Supercalifragilisticexpialidocious**', labelType: markdown}");
+        MermaidDocument longWord = context.ParseReused("agentflow-beta\nA@{label: '**Supercalifragilisticexpialidocious**', labelType: markdown}");
         Assert.True(FlowchartPixelLayout.Arrange(longWord, options, null, true, out var longBuilder, out _, out _));
         GeometryLabel whole = Assert.Single(longBuilder.Labels);
         Assert.Equal("Supercalifragilisticexpialidocious", whole.Value);
@@ -38,7 +38,7 @@ public sealed class AgentflowRichLabelTests {
     [Fact]
     public void InlineStyles_ReachCpuRasterAndDoNotLeakAcrossParserReuse() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("agentflow-beta\nA@{label: '**Bold** and *italic*', labelType: markdown}");
+        MermaidDocument document = context.ParseReused("agentflow-beta\nA@{label: '**Bold** and *italic*', labelType: markdown}");
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         Assert.True(FlowchartPixelLayout.Arrange(document, options, null, true, out var builder, out var size, out _));
         var styled = new PixelSceneBuilder();
@@ -53,7 +53,7 @@ public sealed class AgentflowRichLabelTests {
         byte[] styledHash = SHA256.HashData(raster.Pixels.Span);
         plain.Build(size.X, size.Y, theme: options.DefaultTheme).Rasterize(raster, rasterOptions);
         Assert.NotEqual(styledHash, SHA256.HashData(raster.Pixels.Span));
-        MermaidDocument fresh = context.Parse("agentflow-beta\nA[Plain]");
+        MermaidDocument fresh = context.ParseReused("agentflow-beta\nA[Plain]");
         Assert.True(FlowchartPixelLayout.Arrange(fresh, options, null, true, out var clean, out _, out _));
         Assert.Equal(LabelDecoration.None, Assert.Single(clean.Labels).Decoration);
     }
@@ -63,7 +63,7 @@ public sealed class AgentflowRichLabelTests {
     public void RichLabels_MatchBrowserTextStylesWithoutChangingSourceSpans(string id) {
         JsonElement entry = Corpus.RootElement.GetProperty("cases").EnumerateArray().Single(item => item.GetProperty("id").GetString() == id);
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("%%{init: {\"agentflow\":{\"wrappingWidth\":1000}}}%%\n" + entry.GetProperty("source").GetString()!);
+        MermaidDocument document = context.ParseReused("%%{init: {\"agentflow\":{\"wrappingWidth\":1000}}}%%\n" + entry.GetProperty("source").GetString()!);
         Assert.False(document.HasErrors);
         var sourceSpans = new List<SourceSpan>();
         foreach (FlowchartNode node in document.Descendants<FlowchartNode>())

@@ -14,7 +14,7 @@ public sealed class C4CaptionTests {
         string raw = rich ? "**" + word + "**" : word;
         string source = (rich ? "%%{init:{'markdownAlwaysOn':true}}%%\n" : "") + "C4Context\ntitle " + raw + "\nSystem(a,\"API\")";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.True(C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300 }, null, out var drawing, out var size));
         Assert.InRange(size.X, 216, 320);
         var labels = CaptionLabels(drawing, word);
@@ -44,7 +44,7 @@ public sealed class C4CaptionTests {
         string title = new('W', 160);
         string source = (scoped ? "%%{init:{'c4':{'wrap':false}}}%%\n" : "%%{init:{'wrap':false}}%%\n") + "C4Context\ntitle " + title + "\nSystem(a,\"API\")";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.True(C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300 }, null, out var drawing, out var size));
         Assert.Single(drawing.Labels, label => label.Value == title);
         Assert.True(size.X > 1000);
@@ -57,7 +57,7 @@ public sealed class C4CaptionTests {
     public void LegacyCaptionWrapping_RetainsWholeGraphemeClusters(bool modern) {
         string title = string.Concat(Enumerable.Repeat("e\u0301👩‍💻", 40));
         using var context = new MermaidParserContext();
-        var document = context.Parse("C4Context\ntitle " + title + "\nSystem(a,\"API\")");
+        var document = context.ParseReused("C4Context\ntitle " + title + "\nSystem(a,\"API\")");
         Assert.True(C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300 }, null, out var drawing, out _));
         var labels = CaptionLabels(drawing, title);
         Assert.True(labels.Length > 1);
@@ -76,7 +76,7 @@ public sealed class C4CaptionTests {
     [InlineData(true)]
     public void AlreadyFittingCaption_KeepsNaturalOutput(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("C4Context\ntitle Architecture\nSystem(a,\"API\")");
+        var document = context.ParseReused("C4Context\ntitle Architecture\nSystem(a,\"API\")");
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         var first = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         var second = Assert.IsType<PixelScene>(OrNull.Arrange(document, options with { Width = 600 }));

@@ -19,10 +19,10 @@ public sealed class CartesianTextBudgetTests {
         using var context = new MermaidParserContext();
         string text = new('A', 600);
         string source = Source(role, text);
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, MaxLabelLength = 600 };
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
-        Assert.True(CartesianLayout.Arrange(context.Parse(source), options, null, out var builder, out _));
+        Assert.True(CartesianLayout.Arrange(context.ParseReused(source), options, null, out var builder, out _));
         var labels = builder.Labels.Where(label => label.Value.Contains('A')).ToArray();
         if (role == "series") {
             // Mermaid 13, in every theme, drops a legend too wide for the room beside the plot whole; the plot keeps its name.
@@ -57,7 +57,7 @@ public sealed class CartesianTextBudgetTests {
     public void OverBudgetText_ReportsOneOriginalSpanAndAllowsLargerRetry(string role) {
         using var context = new MermaidParserContext();
         string text = new('A', 33);
-        var document = context.Parse(Source(role, text));
+        var document = context.ParseReused(Source(role, text));
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxLabelLength = 32 };
         Assert.Null(OrNull.Arrange(document, options));
         Assert.Null(OrNull.Arrange(document, options));
@@ -73,7 +73,7 @@ public sealed class CartesianTextBudgetTests {
     public void DecodedLengthRatherThanEntitySourceLength_ConsumesTheBudget() {
         using var context = new MermaidParserContext();
         string source = Source("title", string.Concat(Enumerable.Repeat("&#65;", 33)));
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 33 }));
         Assert.Equal(new string('A', 33), scene.Chart!.Model.Title);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -82,9 +82,9 @@ public sealed class CartesianTextBudgetTests {
     [Fact]
     public void DefaultPixelTextBudget_CanExceedTheCellLabelLimit() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source("title", new string('A', 600)));
+        var document = context.ParseReused(Source("title", new string('A', 600)));
         Assert.NotNull(MermaidDiagram.Arrange(document));
-        Assert.False(CartesianLayout.Arrange(context.Parse(document.SourceText), 160, null, out _));
+        Assert.False(CartesianLayout.Arrange(context.ParseReused(document.SourceText), 160, null, out _));
     }
 
     [Fact]
@@ -92,13 +92,13 @@ public sealed class CartesianTextBudgetTests {
         using var context = new MermaidParserContext();
         string title = new('A', 33);
         string source = "---\ntitle: " + title + "\n---\nxychart\nline [1,2]";
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = new PixelLayoutOptions { MaxLabelLength = 32 };
         Assert.Null(OrNull.Arrange(document, options));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TextTooLong, diagnostic.Code);
         Assert.Equal(title, document.Text(diagnostic.Span).ToString());
-        var replacement = Assert.IsType<PixelScene>(OrNull.Arrange(context.Parse(source + "\ntitle Short"), options));
+        var replacement = Assert.IsType<PixelScene>(OrNull.Arrange(context.ParseReused(source + "\ntitle Short"), options));
         Assert.Equal("Short", replacement.Chart!.Model.Title);
     }
 
@@ -108,9 +108,9 @@ public sealed class CartesianTextBudgetTests {
         string text = string.Concat(Enumerable.Repeat("e\u0301👩‍💻", 30));
         string source = Source("title", text).Replace("'width':700", "'width':300", StringComparison.Ordinal);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
-        Assert.True(CartesianLayout.Arrange(context.Parse(source), options, null, out var builder, out _));
+        Assert.True(CartesianLayout.Arrange(context.ParseReused(source), options, null, out var builder, out _));
         var labels = builder.Labels.Where(label => label.FontSize == 20).ToArray();
         Assert.True(labels.Length > 1);
         Assert.Equal(text, string.Concat(labels.Select(label => label.Value)));

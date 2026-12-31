@@ -17,7 +17,7 @@ public sealed class WardleyWidthAllocationTests {
     [InlineData(true, 1200)]
     public void FittingCaptions_KeepTheNaturalAllocationCost(bool modern, int width) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("wardley-beta\ntitle Tea\nanchor User [0.95, 0.63]\ncomponent Tea [0.79, 0.61]\ncomponent Kettle [0.43, 0.35]\nUser -> Tea\nTea -> Kettle");
+        var document = context.ParseReused("wardley-beta\ntitle Tea\nanchor User [0.95, 0.63]\ncomponent Tea [0.79, 0.61]\ncomponent Kettle [0.43, 0.35]\nUser -> Tea\nTea -> Kettle");
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         var hinted = options with { Width = width };
         long baseline = Allocations.Measure(() => WardleyLayout.Arrange(document, options, null, out _, out _), warmup: 256);

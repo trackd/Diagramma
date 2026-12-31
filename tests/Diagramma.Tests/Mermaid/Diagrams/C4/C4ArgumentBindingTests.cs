@@ -10,12 +10,12 @@ public sealed class C4ArgumentBindingTests {
     public void ResolvedArgumentTextAndShape_SurviveParserContextReuse() {
         const string source = "C4Container\nContainer(a, \"Gateway\", $descr=\"first\", \"Retained description\", $tags=\"db\")";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
         var node = Assert.Single(scene.Parts);
         Assert.Equal("Gateway\n[Container]\nRetained description", node.Text);
-        context.Parse("C4Context\nPerson(a, \"Replacement\")");
+        context.ParseReused("C4Context\nPerson(a, \"Replacement\")");
         Assert.Equal(svg, SvgEncoder.EncodeToString(scene, new RasterOptions()));
         Assert.Equal("Gateway\n[Container]\nRetained description", node.Text);
     }
@@ -32,7 +32,7 @@ public sealed class C4ArgumentBindingTests {
     [InlineData("c4-beta\nlegend off\nperson a \"C:\\\\temp\" \"C:\\\\temp\\\\\"", "C:\\temp", "C:\\temp\\")]
     public void EscapedQuotes_AreQuotesInEveryOutput(string source, string name, string description) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal($"{name}\n[Person]\n{description}", Assert.Single(scene.Parts).Text);
         string text = MermaidDiagram.ArrangeText(document).ToText(CellCharset.Unicode);
@@ -49,7 +49,7 @@ public sealed class C4ArgumentBindingTests {
     public void EmptyNamedValues_ReportWhereMermaidFailsAndKeepFollowingStatements(string argument, int fromEquals) {
         string source = "C4Context\nPerson(a, \"A\", " + argument + ")\nSystem(b, \"B\")";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var diagnostic = Assert.Single(document.Diagnostics.ToArray(), item => item.Code == DiagnosticCode.InvalidArguments);
         int equals = source.IndexOf(argument, StringComparison.Ordinal) + argument.IndexOf('=');
         Assert.Equal(equals + fromEquals, diagnostic.Span.Start);
@@ -75,7 +75,7 @@ public sealed class C4ArgumentBindingTests {
     public void BuiltInShapeFields_KeepPriorityAndTheAuthoredMacroMeaning(string call, string expected, bool omitted) {
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             using var context = new MermaidParserContext();
-            var document = context.Parse("C4Context\n" + call);
+            var document = context.ParseReused("C4Context\n" + call);
             var options = new PixelLayoutOptions { DefaultTheme = theme };
             string? caption = null;
             var graph = Assert.IsType<PixelGraph>(C4Layout.Arrange(document, options, ref caption));
@@ -121,7 +121,7 @@ public sealed class C4ArgumentBindingTests {
     public void MixedOptionalArguments_KeepAuthoredSlotsAndLastAssignment(string call, string expected) {
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             using var context = new MermaidParserContext();
-            var document = context.Parse("C4Container\n" + call);
+            var document = context.ParseReused("C4Container\n" + call);
             var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             var node = Assert.Single(scene.Parts);
             Assert.Equal(expected, node.Text);
@@ -139,7 +139,7 @@ public sealed class C4ArgumentBindingTests {
     [InlineData("\"HTTP\", $techn=\"Queue\"", "Uses [Queue]")]
     public void RelationshipArguments_UseTheSameSlotAndAssignmentRules(string arguments, string expected) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("C4Context\nPerson(a, \"A\")\nSystem(b, \"B\")\nRel(a, b, \"Uses\", " + arguments + ")");
+        var document = context.ParseReused("C4Context\nPerson(a, \"A\")\nSystem(b, \"B\")\nRel(a, b, \"Uses\", " + arguments + ")");
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         var edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
         Assert.Equal(expected, edge.Text);

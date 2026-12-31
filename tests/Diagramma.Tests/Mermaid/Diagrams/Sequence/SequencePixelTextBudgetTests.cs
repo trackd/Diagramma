@@ -18,7 +18,7 @@ public sealed class SequencePixelTextBudgetTests {
         string source = Source(role, label);
         foreach (bool modern in new[] { false, true }) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             Assert.False(document.HasErrors);
             var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, MaxLabelLength = label.Length };
             var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
@@ -36,7 +36,7 @@ public sealed class SequencePixelTextBudgetTests {
             Assert.Equal(role == "rich-note" ? "<b>" + label + "</b>" : label, document.Text(diagnostic.Span).ToString());
             Assert.NotNull(MermaidDiagram.Arrange(document, options));
             Assert.Empty(document.Diagnostics.ToArray());
-            document = context.Parse(source);
+            document = context.ParseReused(source);
             Assert.NotNull(MermaidDiagram.Arrange(document, options));
             Assert.Empty(document.Diagnostics.ToArray());
         }
@@ -49,7 +49,7 @@ public sealed class SequencePixelTextBudgetTests {
         string raw = string.Concat(Enumerable.Repeat("#87;", 600));
         string label = rich ? "<b>" + raw + "</b>" : raw;
         using var context = new MermaidParserContext();
-        var document = context.Parse("sequenceDiagram\nNote over A: " + label);
+        var document = context.ParseReused("sequenceDiagram\nNote over A: " + label);
         var options = new PixelLayoutOptions { MaxLabelLength = 600 };
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.Equal(new string('W', 600), Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Note).Text);
@@ -65,7 +65,7 @@ public sealed class SequencePixelTextBudgetTests {
     [InlineData("participant")]
     public void CellLabels_KeepTheirExistingRestriction(string role) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source(role, new string('W', MermaidLimits.MaxLabelLength + 1)));
+        var document = context.ParseReused(Source(role, new string('W', MermaidLimits.MaxLabelLength + 1)));
         Assert.False(SequenceTextLayout.Arrange(document, 80, out _));
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.InvalidLabelText);
     }
@@ -73,7 +73,7 @@ public sealed class SequencePixelTextBudgetTests {
     [Fact]
     public void ControlCharacters_AreDroppedAsMermaidDrawsThem() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source("note", "Read#1;account"));
+        var document = context.ParseReused(Source("note", "Read#1;account"));
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 1000 }));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.InvalidLabelText);
         Assert.Contains(scene.Parts, part => part.Text == "Readaccount");
@@ -87,7 +87,7 @@ public sealed class SequencePixelTextBudgetTests {
     public void LongTitles_WrapToTheHostWithoutShrinkingFontsOrClipping(bool modern, int width) {
         string title = string.Concat(Enumerable.Repeat("Account history ", 40)).TrimEnd();
         using var context = new MermaidParserContext();
-        var document = context.Parse("sequenceDiagram\ntitle " + title + "\nA->>B: Read");
+        var document = context.ParseReused("sequenceDiagram\ntitle " + title + "\nA->>B: Read");
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width };
         Assert.True(SequencePixelLayout.Arrange(document, options, null, out var drawing, out var size));
         var rows = drawing.Labels.Where(label => label.Value.StartsWith("Account", StringComparison.Ordinal) || label.Value.StartsWith("history", StringComparison.Ordinal)).ToArray();
@@ -110,7 +110,7 @@ public sealed class SequencePixelTextBudgetTests {
         foreach (bool host in new[] { false, true }) {
             string source = (host ? "%%{init:{\"sequence\":{\"wrap\":false}}}%%\n" : "") + "sequenceDiagram\ntitle " + title + "\nA->>B: Read";
             using var context = new MermaidParserContext();
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = host ? 300 : null };
             Assert.True(SequencePixelLayout.Arrange(document, options, null, out var drawing, out var size));
             var label = Assert.Single(drawing.Labels, label => label.Value == title);

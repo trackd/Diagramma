@@ -11,7 +11,7 @@ public sealed class YamlGrammarTests {
     [InlineData("{[]: first, '': second}", "")]
     public void StructuredAndStringKeys_ShareDuplicateIdentityWithoutMergingRows(string body, string key) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("yaml\n" + body);
+        var document = context.ParseReused("yaml\n" + body);
         Assert.Equal(DiagnosticCode.DuplicateDataKey, Assert.Single(document.Diagnostics.ToArray()).Code);
         Assert.Equal("first", At(Root(document), "[\"" + key + "\"]").GetString());
         int rows = 0;
@@ -27,7 +27,7 @@ public sealed class YamlGrammarTests {
     [InlineData(256, true)]
     public void StructuredKeys_RespectTheSyntaxDepthBoundary(int depth, bool invalid) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("yaml\n{" + new string('[', depth) + "x" + new string(']', depth) + ": value}");
+        var document = context.ParseReused("yaml\n{" + new string('[', depth) + "x" + new string(']', depth) + ": value}");
         Assert.Equal(invalid, document.HasErrors);
         if (!invalid)
             Assert.Equal("value", At(Root(document), "x").GetString());
@@ -38,7 +38,7 @@ public sealed class YamlGrammarTests {
     [Fact]
     public void StructuredKeys_RespectLabelBudgetsWithoutCreatingExtraTables() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("yaml\n{[a,b]: v}");
+        var document = context.ParseReused("yaml\n{[a,b]: v}");
         Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions { MaxNodes = 2 }, null, out var builder, out _));
         Assert.Single(builder.Commands.Where(c => c.Kind == PixelCommandKind.StrokeRectangle));
         Assert.False(JsonLayout.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 2 }, null, out _, out _));
@@ -53,7 +53,7 @@ public sealed class YamlGrammarTests {
     [InlineData("{[null, true, 0x10]: value}", "null,true,16")]
     public void StructuredKeys_KeepTheirValueTreeAndCoerceWithoutExpandingCycles(string body, string expected) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("yaml\n" + body);
+        var document = context.ParseReused("yaml\n" + body);
         Assert.Empty(document.Diagnostics.ToArray());
         int members = 0;
         foreach (var member in Root(document).Members) {
@@ -74,7 +74,7 @@ public sealed class YamlGrammarTests {
     [Fact]
     public void AliasKeys_PreserveDuplicateOrderAndSuppressRepeatedArrayBranches() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("yaml\n{&a [x, y]: first, *a : second, [*a, *a]: third}");
+        var document = context.ParseReused("yaml\n{&a [x, y]: first, *a : second, [*a, *a]: third}");
         Assert.Equal(DiagnosticCode.DuplicateDataKey, Assert.Single(document.Diagnostics.ToArray()).Code);
         var keys = new List<string>();
         foreach (var member in Root(document).Members)
@@ -87,7 +87,7 @@ public sealed class YamlGrammarTests {
     [Fact]
     public void BlockStringAliasKeys_UseTheirDecodedValueWithoutMaterializingItDuringLookup() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("yaml\nscalar: &s |-\n  value\nmap: {*s : yes}");
+        var document = context.ParseReused("yaml\nscalar: &s |-\n  value\nmap: {*s : yes}");
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal("yes", At(Root(document), "map.value").GetString());
     }
@@ -98,7 +98,7 @@ public sealed class YamlGrammarTests {
     [InlineData("[&a key: first, *a]", "[1]")]
     public void AnchoredImplicitKeys_BindTheKeyRatherThanTheContainingMapping(string body, string aliasPath) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("yaml\n" + body);
+        var document = context.ParseReused("yaml\n" + body);
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.True(At(Root(document), aliasPath).TryGetAliasTarget(out var key));
         Assert.Equal(JsonDatumKind.String, key.Kind);
@@ -108,7 +108,7 @@ public sealed class YamlGrammarTests {
     [Fact]
     public void ImplicitFlowPairs_BecomeOrderedSingleMemberObjects() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("yaml\n[a: first, &k b: second, {[x, y]: third}]");
+        var document = context.ParseReused("yaml\n[a: first, &k b: second, {[x, y]: third}]");
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal("first", At(Root(document), "[0].a").GetString());
         Assert.Equal("second", At(Root(document), "[1].b").GetString());
@@ -137,7 +137,7 @@ public sealed class YamlGrammarTests {
     [InlineData("{k: ['a': 1]}", "'")]
     public void OtherThanScalarKeys_AreRejectedOutsideFlowMappings(string body, string at) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("yaml\n" + body);
+        var document = context.ParseReused("yaml\n" + body);
         var error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal((DiagnosticSeverity.Error, DiagnosticCode.InvalidYaml), (error.Severity, error.Code));
         Assert.Equal(at, document.Text(error.Span).ToString());
@@ -153,7 +153,7 @@ public sealed class YamlGrammarTests {
     [InlineData("[? a: x]")]
     public void ExplicitKeys_AreRejected(string body) {
         using var context = new MermaidParserContext();
-        Assert.True(context.Parse("yaml\n" + body).HasErrors);
+        Assert.True(context.ParseReused("yaml\n" + body).HasErrors);
     }
 
     [Theory]
@@ -165,7 +165,7 @@ public sealed class YamlGrammarTests {
     [InlineData("{[a], b: 1}")]
     public void FlowMappingKeys_StayAccepted(string body) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("yaml\n" + body);
+        var document = context.ParseReused("yaml\n" + body);
         Assert.False(document.HasErrors);
         Assert.NotNull(MermaidDiagram.Arrange(document));
     }
@@ -196,7 +196,7 @@ public sealed class YamlGrammarTests {
         foreach (string newline in new[] { "\n", "\r\n", "\r" }) {
             using var context = new MermaidParserContext();
             string raw = body.Replace("\n", newline, StringComparison.Ordinal);
-            var document = context.Parse("yaml" + newline + "text: " + raw + newline + "next: done");
+            var document = context.ParseReused("yaml" + newline + "text: " + raw + newline + "next: done");
             Assert.Empty(document.Diagnostics.ToArray());
             var value = At(Root(document), "text");
             Assert.Equal(expected, value.GetString());
@@ -212,7 +212,7 @@ public sealed class YamlGrammarTests {
     [InlineData("\\x41\\u03a9\\U0001f600", "AΩ😀")]
     public void YamlQuotedEscapes_DecodeLazilyIncludingAstralScalars(string escaped, string expected) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("yaml\ntext: \"" + escaped + "\"");
+        var document = context.ParseReused("yaml\ntext: \"" + escaped + "\"");
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(expected, At(Root(document), "text").GetString());
     }
@@ -221,7 +221,7 @@ public sealed class YamlGrammarTests {
     public void MultilineFlowCollections_KeepOrderedValuesCommentsAndAliasIdentity() {
         const string source = "yaml\nitems: [\n  &a {\n    name: 'first', # comment\n    text: one\n      two,\n  },\n  *a, # shared\n]\nnext: done";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray());
         var root = Root(document);
         var first = At(root, "items[0]");
@@ -240,7 +240,7 @@ public sealed class YamlGrammarTests {
     [InlineData("- - A\n  - B\n- - C", "[0][1]", "B")]
     public void IndentlessAndCompactSequences_KeepTheirContainerBoundaries(string body, string path, string expected) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("yaml\n" + body);
+        var document = context.ParseReused("yaml\n" + body);
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(expected, At(Root(document), path).GetString());
         Assert.IsType<PixelScene>(OrNull.Arrange(document));
@@ -263,7 +263,7 @@ public sealed class YamlGrammarTests {
     [InlineData("-.Inf", "-Infinity")]
     public void ScalarMappingKeys_UseCanonicalNamesButRetainRawSpans(string key, string canonical) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("yaml\n" + key + ": first\n\"" + canonical + "\": second");
+        var document = context.ParseReused("yaml\n" + key + ": first\n\"" + canonical + "\": second");
         Assert.Equal(DiagnosticCode.DuplicateDataKey, Assert.Single(document.Diagnostics.ToArray()).Code);
         var root = Root(document);
         var keys = new List<string>();
@@ -282,7 +282,7 @@ public sealed class YamlGrammarTests {
     [Fact]
     public void EmptyAndImplicitFlowKeys_PreserveNullValuesAndLiteralColons() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("yaml\n{a:b, empty, : value, quoted: \"hash # literal\", hash: a#b}");
+        var document = context.ParseReused("yaml\n{a:b, empty, : value, quoted: \"hash # literal\", hash: a#b}");
         Assert.Empty(document.Diagnostics.ToArray());
         var root = Root(document);
         Assert.Equal(JsonDatumKind.Null, At(root, "[\"a:b\"]").Kind);
@@ -295,7 +295,7 @@ public sealed class YamlGrammarTests {
     [Fact]
     public void UnicodeSpaces_RemainScalarContentRatherThanCommentSeparators() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("yaml\ntext: one\u00a0#literal\u00a0\nreference: &a\u00a0b value\ncopy: *a\u00a0b");
+        var document = context.ParseReused("yaml\ntext: one\u00a0#literal\u00a0\nreference: &a\u00a0b value\ncopy: *a\u00a0b");
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal("one\u00a0#literal\u00a0", At(Root(document), "text").GetString());
         Assert.True(At(Root(document), "copy").TryGetAliasTarget(out var target));
@@ -320,7 +320,7 @@ public sealed class YamlGrammarTests {
     [InlineData("a: one # comment\n  two")]
     public void InvalidMultilineDocuments_FailWithBoundedSourceDiagnostics(string body) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("yaml\n" + body);
+        var document = context.ParseReused("yaml\n" + body);
         var error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticSeverity.Error, error.Severity);
         Assert.InRange(error.Span.Start, 0, document.SourceText.Length);
@@ -337,7 +337,7 @@ public sealed class YamlGrammarTests {
     public void NonPrintableYamlCharacters_AreRejectedBeforeRendering(int scalar) {
         using var context = new MermaidParserContext();
         foreach (string body in new[] { "text: " + (char)scalar, "text: '" + (char)scalar + "'", "text: |-\n  " + (char)scalar }) {
-            var document = context.Parse("yaml\n" + body);
+            var document = context.ParseReused("yaml\n" + body);
             Assert.True(document.HasErrors);
             Assert.Null(OrNull.Arrange(document));
         }
@@ -348,19 +348,19 @@ public sealed class YamlGrammarTests {
         const string source = "yaml\n0x10: \"one\\x20\n  two\"\nlist:\n- [first,\n   second]\nplain: one\n  two\nmap: {&a [x, *a]: value}";
         using var context = new MermaidParserContext();
         for (int i = 0; i < 50; i++)
-            context.Parse(source);
-        Assert.False(context.Parse(source).HasErrors);
+            context.ParseReused(source);
+        Assert.False(context.ParseReused(source).HasErrors);
         int found = 0;
         long allocated = Allocations.Measure(() => {
             found = 0;
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             foreach (var diagram in document.Descendants<JsonDiagram>())
                 if (diagram.TryGetRoot(out var root) && JsonPath.Resolve(root, "[\"16\"]", out var value))
                     found += value.Kind == JsonDatumKind.String && JsonPath.Resolve(root, "map[\"x,\"]", out _) ? 1 : 0;
         }, iterations: 100);
         Assert.Equal(1, found);
         Assert.Equal(0, allocated);
-        var json = context.Parse("json\n{\"fresh\":\"value\"}");
+        var json = context.ParseReused("json\n{\"fresh\":\"value\"}");
         Assert.Empty(json.Diagnostics.ToArray());
         foreach (var member in Root(json).Members) {
             Assert.False(member.TryGetKeyValue(out _));

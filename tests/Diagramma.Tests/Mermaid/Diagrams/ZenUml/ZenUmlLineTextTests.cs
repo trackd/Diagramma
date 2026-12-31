@@ -17,7 +17,7 @@ public sealed class ZenUmlLineTextTests {
     public void OpaqueAsyncText_StopsAtItsPhysicalLineAndRetainsFollowingCallScope(string label, string newline) {
         string source = "zenuml\nClient.run(){\nClient->Api: " + label + newline + "Store.load()\n}\nEnd.read()";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         int messages = 0, nested = 0, following = 0;
         foreach (var statement in document.Descendants<ZenUmlStatement>()) {
@@ -56,7 +56,7 @@ public sealed class ZenUmlLineTextTests {
     public void OpaqueTitleQuotes_DoNotCaptureFollowingParticipantOrCallLines(string title) {
         string source = "zenuml\ntitle " + title + "\r\nApi.read()\nEnd.read()";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         Assert.True(document.TryGetTitle(out SourceSpan span));
         Assert.Equal(title, document.Text(span).ToString());
@@ -79,7 +79,7 @@ public sealed class ZenUmlLineTextAllocationTests {
         using var context = new MermaidParserContext();
         int textLength = 0;
         void Parse() {
-            var document = context.Parse(source, ZenUmlParser.Instance);
+            var document = context.ParseReused(source, ZenUmlParser.Instance);
             if (document.HasErrors)
                 throw new InvalidOperationException("Opaque line text must retain following calls.");
             foreach (var statement in document.Descendants<ZenUmlStatement>())

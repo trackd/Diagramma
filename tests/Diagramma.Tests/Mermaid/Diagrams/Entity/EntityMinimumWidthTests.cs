@@ -59,7 +59,7 @@ public sealed class EntityMinimumWidthTests {
     public void AuthoredMinimumWidths_RemainLowerBounds(int minimum) {
         string source = "%%{init:{\"er\":{\"minEntityWidth\":" + minimum + "}}}%%\nerDiagram\nA ||--o{ B : owns\nA ||--o{ C : uses\nA ||--o{ D : has";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var graph = Assert.IsType<PixelGraph>(EntityLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 }));
         foreach (var item in graph.Graph.Items)
             Assert.True(item.Width >= minimum);
@@ -90,7 +90,7 @@ public sealed class EntityMinimumWidthTests {
     public void TableContent_RetainsItsMeasuredColumnsAndSourceText() {
         const string source = "erDiagram\nA {\nstring very_long_required_name \"Retained comment\"\n}\nA ||--o{ B : owns\nA ||--o{ C : uses";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.True(EntityLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 }, null, out var drawing, out var size));
         var scene = drawing.Build(size.X, size.Y);
         int table = Enumerable.Range(0, scene.Parts.Count).Single(index => scene.Parts[index].Id == "A");
@@ -109,7 +109,7 @@ public sealed class EntityMinimumWidthTests {
     public void EmptyForkTables_UseMeasuredMinimaWithoutReducingFonts(int children, int maximumWidth) {
         string source = "erDiagram\n" + string.Join('\n', Enumerable.Range(0, children).Select(index => "A ||--o{ " + (char)('B' + index) + " : has"));
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var graph = Assert.IsType<PixelGraph>(EntityLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 }));
         Assert.True(graph.Graph.Width <= maximumWidth, $"The implicit empty tables should retain readable content; actual {graph.Graph.Width}.");
         Assert.All(graph.Boxes, box => Assert.Equal(14, box.Text.Font.Size));

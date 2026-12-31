@@ -14,8 +14,8 @@ public sealed class SharedTypographyResetTests {
         }) {
             using var parser = new MermaidParserContext();
             using var controlParser = new MermaidParserContext();
-            var document = parser.Parse(pair.Item1 + body);
-            var control = controlParser.Parse(pair.Item2 + body);
+            var document = parser.ParseReused(pair.Item1 + body);
+            var control = controlParser.ParseReused(pair.Item2 + body);
             var options = new PixelLayoutOptions();
             var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
             var expected = Assert.IsType<PixelScene>(OrNull.Arrange(control, options));
@@ -31,8 +31,8 @@ public sealed class SharedTypographyResetTests {
         string prefix = "%%{init:{\"themeVariables\":{\"fontFamily\":\"monospace\",\"fontSize\":\"24px\"}}}%%\n";
         using var controlParser = new MermaidParserContext();
         using var parser = new MermaidParserContext();
-        var control = controlParser.Parse(prefix + body);
-        var document = parser.Parse(prefix + "%%{init:{\"themeVariables\":{\"fontFamily\":null,\"fontSize\":null}}}%%\n" + body);
+        var control = controlParser.ParseReused(prefix + body);
+        var document = parser.ParseReused(prefix + "%%{init:{\"themeVariables\":{\"fontFamily\":null,\"fontSize\":null}}}%%\n" + body);
         var options = new PixelLayoutOptions();
         var expected = Assert.IsType<PixelScene>(OrNull.Arrange(control, options));
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
@@ -45,7 +45,7 @@ public sealed class SharedTypographyResetTests {
     [InlineData("zenuml\nApi.read(){Store.load()}")]
     public void QuotedNull_RemainsALiteralWithItsOriginalWarningSpan(string body) {
         using var parser = new MermaidParserContext();
-        var document = parser.Parse("%%{init:{\"themeVariables\":{\"fontSize\":\"null\"}}}%%\n" + body);
+        var document = parser.ParseReused("%%{init:{\"themeVariables\":{\"fontSize\":\"null\"}}}%%\n" + body);
         Assert.NotNull(MermaidDiagram.Arrange(document));
         var warning = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticSeverity.Warning, warning.Severity);
@@ -64,9 +64,9 @@ public sealed class SharedTypographyResetTests {
             string prefix = "---\nconfig:\n  " + setting.Item1 + "\n---\n";
             using var controlParser = new MermaidParserContext();
             using var parser = new MermaidParserContext();
-            var control = controlParser.Parse(prefix + body);
+            var control = controlParser.ParseReused(prefix + body);
             string source = prefix + "%%{init:{" + setting.Item2 + "}}%%\n" + body;
-            var document = parser.Parse(source);
+            var document = parser.ParseReused(source);
             foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
                 var options = new PixelLayoutOptions { DefaultTheme = theme, Width = 600 };
                 var expected = Assert.IsType<PixelScene>(OrNull.Arrange(control, options));

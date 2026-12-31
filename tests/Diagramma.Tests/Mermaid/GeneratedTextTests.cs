@@ -33,7 +33,7 @@ public sealed class GeneratedTextTests {
                 _ => Architecture(random, labels)
             };
             using var context = new MermaidParserContext();
-            MermaidDocument document = context.Parse(source);
+            MermaidDocument document = context.ParseReused(source);
             Assert.False(document.HasErrors, $"{type} {seed}: {document.Diagnostics.ToArray().FirstOrDefault()}\n{source}");
             if (OrNull.ArrangeText(document, new TextLayoutOptions { Width = 120 }) is not TextScene scene) {
                 failures.Append(CultureInfo.InvariantCulture, $"{type} {seed} refused: {document.Diagnostics[^1].Code}, {source.AsSpan().Count('\n')} lines\n");

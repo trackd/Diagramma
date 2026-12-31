@@ -32,7 +32,7 @@ public sealed class DiagnosticFixTableTests {
     public void TheExample_GivesTheFix(string name) {
         Row row = s_rows.Single(row => row.Name == name);
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(row.Example);
+        MermaidDocument document = context.ParseReused(row.Example);
         if (row.Code is DiagnosticCode.LayoutUnknown or DiagnosticCode.CurveUnknown)
             Assert.NotNull(MermaidDiagram.Arrange(document));
         DiagnosticFix[] fixes = [.. MermaidDiagram.GetFixes(document).Where(fix => fix.Diagnostic.Code == row.Code)];

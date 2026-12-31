@@ -12,7 +12,7 @@ public sealed class ClassParallelLayoutTests {
         const string edges = "A --> B\nA --> C\nA --> D\nA --> E\nA --> F";
         string source = "classDiagram\ndirection " + direction + "\n" + edges;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var baseline = ClassLayout.Arrange(document, new PixelLayoutOptions())!;
         var adapted = ClassLayout.Arrange(document, new PixelLayoutOptions { Width = 160 })!;
         Assert.True(adapted.Graph.Width < baseline.Graph.Width);
@@ -34,7 +34,7 @@ public sealed class ClassParallelLayoutTests {
     [InlineData("RL")]
     public void EndpointReserve_UsesOnlyTheAxisWhereLabelsArePlaced(string direction) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("classDiagram\ndirection " + direction + "\nA \"one<br/>or more\" --> \"zero<br/>or one\" B");
+        var document = context.ParseReused("classDiagram\ndirection " + direction + "\nA \"one<br/>or more\" --> \"zero<br/>or one\" B");
         var graph = ClassLayout.Arrange(document, new PixelLayoutOptions())!;
         var builder = new PixelSceneBuilder();
         var size = graph.Draw(builder, null, keep: true);
@@ -68,7 +68,7 @@ public sealed class ClassParallelLayoutTests {
         string group = "namespace N[\"" + title + "\"] { class A }";
         string source = "classDiagram\ndirection BT\n" + (nested ? "namespace Outer { " + group + " }" : group) + "\nclass X\nA --> X";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var graph = ClassLayout.Arrange(document, new PixelLayoutOptions { Width = 200 })!;
         var builder = new PixelSceneBuilder();
         var size = graph.Draw(builder, null, keep: true);
@@ -89,7 +89,7 @@ public sealed class ClassParallelLayoutTests {
     [Fact]
     public void FittingParallelLayouts_KeepTheirGeometryAndAllocationCost() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("classDiagram\nA --> B\nA --> C");
+        var document = context.ParseReused("classDiagram\nA --> B\nA --> C");
         var baseline = new PixelLayoutOptions();
         var wide = baseline with { Width = 1000 };
         var first = ClassLayout.Arrange(document, baseline)!;
@@ -110,7 +110,7 @@ public sealed class ClassParallelLayoutTests {
     [InlineData(true, "RL")]
     public void SelfLoopEndpointLabels_StayInsideCanvasAndOutsideTheirClass(bool modern, string direction) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("classDiagram\ndirection " + direction + "\nclass A\nA \"one<br/>or more\" --> \"zero<br/>or one\" A");
+        var document = context.ParseReused("classDiagram\ndirection " + direction + "\nclass A\nA \"one<br/>or more\" --> \"zero<br/>or one\" A");
         var graph = ClassLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic })!;
         var builder = new PixelSceneBuilder();
         var size = graph.Draw(builder, null, keep: true);

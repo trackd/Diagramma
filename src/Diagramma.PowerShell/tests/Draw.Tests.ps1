@@ -44,7 +44,7 @@ Describe 'Convert-Diagram' {
         $made = "flowchart LR`nA --> [", $flow | Convert-Diagram Svg -ErrorAction SilentlyContinue -ErrorVariable found
         $made | Should -HaveCount 1
         $found | Should -HaveCount 1
-        $found[0] | Get-ErrorId | Should -Be 'MD102'
+        $found[0] | Get-ErrorId | Should -Be 'DGM102'
         $found[0].CategoryInfo.Category | Should -Be 'ParserError'
         $found[0].TargetObject.Source | Should -Match 'A -->'
         { "flowchart LR`nA --> [" | Convert-Diagram Svg -ErrorAction Stop } | Should -Throw
@@ -179,10 +179,10 @@ Describe '-Security' {
 
     It 'stops at the limits, with the id of the library' {
         $written = Get-WrittenError { [CmdletBinding()]param() $flow | Convert-Diagram Svg -Security @{ Base = 'Strict'; MaxSourceLength = 5 } }
-        $written | Get-ErrorId | Should -Match '^MD\d+$'
+        $written | Get-ErrorId | Should -Match '^DGM\d+$'
         $written.CategoryInfo.Category | Should -Be 'LimitsExceeded'
-        Get-WrittenError { [CmdletBinding()]param() $flow | Convert-Diagram Svg -Security @{ Base = 'Strict'; AllowedTypes = @('PieChart') } } | Get-ErrorId | Should -Match '^MD\d+$'
-        Get-WrittenError { [CmdletBinding()]param() $flow | Convert-Diagram Text -Security @{ Base = 'Strict'; AllowedTypes = @('PieChart') } } | Get-ErrorId | Should -Match '^MD\d+$'
+        Get-WrittenError { [CmdletBinding()]param() $flow | Convert-Diagram Svg -Security @{ Base = 'Strict'; AllowedTypes = @('PieChart') } } | Get-ErrorId | Should -Match '^DGM\d+$'
+        Get-WrittenError { [CmdletBinding()]param() $flow | Convert-Diagram Text -Security @{ Base = 'Strict'; AllowedTypes = @('PieChart') } } | Get-ErrorId | Should -Match '^DGM\d+$'
     }
 
     It 'refuses <Id>' -ForEach @(

@@ -14,7 +14,7 @@ public sealed class ZenUmlCallChainTests {
     [InlineData("Api.[rocket]go().[star]stop()", "[rocket]go().[star]stop", "", null)]
     public void Chain_IsOneCallWithTheWholeName(string body, string method, string arguments, string? drawn) {
         using var parser = new MermaidParserContext();
-        var document = parser.Parse("zenuml\n" + body + " { Store.load() }", ZenUmlParser.Instance);
+        var document = parser.ParseReused("zenuml\n" + body + " { Store.load() }", ZenUmlParser.Instance);
         Assert.Empty(document.Diagnostics.ToArray());
         var calls = new List<ZenUmlStatement>();
         foreach (var statement in document.Descendants<ZenUmlStatement>())
@@ -34,7 +34,7 @@ public sealed class ZenUmlCallChainTests {
     [Fact]
     public void AssignedChainFromASender_KeepsItsEnds() {
         using var parser = new MermaidParserContext();
-        var document = parser.Parse("zenuml\nRecord value = Client->Api.one(a).two(b)\nEnd.read()", ZenUmlParser.Instance);
+        var document = parser.ParseReused("zenuml\nRecord value = Client->Api.one(a).two(b)\nEnd.read()", ZenUmlParser.Instance);
         Assert.Empty(document.Diagnostics.ToArray());
         var found = new List<string>();
         foreach (var statement in document.Descendants<ZenUmlStatement>())
@@ -50,15 +50,15 @@ public sealed class ZenUmlCallChainTests {
     [InlineData("new Api().one()")]
     public void OtherDots_KeepTheirErrors(string body) {
         using var parser = new MermaidParserContext();
-        Assert.True(parser.Parse("zenuml\n" + body, ZenUmlParser.Instance).HasErrors);
+        Assert.True(parser.ParseReused("zenuml\n" + body, ZenUmlParser.Instance).HasErrors);
     }
 
     [Fact]
     public void ChainLabel_StaysInsideTheLabelLimit() {
         using var parser = new MermaidParserContext();
         const string source = "zenuml\nApi.one(a).two(b)";
-        Assert.NotNull(MermaidDiagram.Arrange(parser.Parse(source, ZenUmlParser.Instance), new PixelLayoutOptions { MaxLabelLength = 13 }));
-        var document = parser.Parse(source, ZenUmlParser.Instance);
+        Assert.NotNull(MermaidDiagram.Arrange(parser.ParseReused(source, ZenUmlParser.Instance), new PixelLayoutOptions { MaxLabelLength = 13 }));
+        var document = parser.ParseReused(source, ZenUmlParser.Instance);
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 12 }));
         Assert.Equal(DiagnosticCode.TextTooLong, Assert.Single(document.Diagnostics.ToArray()).Code);
     }
@@ -68,7 +68,7 @@ public sealed class ZenUmlCallChainTests {
         const string source = "zenuml\nApi.one(a).two(b).three()\nApi.one().two()";
         using var parser = new MermaidParserContext();
         void Parse() {
-            if (parser.Parse(source, ZenUmlParser.Instance).HasErrors)
+            if (parser.ParseReused(source, ZenUmlParser.Instance).HasErrors)
                 throw new InvalidOperationException("The chain no longer parses.");
         }
         Parse();

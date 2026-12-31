@@ -32,15 +32,15 @@ public sealed class CollectionAllocationTests {
     public void Parsing_AllocatesNothing(string source) {
         ArgumentNullException.ThrowIfNull(source);
         using var context = new MermaidParserContext();
-        Assert.Equal(0, FirstCallAfterCollection(() => context.Parse(source)));
+        Assert.Equal(0, FirstCallAfterCollection(() => context.ParseReused(source)));
     }
 
     [Theory]
     [InlineData("gantt\ndateFormat YYYY-MM-DD\nexcludes weekends, sunday, 2020-12-25\nA: a, 2020-01-01, 2d")]
     public void GanttExclusions_AllocateNothing(string source) {
         using var context = new MermaidParserContext();
-        Assert.False(context.Parse(source).HasErrors);
-        Assert.Equal(0, FirstCallAfterCollection(() => context.Parse(source)));
+        Assert.False(context.ParseReused(source).HasErrors);
+        Assert.Equal(0, FirstCallAfterCollection(() => context.ParseReused(source)));
     }
 
     [Theory]

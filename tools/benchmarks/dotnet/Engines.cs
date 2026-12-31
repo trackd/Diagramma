@@ -86,7 +86,7 @@ public sealed class DiagrammaEngine : Engine {
     public override string Name => "diagramma";
     public override string Package => "Diagramma (project reference)";
     public override RenderOutput Render(string source) {
-        using var document = _context.Parse(source);
+        using var document = _context.ParseReused(source);
         if (!Diagramma.Mermaid.MermaidDiagram.TryArrange(document, out var scene, Options) || document.HasErrors) throw Fail(document);
         return new RenderOutput(_renderer.RenderSvg(scene), 0, null, []);
     }
@@ -95,7 +95,7 @@ public sealed class DiagrammaEngine : Engine {
     public override PngOutput RenderPng(string source) => EncodePng(Arrange(source));
     /// <summary>Source to the arranged scene: parse and layout, shared by the SVG and the PNG.</summary>
     public Diagramma.Rendering.PixelScene Arrange(string source, Diagramma.PixelLayoutOptions? options = null) {
-        using var document = _context.Parse(source);
+        using var document = _context.ParseReused(source);
         if (!Diagramma.Mermaid.MermaidDiagram.TryArrange(document, out var scene, options ?? Options) || document.HasErrors) throw Fail(document);
         return scene;
     }
@@ -115,7 +115,7 @@ public sealed class DiagrammaEngine : Engine {
     private static EngineException Fail(Diagramma.Mermaid.MermaidDocument document) {
         var text = string.Join("; ", document.Diagnostics.ToArray().Where(d => d.Severity == Diagramma.Mermaid.DiagnosticSeverity.Error).Select(d => d.ToString()));
         if (text.Length == 0) text = "arrange returned no scene";
-        return new EngineException(text, text.Contains("MD001", StringComparison.Ordinal) || LooksUnsupported(text));
+        return new EngineException(text, text.Contains("DGM200", StringComparison.Ordinal) || LooksUnsupported(text));
     }
 }
 #endif

@@ -14,7 +14,7 @@ public sealed class TimelineWidthExportTests {
     public void FittedPeriods_RetainSvgTextCpuGlyphsAndSourceOwnedHits(bool modern, int width) {
         const string source = "timeline\ntitle Release\nsection Delivery\n2025 : Design\n2026 : Build : Ship";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width };
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.Empty(document.Diagnostics.ToArray());

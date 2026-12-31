@@ -66,7 +66,7 @@ public sealed class ClassFontContextTests {
         };
         string source = "%%{init: {\"themeVariables\":{\"fontFamily\":\"Context\"}}}%%\nclassDiagram\n" + body;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var resolver = new Resolver(new("ContextOne"));
         var options = new PixelLayoutOptions { FontResolver = resolver, WrapWidth = 100 };
         PixelScene first = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
@@ -95,7 +95,7 @@ public sealed class ClassFontContextTests {
         var face = new ContextFace("Context");
         string value = new('W', 60);
         using var context = new MermaidParserContext();
-        var document = context.Parse("classDiagram\ndirection " + direction + "\nclass A[\"<i>" + value + "</i>\"]\nclass B[\"<i>" + value + "</i>\"]\nA --> B");
+        var document = context.ParseReused("classDiagram\ndirection " + direction + "\nclass A[\"<i>" + value + "</i>\"]\nclass B[\"<i>" + value + "</i>\"]\nA --> B");
         // Side by side, the classes keep the line straight only with room beside each other: no host width there.
         float? host = direction is "TB" or "BT" ? 100 : null;
         var graph = ClassLayout.Arrange(document, new PixelLayoutOptions { Font = new LabelFont { Face = face }, Width = host })!;
@@ -120,7 +120,7 @@ public sealed class ClassFontContextTests {
     [InlineData("text-decoration", "unset")]
     public void CssInitialAndNonInheritedUnset_ResetOnlyTheirProperty(string property, string keyword) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("classDiagram\nclass A { +field }\nstyle A font-weight:bold,font-style:italic,text-decoration:underline\nstyle A " + property + ":" + keyword);
+        var document = context.ParseReused("classDiagram\nclass A { +field }\nstyle A font-weight:bold,font-style:italic,text-decoration:underline\nstyle A " + property + ":" + keyword);
         Assert.True(ClassLayout.Arrange(document, new PixelLayoutOptions(), null, out var builder, out _));
         var label = Assert.Single(builder.Labels, label => label.Value == "+field");
         LabelDecoration cleared = property switch { "font-weight" => LabelDecoration.Bold, "font-style" => LabelDecoration.Italic, _ => LabelDecoration.Underline };
@@ -137,7 +137,7 @@ public sealed class ClassFontContextTests {
     public void UnsupportedInheritance_WarnsAtTheValueOnceAndKeepsReadableFallback(string property, string keyword) {
         string source = "classDiagram\nclass A\nstyle A font-weight:bold\nstyle A " + property + ":" + keyword;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         for (int repeat = 0; repeat < 2; repeat++) {
             Assert.NotNull(MermaidDiagram.Arrange(document));
             var warning = Assert.Single(document.Diagnostics.ToArray());
@@ -151,7 +151,7 @@ public sealed class ClassFontContextTests {
     [Fact]
     public void SourceThemeOptOut_KeepsTheExplicitHostFaceAndDoesNotWarnForIgnoredFamily() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("%%{init: {\"fontFamily\":\"Unknown Family\"}}%%\nclassDiagram\nclass A");
+        var document = context.ParseReused("%%{init: {\"fontFamily\":\"Unknown Family\"}}%%\nclassDiagram\nclass A");
         var face = new ContextFace("ExplicitHost");
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Default, Font = new LabelFont { Face = face } }));
         Assert.Contains("ExplicitHost", SvgEncoder.EncodeToString(scene, new RasterOptions(), new SvgOptions()));
@@ -161,7 +161,7 @@ public sealed class ClassFontContextTests {
     [Fact]
     public void NoSourceFontContext_ReadsWithoutAllocating() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("classDiagram\nclass A");
+        var document = context.ParseReused("classDiagram\nclass A");
         var options = new PixelLayoutOptions();
         Assert.Equal(0, Allocations.Measure(() => ThemeReader.DiagramTypography(document, options)));
     }
@@ -172,7 +172,7 @@ public sealed class ClassFontContextTests {
     [InlineData("invalid", 16f)]
     public void SourceFontSize_UsesValidatedMetricsAndRetainsInvalidValueSpans(string value, float expected) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("%%{init: {\"themeVariables\":{\"fontSize\":\"" + value + "\"}}}%%\nclassDiagram\nclass A");
+        var document = context.ParseReused("%%{init: {\"themeVariables\":{\"fontSize\":\"" + value + "\"}}}%%\nclassDiagram\nclass A");
         for (int repeat = 0; repeat < 2; repeat++) {
             var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic });
             Assert.Equal(expected, options.Theme!.Tokens.Font(options.Font).Size);
@@ -190,7 +190,7 @@ public sealed class ClassFontContextTests {
     public void ThemeVariableFamily_TakesPrecedenceOverRootFamilyWithoutChangingSource() {
         const string source = "%%{init: {\"fontFamily\":\"Unused\",\"themeVariables\":{\"fontFamily\":\"Context\"}}}%%\nclassDiagram\nclass A";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var face = new ContextFace("Chosen");
         Assert.Same(face, ThemeReader.DiagramTypography(document, new PixelLayoutOptions { FontResolver = new Resolver(face) }).Font.Face);
         Assert.Equal(source, document.SourceText);
@@ -200,7 +200,7 @@ public sealed class ClassFontContextTests {
     [Fact]
     public void RootFamily_ResolvesWhenNoThemeVariableOverridesIt() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("%%{init: {\"fontFamily\":\"Context\"}}%%\nclassDiagram\nclass A");
+        var document = context.ParseReused("%%{init: {\"fontFamily\":\"Context\"}}%%\nclassDiagram\nclass A");
         var face = new ContextFace("RootFace");
         Assert.Same(face, ThemeReader.DiagramTypography(document, new PixelLayoutOptions { FontResolver = new Resolver(face) }).Font.Face);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -211,7 +211,7 @@ public sealed class ClassFontContextTests {
     [InlineData("Missing Font")]
     public void BuiltinOrMissingFamily_KeepsAUsableFallbackAndSourceDiagnostics(string family) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("%%{init: {\"fontFamily\":\"" + family + "\"}}%%\nclassDiagram\nclass A");
+        var document = context.ParseReused("%%{init: {\"fontFamily\":\"" + family + "\"}}%%\nclassDiagram\nclass A");
         var face = new ContextFace("Fallback");
         var options = ThemeReader.DiagramTypography(document, new PixelLayoutOptions { Font = new LabelFont { Face = face } });
         if (family == "monospace") {

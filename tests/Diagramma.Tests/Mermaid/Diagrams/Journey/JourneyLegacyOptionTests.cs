@@ -10,7 +10,7 @@ public sealed class JourneyLegacyOptionTests {
     private const string Body = "journey\ntitle Working day\nsection Work<br/>Morning\nPlan<br/>Review: 5: User\nBuild: 2: Reviewer\nsection Rest\nRelax: 4: User";
     private static string Init(string settings, string body = Body) => "%%{init:{\"journey\":{" + settings + "}}}%%\n" + body;
     private static (PixelScene Scene, string Svg, MermaidDocument Document) Render(MermaidParserContext context, string source, bool modern) {
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.NotNull(scene);
         return (scene, FlatSvg.EncodeToString(scene,new RasterOptions()),document);

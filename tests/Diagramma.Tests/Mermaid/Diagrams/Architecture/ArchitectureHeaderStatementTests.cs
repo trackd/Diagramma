@@ -10,7 +10,7 @@ public sealed class ArchitectureHeaderStatementTests {
     public void HeaderComment_DoesNotBecomePartOfTheKeyword(string comment) {
         string source = "architecture-beta" + comment + "\nservice a(server)[Alpha]";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray());
         foreach (var diagram in document.Descendants<ArchitectureDiagram>())
             Assert.Equal("architecture-beta", diagram.Keyword.ToString());
@@ -22,7 +22,7 @@ public sealed class ArchitectureHeaderStatementTests {
         const string directive = "%%{init: {\"theme\": \"dark\"}}%%";
         const string source = "architecture-beta " + directive + "\nservice a(server)[Alpha]";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray());
         int count = 0;
         foreach (var node in document.Root.Descendants<SyntaxNode>()) {
@@ -42,7 +42,7 @@ public sealed class ArchitectureHeaderStatementTests {
     public void DirectiveInsideTheKeyword_IsCut(string header, string keyword) {
         string source = header + "\nservice a(server)[Alpha]";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(source, document.Source);
         foreach (var diagram in document.Descendants<ArchitectureDiagram>())
@@ -60,7 +60,7 @@ public sealed class ArchitectureHeaderStatementTests {
     [InlineData("cynefin-beta\nclear\n  \"a\nb\"", 21)]
     public void MultilineString_WarnsAtTheOpeningQuote(string source, int quote) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Diagnostic warning = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal((DiagnosticSeverity.Warning, DiagnosticCode.MultilineString, new SourceSpan(quote, 1)), (warning.Severity, warning.Code, warning.Span));
         Assert.Equal('"', source[quote]);
@@ -91,7 +91,7 @@ public sealed class ArchitectureHeaderStatementTests {
     public void InlineSharedMetadata_IsOwnedByTheDiagramAndConsumesItsCompleteBlock(string metadata, string? title, string? description) {
         string source = "architecture-beta " + metadata + "\nservice a(server)[Alpha]";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray());
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Equal(title, scene.AccessibleTitle);
@@ -103,7 +103,7 @@ public sealed class ArchitectureHeaderStatementTests {
     public void MalformedInlineDeclaration_RecoversAtTheNextPhysicalLine() {
         const string source = "architecture-beta service broken[\"unterminated\nservice recovered(server)[Recovered]";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.UnterminatedShape, diagnostic.Code);
         int recovered = 0;
@@ -116,7 +116,7 @@ public sealed class ArchitectureHeaderStatementTests {
 
     private static void Verify(string source, string control, string keyword, string declaration) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray().Where(static diagnostic => diagnostic.Code != DiagnosticCode.MultilineString));
         foreach (var diagram in document.Descendants<ArchitectureDiagram>()) {
             Assert.Equal(keyword, diagram.Keyword.ToString());
@@ -137,9 +137,9 @@ public sealed class ArchitectureHeaderStatementTests {
             Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
         }
         for (int i = 0; i < 4; i++)
-            Assert.False(context.Parse(source).HasErrors);
-        long allocated = Allocations.Measure(() => context.Parse(source));
-        document = context.Parse(source);
+            Assert.False(context.ParseReused(source).HasErrors);
+        long allocated = Allocations.Measure(() => context.ParseReused(source));
+        document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         Assert.Equal(0, allocated);
     }

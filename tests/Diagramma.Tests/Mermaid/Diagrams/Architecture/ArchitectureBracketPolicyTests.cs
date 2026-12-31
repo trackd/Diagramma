@@ -16,7 +16,7 @@ public sealed class ArchitectureBracketPolicyTests {
         foreach (string newline in new[] { "\n", "\r\n", "\r" }) {
             string source = (Prefix + statement + "\nservice broken(server)[Recovered]\na:R --> L:b").Replace("\n", newline, StringComparison.Ordinal);
             using var context = new MermaidParserContext();
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             var diagnostic = Assert.Single(document.Diagnostics.ToArray());
             Assert.Contains("[literal]", document.Text(diagnostic.Span).ToString(), StringComparison.Ordinal);
             Assert.Equal(4, document.GetLineColumn(diagnostic.Span.Start).Line);
@@ -36,7 +36,7 @@ public sealed class ArchitectureBracketPolicyTests {
             }
             Assert.Equal(1, edges);
             Assert.Null(OrNull.Arrange(document));
-            Assert.Equal(0, Allocations.Measure(() => context.Parse(source), warmup: 256));
+            Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source), warmup: 256));
         }
     }
 
@@ -50,7 +50,7 @@ public sealed class ArchitectureBracketPolicyTests {
     public void QuotedOrEncodedBrackets_RemainReadableAndSourceBacked(string statement, string text) {
         string source = Prefix + statement;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, Width = 300 }));
@@ -61,6 +61,6 @@ public sealed class ArchitectureBracketPolicyTests {
             Assert.Contains(text, string.Join(' ', svg.Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value)), StringComparison.Ordinal);
             Assert.Empty(document.Diagnostics.ToArray());
         }
-        Assert.Equal(0, Allocations.Measure(() => context.Parse(source), warmup: 256));
+        Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source), warmup: 256));
     }
 }

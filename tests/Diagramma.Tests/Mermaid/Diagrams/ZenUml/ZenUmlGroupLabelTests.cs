@@ -10,7 +10,7 @@ public sealed class ZenUmlGroupLabelTests {
     public void HeaderStylesAndQuotes_DoNotConsumeTheDecodedLabelBudget(int limit, bool accepted) {
         const string source = "zenuml\ngroup \"Data\" #f00 services {Api}\nApi.read()";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         var scene = OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = limit });
         if (accepted) {
             Assert.NotNull(scene);
@@ -36,7 +36,7 @@ public sealed class ZenUmlGroupLabelTests {
     [InlineData("group G #123 #red {A}", "#red", "G", "#123")]
     public void OtherThanHexColors_AreDroppedWithAWarning(string body, string dropped, string label, string color) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("zenuml\n" + body, ZenUmlParser.Instance);
+        var document = context.ParseReused("zenuml\n" + body, ZenUmlParser.Instance);
         var warning = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal((DiagnosticSeverity.Warning, DiagnosticCode.InvalidStyle), (warning.Severity, warning.Code));
         Assert.Equal(dropped, document.Text(warning.Span).ToString());
@@ -80,7 +80,7 @@ public sealed class ZenUmlGroupLabelTests {
 
     private static string Svg(string source) {
         using var context = new MermaidParserContext();
-        PixelScene? scene = OrNull.Arrange(context.Parse(source, ZenUmlParser.Instance), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
+        PixelScene? scene = OrNull.Arrange(context.ParseReused(source, ZenUmlParser.Instance), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         return FlatSvg.EncodeToString(scene!, new RasterOptions());
     }
 
@@ -88,7 +88,7 @@ public sealed class ZenUmlGroupLabelTests {
     public void CompoundHeader_PreservesTokenAndValueSpansWithIndependentDecodedParts() {
         const string source = "zenuml\ngroup \"Data\\nlayer\" #f00 and \"read\"\"write\" {Api}";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         int groups = 0;
         foreach (var group in document.Descendants<ZenUmlGroup>()) {
@@ -122,7 +122,7 @@ public sealed class ZenUmlGroupLabelTests {
     public void EmptyAndAbsentHeaderLabels_RemainDistinctSourceStates(bool authoredEmpty) {
         string source = authoredEmpty ? "zenuml\ngroup \"\" {Api}" : "zenuml\ngroup {Api}";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         int groups = 0;
         foreach (var group in document.Descendants<ZenUmlGroup>()) {
@@ -143,8 +143,8 @@ public sealed class ZenUmlGroupLabelTests {
     [Fact]
     public void ContextReuse_ResetsTheGroupPartRangeAndValues() {
         using var context = new MermaidParserContext();
-        context.Parse("zenuml\ngroup Old header words {Api}", ZenUmlParser.Instance);
-        var document = context.Parse("zenuml\ngroup \"New label\" {Store}", ZenUmlParser.Instance);
+        context.ParseReused("zenuml\ngroup Old header words {Api}", ZenUmlParser.Instance);
+        var document = context.ParseReused("zenuml\ngroup \"New label\" {Store}", ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         int groups = 0;
         foreach (var group in document.Descendants<ZenUmlGroup>()) {

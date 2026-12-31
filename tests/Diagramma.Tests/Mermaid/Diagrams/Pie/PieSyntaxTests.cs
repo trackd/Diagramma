@@ -82,7 +82,7 @@ public sealed class PieSyntaxTests {
     [InlineData("pie showDataX", DiagnosticCode.UnexpectedToken)]
     [InlineData("pieX", DiagnosticCode.ExpectedHeader)]
     public void MalformedLines_ReportOnceAndResume(string source, DiagnosticCode code) {
-        using MermaidDocument document = new MermaidParserContext().Parse(source + "\n\"later\": 2", PieParser.Instance);
+        using MermaidDocument document = new MermaidParserContext().ParseReused(source + "\n\"later\": 2", PieParser.Instance);
         Assert.Equal(code, Assert.Single(Codes(document)));
         Assert.Equal("later", All<PieSlice>(document).Single().Label.ToString());
         Assert.False(MermaidDiagram.TryArrangeText(source + "\n\"later\": 2", out _));
@@ -93,7 +93,7 @@ public sealed class PieSyntaxTests {
     [InlineData("pie title T", DiagnosticCode.EmptyDiagram)]
     public void Layout_ReportsRendererLimits(string source, DiagnosticCode code) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source, PieParser.Instance);
+        MermaidDocument document = context.ParseReused(source, PieParser.Instance);
         Assert.False(document.HasErrors);
         Assert.False(PieLayout.Arrange(document, 80, null, out _));
         Assert.Equal(code, Assert.Single(Codes(document)));
@@ -102,7 +102,7 @@ public sealed class PieSyntaxTests {
     [Fact]
     public void Layout_CapsSlicesAt32() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("pie\n" + string.Concat(Enumerable.Range(0, 33).Select(i => $"\"s{i}\": 1\n")), PieParser.Instance);
+        MermaidDocument document = context.ParseReused("pie\n" + string.Concat(Enumerable.Range(0, 33).Select(i => $"\"s{i}\": 1\n")), PieParser.Instance);
         Assert.False(PieLayout.Arrange(document, 80, null, out _));
         Assert.Equal(DiagnosticCode.TooManyNodes, Assert.Single(Codes(document)));
     }
@@ -115,9 +115,9 @@ public sealed class PieSyntaxTests {
         string source = builder.ToString();
         using var context = new MermaidParserContext();
         for (int i = 0; i < 3; i++)
-            Assert.False(context.Parse(source).HasErrors);
-        Assert.Equal(0, Allocations.Measure(() => context.Parse(source)));
-        MermaidDocument document = context.Parse(source);
+            Assert.False(context.ParseReused(source).HasErrors);
+        Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source)));
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(148.5, All<PieSlice>(document)[^1].Value);
     }
 }

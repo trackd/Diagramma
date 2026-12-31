@@ -42,7 +42,7 @@ public sealed class C4KindColorConfigurationTests {
         string source = "%%{init:{\"c4\":{\"" + key + "_bg_color\":\"#123456\",\"" + key
             + "_border_color\":\"#c03050\"}}}%%\nC4Context\n" + macro + "(a,\"Readable\")";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Scene(document, modern);
         Assert.Empty(document.Diagnostics.ToArray());
         var node = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Node);
@@ -59,7 +59,7 @@ public sealed class C4KindColorConfigurationTests {
     [InlineData(true)]
     public void AuthoredElementStyle_OverridesConfiguredKindColors(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("%%{init:{\"c4\":{\"person_bg_color\":\"#123456\",\"person_border_color\":\"#c03050\"}}}%%\nC4Context\nPerson(a,\"A\")\nUpdateElementStyle(a,$bgColor=\"#f0e0d0\",$borderColor=\"#405060\")");
+        var document = context.ParseReused("%%{init:{\"c4\":{\"person_bg_color\":\"#123456\",\"person_border_color\":\"#c03050\"}}}%%\nC4Context\nPerson(a,\"A\")\nUpdateElementStyle(a,$bgColor=\"#f0e0d0\",$borderColor=\"#405060\")");
         var svg = XDocument.Parse(SvgEncoder.EncodeToString(Scene(document, modern), new RasterOptions()));
         Assert.Contains(svg.Descendants(), element => (string?)element.Attribute("fill") == "#f0e0d0");
         Assert.Contains(svg.Descendants(), element => (string?)element.Attribute("stroke") == "#405060");
@@ -79,7 +79,7 @@ public sealed class C4KindColorConfigurationTests {
     [Fact]
     public void InvalidKindColor_WarnsAtItsOriginalValueWithoutPreventingRender() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("%%{init:{\"c4\":{\"person_bg_color\":\"var(--missing)\"}}}%%\nC4Context\nPerson(a,\"A\")");
+        var document = context.ParseReused("%%{init:{\"c4\":{\"person_bg_color\":\"var(--missing)\"}}}%%\nC4Context\nPerson(a,\"A\")");
         Scene(document, true);
         var warning = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticSeverity.Warning, warning.Severity);

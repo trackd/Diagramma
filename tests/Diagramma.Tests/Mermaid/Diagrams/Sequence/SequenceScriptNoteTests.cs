@@ -21,7 +21,7 @@ public sealed class SequenceScriptNoteTests {
         string suffix = attributes ? " title='a > b'" : "";
         string statement = $"Note over A,B: X<{tag}{suffix}>2</{tag}>Y";
         using var context = new MermaidParserContext();
-        var document = context.Parse("sequenceDiagram\nparticipant A\nparticipant B\n" + statement);
+        var document = context.ParseReused("sequenceDiagram\nparticipant A\nparticipant B\n" + statement);
         Assert.True(SequencePixelLayout.Arrange(document, Options(modern), null, out var drawing, out var size));
         var scene = drawing.Build(size.X, size.Y);
         var note = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Note);
@@ -46,7 +46,7 @@ public sealed class SequenceScriptNoteTests {
     public void MixedScripts_WrapWithoutMergingStylesOrOverlappingAdjacentLines(bool modern) {
         const string statement = "Note over A,B: wrap: H<sub>2</sub>O and x<sup>2</sup> plus more words<br/>x<sup>3</sup> and H<sub>4</sub>O";
         using var context = new MermaidParserContext();
-        var document = context.Parse("sequenceDiagram\nparticipant A\nparticipant B\n" + statement);
+        var document = context.ParseReused("sequenceDiagram\nparticipant A\nparticipant B\n" + statement);
         Assert.True(SequencePixelLayout.Arrange(document, Options(modern) with { WrapWidth = 100 }, null, out var drawing, out var size));
         var scene = drawing.Build(size.X, size.Y);
         var note = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Note);
@@ -133,7 +133,7 @@ public sealed class SequenceScriptNoteTests {
     public void Scripts_KeepSourceFontStylesAndRetainedScenesAfterContextReuse(bool modern) {
         const string source = "%%{init:{\"sequence\":{\"noteFontSize\":24,\"noteFontWeight\":700}}}%%\nsequenceDiagram\nNote over A: X<i><sup>2</sup></i>Y";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.True(SequencePixelLayout.Arrange(document, Options(modern), null, out var drawing, out var size));
         var script = Assert.Single(drawing.Labels, label => label.Value == "2");
         Assert.Equal(20, script.FontSize);
@@ -143,7 +143,7 @@ public sealed class SequenceScriptNoteTests {
         Assert.Equal(LabelDecoration.Bold, normal.Decoration);
         var scene = drawing.Build(size.X, size.Y);
         string before = SvgEncoder.EncodeToString(scene, new RasterOptions());
-        context.Parse("sequenceDiagram\nOther->>Next: Different");
+        context.ParseReused("sequenceDiagram\nOther->>Next: Different");
         Assert.Equal(before, SvgEncoder.EncodeToString(scene, new RasterOptions()));
         Assert.Equal("X2Y", Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Note).Text);
     }

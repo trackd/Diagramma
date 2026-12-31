@@ -7,7 +7,7 @@ public sealed class SequenceIdentifierTests {
     public void LiteralQuoteIdentity_IsNotTreatedAsAnUnclosedQuotedScalar() {
         const string source = "sequenceDiagram\nparticipant \"unfinished";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         int participants = 0;
         foreach (var participant in document.Descendants<SequenceParticipant>()) {
@@ -35,7 +35,7 @@ public sealed class SequenceIdentifierTests {
         JsonNode entry = Corpus().Single(item => item!["id"]!.GetValue<string>() == id)!;
         string source = entry["source"]!.GetValue<string>();
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         var expectedParticipants = entry["participants"]!.AsArray();
         int participants = 0;
@@ -84,7 +84,7 @@ public sealed class SequenceIdentifierTests {
     public void CanonicallyEquivalentUnicodeSpelling_RemainsTwoAuthoredIdentities() {
         const string source = "sequenceDiagram\nparticipant Å as Composed\nparticipant A\u030a as Decomposed\nÅ->>A\u030a: Read";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         int participants = 0;
         foreach (var participant in document.Descendants<SequenceParticipant>())
@@ -109,7 +109,7 @@ public sealed class SequenceIdentifierTests {
         string invalid = "invalid" + (char)value;
         string source = "sequenceDiagram\nparticipant " + invalid + " as Label\nparticipant sink\nsender->>sink: Recover";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.True(document.HasErrors);
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.InvalidIdentifier, diagnostic.Code);
@@ -133,10 +133,10 @@ public sealed class SequenceIdentifierAllocationTests {
     public void WarmedUnicodeAndPunctuationIdentityParsingAndLookup_DoNotAllocateNameStrings() {
         const string source = "sequenceDiagram\nparticipant node😀 as Label\nparticipant A\u0301 as Other\nnode😀->>A\u0301: Read\nA\u0301->>node😀: Return";
         using var context = new MermaidParserContext();
-        Assert.False(context.Parse(source).HasErrors);
+        Assert.False(context.ParseReused(source).HasErrors);
         int found = 0;
         void Parse() {
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             foreach (var diagram in document.Descendants<SequenceDiagram>())
                 if (diagram.TryFindParticipant("node😀", out _))
                     found++;

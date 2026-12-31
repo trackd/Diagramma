@@ -31,7 +31,7 @@ public sealed class EntityTableGeometryTests {
     [Fact]
     public void Draw_StrokesEachColumnDividerFromTheRuleToTheBottom() {
         using var context = new MermaidParserContext();
-        TextScene scene = MermaidDiagram.ArrangeText(context.Parse("""
+        TextScene scene = MermaidDiagram.ArrangeText(context.ParseReused("""
             erDiagram
                 CUSTOMER {
                     string name PK "the full name"
@@ -58,7 +58,7 @@ public sealed class EntityTableGeometryTests {
     [Fact]
     public void Rasterize_InksEachColumnDividerFromTheRuleToTheBottom() {
         using var context = new MermaidParserContext();
-        TextScene scene = MermaidDiagram.ArrangeText(context.Parse("""
+        TextScene scene = MermaidDiagram.ArrangeText(context.ParseReused("""
             erDiagram
                 CUSTOMER {
                     string name PK "the full name"

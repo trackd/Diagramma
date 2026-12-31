@@ -14,7 +14,7 @@ public sealed class ClassComponentLayoutTests {
         for (char from = 'A'; from < 'P'; from += (char)2)
             source.Append("class").Append(from).Append(" --> class").Append((char)(from + 1)).Append(" : Link\n");
         using var context = new MermaidParserContext();
-        var document = context.Parse(source.ToString());
+        var document = context.ParseReused(source.ToString());
         var graph = Assert.IsType<PixelGraph>(ClassLayout.Arrange(document, new PixelLayoutOptions { Width = width }));
         for (int i = 0; i < 16; i += 2)
             Assert.True(graph.Graph.Items[i].Bottom < graph.Graph.Items[i + 1].Top, $"pair {i / 2} is not top to bottom");
@@ -37,7 +37,7 @@ public sealed class ClassComponentLayoutTests {
               class Class10
             """;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var graph = Assert.IsType<PixelGraph>(ClassLayout.Arrange(document, new PixelLayoutOptions { Width = 800 }));
         float aspect = graph.Graph.Width / graph.Graph.Height;
         Assert.InRange(aspect, 0.7f, 1.6f);
@@ -60,7 +60,7 @@ public sealed class ClassComponentLayoutTests {
         // B) and steps down one rank spacing, where it hung from the namespace's middle with a gap of three spacings.
         const string source = "classDiagram\nnamespace N {\n class A\n class B\n}\nA --> B\nC --> D\nclass E\n";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var graph = Assert.IsType<PixelGraph>(ClassLayout.Arrange(document, new PixelLayoutOptions()));
         int Find(string id) {
             for (int index = 0; index < graph.Boxes.Count; index++) {

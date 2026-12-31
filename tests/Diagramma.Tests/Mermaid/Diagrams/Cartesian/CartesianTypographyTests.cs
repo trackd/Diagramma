@@ -70,7 +70,7 @@ public sealed class CartesianTypographyTests {
         using var context = new MermaidParserContext();
         var expected = Render(context, Source(""), true);
         string source = Source("'" + key + "':" + value);
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var actual = Arrange(document, true);
         _ = Arrange(document, true);
         Assert.Equal(FlatSvg.EncodeToString(expected, new RasterOptions()), FlatSvg.EncodeToString(actual, new RasterOptions()));
@@ -107,7 +107,7 @@ public sealed class CartesianTypographyTests {
     public void SourceFormsAndHostFont_PreserveAbsoluteAuthoredSizesAndSemanticMetadata() {
         using var context = new MermaidParserContext();
         string source = "---\nconfig:\n  xyChart:\n    titleFontSize: 24\n    xAxis:\n      labelFontSize: 22\n---\n%%{init:{\"xyChart\":{\"titleFontSize\":null,\"xAxis\":{\"labelFontSize\":26}}}}%%\n" + Body;
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Default, Font = new LabelFont { Size = 24 } }));
         AssertFont(scene, "Typography probe", 24);
         AssertFont(scene, "Jan", 26);
@@ -134,7 +134,7 @@ public sealed class CartesianTypographyTests {
         string source = Source("'titleFontSize':36,'titlePadding':8").Replace("Typography probe", "Readable heading that needs several lines", StringComparison.Ordinal)
             .Replace("'width':700,'height':500", "'width':300,'height':500", StringComparison.Ordinal);
         var scene = Render(context, source, true);
-        Assert.True(CartesianLayout.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out _));
+        Assert.True(CartesianLayout.Arrange(context.ParseReused(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out _));
         var title = builder.Labels.Where(label => label.FontSize == 36).ToArray();
         Assert.True(title.Length > 1);
         Assert.Equal("Readable heading that needs several lines", string.Join(' ', title.Select(label => label.Value)));
@@ -148,7 +148,7 @@ public sealed class CartesianTypographyTests {
     [Fact]
     public void WarmedTypographySettings_ReuseTheirTypedValueWithoutAllocating() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source(Fonts));
+        var document = context.ParseReused(Source(Fonts));
         var first = CartesianConfiguration.CartesianVisibility(document).Typography;
         Assert.NotNull(first);
         Diagramma.Charts.Drawing.CartesianTypography? current = null;
@@ -159,7 +159,7 @@ public sealed class CartesianTypographyTests {
             Read();
         Assert.Equal(0, Allocations.Measure(Read));
         Assert.Same(first, current);
-        Assert.Null(CartesianConfiguration.CartesianVisibility(context.Parse(Source(""))).Typography);
+        Assert.Null(CartesianConfiguration.CartesianVisibility(context.ParseReused(Source(""))).Typography);
     }
 
     [Fact]
@@ -169,7 +169,7 @@ public sealed class CartesianTypographyTests {
         using var context = new MermaidParserContext();
         string source = Source("'legendFontSize':20,'legendPadding':8").Replace("\"Sales\"", "\"Sales<br>for Q1\"", StringComparison.Ordinal);
         var scene = Render(context, source, true);
-        Assert.True(CartesianLayout.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out _));
+        Assert.True(CartesianLayout.Arrange(context.ParseReused(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out _));
         var labels = builder.Labels.Where(label => label.FontSize == 20 && label.Value != "Typography probe").ToArray();
         Assert.Equal(new[] { "Sales", "for Q1", "Trend" }, labels.Select(label => label.Value));
         Assert.All(labels, label => {
@@ -189,7 +189,7 @@ public sealed class CartesianTypographyTests {
             .Replace("Sales", "Sales for a longer reporting interval", StringComparison.Ordinal)
             .Replace("'width':700,'height':500", "'width':300,'height':500", StringComparison.Ordinal);
         var scene = Render(context, source, true);
-        Assert.True(CartesianLayout.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out _));
+        Assert.True(CartesianLayout.Arrange(context.ParseReused(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out _));
         Assert.DoesNotContain(builder.Labels, label => label.FontSize == 20 && label.Value != "Typography probe");
         Assert.Equal(new[] { "Sales for a longer reporting interval", "Trend" }, scene.Chart!.Model.Series.Select(series => series.Name));
     }
@@ -198,7 +198,7 @@ public sealed class CartesianTypographyTests {
     public void HostFace_IsRetainedForAuthoredMeasurementSvgAndCpuPainting() {
         using var context = new MermaidParserContext();
         var face = new HostFace();
-        var document = context.Parse(Source("'titleFontSize':32,'legendFontSize':18,'xAxis':{'labelFontSize':22,'showTitle':false},'yAxis':{'labelFontSize':20,'showTitle':false}"));
+        var document = context.ParseReused(Source("'titleFontSize':32,'legendFontSize':18,'xAxis':{'labelFontSize':22,'showTitle':false},'yAxis':{'labelFontSize':20,'showTitle':false}"));
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Font = new LabelFont { Face = face } }));
         AssertFont(scene, "Typography probe", 32);
         AssertFont(scene, "Sales", 18);
@@ -234,7 +234,7 @@ public sealed class CartesianTypographyTests {
     }
     private static string Source(string settings, bool horizontal = false) => "%%{init:{'xyChart':{'width':700,'height':500" + (settings.Length == 0 ? "" : "," + settings) + "}}}%%\n" + (horizontal ? Body.Replace("xychart\n", "xychart horizontal\n", StringComparison.Ordinal) : Body);
     private static PixelScene Render(MermaidParserContext context, string source, bool modern) {
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Arrange(document, modern);
         Assert.Empty(document.Diagnostics.ToArray());
         return scene;

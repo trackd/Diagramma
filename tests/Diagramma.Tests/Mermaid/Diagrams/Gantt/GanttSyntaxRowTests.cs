@@ -110,7 +110,7 @@ public sealed class GanttSyntaxRowTests {
     public void Malformed_IsRejectedWhereMermaid13Reports(string marked) {
         string source = marked.Replace("^", "", StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Diagnostic error = document.Diagnostics.ToArray().First(static d => d.Severity == DiagnosticSeverity.Error);
         Assert.Equal(marked.IndexOf('^', StringComparison.Ordinal), error.Span.Start);
         Assert.False(MermaidDiagram.TryArrange(source, out _));
@@ -190,20 +190,20 @@ public sealed class GanttSyntaxRowTests {
         for (int i = 0; text.Length <= 50_000; i++)
             text.Append(CultureInfo.InvariantCulture, $"T{i} :t{i}, 2026-01-01, 1d\n");
         using var context = new MermaidParserContext();
-        MermaidDocument large = context.Parse(text.ToString());
+        MermaidDocument large = context.ParseReused(text.ToString());
         Assert.Null(OrNull.ArrangeText(large));
         Assert.Contains(large.Diagnostics.ToArray(), static d => d.Code == DiagnosticCode.SourceTooLarge);
         string four = Head + "section S\nA :a, 2026-01-01, 1d\nB :b, 2026-01-02, 1d\nC :c, 2026-01-03, 1d\nD :d, 2026-01-04, 1d";
-        MermaidDocument document = context.Parse(four);
+        MermaidDocument document = context.ParseReused(four);
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxNodes = 4 }));
         Diagnostic over = Assert.Single(document.Diagnostics.ToArray(), static d => d.Code == DiagnosticCode.TooManyNodes);
         // Sections and tasks count together, as Mermaid 13's checkNodes counts them (diagram-gantt parser/limits.ts): the section
         // and three tasks fill a budget of 4, and the fourth task is the first past it.
         Assert.Equal(four.IndexOf("D :d", StringComparison.Ordinal), over.Span.Start);
-        Assert.NotNull(MermaidDiagram.Arrange(context.Parse(four), new PixelLayoutOptions { MaxNodes = 5 }));
+        Assert.NotNull(MermaidDiagram.Arrange(context.ParseReused(four), new PixelLayoutOptions { MaxNodes = 5 }));
         // A section past the budget is refused at the section.
         string two = four + "\nsection T\nE :e, 2026-01-05, 1d";
-        MermaidDocument sections = context.Parse(two);
+        MermaidDocument sections = context.ParseReused(two);
         Assert.Null(OrNull.Arrange(sections, new PixelLayoutOptions { MaxNodes = 5 }));
         over = Assert.Single(sections.Diagnostics.ToArray(), static d => d.Code == DiagnosticCode.TooManyNodes);
         Assert.Equal(two.IndexOf("section T", StringComparison.Ordinal), over.Span.Start);

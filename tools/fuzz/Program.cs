@@ -24,7 +24,7 @@ Fuzzer.LibFuzzer.Run(bytes => {
     }
     string source = Encoding.UTF8.GetString(bytes);
     using var context = new MermaidParserContext();
-    var document = context.Parse(source);
+    var document = context.ParseReused(source);
     if (MermaidDiagram.TryArrangeText(document, out TextScene? text))
         _ = text.ToText();
     Draw(document, layout);

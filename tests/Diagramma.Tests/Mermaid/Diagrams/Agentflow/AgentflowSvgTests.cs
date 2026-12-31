@@ -34,7 +34,7 @@ public sealed class AgentflowSvgTests {
     [Fact]
     public void Encoding_DoesNotChangeRasterPixelsOrRetainPriorSceneMetadata() {
         using var context = new MermaidParserContext();
-        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(context.Parse("agentflow-beta\nA\nclick A href \"/first\" \"First\"")));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(context.ParseReused("agentflow-beta\nA\nclick A href \"/first\" \"First\"")));
         var before = new RgbaRaster();
         var after = new RgbaRaster();
         scene.Rasterize(before, new RasterOptions { Labels = RasterLabels.Bake });
@@ -42,7 +42,7 @@ public sealed class AgentflowSvgTests {
         SvgEncoder.Encode(buffer, scene, new RasterOptions());
         scene.Rasterize(after, new RasterOptions { Labels = RasterLabels.Bake });
         Assert.Equal(before.Pixels.ToArray(), after.Pixels.ToArray());
-        PixelScene other = Assert.IsType<PixelScene>(OrNull.Arrange(context.Parse("agentflow-beta\nB")));
+        PixelScene other = Assert.IsType<PixelScene>(OrNull.Arrange(context.ParseReused("agentflow-beta\nB")));
         buffer.Clear();
         SvgEncoder.Encode(buffer, other, new RasterOptions());
         string output = System.Text.Encoding.UTF8.GetString(buffer.Span);
@@ -69,8 +69,8 @@ public sealed class AgentflowSvgTests {
     [Fact]
     public void UnknownWindow_IsRejectedOnlyForAgentflow() {
         using var context = new MermaidParserContext();
-        Assert.True(context.Parse("agentflow-beta\nA\nclick A href \"/orders\" popup").HasErrors);
-        MermaidDocument document = context.Parse("flowchart TD\nA\nclick A href \"/orders\" popup");
+        Assert.True(context.ParseReused("agentflow-beta\nA\nclick A href \"/orders\" popup").HasErrors);
+        MermaidDocument document = context.ParseReused("flowchart TD\nA\nclick A href \"/orders\" popup");
         Assert.False(document.HasErrors);
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         // Mermaid keeps the link and drops the unknown window.
@@ -85,7 +85,7 @@ public sealed class AgentflowSvgTests {
         JsonElement entry = Corpus.RootElement.GetProperty("cases").EnumerateArray().Single(entry => entry.GetProperty("id").GetString() == id);
         JsonElement expected = entry.GetProperty("expected");
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(entry.GetProperty("source").GetString()!);
+        MermaidDocument document = context.ParseReused(entry.GetProperty("source").GetString()!);
         if (expected.TryGetProperty("error", out _)) {
             Assert.True(document.HasErrors);
             Assert.Null(OrNull.Arrange(document));

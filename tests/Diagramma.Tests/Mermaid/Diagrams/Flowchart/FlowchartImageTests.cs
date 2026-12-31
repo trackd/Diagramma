@@ -22,7 +22,7 @@ public sealed class FlowchartImageTests {
     public void HostPixels_ReachSvgCpuLabelsAndSourceOwnedHits(string header, bool modern, bool above) {
         string source = header + "\nA@{ img: \"asset:flag\", label: \"Photo\", pos: \"" + (above ? "t" : "b") + "\", w: 120, h: 60 } --> B[Done]";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var resolver = new Images();
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, ImageResolver = resolver,
@@ -75,7 +75,7 @@ public sealed class FlowchartImageTests {
     public void Reopening_IgnoresFalsyAssignmentsAndRetainsLastFiniteDimensions() {
         const string source = "flowchart LR\nA@{ img: \"asset:flag\", label: \"Photo\", w: 120, h: 60 }\nA@{ img: null, w: 0, h: \"bad\" }";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var resolver = new Images();
         for (int attempt = 0; attempt < 3; attempt++) {
             var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { ImageResolver = resolver }));
@@ -94,7 +94,7 @@ public sealed class FlowchartImageTests {
     public void EscapedReferences_ResolveDecodedTextWithOriginalUtf16RangesPerRender() {
         const string source = "flowchart LR\nA@{ img: \"asset\\u003aflag\", label: \"Photo\" }";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var red = new Images();
         var blue = new Images(solidBlue: true);
         var first = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { ImageResolver = red }));
@@ -113,7 +113,7 @@ public sealed class FlowchartImageTests {
     public void MissingPixels_KeepReadableLabelsAndOneSourceOwnedWarning(bool unusableAnswer) {
         const string source = "flowchart LR\nA@{ img: \"missing\", label: \"Photo\", w: 120, h: 60 } --> B[Done]";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var resolver = unusableAnswer ? new Images(unavailable: true) : null;
         for (int attempt = 0; attempt < 3; attempt++) {
             var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { ImageResolver = resolver }));

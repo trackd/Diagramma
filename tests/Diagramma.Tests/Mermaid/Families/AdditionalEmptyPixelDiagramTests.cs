@@ -16,7 +16,7 @@ public sealed class AdditionalEmptyPixelDiagramTests {
     [InlineData("treemap-beta", true)]
     public void EmptySupportedFamily_RendersWithoutInventingData(string header, bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(header);
+        var document = context.ParseReused(header);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -44,7 +44,7 @@ public sealed class AdditionalEmptyPixelDiagramTests {
     public void EmptySupportedFamily_PreservesCaptionAndAccessibility(string header, bool modern) {
         const string caption = "A readable empty diagram title";
         using var context = new MermaidParserContext();
-        var document = context.Parse("---\ntitle: " + caption + "\n---\n" + header + "\naccTitle: Empty sample\naccDescr: No data yet");
+        var document = context.ParseReused("---\ntitle: " + caption + "\n---\n" + header + "\naccTitle: Empty sample\naccDescr: No data yet");
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document,
             new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
         Assert.Empty(document.Diagnostics.ToArray());

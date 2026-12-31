@@ -31,7 +31,7 @@ public sealed class StyleStatementTests {
     [Fact]
     public void Requirement_UsesTheSharedStatements() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("requirementDiagram\nrequirement A {\nid: 1\n}\nrequirement B {\nid: 2\n}\nclassDef hot fill:#f00, stroke-width : 2px\nclass A,B hot\nstyle A color:#fff");
+        MermaidDocument document = context.ParseReused("requirementDiagram\nrequirement A {\nid: 1\n}\nrequirement B {\nid: 2\n}\nclassDef hot fill:#f00, stroke-width : 2px\nclass A,B hot\nstyle A color:#fff");
         Assert.False(document.HasErrors, string.Join("; ", document.Diagnostics.ToArray()));
         Assert.Equal(["hot"], Names(document, Assert.Single(All<StyleClassDefinition>(document)).Names));
         Assert.Equal(3, All<StyleDeclaration>(document).Count);
@@ -45,7 +45,7 @@ public sealed class StyleStatementTests {
     [MemberData(nameof(StyledTypes))]
     public void EveryStyledType_UsesTheSharedStatements(string source) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors, string.Join("; ", document.Diagnostics.ToArray()));
 
         StyleClassDefinition classDef = Assert.Single(All<StyleClassDefinition>(document));
@@ -74,7 +74,7 @@ public sealed class StyleStatementTests {
     [InlineData("erDiagram\nA:::hot {\nint x\n}\nclassDef hot fill:#f00", "A", SyntaxKind.EntityNode)]
     public void ClassRefs_NameTheirOwner(string source, string owner, SyntaxKind ownerKind) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors, string.Join("; ", document.Diagnostics.ToArray()));
         StyleClassReference reference = Assert.Single(All<StyleClassReference>(document));
         Assert.Equal("hot", reference.Name.ToString());
@@ -86,7 +86,7 @@ public sealed class StyleStatementTests {
     [Fact]
     public void ClassDefDefault_AndNameLists() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("flowchart TD\nA --> B\nclassDef a,default fill:#fff");
+        MermaidDocument document = context.ParseReused("flowchart TD\nA --> B\nclassDef a,default fill:#fff");
         StyleClassDefinition classDef = Assert.Single(All<StyleClassDefinition>(document));
         Assert.True(classDef.IsDefault);
         Assert.Equal(["a", "default"], Names(document, classDef.Names));
@@ -97,7 +97,7 @@ public sealed class StyleStatementTests {
     [InlineData("flowchart TD\nA --> B\nB --> C\nlinkStyle 0,1 stroke:#f00,stroke-width:2px", 1, "")]
     public void LinkStyles_SplitTargetsInterpolateAndDeclarations(string source, int? lastIndex, string interpolate) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors, string.Join("; ", document.Diagnostics.ToArray()));
         LinkStyle link = Assert.Single(All<LinkStyle>(document));
         List<LinkStyleTarget> targets = All<LinkStyleTarget>(document);
@@ -121,7 +121,7 @@ public sealed class StyleStatementTests {
     [InlineData("gantt\nclick a call fn(\"x\")\nA: a, 2020-01-01, 1d", ClickAction.Callback, "fn", "\"x\"", null, LinkTarget.None)]
     public void Clicks_AreStructured(string source, ClickAction action, string value, string? arguments, string? tooltip, LinkTarget window) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors, string.Join("; ", document.Diagnostics.ToArray()));
         Click click = Assert.Single(All<Click>(document));
         Assert.Equal(action, click.Action);
@@ -138,7 +138,7 @@ public sealed class StyleStatementTests {
     public void StateClick_IsKeptAndRendersWithAnInfo() {
         const string source = "stateDiagram-v2\nA --> B\nclick A \"https://example.com\"";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.True(Assert.Single(All<Click>(document)).TryGetTarget(out SyntaxNode target));
         Assert.Equal(SyntaxKind.StateNode, target.Kind);
         Assert.NotNull(MermaidDiagram.ArrangeText(source));
@@ -154,7 +154,7 @@ public sealed class StyleStatementTests {
     [InlineData("gantt\nclick a call fn(\nA: a, 2020-01-01, 1d", DiagnosticCode.InvalidClick, DiagnosticSeverity.Error)]
     public void MalformedStatements_AreReported(string source, DiagnosticCode code, DiagnosticSeverity severity) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == code && diagnostic.Severity == severity);
     }
 
@@ -163,9 +163,9 @@ public sealed class StyleStatementTests {
         const string source = "flowchart TD\nA:::hot --> B\nB --> C\nclassDef hot fill:#f00,stroke:#000 !important\nclass A,B hot\nstyle C color:#fff\nlinkStyle 0,1 interpolate basis stroke:#f00\nclick A call fn(1) \"Tip\"";
         using var context = new MermaidParserContext();
         for (int i = 0; i < 3; i++)
-            Assert.False(context.Parse(source).HasErrors);
-        Assert.Equal(0, Allocations.Measure(() => context.Parse(source)));
-        MermaidDocument document = context.Parse(source);
+            Assert.False(context.ParseReused(source).HasErrors);
+        Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source)));
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(4, All<StyleDeclaration>(document).Count);
     }
 }

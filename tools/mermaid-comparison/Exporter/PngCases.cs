@@ -29,7 +29,7 @@ static class PngCases {
             writer.WriteString("id"u8, entry.GetProperty("id").GetString());
             writer.WriteNumber("n"u8, n);
             try {
-                MermaidDocument document = context.Parse(entry.GetProperty("source").GetString() ?? string.Empty);
+                MermaidDocument document = context.ParseReused(entry.GetProperty("source").GetString() ?? string.Empty);
                 _ = MermaidDiagram.TryArrange(document, out PixelScene? scene, layout);
                 if (scene is null)
                     writer.WriteString("skipped"u8, document.HasErrors ? "errors" : "no pixel scene");

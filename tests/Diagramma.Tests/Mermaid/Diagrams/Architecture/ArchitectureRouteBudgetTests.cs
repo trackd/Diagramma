@@ -25,7 +25,7 @@ public class ArchitectureRouteBudgetTests {
 
     private static (long Steps, long Limit, bool Warned, int Edges) Draw(string source, SecurityProfile? security = null) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         PixelRouter.SearchWork.t_taken = 0;
         PixelScene? scene = OrNull.Arrange(document, new PixelLayoutOptions { Security = security ?? SecurityProfile.Standard });
         Assert.NotNull(scene);
@@ -107,9 +107,9 @@ public class ArchitectureRouteBudgetTests {
     public void TextUnderADeadline_HasFewerSteps(string type) {
         string source = type == "block" ? Block(400, 250) : Swimlane();
         using var context = new MermaidParserContext();
-        OrNull.ArrangeText(context.Parse(source), new TextLayoutOptions { Width = 160 });
+        OrNull.ArrangeText(context.ParseReused(source), new TextLayoutOptions { Width = 160 });
         Assert.InRange(Router.Spent, Router.StrictRenderSteps + 1, Router.RenderSteps);
-        OrNull.ArrangeText(context.Parse(source), new TextLayoutOptions { Width = 160, Security = SecurityProfile.Standard with { Deadline = TimeSpan.FromMinutes(5) } });
+        OrNull.ArrangeText(context.ParseReused(source), new TextLayoutOptions { Width = 160, Security = SecurityProfile.Standard with { Deadline = TimeSpan.FromMinutes(5) } });
         // The searches' own are gone; the last layout, with plain links, may leave some of what is held back for it, which is up to a third.
         Assert.InRange(Router.Spent, Router.StrictRenderSteps * 2 / 3, Router.StrictRenderSteps);
     }
@@ -118,7 +118,7 @@ public class ArchitectureRouteBudgetTests {
     [Fact]
     public void ArchitectureText_TakesNoSteps() {
         using var context = new MermaidParserContext();
-        Assert.NotNull(MermaidDiagram.ArrangeText(context.Parse(Source(12, 20)), new TextLayoutOptions { Width = 160 }));
+        Assert.NotNull(MermaidDiagram.ArrangeText(context.ParseReused(Source(12, 20)), new TextLayoutOptions { Width = 160 }));
         Assert.Equal(0, Router.Spent);
     }
 }

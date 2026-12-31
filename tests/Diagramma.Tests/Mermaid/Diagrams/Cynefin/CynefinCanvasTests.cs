@@ -13,7 +13,7 @@ public sealed class CynefinCanvasTests {
     private static DiagramTheme Theme(bool modern) => modern ? DiagramTheme.Default : DiagramTheme.Classic;
     private static (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size) Arrange(string source, bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = Theme(modern) });
         Assert.True(CynefinLayout.Arrange(document, options, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -36,7 +36,7 @@ public sealed class CynefinCanvasTests {
     [InlineData("\"width\":1e3,\"height\":702.5,\"padding\":12.5", 1000, 702.5, 12.5)]
     public void NumericCanvasSettings_UseDocumentedDefaultsAndAcceptBoundedFractions(string settings, float width, float height, float padding) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Init(settings));
+        var document = context.ParseReused(Init(settings));
         Assert.Equal((width, height, padding), CynefinConfiguration.CynefinCanvas(document));
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -54,7 +54,7 @@ public sealed class CynefinCanvasTests {
         foreach (bool modern in new[] { false, true }) {
             using var context = new MermaidParserContext();
             string source = Init("\"width\":" + value + ",\"height\":" + value + ",\"padding\":" + value);
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             var options = new PixelLayoutOptions { DefaultTheme = Theme(modern) };
             string expected = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(Empty, options), new RasterOptions());
             for (int repeat = 0; repeat < 2; repeat++) {
@@ -73,7 +73,7 @@ public sealed class CynefinCanvasTests {
     [Fact]
     public void ZeroDimensions_FallBackIndividuallyWhileZeroPaddingRemainsValid() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Init("\"width\":0,\"height\":0,\"padding\":0"));
+        var document = context.ParseReused(Init("\"width\":0,\"height\":0,\"padding\":0"));
         Assert.Equal((800f, 600f, 0f), CynefinConfiguration.CynefinCanvas(document));
         Assert.Equal(2, document.Diagnostics.Length);
     }
@@ -86,7 +86,7 @@ public sealed class CynefinCanvasTests {
             string source = prefix + Init("\"width\":1200,\"height\":null");
             if (crlf)
                 source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             var before = Snapshot(document);
             Assert.Equal((1200f, 700f, 12.5f), CynefinConfiguration.CynefinCanvas(document));
             foreach (bool modern in new[] { false, true })
@@ -99,8 +99,8 @@ public sealed class CynefinCanvasTests {
     [Fact]
     public void OmittedOrNullCanvasSettings_KeepTheExistingAppearanceDefaults() {
         using var context = new MermaidParserContext();
-        Assert.Null(CynefinConfiguration.CynefinCanvas(context.Parse(Empty)));
-        var document = context.Parse(Init("\"width\":null,\"height\":null,\"padding\":null"));
+        Assert.Null(CynefinConfiguration.CynefinCanvas(context.ParseReused(Empty)));
+        var document = context.ParseReused(Init("\"width\":null,\"height\":null,\"padding\":null"));
         Assert.Null(CynefinConfiguration.CynefinCanvas(document));
         foreach (bool modern in new[] { false, true }) {
             var options = new PixelLayoutOptions { DefaultTheme = Theme(modern) };

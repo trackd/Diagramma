@@ -74,7 +74,7 @@ int Overflow() {
 // Text at a width, SVG for -1, PNG for -2 and sixel for -3.
 static bool Draw(string source, int width) {
     using var context = new MermaidParserContext();
-    var document = context.Parse(source);
+    var document = context.ParseReused(source);
     bool drawn = Drawn(document, width);
     if (!drawn)
         State.Code = string.Join(' ', document.Diagnostics.ToArray().Select(static one => one.Code).Distinct().Take(3));

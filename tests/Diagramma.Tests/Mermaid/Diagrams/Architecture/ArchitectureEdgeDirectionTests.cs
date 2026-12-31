@@ -11,7 +11,7 @@ public sealed class ArchitectureEdgeDirectionTests {
         string edgeSource = "a:R " + arrow + " L:b";
         string source = "architecture-beta\nservice a(server)[Alpha]\nservice b(database)[Beta]\n" + edgeSource;
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         foreach (var edge in document.Descendants<ArchitectureEdge>()) {
             Assert.Equal("a", edge.From.ToString());
             Assert.Equal("b", edge.To.ToString());

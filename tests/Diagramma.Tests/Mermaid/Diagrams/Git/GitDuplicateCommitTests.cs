@@ -9,7 +9,7 @@ public sealed class GitDuplicateCommitTests {
         if (crlf)
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Scene(document, true);
         foreach (var part in scene.Parts.Where(part => part.Kind == ScenePartKind.Node)) {
             string expected = part.Id == "a" ? "commit id: \"a\" tag: \"new\"" : "commit id: \"" + part.Id + "\"";
@@ -23,7 +23,7 @@ public sealed class GitDuplicateCommitTests {
     public void RepeatedId_ReplacesEarlierPaintButKeepsBothSourceStatements() {
         const string source = "gitGraph\ncommit id: \"a\" tag: \"old\"\ncommit id: \"a\" tag: \"new\" type: HIGHLIGHT";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         for (int retry = 0; retry < 2; retry++) {
             var scene = Scene(document, true);
             var node = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Node);
@@ -45,7 +45,7 @@ public sealed class GitDuplicateCommitTests {
     [Fact]
     public void Replacement_KeepsSequenceAndRetargetsExistingParents() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("gitGraph\ncommit id: \"a\"\ncommit id: \"b\"\ncommit id: \"a\" tag: \"last\"\ncommit id: \"c\"");
+        var document = context.ParseReused("gitGraph\ncommit id: \"a\"\ncommit id: \"b\"\ncommit id: \"a\" tag: \"last\"\ncommit id: \"c\"");
         var scene = Scene(document, true);
         var nodes = scene.Parts.Where(part => part.Kind == ScenePartKind.Node).ToArray();
         Assert.Equal(new[] { "b", "a", "c" }, nodes.Select(part => part.Id));
@@ -61,7 +61,7 @@ public sealed class GitDuplicateCommitTests {
     [Fact]
     public void MergeDuplicateId_RemainsAnError() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("gitGraph\ncommit id: \"a\"\nbranch dev\ncommit id: \"b\"\ncheckout main\nmerge dev id: \"a\"");
+        var document = context.ParseReused("gitGraph\ncommit id: \"a\"\nbranch dev\ncommit id: \"b\"\ncheckout main\nmerge dev id: \"a\"");
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal((DiagnosticSeverity.Error, DiagnosticCode.DuplicateIdentifier), (diagnostic.Severity, diagnostic.Code));

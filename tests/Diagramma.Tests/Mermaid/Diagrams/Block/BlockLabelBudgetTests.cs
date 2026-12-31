@@ -12,7 +12,7 @@ public sealed class BlockLabelBudgetTests {
         const string encoded = "&#65;&#66;&#67;&#68;";
         string source = Source(kind, encoded);
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         for (int retry = 0; retry < 2; retry++) {
             Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 3 }));
@@ -38,7 +38,7 @@ public sealed class BlockLabelBudgetTests {
     public void LongLabels_RenderInPixelsWithoutLosingText(string kind, bool modern) {
         string label = string.Join(' ', Enumerable.Repeat("Readable", 80));
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source(kind, label));
+        var document = context.ParseReused(Source(kind, label));
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
             Width = 600,
@@ -60,7 +60,7 @@ public sealed class BlockLabelBudgetTests {
     [InlineData("LongIdentifier --> B")]
     public void ImplicitIdentifierLabels_UseHostBudget(string body) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("block-beta\n" + body);
+        var document = context.ParseReused("block-beta\n" + body);
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 13 }));
         Assert.Equal(DiagnosticCode.TextTooLong, Assert.Single(document.Diagnostics.ToArray()).Code);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 14 }));
@@ -75,7 +75,7 @@ public sealed class BlockLabelBudgetTests {
         string encoded = string.Concat(Enumerable.Repeat("&#128512;", 65));
         string decoded = string.Concat(Enumerable.Repeat("\U0001F600", 65));
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source(kind, encoded));
+        var document = context.ParseReused(Source(kind, encoded));
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 129 }));
         Assert.Equal(DiagnosticCode.TextTooLong, Assert.Single(document.Diagnostics.ToArray()).Code);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 130 }));

@@ -14,7 +14,7 @@ public sealed class EventModelingRoutingTests {
             _ => "eventmodeling\ntf 1 evt Cart.Start ->> 1",
         };
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 }));
         int edge = Enumerable.Range(0, scene.Parts.Count).Single(index => scene.Parts[index] is { Kind: ScenePartKind.Edge } part
             && scene.Parts[part.From].Id == from && scene.Parts[part.To].Id == to);

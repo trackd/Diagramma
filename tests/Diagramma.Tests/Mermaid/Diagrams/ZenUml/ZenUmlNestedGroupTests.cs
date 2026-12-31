@@ -15,7 +15,7 @@ public sealed class ZenUmlNestedGroupTests {
     public void InnerGroup_IsShownBesideTheOuterOne(string body, string groups, string members) {
         using var parser = new MermaidParserContext();
         string source = "zenuml\n" + body;
-        var document = parser.Parse(source, ZenUmlParser.Instance);
+        var document = parser.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         var nested = document.Diagnostics.ToArray().Where(item => item.Code == DiagnosticCode.ZenUmlNestedGroup).ToArray();
         Assert.NotEmpty(nested);
@@ -45,7 +45,7 @@ public sealed class ZenUmlNestedGroupTests {
     [Fact]
     public void FollowingMessages_AreKept() {
         using var parser = new MermaidParserContext();
-        var document = parser.Parse("zenuml\ngroup Outer { group Inner { Api } Store }\nApi->Store: Read", ZenUmlParser.Instance);
+        var document = parser.ParseReused("zenuml\ngroup Outer { group Inner { Api } Store }\nApi->Store: Read", ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         int messages = 0;
         foreach (var statement in document.Descendants<ZenUmlStatement>()) {
@@ -62,7 +62,7 @@ public sealed class ZenUmlNestedGroupTests {
     [InlineData("group Outer { group Inner { B } return x }")]
     public void OtherStatementsInsideAGroup_KeepTheirErrors(string body) {
         using var parser = new MermaidParserContext();
-        Assert.True(parser.Parse("zenuml\n" + body, ZenUmlParser.Instance).HasErrors);
+        Assert.True(parser.ParseReused("zenuml\n" + body, ZenUmlParser.Instance).HasErrors);
     }
 
     [Fact]
@@ -70,7 +70,7 @@ public sealed class ZenUmlNestedGroupTests {
         const string source = "zenuml\ngroup Outer { group Inner { Api } Store }\nApi->Store: Read";
         using var parser = new MermaidParserContext();
         void Parse() {
-            if (parser.Parse(source, ZenUmlParser.Instance).HasErrors)
+            if (parser.ParseReused(source, ZenUmlParser.Instance).HasErrors)
                 throw new InvalidOperationException("Nested groups no longer parse.");
         }
         Parse();

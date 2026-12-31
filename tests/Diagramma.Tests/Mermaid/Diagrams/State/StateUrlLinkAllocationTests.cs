@@ -14,8 +14,8 @@ public sealed class StateUrlLinkAllocationTests {
             source.Append("click A href \"https://example.test/").Append(i).Append("\"\n");
         using var first = new MermaidParserContext();
         using var second = new MermaidParserContext();
-        var shortDocument = first.Parse(prefix + "click A href \"" + url + "\"");
-        var longDocument = second.Parse(source.ToString());
+        var shortDocument = first.ParseReused(prefix + "click A href \"" + url + "\"");
+        var longDocument = second.ParseReused(source.ToString());
         var options = new PixelLayoutOptions();
         var shortGraph = Assert.IsType<Diagramma.Layout.Pixels.Drawing.PixelGraph>(StateLayout.Arrange(shortDocument, options));
         var longGraph = Assert.IsType<Diagramma.Layout.Pixels.Drawing.PixelGraph>(StateLayout.Arrange(longDocument, options));
@@ -36,7 +36,7 @@ public sealed class StateUrlLinkAllocationTests {
     [InlineData(true)]
     public void NoActiveLink_AttachmentDoesNotAllocateRegistryOrStrings(bool reset) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("stateDiagram-v2\nA --> B" + (reset ? "\nclick A \"\" \"Details\"" : ""));
+        var document = context.ParseReused("stateDiagram-v2\nA --> B" + (reset ? "\nclick A \"\" \"Details\"" : ""));
         var graph = Assert.IsType<Diagramma.Layout.Pixels.Drawing.PixelGraph>(StateLayout.Arrange(document, new PixelLayoutOptions()));
         var builder = new PixelSceneBuilder();
         graph.Draw(builder, null);

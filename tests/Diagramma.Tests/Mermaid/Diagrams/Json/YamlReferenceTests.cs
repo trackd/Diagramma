@@ -27,7 +27,7 @@ public sealed class YamlReferenceTests {
     [Fact]
     public void Anchors_PreserveIdentityAndSerializationOrderWithoutExpandingCycles() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("yaml\nfirst: &node {name: first, self: *node}\nbefore: *node\nsecond: &node {name: second, previous: *node}\nafter: *node");
+        var document = context.ParseReused("yaml\nfirst: &node {name: first, self: *node}\nbefore: *node\nsecond: &node {name: second, previous: *node}\nafter: *node");
         Assert.Empty(document.Diagnostics.ToArray());
         var root = Root(document);
         var first = At(root, "first");
@@ -53,7 +53,7 @@ public sealed class YamlReferenceTests {
     [InlineData("&root\n- *root")]
     public void RootAnchors_BindBeforeTheirCollectionChildren(string body) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("yaml\n" + body);
+        var document = context.ParseReused("yaml\n" + body);
         Assert.Empty(document.Diagnostics.ToArray());
         var root = Root(document);
         var alias = Assert.Single(Values(document).Where(v => v.Kind == JsonDatumKind.Alias));
@@ -65,7 +65,7 @@ public sealed class YamlReferenceTests {
     public void AnchorLookup_RehashesAndRetainsLatestPrecedingBindings() {
         string source = "yaml\n" + string.Join('\n', Enumerable.Range(0, 200).Select(i => "value" + i + ": &a" + i + " " + i + "\ncopy" + i + ": *a" + i)) + "\nreplacement: &a0 999\nlast: *a0";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray());
         var root = Root(document);
         for (int i = 0; i < 200; i++) {
@@ -82,7 +82,7 @@ public sealed class YamlReferenceTests {
     [Fact]
     public void AnchoredQuotedValues_KeepHashCharactersInsideTheirQuotes() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("yaml\na: &名 \"text # literal\" # comment\nb: *名\nc: &empty\nd: *empty");
+        var document = context.ParseReused("yaml\na: &名 \"text # literal\" # comment\nb: *名\nc: &empty\nd: *empty");
         Assert.Empty(document.Diagnostics.ToArray());
         var root = Root(document);
         Assert.Equal("text # literal", At(root, "a").GetString());
@@ -98,7 +98,7 @@ public sealed class YamlReferenceTests {
     [InlineData("list:\n  - text: |2-\n      text", "text")]
     public void BlockIndentation_IsRelativeToTheContainingBlock(string body, string expected) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("yaml\n" + body);
+        var document = context.ParseReused("yaml\n" + body);
         Assert.Empty(document.Diagnostics.ToArray());
         var value = Assert.Single(Values(document).Where(v => v.Kind == JsonDatumKind.String));
         Assert.Equal(expected, value.GetString());
@@ -107,7 +107,7 @@ public sealed class YamlReferenceTests {
     [Fact]
     public void LessIndentedComments_EndBlockContentWithoutBecomingText() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("yaml\ntext: |2-\n  # literal\n  text\n # trailing comment\n   # another trailing comment\nnext: done");
+        var document = context.ParseReused("yaml\ntext: |2-\n  # literal\n  text\n # trailing comment\n   # another trailing comment\nnext: done");
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal("# literal\ntext", At(Root(document), "text").GetString());
         Assert.Equal("done", At(Root(document), "next").GetString());
@@ -123,7 +123,7 @@ public sealed class YamlReferenceTests {
     [InlineData("a: &a value\nb: *a trailing")]
     public void InvalidReferences_FailWithBoundedDiagnostics(string body) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("yaml\n" + body);
+        var document = context.ParseReused("yaml\n" + body);
         var error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticSeverity.Error, error.Severity);
         Assert.InRange(error.Span.Start, 0, document.SourceText.Length);
@@ -142,7 +142,7 @@ public sealed class YamlReferenceTests {
     [InlineData("|-2", "one\ntwo")]
     public void BlockStrings_ApplyFoldingIndentationAndChomping(string header, string expected) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("yaml\ntext: " + header + " # header comment\n  one\n  two\n\nnext: done");
+        var document = context.ParseReused("yaml\ntext: " + header + " # header comment\n  one\n  two\n\nnext: done");
         Assert.Empty(document.Diagnostics.ToArray());
         var value = At(Root(document), "text");
         Assert.Equal(JsonDatumKind.String, value.Kind);
@@ -158,7 +158,7 @@ public sealed class YamlReferenceTests {
     public void FoldedParagraphs_PreserveBlankMoreIndentedAndLiteralContent(string newline) {
         using var context = new MermaidParserContext();
         string body = string.Join(newline, "yaml", "text: >-", "", "  first", "  second", "", "  third", "    code", "    block", "  # literal comment", "  %%{literal}%%", "next: yes");
-        var document = context.Parse(body);
+        var document = context.ParseReused(body);
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal("\nfirst second\nthird\n  code\n  block\n# literal comment %%{literal}%%", At(Root(document), "text").GetString());
     }
@@ -175,7 +175,7 @@ public sealed class YamlReferenceTests {
     [InlineData("|2-", "  \n    \n", "")]
     public void EmptyAndUnterminatedBlocks_ApplyChompingAtEndOfInput(string header, string content, string expected) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("yaml\ntext: " + header + "\n" + content);
+        var document = context.ParseReused("yaml\ntext: " + header + "\n" + content);
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(expected, At(Root(document), "text").GetString());
     }
@@ -190,7 +190,7 @@ public sealed class YamlReferenceTests {
     [InlineData("|2\n \ttext")]
     public void InvalidBlockHeadersAndIndentation_AreRejected(string body) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("yaml\ntext: " + body);
+        var document = context.ParseReused("yaml\ntext: " + body);
         Assert.True(document.HasErrors);
         Assert.Null(OrNull.Arrange(document));
     }
@@ -200,18 +200,18 @@ public sealed class YamlReferenceTests {
         const string source = "yaml\nroot: &r\n  text: &s |-\n    first\n    second\n  self: *r\ncopy: *r\nscalar: *s";
         using var context = new MermaidParserContext();
         for (int i = 0; i < 50; i++)
-            context.Parse(source);
-        Assert.False(context.Parse(source).HasErrors);
+            context.ParseReused(source);
+        Assert.False(context.ParseReused(source).HasErrors);
         int aliases = 0;
         long allocated = Allocations.Measure(() => {
             aliases = 0;
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             foreach (var value in document.Descendants<JsonDatum>())
                 aliases += value.Kind == JsonDatumKind.Alias ? 1 : 0;
         }, iterations: 100);
         Assert.Equal(3, aliases);
         Assert.Equal(0, allocated);
-        var json = context.Parse("json\n\"plain\"");
+        var json = context.ParseReused("json\n\"plain\"");
         Assert.Equal("plain", Root(json).GetString());
         Assert.True(Root(json).ReferenceName.IsEmpty);
     }

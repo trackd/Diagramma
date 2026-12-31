@@ -90,7 +90,7 @@ public sealed class SequenceImplicitHeaderPackingTests {
         string source = $"%%{{init:{{\"sequence\":{{\"wrap\":{(noWrap ? "false" : "true")}}}}}}}%%\n"
             + Source.Replace("Choose an order", "Choose <b>an</b> order");
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Assert.True(SequencePixelLayout.Arrange(document, options, null, out var natural, out _));

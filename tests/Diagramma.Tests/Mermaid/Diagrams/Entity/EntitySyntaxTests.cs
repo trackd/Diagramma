@@ -218,7 +218,7 @@ public sealed class EntitySyntaxTests {
     [Fact]
     public void Layout_DropsAStyleItCannotRead() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("erDiagram\nA ||--o{ B : x\nclassDef bad fill:nope");
+        MermaidDocument document = context.ParseReused("erDiagram\nA ||--o{ B : x\nclassDef bad fill:nope");
         Assert.False(document.HasErrors);
         Assert.True(EntityLayout.Arrange(document, 80, out _));
         Assert.Equal([DiagnosticCode.AsciiDropped], Codes(document).Where(static found => found != DiagnosticCode.StyleValueDropped));
@@ -227,7 +227,7 @@ public sealed class EntitySyntaxTests {
     [Fact]
     public void LoweringLimits_Attributes() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("erDiagram\nA {\n" + string.Join('\n', Enumerable.Range(0, 129).Select(i => $"int f{i}")) + "\n}");
+        MermaidDocument document = context.ParseReused("erDiagram\nA {\n" + string.Join('\n', Enumerable.Range(0, 129).Select(i => $"int f{i}")) + "\n}");
         Assert.False(EntityLayout.Arrange(document, 240, out _));
         Assert.Equal([DiagnosticCode.TooManyStatements], Codes(document));
     }
@@ -249,9 +249,9 @@ public sealed class EntitySyntaxTests {
         string source = Large(100);
         using var context = new MermaidParserContext();
         for (int i = 0; i < 3; i++)
-            Assert.False(context.Parse(source).HasErrors);
-        long allocated = Allocations.Measure(() => context.Parse(source));
-        MermaidDocument document = context.Parse(source);
+            Assert.False(context.ParseReused(source).HasErrors);
+        long allocated = Allocations.Measure(() => context.ParseReused(source));
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(0, allocated);
         Assert.Equal(100, All<EntityRelationship>(document).Count);
         Assert.Equal(20, All<EntityField>(document).Count);
@@ -261,7 +261,7 @@ public sealed class EntitySyntaxTests {
     [Fact]
     public void Enumeration_DoesNotAllocate() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(Large(50));
+        MermaidDocument document = context.ParseReused(Large(50));
         int Walk() {
             int total = 0;
             foreach (EntityRelationship relationship in document.Descendants<EntityRelationship>())

@@ -20,7 +20,7 @@ public sealed class RenderLimitTests {
         string source = string.Format(CultureInfo.InvariantCulture, format, new string('a', limit + 1));
         Limit(source, code);
         using var context = new MermaidParserContext();
-        MermaidDocument under = context.Parse(string.Format(CultureInfo.InvariantCulture, format, new string('a', limit)));
+        MermaidDocument under = context.ParseReused(string.Format(CultureInfo.InvariantCulture, format, new string('a', limit)));
         OrNull.ArrangeText(under, new TextLayoutOptions { Width = 100 });
         Assert.DoesNotContain(code, Codes(under));
     }
@@ -38,7 +38,7 @@ public sealed class RenderLimitTests {
         // Mermaid 13 draws spans up to 1,000 columns; the layouts cut at 64, as they cut a spacer. (64 cells across do not fit
         // 80 terminal columns, so only the two-column row draws as cells.)
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         if (source.Contains("columns", StringComparison.Ordinal))
             Assert.NotNull(MermaidDiagram.ArrangeText(document));
         Assert.NotNull(MermaidDiagram.Arrange(document));
@@ -49,7 +49,7 @@ public sealed class RenderLimitTests {
     [Fact]
     public void WideBlockSpacers_AreCutWithAWarning() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("block\n  columns 3\n  a space:100001 b");
+        MermaidDocument document = context.ParseReused("block\n  columns 3\n  a space:100001 b");
         Assert.NotNull(MermaidDiagram.ArrangeText(document));
         Assert.Contains(document.Diagnostics.ToArray(), d => d.Code == DiagnosticCode.ValueOutOfRange && d.Severity == DiagnosticSeverity.Warning);
     }
@@ -60,7 +60,7 @@ public sealed class RenderLimitTests {
     [InlineData("packet\n0-15: \"a\"\n+99999999999999999999: \"b\"\n+1: \"c\"")]
     public void PacketBitsPastTheRendererRange_AreCutWithAWarning(string source) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         // The pixel scene draws the bits up to the cap; the terminal grid has no room for 4096 of them.
         Assert.NotNull(MermaidDiagram.Arrange(source));
         OrNull.ArrangeText(document);
@@ -71,7 +71,7 @@ public sealed class RenderLimitTests {
     public void Render_LowersAParsedDocumentWithoutReparsing() {
         const string source = "---\ntitle: Caption\n---\nflowchart LR\naccTitle: Access\nA --> B";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         TextScene scene = MermaidDiagram.ArrangeText(document);
         TextScene expected = MermaidDiagram.ArrangeText(source)!;
         Assert.Equal(expected.ToText(), scene.ToText());
@@ -81,7 +81,7 @@ public sealed class RenderLimitTests {
     [Fact]
     public void Render_ReturnsNullForADocumentWithErrors() {
         using var context = new MermaidParserContext();
-        Assert.Null(OrNull.ArrangeText(context.Parse("nothing here")));
+        Assert.Null(OrNull.ArrangeText(context.ParseReused("nothing here")));
     }
 
     [Theory]
@@ -94,7 +94,7 @@ public sealed class RenderLimitTests {
     [InlineData("architecture-betas")]
     public void Headers_MatchWholeWords(string header) {
         using var context = new MermaidParserContext();
-        Assert.Equal([DiagnosticCode.ExpectedHeader], Codes(context.Parse(header + "\n")));
+        Assert.Equal([DiagnosticCode.ExpectedHeader], Codes(context.ParseReused(header + "\n")));
     }
 
     [Theory]
@@ -104,12 +104,12 @@ public sealed class RenderLimitTests {
     [InlineData("block-beta\na")]
     public void Headers_StillMatchTheirForms(string source) {
         using var context = new MermaidParserContext();
-        Assert.False(context.Parse(source).HasErrors);
+        Assert.False(context.ParseReused(source).HasErrors);
     }
 
     private static void Limit(string source, DiagnosticCode code) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Empty(Codes(document));
         Assert.Null(OrNull.ArrangeText(document, new TextLayoutOptions { Width = 100 }));
         Assert.Equal([code], Codes(document));

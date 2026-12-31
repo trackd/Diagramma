@@ -76,7 +76,7 @@ public sealed class RequirementSyntaxTests {
     [InlineData("requirementDiagram\na satisfies b", DiagnosticCode.InvalidEdge)]
     [InlineData("requirementDiagram\na - traces -> element", DiagnosticCode.InvalidEdge)]
     public void MalformedStatements_ReportOnceAndResume(string source, DiagnosticCode code) {
-        using MermaidDocument document = new MermaidParserContext().Parse(source + "\nrequirement later {\n}", RequirementParser.Instance);
+        using MermaidDocument document = new MermaidParserContext().ParseReused(source + "\nrequirement later {\n}", RequirementParser.Instance);
         Assert.Equal(code, Assert.Single(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error).Code);
         Assert.Equal("later", All<RequirementDefinition>(document).Last().Name.ToString());
         Assert.False(MermaidDiagram.TryArrangeText(source, out _));
@@ -97,7 +97,7 @@ public sealed class RequirementSyntaxTests {
     [InlineData("a-b - traces -> c", DiagnosticCode.InvalidEdge, "b - traces -> c")]
     [InlineData("a - traces -> c-d", DiagnosticCode.UnexpectedToken, "-")]
     public void UnquotedNamesAndValues_EndAsInMermaidAndTheErrorSaysToQuote(string statement, DiagnosticCode code, string at) {
-        using MermaidDocument document = new MermaidParserContext().Parse("requirementDiagram\n" + statement, RequirementParser.Instance);
+        using MermaidDocument document = new MermaidParserContext().ParseReused("requirementDiagram\n" + statement, RequirementParser.Instance);
         Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(code, diagnostic.Code);
         Assert.StartsWith(Text(document, diagnostic.Span), at, StringComparison.Ordinal);
@@ -119,7 +119,7 @@ public sealed class RequirementSyntaxTests {
     [InlineData("element a {\ndocRef:\n}")]
     [InlineData("element a {\ndocRef: \"a\" b\n}")]
     public void OtherFieldErrors_DoNotAskForQuotes(string statement) {
-        using MermaidDocument document = new MermaidParserContext().Parse("requirementDiagram\n" + statement, RequirementParser.Instance);
+        using MermaidDocument document = new MermaidParserContext().ParseReused("requirementDiagram\n" + statement, RequirementParser.Instance);
         Assert.DoesNotContain("in quotes", Assert.Single(document.Diagnostics.ToArray()).Message, StringComparison.Ordinal);
     }
 
@@ -145,7 +145,7 @@ public sealed class RequirementSyntaxTests {
 
         static string Svg(string source, out Diagnostic[] diagnostics) {
             using var context = new MermaidParserContext();
-            MermaidDocument document = context.Parse(source);
+            MermaidDocument document = context.ParseReused(source);
             var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
             diagnostics = document.Diagnostics.ToArray();
             return FlatSvg.EncodeToString(scene, new RasterOptions());
@@ -154,7 +154,7 @@ public sealed class RequirementSyntaxTests {
 
     [Fact]
     public void UnclosedDefinition_IsReportedAtItsBrace() {
-        using MermaidDocument document = new MermaidParserContext().Parse("requirementDiagram\nrequirement a {\ntext: x", RequirementParser.Instance);
+        using MermaidDocument document = new MermaidParserContext().ParseReused("requirementDiagram\nrequirement a {\ntext: x", RequirementParser.Instance);
         Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.UnclosedBlock, diagnostic.Code);
         Assert.Equal("{", Text(document, diagnostic.Span)); // Mermaid's UNCLOSED_BLOCK
@@ -166,7 +166,7 @@ public sealed class RequirementSyntaxTests {
     [InlineData("requirementDiagram\nrequirement a {\ntext: \"&#7;\"\n}", 80, DiagnosticCode.InvalidLabelText)]
     public void Layout_ReportsRendererLimits(string source, int width, DiagnosticCode code) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source, RequirementParser.Instance);
+        MermaidDocument document = context.ParseReused(source, RequirementParser.Instance);
         Assert.False(document.HasErrors);
         Assert.False(RequirementLayout.Arrange(document, width, out _));
         Assert.Equal(code, Assert.Single(Codes(document).Where(static found => found is not (DiagnosticCode.StylePropertyDropped or DiagnosticCode.StyleValueDropped))));
@@ -176,7 +176,7 @@ public sealed class RequirementSyntaxTests {
     public void Layout_LimitsDefinitionsToItsOwnCap() {
         string source = "requirementDiagram\n" + string.Concat(Enumerable.Range(0, RequirementLayout.MaxDefinitions + 1).Select(i => $"requirement r{i} {{\n}}\n"));
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source, RequirementParser.Instance);
+        MermaidDocument document = context.ParseReused(source, RequirementParser.Instance);
         Assert.False(RequirementLayout.Arrange(document, 240, out _));
         Assert.Equal(DiagnosticCode.TooManyNodes, Assert.Single(Codes(document)));
     }
@@ -334,9 +334,9 @@ public sealed class RequirementSyntaxTests {
         string source = builder.ToString();
         using var context = new MermaidParserContext();
         for (int i = 0; i < 3; i++)
-            Assert.False(context.Parse(source).HasErrors);
-        Assert.Equal(0, Allocations.Measure(() => context.Parse(source)));
-        MermaidDocument document = context.Parse(source);
+            Assert.False(context.ParseReused(source).HasErrors);
+        Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source)));
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(40, All<RequirementDefinition>(document).Count);
         Assert.Equal(20, All<RequirementRelationship>(document).Count);
     }
@@ -358,7 +358,7 @@ public sealed class RequirementSyntaxTests {
     [Fact]
     public void AClassListOverTheStyleBudget_IsTheStyleLimit() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("requirementDiagram\nelement a {\n}\nclass a c0,c1,c2,c3\n");
+        MermaidDocument document = context.ParseReused("requirementDiagram\nelement a {\n}\nclass a c0,c1,c2,c3\n");
         Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxStyleEntries = 4 }));
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxStyleEntries = 3 }));
         Assert.Equal(DiagnosticCode.StyleLimitExceeded, Assert.Single(document.Diagnostics.ToArray()).Code);

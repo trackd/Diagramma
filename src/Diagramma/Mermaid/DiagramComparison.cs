@@ -52,8 +52,7 @@ public sealed partial class DiagramComparison {
         security?.Validate();
         if (SceneParser.RefusedForPixels(source.Length, security))
             throw MermaidException.From(source, [SceneParser.Refusal(DiagnosticCode.SourceOverSecurityLimit, source.Length, security)]);
-        using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        using MermaidDocument document = MermaidDocument.Parse(source);
         if (security is not null && SceneParser.RefusedAsParsed(document, security))
             throw MermaidException.From(source, document.Diagnostics);
         foreach (Diagnostic diagnostic in document.Diagnostics) {

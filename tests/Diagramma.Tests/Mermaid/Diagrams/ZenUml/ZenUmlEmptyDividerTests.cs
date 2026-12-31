@@ -12,7 +12,7 @@ public sealed class ZenUmlEmptyDividerTests {
     public void EmptyDivider_KeepsItsEmptyLabelOriginalRangeAndFollowingInteraction(string authored) {
         string source = "zenuml\nApi\nStore\n" + authored + "\nApi->Store: Read";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         int dividers = 0, calls = 0;
         SourceSpan dividerSpan = default;
@@ -50,8 +50,8 @@ public sealed class ZenUmlEmptyDividerAllocationTests {
     public void EmptyDivider_ReparsesAndReadsItsEmptyValueWithoutAllocating() {
         const string source = "zenuml\nApi\nStore\n== ==\nApi->Store: Read";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
-        Assert.Equal(0, Allocations.Measure(() => document = context.Parse(source, ZenUmlParser.Instance), warmup: 256));
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
+        Assert.Equal(0, Allocations.Measure(() => document = context.ParseReused(source, ZenUmlParser.Instance), warmup: 256));
         ZenUmlStatement divider = default;
         foreach (var statement in document.Descendants<ZenUmlStatement>())
             if (statement.Kind == ZenUmlStatementKind.Divider)

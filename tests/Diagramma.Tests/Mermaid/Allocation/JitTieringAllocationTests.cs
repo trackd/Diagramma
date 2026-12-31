@@ -87,7 +87,7 @@ public sealed class JitTieringAllocationTests {
 
     private static void NeverGrows(string kind, string source, int rounds, bool warns) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         if (!warns)
             Assert.Empty(document.Diagnostics.ToArray());
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };

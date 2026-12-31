@@ -9,7 +9,7 @@ namespace Diagramma.Tests.Mermaid;
 [Collection(SerialImaging.Name)]
 public sealed class GrammarTests {
     private static MermaidDocument Parse(MermaidParserContext context, string source) {
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors, string.Join("; ", document.Diagnostics.ToArray().Select(d => $"{d.Code}: {document.Text(d.Span)}")));
         return document;
     }
@@ -55,7 +55,7 @@ public sealed class GrammarTests {
         using var context = new MermaidParserContext();
         EntityRelationship relationship = Assert.Single(All<EntityRelationship>(Parse(context, "erDiagram\n" + line)));
         Assert.Equal((from, to, identifying), (relationship.FromCardinality, relationship.ToCardinality, relationship.IsIdentifying));
-        Assert.Equal(["A", "B"], All<EntityNode>(context.Parse("erDiagram\n" + line)).Select(static node => node.Name.ToString()));
+        Assert.Equal(["A", "B"], All<EntityNode>(context.ParseReused("erDiagram\n" + line)).Select(static node => node.Name.ToString()));
         Draws("erDiagram\n" + line);
     }
 
@@ -99,7 +99,7 @@ public sealed class GrammarTests {
     [InlineData("gitGraph\ncommit id: a id: b")]
     public void GitStillRejects(string source) {
         using var context = new MermaidParserContext();
-        Assert.True(context.Parse(source).HasErrors);
+        Assert.True(context.ParseReused(source).HasErrors);
     }
 
     // ----- sequence
@@ -131,7 +131,7 @@ public sealed class GrammarTests {
     [InlineData("participant A@{ } extra")]
     public void SequenceStillRejects(string line) {
         using var context = new MermaidParserContext();
-        Assert.True(context.Parse("sequenceDiagram\n" + line).HasErrors);
+        Assert.True(context.ParseReused("sequenceDiagram\n" + line).HasErrors);
     }
 
     [Fact]
@@ -261,8 +261,8 @@ public sealed class GrammarTests {
     public void GanttDateFormats_AllocateNothingOnceKnown() {
         using var context = new MermaidParserContext();
         const string source = "gantt\ndateFormat DD MMM YYYY\naxisFormat %d %b\nA: a, 05 Jan 2026, 7d";
-        Assert.False(context.Parse(source).HasErrors);
-        Assert.Equal(0, Allocations.Measure(() => context.Parse(source)));
+        Assert.False(context.ParseReused(source).HasErrors);
+        Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source)));
     }
 
     // ----- labels

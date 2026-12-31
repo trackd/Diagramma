@@ -10,7 +10,7 @@ public sealed class YamlPixelTests {
     [Fact]
     public void AliasLinks_JoinTheirRowToAPlaceOfTheirOwnBesideTheBoxesLink() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("yaml\noriginal: &a {name: A}\ncopy: *a");
+        var document = context.ParseReused("yaml\noriginal: &a {name: A}\ncopy: *a");
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Empty(document.Diagnostics.ToArray());
         var route = Assert.Single(scene.PartAreas.ToArray().Where(area => area.Line && document.Text(scene.Parts[area.Part].SourceSpan!.Value).SequenceEqual("*a")));
@@ -25,7 +25,7 @@ public sealed class YamlPixelTests {
     [Fact]
     public void ReferencesBack_GoRoundTheBoxAsInMermaid13() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("yaml\nk1: &a1\n  k2: *a1\n  k3: *a1\nk4: *a1\n");
+        var document = context.ParseReused("yaml\nk1: &a1\n  k2: *a1\n  k3: *a1\nk4: *a1\n");
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         var routes = scene.PartAreas.ToArray().Where(area => area.Line && document.Text(scene.Parts[area.Part].SourceSpan!.Value).StartsWith("*")).Select(area => area.Points!).ToArray();
         Assert.Equal([88, 258, 290], routes.Select(Length));
@@ -45,7 +45,7 @@ public sealed class YamlPixelTests {
     [Fact]
     public void ReferenceBack_DoesNotCrossALinkForNothing() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("yaml\nroot.extra@{ view: collapsed }\nroot: &rootNode\n  name: alpha\n  next:\n    back: *rootNode\n  extra:\n    hidden: &sub\n      secret: folded\nrefHidden: *sub\n");
+        var document = context.ParseReused("yaml\nroot.extra@{ view: collapsed }\nroot: &rootNode\n  name: alpha\n  next:\n    back: *rootNode\n  extra:\n    hidden: &sub\n      secret: folded\nrefHidden: *sub\n");
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         var routes = scene.PartAreas.ToArray().Where(area => area.Line).ToArray();
         var back = Assert.Single(routes, area => document.Text(scene.Parts[area.Part].SourceSpan!.Value).SequenceEqual("*rootNode")).Points!;
@@ -61,7 +61,7 @@ public sealed class YamlPixelTests {
     [Fact]
     public void BlockStringLabels_KeepIndentationAndAlignParagraphsAtTheLeft() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("yaml\ntext: |-\n  first\n    indented\n  last");
+        var document = context.ParseReused("yaml\ntext: |-\n  first\n    indented\n  last");
         Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions(), null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         var first = Assert.Single(builder.Labels.Where(l => l.Value == "first"));
@@ -76,7 +76,7 @@ public sealed class YamlPixelTests {
     [Fact]
     public void AliasLabels_CheckDecodedLengthBeforeMaterializingValues() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("yaml\nname: &longname x\ncopy: *longname");
+        var document = context.ParseReused("yaml\nname: &longname x\ncopy: *longname");
         Assert.False(JsonLayout.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 8 }, null, out _, out _));
         var error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TextTooLong, error.Code);
@@ -89,7 +89,7 @@ public sealed class YamlPixelTests {
     [InlineData("BT")]
     public void CyclicAliases_DrawDashedReferencesToExistingTables(string direction) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("yaml\ndirection " + direction + "\nroot: &r\n  name: Root\n  self: *r\n  child: &c\n    parent: *r\ncopy: *c");
+        var document = context.ParseReused("yaml\ndirection " + direction + "\nroot: &r\n  name: Root\n  self: *r\n  child: &c\n    parent: *r\ncopy: *c");
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Empty(document.Diagnostics.ToArray());
         var edges = scene.Parts.Where(p => p.Kind == ScenePartKind.Edge).ToArray();
@@ -121,7 +121,7 @@ public sealed class YamlPixelTests {
     [InlineData("items@{ view: collapsed }\n", 0)]
     public void FanOutAliases_ConnectOnlyToVisibleTargets(string view, int expectedEdges) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("yaml\n" + view + "items: &items [{name: A}, {name: B}]\ncopy: *items");
+        var document = context.ParseReused("yaml\n" + view + "items: &items [{name: A}, {name: B}]\ncopy: *items");
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(expectedEdges, scene.Parts.Count(p => p.Kind == ScenePartKind.Edge));
@@ -131,7 +131,7 @@ public sealed class YamlPixelTests {
     [Fact]
     public void ScalarAliasesAndBlockStrings_DisplayValuesWithoutExtraTables() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("yaml\nnumber: &n 42\ncopy: *n\nempty: &e []\nemptyCopy: *e\ntext: &t |-\n  first\n  second\ntextCopy: *t");
+        var document = context.ParseReused("yaml\nnumber: &n 42\ncopy: *n\nempty: &e []\nemptyCopy: *e\ntext: &t |-\n  first\n  second\ntextCopy: *t");
         Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions(), null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Contains(builder.Labels, l => l.Value == "42 (*n)");
@@ -146,7 +146,7 @@ public sealed class YamlPixelTests {
     [InlineData(100, 3, DiagnosticCode.TooManyVertices)]
     public void AliasRendering_RespectsEdgeAndRoutingBudgets(int edges, int vertices, DiagnosticCode expected) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("yaml\n&r {self: *r}");
+        var document = context.ParseReused("yaml\n&r {self: *r}");
         Assert.False(JsonLayout.Arrange(document, new PixelLayoutOptions { MaxEdges = edges, MaxVertices = vertices }, null, out _, out _));
         Assert.Contains(document.Diagnostics.ToArray(), d => d.Code == expected);
     }
@@ -155,7 +155,7 @@ public sealed class YamlPixelTests {
     [InlineData("yaml", "a: {b: 1}")]
     public void DataDirectives_AfterTheHeaderApplyToBothLanguages(string header, string body) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(header + "\n%%{init: {\"json\":{\"collapseDepth\":0}}}%%\n" + body);
+        var document = context.ParseReused(header + "\n%%{init: {\"json\":{\"collapseDepth\":0}}}%%\n" + body);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.DoesNotContain(scene.Parts, p => p.Kind == ScenePartKind.Edge);
@@ -169,7 +169,7 @@ public sealed class YamlPixelTests {
     [InlineData("BT")]
     public void NestedYaml_UsesTheSameTableSemanticsAndSourceOwnership(string direction) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("yaml\ndirection " + direction + "\ntasks:\n  - name: Build\n    ready: true\n  - name: Test\nempty: []\n");
+        var document = context.ParseReused("yaml\ndirection " + direction + "\ntasks:\n  - name: Build\n    ready: true\n  - name: Test\nempty: []\n");
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Empty(document.Diagnostics.ToArray());
         var edges = scene.Parts.Where(p => p.Kind == ScenePartKind.Edge).ToArray();
@@ -192,7 +192,7 @@ public sealed class YamlPixelTests {
     [Fact]
     public void YamlPathsStylesAndDepthControls_ResolveDecodedKeysWithoutExtraTables() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("---\nconfig: {json: {collapseDepth: 0}}\n---\nyaml\n[\"first name\"]@{ view: expanded }\nstyle [\"first name\"].nested.value color:#880000,font-weight:bold\n'first name': {nested: {value: 42}}\nother: {hidden: 1}");
+        var document = context.ParseReused("---\nconfig: {json: {collapseDepth: 0}}\n---\nyaml\n[\"first name\"]@{ view: expanded }\nstyle [\"first name\"].nested.value color:#880000,font-weight:bold\n'first name': {nested: {value: 42}}\nother: {hidden: 1}");
         Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions(), null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         var number = Assert.Single(builder.Labels.Where(l => l.Value == "42"));
@@ -211,7 +211,7 @@ public sealed class YamlPixelTests {
     [InlineData("[]", "[ ]")]
     public void ScalarAndEmptyYamlRoots_RemainVisible(string value, string expected) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("yaml\n" + value);
+        var document = context.ParseReused("yaml\n" + value);
         Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions(), null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Contains(builder.Labels, l => l.Value == expected);
@@ -222,7 +222,7 @@ public sealed class YamlPixelTests {
     [Fact]
     public void FoldedBlocks_DrawOnOneLineWhileLiteralBlocksKeepTheirLines() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("yaml\ne: |-\n  line1\n  line2\nf: >\n  folded\n  text\n");
+        var document = context.ParseReused("yaml\ne: |-\n  line1\n  line2\nf: >\n  folded\n  text\n");
         Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions(), null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Single(builder.Labels.Where(l => l.Value == "line1"));
@@ -236,7 +236,7 @@ public sealed class YamlPixelTests {
     public void SharedStatements_BeforeTheYamlDocumentStyleAndDescribeIt() {
         const string source = "yaml\ndirection TB\nclassDef hot fill:#fff5ad\nclass a hot\nstyle a.b color:#aa0000\naccTitle: T\naccDescr: D\na:\n  b: 1\n  c: false\n  d: ~\n";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal("T", scene.AccessibleTitle);

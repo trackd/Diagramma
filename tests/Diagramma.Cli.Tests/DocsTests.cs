@@ -134,7 +134,7 @@ public sealed class DocsTests : IDisposable {
         _folder.Write("page.md", "text\n\n```mermaid\nflowchart LR\nA[x --> B\n```\n");
         Result run = Docs("--check");
         Assert.Equal(1, run.Code);
-        Assert.Contains("page.md(5,2): error MD102: ", run.Error, StringComparison.Ordinal);
+        Assert.Contains("page.md(5,2): error DGM102: ", run.Error, StringComparison.Ordinal);
     }
 
     [Fact]

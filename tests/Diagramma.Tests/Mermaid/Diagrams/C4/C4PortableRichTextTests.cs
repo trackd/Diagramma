@@ -11,7 +11,7 @@ public sealed class C4PortableRichTextTests {
     public void AlwaysOnMarkdown_StylesAuthoredFieldsAndRetainsRelationSemantics(bool modern) {
         const string source = "%%{init:{\"markdownAlwaysOn\":true}}%%\nC4Container\ntitle *Heading*\nEnterprise_Boundary(scope,\"*Scope*\") {\nContainer(a,\"*Name*\",\"*Technology*\",\"**Description**\")\nSystem(b,\"Other\")\n}\nRel(a,b,\"**Uses**\",\"*Transport*\",\"**Details**\")";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Scene(document, modern);
         Assert.Empty(document.Diagnostics.ToArray());
         var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
@@ -31,7 +31,7 @@ public sealed class C4PortableRichTextTests {
     [InlineData(true)]
     public void ScopedFalse_KeepsPlainMarkersAndExplicitMarkdownStillStyles(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("%%{init:{\"markdownAlwaysOn\":true,\"c4\":{\"markdownAlwaysOn\":false}}}%%\nC4Context\nPerson(a,\"**Literal**\")\nPerson(b,\"`*Styled*`\")");
+        var document = context.ParseReused("%%{init:{\"markdownAlwaysOn\":true,\"c4\":{\"markdownAlwaysOn\":false}}}%%\nC4Context\nPerson(a,\"**Literal**\")\nPerson(b,\"`*Styled*`\")");
         var scene = Scene(document, modern);
         Assert.Contains(scene.Parts, part => part.Kind == ScenePartKind.Node && part.Text.StartsWith("**Literal**\n", StringComparison.Ordinal));
         var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));

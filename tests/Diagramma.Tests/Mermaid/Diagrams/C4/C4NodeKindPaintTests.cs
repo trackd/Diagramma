@@ -14,7 +14,7 @@ public sealed class C4NodeKindPaintTests {
         const string equivalent = "C4Context\nNode_L(group,\"Group\",\"SYSTEM\") {\nSystem(a,\"A\")\n}";
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var actual = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         var expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(equivalent, options));
         Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));

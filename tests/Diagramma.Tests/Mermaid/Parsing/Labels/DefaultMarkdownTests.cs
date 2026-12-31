@@ -131,7 +131,7 @@ public sealed class DefaultMarkdownTests {
 
     private static GeometryLabel[] Labels(string source) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         PixelSceneBuilder scene;
         Assert.True(source[0] switch {

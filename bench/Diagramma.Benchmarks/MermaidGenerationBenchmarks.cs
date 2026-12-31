@@ -279,7 +279,7 @@ public class GenerateAndDrawBenchmarks {
     [Benchmark]
     public bool WriteAndParse() {
         Write();
-        return _context.Parse(_destination.WrittenSpan).HasErrors;
+        return _context.ParseReused(_destination.WrittenSpan).HasErrors;
     }
 
     [Benchmark(Baseline = true)]

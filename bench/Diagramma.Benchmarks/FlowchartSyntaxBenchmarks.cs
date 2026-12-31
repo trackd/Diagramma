@@ -18,5 +18,5 @@ public class FlowchartSyntaxBenchmarks {
     public void Setup() => _source = Samples.Blocks[Family];
 
     [Benchmark]
-    public int ParseAst() => _context.Parse(_source).NodeCount;
+    public int ParseAst() => _context.ParseReused(_source).NodeCount;
 }

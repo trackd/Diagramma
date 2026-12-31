@@ -22,7 +22,7 @@ public sealed class C4ReadableTextTests {
     [MemberData(nameof(ElementRoles))]
     public void DefaultCardText_HasReadableContrastAcrossEveryRole(bool modern, string macro) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("C4Context\n" + macro + "(a,\"Target\")");
+        var document = context.ParseReused("C4Context\n" + macro + "(a,\"Target\")");
         string? title = null;
         var graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref title);
         Assert.NotNull(graph);
@@ -40,7 +40,7 @@ public sealed class C4ReadableTextTests {
     [InlineData(true)]
     public void ExplicitFontColor_OverridesTheAutomaticDefault(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("C4Context\nComponent_Ext(a,\"Target\")\nUpdateElementStyle(a,$fontColor=\"#112233\")");
+        var document = context.ParseReused("C4Context\nComponent_Ext(a,\"Target\")\nUpdateElementStyle(a,$fontColor=\"#112233\")");
         var scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.NotNull(scene);
         var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
@@ -54,7 +54,7 @@ public sealed class C4ReadableTextTests {
     [InlineData(true)]
     public void PaleExternalCards_KeepDarkTextThroughSvgAndCpu(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("C4Context\nComponent_Ext(a,\"Target\")");
+        var document = context.ParseReused("C4Context\nComponent_Ext(a,\"Target\")");
         var scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.NotNull(scene);
         var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
@@ -87,7 +87,7 @@ public sealed class C4ReadableTextTests {
     [Fact]
     public void LabelOfALoop_StandsClearOfTheLoop() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("C4Component\nContainerDb(a, \"Cache\", \"Stock\")\nSystem_Ext(b, \"Queue\", \"Queue\")\nRel_U(b, a, \"Reads\", \"Mail\")\nRelIndex(5, a, a, \"Web\")");
+        MermaidDocument document = context.ParseReused("C4Component\nContainerDb(a, \"Cache\", \"Stock\")\nSystem_Ext(b, \"Queue\", \"Queue\")\nRel_U(b, a, \"Reads\", \"Mail\")\nRelIndex(5, a, a, \"Web\")");
         Assert.True(((IPixelLayout)document.Parser!).Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out _));
         // The curve ends 14 px below the line between the elements.
         float line = Assert.Single(scene.Labels, label => label.Value == "Reads").Y + 8;

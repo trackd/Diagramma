@@ -15,7 +15,7 @@ public sealed class SwimlaneCaptionSpacingTests {
     public void SequentialNestedGroups_LeaveRoomForBothClosingAndOpeningBands(bool modern, string direction) {
         string source = "swimlane-beta " + direction + "\nsubgraph Team\nsubgraph first[First]\nA[Read] --> B[Write]\nend\nsubgraph second[Second]\nsubgraph third[Third]\nsubgraph fourth[Fourth]\nC[Confirm] --> D[Deliver]\nend\nend\nend\nend\nB --> C";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Render(document, modern, 300);
         Contains(scene, "Team", "first");
         Contains(scene, "Team", "second");
@@ -43,7 +43,7 @@ public sealed class SwimlaneCaptionSpacingTests {
         }
         source.Append("end\nend");
         using var context = new MermaidParserContext();
-        var document = context.Parse(source.ToString());
+        var document = context.ParseReused(source.ToString());
         var scene = Render(document, modern, 300);
         Contains(scene, "Team", "group");
         foreach (string id in new[] { "n0", "n74", "n149" })
@@ -65,7 +65,7 @@ public sealed class SwimlaneCaptionSpacingTests {
     public void EmptyNestedGroups_StayInsideTheirParentAfterEarlierTasks(bool modern, string direction) {
         string source = "swimlane-beta " + direction + "\nsubgraph Team\nBefore[Start]\nsubgraph outer[Outer]\nsubgraph empty[Empty group]\nend\nA[Read] --> B[Write]\nend\nend\nBefore --> A";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         foreach (float? width in new float?[] { null, 300, 600 }) {
             var scene = Render(document, modern, width);
             Contains(scene, "Team", "outer");
@@ -91,7 +91,7 @@ public sealed class SwimlaneCaptionSpacingTests {
     [InlineData(true, "BT")]
     public void AuthoredRankSpacing_RemainsTheMinimumBetweenCaptionFreeTasks(bool modern, string direction) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("%%{init:{'flowchart':{'rankSpacing':140}}}%%\n" + Source(direction, 2, multiline: true));
+        var document = context.ParseReused("%%{init:{'flowchart':{'rankSpacing':140}}}%%\n" + Source(direction, 2, multiline: true));
         var scene = Render(document, modern, 300);
         var a = Bounds(scene, "A");
         var b = Bounds(scene, "B");
@@ -116,7 +116,7 @@ public sealed class SwimlaneCaptionSpacingTests {
     [MemberData(nameof(Depths))]
     public void InnerRankGaps_ReserveCaptionsOnlyWhereTheyAppear(bool modern, string direction, int depth) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source(direction, depth, multiline: false));
+        var document = context.ParseReused(Source(direction, depth, multiline: false));
         ScenePart[]? original = null;
         foreach (float? width in new float?[] { null, 300, 600 }) {
             var scene = Render(document, modern, width);
@@ -137,7 +137,7 @@ public sealed class SwimlaneCaptionSpacingTests {
     [MemberData(nameof(Depths))]
     public void MultilineCaptions_KeepTheirInkAboveChildrenAndInsideOwners(bool modern, string direction, int depth) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source(direction, depth, multiline: true));
+        var document = context.ParseReused(Source(direction, depth, multiline: true));
         foreach (float? width in new float?[] { null, 300, 600 }) {
             var scene = Render(document, modern, width);
             AssertHierarchy(scene, depth);

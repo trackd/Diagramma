@@ -15,7 +15,7 @@ public sealed class ZenUmlDividerTextTests {
         string line = "== " + label + " == ";
         string source = "zenuml\r\n" + line + "\r\nApi.read()\r\nEnd.read()";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         int dividers = 0, calls = 0;
         foreach (var statement in document.Descendants<ZenUmlStatement>()) {
@@ -41,7 +41,7 @@ public sealed class ZenUmlDividerTextTests {
     public void MidlineDoubleEquals_DoesNotBecomeAnUnintendedDividerStatement() {
         const string source = "zenuml\nApi.read(); == Not a divider ==\nEnd.read()";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.True(document.HasErrors);
         int calls = 0;
         foreach (var statement in document.Descendants<ZenUmlStatement>()) {
@@ -60,7 +60,7 @@ public sealed class ZenUmlDividerTextAllocationTests {
         using var context = new MermaidParserContext();
         int length = 0;
         void Parse() {
-            var document = context.Parse(source, ZenUmlParser.Instance);
+            var document = context.ParseReused(source, ZenUmlParser.Instance);
             if (document.HasErrors)
                 throw new InvalidOperationException("Divider punctuation is opaque text.");
             foreach (var statement in document.Descendants<ZenUmlStatement>())

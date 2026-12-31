@@ -21,7 +21,7 @@ public sealed class EmbeddedDiagramTests {
     [InlineData("stateDiagram-v2\n  [*] --> auth\n  mermaid auth[\"Auth\"] {\n    sequenceDiagram\n      A->>B: hi\n  }\n  auth --> b\n")]
     public void Block_HasItsIdTitleAndInnerDocument(string source) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors, string.Join("; ", document.Diagnostics.ToArray()));
         EmbeddedDiagram block = Assert.Single(Blocks(document));
         Assert.Equal("auth", block.Id.ToString());
@@ -37,7 +37,7 @@ public sealed class EmbeddedDiagramTests {
     [InlineData("stateDiagram-v2\n  mermaid x {\n    sequenceDiagram\n      A->>B hi\n  }\n")]
     public void InnerError_IsReportedAtItsPlaceInTheOuterSource(string source) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Diagnostic error = Assert.Single(document.Diagnostics.ToArray(), static d => d.Severity == DiagnosticSeverity.Error);
         int line = source.IndexOf("A->>B hi", StringComparison.Ordinal);
         Assert.InRange(error.Span.Start, line, line + 8);
@@ -51,7 +51,7 @@ public sealed class EmbeddedDiagramTests {
     [InlineData("stateDiagram-v2\n  mermaid x {\n    flowchart\n  }\n  x : described\n", DiagnosticCode.DuplicateEmbeddedDiagram)]
     public void BadBlock_IsOneDiagnostic(string source, DiagnosticCode code) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Diagnostic error = Assert.Single(document.Diagnostics.ToArray(), static d => d.Severity == DiagnosticSeverity.Error);
         Assert.Equal(code, error.Code);
     }
@@ -65,7 +65,7 @@ public sealed class EmbeddedDiagramTests {
             source += $"mermaid b{i} {{\nflowchart LR\n";
         source += "a\n" + string.Concat(Enumerable.Repeat("}\n", depth));
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(rejected, document.Diagnostics.ToArray().Any(static d => d.Code == DiagnosticCode.EmbeddedDiagramTooDeep));
     }
 
@@ -98,7 +98,7 @@ public sealed class EmbeddedDiagramTests {
     public void Text_DrawsEveryTypeInItsBlock() {
         // Every type has a text drawing now, venn the last of them: its table is drawn in the block, not its type's name.
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("flowchart LR\n  mermaid x[\"T\"] {\n    venn-beta\n      set A\n  }\n");
+        MermaidDocument document = context.ParseReused("flowchart LR\n  mermaid x[\"T\"] {\n    venn-beta\n      set A\n  }\n");
         TextScene scene = MermaidDiagram.ArrangeText(document);
         Assert.Contains("Region", scene.ToText(), StringComparison.Ordinal);
         Assert.DoesNotContain("[venn]", scene.ToText(), StringComparison.Ordinal);
@@ -134,7 +134,7 @@ public sealed class EmbeddedDiagramTests {
 
         (string Svg, bool Warns) Draw(string configuration) {
             using var context = new MermaidParserContext();
-            MermaidDocument document = context.Parse(host + "\nmermaid B[\"In\"] {\n" + inner.Replace("{0}", configuration, StringComparison.Ordinal) + "\n}\n");
+            MermaidDocument document = context.ParseReused(host + "\nmermaid B[\"In\"] {\n" + inner.Replace("{0}", configuration, StringComparison.Ordinal) + "\n}\n");
             PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
             bool warns = Blocks(document).Any(static block => block.Document!.Diagnostics.ToArray().Any(static diagnostic => diagnostic.Code == DiagnosticCode.EmbeddedConfigurationIgnored))
                 || document.Diagnostics.ToArray().Any(static diagnostic => diagnostic.Code == DiagnosticCode.EmbeddedConfigurationIgnored);
@@ -170,7 +170,7 @@ public sealed class EmbeddedDiagramHostileTests {
     public void ParsesAndArrangesBeforeTheDeadline(string source) {
         HostileInputTests.Within(() => {
             using var context = new MermaidParserContext();
-            MermaidDocument document = context.Parse(source);
+            MermaidDocument document = context.ParseReused(source);
             OrNull.Arrange(document);
             OrNull.ArrangeText(document);
         });

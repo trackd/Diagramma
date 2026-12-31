@@ -32,7 +32,7 @@ public sealed class CompassWorkTests {
 
     private static (long Steps, bool Warned, int Edges) Draw(string source, float? width = null, SecurityProfile? security = null) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         PixelRouter.SearchWork.t_taken = 0;
         PixelScene? scene = OrNull.Arrange(document, new PixelLayoutOptions { Width = width, Security = security });
         Assert.NotNull(scene);

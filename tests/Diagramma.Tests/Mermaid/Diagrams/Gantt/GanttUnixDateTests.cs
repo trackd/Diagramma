@@ -11,7 +11,7 @@ public sealed class GanttUnixDateTests {
     public void UnixDates_PreserveValuesSpansAndReadableAxis(string format, string from, string to, int startMilliseconds, int endMilliseconds) {
         string source = "gantt\ndateFormat " + format + "\naxisFormat %s\nTask : task, " + from + ", " + to;
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         GanttTask task = default;
         int count = 0;
@@ -30,9 +30,9 @@ public sealed class GanttUnixDateTests {
             Assert.Contains("Task", SvgEncoder.EncodeToString(scene, new RasterOptions()));
         }
         for (int i = 0; i < 4; i++)
-            Assert.False(context.Parse(source).HasErrors);
-        long allocated = Allocations.Measure(() => context.Parse(source));
-        MermaidDocument reused = context.Parse(source);
+            Assert.False(context.ParseReused(source).HasErrors);
+        long allocated = Allocations.Measure(() => context.ParseReused(source));
+        MermaidDocument reused = context.ParseReused(source);
         Assert.False(reused.HasErrors);
         Assert.Equal(0, allocated);
     }
@@ -46,7 +46,7 @@ public sealed class GanttUnixDateTests {
         // Mermaid 13 reads dates when it schedules, after parsing: its schedule rejects the start, not its parser.
         string source = "gantt\ndateFormat " + format + "\nBad : " + invalid + ", 1s\nGood : 0, 1s";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal((DiagnosticSeverity.Warning, DiagnosticCode.InvalidDate), (diagnostic.Severity, diagnostic.Code));
         Assert.Equal(invalid, document.Text(diagnostic.Span).ToString());
@@ -67,7 +67,7 @@ public sealed class GanttUnixDateTests {
     [InlineData("dateFormat YYYY-MM-DD\ntickInterval 1week\naxisFormat %m-%d\nLondon : 2024-12-01, 7d\nLondon : 202-12-01, 7d", 2)]
     public void MermaidReads_TimeOnlyAndOddDates(string body, int tasks) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("gantt\n" + body);
+        MermaidDocument document = context.ParseReused("gantt\n" + body);
         Assert.False(document.HasErrors);
         var read = new List<GanttTask>();
         foreach (GanttTask item in document.Descendants<GanttTask>())

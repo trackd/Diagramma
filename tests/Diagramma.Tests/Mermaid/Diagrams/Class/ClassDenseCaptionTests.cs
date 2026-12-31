@@ -21,7 +21,7 @@ public sealed class ClassDenseCaptionTests {
         string edges = direction == "BT" ? "A --> X\nB --> Y\nC --> Z" : "X --> A\nY --> B\nZ --> C";
         string source = "classDiagram\ndirection " + direction + "\n" + (nested ? "namespace Outer { " + group + " }" : group) + "\n" + edges;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var graph = ClassLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic })!;
         var builder = new PixelSceneBuilder();
         var size = graph.Draw(builder, null, keep: true);
@@ -55,7 +55,7 @@ public sealed class ClassDenseCaptionTests {
         const string group = "namespace N[\"Core\"] { class A\nclass B\nclass C }";
         const string source = "classDiagram\ndirection BT\n" + group + "\nA --> X\nB --> Y\nC --> Z";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var graph = ClassLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic })!;
         var builder = new PixelSceneBuilder();
         var size = graph.Draw(builder, null, keep: true);

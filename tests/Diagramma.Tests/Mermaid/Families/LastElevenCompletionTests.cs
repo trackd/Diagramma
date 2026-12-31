@@ -66,7 +66,7 @@ public sealed class LastElevenCompletionTests {
         if (crlf)
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         if (type == "class" && id == "identifierWhitespace") {
             Assert.False(document.HasErrors);
             Assert.Contains(All<ClassNode>(document), item => item.Id.SequenceEqual("Recovered"));
@@ -276,7 +276,7 @@ public sealed class LastElevenCompletionTests {
     public void SwimlaneGroupEndpoints_FitSceneInEveryDirection(string direction) {
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             using var context = new MermaidParserContext();
-            var document = context.Parse($"swimlane-beta {direction}\nsubgraph L\na[Request]\nend\nsubgraph M\nb[Reply]\nend\na --> M\nL --> b\nL --> M\na --> b");
+            var document = context.ParseReused($"swimlane-beta {direction}\nsubgraph L\na[Request]\nend\nsubgraph M\nb[Reply]\nend\na --> M\nL --> b\nL --> M\na --> b");
             var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
             Assert.Empty(document.Diagnostics.ToArray());
             Assert.Equal(4, scene.Parts.Count(part => part.Kind == ScenePartKind.Edge));
@@ -296,7 +296,7 @@ public sealed class LastElevenCompletionTests {
         string source = corpus.RootElement.GetProperty("cases").EnumerateArray().Single(item => item.GetProperty("id").GetString() == "basic").GetProperty("source").GetString()!;
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, Width = width }));
             Assert.False(document.HasErrors);
             var labels = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value).ToArray();

@@ -7,7 +7,7 @@ namespace Diagramma.Tests.Mermaid.Diagrams.State;
 [Collection(SerialImaging.Name)]
 public sealed class StateAuthoredContrastTests {
     private static (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) Draw(MermaidParserContext context, string source, bool modern) {
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var graph = StateLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.NotNull(graph);
         var builder = new PixelSceneBuilder();

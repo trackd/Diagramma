@@ -54,7 +54,7 @@ public class HostileGrowthTests {
         for (int run = 0; run < 3; run++) {
             using var context = new MermaidParserContext();
             long before = GC.GetAllocatedBytesForCurrentThread();
-            MermaidDocument document = context.Parse(source);
+            MermaidDocument document = context.ParseReused(source);
             PixelScene? scene = OrNull.Arrange(document, new PixelLayoutOptions { Now = new DateTime(2026, 1, 7) });
             Assert.True(scene is not null, string.Join("; ", document.Diagnostics.ToArray().Select(static diagnostic => diagnostic.Message)));
             new ImageRenderer().RenderSvg(scene);
@@ -101,7 +101,7 @@ public class HostileGrowthTests {
     public void CrowdedBlock_StaysWithinItsSearchSteps() {
         string source = Lines("block-beta\ncolumns 25", 850, i => i < 600 ? I($"b{i}[\"block {i}\"]") : I($"b{i * 7919 % 600} -- \"lab\" --> b{((i * 104729) + 1) % 600}"));
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         PixelRouter.SearchWork.t_taken = 0;
         Assert.NotNull(MermaidDiagram.Arrange(document));
         Assert.InRange(PixelRouter.SearchWork.t_taken, 1, (2 * PixelRouter.SearchWork.Limit) - 1);
@@ -112,7 +112,7 @@ public class HostileGrowthTests {
     [Fact]
     public void GanttMarkersOnOneDay_HaveTheirLabelsApart() {
         using var context = new MermaidParserContext();
-        PixelScene? scene = OrNull.Arrange(context.Parse(Lines("gantt\ndateFormat YYYY-MM-DD\nsection S\ntask :t, 2024-01-01, 30d", 300, i => I($"v{i} :vert, v{i}, 2024-01-15, 0d"))));
+        PixelScene? scene = OrNull.Arrange(context.ParseReused(Lines("gantt\ndateFormat YYYY-MM-DD\nsection S\ntask :t, 2024-01-01, 30d", 300, i => I($"v{i} :vert, v{i}, 2024-01-15, 0d"))));
         Assert.NotNull(scene);
         // 300 labels of at least 15 px each.
         string svg = new ImageRenderer().RenderSvg(scene), box = svg[(svg.IndexOf("viewBox=\"", StringComparison.Ordinal) + 9)..];

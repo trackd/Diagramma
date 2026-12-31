@@ -10,7 +10,7 @@ namespace Diagramma.Tests.Mermaid.Diagrams.Class;
 public sealed class ClassCellCompartmentTests {
     private static string Draw(string source, CellCharset charset = CellCharset.Unicode) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         TextScene scene = Assert.IsType<TextScene>(OrNull.ArrangeText(document, new TextLayoutOptions { Width = 160 }));
         return scene.ToText(charset);
     }

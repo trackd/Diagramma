@@ -25,7 +25,7 @@ public sealed class AgentflowScalarKeyTests {
         if (crlf)
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(entry.GetProperty("error").GetBoolean(), document.HasErrors);
         var nodes = new List<AgentflowNode>();
         foreach (AgentflowNode node in document.Descendants<AgentflowNode>())
@@ -47,7 +47,7 @@ public sealed class AgentflowScalarKeyTests {
             Assert.Equal("Recovered", Assert.Single(scene.Parts, part => part.Id == "B").Text);
             Assert.Equal(entry.GetProperty("nodes")[0].GetProperty("label").GetString(), Assert.Single(scene.Parts, part => part.Id == "A").Text);
         }
-        MermaidDocument fresh = context.Parse("agentflow-beta\nFresh[Fresh]");
+        MermaidDocument fresh = context.ParseReused("agentflow-beta\nFresh[Fresh]");
         Assert.False(fresh.HasErrors);
         Assert.Empty(fresh.Diagnostics.ToArray());
     }
@@ -56,7 +56,7 @@ public sealed class AgentflowScalarKeyTests {
     public void ScalarKeyNormalization_PreservesAuthoredSpansAndQuotedDistinctions() {
         using var context = new MermaidParserContext();
         const string source = "agentflow-beta\nA@{: empty, 0x10: number, FALSE: boolean, \"~\": text, [null]: sequence, label: Work}";
-        using MermaidDocument document = context.Parse(source);
+        using MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         var properties = new List<FlowchartNodeProperty>();
         foreach (FlowchartNodeProperty property in document.Descendants<FlowchartNodeProperty>())

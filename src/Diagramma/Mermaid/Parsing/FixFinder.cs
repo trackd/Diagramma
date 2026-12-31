@@ -554,7 +554,7 @@ internal sealed class FixFinder : IDisposable {
     /// <summary>Reads a text, and draws it when asked and when it has no error, for what only the drawing says.</summary>
     private MermaidDocument Read(string source, bool draw) {
         _left -= (source.Length + 1) * (draw ? DrawingCost : 1);
-        MermaidDocument document = _reader.Parse(source);
+        MermaidDocument document = _reader.ParseReused(source);
         if (draw && SceneParser.Arrange(document, (LayoutSettings)PixelLayoutOptions.Default with { DrawnOnce = true }) is { } scene)
             new PixelScene.Once(scene).Dispose();
         return document;

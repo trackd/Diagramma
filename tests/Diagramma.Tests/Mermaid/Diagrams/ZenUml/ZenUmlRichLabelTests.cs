@@ -15,7 +15,7 @@ public sealed class ZenUmlRichLabelTests {
     public void ParticipantMarkup_KeepsRawSyntaxAndVisibleHitText(string label, string expected) {
         string source = "zenuml\nApi as \"" + label + "\"\nApi.read()";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.False(document.HasErrors);
         Assert.Equal(expected, Assert.Single(scene.Parts, part => part.Id == "Api").Text);
@@ -29,7 +29,7 @@ public sealed class ZenUmlRichLabelTests {
     public void MessageMarkup_RetainsEmphasisAndUnnumberedVisibleMetadata() {
         const string source = "%%{init:{\"zenuml\":{\"showSequenceNumbers\":true}}}%%\nzenuml\nClient->Api: **Read** <b>value</b>";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions(), null, out var drawing, out var size));
         var scene = drawing.Build(size.X, size.Y);
         Assert.Equal("**Read** value", Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge).Text);

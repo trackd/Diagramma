@@ -26,7 +26,7 @@ public sealed class AgentflowMetadataKeyTests {
         if (crlf)
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(expected.GetProperty("error").GetBoolean(), document.HasErrors);
         var nodes = new List<AgentflowNode>();
         foreach (AgentflowNode node in document.Descendants<AgentflowNode>())
@@ -49,7 +49,7 @@ public sealed class AgentflowMetadataKeyTests {
             PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
             Assert.Equal("Recovered", Assert.Single(scene.Parts, part => part.Id == "B").Text);
         }
-        MermaidDocument fresh = context.Parse("agentflow-beta\nFresh[Fresh]");
+        MermaidDocument fresh = context.ParseReused("agentflow-beta\nFresh[Fresh]");
         Assert.False(fresh.HasErrors);
         Assert.Empty(fresh.Diagnostics.ToArray());
     }
@@ -58,7 +58,7 @@ public sealed class AgentflowMetadataKeyTests {
     public void NormalizedKeys_DecodeWithoutReplacingAuthoredKeyAndValueSpans() {
         using var context = new MermaidParserContext();
         const string source = "agentflow-beta\nA@{\"\\u006cabel\": Changed, \"a:b\": ignored}";
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         var properties = new List<FlowchartNodeProperty>();
         foreach (FlowchartNodeProperty property in document.Descendants<FlowchartNodeProperty>())
@@ -70,7 +70,7 @@ public sealed class AgentflowMetadataKeyTests {
         Assert.Equal("Changed", Assert.Single(scene.Parts).Text);
         Assert.DoesNotContain(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
         Assert.Equal(raw, properties.Select(property => (property.KeySpan, property.ValueSpan, Key: property.Key.ToString(), Value: property.Value.ToString())).ToArray());
-        MermaidDocument ordinary = context.Parse("flowchart TD\nA@{shape: rect}");
+        MermaidDocument ordinary = context.ParseReused("flowchart TD\nA@{shape: rect}");
         foreach (FlowchartNodeProperty property in ordinary.Descendants<FlowchartNodeProperty>())
             Assert.Equal(property.Key.ToString(), property.GetKeyText());
     }

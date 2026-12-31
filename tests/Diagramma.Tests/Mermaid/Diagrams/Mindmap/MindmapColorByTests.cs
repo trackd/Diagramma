@@ -9,7 +9,7 @@ public sealed class MindmapColorByTests {
 
     private static int[] Fills(string preamble) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(preamble + Tree);
+        MermaidDocument document = context.ParseReused(preamble + Tree);
         string? caption = null;
         PixelGraph graph = MindmapLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic }, ref caption)!;
         return [.. graph.Boxes.Select(static box => box.Fill!.Value)];
@@ -41,7 +41,7 @@ public sealed class MindmapColorByTests {
         // Mermaid 13 (diagram-mindmap paint.ts, the classic rules): the root fills git0, an author's too (mindmap.md's
         // colorBy example sets #374151), with text that reads on it.
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("---\nconfig:\n  " + config + "\n---\n" + Tree);
+        MermaidDocument document = context.ParseReused("---\nconfig:\n  " + config + "\n---\n" + Tree);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         string? caption = null;
         PixelGraph graph = MindmapLayout.Arrange(document, options, ref caption)!;

@@ -19,9 +19,9 @@ internal readonly ref struct ThreadParser {
     }
 
     internal MermaidDocument Parse(string source, SecurityProfile? security = null) =>
-        security?.Types is { } types ? _context.Parse(source, types) : _context.Parse(source);
+        security?.Types is { } types ? _context.ParseReused(source, types) : _context.ParseReused(source);
 
-    internal MermaidDocument Parse(ReadOnlySpan<char> source) => _context.Parse(source);
+    internal MermaidDocument Parse(ReadOnlySpan<char> source) => _context.ParseReused(source);
 
     public void Dispose() => t_spare = _context;
 }

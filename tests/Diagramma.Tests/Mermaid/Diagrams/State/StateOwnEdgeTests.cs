@@ -17,7 +17,7 @@ public sealed class StateOwnEdgeTests {
     [MemberData(nameof(Looks))]
     public void DrawsTheTransitionsInsideTheCompositeState(bool modern, string direction) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("stateDiagram-v2\ndirection " + direction + "\nstate A {\n  B --> C\n}\nA --> B : enter\nB --> A : leave\nA --> C");
+        var document = context.ParseReused("stateDiagram-v2\ndirection " + direction + "\nstate A {\n  B --> C\n}\nA --> B : enter\nB --> A : leave\nA --> C");
         var graph = Assert.IsType<PixelGraph>(StateLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
         var builder = new PixelSceneBuilder();
         var size = graph.Draw(builder, null, keep: true);
@@ -57,7 +57,7 @@ public sealed class StateOwnEdgeTests {
     [Fact]
     public void ReachesAStateInANestedComposite() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("stateDiagram-v2\nstate A {\n  state D {\n    B --> C\n  }\n}\nA --> C : deep");
+        var document = context.ParseReused("stateDiagram-v2\nstate A {\n  state D {\n    B --> C\n  }\n}\nA --> C : deep");
         var graph = Assert.IsType<PixelGraph>(StateLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         int a = Index(graph, "A"), c = Index(graph, "C");
         ReadOnlySpan<Vector2> route = graph.Graph.Route(Edge(graph, a, c));

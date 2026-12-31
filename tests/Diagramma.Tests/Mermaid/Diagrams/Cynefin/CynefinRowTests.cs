@@ -30,7 +30,7 @@ public sealed partial class CynefinRowTests {
     [InlineData("cynefin: x y", 9)]
     public void HeaderColon_RefusesAWordAfterIt(string header, int column) {
         using var context = new MermaidParserContext();
-        using MermaidDocument document = context.Parse(header + "\n" + Body);
+        using MermaidDocument document = context.ParseReused(header + "\n" + Body);
         Assert.Null(OrNull.Arrange(document));
         Assert.Equal(column, document.Diagnostics.ToArray().First(static d => d.Severity == DiagnosticSeverity.Error).Span.Start);
     }
@@ -42,11 +42,11 @@ public sealed partial class CynefinRowTests {
     [Fact]
     public void Budgets_FailAtTheFirstItemOrTransitionOverThem() {
         using var context = new MermaidParserContext();
-        using MermaidDocument items = context.Parse("cynefin-beta\ncomplex \"a\" \"b\" \"c\"");
+        using MermaidDocument items = context.ParseReused("cynefin-beta\ncomplex \"a\" \"b\" \"c\"");
         Assert.Null(OrNull.Arrange(items, new PixelLayoutOptions { MaxNodes = 2 }));
         Assert.Contains(items.Diagnostics.ToArray(), static d => d.Code == DiagnosticCode.TooManyNodes);
 
-        using MermaidDocument moves = context.Parse("cynefin-beta\ncomplex --> clear\nclear --> chaotic");
+        using MermaidDocument moves = context.ParseReused("cynefin-beta\ncomplex --> clear\nclear --> chaotic");
         Assert.Null(OrNull.Arrange(moves, new PixelLayoutOptions { MaxEdges = 1 }));
         Assert.Contains(moves.Diagnostics.ToArray(), static d => d.Code == DiagnosticCode.TooManyEdges);
         Assert.NotNull(MermaidDiagram.Arrange("cynefin-beta\ncomplex \"a\" \"b\"\ncomplex --> clear", new PixelLayoutOptions { MaxNodes = 2, MaxEdges = 1 }));

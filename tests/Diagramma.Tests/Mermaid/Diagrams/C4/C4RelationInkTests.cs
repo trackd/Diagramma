@@ -66,7 +66,7 @@ public sealed class C4RelationInkTests {
 
     private static PixelSceneBuilder Draw(string source, DiagramTheme theme, out PixelGraph graph) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         string? caption = null;
         var options = new PixelLayoutOptions { DefaultTheme = theme };
         graph = Assert.IsType<PixelGraph>(source.Contains("c4-beta", StringComparison.Ordinal)

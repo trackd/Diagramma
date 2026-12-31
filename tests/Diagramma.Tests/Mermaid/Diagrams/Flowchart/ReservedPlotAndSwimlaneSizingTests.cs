@@ -12,7 +12,7 @@ public sealed class ReservedPlotAndSwimlaneSizingTests {
     [Fact]
     public void InvalidScopedWidth_WarnsOnceAndIsTheDefault() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("%%{init:{\"flowchart\":{\"useMaxWidth\":false},\"swimlane\":{\"useMaxWidth\":\"invalid\"}}}%%\n" + Lanes);
+        var document = context.ParseReused("%%{init:{\"flowchart\":{\"useMaxWidth\":false},\"swimlane\":{\"useMaxWidth\":\"invalid\"}}}%%\n" + Lanes);
         for (int retry = 0; retry < 2; retry++) {
             var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
             Assert.True(scene.UseMaxWidth);
@@ -78,7 +78,7 @@ public sealed class ReservedPlotAndSwimlaneSizingTests {
     [InlineData(101)]
     public void InvalidReservation_WarnsOnceAtTheSourceValue(int percent) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("%%{init:{\"xyChart\":{\"plotReservedSpacePercent\":" + percent + "}}}%%\n" + Chart);
+        var document = context.ParseReused("%%{init:{\"xyChart\":{\"plotReservedSpacePercent\":" + percent + "}}}%%\n" + Chart);
         for (int retry = 0; retry < 2; retry++) {
             Assert.IsType<PixelScene>(OrNull.Arrange(document));
             var warning = Assert.Single(document.Diagnostics.ToArray());
@@ -112,7 +112,7 @@ public sealed class ReservedPlotAndSwimlaneSizingTests {
 
     private static PixelScene Render(string source, bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
         }));

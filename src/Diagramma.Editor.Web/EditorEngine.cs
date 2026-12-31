@@ -48,7 +48,7 @@ public sealed partial class EditorEngine : IDisposable {
                 isTooLong = true;
             else {
                 (_drawnSource, _drawn) = (null, null);
-                document = _reader.Parse(source);
+                document = _reader.ParseReused(source);
                 (_drawnSource, _drawn) = (source, document);
                 type = Name(document.Type);
                 if (MermaidDiagram.TryArrange(document, out scene, new PixelLayoutOptions { DefaultTheme = theme, Width = width, Security = security, IncludeSource = includeSource }))
@@ -567,7 +567,7 @@ public sealed partial class EditorEngine : IDisposable {
         json.StartObject();
         json.Text("severity", severity switch { DiagnosticSeverity.Error => "error", DiagnosticSeverity.Warning => "warning", _ => "info" });
         json.Text("code", code is { } known ? known.ToString() : "Failed");
-        json.Text("id", code is { } numbered ? string.Create(CultureInfo.InvariantCulture, $"MD{(int)numbered}") : "");
+        json.Text("id", code is { } numbered ? string.Create(CultureInfo.InvariantCulture, $"DGM{(int)numbered}") : "");
         json.Range(span);
         json.Number("line", line);
         json.Number("column", column);

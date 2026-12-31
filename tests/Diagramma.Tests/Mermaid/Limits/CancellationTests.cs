@@ -52,7 +52,7 @@ public sealed class CancellationTests {
 
     public static TheoryData<string> Calls() => [.. s_calls.Keys];
 
-    private static MermaidDocument Parsed() => new MermaidParserContext().Parse(Source);
+    private static MermaidDocument Parsed() => new MermaidParserContext().ParseReused(Source);
     private static FlowchartBuilder Built() => MermaidDiagram.Flowchart().Nodes("Cart", "Paid").Edge("Cart", "Paid", "pays");
 
     [Theory]
@@ -101,7 +101,7 @@ public sealed class CancellationTests {
     [InlineData(true)]
     public void Deadline_StopsARunningLayout(bool text) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(Source);
+        MermaidDocument document = context.ParseReused(Source);
         SecurityProfile late = SecurityProfile.Standard with { Deadline = TimeSpan.FromTicks(1) };
         bool Draw(SecurityProfile? security) => text
             ? OrNull.ArrangeText(document, new TextLayoutOptions { Security = security }) is not null
@@ -144,7 +144,7 @@ public sealed class CancellationTests {
         var images = new ImageRenderer();
         SecurityProfile security = SecurityProfile.Strict with { Deadline = TimeSpan.FromMinutes(5) };
         string? Draw(CancellationToken token) {
-            MermaidDocument document = reader.Parse(source);
+            MermaidDocument document = reader.ParseReused(source);
             PixelScene? scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 400, Security = security }, token);
             return scene is not null && images.TryRenderSvg(scene, out string? svg, new ImageOptions { Security = security }, token) ? svg : null;
         }
@@ -179,7 +179,7 @@ public sealed class CancellationTests {
     public void StoppedDrawing_LeavesNothingBehind(string type) {
         const int Stops = 12;
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Comparison", type + ".mmd")));
+        MermaidDocument document = context.ParseReused(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Comparison", type + ".mmd")));
         var options = new PixelLayoutOptions { Now = new DateTime(2026, 1, 7) };
         var renderer = new ImageRenderer();
         using var rented = new RentedBuffers();

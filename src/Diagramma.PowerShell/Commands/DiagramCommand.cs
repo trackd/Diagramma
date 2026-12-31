@@ -60,7 +60,7 @@ public abstract class DiagramCommand : PSCmdlet, IDisposable {
         return false;
     }
 
-    /// <summary>A diagram's mistake, with the library's code as its id (<c>MD102</c>) and the place in the file it came from.</summary>
+    /// <summary>A diagram's mistake, with the library's code as its id (<c>DGM102</c>) and the place in the file it came from.</summary>
     private static ErrorRecord Mistake(MermaidException exception, object? target) {
         DiagnosticCode? code = exception.Diagnostics.IsEmpty ? null : exception.Diagnostics.Span[0].Code;
         ErrorCategory category = code is { } known && known.IsLimit() ? ErrorCategory.LimitsExceeded
@@ -74,7 +74,7 @@ public abstract class DiagramCommand : PSCmdlet, IDisposable {
         return record;
     }
 
-    private protected static string CodeOf(DiagnosticCode code) => string.Create(CultureInfo.InvariantCulture, $"MD{(int)code}");
+    private protected static string CodeOf(DiagnosticCode code) => string.Create(CultureInfo.InvariantCulture, $"DGM{(int)code}");
 
     /// <summary>
     /// The diagram that an object is: a <see cref="Diagram"/>, Mermaid text, or a builder. Anything else is an error, and null.

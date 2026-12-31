@@ -16,7 +16,7 @@ public sealed class WardleyWidthExportTests {
     public void FittedMaps_RetainSvgCaptionsCpuTitleInkAndNodeHitOwnership(bool modern, int width) {
         const string source = "wardley-beta\ntitle Tea\nanchor User [0.95, 0.63]\ncomponent Tea [0.79, 0.61]\ncomponent Kettle [0.43, 0.35]\nUser -> Tea\nTea -> Kettle";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width };
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.True(WardleyLayout.Arrange(document, options, null, out var builder, out _));

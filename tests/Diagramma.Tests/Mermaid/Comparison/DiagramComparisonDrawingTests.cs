@@ -242,7 +242,7 @@ public sealed class DiagramComparisonDrawingTests {
                         continue;
                     seen.Add(changes.Type);
                     foreach (bool signed in new[] { false, true }) {
-                        MermaidDocument union = new MermaidParserContext().Parse(changes.SourceOf(0, signed, out _));
+                        MermaidDocument union = new MermaidParserContext().ParseReused(changes.SourceOf(0, signed, out _));
                         Assert.True(!union.Diagnostics.ToArray().Any(static said => said.Severity == DiagnosticSeverity.Error && (int)said.Code < 300), $"{Path.GetFileName(file)} line {i + 1}:\n{union.Source}");
                     }
                 }

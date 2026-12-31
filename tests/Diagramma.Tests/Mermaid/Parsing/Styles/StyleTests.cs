@@ -57,7 +57,7 @@ public sealed class StyleTests {
     [InlineData("stroke-dasharray:5 5")]
     public void UnsupportedOrInvalidCss_IsDroppedFromTheDrawingWithAWarning(string css) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("flowchart TD\nA\nstyle A " + css);
+        MermaidDocument document = context.ParseReused("flowchart TD\nA\nstyle A " + css);
         Assert.NotNull(MermaidDiagram.ArrangeText(document));
         Assert.Single(document.Diagnostics.ToArray(), item => item.Code == DiagnosticCode.AsciiDropped);
     }

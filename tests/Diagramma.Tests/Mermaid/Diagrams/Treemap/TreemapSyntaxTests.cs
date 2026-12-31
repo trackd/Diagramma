@@ -58,7 +58,7 @@ public sealed class TreemapSyntaxTests {
     [InlineData("treemap\n\"a\": 1:::bad name", DiagnosticCode.InvalidItem)]
     [InlineData("treemap\nclassDef x fill:red", DiagnosticCode.InvalidStyle)]
     public void MalformedLines_ReportOnceAndResume(string source, DiagnosticCode code) {
-        using MermaidDocument document = new MermaidParserContext().Parse(source + "\n\"later\": 2", TreemapParser.Instance);
+        using MermaidDocument document = new MermaidParserContext().ParseReused(source + "\n\"later\": 2", TreemapParser.Instance);
         Assert.Equal(code, Assert.Single(Codes(document)));
         Assert.Equal("later", All<TreemapItem>(document).Last().Label.ToString());
         Assert.False(MermaidDiagram.TryArrangeText(source, out _));
@@ -132,7 +132,7 @@ public sealed class TreemapSyntaxTests {
 
     [Fact]
     public void ItemsUnderALeaf_JoinTheLeafsParent() {
-        using MermaidDocument document = new MermaidParserContext().Parse("treemap\n\"s\"\n \"a\": 1\n  \"b\": 2\n\"c\": 3", TreemapParser.Instance);
+        using MermaidDocument document = new MermaidParserContext().ParseReused("treemap\n\"s\"\n \"a\": 1\n  \"b\": 2\n\"c\": 3", TreemapParser.Instance);
         Assert.Empty(Codes(document));
         List<TreemapItem> items = All<TreemapItem>(document);
         Assert.Equal(["s", "a", "b", "c"], items.Select(item => item.Label.ToString()));
@@ -144,7 +144,7 @@ public sealed class TreemapSyntaxTests {
     [InlineData("treemap\n\"a\": 1", 11, DiagnosticCode.LayoutFailed)]
     public void Layout_ReportsRendererLimits(string source, int width, DiagnosticCode code) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source, TreemapParser.Instance);
+        MermaidDocument document = context.ParseReused(source, TreemapParser.Instance);
         Assert.False(document.HasErrors);
         Assert.False(TreemapLayout.Arrange(document, width, null, out _));
         Assert.Equal(code, Assert.Single(Codes(document)));
@@ -159,7 +159,7 @@ public sealed class TreemapSyntaxTests {
         using var context = new MermaidParserContext();
         foreach (int sections in (int[])[MermaidLimits.MaxDepth, MermaidLimits.MaxDepth + 1]) {
             string source = "treemap-beta\n" + string.Concat(Enumerable.Range(0, sections).Select(i => new string(' ', i) + $"\"s{i}\"\n")) + new string(' ', sections) + "\"leaf\": 1\n";
-            MermaidDocument document = context.Parse(source, TreemapParser.Instance);
+            MermaidDocument document = context.ParseReused(source, TreemapParser.Instance);
             Assert.False(document.HasErrors);
             bool drawn = pixels ? OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }) is not null : TreemapLayout.Arrange(document, 400, null, out _);
             Assert.Equal(sections == MermaidLimits.MaxDepth, drawn);
@@ -177,7 +177,7 @@ public sealed class TreemapSyntaxTests {
     public void Layout_DepthCapFollowsTheHostLimit(int limit, string? offending) {
         const string source = "treemap-beta\n\"s0\"\n \"s1\"\n  \"s2\"\n   \"s3\"\n    \"leaf\": 1\n";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         PixelScene? scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxDepth = limit });
         Assert.Equal(offending is null, scene is not null);
         if (offending is not null)
@@ -188,9 +188,9 @@ public sealed class TreemapSyntaxTests {
     public void Layout_CountsSectionsAndLeavesAgainstTheNodeLimit() {
         const string source = "treemap-beta\n\"A\"\n  \"B\": 1\n  \"C\": 2\n\"D\"\n  \"E\": 3\n";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = 5 }));
-        document = context.Parse(source);
+        document = context.ParseReused(source);
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = 3 }));
         Diagnostic error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal((DiagnosticCode.TooManyNodes, source.IndexOf("\"D\"", StringComparison.Ordinal)), (error.Code, error.Span.Start));
@@ -207,9 +207,9 @@ public sealed class TreemapSyntaxTests {
         string source = builder.ToString();
         using var context = new MermaidParserContext();
         for (int i = 0; i < 3; i++)
-            Assert.False(context.Parse(source).HasErrors);
-        Assert.Equal(0, Allocations.Measure(() => context.Parse(source)));
-        MermaidDocument document = context.Parse(source);
+            Assert.False(context.ParseReused(source).HasErrors);
+        Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source)));
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(100, All<TreemapItem>(document).Count);
         Assert.Equal(20, Kinds(Diagram(document).Node).Count(kind => kind == SyntaxKind.TreemapItem));
     }

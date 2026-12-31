@@ -99,8 +99,8 @@ public sealed class McpTests {
         Assert.True(good.GetProperty("structuredContent").GetProperty("valid").GetBoolean());
         Assert.Equal("The diagram is correct.", Text(good));
         JsonElement finding = bad.GetProperty("structuredContent").GetProperty("findings")[0];
-        Assert.Equal(("error", 2, 2, "MD102"), (finding.GetProperty("severity").GetString(), finding.GetProperty("line").GetInt32(), finding.GetProperty("column").GetInt32(), finding.GetProperty("code").GetString()));
-        Assert.Contains("line 2, column 2: error MD102: ", Text(bad), StringComparison.Ordinal);
+        Assert.Equal(("error", 2, 2, "DGM102"), (finding.GetProperty("severity").GetString(), finding.GetProperty("line").GetInt32(), finding.GetProperty("column").GetInt32(), finding.GetProperty("code").GetString()));
+        Assert.Contains("line 2, column 2: error DGM102: ", Text(bad), StringComparison.Ordinal);
         Assert.False(bad.GetProperty("isError").GetBoolean());
     }
 

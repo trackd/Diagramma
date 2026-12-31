@@ -16,7 +16,7 @@ public sealed class FlowchartMetadataIconTests {
             + (redeclare ? "service@{icon: \"test:service\", form: \"rounded\", label: \"Current\"}\n" : "")
             + "A[Task] --> service";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var resolver = new Resolver();
         var scene = Arrange(document, modern, resolver);
         Assert.Equal("Replacement", Assert.Single(scene.Parts, part => part.Id == "service").Text);
@@ -42,7 +42,7 @@ public sealed class FlowchartMetadataIconTests {
     public void MetadataIcon_FormsAndLabelPositionsKeepBothInsideTheNode(string family, bool modern, string form, bool above) {
         string metadata = "icon: \"test:service\", label: \"Alpha\", h: 60, pos: \"" + (above ? "t" : "b") + "\"" + (form.Length == 0 ? "" : ", form: \"" + form + "\"");
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source(family, metadata));
+        var document = context.ParseReused(Source(family, metadata));
         var scene = Arrange(document, modern, new Resolver());
         var svg = Svg(scene);
         var icon = Text(svg, "\ue001");
@@ -80,7 +80,7 @@ public sealed class FlowchartMetadataIconTests {
     public void MetadataIcon_ResolvesAtItsSourceValueAndKeepsItsSemanticLabel(string family, bool modern) {
         string source = Source(family, "icon: \"test:service\", form: \"circle\", label: \"Alpha\", pos: \"t\", h: 60");
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var resolver = new Resolver();
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
@@ -122,7 +122,7 @@ public sealed class FlowchartMetadataIconTests {
         if (crlf)
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var resolver = new Resolver();
         Arrange(document, true, resolver);
         var call = Assert.Single(resolver.Calls);
@@ -140,7 +140,7 @@ public sealed class FlowchartMetadataIconTests {
         string source = Source(family, "icon: \"test:first\", label: \"Earlier\", form: \"circle\", pos: \"t\", h: 60")
             + "\nA@{ icon: \"test:second\", label: \"Later\", form: null, pos: \"b\", h: null }";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var resolver = new Resolver();
         var first = Arrange(document, true, resolver);
         Assert.Equal("test:second", Assert.Single(resolver.Calls).Name);
@@ -153,7 +153,7 @@ public sealed class FlowchartMetadataIconTests {
         var second = Arrange(document, true, resolver);
         Assert.Equal(2, resolver.Calls.Count);
         Assert.NotNull(Text(Svg(second), "\ue002"));
-        context.Parse("flowchart TB\nUnrelated");
+        context.ParseReused("flowchart TB\nUnrelated");
         Assert.NotNull(Text(Svg(first), "\ue001"));
         Assert.Equal("Later", Assert.Single(first.Parts, part => part.Id == "A").Text);
     }
@@ -171,7 +171,7 @@ public sealed class FlowchartMetadataIconTests {
     public void MetadataIcon_ExplicitResetDoesNotResolveOrRetainTheOldGlyph(string family, string reset) {
         string source = Source(family, "icon: \"test:service\", label: \"Alpha\"") + "\nA@{ icon: " + reset + " }";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var resolver = new Resolver();
         var scene = Arrange(document, true, resolver);
         Assert.Empty(resolver.Calls);
@@ -186,7 +186,7 @@ public sealed class FlowchartMetadataIconTests {
     [InlineData("agentflow")]
     public void MetadataIcon_WithoutALabelDoesNotInventVisibleIdentifierText(string family) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source(family, "icon: \"test:service\""));
+        var document = context.ParseReused(Source(family, "icon: \"test:service\""));
         var scene = Arrange(document, true, new Resolver());
         Assert.Empty(Assert.Single(scene.Parts, part => part.Id == "A").Text);
         Assert.DoesNotContain(Svg(scene).Descendants(), element => element.Name.LocalName == "text" && element.Value == "A");
@@ -205,7 +205,7 @@ public sealed class FlowchartMetadataIconTests {
     [InlineData("1e309", 48, true)]
     public void MetadataIcon_HeightKeepsReadableBoundsAndWarnsAtUnsupportedValues(string value, float expected, bool warning) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source("flowchart", "icon: \"test:service\", label: \"Alpha\", h: " + value));
+        var document = context.ParseReused(Source("flowchart", "icon: \"test:service\", label: \"Alpha\", h: " + value));
         var scene = Arrange(document, true, new Resolver());
         Assert.Equal(expected, Number(Text(Svg(scene), "\ue001"), "font-size"));
         if (warning) {
@@ -224,7 +224,7 @@ public sealed class FlowchartMetadataIconTests {
     [InlineData("agentflow")]
     public void MetadataIcon_UnavailableHostAnswerKeepsTheLabelAndAVisiblePlaceholder(string family) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source(family, "icon: \"test:service\", label: \"Alpha\""));
+        var document = context.ParseReused(Source(family, "icon: \"test:service\", label: \"Alpha\""));
         var resolver = new Resolver { Available = false };
         for (int retry = 0; retry < 2; retry++) {
             var scene = Arrange(document, true, resolver);
@@ -244,7 +244,7 @@ public sealed class FlowchartMetadataIconTests {
     [InlineData("missing-font")]
     public void MetadataIcon_UnusableHostGlyphFallsBackAtTheAuthoredReference(string invalid) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source("flowchart", "icon: \"test:service\", label: \"Alpha\""));
+        var document = context.ParseReused(Source("flowchart", "icon: \"test:service\", label: \"Alpha\""));
         var scene = Arrange(document, true, new Resolver { Invalid = invalid });
         Assert.NotNull(Text(Svg(scene), "?"));
         Assert.NotNull(Text(Svg(scene), "Alpha"));
@@ -259,7 +259,7 @@ public sealed class FlowchartMetadataIconTests {
     [InlineData("agentflow")]
     public void MetadataIcon_PortableFallbackWorksWithoutAnIconPack(string family) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source(family, "icon: \"fa-star\", label: \"Alpha\""));
+        var document = context.ParseReused(Source(family, "icon: \"fa-star\", label: \"Alpha\""));
         var scene = Arrange(document, true, null);
         Assert.NotNull(Text(Svg(scene), "*"));
         Assert.Equal("Alpha", Assert.Single(scene.Parts, part => part.Id == "A").Text);
@@ -272,7 +272,7 @@ public sealed class FlowchartMetadataIconTests {
     [InlineData("agentflow")]
     public void MetadataIcon_MissingFormAndPositionFallBackWithoutLosingTheGlyph(string family) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source(family, "icon: \"test:service\", label: \"Alpha\", form: \"triangle\", pos: \"side\""));
+        var document = context.ParseReused(Source(family, "icon: \"test:service\", label: \"Alpha\", form: \"triangle\", pos: \"side\""));
         var scene = Arrange(document, true, new Resolver());
         var svg = Svg(scene);
         var icon = Text(svg, "\ue001");
@@ -293,7 +293,7 @@ public sealed class FlowchartMetadataIconTests {
     public void MetadataIcon_NarrowLayoutsKeepMeasuredGlyphRoomAndLabelOwnership(string family, bool modern) {
         const string label = "A readable task with enough words to wrap inside a narrow panel";
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source(family, "icon: \"test:service\", form: \"circle\", label: \"" + label + "\", h: 60"));
+        var document = context.ParseReused(Source(family, "icon: \"test:service\", form: \"circle\", label: \"" + label + "\", h: 60"));
         foreach (int width in new[] { 180, 600 }) {
             var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
                 DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, IconResolver = new Resolver(), Width = width,
@@ -319,7 +319,7 @@ public sealed class FlowchartMetadataIconTests {
         string source = Source("swimlane", "icon: \"test:service\", form: \"circle\", label: \"A readable task with enough words to wrap inside a narrow panel\", h: 60")
             .Replace("swimlane-beta LR", "swimlane-beta " + direction, StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, IconResolver = new Resolver(), Width = 180,
         }));
@@ -343,7 +343,7 @@ public sealed class FlowchartMetadataIconTests {
     [InlineData("agentflow")]
     public void MetadataIcon_SingleQuotedPropertiesKeepTheirUnquotedSourceValue(string family) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source(family, "icon: 'test:service', form: 'rounded', pos: 't', h: '60', label: \"Alpha\""));
+        var document = context.ParseReused(Source(family, "icon: 'test:service', form: 'rounded', pos: 't', h: '60', label: \"Alpha\""));
         var resolver = new Resolver();
         var scene = Arrange(document, true, resolver);
         var call = Assert.Single(resolver.Calls);
@@ -363,7 +363,7 @@ public sealed class FlowchartMetadataIconTests {
     [InlineData("agentflow")]
     public void MetadataIcon_CellModeDoesNotCallThePixelHostResolver(string family) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source(family, "icon: \"test:service\", label: \"Alpha\""));
+        var document = context.ParseReused(Source(family, "icon: \"test:service\", label: \"Alpha\""));
         var resolver = new Resolver();
         OrNull.Arrange(document, new PixelLayoutOptions { Mode = LayoutMode.Cells, IconResolver = resolver });
         Assert.Empty(resolver.Calls);

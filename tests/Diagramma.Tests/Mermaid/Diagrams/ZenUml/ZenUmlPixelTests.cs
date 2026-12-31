@@ -17,7 +17,7 @@ public sealed class ZenUmlPixelTests {
     public void FrameHeadings_ClearCrossingLifelinesWithoutErasingTheFollowingBorder(bool modern, string frame) {
         string source = "zenuml\nA\nMiddle\nC\n" + frame + "\nA->C: After";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         DiagramTheme theme = modern ? DiagramTheme.Default : DiagramTheme.Classic;
         var options = new PixelLayoutOptions { DefaultTheme = theme, Font = new LabelFont { Face = new ContentFont { Transparent = true } } };
         Assert.True(ZenUmlPixelLayout.Arrange(document, options, null, out var drawing, out var size));
@@ -97,7 +97,7 @@ public sealed class ZenUmlPixelTests {
         string invalid = new((char)codepoint, 1);
         string source = template.Replace("{0}", invalid, StringComparison.Ordinal).Replace("{{", "{", StringComparison.Ordinal).Replace("}}", "}", StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         Assert.Null(OrNull.Arrange(document));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
@@ -148,7 +148,7 @@ public sealed class ZenUmlPixelTests {
     [InlineData("zenuml\nA\nMiddle\nC\n// all the words of this comment\nA->C: Read", "all the words of this comment")]
     public void CrossingLifeline_IsClearedBehindTheWords(string source, string words) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic, Font = new LabelFont { Face = new ContentFont { Transparent = true } } };
         Assert.True(ZenUmlPixelLayout.Arrange(document, options, null, out var drawing, out var size));
         var label = Assert.Single(drawing.Labels, label => label.Value == words);
@@ -173,7 +173,7 @@ public sealed class ZenUmlPixelTests {
     public void ParticipantCaptions_RemainVisibleAtSupportedFontExtremes(int fontSize) {
         const string source = "zenuml\n@Service <<business>> Api\nApi.run()";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions { Font = new LabelFont { Size = fontSize } }, null, out var drawing, out var size));
         string captions = string.Concat(drawing.Labels.Select(label => label.Value));
         Assert.Contains("«business»", captions, StringComparison.Ordinal);
@@ -314,7 +314,7 @@ public sealed class ZenUmlPixelTests {
     public void LongGroupCaption_ReservesMeasuredHeightBeforeParticipantHeaders(int width) {
         string source = "zenuml\ngroup \"" + string.Concat(Enumerable.Repeat("Meaningful boundary caption ", 12)) + "\" {\nApi\nStore\n}\nApi->Store: Read";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions { Width = width }, null, out var drawing, out _));
         float headerTop = drawing.Labels.Where(label => label.Value is "Api" or "Store").Min(label => label.Y - label.FontSize / 2);
@@ -328,7 +328,7 @@ public sealed class ZenUmlPixelTests {
         const string body = "zenuml\nClient->Api: Read\nApi->Store: Load";
         const string source = "%%{init: {'zenuml':{'actorMargin':100,'mirrorActors':true,'showSequenceNumbers':true,'useMaxWidth':false}}}%%\n" + body;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions(), null, out var drawing, out var size));
         Assert.False(document.HasErrors);
         Assert.Contains(drawing.Labels, label => label.Value == "1");
@@ -350,7 +350,7 @@ public sealed class ZenUmlPixelTests {
     public void InvalidActorMargin_WarnsAtOriginalValueAndUsesReadableDefault(string value) {
         string source = "%%{init: {'zenuml':{'actorMargin':" + value + "}}}%%\nzenuml\nClient->Api: Read";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.NotNull(MermaidDiagram.Arrange(document));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticSeverity.Warning, diagnostic.Severity);
@@ -360,7 +360,7 @@ public sealed class ZenUmlPixelTests {
     [Fact]
     public void OutOfRangeAuthoredWidth_WarnsAtItsOriginalValueAndUsesAReadableDefault() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("zenuml\nApi 3000000000\nClient->Api: Read");
+        var document = context.ParseReused("zenuml\nApi 3000000000\nClient->Api: Read");
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.False(document.HasErrors);
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
@@ -376,7 +376,7 @@ public sealed class ZenUmlPixelTests {
     public void FigureCaptions_UseTheActorTextPaint() {
         const string source = "zenuml\n@Actor Client\nClient->Api: Read";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         var theme = DiagramTheme.Classic with { Background = 0xffffff, Text = 0x112233, ActorFill = 0x112233, ActorText = 0xffffff };
         Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out var drawing, out _));
         Assert.Equal(0xffffff, Assert.Single(drawing.Labels, label => label.Value == "Client").Color);
@@ -420,7 +420,7 @@ public sealed class ZenUmlPixelTests {
     public void Comments_AreVisibleNotesWithOriginalOwnership() {
         const string source = "zenuml\n// Important request\nClient->Api: Read";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions(), null, out var drawing, out var size));
         var scene = drawing.Build(size.X, size.Y);
         var note = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Note);
@@ -447,7 +447,7 @@ public sealed class ZenUmlPixelTests {
         var corpus = ZenUmlConformanceTests.Corpus();
         string source = corpus.Single(entry => entry!["id"]!.GetValue<string>() == id)!["source"]!.GetValue<string>();
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         JsonNode before = ZenUmlConformanceTests.Model(document);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
             Width = width, DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
@@ -478,8 +478,8 @@ public sealed class ZenUmlPixelTests {
         const string source = "zenuml\nApi.run() {\nStore.read()\nreturn result\n}";
         PixelScene scene;
         using (var context = new MermaidParserContext()) {
-            scene = Assert.IsType<PixelScene>(OrNull.Arrange(context.Parse(source, ZenUmlParser.Instance), new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
-            context.Parse("pie\n\"Other\":1");
+            scene = Assert.IsType<PixelScene>(OrNull.Arrange(context.ParseReused(source, ZenUmlParser.Instance), new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
+            context.ParseReused("pie\n\"Other\":1");
         }
         var edges = scene.Parts.Where(part => part.Kind == ScenePartKind.Edge).ToArray();
         Assert.Equal(3, edges.Length);
@@ -503,7 +503,7 @@ public sealed class ZenUmlPixelTests {
     public void HostBudgets_ReportTheOriginalOffendingSource(int nodes, int edges, int depth, DiagnosticCode expected) {
         const string source = "zenuml\nApi.run() {\nStore.read() {\nreturn value\n}\n}";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxNodes = nodes, MaxEdges = edges, MaxDepth = depth }));
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == expected && diagnostic.Span.Length > 0 && diagnostic.Span.End <= source.Length);
     }
@@ -512,7 +512,7 @@ public sealed class ZenUmlPixelTests {
     [Fact]
     public void FrameSide_IsClearedBehindANumber() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("zenuml\nA\nB\nC\nD\nE\nF\nA.a() {\nB.b() {\nif(x) {\nB->C: go\n}\n}\n}");
+        var document = context.ParseReused("zenuml\nA\nB\nC\nD\nE\nF\nA.a() {\nB.b() {\nif(x) {\nB->C: go\n}\n}\n}");
         Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic, Width = 300 }, null, out var drawing, out var size));
         var number = Assert.Single(drawing.Labels, label => label.Value == "1.1.1.1");
         var scene = drawing.Build(size.X, size.Y, theme: DiagramTheme.Classic);

@@ -77,7 +77,7 @@ public sealed class EntityThemeVariableTests {
     [Fact]
     public void UnreadableValue_IsReportedAndDropped() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Themed("rowOdd: 'nope'", "erZeroOrMoreCircleOffset: far"));
+        var document = context.ParseReused(Themed("rowOdd: 'nope'", "erZeroOrMoreCircleOffset: far"));
         Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic }));
         Assert.Equal(2, document.Diagnostics.ToArray().Count(static d => d.Code == DiagnosticCode.ThemeVariableDropped));
     }

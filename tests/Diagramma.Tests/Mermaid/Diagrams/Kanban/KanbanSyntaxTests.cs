@@ -81,7 +81,7 @@ public sealed class KanbanSyntaxTests {
     public void Mermaid13_LongMetadataDoesNotOverlap() {
         const string source = "kanban\n  todo[Todo]\n    card[Card]@{assigned: 'VeryLongAssigneeName', ticket: VERYLONGTICKETNUMBER}";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.True(KanbanLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out _));
         GeometryLabel ticket = Assert.Single(scene.Labels, label => label.Value == "VERYLONGTICKETNUMBER");
         GeometryLabel assignee = Assert.Single(scene.Labels, label => label.Value == "VeryLongAssigneeName");
@@ -160,7 +160,7 @@ public sealed class KanbanSyntaxTests {
     [InlineData("kanban\n  todo[Todo]\n    a[A]@{\n}", DiagnosticCode.InvalidAttributes)]
     [InlineData("kanban\n  todo[Todo]\n    a[A]@{ shape: Rect }", DiagnosticCode.UnknownShape)]
     public void MalformedLines_ReportOnceAndResume(string source, DiagnosticCode code) {
-        using MermaidDocument document = new MermaidParserContext().Parse(source + "\n    later", KanbanParser.Instance);
+        using MermaidDocument document = new MermaidParserContext().ParseReused(source + "\n    later", KanbanParser.Instance);
         Assert.Equal(code, Assert.Single(Codes(document)));
         Assert.Equal("later", All<KanbanCard>(document).Last().Label.ToString());
         Assert.False(MermaidDiagram.TryArrangeText(source, out _));
@@ -171,7 +171,7 @@ public sealed class KanbanSyntaxTests {
     [InlineData("kanban\n  todo[Todo]\n    a[\"A]", DiagnosticCode.UnterminatedString)]
     [InlineData("kanban\n  todo[Todo]\n    a[A]@{assigned: x", DiagnosticCode.InvalidAttributes)]
     public void UnclosedText_RunsToTheEnd(string source, DiagnosticCode code) {
-        using MermaidDocument document = new MermaidParserContext().Parse(source + "\n    later", KanbanParser.Instance);
+        using MermaidDocument document = new MermaidParserContext().ParseReused(source + "\n    later", KanbanParser.Instance);
         Assert.Equal(code, Assert.Single(Codes(document)));
         Assert.False(MermaidDiagram.TryArrangeText(source, out _));
     }
@@ -182,16 +182,16 @@ public sealed class KanbanSyntaxTests {
     [InlineData("kanban\n  todo[Todo]\n    b@{ 1 }", "b")]
     [InlineData("kanban\n  todo[Todo]\n    b@{\n      - x\n    }", "b")]
     public void MermaidAccepts(string source, string id) {
-        using MermaidDocument document = new MermaidParserContext().Parse(source, KanbanParser.Instance);
+        using MermaidDocument document = new MermaidParserContext().ParseReused(source, KanbanParser.Instance);
         Assert.Empty(Codes(document));
         Assert.Equal(id, Assert.Single(All<KanbanCard>(document)).Id.ToString());
     }
 
     [Fact]
     public void FirstItem_SetsTheColumnIndentation() {
-        using MermaidDocument document = new MermaidParserContext().Parse("kanban\n  todo[Todo]\n    a[A]\n  b[B]", KanbanParser.Instance);
+        using MermaidDocument document = new MermaidParserContext().ParseReused("kanban\n  todo[Todo]\n    a[A]\n  b[B]", KanbanParser.Instance);
         Assert.Empty(Codes(document));
-        using MermaidDocument other = new MermaidParserContext().Parse("kanban\nx\n  a[A]", KanbanParser.Instance);
+        using MermaidDocument other = new MermaidParserContext().ParseReused("kanban\nx\n  a[A]", KanbanParser.Instance);
         Assert.Empty(Codes(other));
         Assert.Single(All<KanbanCard>(other));
     }
@@ -202,7 +202,7 @@ public sealed class KanbanSyntaxTests {
     [InlineData("kanban\n  todo[Todo]", 11, DiagnosticCode.LayoutFailed)]
     public void Layout_ReportsRendererLimits(string source, int width, DiagnosticCode code) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source, KanbanParser.Instance);
+        MermaidDocument document = context.ParseReused(source, KanbanParser.Instance);
         Assert.False(document.HasErrors);
         Assert.False(KanbanLayout.Arrange(document, width, out _));
         Assert.Equal(code, Assert.Single(Codes(document)));
@@ -212,7 +212,7 @@ public sealed class KanbanSyntaxTests {
     public void Layout_LimitsItemsToTheSharedLimit() {
         string source = "kanban\n  t[T]\n" + string.Concat(Enumerable.Range(0, MermaidLimits.MaxNodes).Select(i => $"    k{i}[K{i}]\n"));
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source, KanbanParser.Instance);
+        MermaidDocument document = context.ParseReused(source, KanbanParser.Instance);
         Assert.False(KanbanLayout.Arrange(document, 240, out _));
         Assert.Equal(DiagnosticCode.TooManyNodes, Assert.Single(Codes(document)));
     }
@@ -228,9 +228,9 @@ public sealed class KanbanSyntaxTests {
         string source = builder.ToString();
         using var context = new MermaidParserContext();
         for (int i = 0; i < 3; i++)
-            Assert.False(context.Parse(source).HasErrors);
-        Assert.Equal(0, Allocations.Measure(() => context.Parse(source)));
-        MermaidDocument document = context.Parse(source);
+            Assert.False(context.ParseReused(source).HasErrors);
+        Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source)));
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(50, All<KanbanCard>(document).Count);
         Assert.Equal(150, All<KanbanMetadata>(document).Count);
     }

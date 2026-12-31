@@ -16,7 +16,7 @@ public sealed class SwimlaneVerticalAllocationTests {
             + "swimlane-beta " + direction
             + "\nsubgraph Client\nsubgraph Browser\na[Choose the products for the order] --> b[Confirm the delivery address]\nend\nend\nsubgraph Delivery\nc[Send the tracking information]\nend\nb --> c";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         var hinted = options with { Width = minimum ? 100 : 10000 };
         PixelScene? last = null;
@@ -31,7 +31,7 @@ public sealed class SwimlaneVerticalAllocationTests {
     [Fact]
     public void ManyLinks_AllocateForTheDrawingAndNotForTheWaysTried() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("swimlane-beta LR\nsubgraph Lane\nA\nB\nend\n" + string.Concat(Enumerable.Range(0, 40).Select(static i => $"A -->|L{i}| B\n")));
+        var document = context.ParseReused("swimlane-beta LR\nsubgraph Lane\nA\nB\nend\n" + string.Concat(Enumerable.Range(0, 40).Select(static i => $"A -->|L{i}| B\n")));
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         PixelScene? last = null;
         long allocated = Allocations.Measure(() => last = OrNull.Arrange(document, options), warmup: 4, iterations: 1);
@@ -43,7 +43,7 @@ public sealed class SwimlaneVerticalAllocationTests {
     [Fact]
     public void ManyLinks_LookAtEachRunOnce() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("swimlane-beta LR\n" + string.Concat(Enumerable.Repeat("A -->|x| B\n", 40)));
+        var document = context.ParseReused("swimlane-beta LR\n" + string.Concat(Enumerable.Repeat("A -->|x| B\n", 40)));
         OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Assert.InRange(Diagramma.Layout.Pixels.Swimlanes.LaneWork.Spent, 1, 1_500_000);
     }

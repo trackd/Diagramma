@@ -16,7 +16,7 @@ public sealed class AgentflowEdgeClassTests {
     [InlineData(true)]
     public void GeneratedEdgeClasses_ReachCpuRasterWithWrittenOwnerSpans(bool mermaidTheme) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("agentflow-beta LR\nA --> B\nL_A_B_0:::hot\nclassDef hot stroke:#123456,stroke-width:6px");
+        MermaidDocument document = context.ParseReused("agentflow-beta LR\nA --> B\nL_A_B_0:::hot\nclassDef hot stroke:#123456,stroke-width:6px");
         Assert.False(document.HasErrors);
         var references = new List<StyleClassReference>();
         foreach (StyleClassReference reference in document.Descendants<StyleClassReference>())
@@ -44,7 +44,7 @@ public sealed class AgentflowEdgeClassTests {
     [Fact]
     public void EdgeIdentities_PreserveAuthoredRangesAndResetOnParserReuse() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("agentflow-beta\nA e@--> B\nC e@--> D\ne:::hot\nA --> B");
+        MermaidDocument document = context.ParseReused("agentflow-beta\nA e@--> B\nC e@--> D\ne:::hot\nA --> B");
         Assert.False(document.HasErrors);
         var edges = new List<AgentflowEdge>();
         foreach (AgentflowEdge edge in document.Descendants<AgentflowEdge>())
@@ -61,7 +61,7 @@ public sealed class AgentflowEdgeClassTests {
         Assert.Equal(["hot"], retainedClasses);
         Assert.Empty(edges[1].Classes.ToArray());
         Assert.Empty(edges[2].Classes.ToArray());
-        MermaidDocument next = context.Parse("agentflow-beta\nA --> B");
+        MermaidDocument next = context.ParseReused("agentflow-beta\nA --> B");
         var fresh = new List<AgentflowEdge>();
         foreach (AgentflowEdge edge in next.Descendants<AgentflowEdge>())
             fresh.Add(edge);
@@ -77,7 +77,7 @@ public sealed class AgentflowEdgeClassTests {
     public void EdgeClasses_MatchPinnedIdentityOrderAndPaintedStyles(string id) {
         JsonElement entry = Corpus.RootElement.GetProperty("cases").EnumerateArray().Single(item => item.GetProperty("id").GetString() == id);
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(entry.GetProperty("source").GetString()!);
+        MermaidDocument document = context.ParseReused(entry.GetProperty("source").GetString()!);
         Assert.Equal(entry.GetProperty("error").GetBoolean(), document.HasErrors);
         var edges = new List<AgentflowEdge>();
         foreach (AgentflowEdge edge in document.Descendants<AgentflowEdge>())

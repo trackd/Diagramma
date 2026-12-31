@@ -9,7 +9,7 @@ public sealed class ZenUmlStrokeWidthTests {
     [Fact]
     public void WarmedGeometryReads_AllocateNothing() {
         using var parser = new MermaidParserContext();
-        var document = parser.Parse("%%{init:{\"themeVariables\":{\"zenumlActorStrokeWidth\":\"2.5px\"}}}%%\nzenuml\nApi");
+        var document = parser.ParseReused("%%{init:{\"themeVariables\":{\"zenumlActorStrokeWidth\":\"2.5px\"}}}%%\nzenuml\nApi");
         var options = new PixelLayoutOptions();
         void Read() {
             if (ZenUmlConfiguration.ZenUmlThemeGeometry(document, options).StrokeWidth != 2.5f)
@@ -40,7 +40,7 @@ public sealed class ZenUmlStrokeWidthTests {
     public void ActorOutline_UsesTheAuthoredWidthIncludingZero(string value, float expected) {
         string source = "%%{init:{\"themeVariables\":{\"zenumlActorStrokeWidth\":" + value + "}}}%%\nzenuml\nApi";
         using var parser = new MermaidParserContext();
-        var document = parser.Parse(source);
+        var document = parser.ParseReused(source);
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             for (int retry = 0; retry < 2; retry++) {
                 var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
@@ -61,7 +61,7 @@ public sealed class ZenUmlStrokeWidthTests {
     [InlineData("\"var(--line)\"")]
     public void InvalidWidth_WarnsAtTheOriginalScalarAndKeepsDefaults(string value) {
         using var parser = new MermaidParserContext();
-        var document = parser.Parse("%%{init:{\"themeVariables\":{\"zenumlActorStrokeWidth\":" + value + "}}}%%\nzenuml\nApi");
+        var document = parser.ParseReused("%%{init:{\"themeVariables\":{\"zenumlActorStrokeWidth\":" + value + "}}}%%\nzenuml\nApi");
         for (int retry = 0; retry < 2; retry++) {
             var geometry = ZenUmlConfiguration.ZenUmlThemeGeometry(document, new PixelLayoutOptions());
             Assert.Null(geometry.StrokeWidth);
@@ -77,7 +77,7 @@ public sealed class ZenUmlStrokeWidthTests {
     [InlineData("zenumlActorStrokeWidth")]
     public void NullGeometry_PreservesTheEarlierValue(string role) {
         using var parser = new MermaidParserContext();
-        var document = parser.Parse("---\nconfig:\n  themeVariables:\n    " + role + ": 3\n---\n%%{init:{\"themeVariables\":{\"" + role + "\":null}}}%%\nzenuml\nApi");
+        var document = parser.ParseReused("---\nconfig:\n  themeVariables:\n    " + role + ": 3\n---\n%%{init:{\"themeVariables\":{\"" + role + "\":null}}}%%\nzenuml\nApi");
         var geometry = ZenUmlConfiguration.ZenUmlThemeGeometry(document, new PixelLayoutOptions());
         Assert.Equal(3, role switch {
             "zenumlActorRadius" => geometry.Radius,
@@ -90,7 +90,7 @@ public sealed class ZenUmlStrokeWidthTests {
     [Fact]
     public void CurrentHostContextAndSourceOptOut_ArePreserved() {
         using var parser = new MermaidParserContext();
-        var document = parser.Parse("%%{init:{\"themeVariables\":{\"zenumlActorStrokeWidth\":\"var(--line)\"}}}%%\nzenuml\nApi");
+        var document = parser.ParseReused("%%{init:{\"themeVariables\":{\"zenumlActorStrokeWidth\":\"var(--line)\"}}}%%\nzenuml\nApi");
         foreach (float width in new[] { 0, 2.5f }) {
             var options = new LayoutSettings { ResolvedThemeVariables = new Dictionary<string, string> {
                 ["zenumlActorStrokeWidth"] = width == 0 ? "0" : "2.5px",

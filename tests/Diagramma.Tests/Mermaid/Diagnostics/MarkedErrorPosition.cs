@@ -6,7 +6,7 @@ internal static class MarkedErrorPosition {
         int expected = marked.IndexOf('^', StringComparison.Ordinal);
         string source = marked.Remove(expected, 1);
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Diagnostic first = document.Diagnostics.ToArray().First(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
         Assert.Equal((code, expected), (first.Code, first.Span.Start));
     }

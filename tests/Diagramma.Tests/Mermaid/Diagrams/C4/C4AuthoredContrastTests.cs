@@ -7,7 +7,7 @@ namespace Diagramma.Tests.Mermaid.Diagrams.C4;
 [Collection(SerialImaging.Name)]
 public sealed class C4AuthoredContrastTests {
     private static (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) Draw(MermaidParserContext context, string source, bool modern) {
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         string? title = null;
         var graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref title);
         Assert.NotNull(graph);
@@ -150,7 +150,7 @@ public sealed class C4AuthoredContrastTests {
         using var context = new MermaidParserContext();
         const string body = "C4Context\nSystem(a,\"Target\")\nUpdateElementStyle(a,$bgColor=\"FILL\",$borderColor=\"#666666\"FONT)";
         string source = body.Replace("FILL", fill, StringComparison.Ordinal).Replace("FONT", "", StringComparison.Ordinal);
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         var automatic = OrNull.Arrange(document, options);
         Assert.NotNull(automatic);

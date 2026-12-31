@@ -12,7 +12,7 @@ public sealed class ClassNamespaceCompatibilityTests {
     public void NamespaceAcceptanceAndContainment_MatchBothNativeModels(string id) {
         var row = Corpus.RootElement.GetProperty("cases").EnumerateArray().Single(row => row.GetProperty("id").GetString() == id);
         using var context = new MermaidParserContext();
-        var document = context.Parse(row.GetProperty("source").GetString()!);
+        var document = context.ParseReused(row.GetProperty("source").GetString()!);
         Assert.Equal(!row.GetProperty("valid").GetBoolean(), document.HasErrors);
         if (document.HasErrors) {
             Assert.Null(OrNull.Arrange(document));
@@ -44,7 +44,7 @@ public sealed class ClassNamespaceCompatibilityTests {
         const string source = "---\nconfig:\n  class:\n    hierarchicalNamespaces: false\n---\nclassDiagram\n"
             + "namespace Company.Engineering.Backend {\n  class Developer\n}\nnamespace Company {\n  namespace Inner {\n    class CEO\n  }\n}";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         var graph = ClassLayout.Arrange(document, new PixelLayoutOptions())!;
         var groups = graph.Boxes.Where(box => box.IsCluster).ToArray();
@@ -65,7 +65,7 @@ public sealed class ClassNamespaceCompatibilityTests {
             + "namespace Company.Engineering.Frontend {\n  class Designer\n}\n"
             + "namespace Company {\n  class CEO\n}\nCEO --> Developer : oversees\nCEO --> Designer : oversees";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             var graph = ClassLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, Width = 800 })!;
             for (int index = 0; index < graph.Boxes.Count; index++) {
@@ -88,7 +88,7 @@ public sealed class ClassNamespaceCompatibilityTests {
     public void EmptyDeclarations_RejectAtTheAuthoredClosingBraceAndRecover(string body) {
         string source = "classDiagram\n" + body + "\nclass Recovered";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.UnexpectedToken, error.Code);
         Assert.Equal("}", document.Text(error.Span).ToString());
@@ -116,7 +116,7 @@ public sealed class ClassNamespaceCompatibilityTests {
     public void NamespaceBodies_RejectRootStatementsWithoutChangingScopeOrCreatingPhantomNodes(string statement) {
         string source = "classDiagram\nnamespace N {\nclass Valid\n" + statement + "\nclass Recovered\n}\nclass Outside";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.UnexpectedToken, error.Code);
         Assert.Equal(statement, document.Text(error.Span).ToString());
@@ -137,7 +137,7 @@ public sealed class ClassNamespaceCompatibilityTests {
         const string second = "namespace B { class X }";
         const string source = "classDiagram\n" + first + "\n" + second;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Equal(2, scene.Parts.Count(part => part.Kind == ScenePartKind.Group));
         Assert.Single(scene.Parts, part => part.Id == "X");
@@ -153,7 +153,7 @@ public sealed class ClassNamespaceCompatibilityTests {
         string name = new('N', 100);
         string source = "classDiagram\nnamespace " + name + " { class X }";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         // Only the host's width breaks a title: Mermaid 13 lays it out on one line, whatever the wrapping width.
         Assert.True(ClassLayout.Arrange(document, new PixelLayoutOptions { WrapWidth = 160, DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, null, out var whole, out _));
         Assert.Equal(name, Assert.Single(whole.Labels, label => label.Value != "X").Value);
@@ -174,13 +174,13 @@ public sealed class ClassNamespaceCompatibilityTests {
         const string statement = "accDescr {\nDescription\n}";
         const string body = "namespace N {\n" + statement;
         using var context = new MermaidParserContext();
-        var document = context.Parse("classDiagram\n" + body);
+        var document = context.ParseReused("classDiagram\n" + body);
         Assert.Equal(2, document.Diagnostics.Length);
         var scope = Assert.Single(document.Diagnostics.ToArray(), error => error.Code == DiagnosticCode.UnclosedBlock);
         Assert.Equal(body, document.Text(scope.Span).ToString());
         var metadata = Assert.Single(document.Diagnostics.ToArray(), error => error.Code == DiagnosticCode.UnexpectedToken);
         Assert.Equal(statement, document.Text(metadata.Span).ToString());
-        document = context.Parse("classDiagram\nnamespace N { class X }");
+        document = context.ParseReused("classDiagram\nnamespace N { class X }");
         Assert.NotNull(MermaidDiagram.Arrange(document));
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -189,7 +189,7 @@ public sealed class ClassNamespaceCompatibilityTests {
     public void ReusedNamespaceGrammarValidation_DoesNotAllocate() {
         const string source = "classDiagram\nnamespace A { namespace B { class X { +field } } }\nnamespace A { class Y }";
         using var context = new MermaidParserContext();
-        Assert.Equal(0, Allocations.Measure(() => context.Parse(source)));
-        Assert.Empty(context.Parse(source).Diagnostics.ToArray());
+        Assert.Equal(0, Allocations.Measure(() => context.ParseReused(source)));
+        Assert.Empty(context.ParseReused(source).Diagnostics.ToArray());
     }
 }

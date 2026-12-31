@@ -112,10 +112,10 @@ public sealed class SettingsTests {
             string[] lines = source.Split('\n');
             Assert.True(lines[7] == "---" && lines[1..7].All(line => !line.StartsWith("---", StringComparison.Ordinal)), type + "\n" + source);
             // The settings are written as diagram text, and Mermaid 13 drops a string of diagram text that holds < or >
-            // (core/src/config/resolve.ts walkValue, CONFIG_UNSAFE_VALUE): so does reading it back, with MD355 for each.
+            // (core/src/config/resolve.ts walkValue, CONFIG_UNSAFE_VALUE): so does reading it back, with DGM355 for each.
             if (value.AsSpan().ContainsAny('<', '>')) {
                 using var context = new MermaidParserContext();
-                MermaidDocument document = context.Parse(source);
+                MermaidDocument document = context.ParseReused(source);
                 Assert.Equal([DiagnosticCode.ConfigUnsafeValue, DiagnosticCode.ConfigUnsafeValue], document.Diagnostics.ToArray().Select(item => item.Code));
                 var capture = new Capture();
                 _ = ThemeReader.Apply(document, new PixelLayoutOptions { ThemeValueResolver = capture });

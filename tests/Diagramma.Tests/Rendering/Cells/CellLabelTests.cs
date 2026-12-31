@@ -73,7 +73,7 @@ public sealed partial class CellLabelTests {
     public void LongWord_WidensItsBox_AndIsNotBroken() {
         // Wider than the room of a column at 50 columns: each box takes its word whole, up to Mermaid 13's 15-cell node wrap.
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("flowchart LR\nA[Configuration pipeline] --> B{Recompilation?} --> C[Done]");
+        MermaidDocument document = context.ParseReused("flowchart LR\nA[Configuration pipeline] --> B{Recompilation?} --> C[Done]");
         TextScene scene = MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 50 });
         Assert.Contains("Configuration", scene.ToText(), StringComparison.Ordinal);
         Assert.Contains("Recompilation?", scene.ToText(), StringComparison.Ordinal);
@@ -88,7 +88,7 @@ public sealed partial class CellLabelTests {
             + "class C5[\"With {Brackets}\"]\nclass C6[\" \"]\nclass C7[\"With 1 number\"]\nclass C8[\"With . period...\"]\nclass C9[\"With - dash\"]\n"
             + "class C10[\"With _ underscore\"]\nclass C11[\"With ' single quote\"]\nclass C12[\"With ~!@#$%^&*()_+=-/?\"]\nclass C13[\"With Città foreign language\"]\n";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(Source);
+        MermaidDocument document = context.ParseReused(Source);
         Assert.NotNull(MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 160 }));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
     }

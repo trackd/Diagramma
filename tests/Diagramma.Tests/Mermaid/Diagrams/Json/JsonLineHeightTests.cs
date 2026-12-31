@@ -22,7 +22,7 @@ public sealed class JsonLineHeightTests {
     [InlineData(true, "0", 10)]
     public void InheritedLineHeight_UsesTheRightFontSizeAndKeepsWrappedRowsReadable(bool yaml, string height, float expected) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source(yaml, "style child font-size:20px,font-family:monospace,line-height:" + height + "\nstyle child.text font-size:10px", 30));
+        var document = context.ParseReused(Source(yaml, "style child font-size:20px,font-family:monospace,line-height:" + height + "\nstyle child.text font-size:10px", 30));
         Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, WrapWidth = 100 }, null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         var first = Assert.Single(builder.Labels.Where(l => l.Value == "one"));
@@ -43,7 +43,7 @@ public sealed class JsonLineHeightTests {
     [InlineData("24px", 27.6f)]
     public void FontShorthand_ResolvesSlashSpacingAndResetsInheritedLeading(string shorthand, float expected) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source(true, "style child line-height:90px\nstyle child.text font:italic " + shorthand + " monospace"));
+        var document = context.ParseReused(Source(true, "style child line-height:90px\nstyle child.text font:italic " + shorthand + " monospace"));
         Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         var first = Assert.Single(builder.Labels.Where(l => l.Value == "one"));
@@ -57,7 +57,7 @@ public sealed class JsonLineHeightTests {
     [Fact]
     public void DirectAndRepeatedLeading_WinsOverLaterClassesAndNormalResets() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source(true, "classDef roomy line-height:80px\nstyle child.text line-height:50px,line-height:normal\nclass child.text roomy\nstyle child font-size:20px,line-height:60px"));
+        var document = context.ParseReused(Source(true, "classDef roomy line-height:80px\nstyle child.text line-height:50px,line-height:normal\nclass child.text roomy\nstyle child font-size:20px,line-height:60px"));
         Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(23, Assert.Single(builder.Labels.Where(l => l.Value == "one")).LineHeight, 3);
@@ -73,7 +73,7 @@ public sealed class JsonLineHeightTests {
     [InlineData("font:24px/ monospace")]
     public void InvalidLeading_PreservesTheLastValidStyleAndOriginalSourceSpan(string invalid) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Source(true, "style child.text line-height:40px," + invalid));
+        var document = context.ParseReused(Source(true, "style child.text line-height:40px," + invalid));
         Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out var builder, out _));
         var warning = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.NotRendered, warning.Code);

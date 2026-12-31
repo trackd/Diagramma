@@ -18,7 +18,7 @@ public sealed class C4BetaBoundaryLayoutTests {
     public void Pages_AreMermaid13s(string source, int width, int height) {
         const string label = "A label long enough that it has to wrap somewhere, or run past the box it was written for";
         using var context = new MermaidParserContext();
-        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(context.Parse(source.Replace("LABEL", label, StringComparison.Ordinal))));
+        PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(context.ParseReused(source.Replace("LABEL", label, StringComparison.Ordinal))));
         Assert.Contains($"viewBox=\"0 0 {width} {height}\"", SvgEncoder.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);
     }
 
@@ -30,13 +30,13 @@ public sealed class C4BetaBoundaryLayoutTests {
         Assert.True(Width(new PixelLayoutOptions { Width = 300 }) <= 300);
         Assert.True(Width(new PixelLayoutOptions { WrapWidth = 200 }) < 541);
 
-        float Width(PixelLayoutOptions options) => Assert.IsType<PixelScene>(OrNull.Arrange(context.Parse(source), options)).GetSize().Width;
+        float Width(PixelLayoutOptions options) => Assert.IsType<PixelScene>(OrNull.Arrange(context.ParseReused(source), options)).GetSize().Width;
     }
 
     private static PixelGraph Drawn(string source) {
         using var context = new MermaidParserContext();
         string? title = null;
-        var graph = Assert.IsType<PixelGraph>(C4BetaLayout.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref title));
+        var graph = Assert.IsType<PixelGraph>(C4BetaLayout.Arrange(context.ParseReused(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref title));
         graph.Draw(new PixelSceneBuilder(), null, keep: true);
         return graph;
     }
@@ -109,7 +109,7 @@ public sealed class C4BetaBoundaryLayoutTests {
     public void ShapeMargin_PadsTheBoundarySidesAndBottomWithoutRemovingHeaderClearance(int margin, bool modern) {
         string source = "%%{init:{\"c4\":{\"c4ShapeMargin\":" + margin.ToString(CultureInfo.InvariantCulture) + "}}}%%\nc4-beta\nlegend off\ngroup g \"G\" {\ncontainer app \"App\"\n}";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         string? title = null;
         var graph = Assert.IsType<PixelGraph>(C4BetaLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref title));
         var group = graph.Graph.Items[0];
@@ -126,7 +126,7 @@ public sealed class C4BetaBoundaryLayoutTests {
     public void EmptyBoundaries_KeepTheirHeadersInstancesAndSourceParts() {
         const string source = "c4-beta deployment\nlegend off\ngroup g \"Group\" {}\ndeploymentNode host \"Host\" \"Region\" \"Linux\" instances \"2\"";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Equal(2, scene.Parts.Count);
         Assert.All(scene.Parts, part => Assert.Equal(ScenePartKind.Group, part.Kind));
@@ -151,7 +151,7 @@ public sealed class C4BetaBoundaryLayoutTests {
     public void LightTheme_HasMermaid13sColours(string kind, int text, int border) {
         using var context = new MermaidParserContext();
         string? title = null;
-        var graph = Assert.IsType<PixelGraph>(C4BetaLayout.Arrange(context.Parse($"c4-beta deployment\n{kind} a \"A\""), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref title));
+        var graph = Assert.IsType<PixelGraph>(C4BetaLayout.Arrange(context.ParseReused($"c4-beta deployment\n{kind} a \"A\""), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref title));
         PixelGraph.Box box = Assert.Single(graph.Boxes);
         Assert.Equal((text, border), (box.Color, box.Stroke));
     }

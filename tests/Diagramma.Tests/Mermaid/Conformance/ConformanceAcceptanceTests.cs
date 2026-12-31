@@ -57,7 +57,7 @@ public sealed class ConformanceAcceptanceTests {
     private static string? Classify(MermaidParserContext context, Case entry) {
         MermaidDocument document;
         try {
-            document = context.Parse(entry.Source);
+            document = context.ParseReused(entry.Source);
         } catch (Exception) {
             return "crash";
         }

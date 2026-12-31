@@ -10,7 +10,7 @@ public sealed class LineTableTests {
         int last = source.Length - 2;
         for (int round = 0; round < 40; round++) {
             using var context = new MermaidParserContext();
-            MermaidDocument document = context.Parse(source);
+            MermaidDocument document = context.ParseReused(source);
             var found = new (int Line, int Column)[4];
             // Threads of its own: the pool may have none to spare while other tests run.
             using var start = new Barrier(found.Length);

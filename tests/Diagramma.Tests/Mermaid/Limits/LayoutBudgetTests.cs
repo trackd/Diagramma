@@ -45,7 +45,7 @@ public sealed class LayoutBudgetTests {
     [MemberData(nameof(Graphs))]
     public void LayoutPastMaxVertices_NamesTheLimitAndDrawsWithMore(string type, string engine) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(Source(type, engine));
+        MermaidDocument document = context.ParseReused(Source(type, engine));
         Assert.False(document.HasErrors);
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxVertices = 2 }));
         Diagnostic error = Assert.Single(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
@@ -66,7 +66,7 @@ public sealed class LayoutBudgetTests {
     [InlineData(DiagnosticCode.TooManyEdges)]
     public void SharedBudget_NamesItself(DiagnosticCode code) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("usecase-beta\nactor A\nA --> B\nA --> C");
+        MermaidDocument document = context.ParseReused("usecase-beta\nactor A\nA --> B\nA --> C");
         Assert.False(document.HasErrors);
         var options = new PixelLayoutOptions();
         options = code == DiagnosticCode.TooManyNodes ? options with { MaxNodes = 2 } : options with { MaxEdges = 1 };
@@ -79,8 +79,8 @@ public sealed class LayoutBudgetTests {
     [Fact]
     public void FailureOfAnotherKind_DoesNotNameTheLimit() {
         using var context = new MermaidParserContext();
-        Assert.Null(OrNull.Arrange(context.Parse(Source("flowchart", "default")), new PixelLayoutOptions { MaxVertices = 2 }));
-        MermaidDocument document = context.Parse("%%{init: {'eventmodeling': {'padding': '3e9'}}}%%\neventmodeling");
+        Assert.Null(OrNull.Arrange(context.ParseReused(Source("flowchart", "default")), new PixelLayoutOptions { MaxVertices = 2 }));
+        MermaidDocument document = context.ParseReused("%%{init: {'eventmodeling': {'padding': '3e9'}}}%%\neventmodeling");
         Assert.Null(OrNull.Arrange(document));
         Assert.Equal(DiagnosticCode.LayoutFailed, Assert.Single(document.Diagnostics.ToArray()).Code);
         Assert.False(Diagramma.Mermaid.Diagrams.MermaidLimits.FailRoute(document, default));

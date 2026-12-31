@@ -48,7 +48,7 @@ public sealed class ArchitectureTextTests {
                 vm1:R --> L:pe2
             """;
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(Source);
+        MermaidDocument document = context.ParseReused(Source);
         TextScene scene = MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 160 });
         Assert.InRange(scene.Width, 161, 240);
         Assert.DoesNotContain(document.Diagnostics.ToArray(), diagnostic => diagnostic.Severity == DiagnosticSeverity.Error || diagnostic.Code == DiagnosticCode.StraightRoutes);
@@ -82,7 +82,7 @@ public sealed class ArchitectureTextTests {
     [Fact]
     public void Text_DropsIconsWithAWarningAndWritesTextIcons() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("architecture-beta\nservice a(logos:aws-s3)[S3]\nservice b \"WWW\"[Web]\na:R --> L:b");
+        var document = context.ParseReused("architecture-beta\nservice a(logos:aws-s3)[S3]\nservice b \"WWW\"[Web]\na:R --> L:b");
         // A named icon is dropped, warned of once; a text icon is written over the id and title. A title that is the id alone
         // is written once.
         Assert.Equal("""

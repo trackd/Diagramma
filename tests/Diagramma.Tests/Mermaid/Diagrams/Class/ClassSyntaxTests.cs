@@ -364,13 +364,13 @@ public sealed class ClassSyntaxTests {
     [Fact]
     public void LoweringLimits_MembersAndNotes() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("classDiagram\nclass A {\n" + string.Join('\n', Enumerable.Range(0, 129).Select(i => $"+m{i}")) + "\n}");
+        MermaidDocument document = context.ParseReused("classDiagram\nclass A {\n" + string.Join('\n', Enumerable.Range(0, 129).Select(i => $"+m{i}")) + "\n}");
         Assert.False(ClassLayout.Arrange(document, 240, out _));
         Assert.Equal([DiagnosticCode.TooManyStatements], Codes(document));
-        document = context.Parse("classDiagram\nA --> B\n" + string.Join('\n', Enumerable.Range(0, ClassLayout.MaxNotes + 1).Select(i => $"note for A \"n{i}\"")));
+        document = context.ParseReused("classDiagram\nA --> B\n" + string.Join('\n', Enumerable.Range(0, ClassLayout.MaxNotes + 1).Select(i => $"note for A \"n{i}\"")));
         Assert.False(ClassLayout.Arrange(document, 240, out _));
         Assert.Equal([DiagnosticCode.TooManyStatements], Codes(document));
-        document = context.Parse("classDiagram\nA --> B\nnote for A \"start\n" + string.Join('\n', Enumerable.Repeat(new string('m', 60), (ClassLayout.MaxNoteLength / 60) + 1)) + "\"");
+        document = context.ParseReused("classDiagram\nA --> B\nnote for A \"start\n" + string.Join('\n', Enumerable.Repeat(new string('m', 60), (ClassLayout.MaxNoteLength / 60) + 1)) + "\"");
         Assert.False(ClassLayout.Arrange(document, 240, out _));
         Assert.Equal([DiagnosticCode.LabelTooLong], Codes(document));
     }
@@ -394,9 +394,9 @@ public sealed class ClassSyntaxTests {
         string source = Large(100);
         using var context = new MermaidParserContext();
         for (int i = 0; i < 3; i++)
-            Assert.False(context.Parse(source).HasErrors);
-        long allocated = Allocations.Measure(() => context.Parse(source));
-        MermaidDocument document = context.Parse(source);
+            Assert.False(context.ParseReused(source).HasErrors);
+        long allocated = Allocations.Measure(() => context.ParseReused(source));
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(0, allocated);
         Assert.Equal(100, All<ClassRelation>(document).Count);
         Assert.Equal(30, All<ClassMember>(document).Count);
@@ -406,7 +406,7 @@ public sealed class ClassSyntaxTests {
     [Fact]
     public void Enumeration_DoesNotAllocate() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(Large(50));
+        MermaidDocument document = context.ParseReused(Large(50));
         int Walk() {
             int total = 0;
             foreach (ClassRelation relation in document.Descendants<ClassRelation>())

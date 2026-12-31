@@ -16,7 +16,7 @@ public sealed class CallFormTests {
     public void EveryFormOfArrange_DrawsTheSame() {
         var options = new PixelLayoutOptions { NodeSpacing = 80 };
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(Source);
+        MermaidDocument document = context.ParseReused(Source);
 
         string wanted = Svg(MermaidDiagram.Arrange(Source, options));
         Assert.Equal(wanted, Svg(MermaidDiagram.Arrange(Source, options)));
@@ -68,7 +68,7 @@ public sealed class CallFormTests {
     [Fact]
     public void Diagnostics_AreASpanOrAnArray() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("flowchart LR\nA[Start --> B");
+        MermaidDocument document = context.ParseReused("flowchart LR\nA[Start --> B");
         Assert.True(document.HasErrors);
         int read = document.Diagnostics.Length;
         long before = GC.GetAllocatedBytesForCurrentThread();

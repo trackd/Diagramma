@@ -5,7 +5,7 @@ public sealed class C4ClassicWidthAllocationTests {
     [Fact]
     public void FittingClassicHint_DoesNotAllocatePolicyState() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("C4Context\nSystem(a,\"Alpha\")\nSystem(b,\"Beta\")\nRel(a,b,\"Calls\")");
+        var document = context.ParseReused("C4Context\nSystem(a,\"Alpha\")\nSystem(b,\"Beta\")\nRel(a,b,\"Calls\")");
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic };
         var hinted = options with { Width = 2000 };
         long baseline = Allocations.Measure(() => OrNull.Arrange(document, options), warmup: 256);

@@ -21,7 +21,7 @@ public sealed class StateCellNoteTests {
               note left of C : note on C
             """;
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Assert.IsType<TextScene>(OrNull.ArrangeText(document, new TextLayoutOptions { Width = 100 }));
         string cells = scene.ToText();
         Assert.DoesNotContain('┼', cells);

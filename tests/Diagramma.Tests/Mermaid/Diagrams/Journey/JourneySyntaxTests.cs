@@ -68,7 +68,7 @@ public sealed class JourneySyntaxTests {
 
     private static (string? View, string[] Texts, DiagnosticCode[] Codes) Probe(string source) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         XElement svg = XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), new RasterOptions())).Root!;
         return ((string?)svg.Attribute("viewBox"), [.. svg.Descendants().Where(static element => element.Name.LocalName == "text").Select(static element => element.Value)],
             [.. document.Diagnostics.ToArray().Select(static diagnostic => diagnostic.Code)]);
@@ -83,7 +83,7 @@ public sealed class JourneySyntaxTests {
     [InlineData("6", true, "5  ●●●●●")]
     public void Mermaid13_Scores_WarnPastTheEnds(string score, bool warns, string cells) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse($"journey\nA: {score}: Me");
+        MermaidDocument document = context.ParseReused($"journey\nA: {score}: Me");
         Assert.Equal(warns ? [DiagnosticCode.InvalidValue] : [], document.Diagnostics.ToArray().Select(static diagnostic => diagnostic.Code));
         Assert.All(document.Diagnostics.ToArray(), diagnostic => Assert.Equal((DiagnosticSeverity.Warning, score), (diagnostic.Severity, document.Text(diagnostic.Span).ToString())));
         Assert.Equal($"A  {cells}  Me", MermaidDiagram.ArrangeText($"journey\nA: {score}: Me")!.ToText());
@@ -310,7 +310,7 @@ public sealed class JourneySyntaxTests {
     [InlineData("journey\nT: 1; U: 2", DiagnosticCode.UnexpectedToken)]
     [InlineData("journeyX\nA: 1", DiagnosticCode.ExpectedHeader)]
     public void MalformedLines_ReportOnceAndResume(string source, DiagnosticCode code) {
-        using MermaidDocument document = new MermaidParserContext().Parse(source + "\nLater: 4", JourneyParser.Instance);
+        using MermaidDocument document = new MermaidParserContext().ParseReused(source + "\nLater: 4", JourneyParser.Instance);
         Assert.Equal(code, Assert.Single(Codes(document)));
         Assert.Contains(All<JourneyTask>(document), task => task.Name is "Later");
         Assert.False(MermaidDiagram.TryArrangeText(source, out _));
@@ -320,7 +320,7 @@ public sealed class JourneySyntaxTests {
     [InlineData("journey\naccTitle: T", DiagnosticCode.EmptyDiagram)]
     public void Layout_ReportsRendererLimits(string source, DiagnosticCode code) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source, JourneyParser.Instance);
+        MermaidDocument document = context.ParseReused(source, JourneyParser.Instance);
         Assert.False(document.HasErrors);
         Assert.False(JourneyLayout.Arrange(document, 80, null, out _));
         Assert.Equal(code, Assert.Single(Codes(document)));
@@ -329,7 +329,7 @@ public sealed class JourneySyntaxTests {
     [Fact]
     public void Layout_CapsNodesAtTheSharedLimit() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("journey\n" + string.Concat(Enumerable.Range(0, MermaidLimits.MaxNodes + 1).Select(i => $"T{i}: 3\n")), JourneyParser.Instance);
+        MermaidDocument document = context.ParseReused("journey\n" + string.Concat(Enumerable.Range(0, MermaidLimits.MaxNodes + 1).Select(i => $"T{i}: 3\n")), JourneyParser.Instance);
         Assert.False(JourneyLayout.Arrange(document, 80, null, out _));
         Assert.Equal(DiagnosticCode.TooManyNodes, Assert.Single(Codes(document)));
     }
@@ -349,9 +349,9 @@ public sealed class JourneySyntaxTests {
         string source = Large(100);
         using var context = new MermaidParserContext();
         for (int i = 0; i < 3; i++)
-            Assert.False(context.Parse(source).HasErrors);
-        long allocated = Allocations.Measure(() => context.Parse(source));
-        MermaidDocument document = context.Parse(source);
+            Assert.False(context.ParseReused(source).HasErrors);
+        long allocated = Allocations.Measure(() => context.ParseReused(source));
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(0, allocated);
         Assert.Equal(100, All<JourneyTask>(document).Count);
         Assert.Equal(10, All<JourneySection>(document).Count);

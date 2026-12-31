@@ -288,7 +288,7 @@ public sealed class TextLabelTests {
     [Fact]
     public void CreatedType_IsNoLabelOfTheStatement() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("zenuml\na = new Api(1)", Diagramma.Mermaid.Diagrams.ZenUml.ZenUmlParser.Instance);
+        MermaidDocument document = context.ParseReused("zenuml\na = new Api(1)", Diagramma.Mermaid.Diagrams.ZenUml.ZenUmlParser.Instance);
         int statements = 0;
         foreach (var statement in document.Descendants<Diagramma.Mermaid.Diagrams.ZenUml.ZenUmlStatement>()) {
             Assert.True(statement.LabelSpan.IsEmpty);
@@ -342,7 +342,7 @@ public sealed class TextLabelTests {
 
     private static TextScene Draw(string source) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         TextScene? scene = OrNull.ArrangeText(document);
         Assert.True(scene is not null, string.Join(", ", document.Diagnostics.ToArray().Select(static diagnostic => diagnostic.Code)));
         return scene;

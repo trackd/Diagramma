@@ -9,7 +9,7 @@ public sealed class ZenUmlReferenceTitleTests {
     public void Text_DrawsAReferenceWithNoParticipants() {
         // fixtures/ZenUml/reference-title-first.json#ref-only-title: Mermaid 13's text draws the frame alone; the text crashed.
         using var parser = new MermaidParserContext();
-        var document = parser.Parse("zenuml\nref(\"Review\")", ZenUmlParser.Instance);
+        var document = parser.ParseReused("zenuml\nref(\"Review\")", ZenUmlParser.Instance);
         string text = Assert.IsType<TextScene>(OrNull.ArrangeText(document)).ToText(CellCharset.Unicode);
         Assert.Contains("Review", text, StringComparison.Ordinal);
         Assert.Contains("ref", text, StringComparison.Ordinal);
@@ -19,7 +19,7 @@ public sealed class ZenUmlReferenceTitleTests {
     public void FirstArgument_IsTheTitleAndRetainsItsOriginalSpan() {
         const string source = "zenuml\nref(\"Read\\norders\", \"A,B\", Store)\nEnd.read()";
         using var parser = new MermaidParserContext();
-        var document = parser.Parse(source, ZenUmlParser.Instance);
+        var document = parser.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         int frames = 0, references = 0, participants = 0;
         foreach (var statement in document.Descendants<ZenUmlStatement>()) {
@@ -57,7 +57,7 @@ public sealed class ZenUmlReferenceTitleTests {
     public void TitleGrammar_RetainsTheFollowingCall(string body, bool errors) {
         using var parser = new MermaidParserContext();
         string source = "zenuml\n" + body + "\r\nEnd.read()";
-        var document = parser.Parse(source, ZenUmlParser.Instance);
+        var document = parser.ParseReused(source, ZenUmlParser.Instance);
         Assert.Equal(errors, document.HasErrors);
         int calls = 0;
         foreach (var statement in document.Descendants<ZenUmlStatement>())
@@ -72,7 +72,7 @@ public sealed class ZenUmlReferenceTitleTests {
     [InlineData("End /* gap */ .read()")]
     public void SameLineCall_IsNotConsumedAsATrailingCaption(string call) {
         using var parser = new MermaidParserContext();
-        var document = parser.Parse("zenuml\nref(\"Review\", Api) " + call, ZenUmlParser.Instance);
+        var document = parser.ParseReused("zenuml\nref(\"Review\", Api) " + call, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         int calls = 0;
         foreach (var statement in document.Descendants<ZenUmlStatement>()) {
@@ -92,7 +92,7 @@ public sealed class ZenUmlReferenceTitleTests {
         string source = "zenuml\n" + body;
         using var parser = new MermaidParserContext();
         void Parse() {
-            if (parser.Parse(source, ZenUmlParser.Instance).HasErrors)
+            if (parser.ParseReused(source, ZenUmlParser.Instance).HasErrors)
                 throw new InvalidOperationException("Reference parsing failed.");
         }
         Parse();

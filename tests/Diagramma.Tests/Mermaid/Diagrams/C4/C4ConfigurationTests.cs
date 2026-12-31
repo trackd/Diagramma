@@ -11,7 +11,7 @@ public sealed class C4ConfigurationTests {
     private const string Groups = "C4Context\nSystem_Boundary(x, \"X\") {\nSystem(a, \"A\")\n}\nSystem_Boundary(y, \"Y\") {\nSystem(b, \"B\")\n}\nSystem_Boundary(z, \"Z\") {\nSystem(c, \"C\")\n}";
     private static string Init(string settings, string body = Body) => "%%{init:{\"c4\":{" + settings + "}}}%%\n" + body;
     private static (PixelGraph Graph, MermaidDocument Document) Arrange(MermaidParserContext context, string source, bool modern) {
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         string? title = null;
         var graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref title);
         Assert.NotNull(graph);
@@ -129,7 +129,7 @@ public sealed class C4ConfigurationTests {
     [InlineData("2147483648", int.MaxValue)]
     public void PositiveIntegerRows_AcceptNumericStringsAndLargerThanTheDiagram(string value, int expected) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Init("\"c4ShapeInRow\":" + value));
+        var document = context.ParseReused(Init("\"c4ShapeInRow\":" + value));
         Assert.Equal(expected, C4Configuration.C4Geometry(document).ShapesPerRow);
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -140,7 +140,7 @@ public sealed class C4ConfigurationTests {
     public void RowConfiguration_MergesIndependentlyAndPreservesNullAndSource(string newline) {
         using var context = new MermaidParserContext();
         string source = ("---\nconfig:\n  c4:\n    c4ShapeInRow: 2\n    c4BoundaryInRow: 1\n---\n" + Init("\"c4ShapeInRow\":null,\"c4BoundaryInRow\":\"3\"")).Replace("\n", newline, StringComparison.Ordinal);
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var metrics = C4Configuration.C4Geometry(document);
         Assert.Equal(2, metrics.ShapesPerRow);
         Assert.Equal(3, metrics.BoundariesPerRow);
@@ -151,7 +151,7 @@ public sealed class C4ConfigurationTests {
     [Fact]
     public void OmittedC4Configuration_AndTypedRowWritesDoNotAllocate() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Body);
+        var document = context.ParseReused(Body);
         var settings = new ConfigurationNumbers.Setting[(int)ConfigurationNumbers.Key.Count];
         for (int i = 0; i < 10; i++) {
             C4Configuration.C4Geometry(document);
@@ -173,7 +173,7 @@ public sealed class C4ConfigurationTests {
     [InlineData(true, true)]
     public void ConfiguredRows_KeepNodeAndRelationshipContentThroughSvgAndCpuRendering(bool modern, bool boundaries) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(boundaries ? Init("\"c4BoundaryInRow\":1", Groups) : Init("\"c4ShapeInRow\":1"));
+        var document = context.ParseReused(boundaries ? Init("\"c4BoundaryInRow\":1", Groups) : Init("\"c4ShapeInRow\":1"));
         var scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.NotNull(scene);
         Assert.Equal(3, scene.Parts.Count(part => part.Kind == ScenePartKind.Node));

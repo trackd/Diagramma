@@ -12,7 +12,7 @@ public sealed class SwimlaneOrderingTests {
     public void ModernTasks_MixedCycleRetainsAuthoredEdgesAndSeparatesEveryNode(string direction) {
         string source = "swimlane-beta " + direction + "\nsubgraph Team\nA[Alpha] --> B[Beta] --> C[Complete] --> A\nD[Deliver] --> C\nend";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         foreach (float? width in new float?[] { null, 300, 600 }) {
             var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {
                 DefaultTheme = DiagramTheme.Default, Width = width,
@@ -45,7 +45,7 @@ public sealed class SwimlaneOrderingTests {
             CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(culture);
             const string Names = "ä i Z a I";
             using var context = new MermaidParserContext();
-            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(context.Parse("swimlane-beta TB\nsubgraph Team\n" + string.Concat(Names.Split(' ').Select(static n => n + " --> end1\n")) + "end"),
+            var scene = Assert.IsType<PixelScene>(OrNull.Arrange(context.ParseReused("swimlane-beta TB\nsubgraph Team\n" + string.Concat(Names.Split(' ').Select(static n => n + " --> end1\n")) + "end"),
                 new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
             string[] ranked = [.. Names.Split(' ').OrderBy(n => Rank(scene, n, "TB")).ThenBy(static n => n, StringComparer.Ordinal)];
             Assert.Equal(["I", "Z", "a", "i", "ä"], ranked);
@@ -79,7 +79,7 @@ public sealed class SwimlaneOrderingTests {
         if (crlf)
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         ScenePart[]? original = null;
         foreach (float? width in new float?[] { null, 300, 600 }) {
             var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions {

@@ -22,7 +22,7 @@ public sealed class C4ParallelRelationTests {
         for (int i = 0; i < count; i++)
             source.Append("Rel(").Append(i % 2 == 0 ? "a,b" : "b,a").Append(",\"Relation ").Append(i).AppendLine("\")");
         using var context = new MermaidParserContext();
-        var document = context.Parse(source.ToString());
+        var document = context.ParseReused(source.ToString());
         string? title = null;
         var graph = Assert.IsType<PixelGraph>(C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref title));
         Assert.Equal(count, graph.Lines.Count);
@@ -56,7 +56,7 @@ public sealed class C4ParallelRelationTests {
     [InlineData("Person(a, \"A\")\nPerson(b, \"B\")\nRel(a, b, \"Rel\")\nBiRel(a, b, \"BiRel\")\nRel_Up(a, b, \"Rel_Up\")\nRel_U(a, b, \"Rel_U\")\nRel_Down(a, b, \"Rel_Down\")\nRel_D(a, b, \"Rel_D\")\nRel_Left(a, b, \"Rel_Left\")\nRel_L(a, b, \"Rel_L\")\nRel_Right(a, b, \"Rel_Right\")\nRel_R(a, b, \"Rel_R\")\nRel_Back(a, b, \"Rel_Back\")", 638, 279)]
     public void Canvas_IsMermaids(string body, int width, int height) {
         using var context = new MermaidParserContext();
-        var scene = OrNull.Arrange(context.Parse("C4Context\n" + body), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
+        var scene = OrNull.Arrange(context.ParseReused("C4Context\n" + body), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Assert.Equal((width, height), Assert.IsType<PixelScene>(scene).GetSize());
     }
 

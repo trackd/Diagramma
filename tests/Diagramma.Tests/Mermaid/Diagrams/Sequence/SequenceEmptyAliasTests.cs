@@ -14,7 +14,7 @@ public sealed class SequenceEmptyAliasTests {
     public void EmptyExternalAlias_RetainsIdentitySourceSpanAndExplicitBlankState(string declaration) {
         string source = "sequenceDiagram\r\n" + declaration + "\r\nclient->>target: Read";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         int participants = 0;
         int targets = 0;
@@ -40,7 +40,7 @@ public sealed class SequenceEmptyAliasTests {
     public void EmptyAliasReopening_ClearsPreviousTextWithoutCreatingAnotherParticipant() {
         const string source = "sequenceDiagram\nclient->>target: Before\nparticipant target as Original\nparticipant target as\nclient->>target: After";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         int targets = 0;
         foreach (var participant in document.Descendants<SequenceParticipant>())
@@ -74,9 +74,9 @@ public sealed class SequenceEmptyAliasAllocationTests {
     public void WarmedEmptyAliasParsing_DoesNotAllocateNamesOrAliasStrings() {
         const string source = "sequenceDiagram\nparticipant client as Client\nparticipant target as Original\nparticipant target as\nclient->>target: Read";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
-        Assert.Equal(0, Allocations.Measure(() => document = context.Parse(source), warmup: 256));
+        Assert.Equal(0, Allocations.Measure(() => document = context.ParseReused(source), warmup: 256));
         Assert.False(document.HasErrors);
     }
 }

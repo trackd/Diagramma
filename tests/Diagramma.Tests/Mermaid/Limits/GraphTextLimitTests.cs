@@ -25,7 +25,7 @@ public sealed class GraphTextLimitTests {
             source.Append(CultureInfo.InvariantCulture, $"state s{i} {{\na{i} --> b{i} : t\n--\nc{i} --> d{i}\n");
         source.Insert(source.Length, "}\n", 16);
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source.ToString());
+        MermaidDocument document = context.ParseReused(source.ToString());
         string? wide = OrNull.ArrangeText(document, new TextLayoutOptions { Width = 1_000_000 })?.ToText();
         Assert.NotNull(wide);
         Assert.Equal(wide, OrNull.ArrangeText(document, new TextLayoutOptions { Width = int.MaxValue })?.ToText());
@@ -75,7 +75,7 @@ public sealed class GraphTextLimitTests {
 
     private static (TextScene? Scene, Diagnostic[] Diagnostics) Draw(string source, int width = 160, SecurityProfile? security = null) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         TextScene? scene = OrNull.ArrangeText(document, new TextLayoutOptions { Width = width, Security = security });
         return (scene, document.Diagnostics.ToArray());

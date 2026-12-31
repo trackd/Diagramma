@@ -38,7 +38,7 @@ public sealed class FiveDiagramCompletionTests {
         if (crlf)
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         if ((type == "gitgraph" && id is "missingBranch" or "selfMerge") || (type == "c4" && id == "unknownRelation"))
             Assert.Null(OrNull.Arrange(document));
         if (type == "journey" && id == "badScore") {
@@ -237,7 +237,7 @@ public sealed class FiveDiagramCompletionTests {
     [Fact]
     public void C4_RepeatedAliasKeepsRawCallsAndRendersLastDefinition() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("C4Context\nPerson(user, \"First\")\nPerson(user, \"Second\")");
+        var document = context.ParseReused("C4Context\nPerson(user, \"First\")\nPerson(user, \"Second\")");
         var definitions = All<C4Element>(document);
         Assert.Equal(2, definitions.Count);
         Assert.False(definitions[0].IsEffective);
@@ -267,7 +267,7 @@ public sealed class FiveDiagramCompletionTests {
         string source = corpus.RootElement.GetProperty("cases").EnumerateArray().Single(item => item.GetProperty("id").GetString() == "basic").GetProperty("source").GetString()!;
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, Width = width }));
             Assert.False(document.HasErrors);
             var labels = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value).ToArray();

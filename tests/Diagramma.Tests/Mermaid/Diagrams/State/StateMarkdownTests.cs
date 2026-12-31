@@ -14,7 +14,7 @@ public sealed class StateMarkdownTests {
     public void ExplicitQuotedMarkdown_PaintsStyledRunsAndPreservesRawSpans(bool modern) {
         const string source = "stateDiagram-v2\nstate \"`**Bold** and *soft*`\" as A\nA --> B";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var actual = Render(document, Options(modern));
         Assert.Contains(actual.Builder.Labels, label => label.Value == "Bold" && label.Decoration.HasFlag(LabelDecoration.Bold));
         Assert.Contains(actual.Builder.Labels, label => label.Value == "soft" && label.Decoration.HasFlag(LabelDecoration.Italic));
@@ -41,8 +41,8 @@ public sealed class StateMarkdownTests {
         const string words = "Several wide words make this bold heading wider";
         using var context = new MermaidParserContext();
         var options = Options(modern) with { WrapWidth = 2000 };
-        var plain = Render(context.Parse("stateDiagram-v2\nstate \"`" + words + "`\" as A"), options);
-        var document = context.Parse("stateDiagram-v2\nstate \"`**" + words + "**`\" as A");
+        var plain = Render(context.ParseReused("stateDiagram-v2\nstate \"`" + words + "`\" as A"), options);
+        var document = context.ParseReused("stateDiagram-v2\nstate \"`**" + words + "**`\" as A");
         var bold = Render(document, options);
         Assert.True(bold.Graph.Boxes[0].Text.Size.X > plain.Graph.Boxes[0].Text.Size.X);
         var larger = Render(document, options with { Font = new LabelFont { Size = 24 }, WrapWidth = 180 });
@@ -58,7 +58,7 @@ public sealed class StateMarkdownTests {
     public void RepeatedMarkedDescriptions_KeepIndependentHeaderAndBodyStyles(bool modern) {
         const string source = "stateDiagram-v2\nstate \"`**Header**`\" as A\nstate \"`*First body*`\" as A\nstate \"`**Second body**`\" as A\nA --> B";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var actual = Render(document, Options(modern));
         var node = Assert.Single(actual.Graph.Boxes, box => box.Id == "A");
         Assert.Equal("Header", node.Text.Whole);
@@ -77,7 +77,7 @@ public sealed class StateMarkdownTests {
     [InlineData("state \"`a `code` b`\" as A", "`a `code` b`")]
     public void OrdinaryLabelsAndInvalidDelimiters_DoNotActivateMarkdown(string declaration, string expected) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Off + "stateDiagram-v2\n" + declaration + "\nA --> B: `**Edge**`");
+        var document = context.ParseReused(Off + "stateDiagram-v2\n" + declaration + "\nA --> B: `**Edge**`");
         var actual = Render(document, Options(true));
         Assert.Contains(actual.Builder.Labels, label => label.Value == expected);
         Assert.Contains(actual.Builder.Labels, label => label.Value == "`**Edge**`");
@@ -89,7 +89,7 @@ public sealed class StateMarkdownTests {
     [Fact]
     public void EncodedTags_StayLiteralWhileMarkedEmphasisIsStyled() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("stateDiagram-v2\nstate \"`&lt;b&gt;literal&lt;/b&gt; and **bold**`\" as A");
+        var document = context.ParseReused("stateDiagram-v2\nstate \"`&lt;b&gt;literal&lt;/b&gt; and **bold**`\" as A");
         var actual = Render(document, Options(true));
         Assert.Contains(actual.Builder.Labels, label => label.Value.Contains("<b>literal</b>", StringComparison.Ordinal) && !label.Decoration.HasFlag(LabelDecoration.Bold));
         Assert.Contains(actual.Builder.Labels, label => label.Value == "bold" && label.Decoration.HasFlag(LabelDecoration.Bold));
@@ -101,7 +101,7 @@ public sealed class StateMarkdownTests {
     [InlineData(true)]
     public void MarkedCompositeTitles_AreMeasuredAndKeepMembersInside(bool modern) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("stateDiagram-v2\nstate \"`**Outer** group`\" as Outer {\nstate \"`*Inner*`\" as A\nA --> B\n}\nOuter --> Done");
+        var document = context.ParseReused("stateDiagram-v2\nstate \"`**Outer** group`\" as Outer {\nstate \"`*Inner*`\" as A\nA --> B\n}\nOuter --> Done");
         var actual = Render(document, Options(modern));
         Assert.Contains(actual.Builder.Labels, label => label.Value == "Outer" && label.Decoration.HasFlag(LabelDecoration.Bold));
         Assert.Contains(actual.Builder.Labels, label => label.Value == "Inner" && label.Decoration.HasFlag(LabelDecoration.Italic));
@@ -119,7 +119,7 @@ public sealed class StateMarkdownTests {
     [InlineData(3, false)]
     public void MarkdownBudgets_ValidateVisibleTextAndKeepTheAuthoredValueSpan(int limit, bool accepted) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("stateDiagram-v2\nstate \"`**Wide**`\" as A");
+        var document = context.ParseReused("stateDiagram-v2\nstate \"`**Wide**`\" as A");
         var graph = StateLayout.Arrange(document, Options(true) with { MaxLabelLength = limit });
         if (accepted) {
             Assert.NotNull(graph);
@@ -141,7 +141,7 @@ public sealed class StateMarkdownTests {
         int length = 0;
         void Read() {
             length = 0;
-            foreach (var declaration in context.Parse(source).Descendants<StateDeclaration>())
+            foreach (var declaration in context.ParseReused(source).Descendants<StateDeclaration>())
                 length += declaration.LabelSpan.Length;
         }
         for (int i = 0; i < 10; i++)
@@ -154,7 +154,7 @@ public sealed class StateMarkdownTests {
     public void MarkedHtml_DrawsFormattingAndShowsOtherTagsWithOneWarning() {
         // Mermaid 13 draws <u> in a markdown label and shows any tag it does not draw as written, with one HTML_NOT_RENDERED.
         using var context = new MermaidParserContext();
-        var document = context.Parse("stateDiagram-v2\nstate \"`<u>Under</u> <span>and</span> **bold**`\" as A");
+        var document = context.ParseReused("stateDiagram-v2\nstate \"`<u>Under</u> <span>and</span> **bold**`\" as A");
         var actual = Render(document, Options(true));
         Assert.Contains(actual.Builder.Labels, label => label.Value == "bold" && label.Decoration.HasFlag(LabelDecoration.Bold));
         Assert.Contains(actual.Builder.Labels, label => label.Value == "Under" && label.Decoration.HasFlag(LabelDecoration.Underline));
@@ -168,7 +168,7 @@ public sealed class StateMarkdownTests {
     [InlineData("A: \"`see [docs](https://e.x) [](f)`\"")]
     public void MarkdownLinks_DrawTheirTextAsMermaidDoes(string statement) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("stateDiagram-v2\n" + statement);
+        var document = context.ParseReused("stateDiagram-v2\n" + statement);
         string text = string.Join(' ', Render(document, Options(true)).Builder.Labels.Select(label => label.Value));
         Assert.Contains("docs", text);
         Assert.Contains("[](f)", text);
@@ -178,7 +178,7 @@ public sealed class StateMarkdownTests {
     [Fact]
     public void MarkedControls_AreDroppedAsMermaidDrawsThem() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("stateDiagram-v2\nstate \"`**Bad&#7;**`\" as A");
+        var document = context.ParseReused("stateDiagram-v2\nstate \"`**Bad&#7;**`\" as A");
         Assert.NotNull(StateLayout.Arrange(document, Options(true)));
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -186,12 +186,12 @@ public sealed class StateMarkdownTests {
     [Fact]
     public void MixedDescriptions_KeepLiteralRowsAndDoNotLeakEmphasisBetweenEntries() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Off + "stateDiagram-v2\nstate \"Plain header\" as A\nstate \"`*Styled body*`\" as A\nA: **Literal body**\nA --> B");
+        var document = context.ParseReused(Off + "stateDiagram-v2\nstate \"Plain header\" as A\nstate \"`*Styled body*`\" as A\nA: **Literal body**\nA --> B");
         var actual = Render(document, Options(true));
         Assert.Contains(actual.Builder.Labels, label => label.Value == "Plain header" && label.Decoration == LabelDecoration.None);
         Assert.Contains(actual.Builder.Labels, label => label.Value == "Styled body" && label.Decoration.HasFlag(LabelDecoration.Italic));
         Assert.Contains(actual.Builder.Labels, label => label.Value == "**Literal body**" && label.Decoration == LabelDecoration.None);
-        var plain = Render(context.Parse(Off + "stateDiagram-v2\nstate \"**Plain after reuse**\" as A"), Options(true));
+        var plain = Render(context.ParseReused(Off + "stateDiagram-v2\nstate \"**Plain after reuse**\" as A"), Options(true));
         Assert.Equal("**Plain after reuse**", Assert.Single(plain.Builder.Labels).Value);
         Assert.Equal(LabelDecoration.None, Assert.Single(plain.Builder.Labels).Decoration);
     }
@@ -199,7 +199,7 @@ public sealed class StateMarkdownTests {
     [Fact]
     public void MarkedPlainDescriptions_UseThePlainMeasuredPath() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("stateDiagram-v2\nstate \"`Header`\" as A\nstate \"`Body`\" as A");
+        var document = context.ParseReused("stateDiagram-v2\nstate \"`Header`\" as A\nstate \"`Body`\" as A");
         var actual = Render(document, Options(true));
         Assert.Equal("Header", actual.Graph.Boxes[0].Text.Whole);
         Assert.Equal("Body", actual.Graph.Boxes[0].Description!.Whole);
@@ -213,7 +213,7 @@ public sealed class StateMarkdownTests {
     public void DescriptionMetadata_KeepsEachAuthoredMarkerAndValueSpan(string newline) {
         string source = "stateDiagram-v2\nstate \"`**Marked**`\" as A\nA: `**Literal**`\nstate \"`*Body*`\" as A\nstate \"`a `code` b`\" as A".Replace("\n", newline, StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var entries = document.Table<StateLabelData>().Items;
         Assert.Equal(4, entries.Count);
         var marked = new List<bool>();
@@ -233,7 +233,7 @@ public sealed class StateMarkdownTests {
     [InlineData(8, false)]
     public void JoinedMarkdownBudgets_CountDecodedTextAndTheParagraphSeparator(int limit, bool accepted) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("stateDiagram-v2\nstate \"`**Wide**`\" as A\nstate \"`*Body*`\" as A");
+        var document = context.ParseReused("stateDiagram-v2\nstate \"`**Wide**`\" as A\nstate \"`*Body*`\" as A");
         var graph = StateLayout.Arrange(document, Options(true) with { MaxLabelLength = limit });
         if (accepted) {
             Assert.NotNull(graph);
@@ -251,7 +251,7 @@ public sealed class StateMarkdownTests {
     [Fact]
     public void EncodedDelimiters_DoNotActivateMarkupAfterDecoding() {
         using var context = new MermaidParserContext();
-        var actual = Render(context.Parse(Off + "stateDiagram-v2\nstate \"&#96;**Literal**&#96;\" as A"), Options(true));
+        var actual = Render(context.ParseReused(Off + "stateDiagram-v2\nstate \"&#96;**Literal**&#96;\" as A"), Options(true));
         var label = Assert.Single(actual.Builder.Labels);
         Assert.Equal("`**Literal**`", label.Value);
         Assert.Equal(LabelDecoration.None, label.Decoration);
@@ -260,7 +260,7 @@ public sealed class StateMarkdownTests {
     [Fact]
     public void ExplicitHeaderBreaks_KeepTheBodyBelowAllHeaderLines() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("stateDiagram-v2\nstate \"`**Header<br>line**`\" as A\nstate \"`*Body*`\" as A");
+        var document = context.ParseReused("stateDiagram-v2\nstate \"`**Header<br>line**`\" as A\nstate \"`*Body*`\" as A");
         var actual = Render(document, Options(true));
         Assert.Equal(2, actual.Graph.Boxes[0].Text.Lines.Count);
         Assert.Equal("Body", actual.Graph.Boxes[0].Description!.Whole);
@@ -272,7 +272,7 @@ public sealed class StateMarkdownTests {
     [Fact]
     public void StyledRuns_ChangeCpuGlyphPaintAtTheSameMeasuredPositions() {
         using var context = new MermaidParserContext();
-        var actual = Render(context.Parse("stateDiagram-v2\nstate \"`**Bold** and *soft*`\" as A"), Options(true));
+        var actual = Render(context.ParseReused("stateDiagram-v2\nstate \"`**Bold** and *soft*`\" as A"), Options(true));
         var styled = new PixelSceneBuilder();
         var plain = new PixelSceneBuilder();
         foreach (var label in actual.Builder.Labels) {
@@ -293,7 +293,7 @@ public sealed class StateMarkdownTests {
     [InlineData(true, "note left of A\n  **Bold** and\n  *soft*\nend note")]
     public void Notes_AreMarkdownByDefault(bool modern, string note) {
         using var context = new MermaidParserContext();
-        var document = context.Parse("stateDiagram-v2\nA --> B\n" + note);
+        var document = context.ParseReused("stateDiagram-v2\nA --> B\n" + note);
         var actual = Render(document, Options(modern));
         Assert.Contains(actual.Builder.Labels, label => label.Value == "Bold" && label.Decoration.HasFlag(LabelDecoration.Bold));
         Assert.Contains(actual.Builder.Labels, label => label.Value.Trim() == "soft" && label.Decoration.HasFlag(LabelDecoration.Italic));
@@ -306,7 +306,7 @@ public sealed class StateMarkdownTests {
     [Fact]
     public void Notes_StayPlainWithMarkdownOff() {
         using var context = new MermaidParserContext();
-        var actual = Render(context.Parse(Off + "stateDiagram-v2\nA --> B\nnote right of A : **Bold**"), Options(true));
+        var actual = Render(context.ParseReused(Off + "stateDiagram-v2\nA --> B\nnote right of A : **Bold**"), Options(true));
         Assert.Contains(actual.Builder.Labels, label => label.Value == "**Bold**" && label.Decoration == LabelDecoration.None);
     }
 

@@ -14,7 +14,7 @@ public sealed class ArchitectureBodyYamlTests {
         const string fence = "---\nservice hidden(server)[Hidden]\naccTitle: Hidden title\nconfig:\n  theme: dark\n---\n";
         string source = control.Replace("service b", fence + "service b", StringComparison.Ordinal).Replace("\n", newline, StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray());
         var names = new List<string>();
         foreach (var service in document.Descendants<ArchitectureService>()) {
@@ -29,9 +29,9 @@ public sealed class ArchitectureBodyYamlTests {
         Assert.Equal("Visible", actual.AccessibleTitle);
         Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
         for (int i = 0; i < 4; i++)
-            Assert.False(context.Parse(source).HasErrors);
-        long allocated = Allocations.Measure(() => context.Parse(source));
-        document = context.Parse(source);
+            Assert.False(context.ParseReused(source).HasErrors);
+        long allocated = Allocations.Measure(() => context.ParseReused(source));
+        document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         Assert.Equal(0, allocated);
     }
@@ -40,7 +40,7 @@ public sealed class ArchitectureBodyYamlTests {
     public void FenceText_InsideAQuotedTokenIsNotBodyTrivia() {
         const string source = "architecture-beta\nservice a[\"one\n---\ntwo\n---\nthree\"]\nservice b(server)[B]\na:R --> L:b";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray().Where(static diagnostic => diagnostic.Code != DiagnosticCode.MultilineString));
         int count = 0;
         foreach (var service in document.Descendants<ArchitectureService>()) {
@@ -55,7 +55,7 @@ public sealed class ArchitectureBodyYamlTests {
     public void UnclosedBodyFence_ReportsFailureRatherThanSilentlyAcceptingTheRemainder() {
         const string source = "architecture-beta\nservice a(server)[A]\n---\nhidden content";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         // As in Mermaid, an unclosed `---` is not YAML but dashes, which start no statement.
         Diagnostic diagnostic = document.Diagnostics.ToArray()[0];
         Assert.Equal(DiagnosticCode.UnexpectedToken, diagnostic.Code);

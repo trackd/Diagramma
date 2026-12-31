@@ -167,7 +167,7 @@ public sealed class UsecaseSyntaxRowTests {
     public void Clicks_AreRejectedAtTheirTarget_AndNothingIsLinked(string click) {
         string source = "usecase\nactor A\nA --> B\n" + click;
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Diagnostic error = document.Diagnostics.ToArray().First(static d => d.Severity == DiagnosticSeverity.Error);
         Assert.Equal(source.IndexOf("A ", source.LastIndexOf('\n'), StringComparison.Ordinal), error.Span.Start);
         Assert.False(MermaidDiagram.TryArrange(source, out _));

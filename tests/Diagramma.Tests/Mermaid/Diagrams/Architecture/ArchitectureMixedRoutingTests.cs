@@ -26,7 +26,7 @@ public sealed class ArchitectureMixedRoutingTests {
             + "\na:" + from + " -[Read]-> " + into + ":j\nj:" + outof + " -[Store]-> " + to
             + ":b\nj:B -[Archive]-> T:c\nb:R -[Reply]-> L:a";
         using var parser = new MermaidParserContext();
-        MermaidDocument document = parser.Parse(source);
+        MermaidDocument document = parser.ParseReused(source);
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             Assert.True(ArchitectureLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out var builder, out var size));
             PixelScene scene = builder.Build(size.X, size.Y);

@@ -11,7 +11,7 @@ public sealed class BlockAndGitSourceNavigationTests {
         if (crlf)
             source = source.ReplaceLineEndings("\r\n");
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Arrange(document, modern);
         Assert.Equal(5, scene.Parts.Count);
         var group = Assert.Single(scene.Parts, part => part.Id == "group");
@@ -36,7 +36,7 @@ public sealed class BlockAndGitSourceNavigationTests {
     public void BlockReferences_DoNotReplaceTheWinningLabelDeclaration() {
         const string source = "block-beta\ncolumns 2\nA --> B\nA[\"Old\"]\nB[\"Target\"]\nA[\"Latest\"]\nA\nA --> B";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Arrange(document, true);
         var a = Assert.Single(scene.Parts, part => part.Id == "A");
         var b = Assert.Single(scene.Parts, part => part.Id == "B");
@@ -49,7 +49,7 @@ public sealed class BlockAndGitSourceNavigationTests {
         Assert.Equal(source.LastIndexOf("A --> B", StringComparison.Ordinal), edges[1].SourceSpan!.Value.Start);
         Assert.Empty(document.Diagnostics.ToArray());
         SourceSpan owner = a.SourceSpan.Value;
-        context.Parse("block-beta\nDifferent");
+        context.ParseReused("block-beta\nDifferent");
         Assert.Equal(owner, a.SourceSpan);
         Assert.Equal("Latest", a.Text);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -59,7 +59,7 @@ public sealed class BlockAndGitSourceNavigationTests {
     public void Tildes_AreABlockAsInMermaid13() {
         // Mermaid's block has no invisible link: its id rule takes `~~~` as a block.
         using var context = new MermaidParserContext();
-        var document = context.Parse("block-beta\nA[\"First\"] B[\"Second\"]\nA ~~~ B");
+        var document = context.ParseReused("block-beta\nA[\"First\"] B[\"Second\"]\nA ~~~ B");
         var scene = Arrange(document, true);
         Assert.Equal(3, scene.Parts.Count);
         Assert.Contains(scene.Parts, part => part.Text == "~~~");
@@ -72,7 +72,7 @@ public sealed class BlockAndGitSourceNavigationTests {
     [Fact]
     public void AnonymousBlocksAndArrows_MapAuthoredStatementsWhileSpacersStayInvisible() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("block-beta\ncolumns 3\nblock\narrow<[\"Go\"]>(right) A\nend\nspace B");
+        var document = context.ParseReused("block-beta\ncolumns 3\nblock\narrow<[\"Go\"]>(right) A\nend\nspace B");
         var scene = Arrange(document, true);
         Assert.Equal(4, scene.Parts.Count);
         var group = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Group);
@@ -93,7 +93,7 @@ public sealed class BlockAndGitSourceNavigationTests {
     public void GitBranchHeaders_KeepTheirCreatingStatementAcrossLaneOrderingAndCheckout(string direction) {
         string source = "gitGraph " + direction + ":\r\ncommit id: \"root\"\r\nbranch slow order: 2\r\ncommit id: \"slow\"\r\ncheckout main\r\nbranch fast order: 1\r\ncommit id: \"fast\"\r\ncheckout slow\r\ncommit id: \"later\"";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Arrange(document, true);
         var groups = scene.Parts.Where(part => part.Kind == ScenePartKind.Group).ToArray();
         Assert.Equal(3, groups.Length);
@@ -105,7 +105,7 @@ public sealed class BlockAndGitSourceNavigationTests {
         Assert.Equal(4, scene.Parts.Count(part => part.Kind == ScenePartKind.Node));
         Assert.Empty(document.Diagnostics.ToArray());
         var branchSpan = groups[1].SourceSpan;
-        context.Parse("gitGraph\ncommit");
+        context.ParseReused("gitGraph\ncommit");
         Assert.Equal(branchSpan, groups[1].SourceSpan);
         Assert.Equal("slow", groups[1].Text);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -114,7 +114,7 @@ public sealed class BlockAndGitSourceNavigationTests {
     [Fact]
     public void QuotedGitBranches_KeepRawDeclarationSpansAndDecodedNames() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("gitGraph\ncommit\nbranch \"feature branch\"\ncommit\ncheckout main\ncommit");
+        var document = context.ParseReused("gitGraph\ncommit\nbranch \"feature branch\"\ncommit\ncheckout main\ncommit");
         var scene = Arrange(document, true);
         var branch = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Group && part.Id == "feature branch");
         Assert.Equal("feature branch", branch.Text);

@@ -67,7 +67,7 @@ public sealed class HeaderAndBlockErrorPositionTests {
     [InlineData("classDiagram-v2\n  A")]
     public void Header_WithNothingGlued_IsAccepted(string source) {
         using var context = new MermaidParserContext();
-        Assert.False(context.Parse(source).HasErrors);
+        Assert.False(context.ParseReused(source).HasErrors);
     }
 
     // State: UNCLOSED_COMPOSITE at the `{`; ER: UNCLOSED_SUBGRAPH at the name; usecase: the end of the text; block: the

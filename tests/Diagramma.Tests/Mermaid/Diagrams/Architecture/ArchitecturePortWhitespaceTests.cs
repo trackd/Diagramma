@@ -9,7 +9,7 @@ public sealed class ArchitecturePortWhitespaceTests {
     public void SpacedPortsAndGroupModifiers_KeepOriginalIdentifiersAndEndpoints(string edgeSource, string id, bool grouped) {
         string source = "architecture-beta\ngroup g1(cloud)[Left]\ngroup g2(cloud)[Right]\nservice " + id + "(server)[Alpha] in g1\nservice b(database)[Beta] in g2\n" + edgeSource;
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Empty(document.Diagnostics.ToArray());
         int count = 0;
         foreach (var edge in document.Descendants<ArchitectureEdge>()) {
@@ -33,9 +33,9 @@ public sealed class ArchitecturePortWhitespaceTests {
         }
         Assert.Empty(document.Diagnostics.ToArray());
         for (int i = 0; i < 4; i++)
-            Assert.False(context.Parse(source).HasErrors);
-        long allocated = Allocations.Measure(() => context.Parse(source));
-        document = context.Parse(source);
+            Assert.False(context.ParseReused(source).HasErrors);
+        long allocated = Allocations.Measure(() => context.ParseReused(source));
+        document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         Assert.Equal(0, allocated);
     }
@@ -46,7 +46,7 @@ public sealed class ArchitecturePortWhitespaceTests {
     public void IconCaptions_AreInsideTheirSourceOwnedBounds(bool modern) {
         const string source = "architecture-beta\nservice a(server)[Alpha]\nservice b(database)[Beta]\na:B --> T:b";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.True(ArchitectureLayout.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
         }, null, out var builder, out var size));

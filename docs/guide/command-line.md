@@ -103,7 +103,7 @@ git show HEAD:flow.mmd | diagramma compare - flow.mmd -o changes.svg
 A mistake is written in the form that build tools and editors know, with the file, the line and the column:
 
 ```text
-flow.mmd(2,2): error MD102: Unbalanced bracket.
+flow.mmd(2,2): error DGM102: Unbalanced bracket.
 ```
 
 | Exit code | Meaning |

@@ -7,7 +7,7 @@ namespace Diagramma.Tests.Mermaid.Diagrams.Class;
 public sealed class ClassLollipopTests {
     private static PixelGraph Arrange(string body, DiagramTheme? theme = null, params DiagnosticCode[] warnings) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("classDiagram\n" + body);
+        MermaidDocument document = context.ParseReused("classDiagram\n" + body);
         Assert.False(document.HasErrors);
         PixelGraph? graph = ClassLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme ?? DiagramTheme.Terminal });
         Assert.NotNull(graph);
@@ -73,14 +73,14 @@ public sealed class ClassLollipopTests {
         Assert.True(Assert.Single(both.Boxes, static box => box.Shape == ShapeKind.Text).Style.Stroke.IsDefault);
 
         using var context = new MermaidParserContext();
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(context.Parse("classDiagram\nA --() bar\nclass bar\nclick bar href \"https://example.com\"")));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(context.ParseReused("classDiagram\nA --() bar\nclass bar\nclick bar href \"https://example.com\"")));
         Assert.Equal("bar", Assert.Single(scene.Parts, static part => part.Link is not null).Id);
     }
 
     [Fact]
     public void LinkOnAnInterface_IsForNothing() {
         using var context = new MermaidParserContext();
-        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(context.Parse("classDiagram\nA --() bar\nclick bar href \"https://example.com\"")));
+        var scene = Assert.IsType<PixelScene>(OrNull.Arrange(context.ParseReused("classDiagram\nA --() bar\nclick bar href \"https://example.com\"")));
         Assert.DoesNotContain(scene.Parts, static part => part.Link is not null);
     }
 
@@ -89,7 +89,7 @@ public sealed class ClassLollipopTests {
     [InlineData("A --() bar\nclass bar\n<<interface>> bar", false)]
     public void Annotation_NeedsAClass(string body, bool error) {
         using var context = new MermaidParserContext();
-        Assert.Equal(error, context.Parse("classDiagram\n" + body).HasErrors);
+        Assert.Equal(error, context.ParseReused("classDiagram\n" + body).HasErrors);
     }
 
     [Fact]
@@ -115,7 +115,7 @@ public sealed class ClassLollipopTests {
     [Fact]
     public void InterfacesCountAsRelationsOnly() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("classDiagram\nA --() x\nA --() x\nA --() x");
+        MermaidDocument document = context.ParseReused("classDiagram\nA --() x\nA --() x\nA --() x");
         Assert.NotNull(ClassLayout.Arrange(document, new PixelLayoutOptions { MaxNodes = 1 }));
         Assert.Null(ClassLayout.Arrange(document, new PixelLayoutOptions { MaxEdges = 2 }));
         Assert.Equal(DiagnosticCode.TooManyEdges, Assert.Single(document.Diagnostics.ToArray()).Code);

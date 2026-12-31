@@ -11,7 +11,7 @@ public sealed class FlowchartBudgetTests {
     [InlineData("agentflow LR\na[Target]:::a\na:::b\na:::c")]
     public void InlineClasses_RespectTheHostBudget(string source) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxStyleEntries = 2 }));
         Assert.Equal(DiagnosticCode.StyleLimitExceeded, Assert.Single(document.Diagnostics.ToArray()).Code);
@@ -21,7 +21,7 @@ public sealed class FlowchartBudgetTests {
     [Fact]
     public void LabelBudget_CountsDecodedTextRatherThanAuthoredEntities() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("flowchart LR\na[\"&#65;&#65;&#65;&#65;&#65;&#65;&#65;&#65;\"]");
+        var document = context.ParseReused("flowchart LR\na[\"&#65;&#65;&#65;&#65;&#65;&#65;&#65;&#65;\"]");
         var scene = OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 8 });
         Assert.NotNull(scene);
         Assert.Contains(">AAAAAAAA</text>", FlatSvg.EncodeToString(scene, new RasterOptions()));
@@ -34,7 +34,7 @@ public sealed class FlowchartBudgetTests {
     public void DefaultPixels_PreserveOrderBeyondEightAssignedClasses(bool modern) {
         using var context = new MermaidParserContext();
         string definitions = string.Join('\n', Enumerable.Range(0, 9).Select(index => $"classDef c{index} fill:#{index:x6}"));
-        var document = context.Parse("flowchart LR\na[Target]\n" + definitions + "\nclass a " + string.Join(',', Enumerable.Range(0, 9).Select(i => $"c{i}")));
+        var document = context.ParseReused("flowchart LR\na[Target]\n" + definitions + "\nclass a " + string.Join(',', Enumerable.Range(0, 9).Select(i => $"c{i}")));
         var scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.NotNull(scene);
         Assert.Contains("fill=\"#000008\"", FlatSvg.EncodeToString(scene, new RasterOptions()));
@@ -50,7 +50,7 @@ public sealed class FlowchartBudgetTests {
         string styles = assignment
             ? "classDef hot fill:red\nclass " + string.Join(',', Enumerable.Range(0, 65).Select(i => $"n{i}")) + " hot"
             : string.Join('\n', Enumerable.Range(0, 65).Select(i => $"style n{i} fill:red"));
-        var document = context.Parse("flowchart LR\n" + nodes + "\n" + styles);
+        var document = context.ParseReused("flowchart LR\n" + nodes + "\n" + styles);
         var scene = OrNull.Arrange(document);
         Assert.NotNull(scene);
         var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
@@ -72,7 +72,7 @@ public sealed class FlowchartBudgetTests {
                 "edge" => "flowchart LR\na -->|" + label + "| b",
                 _ => "flowchart LR\nsubgraph g[\"" + label + "\"]\na\nend",
             };
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             Assert.False(document.HasErrors);
             var scene = OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 8 });
             if (length <= 8) {
@@ -104,7 +104,7 @@ public sealed class FlowchartBudgetTests {
                 "targets" => "class " + string.Join(',', Enumerable.Range(0, count).Select(i => $"n{i}")) + " hot",
                 _ => "class n0 " + string.Join(',', Enumerable.Range(0, count).Select(i => $"c{i}")),
             };
-            var document = context.Parse("flowchart LR\nn0 --> n1 --> n2\n" + styles);
+            var document = context.ParseReused("flowchart LR\nn0 --> n1 --> n2\n" + styles);
             Assert.False(document.HasErrors);
             var scene = OrNull.Arrange(document, new PixelLayoutOptions { MaxStyleEntries = 2 });
             if (count <= 2) {
@@ -124,7 +124,7 @@ public sealed class FlowchartBudgetTests {
     [Fact]
     public void UpdatingAnExistingStyle_DoesNotConsumeANewTableEntry() {
         using var context = new MermaidParserContext();
-        var document = context.Parse("flowchart LR\na[Target]\nclassDef hot fill:red\nclassDef hot fill:blue\nstyle a stroke:red\nstyle a stroke:green\nclass a hot");
+        var document = context.ParseReused("flowchart LR\na[Target]\nclassDef hot fill:red\nclassDef hot fill:blue\nstyle a stroke:red\nstyle a stroke:green\nclass a hot");
         var scene = OrNull.Arrange(document, new PixelLayoutOptions { MaxStyleEntries = 1 });
         Assert.NotNull(scene);
         string svg = FlatSvg.EncodeToString(scene, new RasterOptions());
@@ -138,7 +138,7 @@ public sealed class FlowchartBudgetTests {
         string source = "flowchart LR\na[\"" + new string('x', MermaidLimits.MaxLabelLength + 1) + "\"]";
         Assert.False(MermaidDiagram.TryArrangeText(source, out _, new TextLayoutOptions { Width = 120 }));
         using var context = new MermaidParserContext();
-        var document = context.Parse("flowchart LR\na[\"bad&#7;text\"]");
+        var document = context.ParseReused("flowchart LR\na[\"bad&#7;text\"]");
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 1000 }));
         Assert.Contains(scene.Parts, part => part.Text == "badtext");
     }
@@ -158,7 +158,7 @@ public sealed class FlowchartBudgetTests {
     public void DefaultPixels_RenderLabelsBeyondTheOld512CharacterCap(string header) {
         using var context = new MermaidParserContext();
         string label = string.Concat(Enumerable.Repeat("word ", 102)) + "End";
-        var document = context.Parse(header + "\na[\"" + label + "\"]");
+        var document = context.ParseReused(header + "\na[\"" + label + "\"]");
         Assert.False(document.HasErrors);
         var scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Assert.NotNull(scene);
@@ -177,7 +177,7 @@ public sealed class FlowchartBudgetTests {
     public void DefaultPixels_RenderMoreThan32ClassDefinitions(string header) {
         using var context = new MermaidParserContext();
         string definitions = string.Join('\n', Enumerable.Range(0, 33).Select(index => $"classDef c{index} fill:#{index:x6}"));
-        var document = context.Parse(header + "\na[Target]\n" + definitions + "\nclass a c32");
+        var document = context.ParseReused(header + "\na[Target]\n" + definitions + "\nclass a c32");
         Assert.False(document.HasErrors);
         var scene = OrNull.Arrange(document);
         Assert.NotNull(scene);

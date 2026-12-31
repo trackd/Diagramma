@@ -11,7 +11,7 @@ public sealed class ZenUmlAssignmentTriviaTests {
         string assignment = modifier + "Type /* type */ result /* before equals */ = await Api.read() {Store.load()}";
         string source = "zenuml\r\nClient.run(){" + assignment + "}\r\nEnd.read()";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source, ZenUmlParser.Instance);
+        var document = context.ParseReused(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         int assigned = 0;
         int nested = 0;
@@ -44,7 +44,7 @@ public sealed class ZenUmlAssignmentTriviaAllocationTests {
         using var context = new MermaidParserContext();
         int assignments = 0;
         void Parse() {
-            var document = context.Parse(source, ZenUmlParser.Instance);
+            var document = context.ParseReused(source, ZenUmlParser.Instance);
             if (document.HasErrors)
                 throw new InvalidOperationException("The commented typed assignment must parse.");
             foreach (var statement in document.Descendants<ZenUmlStatement>())

@@ -19,8 +19,8 @@ public sealed class SequenceRewrapTextTests {
         string source = "%%{init:{'sequence':{'wrap':true}}}%%\nsequenceDiagram\nparticipant A\nparticipant B\n" + statement;
         using var context = new MermaidParserContext();
         using var normalizedContext = new MermaidParserContext();
-        var document = context.Parse(source);
-        var normalized = normalizedContext.Parse(source.Replace('\t', ' '));
+        var document = context.ParseReused(source);
+        var normalized = normalizedContext.ParseReused(source.Replace('\t', ' '));
         Assert.False(document.HasErrors);
         Assert.False(normalized.HasErrors);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 600 };

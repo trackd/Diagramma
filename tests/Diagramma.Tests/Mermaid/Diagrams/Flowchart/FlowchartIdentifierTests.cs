@@ -11,7 +11,7 @@ public sealed class FlowchartIdentifierTests {
     public void ColonIdentifiers_PreserveAuthoredIdentityRangesAndLogicalEndpoints(string id) {
         string source = $"flowchart LR\n{id}[Label]\nsink[Sink]\n{id}-->sink";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         int nodes = 0;
         foreach (var node in document.Descendants<FlowchartNode>()) {
@@ -40,7 +40,7 @@ public sealed class FlowchartIdentifierTests {
     public void TripleColon_RemainsAClassDelimiterAfterTheCompleteIdentifier(string id) {
         string source = $"flowchart LR\n{id}[Label]:::hot\nclassDef hot fill:#123456\n{id}-->sink";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Node && part.Id == id);
@@ -60,10 +60,10 @@ public sealed class FlowchartIdentifierAllocationTests {
     public void WarmedColonIdentityParsingAndLookup_DoNotAllocateIdentifierStrings() {
         const string source = "flowchart LR\norder:api[API]:::hot\nclassDef hot fill:#123456\norder:api-->sink";
         using var context = new MermaidParserContext();
-        Assert.False(context.Parse(source).HasErrors);
+        Assert.False(context.ParseReused(source).HasErrors);
         int found = 0;
         void Parse() {
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             foreach (var diagram in document.Descendants<FlowchartDiagram>())
                 if (diagram.TryFindNode("order:api", out _))
                     found++;

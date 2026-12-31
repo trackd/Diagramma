@@ -13,9 +13,9 @@ public sealed class ArchitectureAlignmentAllocationTests {
         string source = "architecture-beta\ngroup g\nservice a in g\nservice b in g\n" + alignment + "\nservice recovered";
         using var context = new MermaidParserContext();
         for (int i = 0; i < 5; i++)
-            context.Parse(source);
-        long allocated = Allocations.Measure(() => context.Parse(source));
-        MermaidDocument document = context.Parse(source);
+            context.ParseReused(source);
+        long allocated = Allocations.Measure(() => context.ParseReused(source));
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(0, allocated);
         var diagnostics = document.Diagnostics.ToArray();
         Assert.Equal(errors, diagnostics.Length);
@@ -49,9 +49,9 @@ public sealed class ArchitectureAlignmentAllocationTests {
         string text = source.ToString();
         using var context = new MermaidParserContext();
         for (int i = 0; i < 5; i++)
-            context.Parse(text);
-        long allocated = Allocations.Measure(() => context.Parse(text));
-        MermaidDocument document = context.Parse(text);
+            context.ParseReused(text);
+        long allocated = Allocations.Measure(() => context.ParseReused(text));
+        MermaidDocument document = context.ParseReused(text);
         Assert.Equal(0, allocated);
         Assert.Equal(duplicate ? 1 : 0, document.Diagnostics.Length);
         foreach (var diagnostic in document.Diagnostics) {

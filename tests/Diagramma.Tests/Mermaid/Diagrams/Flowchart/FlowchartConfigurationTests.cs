@@ -46,7 +46,7 @@ public sealed class FlowchartConfigurationTests {
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             object[] before = Syntax(document);
             var config = FlowchartConfiguration.FlowchartGeometry(document);
             var expected = entry.GetProperty("flowchart");
@@ -207,7 +207,7 @@ public sealed class FlowchartConfigurationTests {
     public void InvalidSettings_WarnOnceAndUseHostFallback(string key, string value) {
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(Init("\"" + key + "\": " + value));
+            var document = context.ParseReused(Init("\"" + key + "\": " + value));
             var options = new PixelLayoutOptions { DefaultTheme = theme };
             var normal = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Graph, options));
             for (int repeat = 0; repeat < 2; repeat++) {
@@ -230,7 +230,7 @@ public sealed class FlowchartConfigurationTests {
             string source = prefix + Graph;
             if (crlf)
                 source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             var before = Syntax(document);
             var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
             Assert.Equal(Arrange(Graph, DiagramTheme.Classic).GetSize(), scene.GetSize());
@@ -245,7 +245,7 @@ public sealed class FlowchartConfigurationTests {
     public void NumericBoundaries_PreserveZeroAndMaximumWithoutAllocatingLargeScenes() {
         foreach (int value in new[] { 0, 10000 }) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(Init(string.Join(",", new[] { "nodeSpacing", "rankSpacing", "diagramPadding", "titleTopMargin", "padding", "wrappingWidth", "minNodeWidth" }
+            var document = context.ParseReused(Init(string.Join(",", new[] { "nodeSpacing", "rankSpacing", "diagramPadding", "titleTopMargin", "padding", "wrappingWidth", "minNodeWidth" }
                 .Select(key => $"\"{key}\": {value}"))));
             var actual = FlowchartConfiguration.FlowchartGeometry(document);
             Assert.All(new[] { actual.NodeSpacing, actual.RankSpacing, actual.DiagramPadding, actual.TitleMargin, actual.Padding, actual.WrapWidth, actual.MinWidth },
@@ -257,7 +257,7 @@ public sealed class FlowchartConfigurationTests {
     [Fact]
     public void CompoundSettings_IdentifyEachInvalidValueSeparately() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Init("\"nodeSpacing\": {}, \"rankSpacing\": [], \"useMaxWidth\": {}"));
+        var document = context.ParseReused(Init("\"nodeSpacing\": {}, \"rankSpacing\": [], \"useMaxWidth\": {}"));
         for (int repeat = 0; repeat < 2; repeat++) {
             Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
             var warnings = document.Diagnostics.ToArray();

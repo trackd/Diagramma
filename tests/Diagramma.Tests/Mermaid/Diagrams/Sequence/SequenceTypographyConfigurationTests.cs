@@ -14,7 +14,7 @@ public sealed class SequenceTypographyConfigurationTests {
     private static string Init(string settings, string body = Body) => "%%{init: {" + settings + "}}%%\n" + body;
     private static (SequencePixelLayout Chart, PixelScene Scene, GeometryLabel[] Labels) Arrange(string source, DiagramTheme theme, ILabelFontResolver? resolver = null) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = theme, FontResolver = resolver });
         Assert.True(SequencePixelLayout.Arrange(document, options, null, out var builder, out var size, out var chart));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -71,7 +71,7 @@ public sealed class SequenceTypographyConfigurationTests {
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             var before = Snapshot(document);
             var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = theme });
             var fallback = options.Font with { Size = options.Theme?.ReduxColorSlots == true ? options.Font.Size * 0.875f : options.Font.Size };
@@ -164,7 +164,7 @@ public sealed class SequenceTypographyConfigurationTests {
     public void HostResolver_AlsoAppliesWhenSourceThemeIsDisabled() {
         var face = new HostFace();
         using var context = new MermaidParserContext();
-        var document = context.Parse(Init("\"fontFamily\":\"Missing\",\"sequence\":{\"actorFontSize\":false}"));
+        var document = context.ParseReused(Init("\"fontFamily\":\"Missing\",\"sequence\":{\"actorFontSize\":false}"));
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { FontResolver = face, Theme = DiagramTheme.Default }));
         Assert.Equal([LabelFont.SansFamily], face.Requests);
         Assert.Contains(face.Family, FlatSvg.EncodeToString(scene, new RasterOptions()));
@@ -202,7 +202,7 @@ public sealed class SequenceTypographyConfigurationTests {
     public void InvalidRootFontSize_WarnsOnceAndPreservesHostFont(string value) {
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(Init("\"fontSize\":" + value));
+            var document = context.ParseReused(Init("\"fontSize\":" + value));
             var options = new PixelLayoutOptions { DefaultTheme = theme };
             var baseline = FlatSvg.EncodeToString(MermaidDiagram.Arrange(Body, options), new RasterOptions());
             for (int repeat = 0; repeat < 2; repeat++) {
@@ -216,7 +216,7 @@ public sealed class SequenceTypographyConfigurationTests {
     [Fact]
     public void ThemeSizeResolver_KeepsOriginalSpanAndFeedsEveryRole() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Init("\"themeVariables\":{\"fontSize\":\"var(--sequence-size)\"}"));
+        var document = context.ParseReused(Init("\"themeVariables\":{\"fontSize\":\"var(--sequence-size)\"}"));
         var resolver = new SizeResolver();
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { ThemeValueResolver = resolver });
         var fonts = SequenceConfiguration.SequenceTypography(document, options, options.Font);
@@ -229,7 +229,7 @@ public sealed class SequenceTypographyConfigurationTests {
         // Mermaid 13 writes the family it is given; the host face measures and draws it, so only the SVG's name changes.
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(Init("\"sequence\":{\"noteFontFamily\":\"Missing Sequence Font\"}"));
+            var document = context.ParseReused(Init("\"sequence\":{\"noteFontFamily\":\"Missing Sequence Font\"}"));
             var face = new HostFace();
             var options = new PixelLayoutOptions { DefaultTheme = theme, Font = new LabelFont { Face = face } };
             string baseline = FlatSvg.EncodeToString(MermaidDiagram.Arrange(Body, options), new RasterOptions());
@@ -251,7 +251,7 @@ public sealed class SequenceTypographyConfigurationTests {
         // Mermaid 13 writes the authored family and measures with the first family in it that has a table
         // (core/src/text/table.ts), else the default one.
         using var context = new MermaidParserContext();
-        var document = context.Parse(Init("\"sequence\":{\"" + key + "\":\"" + value + "\"}"));
+        var document = context.ParseReused(Init("\"sequence\":{\"" + key + "\":\"" + value + "\"}"));
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
         Assert.Contains("font-family=\"" + System.Security.SecurityElement.Escape(written).Replace("&apos;", "'", StringComparison.Ordinal) + "\"",
             FlatSvg.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);
@@ -277,7 +277,7 @@ public sealed class SequenceTypographyConfigurationTests {
     public void InvalidTypography_WarnsOnceAndRetainsFallback(string key, string value) {
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(Init("\"sequence\":{\"" + key + "\":" + value + "}"));
+            var document = context.ParseReused(Init("\"sequence\":{\"" + key + "\":" + value + "}"));
             var options = new PixelLayoutOptions { DefaultTheme = theme };
             string baseline = FlatSvg.EncodeToString(MermaidDiagram.Arrange(Body, options), new RasterOptions());
             for (int repeat = 0; repeat < 2; repeat++) {
@@ -294,7 +294,7 @@ public sealed class SequenceTypographyConfigurationTests {
     [InlineData(256)]
     public void FontSizeBoundaries_AreAcceptedBeforeLayout(float size) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Init($"\"sequence\":{{\"actorFontSize\":{size},\"messageFontSize\":{size},\"noteFontSize\":{size}}}"));
+        var document = context.ParseReused(Init($"\"sequence\":{{\"actorFontSize\":{size},\"messageFontSize\":{size},\"noteFontSize\":{size}}}"));
         var options = new PixelLayoutOptions();
         var fonts = SequenceConfiguration.SequenceTypography(document, options, options.Font);
         Assert.All(new[] { fonts.Actor, fonts.Message, fonts.Note }, font => Assert.Equal(size, font.Size));
@@ -303,7 +303,7 @@ public sealed class SequenceTypographyConfigurationTests {
     [Fact]
     public void IntermediateWeights_UseAnExplicitNormalBoldApproximation() {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Init("\"sequence\":{\"actorFontWeight\":500,\"messageFontWeight\":600,\"noteFontWeight\":800}"));
+        var document = context.ParseReused(Init("\"sequence\":{\"actorFontWeight\":500,\"messageFontWeight\":600,\"noteFontWeight\":800}"));
         var options = new PixelLayoutOptions();
         var fonts = SequenceConfiguration.SequenceTypography(document, options, options.Font);
         Assert.False(fonts.ActorBold);
@@ -317,7 +317,7 @@ public sealed class SequenceTypographyConfigurationTests {
     public void SourceThemeOptOut_PreservesHostTypographyAndIgnoresInvalidValues() {
         foreach (var theme in Themes) {
             using var context = new MermaidParserContext();
-            var document = context.Parse(Init("\"fontSize\":30,\"fontFamily\":\"Missing\",\"sequence\":{\"actorFontSize\":99,\"messageFontWeight\":true,\"noteFontSize\":false}"));
+            var document = context.ParseReused(Init("\"fontSize\":30,\"fontFamily\":\"Missing\",\"sequence\":{\"actorFontSize\":99,\"messageFontWeight\":true,\"noteFontSize\":false}"));
             var options = new PixelLayoutOptions { Theme = theme, Font = new LabelFont { Size = 20, Kind = LabelFontKind.Monospace } };
             var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
             var baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Body, options));

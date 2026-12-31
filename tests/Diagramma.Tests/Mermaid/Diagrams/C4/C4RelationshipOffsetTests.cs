@@ -16,7 +16,7 @@ public sealed class C4RelationshipOffsetTests {
         float actualX = 0, actualY = 0;
         bool read = false;
         void Read() {
-            var document = context.Parse(source);
+            var document = context.ParseReused(source);
             int row = 1;
             while (document.Row(row).Kind != SyntaxKind.C4Relationship)
                 row++;
@@ -33,7 +33,7 @@ public sealed class C4RelationshipOffsetTests {
         Assert.True(read);
         Assert.Equal(-16, actualX);
         Assert.Equal(12, actualY);
-        var parsed = context.Parse(source);
+        var parsed = context.ParseReused(source);
         Assert.Equal("\"-0x10tail\"", parsed.Text(x).ToString());
         Assert.Equal("\"12.5\"", parsed.Text(y).ToString());
         Assert.Empty(parsed.Diagnostics.ToArray());
@@ -123,7 +123,7 @@ public sealed class C4RelationshipOffsetTests {
     public void LargeSignedOffsets_ExtendSceneAndPreserveSvgCpuAndSourceParts(bool modern, int sign) {
         using var context = new MermaidParserContext();
         string source = Body + $"UpdateRelStyle(a,b,\"\",\"\",\"{sign * 350}\",\"{sign * 180}\")";
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.NotNull(scene);
         var part = Assert.Single(scene.Parts, item => item.Kind == ScenePartKind.Edge);
@@ -153,7 +153,7 @@ public sealed class C4RelationshipOffsetTests {
     }
 
     private static (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) Draw(MermaidParserContext context, string source, bool modern) {
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         string? title = null;
         var graph = Assert.IsType<PixelGraph>(C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref title));
         var builder = new PixelSceneBuilder();

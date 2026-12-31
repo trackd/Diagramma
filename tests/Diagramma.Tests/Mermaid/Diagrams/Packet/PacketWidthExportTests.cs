@@ -14,7 +14,7 @@ public sealed class PacketWidthExportTests {
     public void FittedFields_RetainSvgTextCpuGlyphsAndSourceOwnedHitAreas(bool modern, int width) {
         const string source = "packet-beta\ntitle Header\n0-7: \"Version\"\n8-15: \"Length\"\n16-31: \"Payload\"";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width,
         };

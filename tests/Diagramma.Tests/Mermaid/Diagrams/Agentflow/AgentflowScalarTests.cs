@@ -25,7 +25,7 @@ public sealed class AgentflowScalarTests {
         if (crlf)
             source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.Equal(entry.GetProperty("error").GetBoolean(), document.HasErrors);
         var nodes = new List<AgentflowNode>();
         foreach (AgentflowNode node in document.Descendants<AgentflowNode>())
@@ -34,7 +34,7 @@ public sealed class AgentflowScalarTests {
             Assert.Equal(reference.GetProperty("label").GetString(), Assert.Single(nodes, node => node.Id.SequenceEqual(reference.GetProperty("id").GetString())).GetLabelText());
         if (id == "shape-before-bad") {
             using var baselineContext = new MermaidParserContext();
-            MermaidDocument baseline = baselineContext.Parse("agentflow-beta\nA[Original]");
+            MermaidDocument baseline = baselineContext.ParseReused("agentflow-beta\nA[Original]");
             foreach (AgentflowNode original in baseline.Descendants<AgentflowNode>())
                 Assert.Equal(new FlowchartNode(original.Node).Shape, new FlowchartNode(Assert.Single(nodes, node => node.Id.SequenceEqual("A")).Node).Shape);
         }
@@ -47,7 +47,7 @@ public sealed class AgentflowScalarTests {
             Assert.Equal("Recovered", Assert.Single(scene.Parts, part => part.Id == "B").Text);
             Assert.DoesNotContain(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
         }
-        MermaidDocument fresh = context.Parse("agentflow-beta\nFresh[Fresh]");
+        MermaidDocument fresh = context.ParseReused("agentflow-beta\nFresh[Fresh]");
         Assert.False(fresh.HasErrors);
         Assert.Empty(fresh.Diagnostics.ToArray());
         Assert.Equal("Fresh", Assert.Single(Assert.IsType<PixelScene>(OrNull.Arrange(fresh)).Parts).Text);

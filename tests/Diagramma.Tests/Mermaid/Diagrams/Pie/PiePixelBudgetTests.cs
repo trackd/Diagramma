@@ -13,7 +13,7 @@ public sealed class PiePixelBudgetTests {
     public void PixelSlices_UseTheHostBudgetAndKeepEveryOriginalSource(bool modern) {
         string source = Slices(40);
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document,
             new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, MaxNodes = 40 }));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -31,7 +31,7 @@ public sealed class PiePixelBudgetTests {
     public void PixelSliceBudget_ReportsTheExcessSliceAndRetriesWithMoreRoom() {
         string source = Slices(33);
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = 32 };
         Assert.Null(OrNull.Arrange(document, options));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
@@ -39,7 +39,7 @@ public sealed class PiePixelBudgetTests {
         Assert.Equal("\"Slice 32\": 1", document.Text(diagnostic.Span).ToString());
         Assert.NotNull(MermaidDiagram.Arrange(document, options with { MaxNodes = 33 }));
         Assert.Empty(document.Diagnostics.ToArray());
-        document = context.Parse(source);
+        document = context.ParseReused(source);
         Assert.NotNull(MermaidDiagram.Arrange(document, options with { MaxNodes = 33 }));
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -48,7 +48,7 @@ public sealed class PiePixelBudgetTests {
     public void PixelSource_DoesNotInheritTheCellSourceLimit() {
         string source = "pie\n%% " + new string('x', Diagramma.Mermaid.Parsing.SceneParser.MaxCellSourceLength) + "\n\"Visible\": 1";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document,
             new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.Equal("Visible", Assert.Single(scene.Parts).Text);
@@ -64,7 +64,7 @@ public sealed class PiePixelBudgetTests {
         string label = new('W', 600);
         string source = title ? "pie title " + label + "\n\"Visible\": 1" : "pie\n\"" + label + "\": 1";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxLabelLength = 600 };
         Assert.NotNull(MermaidDiagram.Arrange(document, options));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -74,7 +74,7 @@ public sealed class PiePixelBudgetTests {
         Assert.Contains(label, document.Text(diagnostic.Span).ToString(), StringComparison.Ordinal);
         Assert.NotNull(MermaidDiagram.Arrange(document, options));
         Assert.Empty(document.Diagnostics.ToArray());
-        document = context.Parse(source);
+        document = context.ParseReused(source);
         Assert.NotNull(MermaidDiagram.Arrange(document, options));
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -84,7 +84,7 @@ public sealed class PiePixelBudgetTests {
         string raw = string.Concat(Enumerable.Repeat("#87;", 600));
         string source = "pie\n\"" + raw + "\": 1";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxLabelLength = 600 };
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.Equal(new string('W', 600), Assert.Single(scene.Parts).Text);
@@ -99,7 +99,7 @@ public sealed class PiePixelBudgetTests {
     public void LongModernTitle_StaysInsideItsExpandedCanvas() {
         string title = new('W', 600);
         using var context = new MermaidParserContext();
-        var document = context.Parse("pie title " + title + "\n\"Visible\": 1");
+        var document = context.ParseReused("pie title " + title + "\n\"Visible\": 1");
         Assert.True(PieLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var drawing, out var size));
         var label = Assert.Single(drawing.Labels, label => label.Value == title);
         Assert.InRange(label.Left, 0, size.X);
@@ -113,7 +113,7 @@ public sealed class PiePixelBudgetTests {
     [InlineData(true, 40)]
     public void PercentageLabels_RequireMeasuredRoomWithoutDroppingLegendEntries(bool modern, int count) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Slices(count));
+        var document = context.ParseReused(Slices(count));
         Assert.True(PieLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic },
             null, out var drawing, out _));
         Assert.Equal(count, drawing.Labels.Count(label => label.Value.StartsWith("Slice ", StringComparison.Ordinal)));
@@ -131,7 +131,7 @@ public sealed class PiePixelBudgetTests {
     [InlineData(200)]
     public void FilteredSmallSlices_DoNotInventAFullCircleForTheFirstEntry(int count) {
         using var context = new MermaidParserContext();
-        var document = context.Parse(Slices(count));
+        var document = context.ParseReused(Slices(count));
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         var root = System.Xml.Linq.XDocument.Parse(new ImageRenderer().RenderSvg(scene));

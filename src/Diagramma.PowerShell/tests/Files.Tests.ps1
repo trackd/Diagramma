@@ -343,7 +343,7 @@ Describe 'Test-Diagram' {
     It 'says what is wrong and where with -Detailed, and nothing for a good one' {
         $flow | Test-Diagram -Detailed | Should -BeNullOrEmpty
         $found = "flowchart LR`nA --> [" | Test-Diagram -Detailed
-        $found.Code | Should -Be 'MD102'
+        $found.Code | Should -Be 'DGM102'
         $found.Severity | Should -Be 'Error'
         $found.Line | Should -Be 2
         $found.Column | Should -Be 7
@@ -368,7 +368,7 @@ Describe 'Test-Diagram' {
     It 'fails for what -Security does not allow' {
         $flow | Test-Diagram -Security @{ Base = 'Strict'; AllowedTypes = @('PieChart') } | Should -BeFalse
         $flow | Test-Diagram -Security @{ Base = 'Strict'; MaxSourceLength = 5 } | Should -BeFalse
-        ($flow | Test-Diagram -Detailed -Security @{ Base = 'Strict'; MaxSourceLength = 5 }).Code | Should -Match '^MD\d+$'
+        ($flow | Test-Diagram -Detailed -Security @{ Base = 'Strict'; MaxSourceLength = 5 }).Code | Should -Match '^DGM\d+$'
     }
 }
 

@@ -12,7 +12,7 @@ public sealed class ZenUmlMissingBraceRecoveryTests {
             foreach (string suffix in new[] { "", " %% ignored", " /* ignored */" }) {
                 string source = "zenuml" + newline + header + suffix + newline + "// Retained" + newline + "End.read()";
                 using var parser = new MermaidParserContext();
-                var document = parser.Parse(source, ZenUmlParser.Instance);
+                var document = parser.ParseReused(source, ZenUmlParser.Instance);
                 bool rejected = ZenUmlHeaderRecoveryTests.NeedsBlock(header);
                 Assert.Equal(rejected, document.HasErrors);
                 var calls = new List<ZenUmlStatement>();
@@ -48,9 +48,9 @@ public sealed class ZenUmlMissingBraceRecoveryTests {
     public void NestedMissingBrace_KeepsTheActiveCallerAndReusesPooledStorage(string header) {
         string source = "zenuml\nOwner.run(){" + header + "\n// Retained\nEnd.read()}";
         using var parser = new MermaidParserContext();
-        var document = parser.Parse(source, ZenUmlParser.Instance);
+        var document = parser.ParseReused(source, ZenUmlParser.Instance);
         Assert.Equal(ZenUmlHeaderRecoveryTests.NeedsBlock(header), document.HasErrors);
-        Assert.Equal(0, Allocations.Measure(() => document = parser.Parse(source, ZenUmlParser.Instance), warmup: 256));
+        Assert.Equal(0, Allocations.Measure(() => document = parser.ParseReused(source, ZenUmlParser.Instance), warmup: 256));
         int found = 0;
         foreach (var statement in document.Descendants<ZenUmlStatement>()) {
             if (statement.To.Node.IsDefault || statement.To.GetNameText() != "End")

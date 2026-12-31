@@ -23,7 +23,7 @@ public sealed class BlockMixedArrowTests {
     [InlineData("&nbsp;", "down", 40, 28)]
     public void ArrowWithABlankLabel_IsAsLargeAsMermaidDrawsIt(string label, string direction, float width, float height) {
         using var context = new MermaidParserContext();
-        PixelScene? scene = OrNull.Arrange(context.Parse($"block\n  columns 3\n  A r<[\"{label}\"]>({direction}) B\n"), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
+        PixelScene? scene = OrNull.Arrange(context.ParseReused($"block\n  columns 3\n  A r<[\"{label}\"]>({direction}) B\n"), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Assert.NotNull(scene);
         (Vector2 min, Vector2 max) = scene.PartBounds(scene.Parts.ToList().FindIndex(static part => part.Id == "r"));
         // The bounds hold the outline's width too.
@@ -49,7 +49,7 @@ public sealed class BlockMixedArrowTests {
     public void MixedDirections_KeepTypedMeaningAndSource(string directions, BlockArrowDirection expected) {
         string source = "block\n  a<[\"Route\"]>(" + directions + ")\n";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         Assert.False(document.HasErrors);
         BlockMention arrow = Arrow(document);
         Assert.Equal(expected, arrow.Arrow);
@@ -89,9 +89,9 @@ public sealed class BlockMixedArrowTests {
             }
         }
         for (int i = 0; i < 4; i++)
-            Assert.False(context.Parse(source).HasErrors);
-        long allocated = Allocations.Measure(() => context.Parse(source));
-        MermaidDocument reused = context.Parse(source);
+            Assert.False(context.ParseReused(source).HasErrors);
+        long allocated = Allocations.Measure(() => context.ParseReused(source));
+        MermaidDocument reused = context.ParseReused(source);
         Assert.False(reused.HasErrors);
         Assert.Equal(0, allocated);
     }
@@ -103,7 +103,7 @@ public sealed class BlockMixedArrowTests {
     public void InvalidDirection_ReportsOriginalRangeAndRecovers(string directions) {
         string source = "block\na<[\"Route\"]>(" + directions + ")\nlater[\"Later\"]";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.InvalidDirection, diagnostic.Code);
         // Mermaid's lexer stops at the first character no direction rule takes, then reads on to the `)`.
@@ -121,7 +121,7 @@ public sealed class BlockMixedArrowTests {
     public void MixedArrow_RelationshipMeetsTheUnheadedBody(bool modern) {
         const string source = "block\ncolumns 2\na<[\"Review\"]>(up,left) b[\"Next\"]\na --> b";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(source);
+        MermaidDocument document = context.ParseReused(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         Assert.True(BlockLayout.Arrange(document, options, null, out var builder, out Vector2 size));
         PixelScene scene = builder.Build(size.X, size.Y);
@@ -141,7 +141,7 @@ public sealed class BlockMixedArrowTests {
     [InlineData("y, right", "▲▼▶")]
     public void Text_DrawsAHeadOnEachNamedSide(string directions, string heads) {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("block\n  a<[\"Route\"]>(" + directions + ")");
+        MermaidDocument document = context.ParseReused("block\n  a<[\"Route\"]>(" + directions + ")");
         string text = Assert.IsType<TextScene>(OrNull.ArrangeText(document)).ToText(CellCharset.Unicode);
         Assert.False(document.HasErrors);
         Assert.Contains("Route", text, StringComparison.Ordinal);

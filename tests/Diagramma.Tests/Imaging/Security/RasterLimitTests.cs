@@ -12,7 +12,7 @@ public sealed class RasterLimitTests {
     [Fact]
     public void AHugeRaster_IsReported_AndRefusedWithoutAThrow() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(Huge);
+        MermaidDocument document = context.ParseReused(Huge);
         PixelScene scene = MermaidDiagram.Arrange(document);
         Diagnostic warning = Assert.Single(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.RasterTooLarge);
         Assert.Equal(DiagnosticSeverity.Warning, warning.Severity);
@@ -28,7 +28,7 @@ public sealed class RasterLimitTests {
     [Fact]
     public void ASmallRaster_IsDrawn() {
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("flowchart LR\nA --> B");
+        MermaidDocument document = context.ParseReused("flowchart LR\nA --> B");
         PixelScene scene = MermaidDiagram.Arrange(document);
         Assert.DoesNotContain(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.RasterTooLarge);
         Assert.True(scene.CanRasterize(out int width, out int height));
@@ -84,8 +84,8 @@ public sealed class RasterLimitTests {
         for (int i = 0; i < 40; i++)
             source.Append(System.Globalization.CultureInfo.InvariantCulture, $"n{i} --> n{((i * 7) + 1) % 40}\n");
         using var context = new MermaidParserContext();
-        PixelScene narrow = MermaidDiagram.Arrange(context.Parse(source.ToString()));
-        PixelScene wide = MermaidDiagram.Arrange(context.Parse(source + "linkStyle default stroke-width:1000px,stroke-dasharray:5 3 2 7\n"));
+        PixelScene narrow = MermaidDiagram.Arrange(context.ParseReused(source.ToString()));
+        PixelScene wide = MermaidDiagram.Arrange(context.ParseReused(source + "linkStyle default stroke-width:1000px,stroke-dasharray:5 3 2 7\n"));
         var raster = new RasterOptions { Scale = 2 };
         Assert.True(narrow.CanRasterize(out _, out _, raster));
         Assert.False(wide.CanRasterize(out _, out _, raster));
