@@ -400,9 +400,7 @@ renderer has an explicit error panel. V13 or Diagramma failures set a nonzero
 exit code after writing the report. The portable report embeds only previews
 and SVG downloads that actually exist.
 
-For a complete local baseline, run the core and optional Windows font test
-projects explicitly; `Diagramma.Fonts.Windows.Tests` is outside the solution.
-Then run the comparison and width sweep with the configured browser. Retain
+For a complete local baseline, run the core test project, then run the comparison and width sweep with the configured browser. Retain
 their TRX and output directories with the inventory revision. A baseline can
 pass while the inventory still contains partial and unverified features.
 

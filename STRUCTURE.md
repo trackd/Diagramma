@@ -44,7 +44,6 @@ src/Diagramma.EntityFrameworkCore/            entity relationship diagrams of an
 src/Shared/                                   what the command line and the PowerShell module both compile in: Markdown's diagrams, names, colours, what the terminal shows
   Docs/ Mcp/ Projects/ Output/                the pictures of Markdown; the server for AI assistants; reads solutions; draws and compares for the command line and the server
 src/Diagramma.VSCode/                         the extension for VS Code around the element: docs/guide/vscode.md is its README; Build-Vsix.ps1 packs it, tests/ run the package
-src/Diagramma.Fonts.Windows/                  optional Windows Desktop system-font resolver (WPF; not Native AOT)
 ```
 
 The diagram types under `Mermaid/Diagrams/` each use the singular Mermaid name:
@@ -91,8 +90,6 @@ The data flow is source → `MermaidDocument` (AST) → layout → `TextScene` �
 For editor navigation, use `PixelScene.HitTest` to index `PixelScene.Parts` and read `ScenePart.SourceSpan`. It is a nullable `SourceSpan` in UTF-16 offsets into the exact source passed to `Arrange`, and remains valid after reusing or disposing the parser context. It points to the originating syntax node, not necessarily its full declaration: flowchart nodes use their first identifier, and grouped links can share a span. Generated parts and types not yet mapped return null. Mappings cover flowchart, swimlane, sequence, state, class, entity, requirement, mindmap, C4, architecture, kanban, packet, tree view and ishikawa; cell scenes have no parts, and chart points use `ChartView` hit-testing instead. Class and entity members are not separate parts.
 
 `tests/Diagramma.AotCheck` (not in the solution) publishes the whole library with Native AOT; the publish must have no warnings and print the same hash as `dotnet run`. `dotnet run` with `--processors` checks that the hash does not depend on AVX2 or on vector instructions at all, and `--each` prints a hash per drawing. Geometry uses `Between.Lerp` and `PointRotation`, not the runtime's `Lerp`, `Transform` and matrices, which fuse on some processors and would change pixels.
-
-Windows Desktop hosts can reference `Diagramma.Fonts.Windows` and pass `new WindowsFontResolver()` as `PixelLayoutOptions.FontResolver`. It resolves installed families and CSS generic family names, uses WPF for text shaping, measurement and raster coverage, and reports the available family list for SVG. Unavailable families fall back to the core's embedded font; SVG viewers need the selected fonts installed. This opt-in provider requires Windows Desktop, is not Native AOT compatible, and is separate from the host-neutral core and solution. WPF and browser font fallback and metrics may differ; the current font-face measurement API does not include italic style. Run its Windows-only tests separately with `dotnet test tests/Diagramma.Fonts.Windows.Tests/Diagramma.Fonts.Windows.Tests.csproj`.
 
 Tests mirror this layout under `tests/Diagramma.Tests/`. Each type's folder holds both its syntax tests (`<Type>SyntaxTests`) and its render tests (`<Type>Tests`). Tests covering several types are in `Mermaid/Families/`, `Mermaid/Limits/`, `Mermaid/Diagnostics/`, `Mermaid/Themes/` and `Mermaid/Conformance/`, or in `Mermaid/` itself.
 

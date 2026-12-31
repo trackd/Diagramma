@@ -231,9 +231,7 @@ Diagramma does no I/O and executes nothing from the source:
 - **Fonts.** Text is measured and drawn with an embedded outline font
   (Liberation 2.1.5 sans and monospace glyphs for Latin, Greek, Cyrillic and
   common symbols; a missing glyph draws as a hollow box). Other families need an `ILabelFontResolver`: `FontFile` reads TrueType and OpenType
-  files on every system, without shaping or colors, and
-  `Diagramma.Fonts.Windows` asks Windows Desktop (WPF, not AOT
-  compatible). SVG asks for the selected family, so viewers need it installed.
+  files, or an installed font (`FontFile.FromSystem`), on every system, without shaping or colors. SVG asks for the selected family, so viewers need it installed.
 - **Icons, images and classes.** Icon packs (`IDiagramIconResolver`), images
   (`IDiagramImageResolver`), external CSS classes (`IDiagramClassResolver`)
   and CSS theme values (`IThemeValueResolver`) come from the host. Unresolved
