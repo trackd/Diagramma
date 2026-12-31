@@ -136,6 +136,8 @@ layout. A narrow host that shrinks text is the host's decision.
 - [x] One label rule for every type (13.0.0 `labelSource`, D798), `markdownAlwaysOn` at every label place, and the styles in gantt, xychart, railroad, requirement and ER.
 - [x] Thick outlines (`stroke-width: 10px`) have square outer corners, as in 13.0.0, in SVG and PNG alike.
 - [x] An outline in the theme's gradient that is thicker than 2 px turns square corners in PNG too.
+- [x] Last look before 0.1 (2026-12-31, `c3c8dd599`): 786 pairs of all 34 types beside 13.0.0 in its default theme, the two least alike of each type by eye.
+  Links, crossings and boxes agree, 14 pairs were flagged and all of them known, and every difference seen has its ruling or comes from the page's width.
 - [ ] A person looks over every type; each finding becomes a fix, a deliberate difference or accepted styling. Not started. (h 2061)
 - [ ] Docs: a benchmark summary for the guide if one is wanted. Nothing goes to trackd/web before the owner's word, for that
       repository is public and this one is not. (h 4183)
