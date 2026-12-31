@@ -1,4 +1,4 @@
-// Row status from agreement (docs/internal/history/release-plan-2026-12.md, phase 3): a syntax row moves to `implemented` (parser and model)
+// Row status from agreement: a syntax row moves to `implemented` (parser and model)
 // when every meaning case using its token means the same in Mermaid 13 and Diagramma, and nothing else disagrees at it.
 // A row qualifies when, over all cases its token appears in:
 //   - the adapter projects the token's facts (projection.mjs `projectedTokens`);

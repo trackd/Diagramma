@@ -272,8 +272,7 @@ export async function buildInventory(checkout, { expectedVersion = reference.pri
     for (const [key, description] of Object.entries(gaps[id] ?? {})) {
       add('known-gap', key, description, upstream);
       Object.assign(features.at(-1), { pixels: 'partial', svg: 'partial', raster: 'partial',
-        notes: 'Current roadmap/audit explicitly identifies this gap; split into individual supported and missing behaviors during reconciliation.',
-        evidence: { pixels: ['docs/internal/history/todo-2026-12.md', 'docs/internal/ast-audit.md'] } });
+        notes: 'Current roadmap/audit explicitly identifies this gap; split into individual supported and missing behaviors during reconciliation.', });
     }
     inventory.push({ id, type, implementation, upstreamSources: sources, inventoryStatus: 'partial',
       ...(features.some(feature => feature.module === id && feature.category === 'syntax') ? {} : { syntaxDocs: false }),
@@ -285,7 +284,7 @@ export async function buildInventory(checkout, { expectedVersion = reference.pri
     appearance: 'close to the reference where useful; clear and readable results take priority', exactPixelMatch: false },
   policy: 'Unverified is not implemented. Match features, semantics and configuration behavior. Visual similarity is a review aid, never a completion threshold. Entry points and representative fixtures are not completion evidence. Cell parity is excluded. Programmatic charts need a separate inventory.',
   exceptions: [
-    { id: 'info-version', reason: 'Info reports the rendering package version; Diagramma and Mermaid differ intentionally.', source: 'docs/internal/ast-audit.md' },
+    { id: 'info-version', reason: 'Info reports the rendering package version; Diagramma and Mermaid differ intentionally.', source: 'tools/mermaid-comparison/README.md' },
     { id: 'block-arrow', reason: 'Pinned v13 comparison fixture has a zero-length edge; do not reproduce the reference defect.', source: 'tools/mermaid-comparison/README.md' },
     { id: 'cynefin-text', reason: 'Pinned reference draws transitions through text; readability takes priority.', source: 'tools/mermaid-comparison/README.md' },
   ], modules: inventory, features };

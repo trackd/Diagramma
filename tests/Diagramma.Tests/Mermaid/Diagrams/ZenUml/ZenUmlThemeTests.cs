@@ -5,7 +5,7 @@ using System.Globalization;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.ZenUml;
 
-public sealed class ZenUmlThemeTests {
+public sealed partial class ZenUmlThemeTests {
     [Theory]
     [InlineData(0)]
     [InlineData(3)]
@@ -287,4 +287,40 @@ public sealed class ZenUmlThemeTests {
         Assert.Contains("<path d=\"M91,8 A10,20 0 0 1 91,48 L31,48 A10,20 0 0 1 31,8 Z\"", svg);
         Assert.Contains("<path d=\"M91,48 A10,20 0 1 1 91,8\" fill=\"none\"", svg);
     }
+
+    /// <summary>Mermaid 13 takes the settings from every directive in the source, also one inside a text, which stays as it is written.</summary>
+    [Theory]
+    [InlineData("A->B: he#llo", "dark")]
+    [InlineData("A->B: \"he#llo\"", "dark")]
+    [InlineData("A->B: x #", "dark")]
+    [InlineData("A->B.go(a #, b)", "dark")]
+    [InlineData("// note #\nA->B: x", "dark")]
+    [InlineData("A->B: he#llo\n%%{init: {\"theme\":\"forest\"}}%%\nB->A: y", "forest")]
+    [InlineData("%%{init: {\"theme\":\"forest\"}}%%\nA->B: he#llo", "dark")]
+    public void DirectiveInsideAText_SetsTheTheme(string body, string theme) {
+        string source = "zenuml\n" + body.Replace("#", "%%{init: {\"theme\":\"dark\"}}%%", StringComparison.Ordinal);
+        string same = "---\nconfig:\n  theme: " + theme + "\n---\n" + source.Replace("theme", "thema", StringComparison.Ordinal);
+        Assert.Equal(Colours(same), Colours(source));
+
+        static string Colours(string source) =>
+            string.Join(' ', HexColours().Matches(MermaidDiagram.ToSvg(source)).Select(match => match.Value));
+    }
+
+    /// <summary>Mermaid 13 applies a directive whose settings are whole, also where its own end is missing.</summary>
+    [Theory]
+    [InlineData("flowchart LR\nA --> B")]
+    [InlineData("sequenceDiagram\nA->>B: hi")]
+    [InlineData("zenuml\nA->B: hi")]
+    public void DirectiveWithoutItsEnd_SetsTheTheme_WhenItsSettingsAreWhole(string source) {
+        string dark = MermaidDiagram.ToSvg("---\nconfig:\n  theme: dark\n---\n" + source);
+        string plain = MermaidDiagram.ToSvg(source);
+        Assert.NotEqual(Colours(plain), Colours(dark));
+        Assert.Equal(Colours(dark), Colours(MermaidDiagram.ToSvg(source + "\n%%{init: {\"theme\":\"dark\"}")));
+        Assert.Equal(Colours(plain), Colours(MermaidDiagram.ToSvg(source + "\n%%{init: {\"theme\":\"dark\"")));
+    }
+
+    private static string Colours(string svg) => string.Join(' ', HexColours().Matches(svg).Select(match => match.Value).Distinct().Order());
+
+    [System.Text.RegularExpressions.GeneratedRegex("#[0-9a-f]{6}\\b")]
+    private static partial System.Text.RegularExpressions.Regex HexColours();
 }

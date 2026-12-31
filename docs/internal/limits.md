@@ -88,22 +88,12 @@ notes, ER subgraphs. Mermaid bounds those by the source length alone. A class
 lollipop's interface is bounded by `MaxEdges`, as each comes with a relation.
 The other graph types count all of their boxes together, groups and notes among them.
 
-Measured on one core after lane hot-paths-9 (2026-12-23), with the caps raised
-only for the measurement: grid at 10,000 nodes and 5,000 random edges arranges
-in 0.6 to 1.3 s, architecture under compass with 10,000 services and 5,000
-random edges in 0.9 s, and C4 with 5,000 relations among 10,000 elements in
-2.9 s (random) to 5 s (a column; its router, not the labels). The caps stay
-as they are until the remaining shapes fit too.
-
-State at Mermaid 13's caps, parse to SVG, warm, after lane state-model
-(2026-12-23, BenchmarkDotNet, load 23–31%): 10,000 states with 5,000 random
-transitions in 0.18 to 0.21 s and 30.6 MB, 5,000 transitions among 2,000
-states in 33 to 36 ms and 10.1 MB, a chain of 1,000 in 5 to 6 ms and 3.5 MB,
-100 nested composites in 0.5 ms, and 8,515 bare states in 19 to 23 ms and
-16.3 MB (5.6 MB of it the SVG string). After lane state-model-2 (same day,
-noisier machine): the random caps in 0.12 s and 27.3 MB, the 5,000
-transitions in 39 ms and 9.0 MB, the chain of 1,000 in 3.0 MB, and the bare
-states in 15.5 MB.
+Measured on one core (2026-12-23), with the caps raised only for the measurement: grid at 10,000
+nodes and 5,000 random edges arranges in 0.6 to 1.3 s, architecture under compass with 10,000
+services and 5,000 random edges in 0.9 s, and C4 with 5,000 relations among 10,000 elements in
+2.9 s (random) to 5 s (a column; its router, not the labels). The caps stay as they are until the
+remaining shapes fit too. A state diagram at Mermaid's caps, 10,000 states with 5,000 random
+transitions, goes from source to SVG in 0.12 s and 27 MB, warm.
 
 Past `MaxVertices` a layered graph is drawn as Mermaid 13 draws a large one: each
 level keeps at most 20,000 bends, the longest edges (of equal ones the first
@@ -226,9 +216,6 @@ overlapping labels, and text of at least 8 px in the default layout.
   diagrams and authored sizes can still overflow, and a host that scales the
   image down to fit may shrink text below 8 px. Mermaid shrinks text in the
   same cases; it does not change the diagram's meaning.
-
-More narrow-host policies are planned after 1.0, unless a stock example fails
-the floor at the default width.
 
 ## Host-only behaviour
 

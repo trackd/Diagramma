@@ -97,4 +97,3 @@ The first release: a .NET 10 library that reads Mermaid diagrams and draws them,
 - The hand-drawn look: the normal look is drawn, with a warning.
 - The ELK and TALA layouts: the default layout is used, with a warning.
 
-The changes made before this release are in [the internal notes](docs/internal/history/changelog-before-0.1.md).

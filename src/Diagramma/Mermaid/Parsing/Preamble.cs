@@ -194,9 +194,10 @@ internal static class Preamble {
 
         document?.Report(DiagnosticSeverity.Warning, SourceSpan.FromBounds(start, start + 3), DiagnosticCode.InvalidDirective, UnclosedDirective, default);
         SourceSpan value = SourceLines.Trim(source, arguments, end);
-        // What it took is rarely JSON: only a bare word is read as its argument.
+        bool isRead = word || source[name..nameEnd] is "init" or "initialize" && !value.IsEmpty && DirectiveJson.IsAccepted(value.Of(source));
+        // A bare word is read as its argument, and so are settings that are whole: only the directive's own end is missing.
         Add(document, SyntaxKind.Directive, start, end, parent, new PreambleData {
-            Key = SourceSpan.FromBounds(name, nameEnd), Value = value, Raw = value, Flags = word ? PreambleFlags.None : PreambleFlags.InvalidJson,
+            Key = SourceSpan.FromBounds(name, nameEnd), Value = value, Raw = value, Flags = isRead ? PreambleFlags.None : PreambleFlags.InvalidJson,
         });
         return Spaces(source, end);
 

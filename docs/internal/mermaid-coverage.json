@@ -13,7 +13,7 @@
     {
       "id": "info-version",
       "reason": "Info reports the rendering package version; Diagramma and Mermaid differ intentionally.",
-      "source": "docs/internal/ast-audit.md"
+      "source": "tools/mermaid-comparison/README.md"
     },
     {
       "id": "block-arrow",
@@ -1692,7 +1692,7 @@
         }
       ],
       "inventoryStatus": "partial",
-      "note": "Bounded pinned core grammar/model and readable output pass. Remaining grammar/configuration/theme/interaction tails are not certified. See the ten-type core audit in docs/internal/ast-audit.md.",
+      "note": "Bounded pinned core grammar/model and readable output pass. Remaining grammar/configuration/theme/interaction tails are not certified.",
       "reconciliation": {
         "reference": "13.0.0",
         "corpus": "tests/Diagramma.Tests/Fixtures/Completion/cynefin.json",
@@ -3193,7 +3193,7 @@
         }
       ],
       "inventoryStatus": "partial",
-      "note": "Bounded pinned core grammar/model and readable output pass. Remaining grammar/configuration/theme/interaction tails are not certified. See the ten-type core audit in docs/internal/ast-audit.md.",
+      "note": "Bounded pinned core grammar/model and readable output pass. Remaining grammar/configuration/theme/interaction tails are not certified.",
       "reconciliation": {
         "reference": "13.0.0",
         "corpus": "tests/Diagramma.Tests/Fixtures/Completion/ishikawa.json",
@@ -3989,7 +3989,7 @@
         }
       ],
       "inventoryStatus": "partial",
-      "note": "Bounded pinned core grammar/model and readable output pass. Remaining grammar/configuration/theme/interaction tails are not certified. See the ten-type core audit in docs/internal/ast-audit.md.",
+      "note": "Bounded pinned core grammar/model and readable output pass. Remaining grammar/configuration/theme/interaction tails are not certified.",
       "reconciliation": {
         "reference": "13.0.0",
         "corpus": "tests/Diagramma.Tests/Fixtures/Completion/mindmap.json",
@@ -4170,7 +4170,7 @@
         }
       ],
       "inventoryStatus": "partial",
-      "note": "Bounded pinned core grammar/model and readable output pass. Remaining grammar/configuration/theme/interaction tails are not certified. See the ten-type core audit in docs/internal/ast-audit.md.",
+      "note": "Bounded pinned core grammar/model and readable output pass. Remaining grammar/configuration/theme/interaction tails are not certified.",
       "reconciliation": {
         "reference": "13.0.0",
         "corpus": "tests/Diagramma.Tests/Fixtures/Completion/packet.json",
@@ -4510,7 +4510,7 @@
         }
       ],
       "inventoryStatus": "partial",
-      "note": "Bounded pinned core grammar/model and readable output pass. Remaining grammar/configuration/theme/interaction tails are not certified. See the ten-type core audit in docs/internal/ast-audit.md.",
+      "note": "Bounded pinned core grammar/model and readable output pass. Remaining grammar/configuration/theme/interaction tails are not certified.",
       "reconciliation": {
         "reference": "13.0.0",
         "corpus": "tests/Diagramma.Tests/Fixtures/Completion/quadrant.json",
@@ -4683,7 +4683,7 @@
         }
       ],
       "inventoryStatus": "partial",
-      "note": "Bounded pinned core grammar/model and readable output pass. Remaining grammar/configuration/theme/interaction tails are not certified. See the ten-type core audit in docs/internal/ast-audit.md.",
+      "note": "Bounded pinned core grammar/model and readable output pass. Remaining grammar/configuration/theme/interaction tails are not certified.",
       "reconciliation": {
         "reference": "13.0.0",
         "corpus": "tests/Diagramma.Tests/Fixtures/Completion/radar.json",
@@ -5327,7 +5327,7 @@
         }
       ],
       "inventoryStatus": "partial",
-      "note": "Bounded pinned core grammar/model and readable output pass. Remaining grammar/configuration/theme/interaction tails are not certified. See the ten-type core audit in docs/internal/ast-audit.md.",
+      "note": "Bounded pinned core grammar/model and readable output pass. Remaining grammar/configuration/theme/interaction tails are not certified.",
       "reconciliation": {
         "reference": "13.0.0",
         "corpus": "tests/Diagramma.Tests/Fixtures/Completion/sankey.json",
@@ -6147,7 +6147,7 @@
         }
       ],
       "inventoryStatus": "partial",
-      "note": "Bounded pinned core grammar/model and readable output pass. Remaining grammar/configuration/theme/interaction tails are not certified. See the ten-type core audit in docs/internal/ast-audit.md.",
+      "note": "Bounded pinned core grammar/model and readable output pass. Remaining grammar/configuration/theme/interaction tails are not certified.",
       "reconciliation": {
         "reference": "13.0.0",
         "corpus": "tests/Diagramma.Tests/Fixtures/Completion/treemap.json",
@@ -6356,7 +6356,7 @@
         }
       ],
       "inventoryStatus": "partial",
-      "note": "Bounded pinned core grammar/model and readable output pass. Remaining grammar/configuration/theme/interaction tails are not certified. See the ten-type core audit in docs/internal/ast-audit.md.",
+      "note": "Bounded pinned core grammar/model and readable output pass. Remaining grammar/configuration/theme/interaction tails are not certified.",
       "reconciliation": {
         "reference": "13.0.0",
         "corpus": "tests/Diagramma.Tests/Fixtures/Completion/treeview.json",
@@ -6852,7 +6852,7 @@
         }
       ],
       "inventoryStatus": "partial",
-      "note": "Bounded pinned core grammar/model and readable output pass. Remaining grammar/configuration/theme/interaction tails are not certified. See the ten-type core audit in docs/internal/ast-audit.md.",
+      "note": "Bounded pinned core grammar/model and readable output pass. Remaining grammar/configuration/theme/interaction tails are not certified.",
       "reconciliation": {
         "reference": "13.0.0",
         "corpus": "tests/Diagramma.Tests/Fixtures/Completion/venn.json",
@@ -33217,7 +33217,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Parsing/Configuration/SvgConfigurationTests.cs#ResponsiveSvg_MatchesReferenceWithoutChangingGeometryOrPixels",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Entity/EntityTests.cs#Mermaid13_UseMaxWidth_KeepsTheView"
         ],
@@ -33263,7 +33262,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Entity/EntityTests.cs#Mermaid13_DiagramTheme_BeatsTheTopLevelTheme",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Entity/EntityTests.cs#Mermaid13_DarkTheme_KeepsTheThemeFillUnderTheSlotBorders",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Entity/EntityTests.cs#Mermaid13_UnknownTheme_WarnsAndDrawsTheDefault",
@@ -33364,7 +33362,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Entity/EntityTests.cs#Mermaid13_TitleBand_FollowsTitleTopMargin",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Entity/EntityTests.cs#Mermaid13_TitleWiderThanTheDrawing_WidensTheView",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Entity/EntityTests.cs#Mermaid13_InvalidLengths_WarnAndDrawTheDefaults"
@@ -33415,7 +33412,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Entity/EntityTests.cs#Mermaid13_Paddings_AreMermaids",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Entity/EntityTests.cs#Mermaid13_InvalidLengths_WarnAndDrawTheDefaults"
         ],
@@ -33581,7 +33577,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Entity/EntityTests.cs#Mermaid13_Paddings_AreMermaids",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Entity/EntityTests.cs#Mermaid13_InvalidLengths_WarnAndDrawTheDefaults"
         ],
@@ -35363,7 +35358,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Entity/EntityTests.cs#Mermaid13_CardinalityAndLineAliases_AreRead",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Entity/EntityTests.cs#Mermaid13_Directions_AreRead",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Entity/EntityCardinalityAliasTests.cs#EitherTokenOrientation_PreservesEndpointMeaningAndSource"
@@ -35502,7 +35496,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Parsing/Configuration/SvgConfigurationTests.cs#ResponsiveSvg_MatchesReferenceWithoutChangingGeometryOrPixels",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Entity/EntityTests.cs#Mermaid13_InvalidLengths_WarnAndDrawTheDefaults",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Entity/EntityTests.cs#Mermaid13_DiagramTheme_BeatsTheTopLevelTheme",
@@ -35661,7 +35654,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Entity/EntityTests.cs#Mermaid13_ClickIsNoStatement",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Entity/EntityTests.cs#QuotedAttributeTypeAndName_AreDrawnWithoutBackticks"
         ],
@@ -35707,7 +35699,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Limits/TypeLimitTests.cs#ErAtItsLayeredCap_DrawsWithDefaultOptions_AndOneMoreRelationshipIsRefused",
           "tests/Diagramma.Tests/Mermaid/Limits/TypeLimitTests.cs#ErAndRequirementCaps_FollowTheEngine"
         ],
@@ -41867,8 +41858,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/history/todo-2026-12.md",
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Flowchart/FlowchartPixelTests.cs#Mermaid13_DocumentShapesAreDrawnAsMermaid13DrawsThem",
           "tests/Diagramma.Tests/Rendering/Geometry/StrokePatternTests.cs#TypesThatReadADashArrayDrawItWhole",
           "tests/Diagramma.Tests/Rendering/Geometry/StrokePatternTests.cs#ThePainterDrawsEveryDashAndGapOfALongerPattern"
@@ -61635,8 +61624,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/history/todo-2026-12.md",
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Kanban/KanbanPaintTests.cs#UnresolvedIcons_DrawTheUnknownIconSquareBesideTheTitle",
           "tests/Diagramma.Tests/Mermaid/Parsing/Labels/HostIconResolverTests.cs#HostIcon_HasItsOwnMeasuredFontAndRoomWithoutChangingNodeText",
           "tests/Diagramma.Tests/Mermaid/Parsing/Styles/HostClassStylesTests.cs#KanbanClassBorder_DoesNotReplacePriorityStripeOrTicketLink"
@@ -63812,8 +63799,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/history/todo-2026-12.md",
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Parsing/Labels/HostIconResolverTests.cs#HostIcon_HasItsOwnMeasuredFontAndRoomWithoutChangingNodeText",
           "tests/Diagramma.Tests/Mermaid/Parsing/Labels/HostIconResolverTests.cs#PortableFallback_IsDrawnWhenTheHostDoesNotHaveThePack",
           "tests/Diagramma.Tests/Mermaid/Parsing/Styles/HostClassStylesTests.cs#LaterMindmapClasses_ReplaceEarlierOnes"
@@ -68764,7 +68749,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Conformance/AuditProbeTests.cs#Module_AcceptsAndRejectsAsMermaid13",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Pie/PieTests.cs#Mermaid13_AMarkdownSliceLabel_DrawsItsRunsInTheLegend"
         ],
@@ -68894,7 +68878,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Conformance/AuditProbeTests.cs#Module_AcceptsAndRejectsAsMermaid13",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Pie/PieTests.cs#ReduxAndNeo_PaintTheThemesSeriesColours"
         ],
@@ -69027,7 +69010,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Conformance/AuditProbeTests.cs#Module_AcceptsAndRejectsAsMermaid13"
         ],
         "parser": [
@@ -69068,7 +69050,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Conformance/AuditProbeTests.cs#Module_AcceptsAndRejectsAsMermaid13"
         ],
         "parser": [
@@ -77791,7 +77772,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Parsing/Configuration/SvgConfigurationTests.cs#ResponsiveSvg_MatchesReferenceWithoutChangingGeometryOrPixels",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Requirement/RequirementThemeVariableTests.cs#Geometry_TitleBandAndTagPlaceAreMermaid13s"
         ],
@@ -77837,7 +77817,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Requirement/RequirementThemeVariableTests.cs#Geometry_TitleBandAndTagPlaceAreMermaid13s",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Requirement/RequirementThemeVariableTests.cs#Order_RequirementsStandBeforeElements",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Requirement/RequirementThemeVariableTests.cs#Mermaid13_Neo_OutlinesRequirementsInTheGradient",
@@ -78289,7 +78268,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Requirement/RequirementThemeVariableTests.cs#Geometry_TitleBandAndTagPlaceAreMermaid13s"
         ],
         "parser": [
@@ -78717,7 +78695,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Requirement/RequirementThemeVariableTests.cs#Styling_ReachesOnlyTheBoxesDefinedBeforeIt",
           "tests/Diagramma.Tests/Layout/Pixels/Drawing/RenderingGapTests.cs#RequirementClassLists_AreAssigned"
         ],
@@ -79624,7 +79601,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Parsing/Styles/StyleValueTests.cs#FontSize_SizesTheBox",
           "tests/Diagramma.Tests/Mermaid/Parsing/Styles/StyleValueTests.cs#DroppedDeclarations_Warn",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Requirement/RequirementThemeVariableTests.cs#Styling_ReachesOnlyTheBoxesDefinedBeforeIt"
@@ -79675,7 +79651,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Parsing/Styles/StyleValueTests.cs#FontSize_SizesTheBox",
           "tests/Diagramma.Tests/Mermaid/Parsing/Styles/StyleValueTests.cs#DroppedDeclarations_Warn",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Requirement/RequirementThemeVariableTests.cs#Styling_ReachesOnlyTheBoxesDefinedBeforeIt"
@@ -79726,7 +79701,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Requirement/RequirementThemeVariableTests.cs#Styling_ReachesOnlyTheBoxesDefinedBeforeIt",
           "tests/Diagramma.Tests/Layout/Pixels/Drawing/RenderingGapTests.cs#RequirementClassLists_AreAssigned"
         ],
@@ -80341,7 +80315,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Requirement/RequirementThemeVariableTests.cs#Order_RequirementsStandBeforeElements",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Requirement/RequirementThemeVariableTests.cs#Geometry_ARankThatOnlySendsStandsOnOneLine"
         ],
@@ -80483,7 +80456,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Parsing/Configuration/SvgConfigurationTests.cs#ResponsiveSvg_MatchesReferenceWithoutChangingGeometryOrPixels",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Requirement/RequirementSyntaxTests.cs#Configuration_OnlyWidthAndCurveCount",
           "tests/Diagramma.Tests/Layout/Themes/ThemeTests.cs#AuthoredFontSize_IsTheTextSizeOfTheTypesThatFollowIt"
@@ -80536,7 +80508,6 @@
           "tests/Diagramma.Tests/Mermaid/Diagrams/Requirement/RequirementSyntaxTests.cs#SeveralRelations_KeepTheirMarkersApart"
         ],
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Requirement/RequirementSyntaxTests.cs#Contains_EndsInACrossThatReachesItsCircle",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Requirement/RequirementSyntaxTests.cs#SeveralRelations_KeepTheirMarkersApart"
         ],
@@ -80616,7 +80587,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Parsing/Labels/PortableRichLabelTests.cs#Mermaid13_LabelLinks_AreAnchorsUnderlined",
           "tests/Diagramma.Tests/Mermaid/Parsing/Labels/PortableRichLabelTests.cs#Mermaid13_ARefusedLabelLink_DrawsItsTextAndWarnsOnce",
           "tests/Diagramma.Tests/Mermaid/Parsing/Labels/PortableRichLabelTests.cs#Mermaid13_LabelLinks_ObeyTheSecurityProfileAndTheRelativeOnlyWriter"
@@ -80667,7 +80637,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Requirement/RequirementSyntaxTests.cs#Mermaid13_LongClassLists_AreRead",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Requirement/RequirementSyntaxTests.cs#AClassListOverTheStyleBudget_IsTheStyleLimit",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Requirement/RequirementSyntaxTests.cs#Mermaid13_ALongField_StaysOnOneLine"
@@ -82512,7 +82481,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceParOverTests.cs#ParOver_IsDrawnAsAParFrameAtMermaid13sSize"
         ],
         "svg": [
@@ -82976,7 +82944,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceMenuTests.cs#Menus_AreKeptAsStatementsAndDrawNothing"
         ],
         "parser": [
@@ -83032,7 +82999,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceMenuTests.cs#Menus_AreKeptAsStatementsAndDrawNothing"
         ],
         "parser": [
@@ -83088,7 +83054,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceMenuTests.cs#Menus_AreKeptAsStatementsAndDrawNothing"
         ],
         "parser": [
@@ -83144,7 +83109,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceMenuTests.cs#Menus_AreKeptAsStatementsAndDrawNothing"
         ],
         "parser": [
@@ -84317,7 +84281,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceHalfArrowTests.cs#HalfHead_TopIsOnTheLeftOfTheTravel",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceHalfArrowTests.cs#SolidHalfHead_IsV12sMarkerAtMermaid13sPlace",
           "tests/Diagramma.Tests/Mermaid/Parsing/Labels/TextLabelTests.cs#SequenceHalfHeads_AreHarpoons"
@@ -84364,7 +84327,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceHalfArrowTests.cs#HalfHead_TopIsOnTheLeftOfTheTravel",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceHalfArrowTests.cs#SolidHalfHead_IsV12sMarkerAtMermaid13sPlace",
           "tests/Diagramma.Tests/Mermaid/Parsing/Labels/TextLabelTests.cs#SequenceHalfHeads_AreHarpoons"
@@ -84423,7 +84385,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceHalfArrowTests.cs#HalfHead_TopIsOnTheLeftOfTheTravel",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceHalfArrowTests.cs#SolidHalfHead_IsV12sMarkerAtMermaid13sPlace",
           "tests/Diagramma.Tests/Mermaid/Parsing/Labels/TextLabelTests.cs#SequenceHalfHeads_AreHarpoons"
@@ -84470,7 +84431,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceHalfArrowTests.cs#HalfHead_TopIsOnTheLeftOfTheTravel",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceHalfArrowTests.cs#SolidHalfHead_IsV12sMarkerAtMermaid13sPlace",
           "tests/Diagramma.Tests/Mermaid/Parsing/Labels/TextLabelTests.cs#SequenceHalfHeads_AreHarpoons"
@@ -84517,7 +84477,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceHalfArrowTests.cs#HalfHead_TopIsOnTheLeftOfTheTravel",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceHalfArrowTests.cs#SolidHalfHead_IsV12sMarkerAtMermaid13sPlace",
           "tests/Diagramma.Tests/Mermaid/Parsing/Labels/TextLabelTests.cs#SequenceHalfHeads_AreHarpoons"
@@ -84564,7 +84523,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceHalfArrowTests.cs#HalfHead_TopIsOnTheLeftOfTheTravel",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceHalfArrowTests.cs#SolidHalfHead_IsV12sMarkerAtMermaid13sPlace",
           "tests/Diagramma.Tests/Mermaid/Parsing/Labels/TextLabelTests.cs#SequenceHalfHeads_AreHarpoons"
@@ -84611,7 +84569,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceHalfArrowTests.cs#HalfHead_TopIsOnTheLeftOfTheTravel",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceHalfArrowTests.cs#SolidHalfHead_IsV12sMarkerAtMermaid13sPlace",
           "tests/Diagramma.Tests/Mermaid/Parsing/Labels/TextLabelTests.cs#SequenceHalfHeads_AreHarpoons"
@@ -84658,7 +84615,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceHalfArrowTests.cs#HalfHead_TopIsOnTheLeftOfTheTravel",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceHalfArrowTests.cs#SolidHalfHead_IsV12sMarkerAtMermaid13sPlace",
           "tests/Diagramma.Tests/Mermaid/Parsing/Labels/TextLabelTests.cs#SequenceHalfHeads_AreHarpoons"
@@ -84717,7 +84673,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceHalfArrowTests.cs#HalfHead_TopIsOnTheLeftOfTheTravel",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceHalfArrowTests.cs#SolidHalfHead_IsV12sMarkerAtMermaid13sPlace",
           "tests/Diagramma.Tests/Mermaid/Parsing/Labels/TextLabelTests.cs#SequenceHalfHeads_AreHarpoons"
@@ -84776,7 +84731,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceHalfArrowTests.cs#HalfHead_TopIsOnTheLeftOfTheTravel",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceHalfArrowTests.cs#SolidHalfHead_IsV12sMarkerAtMermaid13sPlace",
           "tests/Diagramma.Tests/Mermaid/Parsing/Labels/TextLabelTests.cs#SequenceHalfHeads_AreHarpoons"
@@ -84835,7 +84789,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceHalfArrowTests.cs#HalfHead_TopIsOnTheLeftOfTheTravel",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceHalfArrowTests.cs#SolidHalfHead_IsV12sMarkerAtMermaid13sPlace",
           "tests/Diagramma.Tests/Mermaid/Parsing/Labels/TextLabelTests.cs#SequenceHalfHeads_AreHarpoons"
@@ -84894,7 +84847,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceHalfArrowTests.cs#HalfHead_TopIsOnTheLeftOfTheTravel",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceHalfArrowTests.cs#SolidHalfHead_IsV12sMarkerAtMermaid13sPlace",
           "tests/Diagramma.Tests/Mermaid/Parsing/Labels/TextLabelTests.cs#SequenceHalfHeads_AreHarpoons"
@@ -84953,7 +84905,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceHalfArrowTests.cs#HalfHead_TopIsOnTheLeftOfTheTravel",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceHalfArrowTests.cs#SolidHalfHead_IsV12sMarkerAtMermaid13sPlace",
           "tests/Diagramma.Tests/Mermaid/Parsing/Labels/TextLabelTests.cs#SequenceHalfHeads_AreHarpoons"
@@ -85012,7 +84963,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceHalfArrowTests.cs#HalfHead_TopIsOnTheLeftOfTheTravel",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceHalfArrowTests.cs#SolidHalfHead_IsV12sMarkerAtMermaid13sPlace",
           "tests/Diagramma.Tests/Mermaid/Parsing/Labels/TextLabelTests.cs#SequenceHalfHeads_AreHarpoons"
@@ -85071,7 +85021,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceHalfArrowTests.cs#HalfHead_TopIsOnTheLeftOfTheTravel",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceHalfArrowTests.cs#SolidHalfHead_IsV12sMarkerAtMermaid13sPlace",
           "tests/Diagramma.Tests/Mermaid/Parsing/Labels/TextLabelTests.cs#SequenceHalfHeads_AreHarpoons"
@@ -85130,7 +85079,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceHalfArrowTests.cs#HalfHead_TopIsOnTheLeftOfTheTravel",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceHalfArrowTests.cs#SolidHalfHead_IsV12sMarkerAtMermaid13sPlace",
           "tests/Diagramma.Tests/Mermaid/Parsing/Labels/TextLabelTests.cs#SequenceHalfHeads_AreHarpoons"
@@ -85299,7 +85247,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceHalfArrowTests.cs#CentralConnection_IsAFilledCircle",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceHalfArrowTests.cs#CentralConnection_HeadStopsShortOfTheCircle",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceHalfArrowTests.cs#CentralConnection_MovesAHalfHeadBack4Px"
@@ -87295,7 +87242,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceTokenTests.cs#Blocks_MayShareAKeywordPrefixAndHoldBoxes",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceAliasBoundaryTests.cs#ActuallyUnclosedMetadata_StillReportsItsSourceAndRecoversFollowingMessage",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceHalfArrowTests.cs#CentralAndHalfArrowVariants_AreAccepted"
@@ -87433,7 +87379,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceConfigurationTests.cs#SourceMerge_MatchesReferenceAndPreservesAuthoredSyntax",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceConfigurationTests.cs#Lengths_AreReadAsMermaidReadsThem",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceConfigurationTests.cs#Notes_WidenTheirGap",
@@ -87489,7 +87434,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceHalfArrowTests.cs#MessageLine_StartsAndEndsWhere13DrawsIt",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceHalfArrowTests.cs#Heads_StopWhere13StopsThem",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequencePixelTests.cs#Box_EndsWhere13EndsIt",
@@ -87590,7 +87534,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceMenuTests.cs#Menus_AreKeptAsStatementsAndDrawNothing",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequencePixelTests.cs#Mermaid13_SelfMessageUsesCurvedHittableRoute"
         ],
@@ -87636,7 +87579,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Limits/TypeLimitTests.cs#TypeDefaults_FollowTheTypeAndEngine",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceHostileInputTests.cs#StatementsOnOneLine",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceHostileInputTests.cs#EndsOnOneLine",
@@ -87738,7 +87680,6 @@
       },
       "evidence": {
         "pixels": [
-          "docs/internal/ast-audit.md",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceCaptionWrappingTests.cs#HostWrappingAndAuthoredFontMetrics_RemainAuthoritative",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceRewrapTextTests.cs#Wrapping_PreservesNormalizedTabsAndOriginalSource",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Sequence/SequenceMessageLabelTests.cs#MessageLabel_SitsWhereMermaid13BaselinesIt"

@@ -7,7 +7,7 @@ using Diagramma.Rendering;
 namespace Diagramma.Tests.Mermaid.Conformance;
 
 /// <summary>
-/// The meaning check of docs/internal/reviews/terminal-review.md, section 3, against Mermaid 13's own drawings of the 142 mermaid-ascii
+/// Text drawings say the same as Mermaid 13's own drawings of the 142 mermaid-ascii
 /// flowchart goldens and the 96 ER goldens (<c>mermaid-ascii-flowchart-goldens.json</c>, <c>mermaid-ascii-er-goldens.json</c>,
 /// recorded by <c>tools/mermaid-comparison/ascii-goldens.mjs</c>), and Mermaid 13's text drawings of journeys, timelines and mindmaps
 /// (<c>mermaid-ascii-text-goldens.json</c>: those it pins, and its label fixtures), which are compared as text. Both graph drawings are read back from their characters alone

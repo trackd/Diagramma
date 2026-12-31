@@ -14,7 +14,7 @@ test('an effect is what a style adds, or what goes where it adds nothing', () =>
   assert.deepEqual(effect({ stroke: {} }, { stroke: { b: 1 } }), { stroke: 'without b' });
 });
 
-// How many of the short list do another thing than in Mermaid 13; the causes are in docs/internal/history/release-plan-2026-12.md. A fix lowers a number: lower it here too.
+// How many of the short list do another thing than in Mermaid 13. A fix lowers a number: lower it here too.
 const known = { flowchart: 0, swimlane: 0, agentflow: 0, class: 0, state: 0, er: 0, requirement: 0, usecase: 0, block: 0, treemap: 0, json: 0, yaml: 0, venn: 0, c4: 0, 'c4-beta': 0, quadrant: 0 };
 
 test('a style property does what it does in Mermaid 13', { skip: !process.env.DIAGRAMMA_SVG_EXPORTER }, async () => {

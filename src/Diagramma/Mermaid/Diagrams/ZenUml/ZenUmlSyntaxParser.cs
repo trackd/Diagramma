@@ -40,6 +40,37 @@ internal ref partial struct ZenUmlSyntaxParser {
     internal static void Parse(MermaidDocument document) {
         var parser = new ZenUmlSyntaxParser(document);
         parser.Run();
+        parser.RecordDirectives();
+    }
+
+    /// <summary>
+    /// Records the directives inside a message, a string or a comment. Mermaid takes the settings from every directive in the source, and
+    /// leaves its text where it stands.
+    /// </summary>
+    private readonly void RecordDirectives() {
+        if (_source[_document.BodyStart..].IndexOf("%%{", StringComparison.Ordinal) < 0)
+            return;
+        // The rows of the directives that the parser read stand in the order of the source, as the walk does.
+        int known = _document.NodeCount, read = 1, parent = -1;
+        var closes = new DirectiveCloses();
+        for (int at = _document.BodyStart; _source[at..].IndexOf("%%{", StringComparison.Ordinal) is var open and >= 0;) {
+            at += open;
+            int end = Preamble.InlineDirectiveEnd(_source, at, ref closes);
+            while (read < known && !(_document.Row(read) is { Kind: SyntaxKind.Directive, Parent: >= 0 } row && row.Span.Start >= at))
+                read++;
+            if (read < known && _document.Row(read).Span.Start == at) {
+                // The last directive wins, so one that stands behind an added one moves behind it.
+                if (parent >= 0)
+                    _document.Reparent(read, parent);
+            }
+            else if (end >= 0) {
+                int rows = _document.NodeCount;
+                Preamble.InlineDirective(_document, at);
+                if (_document.NodeCount > rows)
+                    parent = _document.Row(rows).Parent;
+            }
+            at = Math.Max(at + 3, end);
+        }
     }
 
     private readonly ReadOnlySpan<char> Text => _document.Text(_token.Span);

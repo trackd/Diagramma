@@ -23,9 +23,5 @@ After the module is in the PowerShell Gallery, and with the owner's word:
 2. Install the tool, which `Show-Diagram.compare` runs: `dotnet tool install -g Diagramma.Cli`. The site's workflow needs this step too.
 3. In trackd/web: `./tools/Record-Module.ps1 -Module Diagramma -Version 0.1.0`.
 
-## Tried
-
-On 2026-12-30, on Windows, each playbook was captured once into a temporary folder, with Rewind and Rewind.Docs 0.1.0, the module built here and the site's
-presentation. All eleven ended without an error, and what they print and draw was looked at. For such a try outside the site, a copy of the playbook also
-needs `"version": 1`, `"module": "Diagramma"` and `"commands"`, which the site takes from the registration and the file's name. The site's own scripts and the
-playback in a browser were not tried.
+To try a playbook outside the site, a copy of it also needs `"version": 1`, `"module": "Diagramma"` and `"commands"`, which the site takes from the
+registration and the file's name.

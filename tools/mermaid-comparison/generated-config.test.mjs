@@ -11,7 +11,7 @@ test('the generated settings are the same on every machine and run', () => {
   assert.deepEqual(generatedConfigCases(3, 13, ['pie']), cases.filter(entry => entry.type === 'pie').slice(0, 3));
 });
 
-// Of 8 sources a type, how many differ in each way; the causes are in docs/internal/history/release-plan-2026-12.md. A fix lowers a number: lower it here too.
+// Of 8 sources a type, how many differ in each way. A fix lowers a number: lower it here too.
 const known = { size: 0, effect: 0, colours: 0, fonts: 0, lines: 0, root: 0, warnings: 0 };
 
 test('settings are accepted as Mermaid 13 accepts them and change what they change there', { skip: !process.env.DIAGRAMMA_SVG_EXPORTER }, async () => {

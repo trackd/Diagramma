@@ -14,7 +14,7 @@ public enum RasterLabels : byte {
     Reserve,
     /// <summary>Geometry under labels is kept; the host draws text above the image (for example kitty with a negative z-index).</summary>
     Overlay,
-    /// <summary>Labels are drawn into the pixels using their host font face or the embedded outline font, so a PNG file is self-contained. The embedded font has no CJK or emoji; see <c>SOURCES.md</c>.</summary>
+    /// <summary>Labels are drawn into the pixels using their host font face or the embedded outline font, so a PNG file is self-contained. The embedded font has no CJK or emoji.</summary>
     Bake,
 }
 

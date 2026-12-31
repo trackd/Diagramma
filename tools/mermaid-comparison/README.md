@@ -56,23 +56,8 @@ Versioned grammar/configuration corpora below are historical regression
 snapshots. Their exact reference versions remain recorded; they are not the
 default current visual reference or a claim of latest-version conformance.
 
-The December 13 check finds 35 bundled renderer modules in v13 beta.6, including
-ZenUML. The historical 33-module inventory excludes ZenUML and the new
-JSON/YAML family (`json`, `json-beta`, `yaml`, `yaml-beta`),
-which Diagramma now supports at a substantial JSON/YAML checkpoint: source-spanned
-collections/scalars, anchors and cycles, block/flow grammar, path styling/folding,
-measured typography, theme roles and readable table connections. General group
-opacity, blurred/context-dependent filters and advanced font contexts remain
-open; see [the current ledger](../../docs/internal/ast-audit.md#current-json-checkpoint).
-Keep these gaps and partial ZenUML conformance visible when reporting overall
-coverage. Mermaid 13 registers ZenUML as
-[a first-party diagram](https://github.com/mermaid-js/mermaid/blob/732e564fa5e802f1e48cc90874e30a63326051ea/packages/mermaid/src/generated/registry.gen.ts). Async, nested sync and
-conditional probes render in v13 beta.6. Diagramma now has a source-spanned
-ZenUML parser/model and pixel implementation with independent corpus evidence.
-See the [release plan](../../docs/internal/release-plan.md) for remaining work.
-
-The [frozen backlog](../../docs/internal/history/todo-2026-12.md#one-execution-queue) separates confirmed
-missing behavior, audit uncertainty, rendering defects and documented exceptions.
+What is still open is in the [release plan](../../docs/internal/release-plan.md); deliberate differences are in
+[deliberate-differences.json](deliberate-differences.json).
 The strict coverage validator checks historical vocabulary and linked evidence;
 its counts are not a current completion percentage. Move evidence references
 with the tests they name, without changing historical corpus reference versions.
@@ -714,29 +699,7 @@ dimensions and scale (the origins are centers for flowchart and use case, but
 not necessarily class):
 resizing an unchanged viewBox is **output scaling**, not layout adaptation.
 
-On the pinned alpha and the supplied inputs, a recent Windows/Edge run gave:
-
-| Case | v13 at 300 px | v13 at 600 / 1200 px | Diagramma baseline → adaptive |
-|---|---|---|---|
-| LR flowchart | viewBox 168 × 327; A→B down | 168 × 327 at 600 (down); 774 × 57 at 1200 (right) | 499 × 60 → 114 × 342 at 300 (down); unchanged at 600 and 1200 |
-| LR class | 380 × 547; Request above Result | 405 × 560 at 600 (still down); 749 × 287 at 1200 (right) | 772 × 222 → 413 × 435 at 300, 438 × 460 at 600; unchanged at 1200 |
-| Use case | 240 × 752; Customer→Browse down | 240 × 752 at 600 (down); 1153 × 157 at 1200 (right) | 814 × 123 → 155 × 602 at 300 and 600; unchanged at 1200 |
-| Gantt | 300 × 148; Compile bar width 60 | 600 × 148 / 1200 × 148; bar width 180 / 420 | 881 × 140 → 300 × 140 / 600 × 140 / 1200 × 140; Compile bar widths 91.55 / 211.55 / 451.55 |
-| Mindmap | 663 × 259 | unchanged | 746 × 277, unchanged |
-| C4 containers | 1264 × 267 | unchanged | 886 × 286, unchanged |
-| LR swimlane | 1973 × 381 | unchanged | 819 × 216, unchanged |
-
-Gantt changes its timeline geometry, not direction; its fixed padding means
-the bar widths are not a uniform scaling of the 300 px drawing. The class and
-usecase fixtures intentionally exceed the narrow width so the responsive
-layered layout can be observed. These observations do not establish behavior
-of other inputs, diagram types, configurations, browser mounts or widths; the
-dedicated flowchart above avoids the unsupported step curve. The 480 px-high
-captures can clip tall images; inspect the SVG and intrinsic measurements when
-in doubt.
-Mermaid v13 remains an unstable alpha. The two engines use different text
-metrics and graph algorithms, so a budget can trigger at different widths.
-Diagramma follows the alpha layered engine's selection policy: try the original
+Diagramma follows the layered engine's selection policy: try the original
 layout, then a tighter layout only if it overflows and tightening reduces width;
 below 640 px, horizontal layouts that still overflow may turn downward if that
 is narrower. Tightening halves node spacing, multiplies rank spacing by 0.75
@@ -896,8 +859,7 @@ Run `npm run three-diagram-corpus` to reproduce the pinned Pie, ER and Architect
 core-audit corpora (`-- --write` explicitly refreshes them). The corresponding
 `DiagramCompletionTests` compare parsing, semantic content and topology, retain
 source spans, verify recovery, and exercise SVG/CPU output. Similar, readable
-diagrams are the rendering gate; pixel identity is excluded. See `ast-audit.md`
-for remaining partial configuration and presentation areas.
+diagrams are the rendering gate; pixel identity is excluded.
 
 Run `npm run last-eleven-corpus` for Agentflow, Block, Class, Flowchart,
 Flowchart lanes, Gantt, Info, Railroad, Usecase, Wardley and XYChart
@@ -1087,7 +1049,7 @@ Run `npm run five-diagram-corpus` for Journey, Kanban, Gitgraph, State and C4
 checks the pinned grammar/model, topology, retained authored syntax, recovery
 and representative SVG/CPU exports. Readable multiline Kanban metadata is an
 explicit extension; invalid Journey scores and cyclic duplicate Git commits
-retain diagnostics. See `ast-audit.md` for the remaining partial areas.
+retain diagnostics.
 
 Run `npm run ten-diagram-corpus` for Quadrant, Radar, Sankey, Packet, Treemap,
 Mindmap, Ishikawa, Cynefin, Venn and TreeView (`-- --write` explicitly refreshes
@@ -1113,8 +1075,7 @@ Run `npm run three-diagram-corpus` to reproduce the pinned Pie, ER and Architect
 core-audit corpora (`-- --write` explicitly refreshes them). The corresponding
 `DiagramCompletionTests` compare parsing, semantic content and topology, retain
 source spans, verify recovery, and exercise SVG/CPU output. Similar, readable
-diagrams are the rendering gate; pixel identity is excluded. See `ast-audit.md`
-for remaining partial configuration and presentation areas.
+diagrams are the rendering gate; pixel identity is excluded.
 
 ## Visual review
 

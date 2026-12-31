@@ -73,13 +73,12 @@ public sealed record MermaidSettings {
     public MermaidTheme? Theme { get; init; }
 
     /// <summary>
-    /// The fonts, as a CSS font list such as <c>"Segoe UI", sans-serif</c>: <c>fontFamily</c>. Diagramma draws it in sequence and
-    /// class diagrams, for <c>monospace</c> and <c>sans-serif</c>, or any family a font resolver of the layout knows. mermaid.js
+    /// The fonts, as a CSS font list such as <c>"Segoe UI", sans-serif</c>: <c>fontFamily</c>. mermaid.js
     /// ignores a value with <c>&lt;</c> or <c>&gt;</c>.
     /// </summary>
     public string? FontFamily { get; init; }
 
-    /// <summary>The size of text in pixels: <c>themeVariables.fontSize</c>. Diagramma draws it in sequence and class diagrams; a Gantt chart, as Mermaid 13's, sizes its text by <c>gantt.fontSize</c>.</summary>
+    /// <summary>The size of text in pixels: <c>themeVariables.fontSize</c>. Types whose text has a size of its own, such as a Gantt chart (<c>gantt.fontSize</c>) or a pie, keep that, as in Mermaid 13.</summary>
     public float? FontSize { get; init; }
 
     /// <summary>

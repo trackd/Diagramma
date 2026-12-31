@@ -210,8 +210,8 @@ What the designer still leaves to the code, on purpose for 0.1:
 modules (`src/components/library`, `src/lib/library.mjs`, `docs/add-library.md`): an overview, the guide in groups, and the API reference by task and by
 namespace with a page for each public type. Diagramma is its first library, from `content/libraries/diagramma.json`: `/diagramma/`,
 `/diagramma/reference/`, and the editor at `/diagramma/editor/` (the guide's page about it is `/diagramma/editor-guide/`). Its card is on the home page,
-its pages in search and sitemap. The PowerShell module is not part of it: it goes the way of the site's other modules (`docs/add-module.md` there). It was
-made and tried with the whole site, editor included, on 4f28443 (2026-12-30).
+its pages in search and sitemap. The PowerShell module is not part of it: it goes the way of the site's other modules (`docs/add-module.md` there). It applies
+to 4f28443.
 
 The site makes the docs itself. The job `diagramma` in its `site.yml` checks this repository out at `DIAGRAMMA_REF`, copies `docs/guide`, writes the API
 reference from the XML docs in `src` (`tools/reference/MakeReference.cs`), and publishes the editor. None of it is kept in trackd/web: a new version on

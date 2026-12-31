@@ -4,7 +4,7 @@ using Diagramma.Text;
 namespace Diagramma.Tests.Mermaid.Families;
 
 /// <summary>
-/// What a flowchart's text drawing says, read from the characters alone (docs/internal/reviews/terminal-review.md, section 3): the node
+/// What a flowchart's text drawing says, read from the characters alone: the node
 /// boxes and their labels, the edges with their ends, stroke and label, the group titles and what each group holds. It
 /// reads Mermaid 13's drawings and Diagramma's alike, in both character sets: Unicode box drawing and ASCII
 /// (<c>- | + . : = I</c>). Each fact is a string, so two drawings compare as multisets.

@@ -4,7 +4,7 @@
  *   CHROME_PATH=… node layered-routes.mjs --out <folder> [--type a,b] [--json <file>] now=<Exporter.dll> [before=<Exporter.dll>]
  * or over graphs made by chance, the same on every machine (generated-graphs.mjs), with the sources Mermaid 13 draws better named:
  *   CHROME_PATH=… node layered-routes.mjs --out <folder> --generated 400 [--type a,b] [--json <file>] now=<Exporter.dll>
- * or over small flowcharts under `layout: compass`, 100 in the figures of docs/internal/history/release-plan-2026-12.md:
+ * or over small flowcharts under `layout: compass`, such as 100:
  *   CHROME_PATH=… node layered-routes.mjs --out <folder> --compass 100 [--json <file>] now=<Exporter.dll>
  * A crossing count alone favours lines that lie on each other or run behind a box, so those are counted beside it:
  *   crossings   places where one edge gets from one side of another to the other side, at a point or along a shared stretch;

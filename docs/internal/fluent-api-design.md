@@ -1,7 +1,7 @@
 # Building Mermaid diagrams from C#
 
 Builders for the diagram types of Mermaid. [The other types](#the-other-types) sketches all that came after the first eight. This page
-shows the calling code first, then why it looks this way, what it costs, and the defaults I chose. `samples/GenerateMermaid.cs`
+shows the calling code first, then why it looks this way, what it costs, and the defaults. `samples/GenerateMermaid.cs`
 runs most of it.
 
 ## What it looks like
@@ -219,8 +219,8 @@ flowchart LR
 |---|---|---|
 | `Theme` | `theme` | every type |
 | `ThemeVariables` | `themeVariables` | every type; Mermaid changes most of them only in the `Base` theme |
-| `FontFamily` | `fontFamily` | sequence and class diagrams, for `monospace` and `sans-serif` or a family a font resolver knows |
-| `FontSize` | `themeVariables.fontSize` | sequence and class diagrams, Gantt charts |
+| `FontFamily` | `fontFamily` | every type |
+| `FontSize` | `themeVariables.fontSize` | every type but those whose text has a size of its own, such as `gantt.fontSize`, as in Mermaid 13 |
 | `Curve` | `flowchart.curve`, `state.curve` | flowcharts and state diagrams; not written for other types |
 
 Each value is a YAML string on one line, so no value can add a setting or end the front matter. mermaid.js itself drops a theme
@@ -289,85 +289,25 @@ other. The `?` of a class is not known in a trimmed program and is left out ther
 
 ### What .NET developers know
 
-I read the public documentation of these APIs (no code):
-
-| API | Entry point | Nesting | Words | A call returns | Ends with | State is in |
-|---|---|---|---|---|---|---|
-| FluentAssertions | `value.Should()` | chain (`.And`, `.Which`); `using` scope | verbs | a constraint to go on from | nothing; throws | the assertion |
-| Serilog | `new LoggerConfiguration()` | lambda (`WriteTo.Logger(lc => ...)`) | nouns, then a verb | the configuration | `CreateLogger()` | the configuration |
-| Minimal APIs, options | `WebApplication.CreateBuilder()` | `MapGroup` gives a group as a variable; `Configure(o => ...)` | verb + noun | the child's builder | `Build()`, `Run()` | the app |
-| System.CommandLine | `new RootCommand()` | initializers, `Subcommands.Add` | nouns | no chain; variables | `Parse(args).Invoke()` | the command objects |
-| EF Core `ModelBuilder` | given to you | `Entity<T>(e => ...)` or the returned child | nouns | the model with a lambda, the child without | none | the model; entities by type or name |
-| QuestPDF | `Document.Create(container => ...)` | lambdas in lambdas | nouns | the container | `GeneratePdf()` | the document |
-| MAUI and Avalonia markup | `new Grid { ... }` | initializers, extension methods | nouns | the control | none | the controls |
-
-Not checked: Serilog's source page could not be opened, some pages do not name their return types, and none of them says what
-it allocates. QuestPDF's "getting started" page only leads to its quick start.
-
-Most share four things: one entry point, a chain that returns what is being configured, a lambda with an inner builder for
-nesting, and a named final call. Names or types say which element is meant. That is what people expect, so that is what this
-does. `InSubgraph` is `MapGroup`, and adding or finding a container by name is EF Core's `Entity`.
+Most fluent APIs of .NET (Serilog, minimal APIs, EF Core's `ModelBuilder`, QuestPDF) share four things: one entry point, a chain that returns what is
+being configured, a lambda with an inner builder for nesting, and a named final call. Names or types say which element is meant. People
+expect that, so this does it too. `InSubgraph` is `MapGroup`, and adding or finding a container by name is EF Core's `Entity`.
 
 They differ from a diagram in one point: a page, a command line and a logger are trees. A diagram is a graph, and an edge must
 reach nodes in any container. Names do that; nesting alone does not.
 
-### The three candidates, with the same diagram
+### Why one chain with names
 
-**One chain with names** (chosen)
+The chain was chosen over two other forms: handles (`var cart = flow.Node("Cart"); cart.To(paid)`) and a configuration lambda for each
+element (`flow.Node(node => node.Name("cart").Label("Cart"))`).
 
-```csharp
-MermaidDiagram.Flowchart()
-    .Node("Cart")
-    .Decision("paid", "Paid?")
-    .Subgraph("Fulfilment", fulfilment => fulfilment.Database("Orders"))
-    .Edge("Cart", "paid", "check out")
-    .Edge("paid", "Orders", "yes")
-    .Edge("paid", "Cart", "no", FlowchartArrow.Dotted);
-```
+- **Reading.** The chain has one line for each thing in the drawing. With handles, `a.To(b).To(c)` can be a path or two arrows; with
+  configuration lambdas the same diagram is twice as long.
+- **Data.** Selectors give names. Handles need a second way, by key, and up to a variable for each node.
+- **Allocations.** Nothing for each element, where a configuration lambda is a delegate unless it is static.
 
-**Handles** (my first design)
-
-```csharp
-var flow = new FlowchartBuilder();
-var cart = flow.Node("Cart");
-var paid = flow.Decision("Paid?");
-var orders = flow.Subgraph("Fulfilment").Database("Orders");
-cart.To(paid, "check out").To(orders, "yes");
-paid.To(cart, "no").Dotted();
-```
-
-**Configuration lambdas**
-
-```csharp
-Flowchart.Create(flow => {
-    flow.Node(node => node.Name("cart").Label("Cart"));
-    flow.Node(node => node.Name("paid").Label("Paid?").Shape(Rhombus));
-    flow.Subgraph(group => {
-        group.Title("Fulfilment");
-        group.Node(node => node.Name("orders").Label("Orders").Shape(Cylinder));
-    });
-    flow.Edge(edge => edge.From("cart").To("paid").Label("check out"));
-    flow.Edge(edge => edge.From("paid").To("orders").Label("yes"));
-    flow.Edge(edge => edge.From("paid").To("cart").Label("no").Dotted());
-});
-```
-
-| | One chain | Handles | Configuration lambdas |
-|---|---|---|---|
-| Understood at first sight | yes: one line for each thing in the drawing | is `a.To(b).To(c)` a path or two arrows? | yes, but long |
-| Completion list after `.` | all that can be added | differs by variable; four handle types | short lists, one level down |
-| The compiler finds | wrong kinds of argument | misspelled nodes too | wrong kinds of argument |
-| Misspelled node | an error with the closest name | does not compile | an error, or a silent new node |
-| 5 nodes | 7 lines | 6 lines | 13 lines |
-| 50 nodes | the same list, longer | up to 50 variables | about 130 lines |
-| From data | selectors give names | needs a second way, by key | closures for each item |
-| Allocates for each element | nothing | nothing | a delegate, unless it is static |
-
-The chain won on reading and on data. It gives up one thing that handles had: a wrong name is found when the diagram is
-written, not by the compiler. The error makes up for most of that:
-`'piad' (did you mean 'paid'?) is used but never added. Add it with Node, Path or Subgraph.`
-
-Handles were built and measured. The configuration lambdas were compared as code on paper only.
+The chain gives up one thing that handles had: a wrong name is found when the diagram is written, not by the compiler. The error makes up
+for most of that: `'piad' (did you mean 'paid'?) is used but never added. Add it with Node, Path or Subgraph.`
 
 ## Names
 
@@ -404,29 +344,8 @@ One set of buffers per thread is lent to the next builder and comes back with th
 compact copy. If a builder is shared between threads, or never finished, its buffers are not reused. `Clear()` makes a
 builder keep its buffers, and building again in it allocates nothing (tests hold this at zero bytes).
 
-### Against the old builder
-
-100 nodes and 99 labelled edges, then 100 `alt`/`else` blocks with 300 messages. BenchmarkDotNet, .NET 10, short runs, two
-rounds that alternate the versions. Read differences below a third as noise; the bytes are exact.
-
-| | Old builder | Handles (first design) | This design |
-|---|---|---|---|
-| Flowchart, 10 nodes, to a string | 2.4–3.1 µs, 2.2 KB | 2.4–3.4 µs, 2.4 KB | 3.5–4.0 µs, **1.5 KB** |
-| Flowchart, 100 nodes, to a string | 31 µs, 19.4 KB | 22–33 µs, 21.4 KB | 27–37 µs, **13.6 KB** |
-| the same, to a buffer | 26–27 µs, 9.5 KB | 30–31 µs, 11.1 KB | 27–38 µs, **8.5 KB** |
-| the same, in a cleared builder | not measured | not measured | 26–36 µs, **0** |
-| the same, names that need an id of their own | no such feature | 40–42 µs, 32.7 KB | 44–57 µs, 28.0 KB |
-| the same, from a collection | no such feature | 45–48 µs, 35.8 KB | 23–29 µs, 15.2 KB |
-| Sequence, 100 blocks, lambdas | 62–66 µs, 36.3 KB (`using`) | 39–42 µs, 34.5 KB | **32–46 µs, 20.1 KB** |
-
-The string itself is about 10 KB of the 13.6. Concatenating the same source with `StringBuilder`, without any escaping or checking,
-takes 5–7 µs and 27 KB.
-
-**Where it costs more than the old one:** small flowcharts take 1 to 2 µs longer, and large ones are at best as fast, up to
-40% slower to a buffer. Every edge looks up two names, which handles did not have to. Drawing the same flowchart as an SVG takes
-milliseconds, so nobody will notice; only a program that writes source and never draws could. A builder that is filled but
-never written costs 34 KB for 100 nodes, because its buffers do not come back. The first diagram on a thread allocates its
-buffers, about the same amount.
+Every edge looks up two names, which is most of what a large flowchart costs beside its text. A builder that is filled but never written
+costs 34 KB for 100 nodes, because its buffers do not come back. The first diagram on a thread allocates its buffers, about the same amount.
 
 ### What to know for hot paths
 
@@ -451,8 +370,6 @@ an edge for each part:
 
 ## Decided
 
-Decided by the owner on 2026-12-20. Each is confined to a few places.
-
 | Choice | Decision | Reason |
 |---|---|---|
 | Words for blocks | Mermaid's: `Alt`, `Opt`, `Par` | its documentation stays useful; `If` would be in none of it |
@@ -476,10 +393,7 @@ Decided by the owner on 2026-12-20. Each is confined to a few places.
 - A Gantt chart's own tasks stand above its sections, because Mermaid has no end of a section.
 - Mermaid keeps one `excludes` line, so `Exclude` can be called once.
 - `ToTerminal()` uses sixel unless told otherwise; it does not ask the terminal.
-- Diagramma draws the font settings only in some types (see Settings); mermaid.js draws them everywhere.
 - A sequence diagram's links have no fragment (`#top`), because `#` cannot stand there unencoded.
 - A mistake in `Raw` is found when the diagram is drawn. The error names the problem, the line number and the line.
 - The flowchart fits this style best, the Gantt chart least: a task has four or five arguments, and the two strings in front
   of them need the rule "name first".
-
-What breaks against the old builders is in the [list of changes before the preview](history/changelog-before-0.1.md).

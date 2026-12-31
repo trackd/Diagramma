@@ -12,7 +12,7 @@ test('the generated sources are the same on every machine and run', () => {
 });
 
 // Of 40 sources a type: those both draw, those equal in meaning, those equal in size, and those whose size only a ruling changes
-// (docs/internal/support-matrix.md; generated-types.mjs `rulings`). The rest is in docs/internal/history/release-plan-2026-12.md.
+// (docs/internal/support-matrix.md; generated-types.mjs `rulings`).
 const pinned = {
   sequence: [40, 40, 39, 1], zenuml: [40, 40, 22, 17], gantt: [40, 40, 39, 1], timeline: [40, 40, 40, 0],
   journey: [40, 40, 39, 1], gitgraph: [40, 40, 29, 11], kanban: [37, 37, 25, 12], pie: [40, 40, 40, 0],
@@ -51,7 +51,7 @@ test('the generated graph sources are the same on every machine and run', () => 
 });
 
 // Of 40 sources a graph type: those both draw, those only ours accepts, by a ruling and by none, those equal in meaning, and those whose
-// boxes, lines and words look alike (look.mjs; places, sizes and routes are not compared). The rest is in docs/internal/history/release-plan-2026-12.md.
+// boxes, lines and words look alike (look.mjs; places, sizes and routes are not compared).
 const graphsPinned = {
   // Words in a colour that paints nothing keep their ink, by a ruling: alike in flowchart and swimlane.
   flowchart: [39, 1, 0, 39, 38],

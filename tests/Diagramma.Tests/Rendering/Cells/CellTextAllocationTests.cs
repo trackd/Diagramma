@@ -2,7 +2,7 @@ using Diagramma.Layout;
 namespace Diagramma.Tests.Rendering.Cells;
 
 /// <summary>
-/// The allocation budget of drawing cell text (docs/internal/reviews/terminal-review.md, "Allocation budget"): the cell buffer is pooled, so a
+/// The allocation budget of drawing cell text: the cell buffer is pooled, so a
 /// render allocates the output text and per-node and per-edge records, not storage per cell.
 /// </summary>
 public sealed class CellTextAllocationTests {

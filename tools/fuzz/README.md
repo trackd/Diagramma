@@ -1,6 +1,6 @@
 # Out-of-process fuzzing (SharpFuzz + libFuzzer)
 
-`Diagramma.Fuzz` is the second harness of the security audit (`tools/security/audit-2026-12-22.md`, section 4). It runs the
+`Diagramma.Fuzz` is the second harness of [docs/internal/security.md](../../docs/internal/security.md). It runs the
 same stages as the in-process fuzzer (`tests/Diagramma.Tests/Fuzz/CorpusMutationFuzzTests.cs`): parse, cells, arrange, SVG
 and PNG within 4 MP, on UTF-8 input decoded with replacement. A source with an image in it (`<img` or `![`) is arranged and
 drawn a second time with `PixelLayoutOptions.ImageLabels` on, through a resolver that throws when a label image URL that the
@@ -49,14 +49,3 @@ wait
 - The in-process oracles that need the output (well-formed SVG, no script or `on*` attribute, hrefs that pass their check,
   no terminal control in the cells) live only in the in-process harness; this one looks for crashes, hangs, out-of-memory
   and a refused image URL at the resolver.
-
-## Campaigns
-
-| Date | Build | Workers | Time | Runs | exec/s | Features | Corpus | Peak RSS | Findings |
-|---|---|---|---|---|---|---|---|---|---|
-| 2026-12-23 | 93351844 (lane/security-2), `ImageLabels` on | 2, seeds 20261224 and 20261225, 8,764 seeds | 3,902 s each | 538,708 + 535,920 = 1,074,628 | 138 + 137 | 328,040 / 328,133 | 21,391 files | 150 / 151 MB | none: no crash, no timeout over 10 s, no RSS over 1,024 MB, no refused image URL at the resolver |
-| 2026-12-29 | lane/security with the `sankey` fix that the run before it asked for | 1, seed 20261229, 8,353 seeds with the advisories' inputs | 901 s | 422,847 | 469 | 337,577 | 12,760 files | 146 MB | none; the run before, 50,086 inputs, ended at an `IndexOutOfRangeException` in the reader of `sankey` |
-
-`cov: 2` is how libfuzzer-dotnet reports SharpFuzz's edge map; the feature count (`ft`) is the coverage that grows.
-The three crashes fixed on lane/security-2 (an empty boxed treeView description, a directive inside a venn size, a
-cell-layout graph with no node) came from the in-process campaigns before this one, and their repros seed it.

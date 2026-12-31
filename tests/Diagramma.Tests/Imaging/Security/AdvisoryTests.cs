@@ -7,7 +7,7 @@ using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Imaging.Security;
 
-/// <summary>The inputs of the published advisories for Mermaid and its renderers, each by its id (docs/internal/reviews/security-2026-12-29.md).</summary>
+/// <summary>The inputs of the published advisories for Mermaid and its renderers, each by its id (docs/internal/security.md).</summary>
 public sealed class AdvisoryTests {
     private static readonly HashSet<string> s_forbidden = new(StringComparer.OrdinalIgnoreCase) {
         "script", "style", "foreignObject", "iframe", "image", "img", "div", "use", "animate", "set", "object", "embed",

@@ -12,7 +12,7 @@ using Diagramma.Rendering;
 namespace Diagramma.Tests.Fuzz;
 
 /// <summary>
-/// The in-process corpus-mutation fuzzer of the security audit (tools/security/audit-2026-12-22.md, section 4). It mutates seeds from
+/// The in-process corpus-mutation fuzzer of docs/internal/security.md. It mutates seeds from
 /// the Mermaid 13 corpora with 1-4 edits and runs each result through parse, cells, arrange, SVG and PNG on a thread of its own, with
 /// the oracles of the audit: no exception, no hang over 10 s, no allocation over 512 MB, well-formed SVG with no script, style,
 /// foreignObject, event handler or unchecked href, and no terminal control in the cells. A source with an image in it

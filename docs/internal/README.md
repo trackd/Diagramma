@@ -7,12 +7,13 @@ Notes for the people who work on Diagramma. What a user needs is in [the guide](
 - [release-plan.md](release-plan.md): what is still open for the first release (0.1) and after.
 - [limits.md](limits.md): every limit with its reason and measurements, and which call applies which.
 - [diagnostic-fixes.md](diagnostic-fixes.md): which mistakes have a correction, and why the others have none.
-- [ast-audit.md](ast-audit.md): what each parser and model covers, and the evidence.
 - [fluent-api-design.md](fluent-api-design.md): why the builders are as they are, and what they cost.
 - [csharp-fallbacks.md](csharp-fallbacks.md): what "Copy as C#" has no builder call for, per type.
-- [reviews](reviews): the architecture, the look against Mermaid 13, and terminal text.
+- [live-editor.md](live-editor.md): how the editor, the extension for VS Code and the pages on x64.se are made;
+  [x64-site.patch](x64-site.patch) is the change to the site.
+- [security.md](security.md): what a hostile source can't do, why, and how that is tested.
 - [recordings](recordings): the scripts for the website's terminal recordings, and how to use them.
-- [history](history): finished plans, and every change before the first preview.
 
-Outside this folder: `bench/` ([the comparison](../../bench/Comparison) that is published, and older timings), `artifacts/evaluation/` (saved comparisons) and `tools/security/` (the security
-audit).
+Outside this folder: [bench/Comparison](../../bench/Comparison), the comparison that is published.
+
+These pages say what there is and why. Plans that are done, reviews and measurements of a day are deleted, not kept here: git has them.
