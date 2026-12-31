@@ -62,7 +62,7 @@ jobs:
       # Installed as a user does, from the files that will be published.
       - name: The packages draw
         run: tools/packages/try.sh package "$VERSION" "$RUNNER_TEMP/try"
-      - run: dotnet test tests/Diagramma.Tests
+      - run: dotnet test tests/Diagramma.Tests -c Release --logger "console;verbosity=normal" --blame-hang-timeout 5m
       - run: dotnet test tests/Diagramma.Editor.Tests
       - run: dotnet test tests/Diagramma.Cli.Tests
       - run: dotnet test tests/Diagramma.Markdig.Tests

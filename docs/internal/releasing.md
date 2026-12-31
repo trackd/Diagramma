@@ -21,7 +21,7 @@ The first public release uses **0.1.0** for every package, the module, the VS Co
 
 ## What runs
 
-The [NuGet and editor](../../.github/workflows/nuget.yml), [PowerShell](../../.github/workflows/powershell.yml) and [VS Code](../../.github/workflows/vscode.yml) workflows can still run individually as build checks. The combined run sends them the same candidate commit in a Git bundle. Each checkout verifies the commit and parent. Source Link is checked against the candidate, including the compiler checksums and matching symbols.
+The [NuGet and editor](../../.github/workflows/build-nuget.yml), [PowerShell](../../.github/workflows/powershell.yml) and [VS Code](../../.github/workflows/build-vscode.yml) workflows can still run individually as build checks. The combined run sends them the same candidate commit in a Git bundle. Each checkout verifies the commit and parent. Source Link is checked against the candidate, including the compiler checksums and matching symbols.
 
 With **Publish** selected, the workflow checks the full set of 14 files, pushes the commit and tag together, then creates a draft GitHub release with generated notes. The three publishers use the tested files in parallel. GitHub publishes the draft after all three succeed.
 
