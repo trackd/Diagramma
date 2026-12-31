@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased: 0.1.0
+## Unreleased
+
+## 0.1.0 - 2026-12-31
 
 The first release: a .NET 10 library that reads Mermaid diagrams and draws them, in-process, without a browser or JavaScript.
 

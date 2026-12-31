@@ -1,1 +1,19 @@
 #nullable enable
+Diagramma.Blazor.Diagram
+Diagramma.Blazor.Diagram.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+Diagramma.Blazor.Diagram.AdditionalAttributes.set -> void
+Diagramma.Blazor.Diagram.Builder.get -> Diagramma.Mermaid.MermaidBuilder?
+Diagramma.Blazor.Diagram.Builder.set -> void
+Diagramma.Blazor.Diagram.Diagram() -> void
+Diagramma.Blazor.Diagram.ErrorContent.get -> Microsoft.AspNetCore.Components.RenderFragment<Diagramma.Mermaid.MermaidException!>?
+Diagramma.Blazor.Diagram.ErrorContent.set -> void
+Diagramma.Blazor.Diagram.Id.get -> string?
+Diagramma.Blazor.Diagram.Id.set -> void
+Diagramma.Blazor.Diagram.Layout.get -> Diagramma.PixelLayoutOptions?
+Diagramma.Blazor.Diagram.Layout.set -> void
+Diagramma.Blazor.Diagram.Source.get -> string?
+Diagramma.Blazor.Diagram.Source.set -> void
+Diagramma.Blazor.Diagram.Theme.get -> Diagramma.DiagramTheme?
+Diagramma.Blazor.Diagram.Theme.set -> void
+Diagramma.Blazor.Diagram.Width.get -> float?
+Diagramma.Blazor.Diagram.Width.set -> void
