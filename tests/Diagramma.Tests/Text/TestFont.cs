@@ -8,7 +8,7 @@ namespace Diagramma.Tests.Text;
 /// 0.5 em wide, 'B' the half of one (put together from it), '你' and '😀' 1 em wide. An em has 1000 units, 800 of them over the baseline.
 /// </summary>
 internal static class TestFont {
-    internal static byte[] TrueType(string name = "Test Sans", bool mono = false, int block = 500, int weight = 400, bool italic = false) {
+    internal static byte[] TrueType(string name = "Test Sans", bool mono = false, int block = 500, int weight = 400, bool italic = false, bool old = false) {
         byte[] a = Box(block, 800), wide = Box(1000, 800);
         // One component: glyph 1, moved by 0 and scaled by a half.
         byte[] half = [.. Shorts(-1, 0, 0, 250, 400, 0x0008 | 0x0002, 1), 0, 0, .. Shorts(0x2000)];
@@ -20,7 +20,13 @@ internal static class TestFont {
             glyf.AddRange(glyph);
         }
         loca.AddRange(Int(glyf.Count));
-        return File(0x00010000, [.. Common(name, mono), ("OS/2", [.. Shorts(4, 0, weight, 5), .. new byte[54], .. Shorts(italic ? 1 : 0), .. new byte[32]]), ("glyf", [.. glyf]), ("loca", [.. loca])]);
+        (string Name, byte[] Data)[] common = Common(name, mono);
+        if (old) {
+            // The style in the header, as before there was an OS/2 table.
+            BinaryPrimitives.WriteUInt16BigEndian(common[0].Data.AsSpan(44), (ushort)((weight >= 600 ? 1 : 0) | (italic ? 2 : 0)));
+            return File(0x00010000, [.. common, ("glyf", [.. glyf]), ("loca", [.. loca])]);
+        }
+        return File(0x00010000, [.. common, ("OS/2", [.. Shorts(4, 0, weight, 5), .. new byte[54], .. Shorts(italic ? 1 : 0), .. new byte[32]]), ("glyf", [.. glyf]), ("loca", [.. loca])]);
     }
 
     /// <summary>The same letters with the curves of the CFF format, in one part or, as in a font for Chinese, in parts.</summary>

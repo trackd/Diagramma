@@ -103,11 +103,16 @@ internal static class SystemFonts {
         ReadOnlySpan<byte> head = Part(file, buffer, start, MaxHeader);
         (uint names, uint length) = Entry(head, "name"u8);
         (uint style, uint size) = Entry(head, "OS/2"u8);
+        (uint header, uint headerSize) = Entry(head, "head"u8);
         if (length == 0 || !HasFamily(Part(file, buffer, names, (int)Math.Min(length, MaxNames)), wanted))
             return;
-        ReadOnlySpan<byte> metrics = size < 64 ? default : Part(file, buffer, style, 64);
-        found.Add(metrics.Length < 64 ? new(path, index, Regular, NormalWidth, false)
-            : new(path, index, U16(metrics, 4), U16(metrics, 6), (U16(metrics, 62) & 1) != 0));
+        if (size >= 64 && Part(file, buffer, style, 64) is { Length: 64 } metrics) {
+            found.Add(new(path, index, U16(metrics, 4), U16(metrics, 6), (U16(metrics, 62) & 1) != 0));
+            return;
+        }
+        // Courier of macOS has no OS/2 table: its header says which one is bold and which italic.
+        int traits = headerSize >= 46 && Part(file, buffer, header, 46) is { Length: 46 } old ? U16(old, 44) : 0;
+        found.Add(new(path, index, (traits & 1) != 0 ? Bold : Regular, NormalWidth, (traits & 2) != 0));
     }
 
     private static (uint Start, uint Length) Entry(ReadOnlySpan<byte> head, ReadOnlySpan<byte> tag) {

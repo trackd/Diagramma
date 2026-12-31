@@ -135,6 +135,15 @@ public sealed class FontFileTests {
             Assert.Equal((0, 4, 4, 20, 64), Draw(font, "A", LabelDecoration.Bold));
             Assert.Equal((0, 4, 6, 20, 96), Draw(font, "A", LabelDecoration.Italic));
             Assert.Null(font.BoldItalic);
+            // All styles in one file and without an OS/2 table, as Courier of macOS.
+            Save("old.ttc", TestFont.Collection(TestFont.TrueType("Old", block: 300, weight: 700, old: true), TestFont.TrueType("Old", block: 200, italic: true, old: true), TestFont.TrueType("Old", old: true)));
+            FontFile old = SystemFonts.Find("Old", [folder])!;
+            Assert.Equal(Draw(font, "A"), Draw(old, "A"));
+            Assert.NotEqual(Draw(old, "A"), Draw(old, "A", LabelDecoration.Bold));
+            Assert.NotEqual(Draw(old, "A"), Draw(old, "A", LabelDecoration.Italic));
+            Assert.NotNull(old.Bold);
+            Assert.NotNull(old.Italic);
+            Assert.Null(old.BoldItalic);
             Assert.StartsWith("\"Compact One\"", SystemFonts.Find("Compact One", [folder])!.Family, StringComparison.Ordinal);
             Assert.Null(SystemFonts.Find("In no font file", [folder]));
             Assert.Null(SystemFonts.Find("", [folder]));
