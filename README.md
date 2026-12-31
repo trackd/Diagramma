@@ -177,7 +177,7 @@ record Ticket(string Holder, decimal Price);
 
 ## More packages
 
-| | |
+| Package | Description |
 |---|---|
 | [Diagramma.Markdig](https://www.nuget.org/packages/Diagramma.Markdig) | Diagrams in the Markdown that Markdig turns into HTML |
 | [Diagramma.Blazor](https://www.nuget.org/packages/Diagramma.Blazor) | A `<Diagram>` component for Blazor |
