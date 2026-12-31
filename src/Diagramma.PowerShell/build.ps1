@@ -51,7 +51,11 @@ foreach ($name in $required.Keys) {
     }
 }
 
-$pwsh = Join-Path $PSHOME ($IsWindows ? 'pwsh.exe' : 'pwsh')
+# This process, unless it is dotnet, which runs pwsh.dll. PowerShell as a .NET tool has a pwsh in $PSHOME that macOS can't start.
+$pwsh = [Environment]::ProcessPath
+if ([System.IO.Path]::GetFileNameWithoutExtension($pwsh) -ne 'pwsh') {
+    $pwsh = Join-Path $PSHOME ($IsWindows ? 'pwsh.exe' : 'pwsh')
+}
 $script = {
     param($file, $tasks, $configuration)
     $ErrorActionPreference = 'Stop'
