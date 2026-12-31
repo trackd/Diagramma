@@ -9,7 +9,7 @@
     <NoWarn>$(NoWarn);CA1515;CA1822;CA1001;CA1812</NoWarn>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="BenchmarkDotNet" Version="0.15.2" />
+    <PackageReference Include="BenchmarkDotNet" Version="0.15.8" />
     <ProjectReference Include="../../src/Diagramma/Diagramma.csproj" />
     <None Include="../../tests/Diagramma.Tests/Fixtures/mermaid.md" Link="Fixtures/mermaid.md" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

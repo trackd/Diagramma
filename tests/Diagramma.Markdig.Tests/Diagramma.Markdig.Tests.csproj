@@ -10,9 +10,9 @@
   <ItemGroup>
     <!-- For the page's example of a web site. -->
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageReference Include="xunit" Version="2.9.3" />
-    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" PrivateAssets="all" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" PrivateAssets="all" />
     <ProjectReference Include="../../src/Diagramma.Markdig/Diagramma.Markdig.csproj" />
     <!-- The page's examples stand with those of the other pages, where the test of all pages finds them. -->
     <Compile Include="../Diagramma.Tests/Guide/GuideExamples.Markdig.cs" LinkBase="Guide" />

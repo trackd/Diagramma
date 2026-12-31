@@ -13,7 +13,7 @@ what the in-process harness cannot survive: stack overflow, fail-fast and hard h
   [libfuzzer-dotnet v2025.05.02.0904](https://github.com/Metalnem/libfuzzer-dotnet/releases/tag/v2025.05.02.0904),
   1,512,448 bytes, sha256 `17af5b3f6ff4d2c57b44b9a35c13051b570eb66f0557d00015df3832709050bf`. The release publishes no
   checksum; the size matches its listing. It is not in the repository: keep it outside the tree and check the hash first.
-- **Instrumenter**: the `sharpfuzz` command of `SharpFuzz.CommandLine` 2.2.0 (matching the `SharpFuzz` 2.2.0 package of the
+- **Instrumenter**: the `sharpfuzz` command of `SharpFuzz.CommandLine` 2.3.0 (matching the `SharpFuzz` 2.3.0 package of the
   project), a local tool in `tools/fuzz/dotnet-tools.json`: `dotnet tool restore` in `tools/fuzz` installs it from nuget.org.
 - **Dictionary**: `mermaid.dict`, the in-process fuzzer's dictionary plus image-label tokens (`<img`, `![`, `data:`, `//host`,
   `\\host` and encoded schemes).

@@ -9,7 +9,7 @@
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>diagramma</ToolCommandName>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <Description>Draws Mermaid diagrams on the command line, as SVG, PNG or text, without a browser. Takes the options of Mermaid's own mmdc.</Description>
+    <Description>The diagramma command: draws Mermaid files and the diagrams in Markdown as SVG, PNG or text, right in the terminal or in a build. Takes the options of Mermaid's mmdc, with no browser or Node.js.</Description>
     <PackageTags>mermaid;diagram;cli;markdown;svg</PackageTags>
     <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
     <InvariantGlobalization>true</InvariantGlobalization>

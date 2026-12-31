@@ -3686,8 +3686,8 @@ Diagramma.Mermaid.Syntax.MermaidDocument.Dispose() -> void
 Diagramma.Mermaid.Syntax.MermaidDocument.GetDiagnostics() -> Diagramma.Mermaid.Syntax.Diagnostic[]!
 Diagramma.Mermaid.Syntax.MermaidDocument.GetLineColumn(int offset) -> (int Line, int Column)
 Diagramma.Mermaid.Syntax.MermaidDocument.HasErrors.get -> bool
-Diagramma.Mermaid.Syntax.MermaidDocument.NodeCount.get -> int
-Diagramma.Mermaid.Syntax.MermaidDocument.Root.get -> Diagramma.Mermaid.Syntax.SyntaxNode
+[DIAGRAMMA001]Diagramma.Mermaid.Syntax.MermaidDocument.NodeCount.get -> int
+[DIAGRAMMA001]Diagramma.Mermaid.Syntax.MermaidDocument.Root.get -> Diagramma.Mermaid.Syntax.SyntaxNode
 Diagramma.Mermaid.Syntax.MermaidDocument.Source.get -> string!
 Diagramma.Mermaid.Syntax.MermaidDocument.Text(Diagramma.Mermaid.Syntax.SourceSpan span) -> System.ReadOnlySpan<char>
 Diagramma.Mermaid.Syntax.MermaidDocument.ToOuterSource(Diagramma.Mermaid.Syntax.SourceSpan span) -> Diagramma.Mermaid.Syntax.SourceSpan

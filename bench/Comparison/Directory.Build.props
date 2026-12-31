@@ -1,0 +1,3 @@
+<Project>
+  <!-- Leaves out the repository's own rules, so that nothing of ours changes how the other libraries are built. -->
+</Project>

@@ -1,136 +1,153 @@
 # Diagramma
 
-Mermaid diagrams in .NET, as SVG, PNG or in the terminal. No browser, no Node.js, no JavaScript, no other packages.
+**Mermaid 13 for .NET.** Give it Mermaid text or build the diagram in C#, and get an SVG, a PNG or a drawing in the terminal. It all runs inside your program: no browser, no Node.js, no JavaScript and no other packages.
 
 ![Twelve diagrams drawn by Diagramma: flowchart, sequence, class, state, entity relationship, architecture, Sankey, mindmap, Git, radar, XY chart and use case](https://raw.githubusercontent.com/trackd/diagramma/main/docs/guide/images/gallery.png)
-
-[The gallery](https://github.com/trackd/diagramma/blob/main/docs/guide/gallery.md) has every type, light and dark, with its source and its C#.
-[Options in pictures](https://github.com/trackd/diagramma/blob/main/docs/guide/options.md) shows themes, layouts and lines side by side.
 
 ```
 dotnet add package Diagramma
 ```
 
+- **Every diagram type of Mermaid 13**, from flowcharts and Gantt charts to use cases and Wardley maps. A diagram means the same as in mermaid.js: the same elements, text, order and links, though not the same pixels.
+- **Made for C#.** Fluent builders for nearly every type, straight from your lists, records and classes.
+- **Fast.** Everyday diagrams take well under a tenth of a millisecond, a flowchart of 200 boxes about half of one. The [benchmarks](https://github.com/trackd/diagramma/tree/main/bench/Comparison) are there to repeat.
+- **A real parser.** It gives you the syntax tree, and for each mistake the line, the column and often a correction.
+- **Safe with text from strangers.** It fetches nothing and runs nothing, and sizes are limited. `SecurityProfile` narrows that further.
+- **Ready for Native AOT** and trimming, on .NET 10 and newer.
+
+## Draw Mermaid text
+
 ```csharp
 using Diagramma.Mermaid;
 
-string svg = MermaidDiagram.ToSvg("""
+string source = """
     flowchart LR
-    Cart --> Paid{Paid?}
-    Paid -->|yes| Ship
-    Paid -->|no| Remind
-    """);
+    idea([Friday, 16:55]) --> ask{Deploy?}
+    ask -->|no| home([Weekend])
+    ask -->|tiny change| prod[(Production)]
+    prod --> pager{{Pager goes off}}
+    pager -->|roll back| ask
+    style home fill:#d3f9d8,stroke:#2f9e44
+    style pager fill:#ffe3e3,stroke:#e03131
+    """;
+
+File.WriteAllText("friday.svg", MermaidDiagram.ToSvg(source));
+File.WriteAllBytes("friday.png", MermaidDiagram.ToPng(source, scale: 2));
+Console.WriteLine(MermaidDiagram.ToText(source));
 ```
 
-Or build the diagram in C#, from your own data. Every text is literal, never syntax:
+![A flowchart: on Friday at 16:55, deploy? No leads to the weekend. A tiny change leads to production, a pager that goes off, and a roll back to the question](https://raw.githubusercontent.com/trackd/diagramma/main/docs/guide/images/friday.png)
+
+The last line draws the same in the terminal:
+
+```
+                                                        ╭─────────╮
+                                    ┌────── no ────────▶│ Weekend │
+                                    │                   ╰─────────╯
+                       ◇─────────◇  │
+                       │         │──┘
+╭───────────────╮      │         │                     ╒════════════╕
+│ Friday, 16:55 │─────▶│ Deploy? │──── tiny change ───▶│ Production │──┐
+╰───────────────╯      │         │                     ╘════════════╛  │   ┌────────────────┐
+                       │         │◀─┐                                  └──▶│                │
+                       ◇─────────◇  │                                      < Pager goes off >
+                                    └─────────────────── roll back ────────│                │
+                                                                           └────────────────┘
+```
+
+## Build it in C#
+
+Create diagrams dynamically from your own data. Names are always text, never Mermaid syntax, so nothing in the data can break the diagram:
 
 ```csharp
-string svg = MermaidDiagram.Flowchart()
-    .Node("Cart")
-    .Decision("paid", "Paid?")
-    .Edge("Cart", "paid", "check out")
-    .ToSvg();
+using Diagramma.Mermaid;
+using Diagramma.Mermaid.Syntax;
+
+Step[] morning = [
+    new("Coffee", "Stand-up"),
+    new("Stand-up", "Write code", "More coffee"),
+    new("Write code", "Fix the code"),
+    new("More coffee", "Fix the code"),
+    new("Fix the code"),
+];
+
+var flow = MermaidDiagram.Flowchart(DiagramDirection.LeftToRight)
+    .Nodes(morning, step => step.Name)
+    .Edges(morning, step => step.Name, step => step.Then);
+
+Console.WriteLine(flow.ToText());
+
+record Step(string Name, params string[] Then);
 ```
 
-- **Every type of Mermaid 13**, with the same meaning as mermaid.js: the same elements, text, order and links, though not the same pixels.
-- **Fast:** a flowchart of 200 boxes takes under 1 ms.
-- **For .NET 10 and newer**, trimming and Native AOT included.
-- **Safe with other people's sources:** nothing is ever fetched or run, sizes are limited, and `SecurityProfile` narrows it further.
-- **An editor too:** [an extension for VS Code](https://github.com/trackd/diagramma/blob/main/docs/guide/vscode.md) and [`<diagramma-editor>` for your own page](https://github.com/trackd/diagramma/blob/main/docs/guide/editor.md), where diagrams are changed with the mouse and turned into C#.
+```
+                                  ┌────────────┐
+                ┌──────────┐  ┌──▶│ Write code │───┐   ┌──────────────┐
+┌────────┐      │          │──┘   └────────────┘   └──▶│              │
+│ Coffee │─────▶│ Stand-up │                           │ Fix the code │
+└────────┘      │          │──┐                    ┌──▶│              │
+                └──────────┘  │   ┌─────────────┐  │   └──────────────┘
+                              └──▶│ More coffee │──┘
+                                  └─────────────┘
+```
 
-> **Status:** 0.1. The API can still change before 1.0.
+`ToSvg()` and `ToPng()` draw the same diagram, and `ToMermaid()` writes its Mermaid text. There is [a short example of each type](https://github.com/trackd/diagramma/blob/main/docs/guide/builder-examples.md), and [charts of your own numbers](https://github.com/trackd/diagramma/blob/main/docs/guide/charts.md) need no Mermaid at all.
 
-## Output formats
+## Draw your own types
 
-| Output | From Mermaid source | From a builder |
-|---|---|---|
-| SVG | `MermaidDiagram.ToSvg(source, theme, width)` | `ToSvg(theme, width)` |
-| PNG | `MermaidDiagram.ToPng(source, theme, width, scale)` | `ToPng(theme, width, scale)` |
-| Terminal image | `MermaidDiagram.ToTerminal(source, theme, width, protocol)` | `ToTerminal(theme, width, protocol)` |
-| Terminal text | `MermaidDiagram.ToText(source, width, charset)` | `ToText(width, charset)` |
-| Mermaid source | | `ToMermaid()`, `WriteTo(writer)` |
+Name one type, and the ones it leads to come along:
 
-`WriteSvg` and `WritePng`, of `MermaidDiagram` and of every builder, write into an `IBufferWriter<byte>` instead, such as an ASP.NET `Response.BodyWriter`. Every call
-that lays out or draws takes a `CancellationToken` last.
+```csharp
+File.WriteAllBytes("show.png", MermaidDiagram.ClassDiagram().TypesFrom(typeof(Show)).ToPng());
 
-`Arrange` returns a `PixelScene` for an `ImageRenderer`, and throws a
-`MermaidException` when the source has errors or cannot be drawn. Its `PixelLayoutOptions` set the theme (`DiagramTheme.Default` by default,
-`Dark`, `Forest` and the other Mermaid themes), the width to fit,
-budgets and the host resolvers. `ImageProtocol` is `Sixel`, `Kitty` or `ITerm2`
-for terminals; `samples/TerminalDemo.cs` also asks the terminal for its
-background colour.
+record Show(TimeOnly Starts, Artist Headliner, Stage Stage, List<Ticket> Sold);
+record Artist(string Name, List<Song> Setlist);
+record Song(string Title, TimeSpan Length);
+record Stage(string Name, int Capacity);
+record Ticket(string Holder, decimal Price);
+```
 
-For diagnostics, parse with a `MermaidParserContext`: the document carries
-every error and limit as an `MDxxx` code with a source span, and
-`MermaidDiagram.Arrange(document)` or `ArrangeText(document)` draws it,
-or returns null.
+![A class diagram: Show leads to Artist, Stage and Ticket, and Artist to Song](https://raw.githubusercontent.com/trackd/diagramma/main/docs/guide/images/show.png)
 
-## Terminal text
+## More than a picture
 
-`MermaidDiagram.ArrangeText` and `TryArrangeText` lay the diagram out in character cells,
-as Mermaid 13's text output does, fitted to `width` columns. `ToText` picks
-the glyphs:
+- **See what changed.** Give two versions of a diagram, and get the list of changes and a picture of them:
 
-- `CellCharset.Unicode`: box drawing, the default.
-- `CellCharset.Ascii`: every line, corner and arrowhead mapped to ASCII
-  (`+`, `-`, `|`, `>` and so on), as Mermaid 13 does, for logs and old
-  consoles. Label text is kept as written, and the cells line up with the
-  Unicode drawing.
+  ```csharp
+  string lesson = source.Replace("Production", "Staging").Replace("Pager goes off", "Nobody notices");
+  File.WriteAllBytes("changes.png", MermaidDiagram.Compare(source, lesson).ToPng(scale: 2));
+  ```
 
-A builder's `ToText(width, charset)` does the same; with no charset it uses
-the diagram's `ascii.charset` setting, or else Unicode. A drawing wider than
-`width` is drawn at its own width with a warning, never cropped.
+  ![The Friday flowchart with the two changed boxes marked in amber: Staging, which was Production, and Nobody notices, which was Pager goes off](https://raw.githubusercontent.com/trackd/diagramma/main/docs/guide/images/friday-changes.png)
 
-## Builders
+- **Open a picture again.** An SVG or PNG holds the text it was drawn from. `TryReadSource` reads it back, so an old picture can still be changed. One setting turns it off.
+- **Get mistakes corrected.** `GetFixes` suggests a correction for many mistakes, such as a missing `end`, and applies it if you like.
+- **Turn Mermaid into C#.** `Diagramma.Editor` writes the C# program that builds a diagram, and changes a diagram in code without touching the author's formatting and comments.
+- **Show it anywhere.** The same diagram goes to a web page, a document, a log file or a terminal, as an image or as plain text.
+- **Keep documents up to date.** The command line and the PowerShell module redraw the pictures of your Markdown files, and let an AI assistant check and draw diagrams.
 
-`MermaidDiagram` has a builder for every diagram type: `Flowchart`, `Sequence`, `ClassDiagram`, `C4`, `Gantt`, `Mindmap`, `Wardley` and the rest. They
-take your collections, work in one chain or with `if` and loops, and accept
-`MermaidSettings` (theme, theme variables, font, curve), which are written as
-front matter so mermaid.js shows the same look. See
-[Build diagrams in C#](https://github.com/trackd/diagramma/blob/main/docs/guide/builders.md),
-[a short example of each type](https://github.com/trackd/diagramma/blob/main/docs/guide/builder-examples.md) and the programs in `samples/diagrams`.
+## More packages
 
-`ChartModel` draws charts of your own data without Mermaid, also while the data changes. See
-[Charts from data](https://github.com/trackd/diagramma/blob/main/docs/guide/charts.md) and `samples/LiveChart.cs`.
+| | |
+|---|---|
+| [Diagramma.Markdig](https://www.nuget.org/packages/Diagramma.Markdig) | Diagrams in the Markdown that Markdig turns into HTML |
+| [Diagramma.Blazor](https://www.nuget.org/packages/Diagramma.Blazor) | A `<Diagram>` component for Blazor |
+| [Diagramma.EntityFrameworkCore](https://www.nuget.org/packages/Diagramma.EntityFrameworkCore) | A diagram of your Entity Framework Core model |
+| [Diagramma.Editor](https://www.nuget.org/packages/Diagramma.Editor) | Reads and changes diagrams, for editors and tools |
+| [Diagramma.Cli](https://www.nuget.org/packages/Diagramma.Cli) | The `diagramma` command, with the options of Mermaid's `mmdc` |
 
-## Compared with the others
+There is also a [PowerShell module](https://github.com/trackd/diagramma/blob/main/docs/guide/powershell.md) and an [extension for VS Code](https://github.com/trackd/diagramma/blob/main/docs/guide/vscode.md).
 
-The .NET libraries that draw Mermaid, each in its newest version on 2026-12-30:
+## Read on
 
-| | Diagramma | ChartForgeX | Meziantou | Mermaider | CanvasNet |
-|---|---|---|---|---|---|
-| Draws, of 231 valid sources | **230** | 166 | 155 | 138 | 82 |
-| Flowchart of 200 boxes, SVG | **0.7 ms** | 47.5 ms | 2.0 ms | 8.5 ms | not measured |
+- [Getting started](https://github.com/trackd/diagramma/blob/main/docs/guide/getting-started.md) and [the whole guide](https://github.com/trackd/diagramma/blob/main/docs/guide/index.md)
+- [The gallery](https://github.com/trackd/diagramma/blob/main/docs/guide/gallery.md): every type, light and dark, with its Mermaid text and its C#
+- [Options in pictures](https://github.com/trackd/diagramma/blob/main/docs/guide/options.md): themes, layouts and lines side by side
 
-152 of the 231 sources are our own test files, which favours us. On 48 examples by others, Diagramma
-and ChartForgeX both draw 47.
+## Good to know
 
-Where another choice may suit you better:
+- This is version 0.1, so the API can still change before 1.0.
+- Math in labels is shown as written, and the hand-drawn look is drawn plain. Both come later.
+- In a web page that already runs JavaScript, Mermaid itself is the smaller choice.
 
-- **In a web page that can run JavaScript**, use Mermaid itself. It is under a third of the size of Diagramma as WebAssembly, and faster when it draws the same text again.
-- **For the smallest Native AOT program**, Meziantou's library is a little over half the size, and nearly as fast on small diagrams.
-- **For a short-lived program without Native AOT**, Meziantou's library and Mermaider have their first drawing sooner on most diagrams.
-- **Math labels and the hand-drawn look** are not there yet.
-
-[All results](https://github.com/trackd/diagramma/tree/main/docs/internal/benchmarks), with what was measured and how to repeat it.
-
-## More
-
-- [The guide](https://github.com/trackd/diagramma/blob/main/docs/guide/index.md): getting started, the C# API, builders, themes, output formats, diagram types, limits and
-  security, PowerShell, [the extension for VS Code](https://github.com/trackd/diagramma/blob/main/docs/guide/vscode.md), and the editor for your own page (`<diagramma-editor>`, package `Diagramma.Editor`).
-- [docs/internal/support-matrix.md](https://github.com/trackd/diagramma/blob/main/docs/internal/support-matrix.md): each diagram type's status
-  against Mermaid 13.0.0, feature by feature. Types that are new in Mermaid 13
-  and still changing upstream ship as preview.
-- `samples/`: runnable file-based programs (`dotnet run samples/<name>.cs`).
-
-Diagramma never fetches anything. Fonts beyond the embedded one, icon packs,
-images, external CSS classes and theme values come from resolvers that the
-host sets on `PixelLayoutOptions`. `click` callbacks and links are kept as
-metadata and never executed.
-
-## License
-
-MIT; see [LICENSE](https://github.com/trackd/diagramma/blob/main/LICENSE). Third-party notices (the embedded Liberation font
-outlines, code adapted from Mermaid, and the Unicode tables) are in the
-`LICENSE.*.txt` files and ship in the package; [SOURCES.md](https://github.com/trackd/diagramma/blob/main/SOURCES.md) says
-what each covers.
+MIT licensed. [Third-party notices](https://github.com/trackd/diagramma/blob/main/SOURCES.md) come with the package.

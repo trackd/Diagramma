@@ -80,9 +80,9 @@ Three rules hold for every type:
 `Path` is the one call that adds names that are not there yet. With the others you can connect two things before you have added
 them. If a name is still missing when you write the diagram, you get an error that suggests the closest name.
 
-## With `if` and loops
+## Build it dynamically
 
-You don't have to write one long chain. Keep the builder in a variable. The variable decides where a new box goes:
+A diagram can grow while your program runs. Keep the builder in a variable and add to it when you know more. The variable decides where a new box goes:
 
 ```csharp
 using Diagramma.Mermaid;

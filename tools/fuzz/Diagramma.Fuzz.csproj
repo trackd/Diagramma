@@ -12,7 +12,7 @@
     <AnalysisLevel>none</AnalysisLevel>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="SharpFuzz" Version="2.2.0" />
+    <PackageReference Include="SharpFuzz" Version="2.3.0" />
     <ProjectReference Include="../../src/Diagramma/Diagramma.csproj" />
   </ItemGroup>
 </Project>

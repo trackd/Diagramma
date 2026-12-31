@@ -139,10 +139,10 @@ layout. A narrow host that shrinks text is the host's decision.
 - [x] Last look before 0.1 (2026-12-31, `c3c8dd599`): 786 pairs of all 34 types beside 13.0.0 in its default theme, the two least alike of each type by eye.
   Links, crossings and boxes agree, 14 pairs were flagged and all of them known, and every difference seen has its ruling or comes from the page's width.
 - [ ] A person looks over every type; each finding becomes a fix, a deliberate difference or accepted styling. Not started. (h 2061)
-- [ ] Docs: a benchmark summary for the guide if one is wanted. Nothing goes to trackd/web before the owner's word, for that
+- [x] A benchmark that anyone can repeat: `bench/Comparison`, C# libraries alone, on the examples of Mermaid's documentation. Nothing goes to trackd/web before the owner's word, for that
       repository is public and this one is not. (h 4183)
 - [x] Run the comparisons with one command that gives one summary: `npm run check` in `tools/mermaid-comparison`. CI later. (h 387)
-- [ ] Re-run the benchmark after each round of work and refresh `docs/internal/benchmarks/`. Last: 2026-12-30, at `f896ee344`. (h 4084)
+- [ ] Run `bench/Comparison` again before a release and refresh its readme. The large run in `tools/benchmarks` is for our own work: its results are not published. (h 4084)
 
 ## Documentation
 
@@ -265,14 +265,14 @@ Asked for by the owner on 2026-12-30, to start when the public calls are final (
       a dot that the PNG drew for a dashed line of no length, now gone.
 - [ ] PNG speed: deflate level, filters and colour type 2 are done (a third less time, files 14 % smaller together, 21 of 524 larger, the worst
       by 29 %). Parked: the other leads (checksums on ARM64, buffer sizes, `FillEdges`, tall narrow rasters) and what was measured are there. The pixels must not change. (h 4226)
-- [ ] `state-large`, about 4 times Mermaider's time when last measured: the layout's node and box per state, the recorded commands, the
+- [ ] `state-large`, slower than it should be when last measured: the layout's node and box per state, the recorded commands, the
       parser's text buffers and the 5.6 MB SVG string. After Lay, `SortTotal`, `AlignLayer`, `Count` and `Sweep` lead in
       `gen/state/random`. (h 3902, h 3994, h 4123)
 - [ ] Generated worst cases at Mermaid's caps: the search of block/nested's 250 edges and its PNG (about 250 ms), the PNG of
       `gen/sequence/deep` (about 1 s), the grid engine's lattice, C4 labels, architecture's `TryRoute`. (h 3986, h 4001, h 4008)
-- [ ] Meziantou on small charts: `pie-medium` lost by about 2 µs before the arcs; measure again on a quiet machine. A styled overlap in a
+- [ ] Small charts: measure `pie-medium` again on a quiet machine. A styled overlap in a
       venn is still a polygon; sankey, radar and ishikawa have the largest polygons in SVG. (h 4026)
-- [ ] Time to the first SVG with the JIT: Meziantou was 50 to 80 ms sooner on most inputs, Mermaider on five types. (h 4081)
+- [ ] Time to the first SVG with the JIT could be 50 to 80 ms shorter. (h 4081)
 - [ ] Labelled links with a place of their own cost time and memory: tidy-tree with 4,000 links to and fro takes 702 MB, from 439; the
       lead is the 300 pieces a link is cut into. (h 4104)
 - [ ] Clip rounded boxes by arc and segment, if the outline buffer shows up again. (h 4116)

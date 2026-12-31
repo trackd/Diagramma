@@ -4,8 +4,8 @@ Four axes: **support** (does each implementation accept and render each source),
 and hold what Mermaid 13's does), **speed** and **memory**. Every row starts from the same Mermaid source and produces
 that engine's default SVG. CanvasNet.Mermaid itself only rasterises (`canvasnet`); its SVG comes from the public Viewer
 package beside it (`canvasnet-svg`). Nothing here is part of the solution, the library or its tests. `src/Diagramma` keeps no external
-dependencies, and the competitors are referenced only from these projects. The dated results are in
-`docs/internal/benchmarks/benchmarks-2026-12-30.md`.
+dependencies, and the competitors are referenced only from these projects. Its results are for our own
+work and are not published. The comparison that is, with C# libraries alone, is [bench/Comparison](../../bench/Comparison).
 
 | Path | What |
 |---|---|
@@ -22,7 +22,7 @@ dependencies, and the competitors are referenced only from these projects. The d
 | `png.mjs` | The PNG axis: `perf` (cold start per .NET engine with a PNG path, Mermaid through a browser, native CLIs) and `guard` (the "draws the diagram" check). See [PNG](#png). |
 | `correctness.mjs` | Every engine's drawing against Mermaid 13's, in one browser under one set of rules, which its header writes down. `counters.json` says how an engine marks its shapes and links; `correctness.test.mjs` tests the rules (`node --test`). |
 | `sheets.mjs` | One picture per diagram type: the median source as every .NET engine and Mermaid 13 draw it, with the scores above, to check the numbers by eye. |
-| `report.mjs` | Writes the Markdown tables (`.cache/results/tables.md`) that the dated report quotes, the PNG tables included when their results exist. |
+| `report.mjs` | Writes the Markdown tables (`.cache/results/tables.md`) with all results, the PNG tables included when their results exist. |
 
 Downloads, toolchains and raw results go to `tools/benchmarks/.cache/`, which git ignores. `BENCH_CACHE` moves all of it to
 another folder (then read `.cache` below as that folder); with `NUGET_PACKAGES` inside it too, deleting that one folder and

@@ -17,8 +17,9 @@ EditResult result = editor.Apply(source, DiagramEdit.Rename("cart", "Basket"));
 Console.WriteLine(result.Source);
 ```
 
-- Flowchart, sequence, class, state and entity relationship diagrams: add, connect, rename, change, move and delete.
-- Every type: what is in it as far as it has elements, and the theme, look and layout in the diagram's own settings.
+- Flowchart, swimlane, sequence, class, state and entity relationship diagrams: add, connect, rename, change and delete.
+- All other types: rename, delete, move or follow a line of the diagram, such as a slice, a task or a topic, as far as its `Actions` say.
+- Every type: the theme, look and layout in the diagram's own settings.
 - No browser, no Node.js, nothing from the network. .NET 10, trimming and Native AOT.
 
 [How to use it](https://github.com/trackd/diagramma/blob/main/docs/guide/editor.md), also from PowerShell, and the editor for your own web

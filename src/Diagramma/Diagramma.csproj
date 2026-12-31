@@ -5,7 +5,7 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>icon.png</PackageIcon>
-    <Description>Parses Mermaid diagrams and renders them as SVG, PNG and terminal images (sixel, kitty, iTerm2) in .NET, with no browser or JavaScript. Targets Mermaid 13. Trimming and Native AOT compatible.</Description>
+    <Description>Mermaid diagrams in .NET, as SVG, PNG or terminal output. Draw Mermaid text or build diagrams in C#: flowcharts, sequence, class and ER diagrams, Gantt charts and every other type of Mermaid 13. Fast, Native AOT ready, and no browser, JavaScript or other packages.</Description>
     <PackageTags>mermaid;diagram;diagrams;flowchart;sequence-diagram;gantt;chart;svg;png;markdown;terminal;sixel;aot</PackageTags>
   </PropertyGroup>
   <ItemGroup>
@@ -29,7 +29,7 @@
   </ItemGroup>
   <!-- The public surface is tracked in PublicAPI.*.txt; an unlisted change is a build error. -->
   <ItemGroup>
-    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.0.0" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.6.0" PrivateAssets="all" />
     <AdditionalFiles Include="PublicAPI.Shipped.txt" />
     <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
   </ItemGroup>

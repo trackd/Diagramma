@@ -7,7 +7,7 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>icon.png</PackageIcon>
-    <Description>Makes an entity relationship diagram of an Entity Framework Core model, as SVG, PNG, Mermaid or text in a terminal.</Description>
+    <Description>Turns your Entity Framework Core model into an entity relationship diagram, as SVG, PNG, Mermaid or terminal text. Show your classes or the database tables, all or only some. No database needed.</Description>
     <PackageTags>mermaid;diagram;entity-framework-core;efcore;er-diagram;erd;database;svg</PackageTags>
     <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
   </PropertyGroup>
@@ -22,7 +22,7 @@
   </ItemGroup>
   <!-- As in src/Diagramma: the public surface is tracked in PublicAPI.*.txt; an unlisted change is a build error. -->
   <ItemGroup>
-    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.0.0" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.6.0" PrivateAssets="all" />
     <AdditionalFiles Include="PublicAPI.Shipped.txt" />
     <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
   </ItemGroup>

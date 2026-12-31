@@ -7,7 +7,7 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>icon.png</PackageIcon>
-    <Description>Draws the Mermaid diagrams of Markdown as SVG while Markdig writes the HTML, on the server and without JavaScript. Trimming and Native AOT compatible.</Description>
+    <Description>Draws the Mermaid diagrams in your Markdown as SVG while Markdig writes the HTML. One line in the pipeline, and the page needs no JavaScript.</Description>
     <PackageTags>mermaid;diagram;markdown;markdig;svg</PackageTags>
     <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
   </PropertyGroup>
@@ -20,7 +20,7 @@
   </ItemGroup>
   <!-- As in src/Diagramma: the public surface is tracked in PublicAPI.*.txt; an unlisted change is a build error. -->
   <ItemGroup>
-    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.0.0" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.6.0" PrivateAssets="all" />
     <AdditionalFiles Include="PublicAPI.Shipped.txt" />
     <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
   </ItemGroup>

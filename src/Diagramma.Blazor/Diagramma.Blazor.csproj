@@ -7,7 +7,7 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>icon.png</PackageIcon>
-    <Description>A Blazor component that draws Mermaid diagrams as SVG in the page, on the server and in WebAssembly, without JavaScript.</Description>
+    <Description>A Blazor component for Mermaid diagrams. Give it Mermaid text or a diagram built in C#, and it draws SVG in the page: on the server, in WebAssembly and in static pages, with no JavaScript to add.</Description>
     <PackageTags>mermaid;diagram;blazor;component;razor;svg</PackageTags>
     <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
   </PropertyGroup>
@@ -21,7 +21,7 @@
   </ItemGroup>
   <!-- As in src/Diagramma: the public surface is tracked in PublicAPI.*.txt; an unlisted change is a build error. -->
   <ItemGroup>
-    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.0.0" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.6.0" PrivateAssets="all" />
     <AdditionalFiles Include="PublicAPI.Shipped.txt" />
     <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
   </ItemGroup>

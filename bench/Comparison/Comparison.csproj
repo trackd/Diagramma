@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Outside the solution: the library itself has no dependencies. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Diagramma/Diagramma.csproj" />
+    <PackageReference Include="BenchmarkDotNet" Version="0.15.8" />
+    <PackageReference Include="ChartForgeX.Mermaid" Version="5.7.3" />
+    <PackageReference Include="DemaConsulting.CanvasNet.Mermaid" Version="0.4.2" />
+    <PackageReference Include="DemaConsulting.CanvasNet.Viewer" Version="0.4.2" />
+    <PackageReference Include="Mermaider" Version="0.20.2" />
+    <PackageReference Include="Meziantou.Framework.Mermaid" Version="1.0.22" />
+  </ItemGroup>
+</Project>

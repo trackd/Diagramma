@@ -72,8 +72,8 @@
   },
   "dependencies": {
     "mermaid13": "npm:mermaid@13.0.0",
-    "pixelmatch": "7.1.0",
+    "pixelmatch": "8.0.0",
     "pngjs": "7.0.0",
-    "puppeteer-core": "25.19.0"
+    "puppeteer-core": "26.3.0"
   }
 }

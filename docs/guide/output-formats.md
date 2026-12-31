@@ -47,7 +47,7 @@ except where shapes are blended over each other, as in a Sankey diagram.
 
 ### SVG into a buffer
 
-To write an SVG without a string in between, give `MermaidDiagram.WriteSvg` a buffer of your own. It writes UTF-8, and nothing
+To write an SVG without a string in between, give `MermaidDiagram.WriteSvg` a buffer of your own, any `IBufferWriter<byte>`. It writes UTF-8, and nothing
 at all when the diagram has a mistake:
 
 ```csharp
@@ -132,6 +132,9 @@ var flow = MermaidDiagram.Flowchart().Node("Cart").Node("Paid").Edge("Cart", "Pa
 Console.Write(flow.ToTerminal(protocol: ImageProtocol.Kitty));
 ```
 
+[samples/TerminalDemo.cs](https://github.com/trackd/diagramma/blob/main/samples/TerminalDemo.cs) draws in each of them, on the background colour that it asks the
+terminal for, and [samples/LiveChart.cs](https://github.com/trackd/diagramma/blob/main/samples/LiveChart.cs) a chart that moves.
+
 The protocols are `Sixel`, `Kitty` and `ITerm2`. Diagramma doesn't find out which one your terminal knows: you choose. The wrong
 one shows nothing, or a lot of random characters.
 
@@ -168,6 +171,7 @@ It prints:
 
 - `Unicode` draws with line characters, and `Ascii` with characters that every font has. Both take the same room.
 - The labels are written as they are, also with `Ascii`.
+- A diagram can choose for itself with `ascii: { charset: ascii }` in its `config`. A builder's `ToText` follows it when you name no `charset`.
 - If the drawing doesn't fit the width, it is drawn wider, with a warning. A flowchart from left to right may be drawn from top
   to bottom instead.
 - A diagram can set `ascii: { padding: roomy }` in its `config` for blank room in its boxes and wider gaps. The room is left out where the
