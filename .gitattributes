@@ -1,2 +1,5 @@
-# C# has LF everywhere: the formatter takes any other line end for a mistake.
-*.cs text eol=lf
+# Keep text identical across platforms for source checksums and generated files.
+* text=auto eol=lf
+
+*.bat text eol=crlf
+*.cmd text eol=crlf

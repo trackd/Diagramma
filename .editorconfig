@@ -4,6 +4,12 @@ root = true
 # Basic file-type formatting
 ############################################################
 
+[*]
+end_of_line = lf
+
+[*.{bat,cmd}]
+end_of_line = crlf
+
 [*.{json,yaml,yml}]
 indent_size = 2
 
@@ -34,7 +40,6 @@ insert_final_newline = true
 ############################################################
 
 [*.cs]
-end_of_line = lf
 
 # Set severity for all analyzers that are enabled by default (https://docs.microsoft.com/en-us/visualstudio/code-quality/use-roslyn-analyzers?view=vs-2022#set-rule-severity-of-multiple-analyzer-rules-at-once-in-an-editorconfig-file)
 dotnet_analyzer_diagnostic.category-roslynator.severity = default|none|silent|suggestion|warning|error
