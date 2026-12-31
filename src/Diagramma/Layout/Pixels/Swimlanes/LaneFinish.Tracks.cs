@@ -14,6 +14,9 @@ internal sealed partial class LaneFinish {
     /// <summary>The runs of all links by the line they lie on, level ones first.</summary>
     private readonly List<(LaneRun Run, int Edge)> _tracks = [];
 
+    /// <summary>How many links there are between each two boxes. Counted only where there are enough for a bundle: what is in it can be of the drawing before.</summary>
+    private readonly Dictionary<(int, int), int> _bundles = [];
+
     /// <summary>
     /// Where two links still lie on one line and neither has another place, the drawing opens by a step along it, and one of the two
     /// moves into that room: the one with which they cross less. Not where the line runs by a box that would have to be cut, and at
@@ -21,15 +24,18 @@ internal sealed partial class LaneFinish {
     /// </summary>
     private void OpenTracks() {
         // Of many links between the same two boxes the ends have no room beside each other either, on the boxes.
-        var bundles = new Dictionary<(int, int), int>();
-        foreach (ref readonly LaneEdge edge in _edges.AsSpan(0, _edgeCount))
-            CollectionsMarshal.GetValueRefOrAddDefault(bundles, Ends(edge), out _)++;
+        bool mayBundle = _edgeCount > MostBundled;
+        if (mayBundle) {
+            _bundles.Clear();
+            foreach (ref readonly LaneEdge edge in _edges.AsSpan(0, _edgeCount))
+                CollectionsMarshal.GetValueRefOrAddDefault(_bundles, Ends(edge), out _)++;
+        }
         LaneWork.Spend(_edgeCount);
         for (int opened = 0; opened < _edgeCount; opened++) {
             _tracks.Clear();
             for (int e = 0; e < _edgeCount; e++) {
                 // One at a group is led round the others afterwards (LaneDetours).
-                if (_nodes[_edges[e].From].Group || _nodes[_edges[e].To].Group || bundles[Ends(_edges[e])] > MostBundled)
+                if (_nodes[_edges[e].From].Group || _nodes[_edges[e].To].Group || (mayBundle && _bundles[Ends(_edges[e])] > MostBundled))
                     continue;
                 for (int i = 0; i < _routes[e].Count - 1; i++) {
                     (LanePoint a, LanePoint b) = (_routes[e][i], _routes[e][i + 1]);

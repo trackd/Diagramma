@@ -115,7 +115,7 @@ layout. A narrow host that shrinks text is the host's decision.
 - [ ] The command line, in 0.1: `src/Diagramma.Cli`, the .NET tool `Diagramma.Cli` ([guide](../guide/command-line.md)).
   - [x] Drawing with mmdc's options, `docs`, `projects` and `mcp`, with tests. `nuget.yml` packs it beside the other two.
   - [x] `mcp` is written by hand: it answers after 90 ms and adds no dependency.
-  - [ ] `mcp` against a real client.
+  - [x] `mcp` against a real client (2026-12-31): the official MCP Inspector 2.21.0 lists and calls the three tools of `diagramma mcp` and `Start-DiagramServer`, with the same answers.
   - The command stays one small package for every system in 0.1 (owner, 2026-12-31). Compiled ahead (ReadyToRun) its first flowchart takes 83 ms in
     place of 226, but the download grows from about 2.6 MB to 9 MB, and each system needs a package of its own. A candidate for later.
   - [x] The same pictures on Linux as on Windows with x64 (2026-12-30: 12,980 SVGs the same to the byte, the PNGs to the pixel): sines are taken in double precision for it (`Angle`), since two
@@ -252,8 +252,9 @@ Asked for by the owner on 2026-12-30, to start when the public calls are final (
       public API. (h 2124)
 - [x] Code reached by no test: `ClearBeyond` and `PlaceHostEmpty` (TidyTree), `PastRoutes` (LaneFinish), `Same` (GridLayout); each has one now. (h 2130)
 - [ ] Remove or merge tests in small, reviewed steps, with the same conformance and meaning numbers and the same hash. (h 2185)
-- [ ] `SwimlaneNarrowLayoutTests.Arrangement_AllocatesTheSameWhileTheJitTiersUp` fails now and then in a loaded full run (+88 B); the
-      suspect is a pooled `int[16]` that another thread takes. Next step there. (h 1244)
+- [x] `SwimlaneNarrowLayoutTests.Arrangement_AllocatesTheSameWhileTheJitTiersUp` failed when run alone (80 B a call): the JIT put a local dictionary in
+      `LaneFinish.OpenTracks` on the stack once the code was hot. It is one for all drawings now, filled only for more than 8 links. The +88 B of
+      loaded full runs was the pool trimmed under memory pressure, which `Allocations.Measure` allows for. (h 1244)
 
 ## Speed and memory
 
