@@ -52,7 +52,6 @@ A picture that something else made is an error, and -Force replaces it. A pictur
 ```powershell
 Set-Content -Path ./page.md -Value @'
 ![From A to B](images/flow.svg)
-
 ~~~mermaid
 flowchart LR
     A --> B
