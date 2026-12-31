@@ -1,6 +1,6 @@
+using Diagramma.Mermaid;
 using System.Globalization;
 using Diagramma.Mermaid.Diagrams.Packet;
-using Diagramma.Mermaid.Syntax;
 
 namespace Diagramma.Editor.Edits;
 

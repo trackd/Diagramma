@@ -1,12 +1,10 @@
+using Diagramma.Mermaid;
 using Diagramma.Tests.Mermaid.Limits;
 using System.Globalization;
 using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
 using System.Xml;
-using Diagramma.Imaging;
-using Diagramma.Layout;
-using Diagramma.Layout.Pixels;
 using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Fuzz;

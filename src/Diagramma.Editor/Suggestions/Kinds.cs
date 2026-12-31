@@ -1,5 +1,5 @@
+using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Flowchart;
-using Diagramma.Mermaid.Diagrams.Sequence;
 using Diagramma.Mermaid.Diagrams.State;
 
 namespace Diagramma.Editor.Suggestions;

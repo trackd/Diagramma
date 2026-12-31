@@ -1,4 +1,4 @@
-namespace Diagramma.Mermaid.Syntax;
+namespace Diagramma.Mermaid;
 
 /// <summary>
 /// The draws of a parsed document. Several threads may each be at one: a draw reads the tables that the parse filled and reports into a

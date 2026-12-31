@@ -41,7 +41,6 @@ classDiagram
 ```csharp
 using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Class;
-using Diagramma.Mermaid.Syntax;
 
 var diagram = MermaidDiagram.ClassDiagram(DiagramDirection.LeftToRight)
     .Class("Basket", basket => basket
@@ -151,7 +150,6 @@ architecture-beta
 
 ```csharp
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Architecture;
 
 var diagram = MermaidDiagram.Architecture()
     .Group("cloud", "Cloud", "cloud", cloud => cloud
@@ -246,7 +244,6 @@ requirementDiagram
 
 ```csharp
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Requirement;
 
 var diagram = MermaidDiagram.Requirements()
     .Requirement("seen", "Riders are seen at night", id: "1", risk: RequirementRisk.High, verify: RequirementMethod.Demonstration)
@@ -375,7 +372,6 @@ direction TB
 
 ```csharp
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Syntax;
 
 var diagram = MermaidDiagram.Json("""
         {

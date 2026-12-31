@@ -1,4 +1,3 @@
-using Diagramma.Layout;
 using Diagramma.Mermaid;
 using BenchmarkDotNet.Running;
 using Diagramma.Benchmarks;

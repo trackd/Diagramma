@@ -1,5 +1,5 @@
-using Diagramma.Layout.Pixels;
 using Diagramma.Imaging;
+using Diagramma.Mermaid;
 using System.Xml.Linq;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Entity;

@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Text;
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Syntax;
 
 namespace Diagramma.Tests.Mermaid.Comparison;
 

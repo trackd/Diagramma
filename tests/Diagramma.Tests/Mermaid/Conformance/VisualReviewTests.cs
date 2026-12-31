@@ -1,7 +1,6 @@
+using Diagramma.Mermaid;
 using System.Globalization;
 using System.Xml.Linq;
-using Diagramma.Imaging;
-using Diagramma.Layout.Pixels;
 
 namespace Diagramma.Tests.Mermaid.Conformance;
 

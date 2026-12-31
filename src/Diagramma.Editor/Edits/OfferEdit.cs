@@ -1,3 +1,4 @@
+using Diagramma.Mermaid;
 using System.Globalization;
 using Diagramma.Mermaid.Diagrams.EventModeling;
 using Diagramma.Mermaid.Diagrams.Flowchart;

@@ -2,34 +2,6 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Diagramma.Mermaid.Diagrams.Entity;
 
-/// <summary>A relationship end: <c>||</c>, <c>|o</c>/<c>o|</c>, <c>}o</c>/<c>o{</c> or <c>}|</c>/<c>|{</c>.</summary>
-public enum EntityCardinality : byte {
-    /// <summary>Exactly one.</summary>
-    ExactlyOne,
-    /// <summary>Zero or one.</summary>
-    ZeroOrOne,
-    /// <summary>Zero or more.</summary>
-    ZeroOrMore,
-    /// <summary>One or more.</summary>
-    OneOrMore,
-    /// <summary><c>u</c>: the parent end, which has no symbol.</summary>
-    Parent,
-}
-
-/// <summary>The keys of an attribute: <c>PK</c>, <c>FK</c> and <c>UK</c>.</summary>
-[Flags]
-public enum EntityKeys : byte {
-    /// <summary>None.</summary>
-    None = 0,
-    /// <summary>Primary.</summary>
-    Primary = 1,
-    /// <summary>Foreign.</summary>
-    Foreign = 2,
-    /// <summary>Unique.</summary>
-    Unique = 4,
-}
-
-
 // ----- side-table rows (internal storage) -----
 
 internal struct EntityDiagramData {

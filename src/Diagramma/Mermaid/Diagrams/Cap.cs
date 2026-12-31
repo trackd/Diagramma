@@ -3,7 +3,7 @@ using System.Globalization;
 namespace Diagramma.Mermaid.Diagrams;
 
 /// <summary>
-/// The limit a diagram is over, for the message: how many of what, the <see cref="Layout.PixelLayoutOptions"/> property that raises it where
+/// The limit a diagram is over, for the message: how many of what, the <see cref="PixelLayoutOptions"/> property that raises it where
 /// a host can, and how many there are where that is known. Made where a diagram is refused, and turned into text only when
 /// <see cref="MermaidDocument"/> adds the diagnostic, so drawing pays nothing for it. The default value leaves the code's own text.
 /// </summary>

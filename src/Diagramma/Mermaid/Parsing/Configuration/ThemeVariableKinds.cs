@@ -1,5 +1,4 @@
 using System.Buffers;
-using Diagramma.Layout;
 
 namespace Diagramma.Mermaid.Parsing.Configuration;
 

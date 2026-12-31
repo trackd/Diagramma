@@ -2,11 +2,8 @@ using System.Collections;
 using System.Numerics;
 using System.Reflection;
 using Diagramma.Imaging;
-using Diagramma.Layout;
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Syntax;
 using Diagramma.Rendering;
-using Diagramma.Text;
 
 namespace Diagramma.Tests.Mermaid.Themes;
 

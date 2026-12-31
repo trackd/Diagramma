@@ -1,4 +1,5 @@
-using Diagramma.Layout;
+using Diagramma.Mermaid;
+
 namespace Diagramma.Tests.Layout.Cells;
 
 /// <summary>

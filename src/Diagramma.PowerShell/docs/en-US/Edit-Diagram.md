@@ -245,7 +245,7 @@ HelpMessage: ''
 Where the diagram flows: TopToBottom, BottomToTop, LeftToRight or RightToLeft.
 
 ```yaml
-Type: Diagramma.Mermaid.Syntax.DiagramDirection
+Type: Diagramma.Mermaid.DiagramDirection
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []

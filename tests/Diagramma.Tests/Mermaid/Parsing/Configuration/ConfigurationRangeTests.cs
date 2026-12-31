@@ -1,4 +1,4 @@
-using Diagramma.Mermaid.Parsing;
+using Diagramma.Mermaid;
 using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Mermaid.Parsing.Configuration;

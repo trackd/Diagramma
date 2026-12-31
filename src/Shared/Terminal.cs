@@ -1,5 +1,3 @@
-using Diagramma.Imaging;
-
 namespace Diagramma.Shared;
 
 /// <summary>How a terminal shows a picture.</summary>
@@ -7,7 +5,7 @@ namespace Diagramma.Shared;
 /// <param name="CellWidth">How wide a character is, in pixels; 0 when that is not known.</param>
 /// <param name="CellHeight">How high a line is, in pixels; 0 when that is not known.</param>
 internal readonly record struct TerminalPicture(ImageProtocol Protocol, int CellWidth = 0, int CellHeight = 0) {
-    /// <summary>The cell of <see cref="Rendering.RasterOptions"/>, for which a picture has its normal size beside text.</summary>
+    /// <summary>The cell of <see cref="RasterOptions"/>, for which a picture has its normal size beside text.</summary>
     private const int UsualWidth = 10, UsualHeight = 20;
 
     /// <summary>How many times larger the pixels are than usual, as on a screen with small ones.</summary>

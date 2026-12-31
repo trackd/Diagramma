@@ -2,24 +2,6 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Diagramma.Mermaid.Diagrams.Requirement;
 
-/// <summary>The block keyword of a <see cref="RequirementDefinition"/>.</summary>
-public enum RequirementKind : byte {
-    /// <summary>Requirement.</summary>
-    Requirement,
-    /// <summary>Functional requirement.</summary>
-    FunctionalRequirement,
-    /// <summary>Interface requirement.</summary>
-    InterfaceRequirement,
-    /// <summary>Performance requirement.</summary>
-    PerformanceRequirement,
-    /// <summary>Physical requirement.</summary>
-    PhysicalRequirement,
-    /// <summary>Design constraint.</summary>
-    DesignConstraint,
-    /// <summary>Element.</summary>
-    Element,
-}
-
 /// <summary>The key of a <see cref="RequirementField"/>.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public enum RequirementFieldKind : byte {
@@ -35,24 +17,6 @@ public enum RequirementFieldKind : byte {
     Type,
     /// <summary>Doc ref.</summary>
     DocRef,
-}
-
-/// <summary>The relationship type between the two dashes of a <see cref="RequirementRelationship"/>.</summary>
-public enum RequirementRelationKind : byte {
-    /// <summary>Contains.</summary>
-    Contains,
-    /// <summary>Copies.</summary>
-    Copies,
-    /// <summary>Derives.</summary>
-    Derives,
-    /// <summary>Satisfies.</summary>
-    Satisfies,
-    /// <summary>Verifies.</summary>
-    Verifies,
-    /// <summary>Refines.</summary>
-    Refines,
-    /// <summary>Traces.</summary>
-    Traces,
 }
 
 // ----- side-table rows (internal storage) -----

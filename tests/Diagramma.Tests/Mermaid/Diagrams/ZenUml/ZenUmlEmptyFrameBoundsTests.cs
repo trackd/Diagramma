@@ -1,5 +1,5 @@
+using Diagramma.Mermaid;
 using System.Numerics;
-using Diagramma.Imaging;
 using Diagramma.Mermaid.Diagrams.ZenUml;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.ZenUml;

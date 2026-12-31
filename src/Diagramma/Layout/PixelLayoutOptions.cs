@@ -1,4 +1,4 @@
-namespace Diagramma.Layout;
+namespace Diagramma;
 
 /// <summary>Which layout an image is drawn from.</summary>
 public enum LayoutMode : byte {
@@ -35,13 +35,13 @@ public sealed record PixelLayoutOptions {
     /// Finds the style of a class that a mindmap, Kanban board or tree view names but does not define, such as one of your page's style sheet.
     /// </summary>
     /// <remarks>
-    /// What it gives wins over the built-in colors. A class that it does not know is reported as <see cref="Mermaid.Syntax.DiagnosticCode.NotRendered"/>, and
+    /// What it gives wins over the built-in colors. A class that it does not know is reported as <see cref="DiagnosticCode.NotRendered"/>, and
     /// the diagram is drawn without it. The cell grid does not ask it.
     /// </remarks>
     public IDiagramClassResolver? ClassResolver { get; init; }
     /// <summary>
     /// Finds the icons that a source names, as glyphs of an icon font. An icon that it does not have is drawn as a built-in one where there is
-    /// one, or left out with a <see cref="Mermaid.Syntax.DiagnosticCode.NotRendered"/> warning.
+    /// one, or left out with a <see cref="DiagnosticCode.NotRendered"/> warning.
     /// </summary>
     /// <remarks>
     /// Asked for the icons of flowcharts, swimlanes, agentflows, mindmaps, Kanban boards, architecture diagrams and tree views. In the first three an
@@ -59,16 +59,16 @@ public sealed record PixelLayoutOptions {
     /// turn it on.
     /// </summary>
     /// <remarks>
-    /// <para>When off, an <c>&lt;img&gt;</c> tag is shown as written, with a <see cref="Mermaid.Syntax.DiagnosticCode.HtmlNotRendered"/> warning.</para>
+    /// <para>When off, an <c>&lt;img&gt;</c> tag is shown as written, with a <see cref="DiagnosticCode.HtmlNotRendered"/> warning.</para>
     /// <para>When on, an image has the size of its <c>width</c> and <c>height</c>, at most 4000, or else is a square of 5 em. An SVG refers to
     /// its URL, a PNG has the pixels that <see cref="ImageResolver"/> gives for it, and text shows the alt text.</para>
     /// <para>A URL is http, https, relative, or a <c>data:image</c> of type png, jpeg, gif or webp. Any other is not given to the resolver: its alt
-    /// text is drawn, with a <see cref="Mermaid.Syntax.DiagnosticCode.UrlRefused"/> warning. A markdown image in a label that is not markdown gives
-    /// <see cref="Mermaid.Syntax.DiagnosticCode.MarkdownNotRead"/>.</para>
+    /// text is drawn, with a <see cref="DiagnosticCode.UrlRefused"/> warning. A markdown image in a label that is not markdown gives
+    /// <see cref="DiagnosticCode.MarkdownNotRead"/>.</para>
     /// </remarks>
     public bool ImageLabels { get; init; }
     /// <summary>
-    /// The id of the SVG, and what the ids inside it start with, as <see cref="Imaging.SvgOptions.IdPrefix"/>, which wins when both are set: a letter
+    /// The id of the SVG, and what the ids inside it start with, as <see cref="SvgOptions.IdPrefix"/>, which wins when both are set: a letter
     /// or <c>_</c>, then letters, digits, <c>_</c> and <c>-</c>. Give each SVG in a web page its own when scripts or style sheets look for it.
     /// Without one the SVG has no id, and two drawings in one page share an id inside only for what is the same in both. A PNG has no ids.
     /// </summary>
@@ -125,7 +125,7 @@ public sealed record PixelLayoutOptions {
     /// </summary>
     public float? Width { get; init; }
     /// <summary>
-    /// The most nodes that a diagram may have; one with more is refused with <see cref="Mermaid.Syntax.DiagnosticCode.TooManyNodes"/>. Null is the
+    /// The most nodes that a diagram may have; one with more is refused with <see cref="DiagnosticCode.TooManyNodes"/>. Null is the
     /// type's own: Mermaid 13's 10,000 for most types and 2,000 for the others, as docs/guide/limits-and-security.md says. A number set here is for every type.
     /// </summary>
     /// <remarks>
@@ -133,12 +133,12 @@ public sealed record PixelLayoutOptions {
     /// entities of an ER diagram. There may be as many groups again, and as many notes. Other types count groups and notes as nodes.</para>
     /// <para>Some types count more than their boxes: JSON its tables and their rows, a chart its series, values and category names, a git graph
     /// its commits and branches, a timeline its sections, periods and events, and a block diagram its spaces. In a class diagram, one class
-    /// may also have this many members (<see cref="Mermaid.Syntax.DiagnosticCode.TooManyStatements"/>).</para>
+    /// may also have this many members (<see cref="DiagnosticCode.TooManyStatements"/>).</para>
     /// <para>Some types also have a smaller limit of their own, which this does not raise.</para>
     /// </remarks>
     public int? MaxNodes { get; init; }
     /// <summary>
-    /// The most edges that a diagram may have; one with more is refused with <see cref="Mermaid.Syntax.DiagnosticCode.TooManyEdges"/>. Null is the
+    /// The most edges that a diagram may have; one with more is refused with <see cref="DiagnosticCode.TooManyEdges"/>. Null is the
     /// type's own: Mermaid 13's 5,000 for most types and 4,000 for the others, as docs/guide/limits-and-security.md says. A number set here is for every type.
     /// </summary>
     /// <remarks>
@@ -147,7 +147,7 @@ public sealed record PixelLayoutOptions {
     /// </remarks>
     public int? MaxEdges { get; init; }
     /// <summary>
-    /// The most characters that one label may have; a diagram with a longer one is refused with <see cref="Mermaid.Syntax.DiagnosticCode.TextTooLong"/>.
+    /// The most characters that one label may have; a diagram with a longer one is refused with <see cref="DiagnosticCode.TextTooLong"/>.
     /// </summary>
     /// <remarks>
     /// Characters are counted as in <see cref="string.Length"/>, after codes such as <c>#quot;</c> are read, with line breaks. Each text counts by
@@ -157,7 +157,7 @@ public sealed record PixelLayoutOptions {
     public int MaxLabelLength { get; init; } = 16_384;
     /// <summary>
     /// The most styles that a source may set with <c>classDef</c> and <c>style</c>, and the most classes that it may give to nodes. A diagram with more
-    /// is refused with <see cref="Mermaid.Syntax.DiagnosticCode.StyleLimitExceeded"/>.
+    /// is refused with <see cref="DiagnosticCode.StyleLimitExceeded"/>.
     /// </summary>
     /// <remarks>Setting the same style again does not count again. In mindmaps and Kanban boards every use of a class counts.</remarks>
     public int MaxStyleEntries { get; init; } = Mermaid.Diagrams.MermaidLimits.MaxStyleEntries;
@@ -167,14 +167,14 @@ public sealed record PixelLayoutOptions {
     /// </summary>
     /// <remarks>
     /// Past it the diagram is still drawn, but plainer: edges end at the groups around their nodes, and the longest go straight, with a
-    /// <see cref="Mermaid.Syntax.DiagnosticCode.StraightRoutes"/> warning. It is refused with <see cref="Mermaid.Syntax.DiagnosticCode.TooManyVertices"/> only
+    /// <see cref="DiagnosticCode.StraightRoutes"/> warning. It is refused with <see cref="DiagnosticCode.TooManyVertices"/> only
     /// when the boxes alone are more, or when it asks for another layout than the usual one. Types that are not laid out as a graph, such as
     /// event models, do not use it.
     /// </remarks>
     public int MaxVertices { get; init; } = 200_000;
     /// <summary>
-    /// How many groups may stand inside each other. A diagram with more is refused with <see cref="Mermaid.Syntax.DiagnosticCode.NestingTooDeep"/>, a
-    /// flowchart or state diagram with <see cref="Mermaid.Syntax.DiagnosticCode.SubgraphTooDeep"/>. Null is the type's own: Mermaid 13's 100 for most types
+    /// How many groups may stand inside each other. A diagram with more is refused with <see cref="DiagnosticCode.NestingTooDeep"/>, a
+    /// flowchart or state diagram with <see cref="DiagnosticCode.SubgraphTooDeep"/>. Null is the type's own: Mermaid 13's 100 for most types
     /// and 32 for the others, as docs/guide/limits-and-security.md says. A number set here is for every type.
     /// </summary>
     /// <remarks>

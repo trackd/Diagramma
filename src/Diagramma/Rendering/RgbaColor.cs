@@ -1,4 +1,4 @@
-namespace Diagramma.Rendering;
+namespace Diagramma;
 
 /// <summary>
 /// A solid color with opacity. A number is an opaque one by itself, so <c>Fill = 0xE8F5E9</c> is enough. For a half transparent color

@@ -1,5 +1,5 @@
+using Diagramma.Mermaid;
 using System.Text.RegularExpressions;
-using Diagramma.Imaging;
 
 namespace Diagramma.Tests.Guide;
 

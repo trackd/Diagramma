@@ -1,7 +1,5 @@
-using Diagramma.Mermaid.Diagrams.Flowchart;
 using System.Numerics;
 using System.Text.Json;
-using Diagramma.Layout.Pixels;
 using static Diagramma.Layout.Cells.GraphLayout;
 using static Diagramma.Mermaid.Parsing.Styles.StyleDirectives;
 using static Diagramma.Mermaid.Parsing.Tokens.SyntaxReader;

@@ -1,4 +1,4 @@
-namespace Diagramma.Rendering;
+namespace Diagramma;
 
 /// <summary>How <see cref="TextScene"/> geometry becomes pixels.</summary>
 public enum RasterMode : byte {

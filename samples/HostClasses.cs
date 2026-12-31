@@ -2,12 +2,9 @@
 #:property PublishAot=false
 // dotnet run samples/HostClasses.cs -- [output-directory]
 // Host classes, font icons and borrowed RGBA images, shared by SVG and CPU output.
-using Diagramma.Imaging;
-using Diagramma.Layout;
+using Diagramma;
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Syntax;
 using Diagramma.Rendering;
-using Diagramma.Text;
 
 if (args.Length > 1) {
     Console.Error.WriteLine("Usage: HostClasses [output-directory]");

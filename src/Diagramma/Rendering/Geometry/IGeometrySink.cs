@@ -282,7 +282,7 @@ public enum GeometryAnchor : byte {
     End,
 }
 
-/// <summary>One line of text placed in pixels, which <see cref="Text.ILabelFontFace"/> draws.</summary>
+/// <summary>One line of text placed in pixels, which <see cref="ILabelFontFace"/> draws.</summary>
 public readonly record struct GeometryLabel {
     /// <summary>The horizontal anchor in pixels; <see cref="Anchor"/> says which end or the middle.</summary>
     public float X { get; init; }

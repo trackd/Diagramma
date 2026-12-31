@@ -1,4 +1,5 @@
-using Diagramma.Rendering;
+using Diagramma.Mermaid;
+
 
 namespace Diagramma.Tests.Mermaid.Generation;
 

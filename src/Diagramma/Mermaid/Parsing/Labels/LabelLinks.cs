@@ -1,6 +1,5 @@
 using System.Buffers;
 using System.Text;
-using Diagramma.Imaging;
 using Diagramma.Mermaid.Diagrams.Sequence;
 using Diagramma.Mermaid.Diagrams.ZenUml;
 

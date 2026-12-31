@@ -12,8 +12,7 @@ SVG, PNG and the terminal images are the same drawing. Terminal text is laid out
 ## SVG
 
 ```csharp
-using Diagramma.Imaging;
-using Diagramma.Layout;
+using Diagramma;
 using Diagramma.Mermaid;
 using Diagramma.Rendering;
 
@@ -125,7 +124,7 @@ A[Read me] --> B
 ## A picture in the terminal
 
 ```csharp
-using Diagramma.Imaging;
+using Diagramma;
 using Diagramma.Mermaid;
 
 var flow = MermaidDiagram.Flowchart().Node("Cart").Node("Paid").Edge("Cart", "Paid");
@@ -141,7 +140,7 @@ one shows nothing, or a lot of random characters.
 For a diagram from Mermaid text, use `MermaidDiagram.ToTerminal`:
 
 ```csharp
-using Diagramma.Imaging;
+using Diagramma;
 using Diagramma.Mermaid;
 
 Console.Write(MermaidDiagram.ToTerminal("flowchart LR\nCart --> Paid", protocol: ImageProtocol.Kitty));
@@ -150,6 +149,7 @@ Console.Write(MermaidDiagram.ToTerminal("flowchart LR\nCart --> Paid", protocol:
 ## Terminal text
 
 ```csharp
+using Diagramma;
 using Diagramma.Mermaid;
 using Diagramma.Rendering;
 

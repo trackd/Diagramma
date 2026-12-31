@@ -2,7 +2,6 @@
 #:property PublishAot=false
 // dotnet run samples/diagrams/Radar.cs [file]   a radar chart: two teams, from answers to a survey
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Radar;
 
 (string Team, string Skill, int Points)[] answers = [
     ("Web", "Code", 8), ("Web", "Tests", 6), ("Web", "Design", 9), ("Web", "Data", 3), ("Web", "Writing", 7),

@@ -1,9 +1,7 @@
+using Diagramma.Mermaid;
 using System.Numerics;
 using System.Xml.Linq;
-using Diagramma.Imaging;
-using Diagramma.Layout.Pixels;
 using Diagramma.Mermaid.Diagrams.C4;
-using Diagramma.Mermaid.Parsing;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.C4;
 

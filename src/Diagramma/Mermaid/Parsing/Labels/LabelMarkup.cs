@@ -1,5 +1,4 @@
 using Diagramma.Mermaid.Diagrams.Flowchart;
-using Diagramma.Layout.Pixels;
 
 namespace Diagramma.Mermaid.Parsing.Labels;
 

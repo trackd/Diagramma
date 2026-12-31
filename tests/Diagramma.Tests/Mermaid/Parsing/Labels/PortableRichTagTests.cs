@@ -1,6 +1,3 @@
-using Diagramma.Mermaid.Parsing;
-
-
 namespace Diagramma.Tests.Mermaid.Parsing.Labels;
 
 public sealed class PortableRichTagTests {

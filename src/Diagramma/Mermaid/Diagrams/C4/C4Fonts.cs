@@ -1,5 +1,3 @@
-using Diagramma.Mermaid.Parsing;
-
 namespace Diagramma.Mermaid.Diagrams.C4;
 
 /// <summary>Lazy per-role font overrides shared by both C4 syntaxes.</summary>

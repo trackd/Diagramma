@@ -1,6 +1,6 @@
 using System.Text.Json;
-using Diagramma.Layout;
-using Diagramma.Mermaid.Syntax;
+using Diagramma;
+using Diagramma.Mermaid;
 using Diagramma.Rendering;
 
 /// <summary>Explicit test-host pixels; the library itself never downloads or decodes image references.</summary>

@@ -3,7 +3,6 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text;
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Parsing;
 using Diagramma.Rendering;
 
 namespace Diagramma.Imaging.Svg;

@@ -28,20 +28,6 @@ public enum ClassLineStyle : byte {
     Dashed,
 }
 
-/// <summary>A member's visibility prefix: <c>+</c>, <c>-</c>, <c>#</c> or <c>~</c>.</summary>
-public enum ClassMemberVisibility : byte {
-    /// <summary>None.</summary>
-    None,
-    /// <summary>Public.</summary>
-    Public,
-    /// <summary>Private.</summary>
-    Private,
-    /// <summary>Protected.</summary>
-    Protected,
-    /// <summary>Package.</summary>
-    Package,
-}
-
 /// <summary>Whether a member is an attribute or a method (it has parentheses).</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public enum ClassMemberKind : byte {
@@ -50,17 +36,6 @@ public enum ClassMemberKind : byte {
     /// <summary>Method.</summary>
     Method,
 }
-
-/// <summary>A trailing <c>$</c> (static) or <c>*</c> (abstract).</summary>
-public enum ClassMemberClassifier : byte {
-    /// <summary>None.</summary>
-    None,
-    /// <summary>Static.</summary>
-    Static,
-    /// <summary>Abstract.</summary>
-    Abstract,
-}
-
 
 // ----- side-table rows (internal storage) -----
 

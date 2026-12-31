@@ -1,5 +1,4 @@
 using System.Numerics;
-using Diagramma.Layout.Pixels;
 
 namespace Diagramma.Charts;
 
@@ -182,7 +181,7 @@ public sealed partial class ChartView {
         _kagi.Clear();
     }
 
-    /// <summary>The drawing, for <see cref="Imaging.ImageRenderer"/> and <see cref="Imaging.FrameRenderer"/>. Updating keeps the object and changes what it draws.</summary>
+    /// <summary>The drawing, for <see cref="ImageRenderer"/> and <see cref="Imaging.FrameRenderer"/>. Updating keeps the object and changes what it draws.</summary>
     public PixelScene Scene { get; private set; } = null!;
     /// <summary>The texts of the drawing, and its size.</summary>
     internal (IReadOnlyList<GeometryLabel> Labels, Vector2 Size) Texts => (_chart.Labels, _chart.Size);

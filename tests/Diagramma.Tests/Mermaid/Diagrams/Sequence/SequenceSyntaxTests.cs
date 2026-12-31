@@ -1,4 +1,4 @@
-using Diagramma.Layout;
+using Diagramma.Mermaid;
 using System.Globalization;
 using System.Text;
 

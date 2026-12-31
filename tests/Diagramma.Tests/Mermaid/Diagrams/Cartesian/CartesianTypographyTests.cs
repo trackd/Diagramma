@@ -1,7 +1,7 @@
+using Diagramma.Mermaid;
 using System.Globalization;
 using System.Numerics;
 using System.Xml.Linq;
-using Diagramma.Imaging;
 using Diagramma.Mermaid.Diagrams.Cartesian;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Cartesian;

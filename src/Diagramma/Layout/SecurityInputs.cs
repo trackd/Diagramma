@@ -1,7 +1,5 @@
 using System.Buffers;
 using System.Text;
-using Diagramma.Imaging;
-using Diagramma.Mermaid.Syntax;
 using Diagramma.Rendering;
 
 namespace Diagramma.Layout;

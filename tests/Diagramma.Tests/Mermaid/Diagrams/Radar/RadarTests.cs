@@ -1,6 +1,5 @@
-using Diagramma.Layout;
+using Diagramma.Mermaid;
 using Diagramma.Rendering;
-using Diagramma.Imaging;
 using Diagramma.Tests.Mermaid.Parsing.Styles;
 using System.Xml.Linq;
 

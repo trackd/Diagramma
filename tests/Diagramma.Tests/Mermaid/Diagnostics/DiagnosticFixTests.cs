@@ -1,5 +1,4 @@
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Parsing;
 using Diagramma.Mermaid.Syntax;
 using Xunit.Abstractions;
 

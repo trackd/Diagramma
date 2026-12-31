@@ -1,7 +1,7 @@
 using System.Collections;
 using System.Globalization;
 
-namespace Diagramma.Layout;
+namespace Diagramma;
 
 public sealed partial record SecurityProfile {
     private const string Names = $"{nameof(MaxSourceLength)}, {nameof(AllowedTypes)}, {nameof(MaxOutputLength)}, {nameof(MaxRasterPixels)}, {nameof(Deadline)}, "

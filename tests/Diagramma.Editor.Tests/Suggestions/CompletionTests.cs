@@ -1,5 +1,4 @@
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Syntax;
 using Xunit;
 
 namespace Diagramma.Editor.Tests.Suggestions;

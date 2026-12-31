@@ -1,5 +1,3 @@
-using Diagramma.Mermaid.Diagrams.Requirement;
-
 namespace Diagramma.Mermaid;
 
 /// <summary>How bad it is when a requirement is not met.</summary>

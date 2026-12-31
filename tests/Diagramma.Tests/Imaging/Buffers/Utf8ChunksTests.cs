@@ -1,5 +1,4 @@
 using System.Text;
-using Diagramma.Imaging;
 
 namespace Diagramma.Tests.Imaging.Buffers;
 

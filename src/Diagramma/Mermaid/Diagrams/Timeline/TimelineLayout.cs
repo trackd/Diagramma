@@ -1,5 +1,4 @@
 using System.Numerics;
-using Diagramma.Layout.Pixels;
 using static Diagramma.Layout.Cells.GraphLayout;
 using static Diagramma.Mermaid.Parsing.Tokens.SyntaxReader;
 using static Diagramma.Rendering.Scenes.SceneComposer;

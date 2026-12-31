@@ -2,63 +2,6 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Diagramma.Mermaid.Diagrams.Sequence;
 
-/// <summary>What a participant is: from its keyword (<c>participant</c> or <c>actor</c>), or the <c>type</c> in its settings.</summary>
-public enum SequenceParticipantKind : byte {
-
-    /// <summary>Participant.</summary>
-    Participant,
-
-    /// <summary>Actor.</summary>
-    Actor,
-
-    /// <summary>Boundary.</summary>
-    Boundary,
-
-    /// <summary>Control.</summary>
-    Control,
-
-    /// <summary>Entity.</summary>
-    Entity,
-
-    /// <summary>Database.</summary>
-    Database,
-
-    /// <summary>Collections.</summary>
-    Collections,
-
-    /// <summary>Queue.</summary>
-    Queue,
-
-}
-
-/// <summary>The shaft of a message arrow: <c>-</c> or <c>--</c>.</summary>
-public enum SequenceLineStyle : byte {
-    /// <summary>Solid.</summary>
-    Solid,
-    /// <summary>Dotted.</summary>
-    Dotted,
-}
-
-/// <summary>The tip of a message arrow: <c>-&gt;</c>, <c>-&gt;&gt;</c>, <c>-x</c> or <c>-)</c>.</summary>
-public enum SequenceArrowHead : byte {
-    /// <summary>None.</summary>
-    None,
-    /// <summary>Filled.</summary>
-    Filled,
-    /// <summary>Cross.</summary>
-    Cross,
-    /// <summary>Async.</summary>
-    Async,
-    /// <summary>The upper half of a filled head: <c>-|\</c>, or <c>/|-</c> at the sender.</summary>
-    FilledTop,
-    /// <summary>The lower half of a filled head: <c>-|/</c>, or <c>\|-</c> at the sender.</summary>
-    FilledBottom,
-    /// <summary>The upper half of an open head: <c>-\\</c>, or <c>//-</c> at the sender.</summary>
-    StickTop,
-    /// <summary>The lower half of an open head: <c>-//</c>, or <c>\\-</c> at the sender.</summary>
-    StickBottom,
-}
-
 /// <summary>A message's <c>+</c>/<c>-</c> suffix: activate the receiver or deactivate the sender.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public enum SequenceActivationChange : byte {
@@ -94,32 +37,6 @@ public enum SequenceTextWrap : byte {
     Wrap,
     /// <summary><c>nowrap:</c>.</summary>
     NoWrap,
-}
-
-/// <summary>The keyword that opens a sequence block.</summary>
-public enum SequenceBlockKind : byte {
-
-    /// <summary>Loop.</summary>
-    Loop,
-
-    /// <summary>Alt.</summary>
-    Alt,
-
-    /// <summary>Opt.</summary>
-    Opt,
-
-    /// <summary>Par.</summary>
-    Par,
-
-    /// <summary>Critical.</summary>
-    Critical,
-
-    /// <summary>Break.</summary>
-    Break,
-
-    /// <summary>Rect.</summary>
-    Rect,
-
 }
 
 /// <summary>The divider that opens another section of a block: <c>else</c> (alt), <c>and</c> (par) or <c>option</c> (critical).</summary>

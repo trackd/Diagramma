@@ -1,7 +1,5 @@
 using System.Globalization;
 using System.Text;
-using Diagramma.Imaging;
-using Diagramma.Layout.Pixels;
 
 namespace Diagramma.Mermaid.Parsing.Labels;
 

@@ -6,7 +6,7 @@ namespace Diagramma.Mermaid.Diagrams;
 /// The size limits for untrusted input on the cell path, shared by every diagram type: Mermaid 13's defaults
 /// (core/src/limits/index.ts, <c>DEFAULT_LIMITS</c>). A text of any length is read; these bound what a layout lays out, and
 /// <see cref="Parsing.SceneParser.MaxCellColumns"/> bounds the drawing. Pixel layouts take theirs from
-/// <see cref="Layout.PixelLayoutOptions"/>, which the integrator sets. A type that cannot be drawn within about two seconds
+/// <see cref="PixelLayoutOptions"/>, which the integrator sets. A type that cannot be drawn within about two seconds
 /// and 512 MB at these sizes keeps a tighter cap of its own, recorded in deliberate-differences.json with the measurement.
 /// </summary>
 internal static class MermaidLimits {
@@ -19,15 +19,15 @@ internal static class MermaidLimits {
     /// <summary>How deep containers (subgraphs, composite states, frames, boundaries) may nest (Mermaid's <c>maxDepth</c>).</summary>
     internal const int MaxDepth = 100;
     /// <summary>
-    /// UTF-16 code units in one label, the default of <see cref="Layout.PixelLayoutOptions.MaxLabelLength"/>: Mermaid has no such
+    /// UTF-16 code units in one label, the default of <see cref="PixelLayoutOptions.MaxLabelLength"/>: Mermaid has no such
     /// cap (a label is bounded by the source), but a 50,000-character label takes 2 to 6 s to draw as PNG, where one at this
     /// length stays under 2 s. Cells have the same cap, so both outputs read the same labels.
     /// </summary>
     internal const int MaxLabelLength = 16_384;
     /// <summary>
     /// Classes and styled boxes in each style table of a diagram, and classes on one box, in every type: the default of
-    /// <see cref="Layout.PixelLayoutOptions.MaxStyleEntries"/>. Mermaid has no such cap (300 <c>classDef</c> lines draw). Past it
-    /// the diagram reports <see cref="Syntax.DiagnosticCode.StyleLimitExceeded"/>.
+    /// <see cref="PixelLayoutOptions.MaxStyleEntries"/>. Mermaid has no such cap (300 <c>classDef</c> lines draw). Past it
+    /// the diagram reports <see cref="DiagnosticCode.StyleLimitExceeded"/>.
     /// </summary>
     internal const int MaxStyleEntries = 4096;
     /// <summary>

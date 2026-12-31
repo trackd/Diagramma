@@ -2,7 +2,6 @@
 #:property PublishAot=false
 // dotnet run samples/diagrams/Cynefin.cs [file]   a Cynefin diagram: tickets by the kind of problem they are
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Cynefin;
 
 (string Problem, bool IsUrgent, string? Runbook, bool HasExpert)[] tickets = [
     ("Everything is down", true, null, false), ("Disk is full", false, "clean-up.md", true), ("Query plan changed", false, null, true), ("Slow now and then", false, null, false),

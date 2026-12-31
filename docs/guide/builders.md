@@ -46,7 +46,6 @@ Pay --> Ship
 
 ```csharp
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Syntax;
 
 var flow = MermaidDiagram.Flowchart(DiagramDirection.LeftToRight)
     .Node("Cart")
@@ -269,7 +268,6 @@ var chosen = MermaidDiagram.ClassDiagram()
 
 ```csharp
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Mindmap;
 
 var map = MermaidDiagram.Mindmap("Product", MindmapNodeShape.Circle)
     .Topic("Shop", shop => shop.Topics("Search", "Cart"))
@@ -384,7 +382,6 @@ code is the order of the commits.
 
 ```csharp
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Radar;
 
 var ideas = MermaidDiagram.Quadrant()
     .XAxis("Little effort", "Much effort")
@@ -420,7 +417,6 @@ var header = MermaidDiagram.Packet()
 
 ```csharp
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Cynefin;
 
 var skills = MermaidDiagram.Venn()
     .Set("Design", design => design.Text("Colours"))
@@ -459,10 +455,6 @@ An agentflow shows agents and what they use: `Edge` is the usual way, `Failure` 
 
 ```csharp
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Architecture;
-using Diagramma.Mermaid.Diagrams.Block;
-using Diagramma.Mermaid.Diagrams.C4;
-using Diagramma.Mermaid.Diagrams.Requirement;
 
 var process = MermaidDiagram.Swimlane()
     .Subgraph("Shop", shop => shop.Nodes("Order", "Pay"))

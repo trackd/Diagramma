@@ -3,10 +3,8 @@ using System.Diagnostics;
 using System.Diagnostics.Tracing;
 using System.IO.Pipelines;
 using System.Text;
-using Diagramma.Imaging;
 using Diagramma.Layout;
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Syntax;
 using Diagramma.Rendering;
 using Diagramma.Text;
 

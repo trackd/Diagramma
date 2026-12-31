@@ -79,9 +79,9 @@ public abstract class Engine {
 public sealed class DiagrammaEngine : Engine {
     // A reused parser context, as an integrator rendering many diagrams would hold one; it reparses every call.
     private readonly Diagramma.Mermaid.MermaidParserContext _context = new();
-    private readonly Diagramma.Imaging.ImageRenderer _renderer = new();
-    private static readonly Diagramma.Layout.PixelLayoutOptions Options = new() {
-        DefaultTheme = Diagramma.Layout.DiagramTheme.Default, Width = 800, Now = new DateTime(2026, 1, 7), IncludeSource = false, // as no other engine writes it
+    private readonly Diagramma.ImageRenderer _renderer = new();
+    private static readonly Diagramma.PixelLayoutOptions Options = new() {
+        DefaultTheme = Diagramma.DiagramTheme.Default, Width = 800, Now = new DateTime(2026, 1, 7), IncludeSource = false, // as no other engine writes it
     };
     public override string Name => "diagramma";
     public override string Package => "Diagramma (project reference)";
@@ -94,14 +94,14 @@ public sealed class DiagrammaEngine : Engine {
     public override bool HasPng => true;
     public override PngOutput RenderPng(string source) => EncodePng(Arrange(source));
     /// <summary>Source to the arranged scene: parse and layout, shared by the SVG and the PNG.</summary>
-    public Diagramma.Rendering.PixelScene Arrange(string source, Diagramma.Layout.PixelLayoutOptions? options = null) {
+    public Diagramma.Rendering.PixelScene Arrange(string source, Diagramma.PixelLayoutOptions? options = null) {
         using var document = _context.Parse(source);
         if (!Diagramma.Mermaid.MermaidDiagram.TryArrange(document, out var scene, options ?? Options) || document.HasErrors) throw Fail(document);
         return scene;
     }
     /// <summary>Scene to PNG: rasterise at scale 1 with baked labels, then encode with the default compression.</summary>
     public PngOutput EncodePng(Diagramma.Rendering.PixelScene scene) {
-        var options = new Diagramma.Imaging.ImageOptions();
+        var options = new Diagramma.ImageOptions();
         byte[] png = _renderer.RenderPng(scene, options);
         (int width, int height) = scene.GetSize(options.Raster);
         return new PngOutput(png, width, height);
@@ -112,8 +112,8 @@ public sealed class DiagrammaEngine : Engine {
         return (long)_raster.Width * _raster.Height;
     }
     private readonly Diagramma.Rendering.RgbaRaster _raster = new();
-    private static EngineException Fail(Diagramma.Mermaid.Syntax.MermaidDocument document) {
-        var text = string.Join("; ", document.Diagnostics.ToArray().Where(d => d.Severity == Diagramma.Mermaid.Syntax.DiagnosticSeverity.Error).Select(d => d.ToString()));
+    private static EngineException Fail(Diagramma.Mermaid.MermaidDocument document) {
+        var text = string.Join("; ", document.Diagnostics.ToArray().Where(d => d.Severity == Diagramma.Mermaid.DiagnosticSeverity.Error).Select(d => d.ToString()));
         if (text.Length == 0) text = "arrange returned no scene";
         return new EngineException(text, text.Contains("MD001", StringComparison.Ordinal) || LooksUnsupported(text));
     }

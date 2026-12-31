@@ -1,8 +1,6 @@
 using System.Collections;
 using System.Reflection;
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Class;
-using Diagramma.Mermaid.Diagrams.Entity;
 
 namespace Diagramma.PowerShell.Sources;
 

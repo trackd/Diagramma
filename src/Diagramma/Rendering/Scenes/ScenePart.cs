@@ -21,7 +21,7 @@ public enum ScenePartKind : byte {
 /// </summary>
 /// <remarks>
 /// <see cref="Url"/> comes from the diagram text unchecked and can be <c>javascript:…</c>. A host that puts it in HTML, an OSC 8
-/// terminal hyperlink (<see cref="Text.TextStyle.WithHyperlink"/>) or a click handler must take <see cref="TryGetSafeUrl"/>
+/// terminal hyperlink (<see cref="TextStyle.WithHyperlink"/>) or a click handler must take <see cref="TryGetSafeUrl"/>
 /// instead, which applies the checks of the SVG export.
 /// </remarks>
 public sealed record SceneLink {
@@ -40,7 +40,7 @@ public sealed record SceneLink {
     /// <c>#…;</c> codes are read and invisible characters are removed. <c>//host</c>, <c>\\host</c>, <c>&lt;</c> and <c>&gt;</c> are refused. Characters
     /// that change the direction of text are percent-encoded, which is the same URL for a browser.
     /// </remarks>
-    /// <param name="relativeOnly">Whether to allow relative URLs only, as <see cref="Imaging.SvgOptions.RelativeLinksOnly"/> does.</param>
+    /// <param name="relativeOnly">Whether to allow relative URLs only, as <see cref="SvgOptions.RelativeLinksOnly"/> does.</param>
     /// <param name="url">The URL to use, or null.</param>
     /// <returns>Whether there is a URL to use.</returns>
     public bool TryGetSafeUrl(bool relativeOnly, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out string? url) {
@@ -82,7 +82,7 @@ internal sealed record AstName(string? Prefix, string Name = "", string Suffix =
 }
 
 /// <summary>
-/// The <c>data-ast</c> names of the drawing being arranged, which only <see cref="Layout.PixelLayoutOptions.DataAst"/> asks for. What
+/// The <c>data-ast</c> names of the drawing being arranged, which only <see cref="PixelLayoutOptions.DataAst"/> asks for. What
 /// is named keeps a number, in room it had, so that a drawing without them allocates nothing for them; what would make a name
 /// first asks whether they are <see cref="On"/>.
 /// </summary>
@@ -576,19 +576,19 @@ public sealed partial class PixelScene {
     /// Takes out each label link inside a part that is a link itself: anchors do not nest, so Mermaid 13 draws its text plain and warns
     /// (core/src/svg/writer.ts <c>onNestedLink</c>).
     /// </summary>
-    internal void FlattenNestedLinks(Mermaid.Syntax.MermaidDocument document) {
+    internal void FlattenNestedLinks(MermaidDocument document) {
         if (!Array.Exists(_parts, static part => part.Link is not null))
             return;
         MapLabelLinks(document, static (scene, document, label) => {
             int hit = scene.HitTest(new(label.Left + (label.Width / 2), label.Y), 0);
             if (hit < 0 || scene._parts[hit] is not { Link: { } outer } part || part.Kind == ScenePartKind.Group || !outer.TryGetSafeUrl(relativeOnly: false, out _))
                 return label.Link;
-            document.WarnOnce(part.SourceSpan ?? default, Mermaid.Syntax.DiagnosticCode.NestedLink);
+            document.WarnOnce(part.SourceSpan ?? default, DiagnosticCode.NestedLink);
             return null;
         });
     }
 
-    /// <summary>The <see cref="Layout.PixelLayoutOptions.IdPrefix"/> it was laid out with.</summary>
+    /// <summary>The <see cref="PixelLayoutOptions.IdPrefix"/> it was laid out with.</summary>
     internal string? IdPrefix { get; set; }
 
     /// <summary>The profile this was laid out under; what writes it applies its output limits too.</summary>

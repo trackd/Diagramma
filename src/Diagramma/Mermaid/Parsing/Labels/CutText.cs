@@ -1,4 +1,3 @@
-using Diagramma.Mermaid.Syntax;
 using Diagramma.Text;
 
 namespace Diagramma.Mermaid.Parsing.Labels;

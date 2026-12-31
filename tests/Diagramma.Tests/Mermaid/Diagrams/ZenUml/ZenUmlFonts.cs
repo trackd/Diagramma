@@ -1,5 +1,3 @@
-using Diagramma.Mermaid;
-
 namespace Diagramma.Tests.Mermaid.Diagrams.ZenUml;
 
 /// <summary>Mermaid 13.0.0's sizes of ZenUML text (diagram-zenuml/src/theme/table.ts): names in the theme's size, messages one more, numbers 12.</summary>

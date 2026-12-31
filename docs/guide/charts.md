@@ -8,8 +8,8 @@ changes, use a `ChartModel`.
 ## The first one
 
 ```csharp
+using Diagramma;
 using Diagramma.Charts;
-using Diagramma.Layout;
 
 var chart = new ChartModel { Title = "Response time" };
 chart.XAxis.Categories = ["Mon", "Tue", "Wed", "Thu", "Fri"];
@@ -242,7 +242,7 @@ Dates, with a size and a theme:
 $days = [DateTimeOffset[]]('2026-03-01Z', '2026-03-02Z', '2026-03-05Z')
 $chart = [Diagramma.Charts.ChartModel]::new()
 $null = $chart.Add('Line', 'visits', $days, [double[]](120, 180, 90))
-$options = [Diagramma.Charts.ChartOptions]@{ Width = 640; Height = 320; Theme = [Diagramma.Layout.DiagramTheme]::Dark }
+$options = [Diagramma.Charts.ChartOptions]@{ Width = 640; Height = 320; Theme = [Diagramma.DiagramTheme]::Dark }
 $view = $chart.Arrange($options)
 $view.Describe($view.HitTest([System.Numerics.Vector2]::new(320, 100), 1000))
 Set-Content -Path visits.svg -Value $chart.ToSvg($null, $null, $null, $options)

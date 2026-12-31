@@ -2,8 +2,6 @@ using System.Buffers;
 using System.Diagnostics;
 using System.Globalization;
 using System.Text.Json;
-using Diagramma.Imaging;
-using Diagramma.Layout;
 using Diagramma.Mermaid;
 using Diagramma.Mermaid.Syntax;
 using Diagramma.Rendering;

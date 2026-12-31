@@ -1,9 +1,8 @@
+using Diagramma.Mermaid;
 using System.Globalization;
 using System.Numerics;
 using System.Text;
 using System.Xml.Linq;
-using Diagramma.Charts;
-using Diagramma.Imaging;
 
 namespace Diagramma.Tests.Mermaid.Parsing.Configuration;
 

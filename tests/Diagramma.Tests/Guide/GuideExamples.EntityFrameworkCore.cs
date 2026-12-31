@@ -1,5 +1,4 @@
 using Diagramma.EntityFrameworkCore;
-using Diagramma.Layout;
 using Microsoft.EntityFrameworkCore;
 using Shop.Orders;
 

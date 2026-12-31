@@ -1,7 +1,6 @@
 using System.Net;
 using System.Text.Json;
 using Diagramma.AspNetCore;
-using Diagramma.Layout;
 using Diagramma.Mermaid;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;

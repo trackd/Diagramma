@@ -1,4 +1,4 @@
-namespace Diagramma.Mermaid.Syntax;
+namespace Diagramma.Mermaid;
 
 /// <summary>How serious a diagnostic is.</summary>
 public enum DiagnosticSeverity : byte {
@@ -246,7 +246,7 @@ public enum DiagnosticCode : ushort {
     MetadataTooLong = 313,
     /// <summary>An identifier has more than 512 characters.</summary>
     IdentifierTooLong = 314,
-    /// <summary>A label has more characters than <see cref="Layout.PixelLayoutOptions.MaxLabelLength"/>, or a limit of its own, allows.</summary>
+    /// <summary>A label has more characters than <see cref="PixelLayoutOptions.MaxLabelLength"/>, or a limit of its own, allows.</summary>
     TextTooLong = 315,
     /// <summary>Value is outside the range the renderer draws (block columns and widths 1-64, radar ticks 1-16, packet bits 0-4095, quadrant points 0-1, configuration lengths ±16,384 and font sizes ±1,024).</summary>
     ValueOutOfRange = 316,
@@ -259,7 +259,7 @@ public enum DiagnosticCode : ushort {
     MathNotRendered = 320,
     /// <summary>Icon syntax is shown as literal text (Mermaid 13's <c>ICON_NOT_RENDERED</c>).</summary>
     IconNotRendered = 321,
-    /// <summary>The source sets more styles, or gives more classes, than <see cref="Layout.PixelLayoutOptions.MaxStyleEntries"/> allows.</summary>
+    /// <summary>The source sets more styles, or gives more classes, than <see cref="PixelLayoutOptions.MaxStyleEntries"/> allows.</summary>
     StyleLimitExceeded = 322,
     /// <summary>Final group membership contains a cycle that cannot be laid out.</summary>
     CyclicContainment = 323,
@@ -282,7 +282,7 @@ public enum DiagnosticCode : ushort {
     /// route that may cross boxes or other lines (Mermaid 13's <c>ASCII_ROUTE</c>). Or a layout in lanes spent its work budget: the
     /// message says how many links got a plain route, or were not tidied to the end.
     /// Also reported for a graph in pixels past its
-    /// <see cref="Layout.PixelLayoutOptions.MaxVertices"/>, whose longest edges are drawn straight.
+    /// <see cref="PixelLayoutOptions.MaxVertices"/>, whose longest edges are drawn straight.
     /// </summary>
     StraightRoutes = 331,
     /// <summary>
@@ -418,7 +418,7 @@ public enum DiagnosticCode : ushort {
     /// </summary>
     ArchitectureSettingsIgnored = 357,
     /// <summary>
-    /// A warning: with <see cref="Layout.PixelLayoutOptions.ImageLabels"/> on, a label's image names a URL that is not http, https,
+    /// A warning: with <see cref="PixelLayoutOptions.ImageLabels"/> on, a label's image names a URL that is not http, https,
     /// relative or a <c>data:image</c> png, jpeg, gif or webp, and its alt text is drawn instead; or a link in a label, or a click
     /// statement's, names one that is not http, https, mailto or relative, and is dropped (Mermaid 13's <c>URL_REFUSED</c>).
     /// </summary>
@@ -429,7 +429,7 @@ public enum DiagnosticCode : ushort {
     /// </summary>
     C4BetaLayoutIgnored = 358,
     /// <summary>
-    /// The pixel layout needs more boxes, border crossings and edge bends than <see cref="Layout.PixelLayoutOptions.MaxVertices"/> allows. A
+    /// The pixel layout needs more boxes, border crossings and edge bends than <see cref="PixelLayoutOptions.MaxVertices"/> allows. A
     /// host that raises it draws the diagram. The layered layout draws its longest edges straight first (<see cref="StraightRoutes"/>).
     /// </summary>
     TooManyVertices = 359,

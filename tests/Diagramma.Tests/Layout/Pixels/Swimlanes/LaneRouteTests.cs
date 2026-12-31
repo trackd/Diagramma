@@ -1,6 +1,6 @@
+using Diagramma.Mermaid;
 using System.Globalization;
 using System.Text.Json;
-using Diagramma.Layout.Pixels;
 using Xunit;
 
 namespace Diagramma.Tests.Layout.Pixels.Swimlanes;

@@ -4,7 +4,6 @@
 // dotnet run samples/GenerateMermaid.cs -- terminal    draws the diagrams in a terminal with sixel support
 using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Class;
-using Diagramma.Mermaid.Diagrams.Gantt;
 using Diagramma.Mermaid.Syntax;
 
 // A flowchart in one chain. Elements are known by their name, and edges may name what comes later. The settings are written

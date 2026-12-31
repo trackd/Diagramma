@@ -1,4 +1,4 @@
-using Diagramma.Mermaid.Syntax;
+using Diagramma.Mermaid;
 using Diagramma.Rendering;
 
 namespace Diagramma.Editor;

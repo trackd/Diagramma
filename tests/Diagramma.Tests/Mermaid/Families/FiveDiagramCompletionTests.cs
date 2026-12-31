@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Xml.Linq;
 using Diagramma.Imaging;
+using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Journey;
 using Diagramma.Mermaid.Diagrams.Kanban;
 using Diagramma.Mermaid.Diagrams.Git;

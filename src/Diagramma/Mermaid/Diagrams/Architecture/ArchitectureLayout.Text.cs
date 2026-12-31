@@ -1,5 +1,4 @@
 using System.Numerics;
-using Diagramma.Layout.Pixels;
 using Diagramma.Text;
 using static Diagramma.Layout.Cells.GraphLayout;
 

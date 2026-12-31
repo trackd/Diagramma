@@ -1,3 +1,4 @@
+using Diagramma.Mermaid;
 using Diagramma.Tests.Mermaid.Diagrams.Railroad;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Wardley;

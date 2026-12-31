@@ -1,7 +1,5 @@
+using Diagramma.Mermaid;
 using System.Collections;
-using Diagramma.Imaging;
-using Diagramma.Layout;
-using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Imaging.Security;
 

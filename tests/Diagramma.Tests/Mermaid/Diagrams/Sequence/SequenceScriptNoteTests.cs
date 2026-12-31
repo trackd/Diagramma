@@ -1,9 +1,8 @@
 using System.Runtime.CompilerServices;
 using System.Numerics;
 using Diagramma.Imaging;
-using Diagramma.Layout.Pixels;
+using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Sequence;
-using Diagramma.Mermaid.Parsing;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Sequence;
 

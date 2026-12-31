@@ -1,6 +1,5 @@
 using System.Text;
 using System.Xml.Linq;
-using Diagramma.Imaging;
 using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Imaging.Svg;

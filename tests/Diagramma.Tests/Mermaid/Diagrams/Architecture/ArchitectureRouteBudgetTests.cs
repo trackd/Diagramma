@@ -1,8 +1,5 @@
 using System.Text;
-using Diagramma.Layout;
-using Diagramma.Layout.Pixels;
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Syntax;
 using static Diagramma.Layout.Cells.GraphLayout;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Architecture;

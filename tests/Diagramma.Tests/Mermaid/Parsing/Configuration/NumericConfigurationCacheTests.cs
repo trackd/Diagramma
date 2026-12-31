@@ -1,5 +1,5 @@
+using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Architecture;
-using Diagramma.Mermaid.Parsing;
 
 namespace Diagramma.Tests.Mermaid.Parsing.Configuration;
 

@@ -112,7 +112,7 @@ HelpMessage: ''
 The characters of a text drawing: Unicode has lines and corners, Ascii works everywhere.
 
 ```yaml
-Type: Diagramma.Rendering.CellCharset
+Type: Diagramma.CellCharset
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []

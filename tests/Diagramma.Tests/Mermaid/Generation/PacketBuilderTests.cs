@@ -1,3 +1,4 @@
+using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Packet;
 
 namespace Diagramma.Tests.Mermaid.Generation;

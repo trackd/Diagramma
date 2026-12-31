@@ -1,9 +1,6 @@
 using System.Text;
 using Diagramma.Imaging;
-using Diagramma.Layout;
-using Diagramma.Layout.Pixels;
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Syntax;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Flowchart;
 

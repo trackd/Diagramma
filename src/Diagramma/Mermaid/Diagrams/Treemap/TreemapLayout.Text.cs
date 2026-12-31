@@ -1,6 +1,4 @@
 using System.Text;
-using Diagramma.Charts;
-using Diagramma.Layout.Pixels;
 using static Diagramma.Mermaid.Parsing.Tokens.SyntaxReader;
 using static Diagramma.Rendering.Palette;
 using Node = Diagramma.Layout.Cells.GraphLayout.Node;

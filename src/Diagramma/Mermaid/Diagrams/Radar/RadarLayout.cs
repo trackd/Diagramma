@@ -1,6 +1,5 @@
 using System.Numerics;
 using Diagramma.Charts;
-using Diagramma.Layout.Pixels;
 using static Diagramma.Mermaid.Parsing.Tokens.SyntaxReader;
 using static Diagramma.Rendering.Palette;
 

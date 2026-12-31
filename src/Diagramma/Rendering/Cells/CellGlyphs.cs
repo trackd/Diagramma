@@ -1,16 +1,5 @@
 namespace Diagramma.Rendering;
 
-/// <summary>The glyphs a cell drawing is written with: the lines, corners, arrowheads and marks, never label text.</summary>
-public enum CellCharset : byte {
-    /// <summary>Unicode box drawing and geometric shapes (<c>─ │ ┌ ━ ┄ ▶ ● ✕</c>). Mermaid 13's default.</summary>
-    Unicode,
-    /// <summary>
-    /// Printable ASCII only (<c>- | + = I . : &gt; o x</c>), as Mermaid 13 draws with <c>ascii.charset: ascii</c>. Label text is
-    /// kept as written.
-    /// </summary>
-    Ascii,
-}
-
 /// <summary>
 /// The one glyph table of the cell path. Layouts draw in Unicode; a drawing is written in ASCII by mapping every drawn
 /// cell through <see cref="Ascii(char)"/>, so one layout serves both charsets. The ASCII column follows Mermaid 13's

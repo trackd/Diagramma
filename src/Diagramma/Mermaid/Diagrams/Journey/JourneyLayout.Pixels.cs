@@ -1,7 +1,5 @@
 using System.Linq;
 using System.Numerics;
-using Diagramma.Layout.Pixels;
-using Diagramma.Mermaid.Parsing;
 using static Diagramma.Mermaid.Parsing.Tokens.SyntaxReader;
 
 namespace Diagramma.Mermaid.Diagrams.Journey;

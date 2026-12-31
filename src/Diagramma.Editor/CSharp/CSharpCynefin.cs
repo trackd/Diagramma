@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Cynefin;
 using Diagramma.Mermaid.Syntax;
 

@@ -5,7 +5,7 @@ using System.IO.Compression;
 using System.Text;
 using System.Xml;
 using Diagramma.Imaging;
-using Diagramma.Layout;
+using Diagramma.Mermaid;
 using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Imaging;

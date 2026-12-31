@@ -20,6 +20,7 @@ Every drawing takes the same three steps:
 A drawing that can't be made that narrow is drawn wider, never cut off.
 
 ```csharp
+using Diagramma;
 using Diagramma.Mermaid;
 using Diagramma.Rendering;
 
@@ -42,8 +43,7 @@ It prints:
 `MermaidDiagram.Arrange` lays a diagram out in pixels. `PixelLayoutOptions` says how:
 
 ```csharp
-using Diagramma.Imaging;
-using Diagramma.Layout;
+using Diagramma;
 using Diagramma.Mermaid;
 using Diagramma.Rendering;
 
@@ -76,9 +76,8 @@ A `MermaidParserContext` gives you a `MermaidDocument`: the diagram as it was re
 the same document several times.
 
 ```csharp
-using Diagramma.Layout;
+using Diagramma;
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Syntax;
 using Diagramma.Rendering;
 
 using var context = new MermaidParserContext();
@@ -116,7 +115,6 @@ own can walk it:
 ```csharp
 using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Flowchart;
-using Diagramma.Mermaid.Syntax;
 
 using var context = new MermaidParserContext();
 MermaidDocument document = context.Parse("flowchart LR\nA -->|yes| B\nB --> C");
@@ -140,8 +138,7 @@ for a file with `#pragma warning disable DIAGRAMMA001`, or for a project with `<
 Diagramma never loads anything from a disk or a network. When a diagram names a picture, your program can hand over its pixels:
 
 ```csharp
-using Diagramma.Layout;
-using Diagramma.Mermaid.Syntax;
+using Diagramma;
 using Diagramma.Rendering;
 
 sealed class Logos(GeometryImage logo) : IDiagramImageResolver {
@@ -155,7 +152,7 @@ sealed class Logos(GeometryImage logo) : IDiagramImageResolver {
 Give it to the layout. The pixels are red, green, blue and alpha, one byte each:
 
 ```csharp
-using Diagramma.Layout;
+using Diagramma;
 using Diagramma.Mermaid;
 using Diagramma.Rendering;
 

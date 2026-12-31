@@ -1,3 +1,4 @@
+using Diagramma.Mermaid;
 using System.Text.Json;
 using Diagramma.Mermaid.Diagrams.EventModeling;
 using Diagramma.Mermaid.Diagrams.Flowchart;

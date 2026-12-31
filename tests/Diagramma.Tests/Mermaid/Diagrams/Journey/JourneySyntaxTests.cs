@@ -1,7 +1,7 @@
+using Diagramma.Mermaid;
 using System.Globalization;
 using System.Text;
 using System.Xml.Linq;
-using Diagramma.Imaging;
 using Diagramma.Mermaid.Diagrams;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Journey;

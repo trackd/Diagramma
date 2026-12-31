@@ -1,5 +1,3 @@
-using Diagramma.Layout.Pixels;
-
 namespace Diagramma.Layout.Cells;
 
 internal readonly record struct Note(string Target, string Text, bool Left) {

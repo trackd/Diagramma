@@ -1,4 +1,3 @@
-using Diagramma.Charts;
 using static Diagramma.Rendering.Palette;
 
 namespace Diagramma.Mermaid.Diagrams.Gantt;

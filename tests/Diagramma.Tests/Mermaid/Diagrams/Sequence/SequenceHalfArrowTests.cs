@@ -1,6 +1,6 @@
+using Diagramma.Mermaid;
 using System.Globalization;
 using System.Text.RegularExpressions;
-using Diagramma.Imaging;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Sequence;
 

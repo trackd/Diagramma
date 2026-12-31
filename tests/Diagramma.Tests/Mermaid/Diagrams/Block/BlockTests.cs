@@ -1,7 +1,6 @@
-using Diagramma.Layout;
+using Diagramma.Mermaid;
 using Diagramma.Tests.Mermaid.Parsing.Styles;
 using System.Numerics;
-using Diagramma.Imaging;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Block;
 

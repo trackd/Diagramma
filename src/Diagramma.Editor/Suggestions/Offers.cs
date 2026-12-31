@@ -1,3 +1,4 @@
+using Diagramma.Mermaid;
 using System.Collections.ObjectModel;
 using Diagramma.Mermaid.Diagrams.EventModeling;
 using Diagramma.Mermaid.Diagrams.Flowchart;

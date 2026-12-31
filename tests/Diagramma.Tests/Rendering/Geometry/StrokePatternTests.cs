@@ -1,8 +1,7 @@
 using System.Globalization;
 using System.Numerics;
 using Diagramma.Imaging;
-using Diagramma.Layout.Pixels;
-using Diagramma.Mermaid.Parsing;
+using Diagramma.Mermaid;
 using Diagramma.Tests.Imaging;
 using static Diagramma.Mermaid.Parsing.Styles.StyleDirectives;
 

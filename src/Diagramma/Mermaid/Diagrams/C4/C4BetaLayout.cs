@@ -1,6 +1,4 @@
 using System.Numerics;
-using Diagramma.Layout.Pixels;
-using Diagramma.Mermaid.Parsing;
 using static Diagramma.Layout.Cells.GraphLayout;
 
 namespace Diagramma.Mermaid.Diagrams.C4;

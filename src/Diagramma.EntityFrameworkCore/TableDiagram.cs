@@ -1,5 +1,4 @@
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Entity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 

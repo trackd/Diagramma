@@ -1,11 +1,9 @@
-using Diagramma.Layout;
 using System.Buffers;
 using Diagramma.Imaging;
 using Diagramma.Imaging.Terminal;
 using Diagramma.Mermaid;
 using Diagramma.Rendering;
 using Diagramma.Sixel;
-using Diagramma.Text;
 using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Jobs;
 

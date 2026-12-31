@@ -1,9 +1,8 @@
-using Diagramma.Layout;
+using Diagramma.Mermaid;
 using System.Globalization;
 using System.Text;
 using Diagramma.Mermaid.Diagrams;
 using Diagramma.Mermaid.Diagrams.Block;
-using Diagramma.Mermaid.Syntax;
 
 namespace Diagramma.Tests.Mermaid.Limits;
 

@@ -2,7 +2,6 @@ using System.Linq;
 using System.Collections.Frozen;
 using System.Text;
 using System.Net;
-using Diagramma.Layout.Pixels;
 
 namespace Diagramma.Mermaid.Parsing.Labels;
 

@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.RegularExpressions;
 using Diagramma.Charts;
+using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Guide;
 

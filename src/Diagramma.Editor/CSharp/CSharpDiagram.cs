@@ -2,10 +2,6 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text;
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Cartesian;
-using Diagramma.Mermaid.Diagrams.Flowchart;
-using Diagramma.Mermaid.Diagrams.Gantt;
-using Diagramma.Mermaid.Diagrams.Pie;
 using Diagramma.Mermaid.Syntax;
 
 namespace Diagramma.Editor.CSharp;
@@ -77,7 +73,6 @@ internal abstract partial class CSharpDiagram(SourceModel model, CSharpCode code
             "c4" when model.Diagram.Kind == SyntaxKind.C4Diagram => new CSharpC4(model, code),
             _ => null,
         };
-        code.Using<MermaidBuilder>();
         if (diagram is null) {
             code.Note($"There is no builder for this type ({(model.Diagram.Kind == SyntaxKind.C4BetaDiagram ? "c4-beta" : model.Type)}), so the program draws the Mermaid source.");
             return code.FinishSource(document.Source);
@@ -230,14 +225,11 @@ internal abstract partial class CSharpDiagram(SourceModel model, CSharpCode code
         _ => "",
     };
 
-    /// <summary>A value of an enum, whose namespace the program then needs.</summary>
-    protected string Of<T>(T value) where T : struct, Enum {
-        Code.Using<T>();
-        return $"{CSharpNames.Of<T>().Name}.{value}";
-    }
+    /// <summary>A value of an enum.</summary>
+    protected static string Of<T>(T value) where T : struct, Enum => $"{CSharpNames.Of<T>()}.{value}";
 
     /// <summary>How an edge looks, with a style if it has one; empty for the usual arrow.</summary>
-    protected string Arrow(FlowchartArrow arrow, string? style) {
+    protected static string Arrow(FlowchartArrow arrow, string? style) {
         string? name = arrow == default ? "" : arrow == FlowchartArrow.Dotted ? nameof(FlowchartArrow.Dotted) : arrow == FlowchartArrow.Thick ? nameof(FlowchartArrow.Thick)
             : arrow == FlowchartArrow.Open ? nameof(FlowchartArrow.Open) : arrow == FlowchartArrow.TwoWay ? nameof(FlowchartArrow.TwoWay)
             : arrow == FlowchartArrow.Invisible ? nameof(FlowchartArrow.Invisible) : null;
@@ -471,7 +463,7 @@ internal abstract partial class CSharpDiagram(SourceModel model, CSharpCode code
                     alpha *= 17;
                 text = text[..digits];
             }
-            bool isHex = Diagramma.Text.TextColor.TryParse(text, out Diagramma.Text.TextColor hex);
+            bool isHex = Diagramma.TextColor.TryParse(text, out Diagramma.TextColor hex);
             rgb = hex.Rgb;
             return isHex;
         }

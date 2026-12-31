@@ -8,11 +8,8 @@
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text;
-using Diagramma.Imaging;
+using Diagramma;
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Architecture;
-using Diagramma.Mermaid.Diagrams.Cynefin;
-using Diagramma.Mermaid.Diagrams.Requirement;
 using Diagramma.Rendering;
 
 if (args.Length > 1 && args[1] == "--processors") {

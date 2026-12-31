@@ -1,4 +1,4 @@
-using Diagramma.Layout.Pixels;
+using Diagramma.Mermaid;
 using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.C4;

@@ -1,6 +1,6 @@
+using Diagramma.Mermaid;
 using System.Globalization;
 using System.Xml;
-using Diagramma.Mermaid.Syntax;
 using Diagramma.Projects;
 
 namespace Diagramma.Cli.Commands;

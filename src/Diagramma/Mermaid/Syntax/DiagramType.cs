@@ -1,4 +1,4 @@
-namespace Diagramma.Mermaid.Syntax;
+namespace Diagramma.Mermaid;
 
 /// <summary>
 /// A type of diagram, as <see cref="MermaidDocument.Type"/> tells it from the first line. It has the name of the call that starts one in

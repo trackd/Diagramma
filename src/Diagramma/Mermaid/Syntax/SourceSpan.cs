@@ -1,4 +1,4 @@
-namespace Diagramma.Mermaid.Syntax;
+namespace Diagramma.Mermaid;
 
 /// <summary>A place in a Mermaid source: where it starts and how long it is, counted in characters as <see cref="string.Length"/> does.</summary>
 /// <param name="Start">The offset of the first character, from 0.</param>

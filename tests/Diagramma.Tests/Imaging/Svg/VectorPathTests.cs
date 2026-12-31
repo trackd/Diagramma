@@ -1,5 +1,4 @@
 using System.Numerics;
-using Diagramma.Imaging;
 using Diagramma.Tests.Sixel;
 
 namespace Diagramma.Tests.Imaging.Svg;

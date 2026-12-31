@@ -5,8 +5,7 @@ A theme sets the colours, the lines and the look of the boxes. [Options in pictu
 ## Pick a theme
 
 ```csharp
-using Diagramma.Imaging;
-using Diagramma.Layout;
+using Diagramma;
 using Diagramma.Mermaid;
 using Diagramma.Rendering;
 
@@ -30,7 +29,7 @@ File.WriteAllText("dark.svg", new ImageRenderer().RenderSvg(scene));
 These and all other themes of Mermaid 13 are there by name. The picture is the same as for a diagram that names the theme itself:
 
 ```csharp
-using Diagramma.Layout;
+using Diagramma;
 using Diagramma.Mermaid;
 
 var named = new PixelLayoutOptions { Theme = DiagramTheme.FromMermaid(MermaidTheme.Neo) };
@@ -57,7 +56,7 @@ A --> B
 It draws when you set no `Theme` of your own, for `Theme` always wins. For a theme that only draws diagrams without one, set `DefaultTheme`:
 
 ```csharp
-using Diagramma.Layout;
+using Diagramma;
 
 var layout = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Dark };
 ```
@@ -74,7 +73,7 @@ Diagrams can use these names: `default`, `base`, `dark`, `forest`, `neutral`, `c
 Start from a theme and change what you need. A colour is a number, red, green and blue:
 
 ```csharp
-using Diagramma.Layout;
+using Diagramma;
 
 DiagramTheme shop = DiagramTheme.Default with {
     NodeFill = 0xFFF3E0,

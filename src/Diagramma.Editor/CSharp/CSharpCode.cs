@@ -8,7 +8,6 @@ internal sealed class CSharpCode {
     private const string Indent = "    ", Diagram = "diagram";
     private const int Long = 12; // lines of a lambda, from which on a variable reads better
     private readonly StringBuilder _calls = new();
-    private readonly SortedSet<string> _usings = new(StringComparer.Ordinal);
     private readonly List<string> _comments = [], _plain = [], _remarks = [];
     private readonly Stack<(int At, string Name)> _open = new();
     private readonly HashSet<string> _parameters = new(StringComparer.Ordinal) { Diagram }, _variables = new(StringComparer.Ordinal) { Diagram };
@@ -20,8 +19,6 @@ internal sealed class CSharpCode {
 
     /// <summary>How many lambdas are open.</summary>
     public int Depth => _open.Count;
-
-    public void Using<T>() => _usings.Add(CSharpNames.Of<T>().Namespace);
 
     /// <summary>Something the page tells; each once.</summary>
     public void Note(string note) {
@@ -228,10 +225,7 @@ internal sealed class CSharpCode {
 
     /// <summary>What makes the program a file that <c>dotnet run</c> takes as it is: its framework and package, and how to run it.</summary>
     private StringBuilder Head() {
-        var program = new StringBuilder("#:property TargetFramework=net10.0\n#:package Diagramma@" + DiagrammaPackage.Version + "\n\n");
-        foreach (string name in _usings)
-            program.Append("using ").Append(name).Append(";\n");
-        program.Append("\n// Save as a .cs file and run with dotnet run --file <file.cs>.\n");
+        var program = new StringBuilder("#:property TargetFramework=net10.0\n#:package Diagramma@" + DiagrammaPackage.Version + "\n\nusing Diagramma.Mermaid;\n\n// Save as a .cs file and run with dotnet run --file <file.cs>.\n");
         foreach (string comment in _comments)
             program.Append(comment).Append('\n');
         return program;

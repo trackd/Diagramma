@@ -1,5 +1,3 @@
-using Diagramma.Rendering;
-
 namespace Diagramma.PowerShell;
 
 /// <summary>Turns diagrams into SVG, PNG, text, terminal pictures, Mermaid text or C#.</summary>

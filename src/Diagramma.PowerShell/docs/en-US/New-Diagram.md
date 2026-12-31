@@ -197,7 +197,7 @@ HelpMessage: ''
 Where the diagram flows.
 
 ```yaml
-Type: Diagramma.Mermaid.Syntax.DiagramDirection
+Type: Diagramma.Mermaid.DiagramDirection
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []
@@ -554,7 +554,7 @@ HelpMessage: ''
 The type of diagram, such as Flowchart, Sequence, PieChart or Gantt. Files can also be a Treemap of their sizes. Without it, the objects decide.
 
 ```yaml
-Type: Diagramma.Mermaid.Syntax.DiagramType
+Type: Diagramma.Mermaid.DiagramType
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []

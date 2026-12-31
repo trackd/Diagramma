@@ -1,8 +1,6 @@
-using Diagramma.Layout;
 using System.Globalization;
 using Diagramma.Mermaid;
 using Diagramma.Rendering;
-using Diagramma.Text;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Gantt;
 

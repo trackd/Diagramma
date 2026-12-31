@@ -1,4 +1,5 @@
 using Diagramma.Charts;
+using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Cartesian;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Cartesian;

@@ -1,6 +1,6 @@
-using Diagramma.Layout;
 using System.Globalization;
 using Diagramma.Imaging;
+using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid;
 

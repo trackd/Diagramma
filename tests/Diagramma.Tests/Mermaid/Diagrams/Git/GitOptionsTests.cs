@@ -1,5 +1,6 @@
 using System.Xml.Linq;
 using Diagramma.Imaging;
+using Diagramma.Mermaid;
 namespace Diagramma.Tests.Mermaid.Diagrams.Git;
 
 /// <summary>Mermaid 13's derived commit ids and the <c>gitGraph</c> switches <c>showBranches</c>, <c>showCommitLabel</c> and <c>parallelCommits</c>.</summary>

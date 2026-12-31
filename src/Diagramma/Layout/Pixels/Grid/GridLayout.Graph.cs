@@ -1,5 +1,4 @@
 using System.Numerics;
-using Diagramma.Mermaid.Syntax;
 
 namespace Diagramma.Layout.Pixels.Grid;
 

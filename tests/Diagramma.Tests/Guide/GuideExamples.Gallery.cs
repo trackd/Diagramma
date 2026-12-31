@@ -1,14 +1,7 @@
+using Diagramma.Mermaid;
 using System.Runtime.CompilerServices;
-using Diagramma.Mermaid.Diagrams.Architecture;
-using Diagramma.Mermaid.Diagrams.Block;
 using Diagramma.Mermaid.Diagrams.Class;
-using Diagramma.Mermaid.Diagrams.Cynefin;
 using Diagramma.Mermaid.Diagrams.Entity;
-using Diagramma.Mermaid.Diagrams.Flowchart;
-using Diagramma.Mermaid.Diagrams.Gantt;
-using Diagramma.Mermaid.Diagrams.Git;
-using Diagramma.Mermaid.Diagrams.Mindmap;
-using Diagramma.Mermaid.Diagrams.Requirement;
 
 namespace Diagramma.Tests.Guide;
 

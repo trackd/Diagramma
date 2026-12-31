@@ -1,4 +1,4 @@
-using Diagramma.Layout.Pixels;
+using Diagramma.Mermaid;
 using Diagramma.Tests.Layout.Pixels.Tree;
 
 namespace Diagramma.Tests.Layout.Pixels.Grid;

@@ -1,5 +1,3 @@
-using Diagramma.Imaging;
-
 namespace Diagramma.Mermaid;
 
 /// <summary>Where a browser opens a link of a flowchart node or a class.</summary>

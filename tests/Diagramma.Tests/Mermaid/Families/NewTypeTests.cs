@@ -1,10 +1,8 @@
+using Diagramma.Mermaid;
 using Diagramma.Tests.Mermaid.Diagrams.Railroad;
 using System.Numerics;
 using System.Globalization;
 using System.Xml.Linq;
-using Diagramma.Imaging;
-using Diagramma.Layout;
-using Diagramma.Layout.Pixels;
 
 namespace Diagramma.Tests.Mermaid.Families;
 

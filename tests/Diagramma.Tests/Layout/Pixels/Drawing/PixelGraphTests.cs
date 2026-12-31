@@ -2,7 +2,7 @@ using Diagramma.Tests.Layout.Pixels.Layered;
 using System.Numerics;
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Layout.Pixels;
+using Diagramma.Mermaid;
 using Diagramma.Tests.Imaging;
 
 namespace Diagramma.Tests.Layout.Pixels.Drawing;

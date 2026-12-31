@@ -1,9 +1,7 @@
+using Diagramma.Mermaid;
 using System.Globalization;
 using System.Text;
 using System.Xml.Linq;
-using Diagramma.Charts;
-using Diagramma.Imaging;
-using Diagramma.Layout.Pixels;
 using Diagramma.Mermaid.Diagrams.Quadrant;
 using Diagramma.Mermaid.Parsing;
 

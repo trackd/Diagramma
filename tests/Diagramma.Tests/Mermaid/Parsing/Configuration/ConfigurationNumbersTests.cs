@@ -1,3 +1,4 @@
+using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Json;
 using Key = Diagramma.Mermaid.Parsing.Configuration.ConfigurationNumbers.Key;
 using Kind = Diagramma.Mermaid.Parsing.Configuration.ConfigurationNumbers.Kind;

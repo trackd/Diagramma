@@ -1,5 +1,3 @@
-using Diagramma.Mermaid.Syntax;
-
 namespace Diagramma.Mermaid;
 
 /// <summary>What happened to a part of a diagram between two versions.</summary>

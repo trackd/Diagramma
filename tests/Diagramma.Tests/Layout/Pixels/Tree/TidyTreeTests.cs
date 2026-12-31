@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Diagnostics;
-using Diagramma.Layout.Pixels;
 
 namespace Diagramma.Tests.Layout.Pixels.Tree;
 

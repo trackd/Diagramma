@@ -1,7 +1,6 @@
 using System.Text;
 using System.Text.Json;
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Sequence;
 using Diagramma.Mermaid.Syntax;
 using Xunit;
 

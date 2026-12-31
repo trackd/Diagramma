@@ -1,5 +1,5 @@
+using Diagramma.Mermaid;
 using System.Globalization;
-using Diagramma.Imaging;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Pie;
 

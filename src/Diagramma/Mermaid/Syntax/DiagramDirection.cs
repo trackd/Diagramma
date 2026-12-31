@@ -1,4 +1,4 @@
-namespace Diagramma.Mermaid.Syntax;
+namespace Diagramma.Mermaid;
 
 /// <summary>
 /// The layout direction of a diagram, a subgraph or a composite. <c>TB</c> and <c>TD</c> are both <see cref="TopToBottom"/>;

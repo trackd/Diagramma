@@ -1,7 +1,6 @@
+using Diagramma.Mermaid;
 using System.Buffers;
 using System.Buffers.Binary;
-using Diagramma.Imaging;
-using Diagramma.Layout;
 using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Imaging.Png;

@@ -1,5 +1,4 @@
 using System.Numerics;
-using Diagramma.Layout.Pixels;
 using Diagramma.Mermaid.Parsing;
 
 namespace Diagramma.Mermaid.Diagrams.Agentflow;

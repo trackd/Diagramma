@@ -62,7 +62,7 @@ internal sealed class CSharpEntities(SourceModel model, CSharpCode code) : CShar
 
     private static string Word(ReadOnlySpan<char> written) => Decode(written.Trim("`\""));
 
-    private string Keys(EntityKeys keys) {
+    private static string Keys(EntityKeys keys) {
         var parts = new List<string>();
         foreach (EntityKeys key in (EntityKeys[])[EntityKeys.Primary, EntityKeys.Foreign, EntityKeys.Unique]) {
             if ((keys & key) != 0)

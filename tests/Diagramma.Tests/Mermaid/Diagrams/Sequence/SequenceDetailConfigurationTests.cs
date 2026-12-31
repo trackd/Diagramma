@@ -1,11 +1,9 @@
+using Diagramma.Mermaid;
 using System.Numerics;
 using System.Globalization;
 using System.Text.Json;
 using System.Xml.Linq;
-using Diagramma.Imaging;
-using Diagramma.Layout.Pixels;
 using Diagramma.Mermaid.Diagrams.Sequence;
-using Diagramma.Mermaid.Parsing;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Sequence;
 

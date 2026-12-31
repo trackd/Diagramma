@@ -1,6 +1,5 @@
 using System.Numerics;
 using System.Text;
-using Diagramma.Mermaid.Parsing;
 
 namespace Diagramma.Layout.Pixels.Drawing;
 

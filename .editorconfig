@@ -156,7 +156,9 @@ dotnet_diagnostic.IDE0059.severity = suggestion   # Unused assignment
 dotnet_diagnostic.IDE0051.severity = suggestion   # Unused private members
 dotnet_diagnostic.IDE0060.severity = suggestion   # Unused parameters
 dotnet_diagnostic.IDE0058.severity = suggestion   # Expression value is never used
-dotnet_diagnostic.IDE0130.severity = suggestion   # Use 'new' expression where possible (target-typed new)
+# Folders follow the parts of the code, namespaces what a user of the library needs together: they need not match.
+dotnet_style_namespace_match_folder = false
+dotnet_diagnostic.IDE0130.severity = none
 csharp_style_unused_value_expression_statement_preference = unused_local_variable
 # Nullable reference types - enabled as suggestions; project opt-in controls runtime enforcement
 nullable = enable

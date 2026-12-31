@@ -1,6 +1,3 @@
-using Diagramma.Mermaid.Diagrams.ZenUml;
-using Diagramma.Rendering;
-
 namespace Diagramma.Mermaid;
 
 /// <summary>Builds a ZenUML sequence diagram, in which a call holds what it leads to. Start with <see cref="MermaidDiagram.ZenUml"/>.</summary>

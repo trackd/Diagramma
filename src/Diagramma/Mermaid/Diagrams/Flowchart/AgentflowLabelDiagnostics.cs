@@ -1,6 +1,4 @@
 using System.Linq;
-using Diagramma.Layout.Pixels;
-using Diagramma.Mermaid.Parsing;
 
 namespace Diagramma.Mermaid.Diagrams.Flowchart;
 

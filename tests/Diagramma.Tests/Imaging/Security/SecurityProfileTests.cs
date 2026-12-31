@@ -1,5 +1,6 @@
 using Diagramma.Imaging;
 using Diagramma.Layout;
+using Diagramma.Mermaid;
 using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Imaging.Security;
@@ -108,7 +109,7 @@ public sealed class SecurityProfileTests {
 
     private sealed class Images : IDiagramImageResolver {
         public List<string> Asked { get; } = [];
-        public bool TryResolve(ReadOnlySpan<char> reference, Diagramma.Mermaid.Syntax.SourceSpan span, out GeometryImage image) {
+        public bool TryResolve(ReadOnlySpan<char> reference, Diagramma.Mermaid.SourceSpan span, out GeometryImage image) {
             Asked.Add(reference.ToString());
             image = default;
             return false;
@@ -117,7 +118,7 @@ public sealed class SecurityProfileTests {
 
     private sealed class Icons : IDiagramIconResolver {
         public List<string> Asked { get; } = [];
-        public bool TryResolve(ReadOnlySpan<char> reference, Diagramma.Mermaid.Syntax.SourceSpan span, out DiagramIcon icon) {
+        public bool TryResolve(ReadOnlySpan<char> reference, Diagramma.Mermaid.SourceSpan span, out DiagramIcon icon) {
             Asked.Add(reference.ToString());
             icon = default;
             return false;

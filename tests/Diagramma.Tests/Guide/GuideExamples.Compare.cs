@@ -1,3 +1,4 @@
+using Diagramma.Mermaid;
 using Diagramma.Mermaid.Comparison;
 
 namespace Diagramma.Tests.Guide;

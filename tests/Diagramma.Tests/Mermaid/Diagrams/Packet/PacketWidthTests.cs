@@ -1,6 +1,5 @@
-using Diagramma.Layout.Pixels;
-using Diagramma.Mermaid.Parsing;
-using Diagramma.Imaging;
+using Diagramma.Mermaid;
+
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Packet;
 

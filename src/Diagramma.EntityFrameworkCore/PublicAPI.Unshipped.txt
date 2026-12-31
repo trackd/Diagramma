@@ -2,7 +2,7 @@
 Diagramma.EntityFrameworkCore.ModelDiagramExtensions
 Diagramma.EntityFrameworkCore.ModelDiagramOptions
 Diagramma.EntityFrameworkCore.ModelDiagramOptions.<Clone>$() -> Diagramma.EntityFrameworkCore.ModelDiagramOptions!
-Diagramma.EntityFrameworkCore.ModelDiagramOptions.Direction.get -> Diagramma.Mermaid.Syntax.DiagramDirection
+Diagramma.EntityFrameworkCore.ModelDiagramOptions.Direction.get -> Diagramma.Mermaid.DiagramDirection
 Diagramma.EntityFrameworkCore.ModelDiagramOptions.Direction.init -> void
 Diagramma.EntityFrameworkCore.ModelDiagramOptions.Equals(Diagramma.EntityFrameworkCore.ModelDiagramOptions? other) -> bool
 Diagramma.EntityFrameworkCore.ModelDiagramOptions.Fields.get -> Diagramma.EntityFrameworkCore.ModelFields

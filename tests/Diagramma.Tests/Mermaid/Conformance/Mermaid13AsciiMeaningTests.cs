@@ -1,4 +1,4 @@
-using Diagramma.Layout;
+using Diagramma.Mermaid;
 using Diagramma.Tests.Mermaid.Families;
 using System.Text;
 using System.Text.Json;

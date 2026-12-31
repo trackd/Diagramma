@@ -1,6 +1,6 @@
+using Diagramma.Mermaid;
 using System.Numerics;
 using System.Runtime.CompilerServices;
-using Diagramma.Imaging;
 
 namespace Diagramma.Tests.Text;
 

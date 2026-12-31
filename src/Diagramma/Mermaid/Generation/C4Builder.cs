@@ -1,5 +1,3 @@
-using Diagramma.Mermaid.Diagrams.C4;
-
 namespace Diagramma.Mermaid;
 
 /// <summary>

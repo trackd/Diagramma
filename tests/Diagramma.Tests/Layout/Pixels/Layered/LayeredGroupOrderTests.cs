@@ -1,8 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
-using Diagramma.Imaging;
-using Diagramma.Layout;
 using Diagramma.Mermaid;
 using Diagramma.Rendering;
 

@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Numerics;
 using System.Xml.Linq;
-using Diagramma.Imaging;
 using Diagramma.Layout;
 using Diagramma.Layout.Pixels;
 using Diagramma.Mermaid;

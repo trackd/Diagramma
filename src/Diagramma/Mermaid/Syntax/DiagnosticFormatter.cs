@@ -1,4 +1,4 @@
-namespace Diagramma.Mermaid.Syntax;
+namespace Diagramma.Mermaid;
 
 /// <summary>
 /// Writes an error or warning with the line of the source that it is about, as Mermaid 13 shows it. Lines end in <c>\n</c>, except the last.

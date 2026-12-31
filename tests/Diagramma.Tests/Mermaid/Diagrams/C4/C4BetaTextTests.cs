@@ -1,5 +1,5 @@
-using Diagramma.Layout;
-using Diagramma.Rendering;
+using Diagramma.Mermaid;
+
 
 namespace Diagramma.Tests.Mermaid.Diagrams.C4;
 

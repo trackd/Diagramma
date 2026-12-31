@@ -1,4 +1,4 @@
-using Diagramma.Layout;
+using Diagramma.Mermaid;
 using Diagramma.Rendering;
 using Diagramma.Text;
 
@@ -93,7 +93,7 @@ public sealed class CellCharsetTests {
 
     [Fact]
     public void Charset_ReachesTheFluentBuilder() {
-        var builder = MermaidDiagram.Flowchart(Diagramma.Mermaid.Syntax.DiagramDirection.LeftToRight).Raw("A ==> B");
+        var builder = MermaidDiagram.Flowchart(Diagramma.Mermaid.DiagramDirection.LeftToRight).Raw("A ==> B");
         Assert.Contains("=", builder.ToText(80, CellCharset.Ascii), StringComparison.Ordinal);
         Assert.Contains("━", builder.ToText(80), StringComparison.Ordinal);
     }

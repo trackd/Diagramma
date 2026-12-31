@@ -8,7 +8,6 @@ A drawing can have warnings too, which don't stop it. This lists all of them:
 
 ```csharp
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Syntax;
 
 using var context = new MermaidParserContext();
 MermaidDocument document = context.Parse("flowchart LR\nA[\"$$x^2$$\"] --> B");
@@ -159,7 +158,7 @@ These are limits, and not mistakes. [Limits and security](limits-and-security.md
 To change one value of a profile and keep the rest:
 
 ```csharp
-using Diagramma.Layout;
+using Diagramma;
 using Diagramma.Mermaid;
 
 var profile = SecurityProfile.Strict with { MaxSourceLength = 200_000 };

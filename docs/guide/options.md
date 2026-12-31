@@ -279,6 +279,7 @@ flowchart LR
 In a terminal, a diagram can also be text, with line characters or with those that every font has:
 
 ```csharp
+using Diagramma;
 using Diagramma.Mermaid;
 using Diagramma.Rendering;
 

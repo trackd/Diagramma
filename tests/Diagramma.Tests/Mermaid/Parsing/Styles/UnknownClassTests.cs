@@ -1,6 +1,6 @@
+using Diagramma.Mermaid;
 using System.Text;
 using System.Text.Json;
-using Diagramma.Imaging;
 
 namespace Diagramma.Tests.Mermaid.Parsing.Styles;
 

@@ -1,5 +1,5 @@
+using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Json;
-using Diagramma.Mermaid.Parsing;
 using System.Globalization;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Json;

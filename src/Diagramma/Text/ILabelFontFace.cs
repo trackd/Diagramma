@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace Diagramma.Text;
+namespace Diagramma;
 
 /// <summary>
 /// A font of your own: it measures labels, draws them in PNG and terminal images, and gives an SVG the name of its family. It must not change, and

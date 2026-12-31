@@ -61,7 +61,7 @@ It prints:
 
 If you see question marks in place of the lines, put `Console.OutputEncoding = System.Text.Encoding.UTF8;` before it. For a terminal
 that has no such characters, `ToText(source, charset: CellCharset.Ascii)` draws with `+`, `-` and `|`. `CellCharset` is in
-`Diagramma.Rendering`.
+`Diagramma`.
 
 The drawing fits into 80 columns where it can. `ToText(source, width: 120)` gives it more room.
 
@@ -71,7 +71,6 @@ You don't have to write Mermaid. A [builder](builders.md) makes the diagram from
 
 ```csharp
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Syntax;
 
 var flow = MermaidDiagram.Flowchart(DiagramDirection.LeftToRight)
     .Node("Cart")
@@ -117,7 +116,6 @@ To see every message, warnings too, read the diagram with a `MermaidParserContex
 
 ```csharp
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Syntax;
 using Diagramma.Rendering;
 
 using var context = new MermaidParserContext();

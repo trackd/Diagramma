@@ -1,4 +1,4 @@
-namespace Diagramma.Mermaid.Syntax;
+namespace Diagramma.Mermaid;
 
 /// <summary>Diagrams embedded in this one, and this one's place in the diagram it is embedded in.</summary>
 public sealed partial class MermaidDocument {

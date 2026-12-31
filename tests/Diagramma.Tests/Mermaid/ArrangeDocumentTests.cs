@@ -39,7 +39,7 @@ public sealed class ArrangeDocumentTests {
         // A refusal leaves nothing behind for the next drawing.
         Assert.Equal("LIMIT", Assert.Throws<MermaidException>(() => MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxNodes = 3 })).Code);
         Assert.True(document.HasErrors);
-        var renderer = new Diagramma.Imaging.ImageRenderer();
+        var renderer = new Diagramma.ImageRenderer();
         Assert.Equal(MermaidDiagram.ToSvg(source), renderer.RenderSvg(MermaidDiagram.Arrange(document)));
         Assert.False(document.HasErrors);
         Assert.True(MermaidDiagram.TryArrange(document, out PixelScene? scene));

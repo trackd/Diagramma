@@ -2,7 +2,6 @@
 #:property PublishAot=false
 // dotnet run samples/diagrams/Architecture.cs [file]   an architecture diagram: services from a list, in their networks
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Architecture;
 
 (string Name, string Network, string Icon)[] services = [
     ("Gateway", "Public", "internet"),

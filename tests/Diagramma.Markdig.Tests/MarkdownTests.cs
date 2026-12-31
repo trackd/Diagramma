@@ -1,7 +1,7 @@
+using Diagramma.Mermaid;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
-using Diagramma.Layout;
 using Markdig;
 using Markdig.Renderers;
 using Markdig.Renderers.Html;

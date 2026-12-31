@@ -1,6 +1,3 @@
-using Diagramma.Mermaid.Diagrams.Block;
-using Diagramma.Mermaid.Diagrams.Flowchart;
-
 namespace Diagramma.Mermaid;
 
 /// <summary>Builds a block diagram: blocks in a grid that the code sets out, and edges between them. Start with <see cref="MermaidDiagram.Block"/>.</summary>

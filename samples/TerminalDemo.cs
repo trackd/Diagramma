@@ -6,8 +6,7 @@
 // unicode and ascii draw box-drawing text, which every terminal shows; the others draw images.
 using System.Text;
 using System.Text.RegularExpressions;
-using Diagramma.Imaging;
-using Diagramma.Layout;
+using Diagramma;
 using Diagramma.Mermaid;
 using Diagramma.Mermaid.Syntax;
 using Diagramma.Rendering;

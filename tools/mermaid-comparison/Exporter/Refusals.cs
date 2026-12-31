@@ -1,8 +1,7 @@
-using Diagramma.Layout;
 using System.Diagnostics;
 using System.Text.Json;
+using Diagramma;
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Syntax;
 
 /// <summary>For refusals.mjs: which of a list of growing sources is the first that is not drawn.</summary>
 static class Refusals {

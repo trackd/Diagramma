@@ -1,8 +1,5 @@
-using Diagramma.Layout;
-using Diagramma.Layout.Pixels;
+using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Entity;
-using Diagramma.Mermaid.Parsing;
-using Diagramma.Mermaid.Syntax;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Entity;
 

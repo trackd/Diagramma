@@ -1,7 +1,6 @@
 using System.Globalization;
 using Diagramma.Charts;
 using Diagramma.Editor;
-using Diagramma.Rendering;
 
 namespace Diagramma.PowerShell;
 

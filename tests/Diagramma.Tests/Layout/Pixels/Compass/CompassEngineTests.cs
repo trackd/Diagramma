@@ -1,7 +1,7 @@
 using Diagramma.Tests.Layout.Pixels.Swimlanes;
 using System.Numerics;
-using Diagramma.Imaging;
 using Diagramma.Layout.Pixels;
+using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Layout.Pixels.Compass;
 

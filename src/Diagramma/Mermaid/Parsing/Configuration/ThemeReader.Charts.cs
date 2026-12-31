@@ -1,4 +1,3 @@
-using Diagramma.Layout.Pixels;
 using static Diagramma.Mermaid.Parsing.Configuration.ConfigurationNumbers;
 
 namespace Diagramma.Mermaid.Parsing.Configuration;

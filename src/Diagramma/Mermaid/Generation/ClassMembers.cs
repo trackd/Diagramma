@@ -2,7 +2,6 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
-using Diagramma.Mermaid.Diagrams.Class;
 
 namespace Diagramma.Mermaid.Generation;
 

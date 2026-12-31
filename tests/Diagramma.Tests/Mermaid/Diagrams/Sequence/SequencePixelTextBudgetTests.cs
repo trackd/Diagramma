@@ -1,4 +1,4 @@
-using Diagramma.Imaging;
+using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams;
 using Diagramma.Mermaid.Diagrams.Sequence;
 

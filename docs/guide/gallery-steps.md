@@ -35,7 +35,6 @@ flowchart TB
 
 ```csharp
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Flowchart;
 
 var diagram = MermaidDiagram.Flowchart()
     .Node("web", "Web app")
@@ -95,7 +94,6 @@ swimlane-beta LR
 
 ```csharp
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Syntax;
 
 var diagram = MermaidDiagram.Swimlane(DiagramDirection.LeftToRight)
     .Subgraph("Employee", employee => employee
@@ -183,7 +181,6 @@ block-beta
 
 ```csharp
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Block;
 
 var diagram = MermaidDiagram.Block(columns: 3)
     .Block("ui", "User interface", span: 3)

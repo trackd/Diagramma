@@ -96,7 +96,7 @@ internal sealed class CSharpSequence(SourceModel model, CSharpCode code) : CShar
             Code.Lost($"The line wrapping (wrap:, nowrap:) of the name of {element.Id}.");
     }
 
-    private string KindArgument(SequenceParticipantKind kind, string label) => label.Length == 0 ? $"{CSharpNames.KindArgument}: {Of(kind)}" : Of(kind);
+    private static string KindArgument(SequenceParticipantKind kind, string label) => label.Length == 0 ? $"{CSharpNames.KindArgument}: {Of(kind)}" : Of(kind);
 
     private void Steps(SyntaxNode parent) {
         SequenceParticipant created = default;
@@ -197,7 +197,7 @@ internal sealed class CSharpSequence(SourceModel model, CSharpCode code) : CShar
             Activate(message.Activation == SequenceActivationChange.Activate ? to : from, message.Activation == SequenceActivationChange.Activate);
     }
 
-    private string Arrow(SequenceArrow arrow) {
+    private static string Arrow(SequenceArrow arrow) {
         var parts = new List<string>();
         if (arrow.Line != SequenceLineStyle.Solid)
             parts.Add($"{CSharpNames.MessageLine} = {Of(arrow.Line)}");
@@ -208,7 +208,6 @@ internal sealed class CSharpSequence(SourceModel model, CSharpCode code) : CShar
             if (isSet)
                 parts.Add($"{name} = true");
         }
-        Code.Using<SequenceArrow>();
         return $"new {CSharpNames.MessageArrow} {{ {string.Join(", ", parts)} }}";
     }
 

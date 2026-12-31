@@ -1,9 +1,6 @@
 using System.Diagnostics;
 using System.Diagnostics.Tracing;
-using Diagramma.Imaging;
-using Diagramma.Layout;
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Syntax;
 using Diagramma.Rendering;
 using Microsoft.Diagnostics.NETCore.Client;
 using Microsoft.Diagnostics.Tracing;

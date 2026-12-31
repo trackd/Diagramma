@@ -45,8 +45,8 @@ that you gave the component:
 `Builder` takes any [builder](builders.md):
 
 ```razor
+@using Diagramma
 @using Diagramma.Blazor
-@using Diagramma.Layout
 @using Diagramma.Mermaid
 
 <Diagram Builder="@shop" Theme="DiagramTheme.Dark" class="shop" />

@@ -1,5 +1,3 @@
-using Diagramma.Layout.Pixels;
-
 namespace Diagramma.Charts.Scales;
 
 /// <summary>An axis with its range decided: values to fractions of its length and back, and its ticks.</summary>

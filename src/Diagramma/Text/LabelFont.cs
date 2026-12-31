@@ -1,4 +1,4 @@
-namespace Diagramma.Text;
+namespace Diagramma;
 
 /// <summary>Which advance table <see cref="LabelFont"/> measures with.</summary>
 public enum LabelFontKind : byte {

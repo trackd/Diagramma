@@ -3,6 +3,7 @@ using System.Numerics;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using Diagramma.Imaging;
+using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams;
 

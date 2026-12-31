@@ -1,8 +1,7 @@
+using Diagramma.Mermaid;
 using System.Buffers;
-using Diagramma.Layout.Pixels;
 using Diagramma.Mermaid.Diagrams.Flowchart;
 using Diagramma.Mermaid.Diagrams.State;
-using Diagramma.Mermaid.Parsing;
 
 namespace Diagramma.Tests.Mermaid.Generation;
 

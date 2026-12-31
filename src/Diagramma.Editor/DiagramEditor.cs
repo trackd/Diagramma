@@ -1,7 +1,5 @@
 using System.Globalization;
-using Diagramma.Layout;
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Syntax;
 
 namespace Diagramma.Editor;
 

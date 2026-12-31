@@ -4,8 +4,8 @@ The library and its NuGet package are named `Diagramma`.
 
 ```
 src/Diagramma/
-  Text/                 Diagramma.Text                styled text, LabelFont (pixel text metrics), cell width, Unicode graphemes, ITextSink
-  Rendering/            Diagramma.Rendering           what every drawing shares: RgbaColor, Palette, StackBuffers
+  Text/                 Diagramma.Text                styled text, LabelFont (pixel text metrics), cell width, Unicode graphemes
+  Rendering/            Diagramma.Rendering           what every drawing shares: RgbaColor, Palette, StackBuffers, ITextSink
     Scenes/                                           TextScene (the retained geometry model), PixelScene (a diagram arranged for pixels) and its ScenePart (what can be pointed at), what changed between two scenes
     Cells/                                            CellCanvas, CellSketch and the glyphs of text drawings
     Geometry/                                         IGeometrySink (the geometry layer), its commands, and the arithmetic of outlines, strokes and angles
@@ -97,8 +97,11 @@ Windows Desktop hosts can reference `Diagramma.Fonts.Windows` and pass `new Wind
 Tests mirror this layout under `tests/Diagramma.Tests/`. Each type's folder holds both its syntax tests (`<Type>SyntaxTests`) and its render tests (`<Type>Tests`). Tests covering several types are in `Mermaid/Families/`, `Mermaid/Limits/`, `Mermaid/Diagnostics/`, `Mermaid/Themes/` and `Mermaid/Conformance/`, or in `Mermaid/` itself.
 
 ## Folders and namespaces
-- **The namespace is the folder:** `Layout/Pixels/Routing/PixelRouter.cs` is in `Diagramma.Layout.Pixels.Routing`. `SourceConventionTests.Namespace_IsTheFolder` checks it, in the tests too.
-- **Public types stay above:** a file with a public type may have the namespace of a folder above, so that a program needs few usings. `Layout/Themes/DiagramTheme.cs` is in `Diagramma.Layout`.
+- **Folders follow the code, namespaces the user:** a file lies with the code it belongs to, and its namespace may be that of any folder above. `SourceConventionTests.Namespace_IsInTheFolder` checks that; the compiler's own rule (IDE0130) is off.
+- **`Diagramma`** has what every drawing takes: themes, colors, fonts, options and the interfaces of a host. `Layout/Themes/DiagramTheme.cs` is in it.
+- **`Diagramma.Mermaid`** has what a program names when it builds, reads or checks a diagram: the builders, the values they take, `MermaidDocument`, `DiagramType` and the diagnostics. `Mermaid/Diagrams/Flowchart/FlowchartNodeShape.cs` is in it.
+- **`Diagramma.Mermaid.Syntax` and `Diagramma.Mermaid.Diagrams.*`** have the experimental syntax trees and nothing else that is public.
+- **Internal types** are in the namespace of their folder: `Layout/Pixels/Routing/PixelRouter.cs` is in `Diagramma.Layout.Pixels.Routing`.
 - **Usings:** a new internal namespace goes into `GlobalUsings.cs`, of the library and of its tests.
 - **A layout is where a type is arranged:** `<Type>Layout`, with `.Text.cs` and `.Pixels.cs` where one class does both. Flowchart, sequence and ZenUML have a class for each, such as `FlowchartTextLayout` and `FlowchartPixelLayout`.
 

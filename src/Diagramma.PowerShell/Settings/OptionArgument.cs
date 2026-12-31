@@ -1,8 +1,6 @@
 using System.Collections;
 using System.Reflection;
 using Diagramma.Charts;
-using Diagramma.Imaging;
-using Diagramma.Layout;
 
 namespace Diagramma.PowerShell.Settings;
 

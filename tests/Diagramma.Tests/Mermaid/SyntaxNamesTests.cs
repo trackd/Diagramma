@@ -1,3 +1,4 @@
+using Diagramma.Mermaid;
 using System.Reflection;
 using Diagramma.Mermaid.Diagrams.Agentflow;
 using Diagramma.Mermaid.Diagrams.Architecture;

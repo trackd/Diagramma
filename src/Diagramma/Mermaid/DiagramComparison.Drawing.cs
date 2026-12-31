@@ -1,7 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Runtime.InteropServices;
-using Diagramma.Imaging;
 using Diagramma.Layout;
 using Diagramma.Mermaid.Comparison;
 using Diagramma.Mermaid.Syntax;

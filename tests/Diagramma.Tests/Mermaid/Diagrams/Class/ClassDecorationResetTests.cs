@@ -1,5 +1,5 @@
 using Diagramma.Imaging;
-using Diagramma.Layout.Pixels;
+using Diagramma.Mermaid;
 using System.Numerics;
 using static Diagramma.Mermaid.Parsing.Styles.StyleDirectives;
 

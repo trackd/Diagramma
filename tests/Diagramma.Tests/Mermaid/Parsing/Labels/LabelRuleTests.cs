@@ -1,9 +1,7 @@
-using Diagramma.Layout;
 using System.Diagnostics;
 using System.Text.RegularExpressions;
 using Diagramma.Imaging;
-using Diagramma.Layout.Pixels;
-using Diagramma.Mermaid.Parsing;
+using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Parsing.Labels;
 

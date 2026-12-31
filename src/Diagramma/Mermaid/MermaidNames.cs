@@ -1,6 +1,3 @@
-using Diagramma.Layout;
-using Diagramma.Mermaid.Parsing;
-
 namespace Diagramma.Mermaid;
 
 /// <summary>

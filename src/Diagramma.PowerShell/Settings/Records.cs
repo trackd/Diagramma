@@ -52,7 +52,7 @@ internal static class Records {
                 IDictionary table when type == typeof(IReadOnlyDictionary<string, string>) => Texts(table),
                 IDictionary table when property.GetValue(record) is { } inner => With(inner, table, parameter),
                 string color when type == typeof(int) && color.StartsWith('#') => Color(color, parameter),
-                string page when type == typeof(Diagramma.Rendering.RgbaColor) => page.Equals("Transparent", StringComparison.OrdinalIgnoreCase) ? Diagramma.Rendering.RgbaColor.Transparent : new(Color(page, parameter)),
+                string page when type == typeof(Diagramma.RgbaColor) => page.Equals("Transparent", StringComparison.OrdinalIgnoreCase) ? Diagramma.RgbaColor.Transparent : new(Color(page, parameter)),
                 string culture when type == typeof(CultureInfo) => CultureInfo.GetCultureInfo(culture, predefinedOnly: true),
                 string zone when type == typeof(TimeZoneInfo) => TimeZoneInfo.FindSystemTimeZoneById(zone),
                 _ => LanguagePrimitives.ConvertTo(value, type, CultureInfo.InvariantCulture),

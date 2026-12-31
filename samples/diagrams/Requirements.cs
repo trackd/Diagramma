@@ -2,8 +2,6 @@
 #:property PublishAot=false
 // dotnet run samples/diagrams/Requirements.cs [file]   a requirement diagram: needs from a list, and the tests that cover them
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Requirement;
-using Diagramma.Mermaid.Syntax;
 
 (string Id, string Name, string Text, RequirementRisk Risk, string[] Tests)[] needs = [
     ("1.1", "Sign in", "A user signs in with a passkey", RequirementRisk.High, ["LoginTests", "PasskeyTests"]),

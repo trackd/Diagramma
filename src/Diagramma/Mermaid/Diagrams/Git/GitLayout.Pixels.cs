@@ -1,6 +1,5 @@
 using System.Linq;
 using System.Numerics;
-using Diagramma.Layout.Pixels;
 
 namespace Diagramma.Mermaid.Diagrams.Git;
 

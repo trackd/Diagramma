@@ -1,10 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 using System.Xml.Linq;
-using Diagramma.Imaging;
-using Diagramma.Layout;
 using Diagramma.Mermaid;
-using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Mermaid.Diagrams;
 

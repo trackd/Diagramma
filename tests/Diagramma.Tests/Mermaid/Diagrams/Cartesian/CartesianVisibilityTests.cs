@@ -1,8 +1,8 @@
-using Diagramma.Layout;
 using Diagramma.Tests.Mermaid.Parsing.Configuration;
 using System.Xml.Linq;
 using Diagramma.Charts;
 using Diagramma.Imaging;
+using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Cartesian;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Cartesian;

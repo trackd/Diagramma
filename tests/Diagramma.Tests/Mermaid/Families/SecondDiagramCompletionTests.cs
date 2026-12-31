@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Xml.Linq;
 using Diagramma.Imaging;
+using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Timeline;
 using Diagramma.Mermaid.Diagrams.Requirement;
 using Diagramma.Mermaid.Diagrams.Sequence;

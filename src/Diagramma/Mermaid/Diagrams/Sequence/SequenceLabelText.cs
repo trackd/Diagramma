@@ -1,7 +1,5 @@
 using System.Buffers;
-using Diagramma.Layout.Pixels;
 using Diagramma.Mermaid.Diagrams.Json;
-using Diagramma.Mermaid.Parsing;
 
 namespace Diagramma.Mermaid.Diagrams.Sequence;
 

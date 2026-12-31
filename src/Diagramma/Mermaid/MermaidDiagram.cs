@@ -2,8 +2,6 @@ using System.Diagnostics.CodeAnalysis;
 using System.Buffers;
 using Diagramma.Imaging;
 using Diagramma.Layout;
-using Diagramma.Mermaid.Diagrams.C4;
-using Diagramma.Mermaid.Diagrams.Mindmap;
 
 namespace Diagramma.Mermaid;
 

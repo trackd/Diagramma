@@ -5,7 +5,6 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Diagramma.Rendering;
-using Diagramma.Text;
 
 namespace Diagramma.Fonts.Windows;
 

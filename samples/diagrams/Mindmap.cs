@@ -2,7 +2,6 @@
 #:property PublishAot=false
 // dotnet run samples/diagrams/Mindmap.cs [file]   a mindmap: the parts of a product, from nested data
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Mindmap;
 
 Area[] areas = [
     new("Shop", [new("Search", []), new("Cart", []), new("Checkout", [new("Card", []), new("Invoice", [])])]),

@@ -1,5 +1,3 @@
-using Diagramma.Mermaid.Diagrams.Flowchart;
-
 namespace Diagramma.Mermaid;
 
 /// <summary>How an actor of a use case diagram is drawn.</summary>

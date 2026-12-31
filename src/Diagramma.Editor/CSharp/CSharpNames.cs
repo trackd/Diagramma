@@ -1,20 +1,9 @@
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Architecture;
-using Diagramma.Mermaid.Diagrams.Block;
-using Diagramma.Mermaid.Diagrams.C4;
 using Diagramma.Mermaid.Diagrams.Class;
 using Diagramma.Mermaid.Diagrams.Cynefin;
 using Diagramma.Mermaid.Diagrams.Entity;
 using Diagramma.Mermaid.Diagrams.EventModeling;
-using Diagramma.Mermaid.Diagrams.Flowchart;
-using Diagramma.Mermaid.Diagrams.Gantt;
-using Diagramma.Mermaid.Diagrams.Git;
-using Diagramma.Mermaid.Diagrams.Mindmap;
 using Diagramma.Mermaid.Diagrams.Radar;
-using Diagramma.Mermaid.Diagrams.Requirement;
-using Diagramma.Mermaid.Diagrams.Sequence;
-using Diagramma.Mermaid.Diagrams.Wardley;
-using Diagramma.Mermaid.Diagrams.ZenUml;
 using Diagramma.Mermaid.Syntax;
 using Diagramma.Rendering;
 
@@ -170,46 +159,46 @@ internal static class CSharpNames {
     public const string IconTextArgument = "iconText", FromPortArgument = "fromPort", ToPortArgument = "toPort", ArrowsArgument = "arrows", FromGroupArgument = "fromGroup", ToGroupArgument = "toGroup";
 
     // By hand: WebAssembly knows a type's name only from a file beside it, which may not have come.
-    private static readonly Dictionary<Type, (string Name, string Namespace)> s_types = new() {
-        [typeof(DiagramDirection)] = (nameof(DiagramDirection), "Diagramma.Mermaid.Syntax"),
-        [typeof(MermaidTheme)] = (nameof(MermaidTheme), "Diagramma.Mermaid"),
-        [typeof(MermaidCurve)] = (nameof(MermaidCurve), "Diagramma.Mermaid"),
-        [typeof(MermaidLinkTarget)] = (nameof(MermaidLinkTarget), "Diagramma.Mermaid"),
-        [typeof(FlowchartNodeShape)] = (nameof(FlowchartNodeShape), "Diagramma.Mermaid.Diagrams.Flowchart"),
-        [typeof(FlowchartEdgeStroke)] = (nameof(FlowchartEdgeStroke), "Diagramma.Mermaid.Diagrams.Flowchart"),
-        [typeof(FlowchartArrowHead)] = (nameof(FlowchartArrowHead), "Diagramma.Mermaid.Diagrams.Flowchart"),
-        [typeof(SequenceParticipantKind)] = (nameof(SequenceParticipantKind), "Diagramma.Mermaid.Diagrams.Sequence"),
-        [typeof(SequenceLineStyle)] = (nameof(SequenceLineStyle), "Diagramma.Mermaid.Diagrams.Sequence"),
-        [typeof(SequenceArrowHead)] = (nameof(SequenceArrowHead), "Diagramma.Mermaid.Diagrams.Sequence"),
-        [typeof(SequenceArrow)] = (nameof(SequenceArrow), "Diagramma.Mermaid"),
-        [typeof(ClassMemberVisibility)] = (nameof(ClassMemberVisibility), "Diagramma.Mermaid.Diagrams.Class"),
-        [typeof(ClassMemberClassifier)] = (nameof(ClassMemberClassifier), "Diagramma.Mermaid.Diagrams.Class"),
-        [typeof(ClassRelationKind)] = (nameof(ClassRelationKind), "Diagramma.Mermaid"),
-        [typeof(EntityCardinality)] = (nameof(EntityCardinality), "Diagramma.Mermaid.Diagrams.Entity"),
-        [typeof(EntityKeys)] = (nameof(EntityKeys), "Diagramma.Mermaid.Diagrams.Entity"),
-        [typeof(GanttTags)] = (nameof(GanttTags), "Diagramma.Mermaid.Diagrams.Gantt"),
-        [typeof(MindmapNodeShape)] = (nameof(MindmapNodeShape), "Diagramma.Mermaid.Diagrams.Mindmap"),
-        [typeof(GitCommitType)] = (nameof(GitCommitType), "Diagramma.Mermaid.Diagrams.Git"),
-        [typeof(RadarGraticule)] = (nameof(RadarGraticule), "Diagramma.Mermaid.Diagrams.Radar"),
-        [typeof(CynefinDomainKind)] = (nameof(CynefinDomainKind), "Diagramma.Mermaid.Diagrams.Cynefin"),
-        [typeof(WardleyStrategy)] = (nameof(WardleyStrategy), "Diagramma.Mermaid.Diagrams.Wardley"),
-        [typeof(Diagramma.Mermaid.Diagrams.Wardley.WardleyFlow)] = (nameof(Diagramma.Mermaid.Diagrams.Wardley.WardleyFlow), "Diagramma.Mermaid.Diagrams.Wardley"),
-        [typeof(KanbanPriority)] = (nameof(KanbanPriority), "Diagramma.Mermaid"),
-        [typeof(BlockShape)] = (nameof(BlockShape), "Diagramma.Mermaid.Diagrams.Block"),
-        [typeof(BlockArrowDirection)] = (nameof(BlockArrowDirection), "Diagramma.Mermaid.Diagrams.Block"),
-        [typeof(ArchitecturePort)] = (nameof(ArchitecturePort), "Diagramma.Mermaid.Diagrams.Architecture"),
-        [typeof(ArchitectureArrows)] = (nameof(ArchitectureArrows), "Diagramma.Mermaid"),
-        [typeof(RequirementKind)] = (nameof(RequirementKind), "Diagramma.Mermaid.Diagrams.Requirement"),
-        [typeof(RequirementRelationKind)] = (nameof(RequirementRelationKind), "Diagramma.Mermaid.Diagrams.Requirement"),
-        [typeof(RequirementRisk)] = (nameof(RequirementRisk), "Diagramma.Mermaid"),
-        [typeof(RequirementMethod)] = (nameof(RequirementMethod), "Diagramma.Mermaid"),
-        [typeof(C4DiagramKind)] = (nameof(C4DiagramKind), "Diagramma.Mermaid.Diagrams.C4"),
-        [typeof(C4RelationKind)] = (nameof(C4RelationKind), "Diagramma.Mermaid.Diagrams.C4"),
-        [typeof(UseCaseFigure)] = (nameof(UseCaseFigure), "Diagramma.Mermaid"),
-        [typeof(MermaidBuilder)] = (nameof(MermaidBuilder), "Diagramma.Mermaid"),
-        [typeof(ZenUmlParticipantKind)] = (nameof(ZenUmlParticipantKind), "Diagramma.Mermaid.Diagrams.ZenUml"),
+    private static readonly Dictionary<Type, string> s_types = new() {
+        [typeof(DiagramDirection)] = nameof(DiagramDirection),
+        [typeof(MermaidTheme)] = nameof(MermaidTheme),
+        [typeof(MermaidCurve)] = nameof(MermaidCurve),
+        [typeof(MermaidLinkTarget)] = nameof(MermaidLinkTarget),
+        [typeof(FlowchartNodeShape)] = nameof(FlowchartNodeShape),
+        [typeof(FlowchartEdgeStroke)] = nameof(FlowchartEdgeStroke),
+        [typeof(FlowchartArrowHead)] = nameof(FlowchartArrowHead),
+        [typeof(SequenceParticipantKind)] = nameof(SequenceParticipantKind),
+        [typeof(SequenceLineStyle)] = nameof(SequenceLineStyle),
+        [typeof(SequenceArrowHead)] = nameof(SequenceArrowHead),
+        [typeof(SequenceArrow)] = nameof(SequenceArrow),
+        [typeof(ClassMemberVisibility)] = nameof(ClassMemberVisibility),
+        [typeof(ClassMemberClassifier)] = nameof(ClassMemberClassifier),
+        [typeof(ClassRelationKind)] = nameof(ClassRelationKind),
+        [typeof(EntityCardinality)] = nameof(EntityCardinality),
+        [typeof(EntityKeys)] = nameof(EntityKeys),
+        [typeof(GanttTags)] = nameof(GanttTags),
+        [typeof(MindmapNodeShape)] = nameof(MindmapNodeShape),
+        [typeof(GitCommitType)] = nameof(GitCommitType),
+        [typeof(RadarGraticule)] = nameof(RadarGraticule),
+        [typeof(CynefinDomainKind)] = nameof(CynefinDomainKind),
+        [typeof(WardleyStrategy)] = nameof(WardleyStrategy),
+        [typeof(WardleyFlow)] = nameof(WardleyFlow),
+        [typeof(KanbanPriority)] = nameof(KanbanPriority),
+        [typeof(BlockShape)] = nameof(BlockShape),
+        [typeof(BlockArrowDirection)] = nameof(BlockArrowDirection),
+        [typeof(ArchitecturePort)] = nameof(ArchitecturePort),
+        [typeof(ArchitectureArrows)] = nameof(ArchitectureArrows),
+        [typeof(RequirementKind)] = nameof(RequirementKind),
+        [typeof(RequirementRelationKind)] = nameof(RequirementRelationKind),
+        [typeof(RequirementRisk)] = nameof(RequirementRisk),
+        [typeof(RequirementMethod)] = nameof(RequirementMethod),
+        [typeof(C4DiagramKind)] = nameof(C4DiagramKind),
+        [typeof(C4RelationKind)] = nameof(C4RelationKind),
+        [typeof(UseCaseFigure)] = nameof(UseCaseFigure),
+        [typeof(MermaidBuilder)] = nameof(MermaidBuilder),
+        [typeof(ZenUmlParticipantKind)] = nameof(ZenUmlParticipantKind),
     };
 
-    /// <summary>A type of the library as the program writes it, and the namespace it then needs.</summary>
-    public static (string Name, string Namespace) Of<T>() => s_types[typeof(T)];
+    /// <summary>A type of the library as the program writes it.</summary>
+    public static string Of<T>() => s_types[typeof(T)];
 }

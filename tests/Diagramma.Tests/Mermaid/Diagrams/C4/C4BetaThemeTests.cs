@@ -1,5 +1,5 @@
 using Diagramma.Imaging;
-using Diagramma.Layout.Pixels;
+using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.C4;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.C4;

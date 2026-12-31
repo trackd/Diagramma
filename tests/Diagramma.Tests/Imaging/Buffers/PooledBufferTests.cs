@@ -2,8 +2,6 @@ using System.Buffers;
 using System.Diagnostics.Tracing;
 using System.Numerics;
 using System.Runtime.InteropServices;
-using Diagramma.Imaging;
-using Diagramma.Layout;
 using Diagramma.Mermaid;
 using Diagramma.Rendering;
 

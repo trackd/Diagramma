@@ -61,7 +61,6 @@ Create diagrams dynamically from your own data. Names are always text, never Mer
 
 ```csharp
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Syntax;
 
 Step[] morning = [
     new("Coffee", "Stand-up"),

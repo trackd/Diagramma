@@ -1,8 +1,6 @@
 using System.Globalization;
 using System.Text;
 using Diagramma.Editor;
-using Diagramma.Imaging;
-using Diagramma.Layout;
 using Diagramma.Mermaid;
 using Diagramma.Mermaid.Syntax;
 using Diagramma.Rendering;

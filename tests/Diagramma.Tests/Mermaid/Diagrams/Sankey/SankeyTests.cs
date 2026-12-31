@@ -1,6 +1,4 @@
-using Diagramma.Layout;
-using Diagramma.Charts;
-using Diagramma.Imaging;
+using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Sankey;
 using Diagramma.Mermaid.Parsing;
 using System.Xml.Linq;

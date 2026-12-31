@@ -37,7 +37,6 @@ gantt
 
 ```csharp
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Gantt;
 
 var diagram = MermaidDiagram.Gantt()
     .Title("Launch of the new app")
@@ -205,7 +204,6 @@ gitGraph
 
 ```csharp
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Git;
 
 var diagram = MermaidDiagram.GitGraph()
     .Commit("1.0 work")
@@ -252,7 +250,6 @@ mindmap
 
 ```csharp
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Mindmap;
 
 var diagram = MermaidDiagram.Mindmap("Launch", MindmapNodeShape.Circle)
     .Topic("Who for", whoFor => whoFor
@@ -413,7 +410,6 @@ cynefin-beta
 
 ```csharp
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Cynefin;
 
 var diagram = MermaidDiagram.Cynefin()
     .Title("Which kind of problem is it?")

@@ -1,6 +1,3 @@
-using Diagramma.Layout;
-using Diagramma.Mermaid.Parsing;
-
 namespace Diagramma.Imaging.Svg;
 
 /// <summary>What a colour paints, which decides the variable a colour that several variables hold is written as.</summary>

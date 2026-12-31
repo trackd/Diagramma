@@ -1,4 +1,5 @@
-namespace Diagramma.Imaging;
+using Diagramma.Imaging;
+namespace Diagramma;
 
 /// <summary>How a terminal is told to show an image. SVG and PNG files have calls of their own: <see cref="ImageRenderer.WriteSvg(PixelScene, IBufferWriter{byte}, ImageOptions?, CancellationToken)"/> and <see cref="ImageRenderer.WritePng(PixelScene, IBufferWriter{byte}, ImageOptions?, CancellationToken)"/>.</summary>
 public enum ImageProtocol : byte {
@@ -330,7 +331,7 @@ public sealed class ImageRenderer {
     /// <returns>The bytes of the PNG file.</returns>
     /// <exception cref="MermaidException">
     /// The raster would exceed <see cref="PixelScene.MaxRasterPixels"/>. A diagram from text a host does not trust can ask for that
-    /// (its arrange reports <see cref="Mermaid.Syntax.DiagnosticCode.RasterTooLarge"/>); <see cref="TryRenderPng"/> does not throw.
+    /// (its arrange reports <see cref="DiagnosticCode.RasterTooLarge"/>); <see cref="TryRenderPng"/> does not throw.
     /// </exception>
     /// <exception cref="ArgumentOutOfRangeException">A cell layout has nothing to draw, and a PNG has at least one pixel.</exception>
     public byte[] RenderPng(PixelScene scene, ImageOptions? options = null, CancellationToken cancellationToken = default) {

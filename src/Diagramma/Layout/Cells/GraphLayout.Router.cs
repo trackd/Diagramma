@@ -284,7 +284,7 @@ internal static partial class GraphLayout {
         /// The search steps one render may take, over every layout it tries and every link it routes. Each router's own budget is large
         /// enough for a hard drawing, and a render may lay a drawing out dozens of times. The corpus drawing with the most steps
         /// takes 72,184 (a C4 example); a hard one that still draws took 12,770,000. Past it no search runs: a link takes a straight route, with
-        /// <see cref="Mermaid.Syntax.DiagnosticCode.StraightRoutes"/>. Steps, not time, so that a drawing is the same everywhere.
+        /// <see cref="DiagnosticCode.StraightRoutes"/>. Steps, not time, so that a drawing is the same everywhere.
         /// </summary>
         internal const long RenderSteps = 13_000_000;
 

@@ -1,6 +1,6 @@
 using System.Numerics;
-using Diagramma.Imaging;
 using Diagramma.Layout.Pixels;
+using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Parsing.Configuration;
 
@@ -105,8 +105,8 @@ public sealed class LayoutEngineTests {
         using MermaidDocument named = Arranged($"---\nconfig:\n  layout: {name}\n---\n{body}", out PixelScene? actual);
         Assert.NotNull(expected);
         Assert.NotNull(actual);
-        var renderer = new Diagramma.Imaging.ImageRenderer();
-        Assert.NotEqual(renderer.RenderSvg(expected, new Diagramma.Imaging.ImageOptions()), renderer.RenderSvg(actual, new Diagramma.Imaging.ImageOptions()));
+        var renderer = new Diagramma.ImageRenderer();
+        Assert.NotEqual(renderer.RenderSvg(expected, new Diagramma.ImageOptions()), renderer.RenderSvg(actual, new Diagramma.ImageOptions()));
         Diagnostic[] warnings = [.. named.Diagnostics.ToArray().Where(d => d.Severity == DiagnosticSeverity.Warning)];
         if (name != "swimlane" || body.StartsWith("flowchart", StringComparison.Ordinal)) {
             Assert.Empty(warnings);
@@ -170,8 +170,8 @@ public sealed class LayoutEngineTests {
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.NotNull(expected);
         Assert.NotNull(actual);
-        var renderer = new Diagramma.Imaging.ImageRenderer();
-        Assert.Equal(same, renderer.RenderSvg(expected, new Diagramma.Imaging.ImageOptions()) == renderer.RenderSvg(actual, new Diagramma.Imaging.ImageOptions()));
+        var renderer = new Diagramma.ImageRenderer();
+        Assert.Equal(same, renderer.RenderSvg(expected, new Diagramma.ImageOptions()) == renderer.RenderSvg(actual, new Diagramma.ImageOptions()));
     }
 
     [Theory]

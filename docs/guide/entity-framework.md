@@ -96,8 +96,8 @@ provider, it throws an `InvalidOperationException`.
 ## Add to it
 
 ```csharp
+using Diagramma;
 using Diagramma.EntityFrameworkCore;
-using Diagramma.Layout;
 
 string svg = context.Model.ToEntityDiagram()
     .Entity("Warehouse")

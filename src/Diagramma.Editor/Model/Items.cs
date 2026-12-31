@@ -1,3 +1,4 @@
+using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Architecture;
 using Diagramma.Mermaid.Diagrams.Block;
 using Diagramma.Mermaid.Diagrams.C4;

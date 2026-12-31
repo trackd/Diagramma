@@ -1,9 +1,8 @@
+using Diagramma.Mermaid;
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
-using Diagramma.Charts;
 using Diagramma.Mermaid.Diagrams.Treemap;
-using Diagramma.Mermaid.Parsing;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Treemap;
 

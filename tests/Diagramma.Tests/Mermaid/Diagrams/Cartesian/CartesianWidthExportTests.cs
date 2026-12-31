@@ -1,6 +1,6 @@
 using System.Xml.Linq;
-using Diagramma.Imaging;
 using Diagramma.Charts;
+using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Cartesian;
 

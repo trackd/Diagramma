@@ -2,7 +2,6 @@ using System.Buffers;
 using System.Globalization;
 using System.Numerics;
 using System.Runtime.CompilerServices;
-using Diagramma.Imaging;
 using Diagramma.Layout.Pixels;
 using Diagramma.Mermaid.Parsing;
 using static Diagramma.Mermaid.Parsing.Styles.StyleDirectives;

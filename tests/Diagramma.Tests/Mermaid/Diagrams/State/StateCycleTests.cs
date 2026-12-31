@@ -1,6 +1,5 @@
-using Diagramma.Layout.Pixels;
+using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.State;
-using Diagramma.Mermaid.Parsing;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.State;
 

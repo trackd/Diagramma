@@ -1,6 +1,4 @@
-using Diagramma.Layout;
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Syntax;
 using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Mermaid;

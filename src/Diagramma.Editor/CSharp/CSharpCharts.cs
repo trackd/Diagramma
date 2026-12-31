@@ -227,7 +227,7 @@ internal sealed class CSharpGantt(SourceModel model, CSharpCode code) : CSharpDi
         return $"TimeSpan.{unit}({CSharpText.Number(count)})";
     }
 
-    private string Tags(GanttTags tags) {
+    private static string Tags(GanttTags tags) {
         var parts = new List<string>();
         foreach (GanttTags tag in (GanttTags[])[GanttTags.Done, GanttTags.Active, GanttTags.Critical, GanttTags.Milestone, GanttTags.Vertical]) {
             if ((tags & tag) != 0)

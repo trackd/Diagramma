@@ -1,7 +1,7 @@
+using Diagramma.Mermaid;
 using System.Buffers;
 using System.Buffers.Text;
 using System.Text;
-using Diagramma.Mermaid.Syntax;
 
 namespace Diagramma.Editor.Web;
 

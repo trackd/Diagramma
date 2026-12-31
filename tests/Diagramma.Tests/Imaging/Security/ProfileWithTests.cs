@@ -1,6 +1,6 @@
+using Diagramma.Mermaid;
 using System.Collections;
 using System.Reflection;
-using Diagramma.Layout;
 
 namespace Diagramma.Tests.Imaging.Security;
 

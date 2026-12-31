@@ -5,14 +5,7 @@ using System.Runtime.CompilerServices;
 using Diagramma.Charts;
 using Diagramma.Editor;
 using Diagramma.Imaging;
-using Diagramma.Layout;
-using Diagramma.Mermaid.Diagrams.Architecture;
-using Diagramma.Mermaid.Diagrams.Block;
-using Diagramma.Mermaid.Diagrams.C4;
-using Diagramma.Mermaid.Diagrams.Cynefin;
-using Diagramma.Mermaid.Diagrams.Mindmap;
-using Diagramma.Mermaid.Diagrams.Radar;
-using Diagramma.Mermaid.Diagrams.Requirement;
+using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Guide;
 

@@ -1,5 +1,3 @@
-using Diagramma.Mermaid.Diagrams.Flowchart;
-
 namespace Diagramma.Mermaid;
 
 /// <summary>How an edge of a flowchart looks. The default is a thin line with an arrowhead at its end.</summary>

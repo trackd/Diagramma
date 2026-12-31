@@ -1,4 +1,3 @@
-using Diagramma.Charts;
 using Diagramma.Mermaid.Parsing;
 
 namespace Diagramma.Mermaid.Diagrams.Sankey;

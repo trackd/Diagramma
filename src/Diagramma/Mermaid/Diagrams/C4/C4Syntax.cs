@@ -2,20 +2,6 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Diagramma.Mermaid.Diagrams.C4;
 
-/// <summary>What a C4 diagram is about.</summary>
-public enum C4DiagramKind : byte {
-    /// <summary>The people and systems around one system.</summary>
-    Context,
-    /// <summary>The applications and stores of a system.</summary>
-    Container,
-    /// <summary>The parts of a container.</summary>
-    Component,
-    /// <summary>How parts work together step by step: its relations are numbered.</summary>
-    Dynamic,
-    /// <summary>What runs on which machine.</summary>
-    Deployment,
-}
-
 /// <summary>The macro of a <see cref="C4Element"/>.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public enum C4ElementKind : byte {
@@ -80,24 +66,6 @@ public enum C4BoundaryKind : byte {
     NodeLeft,
     /// <summary>Node right.</summary>
     NodeRight,
-}
-
-/// <summary>Where a C4 relation has its arrowheads, or which way it goes.</summary>
-public enum C4RelationKind : byte {
-    /// <summary>An arrowhead at its end.</summary>
-    OneWay,
-    /// <summary>An arrowhead at both ends.</summary>
-    TwoWay,
-    /// <summary>An arrowhead at its start.</summary>
-    Back,
-    /// <summary>An arrowhead at its end, and leaves at the top in text output.</summary>
-    Up,
-    /// <summary>An arrowhead at its end, and leaves at the bottom in text output.</summary>
-    Down,
-    /// <summary>An arrowhead at its end, and leaves at the left in text output.</summary>
-    Left,
-    /// <summary>An arrowhead at its end, and leaves at the right in text output.</summary>
-    Right,
 }
 
 /// <summary>The macro of a <see cref="C4Style"/>.</summary>

@@ -1,7 +1,5 @@
+using Diagramma.Mermaid;
 using System.Text.Json;
-using Diagramma.Mermaid.Diagrams.Cynefin;
-using Diagramma.Mermaid.Diagrams.Flowchart;
-using Diagramma.Mermaid.Diagrams.Mindmap;
 
 namespace Diagramma.Tests.Mermaid.Generation;
 

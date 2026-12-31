@@ -1,5 +1,3 @@
-using Diagramma.Layout.Pixels;
-
 namespace Diagramma.Mermaid.Diagrams.State;
 
 /// <summary>Retains the final native URL declaration on visible root states.</summary>

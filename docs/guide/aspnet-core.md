@@ -57,7 +57,7 @@ When the text comes from the request, anyone can write it. This program draws it
 and lets only as many requests draw at the same time as there are processors:
 
 ```csharp
-using Diagramma.Layout;
+using Diagramma;
 using Diagramma.Mermaid;
 using Microsoft.AspNetCore.RateLimiting;
 

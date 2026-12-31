@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Numerics;
 using System.Text;
 using Diagramma.Imaging;
-using Diagramma.Layout;
+using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Railroad;
 

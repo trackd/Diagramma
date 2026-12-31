@@ -1,8 +1,5 @@
-using Diagramma.Layout;
 using System.Text.Json;
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Syntax;
-using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Mermaid.Diagnostics;
 

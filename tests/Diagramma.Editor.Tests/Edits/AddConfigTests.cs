@@ -21,7 +21,7 @@ public sealed class AddConfigTests {
     [Fact]
     public void ADirective_WinsOverThem() {
         string source = Apply("%%{init: {'theme': 'forest'}}%%\nflowchart LR\nA --> B", """{ "theme": "dark" }""");
-        var plain = new Layout.PixelLayoutOptions { IncludeSource = false };
+        var plain = new PixelLayoutOptions { IncludeSource = false };
         Assert.Equal(MermaidDiagram.ToSvg("---\nconfig:\n  theme: forest\n---\nflowchart LR\nA --> B", layout: plain), MermaidDiagram.ToSvg(source, layout: plain));
     }
 

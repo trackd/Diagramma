@@ -1,4 +1,5 @@
 using Diagramma.Imaging;
+using Diagramma.Mermaid;
 using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Imaging.Security;

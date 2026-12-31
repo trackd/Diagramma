@@ -1,9 +1,6 @@
 using Diagramma.Fonts.Windows;
-using Diagramma.Imaging;
-using Diagramma.Layout;
 using Diagramma.Mermaid;
 using Diagramma.Rendering;
-using Diagramma.Text;
 using System.Globalization;
 using System.Numerics;
 using System.Xml.Linq;

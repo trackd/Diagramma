@@ -1,16 +1,6 @@
+using Diagramma.Mermaid;
 using System.Text.Json;
-using Diagramma.Mermaid.Diagrams.Architecture;
-using Diagramma.Mermaid.Diagrams.Block;
-using Diagramma.Mermaid.Diagrams.C4;
-using Diagramma.Mermaid.Diagrams.Cynefin;
 using Diagramma.Mermaid.Diagrams.Entity;
-using Diagramma.Mermaid.Diagrams.Flowchart;
-using Diagramma.Mermaid.Diagrams.Git;
-using Diagramma.Mermaid.Diagrams.Mindmap;
-using Diagramma.Mermaid.Diagrams.Radar;
-using Diagramma.Mermaid.Diagrams.Requirement;
-using Diagramma.Mermaid.Diagrams.Wardley;
-using Diagramma.Mermaid.Diagrams.ZenUml;
 using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Mermaid.Generation;

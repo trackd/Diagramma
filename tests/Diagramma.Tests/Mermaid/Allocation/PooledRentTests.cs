@@ -1,5 +1,6 @@
 using System.Buffers;
 using Diagramma.Imaging;
+using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Allocation;
 

@@ -1,5 +1,5 @@
+using Diagramma.Mermaid;
 using System.Diagnostics.CodeAnalysis;
-using Diagramma.Mermaid.Syntax;
 
 namespace Diagramma.Editor;
 

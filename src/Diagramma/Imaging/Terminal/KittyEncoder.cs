@@ -2,50 +2,6 @@ using System.IO.Compression;
 
 namespace Diagramma.Imaging;
 
-/// <summary>What a kitty delete command (<c>a=d</c>) asks for besides removing the placements.</summary>
-[Flags]
-public enum KittyDeleteOptions : byte {
-    /// <summary>Keep the image data (<c>d=i</c>) and let the terminal reply.</summary>
-    None = 0,
-    /// <summary>Also free the image data (<c>d=I</c> rather than <c>d=i</c>).</summary>
-    FreeData = 1,
-    /// <summary>Suppress the terminal's reply (<c>q=2</c>).</summary>
-    Quiet = 2,
-}
-
-/// <summary>Pixel format sent to a kitty-protocol terminal.</summary>
-public enum KittyFormat : byte {
-    /// <summary><c>f=32</c>: four bytes per pixel, R, G, B, A.</summary>
-    Rgba,
-    /// <summary><c>f=24</c>: three bytes per pixel; alpha is dropped. Smaller, for opaque images.</summary>
-    Rgb,
-}
-
-/// <summary>
-/// Options for one kitty graphics transmit-and-display command (<c>a=T</c>). Zero ids and sizes are omitted.
-/// The default sends RGBA, uncompressed, in quiet mode.
-/// </summary>
-public readonly record struct KittyOptions {
-    /// <summary>Image id (<c>i=</c>); 0 omits it. Keep ids stable to replace or delete an image later.</summary>
-    public uint ImageId { get; init; }
-    /// <summary>Placement id (<c>p=</c>); 0 omits it.</summary>
-    public uint PlacementId { get; init; }
-    /// <summary>Columns to scale the image into (<c>c=</c>); 0 omits it.</summary>
-    public int Columns { get; init; }
-    /// <summary>Rows to scale the image into (<c>r=</c>); 0 omits it.</summary>
-    public int Rows { get; init; }
-    /// <summary>Z-index (<c>z=</c>); 0 omits it. Negative values put the image under the terminal's text, which suits host-drawn labels.</summary>
-    public int ZIndex { get; init; }
-    /// <summary>Pixel format (<c>f=</c>).</summary>
-    public KittyFormat Format { get; init; }
-    /// <summary>Whether to compress the pixels (<c>o=z</c>).</summary>
-    public bool Compress { get; init; }
-    /// <summary>Let the terminal answer with OK or error replies; by default <c>q=2</c> silences them.</summary>
-    public bool Responses { get; init; }
-    /// <summary>Leave the cursor where it was (<c>C=1</c>) instead of moving it past the image.</summary>
-    public bool KeepCursor { get; init; }
-}
-
 /// <summary>
 /// Kitty graphics protocol commands for an image that <see cref="ImageRenderer"/> has written under a <see cref="KittyOptions.ImageId"/>:
 /// <see cref="Place(IBufferWriter{char}, in KittyOptions)"/> shows it again (moved or resized) without resending pixels, and

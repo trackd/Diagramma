@@ -1,4 +1,4 @@
-namespace Diagramma.Layout;
+namespace Diagramma;
 
 /// <summary>
 /// Gives the pixels of the images that flowcharts and swimlanes name, and of those in labels under <see cref="PixelLayoutOptions.ImageLabels"/>.

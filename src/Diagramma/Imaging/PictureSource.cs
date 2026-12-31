@@ -7,7 +7,7 @@ using System.Text.Unicode;
 namespace Diagramma.Imaging;
 
 /// <summary>
-/// The Mermaid source inside a picture (<see cref="Layout.PixelLayoutOptions.IncludeSource"/>): in an SVG a <c>&lt;source&gt;</c> of
+/// The Mermaid source inside a picture (<see cref="PixelLayoutOptions.IncludeSource"/>): in an SVG a <c>&lt;source&gt;</c> of
 /// <see cref="Namespace"/> in the <c>&lt;metadata&gt;</c>, in a PNG an <c>iTXt</c> chunk with the keyword <c>Mermaid</c>. Reading takes
 /// files of strangers: it goes through a file once, looks at the first source only, never holds more than <see cref="MaxBytes"/> of
 /// text, knows no DTD and no entities but XML's own five, and answers false to whatever is damaged.

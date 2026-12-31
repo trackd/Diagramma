@@ -1,4 +1,3 @@
-using Diagramma.Imaging;
 using D = Diagramma.Mermaid.Diagrams;
 
 namespace Diagramma.Mermaid.Parsing.Styles;
@@ -6,7 +5,7 @@ namespace Diagramma.Mermaid.Parsing.Styles;
 /// <summary>
 /// The class names Mermaid 13 keeps on a diagram's SVG (v13/docs/MIGRATION.md, "CSS targeting the SVG" and each type's SVG
 /// structure): the root's <c>mermaid mermaid-&lt;type&gt;</c> and, for the types whose part classes it lists, the class of a
-/// node, group, edge and note. <see cref="Imaging.SvgOptions.CssVariables"/> writes them, on the root and on the part regions.
+/// node, group, edge and note. <see cref="SvgOptions.CssVariables"/> writes them, on the root and on the part regions.
 /// </summary>
 internal sealed class SvgClassNames {
     private SvgClassNames(string root, string? node = null, string? group = null, string? edge = null, string? note = null,
@@ -26,7 +25,7 @@ internal sealed class SvgClassNames {
     /// <summary>How the type names its parts in <c>data-ast</c>.</summary>
     internal SvgAstScheme Ast { get; }
 
-    /// <summary>The <c>data-ast</c> ids of one drawing's parts, where its layout was asked for them (<see cref="Layout.PixelLayoutOptions.DataAst"/>).</summary>
+    /// <summary>The <c>data-ast</c> ids of one drawing's parts, where its layout was asked for them (<see cref="PixelLayoutOptions.DataAst"/>).</summary>
     internal string?[]? AstIds { get; private init; }
 
     /// <summary>These, for the one drawing whose parts have <paramref name="ids"/>.</summary>

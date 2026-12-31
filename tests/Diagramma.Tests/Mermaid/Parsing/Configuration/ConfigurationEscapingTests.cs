@@ -1,9 +1,9 @@
 using System.Text.Json;
 using System.Xml.Linq;
 using Diagramma.Imaging;
+using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Flowchart;
 using Diagramma.Mermaid.Diagrams.Sankey;
-using Diagramma.Mermaid.Parsing;
 
 namespace Diagramma.Tests.Mermaid.Parsing.Configuration;
 

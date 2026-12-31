@@ -1,7 +1,6 @@
-using Diagramma.Imaging;
 using Diagramma.Rendering;
 
-namespace Diagramma.Layout;
+namespace Diagramma;
 
 /// <summary>Which links a drawing keeps (<see cref="SecurityProfile.Links"/>).</summary>
 public enum LinkPolicy : byte {
@@ -65,7 +64,7 @@ public enum ReferencePolicy : byte {
 /// </para>
 /// <para>
 /// With or without a profile, a source that nests deeper than the calling thread's stack holds is refused with
-/// <see cref="Mermaid.Syntax.DiagnosticCode.NestingTooDeep"/>. .NET keeps 128 KB in reserve for that, so a thread with a small stack, such as 256 KB,
+/// <see cref="DiagnosticCode.NestingTooDeep"/>. .NET keeps 128 KB in reserve for that, so a thread with a small stack, such as 256 KB,
 /// refuses deep nesting sooner than the caps say; a larger stack avoids it.
 /// </para>
 /// </remarks>
@@ -145,11 +144,11 @@ public sealed partial record SecurityProfile {
     public bool KeepCallbacks { get; init; } = true;
     /// <summary>Input: what labels, part texts and SVG text do with BiDi controls; <see cref="BidiPolicy.Default"/> says it per output.</summary>
     public BidiPolicy Bidi { get; init; }
-    /// <summary>Input: the longest source arrange reads, in UTF-16 characters; a longer one is <see cref="Mermaid.Syntax.DiagnosticCode.SourceOverSecurityLimit"/>. 0 for no limit.</summary>
+    /// <summary>Input: the longest source arrange reads, in UTF-16 characters; a longer one is <see cref="DiagnosticCode.SourceOverSecurityLimit"/>. 0 for no limit.</summary>
     public int MaxSourceLength { get; init; }
     /// <summary>
     /// Input: the types of diagram that are drawn; null, the default, for all, and an empty list for none. Another type is refused with
-    /// <see cref="Mermaid.Syntax.DiagnosticCode.DiagramTypeNotAllowed"/>, also as a diagram embedded in another. A call that takes a source
+    /// <see cref="DiagnosticCode.DiagramTypeNotAllowed"/>, also as a diagram embedded in another. A call that takes a source
     /// refuses it before its type's parser runs. A type counts under each name it has, such as <c>graph</c> and <c>flowchart</c>; a swimlane
     /// diagram is <see cref="DiagramType.Swimlane"/> and no flowchart. The list is copied.
     /// </summary>
@@ -177,14 +176,14 @@ public sealed partial record SecurityProfile {
     public bool UseSourceConfig { get; init; } = true;
     /// <summary>
     /// Input: how long the layout of a drawing may take. One that takes longer is stopped, for the largest diagrams about a tenth of a second late,
-    /// and refused with <see cref="Mermaid.Syntax.DiagnosticCode.DeadlineExceeded"/>. Null for no deadline.
+    /// and refused with <see cref="DiagnosticCode.DeadlineExceeded"/>. Null for no deadline.
     /// </summary>
     /// <remarks>
     /// <para>It is no limit for reading the source before it or writing the drawing after it. A <see cref="CancellationToken"/> stops the writing too.</para>
     /// <para>With a deadline, the search for the paths of links also gets fewer steps. In text and in the cell grid (<see cref="LayoutMode.Cells"/>) it
-    /// gets 4,000,000 and not 13,000,000; a drawing that needs more is refused with <see cref="Mermaid.Syntax.DiagnosticCode.DrawingTooLarge"/>. In a
+    /// gets 4,000,000 and not 13,000,000; a drawing that needs more is refused with <see cref="DiagnosticCode.DrawingTooLarge"/>. In a
     /// layout with lanes it gets at most 40,000,000 and not 130,000,000; the links that are left then get plain paths, with a
-    /// <see cref="Mermaid.Syntax.DiagnosticCode.StraightRoutes"/> warning.</para>
+    /// <see cref="DiagnosticCode.StraightRoutes"/> warning.</para>
     /// </remarks>
     public TimeSpan? Deadline { get; init; }
 

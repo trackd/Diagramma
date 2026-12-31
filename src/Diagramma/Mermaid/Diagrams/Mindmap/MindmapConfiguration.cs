@@ -1,7 +1,5 @@
 using System.Globalization;
 using Diagramma.Layout;
-using Diagramma.Layout.Pixels;
-using Diagramma.Mermaid.Parsing;
 using static Diagramma.Mermaid.Parsing.Configuration.ConfigurationNumbers;
 using static Diagramma.Mermaid.Parsing.Configuration.ThemeReader;
 using Setting = Diagramma.Mermaid.Parsing.Configuration.ConfigurationNumbers.Setting;

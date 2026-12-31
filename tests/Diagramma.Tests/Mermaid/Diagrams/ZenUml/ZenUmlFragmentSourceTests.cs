@@ -1,4 +1,5 @@
-using Diagramma.Mermaid.Diagrams.ZenUml;
+using Diagramma.Mermaid;
+
 
 namespace Diagramma.Tests.Mermaid.Diagrams.ZenUml;
 

@@ -1,4 +1,4 @@
-namespace Diagramma.Layout;
+namespace Diagramma;
 
 /// <summary>Finds the style of classes that a mindmap, Kanban board or tree view names but does not define.</summary>
 /// <remarks>

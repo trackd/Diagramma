@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using System.Xml.Linq;
 using Diagramma.Imaging;
+using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Sequence;
 

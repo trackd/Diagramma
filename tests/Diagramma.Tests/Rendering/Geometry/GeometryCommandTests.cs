@@ -1,7 +1,7 @@
+using Diagramma.Mermaid;
 using System.Numerics;
 using System.Text;
 using System.Xml.Linq;
-using Diagramma.Imaging;
 using Diagramma.Tests.Imaging;
 
 namespace Diagramma.Tests.Rendering.Geometry;

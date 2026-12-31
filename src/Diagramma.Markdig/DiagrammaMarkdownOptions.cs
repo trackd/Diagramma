@@ -1,5 +1,3 @@
-using Diagramma.Layout;
-
 namespace Diagramma.Markdig;
 
 /// <summary>How the diagrams of a Markdown text are drawn. New options draw as Mermaid 13 does, for diagrams from strangers.</summary>

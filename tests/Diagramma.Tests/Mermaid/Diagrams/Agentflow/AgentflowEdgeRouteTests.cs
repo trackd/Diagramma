@@ -1,6 +1,5 @@
+using Diagramma.Mermaid;
 using System.Numerics;
-using Diagramma.Imaging;
-using Diagramma.Mermaid.Parsing;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Agentflow;
 

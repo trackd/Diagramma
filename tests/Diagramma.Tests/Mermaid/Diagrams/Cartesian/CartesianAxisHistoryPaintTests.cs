@@ -1,5 +1,5 @@
+using Diagramma.Mermaid;
 using System.Security.Cryptography;
-using Diagramma.Imaging;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Cartesian;
 

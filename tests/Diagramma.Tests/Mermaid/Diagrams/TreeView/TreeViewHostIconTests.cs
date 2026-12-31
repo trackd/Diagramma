@@ -1,9 +1,8 @@
+using Diagramma.Mermaid;
 using System.Globalization;
 using System.Numerics;
 using System.Xml.Linq;
-using Diagramma.Imaging;
 using Diagramma.Mermaid.Diagrams.TreeView;
-using Diagramma.Mermaid.Parsing;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.TreeView;
 

@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Diagramma.Layout.Pixels;
+using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams;
 using Diagramma.Mermaid.Diagrams.Architecture;
 using Diagramma.Mermaid.Diagrams.Entity;

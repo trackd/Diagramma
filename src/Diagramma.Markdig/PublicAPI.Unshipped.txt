@@ -3,15 +3,15 @@ Diagramma.Markdig.DiagrammaMarkdownOptions
 Diagramma.Markdig.DiagrammaMarkdownOptions.<Clone>$() -> Diagramma.Markdig.DiagrammaMarkdownOptions!
 Diagramma.Markdig.DiagrammaMarkdownOptions.CssClass.get -> string?
 Diagramma.Markdig.DiagrammaMarkdownOptions.CssClass.init -> void
-Diagramma.Markdig.DiagrammaMarkdownOptions.DarkTheme.get -> Diagramma.Layout.DiagramTheme?
+Diagramma.Markdig.DiagrammaMarkdownOptions.DarkTheme.get -> Diagramma.DiagramTheme?
 Diagramma.Markdig.DiagrammaMarkdownOptions.DarkTheme.init -> void
 Diagramma.Markdig.DiagrammaMarkdownOptions.DiagrammaMarkdownOptions() -> void
 Diagramma.Markdig.DiagrammaMarkdownOptions.Equals(Diagramma.Markdig.DiagrammaMarkdownOptions? other) -> bool
-Diagramma.Markdig.DiagrammaMarkdownOptions.Layout.get -> Diagramma.Layout.PixelLayoutOptions?
+Diagramma.Markdig.DiagrammaMarkdownOptions.Layout.get -> Diagramma.PixelLayoutOptions?
 Diagramma.Markdig.DiagrammaMarkdownOptions.Layout.init -> void
-Diagramma.Markdig.DiagrammaMarkdownOptions.Security.get -> Diagramma.Layout.SecurityProfile!
+Diagramma.Markdig.DiagrammaMarkdownOptions.Security.get -> Diagramma.SecurityProfile!
 Diagramma.Markdig.DiagrammaMarkdownOptions.Security.init -> void
-Diagramma.Markdig.DiagrammaMarkdownOptions.Theme.get -> Diagramma.Layout.DiagramTheme?
+Diagramma.Markdig.DiagrammaMarkdownOptions.Theme.get -> Diagramma.DiagramTheme?
 Diagramma.Markdig.DiagrammaMarkdownOptions.Theme.init -> void
 Markdig.DiagrammaMarkdigExtensions
 override Diagramma.Markdig.DiagrammaMarkdownOptions.Equals(object? obj) -> bool

@@ -1,3 +1,4 @@
+using Diagramma.Mermaid;
 using System.Diagnostics.CodeAnalysis;
 using Diagramma.Mermaid.Diagrams.Block;
 using Diagramma.Mermaid.Diagrams.Class;

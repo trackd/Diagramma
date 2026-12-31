@@ -8,6 +8,7 @@
 //   dotnet run --no-cache --file tools/reference/MakeReference.cs -- <new or empty folder>
 // Without --no-cache it runs what it built last, also after a change in src or in ApiReference.cs.
 // ApiReference.cs beside this file makes the pages; tests/Diagramma.Tests/Guide/ReferencePageTests.cs tests them.
+using Diagramma.Mermaid;
 using Diagramma.Tools;
 
 if (args.Length != 1) {

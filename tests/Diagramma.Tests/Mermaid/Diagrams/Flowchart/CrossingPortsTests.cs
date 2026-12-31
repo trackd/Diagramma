@@ -1,7 +1,5 @@
-using Diagramma.Layout;
 using System.Text;
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Syntax;
 using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Flowchart;

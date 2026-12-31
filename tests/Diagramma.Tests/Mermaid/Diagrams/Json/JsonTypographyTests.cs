@@ -1,3 +1,4 @@
+using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Json;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Json;

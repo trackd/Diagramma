@@ -2,7 +2,6 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.RegularExpressions;
 using Diagramma.Charts;
-using Diagramma.Layout;
 using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Guide;

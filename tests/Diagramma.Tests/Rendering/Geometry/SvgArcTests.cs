@@ -1,9 +1,8 @@
+using Diagramma.Mermaid;
 using System.Numerics;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
-using Diagramma.Imaging;
-using Diagramma.Layout.Pixels;
 
 namespace Diagramma.Tests.Rendering.Geometry;
 

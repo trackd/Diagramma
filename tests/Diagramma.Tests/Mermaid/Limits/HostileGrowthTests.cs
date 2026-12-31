@@ -1,11 +1,7 @@
 using System.Numerics;
 using System.Globalization;
 using System.Text;
-using Diagramma.Imaging;
-using Diagramma.Layout;
-using Diagramma.Layout.Pixels;
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Syntax;
 
 namespace Diagramma.Tests.Mermaid.Limits;
 
@@ -175,7 +171,7 @@ public class HostileGrowthTests {
         const int Size = 600;
         var pixels = new byte[Size * Size * 4];
         var painter = new Diagramma.Rendering.Painting.PixelPainter(pixels, Size, Size, new float[Size + 2]);
-        painter.SetInk(new Diagramma.Rendering.RgbaColor(0));
+        painter.SetInk(new Diagramma.RgbaColor(0));
         var curve = new System.Numerics.Vector2[500];
         for (int i = 0; i < curve.Length; i++) {
             (double sin, double cos) = Math.SinCos(i * Math.PI / 2 / curve.Length);
@@ -209,7 +205,7 @@ public class HostileGrowthTests {
         const int Size = 600;
         var pixels = new byte[Size * Size * 4];
         var painter = new Diagramma.Rendering.Painting.PixelPainter(pixels, Size, Size, new float[Size + 2]);
-        painter.SetInk(new Diagramma.Rendering.RgbaColor(0));
+        painter.SetInk(new Diagramma.RgbaColor(0));
         var curve = new System.Numerics.Vector2[400];
         for (int i = 0; i < curve.Length; i++) {
             (double sin, double cos) = Math.SinCos(i * Math.PI / 2 / (curve.Length - 1));

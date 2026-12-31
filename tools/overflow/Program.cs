@@ -7,8 +7,7 @@
 //     process that is stopped after 5 s, six at a time. It lists what took over a second or did not end.
 using System.Collections.Concurrent;
 using System.Diagnostics;
-using Diagramma.Imaging;
-using Diagramma.Layout;
+using Diagramma;
 using Diagramma.Mermaid;
 using Diagramma.Rendering;
 
@@ -82,7 +81,7 @@ static bool Draw(string source, int width) {
     return drawn;
 }
 
-static bool Drawn(Diagramma.Mermaid.Syntax.MermaidDocument document, int width) {
+static bool Drawn(Diagramma.Mermaid.MermaidDocument document, int width) {
     if (width >= 0)
         return MermaidDiagram.TryArrangeText(document, out _, new TextLayoutOptions { Width = width });
     var options = new PixelLayoutOptions { MaxDepth = 1_000, MaxNodes = 10_000, MaxEdges = 10_000 };

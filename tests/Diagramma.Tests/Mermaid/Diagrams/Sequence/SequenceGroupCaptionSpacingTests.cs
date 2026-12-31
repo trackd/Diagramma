@@ -1,3 +1,4 @@
+using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Sequence;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Sequence;

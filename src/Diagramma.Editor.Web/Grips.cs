@@ -1,8 +1,7 @@
 using System.Globalization;
 using System.Numerics;
 using Diagramma.Editor;
-using Diagramma.Imaging;
-using Diagramma.Layout.Pixels;
+using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Cartesian;
 using Diagramma.Mermaid.Diagrams.Radar;
 using Diagramma.Mermaid.Syntax;

@@ -1,6 +1,5 @@
-using Diagramma.Layout;
+using Diagramma.Mermaid;
 using System.Xml.Linq;
-using Diagramma.Imaging;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.State;
 

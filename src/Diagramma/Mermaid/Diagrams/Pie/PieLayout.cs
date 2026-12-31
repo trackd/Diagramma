@@ -1,8 +1,5 @@
-using Diagramma.Charts;
 using System.Linq;
 using System.Numerics;
-using Diagramma.Layout.Pixels;
-using Diagramma.Mermaid.Parsing;
 using static Diagramma.Mermaid.Parsing.Tokens.SyntaxReader;
 using static Diagramma.Rendering.Palette;
 using static Diagramma.Rendering.Scenes.SceneComposer;

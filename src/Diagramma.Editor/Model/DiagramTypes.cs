@@ -1,3 +1,4 @@
+using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Flowchart;
 using Diagramma.Mermaid.Syntax;
 

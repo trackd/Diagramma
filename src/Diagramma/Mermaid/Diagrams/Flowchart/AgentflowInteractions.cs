@@ -1,5 +1,3 @@
-using Diagramma.Mermaid.Parsing;
-
 namespace Diagramma.Mermaid.Diagrams.Flowchart;
 
 /// <summary>Copies inert interaction metadata to original visible identities, never to their collapse redirects.</summary>

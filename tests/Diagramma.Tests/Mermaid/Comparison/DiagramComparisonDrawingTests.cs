@@ -1,6 +1,4 @@
-using Diagramma.Layout;
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Syntax;
 using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Mermaid.Comparison;
@@ -214,11 +212,11 @@ public sealed class DiagramComparisonDrawingTests {
     [Fact]
     public void MarkingAPart_KeepsTheChanges() {
         PixelScene scene = MermaidDiagram.Compare(Before, After).Arrange();
-        string svg = new Diagramma.Imaging.ImageRenderer().RenderSvg(scene);
+        string svg = new Diagramma.ImageRenderer().RenderSvg(scene);
         Assert.True(scene.MarkPart(0));
-        Assert.NotEqual(svg, new Diagramma.Imaging.ImageRenderer().RenderSvg(scene));
+        Assert.NotEqual(svg, new Diagramma.ImageRenderer().RenderSvg(scene));
         Assert.True(scene.MarkPart());
-        Assert.Equal(svg, new Diagramma.Imaging.ImageRenderer().RenderSvg(scene));
+        Assert.Equal(svg, new Diagramma.ImageRenderer().RenderSvg(scene));
     }
 
     [Fact]

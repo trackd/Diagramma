@@ -402,7 +402,7 @@ internal static partial class GraphLayout {
 
     /// <summary>
     /// How many edges of the scene being drawn kept a straight route because the router found none within its budget; the scene parser reports
-    /// <see cref="Mermaid.Syntax.DiagnosticCode.StraightRoutes"/> for them. Each layout attempt counts afresh, and the kept scene is
+    /// <see cref="DiagnosticCode.StraightRoutes"/> for them. Each layout attempt counts afresh, and the kept scene is
     /// always the last attempt's.
     /// </summary>
     [ThreadStatic]

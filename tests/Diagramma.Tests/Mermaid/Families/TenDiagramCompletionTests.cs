@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Xml.Linq;
 using Diagramma.Imaging;
+using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Quadrant;
 using Diagramma.Mermaid.Diagrams.Radar;
 using Diagramma.Mermaid.Diagrams.Sankey;

@@ -1,9 +1,6 @@
 using Diagramma.Charts;
 using Diagramma.Editor;
-using Diagramma.Imaging;
-using Diagramma.Layout;
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Syntax;
 using Diagramma.Rendering;
 
 namespace Diagramma.PowerShell.Drawing;

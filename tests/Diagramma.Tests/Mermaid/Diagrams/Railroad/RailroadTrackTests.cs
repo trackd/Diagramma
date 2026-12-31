@@ -1,7 +1,5 @@
-using Diagramma.Layout;
+using Diagramma.Mermaid;
 using System.Xml.Linq;
-using Diagramma.Imaging;
-using Diagramma.Mermaid.Parsing;
 using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Railroad;

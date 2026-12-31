@@ -1,7 +1,4 @@
-using Diagramma.Imaging;
-using Diagramma.Layout;
-using Diagramma.Layout.Pixels;
-using Diagramma.Mermaid.Parsing;
+using Diagramma.Mermaid;
 using Diagramma.Tests.Mermaid.Families;
 
 namespace Diagramma.Tests.Mermaid.Limits;

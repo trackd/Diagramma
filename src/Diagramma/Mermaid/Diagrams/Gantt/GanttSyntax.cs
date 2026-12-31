@@ -71,23 +71,6 @@ public enum GanttEndKind : byte {
     Until,
 }
 
-/// <summary>A task's tags: <c>done</c>, <c>active</c>, <c>crit</c>, <c>milestone</c> and <c>vert</c>.</summary>
-[Flags]
-public enum GanttTags : byte {
-    /// <summary>None.</summary>
-    None = 0,
-    /// <summary>Done.</summary>
-    Done = 1,
-    /// <summary>Active.</summary>
-    Active = 2,
-    /// <summary>Critical.</summary>
-    Critical = 4,
-    /// <summary>Milestone.</summary>
-    Milestone = 8,
-    /// <summary>A vertical marker across the plot, at the authored start.</summary>
-    Vertical = 16,
-}
-
 // ----- side-table rows (internal storage) -----
 
 internal struct GanttDiagramData {
@@ -252,7 +235,7 @@ public readonly struct GanttTask : ISyntaxNode<GanttTask> {
     public SourceSpan StartSpan => Data.Start;
     /// <summary>The text of <see cref="StartSpan"/>, undecoded.</summary>
     public ReadOnlySpan<char> Start => Node.Document.Text(StartSpan);
-    /// <summary>The start date (unspecified kind) when <see cref="StartKind"/> is <see cref="GanttStartKind.Date"/>. A year, month or day the <c>dateFormat</c> does not have reads as 2000-01-01's; the chart takes them from <see cref="Diagramma.Layout.PixelLayoutOptions.Now"/>, as Mermaid takes them from now.</summary>
+    /// <summary>The start date (unspecified kind) when <see cref="StartKind"/> is <see cref="GanttStartKind.Date"/>. A year, month or day the <c>dateFormat</c> does not have reads as 2000-01-01's; the chart takes them from <see cref="Diagramma.PixelLayoutOptions.Now"/>, as Mermaid takes them from now.</summary>
     public DateTime StartDate => Data.StartDate;
     /// <summary>How the end is given: a date, a duration or <c>until id</c>.</summary>
     public GanttEndKind EndKind => Data.EndKind;

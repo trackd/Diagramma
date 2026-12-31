@@ -1,4 +1,4 @@
-namespace Diagramma.Mermaid.Syntax;
+namespace Diagramma.Mermaid;
 
 /// <summary>One place of a <see cref="DiagnosticFix"/>: what stands at <see cref="Span"/> is replaced by <see cref="Text"/>.</summary>
 public readonly record struct DiagnosticFixChange {

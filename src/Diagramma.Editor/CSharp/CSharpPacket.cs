@@ -1,4 +1,3 @@
-using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Packet;
 using Diagramma.Mermaid.Syntax;
 

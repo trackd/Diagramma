@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Diagramma.Imaging;
+using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Class;
 

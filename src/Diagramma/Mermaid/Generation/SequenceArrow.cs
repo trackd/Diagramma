@@ -1,5 +1,3 @@
-using Diagramma.Mermaid.Diagrams.Sequence;
-
 namespace Diagramma.Mermaid;
 
 /// <summary>How a message of a sequence diagram looks. The default is a solid line with a filled arrowhead.</summary>

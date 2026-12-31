@@ -1,4 +1,4 @@
-using Diagramma.Mermaid.Syntax;
+using Diagramma.Mermaid;
 using Microsoft.EntityFrameworkCore.Metadata;
 
 namespace Diagramma.EntityFrameworkCore;

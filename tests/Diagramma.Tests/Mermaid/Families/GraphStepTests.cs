@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Text;
-using Diagramma.Layout;
 using Diagramma.Mermaid;
 using Diagramma.Mermaid.Syntax;
 using Diagramma.Rendering;

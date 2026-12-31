@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Numerics;
 using System.Xml.Linq;
 using Diagramma.Charts;
-using Diagramma.Imaging;
+using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Charts;
 

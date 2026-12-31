@@ -1,7 +1,6 @@
 using Diagramma.Mermaid.Comparison;
 using System.Numerics;
 using System.Runtime.CompilerServices;
-using Diagramma.Mermaid.Syntax;
 using Diagramma.Mermaid.Diagrams.Flowchart;
 
 namespace Diagramma.Layout.Pixels.Drawing;

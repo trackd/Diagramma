@@ -1,4 +1,4 @@
-namespace Diagramma.Mermaid.Syntax;
+namespace Diagramma.Mermaid;
 
 /// <summary>Mermaid 13's names for <see cref="DiagnosticCode"/> values.</summary>
 public static partial class DiagnosticCodeExtensions {

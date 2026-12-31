@@ -1,6 +1,6 @@
+using Diagramma.Mermaid;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
-using Diagramma.Imaging;
 
 namespace Diagramma.Tests.Layout.Themes;
 

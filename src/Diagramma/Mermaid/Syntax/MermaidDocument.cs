@@ -1,7 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 
-namespace Diagramma.Mermaid.Syntax;
+namespace Diagramma.Mermaid;
 
 /// <summary>
 /// A Mermaid text that has been read: its type, its errors and warnings, and its parts. A <see cref="MermaidParserContext"/> makes it, and
@@ -185,7 +185,7 @@ public sealed partial class MermaidDocument : IDisposable {
     /// <summary>Offset of the diagram header: the first statement after the front matter, directives, comments and accessibility statements.</summary>
     internal int BodyStart { get; set; }
 
-    /// <summary>The parser that produced this document; its scene layout is what <see cref="MermaidDiagram.ArrangeText(string, Layout.TextLayoutOptions?, CancellationToken)"/> uses.</summary>
+    /// <summary>The parser that produced this document; its scene layout is what <see cref="MermaidDiagram.ArrangeText(string, TextLayoutOptions?, CancellationToken)"/> uses.</summary>
     internal IDiagramParser? Parser { get; set; }
 
     /// <summary>

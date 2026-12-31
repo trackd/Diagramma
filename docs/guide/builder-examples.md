@@ -315,7 +315,6 @@ Services, and the sides at which they are joined.
 
 ```csharp
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Architecture;
 
 var cloud = MermaidDiagram.Architecture()
     .Service("web", "Web", "server")
@@ -358,7 +357,6 @@ What is needed, and what meets it.
 
 ```csharp
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Requirement;
 
 var needs = MermaidDiagram.Requirements()
     .Requirement("Keep orders", "No order is lost")
@@ -756,7 +754,6 @@ Problems, by how well they are understood.
 
 ```csharp
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Cynefin;
 
 var problems = MermaidDiagram.Cynefin()
     .Items(CynefinDomainKind.Clear, "Disk is full")

@@ -3,8 +3,6 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Diagramma.Imaging;
-using Diagramma.Layout;
 using Diagramma.Mermaid;
 using Diagramma.Rendering;
 
@@ -66,9 +64,9 @@ internal static class Measure {
                     r[key] = "throw " + e.GetType().Name + ": " + e.Message;
                 }
             }
-            string Why(Mermaid.Syntax.MermaidDocument doc) {
+            string Why(MermaidDocument doc) {
                 foreach (var d in doc.Diagnostics)
-                    if (d.Severity == Mermaid.Syntax.DiagnosticSeverity.Error)
+                    if (d.Severity == DiagnosticSeverity.Error)
                         return "none " + d.Code;
                 return "none";
             }
@@ -78,9 +76,9 @@ internal static class Measure {
             });
             // Cells at 160 columns (timed) and 80 (hashed).
             Stage("cells160", () => {
-                var cells = Best(runs, () => context.Parse(item.Source), doc => (doc, MermaidDiagram.TryArrangeText((Mermaid.Syntax.MermaidDocument)doc!, out TextScene? cells, new TextLayoutOptions { Width = 160 }) ? cells : null));
+                var cells = Best(runs, () => context.Parse(item.Source), doc => (doc, MermaidDiagram.TryArrangeText((MermaidDocument)doc!, out TextScene? cells, new TextLayoutOptions { Width = 160 }) ? cells : null));
                 if (cells.Result.Item2 is not { } scene) {
-                    r["cells160"] = Why((Mermaid.Syntax.MermaidDocument)cells.Result.doc!);
+                    r["cells160"] = Why((MermaidDocument)cells.Result.doc!);
                     return;
                 }
                 r["cellUs"] = cells.Us; r["cellBytes"] = cells.Bytes; r["cells160"] = Hash(scene.ToText());
@@ -91,10 +89,10 @@ internal static class Measure {
                 var options = Options(theme, item.Hostile);
                 PixelScene? pixels = null;
                 Stage("px-" + name, () => {
-                    var px = Best(time ? runs : 1, () => context.Parse(item.Source), doc => (doc, MermaidDiagram.TryArrange((Mermaid.Syntax.MermaidDocument)doc!, out PixelScene? drawn, options) ? drawn : null));
+                    var px = Best(time ? runs : 1, () => context.Parse(item.Source), doc => (doc, MermaidDiagram.TryArrange((MermaidDocument)doc!, out PixelScene? drawn, options) ? drawn : null));
                     pixels = px.Result.Item2;
                     if (pixels is null)
-                        r["px-" + name] = Why((Mermaid.Syntax.MermaidDocument)px.Result.doc!);
+                        r["px-" + name] = Why((MermaidDocument)px.Result.doc!);
                     else if (time) {
                         r["pxUs"] = px.Us; r["pxBytes"] = px.Bytes;
                     }

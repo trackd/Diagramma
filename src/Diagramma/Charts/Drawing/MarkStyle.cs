@@ -1,7 +1,3 @@
-using Diagramma.Layout;
-using Diagramma.Layout.Pixels;
-using Diagramma.Rendering;
-
 namespace Diagramma.Charts.Drawing;
 
 /// <summary>

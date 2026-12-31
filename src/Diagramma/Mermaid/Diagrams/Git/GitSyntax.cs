@@ -4,16 +4,6 @@ namespace Diagramma.Mermaid.Diagrams.Git;
 
 /// <summary>The direction2 after <c>gitGraph</c>.</summary>
 
-/// <summary>The <c>type:</c> of a commit, merge or cherry-pick: how it is drawn.</summary>
-public enum GitCommitType : byte {
-    /// <summary>A plain dot: <c>NORMAL</c>.</summary>
-    Normal,
-    /// <summary>A crossed dot, for a commit that takes another one back: <c>REVERSE</c>.</summary>
-    Reverse,
-    /// <summary>A square, to stand out: <c>HIGHLIGHT</c>.</summary>
-    Highlight,
-}
-
 /// <summary>Which of a <see cref="GitStatementData"/>'s values were written in double quotes (layout decodes those).</summary>
 [Flags]
 internal enum GitQuoted : byte { None = 0, Name = 1, Id = 2, Tag = 4, Parent = 8, Message = 16 }
@@ -216,4 +206,3 @@ public readonly struct GitTag : ISyntaxNode<GitTag> {
     static bool ISyntaxNode<GitTag>.Accepts(SyntaxKind kind) => kind == SyntaxKind.GitTag;
     static GitTag ISyntaxNode<GitTag>.Create(SyntaxNode node) => new(node);
 }
-

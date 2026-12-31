@@ -1,8 +1,7 @@
+using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Flowchart;
 using System.Numerics;
 using System.Xml.Linq;
-using Diagramma.Imaging;
-using Diagramma.Layout;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Flowchart;
 

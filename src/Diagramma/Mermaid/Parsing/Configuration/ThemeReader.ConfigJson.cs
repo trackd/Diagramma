@@ -1,6 +1,5 @@
 using System.Text;
 using System.Text.Json;
-using Diagramma.Layout.Pixels;
 using static Diagramma.Mermaid.Parsing.Configuration.ConfigurationNumbers;
 using Setting = Diagramma.Mermaid.Parsing.Configuration.ConfigurationNumbers.Setting;
 

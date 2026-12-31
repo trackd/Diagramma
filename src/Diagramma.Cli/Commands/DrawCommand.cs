@@ -1,5 +1,5 @@
-using Diagramma.Layout;
-using Diagramma.Rendering;
+using Diagramma.Mermaid;
+
 
 namespace Diagramma.Cli.Commands;
 
@@ -129,9 +129,9 @@ internal static class DrawCommand {
         // Nobody who reads from a pipe expects a terminal's pictures.
         TerminalPicture? picture = asked is null && !isPiped && sources.Length > 0 ? shell.Pictures() : null;
         Format format = asked ?? picture?.Protocol switch {
-            Imaging.ImageProtocol.Sixel => Format.Sixel,
-            Imaging.ImageProtocol.Kitty => Format.Kitty,
-            Imaging.ImageProtocol.ITerm2 => Format.ITerm2,
+            ImageProtocol.Sixel => Format.Sixel,
+            ImageProtocol.Kitty => Format.Kitty,
+            ImageProtocol.ITerm2 => Format.ITerm2,
             _ => Format.Text,
         };
         if (format == Format.Png && !isPiped)

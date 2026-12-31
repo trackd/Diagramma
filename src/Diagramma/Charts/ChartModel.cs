@@ -1,5 +1,3 @@
-using Diagramma.Imaging;
-
 namespace Diagramma.Charts;
 
 /// <summary>How a series is drawn. The series of one chart can differ, except that a histogram shares a chart only with histograms.</summary>

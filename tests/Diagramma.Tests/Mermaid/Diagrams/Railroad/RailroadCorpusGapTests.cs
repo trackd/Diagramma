@@ -1,6 +1,5 @@
+using Diagramma.Mermaid;
 using System.Globalization;
-using Diagramma.Imaging;
-using Diagramma.Layout;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Railroad;
 

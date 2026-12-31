@@ -1,7 +1,5 @@
 using System.Numerics;
 using System.Xml.Linq;
-using Diagramma.Imaging;
-using Diagramma.Layout;
 using Diagramma.Mermaid;
 using Diagramma.Rendering;
 using Xunit;

@@ -1,5 +1,4 @@
 using System.Numerics;
-using Diagramma.Layout.Pixels;
 using Diagramma.Mermaid.Parsing;
 using PaintRole = Diagramma.Mermaid.Diagrams.ZenUml.ZenUmlThemeColors.Role;
 

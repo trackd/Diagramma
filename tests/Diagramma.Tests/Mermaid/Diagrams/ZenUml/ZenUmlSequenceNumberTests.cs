@@ -1,3 +1,4 @@
+using Diagramma.Mermaid;
 using System.Numerics;
 using Diagramma.Mermaid.Diagrams.ZenUml;
 

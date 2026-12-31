@@ -1,6 +1,5 @@
 using System.Runtime.InteropServices;
 using System.Numerics;
-using Diagramma.Layout.Pixels;
 using static Diagramma.Layout.Cells.GraphLayout;
 
 namespace Diagramma.Mermaid.Diagrams.Block;

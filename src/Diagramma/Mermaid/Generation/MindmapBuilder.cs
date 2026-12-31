@@ -1,5 +1,4 @@
 using System.Buffers;
-using Diagramma.Mermaid.Diagrams.Mindmap;
 
 namespace Diagramma.Mermaid;
 

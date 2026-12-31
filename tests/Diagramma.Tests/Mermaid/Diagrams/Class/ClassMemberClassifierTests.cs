@@ -1,6 +1,5 @@
-using Diagramma.Layout;
 using Diagramma.Imaging;
-using Diagramma.Layout.Pixels;
+using Diagramma.Mermaid;
 using System.Security.Cryptography;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Class;

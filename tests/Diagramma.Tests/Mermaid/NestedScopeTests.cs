@@ -1,5 +1,5 @@
+using Diagramma.Mermaid;
 using System.Text;
-using Diagramma.Layout;
 
 namespace Diagramma.Tests.Mermaid;
 

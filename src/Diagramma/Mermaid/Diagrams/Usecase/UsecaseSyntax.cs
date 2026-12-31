@@ -1,4 +1,3 @@
-using Diagramma.Mermaid.Diagrams.Flowchart;
 using System.Diagnostics.CodeAnalysis;
 
 namespace Diagramma.Mermaid.Diagrams.Usecase;

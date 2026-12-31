@@ -1,7 +1,5 @@
 using System.Buffers;
-using Diagramma.Imaging;
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Syntax;
 using Diagramma.Rendering;
 using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Jobs;

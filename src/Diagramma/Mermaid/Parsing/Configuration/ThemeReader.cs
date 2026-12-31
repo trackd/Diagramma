@@ -1,5 +1,4 @@
 using System.Linq;
-using Diagramma.Layout.Pixels;
 using static Diagramma.Mermaid.Parsing.Configuration.ConfigurationNumbers;
 using Setting = Diagramma.Mermaid.Parsing.Configuration.ConfigurationNumbers.Setting;
 
@@ -561,8 +560,8 @@ internal static partial class ThemeReader {
     /// <c>ascii.charset</c>, as Mermaid 13 reads it (<c>packages/core/src/ascii/options.ts</c>): <c>ascii</c> selects the ASCII
     /// glyphs; anything else, or nothing, the Unicode ones.
     /// </summary>
-    internal static Rendering.CellCharset Charset(MermaidDocument document) =>
-        HasConfiguration(document) && Read(document).AsciiCharset == "ascii" ? Rendering.CellCharset.Ascii : Rendering.CellCharset.Unicode;
+    internal static CellCharset Charset(MermaidDocument document) =>
+        HasConfiguration(document) && Read(document).AsciiCharset == "ascii" ? CellCharset.Ascii : CellCharset.Unicode;
 
     /// <summary><c>ascii.padding</c>: whether the text drawing has blank room in its boxes and wider gaps (<c>roomy</c>). Mermaid 13 draws states without.</summary>
     internal static bool Roomy(MermaidDocument document) => HasConfiguration(document) && Read(document).AsciiRoomy && document.Parser is not Diagrams.State.StateParser;

@@ -1,5 +1,3 @@
-using Diagramma.Mermaid.Diagrams.Architecture;
-
 namespace Diagramma.Mermaid;
 
 /// <summary>The ends of an edge of an architecture diagram that have an arrowhead.</summary>

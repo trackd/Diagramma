@@ -1,3 +1,4 @@
+using Diagramma.Mermaid;
 using Diagramma.Tests.Mermaid.Limits;
 
 namespace Diagramma.Tests.Mermaid.Diagnostics;

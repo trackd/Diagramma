@@ -1,13 +1,12 @@
 using System.Text.Json;
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Charts;
+using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Block;
 using Diagramma.Mermaid.Diagrams.Class;
 using Diagramma.Mermaid.Diagrams.Gantt;
 using Diagramma.Mermaid.Diagrams.Info;
 using Diagramma.Mermaid.Diagrams.Railroad;
-using Diagramma.Mermaid.Diagrams.Usecase;
 using Diagramma.Mermaid.Diagrams.Wardley;
 using Diagramma.Mermaid.Diagrams.Cartesian;
 

@@ -1,5 +1,4 @@
 using System.Globalization;
-using Diagramma.Layout.Pixels;
 
 namespace Diagramma.Charts.Drawing;
 

@@ -1,4 +1,4 @@
-namespace Diagramma.Layout;
+namespace Diagramma;
 
 /// <summary>How a diagram is laid out as text: the columns to fit into, the culture and the trust. <see cref="PixelLayoutOptions"/> are the same for SVG and images.</summary>
 /// <example><code>

@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Numerics;
-using Diagramma.Layout.Pixels;
 
 namespace Diagramma.Mermaid.Diagrams.Flowchart;
 

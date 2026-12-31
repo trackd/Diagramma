@@ -134,8 +134,6 @@ public sealed partial class CSharpTests {
             """;
         string expected = Head + """"
             using Diagramma.Mermaid;
-            using Diagramma.Mermaid.Diagrams.Flowchart;
-            using Diagramma.Mermaid.Syntax;
 
             // Save as a .cs file and run with dotnet run --file <file.cs>.
             var hot = new MermaidStyle { Fill = 0xff0000 };

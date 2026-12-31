@@ -1,7 +1,7 @@
+using Diagramma.Mermaid;
 using Diagramma.Tests.Mermaid.Parsing.Configuration;
 using System.Security.Cryptography;
 using System.Xml.Linq;
-using Diagramma.Imaging;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Journey;
 

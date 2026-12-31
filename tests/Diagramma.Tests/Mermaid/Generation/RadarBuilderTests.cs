@@ -1,3 +1,4 @@
+using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Radar;
 
 namespace Diagramma.Tests.Mermaid.Generation;

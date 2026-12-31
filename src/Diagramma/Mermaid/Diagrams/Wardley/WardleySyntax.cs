@@ -13,32 +13,6 @@ public enum WardleyComponentKind : byte {
     Pipeline,
 }
 
-/// <summary>Where a component comes from.</summary>
-public enum WardleyStrategy : byte {
-    /// <summary>It does not say.</summary>
-    None,
-    /// <summary><c>(build)</c>.</summary>
-    Build,
-    /// <summary><c>(buy)</c>.</summary>
-    Buy,
-    /// <summary><c>(outsource)</c>.</summary>
-    Outsource,
-    /// <summary><c>(market)</c>.</summary>
-    Market,
-}
-
-/// <summary>Which way something flows along a link.</summary>
-public enum WardleyFlow : byte {
-    /// <summary>Nothing does: it only depends.</summary>
-    None,
-    /// <summary>From its start to its end.</summary>
-    Forward,
-    /// <summary>From its end to its start.</summary>
-    Backward,
-    /// <summary>Both ways.</summary>
-    Both,
-}
-
 /// <summary>What a <see cref="WardleyMark"/> is.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public enum WardleyMarkKind : byte {

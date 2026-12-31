@@ -4,9 +4,6 @@ using System.Text;
 using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Jobs;
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Flowchart;
-using Diagramma.Mermaid.Diagrams.Sequence;
-using Diagramma.Mermaid.Syntax;
 
 namespace Diagramma.Benchmarks;
 

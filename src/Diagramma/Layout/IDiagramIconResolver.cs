@@ -1,4 +1,4 @@
-namespace Diagramma.Layout;
+namespace Diagramma;
 
 /// <summary>An icon: one character of an icon font.</summary>
 /// <remarks>

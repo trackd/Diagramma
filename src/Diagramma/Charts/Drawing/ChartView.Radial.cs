@@ -1,8 +1,6 @@
 using System.Numerics;
 using System.Runtime.InteropServices;
 using System.Text;
-using Diagramma.Layout;
-using Diagramma.Layout.Pixels;
 
 namespace Diagramma.Charts;
 

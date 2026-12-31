@@ -1,6 +1,5 @@
 using System.Buffers;
 using System.Runtime.InteropServices;
-using Diagramma.Layout.Pixels;
 
 namespace Diagramma.Layout.Cells;
 

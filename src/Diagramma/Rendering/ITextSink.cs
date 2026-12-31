@@ -1,4 +1,4 @@
-namespace Diagramma.Text;
+namespace Diagramma.Rendering;
 
 /// <summary>Receives styled runs of text; implemented by host renderers (terminal, pager, markdown).</summary>
 public interface ITextSink {

@@ -1,5 +1,3 @@
-using Diagramma.Layout.Pixels;
-
 namespace Diagramma.Mermaid.Diagrams.Flowchart;
 
 /// <summary>What the renderers need to know about a <see cref="FlowchartNodeShape"/> beyond its name.</summary>

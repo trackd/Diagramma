@@ -1,6 +1,3 @@
-using Diagramma.Layout.Pixels;
-using Diagramma.Rendering;
-
 namespace Diagramma.Charts.Drawing;
 
 /// <summary>What a Mermaid diagram's configuration and theme say about a chart, by type; a host's chart has none.</summary>

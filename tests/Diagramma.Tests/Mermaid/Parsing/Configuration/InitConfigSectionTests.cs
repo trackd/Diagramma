@@ -1,4 +1,4 @@
-using Diagramma.Layout;
+using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Git;
 using Diagramma.Mermaid.Diagrams.Mindmap;
 using Diagramma.Mermaid.Diagrams.Sequence;

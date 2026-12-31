@@ -1,5 +1,3 @@
-using Diagramma.Mermaid.Diagrams.Cynefin;
-
 namespace Diagramma.Mermaid;
 
 /// <summary>Builds a Cynefin diagram: what stands in its five domains, and what moves between them. Start with <see cref="MermaidDiagram.Cynefin"/>.</summary>

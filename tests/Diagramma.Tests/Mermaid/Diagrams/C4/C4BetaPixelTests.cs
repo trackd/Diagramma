@@ -1,5 +1,5 @@
+using Diagramma.Mermaid;
 using System.Numerics;
-using Diagramma.Layout.Pixels;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.C4;
 
@@ -40,7 +40,7 @@ public sealed class C4BetaPixelTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("c4-beta\nlegend off\ngroup a \"Shop\" {\n  component b \"Cart\"\n}\na --> a : \"again\"\na --> a : \"once more\"");
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
-        Assert.Equal((525, 184), scene.GetSize(new Diagramma.Rendering.RasterOptions()));
+        Assert.Equal((525, 184), scene.GetSize(new Diagramma.RasterOptions()));
     }
 
     [Theory]

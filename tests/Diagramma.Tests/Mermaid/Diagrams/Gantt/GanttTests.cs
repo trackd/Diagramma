@@ -1,9 +1,8 @@
-using Diagramma.Layout;
 
+using Diagramma.Mermaid;
 using Diagramma.Tests.Mermaid.Parsing.Styles;
 using System.Globalization;
 using System.Xml.Linq;
-using Diagramma.Imaging;
 using Diagramma.Tests.Imaging;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Gantt;

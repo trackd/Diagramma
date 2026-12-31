@@ -1,4 +1,5 @@
-using Diagramma.Mermaid.Syntax;
+using Diagramma.Mermaid;
+
 
 namespace Diagramma.PowerShell;
 

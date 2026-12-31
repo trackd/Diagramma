@@ -48,7 +48,7 @@ internal static class GraphDrawing {
     /// The theme's drop shadow ink, the filter's colour: black at 0.06 (15 of 255), white on a dark theme; black at 0.25 in neo
     /// and #b9b9b9 at 0.2 in neo dark.
     /// </summary>
-    internal static Rendering.RgbaColor ShadowInk(DiagramTheme? theme) =>
+    internal static RgbaColor ShadowInk(DiagramTheme? theme) =>
         theme?.Tokens.Family == ThemeFamily.Neo ? theme.IsDark == true ? new(0xb9b9b9, 51) : new(0x000000, 64)
             : new(theme?.IsDark == true ? 0xffffff : 0x000000, 15);
 

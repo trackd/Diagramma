@@ -1,6 +1,5 @@
+using Diagramma.Mermaid;
 using System.Numerics;
-using Diagramma.Imaging;
-using Diagramma.Layout.Pixels;
 using Diagramma.Mermaid.Diagrams.Flowchart;
 using Diagramma.Mermaid.Parsing;
 

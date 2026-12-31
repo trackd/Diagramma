@@ -1,4 +1,3 @@
-using Diagramma.Mermaid.Diagrams.Sequence;
 using Diagramma.Text;
 
 namespace Diagramma.Mermaid.Generation;

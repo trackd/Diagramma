@@ -67,7 +67,7 @@ page's `Content-Security-Policy` forbids inline styles, put this in its style sh
 ## Settings
 
 ```csharp
-using Diagramma.Layout;
+using Diagramma;
 using Diagramma.Markdig;
 using Markdig;
 
@@ -126,7 +126,7 @@ diagrams of one text together may take ten times its `Deadline`, so 20 seconds. 
 If all the text is your own, you can turn the limits off:
 
 ```csharp
-using Diagramma.Layout;
+using Diagramma;
 using Diagramma.Markdig;
 using Markdig;
 

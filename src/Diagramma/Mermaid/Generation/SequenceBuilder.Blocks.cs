@@ -1,6 +1,3 @@
-using Diagramma.Mermaid.Diagrams.Sequence;
-using Diagramma.Rendering;
-
 namespace Diagramma.Mermaid;
 
 public partial class SequenceBuilder {

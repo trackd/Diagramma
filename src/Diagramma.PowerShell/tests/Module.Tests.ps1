@@ -108,8 +108,8 @@ Describe 'The library' {
         $missing = @()
         $needed = [System.Collections.Generic.HashSet[string]]::new()
         foreach ($type in [Diagramma.Mermaid.MermaidDiagram].Assembly.GetExportedTypes() + [Diagramma.Editor.DiagramEditor].Assembly.GetExportedTypes()) {
-            # Syntax trees are the property Syntax; the builders of the types are $diagram.
-            if ($type.IsEnum -or $type.IsInterface -or $type.Namespace -like 'Diagramma.Mermaid.Diagrams*' -or $type.Namespace -eq 'Diagramma.Mermaid.Syntax' -or
+            # Syntax trees are the property Syntax, and mistakes what Test-Diagram gives; the builders of the types are $diagram.
+            if ($type.IsEnum -or $type.IsInterface -or $type.Namespace -like 'Diagramma.Mermaid.Diagrams*' -or $type.Namespace -eq 'Diagramma.Mermaid.Syntax' -or $type.Name -match '^(MermaidDocument|Diagnostic\w*)$' -or
                 $type.IsSubclassOf([Diagramma.Mermaid.MermaidBuilder])) {
                 continue
             }
@@ -135,7 +135,7 @@ Describe 'The library' {
     }
 
     It 'has a builder for every type but the one without content' {
-        $types = [enum]::GetValues([Diagramma.Mermaid.Syntax.DiagramType])
+        $types = [enum]::GetValues([Diagramma.Mermaid.DiagramType])
         foreach ($type in $types | Where-Object { $_ -ne 'Info' }) {
             $script:builder = $null
             $null = New-Diagram $type { $script:builder = $diagram } -Title 'T' -ErrorAction SilentlyContinue
@@ -147,7 +147,7 @@ Describe 'The library' {
     It 'has all its settings behind -Option, -Security and -Setting' {
         # Each name is found; the value is wrong on purpose where it needs an object.
         $own = 'Theme', 'Security', 'Width', 'Protocol', 'ForPicture'
-        foreach ($type in [Diagramma.Layout.PixelLayoutOptions], [Diagramma.Imaging.ImageOptions], [Diagramma.Layout.TextLayoutOptions], [Diagramma.Charts.ChartOptions]) {
+        foreach ($type in [Diagramma.PixelLayoutOptions], [Diagramma.ImageOptions], [Diagramma.TextLayoutOptions], [Diagramma.Charts.ChartOptions]) {
             foreach ($property in $type.GetProperties() | Where-Object { $_.SetMethod.IsPublic -and $_.Name -notin $own }) {
                 # What has no value now takes one of another kind; that the name is known is the point.
                 $value = $property.GetValue([System.Activator]::CreateInstance($type))

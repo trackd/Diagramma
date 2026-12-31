@@ -1,6 +1,6 @@
+using Diagramma.Mermaid;
 using System.Numerics;
 using System.Xml.Linq;
-using Diagramma.Imaging;
 using Diagramma.Mermaid.Diagrams.Json;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Json;

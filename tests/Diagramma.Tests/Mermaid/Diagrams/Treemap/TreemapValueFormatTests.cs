@@ -1,8 +1,7 @@
 using System.Xml.Linq;
-using Diagramma.Charts;
 using Diagramma.Imaging;
+using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Treemap;
-using Diagramma.Mermaid.Parsing;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Treemap;
 

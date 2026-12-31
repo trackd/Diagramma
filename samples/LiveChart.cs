@@ -4,9 +4,10 @@
 // dotnet run samples/LiveChart.cs -- memory.svg  writes the last chart to a file instead
 using System.Buffers;
 using System.Diagnostics;
+using Diagramma;
 using Diagramma.Charts;
 using Diagramma.Imaging;
-using Diagramma.Layout;
+using Diagramma.Mermaid;
 
 string? file = args.Length > 0 ? args[0] : null;
 

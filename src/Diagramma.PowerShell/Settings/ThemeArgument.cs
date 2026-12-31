@@ -1,5 +1,4 @@
 using System.Collections;
-using Diagramma.Layout;
 using Diagramma.Mermaid;
 
 namespace Diagramma.PowerShell.Settings;

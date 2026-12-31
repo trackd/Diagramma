@@ -150,10 +150,10 @@ Describe '-Option' {
     }
 
     It 'takes an object of the library, and changes nothing in it' {
-        $layout = [Diagramma.Layout.PixelLayoutOptions]::new()
+        $layout = [Diagramma.PixelLayoutOptions]::new()
         $null = $flow | Convert-Diagram Svg -Option $layout -Theme Dark -Width 100
         $layout.Width | Should -BeNullOrEmpty
-        $layout.Theme | Should -Be ([Diagramma.Layout.PixelLayoutOptions]::new().Theme)
+        $layout.Theme | Should -Be ([Diagramma.PixelLayoutOptions]::new().Theme)
     }
 
     It 'refuses <Id>: <Option>' -ForEach @(
@@ -174,7 +174,7 @@ Describe '-Security' {
         $link | Convert-Diagram Svg | Should -Match 'example\.com'
         $link | Convert-Diagram Svg -Security @{ Base = 'Standard'; AllowedHosts = @('other.example') } | Should -Not -Match 'href="https://example\.com'
         $link | Convert-Diagram Svg -Security Stricter -Option @{ IncludeSource = $false } | Should -Not -Match 'example\.com'
-        $link | Convert-Diagram Svg -Security ([Diagramma.Layout.SecurityProfile]::Strict) | Should -BeLike '<svg*'
+        $link | Convert-Diagram Svg -Security ([Diagramma.SecurityProfile]::Strict) | Should -BeLike '<svg*'
     }
 
     It 'stops at the limits, with the id of the library' {

@@ -1,4 +1,4 @@
-using Diagramma.Layout;
+using Diagramma.Mermaid;
 using System.Numerics;
 
 namespace Diagramma.Tests.Rendering.Scenes;

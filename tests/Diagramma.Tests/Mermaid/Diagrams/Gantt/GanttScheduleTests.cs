@@ -1,5 +1,5 @@
+using Diagramma.Mermaid;
 using System.Globalization;
-using Diagramma.Charts;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Gantt;
 

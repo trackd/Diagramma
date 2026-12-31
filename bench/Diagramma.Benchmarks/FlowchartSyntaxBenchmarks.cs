@@ -1,9 +1,4 @@
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Flowchart;
-using Diagramma.Mermaid.Syntax;
-using Diagramma.Rendering;
-using Diagramma.Sixel;
-using Diagramma.Text;
 using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Jobs;
 

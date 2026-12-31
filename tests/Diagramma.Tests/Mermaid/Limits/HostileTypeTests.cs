@@ -1,6 +1,5 @@
-using Diagramma.Layout;
-using Diagramma.Layout.Pixels;
-using Diagramma.Mermaid.Parsing;
+using Diagramma.Mermaid;
+
 
 namespace Diagramma.Tests.Mermaid.Limits;
 
@@ -216,7 +215,7 @@ public sealed class HostileTypeTests {
         using var context = new Diagramma.Mermaid.MermaidParserContext();
         var document = context.Parse("---\nconfig:\n  layout: grid\n---\nusecase");
         var scene = Assert.IsType<Diagramma.Rendering.PixelScene>(OrNull.Arrange(document));
-        (int width, int height) = scene.GetSize(new Diagramma.Rendering.RasterOptions());
+        (int width, int height) = scene.GetSize(new Diagramma.RasterOptions());
         Assert.True(width > 0 && height > 0);
     }
 

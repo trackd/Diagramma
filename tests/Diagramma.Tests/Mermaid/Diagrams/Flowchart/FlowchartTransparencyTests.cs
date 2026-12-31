@@ -1,6 +1,6 @@
-using Diagramma.Layout;
 using System.Xml.Linq;
 using Diagramma.Imaging;
+using Diagramma.Mermaid;
 using Diagramma.Tests.Imaging;
 using Diagramma.Tests.Sixel;
 

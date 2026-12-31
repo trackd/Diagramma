@@ -4,7 +4,7 @@ using System.Numerics;
 using System.Runtime.InteropServices;
 using Diagramma.Charts;
 using Diagramma.Imaging;
-using Diagramma.Layout;
+using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Imaging.Terminal;
 

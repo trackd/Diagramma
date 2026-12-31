@@ -155,7 +155,7 @@ public sealed partial class PixelScene {
     internal string? AuthoredTitle { get; set; }
     /// <summary>The description as the source has it, for SVG.</summary>
     internal string? AuthoredDescription { get; init; }
-    /// <summary>The Mermaid source, for a file to hold; null unless <see cref="Layout.PixelLayoutOptions.IncludeSource"/> asks for it.</summary>
+    /// <summary>The Mermaid source, for a file to hold; null unless <see cref="PixelLayoutOptions.IncludeSource"/> asks for it.</summary>
     internal string? Source { get; set; }
 
     /// <summary>Whether SVG output scales to its container up to the diagram's intrinsic width; null uses the encoder's default.</summary>
@@ -165,12 +165,12 @@ public sealed partial class PixelScene {
     internal Charts.ChartView? Chart { get; set; }
     /// <summary>The heading a chart draws: its own title, else the front matter's; null when none is drawn.</summary>
     public string? Heading { get; internal set; }
-    /// <summary>The theme it was drawn with, which decides the background and text color; null for the host's colors (<see cref="Layout.DiagramTheme.Terminal"/>).</summary>
-    public Layout.DiagramTheme? Theme => _hostTheme ??= Look is { } look ? look.Painted() with { } : null;
-    private Layout.DiagramTheme? _hostTheme;
+    /// <summary>The theme it was drawn with, which decides the background and text color; null for the host's colors (<see cref="DiagramTheme.Terminal"/>).</summary>
+    public DiagramTheme? Theme => _hostTheme ??= Look is { } look ? look.Painted() with { } : null;
+    private DiagramTheme? _hostTheme;
     /// <summary><see cref="Theme"/> with its colors that paint nothing.</summary>
-    internal Layout.DiagramTheme? Look { get; set { field = value; _hostTheme = null; } }
-    /// <summary>Mermaid 13's class names for the diagram's type, which <see cref="Imaging.SvgOptions.CssVariables"/> writes.</summary>
+    internal DiagramTheme? Look { get; set { field = value; _hostTheme = null; } }
+    /// <summary>Mermaid 13's class names for the diagram's type, which <see cref="SvgOptions.CssVariables"/> writes.</summary>
     internal Mermaid.Parsing.Styles.SvgClassNames? ClassNames { get; set; }
 
     /// <summary>Whether the theme's page is left out, so that what is behind the image shows.</summary>
@@ -193,8 +193,8 @@ public sealed partial class PixelScene {
     /// </summary>
     /// <remarks>
     /// It is false when the image has more pixels than <see cref="MaxRasterPixels"/>, or when shapes such as very wide lines would paint over it too many
-    /// times. <see cref="Rasterize"/> and <see cref="Imaging.ImageRenderer.RenderPng(PixelScene, Imaging.ImageOptions?, CancellationToken)"/> throw then, and
-    /// <see cref="Imaging.ImageRenderer.TryRenderPng(PixelScene, out byte[], Imaging.ImageOptions?, CancellationToken)"/> returns false.
+    /// times. <see cref="Rasterize"/> and <see cref="ImageRenderer.RenderPng(PixelScene, ImageOptions?, CancellationToken)"/> throw then, and
+    /// <see cref="ImageRenderer.TryRenderPng(PixelScene, out byte[], ImageOptions?, CancellationToken)"/> returns false.
     /// </remarks>
     /// <param name="width">The width of the image in pixels.</param>
     /// <param name="height">The height of the image in pixels.</param>
@@ -1455,7 +1455,7 @@ internal sealed partial class PixelSceneBuilder(bool once = false) {
         _labels.Add(label.Color >> 24 == 1 ? label with { Color = RgbaColor.Painted(label.Color) } : label);
     }
 
-    internal PixelScene Build(float width, float height, string? title = null, string? description = null, Layout.DiagramTheme? theme = null) {
+    internal PixelScene Build(float width, float height, string? title = null, string? description = null, DiagramTheme? theme = null) {
         var scene = new PixelScene([], [], [], width, height) { AuthoredTitle = title, AuthoredDescription = description, Look = theme, Chart = Chart, UseMaxWidth = UseMaxWidth, Heading = Heading };
         BuildInto(scene, width, height, adopt: true);
         scene.SetParts(this);

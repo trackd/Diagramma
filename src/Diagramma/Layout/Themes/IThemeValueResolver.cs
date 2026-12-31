@@ -1,6 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 
-namespace Diagramma.Layout;
+namespace Diagramma;
 
 /// <summary>
 /// Finds the values of theme variables that a source writes as CSS, such as <c>var(--accent)</c> or <c>currentColor</c>, before the diagram is laid out.

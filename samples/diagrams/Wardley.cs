@@ -2,7 +2,6 @@
 #:property PublishAot=false
 // dotnet run samples/diagrams/Wardley.cs [file]   a Wardley map: what a coffee cart needs
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Wardley;
 
 // How visible a part is to the guest, and how common it is by now.
 (string Name, double Visibility, double Evolution, string[] Needs)[] parts = [

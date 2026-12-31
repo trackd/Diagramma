@@ -10,8 +10,7 @@ Diagramma never runs anything that a diagram says, and it never opens a file or 
 Set `Security` when the text comes from outside. `SecurityProfile.Strict` is a good start:
 
 ```csharp
-using Diagramma.Imaging;
-using Diagramma.Layout;
+using Diagramma;
 using Diagramma.Mermaid;
 using Diagramma.Rendering;
 
@@ -29,7 +28,7 @@ picture is too large. `RenderSvg` and `RenderPng` throw an exception instead.
 For terminal text, set it in the `TextLayoutOptions`:
 
 ```csharp
-using Diagramma.Layout;
+using Diagramma;
 using Diagramma.Mermaid;
 using Diagramma.Rendering;
 
@@ -82,7 +81,7 @@ A diagram can't change its profile. A profile only takes away: it never raises a
 You can change a profile to fit:
 
 ```csharp
-using Diagramma.Layout;
+using Diagramma;
 
 SecurityProfile mine = SecurityProfile.Strict with { MaxSourceLength = 10_000, References = ReferencePolicy.None };
 ```
@@ -94,7 +93,7 @@ PowerShell has no `with`. Call [`With`](powershell-library.md#diagrams-from-stra
 `AllowedHosts` keeps the links and images of the hosts that you list, and drops all others:
 
 ```csharp
-using Diagramma.Layout;
+using Diagramma;
 using Diagramma.Mermaid;
 
 SecurityProfile mine = SecurityProfile.Strict with { AllowedHosts = ["contoso.com", "*.contoso.com"] };
@@ -130,9 +129,8 @@ False
 `AllowedTypes` lists the types that you want to draw. Any other is refused before it is read:
 
 ```csharp
-using Diagramma.Layout;
+using Diagramma;
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Syntax;
 
 SecurityProfile mine = SecurityProfile.Strict with { AllowedTypes = [DiagramType.Flowchart, DiagramType.Sequence] };
 
@@ -237,9 +235,8 @@ Nothing is drawn, and a message says which limit it was. Every limit, also that 
 `IsLimit` tells a limit from a mistake in the diagram:
 
 ```csharp
-using Diagramma.Layout;
+using Diagramma;
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Syntax;
 
 using var context = new MermaidParserContext();
 MermaidDocument document = context.Parse("flowchart LR\nA --> B --> C --> D");

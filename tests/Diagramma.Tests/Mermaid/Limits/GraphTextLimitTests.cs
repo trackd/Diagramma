@@ -1,11 +1,9 @@
 using System.Globalization;
 using System.Text;
-using Diagramma.Layout;
 using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams;
 using Diagramma.Mermaid.Diagrams.Class;
 using Diagramma.Mermaid.Parsing;
-using Diagramma.Mermaid.Syntax;
 using Diagramma.Rendering;
 using static Diagramma.Layout.Cells.GraphLayout;
 

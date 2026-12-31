@@ -1,6 +1,6 @@
+using Diagramma.Mermaid;
 using System.Diagnostics;
 using System.Text;
-using Diagramma.Layout;
 using Markdig;
 
 namespace Diagramma.Markdig.Tests;
@@ -51,7 +51,7 @@ public sealed class HostileTextTests {
         Assert.StartsWith("<div class=\"diagramma\">\n<svg ", Markdown.ToHtml("```mermaid\nflowchart LR\nA --> B", Pipeline));
 
     private sealed class Broken : IDiagramIconResolver {
-        public bool TryResolve(ReadOnlySpan<char> reference, Mermaid.Syntax.SourceSpan span, out DiagramIcon icon) => throw new FormatException("secret path");
+        public bool TryResolve(ReadOnlySpan<char> reference, SourceSpan span, out DiagramIcon icon) => throw new FormatException("secret path");
     }
 
     [Fact]

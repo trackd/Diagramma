@@ -1,5 +1,3 @@
-using Diagramma.Mermaid.Syntax;
-
 namespace Diagramma.Layout.Pixels;
 
 /// <summary>

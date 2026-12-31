@@ -1,8 +1,6 @@
 using System.Reflection;
 using System.Text;
-using Diagramma.Mermaid.Syntax;
-using Diagramma.Imaging;
-using Diagramma.Layout;
+using Diagramma;
 using Diagramma.Mermaid;
 using Diagramma.Rendering;
 using SharpFuzz;

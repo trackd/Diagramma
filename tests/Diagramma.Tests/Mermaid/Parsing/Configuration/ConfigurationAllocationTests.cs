@@ -1,6 +1,6 @@
+using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Journey;
 using Diagramma.Mermaid.Diagrams.Quadrant;
-using Diagramma.Mermaid.Parsing;
 using Xunit.Abstractions;
 
 namespace Diagramma.Tests.Mermaid.Parsing.Configuration;

@@ -1,7 +1,7 @@
 namespace Diagramma.Mermaid.Parsing;
 
 /// <summary>
-/// The scene path behind <see cref="MermaidDiagram.ArrangeText(string, Layout.TextLayoutOptions?, CancellationToken)"/>: parses with <see cref="MermaidPipeline.Default"/>, reads the
+/// The scene path behind <see cref="MermaidDiagram.ArrangeText(string, TextLayoutOptions?, CancellationToken)"/>: parses with <see cref="MermaidPipeline.Default"/>, reads the
 /// front matter title and the accessibility statements from the tree, and arranges the tree with the claiming parser's
 /// <see cref="ITextLayout"/>. Pixel layout also reads theme and selected diagram configuration
 /// (<see cref="ThemeReader"/>); other front matter keys and directives stay in the tree unread.

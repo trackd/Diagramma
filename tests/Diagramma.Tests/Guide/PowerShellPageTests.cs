@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Text;
 using System.Text.RegularExpressions;
 using Diagramma.Editor;
+using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Guide;
 

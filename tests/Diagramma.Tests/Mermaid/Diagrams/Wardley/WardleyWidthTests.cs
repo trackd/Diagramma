@@ -1,7 +1,6 @@
+using Diagramma.Mermaid;
 using Diagramma.Tests.Mermaid.Diagrams.Railroad;
 using System.Numerics;
-using Diagramma.Imaging;
-using Diagramma.Layout.Pixels;
 using Diagramma.Mermaid.Diagrams.Wardley;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Wardley;

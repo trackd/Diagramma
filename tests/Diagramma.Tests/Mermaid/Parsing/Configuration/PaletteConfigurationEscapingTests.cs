@@ -1,8 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 using Diagramma.Imaging;
-using Diagramma.Layout.Pixels;
-using Diagramma.Mermaid.Parsing;
+using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Cartesian;
 using Diagramma.Mermaid.Diagrams.Flowchart;
 

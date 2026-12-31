@@ -1,6 +1,5 @@
 using System.Buffers;
 using Diagramma.Rendering;
-using Diagramma.Styling;
 
 namespace Diagramma.Mermaid.Parsing.Styles;
 

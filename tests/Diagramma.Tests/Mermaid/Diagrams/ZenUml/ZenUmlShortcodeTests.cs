@@ -1,7 +1,7 @@
+using Diagramma.Mermaid;
 using System.Net;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using Diagramma.Imaging;
 using Diagramma.Mermaid.Diagrams.ZenUml;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.ZenUml;

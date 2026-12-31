@@ -1,6 +1,5 @@
 using System.Numerics;
 using System.Text;
-using Diagramma.Imaging;
 using Diagramma.Tests.Imaging;
 
 namespace Diagramma.Tests.Rendering.Geometry;

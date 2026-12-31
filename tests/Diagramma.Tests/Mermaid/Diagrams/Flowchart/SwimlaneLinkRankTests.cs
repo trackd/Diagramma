@@ -1,6 +1,5 @@
 using System.Numerics;
 using System.Text;
-using Diagramma.Layout;
 using Diagramma.Mermaid;
 using Xunit;
 

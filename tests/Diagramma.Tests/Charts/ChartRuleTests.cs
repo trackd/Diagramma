@@ -2,8 +2,7 @@ using System.Globalization;
 using System.Numerics;
 using System.Text.RegularExpressions;
 using Diagramma.Charts;
-using Diagramma.Layout;
-using Diagramma.Layout.Pixels;
+using Diagramma.Mermaid;
 using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Charts;

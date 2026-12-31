@@ -1,5 +1,3 @@
-using Diagramma.Layout;
-
 namespace Diagramma.PowerShell;
 
 /// <summary>Reads diagrams from files: a Mermaid file, every mermaid block of a Markdown file, or the text in a picture.</summary>

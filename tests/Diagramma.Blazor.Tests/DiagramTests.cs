@@ -1,7 +1,6 @@
 using System.Text.RegularExpressions;
 using Diagramma.Blazor;
 using Diagramma.Blazor.Tests.Examples;
-using Diagramma.Layout;
 using Diagramma.Mermaid;
 using Diagramma.Tests.Guide;
 using Microsoft.AspNetCore.Components;

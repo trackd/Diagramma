@@ -1,5 +1,5 @@
+using Diagramma.Mermaid;
 using System.Text;
-using Diagramma.Imaging;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Cartesian;
 

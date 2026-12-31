@@ -2,7 +2,6 @@
 #:property PublishAot=false
 // dotnet run samples/diagrams/C4.cs [file]   a C4 container diagram: services from a list, each in the boundary of its team
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.C4;
 
 (string Name, string Technology, string Does, string Team, string[] Calls)[] services = [
     ("Web shop", "Blazor", "Shows products and takes orders", "Sales", ["Orders", "Search"]),

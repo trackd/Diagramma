@@ -1,8 +1,7 @@
 using System.Buffers;
 using Diagramma.Charts;
 using Diagramma.Editor;
-using Diagramma.Imaging;
-using Diagramma.Layout;
+using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Guide;
 

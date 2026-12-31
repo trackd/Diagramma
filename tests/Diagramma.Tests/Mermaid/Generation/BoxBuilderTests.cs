@@ -1,8 +1,5 @@
-using Diagramma.Mermaid.Diagrams.Architecture;
-using Diagramma.Mermaid.Diagrams.Block;
-using Diagramma.Mermaid.Diagrams.C4;
-using Diagramma.Mermaid.Diagrams.Flowchart;
-using Diagramma.Mermaid.Diagrams.Requirement;
+using Diagramma.Mermaid;
+
 
 namespace Diagramma.Tests.Mermaid.Generation;
 

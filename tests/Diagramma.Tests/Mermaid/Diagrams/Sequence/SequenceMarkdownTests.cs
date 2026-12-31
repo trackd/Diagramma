@@ -1,7 +1,6 @@
-using Diagramma.Layout;
 using System.Xml.Linq;
 using Diagramma.Imaging;
-using Diagramma.Layout.Pixels;
+using Diagramma.Mermaid;
 using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Sequence;

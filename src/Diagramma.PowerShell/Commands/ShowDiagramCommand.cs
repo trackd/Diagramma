@@ -1,7 +1,5 @@
 using System.Management.Automation.Host;
 using Diagramma.Charts;
-using Diagramma.Imaging;
-using Diagramma.Rendering;
 
 namespace Diagramma.PowerShell;
 

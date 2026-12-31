@@ -1,5 +1,3 @@
-using Diagramma.Mermaid.Parsing;
-
 namespace Diagramma.Mermaid.Diagrams;
 
 /// <summary>Labels written without delimiters of their own, so that quotes, backticks and icon names in them are text.</summary>

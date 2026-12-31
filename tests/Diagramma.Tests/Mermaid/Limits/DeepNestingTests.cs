@@ -2,8 +2,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Diagramma.Charts;
 using Diagramma.Imaging;
-using Diagramma.Layout;
-using Diagramma.Mermaid.Syntax;
+using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Limits;
 

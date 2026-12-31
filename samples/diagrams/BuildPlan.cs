@@ -2,7 +2,6 @@
 #:property PublishAot=false
 // dotnet run samples/diagrams/BuildPlan.cs [file]   a flowchart: which step of a build waits for which, and how long each took
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Syntax;
 
 Step[] steps = [
     new("restore", 12, []), new("library", 41, ["restore"]), new("editor", 25, ["library"]), new("tests", 190, ["library", "editor"]),

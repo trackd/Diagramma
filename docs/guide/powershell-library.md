@@ -48,10 +48,10 @@ If some characters come out as question marks, run this first: `[Console]::Outpu
 `Arrange` lays the diagram out once, and a renderer writes it in each format. The options come after the source:
 
 ```powershell
-$layout = [Diagramma.Layout.PixelLayoutOptions]@{ Theme = [Diagramma.Layout.DiagramTheme]::Dark }
+$layout = [Diagramma.PixelLayoutOptions]@{ Theme = [Diagramma.DiagramTheme]::Dark }
 $picture = [Diagramma.Mermaid.MermaidDiagram]::Arrange("flowchart LR`nA --> B", $layout)
 
-$renderer = [Diagramma.Imaging.ImageRenderer]::new()
+$renderer = [Diagramma.ImageRenderer]::new()
 Set-Content -Path diagram.svg -Value $renderer.RenderSvg($picture)
 Set-Content -Path diagram.png -Value $renderer.RenderPng($picture) -AsByteStream
 ```
@@ -59,8 +59,8 @@ Set-Content -Path diagram.png -Value $renderer.RenderPng($picture) -AsByteStream
 The renderer's options can make a PNG larger, for example:
 
 ```powershell
-$options = [Diagramma.Imaging.ImageOptions]@{
-    Raster = [Diagramma.Rendering.RasterOptions]@{ Scale = 2 }
+$options = [Diagramma.ImageOptions]@{
+    Raster = [Diagramma.RasterOptions]@{ Scale = 2 }
 }
 $large = $renderer.RenderPng($picture, $options)
 Set-Content -Path large.png -Value $large -AsByteStream
@@ -89,16 +89,16 @@ PowerShell has no `with`, which C# uses to change a [theme](themes.md). Ask for 
 ```powershell
 $colors = [System.Collections.Generic.Dictionary[string, string]]::new()
 $colors['primaryColor'] = '#ffd8a8'
-$theme = [Diagramma.Layout.DiagramTheme]::FromMermaid('base', $colors)
+$theme = [Diagramma.DiagramTheme]::FromMermaid('base', $colors)
 
-$layout = [Diagramma.Layout.PixelLayoutOptions]@{ Theme = $theme }
+$layout = [Diagramma.PixelLayoutOptions]@{ Theme = $theme }
 $picture = [Diagramma.Mermaid.MermaidDiagram]::Arrange("flowchart LR`nA --> B", $layout)
 Set-Content -Path orange.svg -Value $renderer.RenderSvg($picture)
 ```
 
 The names are Mermaid's `themeVariables`. The `base` theme works out the other colours from yours.
 
-Don't write `$theme.NodeFill = ...`. PowerShell allows it, but it only works on the object you hold: each `[Diagramma.Layout.DiagramTheme]::Dark` is a new one,
+Don't write `$theme.NodeFill = ...`. PowerShell allows it, but it only works on the object you hold: each `[Diagramma.DiagramTheme]::Dark` is a new one,
 so no other drawing changes.
 
 ## Diagrams from strangers
@@ -107,12 +107,12 @@ Set a [security profile](limits-and-security.md) when the text comes from outsid
 change and gives you a profile of your own:
 
 ```powershell
-$strict = [Diagramma.Layout.SecurityProfile]::Strict.With(@{
+$strict = [Diagramma.SecurityProfile]::Strict.With(@{
     MaxSourceLength = 10000
     AllowedTypes    = @('Flowchart', 'Sequence')
     AllowedHosts    = @('contoso.com', '*.contoso.com')
 })
-$layout = [Diagramma.Layout.PixelLayoutOptions]@{ Security = $strict }
+$layout = [Diagramma.PixelLayoutOptions]@{ Security = $strict }
 $picture = [Diagramma.Mermaid.MermaidDiagram]::Arrange("flowchart LR`nA --> B", $layout)
 Set-Content -Path safe.svg -Value $renderer.RenderSvg($picture)
 "$($strict.MaxSourceLength) characters, hosts: $($strict.AllowedHosts)"

@@ -2,7 +2,6 @@ using System.Collections;
 using System.Globalization;
 using Diagramma.Charts;
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Syntax;
 
 namespace Diagramma.PowerShell;
 

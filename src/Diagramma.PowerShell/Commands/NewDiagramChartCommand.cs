@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Globalization;
 using Diagramma.Charts;
+using Diagramma.Mermaid;
 
 namespace Diagramma.PowerShell;
 

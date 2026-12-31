@@ -2,8 +2,7 @@
 #:property PublishAot=false
 // dotnet run samples/StateLinks.cs -- [output-directory]
 // Exports pixels and SVG, and inspects declarative links without opening them.
-using Diagramma.Imaging;
-using Diagramma.Layout;
+using Diagramma;
 using Diagramma.Mermaid;
 using Diagramma.Rendering;
 

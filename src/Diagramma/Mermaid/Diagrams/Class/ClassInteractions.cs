@@ -1,5 +1,3 @@
-using Diagramma.Layout.Pixels;
-
 namespace Diagramma.Mermaid.Diagrams.Class;
 
 /// <summary>Retains authored Class interactions without executing callbacks or changing painted geometry.</summary>

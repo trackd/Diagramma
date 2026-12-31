@@ -1,4 +1,3 @@
-using Diagramma.Layout;
 using System.Globalization;
 using System.Numerics;
 using System.Text.Json;
@@ -6,6 +5,7 @@ using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
 using Diagramma.Imaging;
+using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Imaging.Svg;
 

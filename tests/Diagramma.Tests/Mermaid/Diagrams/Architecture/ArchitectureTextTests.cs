@@ -1,4 +1,5 @@
-using Diagramma.Layout;
+using Diagramma.Mermaid;
+
 namespace Diagramma.Tests.Mermaid.Diagrams.Architecture;
 
 /// <summary>Architecture text as Mermaid 13's ascii.ts writes it (each expected drawing is Mermaid 13's, charset unicode).</summary>

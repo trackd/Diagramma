@@ -1,4 +1,4 @@
-namespace Diagramma.Text;
+namespace Diagramma;
 
 /// <summary>How a run of text is decorated; the values combine. SVG and PNG draw bold, italic and the lines; the rest is for a terminal.</summary>
 [Flags]

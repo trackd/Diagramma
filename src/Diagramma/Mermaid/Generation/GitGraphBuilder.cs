@@ -1,5 +1,4 @@
 using System.Runtime.InteropServices;
-using Diagramma.Mermaid.Diagrams.Git;
 
 namespace Diagramma.Mermaid;
 

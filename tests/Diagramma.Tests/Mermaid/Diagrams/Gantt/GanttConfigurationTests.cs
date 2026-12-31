@@ -1,6 +1,7 @@
 using Diagramma.Tests.Mermaid.Parsing.Configuration;
 using System.Xml.Linq;
 using Diagramma.Imaging;
+using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Gantt;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Gantt;

@@ -1,5 +1,4 @@
 using System.Buffers;
-using Diagramma.Imaging;
 using Diagramma.Rendering;
 using Diagramma.Text;
 

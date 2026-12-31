@@ -2,7 +2,6 @@
 #:property PublishAot=false
 // dotnet run samples/diagrams/GitGraph.cs [file]   a git graph: a release branch, and a log of commits from many branches
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Git;
 
 // As `git log` might tell it, the oldest first.
 (string Branch, string Commit, string? Tag)[] log = [

@@ -1,5 +1,3 @@
-using Diagramma.Layout.Pixels;
-using Diagramma.Mermaid.Parsing;
 using static Diagramma.Mermaid.Parsing.Configuration.ConfigurationNumbers;
 using static Diagramma.Mermaid.Parsing.Configuration.ThemeReader;
 using Setting = Diagramma.Mermaid.Parsing.Configuration.ConfigurationNumbers.Setting;
@@ -137,6 +135,6 @@ internal static class PieConfiguration {
         }
         return paint ?? Charts.Drawing.PiePaint.None;
 
-        static Rendering.RgbaColor Ink(int rgb, double alpha) => new(rgb, (byte)Math.Round(Math.Clamp(alpha, 0, 1) * 255));
+        static RgbaColor Ink(int rgb, double alpha) => new(rgb, (byte)Math.Round(Math.Clamp(alpha, 0, 1) * 255));
     }
 }

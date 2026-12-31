@@ -1,6 +1,6 @@
+using Diagramma.Mermaid;
 using System.Text.Json;
 using System.Xml.Linq;
-using Diagramma.Imaging;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Journey;
 

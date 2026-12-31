@@ -1,9 +1,7 @@
+using Diagramma.Mermaid;
 using System.Xml.Linq;
-using Diagramma.Styling;
 using System.Numerics;
 using System.Text;
-using Diagramma.Imaging;
-using Diagramma.Layout.Pixels;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.EventModeling;
 

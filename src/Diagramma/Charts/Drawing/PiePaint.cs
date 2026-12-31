@@ -1,5 +1,3 @@
-using Diagramma.Rendering;
-
 namespace Diagramma.Charts.Drawing;
 
 /// <summary>

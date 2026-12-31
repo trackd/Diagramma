@@ -1,5 +1,3 @@
-using Diagramma.Layout.Pixels;
-
 namespace Diagramma.Tests.Layout.Pixels.Drawing;
 
 [Collection(SerialAllocations.Name)]

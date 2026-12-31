@@ -177,14 +177,14 @@ public sealed partial class SourceConventionTests {
         "Mermaid/Diagrams/Flowchart/AgentflowLabelDiagnostics.cs",
     };
 
-    /// <summary>A file's namespace is its folder. Public types stay in the namespace above their folder, so that a program needs few usings.</summary>
+    /// <summary>A file of the library is in its folder's namespace or in one above, so that a program needs few usings; a test is in its folder's.</summary>
     [Theory]
     [InlineData("src", "Diagramma", true)]
     [InlineData("src", "Diagramma.Editor", true)]
     [InlineData("src", "Diagramma.PowerShell", true)]
     [InlineData("tests", "Diagramma.Tests", false)]
     [InlineData("tests", "Diagramma.Editor.Tests", false)]
-    public void Namespace_IsTheFolder(string parent, string project, bool library) {
+    public void Namespace_IsInTheFolder(string parent, string project, bool library) {
         string root = Path.Combine(Root(), parent, project);
         var wrong = new List<string>();
         foreach (string file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)) {
@@ -196,7 +196,7 @@ public sealed partial class SourceConventionTests {
             if (NamespaceOf().Match(source) is not { Success: true } found || relative.StartsWith("Guide/", StringComparison.Ordinal))
                 continue;
             string folder = relative.Contains('/') ? "." + relative[..relative.LastIndexOf('/')].Replace('/', '.') : "", name = found.Groups[1].Value;
-            bool above = library && PublicType().IsMatch(source) && (project + folder + ".").StartsWith(name + ".", StringComparison.Ordinal);
+            bool above = library && (project + folder + ".").StartsWith(name + ".", StringComparison.Ordinal);
             if (name != project + folder && !above)
                 wrong.Add($"{relative}: {name}");
         }
@@ -205,9 +205,6 @@ public sealed partial class SourceConventionTests {
 
     [GeneratedRegex(@"^namespace ([\w.]+)", RegexOptions.Multiline)]
     private static partial Regex NamespaceOf();
-
-    [GeneratedRegex(@"^public (?:\w+ )*?(?:class|struct|interface|enum|record|delegate) ", RegexOptions.Multiline)]
-    private static partial Regex PublicType();
 
     /// <summary>
     /// Layout and drawing use no LINQ and take no IEnumerable: Enumerable.Sum or Max with a selector, or a foreach over a list typed

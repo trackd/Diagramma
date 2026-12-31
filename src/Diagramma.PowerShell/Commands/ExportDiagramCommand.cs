@@ -1,5 +1,6 @@
 using System.Text;
 using Diagramma.Charts;
+using Diagramma.Mermaid;
 
 namespace Diagramma.PowerShell;
 

@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Xml.Linq;
 using Diagramma.Imaging;
+using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams;
 

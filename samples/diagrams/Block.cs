@@ -2,7 +2,6 @@
 #:property PublishAot=false
 // dotnet run samples/diagrams/Block.cs [file]   a block diagram: a rack of servers in a grid that the code sets out
 using Diagramma.Mermaid;
-using Diagramma.Mermaid.Diagrams.Block;
 
 (string Name, string Rack, bool IsStore)[] servers = [
     ("web-1", "Rack A", false), ("web-2", "Rack A", false), ("db-1", "Rack A", true),

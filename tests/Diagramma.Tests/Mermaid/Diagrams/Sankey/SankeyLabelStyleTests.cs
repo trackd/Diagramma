@@ -2,6 +2,7 @@ using System.Numerics;
 using System.Globalization;
 using System.Xml.Linq;
 using Diagramma.Imaging;
+using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Sankey;
 namespace Diagramma.Tests.Mermaid.Diagrams.Sankey;
 

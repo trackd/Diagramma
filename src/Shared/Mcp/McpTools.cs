@@ -1,6 +1,5 @@
 using System.Reflection;
 using System.Text.Json;
-using Diagramma.Layout;
 
 namespace Diagramma.Shared.Mcp;
 

@@ -1,7 +1,6 @@
-using Diagramma.Layout;
+using Diagramma.Mermaid;
 using System.Numerics;
 using System.Xml.Linq;
-using Diagramma.Imaging;
 namespace Diagramma.Tests.Mermaid.Diagrams.Entity;
 
 public sealed class EntityTests {

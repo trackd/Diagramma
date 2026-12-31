@@ -1,5 +1,3 @@
-using Diagramma.Layout.Pixels;
-
 namespace Diagramma.Tests.Mermaid.Diagrams.C4;
 
 /// <summary>The C4 router's searches allocate nothing of their own: what a blocked route costs beyond a plain one is its own points.</summary>

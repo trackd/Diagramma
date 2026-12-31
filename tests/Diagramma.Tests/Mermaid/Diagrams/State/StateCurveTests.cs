@@ -1,7 +1,6 @@
-using Diagramma.Layout;
 using System.Numerics;
 using Diagramma.Imaging;
-using Diagramma.Layout.Pixels;
+using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.State;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.State;

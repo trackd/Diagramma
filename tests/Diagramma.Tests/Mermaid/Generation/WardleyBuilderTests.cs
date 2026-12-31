@@ -1,3 +1,4 @@
+using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Wardley;
 
 namespace Diagramma.Tests.Mermaid.Generation;

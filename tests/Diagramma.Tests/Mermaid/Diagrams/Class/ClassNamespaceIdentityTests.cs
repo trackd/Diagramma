@@ -1,5 +1,5 @@
-using Diagramma.Layout;
-using Diagramma.Layout.Pixels;
+using Diagramma.Mermaid;
+
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Class;
 

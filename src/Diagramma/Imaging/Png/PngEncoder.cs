@@ -4,30 +4,6 @@ using System.Runtime.Intrinsics;
 
 namespace Diagramma.Imaging;
 
-/// <summary>How PNG image data is deflated.</summary>
-public enum PngCompression : byte {
-    /// <summary>The level that is best for drawings.</summary>
-    Optimal,
-    /// <summary>Less time and a larger file, as <see cref="CompressionLevel.Fastest"/>.</summary>
-    Fastest,
-    /// <summary>More time and a smaller file, as <see cref="CompressionLevel.SmallestSize"/>.</summary>
-    SmallestSize,
-    /// <summary>No compression: a large file, written without new memory when the writer is used again.</summary>
-    Stored,
-}
-
-/// <summary>Scanline filtering before deflate.</summary>
-public enum PngFilter : byte {
-    /// <summary>
-    /// A row like the one above is Up, nothing but zeros. Another whose colors are mostly those of the pixel before, as a drawing's are,
-    /// stays as it is. The rest get the filter type (None, Sub or Up) with the smallest sum of absolute signed residuals, the libpng heuristic. Indexed rows stay unfiltered, as the PNG specification recommends, and
-    /// <see cref="PngCompression.Stored"/> output is never filtered, because filtering cannot shrink stored data.
-    /// </summary>
-    Adaptive,
-    /// <summary>Filter type 0 on every row.</summary>
-    Unfiltered,
-}
-
 /// <summary>Options for <see cref="PngEncoder"/>. The default is optimal compression with adaptive filters, a transparent background and the 0xd4d4d4 foreground.</summary>
 internal readonly record struct PngOptions {
     /// <summary>Deflate strategy.</summary>

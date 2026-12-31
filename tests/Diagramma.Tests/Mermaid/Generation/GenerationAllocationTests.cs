@@ -1,10 +1,7 @@
-using Diagramma.Mermaid.Diagrams.Requirement;
+using Diagramma.Mermaid;
 using System.Buffers;
 using System.Globalization;
 using System.Reflection;
-using Diagramma.Mermaid.Diagrams.Cynefin;
-using Diagramma.Mermaid.Diagrams.Radar;
-using Diagramma.Mermaid.Diagrams.Wardley;
 
 namespace Diagramma.Tests.Mermaid.Generation;
 

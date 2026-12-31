@@ -1,5 +1,4 @@
 using Diagramma.Charts;
-using Diagramma.Layout.Pixels;
 
 namespace Diagramma.Mermaid.Diagrams.Pie;
 

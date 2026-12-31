@@ -1,5 +1,6 @@
 using System.Numerics;
 using Diagramma.Layout.Pixels;
+using Diagramma.Mermaid;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Architecture;
 
@@ -108,7 +109,7 @@ public sealed class ArchitectureEngineTests {
 
     private static string Svg(string source) {
         using MermaidDocument document = Arranged(source, out PixelScene? scene);
-        return new Diagramma.Imaging.ImageRenderer().RenderSvg(scene!, new Diagramma.Imaging.ImageOptions());
+        return new Diagramma.ImageRenderer().RenderSvg(scene!, new Diagramma.ImageOptions());
     }
 
     // The docs' sample with groups, a junction and a label, under each engine.
@@ -271,7 +272,7 @@ public sealed class ArchitectureEngineTests {
         using MermaidDocument document = Arranged(WithLayout("tidy-tree", source.ToString()), out PixelScene? scene);
         Assert.False(document.HasErrors, string.Join(", ", document.Diagnostics.ToArray().Select(d => d.Code)));
         Assert.NotNull(scene);
-        (int width, int height) = scene.GetSize(new Diagramma.Rendering.RasterOptions());
+        (int width, int height) = scene.GetSize(new Diagramma.RasterOptions());
         Assert.True(width > 0 && height > 0 && width < 1_000_000, $"{width} x {height}");
     }
 

@@ -1,6 +1,6 @@
 using System.Numerics;
 using Diagramma.Imaging;
-using Diagramma.Layout.Pixels;
+using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.EventModeling;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.EventModeling;

@@ -1,4 +1,4 @@
-namespace Diagramma.Text;
+namespace Diagramma;
 
 /// <summary>An immutable RGB color, or the inherited terminal color. The default value inherits.</summary>
 public readonly record struct TextColor {
@@ -20,7 +20,7 @@ public readonly record struct TextColor {
     internal byte Alpha => IsDefault ? (byte)255 : unchecked((byte)~(Paint >> 24));
     /// <summary>The color without its opacity, which a terminal cell does not have.</summary>
     internal TextColor Opaque => (uint)_encoded <= 0x1000000 ? this : new(Rgb);
-    internal static TextColor FromInk(Rendering.RgbaColor ink) =>
+    internal static TextColor FromInk(RgbaColor ink) =>
         new(ink.Alpha == 0 ? unchecked((int)0xff000000) : ((255 - ink.Alpha) << 24) | ink.Rgb);
     /// <summary>The opaque color seen where this one is drawn over <paramref name="ground"/>, white when that is not known.</summary>
     internal int Over(int ground) => Alpha == 255 ? Rgb : Layout.Themes.ThemeVariables.Mix(Rgb, ground < 0 ? 0xffffff : ground, Alpha / 255.0);
@@ -65,7 +65,7 @@ public readonly record struct TextColor {
         return new(rgb);
     }
 
-    /// <summary>A theme's color: as <see cref="FromRgb(int)"/>, and transparent for one that paints nothing (<see cref="Rendering.RgbaColor.Unpainted"/>).</summary>
+    /// <summary>A theme's color: as <see cref="FromRgb(int)"/>, and transparent for one that paints nothing (<see cref="RgbaColor.Unpainted"/>).</summary>
     internal static TextColor Of(int rgb) => rgb >> 24 == 1 ? FromInk(default) : FromRgb(rgb);
 
     /// <summary>Reads a colour: <c>#RGB</c>, <c>#RRGGBB</c> or <c>default</c>, in upper or lower case.</summary>

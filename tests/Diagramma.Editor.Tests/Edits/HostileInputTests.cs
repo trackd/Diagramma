@@ -1,4 +1,5 @@
 using Diagramma.Editor.Tests.CSharp;
+using Diagramma.Mermaid;
 using System.Diagnostics;
 using System.Text;
 using System.Text.Json;

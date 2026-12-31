@@ -14,7 +14,7 @@ internal sealed class CellSketch(bool ascii) {
         internal string? Cluster;
         internal bool Continuation;
         internal bool Label;
-        internal Diagramma.Text.TextColor Color;
+        internal Diagramma.TextColor Color;
     }
 
     /// <summary>The most cells a sketch takes, as Mermaid's cell work limit bounds its canvas.</summary>
@@ -113,7 +113,7 @@ internal sealed class CellSketch(bool ascii) {
     internal void Put(int x, int y, char glyph) => Set(x, y, glyph, null, 1, label: false);
 
     /// <summary>Writes a glyph in a colour of its own (a series mark, a branch's commit): the scene keeps the colour, the text is the same.</summary>
-    internal void Mark(int x, int y, char glyph, Diagramma.Text.TextColor color) {
+    internal void Mark(int x, int y, char glyph, Diagramma.TextColor color) {
         Set(x, y, glyph, null, 1, label: true);
         if (x >= 0 && y >= 0 && y < _rows.Count && x < _width)
             _rows[y][x].Color = color;
@@ -127,7 +127,7 @@ internal sealed class CellSketch(bool ascii) {
     /// grapheme takes two cells, one of no width joins the cell before it; in <paramref name="color"/> when it has one (a branch's
     /// name). Returns the column after the longest line.
     /// </summary>
-    internal int Text(int x, int y, ReadOnlySpan<char> text, Diagramma.Text.TextColor color = default) {
+    internal int Text(int x, int y, ReadOnlySpan<char> text, Diagramma.TextColor color = default) {
         Layout.WorkWatch.Check();
         int end = x;
         foreach (Range range in text.Split('\n')) {
@@ -271,7 +271,7 @@ internal sealed class CellSketch(bool ascii) {
         for (int y = 0; y < height; y++) {
             Cell[] row = _rows[y];
             int start = -1;
-            Diagramma.Text.TextColor color = default;
+            Diagramma.TextColor color = default;
             for (int x = 0; x <= _width; x++) {
                 bool label = x < _width && (row[x].Label || (row[x].Continuation && start >= 0));
                 // A run ends where the colour changes.

@@ -1,5 +1,5 @@
+using Diagramma.Mermaid;
 using System.Numerics;
-using Diagramma.Layout.Pixels;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.C4;
 
@@ -27,7 +27,7 @@ public sealed class C4PixelTests {
     public void Queue_ShowsItsOpenEnd(string element, int rims) {
         using MermaidDocument document = SceneParser.Parse("C4Context\n" + element);
         PixelScene scene = SceneParser.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal })!;
-        string svg = new Diagramma.Imaging.ImageRenderer().RenderSvg(scene, new Diagramma.Imaging.ImageOptions());
+        string svg = new Diagramma.ImageRenderer().RenderSvg(scene, new Diagramma.ImageOptions());
         // An arc that is not closed: only the rim is.
         Assert.Equal(rims, svg.Split("<path ").Skip(1).Select(path => path[..path.IndexOf('>')]).Count(path => path.Contains(" A", StringComparison.Ordinal) && !path.Contains('Z')));
     }

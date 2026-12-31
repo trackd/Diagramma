@@ -1,6 +1,4 @@
-using Diagramma.Layout;
 using Diagramma.Mermaid;
-using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Radar;
 

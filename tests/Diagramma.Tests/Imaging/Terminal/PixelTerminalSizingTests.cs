@@ -1,4 +1,5 @@
-using Diagramma.Imaging;
+using Diagramma.Mermaid;
+
 
 namespace Diagramma.Tests.Imaging.Terminal;
 

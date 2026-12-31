@@ -1,5 +1,3 @@
-using Diagramma.Layout.Pixels;
-
 namespace Diagramma.Mermaid.Diagrams.Kanban;
 
 internal static partial class KanbanLayout {

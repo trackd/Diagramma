@@ -1,8 +1,6 @@
 using System.Numerics;
-using Diagramma.Layout;
 using Diagramma.Mermaid;
-using Diagramma.Rendering.Geometry;
-using Diagramma.Text;
+using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Mermaid;
 
