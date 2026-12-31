@@ -172,6 +172,7 @@ function when(time) {
 
 $('skip').addEventListener('click', event => { event.preventDefault(); editor.show('code'); });
 addEventListener('keydown', event => editor.handleKey(event));
+addEventListener('paste', event => editor.handlePaste(event));
 
 try { editor.codeWidth = Number(localStorage.getItem('diagramma.split')) || 38; } catch { /* Then as the editor has it. */ }
 editor.addEventListener('codewidth', event => {

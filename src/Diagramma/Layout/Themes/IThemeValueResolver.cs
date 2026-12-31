@@ -5,6 +5,7 @@ namespace Diagramma.Layout;
 /// <summary>
 /// Finds the values of theme variables that a source writes as CSS, such as <c>var(--accent)</c> or <c>currentColor</c>, before the diagram is laid out.
 /// </summary>
+/// <remarks>It is called on the thread that draws, often many times for one drawing, and may draw a diagram itself.</remarks>
 public interface IThemeValueResolver {
     /// <summary>Finds one value.</summary>
     /// <param name="name">The name of the theme variable, or <c>fontFamily</c> for that setting.</param>

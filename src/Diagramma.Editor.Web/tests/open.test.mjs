@@ -232,6 +232,46 @@ it('a pasted Mermaid Live link opens its diagram, and other text is pasted', asy
     await at.close();
 });
 
+it('Mermaid pasted on the drawing opens, and in the code it is text but where a whole diagram can only be meant', async () => {
+    const at = await site.open({ asNew: true }), { page } = at, value = () => page.evaluate(() => document.querySelector('diagramma-editor').value);
+    const isPasted = text => page.waitForFunction(text => document.querySelector('diagramma-editor').value === text, text);
+    // A new reader: the focus is nowhere, and the code is hidden.
+    await page.evaluate(text => {
+        const data = new DataTransfer();
+        data.setData('text/plain', text);
+        document.body.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, composed: true, cancelable: true, clipboardData: data }));
+    }, flow);
+    await isPasted(flow);
+    await nameIs(page, 'Pasted diagram');
+    // A block as people copy it from a README, front matter and all.
+    assert.equal(await paste(page, `\`\`\`mermaid\n---\ntitle: T\n---\npie\n"A" : 1\n\`\`\`\n`, 'stage'), true);
+    await isPasted('---\ntitle: T\n---\npie\n"A" : 1');
+    // A page of notes with several asks which one.
+    await paste(page, notes, 'stage');
+    await page.waitForSelector('.open-list');
+    await page.keyboard.press('Escape');
+    // What is no diagram changes nothing, and says so.
+    const old = await value();
+    assert.equal(await paste(page, 'Dear all, the graph is late.', 'stage'), true);
+    assert.match(await toast(page), /no Mermaid diagram/);
+    assert.equal(await value(), old);
+    // An empty diagram: the link shows the code, and a whole diagram there takes the first line's place.
+    await page.click('#new');
+    await page.locator('#empty').getByRole('button', { name: 'Or write or paste Mermaid text' }).click();
+    assert.equal(await page.locator('#source').evaluate(node => node.getRootNode().activeElement === node), true);
+    assert.equal(await paste(page, 'A --> B'), false);
+    assert.equal(await paste(page, flow), true);
+    await isPasted(flow);
+    await at.drawn();
+    // With a diagram there, its text is pasted as text; a block over all of it is put in without its fences.
+    assert.equal(await paste(page, 'pie\n"A" : 1'), false);
+    await page.focus('#source');
+    await page.keyboard.press('Control+a');
+    assert.equal(await paste(page, '```mermaid\npie\n"A" : 1\n```'), true);
+    await isPasted('pie\n"A" : 1');
+    await at.close();
+});
+
 it('a hostile Mermaid Live link sets only what Mermaid takes, and says what it left out', async () => {
     const at = await site.open({ source: flow }), { page } = at;
     const bad = '{"code":"pie\\n\\"A\\" : 1","rough":true,"__proto__":{"polluted":1},"mermaid":"{\\"securityLevel\\":\\"loose\\",\\"__proto__\\":{\\"polluted\\":1},\\"constructor\\":{\\"prototype\\":{\\"polluted\\":1}},\\"<img src=x onerror=alert(1)>\\":1,\\"theme\\":\\"dark\\"}"}';

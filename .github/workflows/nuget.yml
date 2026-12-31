@@ -118,8 +118,8 @@ jobs:
         id: login
         with:
           user: trackd
-      # The symbols beside the package go with it.
-      - run: dotnet nuget push "package/*.nupkg" --api-key "$KEY" --source https://api.nuget.org/v3/index.json
+      # The symbols beside the package go with it. A run that stopped halfway is finished by another: what is there already is passed over.
+      - run: dotnet nuget push "package/*.nupkg" --skip-duplicate --api-key "$KEY" --source https://api.nuget.org/v3/index.json
         env:
           KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
 

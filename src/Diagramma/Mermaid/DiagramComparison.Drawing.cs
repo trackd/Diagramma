@@ -18,7 +18,12 @@ public sealed partial class DiagramComparison {
     /// those whose names are their texts, as in a git graph, and where the two versions do not go into one.
     /// </summary>
     public bool ShowsRemovedParts => _showsRemovedParts ??= !Changes.Any(static change => change.Kind == DiagramChangeKind.Removed)
-        || (SourceOf(0, signLinks: false, out UnionSource.Written? union) is var source && union is { Complete: true } && !HasErrors(SceneParser.ParseCached(source, _security)));
+        || (SourceOf(0, signLinks: false, out UnionSource.Written? union) is var source && union is { Complete: true } && IsValid(source));
+
+    private bool IsValid(string source) {
+        using ThreadParser parser = ThreadParser.Take();
+        return !HasErrors(parser.Parse(source, _security));
+    }
 
     /// <summary>
     /// Arranges the newer diagram with its changes marked, and with the removed parts still in it. What was added has a thick green line and a "+" before its text,
@@ -94,7 +99,8 @@ public sealed partial class DiagramComparison {
         TextScene? scene = null;
         for (int attempt = 0; attempt < 3; attempt++) {
             string source = SourceOf(attempt, signLinks: true, out UnionSource.Written? union);
-            MermaidDocument document = SceneParser.ParseCached(source, security);
+            using ThreadParser parser = ThreadParser.Take();
+            MermaidDocument document = parser.Parse(source, security);
             document.MemberNotes = union?.Notes;
             if ((attempt == 2 || !HasErrors(document)) && SceneParser.TryArrange(document, columns, layout.Culture, layout.Now, Unmeasured(security), out scene)) {
                 scene!.Security = security;
@@ -116,7 +122,8 @@ public sealed partial class DiagramComparison {
         options = options with { IncludeSource = false, Security = Unmeasured(security) };
         for (int attempt = 0; ; attempt++) {
             string source = SourceOf(attempt, signLinks: false, out UnionSource.Written? union);
-            MermaidDocument document = SceneParser.ParseCached(source, security);
+            using ThreadParser parser = ThreadParser.Take();
+            MermaidDocument document = parser.Parse(source, security);
             document.MemberNotes = union?.Notes;
             if (attempt < 2 && HasErrors(document))
                 continue;

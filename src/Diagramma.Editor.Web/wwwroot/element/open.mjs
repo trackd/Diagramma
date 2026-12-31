@@ -79,7 +79,24 @@ async function readFile(file, readSource) {
     return [{ name, value: text, line: 0, title: '' }];
 }
 
-const kindOf = value => /^[ \t]*(?!%%|---)([A-Za-z][\w-]*)/m.exec(value.replace(/^\s*---[ \t]*\r?\n[\s\S]*?\n[ \t]*---[ \t]*(?:\r?\n|$)/, ''))?.[1] ?? '';
+const frontMatter = /^\s*---[ \t]*\r?\n[\s\S]*?\n[ \t]*---[ \t]*(?:\r?\n|$)/;
+const kindOf = value => /^[ \t]*(?!%%|---)([A-Za-z][\w-]*)/m.exec(value.replace(frontMatter, ''))?.[1] ?? '';
+
+// The first words of the types, as Mermaid 13 and Diagramma read them.
+const headers = /^(?:flowchart(?:-elk)?|graph|swimlane|sequenceDiagram|classDiagram(?:-v2)?|stateDiagram(?:-v2)?|erDiagram|gantt|pie|xychart|mindmap|timeline|gitGraph|journey|C4(?:Context|Container|Component|Dynamic|Deployment)?|kanban|quadrantChart|radar|sankey|treemap|requirement(?:Diagram)?|architecture|block|packet|info|agentflow|cynefin|eventmodeling|ishikawa|json|yaml|railroad(?:-ebnf|-abnf|-peg|-diagram)?|treeView|usecase(?:Diagram)?|venn|wardley|zenuml)(?:-beta)?$/i;
+
+/** Whether a text is a whole diagram, from its first word alone: behind front matter, comments and directives. */
+export function isMermaid(text) {
+    if (text.length > maxDiagram) return false;
+    text = text.replace(frontMatter, '');
+    for (let at = 0; ;) {
+        at += text.slice(at).search(/\S|$/);
+        if (!text.startsWith('%%', at)) return headers.test(/^[\w-]*/.exec(text.slice(at, at + 40))[0]);
+        const isDirective = text[at + 2] === '{', end = text.indexOf(isDirective ? '}%%' : '\n', at + 2);
+        if (end < 0) return false;
+        at = end + (isDirective ? 3 : 1);
+    }
+}
 
 export class Opener {
     #shell; #use; #engine; #turn = 0;
@@ -114,6 +131,16 @@ export class Opener {
             this.#shell.toast(error.message, true);
             return false;
         }
+    }
+
+    /** Opens pasted text: a diagram, or the Mermaid blocks of a Markdown text. */
+    text(text) {
+        ++this.#turn;
+        const found = isMermaid(text) ? [] : text.length <= maxFile ? markdownDiagrams(text) : [];
+        if (found.length > 1) { this.#choose(found, false); return false; }
+        if (found.length || text.length > maxDiagram || isMermaid(text)) return this.#take({ name: found[0]?.title || 'Pasted diagram', value: found[0]?.value ?? text });
+        this.#shell.toast('The pasted text is no Mermaid diagram: none begins like one, such as with flowchart or sequenceDiagram.', true);
+        return false;
     }
 
     /** Opens the diagram of a Mermaid Live link. Its settings go into the front matter, as far as Mermaid takes them from there; the others are named. */

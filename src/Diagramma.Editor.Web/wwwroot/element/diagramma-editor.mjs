@@ -12,7 +12,7 @@ import { configured } from './highlight.mjs';
 import { fillIcons, shapePicture } from './icons.mjs';
 import { markup } from './markup.mjs';
 import { isLiveLink } from './live.mjs';
-import { isSvg, Opener } from './open.mjs';
+import { isMermaid, isSvg, markdownDiagrams, Opener } from './open.mjs';
 import { fillChoices, SettingsDialog } from './settings.mjs';
 import { ShareMenu } from './share.mjs';
 import { DrawingView, readSvg } from './view.mjs';
@@ -58,7 +58,7 @@ export class DiagrammaEditor extends HTMLElement {
     // Of this editor alone: a page may share one engine between several.
     #keys = { draw: Symbol('draw'), model: Symbol('model'), csharp: Symbol('csharp'), fixes: Symbol('fixes'), settings: Symbol('settings'), complete: Symbol('complete') };
     #engine = null; #own = null; #link = null; #live = false; #globals = null;
-    #value = ''; #outside = false; #drawn = null; #answer = null; #model = null; #choices = new Map(); #choicesOf = null; #typeNames = new Map(); #wanted = null;
+    #value = ''; #outside = false; #drawn = null; #answer = null; #model = null; #choices = new Map(); #choicesOf = null; #typeNames = new Map(); #wanted = null; #isBlank = false;
     #drawTimer = 0; #turn = 0; #busy = false; #drawing = Promise.resolve(); #linking = false; #editing = Promise.resolve(); #found = []; #foundAt = 0;
 
     constructor() {
@@ -384,6 +384,9 @@ export class DiagrammaEditor extends HTMLElement {
             return node;
         };
         const title = text => h('div', { class: 'menu-title' }, text), is = word => this.#isArranged(word), nodes = [];
+        if (this.#hasCode && this.#designs) nodes.push(title('Arranged for'),
+            item('Drawing with the mouse', { 'no-code': true, 'no-shapes': false, 'no-panel': false }, is('no-code') && !is('no-shapes') && !is('no-panel')),
+            item('Writing with a live preview', { 'no-code': false, 'no-shapes': true, 'no-panel': true }, !is('no-code') && is('no-shapes') && is('no-panel')));
         if (this.#hasCode) nodes.push(title('Code'), ...[['Left', 'code-left'], ['Right', 'code-right'], ['Below', 'code-below'], ['Hidden', 'no-code']].map(([name, word]) => item(name, codeAt(word), word === this.#codePlace)));
         if (this.#designs) nodes.push(title('Shapes and panel'), item('Shapes left, panel right', { swapped: false }, !is('swapped')), item('Panel left, shapes right', { swapped: true }, is('swapped')),
             title('Show'), item('Shapes', { 'no-shapes': !is('no-shapes') }, !is('no-shapes'), true), item('Panel', { 'no-panel': !is('no-panel') }, !is('no-panel'), true));
@@ -567,10 +570,18 @@ export class DiagrammaEditor extends HTMLElement {
     // An empty drawing says how to add the first thing.
     #showFirst() {
         const { firsts } = this.#designer;
+        this.#isBlank = firsts.length > 0;
         if (!firsts.length) return;
         this.#showEmpty('Nothing is here yet. Begin with:');
         this.#$('empty').append(h('div', { class: 'firsts' }, firsts.map(kind => h('button', { type: 'button', onclick: () => this.#designer.add(kind.id) }, shapePicture(kind.id, this.#model.type), kind.name))),
-            ...this.#hasTemplates ? [h('button', { type: 'button', class: 'as-link', onclick: () => this.#gallery.open() }, 'Or another type, or a template')] : []);
+            ...this.#hasTemplates ? [h('button', { type: 'button', class: 'as-link', onclick: () => this.#gallery.open() }, 'Or another type, or a template')] : [],
+            ...this.#has('code') && !this.readOnly ? [h('br'), h('button', { type: 'button', class: 'as-link', onclick: () => this.#writeFirst() }, 'Or write or paste Mermaid text')] : []);
+    }
+
+    // The code, with the cursor behind the first line.
+    #writeFirst() {
+        this.show('code');
+        this.#code.select(this.value.length, 0);
     }
 
     #showEmpty(message) {
@@ -698,6 +709,36 @@ export class DiagrammaEditor extends HTMLElement {
     #useOpened(found) {
         this.#replaceAll('open', found);
         this.#shell.say(`${found.name} is open.`);
+    }
+
+    /**
+     * What a paste means: a diagram, the link or the picture of one is opened, and other text goes into the code as ever. The editor does it by
+     * itself while the focus is in it; a page that is nothing but the editor passes the pastes on that nobody else takes, as with `handleKey`.
+     */
+    handlePaste(event) {
+        const root = this.shadowRoot, [target] = event.composedPath(), isInCode = target === this.#$('source');
+        if (event.defaultPrevented || !this.#opens || root.querySelector('dialog[open]') || !isInCode && target.matches?.('input, textarea, [contenteditable]')) return;
+        const text = event.clipboardData?.getData('text/plain') ?? '';
+        if (this.#isDiagramPaste(text, isInCode)) {
+            event.preventDefault();
+            this.#opener.text(text);
+            return;
+        }
+        // A link of Mermaid Live, a picture and the markup of one are no Mermaid: pasted alone, they mean their diagram.
+        const pictures = isLiveLink(text) ? [] : text ? isSvg(text) ? [new File([text], 'Pasted picture.svg')] : [] : [...event.clipboardData?.files ?? []];
+        if (!isLiveLink(text) && !pictures.length) return;
+        event.preventDefault();
+        void (pictures.length ? this.#opener.files(pictures) : this.#opener.link(text));
+    }
+
+    // Text pasted on the drawing is a diagram to open. In the code it is text as ever, but for two: a whole diagram where there is only the
+    // first line of one, and a whole Markdown block in place of all the code.
+    #isDiagramPaste(text, isInCode) {
+        if (!text.trim() || isLiveLink(text) || isSvg(text)) return false;
+        if (!isInCode) return true;
+        const { start, end } = this.#code.selection, isAll = end - start === this.value.length || !this.value.trim();
+        return isAll && /^\s*(?:`{3,}|~{3,}|:{3,})/.test(text) && markdownDiagrams(text).length > 0 ||
+            this.#isBlank && this.#drawn?.source === this.value && end === this.value.length && isMermaid(text);
     }
 
     // The page may take another diagram itself; else it takes the place of the one that is here.
@@ -847,15 +888,7 @@ export class DiagrammaEditor extends HTMLElement {
         on('templates', 'click', () => this.#gallery.open());
         on('open', 'click', () => this.#opener.ask());
         this.#listenDrop(root);
-        // A link of Mermaid Live, a picture and the markup of one are no Mermaid: pasted alone, they mean their diagram.
-        root.addEventListener('paste', event => {
-            if (!this.#opens || root.querySelector('dialog[open]') || event.target !== $('source') && event.target.matches?.('input, textarea')) return;
-            const text = event.clipboardData?.getData('text/plain') ?? '';
-            const pictures = isLiveLink(text) ? [] : text ? isSvg(text) ? [new File([text], 'Pasted picture.svg')] : [] : [...event.clipboardData?.files ?? []];
-            if (!isLiveLink(text) && !pictures.length) return;
-            event.preventDefault();
-            void (pictures.length ? this.#opener.files(pictures) : this.#opener.link(text));
-        }, true);
+        root.addEventListener('paste', event => this.handlePaste(event), true);
         on('export', 'click', () => this.#openExport());
         on('share', 'click', () => this.#share.open($('share')));
         on('help', 'click', () => $('keys').showModal());

@@ -58,8 +58,12 @@ public readonly record struct LabelFont {
 
     /// <summary>The advance table.</summary>
     public LabelFontKind Kind { get; init; }
-    /// <summary>The em size in pixels, 1–256.</summary>
-    public float Size { get; init; } = 16;
+    /// <summary>The em size in pixels, 1–256; 16, Mermaid's own, where none is given or 0.</summary>
+    public float Size {
+        get => field == 0 ? 16 : field;
+        // 16 is kept as 0, so a font with that size equals one without any.
+        init => field = value == 16 ? 0 : value;
+    }
     /// <summary>
     /// The distance between baselines of consecutive lines: the face's hhea ascent, descent and line gap, as Mermaid 13
     /// measures lines. 1.15 em for the sans face, 1.133 em for the monospace one (Courier New's), 1.161 em for Trebuchet MS, 1.215 em for Verdana and
@@ -223,7 +227,7 @@ public readonly record struct LabelFont {
 
     internal void Validate() {
         if (!(Size is >= 1 and <= 256))
-            throw new ArgumentOutOfRangeException(nameof(Size));
+            throw new ArgumentOutOfRangeException(nameof(Size), Size, "A label font has a size from 1 to 256 pixels.");
         if (Kind > LabelFontKind.Recursive)
             throw new ArgumentOutOfRangeException(nameof(Kind));
         if (Face is { } face && string.IsNullOrWhiteSpace(face.Family))

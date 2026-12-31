@@ -7,6 +7,16 @@ You can put it on your own web page as one element, `<diagramma-editor>`. It run
 The part that reads and changes the text of a diagram is a .NET library of its own, `Diagramma.Editor`. Use it when you build an
 editor that is not a web page, or when a program should change diagrams that people wrote.
 
+## Start from a diagram you have, or write with a live preview
+
+Copy the Mermaid text, or a whole ` ```mermaid ` block from a README, and press Ctrl+V (⌘V on a Mac) on the drawing: the diagram opens, ready to be changed
+with the mouse. A text with several blocks gives a list to choose from. In the code, a paste is text as in any editor. [Files, pictures](#open-a-file-or-a-picture)
+and links of Mermaid Live open too.
+
+To write and only watch the drawing, press the button beside **Code** and choose **Writing with a live preview**: the code on the left, the drawing on the
+right, and nothing else. It follows while you type; a mistake leaves the last good drawing there until it is gone. **Drawing with the mouse** in the same menu
+goes back to the shapes and the panel.
+
 ## Correct a mistake
 
 A mistake is underlined in the code and listed below it with its line. Where the editor knows a correction, a button beside the message makes it,
@@ -56,7 +66,7 @@ the diagram as its text says, so such a diagram is exported light. Choose the th
 
 ## Arrange the editor
 
-The button beside **Code** opens a menu: the code left, right, below or hidden, the shapes and the panel on either side, each of them shown or not, and
+The button beside **Code** opens a menu: one choice for drawing with the mouse and one for writing with a live preview, the code left, right, below or hidden, the shapes and the panel on either side, each of them shown or not, and
 **Reset layout**. Or drag a pane by its head to where it should stand, and the border of the code to make it larger. Without the panel, its row opens under
 the drawing from the small toolbar at a selected part, and theme and layout are under **Style** in the bar.
 
@@ -304,6 +314,7 @@ Only as properties:
 | `settled()` | Waits until the drawing is of the text as it is now |
 | `finish()` | Takes the name that is being typed in the drawing, as before you save; a promise that resolves when `value` has it |
 | `handleKey(event)` | Takes a key that was pressed outside the editor, such as Ctrl K |
+| `handlePaste(event)` | Takes a paste outside the editor: a diagram, or the link or picture of one, is opened |
 
 The options of `export` are `scale` (1 to 4) and `background` (`theme`, `transparent` or a colour as `#rrggbb`) for `png`, `includeSource` for `svg`
 and `png` (`false` leaves the Mermaid text out of the picture; `true` when you don't say), `width` and `ascii` for `text`, and `protocol` (`sixel`, `kitty`

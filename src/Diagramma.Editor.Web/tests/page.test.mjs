@@ -387,6 +387,10 @@ it('the reader arranges the editor, by the menu and by dragging, and finds it so
     await page.click('#style-open');
     assert.equal(await page.locator('#theme').isVisible(), true);
     await page.keyboard.press('Escape');
+    await choose('Drawing with the mouse');
+    assert.deepEqual([await page.locator('#code-pane').isVisible(), await page.locator('#palette').isVisible(), await page.locator('#theme').isVisible()], [false, true, true]);
+    await choose('Writing with a live preview');
+    assert.deepEqual([await page.locator('#code-pane').isVisible(), await page.locator('#palette').isVisible(), await page.locator('#theme').isVisible()], [true, false, false]);
     await choose('Reset layout');
     assert.ok((await box('#code-pane')).right <= (await box('#drawing-pane')).left);
     // By its head to the right.

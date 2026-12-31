@@ -5,6 +5,7 @@ namespace Diagramma.Layout;
 /// Diagramma loads no style sheets, so this is where your own styles come in. It is asked for each class in the order of the source, each time
 /// a diagram is laid out. A later class wins over an earlier one, and their text decorations add up. In a tree view a class changes
 /// only the color and decoration of the name; what else it sets is reported as <c>NotRendered</c>.
+/// It is called on the thread that draws, often many times for one drawing, and may draw a diagram itself.
 /// </remarks>
 public interface IDiagramClassResolver {
     /// <summary>Finds the style of one class.</summary>

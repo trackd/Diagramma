@@ -16,8 +16,6 @@ namespace Diagramma.Mermaid;
 /// File.WriteAllText("order.svg", diagram.ToSvg());
 /// </code></example>
 public abstract class MermaidBuilder {
-    [ThreadStatic] private static MermaidParserContext? t_context;
-
     private protected MermaidBuilder(string keyword, SourceSyntax syntax) : this(new MermaidSource(keyword, syntax)) { }
 
     /// <summary>A second view of the same diagram, with other methods.</summary>
@@ -145,7 +143,8 @@ public abstract class MermaidBuilder {
         try {
             if (SceneParser.RefusedForPixels(output.WrittenSpan.Length, options.Security))
                 throw MermaidException.From(output.ToString(), [SceneParser.Refusal(DiagnosticCode.SourceOverSecurityLimit, output.WrittenSpan.Length, options.Security)]);
-            MermaidDocument document = (t_context ??= new MermaidParserContext()).Parse(output.WrittenSpan);
+            using ThreadParser parser = ThreadParser.Take();
+            MermaidDocument document = parser.Parse(output.WrittenSpan);
             return SceneParser.Arrange(document, options)
                 ?? throw MermaidException.From(output.ToString(), document.Diagnostics);
         }
@@ -246,7 +245,8 @@ public abstract class MermaidBuilder {
         try {
             if (SceneParser.Refused(output.WrittenSpan.Length, layout.Security) is { } limit)
                 throw MermaidException.From(output.ToString(), [SceneParser.Refusal(limit, output.WrittenSpan.Length, layout.Security)]);
-            MermaidDocument document = (t_context ??= new MermaidParserContext()).Parse(output.WrittenSpan);
+            using ThreadParser parser = ThreadParser.Take();
+            MermaidDocument document = parser.Parse(output.WrittenSpan);
             if (!SceneParser.TryArrange(document, columns, layout.Culture, layout.Now, layout.Security, out TextScene? scene))
                 throw MermaidException.From(output.ToString(), document.Diagnostics);
             return charset is { } chosen ? scene!.ToText(chosen) : scene!.ToText();

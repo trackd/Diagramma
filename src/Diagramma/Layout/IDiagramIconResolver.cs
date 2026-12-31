@@ -15,6 +15,7 @@ public readonly record struct DiagramIcon {
 /// <summary>
 /// Finds the icons that a source names, for flowcharts, swimlanes, agentflows, mindmaps, Kanban boards, architecture diagrams and tree views.
 /// </summary>
+/// <remarks>It is called on the thread that draws, often many times for one drawing, and may draw a diagram itself.</remarks>
 public interface IDiagramIconResolver {
     /// <summary>Finds one icon.</summary>
     /// <param name="reference">The name of the icon as the source has it, such as <c>fa:fa-car</c>, without blanks around it.</param>

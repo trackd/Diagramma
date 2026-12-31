@@ -6,6 +6,7 @@ namespace Diagramma.Text;
 /// A font of your own: it measures labels, draws them in PNG and terminal images, and gives an SVG the name of its family. It must not change, and
 /// must stay usable for as long as a scene uses it.
 /// </summary>
+/// <remarks>It is called on the thread that draws, often many times for one drawing, and may draw a diagram itself.</remarks>
 public interface ILabelFontFace {
     /// <summary>A CSS font-family identifying this face for SVG output.</summary>
     string Family { get; }
@@ -49,6 +50,7 @@ public readonly struct LabelInkBounds(Vector2 min, Vector2 max) {
 }
 
 /// <summary>Finds a font of your own for a font family that a source names.</summary>
+/// <remarks>It is called on the thread that draws, often many times for one drawing, and may draw a diagram itself.</remarks>
 public interface ILabelFontResolver {
     /// <summary>Finds the font for a list of font families.</summary>
     /// <param name="family">The list as the source has it, in the form of CSS.</param>

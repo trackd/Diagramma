@@ -63,7 +63,15 @@ public sealed class LabelFontTests {
 
     [Fact]
     public void Size_IsValidated() =>
-        Assert.Throws<ArgumentOutOfRangeException>(() => new LabelFont { Size = 0 }.Validate());
+        Assert.Throws<ArgumentOutOfRangeException>(() => new LabelFont { Size = 0.5f }.Validate());
+
+    /// <summary>A font that nobody made, as in an array, is the default one.</summary>
+    [Fact]
+    public void ZeroValue_IsTheDefaultFont() {
+        Assert.Equal(new LabelFont(), default);
+        Assert.Equal(new LabelFont { Size = 16 }, default);
+        Assert.Equal(16, default(LabelFont).Size);
+    }
 
     [Fact]
     public void Kind_IsValidated() =>

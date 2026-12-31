@@ -9,6 +9,9 @@
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>diagramma</ToolCommandName>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>icon.png</PackageIcon>
+    <!-- It also runs where only a newer .NET is installed. -->
+    <RollForward>Major</RollForward>
     <Description>The diagramma command: draws Mermaid files and the diagrams in Markdown as SVG, PNG or text, right in the terminal or in a build. Takes the options of Mermaid's mmdc, with no browser or Node.js.</Description>
     <PackageTags>mermaid;diagram;cli;markdown;svg</PackageTags>
     <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
@@ -23,6 +26,7 @@
   <ItemGroup>
     <None Include="..\..\LICENSE*" Pack="true" PackagePath="\" />
     <None Include="README.md" Pack="true" PackagePath="\" />
+    <None Include="..\icon.png" Pack="true" PackagePath="\" />
     <None Include=".mcp/server.json" Pack="true" PackagePath="/.mcp/" />
     <ProjectReference Include="../Diagramma/Diagramma.csproj" />
     <ProjectReference Include="../Diagramma.Editor/Diagramma.Editor.csproj" />

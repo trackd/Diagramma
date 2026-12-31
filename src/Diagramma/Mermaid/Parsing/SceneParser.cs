@@ -12,13 +12,12 @@ internal static partial class SceneParser {
     /// <summary>The longest source, in UTF-16 code units, that the cell scene path lays out; pixel layout has no such limit.</summary>
     internal const int MaxCellSourceLength = Diagrams.MermaidLimits.MaxSourceLength;
 
-    [ThreadStatic] private static MermaidParserContext? t_context;
-
     internal static bool TryCreateScene(string source, int width, CultureInfo? culture, DateTime? now, SecurityProfile? security, out TextScene? scene) {
         scene = null;
         if (Refused(source.Length, security) is not null || width < 8)
             return false;
-        return TryArrange(ParseCached(source, security), width, culture, now, security, out scene);
+        using ThreadParser parser = ThreadParser.Take();
+        return TryArrange(parser.Parse(source, security), width, culture, now, security, out scene);
     }
 
     /// <summary>
@@ -40,12 +39,6 @@ internal static partial class SceneParser {
         Diagrams.Cap.Length(security.MaxSourceLength, "A source", nameof(SecurityProfile) + "." + nameof(SecurityProfile.MaxSourceLength), length);
 
     private static Diagrams.Cap TooLarge(int length) => Diagrams.Cap.Length(MaxCellSourceLength, "A source drawn as text", host: false, length);
-
-    /// <summary>Parses with this thread's cached <see cref="MermaidParserContext"/>.</summary>
-    internal static MermaidDocument ParseCached(string source, SecurityProfile? security = null) {
-        t_context ??= new MermaidParserContext();
-        return security?.Types is { } types ? t_context.Parse(source, types) : t_context.Parse(source);
-    }
 
     /// <summary>
     /// Arranges a document parsed by a built-in parser for text output, adding the caption and the accessibility metadata. Text
@@ -475,7 +468,10 @@ internal static partial class SceneParser {
 
     internal static PixelScene? Arrange(string source, in LayoutSettings options) {
         // No document comes back, so a source that is too long need not be read.
-        return RefusedForPixels(source.Length, options.Security) ? null : Arrange(ParseCached(source, options.Security), options);
+        if (RefusedForPixels(source.Length, options.Security))
+            return null;
+        using ThreadParser parser = ThreadParser.Take();
+        return Arrange(parser.Parse(source, options.Security), options);
     }
 
     /// <summary>Whether <paramref name="security"/> refuses a source of <paramref name="length"/> characters; pixels have no limit of their own.</summary>
