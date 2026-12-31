@@ -1,0 +1,99 @@
+name: NuGet and web editor build
+
+on:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      commit:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nuget-build-${{ github.run_id }}
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/release-source
+        with:
+          commit: ${{ inputs.commit }}
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - run: dotnet pack src/Diagramma -c Release -o package
+      - run: dotnet pack src/Diagramma.Editor -c Release -o package
+      - run: dotnet pack src/Diagramma.Markdig -c Release -o package
+      - run: dotnet pack src/Diagramma.EntityFrameworkCore -c Release -o package
+      - run: dotnet pack src/Diagramma.Blazor -c Release -o package
+      - run: dotnet pack src/Diagramma.Cli -c Release -o package
+      - name: The version is the one that was asked for, and the XML docs are in
+        run: |
+          for name in Diagramma Diagramma.Editor Diagramma.Markdig Diagramma.EntityFrameworkCore Diagramma.Blazor; do
+            test -f "package/$name.$VERSION.nupkg"
+            test -f "package/$name.$VERSION.snupkg"
+            unzip -l "package/$name.$VERSION.nupkg" "lib/net10.0/$name.xml"
+          done
+          test -f "package/Diagramma.Cli.$VERSION.nupkg"
+      - name: Verify the README in each NuGet package
+        run: |
+          for package in package/*.nupkg; do
+            name=$(unzip -Z1 "$package" '*.nuspec')
+            readme="src/${name%.nuspec}/README.md"
+            test -s "$readme"
+            unzip -p "$package" "$name" | grep -q '<readme>README.md</readme>'
+            unzip -p "$package" README.md | cmp - "$readme"
+          done
+      - name: Verify Source Link and matching symbols for each library
+        run: dotnet run -c Release --no-cache --file tools/packages/VerifySourceLink.cs -- package "$SOURCE_COMMIT"
+      - name: Validate the website API reference from the compiler XML
+        run: dotnet run -c Release --no-cache --file tools/reference/MakeReference.cs -- "$RUNNER_TEMP/diagramma-reference"
+      # Installed as a user does, from the files that will be published.
+      - name: The packages draw
+        run: tools/packages/try.sh package "$VERSION" "$RUNNER_TEMP/try"
+      - run: dotnet test tests/Diagramma.Tests
+      - run: dotnet test tests/Diagramma.Editor.Tests
+      - run: dotnet test tests/Diagramma.Cli.Tests
+      - run: dotnet test tests/Diagramma.Markdig.Tests
+      - run: dotnet test tests/Diagramma.EntityFrameworkCore.Tests
+      - run: dotnet test tests/Diagramma.Blazor.Tests
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package
+          path: package
+          if-no-files-found: error
+
+  # <diagramma-editor> with its WebAssembly, as a folder to put on a web server.
+  element:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/release-source
+        with:
+          commit: ${{ inputs.commit }}
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.4xx
+      - run: dotnet publish src/Diagramma.Editor.Web -c Release
+      - name: Package the web editor
+        shell: pwsh -NoProfile -File "{0}"
+        run: ./.github/release/New-EditorArchive.ps1 -Version $env:VERSION
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: element
+          path: diagramma-editor-*.zip
+          if-no-files-found: error

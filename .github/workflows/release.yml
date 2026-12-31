@@ -79,7 +79,7 @@ jobs:
 
   build-nuget:
     needs: prepare
-    uses: ./.github/workflows/nuget.yml
+    uses: ./.github/workflows/build-nuget.yml
     with:
       commit: ${{ needs.prepare.outputs.commit }}
 
@@ -91,7 +91,7 @@ jobs:
 
   build-vscode:
     needs: prepare
-    uses: ./.github/workflows/vscode.yml
+    uses: ./.github/workflows/build-vscode.yml
     with:
       commit: ${{ needs.prepare.outputs.commit }}
 
