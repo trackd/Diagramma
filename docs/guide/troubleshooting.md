@@ -75,13 +75,14 @@ of a class that is like none of yours, since the style sheet of your page may de
 ### Boxes in place of letters
 
 A PNG, or a picture in the terminal, shows a small empty box for a letter that the built-in font doesn't have, such as Chinese or emoji. Use an SVG,
-which is drawn with the fonts of the computer that shows it. For a PNG, give the library a font from your program, with
-[`FontResolver`](csharp-api.md).
+which is drawn with the fonts of the computer that shows it. For a PNG, give the library a
+[font file](csharp-api.md#a-font-of-your-own) that has the letters.
 
 ### The font is not the one I named
 
 A `fontFamily` goes into an SVG as it is, and the browser takes the next font if that one isn't installed on the computer that
-shows it. In a PNG it has no effect without a `FontResolver`: the built-in font is used.
+shows it. A PNG is drawn with the built-in font, or with the
+[font file](csharp-api.md#a-font-of-your-own) that you give.
 
 ### `Math syntax is not rendered; its source is shown as text.`
 

@@ -230,8 +230,9 @@ Diagramma does no I/O and executes nothing from the source:
   Resolvers receive references as written too; allowlist what they fetch.
 - **Fonts.** Text is measured and drawn with an embedded outline font
   (Liberation 2.1.5 sans and monospace glyphs for Latin, Greek, Cyrillic and
-  common symbols; a missing glyph draws as a hollow box). Other families need an `ILabelFontResolver`;
-  `Diagramma.Fonts.Windows` provides one for Windows Desktop (WPF, not AOT
+  common symbols; a missing glyph draws as a hollow box). Other families need an `ILabelFontResolver`: `FontFile` reads TrueType and OpenType
+  files on every system, without shaping or colors, and
+  `Diagramma.Fonts.Windows` asks Windows Desktop (WPF, not AOT
   compatible). SVG asks for the selected family, so viewers need it installed.
 - **Icons, images and classes.** Icon packs (`IDiagramIconResolver`), images
   (`IDiagramImageResolver`), external CSS classes (`IDiagramClassResolver`)

@@ -336,7 +336,12 @@ public readonly record struct GeometryLabel {
                 throw new InvalidOperationException("The font face returned invalid ink bounds.");
             return (faceMin, faceMax);
         }
-        float reach = MathF.Max(FontSize, LineHeight);
+        return BoxBounds(MathF.Max(FontSize, LineHeight));
+    }
+
+    /// <summary>The box of the line, turned with it: an em wider at each end, and <paramref name="reach"/> up and down from its middle.</summary>
+    internal (Vector2 Min, Vector2 Max) BoxBounds(float reach) {
+        reach = MathF.Max(reach, LineHeight);
         Vector2 min = new(Left - FontSize, Y - reach), max = new(Left + Width + FontSize, Y + reach);
         if (Rotation == 0)
             return (min, max);

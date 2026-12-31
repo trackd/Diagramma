@@ -29,7 +29,8 @@ public sealed record PixelLayoutOptions {
     /// <summary>The font labels are measured with and SVG asks for.</summary>
     public LabelFont Font { get; init; } = new();
     /// <summary>
-    /// Finds the font for a font family that the source names, also in the settings of C4, journey and event modeling diagrams. </summary>
+    /// Finds the font of the labels: the default one, and any that the diagram names. Give a <see cref="FontFile"/> to draw with a font of your own.
+    /// </summary>
     public ILabelFontResolver? FontResolver { get; init; }
     /// <summary>
     /// Finds the style of a class that a mindmap, Kanban board or tree view names but does not define, such as one of your page's style sheet.

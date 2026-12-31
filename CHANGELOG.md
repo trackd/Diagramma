@@ -17,6 +17,9 @@ The first release: a .NET 10 library that reads Mermaid diagrams and draws them,
 - `PixelLayoutOptions.IdPrefix` names an SVG in a web page. Without it, several drawings in one page share an id only for what is the same in them.
   A drawing keeps its size where a page's policy drops inline styles, and every SVG says `role="img"`.
 - The type of a diagram and the name of a theme are read in any case: `Flowchart`, `gitgraph`, `theme: Dark`. Mermaid 13 refuses such a type, so a warning says so.
+- `FontFile` draws PNG and terminal pictures with a font of your own, from a `.ttf`, `.otf` or `.ttc` file on every system: `FontResolver = new FontFile("Inter-Regular.ttf")`.
+  `FontFile.FromSystem("Segoe UI", "Helvetica Neue")` takes an installed one.
+  [A font of your own](docs/guide/csharp-api.md#a-font-of-your-own)
 - One exception for everything that can't be drawn: `MermaidException`, also when an SVG or a PNG is too large.
 - XML docs with examples for the main calls, in every package and beside the DLLs of the PowerShell module.
 - Mermaid 13's themes and layouts (layered, swimlane, compass, tidy-tree and grid), its configuration, and its front matter and directives.

@@ -4,7 +4,7 @@ The library and its NuGet package are named `Diagramma`.
 
 ```
 src/Diagramma/
-  Text/                 Diagramma.Text                styled text, LabelFont (pixel text metrics), cell width, Unicode graphemes
+  Text/                 Diagramma.Text                styled text, LabelFont (pixel text metrics), FontFile (a font of the user's; `Fonts/` reads TrueType and CFF), cell width, Unicode graphemes
   Rendering/            Diagramma.Rendering           what every drawing shares: RgbaColor, Palette, StackBuffers, ITextSink
     Scenes/                                           TextScene (the retained geometry model), PixelScene (a diagram arranged for pixels) and its ScenePart (what can be pointed at), what changed between two scenes
     Cells/                                            CellCanvas, CellSketch and the glyphs of text drawings

@@ -50,7 +50,8 @@ internal sealed record StyleExtras {
     /// <summary><paramref name="font"/> with the authored family, weight and spacing.</summary>
     internal LabelFont Apply(LabelFont font) {
         if (FontKind is { } kind)
-            font = font with { Kind = kind, Face = null, AuthoredFamily = Family };
+            // A font of the host's own (FontFile) stays: it takes the place of every family but, often, the monospace ones.
+            font = font with { Kind = kind, Face = font.Face is FontFile and ILabelFontResolver own ? own.Resolve(LabelFont.KindFamily(kind), kind) : null, AuthoredFamily = Family };
         else if (Family is not null)
             font = font with { AuthoredFamily = Family };
         if (Weight is { } weight)

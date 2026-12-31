@@ -115,12 +115,20 @@ internal static partial class ThemeReader {
     /// <summary>
     /// The redux family's font (core/src/theme/specs/redux.ts): Mermaid 13's redux, redux-color and their dark ones draw
     /// with Recursive before the default stack, and measure with its table where they have it; the other themes keep the
-    /// default stack. Only the embedded sans face moves: a host face or another source family stays.
+    /// default stack. Only the embedded sans face moves: a host face or another source family stays. Then the host's
+    /// resolver may have a face for it.
     /// </summary>
-    internal static LayoutSettings ThemeFont(in LayoutSettings options) =>
-        options is { Theme.Tokens.Family: ThemeFamily.Redux, Font: { Kind: LabelFontKind.Sans, Face: null } }
-            ? options with { Font = options.Font with { Kind = LabelFontKind.Recursive } }
-            : options;
+    internal static LayoutSettings ThemeFont(in LayoutSettings options) {
+        LabelFont font = options.Font;
+        if (font.Face is not null)
+            return options;
+        if (options.Theme?.Tokens.Family == ThemeFamily.Redux && font.Kind == LabelFontKind.Sans)
+            font = font with { Kind = LabelFontKind.Recursive };
+        // The host's resolver is asked for the default font too: most diagrams name none.
+        if (options.FontResolver is { } resolver)
+            font = font with { Face = resolver.Resolve(font.Family, font.Kind) };
+        return font == options.Font ? options : options with { Font = font };
+    }
 
     private static LayoutSettings ApplyTheme(MermaidDocument document, in LayoutSettings options) {
         if (!options.ReadsSourceTheme || t_ignoreConfiguration)

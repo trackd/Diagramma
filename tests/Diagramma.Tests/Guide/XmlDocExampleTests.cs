@@ -23,7 +23,7 @@ public sealed class XmlDocExampleTests {
             "T:Diagramma.Mermaid.MermaidBuilder", "M:Diagramma.Mermaid.GitGraphBuilder.InBranch(",
             "T:Diagramma.Mermaid.MermaidSettings", "T:Diagramma.Mermaid.MermaidException", "T:Diagramma.Mermaid.MermaidNames",
             "T:Diagramma.Mermaid.MermaidParserContext", "T:Diagramma.Mermaid.MermaidDocument", "T:Diagramma.Mermaid.Diagnostic", "T:Diagramma.Mermaid.DiagramType",
-            "T:Diagramma.PixelLayoutOptions", "T:Diagramma.TextLayoutOptions", "T:Diagramma.DiagramTheme", "T:Diagramma.SecurityProfile",
+            "T:Diagramma.PixelLayoutOptions", "T:Diagramma.TextLayoutOptions", "T:Diagramma.DiagramTheme", "T:Diagramma.SecurityProfile", "T:Diagramma.FontFile", "M:Diagramma.FontFile.FromSystem(",
             "T:Diagramma.ImageRenderer", "T:Diagramma.ImageOptions",
             "T:Diagramma.Charts.ChartModel", "M:Diagramma.Charts.ChartModel.Pie(", "M:Diagramma.Charts.ChartModel.Add(Diagramma.Charts.ChartKind,System.String,System.DateTimeOffset[],",
             "M:Diagramma.Charts.ChartModel.Arrange(Diagramma.Charts.ChartOptions)", "M:Diagramma.Charts.ChartModel.ToSvg(", "M:Diagramma.Charts.ChartModel.ToPng(",

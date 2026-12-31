@@ -11,6 +11,36 @@ namespace Diagramma.Tests.Guide;
 /// </summary>
 public sealed partial class GuideExamples {
     [Fact]
+    public void DrawWithYourOwnFont() {
+        string[] files = ["Inter-Regular.ttf", "Inter-Bold.ttf", "NotoSansSC-Regular.otf"];
+        try {
+            foreach (string file in files)
+                System.IO.File.WriteAllBytes(file, Text.TestFont.TrueType(Path.GetFileNameWithoutExtension(file)));
+            // example: DrawWithYourOwnFont
+            var font = new FontFile("Inter-Regular.ttf") {
+                Bold = new FontFile("Inter-Bold.ttf"),
+                Fallback = new FontFile("NotoSansSC-Regular.otf"),
+            };
+            byte[] png = MermaidDiagram.ToPng("flowchart LR\nA[Hello] --> B[你好]", layout: new PixelLayoutOptions { FontResolver = font });
+            // end
+            Assert.Equal("PNG"u8, png.AsSpan(1, 3));
+        }
+        finally {
+            foreach (string file in files)
+                System.IO.File.Delete(file);
+        }
+    }
+
+    [Fact]
+    public void DrawWithAnInstalledFont() {
+        // example: DrawWithAnInstalledFont
+        var layout = new PixelLayoutOptions { FontResolver = FontFile.FromSystem("Segoe UI", "Helvetica Neue", "DejaVu Sans") };
+        byte[] png = MermaidDiagram.ToPng("flowchart LR\nCart --> Pay", layout: layout);
+        // end
+        Assert.Equal("PNG"u8, png.AsSpan(1, 3));
+    }
+
+    [Fact]
     public void DrawAFirstDiagram() {
         // example: DrawAFirstDiagram
         string source = "flowchart LR\nCart --> Pay --> Ship";

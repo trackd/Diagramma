@@ -309,6 +309,22 @@ Diagramma.DiagramTheme.XyChartYAxisTick.get -> Diagramma.RgbaColor?
 Diagramma.DiagramTheme.XyChartYAxisTick.init -> void
 Diagramma.DiagramTheme.XyChartYAxisTitle.get -> Diagramma.RgbaColor?
 Diagramma.DiagramTheme.XyChartYAxisTitle.init -> void
+Diagramma.FontFile
+Diagramma.FontFile.Bold.get -> Diagramma.FontFile?
+Diagramma.FontFile.Bold.init -> void
+Diagramma.FontFile.BoldItalic.get -> Diagramma.FontFile?
+Diagramma.FontFile.BoldItalic.init -> void
+Diagramma.FontFile.Fallback.get -> Diagramma.FontFile?
+Diagramma.FontFile.Fallback.init -> void
+Diagramma.FontFile.Family.get -> string!
+Diagramma.FontFile.FontFile(System.ReadOnlyMemory<byte> data, int index = 0) -> void
+Diagramma.FontFile.FontFile(string! path, int index = 0) -> void
+Diagramma.FontFile.GetInkBounds(in Diagramma.Rendering.GeometryLabel label) -> Diagramma.LabelInkBounds
+Diagramma.FontFile.HasGlyph(System.ReadOnlySpan<char> text) -> bool
+Diagramma.FontFile.Italic.get -> Diagramma.FontFile?
+Diagramma.FontFile.Italic.init -> void
+Diagramma.FontFile.Measure(System.ReadOnlySpan<char> text, float size, Diagramma.LabelDecoration decoration) -> float
+Diagramma.FontFile.Rasterize(in Diagramma.Rendering.GeometryLabel label, System.Span<byte> coverage, int width, int height) -> void
 Diagramma.IDiagramClassResolver
 Diagramma.IDiagramClassResolver.TryResolve(System.ReadOnlySpan<char> name, Diagramma.Mermaid.SourceSpan span, out Diagramma.Rendering.SceneStyle style) -> bool
 Diagramma.IDiagramIconResolver
@@ -4476,6 +4492,7 @@ static Diagramma.DiagramTheme.Terminal.get -> Diagramma.DiagramTheme!
 static Diagramma.DiagramTheme.VariableNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
 static Diagramma.DiagramTheme.operator !=(Diagramma.DiagramTheme? left, Diagramma.DiagramTheme? right) -> bool
 static Diagramma.DiagramTheme.operator ==(Diagramma.DiagramTheme? left, Diagramma.DiagramTheme? right) -> bool
+static Diagramma.FontFile.FromSystem(params string![]! families) -> Diagramma.FontFile?
 static Diagramma.ITerm2Options.operator !=(Diagramma.ITerm2Options left, Diagramma.ITerm2Options right) -> bool
 static Diagramma.ITerm2Options.operator ==(Diagramma.ITerm2Options left, Diagramma.ITerm2Options right) -> bool
 static Diagramma.ITerm2Size.Auto.get -> Diagramma.ITerm2Size

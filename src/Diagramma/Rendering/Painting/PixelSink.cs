@@ -258,7 +258,7 @@ internal ref struct PixelSink : IGeometrySink {
             return;
         if (label.Color.Alpha == 0)
             return;
-        if (label.FontFace is { } face) {
+        if (label.FontFace is { } face and not FontFile) {
             DrawHostLabel(label, face, min, max);
             return;
         }
@@ -277,7 +277,9 @@ internal ref struct PixelSink : IGeometrySink {
             value = shown[..Shown(value, KeepsSpaces(label.Value), shown)];
         }
         int cells;
-        if (label.FontFamily != LabelFont.MonospaceFamily)
+        if (label.FontFace is FontFile file)
+            file.DrawLine(ref _painter, value, label, rotation);
+        else if (label.FontFamily != LabelFont.MonospaceFamily)
             OutlineFont.DrawLine(ref _painter, value, label.Left, label.Y, label.FontSize, label.Width, label.Decoration, rotation, label.LetterSpacing);
         else if ((cells = TerminalCells.Measure(label.Value)) > 0)
             OutlineFont.DrawCells(ref _painter, value, label.Left, label.Y, label.FontSize, label.Width / cells, label.Decoration, rotation);

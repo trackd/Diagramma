@@ -55,6 +55,7 @@ Describe 'The library' {
         # What nobody at a prompt needs, and why. A new entry point that is not here and that no command calls fails this test.
         $excused = @{
             'LabelFont'                       = 'measures text for a program that draws by itself'
+            'FontFile'                        = 'a value for -Option: @{ FontResolver = [Diagramma.FontFile]::new("Inter.ttf") }'
             'RgbaColor'                       = 'colors of a program; a command takes the text of one'
             'Mermaid.SourceSpan'              = 'a place in a text, which Test-Diagram gives as line and column'
             'TextColor'                       = 'values of a theme, which a hashtable writes as text'

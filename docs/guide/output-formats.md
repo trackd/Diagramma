@@ -102,7 +102,7 @@ File.WriteAllBytes("diagram.png", png);
 ```
 
 - The built-in font has Latin, Greek and Cyrillic letters and common symbols. Other characters, such as Chinese or emoji, need a
-  font from your program (`FontResolver`). Without one, each is drawn as an empty box. An SVG doesn't have this problem.
+  [font file](csharp-api.md#a-font-of-your-own). Without one, each is drawn as an empty box. An SVG doesn't have this problem.
 - ZenUML's emoji words, such as `[rocket]`, are emoji in an SVG. `ToPng` and `ToTerminal` keep the word if the font has no such emoji.
   If you call `Arrange` for a picture, set `ForPicture = true` in its options for the same.
 - A picture can have at most 16 million pixels, counted at its scale. `ToPng` throws an exception for a larger one.

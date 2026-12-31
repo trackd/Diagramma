@@ -7,7 +7,7 @@ namespace Diagramma.Rendering.Painting;
 
 /// <summary>
 /// The embedded outline fonts baked labels are drawn with: a proportional sans with Arial's advances and a monospace,
-/// both Liberation 2.1.5 outlines (SIL OFL 1.1, see <c>LICENSE.Liberation.txt</c>) for Latin, Greek, Cyrillic and common
+/// both Liberation 2.1.5 outlines (SIL OFL 1.1, see <c>ThirdPartyNotices.txt</c>) for Latin, Greek, Cyrillic and common
 /// symbols. <c>tools/GenerateOutlineFont.cs</c> writes the data and describes its format. A grapheme cluster the font
 /// lacks draws as a hollow box; invisible characters draw nothing and Box Drawing characters are drawn as lines
 /// (<see cref="BoxGlyph"/>). Drawing allocates nothing; the data is loaded once, on first use.
@@ -83,16 +83,38 @@ internal readonly struct OutlineFont {
     internal int FindCluster(ReadOnlySpan<char> cluster) {
         if (cluster.Length == 1)
             return Find(cluster[0]);
+        char value = Compose(cluster, out int used);
+        return used < 0 ? -1 : Find(value);
+    }
+
+    /// <summary>The one character that a letter and all its marks are, if the embedded font has it; else 0.</summary>
+    internal static char Compose(ReadOnlySpan<char> cluster) {
+        char composed = Compose(cluster, out int used);
+        return used == cluster.Length ? composed : '\0';
+    }
+
+    // Used: how many characters are in the result, up to the first mark that has no place in it; -1 when one is no mark.
+    private static char Compose(ReadOnlySpan<char> cluster, out int used) {
         char value = cluster[0];
+        used = 1;
         foreach (char mark in cluster[1..]) {
-            if (mark is < '̀' or > 'ͯ')
-                return -1;
+            if (mark is < '̀' or > 'ͯ') {
+                used = -1;
+                break;
+            }
             int pair = s_pairs.AsSpan().BinarySearch(((uint)value << 16) | mark);
             if (pair < 0)
                 break;
             value = s_composed[pair];
+            used++;
         }
-        return Find(value);
+        return value;
+    }
+
+    /// <summary>Draws one grapheme cluster of a line in another font.</summary>
+    internal void DrawCluster(ref PixelPainter painter, scoped ReadOnlySpan<char> cluster, float x, float baseline, float size, float stretch, float advance, LabelDecoration decoration, PointRotation? rotation) {
+        Span<Vector4> edges = stackalloc Vector4[MaxEdges];
+        Cluster(ref painter, cluster, x, baseline, size, stretch, advance, edges, decoration, rotation);
     }
 
     /// <summary>Draws a proportional line stretched from its natural width to <paramref name="width"/> pixels (they differ for bold text).</summary>
@@ -177,7 +199,8 @@ internal readonly struct OutlineFont {
         }
     }
 
-    private static void Lines(ref PixelPainter painter, float left, float width, float baseline, float size, LabelDecoration decoration, PointRotation? rotation) {
+    /// <summary>The lines under, over and through a text.</summary>
+    internal static void Lines(ref PixelPainter painter, float left, float width, float baseline, float size, LabelDecoration decoration, PointRotation? rotation) {
         float thickness = MathF.Max(1, size * 0.073f);
         if ((decoration & LabelDecoration.Underline) != 0) {
             float top = MathF.Round(baseline + (size * 0.07f));

@@ -283,7 +283,7 @@ leave the text out. No security profile does that for you. [Diagrams in Markdown
   diagram is drawn without the icon or image. If your program loads what it is asked for, check the address first: the diagram
   chose it.
 - **Fonts:** a sans-serif and a monospace font are built in, with Latin, Greek and Cyrillic letters and common symbols. For other
-  letters, set a `FontResolver`.
+  letters, give a [font file](csharp-api.md#a-font-of-your-own). A damaged file is refused or draws wrong letters, and can't harm the program.
 - **Control characters:** text drawings, terminal images and messages never contain the ones that a diagram brings, so a diagram
   can't send commands to your terminal. `MermaidDocument.Source` is the text as it was written: don't print it to a terminal.
 - **The clock:** only Gantt charts read it. Give them a time of your own with `Now` in the options.

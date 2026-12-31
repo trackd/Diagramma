@@ -168,11 +168,40 @@ Without it the diagram is still drawn, with a warning. These work the same way:
 |---|---|
 | `ImageResolver` | pictures |
 | `IconResolver` | icons, as characters of an icon font |
-| `FontResolver` | fonts other than the built-in one |
+| `FontResolver` | another font than the built-in one: a [font file](#a-font-of-your-own), or a class of your own |
 | `ClassResolver` | styles for class names that come from a web page's style sheet |
 | `ThemeValueResolver` | colours for values such as `var(--accent)` |
 
 The references come from the diagram's text. If you didn't write that text, check them before you open a file or a web address.
+
+## A font of your own
+
+The built-in font has Latin, Greek and Cyrillic letters. For other letters, or for the font of your company, give a `.ttf`, `.otf` or `.ttc` file:
+
+```csharp
+var font = new FontFile("Inter-Regular.ttf") {
+    Bold = new FontFile("Inter-Bold.ttf"),
+    Fallback = new FontFile("NotoSansSC-Regular.otf"),
+};
+byte[] png = MermaidDiagram.ToPng("flowchart LR\nA[Hello] --> B[你好]", layout: new PixelLayoutOptions { FontResolver = font });
+```
+
+`FontFile.FromSystem` finds a font that is installed, with its bold and italic ones. It takes the first name that the computer has. If it has none of
+them, you get the built-in font:
+
+```csharp
+var layout = new PixelLayoutOptions { FontResolver = FontFile.FromSystem("Segoe UI", "Helvetica Neue", "DejaVu Sans") };
+byte[] png = MermaidDiagram.ToPng("flowchart LR\nCart --> Pay", layout: layout);
+```
+
+A picture then differs between computers, and containers often have no fonts at all. Give a file where it must look the same everywhere.
+
+- `Bold`, `Italic`, `BoldItalic` and `Fallback` are optional. Bold and italic text is otherwise made from the one font you give, and a letter that no
+  font has comes from the built-in one.
+- Code in a monospace font keeps the built-in one, unless yours is monospace too.
+- An SVG has the name of the font, not the font. Whoever looks at it needs the font on the computer or in the web page.
+- Letters are drawn one after another, so Arabic, Hindi and other scripts whose letters join need an SVG. So do emoji in colours.
+- Read a font once and keep it. Several threads can draw with it.
 
 ## Good to know
 
