@@ -43,7 +43,7 @@ One chart can mix them, except that a histogram shares a chart only with histogr
 - `Stacking` puts bars and areas on each other, as sums or as percentages.
 - `Horizontal` turns the chart: names down the side, values to the right.
 - `ShowAxes` and `ShowLegend` can be turned off. A small chart without axes is a sparkline.
-- `Color` on a series is `0xRRGGBB`. Without it, the series has the next colour of the theme.
+- `Color` on a series is a number, `0xRRGGBB`, or `RgbaColor.Parse("#E65100")`. Without it, the series has the next colour of the theme.
 - A value of `double.NaN` is a gap.
 
 ## From objects

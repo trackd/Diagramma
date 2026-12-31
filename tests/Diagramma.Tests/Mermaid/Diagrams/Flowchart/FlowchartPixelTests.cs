@@ -1019,10 +1019,10 @@ public sealed class FlowchartPixelTests {
         const string source = "flowchart TD\nA[Light]\nB[Dark]\nC[Explicit]\nstyle A fill:#d8f3dc\nstyle B fill:#123456\nstyle C fill:#d8f3dc,color:#abcdef";
         FlowchartPixelLayout chart = Arrange(source, out _, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         // theme.ink (core/src/theme/theme.ts): the node text where it meets AA on the fill, else black or white.
-        Assert.Equal([DiagramTheme.Default.NodeText, 0xffffff, 0xabcdef], chart.Boxes.Select(box => box.Color));
+        Assert.Equal([DiagramTheme.Default.NodeText.Rgb, 0xffffff, 0xabcdef], chart.Boxes.Select(box => box.Color));
         // The contrast rule is Mermaid 13's in every theme.
         FlowchartPixelLayout classic = Arrange(source, out _, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic });
-        Assert.Equal([DiagramTheme.Classic.NodeText, 0xffffff, 0xabcdef], classic.Boxes.Select(box => box.Color));
+        Assert.Equal([DiagramTheme.Classic.NodeText.Rgb, 0xffffff, 0xabcdef], classic.Boxes.Select(box => box.Color));
     }
 
     [Fact]

@@ -44,8 +44,8 @@ public sealed class MindmapThemeTests {
     [Fact]
     public void ClassicThemes_ReadNoTintVariables() {
         PixelGraph graph = Arrange("    mindmapSectionFill1: '#ffe4e6'\n    mindmapRootStrokeWidth: 6\n", DiagramTheme.Classic);
-        Assert.Equal(DiagramTheme.Classic.Scale[1], graph.Boxes[1].Fill);
-        Assert.Equal(DiagramTheme.Classic.Git[0], graph.Boxes[0].Fill);
+        Assert.Equal(DiagramTheme.Classic.Scale[1].Rgb, graph.Boxes[1].Fill);
+        Assert.Equal(DiagramTheme.Classic.Git[0].Rgb, graph.Boxes[0].Fill);
         Assert.Equal(PixelShapes.MindmapClassicCircle, graph.Boxes[0].Shape);
     }
 
@@ -53,11 +53,11 @@ public sealed class MindmapThemeTests {
     public void TintedNodesOff_OutlinesEachSectionInItsScaleWithNodeBorderEdges() {
         DiagramTheme theme = DiagramTheme.Default;
         PixelGraph graph = Arrange("    mindmapTintedNodes: false\n");
-        Assert.Equal(theme.Scale[1], graph.Boxes[1].Fill);
+        Assert.Equal(theme.Scale[1].Rgb, graph.Boxes[1].Fill);
         Assert.Equal(theme.Scale[1], graph.Boxes[1].Stroke);
-        Assert.Equal(theme.Scale[2], graph.Boxes[3].Fill);
+        Assert.Equal(theme.Scale[2].Rgb, graph.Boxes[3].Fill);
         // The rounded root: mainBkg in cScale0 with nodeBorder text.
-        Assert.Equal(theme.NodeFill, graph.Boxes[0].Fill);
+        Assert.Equal(theme.NodeFill.Rgb, graph.Boxes[0].Fill);
         Assert.Equal(theme.Scale[0], graph.Boxes[0].Stroke);
         Assert.Equal(theme.NodeStroke, graph.Boxes[0].Color);
         Assert.All(graph.Lines, line => Assert.Equal(theme.NodeStroke, line.Stroke));
@@ -85,7 +85,7 @@ public sealed class MindmapThemeTests {
         Assert.Equal(0, (int)graph.Boxes[0].Style.StrokeWidth!.Value);
         // specs/redux.ts: git0 is #7373f8.
         Assert.Equal(0x7373f8, graph.Boxes[0].Fill);
-        Assert.Equal(theme.Scale[1], graph.Boxes[1].Fill);
+        Assert.Equal(theme.Scale[1].Rgb, graph.Boxes[1].Fill);
         Assert.Equal(theme.Scale[1], graph.Lines[0].Stroke);
         // The filled look's edge widths: 14 − 3d.
         Assert.Equal(11, (int)graph.Lines[0].Style.StrokeWidth!.Value);
@@ -98,7 +98,7 @@ public sealed class MindmapThemeTests {
         PixelGraph graph = Arrange("    mindmapRoundedNodes: false\n");
         Assert.Equal(PixelShapes.MindmapFlatDefault, graph.Boxes[2].Shape);
         Assert.Equal(0x7373f8, graph.Boxes[0].Fill);
-        Assert.Equal(DiagramTheme.Default.Scale[1], graph.Boxes[2].Fill);
+        Assert.Equal(DiagramTheme.Default.Scale[1].Rgb, graph.Boxes[2].Fill);
     }
 
     // Mermaid 13.0.0 (render/paint.ts filled and outlinedNode; core/src/theme/specs): the root's ink and outline, the first and

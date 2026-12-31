@@ -42,7 +42,7 @@ internal static class C4BetaLayout {
         var nodes = new List<Node>();
         var edges = new List<Edge>();
         List<PixelRichLabel>? labels = null;
-        int page = options.Theme?.Background ?? 0xffffff;
+        int page = (options.Theme?.Background ?? 0xffffff).Rgb;
         string direction = "TB";
         bool dynamic = false;
         foreach (var diagram in document.Descendants<C4BetaDiagram>())
@@ -105,7 +105,7 @@ internal static class C4BetaLayout {
             // The theme's ink stays where it reads on the author's fill, as in every other type (render/paint.ts, theme.ink).
             if (authored.Color.IsDefault && PixelChart.Ground(authored.Fill, backdrop, out int ground))
                 style = style with { Color = !style.Color.IsDefault && PixelChart.ContrastRatio(style.Color.Over(ground), ground) >= 4.5 ? TextColor.Of(style.Color.Over(ground))
-                    : TextColor.Of(options.Theme is { } theme ? PixelChart.ReadableOn(theme.NodeText, ground) : PixelChart.ReadableContrast(ground)) };
+                    : TextColor.Of(options.Theme is { } theme ? PixelChart.ReadableOn(theme.NodeText.Rgb, ground) : PixelChart.ReadableContrast(ground)) };
             rows[element.Node.Index] = nodes.Count;
             float wrapWidth = element.Kind == C4BetaElementKind.Person && !element.IsBoundary && metrics.WrapElements is not false && beta.PersonWrappingWidth is float wrap ? MathF.Max(32, wrap) : 0;
             if (name.Runs is not null || typeRuns is not null || description.Runs is not null || wrapWidth > 0) {
@@ -319,7 +319,7 @@ internal static class C4BetaLayout {
 
     private static Vector2 Legend(MermaidDocument document, in LayoutSettings options, in C4BetaThemeColors palette, PixelSceneBuilder scene, Vector2 size) {
         var entries = new List<LegendEntry>();
-        int page = options.Theme?.Background ?? 0xffffff;
+        int page = (options.Theme?.Background ?? 0xffffff).Rgb;
         int kinds = 0;
         var styles = new C4BetaStyles(document, options.MaxStyleEntries);
         foreach (var element in document.Descendants<C4BetaElement>()) {

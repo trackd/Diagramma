@@ -17,7 +17,7 @@ public sealed class C4BetaDarkThemeTests {
             var graph = Assert.IsType<PixelGraph>(C4BetaLayout.Arrange(document, options, ref title));
             var box = Assert.Single(graph.Boxes);
             // Mermaid 13 (beta/paint.ts) fills a card with the page's background.
-            Assert.Equal(options == dark ? 0x101418 : DiagramTheme.Default.Background, box.Fill);
+            Assert.Equal(options == dark ? 0x101418 : DiagramTheme.Default.Background.Rgb, box.Fill);
             Assert.Equal(options == dark ? 0x449ff4 : 0x08427b, box.Style.Color.Rgb);
         }
         Assert.Empty(document.Diagnostics.ToArray());
@@ -59,7 +59,7 @@ public sealed class C4BetaDarkThemeTests {
             string? caption = null;
             var graph = Assert.IsType<PixelGraph>(C4BetaLayout.Arrange(document, options, ref caption));
             var box = Assert.Single(graph.Boxes);
-            Assert.Equal(options.Theme!.Background, box.Fill);
+            Assert.Equal(options.Theme!.Background.Rgb, box.Fill);
             Assert.Equal(text, box.Style.Color.Rgb);
             Assert.Equal(border, box.Stroke);
             Assert.True(Contrast(text, Assert.IsType<int>(box.Fill)) > 3, "Default kind text must remain readable on its actual dark surface.");
@@ -101,16 +101,16 @@ public sealed class C4BetaDarkThemeTests {
         var document = context.ParseReused(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         var theme = options.Theme!;
-        int tag = theme.EdgeLabelBackground ?? theme.Background;
+        int tag = (theme.EdgeLabelBackground ?? theme.Background).Rgb;
         var colors = C4Configuration.C4BetaPaint(document, options);
         Assert.Equal(theme.Text, colors[C4BetaThemeColors.Role.Relation].Rgb);
         int ink = colors[C4BetaThemeColors.Role.EdgeLabel].Rgb;
         Assert.True(ink == theme.Text || ink is 0x000000 or 0xffffff);
-        Assert.True(Contrast(ink, tag) >= Math.Min(4.5, Contrast(theme.Text, tag)), "The tag's ink must read on the tag.");
+        Assert.True(Contrast(ink, tag) >= Math.Min(4.5, Contrast(theme.Text.Rgb, tag)), "The tag's ink must read on the tag.");
         Assert.True(C4BetaLayout.Arrange(document, options, null, out var builder, out var size));
         Assert.Contains(builder.Labels, label => label.Value == "Uses" && label.Color == ink);
         string svg = SvgEncoder.EncodeToString(builder.Build(size.X, size.Y), new RasterOptions());
-        Assert.Contains("stroke=\"#" + theme.Text.ToString("x6", CultureInfo.InvariantCulture) + "\"", svg);
+        Assert.Contains("stroke=\"#" + theme.Text.Rgb.ToString("x6", CultureInfo.InvariantCulture) + "\"", svg);
         Assert.Empty(document.Diagnostics.ToArray());
     }
 

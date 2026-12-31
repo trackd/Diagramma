@@ -77,7 +77,7 @@ internal sealed partial class FlowchartPixelLayout {
                 steps.Obstacles.Add(new((centers?[i] ?? Graph.Items[i].Center) + shift, new Vector2(Graph.Items[i].Width, Graph.Items[i].Height) / 2));
         }
         LabelFont font = _options.Font with { Size = StepBadgeFontSize };
-        int line = _options.Theme?.Line ?? PixelScene.Foreground;
+        int line = (_options.Theme?.Line ?? PixelScene.Foreground).Rgb;
         foreach ((int e, int step, Vector2[] route) in steps.Edges) {
             string number = step.ToString(CultureInfo.InvariantCulture);
             float textWidth = font.Measure(number);
@@ -86,7 +86,7 @@ internal sealed partial class FlowchartPixelLayout {
                 continue;
             TextColor own = _linkStyles[e].Style.Stroke;
             int fill = own.IsDefault ? line : own.Paint;
-            int ink = own.IsDefault ? _options.Theme?.Background ?? 0xffffff : Ink(own.Rgb);
+            int ink = (own.IsDefault ? _options.Theme?.Background ?? 0xffffff : Ink(own.Rgb)).Rgb;
             if (halfWidth <= StepBadgeRadius)
                 scene.FillEllipse(at, new Vector2(StepBadgeRadius), fill);
             else
@@ -98,7 +98,7 @@ internal sealed partial class FlowchartPixelLayout {
 
     /// <summary>The theme's node text on <paramref name="fill"/> when it reads (WCAG AA), else black or white (core theme.ts ink).</summary>
     private int Ink(int fill) {
-        int text = _options.Theme?.NodeText ?? PixelScene.Foreground;
+        int text = (_options.Theme?.NodeText ?? PixelScene.Foreground).Rgb;
         if (text >= 0 && PixelChart.ContrastRatio(text, fill) >= 4.5)
             return text;
         return PixelChart.ContrastRatio(0, fill) >= PixelChart.ContrastRatio(0xffffff, fill) ? 0 : 0xffffff;

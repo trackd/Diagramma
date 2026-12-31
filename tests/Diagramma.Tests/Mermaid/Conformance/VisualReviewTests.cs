@@ -128,7 +128,7 @@ public sealed class VisualReviewTests {
     public void Mindmap_HostPaletteRemainsAuthoritative() {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused("mindmap\n  root((Root))\n    Child");
-        var theme = DiagramTheme.Default with { Scale = new[] { 0x112233, 0xabcdef }, NodeText = 0x123456 };
+        var theme = DiagramTheme.Default with { Scale = [0x112233, 0xabcdef], NodeText = 0x123456 };
         string? caption = null;
         PixelGraph graph = Assert.IsType<PixelGraph>(MindmapLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, ref caption));
         // The tinted root is ringed in lineColor (render/paint.ts); a section takes the host's cScale.

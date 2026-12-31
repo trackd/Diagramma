@@ -89,7 +89,7 @@ public sealed partial class ChartView {
         LabelFont? titleFont = typography?.TitleFontSize is { } authoredTitle ? chart.Font with { Size = authoredTitle }
             : _xyLook is not null ? chart.Font with { Size = chart.Font.Size * (20f / 16) } : null;
         _titleTop = chart.Begin(title ? _model.Title : null, titleFont, _xyLook is null,
-            color: _xyLook is not null ? chart.Options.Theme?.XyChartTitle ?? chart.Options.Theme?.Text : null,
+            color: _xyLook is not null ? (chart.Options.Theme?.XyChartTitle ?? chart.Options.Theme?.Text)?.Rgb : null,
             lineHeight: titleFont?.LineHeight, padding: typography?.TitlePadding ?? (_xyLook is not null ? chart.Em(0.625f) : null),
             emptyHeight: _xyLook is not null ? 0 : null, showTitle: title,
             wrapWidth: _xyLook is not null && options.Width > 0 ? MathF.Max(1, options.Width - (2 * margin)) : float.PositiveInfinity);
@@ -548,7 +548,7 @@ public sealed partial class ChartView {
                 }
                 else
                     _chart.Scene.StrokeLine(new(x, middle), new(x + marker, middle), series.Color, series.Source.LineWidth);
-                int ink = theme?.XyChartLegendText ?? theme?.Text ?? PixelScene.Foreground;
+                int ink = (theme?.XyChartLegendText ?? theme?.Text ?? PixelScene.Foreground).Rgb;
                 float line = middle;
                 if (name.IsStyled)
                     _chart.Block(name, x + marker + markerGap, middle - (font.LineHeight / 2), color: ink, leftAligned: true);
@@ -674,15 +674,15 @@ public sealed partial class ChartView {
         float frameWidth = options.Width > 0 ? options.Width : _right + margin;
         bool horizontal = _horizontal;
         DiagramTheme? theme = chart.Options.Theme;
-        int fallback = theme?.Text ?? PixelScene.Foreground;
-        int acrossTitle = (horizontal ? theme?.XyChartYAxisTitle : theme?.XyChartXAxisTitle) ?? fallback;
-        int acrossLabel = (horizontal ? theme?.XyChartYAxisLabel : theme?.XyChartXAxisLabel) ?? fallback;
-        int acrossTick = (horizontal ? theme?.XyChartYAxisTick : theme?.XyChartXAxisTick) ?? fallback;
-        int acrossLine = (horizontal ? theme?.XyChartYAxisLine : theme?.XyChartXAxisLine) ?? fallback;
-        int upTitle = (horizontal ? theme?.XyChartXAxisTitle : theme?.XyChartYAxisTitle) ?? fallback;
-        int upLabel = (horizontal ? theme?.XyChartXAxisLabel : theme?.XyChartYAxisLabel) ?? fallback;
-        int upTick = (horizontal ? theme?.XyChartXAxisTick : theme?.XyChartYAxisTick) ?? fallback;
-        int upLine = (horizontal ? theme?.XyChartXAxisLine : theme?.XyChartYAxisLine) ?? fallback;
+        int fallback = (theme?.Text ?? PixelScene.Foreground).Rgb;
+        int acrossTitle = ((horizontal ? theme?.XyChartYAxisTitle : theme?.XyChartXAxisTitle) ?? fallback).Rgb;
+        int acrossLabel = ((horizontal ? theme?.XyChartYAxisLabel : theme?.XyChartXAxisLabel) ?? fallback).Rgb;
+        int acrossTick = ((horizontal ? theme?.XyChartYAxisTick : theme?.XyChartXAxisTick) ?? fallback).Rgb;
+        int acrossLine = ((horizontal ? theme?.XyChartYAxisLine : theme?.XyChartXAxisLine) ?? fallback).Rgb;
+        int upTitle = ((horizontal ? theme?.XyChartXAxisTitle : theme?.XyChartYAxisTitle) ?? fallback).Rgb;
+        int upLabel = ((horizontal ? theme?.XyChartXAxisLabel : theme?.XyChartYAxisLabel) ?? fallback).Rgb;
+        int upTick = ((horizontal ? theme?.XyChartXAxisTick : theme?.XyChartYAxisTick) ?? fallback).Rgb;
+        int upLine = ((horizontal ? theme?.XyChartXAxisLine : theme?.XyChartYAxisLine) ?? fallback).Rgb;
         AxisScale across = horizontal ? _y : _x, up = horizontal ? _x : _y;
         ChartAxisParts acrossHidden = _layoutAcrossHidden;
         ChartAxisParts upHidden = _layoutUpHidden;
@@ -1131,7 +1131,7 @@ public sealed partial class ChartView {
 
     /// <summary>Thresholds and annotations, over the series.</summary>
     private void Notes() {
-        int ink = _chart.Options.Theme?.Text ?? PixelScene.Foreground;
+        int ink = (_chart.Options.Theme?.Text ?? PixelScene.Foreground).Rgb;
         for (int i = 0; i < _model.Thresholds.Count; i++) {
             ChartThreshold threshold = _model.Thresholds[i];
             double at = (threshold.OnX ? _x : _y).Fraction(threshold.Value);
@@ -1244,7 +1244,7 @@ public sealed partial class ChartView {
         int? fill = CaptionBar(corner, corner + text.Size, out bool within);
         if (backed || fill is not null) {
             if ((backed || !within) && _chart.Options.Theme is { } page)
-                _chart.Fill(corner.X - 1, corner.Y, text.Size.X + 2, text.Size.Y, page.XyChartBackground ?? page.Background, radius: 2);
+                _chart.Fill(corner.X - 1, corner.Y, text.Size.X + 2, text.Size.Y, (page.XyChartBackground ?? page.Background).Rgb, radius: 2);
             else if (color is null && fill is { } bar)
                 // In a Mermaid chart the theme's text colour stays from 3:1 on, the least the render checks take for text.
                 captionInk = _chart.Options.Theme is null ? InkOn(bar, null) : PixelChart.ReadableOn(ink, bar, _xyLook is null ? 4.5 : 3);

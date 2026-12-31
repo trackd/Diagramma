@@ -50,7 +50,7 @@ internal static class PacketConfiguration {
         if (!options.ReadsSourceTheme || !HasConfiguration(document))
             return paint;
         Found found = Read(document);
-        int background = options.Theme?.Background ?? 0xffffff;
+        int background = (options.Theme?.Background ?? 0xffffff).Rgb;
         float? stroke = null, bytes = null, labels = null, title = null;
         foreach ((string key, string value) in options.ResolvedThemeVariables ?? found.Variables) {
             bool read = key switch {

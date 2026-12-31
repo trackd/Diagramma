@@ -46,20 +46,20 @@ internal static class MindmapConfiguration {
             foreach ((string key, string value) in options.ResolvedThemeVariables ?? Read(document).Variables) {
                 int? color = null;
                 float? size = null;
-                if (key == "git0" && VariableColor(value, theme.Background, ref color))
+                if (key == "git0" && VariableColor(value, theme.Background.Rgb, ref color))
                     root = color;
-                else if (key == "gitBranchLabel0" && VariableColor(value, theme.Background, ref color))
+                else if (key == "gitBranchLabel0" && VariableColor(value, theme.Background.Rgb, ref color))
                     rootInk = color;
                 else if (Slot(key, "cScale", out int set) && set < 12)
                     scale |= 1 << set;
                 if (!key.StartsWith("mindmap", StringComparison.Ordinal))
                     continue;
                 if (Slot(key, "mindmapSectionFill", out int slot) && slot is > 0 and < 12) {
-                    if (VariableColor(value, theme.Background, ref color))
+                    if (VariableColor(value, theme.Background.Rgb, ref color))
                         fills[slot] = color!.Value;
                 }
                 else if (Slot(key, "mindmapSectionBorder", out slot) && slot is > 0 and < 12) {
-                    if (VariableColor(value, theme.Background, ref color))
+                    if (VariableColor(value, theme.Background.Rgb, ref color))
                         borders[slot] = color!.Value;
                 }
                 else if (value is "true" or "false") {
@@ -81,7 +81,7 @@ internal static class MindmapConfiguration {
         // The Mermaid 13 themes' git0 (specs/redux.ts): #7373f8, white under the dark theme; the classic family's is the theme's.
         // gitBranchLabel0 labels the root; over an author's own git0 the theme's could vanish, so its text is picked to read there.
         rootInk ??= root is null ? theme.GitRootLabel : null;
-        root ??= theme.MonochromeSlots ? theme.NodeFill : modern ? theme.IsDark == true ? 0xffffff : 0x7373f8 : null;
+        root ??= theme.MonochromeSlots ? theme.NodeFill.Rgb : modern ? theme.IsDark == true ? 0xffffff : 0x7373f8 : null;
         return new(rounded, outlined, outlined && borderEdges, outlined && rounded && tinted && theme.Gradient is null, rootWidth, bold, root, rootInk, scale);
 
         static bool Slot(string key, string name, out int slot) {

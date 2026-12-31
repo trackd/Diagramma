@@ -186,7 +186,7 @@ public sealed partial class ChartView {
         if (series.Source.Colors is { } colors && i < colors.Count)
             return colors[i];
         if (series.Source.Color is { } color)
-            return color;
+            return color.Rgb;
         if (series.Kind == PlotKind.Pie)
             return _chart.PieColor(i);
         if (series.Kind != PlotKind.Gauge)
@@ -204,7 +204,7 @@ public sealed partial class ChartView {
     /// <summary>How a host's value is drawn: a color of the host's own is kept, one of the theme's stands out from what is behind it.</summary>
     private MarkStyle StyleOf(Plotted series, int i) {
         bool given = series.Source.Color.HasValue || (series.Source.Colors is { } colors && i < colors.Count);
-        int? track = series.Kind != PlotKind.Pie && _chart.Options.Theme is { } theme ? ThemeVariables.Mix(theme.Text, theme.Background, TrackAlpha / 255.0) : null;
+        int? track = series.Kind != PlotKind.Pie && _chart.Options.Theme is { } theme ? ThemeVariables.Mix(theme.Text.Rgb, theme.Background.Rgb, TrackAlpha / 255.0) : null;
         return _chart.Mark(ColorOf(series, i), given, track);
     }
 
@@ -264,7 +264,7 @@ public sealed partial class ChartView {
             float titleWidth = MathF.Max(PieCanvas, availableWidth) - chart.Margin * 2;
             float titleWrap = title && availableWidth > 0 && !string.IsNullOrEmpty(heading) && titleFont.Measure(heading) > titleWidth
                 ? MathF.Max(titleFont.Size, titleWidth) : float.PositiveInfinity;
-            _titleTop = chart.Begin(title ? _model.Title : null, titleFont, false, columns > 1 ? _center.X : PieMiddle, 20, chart.Options.Theme?.PieTitle ?? chart.Options.Theme?.Text, wrapWidth: titleWrap, runs: title ? _pieLook.Title : null);
+            _titleTop = chart.Begin(title ? _model.Title : null, titleFont, false, columns > 1 ? _center.X : PieMiddle, 20, (chart.Options.Theme?.PieTitle ?? chart.Options.Theme?.Text)?.Rgb, wrapWidth: titleWrap, runs: title ? _pieLook.Title : null);
             // The title's last line has its baseline at 25 (layout.ts titleBox: titleY, extra lines grow up), and the drawing grows
             // above by what passes its top.
             float titleExtra = 0;
@@ -534,7 +534,7 @@ public sealed partial class ChartView {
         for (int i = 0; i < _spokeBoxes.Length; i++)
             _spokeBoxes[i] -= low;
         _radialSize = high - low;
-        _titleTop = chart.Begin(title ? _model.Title : null, titleFont, false, _center.X, titleTop + (titleFont.LineHeight / 2) - low.Y, chart.Options.Theme?.Text);
+        _titleTop = chart.Begin(title ? _model.Title : null, titleFont, false, _center.X, titleTop + (titleFont.LineHeight / 2) - low.Y, chart.Options.Theme?.Text.Rgb);
         (_left, _top, _right, _bottom) = (_center.X - _radius, _center.Y - _radius, _center.X + _radius, _center.Y + _radius);
         return true;
 
@@ -766,7 +766,7 @@ public sealed partial class ChartView {
                 chart.Scene.StrokeRectangle(new(x, y), new(x + PieSwatch, y + PieSwatch), 0, own ?? new RgbaColor(color), legendStroke);
                 // A label of several lines keeps its first line where a one-line label sits; the rest follow a line apart.
                 float textWidth = 0, lineY = y + (PieSwatch / 2);
-                int ink = chart.Options.Theme?.PieLegend ?? chart.Options.Theme?.Text ?? PixelScene.Foreground;
+                int ink = (chart.Options.Theme?.PieLegend ?? chart.Options.Theme?.Text ?? PixelScene.Foreground).Rgb;
                 if (_pieLegendRuns?[i] is { } styled) {
                     chart.Block(styled, x + PieLegendRow, lineY - (font.LineHeight / 2), color: ink, leftAligned: true);
                     (textWidth, lineY) = (styled.Size.X, lineY + styled.Size.Y);
@@ -794,7 +794,7 @@ public sealed partial class ChartView {
                 chart.Outline(_legendAt.X, y, box, box, color, RadarPaint.Stroke(1));
                 if (_chart.IsStyled(text)) {
                     PixelText styled = chart.Wrap(text, font, float.PositiveInfinity);
-                    chart.Block(styled, _legendAt.X + box + 4, y, color: chart.Options.Theme?.Text ?? PixelScene.Foreground, leftAligned: true);
+                    chart.Block(styled, _legendAt.X + box + 4, y, color: (chart.Options.Theme?.Text ?? PixelScene.Foreground).Rgb, leftAligned: true);
                     y += 20 + styled.Size.Y - font.LineHeight;
                     continue;
                 }
@@ -803,7 +803,7 @@ public sealed partial class ChartView {
                 for (int start = 0; ; ) {
                     int end = text.IndexOf('\n', start);
                     string line = end < 0 ? start == 0 ? text : text[start..] : text[start..end];
-                    chart.Put(line, font, _legendAt.X + box + 4, y + (font.LineHeight / 2), font.Measure(line), chart.Options.Theme?.Text ?? PixelScene.Foreground);
+                    chart.Put(line, font, _legendAt.X + box + 4, y + (font.LineHeight / 2), font.Measure(line), (chart.Options.Theme?.Text ?? PixelScene.Foreground).Rgb);
                     if (end < 0)
                         break;
                     start = end + 1;
@@ -896,7 +896,7 @@ public sealed partial class ChartView {
                 continue;
             string percent = _modernPie ? caption.ToString() : _chart.Written(caption);
             if (_modernPie) {
-                _chart.Put(percent, percentageFont, middle.X - textWidth / 2, middle.Y - 5, textWidth, _chart.Options.Theme?.PieSectionText ?? _chart.Options.Theme?.Text ?? PixelScene.Foreground);
+                _chart.Put(percent, percentageFont, middle.X - textWidth / 2, middle.Y - 5, textWidth, (_chart.Options.Theme?.PieSectionText ?? _chart.Options.Theme?.Text ?? PixelScene.Foreground).Rgb);
             }
             else
                 _chart.Text(percent, middle.X, middle.Y, GeometryAnchor.Middle, _chart.TextOn(StyleOf(series, i).Fill));
@@ -923,8 +923,8 @@ public sealed partial class ChartView {
         if (ModernPieSlots) {
             // Mermaid 13's indigo family hides the outer circle but for an empty pie, which takes pieEmptyStrokeColor
             // (the author's outer circle colour, else nodeBorder).
-            int? outerColor = _chart.Options.Theme?.PieOuterStroke;
-            RgbaColor outerInk = empty ? paint.EmptyStroke ?? new RgbaColor(outerColor ?? _chart.Options.Theme!.NodeStroke)
+            int? outerColor = _chart.Options.Theme?.PieOuterStroke?.Rgb;
+            RgbaColor outerInk = empty ? paint.EmptyStroke ?? new RgbaColor((outerColor ?? _chart.Options.Theme!.NodeStroke).Rgb)
                 : new RgbaColor(outerColor ?? 0, outerColor is null ? (byte)0 : (byte)255);
             _chart.Scene.StrokeEllipse(_center, new(_radius + ((_pieLook.Paint.OuterStrokeWidth ?? 2) / 2)), outerInk, OuterStroke);
             for (int i = 0; i < series.Count; i++) {
@@ -940,21 +940,21 @@ public sealed partial class ChartView {
             return;
         }
         if (_modernPie) {
-            int outer = _chart.Options.Theme?.PieOuterStroke ?? 0x000000;
+            int outer = (_chart.Options.Theme?.PieOuterStroke ?? 0x000000).Rgb;
             _chart.Scene.StrokeEllipse(_center, new(_radius + ((_pieLook.Paint.OuterStrokeWidth ?? 2) / 2)), empty && paint.EmptyStroke is { } emptyInk ? emptyInk : new RgbaColor(outer), OuterStroke);
             // An empty pie draws only its outer circle (render.ts: no slices).
             if (!empty)
-                _chart.Scene.StrokeEllipse(_center, new(_radius), new RgbaColor(_chart.Options.Theme?.PieStroke ?? 0x000000, outlineAlpha), SliceStroke);
+                _chart.Scene.StrokeEllipse(_center, new(_radius), new RgbaColor((_chart.Options.Theme?.PieStroke ?? 0x000000).Rgb, outlineAlpha), SliceStroke);
         }
         else
             _chart.Scene.StrokeEllipse(_center, new(_radius), PixelScene.Foreground, 1);
         if (hole > 0)
-            _chart.Scene.StrokeEllipse(_center, new(hole), _modernPie ? new RgbaColor(_chart.Options.Theme?.PieStroke ?? 0x000000, outlineAlpha) : new RgbaColor(PixelScene.Foreground), _modernPie ? SliceStroke : 1);
+            _chart.Scene.StrokeEllipse(_center, new(hole), _modernPie ? new RgbaColor((_chart.Options.Theme?.PieStroke ?? 0x000000).Rgb, outlineAlpha) : new RgbaColor(PixelScene.Foreground), _modernPie ? SliceStroke : 1);
         for (int i = 0; i < series.Count; i++) {
             (double start, double end) = Slice(i);
             if (end - start is > 0 and < 1)
                 _chart.Scene.StrokeLine(_center + (Turn(start) * hole), _center + (Turn(start) * _radius),
-                    _modernPie ? new RgbaColor(_chart.Options.Theme?.PieStroke ?? 0x000000, outlineAlpha) : new RgbaColor(PixelScene.Foreground), _modernPie ? SliceStroke : 1);
+                    _modernPie ? new RgbaColor((_chart.Options.Theme?.PieStroke ?? 0x000000).Rgb, outlineAlpha) : new RgbaColor(PixelScene.Foreground), _modernPie ? SliceStroke : 1);
         }
         // A slot with an outline of its own (pieStroke<n>) draws it around its slice, at the slice's opacity.
         for (int i = 0; _modernPie && paint.AnyStroke && i < series.Count; i++) {
@@ -966,7 +966,7 @@ public sealed partial class ChartView {
         if (_pieLook.Highlight is var lit && lit >= 0 && lit < series.Count && !(_modernPie && OwnStroke(lit) is not null)) {
             (double start, double end) = Slice(lit);
             if (end > start)
-                SliceOutline(lit, start, end, new RgbaColor(_modernPie ? _chart.Options.Theme?.PieStroke ?? 0x000000 : PixelScene.Foreground), HighlightScale);
+                SliceOutline(lit, start, end, new RgbaColor((_modernPie ? _chart.Options.Theme?.PieStroke ?? 0x000000 : PixelScene.Foreground).Rgb), HighlightScale);
         }
 
         void SliceOutline(int i, double start, double end, RgbaColor ink, float scale) {
@@ -991,7 +991,7 @@ public sealed partial class ChartView {
     /// </summary>
     private RgbaColor? OwnStroke(int i) =>
         _pieLook.Paint.Stroke(i) is { } own ? own
-        : ModernPieSlots ? new RgbaColor(_chart.Options.Theme?.PieStroke ?? _chart.PieColor(i)) : null;
+        : ModernPieSlots ? new RgbaColor((_chart.Options.Theme?.PieStroke ?? _chart.PieColor(i)).Rgb) : null;
 
     /// <summary>Mermaid's <c>highlightSlice</c> scale about the centre (packages/diagram-pie/src/layout/metrics.ts:16-17).</summary>
     private const float HighlightScale = 1.05f;
@@ -1028,7 +1028,7 @@ public sealed partial class ChartView {
     /// <summary>The share of a slot's strong colour in its Mermaid 13 tint; an authored slot colour is drawn whole.</summary>
     private byte SlotAlpha(int i) {
         DiagramTheme theme = _chart.Options.Theme!;
-        IReadOnlyList<int> defaults = DiagramTheme.SharedDefault.Pie;
+        IReadOnlyList<RgbaColor> defaults = DiagramTheme.SharedDefault.Pie;
         bool authored = theme.Pie.Count > 0 && theme.Pie[i % theme.Pie.Count] != defaults[i % defaults.Count];
         return authored ? (byte)255 : MarkStyle.TintAlpha(theme);
     }
@@ -1086,14 +1086,14 @@ public sealed partial class ChartView {
             string text = _y.Named(series.Y[0], _chart.Options.Culture);
             bool half = series.Kind == PlotKind.Gauge;
             if (_chart.Width(text, true) < Lane(0).Inner * (half ? 1.6f : 1.7f) && _chart.Line < Lane(0).Inner)
-                _chart.Text(text, _center.X, _center.Y - (half ? _chart.Line * 0.6f : 0), GeometryAnchor.Middle, _chart.Options.Theme?.Text ?? PixelScene.Foreground, true);
+                _chart.Text(text, _center.X, _center.Y - (half ? _chart.Line * 0.6f : 0), GeometryAnchor.Middle, (_chart.Options.Theme?.Text ?? PixelScene.Foreground).Rgb, true);
         }
     }
 
     private void Radar() {
         if (_spokes < MinSpokes)
             return;
-        int graticule = _modernRadar ? _chart.Options.Theme?.RadarGraticule ?? 0xdedede : 0xdedede;
+        int graticule = (_modernRadar ? _chart.Options.Theme?.RadarGraticule ?? 0xdedede : 0xdedede).Rgb;
         int rings = _model.Rings ?? 5;
         RadarPaint paint = _radarLook.Paint;
         float ringWidth = _modernRadar ? RadarPaint.Stroke(paint.GraticuleStrokeWidth) : 0.8f;
@@ -1134,14 +1134,14 @@ public sealed partial class ChartView {
                 if (Vector2.Distance(_center, tip) >= Vector2.Distance(_center, middle) - Vector2.Dot(Vector2.Abs(Direction(i)), size / 2))
                     _chart.Scene.FillRectangle(corner - new Vector2(2), corner + size + new Vector2(2), 2, PixelScene.Backdrop);
                 if (_spokeTexts[i].IsStyled) {
-                    _chart.Block(_spokeTexts[i], middle.X, corner.Y, GeometryAnchor.Middle, _chart.Options.Theme?.Text ?? PixelScene.Foreground);
+                    _chart.Block(_spokeTexts[i], middle.X, corner.Y, GeometryAnchor.Middle, (_chart.Options.Theme?.Text ?? PixelScene.Foreground).Rgb);
                     continue;
                 }
                 float y = corner.Y + (font.LineHeight / 2);
                 foreach ((string value, float width) in _spokeTexts[i].Lines) {
                     // A reader's own font may draw an emoji wider than it is measured here: such a line is held at its middle.
                     bool plain = Ascii.IsValid(value);
-                    _chart.Put(value, font, corner.X + ((size.X - (plain ? width : 0)) / 2), y, width, _chart.Options.Theme?.Text ?? PixelScene.Foreground, anchor: plain ? GeometryAnchor.Start : GeometryAnchor.Middle);
+                    _chart.Put(value, font, corner.X + ((size.X - (plain ? width : 0)) / 2), y, width, (_chart.Options.Theme?.Text ?? PixelScene.Foreground).Rgb, anchor: plain ? GeometryAnchor.Start : GeometryAnchor.Middle);
                     y += font.LineHeight;
                 }
                 continue;

@@ -20,7 +20,7 @@ public sealed class CartesianLineContrastTests {
         var lines = builder.Commands.Where(command => command.Kind == PixelCommandKind.StrokePolyline).ToArray();
         Assert.Equal(10, lines.Length);
         for (int i = 0; i < 10; i++) {
-            int color = scene.Chart!.Model.Series[i].Color!.Value;
+            int color = scene.Chart!.Model.Series[i].Color!.Value.Rgb;
             Assert.True(Contrast(color, background) >= 3, $"Series {i}, color {color:x6}, backdrop {background:x6}");
             Assert.Equal(color, lines[i].Ink.Rgb);
             // Mermaid 13 keys a line plot in its legend with a stroke of the line's colour.
@@ -34,7 +34,7 @@ public sealed class CartesianLineContrastTests {
         const string source = "xychart\nx-axis [A,B]\ny-axis 0 --> 10\nbar [2,8]\nline [3,7]";
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(context.ParseReused(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         // Mermaid 13's plotColorArray: a bar keeps its slot; a line too faint on the canvas is deepened until it reads.
-        IReadOnlyList<int> plot = DiagramTheme.Default.XyChartPlotColors!;
+        IReadOnlyList<RgbaColor> plot = DiagramTheme.Default.XyChartPlotColors!;
         Assert.Equal(plot[0], scene.Chart!.Model.Series[0].Color);
         Assert.NotEqual(plot[1], scene.Chart.Model.Series[1].Color);
         string darkSource = "xychart\nline [2,8]";
@@ -60,7 +60,7 @@ public sealed class CartesianLineContrastTests {
     public void HostPalettesAndClassicAppearance_KeepTheirInk() {
         using var context = new MermaidParserContext();
         const string source = "xychart\nline [2,8]";
-        var host = DiagramTheme.Default with { Series = new[] { 0xfff4dd } };
+        var host = DiagramTheme.Default with { Series = [0xfff4dd] };
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(context.ParseReused(source), new PixelLayoutOptions { DefaultTheme = host }));
         Assert.Equal(0xfff4dd, scene.Chart!.Model.Series[0].Color);
         var classic = Assert.IsType<PixelScene>(OrNull.Arrange(context.ParseReused(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic }));

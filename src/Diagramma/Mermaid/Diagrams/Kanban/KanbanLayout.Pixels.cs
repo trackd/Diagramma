@@ -42,8 +42,8 @@ internal static partial class KanbanLayout {
         if (!tinted) {
             // Every other family fills a column with `kanbanColumn<n>` (v12's cScale lightened by 10) and strokes it in its fill.
             for (int slot = 0; slot < tints.Length; slot++)
-                outlines[slot] = tints[slot] = theme.KanbanColumns is { } colors ? colors[slot % colors.Count]
-                    : ThemeVariables.Adjust(theme.Scale[slot % theme.Scale.Count], 0, 0, 10);
+                outlines[slot] = tints[slot] = theme.KanbanColumns is { } colors ? colors[slot % colors.Count].Rgb
+                    : ThemeVariables.Adjust(theme.Scale[slot % theme.Scale.Count].Rgb, 0, 0, 10);
         }
         Buffer16<int> labelsBuffer = default;
         Span<int> labels = labelsBuffer[..Charts.Drawing.TreemapPaint.Slots];
@@ -70,12 +70,12 @@ internal static partial class KanbanLayout {
             : Beside(node, room) ? MathF.Max(Lines(title), iconSize) : MathF.Min(iconSize, room) + iconGap + Lines(title);
         void Block(PixelText text, float x, float y, GeometryAnchor anchor = GeometryAnchor.Start, SceneStyle style = default) {
             if (text.IsStyled) {
-                chart.Block(text, x, y, anchor, style.Color.IsDefault ? theme.Text : style.Color.Paint, style.Decoration ?? LabelDecoration.None, leftAligned: anchor != GeometryAnchor.Middle);
+                chart.Block(text, x, y, anchor, (style.Color.IsDefault ? theme.Text : style.Color.Paint).Rgb, style.Decoration ?? LabelDecoration.None, leftAligned: anchor != GeometryAnchor.Middle);
                 return;
             }
             foreach ((string value, float advance) in text.Lines) {
                 float left = anchor == GeometryAnchor.Middle ? x - (advance / 2) : anchor == GeometryAnchor.End ? x - advance : x;
-                chart.Put(value, font, left, y + (line / 2), advance, style.Color.IsDefault ? theme.Text : style.Color.Paint, style.Decoration ?? LabelDecoration.None);
+                chart.Put(value, font, left, y + (line / 2), advance, (style.Color.IsDefault ? theme.Text : style.Color.Paint).Rgb, style.Decoration ?? LabelDecoration.None);
                 y += line;
             }
         }
@@ -126,7 +126,7 @@ internal static partial class KanbanLayout {
             SceneStyle columnStyle = columns[i].Header.Style;
             chart.Fill(x, top, width, columnBottom - top, columnStyle.Fill.IsDefault ? color : columnStyle.Fill.Paint, radius: 5);
             if (!columnStyle.Stroke.IsDefault || columnStyle.StrokeWidth.HasValue || columnStyle.StrokeDash.HasValue)
-                Border(chart, columnStyle, x, top, width, columnBottom - top, theme.NodeStroke, 5);
+                Border(chart, columnStyle, x, top, width, columnBottom - top, theme.NodeStroke.Rgb, 5);
             else if (outline.StrokeWidth > 0)
                 // `kanbanColumnOutlined`: the column's `kanbanColumnStroke<n>`, `kanbanColumnStrokeWidth` (1.5 px in the indigo
                 // family) wide, else its fill (render/paint.ts `strokes`).
@@ -156,14 +156,14 @@ internal static partial class KanbanLayout {
                 float available = width - (inset * 2) - (textPad * 2), height = laid.Height, left = x + inset, inner = width - (inset * 2);
                 int part = chart.Scene.Part(ScenePartKind.Node, card.Id, card.Label, sourceSpan: card.SourceSpan, ast: AstOf(card));
                 chart.Scene.Area(part, new(left, y), new(left + inner, y + height));
-                chart.Fill(left, y, inner, height, card.Style.Fill.IsDefault ? theme.Background : card.Style.Fill.Paint, radius: 5);
+                chart.Fill(left, y, inner, height, (card.Style.Fill.IsDefault ? theme.Background : card.Style.Fill.Paint).Rgb, radius: 5);
                 // Mermaid 13 outlines a card 1 px wide (diagram-kanban layout/metrics.ts:94); scene widths are drawn a quarter wider.
-                Border(chart, card.Style, left, y, inner, height, theme.NodeStroke, 5);
+                Border(chart, card.Style, left, y, inner, height, theme.NodeStroke.Rgb, 5);
                 // The tinting theme draws `Low` in its softer `kanbanLowPriorityColor`, which reads on the dark page too.
                 if (PriorityColor(info.Priority, outline.LowPriority) is int stripe)
                     chart.Fill(left, y + 2, 4, height - 4, stripe);
                 // A card sets its icon at the left, its title beside or under it.
-                int cardInk = card.Style.Color.IsDefault ? theme.Text : card.Style.Color.Paint;
+                int cardInk = (card.Style.Color.IsDefault ? theme.Text : card.Style.Color.Paint).Rgb;
                 float titleX = left + textPad, titleY = y + textPad - laid.Lift, metaY = titleY + laid.Header;
                 if (Beside(card, available)) {
                     PaintIcon(chart, card, font, titleX, titleY, iconSize, cardInk);

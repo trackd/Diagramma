@@ -214,7 +214,7 @@ internal static class VennLayout {
                 float above = MathF.Max(0, (extent.Y / 2) - middle);
                 (middle, height) = (middle + above, height + above);
             }
-            chart.Begin(blankHeading, font, false, width / 2, middle, color: options.Theme?.VennTitleText ?? options.Theme?.Title, emptyHeight: 0);
+            chart.Begin(blankHeading, font, false, width / 2, middle, color: (options.Theme?.VennTitleText ?? options.Theme?.Title)?.Rgb, emptyHeight: 0);
             chart.Finish(width, height);
             size = chart.Size;
             return true;
@@ -274,7 +274,7 @@ internal static class VennLayout {
         for (int i = 0; i < at.Length; i++)
             at[i] -= low;
         chart.Begin(heading, headingFont, false, (width / 2) - low.X, (32 * scale) - (headingText is null ? 0 : (headingText.Size.Y - headingFont.LineHeight) / 2) - low.Y,
-            color: options.Theme?.VennTitleText ?? options.Theme?.Title, lineHeight: headingFont.LineHeight, emptyHeight: 0);
+            color: (options.Theme?.VennTitleText ?? options.Theme?.Title)?.Rgb, lineHeight: headingFont.LineHeight, emptyHeight: 0);
 
         // A set's part has its index; unions are over them.
         foreach (Area circle in circles)
@@ -376,7 +376,7 @@ internal static class VennLayout {
 
         RgbaColor OnFill(RgbaColor fill) {
             // khroma's isDark (diagram-venn render/colour.ts): a relative luminance below one half.
-            bool dark = PixelChart.Luminance(chart.Options.Theme?.Background ?? 0xffffff) < 0.5;
+            bool dark = PixelChart.Luminance((chart.Options.Theme?.Background ?? 0xffffff).Rgb) < 0.5;
             return fill with { Rgb = ThemeVariables.Adjust(fill.Rgb, 0, lightness: dark ? 30 : -30) };
         }
 
@@ -521,8 +521,8 @@ internal static class VennLayout {
         }
 
         int SetColor(int index) {
-            IReadOnlyList<int>? colors = chart.Options.Theme?.Venn;
-            return colors is null ? chart.Color(index) : colors[index % colors.Count];
+            IReadOnlyList<RgbaColor>? colors = chart.Options.Theme?.Venn;
+            return colors is null ? chart.Color(index) : colors[index % colors.Count].Rgb;
         }
 
         int[] Members(SyntaxChildren<VennMember> members) {

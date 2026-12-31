@@ -62,7 +62,7 @@ internal static class PieConfiguration {
         if (series.IsEmpty)
             return options;
         var variables = options.ResolvedThemeVariables ?? found.Variables;
-        var pie = new int[series.Length];
+        var pie = new RgbaColor[series.Length];
         for (int i = 0; i < pie.Length; i++)
             pie[i] = variables.ContainsKey(s_slotKeys[i]) ? theme.Pie[i % theme.Pie.Count] : series[i];
         return options with { Theme = theme with { Pie = pie } };

@@ -372,7 +372,7 @@ public sealed class VennConfigurationTests {
     public void Style_KeepsAColorsAlpha() {
         var arranged = Arrange("venn-beta\nset A\nstyle A fill:rgba(255, 0, 128, 0.5)", DiagramTheme.Default);
         Assert.Contains(arranged.Builder.Commands, command => command is { Kind: PixelCommandKind.FillPolygon, Ink: { Rgb: 0xff0080, Alpha: 13 } });
-        Assert.Equal((byte)128, arranged.Builder.Labels.Single().Alpha);
+        Assert.Equal((byte)128, arranged.Builder.Labels.Single().Color.Alpha);
     }
     [Fact]
     public void TinyCanvasAndLongText_KeepAllLinesInsideAndSeparate() {

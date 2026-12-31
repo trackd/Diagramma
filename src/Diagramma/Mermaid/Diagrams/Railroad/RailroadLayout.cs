@@ -30,8 +30,8 @@ internal sealed class RailroadLayout {
             // a nonterminal in mainBkg and primaryBorderColor, a special in tertiaryColor and tertiaryBorderColor; an authored
             // railroad variable wins over each.
             RailroadThemeColors authored = on._paint;
-            (int fill, int stroke) = theme is not null && (theme.ReduxColorSlots || theme.Tokens.Family is not ThemeFamily.Classic) ? kind switch {
-                RailroadElementKind.Terminal => (theme.IsDark == true ? ThemeVariables.Adjust(theme.NodeFill, 0, 0, 16) : 0xffffde,
+            (RgbaColor fill, RgbaColor stroke) = theme is not null && (theme.ReduxColorSlots || theme.Tokens.Family is not ThemeFamily.Classic) ? kind switch {
+                RailroadElementKind.Terminal => (theme.IsDark == true ? ThemeVariables.Adjust(theme.NodeFill.Rgb, 0, 0, 16) : 0xffffde,
                     (theme.Tokens.Family == ThemeFamily.Neo, theme.IsDark == true) switch { (true, true) => theme.SecondaryBorder ?? 0x6c6d6d, (true, false) => 0xb3b3b3, (false, true) => 0x2f2f2f, _ => theme.SecondaryBorder ?? 0xadadad }),
                 RailroadElementKind.NonTerminal => (theme.NodeFill, theme.PrimaryBorder ?? theme.NodeStroke),
                 _ => (theme.Tertiary ?? theme.NoteFill, theme.TertiaryBorder ?? theme.NoteStroke),
@@ -47,7 +47,7 @@ internal sealed class RailroadLayout {
                 _ => (authored.SpecialFill ?? fill, authored.SpecialStroke ?? stroke),
             };
             float radius = kind == RailroadElementKind.Terminal ? 10 : 0;
-            chart.Fill(left, top, Width, height, fill, theme is null ? (byte)70 : (byte)255, radius);
+            chart.Fill(left, top, Width, height, fill.Rgb, theme is null ? (byte)70 : (byte)255, radius);
             if (kind == RailroadElementKind.Special) {
                 Vector2 previous = new(left, top + height);
                 foreach (Vector2 corner in (ReadOnlySpan<Vector2>)[new(left, top), new(left + Width, top), new(left + Width, top + height), new(left, top + height)]) {
@@ -56,13 +56,13 @@ internal sealed class RailroadLayout {
                 }
             }
             else {
-                chart.Outline(left, top, Width, height, stroke, on.Stroke, radius);
+                chart.Outline(left, top, Width, height, stroke.Rgb, on.Stroke, radius);
             }
             // A terminal's text in secondaryTextColor, a nonterminal's in primaryTextColor in the classic family; a special's text is
             // drawn in the nonterminal text colour, as Mermaid 13 draws it.
             int color = theme is null ? PixelScene.Foreground
-                : kind == RailroadElementKind.Terminal ? authored.TerminalText ?? theme.SecondaryText ?? theme.BaseInk ?? theme.NodeText
-                : authored.NonTerminalText ?? (theme.ReduxColorSlots ? theme.BaseInk : theme.PrimaryText) ?? theme.NodeText;
+                : kind == RailroadElementKind.Terminal ? authored.TerminalText ?? theme.SecondaryText ?? (theme.BaseInk ?? theme.NodeText).Rgb
+                : authored.NonTerminalText ?? ((theme.ReduxColorSlots ? theme.BaseInk : theme.PrimaryText) ?? theme.NodeText).Rgb;
             on.Text(text, left + (Width / 2) + shift, y - ((text.Lines.Count - 1) * on._font.LineHeight / 2), color, LabelDecoration.None, GeometryAnchor.Middle);
             chart.Scene.Area(part, new(left, top), new(left + Width, top + height));
         }
@@ -170,10 +170,10 @@ internal sealed class RailroadLayout {
         (_document, _chart, _most) = (document, new PixelChart(options, caption), options.MaxNodes);
         // Mermaid 13 has one railroad geometry in every theme but for the theme's font size (diagram-railroad layout/layout.ts:103).
         RailroadThemeColors authored = _paint = RailroadConfiguration.RailroadPaint(document, options);
-        _lineColor = authored.Line ?? options.Theme?.Line ?? PixelScene.Foreground;
+        _lineColor = (authored.Line ?? options.Theme?.Line ?? PixelScene.Foreground).Rgb;
         // The dots take markerFill, else lineColor (not railroadLineColor), and a rule name titleColor.
-        _markerColor = authored.MarkerFill ?? options.Theme?.Line ?? PixelScene.Foreground;
-        _ruleNameColor = authored.RuleName ?? options.Theme?.Title ?? PixelScene.Foreground;
+        _markerColor = (authored.MarkerFill ?? options.Theme?.Line ?? PixelScene.Foreground).Rgb;
+        _ruleNameColor = (authored.RuleName ?? options.Theme?.Title ?? PixelScene.Foreground).Rgb;
         _font = RailroadConfiguration.RailroadFont(document, options, (options.Theme?.Tokens ?? ThemeTokens.Indigo).Font(options.Font));
         (_radius, _gap, _space, _pad) = (10, 10, 8, 10);
         foreach (RailroadDiagram diagram in document.Descendants<RailroadDiagram>())

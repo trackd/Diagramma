@@ -40,7 +40,7 @@ internal static class C4Configuration {
                 continue;
             value = Resolved(options, C4BetaThemeColors.Name(setting.Role), value);
             if (ThemeVariables.TryColorComponents(value, out int rgb, out double alpha) && alpha > 0) // Half transparent, it is seen over the page.
-                colors[setting.Role] = TextColor.Of(alpha < 1 ? ThemeVariables.Mix(rgb, options.Theme?.Background ?? 0xffffff, alpha) : rgb);
+                colors[setting.Role] = TextColor.Of(alpha < 1 ? ThemeVariables.Mix(rgb, (options.Theme?.Background ?? 0xffffff).Rgb, alpha) : rgb);
             else
                 SequenceWarning(document, setting.Span);
         }

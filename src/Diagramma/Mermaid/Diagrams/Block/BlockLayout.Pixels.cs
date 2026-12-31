@@ -178,7 +178,7 @@ internal static partial class BlockLayout {
             chart.Scene.FillRectangle(middle - half, middle + half, 6, chart.Options.Theme?.EdgeLabelBackground ?? Behind(cell, middle));
             chart.Scene.StrokeRectangle(middle - half, middle + half, 6, PixelScene.Foreground, PixelScene.LinePixel);
             chart.Scene.Area(parts[i], middle - half, middle + half);
-            chart.Block(text, middle.X, middle.Y - (text.Size.Y / 2), GeometryAnchor.Middle, chart.Options.Theme?.EdgeLabelText ?? PixelScene.Foreground, lineHeight: text.Font.LineHeight);
+            chart.Block(text, middle.X, middle.Y - (text.Size.Y / 2), GeometryAnchor.Middle, (chart.Options.Theme?.EdgeLabelText ?? PixelScene.Foreground).Rgb, lineHeight: text.Font.LineHeight);
         }
         high += shift;
         return chart.Finish(high.X + margin, high.Y + margin);

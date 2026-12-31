@@ -223,7 +223,6 @@ internal static class DrawCommand {
             : throw new ToolException($"{Scale} is a whole number from 1 to 8, not '{Names.Clean(text)}'.");
 
     private static RgbaColor? Page(string? text) => text is null ? null
-        : text.Equals("transparent", StringComparison.OrdinalIgnoreCase) ? RgbaColor.Transparent
-        : Colors.TryRead(text, out int rgb) ? new(rgb)
+        : RgbaColor.TryParse(text, out RgbaColor color) && (color.IsOpaque || color == RgbaColor.Transparent) ? color
         : throw new ToolException($"{Background}: '{Names.Clean(text)}' is not a colour. Write it as '#ff8800', '#f80', transparent or a CSS name such as orange.");
 }

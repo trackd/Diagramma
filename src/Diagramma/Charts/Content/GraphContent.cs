@@ -374,8 +374,8 @@ internal sealed class GraphContent : ChartContent {
         for (int i = 0; i < Nodes.Count; i++) {
             GraphNode node = Nodes[i];
             Vector2 center = At(placed.Centers[i]), size = placed.Sizes[i] * scale;
-            int? fill = theme?.NodeFill ?? (network ? chart.Color(0) : null);
-            int stroke = theme is null ? PixelScene.Foreground : MarkStyle.Visible(theme.NodeStroke, theme.Background, keepHue: true);
+            int? fill = (theme?.NodeFill ?? (network ? chart.Color(0) : null))?.Rgb;
+            int stroke = theme is null ? PixelScene.Foreground : MarkStyle.Visible(theme.NodeStroke.Rgb, theme.Background.Rgb, keepHue: true);
             if (node.Color is { } given && chart.Mark(given, true) is { Fill.IsOpaque: true } mark)
                 (fill, stroke) = (mark.Fill.Rgb, mark.Ink);
             else
@@ -383,14 +383,14 @@ internal sealed class GraphContent : ChartContent {
             PixelShapes.Draw(chart.Scene, Shape(node), center, size, fill, stroke, 1);
             canvas.Add(outlines[i], i, degrees[i]);
             if (written)
-                Write(chart, placed.Font, placed.Texts[i], center, node.Color.HasValue ? chart.TextOn(new(fill!.Value)) : theme?.NodeText ?? (fill is { } ground ? PixelChart.Contrast(ground) : PixelScene.Foreground));
+                Write(chart, placed.Font, placed.Texts[i], center, (node.Color.HasValue ? chart.TextOn(new(fill!.Value)) : theme?.NodeText ?? (fill is { } ground ? PixelChart.Contrast(ground) : PixelScene.Foreground)).Rgb);
         }
         for (int e = 0; e < Edges.Count && written; e++) {
             if (placed.Labels[e] is not { } text || placed.Routes[e].Length < 2)
                 continue;
             Vector2 center = At(placed.LabelCenters[e]), half = (text.Size / 2) + new Vector2(2, 0);
             chart.Scene.FillRectangle(center - half, center + half, 0, PixelScene.Backdrop);
-            Write(chart, placed.Font, text, center, Edges[e].Color ?? theme?.Text ?? PixelScene.Foreground);
+            Write(chart, placed.Font, text, center, (Edges[e].Color ?? theme?.Text ?? PixelScene.Foreground).Rgb);
         }
 
         Vector2 At(Vector2 point) => corner + (point * scale);

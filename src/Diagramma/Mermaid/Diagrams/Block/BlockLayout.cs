@@ -227,7 +227,7 @@ internal static partial class BlockLayout {
                 foreach (Node node in nodes) {
                     node.Style = node.Shape == ShapeKind.Cluster ? PixelClusters.TitleInk(node.Style, theme) : PixelClusters.Ink(node.Style, theme);
                     node.Style = node.Shape == ShapeKind.Cluster ? CompositeStyle(theme, compositeSlots.GetValueOrDefault(node), node.Style)
-                        : (theme.Style(node.Shape == ShapeKind.Text ? ShapeKind.Rectangle : node.Shape) with { Stroke = theme.OutlineColor(theme.NodeStroke) }).Merge(node.Style);
+                        : (theme.Style(node.Shape == ShapeKind.Text ? ShapeKind.Rectangle : node.Shape) with { Stroke = theme.OutlineColor(theme.NodeStroke.Rgb) }).Merge(node.Style);
                 }
             }
 
@@ -343,7 +343,7 @@ internal static partial class BlockLayout {
         SceneStyle cluster = theme.Style(ShapeKind.Cluster);
         SceneStyle paint = theme.ReduxColorSlots ? cluster.Merge(theme.SlotStyle(slot) with { StrokeWidth = null })
             : theme.BlockCompositeClusterPaint switch {
-                true => cluster.Merge(new SceneStyle { Stroke = TextColor.Of(ThemeVariables.Mix(theme.ClusterStroke, theme.Background, 0.2)),
+                true => cluster.Merge(new SceneStyle { Stroke = TextColor.Of(ThemeVariables.Mix(theme.ClusterStroke.Rgb, theme.Background.Rgb, 0.2)),
                     Fill = TextColor.Of(theme.ClusterFill), FillOpacity = 128 }),
                 false => cluster.Merge(theme.Style(ShapeKind.Rectangle) with { Color = default, Decoration = null }),
                 null => cluster,

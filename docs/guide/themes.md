@@ -70,7 +70,8 @@ Diagrams can use these names: `default`, `base`, `dark`, `forest`, `neutral`, `c
 
 ## Change colours
 
-Start from a theme and change what you need. A colour is a number, red, green and blue:
+Start from a theme and change what you need. A colour is a number, red, green and blue. Where you have it as text, `RgbaColor.Parse` reads
+`#FFF3E0` and CSS names such as `steelblue`:
 
 ```csharp
 using Diagramma;
@@ -78,7 +79,7 @@ using Diagramma;
 DiagramTheme shop = DiagramTheme.Default with {
     NodeFill = 0xFFF3E0,
     NodeStroke = 0xE65100,
-    Line = 0x5D4037,
+    Line = RgbaColor.Parse("#5D4037"),
 };
 var layout = new PixelLayoutOptions { Theme = shop };
 ```

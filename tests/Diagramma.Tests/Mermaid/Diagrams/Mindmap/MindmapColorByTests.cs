@@ -17,9 +17,9 @@ public sealed class MindmapColorByTests {
 
     [Fact]
     public void Depth_ColoursEachLevelAlike() {
-        int[] scale = [.. DiagramTheme.Classic.Scale];
+        int[] scale = [.. DiagramTheme.Classic.Scale.Select(static color => color.Rgb)];
         // Root, Design, Model, Build, Tests, Unit: depth 1 takes cScale1, depth 2 cScale2, depth 3 cScale3.
-        Assert.Equal([DiagramTheme.Classic.Git[0], scale[1], scale[2], scale[1], scale[2], scale[3]],
+        Assert.Equal([DiagramTheme.Classic.Git[0].Rgb, scale[1], scale[2], scale[1], scale[2], scale[3]],
             Fills("---\nconfig:\n  mindmap:\n    colorBy: depth\n---\n"));
     }
 
@@ -28,8 +28,8 @@ public sealed class MindmapColorByTests {
     [InlineData("%%{init: {\"mindmap\": {\"colorBy\": \"branch\"}}}%%\n")]
     [InlineData("%%{init: {\"mindmap\": {\"colorBy\": \"other\"}}}%%\n")]
     public void Branch_IsTheDefaultAndAnyOtherString(string preamble) {
-        int[] scale = [.. DiagramTheme.Classic.Scale];
-        Assert.Equal([DiagramTheme.Classic.Git[0], scale[1], scale[1], scale[2], scale[2], scale[2]], Fills(preamble));
+        int[] scale = [.. DiagramTheme.Classic.Scale.Select(static color => color.Rgb)];
+        Assert.Equal([DiagramTheme.Classic.Git[0].Rgb, scale[1], scale[1], scale[2], scale[2], scale[2]], Fills(preamble));
     }
 
     [Theory]

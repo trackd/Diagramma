@@ -137,6 +137,7 @@ Describe '-Theme, -Background' {
     It 'paints the page in the colour of -Background' {
         $flow | Convert-Diagram Svg -Background '#0abcde' | Should -Match '#0abcde'
         $flow | Convert-Diagram Svg -Background '#0abcde' -Theme None | Should -Match '#0abcde'
+        $flow | Convert-Diagram Svg -Background transparent | Should -Not -Match '<rect width="100%"'
         $flow | Convert-Diagram Svg -Background rebeccapurple | Should -Match '#663399'
         Get-ThrownId { $flow | Convert-Diagram Svg -Background nocolour } | Should -Be 'InvalidBackgroundColor'
     }

@@ -50,7 +50,7 @@ internal sealed class JsonAppearance {
             for (int i = 12; i < 24; i++)
                 _paints[i] ??= sharedHeader;
         Palette("borderColorArray", true, variables, spans, document, background, JsonLayout.PrimaryBorder(options.Theme));
-        Palette("bkgColorArray", false, variables, spans, document, background, options.Theme?.ClusterFill ?? 0xf9f9fb);
+        Palette("bkgColorArray", false, variables, spans, document, background, (options.Theme?.ClusterFill ?? 0xf9f9fb).Rgb);
         if (variables.TryGetValue("radius", out string? radius)) {
             if (Metric(radius, 0, 1000, out float value))
                 Radius = value;

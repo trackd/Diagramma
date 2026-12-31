@@ -154,7 +154,7 @@ public sealed class DiagramComparisonDrawingTests {
             // The words of a field are in its last cell, and all its cells have the colour.
             string row = string.Join(' ', labels.Where(other => MathF.Abs(other.Y - label.Y) < 1).Select(static other => other.Value));
             int? ink = row.EndsWith("(added)", StringComparison.Ordinal) ? 0x1a7f37 : row.EndsWith("(removed)", StringComparison.Ordinal) ? 0xcf222e : row.Contains("(was:", StringComparison.Ordinal) ? 0x9a6700 : null;
-            Assert.True(ink is null ? label.Color is not (0x1a7f37 or 0xcf222e or 0x9a6700) : label.Color == ink, row);
+            Assert.True(ink is null ? label.Color.Rgb is not (0x1a7f37 or 0xcf222e or 0x9a6700) : label.Color == ink, row);
             Assert.Equal(LabelDecoration.None, label.Decoration & ~LabelDecoration.Underline);
         }
         // As text a long row goes on in the next line.

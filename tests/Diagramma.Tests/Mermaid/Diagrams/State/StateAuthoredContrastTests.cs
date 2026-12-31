@@ -24,7 +24,7 @@ public sealed class StateAuthoredContrastTests {
                 cases.Add(modern, kind, "#000020", 0xffffff);
                 // Mermaid 13 keeps the theme's colors where the theme's text reads, in every family: a composite's title color, a state's text.
                 DiagramTheme theme = modern ? DiagramTheme.Default : DiagramTheme.Classic;
-                cases.Add(modern, kind, "#ffffff", kind == "composite" ? theme.Title : theme.NodeText);
+                cases.Add(modern, kind, "#ffffff", (kind == "composite" ? theme.Title : theme.NodeText).Rgb);
             }
         return cases;
     }
@@ -40,7 +40,7 @@ public sealed class StateAuthoredContrastTests {
         };
         string id = kind == "composite" ? "Group" : "A";
         var baseline = Draw(context, body, modern);
-        int other = Text(baseline.Builder, kind == "composite" ? "Child" : "Other").Color;
+        int other = Text(baseline.Builder, kind == "composite" ? "Child" : "Other").Color.Rgb;
         string source = body + "\nstyle " + id + " fill:" + fill;
         var actual = Draw(context, source, modern);
         string[] labels = kind switch {
@@ -81,7 +81,7 @@ public sealed class StateAuthoredContrastTests {
         using var context = new MermaidParserContext();
         const string body = "stateDiagram-v2\nstate \"Target\" as A";
         var baseline = Draw(context, body, modern);
-        int ink = Text(baseline.Builder, "Target").Color;
+        int ink = Text(baseline.Builder, "Target").Color.Rgb;
         var actual = Draw(context, body + "\nstyle A stroke:red", modern);
         Assert.Equal(ink, Text(actual.Builder, "Target").Color);
         Assert.Equal(0xff0000, actual.Graph.Boxes[0].Stroke);

@@ -482,12 +482,13 @@ public sealed class GeometryCommandTests {
     }
 
     [Theory]
-    [InlineData(null, 255, 0)]
+    [InlineData(255, 255, 0)]
     [InlineData(128, 128, 0)]
     [InlineData(128, 128, 30)]
     [InlineData(0, 0, 0)]
-    public void Label_RasterHonorsOpacity(int? alpha, int expectedMaximum, float rotation) {
-        GeometryLabel label = Label(GeometryAnchor.Start, 50) with { Alpha = (byte?)alpha, Rotation = rotation };
+    public void Label_RasterHonorsOpacity(byte alpha, int expectedMaximum, float rotation) {
+        GeometryLabel plain = Label(GeometryAnchor.Start, 50);
+        GeometryLabel label = plain with { Color = plain.Color with { Alpha = alpha }, Rotation = rotation };
         RgbaRaster raster = Pixels(200, 60, (ref PixelSink sink) => sink.DrawLabel(label));
         byte maximum = raster.Pixels.ToArray().Where((_, index) => index % 4 == 3).Max();
         Assert.Equal(expectedMaximum, maximum);

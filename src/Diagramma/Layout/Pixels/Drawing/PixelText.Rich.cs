@@ -475,7 +475,7 @@ internal sealed partial class PixelText {
                 var label = new GeometryLabel {
                     X = x, Y = y + ScriptShift(run.Script, _font.Size), Anchor = GeometryAnchor.Start, Width = width,
                     FontSize = font.Size, LineHeight = run.Script == PixelTextScript.None ? _lineHeight : font.LineHeight,
-                    FontFamily = font.Family, FontFace = font.Face, Weight = font.Weight, LetterSpacing = font.LetterSpacing, Value = run.Text, Color = color, Decoration = decoration | run.Decoration, Alpha = alpha, Link = run.Link,
+                    FontFamily = font.Family, FontFace = font.Face, Weight = font.Weight, LetterSpacing = font.LetterSpacing, Value = run.Text, Color = new(color, alpha ?? 255), Decoration = decoration | run.Decoration, Link = run.Link,
                 };
                 if (target is null)
                     scene!.Label(label);

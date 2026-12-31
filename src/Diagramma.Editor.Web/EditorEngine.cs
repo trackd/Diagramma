@@ -533,7 +533,7 @@ public sealed partial class EditorEngine : IDisposable {
         MermaidDiagram.Arrange(source, new PixelLayoutOptions { Security = SecurityProfile.Strict, ForPicture = true, IncludeSource = includeSource });
 
     private static int? Background(PixelScene scene, string name) => name switch {
-        "theme" => scene.Theme?.Background ?? 0xffffff,
+        "theme" => (scene.Theme?.Background ?? 0xffffff).Rgb,
         ['#', .. { Length: 6 } digits] when int.TryParse(digits, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out int color) => color,
         _ => null,
     };

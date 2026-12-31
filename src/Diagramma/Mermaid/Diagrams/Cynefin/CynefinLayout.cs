@@ -109,10 +109,10 @@ internal static class CynefinLayout {
             // Mermaid 13's fifteen cynefin variables (diagram-cynefin render/paint.ts); a host-built theme without them draws in
             // its own text and line colours, over the backgrounds of a light or dark page.
             DiagramTheme theme = chart.Options.Theme ?? DiagramTheme.Mermaid12;
-            int background = theme.Background;
+            int background = theme.Background.Rgb;
             bool dark = (((background >> 16) & 255) * 299 + ((background >> 8) & 255) * 587 + (background & 255) * 114) < 128000;
             bool resolved = theme.Cynefin is { IsSet: true } set && set.Canvas == (theme.Background, theme.Line, theme.Text);
-            CynefinThemeColors paint = resolved ? theme.Cynefin : CynefinThemeColors.FromCanvas(theme.Line, theme.Text, theme.Text, dark);
+            CynefinThemeColors paint = resolved ? theme.Cynefin : CynefinThemeColors.FromCanvas(theme.Line.Rgb, theme.Text.Rgb, theme.Text.Rgb, dark);
             IReadOnlyList<int> fills = paint.Backgrounds;
             int ink = paint.Text, labelInk = paint.Label, boundary = paint.Boundary;
             var domainFont = chart.Font with { Size = paint.DomainFontSize * s };

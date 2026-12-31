@@ -405,7 +405,7 @@ public sealed partial class ChartView {
 
     /// <summary>What rises is a tint in an outline and what falls is solid, so that neither needs its colour to be told from the other.</summary>
     private MarkStyle WaterfallStyle(Plotted series, int i) {
-        int? own = series.Source.Colors is { } colors && i < colors.Count ? colors[i] : series.Source.Color;
+        int? own = series.Source.Colors is { } colors && i < colors.Count ? colors[i] : series.Source.Color?.Rgb;
         MarkStyle style = own is { } given ? _chart.Mark(given, true) : series.Y[i] > 0 ? _chart.Mark(Rise) : series.Y[i] < 0 ? _chart.Mark(Fall) : series.Style;
         return series.Y[i] < 0 ? style with { Fill = new(style.Ink) } : style;
     }

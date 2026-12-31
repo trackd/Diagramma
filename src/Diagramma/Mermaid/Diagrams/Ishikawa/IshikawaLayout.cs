@@ -170,16 +170,16 @@ internal sealed class IshikawaLayout {
         // Outlined in the line colour, as the spine (13.0.0 styles: `stroke: var(--_l)`).
         scene.StrokePolygon(outline, PixelScene.Foreground, 2 * PixelScene.LinePixel);
         scene.Area(effect.Part, outline);
-        effect.Text.Draw(scene, shift + new Vector2((half.X / 2) + 3, 0), theme.Text, LabelDecoration.Bold);
+        effect.Text.Draw(scene, shift + new Vector2((half.X / 2) + 3, 0), theme.Text.Rgb, LabelDecoration.Bold);
         foreach ((PixelText text, Vector2 at, bool boxed, int part) in _texts) {
             Vector2 corner = at + shift, room = boxed ? new Vector2(20, 2) : Vector2.Zero;
             if (boxed) {
-                _chart.Fill(corner.X - room.X, corner.Y - room.Y, text.Size.X + (room.X * 2), text.Size.Y + (room.Y * 2), theme.NodeFill);
+                _chart.Fill(corner.X - room.X, corner.Y - room.Y, text.Size.X + (room.X * 2), text.Size.Y + (room.Y * 2), theme.NodeFill.Rgb);
                 scene.StrokeRectangle(corner - room, corner + text.Size + room, 0, PixelScene.Foreground, 2 * PixelScene.LinePixel);
             }
             scene.Area(part, corner - room, corner + text.Size + room);
             // A sub-cause's lines end together, at its bone (render/render.ts `endAligned`).
-            text.Draw(scene, corner + (text.Size / 2), theme.Text, LabelDecoration.None, rightAligned: !boxed);
+            text.Draw(scene, corner + (text.Size / 2), theme.Text.Rgb, LabelDecoration.None, rightAligned: !boxed);
         }
         Vector2 extent = high - low;
         _chart.Finish(extent.X + (margin * 2), top + extent.Y + (margin * 2) - _chart.Margin);

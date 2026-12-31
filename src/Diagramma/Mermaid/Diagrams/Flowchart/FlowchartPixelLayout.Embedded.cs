@@ -9,14 +9,14 @@ internal sealed partial class FlowchartPixelLayout {
             return false;
         DiagramTheme? theme = _options.Theme;
         if (picture.IsFolded) {
-            int stroke = box.Style.Stroke.IsDefault || box.Stroke == PixelScene.GradientOutline ? theme?.NodeStroke ?? 0 : box.Style.Stroke.Paint;
-            int background = theme?.Background ?? 0xffffff;
+            int stroke = box.Style.Stroke.IsDefault || box.Stroke == PixelScene.GradientOutline ? theme?.NodeStroke.Rgb ?? 0 : box.Style.Stroke.Paint;
+            int background = (theme?.Background ?? 0xffffff).Rgb;
             picture.DrawFolded(scene, center, stroke, box.StrokeWidth, box.Color, ThemeVariables.Mix(stroke, background, 0.65));
             return true;
         }
         DrawNodeShadow(scene, box, center, picture.Size);
         DrawBody(scene, box, center, picture.Size, box.StrokeWidth);
-        picture.Draw(scene, center, box.CornerRadius ?? 0, theme?.Background);
+        picture.Draw(scene, center, box.CornerRadius ?? 0, theme?.Background.Rgb);
         return true;
     }
 

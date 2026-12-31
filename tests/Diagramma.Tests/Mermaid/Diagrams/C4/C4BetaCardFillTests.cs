@@ -22,7 +22,7 @@ public sealed class C4BetaCardFillTests {
     public void CardsFillThePageAndBoundariesShowWhatLiesUnderThem(string name) {
         DiagramTheme theme = name switch { "default" => DiagramTheme.Classic, "mermaid13" => DiagramTheme.Default, _ => DiagramTheme.Dark };
         PixelGraph graph = Arrange(Source, theme);
-        Assert.All(graph.Boxes, box => Assert.Equal(theme.Background, box.Fill));
+        Assert.All(graph.Boxes, box => Assert.Equal(theme.Background.Rgb, box.Fill));
         // Every c4-beta boundary is framed in 7 7 dashes, a deployment node's too.
         Assert.Equal(2, graph.Boxes.Count(box => box.IsCluster));
         Assert.All(graph.Boxes.Where(box => box.IsCluster), box => Assert.Equal((7f, 7f), box.Style.StrokeDash));
@@ -36,6 +36,6 @@ public sealed class C4BetaCardFillTests {
         PixelGraph.Box outer = graph.Boxes.Single(box => box.Id == "s"), inner = graph.Boxes.Single(box => box.Id == "g");
         Assert.Equal(0xfef3c7, outer.Fill);
         Assert.Equal(0xfef3c7, inner.Fill);
-        Assert.Equal(DiagramTheme.Default.Background, graph.Boxes.Single(box => box.Id == "web").Fill);
+        Assert.Equal(DiagramTheme.Default.Background.Rgb, graph.Boxes.Single(box => box.Id == "web").Fill);
     }
 }

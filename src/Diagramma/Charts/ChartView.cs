@@ -156,7 +156,7 @@ public sealed partial class ChartView {
         }
         for (int i = 0; i < _series.Length; i++) {
             ChartSeries source = _model.Plots[i];
-            int color = source.Color ?? _chart.SeriesColor(i);
+            int color = (source.Color ?? _chart.SeriesColor(i)).Rgb;
             if (_model.Look is null) {
                 MarkStyle style = _chart.Mark(color, source.Color.HasValue);
                 _series[i].Reset(source, style.Ink, style);

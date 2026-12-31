@@ -32,7 +32,7 @@ public sealed class JsonPixelTests {
         Assert.All(borders, border => Assert.InRange(border.Radius, 10, 20));
         Assert.NotEqual(borders[0].Ink, borders[1].Ink);
         var labels = builder.Labels;
-        int Color(string value) => Assert.Single(labels.Where(label => label.Value == value)).Color;
+        int Color(string value) => Assert.Single(labels.Where(label => label.Value == value)).Color.Rgb;
         Assert.Equal(dark ? 0xa5b4fc : 0x4b48c9, Color("text"));
         Assert.Equal(dark ? 0xfdba74 : 0xb4530a, Color("42"));
         Assert.Equal(dark ? 0x5eead4 : 0x0b7a5c, Color("true"));

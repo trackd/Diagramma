@@ -51,7 +51,7 @@ internal sealed class QuadrantContent : ChartContent {
         LabelFont? titleFont = metrics?.TitleFontSize is float titleSize ? chart.Font with { Size = titleSize }
             : HasLook ? chart.Font with { Size = chart.Em(1.25f) } : null;
         float top = canvas.Begin(chart.Em(8), titleFont, bold: !HasLook,
-            color: HasLook ? chart.Options.Theme?.QuadrantTitle : null, padding: metrics?.TitlePadding);
+            color: (HasLook ? chart.Options.Theme?.QuadrantTitle : null)?.Rgb, padding: metrics?.TitlePadding);
         LabelFont xFont = chart.Font with { Size = metrics?.XAxisFontSize ?? chart.Font.Size };
         LabelFont yFont = chart.Font with { Size = metrics?.YAxisFontSize ?? chart.Font.Size };
         LabelFont quadrantFont = chart.Font with { Size = metrics?.QuadrantFontSize ?? chart.Font.Size };
@@ -141,7 +141,7 @@ internal sealed class QuadrantContent : ChartContent {
         List<(PixelText Text, float X, float Y, int Fill, int Ink)>? covering = null;
         for (int i = 0; i < 4; i++) {
             float x = left + (i is 0 or 3 ? half : 0), y = top + (i >= 2 ? halfHeight : 0);
-            int fill = HasLook || chart.Options.Theme is not null ? chart.Options.Theme?.QuadrantFills?[i] ?? (i switch { 0 => 0xececfe, 1 => 0xf1f1ff, 2 => 0xf6f6ff, _ => 0xfbfbff }) : chart.Color(i == 0 ? 4 : i == 1 ? 0 : i == 2 ? 6 : 1);
+            int fill = HasLook || chart.Options.Theme is not null ? chart.Options.Theme?.QuadrantFills?[i].Rgb ?? (i switch { 0 => 0xececfe, 1 => 0xf1f1ff, 2 => 0xf6f6ff, _ => 0xfbfbff }) : chart.Color(i == 0 ? 4 : i == 1 ? 0 : i == 2 ? 6 : 1);
             chart.Fill(x, y, half, halfHeight, fill, HasLook || chart.Options.Theme is not null ? (byte)255 : (byte)45);
             if (Parts is { AxisFirst: var first })
                 chart.Scene.Area(first + i, new(x, y), new(x + half, y + halfHeight));
@@ -165,9 +165,9 @@ internal sealed class QuadrantContent : ChartContent {
         }
         if (HasLook || chart.Options.Theme is not null) {
             DiagramTheme? theme = chart.Options.Theme;
-            chart.Outline(left, top, half * 2, halfHeight * 2, Border(theme?.QuadrantExternalBorder), metrics?.ExternalBorderWidth * 0.8f ?? 1.6f);
+            chart.Outline(left, top, half * 2, halfHeight * 2, Border(theme?.QuadrantExternalBorder?.Rgb), metrics?.ExternalBorderWidth * 0.8f ?? 1.6f);
             // Unset, both borders are primaryBorderColor (diagram-quadrant theme/table.ts): classic #c7c7f1, forest #abb594, neutral #d4d4d4.
-            int stroke = Border(theme?.QuadrantInternalBorder);
+            int stroke = Border(theme?.QuadrantInternalBorder?.Rgb);
             chart.Scene.StrokeLine(new(left + half, top), new(left + half, top + (halfHeight * 2)), stroke, metrics?.InternalBorderWidth * 0.8f ?? 0.8f);
             chart.Scene.StrokeLine(new(left, top + halfHeight), new(left + (half * 2), top + halfHeight), stroke, metrics?.InternalBorderWidth * 0.8f ?? 0.8f);
         }
@@ -187,7 +187,7 @@ internal sealed class QuadrantContent : ChartContent {
             QuadrantItem item = Items[i];
             float x = left + ((float)item.X * half * 2), y = bottom - ((float)item.Y * halfHeight * 2);
             float radius = item.Radius ?? metrics?.PointRadius ?? chart.Em(HasLook ? 0.3125f : 0.32f), width = item.StrokeWidth ?? (item.Stroke is null ? 0 : 1);
-            int color = item.Color ?? (chart.Options.Theme is { } pointTheme ? pointTheme.QuadrantPoint ?? pointTheme.Text : HasLook ? PixelScene.Foreground : chart.Color(i));
+            int color = (item.Color ?? (chart.Options.Theme is { } pointTheme ? pointTheme.QuadrantPoint ?? pointTheme.Text : HasLook ? PixelScene.Foreground : chart.Color(i))).Rgb;
             chart.Scene.FillEllipse(new(x, y), new(radius), color);
             if (width > 0)
                 chart.Scene.StrokeEllipse(new(x, y), new(radius), item.Stroke ?? color, width);
@@ -205,7 +205,7 @@ internal sealed class QuadrantContent : ChartContent {
                 // where the browser clips it (render/render.ts, D224); here it stays in the square, so it is read whole.
                 float hungX = Math.Clamp(x, left + (text.Size.X / 2), MathF.Max(left + (text.Size.X / 2), right - (text.Size.X / 2)));
                 float hungY = MathF.Max(top, MathF.Min(y + (metrics?.PointTextPadding ?? 5), bottom - text.Size.Y));
-                Paint(text, hungX, hungY, GeometryAnchor.Middle, chart.Options.Theme?.QuadrantPointText ?? PixelScene.Foreground);
+                Paint(text, hungX, hungY, GeometryAnchor.Middle, (chart.Options.Theme?.QuadrantPointText ?? PixelScene.Foreground).Rgb);
             }
         }
         foreach ((PixelText text, float x, float y, int fill, int ink) in covering ?? []) {
@@ -219,8 +219,8 @@ internal sealed class QuadrantContent : ChartContent {
             canvas.OmittedNames += Items[i].Name.Length > 0 ? 1 : 0;
         float under = plotPadding;
         if (named) {
-            int yColor = HasLook ? chart.Options.Theme?.QuadrantYAxisText ?? PixelScene.Foreground : PixelScene.Foreground;
-            int xColor = HasLook ? chart.Options.Theme?.QuadrantXAxisText ?? PixelScene.Foreground : PixelScene.Foreground;
+            int yColor = (HasLook ? chart.Options.Theme?.QuadrantYAxisText ?? PixelScene.Foreground : PixelScene.Foreground).Rgb;
+            int xColor = (HasLook ? chart.Options.Theme?.QuadrantXAxisText ?? PixelScene.Foreground : PixelScene.Foreground).Rgb;
             if (HasLook) {
                 VerticalAxis(high, top + (halfHeight / 2));
                 // A lone start label runs up from the square's foot (layout.ts yAxisLabels: start-anchored, turned -90).
@@ -307,12 +307,12 @@ internal sealed class QuadrantContent : ChartContent {
         // A host's borders are seen on the page and on the quarters.
         int Border(int? own) {
             DiagramTheme? theme = chart.Options.Theme;
-            int color = own ?? theme?.PrimaryBorder ?? theme?.NodeStroke ?? PixelScene.Foreground;
+            int color = (own ?? theme?.PrimaryBorder ?? theme?.NodeStroke ?? PixelScene.Foreground).Rgb;
             if (HasLook || theme is null)
                 return color;
-            color = MarkStyle.Visible(color, theme.Background, keepHue: true);
+            color = MarkStyle.Visible(color, theme.Background.Rgb, keepHue: true);
             for (int i = 0; i < 4 && theme.QuadrantFills is { } fills; i++)
-                color = MarkStyle.Visible(color, fills[i], keepHue: true);
+                color = MarkStyle.Visible(color, fills[i].Rgb, keepHue: true);
             return color;
         }
 
@@ -386,7 +386,7 @@ internal sealed class QuadrantContent : ChartContent {
         if (showX) {
             bool middle = XAxis.High.Length > 0;
             float wrap = (middle ? halfW : side) * WrapRatio, y = xTop ? xPadding + titleSpace : xPadding + top + tall + padding;
-            int color = theme?.QuadrantXAxisText ?? PixelScene.Foreground;
+            int color = (theme?.QuadrantXAxisText ?? PixelScene.Foreground).Rgb;
             foreach ((string text, float from) in new[] { (XAxis.Low, left), (XAxis.High, left + halfW) }) {
                 if (text.Length == 0)
                     continue;
@@ -399,7 +399,7 @@ internal sealed class QuadrantContent : ChartContent {
         if (showY) {
             bool middle = YAxis.High.Length > 0;
             float wrap = (middle ? halfH : tall) * WrapRatio, x = yRight ? yPadding + left + side + padding : yPadding;
-            int color = theme?.QuadrantYAxisText ?? PixelScene.Foreground;
+            int color = (theme?.QuadrantYAxisText ?? PixelScene.Foreground).Rgb;
             foreach ((string text, float from) in new[] { (YAxis.Low, top + tall), (YAxis.High, top + halfH) }) {
                 if (text.Length == 0)
                     continue;
@@ -414,11 +414,11 @@ internal sealed class QuadrantContent : ChartContent {
             centers[i] = new(left + ((float)item.X * side), top + tall - ((float)item.Y * tall));
             radii[i] = item.Radius ?? m.PointRadius ?? Px(5);
             if (item.Name.Length > 0)
-                labels.Add(new(Wrap(item.Name, pointFont, float.PositiveInfinity), centers[i].X, centers[i].Y + pointPadding, false, true, false, 0, theme?.QuadrantPointText ?? PixelScene.Foreground));
+                labels.Add(new(Wrap(item.Name, pointFont, float.PositiveInfinity), centers[i].X, centers[i].Y + pointPadding, false, true, false, 0, (theme?.QuadrantPointText ?? PixelScene.Foreground).Rgb));
         }
         if (!string.IsNullOrEmpty(heading)) {
             PixelText block = Wrap(heading, titleFont, float.PositiveInfinity);
-            labels.Add(new(block, width / 2, titlePadding, false, true, false, Extra(block) + topLift, theme?.QuadrantTitle ?? theme?.Title ?? PixelScene.Foreground));
+            labels.Add(new(block, width / 2, titlePadding, false, true, false, Extra(block) + topLift, (theme?.QuadrantTitle ?? theme?.Title ?? PixelScene.Foreground).Rgb));
         }
         // The chart's box grown over the points and the labels, rounded out to whole pixels.
         Vector2 low = Vector2.Zero, high = new(width, height);
@@ -439,15 +439,15 @@ internal sealed class QuadrantContent : ChartContent {
         top += shift.Y;
         for (int i = 0; i < 4; i++) {
             float x = left + (i is 0 or 3 ? halfW : 0), y = top + (i >= 2 ? halfH : 0);
-            chart.Fill(x, y, halfW, halfH, theme?.QuadrantFills?[i] ?? (i switch { 0 => 0xececfe, 1 => 0xf1f1ff, 2 => 0xf6f6ff, _ => 0xfbfbff }));
+            chart.Fill(x, y, halfW, halfH, (theme?.QuadrantFills?[i] ?? (i switch { 0 => 0xececfe, 1 => 0xf1f1ff, 2 => 0xf6f6ff, _ => 0xfbfbff })).Rgb);
             if (Parts is { AxisFirst: var first })
                 chart.Scene.Area(first + i, new(x, y), new(x + halfW, y + halfH));
         }
         // The outer lines meet at the corners by overhanging half their stroke (layout.ts borders), as one outlined rectangle's
         // do; the scene widens a stroke by 1.25, so each width is written at 0.8.
         float outer = m.ExternalBorderWidth ?? 2, inner = m.InternalBorderWidth ?? 1;
-        int outerInk = theme?.QuadrantExternalBorder ?? theme?.PrimaryBorder ?? theme?.NodeStroke ?? PixelScene.Foreground;
-        int innerInk = theme?.QuadrantInternalBorder ?? theme?.PrimaryBorder ?? theme?.NodeStroke ?? PixelScene.Foreground;
+        int outerInk = (theme?.QuadrantExternalBorder ?? theme?.PrimaryBorder ?? theme?.NodeStroke ?? PixelScene.Foreground).Rgb;
+        int innerInk = (theme?.QuadrantInternalBorder ?? theme?.PrimaryBorder ?? theme?.NodeStroke ?? PixelScene.Foreground).Rgb;
         if (outer > 0)
             chart.Outline(left, top, side, tall, outerInk, outer * 0.8f);
         if (inner > 0) {
@@ -458,7 +458,7 @@ internal sealed class QuadrantContent : ChartContent {
         for (int i = Items.Count - 1; i >= 0; i--) {
             QuadrantItem item = Items[i];
             Vector2 at = centers[i] + shift;
-            int color = item.Color ?? (theme is null ? PixelScene.Foreground : theme.QuadrantPoint ?? theme.Text);
+            int color = (item.Color ?? (theme is null ? PixelScene.Foreground : theme.QuadrantPoint ?? theme.Text)).Rgb;
             chart.Scene.FillEllipse(at, new(radii[i]), color);
             // v12's unset stroke never drew: only an authored colour with a width is a ring.
             if (Stroked(item))
@@ -526,13 +526,13 @@ internal sealed class QuadrantContent : ChartContent {
         DiagramTheme? theme = chart.Options.Theme;
         if (theme is null)
             return PixelScene.Foreground;
-        if (theme.QuadrantTexts?[index] is int color)
+        if (theme.QuadrantTexts?[index]?.Rgb is int color)
             return color;
         if (!theme.ReduxColorSlots)
             return PixelScene.Foreground;
         int amount = index * 5;
-        return (Math.Max(0, ((theme.Text >> 16) & 255) - amount) << 16)
-            | (Math.Max(0, ((theme.Text >> 8) & 255) - amount) << 8)
-            | Math.Max(0, (theme.Text & 255) - amount);
+        return (Math.Max(0, ((theme.Text.Rgb >> 16) & 255) - amount) << 16)
+            | (Math.Max(0, ((theme.Text.Rgb >> 8) & 255) - amount) << 8)
+            | Math.Max(0, (theme.Text.Rgb & 255) - amount);
     }
 }

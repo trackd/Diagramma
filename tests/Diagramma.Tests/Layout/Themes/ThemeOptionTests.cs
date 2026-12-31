@@ -44,7 +44,7 @@ public sealed class ThemeOptionTests {
             () => DiagramTheme.ClassicDark, () => DiagramTheme.Forest, () => DiagramTheme.Neutral, () => DiagramTheme.Base, () => DiagramTheme.FromMermaid(MermaidTheme.Neo),
             () => DiagramTheme.FromMermaid(MermaidTheme.NeoDark), () => MermaidDiagram.Arrange(Source).Theme!]) {
             DiagramTheme theme = read(), untouched = theme with { };
-            line.SetValue(theme, 0xabcdef);
+            line.SetValue(theme, (RgbaColor)0xabcdef);
             Assert.NotEqual(theme, read());
             Assert.Equal(untouched, read());
         }

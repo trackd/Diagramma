@@ -1062,7 +1062,7 @@ internal static class ClassLayout {
                     else if (node.Shape == ShapeKind.Cluster)
                         node.Style = PixelClusters.TitleInk(node.Style, theme);
                     // A lollipop's interface name is class text too (render/render.ts classText).
-                    else if (theme.ClassText is int ink && node.Shape == ShapeKind.Text && node.Id.StartsWith(InterfacePrefix, StringComparison.Ordinal))
+                    else if (theme.ClassText?.Rgb is int ink && node.Shape == ShapeKind.Text && node.Id.StartsWith(InterfacePrefix, StringComparison.Ordinal))
                         node.Style = new SceneStyle { Color = TextColor.Of(ink) }.Merge(node.Style);
                 }
                 // A relation label is inked in classEdgeLabelColor, which falls back to textColor, not classText (theme/table.ts).

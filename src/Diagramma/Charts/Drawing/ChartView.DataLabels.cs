@@ -64,8 +64,8 @@ public sealed partial class ChartView {
                     if (!ValueFits(center, extent, bar, inside, s, first))
                         continue;
                     DiagramTheme? theme = _chart.Options.Theme;
-                    int color = inside ? theme?.XyChartDataLabel ?? InkOn(series.Color, theme)
-                        : theme?.XyChartDataLabelOutside ?? theme?.XyChartDataLabel ?? theme?.Text ?? PixelScene.Foreground;
+                    int color = inside ? theme?.XyChartDataLabel?.Rgb ?? InkOn(series.Color, theme)
+                        : theme?.XyChartDataLabelOutside ?? (theme?.XyChartDataLabel ?? theme?.Text)?.Rgb ?? PixelScene.Foreground;
                     // Measurement and rejected placements use the stack buffer. Only
                     // a label retained in the scene needs an owned display string.
                     _chart.Put(series.Y[i] == 0 ? "0" : text.ToString(), font, center.X, center.Y, width, color,
@@ -82,7 +82,7 @@ public sealed partial class ChartView {
     private int SeriesValues(int firstLabel) {
         LabelFont font = _chart.Font with { Size = MathF.Max(1, MathF.Floor(_chart.Font.Size * 0.86f)) };
         float height = font.LineHeight, length = _horizontal ? _bottom - _top : _right - _left, away = _chart.Em(0.22f);
-        int printed = 0, text = _chart.Options.Theme?.Text ?? PixelScene.Foreground;
+        int printed = 0, text = (_chart.Options.Theme?.Text ?? PixelScene.Foreground).Rgb;
         string format = _y.ValueFormat;
         Buffer128<char> bufferStorage = default;
         Span<char> buffer = bufferStorage;
@@ -269,5 +269,5 @@ public sealed partial class ChartView {
 
     /// <summary>A value in its bar: Mermaid 13 writes it in the theme's text colour (diagram-xychart theme/table.ts), where that reads on the bar.</summary>
     private int InkOn(int fill, DiagramTheme? theme) =>
-        _xyLook is not null && theme is not null ? PixelChart.ReadableOn(theme.Text, fill) : PixelChart.ReadableContrast(fill);
+        _xyLook is not null && theme is not null ? PixelChart.ReadableOn(theme.Text.Rgb, fill) : PixelChart.ReadableContrast(fill);
 }

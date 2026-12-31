@@ -52,19 +52,19 @@ internal readonly record struct ZenUmlThemeRoles {
     /// </summary>
     internal static ZenUmlThemeRoles Resolve(DiagramTheme theme) {
         ZenUmlThemeRoles rules = theme.ZenUml;
-        int actorFill = rules.ActorFill ?? theme.ActorFill, actorText = rules.ActorText ?? theme.ActorText;
-        int frameBorder = rules.FrameBorder ?? theme.ActorStroke;
+        int actorFill = (rules.ActorFill ?? theme.ActorFill).Rgb, actorText = (rules.ActorText ?? theme.ActorText).Rgb;
+        int frameBorder = (rules.FrameBorder ?? theme.ActorStroke).Rgb;
         return new() {
-            FrameFill = rules.FrameFill ?? theme.Background, FrameBorder = frameBorder,
-            ActorFill = actorFill, ActorBorder = rules.ActorBorder ?? theme.ActorStroke, ActorText = actorText,
-            Lifeline = rules.Lifeline ?? theme.ActorStroke, Starter = rules.Starter ?? theme.Line,
-            Message = rules.Message ?? theme.Text, MessageText = rules.MessageText ?? theme.Text,
-            ActivationFill = rules.ActivationFill ?? theme.ActivationFill, ActivationBorder = rules.ActivationBorder ?? theme.ActivationStroke,
-            Sequence = rules.Sequence ?? theme.Text,
-            FragmentFill = rules.FragmentFill ?? theme.ActorFill, FragmentBorder = rules.FragmentBorder ?? theme.ActorStroke,
+            FrameFill = (rules.FrameFill ?? theme.Background).Rgb, FrameBorder = frameBorder,
+            ActorFill = actorFill, ActorBorder = (rules.ActorBorder ?? theme.ActorStroke).Rgb, ActorText = actorText,
+            Lifeline = (rules.Lifeline ?? theme.ActorStroke).Rgb, Starter = (rules.Starter ?? theme.Line).Rgb,
+            Message = (rules.Message ?? theme.Text).Rgb, MessageText = (rules.MessageText ?? theme.Text).Rgb,
+            ActivationFill = (rules.ActivationFill ?? theme.ActivationFill).Rgb, ActivationBorder = (rules.ActivationBorder ?? theme.ActivationStroke).Rgb,
+            Sequence = (rules.Sequence ?? theme.Text).Rgb,
+            FragmentFill = (rules.FragmentFill ?? theme.ActorFill).Rgb, FragmentBorder = (rules.FragmentBorder ?? theme.ActorStroke).Rgb,
             FragmentText = rules.FragmentText ?? actorText,
-            DividerFill = rules.DividerFill ?? theme.ClusterFill, DividerBorder = rules.DividerBorder ?? theme.ClusterStroke,
-            DividerText = rules.DividerText ?? theme.ActorText, Comment = rules.Comment ?? theme.Text,
+            DividerFill = (rules.DividerFill ?? theme.ClusterFill).Rgb, DividerBorder = (rules.DividerBorder ?? theme.ClusterStroke).Rgb,
+            DividerText = (rules.DividerText ?? theme.ActorText).Rgb, Comment = (rules.Comment ?? theme.Text).Rgb,
         };
     }
 }

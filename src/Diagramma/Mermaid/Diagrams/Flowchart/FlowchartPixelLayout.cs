@@ -663,9 +663,9 @@ internal sealed partial class FlowchartPixelLayout : IBoxPainter, ITitledDrawing
         // render/render.ts, shared/src/shapes/extended.ts filledCircle and fork).
         if (PixelShapes.IsBrace(shape) || _options.Theme is not null && shape is ShapeKind.InitialState or ShapeKind.ForkState or ShapeKind.JoinState)
             style = style with { Fill = default };
-        if (!cluster && style.Color.IsDefault && PixelChart.Ground(style.Fill, _options.Theme?.Background ?? 0xffffff, out int ground) && hasInk)
+        if (!cluster && style.Color.IsDefault && PixelChart.Ground(style.Fill, (_options.Theme?.Background ?? 0xffffff).Rgb, out int ground) && hasInk)
             // theme.ink(fill) (core/src/theme/theme.ts): the node text where it meets AA on the fill, else black or white.
-            style = style with { Color = TextColor.Of(_options.Theme is { } inkTheme ? PixelChart.ReadableOn(inkTheme.NodeText, ground) : PixelChart.Contrast(ground)) };
+            style = style with { Color = TextColor.Of(_options.Theme is { } inkTheme ? PixelChart.ReadableOn(inkTheme.NodeText.Rgb, ground) : PixelChart.Contrast(ground)) };
         if (cluster && _options.Theme is { } modern && (_agentflowSettings is null || !style.Fill.IsDefault))
             style = PixelClusters.TitleInk(style, modern);
         SceneStyle baseStyle = _options.Theme?.Style(shape) ?? default;
@@ -720,8 +720,8 @@ internal sealed partial class FlowchartPixelLayout : IBoxPainter, ITitledDrawing
         // A flowchart card's rule and dots are in its slot's border, else clusterBorder, whatever its own style (render/render.ts
         // lineAttrsOf); an agentflow card's rule in flowContainerStroke, else secondaryBorderColor (diagram-agentflow render/paint.ts).
         cardRule = !collapsed ? null
-            : _agentflowSettings is { } flow ? flow.ContainerStroke ?? _options.Theme?.SecondaryBorder ?? _options.Theme?.ClusterStroke
-            : slotted ? baseStyle.Stroke.Rgb : _options.Theme?.ClusterStroke;
+            : _agentflowSettings is { } flow ? flow.ContainerStroke ?? _options.Theme?.SecondaryBorder ?? _options.Theme?.ClusterStroke.Rgb
+            : slotted ? baseStyle.Stroke.Rgb : _options.Theme?.ClusterStroke.Rgb;
         style = baseStyle.Merge(style);
         if (shape == PixelShapes.Anchor || PixelShapes.IsBrace(shape))
             style = style with { Fill = default };
@@ -1282,7 +1282,7 @@ internal sealed partial class FlowchartPixelLayout : IBoxPainter, ITitledDrawing
 
         var edges = new PixelEdges {
             StepsDown = _direction is FlowDirection.Down or FlowDirection.Up,
-            HiddenByLabels = _options.Theme is { } backed && PixelClusters.Hides(backed.EdgeLabelBackground ?? backed.Background),
+            HiddenByLabels = _options.Theme is { } backed && PixelClusters.Hides((backed.EdgeLabelBackground ?? backed.Background).Rgb),
         };
         // The grid engine draws every edge with grid.curve and grid.edgeCornerRadius (layout-grid/src/curve.ts drawWith).
         GridRun? grid = GridLayout.RunOf(_options, Graph);
@@ -1367,8 +1367,8 @@ internal sealed partial class FlowchartPixelLayout : IBoxPainter, ITitledDrawing
                 Vector2 center = Graph.Edges[e].Label + shift;
                 if (_options.Theme is { } labelTheme) {
                     float scale = _options.Font.Size / 16;
-                    int stroke = _linkStyles[e].Style.Stroke.IsDefault ? labelTheme.Line : _linkStyles[e].Style.Stroke.Paint;
-                    GraphDrawing.LabelFrame(scene, center, text.Size, scale, labelTheme.EdgeLabelBackground ?? labelTheme.Background, stroke, scale);
+                    int stroke = (_linkStyles[e].Style.Stroke.IsDefault ? labelTheme.Line : _linkStyles[e].Style.Stroke.Paint).Rgb;
+                    GraphDrawing.LabelFrame(scene, center, text.Size, scale, (labelTheme.EdgeLabelBackground ?? labelTheme.Background).Rgb, stroke, scale);
                 }
                 else {
                     // Without a theme there is no label background to paint: the label clears what is behind it.
@@ -1378,7 +1378,7 @@ internal sealed partial class FlowchartPixelLayout : IBoxPainter, ITitledDrawing
         }
         if (title is not null) {
             float titleTop = _agentflowSettings is { } placed ? titleBand - placed.TitleMargin - title.TitleLift(placed.TitleMargin) - titleFont.Ascent : _options.Margin;
-            title.Draw(scene, new Vector2(width / 2, shadowStart.Y + titleTop + (title.Size.Y / 2)), _options.Theme?.Heading ?? _options.Theme?.Title ?? PixelScene.Foreground, LabelDecoration.None);
+            title.Draw(scene, new Vector2(width / 2, shadowStart.Y + titleTop + (title.Size.Y / 2)), (_options.Theme?.Heading ?? _options.Theme?.Title ?? PixelScene.Foreground).Rgb, LabelDecoration.None);
         }
         for (int i = 0; i < _boxes.Count; i++) {
             Box box = _boxes[i];
@@ -1388,7 +1388,7 @@ internal sealed partial class FlowchartPixelLayout : IBoxPainter, ITitledDrawing
         }
         for (int e = 0; e < _lines.Count; e++) {
             if (!Graph.Edges[e].Skipped)
-                GraphDrawing.EdgeText(scene, _lines[e].Text, Graph.Edges[e].Label + shift, _linkStyles[e].Style.Color.IsDefault ? _options.Theme?.EdgeLabelText ?? PixelScene.Foreground : _linkStyles[e].Style.Color.Paint, _linkStyles[e].Style);
+                GraphDrawing.EdgeText(scene, _lines[e].Text, Graph.Edges[e].Label + shift, (_linkStyles[e].Style.Color.IsDefault ? _options.Theme?.EdgeLabelText ?? PixelScene.Foreground : _linkStyles[e].Style.Color.Paint).Rgb, _linkStyles[e].Style);
         }
         if (steps is not null)
             DrawSteps(scene, steps, shift);
@@ -1486,7 +1486,7 @@ internal sealed partial class FlowchartPixelLayout : IBoxPainter, ITitledDrawing
             Vector2 left = new(center.X - half.X + CardPadding, y), right = new(center.X + half.X - CardPadding, y);
             scene.StrokePolyline([left, right], new RgbaColor(rule), 0.75f * PixelScene.LinePixel, dotted: true, (3, 3));
             // An agentflow card's dots are in the node border at half its strength, a flowchart's as the rule at 0.6.
-            RgbaColor dots = IsAgentflow ? new(_options.Theme?.NodeStroke ?? box.Stroke, 128) : new(rule, 153);
+            RgbaColor dots = IsAgentflow ? new((_options.Theme?.NodeStroke ?? box.Stroke).Rgb, 128) : new(rule, 153);
             for (int dot = -1; dot <= 1; dot++)
                 scene.FillEllipse(new(center.X + dot * 10, y + CardRow / 2), new(2.5f), dots);
         }

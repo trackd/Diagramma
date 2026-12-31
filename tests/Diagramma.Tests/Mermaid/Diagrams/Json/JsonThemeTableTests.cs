@@ -32,12 +32,12 @@ public sealed class JsonThemeTableTests {
         using var context = new MermaidParserContext();
         var document = context.ParseReused("json\n{\"k\":\"hello\",\"n\":42,\"b\":true,\"z\":null,\"o\":{\"inner\":\"v\"},\"c\":\"#22aa44\",\"deep\":{\"a\":1}}\ndeep@{ view: collapsed }");
         Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = Theme(theme) }, null, out var builder, out _));
-        int Ink(string value) => builder.Labels.First(label => label.Value == value).Color;
+        int Ink(string value) => builder.Labels.First(label => label.Value == value).Color.Rgb;
         var strokes = builder.Commands.Where(command => command.Kind == PixelCommandKind.StrokeRectangle && command.Radius != 3).Select(command => command.Ink.Rgb).ToArray();
         var fills = builder.Commands.Where(command => command.Kind == PixelCommandKind.FillRectangle && command.Radius != 3 && command.Ink.Alpha == 255).Select(command => command.Ink.Rgb).ToArray();
         var lines = builder.Commands.Where(command => command.Kind is PixelCommandKind.StrokeLine or PixelCommandKind.StrokePolyline).Select(command => command.Ink.Rgb).ToHashSet();
         int[] actual = [Ink("k"), Ink("hello"), Ink("42"), Ink("true"), Ink("null"), Ink("{1 key}"), fills[0], strokes[0], strokes[^1],
-            fills[2], builder.Labels.Last(label => label.Value == "o").Color, lines.FirstOrDefault(line => Near(line, expected[11]), -1), lines.FirstOrDefault(line => Near(line, expected[12]), -1),
+            fills[2], builder.Labels.Last(label => label.Value == "o").Color.Rgb, lines.FirstOrDefault(line => Near(line, expected[11]), -1), lines.FirstOrDefault(line => Near(line, expected[12]), -1),
             builder.Commands.Single(command => command.Kind == PixelCommandKind.StrokeRectangle && command.Radius == 3).Ink.Rgb,
             builder.Commands.First(command => command.Kind == PixelCommandKind.FillEllipse && command.B == new System.Numerics.Vector2(2)).Ink.Rgb];
         for (int i = 0; i < actual.Length; i++)

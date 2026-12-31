@@ -107,7 +107,7 @@ internal static partial class CssColor {
     }
 
     /// <summary><c>#rgb</c>, <c>#rgba</c>, <c>#rrggbb</c> or <c>#rrggbbaa</c>.</summary>
-    private static bool TryHex(ReadOnlySpan<char> value, out int rgb, out byte alpha) {
+    internal static bool TryHex(ReadOnlySpan<char> value, out int rgb, out byte alpha) {
         rgb = 0;
         alpha = 255;
         if (value.Length is not (4 or 5 or 7 or 9) || value[0] != '#' ||

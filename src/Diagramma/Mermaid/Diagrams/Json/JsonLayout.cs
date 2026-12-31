@@ -847,11 +847,11 @@ internal sealed partial class JsonLayout : IDisposable {
         float top = _chart.BeginUntitled(_caption, null) - options.Margin;
         var shift = new Vector2(0, top);
         PixelSceneBuilder scene = _chart.Scene;
-        int stroke = _appearance?.Color(JsonPaint.Edge) ?? options.Theme?.Line ?? PixelScene.Foreground;
+        int stroke = (_appearance?.Color(JsonPaint.Edge) ?? options.Theme?.Line ?? PixelScene.Foreground).Rgb;
         int fill = _appearance?.Color(JsonPaint.Box) ?? BodyFill(options.Theme);
         // jsonHeaderTextColor and jsonStringColor are primaryTextColor; a value colour that misses AA on the box falls back to
         // textColor (diagram-json theme/table.ts).
-        int readable = PrimaryText(options.Theme), text = options.Theme?.Text ?? 0x28253d;
+        int readable = PrimaryText(options.Theme), text = (options.Theme?.Text ?? 0x28253d).Rgb;
         int primaryBorder = PrimaryBorder(options.Theme);
         bool dark = options.Theme?.DarkRules == true;
         int keyInk = _appearance?.Color(JsonPaint.Key) ?? ValueColor(null, fill, readable, text, dark);
@@ -862,7 +862,7 @@ internal sealed partial class JsonLayout : IDisposable {
         int summaryInk = _appearance?.Color(JsonPaint.Summary) ?? ValueColor(JsonDatumKind.Object, fill, readable, text, dark);
         bool inkWritten = _appearance?.InkWritten == true;
         int separator = _appearance?.Color(JsonPaint.Separator) ?? ThemeVariables.Mix(fill, primaryBorder, 0.88);
-        int collapsed = _appearance?.Color(JsonPaint.Collapsed) ?? Contrast(fill, options.Theme?.ClusterStroke ?? 0xbdbccc, summaryInk);
+        int collapsed = _appearance?.Color(JsonPaint.Collapsed) ?? Contrast(fill, (options.Theme?.ClusterStroke ?? 0xbdbccc).Rgb, summaryInk);
         ThemeTokens tokens = options.Theme?.Tokens ?? ThemeTokens.Classic;
         float radius = _appearance?.Radius ?? tokens.Radius, strokeWidth = _appearance?.StrokeWidth ?? tokens.StrokeWidth;
         foreach (Box box in _boxes) {
@@ -988,7 +988,7 @@ internal sealed partial class JsonLayout : IDisposable {
             JsonStyles.StrokeStyle boxStroke = _styles?.Stroke(box.Value, true) ?? default;
             float outlineWidth = boxStroke.Width ?? boxStyle.Width ?? strokeWidth;
             int border = boxStyle.Stroke.IsDefault ? _appearance?.Border(box.Depth) ?? DepthBorder(options.Theme, box.Depth, primaryBorder) : boxStyle.Stroke.Paint;
-            int page = options.Theme?.Background ?? 0xffffff, body = Body(boxStyle, fill, page);
+            int page = (options.Theme?.Background ?? 0xffffff).Rgb, body = Body(boxStyle, fill, page);
             var boxStart = scene.Recorded;
             float boxRadius = MathF.Min(radius, MathF.Min(box.Width, box.Height) / 2);
             if (_appearance?.Shadow is { } shadow)
@@ -1086,7 +1086,7 @@ internal sealed partial class JsonLayout : IDisposable {
             Box owner = _boxes[from];
             SceneStyle ownerStyle = _styles?.For(owner.Value, true) ?? default;
             int border = ownerStyle.Stroke.IsDefault ? _appearance?.Border(owner.Depth) ?? DepthBorder(options.Theme, owner.Depth, primaryBorder) : ownerStyle.Stroke.Paint;
-            int portFill = Body(ownerStyle, fill, options.Theme?.Background ?? 0xffffff);
+            int portFill = Body(ownerStyle, fill, (options.Theme?.Background ?? 0xffffff).Rgb);
             scene.FillEllipse(point, new Vector2(4), portFill);
             scene.StrokeEllipse(point, new Vector2(4), border, 2 * PixelScene.LinePixel);
         }
@@ -1173,14 +1173,14 @@ internal sealed partial class JsonLayout : IDisposable {
         theme?.ReduxColorSlots == true ? DiagramTheme.ReduxNodeStyle(depth).Stroke.Rgb : primaryBorder;
 
     private static int DepthHeader(DiagramTheme? theme, int depth) =>
-        theme is { ReduxColorSlots: true, IsDark: not true } ? DiagramTheme.ReduxNodeStyle(depth).Fill.Rgb : theme?.ClusterFill ?? 0xf9f9fb;
+        theme is { ReduxColorSlots: true, IsDark: not true } ? DiagramTheme.ReduxNodeStyle(depth).Fill.Rgb : theme?.ClusterFill.Rgb ?? 0xf9f9fb;
 
-    internal static int PrimaryBorder(DiagramTheme? theme) => theme?.PrimaryBorder ?? theme?.NodeStroke ?? 0x28253d;
-    private static int PrimaryText(DiagramTheme? theme) => theme?.PrimaryText ?? theme?.NodeText ?? 0x28253d;
+    internal static int PrimaryBorder(DiagramTheme? theme) => (theme?.PrimaryBorder ?? theme?.NodeStroke ?? 0x28253d).Rgb;
+    private static int PrimaryText(DiagramTheme? theme) => (theme?.PrimaryText ?? theme?.NodeText ?? 0x28253d).Rgb;
 
     // jsonBoxBkg: the page under the indigo family (D909), mainBkg otherwise (diagram-json theme/table.ts).
     internal static int BodyFill(DiagramTheme? theme) => theme is null ? 0xffffff
-        : theme.Tokens.Family == ThemeFamily.Indigo ? theme.Background : theme.NodeFill;
+        : theme.Tokens.Family == ThemeFamily.Indigo ? theme.Background.Rgb : theme.NodeFill.Rgb;
 
     /// <summary>A row's band as an outline: square corners, or an arc of <paramref name="above"/> at the top ones and of <paramref name="below"/> at the bottom ones.</summary>
     private static ReadOnlySpan<Vector2> Band(Span<Vector2> points, Vector2 low, Vector2 high, float above, float below) {

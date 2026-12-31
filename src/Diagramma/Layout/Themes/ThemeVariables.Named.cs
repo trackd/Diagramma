@@ -21,12 +21,12 @@ internal sealed partial class ThemeVariables {
         internal bool ColorSlots { get; init; } = true;
         /// <summary>The family's tokens; null keeps the indigo ones of the default and dark themes.</summary>
         internal ThemeTokens? Tokens { get; init; }
-        internal IReadOnlyList<int>? Pie { get; init; }
-        internal IReadOnlyList<int>? Scale { get; init; }
-        internal IReadOnlyList<int>? RadarScale { get; init; }
-        internal IReadOnlyList<int>? Plot { get; init; }
+        internal IReadOnlyList<RgbaColor>? Pie { get; init; }
+        internal IReadOnlyList<RgbaColor>? Scale { get; init; }
+        internal IReadOnlyList<RgbaColor>? RadarScale { get; init; }
+        internal IReadOnlyList<RgbaColor>? Plot { get; init; }
         /// <summary>The git palette <c>git0</c>–<c>git7</c>; null keeps the default theme's, its first slot the line ink.</summary>
-        internal IReadOnlyList<int>? Git { get; init; }
+        internal IReadOnlyList<RgbaColor>? Git { get; init; }
 
         /// <summary>Whether an author's <c>primaryBorderColor</c> is the <c>nodeBorder</c> too, where none is written.</summary>
         internal bool BorderFollows => Name is "redux" or "redux-color" or "neo-dark" || Name.Length == 0 && !IsDark;
@@ -67,31 +67,31 @@ internal sealed partial class ThemeVariables {
         /// The git palette of <c>redux</c> and <c>neo</c> (specs/redux.ts NEO_GIT): v12's hue steps of #ececfe and #e9e9f1 darkened 25.
         /// The colour themes take their border palette instead.
         /// </summary>
-        private static readonly IReadOnlyList<int> s_neoGit = [0x7373f8, 0x9b9bbf, 0xf9f986, 0x73b5f8, 0x73f8f8, 0x73f8b5, 0xf873f8, 0xf87373];
+        private static readonly IReadOnlyList<RgbaColor> s_neoGit = [0x7373f8, 0x9b9bbf, 0xf9f986, 0x73b5f8, 0x73f8f8, 0x73f8b5, 0xf873f8, 0xf87373];
 
         /// <summary><c>redux-dark</c>'s (specs/redux-dark-values.ts REDUX_DARK_GIT, as 13.0.0 resolves it).</summary>
-        private static readonly IReadOnlyList<int> s_reduxDarkGit = [0x000000, 0x080909, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000];
+        private static readonly IReadOnlyList<RgbaColor> s_reduxDarkGit = [0x000000, 0x080909, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000];
 
         /// <summary><c>neo-dark</c>'s (specs/neo-dark.ts NEO_DARK_GIT: v12's fixed colours lightened 25, as 13.0.0 resolves them).</summary>
-        private static readonly IReadOnlyList<int> s_neoDarkGit = [0x8b0000, 0xb72682, 0x78959e, 0xae683b, 0xe31515, 0xa300c7, 0xfea01c, 0x38bd10];
+        private static readonly IReadOnlyList<RgbaColor> s_neoDarkGit = [0x8b0000, 0xb72682, 0x78959e, 0xae683b, 0xe31515, 0xa300c7, 0xfea01c, 0x38bd10];
 
         /// <summary>v12 theme-base's chart colours, which the redux themes and neo keep as <c>plotColorArray</c> (specs/palettes.ts BASE_PLOT).</summary>
-        private static readonly IReadOnlyList<int> s_basePlot = [0xfff4dd, 0xffd8b1, 0xffa07a, 0xeceff1, 0xd6dbdf, 0xc3e0a8, 0xffb6a4, 0xffd74d, 0x738fa7, 0xfffff0];
+        private static readonly IReadOnlyList<RgbaColor> s_basePlot = [0xfff4dd, 0xffd8b1, 0xffa07a, 0xeceff1, 0xd6dbdf, 0xc3e0a8, 0xffb6a4, 0xffd74d, 0x738fa7, 0xfffff0];
 
         /// <summary>The Tailwind-300 <c>cScale</c> of the colour themes (specs/palettes.ts TAILWIND_300), which their slices read.</summary>
-        private static readonly IReadOnlyList<int> s_tailwind300 =
+        private static readonly IReadOnlyList<RgbaColor> s_tailwind300 =
             [0xf4a8ff, 0x46ecd5, 0xffb86a, 0xdab2ff, 0x7bf1a8, 0xc4b4ff, 0xffa2a2, 0xffdf20, 0xa3b3ff, 0xbbf451, 0x74d4ff, 0xffa1ad];
 
         /// <summary><c>redux</c>'s and <c>neo</c>'s series slots 0–11, their slices (specs/redux.ts REDUX_SERIES).</summary>
-        private static readonly IReadOnlyList<int> s_reduxSeries =
+        private static readonly IReadOnlyList<RgbaColor> s_reduxSeries =
             [0xececfe, 0xe9e9f1, 0xffffff, 0xbcbcfb, 0xcacadd, 0xfcfccf, 0xfbbcfb, 0xbcfbfb, 0xfeecec, 0xf98bf9, 0x8bf9f9, 0xfbbcbc];
 
         /// <summary><c>redux-dark</c>'s and <c>neo-dark</c>'s series slots 0–11 (specs/redux-dark-values.ts REDUX_DARK_SERIES, resolved).</summary>
-        private static readonly IReadOnlyList<int> s_reduxDarkSeries =
+        private static readonly IReadOnlyList<RgbaColor> s_reduxDarkSeries =
             [0x1f2020, 0x474949, 0x201f1f, 0x060606, 0x2e2f2f, 0x060606, 0x060606, 0x060606, 0x201f20, 0x000000, 0x000000, 0x060606];
 
         /// <summary>The dark hue steps darkened by 25 (specs/scales.ts darkenedScale of DARK_HUE_SOURCES), resolved.</summary>
-        private static readonly IReadOnlyList<int> s_darkScale =
+        private static readonly IReadOnlyList<RgbaColor> s_darkScale =
             [0x000000, 0x080909, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0xc0bfbe, 0x000000, 0x000000, 0x000000];
 
         /// <summary>

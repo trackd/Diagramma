@@ -198,7 +198,7 @@ public sealed class PixelGraphTests {
         Assert.Equal([0xe879f9, 0x654321, 0xfb923c], graph.Boxes.Select(box => box.Stroke));
 
         PixelGraph legacy = Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic });
-        Assert.Equal(DiagramTheme.Classic.NodeFill, legacy.Boxes[0].Fill);
+        Assert.Equal(DiagramTheme.Classic.NodeFill.Rgb, legacy.Boxes[0].Fill);
         Assert.Equal(0x123456, legacy.Boxes[1].Fill);
 
         var hostTheme = DiagramTheme.Default with { NodeFill = 0xabcdef, NodeStroke = 0xfedcba };

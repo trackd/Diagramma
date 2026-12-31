@@ -233,11 +233,11 @@ public sealed partial class ThemeTests {
     [Fact]
     public void ColorLists_AreReadOnlyCopies() {
         DiagramTheme shared = DiagramTheme.Default;
-        foreach (IReadOnlyList<int>? colors in (IReadOnlyList<int>?[])[shared.Pie, shared.Git, shared.Series, shared.Scale, shared.Venn, shared.KanbanColumns, shared.QuadrantFills]) {
-            Assert.False(colors is int[]);
-            Assert.False(colors is ICollection<int>);
+        foreach (IReadOnlyList<RgbaColor>? colors in (IReadOnlyList<RgbaColor>?[])[shared.Pie, shared.Git, shared.Series, shared.Scale, shared.Venn, shared.KanbanColumns, shared.QuadrantFills]) {
+            Assert.False(colors is RgbaColor[]);
+            Assert.False(colors is ICollection<RgbaColor>);
         }
-        int[] pie = [0x010203, 0x040506];
+        RgbaColor[] pie = [0x010203, 0x040506];
         DiagramTheme theme = shared with { Pie = pie };
         pie[0] = 0;
         Assert.Equal([0x010203, 0x040506], theme.Pie);
@@ -426,11 +426,11 @@ public sealed partial class ThemeTests {
     [InlineData("dark", new int[] { 0x6a6e6e, 0xa40000, 0xcc2a91, 0x87a1a9, 0xbf7344, 0xeb2626, 0xb800e1, 0xfeab35 })]
     [InlineData("neutral", new int[] { 0x555555, 0xf4f4f4, 0x555555, 0xbbbbbb, 0x777777, 0x999999, 0xdddddd, 0xffffff })]
     public void VennPalettes_MatchMermaid(string name, int[] expected) {
-        IReadOnlyList<int> actual = Theme(name).Venn!;
+        IReadOnlyList<RgbaColor> actual = Theme(name).Venn!;
         Assert.Equal(expected.Length, actual.Count);
         for (int i = 0; i < expected.Length; i++) {
             foreach (int shift in new[] { 0, 8, 16 }) {
-                int difference = Math.Abs(((expected[i] >> shift) & 255) - ((actual[i] >> shift) & 255));
+                int difference = Math.Abs(((expected[i] >> shift) & 255) - ((actual[i].Rgb >> shift) & 255));
                 Assert.InRange(difference, 0, name == "base" ? 1 : 0);
             }
         }
@@ -499,7 +499,7 @@ public sealed partial class ThemeTests {
     public void BaseFollowsItsPrimaryColor() {
         DiagramTheme theme = ThemeVariables.Calculate("base", new Dictionary<string, string> { ["primaryColor"] = "#ff0000", ["primaryTextColor"] = "#fff" })!;
         Assert.Equal((0xff0000, 0xffffff, 0x0000ff), (theme.NodeFill, theme.NodeText, theme.Pie[1]));
-        Assert.Equal(Hex(0x1affff), Hex(theme.ClusterFill));
+        Assert.Equal(Hex(0x1affff), Hex(theme.ClusterFill.Rgb));
         Assert.Equal(0x123456, ThemeVariables.Calculate("base", new Dictionary<string, string> { ["primaryColor"] = "#ff0000", ["nodeBkg"] = "#123456" })!.NodeFill);
         Assert.Equal(0xeeeeee, ThemeVariables.Calculate("base", new Dictionary<string, string> { ["darkMode"] = "true" })!.NodeText);
     }
@@ -823,34 +823,34 @@ public sealed partial class ThemeTests {
     // ----- what is drawn
 
     private static readonly Dictionary<string, (string Source, Func<DiagramTheme, int[]> Colors)> s_drawn = new() {
-        ["flowchart"] = (Flow, static t => [t.NodeFill, t.NodeStroke, t.NodeText, t.ClusterFill, t.ClusterStroke, t.Title, t.Line, t.Text]),
-        ["state"] = ("stateDiagram-v2\n[*] --> A\nA --> B: x\nnote right of A: note", static t => [t.NodeFill, t.NodeStroke, t.Line, t.NoteFill, t.NoteStroke, t.NoteText]),
-        ["class"] = ("classDiagram\nA <|-- B\nnote for A \"note\"", static t => [t.NodeFill, t.NodeStroke, t.ClassText ?? t.NodeText, t.NoteFill]),
-        ["er"] = ("erDiagram\nA ||--o{ B : has\nA {\nint id PK\n}", static t => [t.NodeFill, t.NodeStroke, t.NodeText, t.Text]),
-        ["requirement"] = ("requirementDiagram\nrequirement a {\nid: 1\n}", static t => [t.NodeFill, t.NodeStroke]),
-        ["mindmap"] = ("mindmap\n  r((Root))\n    a[A]", static t => [t.Git[0], t.Scale[1]]),
+        ["flowchart"] = (Flow, static t => [t.NodeFill.Rgb, t.NodeStroke.Rgb, t.NodeText.Rgb, t.ClusterFill.Rgb, t.ClusterStroke.Rgb, t.Title.Rgb, t.Line.Rgb, t.Text.Rgb]),
+        ["state"] = ("stateDiagram-v2\n[*] --> A\nA --> B: x\nnote right of A: note", static t => [t.NodeFill.Rgb, t.NodeStroke.Rgb, t.Line.Rgb, t.NoteFill.Rgb, t.NoteStroke.Rgb, t.NoteText.Rgb]),
+        ["class"] = ("classDiagram\nA <|-- B\nnote for A \"note\"", static t => [t.NodeFill.Rgb, t.NodeStroke.Rgb, (t.ClassText ?? t.NodeText).Rgb, t.NoteFill.Rgb]),
+        ["er"] = ("erDiagram\nA ||--o{ B : has\nA {\nint id PK\n}", static t => [t.NodeFill.Rgb, t.NodeStroke.Rgb, t.NodeText.Rgb, t.Text.Rgb]),
+        ["requirement"] = ("requirementDiagram\nrequirement a {\nid: 1\n}", static t => [t.NodeFill.Rgb, t.NodeStroke.Rgb]),
+        ["mindmap"] = ("mindmap\n  r((Root))\n    a[A]", static t => [t.Git[0].Rgb, t.Scale[1].Rgb]),
         // Mermaid 13: a person is v12's #08427b and a relation the page's textColor in every theme (diagram-c4 theme/table.ts).
-        ["c4"] = ("C4Context\nPerson(a, \"A\")\nPerson(b, \"B\")\nRel(a, b, \"Knows\")", static t => [0x08427b, t.Text]),
+        ["c4"] = ("C4Context\nPerson(a, \"A\")\nPerson(b, \"B\")\nRel(a, b, \"Knows\")", static t => [0x08427b, t.Text.Rgb]),
         ["sequence"] = ("sequenceDiagram\nparticipant A\nparticipant D@{ \"type\": \"database\" }\nA->>+D: hi\nnote over A: note\nD-->>-A: x\nloop again\nA->>D: y\nend",
-            static t => [t.ActorFill, t.ActorStroke, t.ActorText, t.NoteFill, t.NoteText, t.ActivationFill, t.ActivationStroke, t.Line, t.Text]),
-        ["block"] = ("block\na[\"A\"] b\na --> b", static t => [t.NodeFill, t.NodeStroke, t.NodeText, t.Line]),
+            static t => [t.ActorFill.Rgb, t.ActorStroke.Rgb, t.ActorText.Rgb, t.NoteFill.Rgb, t.NoteText.Rgb, t.ActivationFill.Rgb, t.ActivationStroke.Rgb, t.Line.Rgb, t.Text.Rgb]),
+        ["block"] = ("block\na[\"A\"] b\na --> b", static t => [t.NodeFill.Rgb, t.NodeStroke.Rgb, t.NodeText.Rgb, t.Line.Rgb]),
         // The group border: Mermaid 13's `inline(calloutBorder, primaryBorderColor)` (diagram-architecture theme/table.ts).
-        ["architecture"] = ("architecture-beta\ngroup g(cloud)[G]\nservice a(server)[A] in g\nservice b(disk)[B]\na:R --> L:b", static t => [t.ArchitectureGroupBorder ?? t.NodeStroke]),
-        ["pie"] = ("pie\ntitle T\n\"a\": 1\n\"b\": 2", static t => [t.Pie[0], t.Pie[1], t.PieTitle ?? t.Title]),
-        ["git"] = ("gitGraph\ncommit\nbranch b\ncommit", static t => [t.Git[0], t.Git[1]]),
-        ["gantt"] = ("gantt\ndateFormat YYYY-MM-DD\na: a, 2026-01-01, 3d\nb: done, b, 2026-01-01, 3d\nc: active, c, 2026-01-01, 3d\nd: crit, d, 2026-01-01, 3d", static t => [t.Task, t.TaskDone, t.TaskActive, t.TaskCritical]),
-        ["timeline"] = ("timeline\n2020 : a\n2021 : b", static t => t.TimelineClassicRules is null ? [t.Line] : [t.Scale[0], t.Scale[1]]),
+        ["architecture"] = ("architecture-beta\ngroup g(cloud)[G]\nservice a(server)[A] in g\nservice b(disk)[B]\na:R --> L:b", static t => [(t.ArchitectureGroupBorder ?? t.NodeStroke).Rgb]),
+        ["pie"] = ("pie\ntitle T\n\"a\": 1\n\"b\": 2", static t => [t.Pie[0].Rgb, t.Pie[1].Rgb, (t.PieTitle ?? t.Title).Rgb]),
+        ["git"] = ("gitGraph\ncommit\nbranch b\ncommit", static t => [t.Git[0].Rgb, t.Git[1].Rgb]),
+        ["gantt"] = ("gantt\ndateFormat YYYY-MM-DD\na: a, 2026-01-01, 3d\nb: done, b, 2026-01-01, 3d\nc: active, c, 2026-01-01, 3d\nd: crit, d, 2026-01-01, 3d", static t => [t.Task.Rgb, t.TaskDone.Rgb, t.TaskActive.Rgb, t.TaskCritical.Rgb]),
+        ["timeline"] = ("timeline\n2020 : a\n2021 : b", static t => t.TimelineClassicRules is null ? [t.Line.Rgb] : [t.Scale[0].Rgb, t.Scale[1].Rgb]),
         ["journey"] = ("journey\nsection s\na: 5: Me", static t => [t.Journey.Fill0!.Value]),
         // Column k takes kanbanColumn<k + 2>, cScale lightened 10 % (diagram-kanban theme/table.ts), unless the theme sets columns.
-        ["kanban"] = ("kanban\n  t[T]\n    a[A]\n  d[D]", static t => t.KanbanColumns is { } columns ? [columns[2 % columns.Count], columns[3 % columns.Count]]
-            : [ThemeVariables.Adjust(t.Scale[2], 0, 0, 10), ThemeVariables.Adjust(t.Scale[3], 0, 0, 10)]),
-        ["xychart"] = ("xychart\nbar [1, 2]\nline [2, 1]", static t => [t.Series[0], t.Series[1], t.XyChartXAxisLine ?? t.Text]),
-        ["radar"] = ("radar-beta\naxis a, b, c\ncurve x{1, 2, 3}", static t => [t.Scale[0]]),
-        ["sankey"] = ("sankey-beta\na,b,1", static t => [t.Text]),
+        ["kanban"] = ("kanban\n  t[T]\n    a[A]\n  d[D]", static t => t.KanbanColumns is { } columns ? [columns[2 % columns.Count].Rgb, columns[3 % columns.Count].Rgb]
+            : [ThemeVariables.Adjust(t.Scale[2].Rgb, 0, 0, 10), ThemeVariables.Adjust(t.Scale[3].Rgb, 0, 0, 10)]),
+        ["xychart"] = ("xychart\nbar [1, 2]\nline [2, 1]", static t => [t.Series[0].Rgb, t.Series[1].Rgb, (t.XyChartXAxisLine ?? t.Text).Rgb]),
+        ["radar"] = ("radar-beta\naxis a, b, c\ncurve x{1, 2, 3}", static t => [t.Scale[0].Rgb]),
+        ["sankey"] = ("sankey-beta\na,b,1", static t => [t.Text.Rgb]),
         // A section paints its leaves in cScale0; a lone top-level leaf is transparent, as in Mermaid 13.
-        ["treemap"] = ("treemap\n\"s\"\n  \"a\": 1", static t => [t.Scale[0]]),
-        ["packet"] = ("packet\n0-7: \"a\"", static t => [t.PacketBlockFill!.Value, t.PacketLabel!.Value]),
-        ["quadrant"] = ("quadrantChart\nA: [0.5, 0.5]", static t => [t.QuadrantFills![0], t.QuadrantFills![1]]),
+        ["treemap"] = ("treemap\n\"s\"\n  \"a\": 1", static t => [t.Scale[0].Rgb]),
+        ["packet"] = ("packet\n0-7: \"a\"", static t => [t.PacketBlockFill!.Value.Rgb, t.PacketLabel!.Value.Rgb]),
+        ["quadrant"] = ("quadrantChart\nA: [0.5, 0.5]", static t => [t.QuadrantFills![0].Rgb, t.QuadrantFills![1].Rgb]),
     };
 
     public static TheoryData<string, string> Drawn() {
@@ -868,7 +868,7 @@ public sealed partial class ThemeTests {
         (string source, Func<DiagramTheme, int[]> colors) = s_drawn[type];
         DiagramTheme theme = Theme(name);
         string svg = Svg(source, new PixelLayoutOptions { DefaultTheme = theme });
-        foreach (int color in colors(theme).Append(theme.Background))
+        foreach (int color in colors(theme).Append(theme.Background.Rgb))
             Assert.True(svg.Contains(Hex(color), StringComparison.OrdinalIgnoreCase), $"{Hex(color)} is not in the {name} {type}.");
         // The host's foreground is not used for anything.
         Assert.DoesNotContain("#d4d4d4", name == "neutral" ? string.Empty : svg, StringComparison.OrdinalIgnoreCase);
@@ -959,7 +959,7 @@ public sealed partial class ThemeTests {
         PixelScene scene = MermaidDiagram.Arrange("%%{init: {\"theme\": \"" + name + "\"}}%%\nkanban\n  a[A]", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         DiagramTheme theme = scene.Theme!;
         int[] actual = type switch {
-            "venn" => [.. theme.Venn!], "kanban" => [.. theme.KanbanColumns!], _ => [.. theme.QuadrantTexts!.Select(static color => color!.Value)],
+            "venn" => [.. theme.Venn!.Select(static color => color.Rgb)], "kanban" => [.. theme.KanbanColumns!.Select(static color => color.Rgb)], _ => [.. theme.QuadrantTexts!.Select(static color => color!.Value.Rgb)],
         };
         Assert.Equal(expected, actual[..expected.Length]);
     }

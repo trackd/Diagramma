@@ -605,11 +605,11 @@ internal static class StateLayout {
                             if (_nodes[parent].Shape == ShapeKind.Cluster && !_nodes[parent].Region)
                                 depth++;
                         // The neo family's own values: the canvas, #f0f0f0 or #404040 nested (D189).
-                        int body = theme.Tokens.Family == ThemeFamily.Neo ? depth % 2 == 0 ? theme.Background : dark ? StateThemeColors.NeoDarkAltComposite : StateThemeColors.NeoAltComposite
-                            : theme.ClusterFill != theme.ModernDefaults.ClusterFill ? theme.ClusterFill
-                            : dark ? StateThemeColors.ModernDarkComposite : depth % 2 == 1 ? StateThemeColors.ModernAltComposite : theme.Background;
+                        int body = theme.Tokens.Family == ThemeFamily.Neo ? depth % 2 == 0 ? theme.Background.Rgb : dark ? StateThemeColors.NeoDarkAltComposite : StateThemeColors.NeoAltComposite
+                            : theme.ClusterFill != theme.ModernDefaults.ClusterFill ? theme.ClusterFill.Rgb
+                            : dark ? StateThemeColors.ModernDarkComposite : depth % 2 == 1 ? StateThemeColors.ModernAltComposite : theme.Background.Rgb;
                         // redux-color's composites take a palette slot (Palette below), which wins over a gradient.
-                        int border = theme.ClusterStroke == theme.ModernDefaults.ClusterStroke ? theme.NodeStroke : theme.ClusterStroke;
+                        int border = (theme.ClusterStroke == theme.ModernDefaults.ClusterStroke ? theme.NodeStroke : theme.ClusterStroke).Rgb;
                         SceneStyle defaults = new() { Stroke = theme.ReduxColorSlots && theme.Tokens.Family == ThemeFamily.Redux ? TextColor.Of(border) : theme.OutlineColor(border),
                             Fill = TextColor.Of(body) };
                         node.Style = defaults.Merge(node.Style);
@@ -625,7 +625,7 @@ internal static class StateLayout {
                         for (int parent = node.Parent; parent >= 0; parent = _nodes[parent].Parent)
                             if (_nodes[parent].Shape == ShapeKind.Cluster && !_nodes[parent].Region)
                                 depth++;
-                        SceneStyle defaults = new() { Stroke = classic.OutlineColor(classic.NodeStroke), Fill = TextColor.Of(depth % 2 == 1 ? nested : classic.Background) };
+                        SceneStyle defaults = new() { Stroke = classic.OutlineColor(classic.NodeStroke.Rgb), Fill = TextColor.Of(depth % 2 == 1 ? nested : classic.Background) };
                         node.Style = defaults.Merge(node.Style);
                     }
             }
@@ -695,7 +695,7 @@ internal static class StateLayout {
                 SceneStyle slot = DiagramTheme.ReduxNodeStyle(next++);
                 if ((_styles?.Resolve(node.Id) ?? default) != default)
                     continue;
-                int before = node.Style.Stroke.IsDefault || node.Style.Stroke == TextColor.GradientOutline ? theme.NodeStroke : node.Style.Stroke.Rgb;
+                int before = node.Style.Stroke.IsDefault || node.Style.Stroke == TextColor.GradientOutline ? theme.NodeStroke.Rgb : node.Style.Stroke.Rgb;
                 slots[node.Id] = (dark ? theme.State.CompositeTitleFill ?? StateThemeColors.ModernDarkComposite : slot.Fill.Rgb, before);
                 node.Style = node.Style with { Stroke = slot.Stroke };
             }
@@ -709,11 +709,11 @@ internal static class StateLayout {
         /// </summary>
         private LayoutSettings Bands(DiagramTheme theme, in LayoutSettings options) {
             int? themeBand = theme.State.CompositeTitleFill
-                ?? (theme.Tokens.Family == ThemeFamily.Indigo ? (theme.IsDark == true ? StateThemeColors.ModernDarkComposite : DiagramTheme.SharedDefault.NodeFill)
+                ?? (theme.Tokens.Family == ThemeFamily.Indigo ? (theme.IsDark == true ? StateThemeColors.ModernDarkComposite : DiagramTheme.SharedDefault.NodeFill.Rgb)
                 // Neo bands it in mainBkg, the redux family in its cluster fill (compositeTitleBackground).
-                : theme.Tokens.Family == ThemeFamily.Neo ? theme.NodeFill : theme.MonochromeSlots
-                ? theme.IsDark == true && theme.ClusterFill == theme.ModernDefaults.ClusterFill ? StateThemeColors.ModernDarkComposite : theme.ClusterFill
-                : theme.StateNestedFill is not null && theme.Tokens.Family == ThemeFamily.Classic ? theme.NodeFill : null);
+                : theme.Tokens.Family == ThemeFamily.Neo ? theme.NodeFill.Rgb : theme.MonochromeSlots
+                ? theme.IsDark == true && theme.ClusterFill == theme.ModernDefaults.ClusterFill ? StateThemeColors.ModernDarkComposite : theme.ClusterFill.Rgb
+                : theme.StateNestedFill is not null && theme.Tokens.Family == ThemeFamily.Classic ? theme.NodeFill.Rgb : null);
             IReadOnlyDictionary<string, (int? Band, int Stroke)>? painted = theme.State.CompositeSlots;
             Dictionary<string, (int? Band, int Stroke)>? slots = null;
             foreach (Node node in _nodes) {
@@ -724,7 +724,7 @@ internal static class StateLayout {
                 if (band is null)
                     continue;
                 slots ??= painted is null ? new(StringComparer.Ordinal) : new(painted, StringComparer.Ordinal);
-                slots[node.Id] = (band, node.Style.Stroke.IsDefault || node.Style.Stroke == TextColor.GradientOutline ? theme.NodeStroke : node.Style.Stroke.Paint);
+                slots[node.Id] = (band, node.Style.Stroke.IsDefault || node.Style.Stroke == TextColor.GradientOutline ? theme.NodeStroke.Rgb : node.Style.Stroke.Paint);
             }
             return slots is null ? options : options with { Theme = theme with { State = theme.State with { CompositeSlots = slots } } };
         }
@@ -740,10 +740,10 @@ internal static class StateLayout {
             bool classic = theme.Tokens.Family == ThemeFamily.Classic;
             // The classic family labels a state in primaryTextColor and a composite like a state, not in titleColor (diagram-state
             // theme/table.ts). Where that ink does not read on the box or the title's band, the label takes the one that reads there.
-            int? stateText = roles.StateText ?? (classic && theme.PrimaryText is int own && (roles.StateFill is not null || PixelChart.ContrastRatio(own, theme.NodeFill) >= 4.5)
-                ? PixelChart.ReadableOn(own, roles.StateFill ?? theme.NodeFill) : null);
+            int? stateText = roles.StateText ?? (classic && theme.PrimaryText is int own && (roles.StateFill is not null || PixelChart.ContrastRatio(own, theme.NodeFill.Rgb) >= 4.5)
+                ? PixelChart.ReadableOn(own, (roles.StateFill ?? theme.NodeFill).Rgb) : null);
             // stateEdgeLabelColor: the text colour where it reads on the label's ground, else black or white.
-            int label = roles.TransitionText ?? theme.EdgeLabelText ?? PixelChart.ReadableOn(theme.Text, theme.EdgeLabelBackground ?? theme.Background);
+            int label = (roles.TransitionText ?? theme.EdgeLabelText ?? PixelChart.ReadableOn(theme.Text.Rgb, (theme.EdgeLabelBackground ?? theme.Background).Rgb)).Rgb;
             if (label != (theme.EdgeLabelText ?? theme.Text))
                 theme = theme with { EdgeLabelText = label };
             // An arrowhead is arrowheadColor, on a line of any colour (render/render.ts markers).
@@ -752,7 +752,7 @@ internal static class StateLayout {
                     _edges[i] = _edges[i] with { HeadColor = TextColor.Of(head) };
             if (roles == default && stateText is null && !(classic && theme.PrimaryText is not null))
                 return options with { Theme = theme };
-            int? titleText = roles.CompositeTitleText ?? (!classic ? null : roles.StateText ?? (theme.PrimaryText is int title ? PixelChart.ReadableOn(title, roles.CompositeTitleFill ?? theme.NodeFill) : null));
+            int? titleText = roles.CompositeTitleText ?? (!classic ? null : roles.StateText ?? (theme.PrimaryText is int title ? PixelChart.ReadableOn(title, (roles.CompositeTitleFill ?? theme.NodeFill).Rgb) : null));
             for (int i = 0; i < _nodes.Count; i++) {
                 Node node = _nodes[i];
                 SceneStyle role = default, authored = _styles?.Resolve(node.Id) ?? default;

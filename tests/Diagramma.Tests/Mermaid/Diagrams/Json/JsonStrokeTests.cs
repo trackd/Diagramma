@@ -25,7 +25,7 @@ public sealed class JsonStrokeTests {
         Assert.Equal(2.75f * PixelScene.LinePixel, band.Width);
         Assert.Equal(64, band.Ink.Alpha);
         Assert.Equal((6f, 4f), band.Pattern);
-        Assert.All(builder.Labels, l => Assert.True(l.Alpha is null or 255));
+        Assert.All(builder.Labels, l => Assert.True(l.Color.IsOpaque));
         Assert.All(builder.Commands.Where(c => c.Kind is PixelCommandKind.StrokeLine or PixelCommandKind.StrokePolyline or PixelCommandKind.StrokeEllipse), c => Assert.Equal(255, c.Ink.Alpha));
         Assert.Single(builder.Commands.Where(c => c.Kind == PixelCommandKind.StrokeEllipse && c.Ink.Rgb == 0x123456));
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));

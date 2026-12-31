@@ -33,36 +33,36 @@ internal sealed class SvgThemeVariables {
         int scales = palettes.HasFlag(SvgPalettes.Scale) ? Math.Min(theme.Scale.Count, 12) : 0;
         int capacity = Pie + pies + gits + scales;
         (_rgb, _name, _number) = (new int[capacity], new byte[capacity], new byte[capacity]);
-        Add(0, theme.Background);
-        Add(1, theme.NodeFill);
-        Add(2, theme.NodeStroke);
-        Add(3, theme.Line);
-        Add(4, theme.NodeText);
-        Add(5, theme.Text);
-        Add(6, theme.Title);
-        Add(7, theme.ClusterFill);
-        Add(8, theme.ClusterStroke);
+        Add(0, theme.Background.Rgb);
+        Add(1, theme.NodeFill.Rgb);
+        Add(2, theme.NodeStroke.Rgb);
+        Add(3, theme.Line.Rgb);
+        Add(4, theme.NodeText.Rgb);
+        Add(5, theme.Text.Rgb);
+        Add(6, theme.Title.Rgb);
+        Add(7, theme.ClusterFill.Rgb);
+        Add(8, theme.ClusterStroke.Rgb);
         if (theme.EdgeLabelBackground is { } edgeLabel)
-            Add(9, edgeLabel);
-        Add(10, theme.NoteFill);
-        Add(11, theme.NoteStroke);
-        Add(12, theme.NoteText);
-        Add(13, theme.ActorFill);
-        Add(14, theme.ActorStroke);
-        Add(15, theme.ActorText);
-        Add(16, theme.ActivationFill);
-        Add(17, theme.ActivationStroke);
-        Add(18, theme.Task);
-        Add(19, theme.TaskDone);
-        Add(20, theme.TaskActive);
-        Add(21, theme.TaskCritical);
+            Add(9, edgeLabel.Rgb);
+        Add(10, theme.NoteFill.Rgb);
+        Add(11, theme.NoteStroke.Rgb);
+        Add(12, theme.NoteText.Rgb);
+        Add(13, theme.ActorFill.Rgb);
+        Add(14, theme.ActorStroke.Rgb);
+        Add(15, theme.ActorText.Rgb);
+        Add(16, theme.ActivationFill.Rgb);
+        Add(17, theme.ActivationStroke.Rgb);
+        Add(18, theme.Task.Rgb);
+        Add(19, theme.TaskDone.Rgb);
+        Add(20, theme.TaskActive.Rgb);
+        Add(21, theme.TaskCritical.Rgb);
         // pie1..pie12, git0..git7, cScale0..cScale11: only for the types that draw with them.
         for (int i = 0; i < pies; i++)
-            Add(Pie, theme.Pie[i], i + 1);
+            Add(Pie, theme.Pie[i].Rgb, i + 1);
         for (int i = 0; i < gits; i++)
-            Add(Git, theme.Git[i], i);
+            Add(Git, theme.Git[i].Rgb, i);
         for (int i = 0; i < scales; i++)
-            Add(Scale, theme.Scale[i], i);
+            Add(Scale, theme.Scale[i].Rgb, i);
     }
 
     /// <summary>The variables of <paramref name="theme"/> for a diagram drawn with <paramref name="palettes"/>, or null without a theme.</summary>

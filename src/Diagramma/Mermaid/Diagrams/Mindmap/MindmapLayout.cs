@@ -380,11 +380,11 @@ internal static class MindmapLayout {
         // A host palette paints every slot; a source theme its authored cScale<k> slots (ifSet(cScale<k>, tint)).
         int authoredScale = look.AuthoredScale == 0 && theme.Tokens.Family != ThemeFamily.Redux && !theme.MonochromeSlots && !Same(theme.Scale, theme.ModernDefaults.Scale) && !Same(theme.Scale, DiagramTheme.DarkScale) ? -1 : look.AuthoredScale;
         // git0 and gitBranchLabel0: the root of the filled and square-outlined looks.
-        int rootFill = look.RootFill ?? theme.Git[0];
+        int rootFill = (look.RootFill ?? theme.Git[0]).Rgb;
         bool themeRoot = theme.ReduxColorSlots && rootFill == (theme.IsDark == true ? 0xffffff : 0x7373f8);
         int rootInk = !themeRoot ? PixelChart.Contrast(rootFill) : theme.IsDark == true ? 0x000000 : theme.SlotInk;
         // A node painted as the box is labelled in nodeBorder in redux's rounded look (diagram-mindmap render/paint.ts outlinedNode).
-        int boxInk = look.Rounded && (theme.MonochromeSlots || theme.Gradient is not null) ? theme.NodeStroke : theme.SlotInk;
+        int boxInk = (look.Rounded && (theme.MonochromeSlots || theme.Gradient is not null) ? theme.NodeStroke : theme.SlotInk).Rgb;
         SceneStyle root;
         if (look.Tinted) {
             // The root: mainBkg in a lineColor ring mindmapRootStrokeWidth wide (D909); redux, without an item palette, outlines
@@ -394,7 +394,7 @@ internal static class MindmapLayout {
         }
         else if (look.Outlined) {
             // An outlined root: mainBkg with nodeBorder text where plain nodes are rounded, else git0; outlined in cScale0.
-            int ring = theme.MonochromeSlots ? theme.NodeStroke : theme.Scale[0];
+            int ring = (theme.MonochromeSlots ? theme.NodeStroke : theme.Scale[0]).Rgb;
             root = look.Rounded
                 ? new SceneStyle { Stroke = TextColor.Of(ring), Fill = TextColor.Of(theme.NodeFill), Color = TextColor.Of(theme.NodeStroke) }.WithWidth(theme.Tokens.StrokeWidth)
                 : new SceneStyle { Stroke = TextColor.Of(ring), Fill = TextColor.Of(rootFill), Color = TextColor.Of(rootInk) }.WithWidth(theme.Tokens.StrokeWidth);
@@ -432,12 +432,12 @@ internal static class MindmapLayout {
             if (look.Tinted) {
                 // mindmapSectionFill<k> / mindmapSectionBorder<k>: the slot's tint and outline unless cScale<k> is set.
                 if ((authoredScale & (1 << index)) != 0)
-                    style = Filled(theme.Scale[index]);
+                    style = Filled(theme.Scale[index].Rgb);
                 else {
                     style = theme.SlotStyle(index);
                     // A dark theme's palette has no fills: a branch is its outline's colour, 16 % over the background.
                     if (theme is { IsDark: true, ReduxColorSlots: true, MonochromeSlots: false })
-                        style = style with { Fill = TextColor.Of(ThemeVariables.Mix(style.Stroke.Rgb, theme.Background, 0.16)) };
+                        style = style with { Fill = TextColor.Of(ThemeVariables.Mix(style.Stroke.Rgb, theme.Background.Rgb, 0.16)) };
                 }
                 if (fills[slot] >= 0)
                     style = style with { Fill = TextColor.Of(fills[slot]) };
@@ -450,11 +450,11 @@ internal static class MindmapLayout {
                 style = theme.SlotStyle(index) with { Color = TextColor.Of(boxInk) };
             }
             else {
-                style = Filled(theme.Scale[index]);
+                style = Filled(theme.Scale[index].Rgb);
                 // The redux and default families label their scale in cScaleLabel: the text colour, or on the dark theme's pale fills the fill
                 // darkened 75% (core theme/specs redux-color.ts, redux-dark-color.ts).
                 if (theme is { ReduxColorSlots: true, Tokens.Family: not ThemeFamily.Classic } && (authoredScale & (1 << index)) == 0)
-                    style = style with { Color = TextColor.Of(theme.IsDark == true ? ThemeVariables.Adjust(theme.Scale[index], 0, 0, -75) : theme.SlotInk) };
+                    style = style with { Color = TextColor.Of(theme.IsDark == true ? ThemeVariables.Adjust(theme.Scale[index].Rgb, 0, 0, -75) : theme.SlotInk) };
                 if (look.Outlined)
                     style = style.WithWidth(theme.Tokens.StrokeWidth);
                 else
@@ -462,21 +462,21 @@ internal static class MindmapLayout {
                     style = style with {
                         Color = TextColor.Of(theme.TimelineClassicLabels?[index % 12] ?? theme.SlotInk),
                         StrokeWidth = 0,
-                        Stroke = child.Shape == PixelShapes.MindmapClassicDefault ? TextColor.Of(theme.TimelineClassicRules?[index % 12] ?? ThemeVariables.Invert(theme.Scale[index])) : style.Stroke,
+                        Stroke = child.Shape == PixelShapes.MindmapClassicDefault ? TextColor.Of(theme.TimelineClassicRules?[index % 12] ?? ThemeVariables.Invert(theme.Scale[index].Rgb)) : style.Stroke,
                     };
             }
             // A gradient outlines every node, filled as a box: none is tinted (diagram-mindmap render/paint.ts outlinedNode).
             if (look.Outlined && theme.Gradient is not null)
                 style = style with { Stroke = TextColor.GradientOutline, Fill = TextColor.Of(theme.NodeFill), Color = TextColor.Of(boxInk) };
             child.Style = style;
-            int stroke = look.Tinted && !theme.MonochromeSlots ? theme.Line : look.BorderEdges ? theme.NodeStroke : theme.Scale[index];
+            int stroke = (look.Tinted && !theme.MonochromeSlots ? theme.Line : look.BorderEdges ? theme.NodeStroke : theme.Scale[index]).Rgb;
             int width = EdgeWidth(look.Outlined, levels[edge.From] + 1);
             edges[i] = edge with { Style = new SceneStyle { Stroke = TextColor.Of(stroke), StrokeWidth = (byte)width } };
         }
 
         static byte Width(float width) => (byte)Math.Clamp(MathF.Round(width), 0, 255);
 
-        static bool Same(IReadOnlyList<int> a, IReadOnlyList<int> b) {
+        static bool Same(IReadOnlyList<RgbaColor> a, IReadOnlyList<RgbaColor> b) {
             if (ReferenceEquals(a, b))
                 return true;
             if (a.Count != b.Count)

@@ -108,7 +108,7 @@ public sealed class UnpaintedThemeTests {
         public void StrokeEllipse(Vector2 center, Vector2 radii, in GeometryStroke stroke) => See(stroke.Ink);
         public void StrokeRoundedRectangle(float left, float top, float right, float bottom, float radius, in GeometryStroke stroke) => See(stroke.Ink);
         public void StrokeArc(Vector2 center, Vector2 radii, double start, double sweep, in GeometryStroke stroke) => See(stroke.Ink);
-        public void DrawLabel(in GeometryLabel label) => See(new(label.Color));
+        public void DrawLabel(in GeometryLabel label) => See(label.Color);
         public readonly void ClearRectangle(float left, float top, float right, float bottom, int background) => Assert.True(background is >= -1 and <= 0xffffff, $"{background:x}");
         public void DrawText(in GeometryText text) => See(new(text.Color));
         public readonly void EndFrame() { }

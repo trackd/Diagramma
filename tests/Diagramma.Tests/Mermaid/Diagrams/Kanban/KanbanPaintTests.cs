@@ -50,7 +50,7 @@ public sealed class KanbanPaintTests {
     [Fact]
     public void Mermaid13Dark_KanbanMixesTheOutlineIntoThePage() {
         PixelSceneBuilder scene = Painted(Body, DiagramTheme.Dark);
-        int background = DiagramTheme.Dark.Background;
+        int background = DiagramTheme.Dark.Background.Rgb;
         Assert.Contains(ThemeVariables.Mix(0xfb923c, background, 0.16), Fills(scene));
         Assert.Contains((0xfb923c, 1.2f), Strokes(scene));
     }
@@ -68,7 +68,7 @@ public sealed class KanbanPaintTests {
     }
 
     private static int[] Inks(PixelSceneBuilder scene) =>
-        [.. scene.Labels.Select(label => label.Color)];
+        [.. scene.Labels.Select(label => label.Color.Rgb)];
 
     [Theory]
     [InlineData(null)]
@@ -99,7 +99,7 @@ public sealed class KanbanPaintTests {
         PixelSceneBuilder scene = Painted("%%{init: {\"themeVariables\": {\"kanbanColumn2\": \"#101010\"}}}%%\n" + Body);
         int[] inks = Inks(scene);
         Assert.Contains(0xffffff, inks);
-        Assert.Contains(DiagramTheme.Default.Text, inks);
+        Assert.Contains(DiagramTheme.Default.Text.Rgb, inks);
     }
 
     [Fact]

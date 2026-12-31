@@ -59,7 +59,7 @@ public sealed class ThemeTableTests {
                 found.Add(path);
             return;
         }
-        if (type.IsPrimitive || type.IsEnum || type == typeof(string) || type == typeof(decimal)) {
+        if (type.IsPrimitive || type.IsEnum || type == typeof(string) || type == typeof(decimal) || type == typeof(RgbaColor)) {
             if (!expected.Equals(actual))
                 found.Add(path);
             return;

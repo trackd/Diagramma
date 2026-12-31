@@ -83,12 +83,12 @@ internal static partial class PacketLayout {
                     text = new PixelText(Reference(i).AsMemory(), paint, float.PositiveInfinity, false);
                 }
                 if (text.IsStyled) {
-                    chart.Block(text, x + (width / 2), y + ((height - text.Size.Y) / 2), GeometryAnchor.Middle, theme?.PacketLabel ?? ink);
+                    chart.Block(text, x + (width / 2), y + ((height - text.Size.Y) / 2), GeometryAnchor.Middle, (theme?.PacketLabel ?? ink).Rgb);
                     continue;
                 }
                 float lineY = y + ((height - text.Size.Y) / 2) + (paint.LineHeight / 2);
                 foreach ((string line, _) in text.Lines) {
-                    Put(line, paint, x + (width / 2), lineY, GeometryAnchor.Middle, theme?.PacketLabel ?? ink);
+                    Put(line, paint, x + (width / 2), lineY, GeometryAnchor.Middle, (theme?.PacketLabel ?? ink).Rgb);
                     lineY += paint.LineHeight;
                 }
             }
@@ -100,7 +100,7 @@ internal static partial class PacketLayout {
         foreach (ref readonly BitNumber number in kept)
             if (!number.Dropped)
                 Put(number.Value.ToString(CultureInfo.InvariantCulture), numbers, number.X, number.Y, number.Anchor,
-                    (number.End ? theme?.PacketEndByte : theme?.PacketStartByte) ?? ink);
+                    ((number.End ? theme?.PacketEndByte : theme?.PacketStartByte) ?? ink).Rgb);
         float bottom = nextTop - gap, right = bitsPerRow * bit;
         foreach (string text in legend) {
             PixelText block = chart.Wrap(text, MathF.Max(right, chart.Em(10)));
@@ -108,12 +108,12 @@ internal static partial class PacketLayout {
             right = MathF.Max(right, block.Size.X);
             bottom += block.Size.Y + gap;
         }
-        float titleSpace = chart.Begin(title, heading, bold: false, color: theme?.PacketTitle ?? ink);
+        float titleSpace = chart.Begin(title, heading, bold: false, color: (theme?.PacketTitle ?? ink).Rgb);
         if (titleSpace > chart.Margin) {
             // The first line stands in the middle of the footer and more lines run down, to the canvas's edge or past it (13.0.0 layout).
             float titleHeight = titleSpace - (2 * chart.Margin), footer = MathF.Max(body + gap, heading.LineHeight + (2 * chart.Margin)), middle = footer / 2;
             footer = MathF.Max(footer, middle + titleHeight - (heading.LineHeight / 2) - margin);
-            chart.Begin(title, heading, bold: false, middle: bottom + middle, color: theme?.PacketTitle ?? ink);
+            chart.Begin(title, heading, bold: false, middle: bottom + middle, color: (theme?.PacketTitle ?? ink).Rgb);
             bottom += footer;
         }
         // Without a title the canvas still ends a row gap under the last row (13.0.0 layout: paddingY after each row).
@@ -198,15 +198,15 @@ internal static partial class PacketLayout {
     /// one authored fill or stroke, else the tinted family's slot), otherwise the one fill and stroke.
     /// </summary>
     private static (int Fill, int Stroke) Paints(DiagramTheme? theme, in PacketPaint paint, int field) {
-        int single = theme?.PacketBlockFill ?? 0xefefef, outline = theme?.PacketBlockStroke ?? (theme is null ? PixelScene.Foreground : 0);
+        int single = (theme?.PacketBlockFill ?? 0xefefef).Rgb, outline = (theme?.PacketBlockStroke ?? (theme is null ? PixelScene.Foreground : 0)).Rgb;
         if (!paint.SlotColored)
             return (single, outline);
         int slot = field % PacketPaint.Slots;
         if (!paint.Tinted)
             return (paint.SlotFill(slot) ?? single, paint.SlotStroke(slot) ?? outline);
         SceneStyle style = theme!.SlotStyle(field);
-        int surface = theme.IsDark == true ? ThemeVariables.Mix(style.Stroke.Rgb, theme.Background, 0.16) : style.Fill.Rgb;
-        return (paint.SlotFill(slot) ?? theme.PacketBlockFill ?? surface, paint.SlotStroke(slot) ?? theme.PacketBlockStroke ?? style.Stroke.Rgb);
+        int surface = theme.IsDark == true ? ThemeVariables.Mix(style.Stroke.Rgb, theme.Background.Rgb, 0.16) : style.Fill.Rgb;
+        return ((paint.SlotFill(slot) ?? theme.PacketBlockFill ?? surface).Rgb, (paint.SlotStroke(slot) ?? theme.PacketBlockStroke ?? style.Stroke.Rgb).Rgb);
     }
 
     private static float FitBitWidth(PixelChart chart, List<(int Start, int End, string Label)> fields,

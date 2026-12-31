@@ -3,7 +3,7 @@ using System.Linq;
 namespace Diagramma;
 
 /// <summary>
-/// The colors of a pixel layout, as 0xRRGGBB. The built-in themes are Mermaid's, calculated as Mermaid calculates them. A
+/// The colors of a pixel layout, each a number as <c>0xFFF3E0</c> or an <see cref="RgbaColor"/>. The built-in themes are Mermaid's, calculated as Mermaid calculates them. A
 /// themed drawing paints its own <see cref="Background"/>; with <see cref="Terminal"/>, drawings use the host's colors
 /// (<see cref="RasterOptions.Foreground"/>) and fill nothing. Each of the built-in ones is a new object every time it is read. Color lists (<see cref="Pie"/>, <see cref="Scale"/> and the
 /// others) are copied into read-only lists when the theme is created, so a shared theme cannot be changed through them.
@@ -17,42 +17,42 @@ namespace Diagramma;
 /// var layout = new PixelLayoutOptions { Theme = shop };
 /// </code></example>
 public sealed record DiagramTheme {
-    private readonly IReadOnlyList<int> _pie = null!;
-    private readonly IReadOnlyList<int> _git = null!;
-    private readonly IReadOnlyList<int> _series = null!;
-    private readonly IReadOnlyList<int> _scale = null!;
-    private readonly IReadOnlyList<int>? _venn;
-    private readonly IReadOnlyList<int>? _kanbanColumns;
-    private readonly IReadOnlyList<int>? _quadrantFills;
-    private readonly IReadOnlyList<int?>? _quadrantTextColors;
+    private readonly IReadOnlyList<RgbaColor> _pie = null!;
+    private readonly IReadOnlyList<RgbaColor> _git = null!;
+    private readonly IReadOnlyList<RgbaColor> _series = null!;
+    private readonly IReadOnlyList<RgbaColor> _scale = null!;
+    private readonly IReadOnlyList<RgbaColor>? _venn;
+    private readonly IReadOnlyList<RgbaColor>? _kanbanColumns;
+    private readonly IReadOnlyList<RgbaColor>? _quadrantFills;
+    private readonly IReadOnlyList<RgbaColor?>? _quadrantTextColors;
 
     /// <summary>Theme's light or dark trait, or null to infer it from the background for custom themes.</summary>
     public bool? IsDark { get; init; }
     /// <summary>Behind everything.</summary>
-    public required int Background { get; init; }
+    public required RgbaColor Background { get; init; }
     /// <summary>Text outside boxes: edge labels, axes, legends.</summary>
-    public required int Text { get; init; }
+    public required RgbaColor Text { get; init; }
     /// <summary>Edge-label text, or null to use each diagram's ordinary text color.</summary>
-    public int? EdgeLabelText { get; init; }
+    public RgbaColor? EdgeLabelText { get; init; }
     /// <summary>Edge-label background, or null to use the containing diagram surface.</summary>
-    public int? EdgeLabelBackground { get; init; }
+    public RgbaColor? EdgeLabelBackground { get; init; }
     /// <summary>Titles of diagrams and clusters.</summary>
-    public required int Title {
+    public required RgbaColor Title {
         get;
         init => (field, Heading) = (value, null);
     }
     /// <summary>Edges, arrows and axes.</summary>
-    public required int Line { get; init; }
+    public required RgbaColor Line { get; init; }
     /// <summary>Inside a node.</summary>
-    public required int NodeFill { get; init; }
+    public required RgbaColor NodeFill { get; init; }
     /// <summary>A node's border.</summary>
-    public required int NodeStroke { get; init; }
+    public required RgbaColor NodeStroke { get; init; }
     /// <summary>A node's label.</summary>
-    public required int NodeText { get; init; }
+    public required RgbaColor NodeText { get; init; }
     /// <summary>Class diagram text, or null to use the node text color.</summary>
-    public int? ClassText { get; init; }
+    public RgbaColor? ClassText { get; init; }
     /// <summary>Entity relationship marker fill, or null to use the node fill.</summary>
-    public int? EntityMarkerFill { get; init; }
+    public RgbaColor? EntityMarkerFill { get; init; }
     /// <summary>
     /// ER attribute row fills, odd and even (diagram-er theme/table.ts <c>rowOdd</c>, <c>rowEven</c>: the classic themes' <c>rowBkg</c>
     /// and <c>rowAltBkg</c>). Null in the redux family, whose rows show the entity's fill.
@@ -61,49 +61,49 @@ public sealed record DiagramTheme {
     /// <summary>An author's <c>erRowOddTextColor</c> and <c>erRowEvenTextColor</c>, over the rows' contrast ink.</summary>
     internal (int? Odd, int? Even) EntityRowInks { get; init; }
     /// <summary>Git cherry-pick symbol color, or null for white.</summary>
-    public int? GitCherryPick { get; init; }
+    public RgbaColor? GitCherryPick { get; init; }
     /// <summary>Git tag label color, or null to use the node text color.</summary>
-    public int? GitTagLabel { get; init; }
+    public RgbaColor? GitTagLabel { get; init; }
     /// <summary>The fill the classic theme pins behind a git tag whatever the author's <c>primaryColor</c> (core specs/classic.ts <c>calloutBkg</c>).</summary>
     internal int? GitTagLabelBackground { get; init; }
     /// <summary>Architecture edge color, or null to use the theme line color.</summary>
-    public int? ArchitectureEdge { get; init; }
+    public RgbaColor? ArchitectureEdge { get; init; }
     /// <summary>Architecture arrow color, or null to use the theme line color.</summary>
-    public int? ArchitectureArrow { get; init; }
+    public RgbaColor? ArchitectureArrow { get; init; }
     /// <summary>Architecture group border color, or null for the Mermaid 13 default.</summary>
-    public int? ArchitectureGroupBorder { get; init; }
+    public RgbaColor? ArchitectureGroupBorder { get; init; }
     /// <summary>Mermaid 13 quadrant fills in numerical order, or null for the default colors.</summary>
-    public IReadOnlyList<int>? QuadrantFills { get => _quadrantFills; init => _quadrantFills = ThemeList<int>.From(value); }
+    public IReadOnlyList<RgbaColor>? QuadrantFills { get => _quadrantFills; init => _quadrantFills = ThemeList<RgbaColor>.From(value); }
     /// <summary>Mermaid 13 quadrant point color, or null to use the theme text color.</summary>
-    public int? QuadrantPoint { get; init; }
+    public RgbaColor? QuadrantPoint { get; init; }
     /// <summary>Mermaid 13 quadrant label colors in numerical order, with null entries using the default quadrant colors.</summary>
-    public IReadOnlyList<int?>? QuadrantTexts { get => _quadrantTextColors; init => _quadrantTextColors = ThemeList<int?>.From(value); }
+    public IReadOnlyList<RgbaColor?>? QuadrantTexts { get => _quadrantTextColors; init => _quadrantTextColors = ThemeList<RgbaColor?>.From(value); }
     /// <summary>Mermaid 13 quadrant point label color, or null to use the default text color.</summary>
-    public int? QuadrantPointText { get; init; }
+    public RgbaColor? QuadrantPointText { get; init; }
     /// <summary>Mermaid 13 quadrant horizontal axis label color, or null to use the default text color.</summary>
-    public int? QuadrantXAxisText { get; init; }
+    public RgbaColor? QuadrantXAxisText { get; init; }
     /// <summary>Mermaid 13 quadrant vertical axis label color, or null to use the default text color.</summary>
-    public int? QuadrantYAxisText { get; init; }
+    public RgbaColor? QuadrantYAxisText { get; init; }
     /// <summary>Mermaid 13 quadrant title color, or null to use the theme title color.</summary>
-    public int? QuadrantTitle { get; init; }
+    public RgbaColor? QuadrantTitle { get; init; }
     /// <summary>Mermaid 13 packet field fill, or null for light gray.</summary>
-    public int? PacketBlockFill { get; init; }
+    public RgbaColor? PacketBlockFill { get; init; }
     /// <summary>Mermaid 13 packet field border, or null for black.</summary>
-    public int? PacketBlockStroke { get; init; }
+    public RgbaColor? PacketBlockStroke { get; init; }
     /// <summary>Mermaid 13 packet field label color, or null for black.</summary>
-    public int? PacketLabel { get; init; }
+    public RgbaColor? PacketLabel { get; init; }
     /// <summary>Mermaid 13 packet first-bit label color, or null for black.</summary>
-    public int? PacketStartByte { get; init; }
+    public RgbaColor? PacketStartByte { get; init; }
     /// <summary>Mermaid 13 packet last-bit label color, or null for black.</summary>
-    public int? PacketEndByte { get; init; }
+    public RgbaColor? PacketEndByte { get; init; }
     /// <summary>Mermaid 13 packet title color, or null for black.</summary>
-    public int? PacketTitle { get; init; }
+    public RgbaColor? PacketTitle { get; init; }
     /// <summary>Mermaid 13 sequence signal and number badge color, or null to use the default foreground.</summary>
-    public int? SequenceSignal { get; init; }
+    public RgbaColor? SequenceSignal { get; init; }
     /// <summary>Mermaid 13 sequence message text color, or null to use the default foreground.</summary>
-    public int? SequenceSignalText { get; init; }
+    public RgbaColor? SequenceSignalText { get; init; }
     /// <summary>Mermaid 13 sequence number text color, or null to choose a contrasting color.</summary>
-    public int? SequenceNumber { get; init; }
+    public RgbaColor? SequenceNumber { get; init; }
     // Mermaid 13 rectBkgColor: the fill of a sequence `rect` written without a colour, or with one it refuses (diagram-sequence
     // render/paint.ts `rect`); null draws none.
     internal int? SequenceRectFill { get; init; }
@@ -118,134 +118,134 @@ public sealed record DiagramTheme {
     // layout/layout.ts labels); 0 draws the classic symbols. Null keeps the family's own (44 redux, 0 classic).
     internal float? SequenceGlyphBand { get; init; }
     /// <summary>Mermaid 13 sequence lifeline color, or null to use the actor border.</summary>
-    public int? SequenceActorLine { get; init; }
+    public RgbaColor? SequenceActorLine { get; init; }
     /// <summary>Mermaid 13 sequence fragment border color, or null to use the actor border.</summary>
-    public int? SequenceFragmentBorder { get; init; }
+    public RgbaColor? SequenceFragmentBorder { get; init; }
     /// <summary>Mermaid 13 sequence fragment tab fill, or null to use the actor fill.</summary>
-    public int? SequenceFragmentFill { get; init; }
+    public RgbaColor? SequenceFragmentFill { get; init; }
     /// <summary>Mermaid 13 sequence fragment tab text color, or null to use actor text.</summary>
-    public int? SequenceFragmentLabel { get; init; }
+    public RgbaColor? SequenceFragmentLabel { get; init; }
     /// <summary>Mermaid 13 sequence fragment title color, or null to use actor text.</summary>
-    public int? SequenceFragmentText { get; init; }
+    public RgbaColor? SequenceFragmentText { get; init; }
     /// <summary>Mermaid 13 XY chart title color, or null to use the theme text color.</summary>
-    public int? XyChartTitle { get; init; }
+    public RgbaColor? XyChartTitle { get; init; }
     /// <summary>XY bar value-label ink, or null for readable contrast inside bars and theme text outside.</summary>
-    public int? XyChartDataLabel { get; init; }
+    public RgbaColor? XyChartDataLabel { get; init; }
     /// <summary>Mermaid 13 XY chart X-axis title color, or null to use the theme text color.</summary>
-    public int? XyChartXAxisTitle { get; init; }
+    public RgbaColor? XyChartXAxisTitle { get; init; }
     /// <summary>Mermaid 13 XY chart X-axis label color, or null to use the theme text color.</summary>
-    public int? XyChartXAxisLabel { get; init; }
+    public RgbaColor? XyChartXAxisLabel { get; init; }
     /// <summary>Mermaid 13 XY chart X-axis tick color, or null to use the theme text color.</summary>
-    public int? XyChartXAxisTick { get; init; }
+    public RgbaColor? XyChartXAxisTick { get; init; }
     /// <summary>Mermaid 13 XY chart X-axis line color, or null to use the theme text color.</summary>
-    public int? XyChartXAxisLine { get; init; }
+    public RgbaColor? XyChartXAxisLine { get; init; }
     /// <summary>Mermaid 13 XY chart Y-axis title color, or null to use the theme text color.</summary>
-    public int? XyChartYAxisTitle { get; init; }
+    public RgbaColor? XyChartYAxisTitle { get; init; }
     /// <summary>Mermaid 13 XY chart Y-axis label color, or null to use the theme text color.</summary>
-    public int? XyChartYAxisLabel { get; init; }
+    public RgbaColor? XyChartYAxisLabel { get; init; }
     /// <summary>Mermaid 13 XY chart Y-axis tick color, or null to use the theme text color.</summary>
-    public int? XyChartYAxisTick { get; init; }
+    public RgbaColor? XyChartYAxisTick { get; init; }
     /// <summary>Mermaid 13 XY chart Y-axis line color, or null to use the theme text color.</summary>
-    public int? XyChartYAxisLine { get; init; }
+    public RgbaColor? XyChartYAxisLine { get; init; }
     /// <summary>Mermaid 13 quadrant outside border color, or null to use the node border.</summary>
-    public int? QuadrantExternalBorder { get; init; }
+    public RgbaColor? QuadrantExternalBorder { get; init; }
     /// <summary>Mermaid 13 quadrant dividing line color, or null to use the node border.</summary>
-    public int? QuadrantInternalBorder { get; init; }
+    public RgbaColor? QuadrantInternalBorder { get; init; }
     /// <summary>Inside a subgraph, namespace, boundary or composite state.</summary>
-    public required int ClusterFill { get; init; }
+    public required RgbaColor ClusterFill { get; init; }
     /// <summary>A cluster's border.</summary>
-    public required int ClusterStroke { get; init; }
+    public required RgbaColor ClusterStroke { get; init; }
     /// <summary>Inside a note.</summary>
-    public required int NoteFill { get; init; }
+    public required RgbaColor NoteFill { get; init; }
     /// <summary>A note's border.</summary>
-    public required int NoteStroke { get; init; }
+    public required RgbaColor NoteStroke { get; init; }
     /// <summary>A note's text.</summary>
-    public required int NoteText { get; init; }
+    public required RgbaColor NoteText { get; init; }
     /// <summary>Inside a sequence participant and the tag of a frame.</summary>
-    public required int ActorFill { get; init; }
+    public required RgbaColor ActorFill { get; init; }
     /// <summary>A participant's border.</summary>
-    public required int ActorStroke { get; init; }
+    public required RgbaColor ActorStroke { get; init; }
     /// <summary>A participant's name.</summary>
-    public required int ActorText { get; init; }
+    public required RgbaColor ActorText { get; init; }
     /// <summary>Inside an activation bar.</summary>
-    public required int ActivationFill { get; init; }
+    public required RgbaColor ActivationFill { get; init; }
     /// <summary>An activation bar's border.</summary>
-    public required int ActivationStroke { get; init; }
+    public required RgbaColor ActivationStroke { get; init; }
     /// <summary>A gantt task.</summary>
-    public required int Task { get; init; }
+    public required RgbaColor Task { get; init; }
     /// <summary>A gantt task marked <c>done</c>.</summary>
-    public required int TaskDone { get; init; }
+    public required RgbaColor TaskDone { get; init; }
     /// <summary>A gantt task marked <c>active</c>.</summary>
-    public required int TaskActive { get; init; }
+    public required RgbaColor TaskActive { get; init; }
     /// <summary>A gantt task marked <c>crit</c>.</summary>
-    public required int TaskCritical { get; init; }
+    public required RgbaColor TaskCritical { get; init; }
     /// <summary>Gantt task outline, or null to use the task fill.</summary>
-    public int? GanttTaskBorder { get; init; }
+    public RgbaColor? GanttTaskBorder { get; init; }
     /// <summary>Gantt completed-task outline, or null to use the task fill.</summary>
-    public int? GanttDoneBorder { get; init; }
+    public RgbaColor? GanttDoneBorder { get; init; }
     /// <summary>Gantt active-task outline, or null to use the task fill.</summary>
-    public int? GanttActiveBorder { get; init; }
+    public RgbaColor? GanttActiveBorder { get; init; }
     /// <summary>Gantt critical-task outline, or null to use the task fill.</summary>
-    public int? GanttCriticalBorder { get; init; }
+    public RgbaColor? GanttCriticalBorder { get; init; }
     /// <summary>Gantt excluded-day fill, or null for the translucent foreground fallback.</summary>
-    public int? GanttExcluded { get; init; }
+    public RgbaColor? GanttExcluded { get; init; }
     /// <summary>Gantt today-marker color, or null for red.</summary>
-    public int? GanttToday { get; init; }
+    public RgbaColor? GanttToday { get; init; }
     /// <summary>Gantt <c>vert</c> marker color, its line and its label (Mermaid's <c>vertLineColor</c>), or null for the task outline.</summary>
-    public int? GanttVertical { get; init; }
+    public RgbaColor? GanttVertical { get; init; }
     /// <summary>Gantt section-band color, or null to use the chart scale palette.</summary>
-    public int? GanttSection { get; init; }
+    public RgbaColor? GanttSection { get; init; }
     /// <summary>Gantt alternating section-band color, or null to use the chart scale palette.</summary>
-    public int? GanttAlternateSection { get; init; }
+    public RgbaColor? GanttAlternateSection { get; init; }
     /// <summary>Gantt third section-band color, or null to use the chart scale palette.</summary>
-    public int? GanttSection2 { get; init; }
+    public RgbaColor? GanttSection2 { get; init; }
     /// <summary>Gantt grid color, or null to use the Mermaid 13 default.</summary>
-    public int? GanttGrid { get; init; }
+    public RgbaColor? GanttGrid { get; init; }
     /// <summary>Gantt regular task text, or null for the theme text.</summary>
-    public int? GanttTaskText { get; init; }
+    public RgbaColor? GanttTaskText { get; init; }
     /// <summary>Gantt completed and active task text, or null for contrast with the task fill.</summary>
-    public int? GanttTaskTextDark { get; init; }
+    public RgbaColor? GanttTaskTextDark { get; init; }
     /// <summary>Gantt critical task text, or null for the theme text.</summary>
-    public int? GanttCriticalText { get; init; }
+    public RgbaColor? GanttCriticalText { get; init; }
     /// <summary>Gantt text outside a task, or null for the theme text.</summary>
-    public int? GanttTaskTextOutside { get; init; }
+    public RgbaColor? GanttTaskTextOutside { get; init; }
     /// <summary>Mermaid pie slice outlines, or null for black.</summary>
-    public int? PieStroke { get; init; }
+    public RgbaColor? PieStroke { get; init; }
     /// <summary>Mermaid pie outer outline, or null for black.</summary>
-    public int? PieOuterStroke { get; init; }
+    public RgbaColor? PieOuterStroke { get; init; }
     /// <summary>Mermaid pie title text, or null for the theme text.</summary>
-    public int? PieTitle { get; init; }
+    public RgbaColor? PieTitle { get; init; }
     /// <summary>Mermaid pie legend text, or null for the theme text.</summary>
-    public int? PieLegend { get; init; }
+    public RgbaColor? PieLegend { get; init; }
     /// <summary>Mermaid pie percentage text, or null for the theme text.</summary>
-    public int? PieSectionText { get; init; }
+    public RgbaColor? PieSectionText { get; init; }
     /// <summary>Pie slices, in order; at least one.</summary>
-    public required IReadOnlyList<int> Pie { get => _pie; init => _pie = ThemeList<int>.From(value); }
+    public required IReadOnlyList<RgbaColor> Pie { get => _pie; init => _pie = ThemeList<RgbaColor>.From(value); }
     /// <summary>Git branches, in order; at least one.</summary>
-    public required IReadOnlyList<int> Git { get => _git; init => _git = ThemeList<int>.From(value); }
+    public required IReadOnlyList<RgbaColor> Git { get => _git; init => _git = ThemeList<RgbaColor>.From(value); }
     /// <summary>
     /// The ink of a branch's name on a box in its <see cref="Git"/> colour, by slot (Mermaid 13's <c>gitBranchLabel</c>); -1 in a
     /// slot, or null for all, where the theme sets none.
     /// </summary>
-    internal IReadOnlyList<int>? GitBranchLabels { get; init; }
+    internal IReadOnlyList<RgbaColor>? GitBranchLabels { get; init; }
     /// <summary>A highlighted commit's square, by slot (Mermaid 13's <c>gitInv</c>); -1 in a slot, or null for all, for the inverse of <see cref="Git"/>.</summary>
-    internal IReadOnlyList<int>? GitInverse { get; init; }
+    internal IReadOnlyList<RgbaColor>? GitInverse { get; init; }
     /// <summary>A commit id's box and ink in base, its secondary colour and the inverse (Mermaid 13's <c>badgeBkg</c>, <c>badgeTextColor</c>); null for the cluster fill's.</summary>
     internal (int Fill, int Ink)? GitCommitLabel { get; init; }
     /// <summary>Series of an xychart or a radar, in order; at least one.</summary>
-    public required IReadOnlyList<int> Series { get => _series; init => _series = ThemeList<int>.From(value); }
+    public required IReadOnlyList<RgbaColor> Series { get => _series; init => _series = ThemeList<RgbaColor>.From(value); }
     /// <summary>Sections of other charts and the fallback Venn palette, in order; at least one.</summary>
-    public required IReadOnlyList<int> Scale { get => _scale; init => _scale = ThemeList<int>.From(value); }
+    public required IReadOnlyList<RgbaColor> Scale { get => _scale; init => _scale = ThemeList<RgbaColor>.From(value); }
     /// <summary>Venn set colors, in order; null uses <see cref="Scale"/>.</summary>
-    public IReadOnlyList<int>? Venn { get => _venn; init => _venn = ThemeList<int>.From(value); }
+    public IReadOnlyList<RgbaColor>? Venn { get => _venn; init => _venn = ThemeList<RgbaColor>.From(value); }
     /// <summary>Mermaid 13 Kanban column colors; null lightens <see cref="Scale"/> by ten HSL lightness points.</summary>
-    public IReadOnlyList<int>? KanbanColumns { get => _kanbanColumns; init => _kanbanColumns = ThemeList<int>.From(value); }
+    public IReadOnlyList<RgbaColor>? KanbanColumns { get => _kanbanColumns; init => _kanbanColumns = ThemeList<RgbaColor>.From(value); }
     /// <summary>Mermaid 13 radar axis color, or null for <see cref="Line"/>.</summary>
-    public int? RadarAxis { get; init; }
+    public RgbaColor? RadarAxis { get; init; }
     /// <summary>Mermaid 13 radar graticule color, or null for light gray.</summary>
-    public int? RadarGraticule { get; init; }
+    public RgbaColor? RadarGraticule { get; init; }
     /// <summary>Radar curve colors where they differ from <see cref="Scale"/>: Mermaid 13's dark theme keeps the light <c>cScale</c> for curves.</summary>
-    internal IReadOnlyList<int>? RadarScale { get; init; }
+    internal IReadOnlyList<RgbaColor>? RadarScale { get; init; }
     /// <summary>An xychart's canvas fill (<c>xyChartBackgroundColor</c>); unset, the theme's background.</summary>
     internal int? XyChartBackground { get; init; }
     /// <summary>An xychart data label drawn beside its bar (<c>xyChartDataLabelOutsideColor</c>).</summary>
@@ -262,7 +262,7 @@ public sealed record DiagramTheme {
     /// Mermaid 13's xychart plot palette (<c>plotColorArray</c>) for a theme whose own differs from <see cref="Series"/>; read
     /// only while <see cref="Series"/> is the built-in one, so a host's or author's list still wins.
     /// </summary>
-    internal IReadOnlyList<int>? XyChartPlotColors { get; init; }
+    internal IReadOnlyList<RgbaColor>? XyChartPlotColors { get; init; }
     /// <summary>
     /// Mermaid 13's arrowhead geometry for flowchart and state (<c>arrowheadGap</c>, <c>arrowheadLength</c>,
     /// <c>arrowheadWidth</c>; core/src/theme/vocabulary.ts): the room between a node's outline and the tip, and the head's
@@ -300,13 +300,13 @@ public sealed record DiagramTheme {
     /// </summary>
     internal int? PrimaryBorder { get; init; }
     internal int? PrimaryText { get; init; }
-    internal IReadOnlyList<int>? TimelineClassicLabels { get; init; }
+    internal IReadOnlyList<RgbaColor>? TimelineClassicLabels { get; init; }
     /// <summary>Mermaid 13's <c>scaleLabelColor</c> in the classic family (core/src/theme/specs): the ink on its colour scale. Null is the node text.</summary>
     internal int? ScaleLabelInk { get; init; }
     /// <summary>A modern theme's <c>primaryTextColor</c> where the author wrote it or a <c>textColor</c> that parts the two; null is the node text.</summary>
     internal int? BaseInk { get; init; }
     /// <summary>The ink of a label on a slot of the colour scale.</summary>
-    internal int SlotInk => ScaleLabelInk ?? NodeText;
+    internal int SlotInk => (ScaleLabelInk ?? NodeText).Rgb;
     /// <summary>Mermaid 13's <c>canvasLineColor</c> where a theme writes it, the arrows of an event model; null is the line.</summary>
     internal int? CanvasLine { get; init; }
     /// <summary>The title above a diagram, which Mermaid paints with <c>textColor</c>, where that is not <see cref="Title"/>. Setting <see cref="Title"/> clears it.</summary>
@@ -316,7 +316,7 @@ public sealed record DiagramTheme {
     /// <c>darkMode: true</c> in any other, which leaves the theme's own dark values alone.
     /// </summary>
     internal bool DarkRules { get => field || IsDark == true; init; }
-    internal IReadOnlyList<int>? TimelineClassicRules { get; init; }
+    internal IReadOnlyList<RgbaColor>? TimelineClassicRules { get; init; }
     /// <summary>The classic family's <c>gitBranchLabel0</c>, which inks a mindmap's root; null in the others.</summary>
     internal int? GitRootLabel { get; init; }
     /// <summary>
@@ -427,13 +427,13 @@ public sealed record DiagramTheme {
     internal bool MonochromeSlots => !ReduxColorSlots && Tokens.Family is ThemeFamily.Redux or ThemeFamily.Neo;
     internal DiagramTheme ModernDefaults => IsDark == true ? SharedDark : SharedDefault;
     /// <summary><see cref="IsDark"/>, or for a custom theme without it whether the background is dark (YIQ brightness under half).</summary>
-    internal bool DarkPage => IsDark ?? ((Background >> 16 & 255) * 299 + (Background >> 8 & 255) * 587 + (Background & 255) * 114) < 128000;
+    internal bool DarkPage => IsDark ?? ((Background.Rgb >> 16 & 255) * 299 + (Background.Rgb >> 8 & 255) * 587 + (Background.Rgb & 255) * 114) < 128000;
     // Every named theme but the two a render starts from (Default, and the modern one over it) is built on first use, in a holder
     // class of its own: deriving them all with this class costs a cold start the JIT of each palette's code.
-    internal static IReadOnlyList<int> DarkScale => DarkScaleTable.Value;
+    internal static IReadOnlyList<RgbaColor> DarkScale => DarkScaleTable.Value;
     private static class DarkScaleTable {
-        internal static readonly IReadOnlyList<int> Value = Array.AsReadOnly(Enumerable.Range(0, 12)
-            .Select(static index => ThemeVariables.Mix(ReduxNodeStyle(index).Stroke.Rgb, 0x13141f, 0.16)).ToArray());
+        internal static readonly IReadOnlyList<RgbaColor> Value = Array.AsReadOnly(Enumerable.Range(0, 12)
+            .Select(static index => (RgbaColor)ThemeVariables.Mix(ReduxNodeStyle(index).Stroke.Rgb, 0x13141f, 0.16)).ToArray());
     }
 
     /// <summary>The colors of Mermaid 12's <c>default</c>, as literal values: for what is drawn without a theme.</summary>
@@ -555,26 +555,28 @@ public sealed record DiagramTheme {
         return painted == this ? this : painted;
     }
 
-    private static int Paint(int color) => RgbaColor.Painted(color);
+    private static RgbaColor Paint(RgbaColor color) => RgbaColor.Painted(color.Rgb);
+
+    private static RgbaColor? Paint(RgbaColor? color) => color is { } painted ? Paint(painted) : null;
 
     private static int? Paint(int? color) => color is int rgb ? RgbaColor.Painted(rgb) : null;
 
     [return: System.Diagnostics.CodeAnalysis.NotNullIfNotNull(nameof(colors))]
-    private static IReadOnlyList<int>? Paint(IReadOnlyList<int>? colors) {
+    private static IReadOnlyList<RgbaColor>? Paint(IReadOnlyList<RgbaColor>? colors) {
         for (int i = 0; i < colors?.Count; i++)
-            if (RgbaColor.Painted(colors[i]) != colors[i]) {
-                int[] painted = [.. colors];
+            if (Paint(colors[i]) != colors[i]) {
+                RgbaColor[] painted = [.. colors];
                 for (; i < painted.Length; i++)
-                    painted[i] = RgbaColor.Painted(painted[i]);
+                    painted[i] = Paint(painted[i]);
                 return painted;
             }
         return colors;
     }
 
-    private static IReadOnlyList<int?>? Paint(IReadOnlyList<int?>? colors) {
+    private static IReadOnlyList<RgbaColor?>? Paint(IReadOnlyList<RgbaColor?>? colors) {
         for (int i = 0; i < colors?.Count; i++)
             if (Paint(colors[i]) != colors[i]) {
-                int?[] painted = [.. colors];
+                RgbaColor?[] painted = [.. colors];
                 for (; i < painted.Length; i++)
                     painted[i] = Paint(painted[i]);
                 return painted;
@@ -594,61 +596,49 @@ public sealed record DiagramTheme {
         if (Pie is not { Count: > 0 } || Git is not { Count: > 0 } || Scale is not { Count: > 0 } || Series is not { Count: > 0 })
             throw new ArgumentException("A theme needs at least one color in each of Pie, Git, Scale and Series.");
         if (Venn is { Count: 0 })
-            throw new ArgumentException("A Venn palette must have at least one color.", nameof(DiagramTheme));
+            throw new ArgumentException("A Venn palette must have at least one color.", nameof(Venn));
         if (KanbanColumns is { Count: 0 })
-            throw new ArgumentException("A Kanban palette must have at least one color.", nameof(DiagramTheme));
+            throw new ArgumentException("A Kanban palette must have at least one color.", nameof(KanbanColumns));
         if (QuadrantFills is { Count: not 4 })
-            throw new ArgumentException("A quadrant palette must have exactly four colors.", nameof(DiagramTheme));
+            throw new ArgumentException("A quadrant palette must have exactly four colors.", nameof(QuadrantFills));
         if (QuadrantTexts is { Count: not 4 })
-            throw new ArgumentException("A quadrant text palette must have exactly four colors.", nameof(DiagramTheme));
-        foreach (int color in (ReadOnlySpan<int>)[Background, Text, Title, Line, NodeFill, NodeStroke, NodeText, ClusterFill, ClusterStroke, NoteFill, NoteStroke, NoteText,
-            ActorFill, ActorStroke, ActorText, ActivationFill, ActivationStroke, Task, TaskDone, TaskActive, TaskCritical])
-            ArgumentOutOfRangeException.ThrowIfGreaterThan((uint)color, 0xffffffu, nameof(DiagramTheme));
-        ValidateColors(Pie);
-        ValidateColors(Git);
-        ValidateColors(Scale);
-        ValidateColors(Series);
-        ValidateColors(Venn);
-        ValidateColors(KanbanColumns);
-        ValidateColors(QuadrantFills);
-        if (GanttExcluded is { } excluded)
-            ArgumentOutOfRangeException.ThrowIfGreaterThan((uint)excluded, 0xffffffu, nameof(DiagramTheme));
-        if (GanttToday is { } today)
-            ArgumentOutOfRangeException.ThrowIfGreaterThan((uint)today, 0xffffffu, nameof(DiagramTheme));
-        if (GanttVertical is { } vertical)
-            ArgumentOutOfRangeException.ThrowIfGreaterThan((uint)vertical, 0xffffffu, nameof(DiagramTheme));
-        if (GanttSection is { } section)
-            ArgumentOutOfRangeException.ThrowIfGreaterThan((uint)section, 0xffffffu, nameof(DiagramTheme));
-        if (GanttAlternateSection is { } alternate)
-            ArgumentOutOfRangeException.ThrowIfGreaterThan((uint)alternate, 0xffffffu, nameof(DiagramTheme));
-        if (GanttSection2 is { } section2)
-            ArgumentOutOfRangeException.ThrowIfGreaterThan((uint)section2, 0xffffffu, nameof(DiagramTheme));
-        if (GanttGrid is { } grid)
-            ArgumentOutOfRangeException.ThrowIfGreaterThan((uint)grid, 0xffffffu, nameof(DiagramTheme));
-        foreach (int? border in (ReadOnlySpan<int?>)[ClassText, EntityMarkerFill, GitCherryPick, GitTagLabel, ArchitectureEdge, ArchitectureArrow, ArchitectureGroupBorder, QuadrantPoint, QuadrantExternalBorder, QuadrantInternalBorder, QuadrantPointText, QuadrantXAxisText, QuadrantYAxisText, QuadrantTitle]) {
-            if (border is int color)
-                ArgumentOutOfRangeException.ThrowIfGreaterThan((uint)color, 0xffffffu, nameof(DiagramTheme));
-        }
-        ValidateColors(QuadrantTexts);
-        foreach (int? border in (ReadOnlySpan<int?>)[PacketBlockFill, PacketBlockStroke, PacketLabel, PacketStartByte, PacketEndByte, PacketTitle, SequenceSignal, SequenceSignalText, SequenceNumber, SequenceRectFill, SequenceActorLine, SequenceFragmentBorder, SequenceFragmentFill, SequenceFragmentLabel, SequenceFragmentText, XyChartTitle, XyChartDataLabel, XyChartXAxisTitle, XyChartXAxisLabel, XyChartXAxisTick, XyChartXAxisLine, XyChartYAxisTitle, XyChartYAxisLabel, XyChartYAxisTick, XyChartYAxisLine, GanttTaskBorder, GanttDoneBorder, GanttActiveBorder, GanttCriticalBorder, GanttTaskText, GanttTaskTextDark, GanttCriticalText, GanttTaskTextOutside, PieStroke, PieOuterStroke, PieTitle, PieLegend, PieSectionText, RadarAxis, RadarGraticule]) {
-            if (border is int color)
-                ArgumentOutOfRangeException.ThrowIfGreaterThan((uint)color, 0xffffffu, nameof(DiagramTheme));
-        }
+            throw new ArgumentException("A quadrant text palette must have exactly four colors.", nameof(QuadrantTexts));
+        // Each by itself, so that the message names the color.
+        Check(EdgeLabelText); Check(EdgeLabelBackground);
+        Check(Background); Check(Text); Check(Title); Check(Line); Check(NodeFill); Check(NodeStroke); Check(NodeText); Check(ClusterFill);
+        Check(ClusterStroke); Check(NoteFill); Check(NoteStroke); Check(NoteText); Check(ActorFill); Check(ActorStroke); Check(ActorText);
+        Check(ActivationFill); Check(ActivationStroke); Check(Task); Check(TaskDone); Check(TaskActive); Check(TaskCritical); Check(GanttExcluded);
+        Check(GanttToday); Check(GanttVertical); Check(GanttSection); Check(GanttAlternateSection); Check(GanttSection2); Check(GanttGrid);
+        Check(ClassText); Check(EntityMarkerFill); Check(GitCherryPick); Check(GitTagLabel); Check(ArchitectureEdge); Check(ArchitectureArrow);
+        Check(ArchitectureGroupBorder); Check(QuadrantPoint); Check(QuadrantExternalBorder); Check(QuadrantInternalBorder); Check(QuadrantPointText);
+        Check(QuadrantXAxisText); Check(QuadrantYAxisText); Check(QuadrantTitle); Check(PacketBlockFill); Check(PacketBlockStroke);
+        Check(PacketLabel); Check(PacketStartByte); Check(PacketEndByte); Check(PacketTitle); Check(SequenceSignal); Check(SequenceSignalText);
+        Check(SequenceNumber); Check(SequenceRectFill); Check(SequenceActorLine); Check(SequenceFragmentBorder); Check(SequenceFragmentFill);
+        Check(SequenceFragmentLabel); Check(SequenceFragmentText); Check(XyChartTitle); Check(XyChartDataLabel); Check(XyChartXAxisTitle);
+        Check(XyChartXAxisLabel); Check(XyChartXAxisTick); Check(XyChartXAxisLine); Check(XyChartYAxisTitle); Check(XyChartYAxisLabel);
+        Check(XyChartYAxisTick); Check(XyChartYAxisLine); Check(GanttTaskBorder); Check(GanttDoneBorder); Check(GanttActiveBorder);
+        Check(GanttCriticalBorder); Check(GanttTaskText); Check(GanttTaskTextDark); Check(GanttCriticalText); Check(GanttTaskTextOutside);
+        Check(PieStroke); Check(PieOuterStroke); Check(PieTitle); Check(PieLegend); Check(PieSectionText); Check(RadarAxis); Check(RadarGraticule);
+        Check(Pie); Check(Git); Check(Scale); Check(Series); Check(Venn); Check(KanbanColumns); Check(QuadrantFills); Check(QuadrantTexts);
     }
 
-    private static void ValidateColors(IReadOnlyList<int>? colors) {
-        if (colors is null)
+    private static void Check(RgbaColor? color, [CallerArgumentExpression(nameof(color))] string name = "") {
+        if (color is not { } given || ((uint)given.Rgb <= 0xffffff && given.IsOpaque))
             return;
-        for (int i = 0; i < colors.Count; i++)
-            ArgumentOutOfRangeException.ThrowIfGreaterThan((uint)colors[i], 0xffffffu, nameof(DiagramTheme));
+        throw new ArgumentOutOfRangeException(name, given.IsOpaque ? $"The theme's {name} is 0x{given.Rgb:X6}, and a color is a number from 0x000000 to 0xFFFFFF."
+            : $"The theme's {name} has an opacity. The colors of a theme are opaque; PixelLayoutOptions.Background takes RgbaColor.Transparent for a drawing without a page.");
     }
 
-    private static void ValidateColors(IReadOnlyList<int?>? colors) {
-        if (colors is null)
-            return;
-        for (int i = 0; i < colors.Count; i++)
-            if (colors[i] is int color)
-                ArgumentOutOfRangeException.ThrowIfGreaterThan((uint)color, 0xffffffu, nameof(DiagramTheme));
+    private static void Check(int? color, [CallerArgumentExpression(nameof(color))] string name = "") => Check((RgbaColor?)color, name);
+
+    private static void Check(IReadOnlyList<RgbaColor>? colors, [CallerArgumentExpression(nameof(colors))] string name = "") {
+        for (int i = 0; i < colors?.Count; i++)
+            Check(colors[i], name);
+    }
+
+    private static void Check(IReadOnlyList<RgbaColor?>? colors, [CallerArgumentExpression(nameof(colors))] string name = "") {
+        for (int i = 0; i < colors?.Count; i++)
+            Check(colors[i], name);
     }
 
     /// <summary>What a node or cluster is drawn with where its own style says nothing. <see cref="Layout.Pixels.Drawing.PixelShapes"/> draws text without a box.</summary>

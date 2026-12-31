@@ -28,7 +28,7 @@ public sealed class JsonPresentationTests {
         var document = context.ParseReused(Source(roles));
         Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());
-        int Ink(string value) => Assert.Single(builder.Labels.Where(l => l.Value == value)).Color;
+        int Ink(string value) => Assert.Single(builder.Labels.Where(l => l.Value == value)).Color.Rgb;
         Assert.Equal(0x334155, Ink("text"));
         Assert.Equal(0x14532d, Ink("hello"));
         Assert.Equal(0x7c2d12, Ink("42"));

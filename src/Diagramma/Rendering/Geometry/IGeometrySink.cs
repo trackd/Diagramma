@@ -302,10 +302,8 @@ public readonly record struct GeometryLabel {
     public ILabelFontFace? FontFace { get; init; }
     /// <summary>The text, one line.</summary>
     public string Value { get; init; }
-    /// <summary>Text RGB.</summary>
-    public int Color { get; init; }
-    /// <summary>Text opacity; null means fully opaque.</summary>
-    public byte? Alpha { get; init; }
+    /// <summary>The color of the text, with its opacity.</summary>
+    public RgbaColor Color { get; init; }
     /// <summary>Bold, italic, underline and strikethrough.</summary>
     public LabelDecoration Decoration { get; init; }
     /// <summary>Clockwise rotation in degrees about (<see cref="X"/>, <see cref="Y"/>); zero leaves the line horizontal.</summary>

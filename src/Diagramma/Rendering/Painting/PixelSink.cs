@@ -256,17 +256,17 @@ internal ref struct PixelSink : IGeometrySink {
         (Vector2 min, Vector2 max) = label.InkBounds();
         if (string.IsNullOrEmpty(label.Value) || _painter.Misses(min.X, min.Y, max.X, max.Y))
             return;
-        if (label.Alpha is 0)
+        if (label.Color.Alpha == 0)
             return;
         if (label.FontFace is { } face) {
             DrawHostLabel(label, face, min, max);
             return;
         }
-        if (label.Alpha is > 0 and < 255) {
+        if (!label.Color.IsOpaque) {
             DrawTranslucentLabel(label, min, max);
             return;
         }
-        _painter.SetInk(new RgbaColor(label.Color, label.Alpha ?? 255));
+        _painter.SetInk(label.Color);
         PointRotation? rotation = label.Rotation == 0 ? null : new PointRotation(label.Rotation, new(label.X, label.Y));
         ReadOnlySpan<char> value = label.Value;
         char[]? rented = null;
@@ -293,7 +293,7 @@ internal ref struct PixelSink : IGeometrySink {
         try {
             Span<byte> mask = coverage.AsSpan(0, length);
             mask.Clear();
-            face.Rasterize(label with { X = label.X - left, Y = label.Y - top, Alpha = null }, mask, width, height);
+            face.Rasterize(label with { X = label.X - left, Y = label.Y - top, Color = label.Color.Rgb }, mask, width, height);
             BlendLabel(label, mask, 1, left, top, width, height);
         }
         finally {
@@ -311,7 +311,7 @@ internal ref struct PixelSink : IGeometrySink {
             pixels.AsSpan(0, length).Clear();
             var target = new PixelPainter(pixels.AsSpan(0, length), width, height, coverage);
             var sink = new PixelSink(target, _points, false, -1);
-            sink.DrawLabel(label with { X = label.X - left, Y = label.Y - top, Alpha = null });
+            sink.DrawLabel(label with { X = label.X - left, Y = label.Y - top, Color = label.Color.Rgb });
             // The alpha channel of what was drawn is the label's coverage.
             BlendLabel(label, pixels.AsSpan(3, length - 3), 4, left, top, width, height);
         }
@@ -333,7 +333,7 @@ internal ref struct PixelSink : IGeometrySink {
 
     /// <summary>Blends a label's color through its coverage, one byte for each pixel of the box, <paramref name="step"/> bytes apart.</summary>
     private void BlendLabel(in GeometryLabel label, ReadOnlySpan<byte> coverage, int step, int left, int top, int width, int height) {
-        _painter.SetInk(new RgbaColor(label.Color, label.Alpha ?? 255));
+        _painter.SetInk(label.Color);
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++)
                 _painter.Blend(left + x, top + y, coverage[((y * width) + x) * step] / 255f);

@@ -15,7 +15,7 @@ internal static class KanbanConfiguration {
         if (options.Theme is not { Tokens.Family: ThemeFamily.Indigo } theme)
             return false;
         bool dark = theme.IsDark == true;
-        int background = theme.Background;
+        int background = theme.Background.Rgb;
         for (int i = 0; i < Charts.Drawing.TreemapPaint.Slots; i++) {
             int outline = Charts.Drawing.TreemapPaint.Outlines[i];
             // `slotTint`: the light theme's own pale fill; the dark theme has none, so the outline at 16 % over the page.
@@ -68,22 +68,22 @@ internal static class KanbanConfiguration {
                 int? color = null;
                 float? size = null;
                 if (VariableSlot(key, "kanbanColumnStroke", out int slot)) {
-                    if (VariableColor(value, theme.Background, ref color))
+                    if (VariableColor(value, theme.Background.Rgb, ref color))
                         stroke[slot] = color!.Value;
                 }
                 else if (VariableSlot(key, "kanbanColumnLabel", out slot)) {
-                    if (VariableColor(value, theme.Background, ref color))
+                    if (VariableColor(value, theme.Background.Rgb, ref color))
                         labels[slot] = color!.Value;
                 }
                 else if (VariableSlot(key, "kanbanColumn", out slot)) {
-                    if (VariableColor(value, theme.Background, ref color))
+                    if (VariableColor(value, theme.Background.Rgb, ref color))
                         column[slot] = color!.Value;
                 }
                 else if (key == "kanbanColumnOutlined" && value is "true" or "false")
                     outlined = value == "true";
                 else if (key == "kanbanColumnStrokeWidth" && VariableSize(value, ref size))
                     width = size!.Value;
-                else if (key == "kanbanLowPriorityColor" && VariableColor(value, theme.Background, ref color))
+                else if (key == "kanbanLowPriorityColor" && VariableColor(value, theme.Background.Rgb, ref color))
                     low = color;
             }
             for (int i = 0; i < Charts.Drawing.TreemapPaint.Slots; i++) {
@@ -97,7 +97,7 @@ internal static class KanbanConfiguration {
             labels.Fill(-1);
         for (int i = 0; i < Charts.Drawing.TreemapPaint.Slots; i++) {
             if (labels[i] < 0)
-                labels[i] = ReadableOn(fills[i], theme.Text);
+                labels[i] = ReadableOn(fills[i], theme.Text.Rgb);
         }
         return new(outlined, width, low);
     }

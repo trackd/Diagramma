@@ -140,13 +140,13 @@ internal sealed partial class FlowchartPixelLayout {
         foreach ((_, PixelText text, Vector2 place, int edge) in labels) {
             if (_options.Theme is { } labelTheme) {
                 float scale = _options.Font.Size / 16;
-                int stroke = _linkStyles[edge].Style.Stroke.IsDefault ? labelTheme.Line : _linkStyles[edge].Style.Stroke.Paint;
-                GraphDrawing.LabelFrame(scene, place, text.Size, scale, labelTheme.EdgeLabelBackground ?? labelTheme.Background, stroke, scale);
+                int stroke = (_linkStyles[edge].Style.Stroke.IsDefault ? labelTheme.Line : _linkStyles[edge].Style.Stroke.Paint).Rgb;
+                GraphDrawing.LabelFrame(scene, place, text.Size, scale, (labelTheme.EdgeLabelBackground ?? labelTheme.Background).Rgb, stroke, scale);
             }
             else
                 PixelClusters.Behind(scene, place, text.Size, EdgeLabelPadding, Under(place));
         }
-        title?.Draw(scene, new(width / 2, _options.Margin + (title.Size.Y / 2)), _options.Theme?.Heading ?? _options.Theme?.Title ?? PixelScene.Foreground, modernTitle ? LabelDecoration.None : LabelDecoration.Bold);
+        title?.Draw(scene, new(width / 2, _options.Margin + (title.Size.Y / 2)), (_options.Theme?.Heading ?? _options.Theme?.Title ?? PixelScene.Foreground).Rgb, modernTitle ? LabelDecoration.None : LabelDecoration.Bold);
         for (int i = 0; i < _boxes.Count; i++) {
             Box box = _boxes[i];
             var start = scene.Recorded;
@@ -173,7 +173,7 @@ internal sealed partial class FlowchartPixelLayout {
         }
         foreach ((_, PixelText text, Vector2 place, int edge) in labels) {
             var start = scene.Recorded;
-            text.Draw(scene, place, _linkStyles[edge].Style.Color.IsDefault ? _options.Theme?.EdgeLabelText ?? PixelScene.Foreground : _linkStyles[edge].Style.Color.Paint, _linkStyles[edge].Style.Decoration ?? LabelDecoration.None);
+            text.Draw(scene, place, (_linkStyles[edge].Style.Color.IsDefault ? _options.Theme?.EdgeLabelText ?? PixelScene.Foreground : _linkStyles[edge].Style.Color.Paint).Rgb, _linkStyles[edge].Style.Decoration ?? LabelDecoration.None);
             scene.Fade(start, _linkStyles[edge].Style, line: true);
         }
         for (int i = 0; i < count; i++)

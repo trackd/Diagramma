@@ -46,7 +46,7 @@ internal sealed class InfoParser : IDiagramParser, ITextLayout, ICaptionedTextLa
         float shift = MathF.Max(0, (width / 2) - 100);
         float x = 100 + shift, y = 40 - (font.Size * 0.35f);
         chart.Put(version, font, x, y, width,
-            options.Theme?.Text ?? PixelScene.Foreground, anchor: GeometryAnchor.Middle);
+            (options.Theme?.Text ?? PixelScene.Foreground).Rgb, anchor: GeometryAnchor.Middle);
         for (int i = 1; i < document.NodeCount; i++) {
             if (document.Row(i).Kind != SyntaxKind.InfoDiagram)
                 continue;

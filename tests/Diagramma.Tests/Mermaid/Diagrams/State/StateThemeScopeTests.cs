@@ -33,7 +33,7 @@ public sealed class StateThemeScopeTests {
         scene.Rasterize(raster, new RasterOptions { Labels = RasterLabels.Bake });
         int x = (int)((bounds.Min.X + bounds.Max.X) / 2);
         int y = (int)(bounds.Min.Y + 5);
-        int fill = DiagramTheme.Dark.NodeFill;
+        int fill = DiagramTheme.Dark.NodeFill.Rgb;
         Assert.Equal(new byte[] { (byte)(fill >> 16), (byte)(fill >> 8), (byte)fill, 255 }, raster.Pixels.Span.Slice((y * raster.Width + x) * 4, 4).ToArray());
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -88,7 +88,7 @@ public sealed class StateThemeScopeTests {
         // The family follows the theme drawn: a classic theme under a Mermaid 13 host stays classic.
         Assert.Equal(modern && name is "default" or "dark", scene.Theme.Tokens.Family != ThemeFamily.Classic);
         var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
-        Assert.Contains(svg.Descendants(), element => element.Name.LocalName == "rect" && (string?)element.Attribute("fill") == $"#{expected.NodeFill:x6}");
+        Assert.Contains(svg.Descendants(), element => element.Name.LocalName == "rect" && (string?)element.Attribute("fill") == $"#{expected.NodeFill.Rgb:x6}");
         Assert.Contains(scene.Parts, part => part.Id == "A" && part.Text == "Processing\nValidate the request");
         Assert.Contains(scene.Parts, part => part.Kind == ScenePartKind.Edge && scene.Parts[part.From].Id == "A" && scene.Parts[part.To].Id == "B");
         Assert.Equal(source, document.SourceText);

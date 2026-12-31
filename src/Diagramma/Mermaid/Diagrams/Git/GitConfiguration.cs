@@ -64,7 +64,7 @@ internal static class GitConfiguration {
         paint.BorderPalette = theme?.ReduxColorSlots == true;
         if (found is null)
             return paint;
-        int background = theme?.Background ?? 0xffffff;
+        int background = (theme?.Background ?? 0xffffff).Rgb;
         IReadOnlyDictionary<string, string> variables = options.ResolvedThemeVariables ?? found.Variables;
         foreach ((string key, string value) in variables) {
             bool read = key switch {

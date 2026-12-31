@@ -123,7 +123,7 @@ public sealed class FlowchartTransparencyTests {
         MermaidDocument document = context.ParseReused(head + body + style);
         Assert.True(((Diagramma.Mermaid.IPixelLayout)document.Parser!).Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var scene, out _));
         Assert.Empty(document.Diagnostics.ToArray());
-        Assert.All(scene.Labels, label => Assert.Equal(label.Value == faded ? alpha : 255, label.Alpha ?? 255));
+        Assert.All(scene.Labels, label => Assert.Equal(label.Value == faded ? alpha : 255, label.Color.Alpha));
         Assert.Contains(scene.Commands, command => command.Ink.Alpha == alpha);
         Assert.Contains(scene.Commands, command => command.Ink.Alpha == 255);
         Assert.Equal(Cells(head + body), Cells(head + body + style));

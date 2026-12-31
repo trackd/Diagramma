@@ -188,7 +188,7 @@ internal static partial class TimelineLayout {
         // The axis and connectors: 4 and 2 px under the cScale palettes, the theme's stroke width otherwise (layout/env.ts).
         float plainWidth = theme.Tokens.StrokeWidth;
         float axisWidth = paint == BoxPaint.Scale ? 4 : plainWidth, connectorWidth = paint == BoxPaint.Scale ? 2 : plainWidth;
-        IReadOnlyList<int> scale = slots && theme.IsDark == true && theme.RadarScale is { } light ? light : theme.Scale;
+        IReadOnlyList<RgbaColor> scale = slots && theme.IsDark == true && theme.RadarScale is { } light ? light : theme.Scale;
         Vector2[]? corners = null;
         // As in Mermaid 13, a word wider than its column stays whole and widens the column (D558); fitting to a narrow
         // width breaks it, as nothing else would fit it.
@@ -201,9 +201,9 @@ internal static partial class TimelineLayout {
         // darkened 75%, made to read on those pale fills; Mermaid 13 draws the lines on the dark canvas in that near-black too, so they
         // vanish. Diagramma keeps them in the line colour there (deliberate-differences.json, dark timeline lines under cScale).
         int ink = paint switch {
-            BoxPaint.Scale => slots && theme.IsDark == true && theme.TimelineClassicLabels is null ? theme.Line : ScaleLabel(11),
-            BoxPaint.Tinted => theme.Line,
-            _ => theme.NodeStroke,
+            BoxPaint.Scale => slots && theme.IsDark == true && theme.TimelineClassicLabels is null ? theme.Line.Rgb : ScaleLabel(11),
+            BoxPaint.Tinted => theme.Line.Rgb,
+            _ => theme.NodeStroke.Rgb,
         };
         if (down)
             return Down();
@@ -276,7 +276,7 @@ internal static partial class TimelineLayout {
         }
         else {
             chart.Begin(title, titleFont, center: titleX + shiftX + ((titleText?.Size.X ?? 0) / 2),
-                middle: 20 + shiftY - (titleFont.Size * 0.3f), color: chart.Options.Theme?.Text, runs: titleRuns);
+                middle: 20 + shiftY - (titleFont.Size * 0.3f), color: chart.Options.Theme?.Text.Rgb, runs: titleRuns);
         }
         for (int i = 0; i < left.Length; i++)
             left[i] += shiftX;
@@ -379,7 +379,7 @@ internal static partial class TimelineLayout {
             float shiftY = margin - (titleText is null ? axisTop : MathF.Min(axisTop, titleTop));
             if (titleText is not null && titleX < axisX && titleX + titleText.Size.X > axisX)
                 axisTop = MathF.Max(axisTop, titleTop + titleText.Size.Y);
-            chart.Begin(title, titleFont, center: titleX + shiftX + ((titleText?.Size.X ?? 0) / 2), middle: 20 + shiftY - (titleFont.Size * 0.3f), color: chart.Options.Theme?.Text, runs: titleRuns);
+            chart.Begin(title, titleFont, center: titleX + shiftX + ((titleText?.Size.X ?? 0) / 2), middle: 20 + shiftY - (titleFont.Size * 0.3f), color: chart.Options.Theme?.Text.Rgb, runs: titleRuns);
             axisX += shiftX;
             float pitch = MathF.Max(periodHeight, stackHeight) + rowGap, leftEdge = blocks + shiftX, end = content + shiftY;
             // The axis goes under the boxes, so its end is found first.
@@ -452,14 +452,14 @@ internal static partial class TimelineLayout {
         // fitted to a narrow width, the boxes are Diagramma's own and the label is centred.
         float LabelTop(float boxTop, float boxHeight, PixelText text, float offset) =>
             fitting ? boxTop + ((boxHeight - text.Size.Y) / 2) : boxTop + offset + font.Size - (lineHeight / 2);
-        int ScaleFill(int index) => slots ? scale[index % scale.Count] : chart.Color(index);
+        int ScaleFill(int index) => (slots ? scale[index % scale.Count] : chart.Color(index)).Rgb;
         // cScaleLabel: the classic theme's, an author's, else the modern family's: scaleLabelColor in light, the slot's fill
         // darkened 75% in dark (core theme/specs redux-color.ts, redux-dark-color.ts).
         int ScaleLabel(int index) => ThemeVariables.ScaleLabel(theme, index, ScaleFill(index));
         int TextColor(int index, bool eventBox) => paint switch {
             BoxPaint.Tinted => AuthoredLabel(index) ?? theme.SlotInk,
             BoxPaint.Scale => eventBox ? Lighten(ScaleLabel(index)) : ScaleLabel(index),
-            _ => eventBox ? Lighten(AuthoredLabel(index) ?? theme.NodeStroke) : AuthoredLabel(index) ?? theme.NodeStroke,
+            _ => (eventBox ? Lighten((AuthoredLabel(index) ?? theme.NodeStroke).Rgb) : AuthoredLabel(index) ?? theme.NodeStroke).Rgb,
         };
         // The colours an author's cScale<n> and cScaleLabel<n> give a slot outside the cScale palettes (render/paint.ts overrides).
         int? AuthoredScale(int index) => theme.TimelineSlots?[24 + (index % 12)];
@@ -482,7 +482,7 @@ internal static partial class TimelineLayout {
                 case BoxPaint.Tinted: {
                     // Tint and outline: an event is painted as its period, and nothing is brightened (render/paint.ts).
                     SceneStyle palette = theme.SlotStyle(index);
-                    int surface = theme.IsDark == true ? ThemeVariables.Mix(palette.Stroke.Rgb, theme.Background, 0.16) : palette.Fill.Rgb;
+                    int surface = theme.IsDark == true ? ThemeVariables.Mix(palette.Stroke.Rgb, theme.Background.Rgb, 0.16) : palette.Fill.Rgb;
                     // An authored timelineSlotFill<n> or timelineSlotBorder<n> paints the slot's boxes, and a cScale<n> both over them.
                     Outlined(x, y, w, h, r, AuthoredScale(index) ?? theme.TimelineSlots?[index % 12] ?? surface, AuthoredScale(index) ?? theme.TimelineSlots?[12 + (index % 12)] ?? palette.Stroke.Rgb, plainWidth, theme.CastsShadow);
                     break;
@@ -490,15 +490,15 @@ internal static partial class TimelineLayout {
                 case BoxPaint.Plain: {
                     // mainBkg outlined in the border palette's slot, or nodeBorder where the theme has none; the modern light theme,
                     // which has a fill palette too, fills the slot's colour. An event is 1.2 times brighter (v12 `.eventWrapper`).
-                    int border = AuthoredScale(index) ?? (slots ? theme.SlotStyle(index).Stroke.Rgb : theme.NodeStroke);
-                    int fill = AuthoredScale(index) ?? (slots && theme.IsDark != true && !theme.MonochromeSlots ? border : theme.NodeFill);
+                    int border = (AuthoredScale(index) ?? (slots ? theme.SlotStyle(index).Stroke.Rgb : theme.NodeStroke)).Rgb;
+                    int fill = (AuthoredScale(index) ?? (slots && theme.IsDark != true && !theme.MonochromeSlots ? border : theme.NodeFill)).Rgb;
                     Outlined(x, y, w, h, r, eventBox ? Lighten(fill) : fill, theme.ReduxColorSlots ? eventBox ? Lighten(border) : border : theme.OutlineInk(eventBox ? Lighten(border) : border), plainWidth, theme.CastsShadow);
                     break;
                 }
                 case BoxPaint.Scale when theme.Gradient is not null: {
                     // Under a gradient the boxes are the node fill with a 2 px outline and a 2 px rule in the border color (boxStrokes).
-                    Outlined(x, y, w, h, r, eventBox ? Lighten(AuthoredScale(index) ?? theme.NodeFill) : AuthoredScale(index) ?? theme.NodeFill, PixelScene.GradientOutline, 2, false);
-                    chart.Scene.StrokeLine(new(x, y + h), new(x + w, y + h), eventBox ? Lighten(theme.NodeStroke) : theme.NodeStroke, 2 * PixelScene.LinePixel);
+                    Outlined(x, y, w, h, r, (eventBox ? Lighten((AuthoredScale(index) ?? theme.NodeFill).Rgb) : AuthoredScale(index) ?? theme.NodeFill).Rgb, PixelScene.GradientOutline, 2, false);
+                    chart.Scene.StrokeLine(new(x, y + h), new(x + w, y + h), eventBox ? Lighten(theme.NodeStroke.Rgb) : theme.NodeStroke, 2 * PixelScene.LinePixel);
                     break;
                 }
                 default: {
@@ -506,7 +506,7 @@ internal static partial class TimelineLayout {
                     chart.Fill(x, y, w, h, fill, radius: r);
                     if (r > 0)
                         chart.Fill(x, y + r, w, h - r, fill);
-                    int rule = slots ? ThemeVariables.Invert(ScaleFill(index)) : theme.TimelineClassicRules?[index % 12] ?? ThemeVariables.Invert(ScaleFill(index));
+                    int rule = (slots ? ThemeVariables.Invert(ScaleFill(index)) : theme.TimelineClassicRules?[index % 12] ?? ThemeVariables.Invert(ScaleFill(index))).Rgb;
                     chart.Scene.StrokeLine(new(x, y + h), new(x + w, y + h), eventBox ? Lighten(rule) : rule, 3 * PixelScene.LinePixel);
                     break;
                 }
@@ -546,7 +546,7 @@ internal static partial class TimelineLayout {
     /// </summary>
     private static bool DrawDown(PixelChart chart, string? title, List<PixelTextLine>? titleRuns, List<Section> sections, List<Period> periods, bool multicolor) {
         // The title is in textColor, not titleColor (diagram-timeline render/paint.ts).
-        float y = chart.Begin(title, color: chart.Options.Theme?.Text, runs: titleRuns), gap = chart.Em(0.6f), pad = chart.Em(0.4f), margin = chart.Margin, wrap = chart.Em(9), boxes = chart.Em(7), events = chart.Em(7);
+        float y = chart.Begin(title, color: chart.Options.Theme?.Text.Rgb, runs: titleRuns), gap = chart.Em(0.6f), pad = chart.Em(0.4f), margin = chart.Margin, wrap = chart.Em(9), boxes = chart.Em(7), events = chart.Em(7);
         foreach (Period period in periods) {
             boxes = MathF.Max(boxes, Label(period.Text, period.Runs, wrap, true).Size.X + (pad * 2));
             foreach (var item in period.Events)

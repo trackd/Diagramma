@@ -48,7 +48,7 @@ internal static class RailroadConfiguration {
         Span<Setting> values = stackalloc Setting[(int)Key.Count];
         values.Clear();
         ReadNumbers(document, values);
-        int background = options.Theme?.Background ?? 0xffffff;
+        int background = (options.Theme?.Background ?? 0xffffff).Rgb;
         return new() {
             TerminalFill = Paint(document, values, Key.RailroadTerminalFill, background) ?? theme.TerminalFill,
             TerminalStroke = Paint(document, values, Key.RailroadTerminalStroke, background) ?? theme.TerminalStroke,

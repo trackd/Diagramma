@@ -381,9 +381,9 @@ public sealed class SvgEncoderTests {
         string themed = SvgEncoder.EncodeToString(scene, new RasterOptions(), new SvgOptions { CssVariables = true });
         XElement root = Parse(themed).Root!;
         Assert.Equal("mermaid mermaid-flowchart", (string?)root.Attribute("class"));
-        string theme = $"{scene.Theme!.NodeFill:x6}";
+        string theme = $"{scene.Theme!.NodeFill.Rgb:x6}";
         Assert.Contains($"fill=\"var(--mermaid-mainBkg,#{theme})\"", themed, StringComparison.Ordinal);
-        Assert.Contains($"var(--mermaid-nodeBorder,#{scene.Theme.NodeStroke:x6})", themed, StringComparison.Ordinal);
+        Assert.Contains($"var(--mermaid-nodeBorder,#{scene.Theme.NodeStroke.Rgb:x6})", themed, StringComparison.Ordinal);
         // Each part's region carries its kept class, with an inline paint a host's `.node rect` rule cannot fill.
         string?[] classes = [.. root.Descendants().Where(element => element.Attribute("data-part") is not null)
             .Select(element => (string?)element.Attribute("class"))];

@@ -1915,7 +1915,7 @@ public sealed class EventModelingTests {
         var builder = new PixelSceneBuilder();
         builder.Label(new GeometryLabel {
             X = 5, Y = 6, Width = 4, FontSize = 4, LineHeight = 6, FontFamily = face.Family,
-            FontFace = face, Value = "Hi", Color = 0xff0000, Alpha = 128,
+            FontFace = face, Value = "Hi", Color = new(0xff0000, 128),
         });
         var raster = new RgbaRaster();
         builder.Build(20, 20).Rasterize(raster, new RasterOptions { Scale = 2 });
@@ -2418,8 +2418,8 @@ public sealed class EventModelingTests {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("eventmodeling tf 1 evt Order", new PixelLayoutOptions { DefaultTheme = theme }));
         XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
-        string fill = $"#{ThemeVariables.Adjust(theme.Background, 0, 0, 5):x6}";
-        string stroke = $"#{ThemeVariables.Adjust(theme.Background, 0, 0, 12):x6}";
+        string fill = $"#{ThemeVariables.Adjust(theme.Background.Rgb, 0, 0, 5):x6}";
+        string stroke = $"#{ThemeVariables.Adjust(theme.Background.Rgb, 0, 0, 12):x6}";
         Assert.Contains(root.Descendants(svg + "rect"), element => (string?)element.Attribute("fill") == fill);
         Assert.Contains(root.Descendants(svg + "rect"), element => (string?)element.Attribute("stroke") == stroke);
     }

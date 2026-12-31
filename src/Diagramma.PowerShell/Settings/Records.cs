@@ -51,8 +51,7 @@ internal static class Records {
                 null when !property.PropertyType.IsValueType || type != property.PropertyType => null,
                 IDictionary table when type == typeof(IReadOnlyDictionary<string, string>) => Texts(table),
                 IDictionary table when property.GetValue(record) is { } inner => With(inner, table, parameter),
-                string color when type == typeof(int) && color.StartsWith('#') => Color(color, parameter),
-                string page when type == typeof(Diagramma.RgbaColor) => page.Equals("Transparent", StringComparison.OrdinalIgnoreCase) ? Diagramma.RgbaColor.Transparent : new(Color(page, parameter)),
+                string color when type == typeof(Diagramma.RgbaColor) => Color(color, parameter),
                 string culture when type == typeof(CultureInfo) => CultureInfo.GetCultureInfo(culture, predefinedOnly: true),
                 string zone when type == typeof(TimeZoneInfo) => TimeZoneInfo.FindSystemTimeZoneById(zone),
                 _ => LanguagePrimitives.ConvertTo(value, type, CultureInfo.InvariantCulture),
@@ -81,8 +80,8 @@ internal static class Records {
         { } other => LanguagePrimitives.ConvertTo<string>(other),
     };
 
-    /// <summary>A colour as a number: <c>#rgb</c>, <c>#rrggbb</c> or one of CSS's names.</summary>
-    internal static int Color(string text, string parameter) =>
-        Colors.TryRead(text, out int rgb) ? rgb
-            : throw new SettingException($"Invalid{parameter}Color", $"-{parameter}: '{Names.Clean(text)}' is not a colour. Write it as '#ff8800', '#f80' or a CSS name such as 'orange'.", text);
+    /// <summary>A colour from <c>#rgb</c>, <c>#rrggbb</c> or one of CSS's names.</summary>
+    internal static Diagramma.RgbaColor Color(string text, string parameter) =>
+        Diagramma.RgbaColor.TryParse(text, out Diagramma.RgbaColor color) && (color.IsOpaque || color == Diagramma.RgbaColor.Transparent) ? color
+            : throw new SettingException($"Invalid{parameter}Color", $"-{parameter}: '{Names.Clean(text)}' is not a colour. Write it as '#ff8800', '#f80', 'transparent' or a CSS name such as 'orange'.", text);
 }

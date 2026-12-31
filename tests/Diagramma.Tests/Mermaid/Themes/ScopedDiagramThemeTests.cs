@@ -63,8 +63,8 @@ public sealed class ScopedDiagramThemeTests {
         using var context = new MermaidParserContext();
         var scene = Arrange(context.ParseReused("%%{init:{\"usecase\":{\"theme\":\"dark\"}}}%%\n" + Body("usecase")), true);
         var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
-        string fill = "#" + scene.Theme!.NodeFill.ToString("x6", CultureInfo.InvariantCulture);
-        string text = "#" + scene.Theme.NodeText.ToString("x6", CultureInfo.InvariantCulture);
+        string fill = "#" + scene.Theme!.NodeFill.Rgb.ToString("x6", CultureInfo.InvariantCulture);
+        string text = "#" + scene.Theme.NodeText.Rgb.ToString("x6", CultureInfo.InvariantCulture);
         string slotFill = "#" + scene.Theme.SlotStyle(1).Fill.Rgb.ToString("x6", CultureInfo.InvariantCulture);
         Assert.Contains(svg.Descendants(), element => (string?)element.Attribute("fill") == fill || (string?)element.Attribute("fill") == slotFill);
         Assert.Contains(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Read" && (string?)element.Attribute("fill") == text);

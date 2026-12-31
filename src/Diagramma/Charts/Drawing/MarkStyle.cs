@@ -24,22 +24,22 @@ internal readonly record struct MarkStyle(RgbaColor Fill, int Ink, float Outline
         // Without a theme nothing says what the page is.
         if (theme is null)
             return new(new(color, alpha), color, OutlineWidth);
-        int ink = given ? color : Visible(color, theme.Background, keepHue: true);
+        int ink = given ? color : Visible(color, theme.Background.Rgb, keepHue: true);
         if (!given && ground is { } behind)
             ink = Visible(ink, behind, keepHue: true);
         alpha = ReadableAlpha(color, theme, alpha);
-        int tint = PixelChart.ContrastRatio(color, theme.Background) < PaleContrast ? color : ThemeVariables.Mix(color, theme.Background, alpha / 255.0);
+        int tint = PixelChart.ContrastRatio(color, theme.Background.Rgb) < PaleContrast ? color : ThemeVariables.Mix(color, theme.Background.Rgb, alpha / 255.0);
         return new(new(tint), ink, OutlineWidth);
     }
 
     /// <summary>The most of a colour, up to <paramref name="alpha"/>, that may lie on the page under the theme's text and leave it <paramref name="least"/>:1.</summary>
     internal static byte ReadableAlpha(int color, DiagramTheme? theme, byte alpha, double least = 4.5) {
-        if (theme is null || PixelChart.ContrastRatio(theme.Text, theme.Background) < least)
+        if (theme is null || PixelChart.ContrastRatio(theme.Text.Rgb, theme.Background.Rgb) < least)
             return alpha;
         int low = 0, high = alpha;
         while (low < high) {
             int middle = (low + high + 1) / 2;
-            if (PixelChart.ContrastRatio(theme.Text, ThemeVariables.Mix(color, theme.Background, middle / 255.0)) >= least)
+            if (PixelChart.ContrastRatio(theme.Text.Rgb, ThemeVariables.Mix(color, theme.Background.Rgb, middle / 255.0)) >= least)
                 low = middle;
             else
                 high = middle - 1;

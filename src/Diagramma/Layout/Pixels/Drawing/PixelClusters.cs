@@ -32,14 +32,14 @@ internal static class PixelClusters {
     /// <summary>What a group looks like under its title: its fill, or its mix with the page where the author's is translucent.</summary>
     internal static int? Ground(int? fill, in SceneStyle style, DiagramTheme? theme) =>
         fill is { } color && (style.FillOpacity ?? 255) * (style.Opacity ?? 255) is < 255 * 255 and int share
-            ? ThemeVariables.Mix(color, theme?.Background ?? 0xffffff, share / (255.0 * 255)) : fill;
+            ? ThemeVariables.Mix(color, (theme?.Background ?? 0xffffff).Rgb, share / (255.0 * 255)) : fill;
 
     /// <summary>
     /// The color of a text on an author's fill, as Mermaid 13's <c>ink</c>: the theme's where its node text reads on that fill,
     /// else black or white. An author's color stays.
     /// </summary>
     internal static SceneStyle Ink(in SceneStyle authored, DiagramTheme theme) =>
-        !authored.Color.IsDefault || !PixelChart.Ground(authored.Fill, theme.Background, out int ground) || PixelChart.ContrastRatio(theme.NodeText, ground) >= 4.5
+        !authored.Color.IsDefault || !PixelChart.Ground(authored.Fill, theme.Background.Rgb, out int ground) || PixelChart.ContrastRatio(theme.NodeText.Rgb, ground) >= 4.5
             ? authored : authored with { Color = TextColor.Of(PixelChart.ReadableContrast(ground)) };
 
     /// <summary>
@@ -52,8 +52,8 @@ internal static class PixelClusters {
         DiagramTheme defaults = theme.ModernDefaults;
         if (theme.ClusterFill == defaults.ClusterFill || theme.Title != defaults.Title && theme.Title != theme.Text)
             return authored;
-        double title = PixelChart.ContrastRatio(theme.Title, theme.ClusterFill);
-        return title >= 4.5 || title >= PixelChart.ContrastRatio(theme.Background, theme.ClusterFill) ? authored : authored with { Color = TextColor.Of(theme.Background) };
+        double title = PixelChart.ContrastRatio(theme.Title.Rgb, theme.ClusterFill.Rgb);
+        return title >= 4.5 || title >= PixelChart.ContrastRatio(theme.Background.Rgb, theme.ClusterFill.Rgb) ? authored : authored with { Color = TextColor.Of(theme.Background) };
     }
 
     /// <summary>
@@ -61,7 +61,7 @@ internal static class PixelClusters {
     /// row, else the text color, else the page color where that reads better.
     /// </summary>
     internal static int RowInk(int row, DiagramTheme theme) {
-        return Reads(Reads(theme.NodeText, theme.Text), theme.Background);
+        return Reads(Reads(theme.NodeText.Rgb, theme.Text.Rgb), theme.Background.Rgb);
 
         // Mermaid's contrast(row, a, b): a, unless it misses AA on the row and b reads better.
         int Reads(int a, int b) {

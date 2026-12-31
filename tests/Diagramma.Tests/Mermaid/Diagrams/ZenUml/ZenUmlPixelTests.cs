@@ -160,7 +160,7 @@ public sealed class ZenUmlPixelTests {
         scene.Rasterize(raster, new RasterOptions { Labels = RasterLabels.Overlay, Background = 0xffffff });
         for (int y = (int)MathF.Ceiling(label.Y - label.LineHeight / 2 + 1); y < label.Y + label.LineHeight / 2 - 3; y++) { // the text's box ends on the message line
             ReadOnlySpan<byte> color = raster.Pixels.Span.Slice((y * raster.Width + x) * 4, 4);
-            int expected = DiagramTheme.Classic.Background;
+            int expected = DiagramTheme.Classic.Background.Rgb;
             Assert.True(color[0] == (expected >> 16 & 255) && color[1] == (expected >> 8 & 255) && color[2] == (expected & 255),
                 $"Lifeline remained behind message at {x},{y}: {color[0]},{color[1]},{color[2]} expected {expected:X6}.");
         }

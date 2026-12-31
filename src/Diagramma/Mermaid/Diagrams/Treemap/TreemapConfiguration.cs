@@ -33,14 +33,14 @@ internal static class TreemapConfiguration {
             return Charts.Drawing.TreemapPaint.Resolve(theme, theme.Tokens.Family == ThemeFamily.Indigo, authored);
         Found found = Read(document);
         foreach ((string key, string value) in options.ResolvedThemeVariables ?? found.Variables)
-            if (!TreemapVariable(key, value, theme.Background, ref authored))
+            if (!TreemapVariable(key, value, theme.Background.Rgb, ref authored))
                 VariableWarning(document, found, key);
         // Mermaid 13's default and dark themes tint; the classic, redux and neo families draw v12's translucent rects. The tinted
         // table reads Mermaid 13's own base colors under the author's, not a classic theme derived from them.
         bool indigo = theme.Tokens.Family == ThemeFamily.Indigo && found.Theme is null or "default" or "dark";
         // The text colour of the light default theme is its primaryTextColor; the dark one writes it.
         if (indigo && theme.IsDark != true && (options.ResolvedThemeVariables ?? found.Variables).ContainsKey("primaryTextColor"))
-            authored.Text ??= theme.Text;
+            authored.Text ??= theme.Text.Rgb;
         return Charts.Drawing.TreemapPaint.Resolve(indigo ? theme.ModernDefaults : theme, indigo, authored);
     }
     /// <summary>Reads one theme variable the treemap draws with; <see langword="false"/> when it is one but its value is unreadable.</summary>

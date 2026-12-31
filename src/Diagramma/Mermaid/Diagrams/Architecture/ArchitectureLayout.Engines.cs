@@ -243,8 +243,8 @@ internal static partial class ArchitectureLayout {
                 reverse ? edges[i].To : edges[i].From, reverse ? edges[i].From : edges[i].To,
                 edges[i].FromArrow != edges[i].Arrow, edges[i].SourceSpan, astReversed: reverse), [.. route]);
             // Square corners, whatever the layout (render/edges.ts). archEdgeWidth, 3 unset, in every family (diagram-architecture theme/table.ts).
-            int line = chart.Options.Theme?.ArchitectureEdge ?? PixelScene.Foreground;
-            int arrow = chart.Options.Theme?.ArchitectureArrow ?? chart.Options.Theme?.ArchitectureEdge ?? PixelScene.Foreground;
+            int line = (chart.Options.Theme?.ArchitectureEdge ?? PixelScene.Foreground).Rgb;
+            int arrow = (chart.Options.Theme?.ArchitectureArrow ?? chart.Options.Theme?.ArchitectureEdge ?? PixelScene.Foreground).Rgb;
             PixelRouter.Draw(chart.Scene, route, false, false, line, (chart.Options.Theme?.ArchitectureEdgeWidth ?? 3) * PixelScene.LinePixel, false, cornerRadius: 0);
             if (edges[i].FromArrow)
                 Arrow(chart, route[0], alongRoute ? Back(route, true, edges[i].FromPort) : Way(edges[i].FromPort), arrow);

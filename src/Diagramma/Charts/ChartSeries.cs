@@ -39,11 +39,12 @@ public sealed class ChartSeries {
     }
     /// <summary>The name in the legend; a series without one is not in it. An empty name counts as none.</summary>
     public string? Name { get => _name; set => _name = ChartModel.Text(value); }
-    /// <summary>The colour as 0xRRGGBB, or null for the next of the theme's.</summary>
-    /// <exception cref="ArgumentOutOfRangeException">It is not from 0 to 0xFFFFFF.</exception>
-    public int? Color {
+    /// <summary>The colour, such as <c>0xE8F5E9</c>, or null for the next of the theme's.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">It is not from 0 to 0xFFFFFF, or it has an opacity.</exception>
+    public RgbaColor? Color {
         get => _color;
-        set => _color = value is < 0 or > 0xFFFFFF ? throw new ArgumentOutOfRangeException(nameof(value), value, "A colour is from 0 to 0xFFFFFF.") : value;
+        set => _color = value is { } color && ((uint)color.Rgb > 0xFFFFFF || !color.IsOpaque)
+            ? throw new ArgumentOutOfRangeException(nameof(value), value, "A series has an opaque colour from 0 to 0xFFFFFF.") : value?.Rgb;
     }
     /// <summary>The colour of a source, which can also be one of the scene's own.</summary>
     internal int? Ink { init => _color = value; }

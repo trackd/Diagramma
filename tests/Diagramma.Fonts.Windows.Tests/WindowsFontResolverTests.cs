@@ -18,7 +18,7 @@ public sealed class WindowsFontResolverTests {
         string source = (sourceFamily ? "%%{init:{\"fontFamily\":\"Arial\"}}%%\n" : string.Empty)
             + "zenuml\n@Actor Client as \"Client Å\"\nClient->Api: العربية request\nRecord result = Api.read()";
         using var context = new MermaidParserContext();
-        var document = context.Parse(source);
+        var document = context.ParseReused(source);
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
             Theme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
             Width = 300, FontResolver = new WindowsFontResolver(),

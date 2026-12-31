@@ -119,7 +119,7 @@ internal static class RequirementLayout {
         int? Color(string key) {
             if (!variables.TryGetValue(key, out string? value))
                 return null;
-            if (ThemeVariables.TryColor(value, theme.Background, out int color))
+            if (ThemeVariables.TryColor(value, theme.Background.Rgb, out int color))
                 return color;
             Warn(key);
             return null;

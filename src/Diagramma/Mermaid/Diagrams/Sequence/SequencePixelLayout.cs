@@ -214,9 +214,9 @@ internal sealed class SequencePixelLayout {
     private float GlyphBand => _options.Theme?.SequenceGlyphBand ?? Tokens.Sequence.GlyphBand;
     private const float GlyphGap = 6, StackOffset = 6;
     // The dark theme's own white messages and frame border give way to a line and a border a host sets over it.
-    private int SignalColor => Role(_options.Theme!.SequenceSignal, _options.Theme.ModernDefaults.SequenceSignal, _options.Theme.Line, _options.Theme.ModernDefaults.Line);
-    private int SignalTextColor => _options.Theme!.SequenceSignalText ?? _options.Theme.Text;
-    private int FragmentBorder => Role(_options.Theme!.SequenceFragmentBorder, _options.Theme.ModernDefaults.SequenceFragmentBorder, _options.Theme.ActorStroke, _options.Theme.ModernDefaults.ActorStroke);
+    private int SignalColor => Role(_options.Theme!.SequenceSignal?.Rgb, _options.Theme.ModernDefaults.SequenceSignal?.Rgb, _options.Theme.Line.Rgb, _options.Theme.ModernDefaults.Line.Rgb);
+    private int SignalTextColor => (_options.Theme!.SequenceSignalText ?? _options.Theme.Text).Rgb;
+    private int FragmentBorder => Role(_options.Theme!.SequenceFragmentBorder?.Rgb, _options.Theme.ModernDefaults.SequenceFragmentBorder?.Rgb, _options.Theme.ActorStroke.Rgb, _options.Theme.ModernDefaults.ActorStroke.Rgb);
     private int Role(int? own, int? theme, int general, int themeGeneral) =>
         own is { } color && (_options.Theme!.SlotsOverAuthored || own != theme || general == themeGeneral) ? color : general;
     // actorRadius: 6 in the redux family, 3 in the classic one (diagram-sequence theme/table.ts NEO, CLASSIC).
@@ -1397,7 +1397,7 @@ internal sealed class SequencePixelLayout {
             // Inside the border, so erasing on a transparent image leaves the border whole; up to it where the note casts a
             // shadow, which falls from the two together. A bar may run behind a note.
             Vector2 inset = casts ? default : Vector2.One;
-            Fill(scene, item.Min + inset, item.Max - inset, 0, new(_options.Theme?.NoteFill ?? PixelScene.Backdrop), casts);
+            Fill(scene, item.Min + inset, item.Max - inset, 0, new((_options.Theme?.NoteFill ?? PixelScene.Backdrop).Rgb), casts);
             scene.StrokeRectangle(item.Min, item.Max, 0, _options.Theme?.NoteStroke ?? PixelScene.Foreground, Thin);
         }
         for (int i = 0; i < _columns.Count; i++) {
@@ -1421,7 +1421,7 @@ internal sealed class SequencePixelLayout {
     /// <summary>All text: the title, group and participant names, fragment labels, messages, notes and numbers.</summary>
     private void DrawTexts(PixelSceneBuilder scene, in DrawState state) {
         const LabelDecoration heading = LabelDecoration.None;
-        _title?.Draw(scene, new(state.Width / 2, MathF.Min(state.TitleHeight - 20 * _options.Font.Size / 16, state.TitleHeight + state.MarginY - _title.Size.Y / 2)), _options.Theme!.Text, heading);
+        _title?.Draw(scene, new(state.Width / 2, MathF.Min(state.TitleHeight - 20 * _options.Font.Size / 16, state.TitleHeight + state.MarginY - _title.Size.Y / 2)), _options.Theme!.Text.Rgb, heading);
         for (int g = 0; g < _groups.Count; g++) {
             (float left, float right) = GroupSpan(g);
             if (left <= right)
@@ -1440,15 +1440,15 @@ internal sealed class SequencePixelLayout {
             if (frame.IsRect)
                 continue;
             float middle = frame.Top + (frame.TagHeight / 2);
-            int labelColor = _options.Theme!.SequenceFragmentLabel ?? _options.Theme.ActorText;
+            int labelColor = (_options.Theme!.SequenceFragmentLabel ?? _options.Theme.ActorText).Rgb;
             new PixelText(frame.Keyword.AsMemory(), FrameFont, float.PositiveInfinity, _fonts.MessageBold, FrameLineHeight).Draw(scene, new(frame.Left + (frame.TagWidth / 2), middle), labelColor, MessageDecoration);
             if (frame.Label is { } label)
                 DrawBracketedCaption(scene, label, new((frame.Left + frame.Right + frame.TagWidth) / 2,
-                    frame.Top + (_boxTextMargin ?? 5) + label.Size.Y / 2), _options.Theme.SequenceFragmentText ?? _options.Theme.ActorText);
+                    frame.Top + (_boxTextMargin ?? 5) + label.Size.Y / 2), (_options.Theme.SequenceFragmentText ?? _options.Theme.ActorText).Rgb);
         }
         foreach (Item item in _items) {
             if (item.Kind == ItemKind.Branch && item.Text is { } branch)
-                DrawBracketedCaption(scene, branch, new((item.Frame!.Left + item.Frame.Right) / 2, item.Y + (_boxTextMargin ?? 5) + (branch.Size.Y / 2)), _options.Theme!.SequenceFragmentText ?? _options.Theme.ActorText);
+                DrawBracketedCaption(scene, branch, new((item.Frame!.Left + item.Frame.Right) / 2, item.Y + (_boxTextMargin ?? 5) + (branch.Size.Y / 2)), (_options.Theme!.SequenceFragmentText ?? _options.Theme.ActorText).Rgb);
             else if (item.IsSelf && item.Kind == ItemKind.Message)
                 item.Text?.Draw(scene, new(item.Min.X + (item.Text.Size.X / 2), (item.Min.Y + item.Max.Y) / 2), SignalTextColor, MessageDecoration);
             else {
@@ -1461,12 +1461,12 @@ internal sealed class SequencePixelLayout {
                         _ => center.X,
                     };
                 }
-                item.Text?.Draw(scene, center, item.Kind == ItemKind.Note && _options.Theme is { } theme ? theme.NoteText : item.Kind == ItemKind.Message ? SignalTextColor : PixelScene.Foreground,
+                item.Text?.Draw(scene, center, item.Kind == ItemKind.Note && _options.Theme is { } theme ? theme.NoteText.Rgb : item.Kind == ItemKind.Message ? SignalTextColor : PixelScene.Foreground,
                     item.Kind == ItemKind.Note ? NoteDecoration : MessageDecoration);
             }
             if (item.Number is { } number) {
-                int ink = _options.Theme?.SequenceSignal ?? _options.Theme?.Text ?? 0;
-                item.NumberText!.Draw(scene, new(NumberX(item), item.Y), _options.Theme?.SequenceNumber ?? NumberInk(ink), MessageDecoration);
+                int ink = (_options.Theme?.SequenceSignal ?? _options.Theme?.Text ?? 0).Rgb;
+                item.NumberText!.Draw(scene, new(NumberX(item), item.Y), (_options.Theme?.SequenceNumber ?? NumberInk(ink)).Rgb, MessageDecoration);
             }
         }
     }
@@ -1476,7 +1476,7 @@ internal sealed class SequencePixelLayout {
     private int NumberInk(int circle) {
         if (_options.Theme is { Tokens.Family: not ThemeFamily.Classic })
             // `lineTextColor`, the theme's line colour inverted, also where its messages have a colour of their own.
-            return PixelChart.ReadableOn(_options.Theme.Line ^ 0xffffff, circle);
+            return PixelChart.ReadableOn(_options.Theme.Line.Rgb ^ 0xffffff, circle);
         int brightness = (((circle >> 16) & 255) * 299) + (((circle >> 8) & 255) * 587) + ((circle & 255) * 114);
         return brightness >= 128000 ? 0x000000 : 0xffffff;
     }
@@ -1587,8 +1587,8 @@ internal sealed class SequencePixelLayout {
 
     /// <summary>A lifeline, leaving out the frame titles it would run through.</summary>
     private void DrawLifeline(PixelSceneBuilder scene, float x, float at, float end) {
-        int actorLine = _options.Theme!.SequenceActorLine ?? (SlotsOverAuthored ? SignalColor
-            : _options.Theme.ActorStroke == _options.Theme.ModernDefaults.ActorStroke ? SignalColor : _options.Theme.ActorStroke);
+        int actorLine = (_options.Theme!.SequenceActorLine ?? (SlotsOverAuthored ? SignalColor
+            : _options.Theme.ActorStroke == _options.Theme.ModernDefaults.ActorStroke ? SignalColor : _options.Theme.ActorStroke)).Rgb;
         foreach (Frame frame in _frames) {
             if (frame.IsRect || frame.Label is not { } label)
                 continue;
@@ -1608,7 +1608,7 @@ internal sealed class SequencePixelLayout {
     }
 
     // Every name, a figure's below it included, takes actorTextColor.
-    private int Name(Column column) => _options.Theme!.ActorText;
+    private int Name(Column column) => _options.Theme!.ActorText.Rgb;
 
     private void DrawFrame(PixelSceneBuilder scene, Frame frame) {
         if (frame.IsRect)
@@ -1686,9 +1686,9 @@ internal sealed class SequencePixelLayout {
     /// </summary>
     private void DrawParticipant(PixelSceneBuilder scene, Column column, float y, int index, bool footer) {
         SceneStyle? slot = ParticipantSlots ? _options.Theme!.SlotStyle(index) : null;
-        int stroke = slot?.Stroke.Rgb ?? _options.Theme?.ActorStroke ?? PixelScene.Foreground;
+        int stroke = (slot?.Stroke.Rgb ?? _options.Theme?.ActorStroke ?? PixelScene.Foreground).Rgb;
         // A dark theme's palette has borders and no fills: the box keeps `actorBkg` (diagram-sequence render/render.ts).
-        int? fill = _options.Theme is { IsDark: true } night ? night.ActorFill : slot?.Fill.Rgb ?? _options.Theme?.ActorFill;
+        int? fill = _options.Theme is { IsDark: true } night ? night.ActorFill.Rgb : slot?.Fill.Rgb ?? _options.Theme?.ActorFill.Rgb;
         bool casts = _options.Theme?.CastsShadow == true;
         float boxStroke = (_options.Theme?.Tokens ?? ThemeTokens.Classic).StrokeWidth * Thin;
         const float figureStroke = Thick;
@@ -1933,7 +1933,7 @@ internal sealed class SequencePixelLayout {
                 scene.FillEllipse(toAt, new(CentralRadius), SignalColor);
             if (item.Number is { } number) {
                 float radius = NumberRadius;
-                int ink = _options.Theme?.SequenceSignal ?? _options.Theme?.Text ?? PixelScene.Foreground;
+                int ink = (_options.Theme?.SequenceSignal ?? _options.Theme?.Text ?? PixelScene.Foreground).Rgb;
                 Vector2 center = new(NumberX(item), item.Y);
                 if (number.Length > 5 && item.NumberText is { } text) {
                     Vector2 half = new(MathF.Max(radius, (text.Size.X / 2) + (_options.Font.Size * 0.375f)), radius);

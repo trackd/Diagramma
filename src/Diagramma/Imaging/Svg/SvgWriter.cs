@@ -619,7 +619,7 @@ internal ref struct SvgWriter : IGeometrySink {
         bool bold = (label.Decoration & LabelDecoration.Bold) != 0;
         SvgTextPaint need = new() {
             Family = string.IsNullOrEmpty(label.FontFamily) ? _fontFamily : label.FontFamily, Size = label.FontSize, Spacing = label.LetterSpacing,
-            Fill = label.Color, Alpha = label.Alpha ?? 255, Anchor = label.Anchor, Italic = (label.Decoration & LabelDecoration.Italic) != 0,
+            Fill = label.Color.Rgb, Alpha = label.Color.Alpha, Anchor = label.Anchor, Italic = (label.Decoration & LabelDecoration.Italic) != 0,
             // The author's weight names text in the face it is drawn in; a word bold on its own, or a row that is regular, keeps that.
             Weight = label.Weight != 0 && bold == label.Weight >= 600 ? label.Weight : bold ? SvgTextPaint.Bold : (ushort)0,
         };

@@ -152,7 +152,7 @@ internal static partial class ThemeReader {
                     document.Report(DiagnosticSeverity.Warning, span, DiagnosticCode.ThemeVariableDropped, message, default);
         if (kind == DiagramFamily.Journey)
             foreach ((string key, string value) in found.Variables)
-                if (JourneyThemeColors.IsOption(key) && !ThemeVariables.TryColor(value, options.Theme?.Background ?? 0xffffff, out _))
+                if (JourneyThemeColors.IsOption(key) && !ThemeVariables.TryColor(value, (options.Theme?.Background ?? 0xffffff).Rgb, out _))
                     SequenceWarning(document, found.VariableSpans[key]);
         if (kind == DiagramFamily.Agentflow)
             return Outlines(document, found, EdgeLabels(document, found, ModernTheme(document, found, resolvedOptions)));
@@ -220,7 +220,7 @@ internal static partial class ThemeReader {
     private static DiagramTheme NodeInk(DiagramTheme theme, string name) =>
         name is "dark" or "base" || name.EndsWith("-dark", StringComparison.Ordinal)
             || name.EndsWith("-dark-color", StringComparison.Ordinal)
-            ? theme : theme with { NodeText = Contrast(theme.NodeFill, theme.NodeText, Contrast(theme.NodeFill, 0x000000, 0xffffff)) };
+            ? theme : theme with { NodeText = Contrast(theme.NodeFill.Rgb, theme.NodeText.Rgb, Contrast(theme.NodeFill.Rgb, 0x000000, 0xffffff)) };
 
     /// <summary>
     /// ER's classic row fills and their ink as the author set them (diagram-er theme/table.ts rowOdd, rowEven, erRowOddTextColor,
@@ -242,7 +242,7 @@ internal static partial class ThemeReader {
         // A theme without row fills shows the entity's in its rows until an author sets one; the light palettes fill the whole entity.
         if (theme.EntityRows is null && theme is { ReduxColorSlots: true, IsDark: not true })
             return theme;
-        (int Odd, int Even) rows = theme.EntityRows ?? (theme.NodeFill, theme.NodeFill);
+        (int Odd, int Even) rows = theme.EntityRows ?? (theme.NodeFill.Rgb, theme.NodeFill.Rgb);
         int? odd = Color("rowOdd"), even = Color("rowEven"), oddInk = Color("erRowOddTextColor"), evenInk = Color("erRowEvenTextColor");
         if (theme.EntityRows is null && odd is null && even is null)
             return theme;
@@ -252,7 +252,7 @@ internal static partial class ThemeReader {
         int? Color(string key) {
             if (!found.Variables.TryGetValue(key, out string? value))
                 return null;
-            if (ThemeVariables.TryColor(value, theme.Background, out int color))
+            if (ThemeVariables.TryColor(value, theme.Background.Rgb, out int color))
                 return color;
             VariableWarning(document, found, key);
             return null;
@@ -367,7 +367,7 @@ internal static partial class ThemeReader {
         if (!text.HasValue && fill is { } tag)
             text = LabelInk(theme, tag);
         // A tag nobody wrote is the page's colour (edgeLabelBackground: background), so an author's page re-inks it alike.
-        else if (!text.HasValue && theme.EdgeLabelBackground is null && variables.ContainsKey("background") && LabelInk(theme, theme.Background) is var ink13 && ink13 != theme.Text)
+        else if (!text.HasValue && theme.EdgeLabelBackground is null && variables.ContainsKey("background") && LabelInk(theme, theme.Background.Rgb) is var ink13 && ink13 != theme.Text)
             text = ink13;
         return text.HasValue || fill.HasValue ? options with { Theme = theme with {
             EdgeLabelText = text ?? theme.EdgeLabelText, EdgeLabelBackground = fill ?? theme.EdgeLabelBackground,
@@ -377,7 +377,7 @@ internal static partial class ThemeReader {
             string key = variables.ContainsKey(name) ? name : fallback;
             if (!variables.TryGetValue(key, out string? value))
                 return null;
-            if (ThemeVariables.TryColor(value, theme.Background, out int color))
+            if (ThemeVariables.TryColor(value, theme.Background.Rgb, out int color))
                 return color;
             VariableWarning(document, found, key);
             return null;
@@ -385,7 +385,7 @@ internal static partial class ThemeReader {
     }
 
     /// <summary>An edge-label tag's ink: contrast(tag, textColor, contrast(tag, #000000, #ffffff)), every type's theme table rule.</summary>
-    internal static int LabelInk(DiagramTheme theme, int tag) => Contrast(tag, theme.Text, Contrast(tag, 0x000000, 0xffffff));
+    internal static int LabelInk(DiagramTheme theme, int tag) => Contrast(tag, theme.Text.Rgb, Contrast(tag, 0x000000, 0xffffff));
 
     // Mermaid's contrast(bg, a, b) (core/src/theme/dsl.ts): a, unless it misses AA on bg and b reads better.
     private static int Contrast(int ground, int color, int other) {
@@ -452,7 +452,7 @@ internal static partial class ThemeReader {
         if (redux || neo)
             theme = theme with {
                 PrimaryBorder = variables.ContainsKey("primaryBorderColor") ? theme.PrimaryBorder : dark ? 0xcccccc : neo ? 0xb3b3b3 : 0x28253d,
-                PrimaryText = variables.ContainsKey("primaryTextColor") ? theme.PrimaryText : theme.NodeText,
+                PrimaryText = variables.ContainsKey("primaryTextColor") ? theme.PrimaryText : theme.NodeText.Rgb,
             };
         return options with { Theme = theme with { ReduxColorSlots = name is "redux-color" or "redux-dark-color", IsDark = dark || theme.IsDark == true,
             Tokens = neo ? ThemeTokens.Neo : redux ? ThemeTokens.Redux : theme.Tokens } };

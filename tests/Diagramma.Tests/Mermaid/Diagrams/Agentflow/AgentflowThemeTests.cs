@@ -52,7 +52,7 @@ public sealed class AgentflowThemeTests {
                 // 13.0.0's `default` theme draws #1f2240 text.
                 string? expectedText = text.GetString();
                 if (!entry.GetProperty("source").GetString()!.Contains("theme", StringComparison.Ordinal) && expectedText == "#1f2240")
-                    expectedText = $"#{options.DefaultTheme!.NodeText:x6}";
+                    expectedText = $"#{options.DefaultTheme!.NodeText.Rgb:x6}";
                 Assert.Equal(expectedText, $"#{box.Color:x6}");
             }
             if (node.TryGetProperty("fontSize", out JsonElement fontSize))

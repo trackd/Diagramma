@@ -65,6 +65,9 @@ public readonly record struct TextColor {
         return new(rgb);
     }
 
+    /// <inheritdoc cref="Of(int)"/>
+    internal static TextColor Of(RgbaColor color) => Of(color.Rgb);
+
     /// <summary>A theme's color: as <see cref="FromRgb(int)"/>, and transparent for one that paints nothing (<see cref="RgbaColor.Unpainted"/>).</summary>
     internal static TextColor Of(int rgb) => rgb >> 24 == 1 ? FromInk(default) : FromRgb(rgb);
 

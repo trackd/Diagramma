@@ -40,7 +40,7 @@ public sealed partial class ChartRuleTests {
         foreach (DiagramTheme theme in new[] { DiagramTheme.Classic, DiagramTheme.ClassicDark, DiagramTheme.Default, DiagramTheme.Dark })
             foreach ((int width, int height) in new[] { (640, 400), (0, 0) }) {
                 ChartView view = model.Arrange(new ChartSettings { Width = width, Height = height, Theme = theme });
-                var drawn = new Drawn(theme.Background, view.Texts.Size) {
+                var drawn = new Drawn(theme.Background.Rgb, view.Texts.Size) {
                     // The cells of a map are as strong as their values, and the quarters are the ground of a quadrant; both have rules of their own.
                     Ground = kind == "Heatmap" ? new Vector2(2) : kind == "Quadrant" ? new Vector2(16) : null,
                 };
@@ -60,7 +60,7 @@ public sealed partial class ChartRuleTests {
                     continue;
                 var series = new ChartSeries(ChartData.From(new double[] { 9, 1, 9, 0, 8, 1 }), kind) { Color = 0x0000c0, LineWidth = width };
                 ChartView view = new ChartModel { Horizontal = horizontal, Plots = { series } }.Arrange(new ChartSettings { Width = 480, Height = 300, Theme = DiagramTheme.Default });
-                var drawn = new Drawn(DiagramTheme.Default.Background, view.Texts.Size);
+                var drawn = new Drawn(DiagramTheme.Default.Background.Rgb, view.Texts.Size);
                 view.Scene.Draw(new RasterOptions(), ref drawn);
                 Assert.True(drawn.Faults.Count == 0, $"{kind} {horizontal}: {string.Join("; ", drawn.Faults.Take(4))}");
             }
@@ -80,7 +80,7 @@ public sealed partial class ChartRuleTests {
         foreach (double[] row in rows)
             model.Plots.Add(new ChartSeries(ChartData.From(row), PlotKind.Heatmap, "r" + model.Plots.Count));
         ChartView view = model.Arrange(new ChartSettings { Width = 480, Height = 300, Theme = theme });
-        var drawn = new Drawn(theme.Background, view.Texts.Size) { Ground = new(16) };
+        var drawn = new Drawn(theme.Background.Rgb, view.Texts.Size) { Ground = new(16) };
         view.Scene.Draw(new RasterOptions(), ref drawn);
 
         var cells = drawn.Fills.FindAll(fill => Vector2.Clamp(fill.Min, view.Plot.Min, view.Plot.Max) == fill.Min && Vector2.Clamp(fill.Max, view.Plot.Min, view.Plot.Max) == fill.Max);
@@ -98,7 +98,7 @@ public sealed partial class ChartRuleTests {
     public void AQuadrant_IsFourQuartersInAFrame_WithPointsThatAreSeenOnThem(bool classic, bool dark) {
         DiagramTheme theme = Theme(classic, dark);
         ChartView view = new ChartModel { Content = Content("Quadrant", false) }.Arrange(new ChartSettings { Width = 480, Height = 400, Theme = theme });
-        var drawn = new Drawn(theme.Background, view.Texts.Size) { Ground = new(16) };
+        var drawn = new Drawn(theme.Background.Rgb, view.Texts.Size) { Ground = new(16) };
         view.Scene.Draw(new RasterOptions(), ref drawn);
 
         var quarters = drawn.Fills.FindAll(static fill => fill.Max.X - fill.Min.X > 60 && fill.Max.Y - fill.Min.Y > 60);
@@ -131,7 +131,7 @@ public sealed partial class ChartRuleTests {
             var series = new ChartSeries(ChartData.From(new double[] { 3, 8, 5, 9 }), Enum.Parse<PlotKind>(kind)) { Color = 0x0000c0, Lower = new double[] { 2, 7, 4, 8 }, Upper = new double[] { 4, 9, 6, 10 }, LineWidth = width };
             var model = new ChartModel { Horizontal = horizontal, XAxis = { Minimum = 0, Maximum = 3 }, Plots = { series } };
             ChartView view = model.Arrange(new ChartSettings { Width = 480, Height = 300, Theme = DiagramTheme.Default });
-            var drawn = new Drawn(DiagramTheme.Default.Background, view.Texts.Size);
+            var drawn = new Drawn(DiagramTheme.Default.Background.Rgb, view.Texts.Size);
             view.Scene.Draw(new RasterOptions(), ref drawn);
             Vector2 slack = new(5);
             Assert.All(drawn.Marks.FindAll(m => m.Rgb == 0x0000c0), mark => Assert.True(Vector2.Clamp(mark.Min, view.Plot.Min - slack, view.Plot.Max + slack) == mark.Min && Vector2.Clamp(mark.Max, view.Plot.Min - slack, view.Plot.Max + slack) == mark.Max, $"{mark} leaves {view.Plot}"));
@@ -312,7 +312,7 @@ public sealed partial class ChartRuleTests {
     public void ARadarOfTwoValues_DrawsALine() {
         var model = new ChartModel { Plots = { new ChartSeries(ChartData.From(new double[] { 4, 9 }), PlotKind.Radar) { Color = 0x0000c0 } } };
         ChartView view = model.Arrange(new ChartSettings { Width = 320, Height = 240, Theme = DiagramTheme.Default });
-        var drawn = new Drawn(DiagramTheme.Default.Background, view.Texts.Size);
+        var drawn = new Drawn(DiagramTheme.Default.Background.Rgb, view.Texts.Size);
         view.Scene.Draw(new RasterOptions(), ref drawn);
 
         Assert.Contains(drawn.Marks, static mark => mark.Rgb == 0x0000c0 && mark.Max.Y - mark.Min.Y > 40);
@@ -325,7 +325,7 @@ public sealed partial class ChartRuleTests {
         DiagramTheme theme = Theme(false, false);
         var graph = new GraphContent { Style = Enum.Parse<GraphStyle>(style), Nodes = { new GraphNode("One"), new GraphNode("Two") }, Edges = { new GraphEdge(0, 1, "glyph") } };
         ChartView view = new ChartModel { Content = graph }.Arrange(new ChartSettings { Width = 480, Height = 400, Theme = theme });
-        var drawn = new Drawn(theme.Background, view.Texts.Size);
+        var drawn = new Drawn(theme.Background.Rgb, view.Texts.Size);
         view.Scene.Draw(new RasterOptions(), ref drawn);
 
         GeometryLabel label = Assert.Single(view.Texts.Labels.ToArray(), static label => label.Value == "glyph");
@@ -612,7 +612,7 @@ public sealed partial class ChartRuleTests {
                 if (Vector2.Clamp(at, fill.Min, fill.Max) == at && fill.Holds(at))
                     (from, to) = (ThemeVariables.Mix(fill.From.Rgb, from, fill.From.Alpha / 255.0), ThemeVariables.Mix(fill.To.Rgb, to, fill.To.Alpha / 255.0));
             }
-            double contrast = Math.Min(PixelChart.ContrastRatio(label.Color, from), PixelChart.ContrastRatio(label.Color, to));
+            double contrast = Math.Min(PixelChart.ContrastRatio(label.Color.Rgb, from), PixelChart.ContrastRatio(label.Color.Rgb, to));
             if (contrast < 4.45)
                 Faults.Add(FormattableString.Invariant($"'{label.Value}' in #{label.Color:x6} on #{from:x6}/#{to:x6} has {contrast:0.0}:1"));
         }

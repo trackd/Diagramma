@@ -106,8 +106,8 @@ internal static class WardleyLayout {
         DiagramTheme? theme = options.Theme;
         // Mermaid 13's wardley paints (diagram-wardley render/paint.ts) where the theme carries them; a host-built theme its own.
         WardleyThemeColors? paint = theme?.Wardley is { IsSet: true } set ? set : null;
-        int axisInk = paint?.Axis ?? PixelScene.Foreground, axisText = paint?.AxisText ?? theme?.Text ?? PixelScene.Foreground;
-        int labelInk = paint?.ComponentLabel ?? theme?.Text ?? PixelScene.Foreground, linkInk = paint?.Link ?? PixelScene.Foreground;
+        int axisInk = paint?.Axis ?? PixelScene.Foreground, axisText = (paint?.AxisText ?? theme?.Text ?? PixelScene.Foreground).Rgb;
+        int labelInk = (paint?.ComponentLabel ?? theme?.Text ?? PixelScene.Foreground).Rgb, linkInk = paint?.Link ?? PixelScene.Foreground;
         int evolutionInk = paint?.Evolution ?? Evolving;
         string? title = null;
         bool authoredSize = false;
@@ -320,7 +320,7 @@ internal static class WardleyLayout {
             on.StrokePolyline([node.At + (way * MathF.Min(node.Reach, Vector2.Distance(node.At, target))), target - (way * (TrendHead / 2))], new RgbaColor(evolutionInk), thin, true, (4f, 4f));
             Head(target, way, TrendHead, evolutionInk);
         }
-        int ink = paint?.ComponentStroke ?? theme?.NodeStroke ?? PixelScene.Foreground, inside = paint?.ComponentFill ?? theme?.NodeFill ?? 0xffffff;
+        int ink = (paint?.ComponentStroke ?? theme?.NodeStroke ?? PixelScene.Foreground).Rgb, inside = (paint?.ComponentFill ?? theme?.NodeFill ?? 0xffffff).Rgb;
         int marketInk = paint?.ComponentStroke ?? 0x333333;
         foreach (Node node in nodes) {
             if (node.Strategy != WardleyStrategy.None) {
@@ -364,7 +364,7 @@ internal static class WardleyLayout {
             Span<Vector2> points = [new(0, -15), new(40, -15), new(40, -23), new(60, 0), new(40, 23), new(40, 15), new(0, 15)];
             foreach (ref Vector2 point in points)
                 point = at + (speeds ? point : new(60 - point.X, point.Y));
-            on.FillPolygon(points, paint is not null ? new RgbaColor(0xffffff) : new RgbaColor(theme?.NoteFill ?? chart.Color(0), theme is null ? (byte)70 : (byte)255));
+            on.FillPolygon(points, paint is not null ? new RgbaColor(0xffffff) : new RgbaColor((theme?.NoteFill ?? chart.Color(0)).Rgb, theme is null ? (byte)70 : (byte)255));
             on.StrokePolygon(points, ink, thin);
             string text = Shown(document, chart, mark.Text, mark.TextForm);
             on.Area(on.Part(ScenePartKind.Note, string.Empty, text, sourceSpan: mark.Node.Span, ast: AstNames.On ? new(speeds ? "accelerator:" : "deaccelerator:", mark.Text.ToString()) : null), at - new Vector2(0, 23), at + new Vector2(60, 23));
@@ -931,7 +931,7 @@ internal static class WardleyLayout {
                 on.FillEllipse(at, reach, paint?.AnnotationFill ?? theme?.NoteFill ?? PixelScene.Backdrop);
                 on.StrokeEllipse(at, reach, paint?.AnnotationStroke ?? theme?.NoteStroke ?? PixelScene.Foreground, 1.5f * thin);
                 on.Area(on.Part(ScenePartKind.Note, string.Empty, number + ". " + Shown(document, chart, mark.Text, mark.TextForm), sourceSpan: mark.Node.Span, ast: AstNames.On ? new("annotation:", number) : null), at - reach, at + reach);
-                Put(number, at, numberFont, GeometryAnchor.Middle, paint?.AnnotationText ?? theme?.NoteText, LabelDecoration.Bold);
+                Put(number, at, numberFont, GeometryAnchor.Middle, (paint?.AnnotationText ?? theme?.NoteText)?.Rgb, LabelDecoration.Bold);
             }
             if (listTexts is null)
                 return;
@@ -941,7 +941,7 @@ internal static class WardleyLayout {
             float down = 10;
             foreach ((string text, PixelText? wrapped) in listTexts) {
                 Vector2 at = corner + new Vector2(10, down += AnnotationLine);
-                int? words = paint?.AnnotationText ?? theme?.NoteText;
+                int? words = (paint?.AnnotationText ?? theme?.NoteText)?.Rgb;
                 if (wrapped is not null)
                     chart.Block(wrapped, at.X, at.Y - (boxFont.LineHeight / 2), color: words ?? axisText, lineHeight: boxFont.LineHeight);
                 else

@@ -102,7 +102,7 @@ public sealed class AgentflowEdgeClassTests {
             Assert.Equal(painted.Length, strokes.Length);
         for (int index = 0; index < strokes.Length; index++) {
             JsonElement expected = painted[painted.Length == 1 ? 0 : index];
-            int color = strokes[index].Ink.Rgb >= 0 ? strokes[index].Ink.Rgb : options.DefaultTheme.Line;
+            int color = (strokes[index].Ink.Rgb >= 0 ? strokes[index].Ink.Rgb : options.DefaultTheme.Line).Rgb;
             Assert.Equal(expected.GetProperty("stroke").GetString(), $"#{color:x6}");
             Assert.Equal(expected.GetProperty("width").GetSingle() * PixelScene.LinePixel, strokes[index].Width);
             string dash = expected.GetProperty("dash").GetString()!;

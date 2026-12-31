@@ -79,7 +79,7 @@ public sealed class C4RelationshipStyleScopeTests {
     }
 
     // Mermaid 13 inks a relation with the page's textColor in every theme (diagram-c4 theme/table.ts `c4RelationColor`, D714).
-    private static int DefaultInk(bool modern) => (modern ? DiagramTheme.Default : DiagramTheme.Classic).Text;
+    private static int DefaultInk(bool modern) => ((modern ? DiagramTheme.Default : DiagramTheme.Classic).Text).Rgb;
 
     private static void AssertStyle(PixelGraph graph, string label, int text, int stroke) {
         var line = Assert.Single(graph.Lines, line => line.Label == label);

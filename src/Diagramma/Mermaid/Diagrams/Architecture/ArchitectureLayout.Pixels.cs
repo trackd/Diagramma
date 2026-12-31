@@ -445,8 +445,8 @@ internal static partial class ArchitectureLayout {
                 DiagramTheme? theme = chart.Options.Theme;
                 float x = unit.Center.X - unit.BodySize.X / 2, y = unit.Min.Y, contentY = y;
                 if (unit.Framed) {
-                    chart.Fill(x, y, unit.BodySize.X, unit.BodySize.Y, theme?.NodeFill ?? PixelScene.Backdrop, radius: 5);
-                    chart.Outline(x, y, unit.BodySize.X, unit.BodySize.Y, theme?.NodeStroke ?? PixelScene.Foreground, radius: 5);
+                    chart.Fill(x, y, unit.BodySize.X, unit.BodySize.Y, (theme?.NodeFill ?? PixelScene.Backdrop).Rgb, radius: 5);
+                    chart.Outline(x, y, unit.BodySize.X, unit.BodySize.Y, (theme?.NodeStroke ?? PixelScene.Foreground).Rgb, radius: 5);
                     contentY += (unit.BodySize.Y - unit.IconSize - unit.CaptionHeight) / 2;
                 }
                 if (unit.Icon == IconKind.None) {
@@ -459,7 +459,7 @@ internal static partial class ArchitectureLayout {
                     Tile(chart, unit, nodes[unit.Node], new(unit.Center.X, contentY + unit.IconSize / 2), unit.IconSize);
                 if (unit.Text is not null)
                     Block(chart, unit.Text, unit.Center.X, (unit.Framed ? contentY + unit.IconSize : y + unit.BodySize.Y) + unit.CaptionGap, GeometryAnchor.Middle,
-                        (unit.Framed ? theme?.NodeText : theme?.Text) ?? PixelScene.Foreground);
+                        ((unit.Framed ? theme?.NodeText : theme?.Text) ?? PixelScene.Foreground).Rgb);
             }
         }
         foreach (Unit child in unit.Children)
@@ -471,7 +471,7 @@ internal static partial class ArchitectureLayout {
 
     // archGroupBorderColor: the indigo family's, else the theme's node border (v12's primaryBorderColor).
     private static int BorderColor(DiagramTheme? theme) =>
-        theme?.ArchitectureGroupBorder ?? (theme is { ReduxColorSlots: false } ? theme.NodeStroke : theme is { IsDark: true } ? 0xcccccc : 0x171717);
+        (theme?.ArchitectureGroupBorder ?? (theme is { ReduxColorSlots: false } ? theme.NodeStroke : theme is { IsDark: true } ? 0xcccccc : 0x171717)).Rgb;
 
     /// <summary>An icon's blue square with its white picture, the same in every theme (render/builtins.ts).</summary>
     private static void Tile(PixelChart chart, Unit unit, Node node, Vector2 center, float size) {

@@ -40,11 +40,11 @@ public sealed class GanttTests {
         string Drawn(string tags) => FlatSvg.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(
             $"gantt\ndateFormat YYYY-MM-DD\nT :{tags}a1, 2024-01-01, 3d", new PixelLayoutOptions { DefaultTheme = theme })), new RasterOptions());
         static string Hex(int rgb) => "#" + rgb.ToString("x6", CultureInfo.InvariantCulture);
-        Assert.Contains(Hex(theme.TaskCritical), Drawn("crit, "));
+        Assert.Contains(Hex(theme.TaskCritical.Rgb), Drawn("crit, "));
         string both = Drawn("crit, done, ");
-        Assert.Contains(Hex(theme.TaskDone), both);
-        Assert.DoesNotContain(Hex(theme.TaskCritical), both);
-        Assert.Contains(Hex(theme.GanttCriticalBorder!.Value), both);
+        Assert.Contains(Hex(theme.TaskDone.Rgb), both);
+        Assert.DoesNotContain(Hex(theme.TaskCritical.Rgb), both);
+        Assert.Contains(Hex(theme.GanttCriticalBorder!.Value.Rgb), both);
     }
 
     [Fact]

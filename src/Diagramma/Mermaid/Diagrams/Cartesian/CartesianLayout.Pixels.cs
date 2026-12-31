@@ -63,7 +63,7 @@ internal static partial class CartesianLayout {
             // Improve only our built-in modern palette. A source-derived palette or
             // a host-supplied list retains its exact authored colors, even if faint.
             if (item.Kind == SeriesKind.Line && chart.Options.Theme is { } lineTheme && ReferenceEquals(lineTheme.Series, DiagramTheme.SharedDefault.Series))
-                color = MarkStyle.Visible(color, lineTheme.Background);
+                color = MarkStyle.Visible(color, lineTheme.Background.Rgb);
             var plot = new ChartSeries(categorical && !historic ? ChartData.From(item.Values) : ChartData.From(x, item.Values),
                 item.Kind == SeriesKind.Bar ? PlotKind.Bars : PlotKind.Line, item.Name) {
                 Ink = color,

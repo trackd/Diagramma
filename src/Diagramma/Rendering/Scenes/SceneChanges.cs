@@ -30,7 +30,7 @@ public sealed partial class PixelScene {
         bool dark = Look is { DarkPage: true };
         foreach (ref GeometryLabel label in _labels.AsSpan(0, _labelCount)) {
             if (MemberNote.KindOf(label.Decoration) is { } kind)
-                label = label with { Color = InkOf(kind, dark), Alpha = null, Decoration = label.Decoration & ~MemberNote.Bits };
+                label = label with { Color = InkOf(kind, dark), Decoration = label.Decoration & ~MemberNote.Bits };
         }
     }
 

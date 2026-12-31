@@ -377,7 +377,7 @@ internal static partial class EventModelingLayout {
         bool indigo = state.Indigo;
         LabelFont laneFont = state.LaneFont;
         DiagramTheme? theme = options.Theme;
-        bool dark = theme is not null && (theme.IsDark ?? (((theme.Background >> 16 & 255) * 299 + (theme.Background >> 8 & 255) * 587 + (theme.Background & 255) * 114) < 128000));
+        bool dark = theme is not null && (theme.IsDark ?? (((theme.Background.Rgb >> 16 & 255) * 299 + (theme.Background.Rgb >> 8 & 255) * 587 + (theme.Background.Rgb & 255) * 114) < 128000));
         state.Dark = dark;
         // Mermaid 13's indigo family (default, dark) has its own lane look: a tinted lane, and a muted 12 px label
         // (emSwimlaneLabelColor); the classic family labels a lane in emTextColor.
@@ -389,19 +389,19 @@ internal static partial class EventModelingLayout {
             float x = lane.X, laneWidth = lane.Width;
             SceneStyle slot = slots ? DiagramTheme.ReduxNodeStyle(i) : default;
             RgbaColor laneFill = slots && !dark && !palette.HasColor("emSwimlaneBackgroundOdd") ? new RgbaColor(slot.Fill.Rgb) : palette.Color("emSwimlaneBackgroundOdd", indigo ? dark ? 0x191a28 : 0xfafafc
-                : theme is not null && dark ? ThemeVariables.Adjust(theme.Background, 0, 0, 5) : 0xfafafa);
+                : theme is not null && dark ? ThemeVariables.Adjust(theme.Background.Rgb, 0, 0, 5) : 0xfafafa);
             if (theme is not null)
                 chart.Fill(x, lane.Y, laneWidth, lane.Height, laneFill.Rgb, laneFill.Alpha, radius: state.LaneRadius);
             RgbaColor laneStroke = slots && !palette.HasColor("emSwimlaneBackgroundStroke") ? new RgbaColor(slot.Stroke.Rgb) : palette.Color("emSwimlaneBackgroundStroke", theme is null ? PixelScene.Foreground : indigo ? dark ? 0x2a2c45 : 0xe9eaf4
-                : dark ? ThemeVariables.Adjust(theme.Background, 0, 0, 12) : 0xf0f0f0);
+                : dark ? ThemeVariables.Adjust(theme.Background.Rgb, 0, 0, 12) : 0xf0f0f0);
             scene.StrokeRectangle(new(x, lane.Y), new(x + laneWidth, lane.Y + lane.Height), state.LaneRadius, laneStroke, 1);
             // An authored label color wins; else emTextColor where the author set it on a classic theme, else the family's ink.
             RgbaColor laneText = palette.HasColor("emSwimlaneLabelColor") ? palette.Color("emSwimlaneLabelColor", 0)
-                : indigo ? new RgbaColor(dark ? 0xa9acd0 : 0x5b5e78) : palette.Color("emTextColor", theme?.Text ?? PixelScene.Foreground);
+                : indigo ? new RgbaColor(dark ? 0xa9acd0 : 0x5b5e78) : palette.Color("emTextColor", (theme?.Text ?? PixelScene.Foreground).Rgb);
             // Kept from before Mermaid 13: an authored lane fill with no authored label ink takes black or white where its ink does not read on it
             // (Mermaid keeps its muted ink, which can vanish on a dark lane).
             if (theme is not null && palette.HasColor("emSwimlaneBackgroundOdd") && !palette.HasColor("emSwimlaneLabelColor") && (indigo || !palette.HasColor("emTextColor")))
-                laneText = new RgbaColor(PixelChart.ReadableOn(laneText.Rgb, Composite(laneFill, theme.Background)));
+                laneText = new RgbaColor(PixelChart.ReadableOn(laneText.Rgb, Composite(laneFill, theme.Background.Rgb)));
             if (lane.Title is { } title) {
                 chart.Put(lane.Label, laneFont, title.X, title.Y, laneFont.Measure(lane.Label, state.LaneBold, state.LaneSpacing), laneText.Rgb,
                     state.LaneBold ? LabelDecoration.Bold : LabelDecoration.None, GeometryAnchor.Middle, rotation: -90, alpha: laneText.Alpha, letterSpacing: state.LaneSpacing);
@@ -427,7 +427,7 @@ internal static partial class EventModelingLayout {
         LabelFont mono = state.Mono;
         DiagramTheme? theme = options.Theme;
         string? hopStyle = ThemeReader.LineHops(document);
-        RgbaColor canvasLine = palette.Color("canvasLineColor", theme?.CanvasLine ?? theme?.Line ?? PixelScene.Foreground);
+        RgbaColor canvasLine = palette.Color("canvasLineColor", (theme?.CanvasLine ?? theme?.Line ?? PixelScene.Foreground).Rgb);
         float boxRadius = state.BoxRadius, boxStroke = state.BoxStroke, relationStroke = state.RelationStroke;
         foreach (Box box in boxes) {
             (int fill, int stroke) = indigo && theme is not null ? IndigoColors(box.Frame.Kind, theme, dark) : Colors(box.Frame.Kind, dark);
@@ -439,10 +439,10 @@ internal static partial class EventModelingLayout {
                 _ => ("emEventFill", "emEventStroke"),
             };
             RgbaColor boxFill = palette.Color(fillKey, fill);
-            RgbaColor textColor = palette.Color("emTextColor", theme?.Text ?? PixelScene.Foreground);
+            RgbaColor textColor = palette.Color("emTextColor", (theme?.Text ?? PixelScene.Foreground).Rgb);
             if (theme is not null && palette.HasColor(fillKey) && !palette.HasColor("emTextColor")) {
-                RgbaColor laneFill = palette.Color("emSwimlaneBackgroundOdd", dark ? ThemeVariables.Adjust(theme.Background, 0, 0, 5) : 0xfafafa);
-                textColor = new RgbaColor(PixelChart.ReadableOn(textColor.Rgb, Composite(boxFill, Composite(laneFill, theme.Background))));
+                RgbaColor laneFill = palette.Color("emSwimlaneBackgroundOdd", dark ? ThemeVariables.Adjust(theme.Background.Rgb, 0, 0, 5) : 0xfafafa);
+                textColor = new RgbaColor(PixelChart.ReadableOn(textColor.Rgb, Composite(boxFill, Composite(laneFill, theme.Background.Rgb))));
             }
             if (theme is not null)
                 chart.Fill(box.X, box.Y, box.Width, box.Height, boxFill.Rgb, boxFill.Alpha, radius: boxRadius);
@@ -641,10 +641,10 @@ internal static partial class EventModelingLayout {
             _ => -1,
         };
         if (slot < 0)
-            return (theme.NodeFill, theme.NodeStroke);
+            return (theme.NodeFill.Rgb, theme.NodeStroke.Rgb);
         SceneStyle style = DiagramTheme.ReduxNodeStyle(slot);
         int stroke = style.Stroke.Rgb;
-        return (dark ? ThemeVariables.Mix(stroke, theme.Background, 0.16) : style.Fill.Rgb, stroke);
+        return (dark ? ThemeVariables.Mix(stroke, theme.Background.Rgb, 0.16) : style.Fill.Rgb, stroke);
     }
 
     private static (int Fill, int Stroke) Colors(EventModelingKind kind, bool dark) => (kind, dark) switch {

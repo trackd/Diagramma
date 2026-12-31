@@ -18,12 +18,12 @@ public sealed class C4DarkInkTests {
         var line = Assert.Single(graph.Lines);
         Assert.Equal(theme.Text, line.Stroke);
         GeometryLabel label = Assert.Single(drawing.Labels, item => item.Value == "Uses");
-        Assert.True(Contrast(label.Color, theme.EdgeLabelBackground ?? theme.Background) >= 4.5, $"{label.Color:x6} on {theme.EdgeLabelBackground ?? theme.Background:x6}");
+        Assert.True(Contrast(label.Color.Rgb, (theme.EdgeLabelBackground ?? theme.Background).Rgb) >= 4.5, $"{label.Color:x6} on {theme.EdgeLabelBackground ?? theme.Background:x6}");
         PixelCommand boundary = Assert.Single(drawing.Commands, command => command.Kind == PixelCommandKind.StrokeRectangle && command.Pattern == (7f, 7f));
         // Mermaid 13 dark is the indigo family: its boundaries take the muted #b9bbd0 (theme/table.ts INDIGO_DARK).
         Assert.Equal(0xb9bbd0, boundary.Ink.Rgb);
         Assert.Equal(0xb9bbd0, Assert.Single(drawing.Labels, item => item.Value == "Group").Color);
-        Assert.True(Contrast(0xb9bbd0, theme.Background) >= 3, $"b9bbd0 on {theme.Background:x6}");
+        Assert.True(Contrast(0xb9bbd0, theme.Background.Rgb) >= 3, $"b9bbd0 on {theme.Background}");
     }
 
     [Fact]

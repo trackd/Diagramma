@@ -127,15 +127,15 @@ internal static class TreeViewLayout {
         float names = 0, abouts = 0;
         // The colours of Mermaid 13's tree view table (diagram-treeview theme/table.ts): v12's black label and lines and
         // blue-grey icons, the dark entry's text and line colours and lighter icons on a dark page.
-        int background = theme.Background;
+        int background = theme.Background.Rgb;
         bool dark = (((background >> 16) & 255) * 299 + ((background >> 8) & 255) * 587 + (background & 255) * 114) < 128000;
-        int labelColor = dark ? theme.Text : 0, lineColor = dark ? theme.Line : 0, iconColor = dark ? 0x90a4ae : Icon;
+        int labelColor = (dark ? theme.Text : 0).Rgb, lineColor = (dark ? theme.Line : 0).Rgb, iconColor = dark ? 0x90a4ae : Icon;
         int? directoryColor = null;
         if (theme.Tokens.Family == ThemeFamily.Indigo) {
             // Mermaid 13's indigo family: names in the text ink, guide lines in the node border colour, and
             // directory names in an indigo of their own unless the author sets the label colour.
-            labelColor = theme.Text;
-            lineColor = theme.NodeStroke;
+            labelColor = theme.Text.Rgb;
+            lineColor = theme.NodeStroke.Rgb;
             directoryColor = dark ? 0xb9bcff : 0x2f3391;
         }
         RgbaColor labelInk = paint[TreeViewAppearance.Role.Label] ?? new(labelColor);

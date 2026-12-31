@@ -99,7 +99,7 @@ internal static partial class GanttLayout {
         string axisFormat = "%Y-%m-%d";
         GanttConfiguration.GanttSettings configuration = chart is not null ? GanttConfiguration.GanttOptions(document, chart.Options.Theme?.Tokens.FontSize ?? 16) : default;
         var axis = new AxisSettings {
-            TodayColor = chart?.Options.Theme?.GanttToday ?? 0xff0000,
+            TodayColor = (chart?.Options.Theme?.GanttToday ?? 0xff0000).Rgb,
             Compact = configuration.Compact == true,
             Top = configuration.TopAxis == true,
             Metrics = configuration.Metrics ?? Charts.Content.GanttMetrics.Default,

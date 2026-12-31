@@ -484,7 +484,7 @@ public sealed class NewTypeTests {
         Assert.Equal(24, first.FontSize);
         Assert.Equal(20, detail.FontSize);
         Assert.Equal(LabelDecoration.None, first.Decoration);
-        Assert.Equal(ThemeVariables.Adjust(DiagramTheme.Default.Venn![0], 0, lightness: -30), first.Color);
+        Assert.Equal(ThemeVariables.Adjust(DiagramTheme.Default.Venn![0].Rgb, 0, lightness: -30), first.Color);
         PixelCommand[] outlines = [.. scene.Commands.Where(command => command.Kind == PixelCommandKind.StrokeEllipse)];
         Assert.Equal(2, outlines.Length);
         Assert.All(outlines, command => {

@@ -40,7 +40,7 @@ public sealed class StateCompositeBandTests {
         // The frame with its rounded corners, and the square body over it (13.0.0's outer and inner rect).
         Assert.Equal(2, composites.Count(rect => (string?)rect.Attribute("stroke") == Hex(outline) && (string?)rect.Attribute("rx") == "5"));
         Assert.Equal(2, composites.Count(rect => (string?)rect.Attribute("stroke") == Hex(outline) && rect.Attribute("rx") is null));
-        Assert.DoesNotContain(Hex(ThemeOf(theme).ClusterFill), fills);
+        Assert.DoesNotContain(Hex(ThemeOf(theme).ClusterFill.Rgb), fills);
     }
 
     /// <summary>

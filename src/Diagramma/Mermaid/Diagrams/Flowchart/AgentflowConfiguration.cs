@@ -56,13 +56,13 @@ internal static class AgentflowConfiguration {
                 RgbaColor to = GradientColor("gradientStop", 0xeb0042);
                 gradient = (from, to);
             }
-            int paletteBackground = options.Theme?.Background ?? 0xffffff;
+            int paletteBackground = (options.Theme?.Background ?? 0xffffff).Rgb;
             borders = Palette("borderColorArray", borders);
             fills = Palette("bkgColorArray", fills);
             string key = variables.ContainsKey("flowContainerStroke") ? "flowContainerStroke" : "secondaryBorderColor";
             if (variables.TryGetValue(key, out string? color)) {
                 if (CssColor.TryRead(color, out RgbaColor ink))
-                    stroke = ThemeVariables.Mix(ink.Rgb, options.Theme?.Background ?? 0xffffff, ink.Alpha / 255.0);
+                    stroke = ThemeVariables.Mix(ink.Rgb, (options.Theme?.Background ?? 0xffffff).Rgb, ink.Alpha / 255.0);
                 else
                     document.Report(DiagnosticSeverity.Warning, found.VariableSpans[key], DiagnosticCode.NotRendered);
             }

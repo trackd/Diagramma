@@ -83,7 +83,7 @@ public sealed class GanttConfigurationTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused("gantt\ndateFormat YYYY-MM-DD\nA : a, 2026-01-01, 4d");
         Assert.True(GanttLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out _));
-        Assert.All(builder.Labels.Where(item => item.Value.StartsWith("2026-", StringComparison.Ordinal)), item => Assert.Equal((byte)204, item.Alpha));
-        Assert.Null(Assert.Single(builder.Labels, item => item.Value == "A").Alpha);
+        Assert.All(builder.Labels.Where(item => item.Value.StartsWith("2026-", StringComparison.Ordinal)), item => Assert.Equal((byte)204, item.Color.Alpha));
+        Assert.True(Assert.Single(builder.Labels, item => item.Value == "A").Color.IsOpaque);
     }
 }

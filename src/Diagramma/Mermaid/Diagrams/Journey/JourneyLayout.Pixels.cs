@@ -247,7 +247,7 @@ internal static partial class JourneyLayout {
             var center = new Vector2(X(20), Y(legendY));
             chart.Scene.FillEllipse(center, new(7), ActorColor(chart, i, actorColours, true));
             chart.Scene.StrokeEllipse(center, new(7), 0, PixelScene.LinePixel);
-            Block(legend[i], legendTextX + (legend[i].Size.X / 2), legendY + 2 + (legend[i].Size.Y - font.LineHeight) / 2, font, theme.Text);
+            Block(legend[i], legendTextX + (legend[i].Size.X / 2), legendY + 2 + (legend[i].Size.Y - font.LineHeight) / 2, font, theme.Text.Rgb);
             legendY += LegendStep(legend[i]);
         }
         for (int s = 0; s < sections.Count; s++) {
@@ -267,7 +267,7 @@ internal static partial class JourneyLayout {
             float x = positions[i], center = x + (widths[i] / 2);
             float height = MathF.Max(cardHeight, labels[i].Size.Y + labelPadding);
             float high = faceTop + (30 * (float)(5 - Drawn(task.Score)));
-            chart.Scene.StrokeBezier([new(X(center), Y(taskY)), new(X(center), Y(Between.Lerp(taskY, lineEnd, 1 / 3f))), new(X(center), Y(Between.Lerp(taskY, lineEnd, 2 / 3f))), new(X(center), Y(lineEnd))], theme.Text, PixelScene.LinePixel, true, (4, 2));
+            chart.Scene.StrokeBezier([new(X(center), Y(taskY)), new(X(center), Y(Between.Lerp(taskY, lineEnd, 1 / 3f))), new(X(center), Y(Between.Lerp(taskY, lineEnd, 2 / 3f))), new(X(center), Y(lineEnd))], theme.Text.Rgb, PixelScene.LinePixel, true, (4, 2));
             string info = task.Text + ": " + PixelChart.Number(task.Score, chart.Options.Culture) + (task.Actors.Count == 0 ? string.Empty : " (" + string.Join(", ", task.Actors.Select(actor => ActorLabel(actors[actor], actorLabels))) + ")");
             int part = chart.Scene.Part(ScenePartKind.Node, string.Empty, info, sourceSpan: task.Span, ast: AstNames.On ? new("t:", Number: i + 1) : null);
             chart.Scene.Area(part, new(X(x), Y(taskY)), new(X(x + widths[i]), Y(taskY + height)));
@@ -285,7 +285,7 @@ internal static partial class JourneyLayout {
         chart.Scene.StrokeLine(new(X(left), Y(axis)), new(X(end - 4), Y(axis)), theme.Text, 4 * PixelScene.LinePixel);
         chart.Scene.FillPolygon([new(X(end), Y(axis)), new(X(end - 24), Y(axis - 8)), new(X(end - 24), Y(axis + 8))], theme.Text);
         if (heading is not null)
-            Block(heading, left + (heading.Size.X / 2), 25 - (titleFont.Size * 0.33f) - (((heading.Lines.Count - 1) * titleFont.LineHeight) / 2), titleFont, TitleColor(chart, metrics.TitleColor) ?? theme.Text, LabelDecoration.Bold);
+            Block(heading, left + (heading.Size.X / 2), 25 - (titleFont.Size * 0.33f) - (((heading.Lines.Count - 1) * titleFont.LineHeight) / 2), titleFont, (TitleColor(chart, metrics.TitleColor) ?? theme.Text).Rgb, LabelDecoration.Bold);
         return chart.Finish(maxX - minX + (padX * 2), maxY - minY + (padY * 2));
 
         float LegendStep(PixelText label) => MathF.Max(20, font.Size) + MathF.Max(0, label.Size.Y - font.LineHeight);
@@ -298,14 +298,14 @@ internal static partial class JourneyLayout {
         labels is not null && labels.TryGetValue(identity, out string? text) ? text : identity;
 
     private static int? TitleColor(PixelChart chart, RgbaColor? color) => color is { } ink
-        ? ThemeVariables.Mix(ink.Rgb, chart.Options.Theme?.Background ?? 0xffffff, ink.Alpha / 255.0) : null;
+        ? ThemeVariables.Mix(ink.Rgb, (chart.Options.Theme?.Background ?? 0xffffff).Rgb, ink.Alpha / 255.0) : null;
 
     // Mermaid 13 keeps a section's text in the theme's ink on an authored fillType slot too, as on its own fills. Kept from
     // before: where that ink would not read on the authored fill (under 3:1), the label takes black or white instead.
     private static int ModernLabelColor(DiagramTheme theme, int section) {
         if (theme.Journey.Text is int text)
             return text;
-        int ink = theme.IsDark == true ? PixelChart.Contrast(DiagramTheme.ReduxNodeStyle(section % 8).Fill.Rgb) : theme.Text;
+        int ink = theme.IsDark == true ? PixelChart.Contrast(DiagramTheme.ReduxNodeStyle(section % 8).Fill.Rgb) : theme.Text.Rgb;
         if (theme.Journey.Fill(section) is not { } fill)
             return ink;
         double a = PixelChart.Luminance(ink), b = PixelChart.Luminance(fill);
@@ -314,7 +314,7 @@ internal static partial class JourneyLayout {
 
     private static int PaletteColor(PixelChart chart, int index, ReadOnlySpan<RgbaColor?> colors, int fallback) =>
         index >= 0 && !colors.IsEmpty && colors[index % colors.Length] is { } ink
-            ? ThemeVariables.Mix(ink.Rgb, chart.Options.Theme?.Background ?? 0xffffff, ink.Alpha / 255.0) : fallback;
+            ? ThemeVariables.Mix(ink.Rgb, (chart.Options.Theme?.Background ?? 0xffffff).Rgb, ink.Alpha / 255.0) : fallback;
 
     private static int ActorColor(PixelChart chart, int index, ReadOnlySpan<RgbaColor?> colors, bool modern) {
         ReadOnlySpan<int> defaults = [0x8fbc8f, 0x7cfc00, 0x00ffff, 0x20b2aa, 0xb0e0e6, 0xffffe0];

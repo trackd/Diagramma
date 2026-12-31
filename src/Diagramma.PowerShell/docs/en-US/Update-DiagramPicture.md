@@ -84,7 +84,7 @@ With $ErrorActionPreference set to Stop, a mistake in a diagram ends the build t
 
 ### -Background
 
-The colour behind the drawing, as CSS writes it: '#1e1e1e' or 'white'.
+The colour behind the drawing, as CSS writes it: '#1e1e1e' or 'white'. 'transparent' leaves the page out.
 
 ```yaml
 Type: System.String

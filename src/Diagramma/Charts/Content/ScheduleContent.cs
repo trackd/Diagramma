@@ -187,7 +187,7 @@ internal sealed class ScheduleContent : ChartContent {
             throw new InvalidOperationException("A schedule's minimum must be before its maximum.");
         double ticks = maximum == minimum ? TimeSpan.TicksPerSecond : (maximum - minimum).Ticks;
         LabelFont? titleFont = HasLook ? chart.Font with { Size = chart.Font.Size * (18f / 16) } : null;
-        float gap = chart.Em(0.5f), margin = chart.Margin, row = HasLook ? Metrics.BarHeight + Metrics.BarGap : chart.Line + chart.Em(0.5f), top = canvas.Begin(chart.Line * 4, titleFont, !HasLook, color: chart.Options.Theme?.Title, wrapWidth: Narrow ? MathF.Max(1, canvas.Width - (margin * 2)) : float.PositiveInfinity);
+        float gap = chart.Em(0.5f), margin = chart.Margin, row = HasLook ? Metrics.BarHeight + Metrics.BarGap : chart.Line + chart.Em(0.5f), top = canvas.Begin(chart.Line * 4, titleFont, !HasLook, color: chart.Options.Theme?.Title.Rgb, wrapWidth: Narrow ? MathF.Max(1, canvas.Width - (margin * 2)) : float.PositiveInfinity);
         LabelFont taskFont = HasLook ? chart.Font with { Size = chart.Font.Size * (Metrics.FontSize / 16) } : chart.Font;
         LabelFont sectionFont = HasLook ? chart.Font with { Size = chart.Font.Size * (Metrics.SectionFontSize / 16) } : chart.Font;
         LabelFont dateFont = HasLook ? chart.Font with { Size = chart.Font.Size * (10f / 16) } : chart.Font;
@@ -302,14 +302,14 @@ internal sealed class ScheduleContent : ChartContent {
             if (crowded && shown < height && shown > 0)
                 name = FitSection(tasks[i], shown);
             if (HasLook && shown > 0)
-                bands!.Add((bottom, shown, ((band % Metrics.NumberSectionStyles) switch { 0 => chart.Options.Theme?.GanttSection, 2 => chart.Options.Theme?.GanttSection2, < GanttStyledSlots => chart.Options.Theme?.GanttAlternateSection, _ => chart.Options.Theme?.Text }) ?? chart.Color(band)));
+                bands!.Add((bottom, shown, ((band % Metrics.NumberSectionStyles) switch { 0 => chart.Options.Theme?.GanttSection, 2 => chart.Options.Theme?.GanttSection2, < GanttStyledSlots => chart.Options.Theme?.GanttAlternateSection, _ => chart.Options.Theme?.Text })?.Rgb ?? chart.Color(band)));
             if (sections > 0 && shown > 0) {
                 if (!HasLook) {
-                    int shade = (chart.Options.Theme is { } page ? band % 2 == 0 ? page.GanttSection : page.GanttAlternateSection : null) ?? chart.Color(band);
+                    int shade = ((chart.Options.Theme is { } page ? band % 2 == 0 ? page.GanttSection : page.GanttAlternateSection : null) ?? chart.Color(band)).Rgb;
                     chart.Fill(margin, bottom, right - margin, shown, shade, MarkStyle.ReadableAlpha(shade, chart.Options.Theme, BandAlpha));
                 }
                 // Mermaid 13 styles section slots 0 to 3; a name in a higher slot takes the text color (render/paint.ts).
-                int sectionColor = (band % Metrics.NumberSectionStyles < GanttStyledSlots ? chart.Options.Theme?.Title : chart.Options.Theme?.Text) ?? PixelScene.Foreground;
+                int sectionColor = ((band % Metrics.NumberSectionStyles < GanttStyledSlots ? chart.Options.Theme?.Title : chart.Options.Theme?.Text) ?? PixelScene.Foreground).Rgb;
                 if (name.Size.Y <= shown + (HasLook && !canvas.HasHeight ? row : 0)) {
                     if (HasLook && name.IsStyled)
                         chart.Block(name, GanttSectionX, bottom + ((shown - name.Size.Y) / 2), color: sectionColor, leftAligned: true);
@@ -377,7 +377,7 @@ internal sealed class ScheduleContent : ChartContent {
             float x = At(time);
             string text = Text(time, Every > 0 ? Unit switch { ScheduleUnit.Month => 24 * 28, ScheduleUnit.Week or ScheduleUnit.Day => 24, ScheduleUnit.Hour or ScheduleUnit.Minute => 1, _ => 0.001 } : step);
             if (HasLook)
-                GridLine(x, MathF.Max(0, Narrow && TopAxis && dated ? plotTop - GanttTickPadding : gridTop), new RgbaColor(chart.Options.Theme?.GanttGrid ?? 0xd3d3d3, TickAlpha));
+                GridLine(x, MathF.Max(0, Narrow && TopAxis && dated ? plotTop - GanttTickPadding : gridTop), new RgbaColor((chart.Options.Theme?.GanttGrid ?? 0xd3d3d3).Rgb, TickAlpha));
             else
                 chart.Scene.StrokeLine(new(x, top), new(x, bottom), PixelChart.Grid, 0.8f);
             // Mermaid 13 labels every tick, the same date again on ticks hours apart (diagram-gantt layout/ticks.ts tickLabel).
@@ -426,14 +426,14 @@ internal sealed class ScheduleContent : ChartContent {
             bool milestone = Milestone(task);
             // Mermaid 13 styles slots 0 to 3; a bar in a higher slot takes the text color and no outline (render/paint.ts barColours).
             bool styled = !HasLook || slots[i] < GanttStyledSlots;
-            int color = styled ? ColorOf(task) : task.Color ?? chart.Options.Theme?.Text ?? PixelScene.Foreground;
+            int color = (styled ? ColorOf(task) : task.Color ?? chart.Options.Theme?.Text ?? PixelScene.Foreground).Rgb;
             int border = BorderOf(task) ?? color;
             MarkStyle mark = default;
             if (!HasLook) {
                 // The state's own fill and border, as a gantt has them; a color of the host's is a mark's.
                 mark = chart.Mark(color, task.Color.HasValue);
                 if (task.Color is null && chart.Options.Theme is { } page)
-                    mark = mark with { Fill = new(color), Ink = MarkStyle.Visible(border, ThemeVariables.Mix(page.GanttSection ?? page.Background, page.Background, BandAlpha / 255.0), keepHue: true) };
+                    mark = mark with { Fill = new(color), Ink = MarkStyle.Visible(border, ThemeVariables.Mix((page.GanttSection ?? page.Background).Rgb, page.Background.Rgb, BandAlpha / 255.0), keepHue: true) };
             }
             if (milestone) {
                 float radius = HasLook ? Metrics.BarHeight * GanttMilestoneScale / 2 * MathF.Sqrt(2) : half;
@@ -477,14 +477,14 @@ internal sealed class ScheduleContent : ChartContent {
             float text = HasLook ? 0 : taskFont.Measure(task.Name);
             bool doneOrActive = (task.Status & (ScheduleTaskStatus.Done | ScheduleTaskStatus.Active)) != 0;
             int insideColor = HasLook && chart.Options.Theme is { } theme
-                ? !styled ? theme.Text
-                : doneOrActive ? theme.GanttTaskTextDark ?? (HasLook ? PixelChart.ReadableOn(theme.Text, color) : PixelChart.Contrast(color))
-                    : (task.Status & ScheduleTaskStatus.Critical) != 0 ? theme.GanttCriticalText ?? theme.Text : theme.GanttTaskText ?? theme.Text
+                ? !styled ? theme.Text.Rgb
+                : doneOrActive ? theme.GanttTaskTextDark?.Rgb ?? (HasLook ? PixelChart.ReadableOn(theme.Text.Rgb, color) : PixelChart.Contrast(color))
+                    : (task.Status & ScheduleTaskStatus.Critical) != 0 ? (theme.GanttCriticalText ?? theme.Text).Rgb : (theme.GanttTaskText ?? theme.Text).Rgb
                 : chart.TextOn(mark.Fill);
             // Outside an unstyled slot's bar a label takes taskTextDarkColor (render/paint.ts labelColour).
-            int outsideColor = HasLook && !styled ? chart.Options.Theme is { } plain ? plain.GanttTaskTextDark ?? plain.Text : PixelScene.Foreground
+            int outsideColor = HasLook && !styled ? chart.Options.Theme is { } plain ? (plain.GanttTaskTextDark ?? plain.Text).Rgb : PixelScene.Foreground
                 : HasLook && (task.Status & ScheduleTaskStatus.Active) != 0 && (task.Status & ScheduleTaskStatus.Done) == 0
-                ? insideColor : HasLook ? chart.Options.Theme?.GanttTaskTextOutside ?? PixelScene.Foreground : PixelScene.Foreground;
+                ? insideColor : HasLook ? chart.Options.Theme?.GanttTaskTextOutside?.Rgb ?? PixelScene.Foreground : PixelScene.Foreground;
             LabelDecoration outsideDecoration = HasLook && milestone ? LabelDecoration.Italic : LabelDecoration.None, insideDecoration = LabelDecoration.None;
             // A clickable label is bold and #003163 in every theme, after a styled done task's outside label (render/paint.ts
             // labelColour, layout/bars.ts labelOf), and measured bold. That blue is lost on a dark page: a dark theme takes a light
@@ -545,7 +545,7 @@ internal sealed class ScheduleContent : ChartContent {
                 continue;
             float x = At(task.Start);
             // Mermaid 13 strokes a marker, and writes its label, in vertLineColor at vertFontSize 15 (render/paint.ts, layout/metrics.ts).
-            int color = task.Color ?? (HasLook ? chart.Options.Theme?.GanttVertical : null) ?? BorderOf(task) ?? ColorOf(task);
+            int color = (task.Color ?? (HasLook ? chart.Options.Theme?.GanttVertical : null) ?? BorderOf(task) ?? ColorOf(task)).Rgb;
             // Mermaid 13 runs a marker from the grid's top to 2 × barHeight past the rows (layout/bars.ts, vertOverhang).
             float markerTop = HasLook ? gridTop : top, markerBottom = HasLook ? gridTop + (bottom - top) + (2 * Metrics.BarHeight) : bottom;
             // In a narrow chart it leaves the row of dates free, which stand closer there.
@@ -590,7 +590,7 @@ internal sealed class ScheduleContent : ChartContent {
                 // Beside the bar, on either side of it, its lines start at one place, as in Mermaid 13.
                 if (anchor == GeometryAnchor.End)
                     (x, anchor) = (x - block.Size.X, GeometryAnchor.Start);
-                chart.Block(block, x, middle - (block.Size.Y / 2), anchor, color == PixelScene.Foreground ? chart.Options.Theme?.Text ?? color : color, decoration, font.LineHeight, leftAligned: !inside);
+                chart.Block(block, x, middle - (block.Size.Y / 2), anchor, color == PixelScene.Foreground ? chart.Options.Theme?.Text.Rgb ?? color : color, decoration, font.LineHeight, leftAligned: !inside);
             }
             if (place.Side == NameSide.After)
                 end = MathF.Max(end, b + GanttLabelGap + place.Width);
@@ -709,7 +709,7 @@ internal sealed class ScheduleContent : ChartContent {
         void DrawExclusions() {
             if (Excluded is not { } excluded || bottom <= top)
                 return;
-            int? color = chart.Options.Theme?.GanttExcluded;
+            int? color = chart.Options.Theme?.GanttExcluded?.Rgb;
             for (int at = 0; at < excluded.Count; at++) {
                 (DateTime start, DateTime finish) = excluded[at];
                 DateTime from = start < minimum ? minimum : start, to = finish > maximum ? maximum : finish;
@@ -739,7 +739,7 @@ internal sealed class ScheduleContent : ChartContent {
             }
             float width = font.Measure(text, decoration);
             chart.Put(text, font, anchor == GeometryAnchor.Middle ? x - (width / 2) : anchor == GeometryAnchor.End ? x - width : x, y, width,
-                color == PixelScene.Foreground ? chart.Options.Theme?.Text ?? color : color, decoration, alpha: alpha);
+                color == PixelScene.Foreground ? chart.Options.Theme?.Text.Rgb ?? color : color, decoration, alpha: alpha);
         }
 
         string Text(DateTime time, double hoursApart) => Look is not null ? Look.Label(time)
@@ -823,14 +823,14 @@ internal sealed class ScheduleContent : ChartContent {
 
         // Mermaid 13's bar states (gantt paint.ts stateOf): active before done, either over crit, which then gives only the border
         // (`activeCrit`, `doneCrit`).
-        int ColorOf(ScheduleItem task) => task.Color ?? (chart.Options.Theme is { } theme
+        int ColorOf(ScheduleItem task) => (task.Color ?? (chart.Options.Theme is { } theme
             ? (task.Status & ScheduleTaskStatus.Active) != 0 ? theme.TaskActive : (task.Status & ScheduleTaskStatus.Done) != 0 ? theme.TaskDone : (task.Status & ScheduleTaskStatus.Critical) != 0 ? theme.TaskCritical : theme.Task
-            : (task.Status & ScheduleTaskStatus.Active) != 0 ? 0xf58518 : (task.Status & ScheduleTaskStatus.Done) != 0 ? 0x54a24b : (task.Status & ScheduleTaskStatus.Critical) != 0 ? 0xe45756 : 0x4c78a8);
+            : (task.Status & ScheduleTaskStatus.Active) != 0 ? 0xf58518 : (task.Status & ScheduleTaskStatus.Done) != 0 ? 0x54a24b : (task.Status & ScheduleTaskStatus.Critical) != 0 ? 0xe45756 : 0x4c78a8)).Rgb;
 
         int? BorderOf(ScheduleItem task) => chart.Options.Theme is not { } theme ? null
-            : (task.Status & ScheduleTaskStatus.Critical) != 0 ? theme.GanttCriticalBorder
-            : (task.Status & ScheduleTaskStatus.Active) != 0 ? theme.GanttActiveBorder
-            : (task.Status & ScheduleTaskStatus.Done) != 0 ? theme.GanttDoneBorder : theme.GanttTaskBorder;
+            : (task.Status & ScheduleTaskStatus.Critical) != 0 ? theme.GanttCriticalBorder?.Rgb
+            : (task.Status & ScheduleTaskStatus.Active) != 0 ? theme.GanttActiveBorder?.Rgb
+            : (task.Status & ScheduleTaskStatus.Done) != 0 ? theme.GanttDoneBorder?.Rgb : theme.GanttTaskBorder?.Rgb;
 
         // Where all begins and ends at one instant, Mermaid 13's scale has it in the middle.
         float At(DateTime time) => HasLook && maximum == minimum ? left + (width / 2) : left + (float)((time - minimum).Ticks / ticks * width);

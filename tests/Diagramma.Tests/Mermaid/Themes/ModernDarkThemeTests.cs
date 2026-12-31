@@ -61,10 +61,10 @@ public sealed class ModernDarkThemeTests {
     [Fact]
     public void DefaultDarkInkAndAccentsHaveUsableContrast() {
         DiagramTheme theme = DiagramTheme.Dark;
-        Assert.True(Contrast(theme.NodeText, theme.NodeFill) >= 7);
-        Assert.True(Contrast(theme.Line, theme.Background) >= 7);
-        Assert.True(Contrast(theme.NodeStroke, theme.NodeFill) >= 3);
-        Assert.True(Contrast(theme.NoteText, theme.NoteFill) >= 7);
+        Assert.True(Contrast(theme.NodeText.Rgb, theme.NodeFill.Rgb) >= 7);
+        Assert.True(Contrast(theme.Line.Rgb, theme.Background.Rgb) >= 7);
+        Assert.True(Contrast(theme.NodeStroke.Rgb, theme.NodeFill.Rgb) >= 3);
+        Assert.True(Contrast(theme.NoteText.Rgb, theme.NoteFill.Rgb) >= 7);
         for (int i = 0; i < 12; i++) {
             var slot = theme.SlotStyle(i);
             Assert.True(Contrast(slot.Stroke.Rgb, slot.Fill.Rgb) >= 3);

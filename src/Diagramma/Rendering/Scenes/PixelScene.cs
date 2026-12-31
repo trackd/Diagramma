@@ -180,8 +180,8 @@ public sealed partial class PixelScene {
     internal RasterSettings Themed(in RasterSettings options) {
         if (Look is null)
             return options;
-        int page = RgbaColor.Painted(Look.Background);
-        return options with { Background = IsPageless ? -1 : page, Matte = options.Matte >= 0 ? options.Matte : page, Foreground = RgbaColor.Painted(Look.Text) };
+        int page = RgbaColor.Painted(Look.Background.Rgb);
+        return options with { Background = IsPageless ? -1 : page, Matte = options.Matte >= 0 ? options.Matte : page, Foreground = RgbaColor.Painted(Look.Text.Rgb) };
     }
 
     /// <summary>The most pixels a raster holds: 16 megapixels. A larger one is not drawn.</summary>
@@ -339,7 +339,7 @@ public sealed partial class PixelScene {
         }
         (int width, int height) = GetSize(options);
         float scale = options.Scale, line = options.LineWidth * options.Scale;
-        int foreground = options.Foreground, plain = Look?.Line ?? foreground;
+        int foreground = options.Foreground, plain = (Look?.Line ?? foreground).Rgb;
         int backdrop = options.Background;
         // What is behind a transparent drawing is unknown, so a box in its color is erased instead: after all other
         // geometry and before the text, the only order in which every sink can erase.
@@ -503,11 +503,10 @@ public sealed partial class PixelScene {
                 }
                 case PixelCommandKind.Label:
                     GeometryLabel label = _labels[command.First];
-                    RgbaColor letters = Ink(new(label.Color, label.Alpha ?? 255), foreground);
+                    RgbaColor letters = Ink(label.Color, foreground);
                     sink.DrawLabel(label with {
                         X = label.X * scale, Y = label.Y * scale, Width = label.Width * scale, FontSize = label.FontSize * scale,
-                        LineHeight = label.LineHeight * scale, Color = letters.Rgb,
-                        Alpha = label.Alpha is null && letters.IsOpaque ? null : letters.Alpha,
+                        LineHeight = label.LineHeight * scale, Color = letters,
                         // Only the SVG writer knows whether it keeps the link; every other sink draws a link underlined.
                         Decoration = svg || label.Link is null ? label.Decoration : label.Decoration | LabelDecoration.Underline,
                     });
@@ -1162,7 +1161,7 @@ internal sealed partial class PixelSceneBuilder(bool once = false) {
                 lone = lone with { EndInk = lone.EndInk with { Alpha = Thin(lone.EndInk.Alpha, share) } };
         }
         foreach (ref GeometryLabel label in _labels.Tail(_labels.Count - since.Labels))
-            label = label with { Alpha = Thin(label.Alpha ?? 255, share) };
+            label = label with { Color = label.Color with { Alpha = Thin(label.Color.Alpha, share) } };
     }
 
     private static bool Groups(PixelCommandKind kind) => kind is not (PixelCommandKind.Label or PixelCommandKind.Image or PixelCommandKind.LabelImage
@@ -1452,7 +1451,7 @@ internal sealed partial class PixelSceneBuilder(bool once = false) {
 
     internal void Label(in GeometryLabel label) {
         _commands.Add(new(PixelCommandKind.Label, default, default, default) { First = _labels.Count });
-        _labels.Add(label.Color >> 24 == 1 ? label with { Color = RgbaColor.Painted(label.Color) } : label);
+        _labels.Add(label.Color.Rgb >> 24 == 1 ? label with { Color = label.Color with { Rgb = RgbaColor.Painted(label.Color.Rgb) } } : label);
     }
 
     internal PixelScene Build(float width, float height, string? title = null, string? description = null, DiagramTheme? theme = null) {

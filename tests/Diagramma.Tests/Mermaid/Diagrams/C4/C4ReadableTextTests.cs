@@ -29,7 +29,7 @@ public sealed class C4ReadableTextTests {
         var builder = new PixelSceneBuilder();
         graph.Draw(builder, title);
         var label = Assert.Single(builder.Labels, label => label.Value == "Target");
-        double background = Luminance(graph.Boxes[0].Fill!.Value), foreground = Luminance(label.Color);
+        double background = Luminance(graph.Boxes[0].Fill!.Value), foreground = Luminance(label.Color.Rgb);
         double contrast = (Math.Max(background, foreground) + 0.05) / (Math.Min(background, foreground) + 0.05);
         Assert.True(contrast >= 4.5, macro + " text contrast is " + contrast);
         Assert.Empty(document.Diagnostics.ToArray());

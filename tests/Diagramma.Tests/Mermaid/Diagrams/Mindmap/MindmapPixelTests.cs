@@ -58,11 +58,11 @@ public sealed class MindmapPixelTests {
         Assert.Equal(PixelShapes.MindmapClassicDefault, graph.Boxes[1].Shape);
         Assert.Equal(PixelShapes.MindmapClassicRounded, graph.Boxes[3].Shape);
         Assert.Equal(PixelShapes.MindmapClassicHexagon, graph.Boxes[4].Shape);
-        Assert.Equal(options.Theme!.Scale[0], graph.Boxes[0].Fill);
+        Assert.Equal(options.Theme!.Scale[0].Rgb, graph.Boxes[0].Fill);
         Assert.Equal(options.Theme.Scale[1], graph.Lines[0].Stroke);
         Assert.Equal([11, 5, 5, 5, 11, 5], graph.Lines.Select(line => (int)line.Style.StrokeWidth!.Value));
         Assert.DoesNotContain(drawing.Commands, command => command.Kind is PixelCommandKind.StrokeRectangle or PixelCommandKind.StrokeEllipse or PixelCommandKind.StrokePolygon);
-        Assert.Contains(drawing.Commands, command => command.Kind == PixelCommandKind.StrokeLine && command.Ink.Rgb == (options.Theme.Scale[1] ^ 0xffffff));
+        Assert.Contains(drawing.Commands, command => command.Kind == PixelCommandKind.StrokeLine && command.Ink.Rgb == (options.Theme.Scale[1].Rgb ^ 0xffffff));
     }
 
     [Theory]
@@ -296,8 +296,8 @@ public sealed class MindmapPixelTests {
         // The classic family's shapes, with its own padding (core/src/theme/specs/classic-geometry.ts).
         Assert.Equal(PixelShapes.MindmapClassicCircle, graph.Boxes[0].Shape);
         Assert.All(graph.Boxes.Skip(1), box => Assert.Equal(PixelShapes.MindmapClassicDefault, box.Shape));
-        int[] fills = [DiagramTheme.Classic.Git[0], DiagramTheme.Classic.Scale[1], DiagramTheme.Classic.Scale[1],
-            DiagramTheme.Classic.Scale[1], DiagramTheme.Classic.Scale[2], DiagramTheme.Classic.Scale[2]];
+        int[] fills = [DiagramTheme.Classic.Git[0].Rgb, DiagramTheme.Classic.Scale[1].Rgb, DiagramTheme.Classic.Scale[1].Rgb,
+            DiagramTheme.Classic.Scale[1].Rgb, DiagramTheme.Classic.Scale[2].Rgb, DiagramTheme.Classic.Scale[2].Rgb];
         Assert.Equal(fills, graph.Boxes.Select(box => box.Fill!.Value));
         Assert.Equal(0xffffff, graph.Boxes[0].Color);
         Assert.Equal(0x000000, graph.Boxes[1].Color); // cScaleLabel1
@@ -314,7 +314,7 @@ public sealed class MindmapPixelTests {
     [Fact]
     public void BranchColors_WrapAfterElevenAndRespectHostPalette() {
         string source = "mindmap\n  Root\n" + string.Concat(Enumerable.Range(0, 12).Select(i => $"    Branch{i}\n      Leaf{i}\n"));
-        int[] colors = Enumerable.Range(0, 12).Select(i => 0x101010 + i).ToArray();
+        RgbaColor[] colors = [.. Enumerable.Range(0, 12).Select(i => (RgbaColor)(0x101010 + i))];
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic with { Git = [0x345678], Scale = colors } };
         using var context = new MermaidParserContext();
         MermaidDocument document = context.ParseReused(source);
@@ -323,7 +323,7 @@ public sealed class MindmapPixelTests {
 
         Assert.Equal(0x345678, graph.Boxes[0].Fill);
         for (int i = 0; i < 12; i++) {
-            int expected = colors[(i % 11) + 1];
+            int expected = colors[(i % 11) + 1].Rgb;
             Assert.Equal(expected, graph.Boxes[(i * 2) + 1].Fill);
             Assert.Equal(expected, graph.Boxes[(i * 2) + 2].Fill);
             Assert.Equal(expected, graph.Lines[i * 2].Stroke);
@@ -386,8 +386,8 @@ public sealed class MindmapPixelTests {
         MermaidDocument document = context.ParseReused("mindmap\n  Root\n    Branch");
         string? caption = null;
         PixelGraph graph = MindmapLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, ref caption)!;
-        Assert.Equal(theme.Git[0], graph.Boxes[0].Fill);
-        Assert.Equal(theme.Scale[1], graph.Boxes[1].Fill);
+        Assert.Equal(theme.Git[0].Rgb, graph.Boxes[0].Fill);
+        Assert.Equal(theme.Scale[1].Rgb, graph.Boxes[1].Fill);
         Assert.Equal(theme.Scale[1], graph.Lines[0].Stroke);
     }
 

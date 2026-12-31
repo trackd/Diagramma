@@ -81,7 +81,7 @@ public sealed class C4LegacyPaletteTests {
         DiagramTheme theme = DiagramTheme.Dark;
         var graph = Assert.IsType<PixelGraph>(C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, ref title));
         var cards = graph.Boxes.Where(box => box.Shape != ShapeKind.Cluster).ToArray();
-        Assert.Equal(ThemeVariablesMix(theme.NodeStroke, theme.NodeFill, 0.12), cards[0].Fill);
+        Assert.Equal(ThemeVariablesMix(theme.NodeStroke.Rgb, theme.NodeFill.Rgb, 0.12), cards[0].Fill);
         Assert.Equal((0x1d1e2b, 0x7d7f92), (cards[1].Fill ?? -1, cards[1].Stroke));
         Assert.Equal(theme.Text, cards[0].Color);
         Assert.Equal(0xb9bbd0, Assert.Single(graph.Boxes, box => box.Shape == ShapeKind.Cluster).Stroke);

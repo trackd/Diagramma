@@ -29,7 +29,7 @@ internal static partial class GitLayout {
         // gitPaletteColors is not read where the theme has a border palette (render/paint.ts plain, laneOf).
         if (slot.Stroke.Rgb != color)
             return color;
-        return theme.IsDark == true ? ThemeVariables.Mix(color, theme.Background, 0.16) : slot.Fill.Rgb;
+        return theme.IsDark == true ? ThemeVariables.Mix(color, theme.Background.Rgb, 0.16) : slot.Fill.Rgb;
     }
 
     /// <summary>
@@ -72,17 +72,17 @@ internal static partial class GitLayout {
         // theme has a border palette (Mermaid 13's default and dark, redux-color).
         bool nodeColors = paint.NodeColors, indigo = paint.Family == ThemeFamily.Indigo;
         // The texts' ink: the text colour in the default and dark themes (gitTextInk), else the node border (render/paint.ts textInk).
-        int textInk = paint.TextInk ?? (indigo ? theme.Text : theme.NodeStroke);
+        int textInk = (paint.TextInk ?? (indigo ? theme.Text : theme.NodeStroke)).Rgb;
         bool bordered = paint.BorderPalette;
         float strokeWidth = theme.Tokens.StrokeWidth;
         bool dark = theme.IsDark == true;
         // The git palette is not read where the theme has a border palette: an authored git0 leaves the first branch the line ink.
-        int mainInk = paint.Ink ?? (!indigo ? theme.NodeStroke : paint.AuthoredGit0 ? theme.Line : chart.GitColor(0, false));
+        int mainInk = (paint.Ink ?? (!indigo ? theme.NodeStroke : paint.AuthoredGit0 ? theme.Line : chart.GitColor(0, false))).Rgb;
         // The classic paint's colours: v12's primaryColor and secondaryColor, which the default and dark themes leave at v12
         // dark's or #cccccc (render/paint.ts inset, commitLabel, tag).
-        int primary = paint.PrimaryColor ?? (!indigo ? theme.GitTagLabelBackground ?? theme.NodeFill : dark ? 0x1f2020 : 0xcccccc);
+        int primary = (paint.PrimaryColor ?? (!indigo ? theme.GitTagLabelBackground ?? theme.NodeFill : dark ? 0x1f2020 : 0xcccccc)).Rgb;
         int secondary = paint.SecondaryColor ?? (dark ? 0x474949 : ThemeVariables.Adjust(primary, -120));
-        int inset = nodeColors ? theme.NodeFill : primary;
+        int inset = (nodeColors ? theme.NodeFill : primary).Rgb;
         // The title in 18 px regular, over the drawing (diagram-gitgraph layout/layout.ts titleOf).
         LabelFont titleFont = chart.Font with { Size = chart.Font.Size * (18 / 16f) };
         float top = chart.Begin(title, titleFont, bold: false);
@@ -330,7 +330,7 @@ internal static partial class GitLayout {
                 float pos = lanePos[branches[b].Lane];
                 (a, z) = (origin + new Vector2(pos, reverse ? maxPos : 30), origin + new Vector2(pos, reverse ? 30 : maxPos));
             }
-            int lineInk = paint.CommitLineColor ?? (classic ? theme.Line : theme.ClusterStroke);
+            int lineInk = (paint.CommitLineColor ?? (classic ? theme.Line : theme.ClusterStroke)).Rgb;
             chart.Scene.StrokeBezier([a, Between.Lerp(a, z, 1 / 3f), Between.Lerp(a, z, 2 / 3f), z], lineInk,
                 Stroke(strokeWidth), true, nodeColors ? (4, 2) : (2, 2));
             float width = BranchWidth(branches[b].Name), height = BranchHeight(branches[b].Name);
@@ -359,7 +359,7 @@ internal static partial class GitLayout {
                 // A branch in a git palette slot in the theme's gitBranchLabel, black or white on a filled box where the theme has
                 // none; a plain branch's name in the text ink, which is the node border outside the default and dark themes
                 // (render/paint.ts laneOf: gitTextInk, else nodeBorder); otherwise the classic family's node text or the text ink.
-                int nameInk = !bordered && !Plain(lane) && theme.GitBranchLabels is { Count: > 0 } inks && inks[lane % inks.Count] is >= 0 and var ink ? ink
+                int nameInk = !bordered && !Plain(lane) && theme.GitBranchLabels is { Count: > 0 } inks && inks[lane % inks.Count].Rgb is >= 0 and var ink ? ink
                     : boxStroke is null && boxFill == color ? PixelChart.Contrast(color)
                     : !Plain(lane) && classic ? theme.SlotInk : textInk;
                 chart.Put(line, branchFont, x + ((width - textWidth) / 2), middle, textWidth, nameInk, branchWeight);
@@ -383,8 +383,8 @@ internal static partial class GitLayout {
                 // The outer square: the node fill behind the first branch's ink where the theme has a border palette, the
                 // inverse of a palette colour (gitInv), else the branch colour; the inner one in the bullet inside.
                 bool plain = Plain(laneOf[i]);
-                int outer = plain ? bordered ? theme.NodeFill : mainInk : bordered ? color
-                    : theme.GitInverse is { Count: > 0 } inverses && inverses[laneOf[i] % inverses.Count] is >= 0 and var inverse ? inverse : ThemeVariables.Invert(color);
+                int outer = plain ? bordered ? theme.NodeFill.Rgb : mainInk : bordered ? color
+                    : theme.GitInverse is { Count: > 0 } inverses && inverses[laneOf[i] % inverses.Count].Rgb is >= 0 and var inverse ? inverse : ThemeVariables.Invert(color);
                 chart.Fill(center.X - radius, center.Y - radius, radius * 2, radius * 2, outer);
                 // Mermaid outlines the square 1 px in its own colour, a plain branch's in the first branch's ink.
                 chart.Outline(center.X - radius, center.Y - radius, radius * 2, radius * 2, plain ? mainInk : outer, Stroke(1));
@@ -402,7 +402,7 @@ internal static partial class GitLayout {
             else if (commit.Second >= 0)
                 chart.Scene.FillEllipse(center, new(paint.MergeRadius), inset);
             else if (commit.Cherry >= 0) {
-                int cherryInk = theme.GitCherryPick ?? (dark ? 0x000000 : 0xffffff);
+                int cherryInk = (theme.GitCherryPick ?? (dark ? 0x000000 : 0xffffff)).Rgb;
                 float dot = paint.CherryPickDotRadius;
                 Vector2 left = center + new Vector2(-3, 2), rightCherry = center + new Vector2(3, 2), stem = center + new Vector2(0, -5);
                 chart.Scene.FillEllipse(left, new(dot), cherryInk);
@@ -596,9 +596,9 @@ internal static partial class GitLayout {
         // Mermaid 13 draws no shadow behind a tag. Without the node colours the tag reads the tag label colours (v12's
         // primaryColor and primaryBorderColor where they are unset); with them it is the node fill behind the first branch's ink.
         (int Fill, int Border, int Text) TagInks() => (
-            nodeColors ? theme.NodeFill : paint.TagLabelBackground ?? (theme.GitTagLabelBackground ?? primary),
-            nodeColors ? mainInk : paint.TagLabelBorder ?? (!indigo ? theme.PrimaryBorder ?? theme.NodeStroke : dark ? 0xcccccc : 0x171717),
-            paint.TagLabelColor ?? theme.GitTagLabel ?? theme.NodeText);
+            (nodeColors ? theme.NodeFill : paint.TagLabelBackground ?? (theme.GitTagLabelBackground ?? primary)).Rgb,
+            (nodeColors ? mainInk : paint.TagLabelBorder ?? (!indigo ? theme.PrimaryBorder ?? theme.NodeStroke : dark ? 0xcccccc : 0x171717)).Rgb,
+            (paint.TagLabelColor ?? theme.GitTagLabel ?? theme.NodeText).Rgb);
 
 
         // Whether a link goes round a commit in its way (layout/arrows.ts reroute): one made between its two on the further
@@ -652,19 +652,19 @@ internal static partial class GitLayout {
         // gradient where the theme draws one.
         (int Fill, int? Stroke) LabelBox(int branch, int color) {
             if (Plain(branch))
-                return (theme.NodeFill, nodeColors ? theme.OutlineInk(mainInk) : mainInk);
+                return (theme.NodeFill.Rgb, nodeColors ? theme.OutlineInk(mainInk) : mainInk);
             if (bordered)
                 return (!nodeColors ? color : indigo ? IndigoLabelFill(theme, paint, branch, color)
-                    : paint.BranchLabelFill(((branch - 1) % GitPaint.BranchLabelSlots) + 1) ?? (dark ? theme.NodeFill : color), color);
-            return nodeColors ? (theme.NodeFill, theme.OutlineInk(mainInk)) : (color, null);
+                    : paint.BranchLabelFill(((branch - 1) % GitPaint.BranchLabelSlots) + 1) ?? (dark ? theme.NodeFill.Rgb : color), color);
+            return nodeColors ? (theme.NodeFill.Rgb, theme.OutlineInk(mainInk)) : (color, null);
         }
 
         // Commit labels: the text ink with the node colours; without them commitLabelColor over commitLabelBackground at half
         // opacity (v12's secondary colour and its inverse).
         int CommitLabelInk() => nodeColors ? textInk
-            : paint.CommitLabelColor ?? theme.GitCommitLabel?.Ink ?? ThemeVariables.Invert(!indigo ? theme.ClusterFill : dark ? ThemeVariables.Adjust(0x1f2020, 0, 0, 16) : secondary);
+            : paint.CommitLabelColor ?? theme.GitCommitLabel?.Ink ?? ThemeVariables.Invert((!indigo ? theme.ClusterFill : dark ? ThemeVariables.Adjust(0x1f2020, 0, 0, 16) : secondary).Rgb);
 
-        int CommitLabelFill() => paint.CommitLabelBackground ?? theme.GitCommitLabel?.Fill ?? (indigo ? secondary : theme.ClusterFill);
+        int CommitLabelFill() => (paint.CommitLabelBackground ?? theme.GitCommitLabel?.Fill ?? (indigo ? secondary : theme.ClusterFill)).Rgb;
 
     }
 }

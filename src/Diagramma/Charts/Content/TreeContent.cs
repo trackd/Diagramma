@@ -217,12 +217,12 @@ internal sealed class TreeContent : ChartContent {
             // A painted treemap's slot is its section's; -1 is a leaf directly on the page, which takes no slot.
             int slot = painted ? section[index] : -1;
             bool onPage = painted && slot < 0;
-            int fill = !style.Fill.IsDefault ? style.Fill.Paint : !painted ? chart.Color(section[index]) : onPage ? chart.Options.Theme!.Background
+            int fill = !style.Fill.IsDefault ? style.Fill.Paint : !painted ? chart.Color(section[index]) : onPage ? chart.Options.Theme!.Background.Rgb
                 : first[index] >= 0 ? paint.SectionFill[slot] : paint.LeafFill[slot];
             if (w < 1 || h < 1)
                 return;
             // A host's tree: a parent is a faint tint, so that what is in it stands out, and a leaf the tint of a mark.
-            MarkStyle mark = HasLook ? default : chart.Mark(fill, !style.Fill.IsDefault, chart.Options.Theme is { } page ? ThemeVariables.Mix(fill, page.Background, ParentAlpha / 255.0) : null);
+            MarkStyle mark = HasLook ? default : chart.Mark(fill, !style.Fill.IsDefault, chart.Options.Theme is { } page ? ThemeVariables.Mix(fill, page.Background.Rgb, ParentAlpha / 255.0) : null);
             string total = showValues ? Look?.ValueFormat?.Format(totals[index], chart.Options.Culture) ?? PixelChart.Number(totals[index], chart.Options.Culture) : string.Empty;
             LabelDecoration decoration = style.Decoration ?? LabelDecoration.None;
             string label = Items[index].Name;
@@ -246,7 +246,7 @@ internal sealed class TreeContent : ChartContent {
                     chart.Outline(x, y, w, h, style.Stroke.IsDefault ? HasLook ? fill : mark.Ink : style.Stroke.Paint, style.LineWidth(HasLook ? 1 : mark.Outline), pattern: style.StrokeDash);
                 chart.Scene.Fade(sectionStart, look);
                 if (named) {
-                    int color = !style.Color.IsDefault ? style.Color.Paint : painted ? paint.SectionLabel[slot] : HasLook ? chart.Options.Theme?.Text ?? PixelScene.Foreground : chart.TextOn(new(fill, ParentAlpha));
+                    int color = !style.Color.IsDefault ? style.Color.Paint : painted ? paint.SectionLabel[slot] : HasLook ? chart.Options.Theme?.Text.Rgb ?? PixelScene.Foreground : chart.TextOn(new(fill, ParentAlpha));
                     LabelFont nameFont = HasLook ? chart.Font with { Size = chart.Em(0.75f) } : chart.Font;
                     LabelFont valueFont = HasLook ? chart.Font with { Size = chart.Em(0.625f) } : chart.Font;
                     LabelDecoration nameLook = style.Decorate(LabelDecoration.Bold), valueLook = style.Decorate(LabelDecoration.Italic);
@@ -338,7 +338,7 @@ internal sealed class TreeContent : ChartContent {
             chart.Scene.Fade(leafStart, style with { FillOpacity = null });
             // Mermaid 13 leaves the words of a faded cell as they are.
             int ink = !style.Color.IsDefault ? style.Color.Paint : painted ? onPage ? paint.PageLeafLabel : paint.LeafLabel[slot]
-                : HasLook ? chart.Options.Theme?.Text ?? PixelScene.Foreground : chart.TextOn(style.Stroke.IsDefault ? mark.Fill : new(fill));
+                : HasLook ? chart.Options.Theme?.Text.Rgb ?? PixelScene.Foreground : chart.TextOn(style.Stroke.IsDefault ? mark.Fill : new(fill));
             // A treemap narrowed to its page keeps its labels at their size, so there a label of the simple profile shrinks to
             // its narrowed leaf, and one with no room is wrapped into it.
             if (HasLook && (Items[index].Runs is not null || label.Contains('\n', StringComparison.Ordinal))) {

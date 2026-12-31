@@ -45,11 +45,11 @@ internal struct TreemapPaint {
         bool dark = theme.IsDark == true, tinted = authored.Tinted ?? indigo;
         // The labels are in the text colour on tints; on the colour scale in `scaleLabelColor`, which only the classic family sets
         // apart from the node text.
-        int background = authored.Background ?? theme.Background, text = authored.Text ?? theme.Text;
+        int background = (authored.Background ?? theme.Background).Rgb, text = (authored.Text ?? theme.Text).Rgb;
         int ink = authored.ScaleLabel ?? (indigo ? text : theme.SlotInk);
         var paint = new TreemapPaint {
             Tinted = tinted,
-            TitleColor = authored.TitleColor ?? authored.Title ?? theme.Title,
+            TitleColor = (authored.TitleColor ?? authored.Title ?? theme.Title).Rgb,
             TitleFontSize = authored.TitleFontSize ?? 14,
             SectionStrokeWidth = authored.SectionStrokeWidth ?? (indigo ? 1.5f : 2),
             LeafStrokeWidth = authored.LeafStrokeWidth ?? (indigo ? 1.5f : 3),
@@ -57,11 +57,11 @@ internal struct TreemapPaint {
             SectionStrokeAlpha = Alpha(authored.SectionStrokeOpacity ?? (indigo ? 1 : 0.4f)),
             LeafFillAlpha = Alpha(authored.LeafFillOpacity ?? (indigo ? 1 : 0.3f)),
             PageLeafLabel = authored.LeafLabel ?? ink,
-            PageLeafStroke = theme.NodeStroke,
+            PageLeafStroke = theme.NodeStroke.Rgb,
         };
-        IReadOnlyList<int> scale = theme.Scale;
+        IReadOnlyList<RgbaColor> scale = theme.Scale;
         for (int i = 0; i < Slots; i++) {
-            int fill = authored.Scale[i] ?? (scale.Count > 0 ? scale[i % scale.Count] : theme.NodeFill);
+            int fill = (authored.Scale[i] ?? (scale.Count > 0 ? scale[i % scale.Count] : theme.NodeFill)).Rgb;
             bool scaleSet = (authored.ScaleSet & (1 << i)) != 0;
             int outline = scaleSet ? fill : Outlines[i];
             int peer = authored.Peer[i] is { } p ? p : indigo ? outline : ThemeVariables.Adjust(fill, 0, 0, theme.DarkRules ? 10 : -10);

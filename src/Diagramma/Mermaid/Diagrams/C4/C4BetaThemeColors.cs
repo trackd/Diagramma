@@ -19,7 +19,7 @@ internal struct C4BetaThemeColors {
     private Slots _colors;
 
     internal static bool IsDark(DiagramTheme? theme) => theme is not null &&
-        (((theme.Background >> 16) & 255) * 299 + ((theme.Background >> 8) & 255) * 587 + (theme.Background & 255) * 114) < 128000;
+        (((theme.Background.Rgb >> 16) & 255) * 299 + ((theme.Background.Rgb >> 8) & 255) * 587 + (theme.Background.Rgb & 255) * 114) < 128000;
 
     internal static C4BetaThemeColors Defaults(DiagramTheme? theme) {
         C4BetaThemeColors colors = default;
@@ -30,7 +30,7 @@ internal struct C4BetaThemeColors {
         colors[Role.Relation] = TextColor.Of(theme.Text);
         if (theme.Heading is int title)
             colors[Role.Title] = TextColor.Of(title);
-        colors.SetLabelInk(theme, theme.EdgeLabelBackground ?? theme.Background);
+        colors.SetLabelInk(theme, (theme.EdgeLabelBackground ?? theme.Background).Rgb);
         bool dark = IsDark(theme);
         if (theme.Tokens.Family == ThemeFamily.Indigo)
             colors.SetIndigo(theme, dark);
@@ -67,8 +67,8 @@ internal struct C4BetaThemeColors {
     private void SetIndigo(DiagramTheme theme, bool dark) {
         (int fill, int border) external = dark ? (0x1d1e2b, 0x7d7f92) : (0xf5f5f7, 0x8b8d9c);
         for (int group = 0; group < 4; group++) {
-            Set(ref this, group, false, theme.NodeFill, theme.NodeStroke, theme.Background);
-            Set(ref this, group, true, external.fill, external.border, theme.Background);
+            Set(ref this, group, false, theme.NodeFill.Rgb, theme.NodeStroke.Rgb, theme.Background.Rgb);
+            Set(ref this, group, true, external.fill, external.border, theme.Background.Rgb);
         }
         this[Role.ElementText] = TextColor.Of(theme.Text);
         this[Role.ElementAltText] = TextColor.Of(theme.Background);
@@ -108,7 +108,7 @@ internal struct C4BetaThemeColors {
     /// where it reaches AA on <paramref name="tag"/> or reads at least as well as black or white, else the better of those.
     /// </summary>
     internal void SetLabelInk(DiagramTheme theme, int tag) {
-        double black = Layout.Pixels.Drawing.PixelChart.ContrastRatio(0x000000, tag), white = Layout.Pixels.Drawing.PixelChart.ContrastRatio(0xffffff, tag), text = Layout.Pixels.Drawing.PixelChart.ContrastRatio(theme.Text, tag);
+        double black = Layout.Pixels.Drawing.PixelChart.ContrastRatio(0x000000, tag), white = Layout.Pixels.Drawing.PixelChart.ContrastRatio(0xffffff, tag), text = Layout.Pixels.Drawing.PixelChart.ContrastRatio(theme.Text.Rgb, tag);
         int fallback = black >= 4.5 || black >= white ? 0x000000 : 0xffffff;
         this[Role.EdgeLabel] = TextColor.Of(text >= 4.5 || text >= Math.Max(black, white) ? theme.Text : fallback);
     }

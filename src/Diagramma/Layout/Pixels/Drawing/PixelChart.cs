@@ -52,7 +52,7 @@ internal sealed partial class PixelChart {
 
     /// <summary>The theme's text colour where it reads on a mark's fill, else black or white; the page's own where nothing says what the page is.</summary>
     internal int TextOn(RgbaColor fill) => Options.Theme is not { } theme ? fill.IsOpaque ? ReadableContrast(fill.Rgb) : PixelScene.Foreground
-        : ReadableOn(theme.Text, fill.IsOpaque ? fill.Rgb : ThemeVariables.Mix(fill.Rgb, theme.Background, fill.Alpha / 255.0));
+        : ReadableOn(theme.Text.Rgb, fill.IsOpaque ? fill.Rgb : ThemeVariables.Mix(fill.Rgb, theme.Background.Rgb, fill.Alpha / 255.0));
 
     internal PixelChart(in LayoutSettings options, string? caption) {
         Options = options;
@@ -163,7 +163,7 @@ internal sealed partial class PixelChart {
             if (_title.IsStyled) {
                 _title.AppendStyledLabels(_labels, new(titleCenter ?? _titleCenter ?? width / 2,
                     _titleMiddle is { } middle ? middle + (_title.Size.Y - _titleLineHeight) / 2 : _titlePadding + _title.Size.Y / 2),
-                    _titleColor ?? Options.Theme?.Heading ?? Options.Theme?.Title ?? PixelScene.Foreground, _titleBold ? LabelDecoration.Bold : LabelDecoration.None, images: Scene);
+                    (_titleColor ?? Options.Theme?.Heading ?? Options.Theme?.Title ?? PixelScene.Foreground).Rgb, _titleBold ? LabelDecoration.Bold : LabelDecoration.None, images: Scene);
                 EmitLabels();
                 Size = new(width, height);
                 return true;
@@ -171,7 +171,7 @@ internal sealed partial class PixelChart {
             float y = _titleMiddle ?? _titlePadding + (_titleLineHeight / 2);
             foreach ((string text, float lineWidth) in _title.Lines) {
                 float center = titleCenter is { } requested ? Math.Clamp(requested, lineWidth / 2, width - (lineWidth / 2)) : _titleCenter ?? width / 2;
-                Put(text, _titleFont, center - (lineWidth / 2), y, lineWidth, _titleColor ?? Options.Theme?.Heading ?? Options.Theme?.Title ?? PixelScene.Foreground, _titleBold ? LabelDecoration.Bold : LabelDecoration.None);
+                Put(text, _titleFont, center - (lineWidth / 2), y, lineWidth, (_titleColor ?? Options.Theme?.Heading ?? Options.Theme?.Title ?? PixelScene.Foreground).Rgb, _titleBold ? LabelDecoration.Bold : LabelDecoration.None);
                 y += _titleLineHeight;
             }
         }
@@ -281,7 +281,7 @@ internal sealed partial class PixelChart {
                 _labels.Add(new GeometryLabel {
                     X = anchor == GeometryAnchor.Middle ? x - (width / 2) : anchor == GeometryAnchor.End ? x - width : x,
                     Y = y, Anchor = GeometryAnchor.Start, Width = width, FontSize = font.Size, LineHeight = line,
-                    FontFamily = font.Family, FontFace = font.Face, Weight = font.Weight, LetterSpacing = font.LetterSpacing, Value = value, Color = color, Alpha = alpha, Decoration = decoration,
+                    FontFamily = font.Family, FontFace = font.Face, Weight = font.Weight, LetterSpacing = font.LetterSpacing, Value = value, Color = new(color, alpha ?? 255), Decoration = decoration,
                 });
             }
             y += line;
@@ -294,14 +294,14 @@ internal sealed partial class PixelChart {
     /// <summary>One line in a font of its own, from its left end; <paramref name="y"/> is its middle.</summary>
     internal void Put(string text, LabelFont font, float x, float y, float width, int color, LabelDecoration decoration = LabelDecoration.None, GeometryAnchor anchor = GeometryAnchor.Start, float rotation = 0, byte? alpha = null, float? lineHeight = null, float letterSpacing = 0) {
         if (text.Length > 0 && !PutStyled(text, font, x, y, color, decoration, anchor, rotation, alpha))
-            _labels.Add(new GeometryLabel { X = x, Y = y, Anchor = anchor, Width = width, FontSize = font.Size, LineHeight = lineHeight ?? font.LineHeight, FontFamily = font.Family, FontFace = font.Face, Weight = font.Weight, Value = text, Color = color, Alpha = alpha, Decoration = decoration, Rotation = rotation, LetterSpacing = letterSpacing + font.LetterSpacing });
+            _labels.Add(new GeometryLabel { X = x, Y = y, Anchor = anchor, Width = width, FontSize = font.Size, LineHeight = lineHeight ?? font.LineHeight, FontFamily = font.Family, FontFace = font.Face, Weight = font.Weight, Value = text, Color = new(color, alpha ?? 255), Decoration = decoration, Rotation = rotation, LetterSpacing = letterSpacing + font.LetterSpacing });
     }
 
     private void Put(string text, float x, float y, float width, int color, LabelDecoration decoration, float? lineHeight = null, byte? alpha = null) {
         if (text.Length > 0) {
             _labels.Add(new GeometryLabel {
                 X = x, Y = y, Anchor = GeometryAnchor.Start, Width = width, FontSize = Font.Size, LineHeight = lineHeight ?? Line, FontFamily = Font.Family, FontFace = Font.Face, Weight = Font.Weight, LetterSpacing = Font.LetterSpacing,
-                Value = text, Color = color, Alpha = alpha, Decoration = decoration,
+                Value = text, Color = new(color, alpha ?? 255), Decoration = decoration,
             });
         }
     }
@@ -350,13 +350,13 @@ internal sealed partial class PixelChart {
     /// theme, the default theme's palette.
     /// </summary>
     internal int GitColor(int index, bool bordered) {
-        IReadOnlyList<int> colors = (Options.Theme ?? DiagramTheme.Mermaid12).Git;
+        IReadOnlyList<RgbaColor> colors = (Options.Theme ?? DiagramTheme.Mermaid12).Git;
         if (bordered && colors.Count > 1 && index > 0)
-            return colors[1 + ((index - 1) % (colors.Count - 1))];
-        return colors[index % colors.Count];
+            return colors[1 + ((index - 1) % (colors.Count - 1))].Rgb;
+        return colors[index % colors.Count].Rgb;
     }
 
-    private static int Of(IReadOnlyList<int>? colors, int index) => colors is null ? Palette.ChartColors[index % Palette.ChartColors.Length] : colors[index % colors.Count];
+    private static int Of(IReadOnlyList<RgbaColor>? colors, int index) => colors is null ? Palette.ChartColors[index % Palette.ChartColors.Length] : colors[index % colors.Count].Rgb;
 
     /// <summary>Black or white, whichever reads on a color.</summary>
     internal static int Contrast(int rgb) => (((rgb >> 16) & 255) * 299) + (((rgb >> 8) & 255) * 587) + ((rgb & 255) * 114) > 140_000 ? 0x000000 : 0xffffff;

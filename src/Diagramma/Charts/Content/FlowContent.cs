@@ -490,13 +490,13 @@ internal sealed class FlowContent : ChartContent {
             if (named) {
                 float textX = TextX(i);
                 if (texts[i].IsStyled) {
-                    chart.Block(texts[i], textX, labelY![i] - (labelFont.LineHeight / 2), color: chart.Options.Theme?.Text ?? PixelScene.Foreground, leftAligned: true);
+                    chart.Block(texts[i], textX, labelY![i] - (labelFont.LineHeight / 2), color: (chart.Options.Theme?.Text ?? PixelScene.Foreground).Rgb, leftAligned: true);
                     labelBottom = MathF.Max(labelBottom, labelY[i] - (labelFont.LineHeight / 2) + texts[i].Size.Y);
                 }
                 else if (HasLook) {
                     float y = labelY![i];
                     foreach ((string text, float width) in texts[i].Lines) {
-                        chart.Put(text, labelFont, textX, y, width, chart.Options.Theme?.Text ?? PixelScene.Foreground);
+                        chart.Put(text, labelFont, textX, y, width, (chart.Options.Theme?.Text ?? PixelScene.Foreground).Rgb);
                         labelBottom = MathF.Max(labelBottom, y + (labelFont.LineHeight / 2));
                         y += labelFont.LineHeight;
                     }
@@ -536,7 +536,7 @@ internal sealed class FlowContent : ChartContent {
         for (int i = 0; HasLook && named && i < count; i++) {
             float textX = TextX(i), textTop = labelY![i] - (labelFont.LineHeight / 2);
             if (OverFaintBar(ranks[i], textX, textTop, texts[i].Size))
-                chart.Fill(textX - 2, textTop, texts[i].Size.X + 4, texts[i].Size.Y, chart.Options.Theme!.Background, 150, 2);
+                chart.Fill(textX - 2, textTop, texts[i].Size.X + 4, texts[i].Size.Y, chart.Options.Theme!.Background.Rgb, 150, 2);
         }
         t_labelSteps = labelSteps;
         canvas.Finish(margin + columns[^1] + bar + (named ? gap : 0) + widths[^1] + margin, top + height + margin);
@@ -570,7 +570,7 @@ internal sealed class FlowContent : ChartContent {
                 labelSteps += counts[column];
                 foreach (int i in order.AsSpan(columnEnd[column] - counts[column], counts[column])) {
                     float high = MathF.Max(1, (float)(Total(i) / maximum * scale)), nodeTop = NodeTop(i, high);
-                    if (nodeTop < y + size.Y - 2 && nodeTop + high > y + 2 && PixelChart.ContrastRatio(theme.Text, Color(i)) < 3)
+                    if (nodeTop < y + size.Y - 2 && nodeTop + high > y + 2 && PixelChart.ContrastRatio(theme.Text.Rgb, Color(i)) < 3)
                         return true;
                 }
             }

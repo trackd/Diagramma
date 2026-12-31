@@ -76,7 +76,7 @@ Outputs a program that builds the same diagram with the library.
 
 ### -Background
 
-The colour behind the drawing, as CSS writes it: '#1e1e1e' or 'white'.
+The colour behind the drawing, as CSS writes it: '#1e1e1e' or 'white'. 'transparent' leaves the page out.
 
 ```yaml
 Type: System.String

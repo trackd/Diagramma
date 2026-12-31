@@ -100,7 +100,7 @@ internal static class PixelIcons {
     internal static void Draw(PixelSceneBuilder scene, string glyph, LabelFont font, Vector2 center, int color, float width, byte? alpha = null) {
         scene.Label(new GeometryLabel {
             X = center.X, Y = center.Y, Anchor = GeometryAnchor.Middle, Width = width,
-            FontSize = font.Size, LineHeight = font.Size, FontFamily = font.Family, FontFace = font.Face, Value = glyph, Color = color, Alpha = alpha,
+            FontSize = font.Size, LineHeight = font.Size, FontFamily = font.Family, FontFace = font.Face, Value = glyph, Color = new(color, alpha ?? 255),
         });
     }
 }

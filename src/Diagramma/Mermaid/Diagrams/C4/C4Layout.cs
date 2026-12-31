@@ -193,10 +193,10 @@ internal static class C4Layout {
 
         internal static Inks Of(in C4BetaThemeColors colors, DiagramTheme? theme) => new(
             Or(colors[C4BetaThemeColors.Role.Relation], theme), Or(colors[C4BetaThemeColors.Role.EdgeLabel], theme), Or(colors[C4BetaThemeColors.Role.Boundary], theme),
-            theme is null ? default : TextColor.Of(theme.Text), colors[C4BetaThemeColors.Role.EdgeBackground], colors) { Page = theme?.Background ?? 0xffffff };
+            theme is null ? default : TextColor.Of(theme.Text), colors[C4BetaThemeColors.Role.EdgeBackground], colors) { Page = (theme?.Background ?? 0xffffff).Rgb };
 
         /// <summary>The colour as it looks on the page, for a half transparent one.</summary>
-        private static int Or(TextColor color, DiagramTheme? theme) => color.IsDefault ? Grey : color.Over(theme?.Background ?? 0xffffff);
+        private static int Or(TextColor color, DiagramTheme? theme) => color.IsDefault ? Grey : color.Over((theme?.Background ?? 0xffffff).Rgb);
     }
 
     private static bool Read(MermaidDocument document, List<Node> nodes, List<Edge> edges, bool pixels, out bool groups, out List<(int Edge, Vector2 Offset)>? labelOffsets, out Dictionary<int, int>? scopedNodes, out List<PixelRichLabel>? richLabels, out List<PixelTextLine>? titleRuns, ref string? title, out string direction, out SourceSpan keyword, bool gridLayout = false,

@@ -24,8 +24,8 @@ public sealed class ClusterTitleInkTests {
     [InlineData("#ffffff", null, "#000000")]
     public void Fill_DecidesTheTitle(string fill, string? light, string? dark) {
         string source = $"flowchart TD\nsubgraph G [Title]\na\nend\nstyle G fill:{fill}";
-        Assert.Equal(light ?? Hex(DiagramTheme.Default.Title), Ink(source, DiagramTheme.Default));
-        Assert.Equal(dark ?? Hex(DiagramTheme.Dark.Title), Ink(source, DiagramTheme.Dark));
+        Assert.Equal(light ?? Hex(DiagramTheme.Default.Title.Rgb), Ink(source, DiagramTheme.Default));
+        Assert.Equal(dark ?? Hex(DiagramTheme.Dark.Title.Rgb), Ink(source, DiagramTheme.Dark));
     }
 
     [Theory]
@@ -70,11 +70,11 @@ public sealed class ClusterTitleInkTests {
     [InlineData("requirementDiagram\nelement Need {\ntype: simulation\n}\nclass Need d\nclassDef d ")]
     public void Nodes_FollowTheSameRule(string source) {
         Assert.Equal(["#ffffff"], Inks(source + "fill:#222244", DiagramTheme.Default));
-        Assert.Equal([Hex(DiagramTheme.Default.NodeText)], Inks(source + "fill:#ffffcc", DiagramTheme.Default));
-        Assert.Equal([Hex(DiagramTheme.Dark.NodeText)], Inks(source + "fill:#222244", DiagramTheme.Dark));
+        Assert.Equal([Hex(DiagramTheme.Default.NodeText.Rgb)], Inks(source + "fill:#ffffcc", DiagramTheme.Default));
+        Assert.Equal([Hex(DiagramTheme.Dark.NodeText.Rgb)], Inks(source + "fill:#222244", DiagramTheme.Dark));
         Assert.Equal(["#000000"], Inks(source + "fill:#ffffcc", DiagramTheme.Dark));
         Assert.Equal(["#ff77aa"], Inks(source + "fill:#222244,color:#ff77aa", DiagramTheme.Default));
-        Assert.Equal([Hex(DiagramTheme.Default.NodeText)], Inks(source + "stroke:#222244", DiagramTheme.Default));
+        Assert.Equal([Hex(DiagramTheme.Default.NodeText.Rgb)], Inks(source + "stroke:#222244", DiagramTheme.Default));
     }
 
     [Fact]

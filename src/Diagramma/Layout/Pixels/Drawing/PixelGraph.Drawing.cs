@@ -431,7 +431,7 @@ internal sealed partial class PixelGraph : IBoxPainter {
             painter.Draw(scene, System.Runtime.InteropServices.CollectionsMarshal.AsSpan(route), from, to,
                 line.Stroke, line.Style.LineWidth(LinePixels), _usecaseDiagram ? pattern is not null : line.Dotted, line.Start, line.End, curve,
                 pattern: pattern, er13: _entityLines13,
-                markerFill: (_class13 ? null : _options.Theme?.EntityMarkerFill) ?? _options.Theme?.NodeFill ?? PixelScene.Backdrop, headFill: line.Head, class13: _class13, requirement13: _requirement13,
+                markerFill: ((_class13 ? null : _options.Theme?.EntityMarkerFill) ?? _options.Theme?.NodeFill ?? PixelScene.Backdrop).Rgb, headFill: line.Head, class13: _class13, requirement13: _requirement13,
                 labels: obstacles, part: edgePart, clipFrom: clipFrom, clipTo: clipTo, loop: edge.From == edge.To,
                 // The grid engine's link from a box to itself turns before the mark ends, with its label close behind.
                 shrinks: edge.From == edge.To && _gridCurve is not null);
@@ -484,7 +484,7 @@ internal sealed partial class PixelGraph : IBoxPainter {
                 int fill = BackingFill(e, useEdgeLabelFill);
                 if (FramedLabels)
                     GraphDrawing.LabelFrame(scene, center, text.Size, 1, fill,
-                        _c4Style13 || _requirement13 || ((_usecase13 || _state13) && !_lines[e].Style.Stroke.IsDefault) ? _lines[e].Stroke : _options.Theme?.Line ?? PixelScene.Foreground, 1);
+                        (_c4Style13 || _requirement13 || ((_usecase13 || _state13) && !_lines[e].Style.Stroke.IsDefault) ? _lines[e].Stroke : _options.Theme?.Line ?? PixelScene.Foreground).Rgb, 1);
                 else
                     PixelClusters.Behind(scene, center, text.Size, LabelPadding, fill);
             }
@@ -492,7 +492,7 @@ internal sealed partial class PixelGraph : IBoxPainter {
     }
 
     private int BackingFill(int edge, bool useEdgeLabelFill) => useEdgeLabelFill && !_lines[edge].Style.Fill.IsDefault ? _lines[edge].Style.Fill.Paint
-        : _options.Theme?.EdgeLabelBackground ?? PixelClusters.FillAt(Graph.Edges[edge].Label, _boxes, Graph.Items);
+        : _options.Theme?.EdgeLabelBackground?.Rgb ?? PixelClusters.FillAt(Graph.Edges[edge].Label, _boxes, Graph.Items);
 
     /// <summary>Whether no edge label's backing lets a line under it show through. Asked for lines of an authored width alone.</summary>
     private bool OpaqueBackings(bool useEdgeLabelFill) {
@@ -511,7 +511,7 @@ internal sealed partial class PixelGraph : IBoxPainter {
         PixelSceneBuilder scene = state.Scene;
         Vector2 shift = state.Shift;
         if (state.Title is { } title)
-            title.Draw(scene, new Vector2(state.TitleCenter, state.TitleTop + (title.Size.Y / 2)), captionColor ?? _options.Theme?.Heading ?? _options.Theme?.Title ?? PixelScene.Foreground,
+            title.Draw(scene, new Vector2(state.TitleCenter, state.TitleTop + (title.Size.Y / 2)), (captionColor ?? _options.Theme?.Heading ?? _options.Theme?.Title ?? PixelScene.Foreground).Rgb,
                 PlainTitle ? LabelDecoration.None : LabelDecoration.Bold);
         for (int i = 0; i < _boxes.Count; i++) {
             var start = scene.Recorded;
@@ -520,7 +520,7 @@ internal sealed partial class PixelGraph : IBoxPainter {
         }
         for (int e = 0; e < _lines.Count; e++) {
             if (!Graph.Edges[e].Skipped)
-                GraphDrawing.EdgeText(scene, _lines[e].Text, Graph.Edges[e].Label + shift, _lines[e].Style.Color.IsDefault ? _options.Theme?.EdgeLabelText ?? _lines[e].Color : _lines[e].Color, _lines[e].Style);
+                GraphDrawing.EdgeText(scene, _lines[e].Text, Graph.Edges[e].Label + shift, (_lines[e].Style.Color.IsDefault ? _options.Theme?.EdgeLabelText ?? _lines[e].Color : _lines[e].Color).Rgb, _lines[e].Style);
         }
         for (int i = 0; i < state.Ends.Count; i++) {
             (string text, Vector2 center, int color) = state.Ends[i];
@@ -954,7 +954,7 @@ internal sealed partial class PixelGraph : IBoxPainter {
 
     private int StateHeaderFill(Box box) {
         // A palette slot's fill, then an authored compositeTitleBackground, is the band (diagram-state render/render.ts drawComposite).
-        int stroke = box.Stroke == PixelScene.GradientOutline ? _options.Theme?.NodeStroke ?? 0 : box.Stroke;
+        int stroke = box.Stroke == PixelScene.GradientOutline ? _options.Theme?.NodeStroke.Rgb ?? 0 : box.Stroke;
         if (_options.Theme?.State.CompositeSlots is { } slots && slots.TryGetValue(box.Id, out var slot)) {
             if (slot.Band is int slotFill)
                 return slotFill;
@@ -965,12 +965,12 @@ internal sealed partial class PixelGraph : IBoxPainter {
         // The indigo family's box-coloured composite (any of its bodies): the box fill, or #16141f in the dark theme.
         if (_options.Theme is { Tokens.Family: ThemeFamily.Indigo } indigo && stroke == indigo.NodeStroke
             && box.Fill is int body && (body == indigo.Background || body == StateThemeColors.ModernAltComposite || body == StateThemeColors.ModernDarkComposite))
-            return indigo.IsDark == true ? StateThemeColors.ModernDarkComposite : indigo.NodeFill;
+            return indigo.IsDark == true ? StateThemeColors.ModernDarkComposite : indigo.NodeFill.Rgb;
         if (_options.Theme is { IsDark: true } dark && box.Fill == dark.Background && stroke == dark.NodeStroke)
             return 0x141422;
         if (_options.Theme is { } theme && box.Fill == theme.Background && stroke == theme.NodeStroke)
-            return theme.NodeFill;
-        int fill = box.Fill ?? _options.Theme?.Background ?? 0xffffff, tint = 0;
+            return theme.NodeFill.Rgb;
+        int fill = (box.Fill ?? _options.Theme?.Background ?? 0xffffff).Rgb, tint = 0;
         for (int channel = 0; channel <= 16; channel += 8)
             tint |= ((((fill >> channel) & 255) * 9 + ((stroke >> channel) & 255)) / 10) << channel;
         return tint;
@@ -982,7 +982,7 @@ internal sealed partial class PixelGraph : IBoxPainter {
         Vector2 min = item.Center + shift - new Vector2(item.Width, item.Height) / 2, max = min + new Vector2(item.Width, item.Height);
         // Without a title the band ends a quarter of its padding below the middle of the room above the content.
         float header = MathF.Min(max.Y, (box.Label.Length == 0 ? min.Y + StateRoom(StateGroupPad / 2) : box.LabelCenter.Y + (box.Text.Size.Y / 2)) + StatePad(StateTitlePad / 4)), radius = Tokens.Radius;
-        int fill = box.Fill ?? _options.Theme?.Background ?? 0xffffff, tint = StateHeaderFill(box);
+        int fill = (box.Fill ?? _options.Theme?.Background ?? 0xffffff).Rgb, tint = StateHeaderFill(box);
         float width = box.Style.LineWidth(Tokens.StrokeWidth);
         // A composite casts the theme's shadow at every depth (diagram-state render/render.ts drawComposite, its outer rect).
         if (CastsShadow)
@@ -1108,9 +1108,9 @@ internal sealed partial class PixelGraph : IBoxPainter {
         if (_state13 && box.Shape == ShapeKind.FinalState) {
             // The ring takes stateBkg where the author set it (diagram-state theme/table.ts).
             scene.FillEllipse(center, half, box.Fill ?? _options.Theme?.NodeFill ?? PixelScene.Backdrop);
-            scene.StrokeEllipse(center, half, _options.Theme?.OutlineInk(_options.Theme.Line) ?? box.Stroke, width, box.Style.StrokeDash);
+            scene.StrokeEllipse(center, half, _options.Theme?.OutlineInk(_options.Theme.Line.Rgb) ?? box.Stroke, width, box.Style.StrokeDash);
             scene.FillEllipse(center, new(2.5f), _options.Theme?.NodeStroke ?? box.Stroke);
-            scene.StrokeEllipse(center, new(2.5f), _options.Theme?.OutlineInk(_options.Theme.NodeStroke) ?? box.Stroke, width);
+            scene.StrokeEllipse(center, new(2.5f), _options.Theme?.OutlineInk(_options.Theme.NodeStroke.Rgb) ?? box.Stroke, width);
             return;
         }
         if (_state13 && box.Shape == ShapeKind.InitialState) {
@@ -1160,7 +1160,7 @@ internal sealed partial class PixelGraph : IBoxPainter {
         else if (_state13 && box.Shape is ShapeKind.ForkState or ShapeKind.JoinState && _options.Theme is { } bars) {
             // Mermaid 13 fills a state's bar in its fill or the line colour and outlines it 1 px in its stroke or the line colour
             // (diagram-state render/render.ts).
-            int bar = box.Fill ?? bars.Line;
+            int bar = (box.Fill ?? bars.Line).Rgb;
             scene.FillRectangle(min, max, 0, bar);
             if (bar != box.Stroke)
                 scene.StrokeRectangle(min, max, 0, box.Stroke, box.Style.LineWidth(1), box.Style.StrokeDash);
@@ -1242,7 +1242,7 @@ internal sealed partial class PixelGraph : IBoxPainter {
     /// rounded by the theme's radius, shadowed, filled with the theme's background in the indigo themes; a folded box unfilled.
     /// </summary>
     private void DrawEmbedded(PixelSceneBuilder scene, Box box, Mermaid.Parsing.EmbeddedPicture picture, Vector2 center, float width) {
-        int background = _options.Theme?.Background ?? 0xffffff;
+        int background = (_options.Theme?.Background ?? 0xffffff).Rgb;
         if (picture.IsFolded) {
             picture.DrawFolded(scene, center, box.Stroke, width, box.Color, ThemeVariables.Mix(box.Stroke, background, 0.65));
             return;
@@ -1255,7 +1255,7 @@ internal sealed partial class PixelGraph : IBoxPainter {
         if (fill is { } frame)
             scene.FillRectangle(center - half, center + half, radius, frame);
         scene.StrokeRectangle(center - half, center + half, radius, box.Stroke, width);
-        picture.Draw(scene, center, radius, _options.Theme?.Background);
+        picture.Draw(scene, center, radius, _options.Theme?.Background.Rgb);
     }
 
     /// <summary>
