@@ -1,24 +1,18 @@
-# Publishes the PowerShell module on the PowerShell Gallery, only by hand (Actions > PowerShell > Run workflow). The Gallery signs in with an
-# API key: a secret named PSGALLERY_API_KEY in the environment psgallery, made for the module Diagramma alone and with the right to push only.
-name: PowerShell
+name: PowerShell build
 
 on:
   workflow_dispatch:
+  workflow_call:
     inputs:
-      action:
-        description: 'check builds, tests and packs, and publishes nothing'
-        type: choice
-        options: [check, publish]
-        default: check
-      version:
-        description: 'To publish: the version, as ModuleVersion in Diagramma.psd1'
+      commit:
         type: string
+        required: true
 
 permissions:
   contents: read
 
 concurrency:
-  group: powershell
+  group: powershell-build-${{ github.run_id }}
 
 env:
   DOTNET_NOLOGO: true
@@ -26,52 +20,33 @@ env:
   POWERSHELL_TELEMETRY_OPTOUT: true
 
 jobs:
-  # Builds and tests without the key, on the oldest PowerShell that the module is for.
   pack:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/release-source
+        with:
+          commit: ${{ inputs.commit }}
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
       - run: dotnet tool install PowerShell --version '7.6.*' --tool-path "$RUNNER_TEMP/pwsh"
       - run: '"$RUNNER_TEMP/pwsh/pwsh" -NoProfile -Command "./build.ps1 -Task Clean, Build, Test, Package -Restore"'
         working-directory: src/Diagramma.PowerShell
-      - name: The version is the one that was asked for
-        if: inputs.action == 'publish'
-        env:
-          VERSION: ${{ inputs.version }}
-        run: test -f "src/Diagramma.PowerShell/output/packages/Diagramma.$VERSION.nupkg"
+      - name: Check release version selection and the Gallery filename
+        shell: pwsh -NoLogo -NoProfile -NonInteractive -File "{0}"
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:PSModulePath = "$PWD/src/Diagramma.PowerShell/.tools" + [IO.Path]::PathSeparator + $env:PSModulePath
+          Import-Module Pester -MinimumVersion 6.3.0
+          $result = Invoke-Pester -Path .github/release -PassThru
+          if (!$result.TotalCount -or $result.Result -ne 'Passed') { throw 'Release tests failed.' }
+          Get-Item "src/Diagramma.PowerShell/output/packages/Diagramma.PowerShell.$env:VERSION.nupkg"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: module
           path: src/Diagramma.PowerShell/output/packages/*.nupkg
           if-no-files-found: error
-
-  # The package that was tested, as it is.
-  publish:
-    needs: pack
-    if: inputs.action == 'publish' && github.ref == 'refs/heads/main' && !github.event.repository.private
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    environment: psgallery
-    steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: module
-          path: package
-      # Publishing a package that is there already needs the PSResourceGet of PowerShell 7.6; the runner's own PowerShell can be older.
-      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        with:
-          dotnet-version: 10.0.x
-      - run: |
-          dotnet tool install PowerShell --version '7.6.*' --tool-path "$RUNNER_TEMP/pwsh"
-          echo "$RUNNER_TEMP/pwsh" >> "$GITHUB_PATH"
-      - shell: pwsh
-        env:
-          KEY: ${{ secrets.PSGALLERY_API_KEY }}
-          VERSION: ${{ inputs.version }}
-        run: |
-          $ErrorActionPreference = 'Stop'
-          Publish-PSResource -NupkgPath "package/Diagramma.$env:VERSION.nupkg" -Repository PSGallery -ApiKey $env:KEY

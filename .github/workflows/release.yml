@@ -1,0 +1,221 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      increment:
+        description: First release is always 0.1.0. Later, Auto advances Minor and Build advances the patch.
+        type: choice
+        options: [Auto, Minor, Build]
+        default: Auto
+      publish:
+        description: Push the release commit and tag, publish all channels and release on GitHub
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-diagramma
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: pwsh -NoLogo -NoProfile -NonInteractive -File "{0}"
+
+jobs:
+  prepare:
+    if: github.repository == 'trackd/Diagramma' && github.ref == 'refs/heads/main'
+    permissions:
+      actions: read
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.prepare.outputs.version }}
+      commit: ${{ steps.prepare.outputs.commit }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check publication settings
+        if: inputs.publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          if ((gh api "repos/$env:GITHUB_REPOSITORY" | ConvertFrom-Json).private) { throw 'Publication requires a public repository.' }
+          $names = gh api "repos/$env:GITHUB_REPOSITORY/environments" --paginate --jq '.environments[].name'
+          foreach ($name in 'nuget', 'psgallery', 'marketplace') {
+              if ($names -notcontains $name) { throw "Configure the $name environment before publishing." }
+          }
+          $drafts = gh release list --json tagName,isDraft --jq '.[] | select(.isDraft) | .tagName'
+          if ($drafts) { throw "Finish the pending release first: $drafts" }
+      - name: Prepare a local release commit
+        id: prepare
+        env:
+          INCREMENT: ${{ inputs.increment }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $version = ./.github/release/Get-ReleaseVersion.ps1 -Increment $env:INCREMENT
+          ./.github/release/Set-ReleaseVersion.ps1 -Version $version
+          git add -- Directory.Build.props src/Diagramma.PowerShell/module/Diagramma.psd1 src/Diagramma.VSCode/package.json CHANGELOG.md 'src/*/PublicAPI.*.txt'
+          git diff --cached --check
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Release v$version" -m "Release-Run: $env:GITHUB_RUN_ID"
+          git bundle create release.bundle HEAD "^$env:GITHUB_SHA"
+          $commit = git rev-parse HEAD
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "commit=$commit" >> $env:GITHUB_OUTPUT
+          "Diagramma v$version at $commit" >> $env:GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-source
+          path: release.bundle
+          if-no-files-found: error
+
+  build-nuget:
+    needs: prepare
+    uses: ./.github/workflows/nuget.yml
+    with:
+      commit: ${{ needs.prepare.outputs.commit }}
+
+  build-powershell:
+    needs: prepare
+    uses: ./.github/workflows/powershell.yml
+    with:
+      commit: ${{ needs.prepare.outputs.commit }}
+
+  build-vscode:
+    needs: prepare
+    uses: ./.github/workflows/vscode.yml
+    with:
+      commit: ${{ needs.prepare.outputs.commit }}
+
+  stage:
+    needs: [prepare, build-nuget, build-powershell, build-vscode]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
+      RELEASE_COMMIT: ${{ needs.prepare.outputs.commit }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: ${{ inputs.publish }}
+      - uses: ./.github/actions/release-source
+        with:
+          commit: ${{ needs.prepare.outputs.commit }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: '{package,module,element,diagramma-vsix}'
+          path: assets
+      - name: Verify the full release and stage a draft when publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $files = ./.github/release/Test-ReleaseAsset.ps1 -Version $env:RELEASE_VERSION -Commit $env:RELEASE_COMMIT -Path assets
+          $files | ForEach-Object { "- $(Split-Path $_ -Leaf)" >> $env:GITHUB_STEP_SUMMARY }
+          if ($env:PUBLISH -ne 'true') { return }
+          $tag = "v$env:RELEASE_VERSION"
+          $refs = git ls-remote origin refs/heads/main "refs/tags/$tag"
+          if ($refs -notcontains "$env:RELEASE_COMMIT`trefs/tags/$tag") {
+              if ($refs -notcontains "$env:GITHUB_SHA`trefs/heads/main") { throw 'main moved during validation.' }
+              git push --atomic origin HEAD:refs/heads/main "HEAD:refs/tags/$tag"
+          }
+          $draft = gh release list --json tagName,isDraft --jq '.[] | select(.isDraft) | .tagName'
+          if ($draft -notcontains $tag) {
+              gh release create $tag --draft --verify-tag --target $env:RELEASE_COMMIT --title "Diagramma $env:RELEASE_VERSION" --generate-notes
+          }
+          gh release upload $tag @files --clobber
+          $assets = gh release view $tag --json assets --jq '.assets[].name'
+          if (Compare-Object ($files | Split-Path -Leaf) $assets -CaseSensitive) { throw 'GitHub release assets differ from the build.' }
+
+  publish-registries:
+    if: inputs.publish
+    needs: [prepare, stage]
+    strategy:
+      fail-fast: false
+      matrix:
+        channel: [nuget, vscode]
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Dispatch the trusted workflow and wait for its result
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          CHANNEL: ${{ matrix.channel }}
+          COMMIT: ${{ needs.prepare.outputs.commit }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $endpoint = "repos/$env:GH_REPO/actions"
+          $payload = @{ ref = 'main'; inputs = @{ release_run = $env:GITHUB_RUN_ID } } | ConvertTo-Json
+          $child = $payload | gh api -H 'X-GitHub-Api-Version: 2026-03-10' -X POST "$endpoint/workflows/$env:CHANNEL.yml/dispatches" --input - | ConvertFrom-Json
+          if (!$child.workflow_run_id) { throw 'Missing dispatched run ID.' }
+          $child.html_url >> $env:GITHUB_STEP_SUMMARY
+          do {
+              Start-Sleep -Seconds 20
+              $run = gh api "$endpoint/runs/$($child.workflow_run_id)" | ConvertFrom-Json
+              if ($run.head_sha -ne $env:COMMIT) { throw 'Unexpected publishing commit.' }
+          } until ($run.status -eq 'completed')
+          if ($run.conclusion -ne 'success') { throw "Publication failed. See $($child.html_url)" }
+
+  publish-powershell:
+    if: inputs.publish
+    needs: [prepare, stage]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: psgallery
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: module
+          path: package
+      # Publishing a package that is there already needs the PSResourceGet of PowerShell 7.6; the runner's own PowerShell can be older.
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          dotnet tool install PowerShell --version '7.6.*' --tool-path "$env:RUNNER_TEMP/pwsh"
+          "$env:RUNNER_TEMP/pwsh" >> $env:GITHUB_PATH
+      - name: Publish the tested module
+        env:
+          KEY: ${{ secrets.PSGALLERY_API_KEY }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (!$env:KEY) { throw 'Set PSGALLERY_API_KEY in psgallery.' }
+          # PSResourceGet expects the Gallery package ID in its local filename.
+          Rename-Item "package/Diagramma.PowerShell.$env:VERSION.nupkg" "Diagramma.$env:VERSION.nupkg"
+          Publish-PSResource -NupkgPath "package/Diagramma.$env:VERSION.nupkg" -Repository PSGallery -ApiKey $env:KEY
+
+  release:
+    needs: [prepare, publish-registries, publish-powershell]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Publish the complete GitHub release
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          gh release edit "v$env:VERSION" --draft=false --latest

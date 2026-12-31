@@ -1,32 +1,41 @@
 # Releasing Diagramma
 
-The [NuGet](../../.github/workflows/nuget.yml), [PowerShell Gallery](../../.github/workflows/powershell.yml) and [VS Code](../../.github/workflows/vscode.yml) workflows run independently by manual dispatch. The publish jobs require a public repository and the `main` branch. A successful check alone does not publish an artifact.
+Run [Release](../../.github/workflows/release.yml) from **Actions → Release → Run workflow** on `main`. Leave **Publish** off for a rehearsal. This builds and tests the complete set and lists the proposed commit and files in the job summary. The commit stays inside the run. A publishing run checks the registries again and creates its own candidate.
 
-## Before dispatch
+The first public release uses **0.1.0** for every package, the module, the VS Code extension and the web editor. The increment selection takes effect from the second release.
 
-1. Review the [changelog](../../CHANGELOG.md) and record the commit you intend to ship. Keep `main` at that commit while starting related workflows. Compare the SHA on each run with the recorded SHA.
-2. Check [CI](../../.github/workflows/ci.yml) for that commit. Its jobs require the repository variable `CI` set to `on`. The Mermaid comparison runs on schedule or manual dispatch. When refreshing published performance claims, use [bench/Comparison](../../bench/Comparison/README.md).
-3. Confirm the GitHub environments and required reviewers are configured before dispatch. The NuGet and Marketplace trusted publishing policies must match the repository and workflow filenames. Check their current status with each registry.
+| Increment | Result after 0.1.0 |
+| --- | --- |
+| Auto | Advance the minor version. |
+| Minor | Advance the minor component and reset the patch to zero. |
+| Build | Advance the patch component for a bugfix. |
 
-| Destination | Environment | Check without publishing | Publish input |
-| --- | --- | --- | --- |
-| NuGet | `nuget` | `action=check` tests sign-in only | `action=publish` and the version from [Directory.Build.props](../../Directory.Build.props) |
-| PowerShell Gallery | `psgallery` | `action=check` builds, tests and packs the module | `action=publish` and `ModuleVersion` from [Diagramma.psd1](../../src/Diagramma.PowerShell/module/Diagramma.psd1) |
-| VS Code Marketplace | `marketplace` | Leave `publish` unchecked to build and test the VSIX | Check `publish` for a pre-release. [Get-NextVersion.ps1](../../src/Diagramma.VSCode/Get-NextVersion.ps1) selects its version. |
+[Version selection](../../.github/release/Get-ReleaseVersion.ps1) compares the checked-in version, stable Git tags, all six NuGet IDs, PowerShell Gallery and the highest Marketplace version, including Marketplace pre-releases. The three checked-in versions must agree. Update the Unreleased section in [CHANGELOG.md](../../CHANGELOG.md) before starting. The release commit dates that section and opens a new one. It promotes pending API declarations into `PublicAPI.Shipped.txt` for the five published libraries and resets their `PublicAPI.Unshipped.txt` files.
 
-The PowerShell Gallery job reads `PSGALLERY_API_KEY` from the `psgallery` environment.
+## One-time setup
 
-## NuGet and the GitHub release
+- Publication requires a public repository, GitHub Actions permission to push the release commit to `main`, create a `vX.Y.Z` tag and manage releases. The workflow commits as `github-actions[bot]` without a personal signing key. Branch rules requiring signed commits must account for this.
+- Create the `nuget`, `psgallery` and `marketplace` GitHub environments in advance. Configure reviewers and restrict deployments to `main`. Reviewers approve each channel separately.
+- For NuGet user `trackd` and VS Code publisher `trackd`, configure trusted publishing for `trackd/Diagramma`, workflows **nuget.yml** and **vscode.yml** respectively. Only their publication jobs request credentials. The orchestrator dispatches them after staging the draft and waits for both results.
+- Store the Gallery key as `PSGALLERY_API_KEY` in `psgallery` or as a repository secret. Scope it to the module `Diagramma`.
 
-The release set consists of `Diagramma`, `Diagramma.Editor`, `Diagramma.Markdig`, `Diagramma.EntityFrameworkCore`, `Diagramma.Blazor` and the `Diagramma.Cli` tool. The workflow's pack steps define the set. `Diagramma.AspNetCore` is outside it.
+## What runs
 
-- Each package includes its own `src/<package>/README.md`. The five libraries also ship compiler XML and matching symbol packages. [VerifySourceLink.cs](../../tools/packages/VerifySourceLink.cs) checks the source revision, symbol identity, GitHub mapping and source checksums against the checkout.
-- [MakeReference.cs](../../tools/reference/MakeReference.cs) checks the generated API reference. [The package smoke test](../../tools/packages/try.sh) exercises the installed libraries and CLI. The web editor builds separately and supplies the release ZIP.
-- After publication, verify all six versions on NuGet. Inspect the draft GitHub release, its target commit, release notes and editor ZIP before publishing the draft. The tag is `v<version>`.
-- If publication stops partway through, compare the existing packages' repository commits with the run SHA before retrying. The workflow skips duplicates. Retrying from a different commit can leave a version split across revisions.
+The [NuGet and editor](../../.github/workflows/nuget.yml), [PowerShell](../../.github/workflows/powershell.yml) and [VS Code](../../.github/workflows/vscode.yml) workflows can still run individually as build checks. The combined run sends them the same candidate commit in a Git bundle. Each checkout verifies the commit and parent. Source Link is checked against the candidate, including the compiler checksums and matching symbols.
 
-## Verify the other channels
+With **Publish** selected, the workflow checks the full set of 14 files, pushes the commit and tag together, then creates a draft GitHub release with generated notes. The three publishers use the tested files in parallel. GitHub publishes the draft after all three succeed.
 
-Check the Marketplace listing against the version in the run summary. Check the Gallery version and import the released module in a clean PowerShell session. Confirm that each command's online help resolves to its own page under `https://x64.se/Diagramma/cmdlets/`.
+| GitHub assets | Destination |
+| --- | --- |
+| Six `.nupkg` files for Diagramma, Editor, Markdig, EntityFrameworkCore, Blazor and Cli, plus five library `.snupkg` files | NuGet |
+| `Diagramma.PowerShell.<version>.nupkg` | PowerShell Gallery under the ID `Diagramma`. Only the local filename changes for upload. |
+| `diagramma-<version>.vsix` | VS Code Marketplace pre-release |
+| `diagramma-editor-<version>.zip` | Self-hosted editor on the GitHub release |
 
-The [website handoff](live-editor.md#on-x64se) uses the release commit for the guide, API and editor. PowerShell recordings use the published Gallery package. Confirm that a shared diagram from VS Code opens in the hosted editor and that the documentation version matches the release.
+The Git bundle is internal to Actions. `Diagramma.AspNetCore` is not packable.
+
+## Recovery and verification
+
+- If validation fails or `main` moves before the push, fix the problem and start again from current `main`.
+- After the push, use **Re-run failed jobs** on the original run. Check the draft, tag and registries first. Registries publish independently and a successful upload cannot be rolled back by the other jobs. Never rebuild a published version from another commit. If a registry accepted an upload before reporting an error, verify the published version and contents before completing any remaining steps manually.
+- Check all six NuGet IDs, the Gallery module and the Marketplace listing. Verify that online help opens the individual command pages under `https://x64.se/Diagramma/cmdlets/`. Follow the [website handoff](live-editor.md#on-x64se) using the release tag for the guide, API and editor. Test a shared diagram from VS Code.

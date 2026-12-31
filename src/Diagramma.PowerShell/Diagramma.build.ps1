@@ -101,7 +101,8 @@ task Package {
     Remove-Item -Recurse -Force -ErrorAction Ignore -Path $packages
     $null = New-Item -ItemType Directory -Path $packages -Force
     Compress-PSResource -Path $module -DestinationPath $packages
-    assert (Test-Path -Path (Join-Path $packages '*.nupkg')) 'No package was made.'
+    # Keep the Gallery ID Diagramma. Only the download name differs from the NuGet library.
+    Rename-Item -LiteralPath (Join-Path $packages "Diagramma.$version.nupkg") -NewName "Diagramma.PowerShell.$version.nupkg" -ErrorAction Stop
 }
 
 # Synopsis: Brings the parameters in docs/en-US up to those of the built module.

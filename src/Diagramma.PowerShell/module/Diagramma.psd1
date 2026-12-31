@@ -2,7 +2,7 @@
     RootModule           = 'Diagramma.PowerShell.dll'
     # The only place of the module's version: the build gives it to the assemblies.
     ModuleVersion        = '0.1.0'
-    GUID                 = '6fa5e567-92c9-45e4-909a-85f4574cf315'
+    GUID                 = '11e3cbe6-006c-4be1-878f-3153f1566f35'
     Author               = 'trackd'
     Copyright            = 'Copyright (c) 2026 trackd'
     Description          = 'Draws Mermaid diagrams in the terminal and as SVG and PNG files, makes them from objects, and reads, checks and changes them. No browser, no Node.js, no network.'
@@ -29,9 +29,12 @@
     AliasesToExport      = @()
     PrivateData          = @{
         PSData = @{
-            Tags       = @('Mermaid', 'Diagram', 'Chart', 'Flowchart', 'SVG', 'PNG', 'Sixel', 'Terminal', 'PSEdition_Core', 'Windows', 'Linux', 'MacOS')
-            LicenseUri = 'https://github.com/trackd/diagramma/blob/main/LICENSE'
-            ProjectUri = 'https://github.com/trackd/diagramma'
+            Tags       = @(
+                'Mermaid', 'Diagrams', 'Flowchart', 'SequenceDiagram', 'Charts'
+                'Markdown', 'SVG', 'PNG', 'Terminal', 'Sixel'
+            )
+            LicenseUri = 'https://github.com/trackd/Diagramma/blob/main/LICENSE'
+            ProjectUri = 'https://x64.se/Diagramma/'
         }
     }
 }

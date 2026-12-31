@@ -1,49 +1,40 @@
-# Publishes the packages on nuget.org and the editor element on the GitHub release, only by hand (Actions > NuGet > Run workflow). nuget.org's trusted publishing policy names this
-# file, so its name stays; there is no API key to keep.
-name: NuGet
+name: NuGet and web editor build
 
 on:
   workflow_dispatch:
     inputs:
-      action:
-        description: 'check signs in to nuget.org and publishes nothing'
-        type: choice
-        options: [check, publish]
-        default: check
-      version:
-        description: 'To publish: the version, as in Directory.Build.props'
+      release_run:
+        description: Parent Release run ID for publishing. Leave empty for a build.
         type: string
+        required: false
+  workflow_call:
+    inputs:
+      commit:
+        type: string
+        required: true
 
 permissions:
   contents: read
 
 concurrency:
-  group: nuget
+  group: nuget-build-${{ github.run_id }}
 
 env:
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
 
 jobs:
-  # A sign-in alone makes a new policy permanent.
-  check:
-    if: inputs.action == 'check'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      id-token: write
-    steps:
-      - uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
-        with:
-          user: trackd
-
-  # Builds and tests without the right to sign in.
   pack:
-    if: inputs.action == 'publish' && github.ref == 'refs/heads/main' && !github.event.repository.private
+    if: inputs.release_run == ''
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/release-source
+        with:
+          commit: ${{ inputs.commit }}
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
@@ -54,8 +45,6 @@ jobs:
       - run: dotnet pack src/Diagramma.Blazor -c Release -o package
       - run: dotnet pack src/Diagramma.Cli -c Release -o package
       - name: The version is the one that was asked for, and the XML docs are in
-        env:
-          VERSION: ${{ inputs.version }}
         run: |
           for name in Diagramma Diagramma.Editor Diagramma.Markdig Diagramma.EntityFrameworkCore Diagramma.Blazor; do
             test -f "package/$name.$VERSION.nupkg"
@@ -73,13 +62,11 @@ jobs:
             unzip -p "$package" README.md | cmp - "$readme"
           done
       - name: Verify Source Link and matching symbols for each library
-        run: dotnet run -c Release --no-cache --file tools/packages/VerifySourceLink.cs -- package "$GITHUB_SHA"
+        run: dotnet run -c Release --no-cache --file tools/packages/VerifySourceLink.cs -- package "$SOURCE_COMMIT"
       - name: Validate the website API reference from the compiler XML
         run: dotnet run -c Release --no-cache --file tools/reference/MakeReference.cs -- "$RUNNER_TEMP/diagramma-reference"
       # Installed as a user does, from the files that will be published.
       - name: The packages draw
-        env:
-          VERSION: ${{ inputs.version }}
         run: tools/packages/try.sh package "$VERSION" "$RUNNER_TEMP/try"
       - run: dotnet test tests/Diagramma.Tests
       - run: dotnet test tests/Diagramma.Editor.Tests
@@ -95,41 +82,64 @@ jobs:
 
   # <diagramma-editor> with its WebAssembly, as a folder to put on a web server.
   element:
-    if: inputs.action == 'publish' && github.ref == 'refs/heads/main' && !github.event.repository.private
+    if: inputs.release_run == ''
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/release-source
+        with:
+          commit: ${{ inputs.commit }}
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: 10.0.4xx
       - run: dotnet publish src/Diagramma.Editor.Web -c Release
-      - name: Zip it
-        env:
-          VERSION: ${{ inputs.version }}
-        run: |
-          mv src/Diagramma.Editor.Web/bin/Release/net10.0-netwasm/publish/wwwroot/element diagramma-editor
-          test -f diagramma-editor/browser/Editor.wasm
-          cp LICENSE ThirdPartyNotices.txt diagramma-editor
-          zip -9 -r "diagramma-editor-$VERSION.zip" diagramma-editor
+      - name: Package the web editor
+        shell: pwsh -NoProfile -File "{0}"
+        run: ./.github/release/New-EditorArchive.ps1 -Version $env:VERSION
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: element
           path: diagramma-editor-*.zip
           if-no-files-found: error
 
-  # Waits for the owner, who is the reviewer of the environment nuget. GitHub makes an environment that is missing, without a reviewer: make it first.
-  publish:
-    needs: [pack, element]
+  publish-nuget:
+    if: github.event_name == 'workflow_dispatch' && inputs.release_run != '' && github.ref == 'refs/heads/main' && github.repository == 'trackd/Diagramma'
+    defaults:
+      run:
+        shell: pwsh -NoLogo -NoProfile -NonInteractive -File "{0}"
     runs-on: ubuntu-latest
     environment: nuget
     timeout-minutes: 10
     permissions:
+      contents: read
+      actions: read
       id-token: write
     steps:
+      - name: Require the release workflow on the parent of the tagged commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ inputs.release_run }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          if ($env:RUN_ID -notmatch '^\d+$') { throw 'Expected a numeric release run ID.' }
+          $run = gh api "repos/$env:GH_REPO/actions/runs/$env:RUN_ID" | ConvertFrom-Json
+          $head = gh api "repos/$env:GH_REPO/commits/$env:GITHUB_SHA" | ConvertFrom-Json
+          if ($run.path -ne '.github/workflows/release.yml' -or $run.event -ne 'workflow_dispatch' -or
+              $run.head_branch -ne 'main' -or $run.head_sha -ne $head.parents[0].sha -or
+              $head.commit.message -notmatch "^Release (v\d+\.\d+\.\d+)`n`nRelease-Run: $env:RUN_ID$") { throw 'Unexpected release source.' }
+          $tag = $Matches[1]
+          $target = gh api "repos/$env:GH_REPO/git/ref/tags/$tag" --jq .object.sha
+          if ($target -ne $env:GITHUB_SHA) { throw 'Release tag does not match main.' }
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: package
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.release_run }}
           path: package
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
@@ -140,25 +150,9 @@ jobs:
         with:
           user: trackd
       # The symbols beside the package go with it. A run that stopped halfway is finished by another: what is there already is passed over.
-      - run: dotnet nuget push "package/*.nupkg" --skip-duplicate --api-key "$KEY" --source https://api.nuget.org/v3/index.json
+      - run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          dotnet nuget push "package/*.nupkg" --skip-duplicate --api-key $env:KEY --source https://api.nuget.org/v3/index.json
         env:
           KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
-
-  # A draft: the owner reads it and publishes it.
-  release:
-    needs: publish
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: element
-      - run: |
-          gh release view "v$VERSION" > /dev/null 2>&1 || gh release create "v$VERSION" --draft --target "$GITHUB_SHA" --title "Diagramma $VERSION" --notes "[What is new](https://github.com/$GH_REPO/blob/main/CHANGELOG.md)"
-          gh release upload "v$VERSION" "diagramma-editor-$VERSION.zip" --clobber
-        env:
-          VERSION: ${{ inputs.version }}
-          GH_REPO: ${{ github.repository }}
-          GH_TOKEN: ${{ github.token }}

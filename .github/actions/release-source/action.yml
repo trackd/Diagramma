@@ -1,0 +1,32 @@
+name: Select Diagramma source
+description: Use the validated commit bundle for releases or the checkout for standalone builds.
+inputs:
+  commit:
+    description: Expected release commit
+    required: false
+runs:
+  using: composite
+  steps:
+    - if: inputs.commit != ''
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: release-source
+        path: ${{ runner.temp }}
+    - shell: pwsh -NoLogo -NoProfile -NonInteractive -File "{0}"
+      env:
+        CANDIDATE: ${{ inputs.commit }}
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $PSNativeCommandUseErrorActionPreference = $true
+        if ($env:CANDIDATE) {
+            git fetch --no-tags "$env:RUNNER_TEMP/release.bundle" HEAD
+            if ((git rev-parse FETCH_HEAD) -ne $env:CANDIDATE -or (git rev-parse FETCH_HEAD^) -ne $env:GITHUB_SHA) {
+                throw 'Unexpected release commit or parent.'
+            }
+            git checkout --detach $env:CANDIDATE
+        }
+        $props = [xml](Get-Content Directory.Build.props -Raw)
+        $version = $props.SelectSingleNode('/Project/PropertyGroup/Version').InnerText
+        if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid release version.' }
+        "VERSION=$version" >> $env:GITHUB_ENV
+        "SOURCE_COMMIT=$(git rev-parse HEAD)" >> $env:GITHUB_ENV

@@ -9,6 +9,8 @@ the Marketplace that can't be read is an error, never a version. It asks without
 The package.json.
 .PARAMETER AnswerPath
 A file with an answer of the Marketplace, to use in place of asking.
+.PARAMETER PublishedOnly
+Return the highest published version, or no output before the first publication.
 .EXAMPLE
 ./src/Diagramma.VSCode/Get-NextVersion.ps1
 .OUTPUTS
@@ -21,7 +23,9 @@ param(
     [string]$PackagePath = (Join-Path $PSScriptRoot 'package.json'),
 
     [Parameter()]
-    [string]$AnswerPath
+    [string]$AnswerPath,
+
+    [switch]$PublishedOnly
 )
 
 $ErrorActionPreference = 'Stop'
@@ -69,6 +73,7 @@ if ($results -isnot [array] -or $results.Count -ne 1 -or $results[0].extensions 
 $extensions = $results[0].extensions
 if ($extensions.Count -eq 0) {
     Write-Verbose "$id is not on the Marketplace yet."
+    if ($PublishedOnly.IsPresent) { return }
     return $own.ToString()
 }
 if ($extensions.Count -ne 1 -or $extensions[0].extensionName -ne $package.name -or $extensions[0].publisher.publisherName -ne $package.publisher) {
@@ -82,6 +87,7 @@ $highest = $extensions[0].versions |
     Sort-Object -Descending |
     Select-Object -First 1
 Write-Verbose "The highest version of $id on the Marketplace is $highest."
+if ($PublishedOnly.IsPresent) { return $highest.ToString() }
 if ($own -gt $highest) {
     return $own.ToString()
 }

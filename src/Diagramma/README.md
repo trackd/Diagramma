@@ -2,11 +2,31 @@
 
 **Diagramma renders every Mermaid 13 diagram type**, from flowcharts and sequence diagrams to Gantt charts and Wardley maps. Export SVG or PNG, draw with text characters, or display images directly in the terminal using **Sixel, Kitty or iTerm2**. See the [full list of diagram types](https://x64.se/lib/diagramma/diagram-types/).
 
-Start with Mermaid text or build diagrams from C# objects. The renderer runs inside your .NET 10 application, has no runtime package dependencies and supports trimming and Native AOT.
+Build diagrams directly in C# with the **fluent API**, or render existing Mermaid text. The renderer runs inside your .NET 10 application, has no runtime package dependencies and supports trimming and Native AOT.
 
 ```sh
 dotnet add package Diagramma
 ```
+
+## Build a flowchart with the fluent C# API
+
+Model a checkout with the same branches as your payment code. Use `Path` for the common steps and chain `Edge` calls for each outcome. You can add steps in a loop or conditionally, then render the result and save editable Mermaid source from the same builder.
+
+```csharp
+using Diagramma.Mermaid;
+
+var checkout = MermaidDiagram.Flowchart(DiagramDirection.LeftToRight)
+    .Path("Cart", "Payment")
+    .Node("Ship")
+    .Node("Retry")
+    .Edge("Payment", "Ship", "approved")
+    .Edge("Payment", "Retry", "declined");
+
+File.WriteAllText("order.mmd", checkout.ToMermaid());
+File.WriteAllText("order.svg", checkout.ToSvg());
+```
+
+Explore [C# builder examples](https://x64.se/lib/diagramma/builder-examples/), [charts from data](https://x64.se/lib/diagramma/charts/) and the [API reference](https://x64.se/lib/diagramma/reference/). The [gallery](https://x64.se/lib/diagramma/gallery/) pairs each drawing with its Mermaid and C# source.
 
 ## From Mermaid to SVG, PNG and terminal text
 
@@ -41,26 +61,6 @@ Console.Write(MermaidDiagram.ToTerminal(source, protocol: ImageProtocol.Kitty));
 ```
 
 The same `ToTerminal()` method is available on C# builders. For logs or terminals without graphics support, use `ToText()`. See the [output formats guide](https://x64.se/lib/diagramma/output-formats/).
-
-## Build a flowchart in C#
-
-Use the builder when the steps come from your application. This example branches after payment and saves the Mermaid source alongside the rendered diagram.
-
-```csharp
-using Diagramma.Mermaid;
-
-var checkout = MermaidDiagram.Flowchart(DiagramDirection.LeftToRight)
-    .Path("Cart", "Payment")
-    .Node("Ship")
-    .Node("Retry")
-    .Edge("Payment", "Ship", "approved")
-    .Edge("Payment", "Retry", "declined");
-
-File.WriteAllText("order.mmd", checkout.ToMermaid());
-File.WriteAllText("order.svg", checkout.ToSvg());
-```
-
-Explore [C# builder examples](https://x64.se/lib/diagramma/builder-examples/), [charts from data](https://x64.se/lib/diagramma/charts/) and the [API reference](https://x64.se/lib/diagramma/reference/). The [gallery](https://x64.se/lib/diagramma/gallery/) pairs each drawing with its Mermaid and C# source.
 
 ## Integrations
 
