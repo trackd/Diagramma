@@ -86,13 +86,13 @@ layout. A narrow host that shrinks text is the host's decision.
         otherwise the highest there with 1 added in the third place. `Get-NextVersion.ps1` chooses it for the package alone, and nothing is
         committed. For a new minor version, raise `package.json`.
 - [ ] More for 0.1 (owner, 2026-12-29):
-  - [ ] Smaller SVG for every type, then time and memory of `state-large`; then the browser measured again (`lane/lean`).
-  - [ ] The editor: values by field and drag, a builder call for shared flowchart colours, opening files and Mermaid Live links, version history,
-        embed code, the preview in its own tab (`lane/editor-2`). Done: every type built from its bar, the C# view as a `dotnet run` file.
-  - [ ] Pictures that carry their Mermaid source, one-click fixes, a drawing of what changed between two versions.
+  - [x] Smaller SVG for every type, then time and memory of `state-large`; then the browser measured again.
+  - [x] The editor: values by field and drag, a builder call for shared flowchart colours, opening files and Mermaid Live links, version history,
+        embed code, the preview in its own tab, every type built from its bar, the C# view as a `dotnet run` file.
+  - [x] Pictures that carry their Mermaid source, one-click fixes, a drawing of what changed between two versions.
   - [x] A README with a picture, the shortest call first, and an honest comparison. Its figures are renewed with the last benchmark run.
-  - [ ] `Diagramma.Cli`, the command `diagramma`: the basic options of Mermaid's own command, Markdown kept current with `--check`, an MCP server
-        for AI assistants, and the projects of a solution as a diagram (`lane/cli`).
+  - [x] `Diagramma.Cli`, the command `diagramma`: the basic options of Mermaid's own command, Markdown kept current with `--check`, an MCP server
+        for AI assistants, and the projects of a solution as a diagram.
   - [x] `Diagramma.Markdig`: `src/Diagramma.Markdig` ([guide](../guide/markdown.md)).
   - [x] `Diagramma.EntityFrameworkCore`, an ER diagram from an EF Core model: `src/Diagramma.EntityFrameworkCore` ([guide](../guide/entity-framework.md)).
   - [x] `Diagramma.Blazor`, the component `<Diagram>`: `src/Diagramma.Blazor` ([guide](../guide/blazor.md)).
@@ -116,6 +116,8 @@ layout. A narrow host that shrinks text is the host's decision.
   - [x] Drawing with mmdc's options, `docs`, `projects` and `mcp`, with tests. `nuget.yml` packs it beside the other two.
   - [x] `mcp` is written by hand: it answers after 90 ms and adds no dependency.
   - [ ] `mcp` against a real client.
+  - The command stays one small package for every system in 0.1 (owner, 2026-12-31). Compiled ahead (ReadyToRun) its first flowchart takes 83 ms in
+    place of 226, but the download grows from about 2.6 MB to 9 MB, and each system needs a package of its own. A candidate for later.
   - [x] The same pictures on Linux as on Windows with x64 (2026-12-30: 12,980 SVGs the same to the byte, the PNGs to the pixel): sines are taken in double precision for it (`Angle`), since two
         systems differ in the last bit of a single one. macOS and ARM are not tested.
   - [ ] By the owner, before the first `publish`: nuget.org's trusted publishing policy has to cover `Diagramma.Cli` too.
