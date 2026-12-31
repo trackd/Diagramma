@@ -63,6 +63,17 @@ jobs:
             unzip -l "package/$name.$VERSION.nupkg" "lib/net10.0/$name.xml"
           done
           test -f "package/Diagramma.Cli.$VERSION.nupkg"
+      - name: Verify the README in each NuGet package
+        run: |
+          for package in package/*.nupkg; do
+            name=$(unzip -Z1 "$package" '*.nuspec')
+            readme="src/${name%.nuspec}/README.md"
+            test -s "$readme"
+            unzip -p "$package" "$name" | grep -q '<readme>README.md</readme>'
+            unzip -p "$package" README.md | cmp - "$readme"
+          done
+      - name: Verify Source Link and matching symbols for each library
+        run: dotnet run -c Release --no-cache --file tools/packages/VerifySourceLink.cs -- package "$GITHUB_SHA"
       - name: Validate the website API reference from the compiler XML
         run: dotnet run -c Release --no-cache --file tools/reference/MakeReference.cs -- "$RUNNER_TEMP/diagramma-reference"
       # Installed as a user does, from the files that will be published.

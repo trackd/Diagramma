@@ -13,7 +13,7 @@
     <None Include="..\..\LICENSE" Pack="true" PackagePath="\" />
     <None Include="..\icon.png" Pack="true" PackagePath="\" />
     <None Include="..\..\ThirdPartyNotices.txt" Pack="true" PackagePath="\" />
-    <None Include="$(IntermediateOutputPath)README.md" Pack="true" PackagePath="\" />
+    <None Include="README.md" Pack="true" PackagePath="\" />
     <InternalsVisibleTo Include="Diagramma.Tests" />
     <!-- Ours, and run from this repository only. Samples and the fonts package see the public API alone. -->
     <InternalsVisibleTo Include="Diagramma.Benchmarks" />
@@ -21,16 +21,6 @@
     <!-- No implicit LINQ: a file that uses it says so, and SourceConventionTests keeps it out of the per-render folders. -->
     <Using Remove="System.Linq" />
   </ItemGroup>
-  <!-- GitHub resolves relative images in the checkout. NuGet needs absolute URLs. -->
-  <Target Name="PreparePackageReadme" BeforeTargets="GenerateNuspec" DependsOnTargets="InitializeSourceControlInformation">
-    <PropertyGroup>
-      <_ImageRevision>$(SourceRevisionId)</_ImageRevision>
-      <_ImageRevision Condition="'$(_ImageRevision)' == ''">main</_ImageRevision>
-      <_ImageBase>https://raw.githubusercontent.com/trackd/Diagramma/$(_ImageRevision)/docs/guide/images/</_ImageBase>
-      <_Readme>$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/../../README.md').Replace('](docs/guide/images/', ']($(_ImageBase)'))</_Readme>
-    </PropertyGroup>
-    <WriteLinesToFile File="$(IntermediateOutputPath)README.md" Lines="$([MSBuild]::Escape($(_Readme)))" Overwrite="true" WriteOnlyWhenDifferent="true" />
-  </Target>
   <!-- The public surface is tracked in PublicAPI.*.txt; an unlisted change is a build error. -->
   <ItemGroup>
     <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.6.0" PrivateAssets="all" />

@@ -1,28 +1,39 @@
 # Diagramma.Editor
 
-For programs that let people edit [Mermaid](https://mermaid.js.org/) diagrams, or that change diagrams themselves. It reads the text of
-a diagram and tells what is in it and where; it changes the text and leaves the rest as its author wrote it, comments too; and it writes
-the C# that builds the same diagram. Drawing is done by [Diagramma](https://www.nuget.org/packages/Diagramma), which comes with it.
+Inspect and edit Mermaid source in a .NET 10 application. Use it to implement rename actions, connect nodes or generate C# from an existing diagram. The package includes the [Diagramma renderer](https://www.nuget.org/packages/Diagramma) as a dependency.
+
+```sh
+dotnet add package Diagramma.Editor
+```
+
+## Rename a node without rewriting the file
+
+This console example lists each element's ID and position, then changes the label on `cart`. The ID, comment and link to the payment decision stay in place.
 
 ```csharp
 using Diagramma.Editor;
 
-string source = "flowchart LR\n%% Ask first\ncart[Cart] --> paid{Paid?}";
+const string source = """
+    flowchart LR
+    %% Ask first
+    cart[Cart] --> paid{Paid?}
+    """;
 
 using var editor = new DiagramEditor();
-foreach (DiagramElement element in editor.Read(source).Elements)
-    Console.WriteLine($"{element.Id}: {element.Label}, at {element.Span.Start}");
+foreach (var element in editor.Read(source).Elements)
+    Console.WriteLine($"{element.Id} at {element.Span.Start}");
 
-EditResult result = editor.Apply(source, DiagramEdit.Rename("cart", "Basket"));
-Console.WriteLine(result.Source);
+var result = editor.Apply(source, DiagramEdit.Rename("cart", "Basket"));
+if (result.IsApplied)
+    Console.WriteLine(result.Source);
+else
+    Console.Error.WriteLine(result.Error);
 ```
 
-- Flowchart, swimlane, sequence, class, state and entity relationship diagrams: add, connect, rename, change and delete.
-- All other types: rename, delete, move or follow a line of the diagram, such as a slice, a task or a topic, as far as its `Actions` say.
-- Every type: the theme, look and layout in the diagram's own settings.
-- No browser, no Node.js, nothing from the network. .NET 10, trimming and Native AOT.
+The edited line is `cart["Basket"] --> paid{Paid?}`. When an edit fails, `Source` still holds the original text. On success, use `Selection` to highlight the change.
 
-[How to use it](https://x64.se/lib/diagramma/editor-guide/), also from PowerShell, and the editor for your own web
-page, `<diagramma-editor>`, that is made with it.
+## Building an editing UI
 
-> Version 0.1: the API can still change before version 1.0.
+Check each element's `Actions` before offering commands. A flowchart node can accept connections, while a pie slice has a different set of edits. Use the [live editor](https://x64.se/lib/diagramma/editor/) to try the interactions.
+
+[Editing guide](https://x64.se/lib/diagramma/editor-guide/) · [API reference](https://x64.se/lib/diagramma/reference/)
