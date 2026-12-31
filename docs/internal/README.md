@@ -9,10 +9,8 @@ Notes for the people who work on Diagramma. What a user needs is in [the guide](
 - [diagnostic-fixes.md](diagnostic-fixes.md): which mistakes have a correction, and why the others have none.
 - [fluent-api-design.md](fluent-api-design.md): why the builders are as they are, and what they cost.
 - [csharp-fallbacks.md](csharp-fallbacks.md): what "Copy as C#" has no builder call for, per type.
-- [live-editor.md](live-editor.md): how the editor, the extension for VS Code and the pages on x64.se are made;
-  [x64-site.patch](x64-site.patch) is the change to the site.
+- [live-editor.md](live-editor.md): how the editor and the extension for VS Code are made, and what x64.se takes from here.
 - [security.md](security.md): what a hostile source can't do, why, and how that is tested.
-- [recordings](recordings): the scripts for the website's terminal recordings, and how to use them.
 
 Outside this folder: [bench/Comparison](../../bench/Comparison), the comparison that is published.
 

@@ -80,7 +80,7 @@ At the owner's word, after the packages:
 - [ ] The pages and the editor on x64.se ([how](live-editor.md#on-x64se)), with `DIAGRAMMA_REF` at the commit of the release. The site has to send
       `frame-ancestors`. Nothing goes to trackd/web before that: it is public.
 - [ ] Links from the gallery into the editor: `https://x64.se/diagramma/editor/#d=<source, deflate-raw, base64url>`.
-- [ ] The [recordings](recordings/README.md) of the terminal, from the published module.
+- [ ] Register the module in trackd/web, in `input/Diagramma`. The workflow there records and publishes each release by itself; nothing is recorded here.
 
 `Diagramma.AspNetCore` (owner, 2026-12-30) and `Diagramma.Fonts.Windows` are not published in 0.1. They stay in `src`, without pages in the API reference.
 

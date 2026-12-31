@@ -208,25 +208,15 @@ What the designer still leaves to the code, on purpose for 0.1:
 
 ## On x64.se
 
-`x64-site.patch` beside this page is the change to trackd/web, not published there. It gives the site a template for .NET libraries in the frame of its
-modules (`src/components/library`, `src/lib/library.mjs`, `docs/add-library.md`): an overview, the guide in groups, and the API reference by task and by
-namespace with a page for each public type. Diagramma is its first library, from `content/libraries/diagramma.json`: `/diagramma/`,
-`/diagramma/reference/`, and the editor at `/diagramma/editor/` (the guide's page about it is `/diagramma/editor-guide/`). Its card is on the home page,
-its pages in search and sitemap. The PowerShell module is not part of it: it goes the way of the site's other modules (`docs/add-module.md` there). It applies
-to 4f28443.
+The site is trackd/web: its template for .NET libraries, its pages and its terminal recordings are kept there, not here. Its workflow checks this repository
+out at `DIAGRAMMA_REF` and takes three things from it:
 
-The site makes the docs itself. The job `diagramma` in its `site.yml` checks this repository out at `DIAGRAMMA_REF`, copies `docs/guide`, writes the API
-reference from the XML docs in `src` (`tools/reference/MakeReference.cs`), and publishes the editor. None of it is kept in trackd/web: a new version on
-the site is a new `DIAGRAMMA_REF`. The job needs this repository to be public, and has not run on GitHub yet.
+- `docs/guide`, the guide;
+- `tools/reference/MakeReference.cs`, which writes the API reference from the XML docs in `src`;
+- `src/Diagramma.Editor.Web`, the editor, published at `/diagramma/editor/`.
 
-In a checkout of trackd/web:
-
-1. `git apply x64-site.patch`.
-2. Set `DIAGRAMMA_REF` in `.github/workflows/site.yml` to the commit of the release.
-3. To look at it there: `node tools/sync-library.mjs diagramma <this checkout>` (needs the .NET 10 SDK), `npm test`, `npm run dev`.
-
-A new page of the guide also goes into a group of `content/libraries/diagramma.json` there; the build names one that is missing. The patch goes away when
-it is applied.
+A new version on the site is a new `DIAGRAMMA_REF`. A new page of the guide also goes into a group of `content/libraries/diagramma.json` there; the build
+names one that is missing.
 
 ## Tests
 
