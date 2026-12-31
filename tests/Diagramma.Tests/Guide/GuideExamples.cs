@@ -651,7 +651,7 @@ public sealed partial class GuideExamples : IDisposable {
                 .Service("db", "Orders", "database"))
             .Edge("web", "db", arrows: ArchitectureArrows.End);
 
-        var needs = MermaidDiagram.Requirement()
+        var needs = MermaidDiagram.Requirements()
             .Requirement("Keep orders", "No order is lost", id: "1.1", risk: RequirementRisk.High, verify: RequirementMethod.Test)
             .Element("Orders", "database")
             .Relation("Orders", "Keep orders", RequirementRelationKind.Satisfies);

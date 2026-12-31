@@ -176,7 +176,7 @@ public sealed partial class GuideExamples {
     [Fact]
     public void ShortRequirement() {
         // example: ShortRequirement
-        var needs = MermaidDiagram.Requirement()
+        var needs = MermaidDiagram.Requirements()
             .Requirement("Keep orders", "No order is lost")
             .Element("Orders", "database")
             .Relation("Orders", "Keep orders", RequirementRelationKind.Satisfies);

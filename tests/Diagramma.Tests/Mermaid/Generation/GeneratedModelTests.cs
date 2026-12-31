@@ -418,7 +418,7 @@ public class GeneratedModelTests {
                 return (chart, parts);
             }
             case "requirement": {
-                RequirementBuilder chart = MermaidDiagram.Requirement(DiagramDirection.LeftToRight);
+                RequirementBuilder chart = MermaidDiagram.Requirements(DiagramDirection.LeftToRight);
                 for (int i = 0; i < nodes; i++) {
                     _ = random.Next(3) == 0 ? chart.Element(Name(i), "part", document: "doc") : chart.Requirement(Name(i), $"text {i}", $"{i}.1",
                         (RequirementRisk)random.Next(3), (RequirementMethod)random.Next(4), (RequirementKind)random.Next(6));
@@ -648,7 +648,7 @@ public class GeneratedModelTests {
                 return (MermaidDiagram.Architecture().Service(Name(0), "a" + Label()).Service(Name(1), "b" + Label(), "server").Service(Name(2), "c" + Label(), iconText: "d" + Label())
                     .Group(Name(3), "e" + Label(), group => group.Service(Name(4), "f" + Label())).Edge(Name(0), Name(1), "g" + Label()), labels);
             case "requirement":
-                return (MermaidDiagram.Requirement().Requirement("a" + Label(), "b" + Label(), "c" + Label()).Element("d" + Label(), "e" + Label(), "f" + Label())
+                return (MermaidDiagram.Requirements().Requirement("a" + Label(), "b" + Label(), "c" + Label()).Element("d" + Label(), "e" + Label(), "f" + Label())
                     .Relation("a" + labels[0], "d" + labels[3], RequirementRelationKind.Traces), labels);
             case "c4":
                 return (MermaidDiagram.C4(C4DiagramKind.Container).Person(Name(0), "a" + Label(), "b" + Label())

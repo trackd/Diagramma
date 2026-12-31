@@ -40,7 +40,7 @@ internal static class Builders {
             DiagramType.Kanban => MermaidDiagram.Kanban(),
             DiagramType.Mindmap => MermaidDiagram.Mindmap(title ?? throw NoTitle("A mindmap", "is the text in its middle")),
             DiagramType.GitGraph => MermaidDiagram.GitGraph(direction ?? Right),
-            DiagramType.Requirements => MermaidDiagram.Requirement(direction ?? Down),
+            DiagramType.Requirements => MermaidDiagram.Requirements(direction ?? Down),
             DiagramType.Architecture => MermaidDiagram.Architecture(),
             DiagramType.Block => MermaidDiagram.Block(),
             DiagramType.C4 => MermaidDiagram.C4(direction: direction ?? Down),

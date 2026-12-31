@@ -303,7 +303,7 @@ public readonly record struct GeometryLabel {
     /// <summary>The text, one line.</summary>
     public string Value { get; init; }
     /// <summary>The color of the text, with its opacity.</summary>
-    public RgbaColor Color { get; init; }
+    public required RgbaColor Color { get; init; }
     /// <summary>Bold, italic, underline and strikethrough.</summary>
     public LabelDecoration Decoration { get; init; }
     /// <summary>Clockwise rotation in degrees about (<see cref="X"/>, <see cref="Y"/>); zero leaves the line horizontal.</summary>

@@ -186,7 +186,7 @@ public static class MermaidDiagram {
     /// <param name="direction">The direction the relations flow in.</param>
     /// <param name="settings">Mermaid settings such as the theme, written in the front matter; none when null.</param>
     /// <returns>A builder: add to it, then draw it, for example with <see cref="MermaidBuilder.ToSvg"/>.</returns>
-    public static RequirementBuilder Requirement(DiagramDirection direction = DiagramDirection.TopToBottom, MermaidSettings? settings = null) => With(new RequirementBuilder(direction), settings);
+    public static RequirementBuilder Requirements(DiagramDirection direction = DiagramDirection.TopToBottom, MermaidSettings? settings = null) => With(new RequirementBuilder(direction), settings);
 
     /// <summary>Starts a C4 diagram: people, systems, containers and components, and how they relate.</summary>
     /// <param name="kind">What it is about; the relations of a dynamic one are numbered.</param>

@@ -2008,7 +2008,7 @@ public sealed class EventModelingTests {
         face.InvalidAdvance = false;
         face.InvalidBounds = true;
         var builder = new PixelSceneBuilder();
-        builder.Label(new GeometryLabel { X = 5, Y = 6, Width = 4, FontSize = 4, LineHeight = 6,
+        builder.Label(new GeometryLabel { Color = 0, X = 5, Y = 6, Width = 4, FontSize = 4, LineHeight = 6,
             FontFamily = face.Family, FontFace = face, Value = "Hi" });
         PixelScene scene = builder.Build(20, 20);
         Assert.Throws<InvalidOperationException>(() => scene.Rasterize(new RgbaRaster()));

@@ -20,7 +20,7 @@ internal sealed class CSharpRequirements(SourceModel model, CSharpCode code) : C
                     };
                 }
             }
-            return $"{CSharpNames.Requirement}({direction})";
+            return $"{CSharpNames.Requirements}({direction})";
         }
     }
 
@@ -30,7 +30,7 @@ internal sealed class CSharpRequirements(SourceModel model, CSharpCode code) : C
     protected override string Declare(List<string> names, Func<int, string> label) {
         var lines = new StringBuilder();
         for (int i = 0; i < names.Count; i++)
-            lines.Append(MermaidDiagram.Requirement().Element(names[i]).ToMermaid().Split('\n')[1]).Append(label(i)).Append('\n');
+            lines.Append(MermaidDiagram.Requirements().Element(names[i]).ToMermaid().Split('\n')[1]).Append(label(i)).Append('\n');
         return lines.ToString();
     }
 

@@ -4554,7 +4554,7 @@ static Diagramma.Mermaid.MermaidDiagram.PieChart(bool showValues = false, Diagra
 static Diagramma.Mermaid.MermaidDiagram.Quadrant(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.QuadrantBuilder!
 static Diagramma.Mermaid.MermaidDiagram.Radar(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.RadarBuilder!
 static Diagramma.Mermaid.MermaidDiagram.Railroad(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.RailroadBuilder!
-static Diagramma.Mermaid.MermaidDiagram.Requirement(Diagramma.Mermaid.DiagramDirection direction = Diagramma.Mermaid.DiagramDirection.TopToBottom, Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.RequirementBuilder!
+static Diagramma.Mermaid.MermaidDiagram.Requirements(Diagramma.Mermaid.DiagramDirection direction = Diagramma.Mermaid.DiagramDirection.TopToBottom, Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.RequirementBuilder!
 static Diagramma.Mermaid.MermaidDiagram.Sankey(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.SankeyBuilder!
 static Diagramma.Mermaid.MermaidDiagram.Sequence(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.SequenceBuilder!
 static Diagramma.Mermaid.MermaidDiagram.StateDiagram(Diagramma.Mermaid.DiagramDirection direction = Diagramma.Mermaid.DiagramDirection.TopToBottom, Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.StateDiagramBuilder!

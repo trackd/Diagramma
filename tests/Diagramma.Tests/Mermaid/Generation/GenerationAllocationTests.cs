@@ -210,7 +210,7 @@ public sealed class GenerationAllocationTests {
         var lanes = MermaidDiagram.Swimlane();
         var blocks = MermaidDiagram.Block(columns: 3);
         var services = MermaidDiagram.Architecture();
-        var requirements = MermaidDiagram.Requirement(DiagramDirection.LeftToRight);
+        var requirements = MermaidDiagram.Requirements(DiagramDirection.LeftToRight);
         var systems = MermaidDiagram.C4(shapesPerRow: 3);
         var uses = MermaidDiagram.UseCase();
         var agents = MermaidDiagram.Agentflow();

@@ -26,7 +26,7 @@ internal readonly struct GraphLabels {
     /// <summary>A label routes keep clear of: its text, framed to <paramref name="size"/>.</summary>
     internal void Obstacle(Vector2 center, Vector2 size, string whole) =>
         Obstacles.Add(new GeometryLabel { X = center.X, Y = center.Y, Anchor = GeometryAnchor.Middle,
-            Width = size.X, FontSize = size.Y, LineHeight = size.Y, Value = whole });
+            Width = size.X, FontSize = size.Y, LineHeight = size.Y, Value = whole, Color = default });
 
     internal void Area(int part, Vector2 center, Vector2 size) => Areas.Add((part, center, size));
 }

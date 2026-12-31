@@ -46,7 +46,7 @@ public sealed class ColorTests {
             ("class", MermaidDiagram.ClassDiagram().Class("a").Style(s_half, "a")),
             ("state", MermaidDiagram.StateDiagram().States("a").Style(s_half, "a")),
             ("block", MermaidDiagram.Block().Blocks("a").Style(s_half, "a")),
-            ("requirement", MermaidDiagram.Requirement().Elements("a").Style(s_half, "a")),
+            ("requirement", MermaidDiagram.Requirements().Elements("a").Style(s_half, "a")),
             ("usecase", MermaidDiagram.UseCase().UseCases("a").Style(s_half, "a")),
             ("agentflow", MermaidDiagram.Agentflow().Tasks("a").Style(s_half, "a")),
             ("c4", MermaidDiagram.C4().Systems("a").Style(s_half, "a")),

@@ -84,7 +84,7 @@ public sealed class WindowsFontResolverTests {
     [InlineData(-30, LabelDecoration.None, "日本語 العربية")]
     public void Rasterize_RespectsInkBoundsAndDrawsText(float rotation, LabelDecoration decoration, string value) {
         ILabelFontFace face = Arial;
-        var label = new GeometryLabel {
+        var label = new GeometryLabel { Color = 0,
             X = 160, Y = 160, Anchor = GeometryAnchor.Middle,
             Width = face.Measure(value, 30, decoration),
             FontSize = 30, LineHeight = 45, Value = value, FontFamily = face.Family,
@@ -145,7 +145,7 @@ public sealed class WindowsFontResolverTests {
     [InlineData(30)]
     public void LargeFont_ScalesInkBoundsAndRotation(float rotation) {
         ILabelFontFace face = Arial;
-        var smaller = new GeometryLabel {
+        var smaller = new GeometryLabel { Color = 0,
             X = 250, Y = 300, Value = "AV", FontSize = 32000, LineHeight = 48000,
             Width = face.Measure("AV", 32000, LabelDecoration.Bold), FontFamily = face.Family,
             Decoration = LabelDecoration.Bold, Rotation = rotation,
@@ -165,7 +165,7 @@ public sealed class WindowsFontResolverTests {
     [Fact]
     public void LargeFont_RasterizesIntoClippedMask() {
         ILabelFontFace face = Arial;
-        var label = new GeometryLabel {
+        var label = new GeometryLabel { Color = 0,
             X = 0, Y = 0, Value = "I", FontSize = 64000, LineHeight = 96000,
             Width = face.Measure("I", 64000, LabelDecoration.Bold), FontFamily = face.Family,
             Decoration = LabelDecoration.Bold,
@@ -192,7 +192,7 @@ public sealed class WindowsFontResolverTests {
         ILabelFontFace face = Arial;
         var tasks = Enumerable.Range(0, 4).Select(_ => Task.Run(() => {
             float width = face.Measure("AV日本語", 24, LabelDecoration.Bold);
-            var label = new GeometryLabel {
+            var label = new GeometryLabel { Color = 0,
                 X = 10, Y = 40, Width = width, Value = "AV日本語", FontSize = 24,
                 LineHeight = 36, FontFamily = face.Family, Decoration = LabelDecoration.Bold,
             };

@@ -18,6 +18,7 @@ public sealed class OutlineFontTests {
         var sink = new PixelSink(new PixelPainter(raster.Reset(Width, Height, -1), Width, Height, raster.Coverage), scratch, true, -1);
         var font = new LabelFont { Size = size, Kind = family is null ? LabelFontKind.Sans : LabelFontKind.Monospace };
         sink.DrawLabel(new GeometryLabel {
+            Color = 0,
             X = left, Y = 30, Width = font.Measure(text) * stretch, FontSize = size, LineHeight = size * 1.5f,
             FontFamily = font.Family, Value = text, Decoration = decoration,
         });

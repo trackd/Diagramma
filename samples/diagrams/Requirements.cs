@@ -9,7 +9,7 @@ using Diagramma.Mermaid;
     ("2.1", "Export", "Data can be taken out as CSV", RequirementRisk.Low, []),
 ];
 
-var diagram = MermaidDiagram.Requirement(DiagramDirection.LeftToRight)
+var diagram = MermaidDiagram.Requirements(DiagramDirection.LeftToRight)
     .Requirements(needs, need => need.Name, need => need.Text, need => need.Id, need => need.Risk, need => need.Tests.Length > 0 ? RequirementMethod.Test : null)
     .Elements(needs.SelectMany(need => need.Tests).Distinct(), test => test, type: _ => "test class");
 foreach (var need in needs) {

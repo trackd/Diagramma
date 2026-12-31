@@ -58,7 +58,7 @@ public sealed class PixelGraphTests {
     public void Edges_InterruptLabelBoundsAndPreserveStyleAndHitAreas(bool dotted, bool customPattern) {
         Vector2[] from = [new(0, -10), new(20, -10), new(20, 10), new(0, 10)];
         Vector2[] to = [new(100, -10), new(120, -10), new(120, 10), new(100, 10)];
-        GeometryLabel[] obstacles = [new() { X = 60, Y = 0, Anchor = GeometryAnchor.Middle, Width = 20, FontSize = 10, LineHeight = 10, Value = "label" }];
+        GeometryLabel[] obstacles = [new() { Color = 0, X = 60, Y = 0, Anchor = GeometryAnchor.Middle, Width = 20, FontSize = 10, LineHeight = 10, Value = "label" }];
         var drawing = new PixelSceneBuilder();
         int part = drawing.Part(ScenePartKind.Edge, "", "");
         (float Dash, float Gap)? pattern = customPattern ? (10, 7) : null;
@@ -99,7 +99,7 @@ public sealed class PixelGraphTests {
             Assert.Equal(Runs(curve, met), Runs(curve, [.. others, .. met]));
 
         static GeometryLabel Label(float x, float y, float rotation) =>
-            new() { X = x, Y = y, Anchor = GeometryAnchor.Middle, Width = 40, FontSize = 10, LineHeight = 10, Rotation = rotation, Value = "label" };
+            new() { Color = 0, X = x, Y = y, Anchor = GeometryAnchor.Middle, Width = 40, FontSize = 10, LineHeight = 10, Rotation = rotation, Value = "label" };
 
         static List<Vector2> Runs(Vector2[] curve, GeometryLabel[] labels) {
             var scene = new PixelSceneBuilder();
@@ -135,7 +135,7 @@ public sealed class PixelGraphTests {
         }
 
         static GeometryLabel Label(float x, float y, float width, float rotation) =>
-            new() { X = x, Y = y, Anchor = GeometryAnchor.Middle, Width = width, FontSize = 10, LineHeight = 10, Rotation = rotation, Value = "label" };
+            new() { Color = 0, X = x, Y = y, Anchor = GeometryAnchor.Middle, Width = width, FontSize = 10, LineHeight = 10, Rotation = rotation, Value = "label" };
 
         static List<Vector2> Runs(Vector2[] curve, GeometryLabel[] labels) {
             var scene = new PixelSceneBuilder();

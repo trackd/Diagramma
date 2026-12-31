@@ -566,7 +566,7 @@ public sealed partial class PixelScene {
         foreach (ref readonly PixelCommand command in _commands.AsSpan(0, _count)) {
             if (command.Kind != PixelCommandKind.LabelImage || _labelImages[command.First] is not { Link: { } link } image)
                 continue;
-            var label = new GeometryLabel { X = command.A.X, Y = (command.A.Y + command.B.Y) / 2, Width = command.B.X - command.A.X, Value = string.Empty, Link = link };
+            var label = new GeometryLabel { X = command.A.X, Y = (command.A.Y + command.B.Y) / 2, Width = command.B.X - command.A.X, Value = string.Empty, Link = link, Color = default };
             if (map(this, state, label) is var kept && kept != link)
                 _labelImages[command.First] = image with { Link = kept };
         }

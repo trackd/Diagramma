@@ -690,7 +690,7 @@ public sealed class NewTypeTests {
     public void LabelObstacles_InterruptCurvesWithoutPaintingOverTheirBackground() {
         var scene = new PixelSceneBuilder();
         int part = scene.Part(ScenePartKind.Edge, "", "");
-        GeometryLabel[] labels = [new() { X = 50, Y = 0, Anchor = GeometryAnchor.Middle, Width = 20, FontSize = 10, LineHeight = 10, Value = "label" }];
+        GeometryLabel[] labels = [new() { Color = 0, X = 50, Y = 0, Anchor = GeometryAnchor.Middle, Width = 20, FontSize = 10, LineHeight = 10, Value = "label" }];
         Vector2[] curve = [new(0, 0), new(30, 0), new(70, 0), new(100, 0)];
         Assert.True(PixelLabelObstacles.StrokeBezier(scene, curve, labels, 2, 0, 1, part, out Vector2 tip, out Vector2 back));
         Assert.Equal(new Vector2(100, 0), tip);
@@ -709,7 +709,7 @@ public sealed class NewTypeTests {
     [Fact]
     public void LabelObstacles_OmitsFullyCoveredCurves() {
         var scene = new PixelSceneBuilder();
-        GeometryLabel[] labels = [new() { X = 5, Y = 0, Anchor = GeometryAnchor.Middle, Width = 100, FontSize = 20, LineHeight = 20, Value = "label" }];
+        GeometryLabel[] labels = [new() { Color = 0, X = 5, Y = 0, Anchor = GeometryAnchor.Middle, Width = 100, FontSize = 20, LineHeight = 20, Value = "label" }];
         Vector2[] curve = [new(0, 0), new(3, 0), new(7, 0), new(10, 0)];
         Assert.False(PixelLabelObstacles.StrokeBezier(scene, curve, labels, 2, 0, 1, -1, out _, out _));
         Assert.Empty(scene.Commands);
