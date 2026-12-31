@@ -59,6 +59,9 @@ public enum MermaidCurve : byte {
 /// <remarks>
 /// A theme in the settings wins over the Mermaid look that <see cref="MermaidBuilder.ToSvg"/> and the other outputs use by
 /// default; a theme given to an output wins over both.
+/// <para>
+/// Two settings are equal when their values are, except <see cref="ThemeVariables"/>, which is the same only as the same object.
+/// </para>
 /// </remarks>
 /// <example><code>
 /// var settings = new MermaidSettings {

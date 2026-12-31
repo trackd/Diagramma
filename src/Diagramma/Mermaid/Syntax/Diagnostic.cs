@@ -275,7 +275,10 @@ public enum DiagnosticCode : ushort {
     StatementsOnOneLine = 328,
     /// <summary>A warning: the cell drawing is wider than the columns asked for. It is drawn anyway, never cropped (Mermaid 13's <c>ASCII_TOO_WIDE</c>).</summary>
     CellsTooWide = 329,
-    /// <summary>The cell drawing would be larger than the cell path draws for untrusted input, at any width (Mermaid 13's <c>OUTPUT_LIMIT</c>).</summary>
+    /// <summary>
+    /// The drawing would be larger than a limit allows: one in text at any width, or a picture over a limit of the raster options or the
+    /// security profile (Mermaid 13's <c>OUTPUT_LIMIT</c>).
+    /// </summary>
     DrawingTooLarge = 330,
     /// <summary>
     /// A warning: the cell router found no route for some edges within its search budget, and they are drawn on a plain straight

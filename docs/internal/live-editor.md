@@ -199,6 +199,8 @@ What the designer still leaves to the code, on purpose for 0.1:
   the blocks and moves places between a diagram and its document.
 - **The designer** is a custom text editor with `noUndo`. Each `change` becomes one small `WorkspaceEdit` that says which version of the document it
   was made in; one for another version is refused, and the document's text wins.
+- **Untrusted folders**: the extension works in them as in any other. Every drawing has the engine's own profile, `SecurityProfile.Strict`; nothing in
+  a file or a setting chooses another, and a panel's policy lets a picture load nothing.
 - **Themes**: the preview is drawn in `mermaid13-dark` in a dark VS Code, and so is the designer; an export has the diagram's own theme.
 - **Tests**: `Build-Vsix.ps1` first (PowerShell 7, Node.js and a .NET 10.0.4xx SDK), then `node --test src/Diagramma.VSCode/tests/*.test.mjs`. They unpack
   the package and run it with a stand-in for VS Code (`tests/vscode.mjs`), its pages in Chromium. `tests/Run-ExtensionTest.ps1` runs the
