@@ -78,7 +78,7 @@ layout. A narrow host that shrinks text is the host's decision.
         zip on a draft of the GitHub release. It has not run on GitHub yet. npm comes later.
   - [x] The extension for VS Code, on the element and the library's messages: `src/Diagramma.VSCode` ([guide](../guide/vscode.md),
         [design](live-editor.md#the-extension-for-vs-code)). Tried in VS Code 1.104 and 1.151 on Linux.
-  - [ ] The extension on Windows: `Build-Vsix.ps1`, then `tests/Run-ExtensionTest.ps1`.
+  - [x] The extension on Windows: `Build-Vsix.ps1`, then `tests/Run-ExtensionTest.ps1` (2026-12-31: 8 of 8 in an installed VS Code, with a profile of its own).
   - [ ] By the owner, once the repository is public: `vscode.yml` with `publish`. The first version goes through the workflow too, as fullscreen's did;
         nothing is uploaded by hand. The Marketplace's trusted publishing policy is made (owner `trackd`, repository `Diagramma`, `vscode.yml`), but it
         had to be used before 1 January 2027, 2:29 local time: on the day of the release, renew it or make it again first.
